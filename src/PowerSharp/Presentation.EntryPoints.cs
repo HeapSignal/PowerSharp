@@ -520,6 +520,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     {
         FitText(effective, CancellationToken.None);
         RefreshModelPosters(CancellationToken.None);
+        DrawMissingZoomImages(CancellationToken.None);
         EmbedFonts(format, effective, CancellationToken.None);
         ReportPreservedContentDroppedBy(format, effective);
         ReportSignaturesDroppedBy(writer, effective);
@@ -567,6 +568,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         {
             FitText(effective, CancellationToken.None);
             RefreshModelPosters(CancellationToken.None);
+            DrawMissingZoomImages(CancellationToken.None);
             EmbedFonts(format, effective, CancellationToken.None);
             ReportPreservedContentDroppedBy(format, effective);
             ReportSignaturesDroppedBy(writer, effective);
@@ -609,6 +611,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             {
                 FitText(effective, cancellationToken);
                 RefreshModelPosters(cancellationToken);
+                DrawMissingZoomImages(cancellationToken);
                 EmbedFonts(format, effective, cancellationToken);
                 ReportPreservedContentDroppedBy(format, effective);
                 ReportSignaturesDroppedBy(writer, effective);

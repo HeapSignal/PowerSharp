@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
+using System.Threading;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Objects
 {
@@ -65,6 +68,12 @@ namespace PowerSharp.Objects
             return zoom.Transform is { Extent: { } extent } ? extent : default;
         }
 
+        /// <summary>Tells whether a zoom shows a preview that nobody drew yet, and has a size to draw it at.</summary>
+        internal static bool IsMissing(ZoomImageKind kind, PowerSharp.Formatting.PictureFill? image, Size2D size)
+        {
+            return kind == ZoomImageKind.Preview && image is null or { Blip: { Image: null, Link: null } } && size.Width.Emu > 0 && size.Height.Emu > 0;
+        }
+
         internal static PowerSharp.Formatting.PictureFill Draw(PowerSharp.Presentation? presentation, Slide? target, Size2D size, bool showBackground)
         {
             if (presentation?.ZoomImageRenderer is not { } renderer)
@@ -88,7 +97,39 @@ namespace PowerSharp
     /// <content>The renderer of zoom images (spec 15 section 4.11).</content>
     public sealed partial class Presentation
     {
-        /// <summary>Gets or sets what draws the preview images of zooms, or <see langword="null"/> to keep the stored ones. It is not saved.</summary>
+        /// <summary>
+        /// Gets or sets what draws the preview images of zooms, or <see langword="null"/> (the default) to keep the stored ones. A save draws the images of the previews that have none, because
+        /// PowerPoint shows an error text in place of a missing one; the images that are there stay until <c>RefreshImage</c> is called. It is not saved.
+        /// </summary>
         public IZoomImageRenderer? ZoomImageRenderer { get; set; }
+
+        private void DrawMissingZoomImages(CancellationToken cancellationToken)
+        {
+            if (ZoomImageRenderer is null)
+            {
+                return;
+            }
+
+            // Setting an image does not change the shapes, but a renderer is code of others.
+            foreach (Shape shape in GetPages().SelectMany(static page => page.Shapes.Descendants()).ToArray())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (shape is SlideZoomShape { IsStale: false } or SectionZoomShape { IsStale: false, Target.Slides.Count: > 0 })
+                {
+                    var zoom = (ZoomShape)shape;
+                    if (ZoomImages.IsMissing(zoom.ImageKind, zoom.Image, ZoomImages.SizeOf(zoom)))
+                    {
+                        zoom.RefreshImage();
+                    }
+                }
+                else if (shape is SummaryZoomShape summary)
+                {
+                    foreach (SummaryZoomItem item in summary.Items.Where(static item => !item.IsStale && item.Target.Slides.Count > 0 && ZoomImages.IsMissing(item.ImageKind, item.Image, item.Bounds.Size)))
+                    {
+                        item.RefreshImage();
+                    }
+                }
+            }
+        }
     }
 }

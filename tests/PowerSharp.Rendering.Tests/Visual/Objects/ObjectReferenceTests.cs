@@ -39,7 +39,6 @@ public sealed class ObjectReferenceTests
         Scope = ScoreScope.Shape,
         Margin = 4,
         HasExpectedPictures = false,
-        Options = new RenderOptions { RenderZoomTargetsLive = true },
     };
 
     internal static readonly VisualFixture LegacyDiagrams = new("legacy-diagrams", "Objects", CreateLegacyDiagrams, 0.95) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
@@ -156,6 +155,9 @@ public sealed class ObjectReferenceTests
     private static Presentation CreateZooms()
     {
         var deck = Presentation.Create();
+
+        // PowerPoint for Windows draws no preview of its own at an export: a zoom without a stored image shows an error text.
+        deck.ZoomImageRenderer = ZoomImageRenderer.Instance;
         Slide slide = AddSlide(deck);
         Slide[] targets = [AddSlide(deck), AddSlide(deck), AddSlide(deck)];
         ColorSpec[] colors = [Blue, Orange, Green];
