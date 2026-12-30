@@ -64,24 +64,37 @@ fn masks_of_other_pages_do_not_change_a_pixel() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../../tests/fixtures/psdl/glyph-"
     );
-    let lists = SCENES.map(|scene| {
+    // Miri takes a thousand times as long: a quarter of the size, and the scenes with the fewest pixels.
+    let scenes: &[&str] = if cfg!(miri) {
+        &["ligature-clusters", "rtl-run", "vertical-mixed"]
+    } else {
+        &SCENES
+    };
+    let read = |scene: &&str| {
         let bytes = std::fs::read(format!("{folder}{scene}.psdl")).unwrap();
         ps_dl::decode(&bytes, &DecodeLimits::default()).unwrap()
-    });
+    };
+    let lists: Vec<_> = scenes.iter().map(read).collect();
+    let (side, part, rounds) = if cfg!(miri) {
+        (100, 0.25, 2)
+    } else {
+        (400, 1.0, 3)
+    };
     let draw = |list, scratch: &mut Scratch, budget: &Budget| {
-        let place = (Matrix::IDENTITY, [400, 400]);
+        let place = (Matrix([part, 0.0, 0.0, part, 0.0, 0.0]), [side, side]);
         page::draw_paid(budget, &Alone, list, place, scratch, (None, None)).unwrap()
     };
-    let expected = lists.each_ref().map(|list| {
+    let draw_alone = |list| {
         let budget = Budget::new(1 << 30);
         draw(list, &mut Scratch::with_glyph_cache(0), &budget)
-    });
+    };
+    let expected: Vec<_> = lists.iter().map(draw_alone).collect();
     // The second one is too small to keep masks from page to page.
     for limit in [1 << 30, 32 << 20] {
         let budget = Budget::new(limit);
         let mut scratch = Scratch::new();
-        for round in 0..3 {
-            for ((list, expected), scene) in lists.iter().zip(&expected).zip(SCENES) {
+        for round in 0..rounds {
+            for ((list, expected), scene) in lists.iter().zip(&expected).zip(scenes) {
                 let actual = draw(list, &mut scratch, &budget);
                 assert!(actual == *expected, "{scene} {round} {limit}");
             }

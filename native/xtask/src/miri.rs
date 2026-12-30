@@ -37,7 +37,7 @@ const MOST_JOBS: usize = 4;
 
 /// The seconds that the tests take that need much longer than the others: crate, file of `tests` and name. They are processor
 /// time of an Apple M-series computer that also did other work; only their relation matters. A new test that is slow belongs here, or one part takes longer.
-const SLOW: [(&str, &str, &str, u64); 49] = [
+const SLOW: [(&str, &str, &str, u64); 50] = [
     (
         "ps-compose",
         "layers",
@@ -171,6 +171,12 @@ const SLOW: [(&str, &str, &str, u64); 49] = [
         "effects_blur",
         "blurs_have_the_managed_pixels",
         171,
+    ),
+    (
+        "ps-compose",
+        "glyphs",
+        "masks_of_other_pages_do_not_change_a_pixel",
+        80,
     ),
     (
         "powersharp-render",
