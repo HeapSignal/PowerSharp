@@ -36,12 +36,17 @@ public static class ChartLoadBenchmarks
         return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
-    /// <summary>Counts what the numbers of a chart keep in memory: a scatter chart of 50 series, which have two numbers for each point, less the same chart with one point (NFR-CHM-008).</summary>
+    /// <summary>Counts what the numbers of a chart keep in memory: a scatter chart of 50 series, which have two numbers for each point, less the same chart with one point (NFR-CHM-008). The middle one of three measurements.</summary>
     /// <param name="pointsOfSeries">The points of each series; 10,000 for 1,000,000 numbers.</param>
     /// <returns>The bytes.</returns>
     public static long CountRetainedBytes(int pointsOfSeries)
     {
-        return Retained(CreateScatterPackage(pointsOfSeries)) - Retained(CreateScatterPackage(1));
+        // Both decks first: the pools give the buffers that made them back at some later collection, which would count as memory of the chart, or against it. The middle one of
+        // three measurements is not one of those in which they did.
+        byte[] points = CreateScatterPackage(pointsOfSeries);
+        byte[] plain = CreateScatterPackage(1);
+        long[] bytes = [.. Enumerable.Range(0, 3).Select(_ => Retained(points) - Retained(plain)).Order()];
+        return bytes[1];
     }
 
     internal static byte[] CreateScatterPackage(int points)

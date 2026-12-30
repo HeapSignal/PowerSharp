@@ -68,7 +68,7 @@ jobs:
   test:
     name: test (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -135,10 +135,12 @@ jobs:
       # more; a test that passes on the retry is flaky and does not fail the job) with TRX, crash and hang dumps and Cobertura
       # coverage, into artifacts/test-results (see the test job of ci.yml).
       - name: Test
-        timeout-minutes: 45
+        timeout-minutes: 65
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
+          # The compiler does not count calls to make hot code faster: the tests need 10 to 30 % less time, which the slow runners need to stay within the limits of the tests.
+          DOTNET_TieredPGO: "0"
           # T36.25.03: one leg writes the SARIF logs of the cross-format round trips for the dashboard.
           POWERSHARP_HARNESS_LOGS: ${{ matrix.rid == 'win-x86' && matrix.part == 'conformance' && format('{0}/artifacts/harness', github.workspace) || '' }}
           # T18.28.02: how far each P0 and P1 SmartArt layout is from PowerPoint, shape by shape.
@@ -157,19 +159,7 @@ jobs:
       # Calibri: a runner without that font compares nothing and says so.
       - name: Report the SmartArt layout oracle
         if: always() && matrix.part == 'rendering'
-        run: |
-          reports=artifacts/smartart-oracle
-          echo "### SmartArt layout oracle" >> "$GITHUB_STEP_SUMMARY"
-          if [ ! -d "$reports" ]; then echo "No reports: the tests did not run." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          mkdir -p artifacts/test-results/smartart-oracle
-          cp "$reports"/*.txt artifacts/test-results/smartart-oracle/
-          for report in "$reports"/*.txt; do
-            read -r line < "$report"
-            echo "- $(basename "$report" .txt): ${line%$'\r'}" >> "$GITHUB_STEP_SUMMARY"
-            if [ "$(wc -l < "$report")" -gt 1 ]; then
-              { echo '```'; head -n 60 "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
+        run: bash eng/ci/annotate.sh bash eng/ci/smartart-oracle.sh artifacts/smartart-oracle artifacts/test-results/smartart-oracle
       # The smoke app runs even when a test failed, so one night shows both results.
       - name: Publish and run the AOT smoke app
         if: ${{ !cancelled() && matrix.part == 'core' }}
@@ -258,7 +248,7 @@ jobs:
   test-musl:
     name: test-musl (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 80
     env:
       CONTAINER: alpine-leg
       # SDK 11.0.101 as pinned by global.json, Alpine 3.24, with the NativeAOT prerequisites; multi-platform (amd64, arm64).
@@ -293,7 +283,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -v "$HOME/.nuget:/root/.nuget" \
             -w /work \
-            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE -e GITHUB_RUN_NUMBER -e POWERSHARP_NIGHTLY \
+            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE -e GITHUB_RUN_NUMBER -e POWERSHARP_NIGHTLY -e DOTNET_TieredPGO=0 \
             "$ALPINE_SDK_IMAGE" tail -f /dev/null
           docker exec "$CONTAINER" uname -m
           docker exec "$CONTAINER" cat /etc/alpine-release
@@ -313,7 +303,7 @@ jobs:
             dotnet --version
           '
       - name: Test
-        timeout-minutes: 45
+        timeout-minutes: 65
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
@@ -1346,6 +1336,11 @@ jobs:
       # this runner, so that the pages are tested with the sandbox on.
       - name: Allow the sandbox of the browser
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The fonts of the test set, checked against their hashes, in the cache where the tests look for them: without them no page is compared.
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Compare, attack and check the pages
         env:
           BROWSER: ${{ matrix.browser }}
@@ -1559,6 +1554,8 @@ jobs:
             tests: PowerSharp.Text.Tests.Stress
     env:
       POWERSHARP_RELIABILITY: "1"
+      # The test host is stopped when one test runs longer than this. The long forms take ten minutes and more, and have limits of their own.
+      PowerSharpHangDumpTimeout: 40m
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1673,7 +1670,7 @@ jobs:
   harness-benchmarks:
     name: harness benchmarks
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     permissions:
       contents: read
       # gh run list and gh run download read the results of the previous night.
