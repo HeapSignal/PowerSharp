@@ -14,11 +14,12 @@ public sealed class LinearAxisScalerUnitTests
     // Data 10 to 87: the target is 0 to 90.85, so 1, 2, 5 and 10 intervals have the units 100, 50, 20 and 10.
     [DataRow(20.0, 100.0)]
     [DataRow(47.0, 100.0)]
-    [DataRow(48.0, 50.0)]
+    [DataRow(48.1, 50.0)]
     [DataRow(83.0, 50.0)]
-    [DataRow(84.0, 20.0)]
+    [DataRow(84.1, 20.0)]
     [DataRow(143.0, 20.0)]
-    [DataRow(144.0, 10.0)]
+    [DataRow(144.0, 20.0)]
+    [DataRow(144.1, 10.0)]
     [DataRow(5000.0, 10.0)]
     public void The_major_unit_shrinks_with_the_length_down_to_ten_intervals(double length, double major)
     {

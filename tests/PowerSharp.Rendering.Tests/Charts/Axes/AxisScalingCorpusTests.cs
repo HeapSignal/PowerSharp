@@ -61,22 +61,11 @@ public sealed class AxisScalingCorpusTests
         Assert.IsGreaterThanOrEqualTo(0.95, (double)matched / all, string.Join('\n', misses));
     }
 
-    // Axes of 138 pt with labels of 10 pt: twelve lines of 11.499 pt, the height of the font, fit into them, and twelve of 11.5 pt, which PowerPoint for macOS counts with, do not (README.md there).
-    private static readonly string[] s_hairlines =
-    [
-        "column-0 value: 0 to 1E-05 by 1E-06, not 0 to 1E-05 by 2E-06",
-        "column-30 value: 0 to 10000000 by 1000000, not 0 to 10000000 by 2000000",
-        "column-90 value: -1E-05 to 0 by 1E-06, not -1E-05 to 0 by 2E-06",
-        "percent-252 value: 0 to 1 by 0.1, not 0 to 1 by 0.2",
-        "percent-261 value: -1 to 0 by 0.1, not -1 to 0 by 0.2",
-        "percent-270 value: -1 to 1 by 0.2, not -1 to 1 by 0.5",
-    ];
-
-    // The charts of corpus/charts/axis-scaling, laid out whole and compared with the axes in the PDF files of PowerPoint for macOS (corpus/charts/axis-scaling/README.md).
+    // The charts of corpus/charts/axis-scaling, laid out whole and compared with the axes of PowerPoint for macOS and for Windows, which are the same (corpus/charts/axis-scaling/README.md).
     [TestMethod]
     [Requirement("TR-CHR-020")]
     [Timeout(120_000, CooperativeCancellation = true)]
-    public void The_scales_of_the_decks_are_those_of_PowerPoint_for_macOS()
+    public void The_scales_of_the_decks_are_those_of_PowerPoint()
     {
         using var cases = JsonDocument.Parse(File.ReadAllBytes(RepositoryFiles.Path(Cases)));
         using var archive = new ZipArchive(new MemoryStream(PowerPointRenders.File("axis-scaling").ReadAllBytes()), ZipArchiveMode.Read);
@@ -110,7 +99,7 @@ public sealed class AxisScalingCorpusTests
 
         TestContext.WriteLine($"{count - misses.Count} of {count}\n{string.Join('\n', misses)}");
         Assert.IsGreaterThanOrEqualTo(300, count);
-        CollectionAssert.AreEquivalent(s_hairlines, misses, string.Join('\n', misses));
+        Assert.IsEmpty(misses, string.Join('\n', misses));
     }
 
     private static (double Minimum, double Maximum, double Unit, bool IsMonths) Read(JsonElement axis)

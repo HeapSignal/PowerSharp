@@ -1069,7 +1069,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.17.02 — PPT signing
 
-- Status: review (PowerPoint for Windows opens a signed file and shows its signature, but calls it damaged; needs a PPT file that PowerPoint signed)
+- Status: done
 - Estimate: M
 - Depends on: T32.09.01
 - Spec: FR-SEC-173

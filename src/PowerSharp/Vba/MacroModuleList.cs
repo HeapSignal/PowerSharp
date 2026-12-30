@@ -45,8 +45,8 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
     }
 
     /// <summary>
-    /// Adds a class module with the default attribute header: <c>VB_Name</c> and <c>VB_GlobalNameSpace</c>,
-    /// <c>VB_Creatable</c>, <c>VB_PredeclaredId</c> and <c>VB_Exposed</c> all <c>False</c> (FR-VBA-080).
+    /// Adds a class module with the default attribute header: <c>VB_Name</c>, the <c>VB_Base</c> of a class, and <c>VB_GlobalNameSpace</c>,
+    /// <c>VB_Creatable</c>, <c>VB_PredeclaredId</c>, <c>VB_Exposed</c>, <c>VB_TemplateDerived</c> and <c>VB_Customizable</c> all <c>False</c> (FR-VBA-080).
     /// </summary>
     /// <param name="name">The module name; the rules of <see cref="AddStandardModule"/> apply.</param>
     /// <returns>The new module.</returns>
@@ -58,10 +58,13 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
         var module = new VbaClassModule(
             name,
             "Attribute VB_Name = \"" + name + "\"\r\n"
+            + VbaClassModule.BaseAttribute
             + "Attribute VB_GlobalNameSpace = False\r\n"
             + "Attribute VB_Creatable = False\r\n"
             + "Attribute VB_PredeclaredId = False\r\n"
-            + "Attribute VB_Exposed = False\r\n");
+            + "Attribute VB_Exposed = False\r\n"
+            + "Attribute VB_TemplateDerived = False\r\n"
+            + "Attribute VB_Customizable = False\r\n");
         Attach(module);
         return module;
     }

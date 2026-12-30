@@ -62,13 +62,14 @@ public sealed class DateAxisScalerTests
     [DataRow(22, 2, TimeUnit.Days)]
     [DataRow(23, 7, TimeUnit.Days)]
     [DataRow(29, 7, TimeUnit.Days)]
-    [DataRow(30, 1, TimeUnit.Months)]
+    [DataRow(30, 7, TimeUnit.Days)]
+    [DataRow(31, 1, TimeUnit.Months)]
     [DataRow(333, 1, TimeUnit.Months)]
     [DataRow(354, 2, TimeUnit.Months)]
     [DataRow(375, 1, TimeUnit.Years)]
     public void The_unit_grows_with_the_number_of_days(int days, int major, TimeUnit unit)
     {
-        // Readings of PowerPoint for an axis of 150 pt with the labels m/d/yyyy in 10 pt Arial.
+        // Readings of PowerPoint for an axis of 150 pt with the labels m/d/yyyy in 10 pt Arial; 30 and 31 days with build 20729.
         double first = Serial(2024, 1, 10);
         AxisScale scale = Scale([first, first + 1, first + days - 1]);
         Assert.AreEqual(major, scale.MajorUnit);

@@ -15,8 +15,8 @@ public sealed partial class VbaEditingTests
     private const string StdoleLibId = "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#C:\\Windows\\system32\\stdole2.tlb#OLE Automation";
     private const string OfficeLibId = "*\\G{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}#2.8#0#C:\\Program Files\\Common Files\\Microsoft Shared\\OFFICE16\\MSO.DLL#Microsoft Office 16.0 Object Library";
 
-    private static readonly string[] s_classAttributeNames = ["VB_Name", "VB_GlobalNameSpace", "VB_Creatable", "VB_PredeclaredId", "VB_Exposed"];
-    private static readonly string[] s_classAttributeValues = ["\"Customer\"", "False", "False", "False", "False"];
+    private static readonly string[] s_classAttributeNames = ["VB_Name", "VB_Base", "VB_GlobalNameSpace", "VB_Creatable", "VB_PredeclaredId", "VB_Exposed", "VB_TemplateDerived", "VB_Customizable"];
+    private static readonly string[] s_classAttributeValues = ["\"Customer\"", "\"0{FCFB3D2A-A0FA-1068-A738-08002B3371B5}\"", "False", "False", "False", "False", "False", "False"];
 
     // One attribute line of a module header: "Attribute <name> = <value>" ([MS-OVBA] 2.2.1 grammar of module text).
     [GeneratedRegex("^Attribute (VB_[A-Za-z]+) = (.+)$")]
@@ -42,7 +42,7 @@ public sealed partial class VbaEditingTests
     }
 
     [TestMethod]
-    public void AddClassModule_HeaderHasTheFiveAttributesInOrderWithFalseFlags()
+    public void AddClassModule_HeaderHasTheAttributesInOrderWithFalseFlags()
     {
         var project = new MacroProject();
 

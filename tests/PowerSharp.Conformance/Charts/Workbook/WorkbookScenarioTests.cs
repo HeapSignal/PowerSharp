@@ -43,6 +43,8 @@ public sealed class WorkbookScenarioTests
         ["unsupported-function"] = (UnsupportedFormula, UnsupportedFunction),
     };
 
+    internal static IEnumerable<string> ScenarioNames => s_scenarios.Keys.Order(StringComparer.Ordinal);
+
     public TestContext TestContext { get; set; } = null!;
 
     public static IEnumerable<object[]> Scenarios => s_manifest.GetProperty("scenarios").EnumerateArray().Select(static scenario => new object[] { scenario.GetProperty("name").GetString()! });
@@ -86,6 +88,12 @@ public sealed class WorkbookScenarioTests
         string[] caches = [.. Caches(ReadChart(Save(presentation)))];
 
         CollectionAssert.AreEqual(s_manifest.GetProperty("scenarios")[0].GetProperty("caches").EnumerateArray().Select(static line => line.GetString()).ToArray(), caches);
+    }
+
+    /// <summary>Makes the deck of a scenario, edits it, refreshes and saves it.</summary>
+    internal static byte[] SaveScenario(string name)
+    {
+        return Edit(name, s_scenarios[name].Before());
     }
 
     /// <summary>The same edits, made by a person in PowerPoint, as far as their files are recorded.</summary>

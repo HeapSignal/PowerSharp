@@ -148,8 +148,8 @@ public sealed class BinaryXmlSignerTests
     {
         string xml = Xml(Signed(BinarySignaturePolicyTests.Deck(), null, new SignatureRequest(RsaCertificate) { Comments = "Final" })).Single();
 
-        Assert.Contains("URI=\"/PowerPoint%20Document\"", xml);
-        Assert.Contains("URI=\"/Current%20User\"", xml);
+        Assert.Contains("URI=\"/PowerPoint Document?ContentType=application/octet-stream\"", xml);
+        Assert.Contains("URI=\"/Current User?ContentType=application/octet-stream\"", xml);
         Assert.Contains(Convert.ToBase64String(SHA256.HashData([])), xml, "The stream Current User counts as empty.");
         Assert.DoesNotContain("SummaryInformation", xml);
         Assert.Contains("2026-12-20T08:05:09Z", xml);
@@ -228,6 +228,30 @@ public sealed class BinaryXmlSignerTests
         Assert.AreEqual(0, stream.Length);
     }
 
+    // The references are those of a file that PowerPoint 16.0 build 20729 signed: its Pictures stream was 4,096 zeros, and Current User is hashed as empty.
+    [TestMethod]
+    public void TheReferences_AreThoseThatPowerPointWrites()
+    {
+        const string Tail = "?ContentType=application/octet-stream\"><DigestMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#sha256\" /><DigestValue>";
+        using OperationScope scope = Scope(out _);
+        using var file = CompoundFile.Create(CfbVersion.V3);
+        file.Root.AddStream("Pictures").SetContent(new byte[4096]);
+        file.Root.AddStream("Current User").SetContent((byte[])[1, 2]);
+        file.Root.AddStream("PowerPoint Document").SetContent((byte[])[3]);
+        file.Root.AddStream("\u0005SummaryInformation").SetContent((byte[])[4]);
+        using var plain = new MemoryStream();
+        file.Save(plain, new CfbWriteOptions(), scope);
+        using var output = new MemoryStream();
+
+        BinaryXmlSigner.Sign(new MemoryStream(plain.ToArray()), [new SignatureRequest(RsaCertificate)], SignatureSavePolicy.RemoveInvalidated, output, scope);
+
+        string xml = Xml(output.ToArray()).Single();
+        Assert.Contains("<Reference URI=\"/Current User" + Tail + "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=<", xml);
+        Assert.Contains("<Reference URI=\"/Pictures" + Tail + "rX+sslhvxulmwATX0dFrAk9YBf98tHx6hdq9i0iJLKc=<", xml);
+        Assert.Contains("<Reference URI=\"/PowerPoint Document" + Tail, xml);
+        Assert.DoesNotContain("SummaryInformation", xml);
+    }
+
     [TestMethod]
     public void StoragesAndUnusualNames_AreSigned_AndTheExcludedOnesAreNot()
     {
@@ -248,8 +272,8 @@ public sealed class BinaryXmlSignerTests
         byte[] signed = output.ToArray();
         CollectionAssert.AreEqual((string[])["Valid covers"], Verify(signed, RsaCertificate));
         string xml = Xml(signed).Single();
-        Assert.Contains("URI=\"/A%2520b%20%26%20c\"", xml);
-        Assert.Contains("URI=\"/Gr%C3%B6%C3%9Fe%20%231/%01Inner\"", xml);
+        Assert.Contains("URI=\"/A%2520b &amp; c?ContentType=application/octet-stream\"", xml);
+        Assert.Contains("URI=\"/Gr\u00F6\u00DFe %231/%01Inner?ContentType=application/octet-stream\"", xml);
         Assert.DoesNotContain("MsoDataStore", xml);
         Assert.DoesNotContain("DataSpaces", xml);
         Assert.AreNotEqual("Valid covers", Verify(Edit(signed, static root => root.GetStorage("Größe #1")!.GetStream("\u0001Inner")!.SetContent((byte[])[9])), RsaCertificate).Single());

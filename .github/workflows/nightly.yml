@@ -1175,6 +1175,15 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Ppt.|FullyQualifiedName~ConversionMatrixTests.EveryInput|FullyQualifiedName~VbaRoundTripTests|FullyQualifiedName~CrossFormatRoundTripTests" || status=1
           bash eng/ci/annotate.sh bash eng/interop/open-in-libreoffice.sh "$POWERSHARP_POWERPOINT_DECKS/ppt" || status=1
           exit "$status"
+      # T23.22.03, TR-ODP-003: every ODP file that the conformance suite writes.
+      - name: Open the written ODP files
+        if: ${{ !cancelled() }}
+        run: |
+          export POWERSHARP_ODP_OUTPUT="$RUNNER_TEMP/odp"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~OdfSchemaValidationTests" || status=1
+          bash eng/ci/annotate.sh bash eng/interop/odp-open-in-libreoffice.sh "$POWERSHARP_ODP_OUTPUT" || status=1
+          exit "$status"
       # T35.15.03, NFR-NFR-241, NFR-NFR-243.
       - name: Open the compatibility corpus
         if: ${{ !cancelled() }}
@@ -1510,6 +1519,35 @@ jobs:
         run: |
           $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
           dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint"
+      # T22.26.03, TR-PPT-003 and T23.22.03, TR-ODP-003: the same files as in the libreoffice job. The shapes that PowerPoint drops from ODP files are known: PowerPoint has no moving
+      # average and no table in ODF (docs/dev/odf-validation.md).
+      - name: Open the written PPT and ODP files in PowerPoint
+        if: ${{ !cancelled() }}
+        run: |
+          $env:POWERSHARP_POWERPOINT_DECKS = "$env:RUNNER_TEMP\decks"
+          $env:POWERSHARP_ODP_OUTPUT = "$env:RUNNER_TEMP\odp"
+          Remove-Item -LiteralPath $env:POWERSHARP_POWERPOINT_DECKS, $env:POWERSHARP_ODP_OUTPUT -Recurse -Force -ErrorAction SilentlyContinue
+          $failed = 0
+          dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Ppt.|FullyQualifiedName~ConversionMatrixTests.EveryInput|FullyQualifiedName~VbaRoundTripTests|FullyQualifiedName~CrossFormatRoundTripTests|FullyQualifiedName~OdfSchemaValidationTests"
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          $folders = @(Get-ChildItem -LiteralPath $env:POWERSHARP_POWERPOINT_DECKS, $env:POWERSHARP_ODP_OUTPUT -Recurse -File | Where-Object Extension -In '.ppt', '.odp' | ForEach-Object DirectoryName | Sort-Object -Unique)
+          if ($folders.Count -eq 0) { Write-Output "::error::The tests wrote no PPT and no ODP file."; exit 1 }
+          foreach ($folder in $folders) {
+            try { ./eng/reference-runner/Invoke-PowerPoint.ps1 -ScriptPath eng/interop/open-in-powerpoint.ps1 -ArgumentList $folder, 'legend-order=12;table-layout-and-borders=5' -TimeoutSeconds 1800 }
+            catch { Write-Output "::error::$(Split-Path $folder -Leaf): $($_.Exception.Message -replace '\s+', ' ')"; $failed++ }
+          }
+          exit $failed
+      # T16.03.02, TR-CHM-014: the workbooks of charts in Excel and in the data editor. T33.10.04, TR-VBA-003: PowerPoint compiles and runs edited macros.
+      - name: Open workbooks in Excel and run macros in PowerPoint
+        if: ${{ !cancelled() }}
+        run: |
+          $env:POWERSHARP_POWERPOINT_WRAPPER = "$PWD\eng\reference-runner\Invoke-PowerPoint.ps1"
+          $failed = 0
+          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~WorkbookOpenTests"
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          dotnet test --project tests/PowerSharp.Tests -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~VbaRecompileTests"
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          exit $failed
       # The dashboard does not wait for this job, because the runner can be off; the summary of the run has the result.
       - name: Write the summary
         if: ${{ !cancelled() }}

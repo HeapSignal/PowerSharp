@@ -159,7 +159,7 @@ internal static class DateAxisScaler
             return (Units(slots, labels), TimeUnit.Years);
         }
 
-        if (hasRoom && slots >= parameters.SlotsPerLabelForYears * sideBySide)
+        if (hasRoom && slots > parameters.SlotsPerLabelForYears * sideBySide)
         {
             return (Units(baseUnit == TimeUnit.Days ? (last - first) / DaysPerYear : slots / 12.0, labels), TimeUnit.Years);
         }
@@ -169,7 +169,7 @@ internal static class DateAxisScaler
             return (Units(slots, labels), TimeUnit.Months);
         }
 
-        if (hasRoom && slots >= parameters.DaysPerLabelForMonths * sideBySide)
+        if (hasRoom && slots > parameters.DaysPerLabelForMonths * sideBySide)
         {
             return (Units((last - first) * 12 / DaysPerYear, labels), TimeUnit.Months);
         }

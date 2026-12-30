@@ -37,6 +37,9 @@ internal static class BinaryXmlSignatureReader
     private const string CurrentUser = "Current User";
     private const string PowerPointDocument = "PowerPoint Document";
 
+    /// <summary>What precedes the content type in the <c>URI</c> of a reference to a stream.</summary>
+    internal const string ContentTypeQuery = "?ContentType=";
+
     private static readonly HashSet<string> s_excludedStorages = new(StringComparer.OrdinalIgnoreCase)
     {
         "\u0005Bagaaqy23kudbhchAaq5u2chNd", "\u0006DataSpaces", StorageName, "MsoDataStore",
@@ -240,13 +243,7 @@ internal static class BinaryXmlSignatureReader
             return result;
         }
 
-        string[] segments = (uri.StartsWith('/') ? uri[1..] : uri).Split('/');
-        for (int i = 0; i < segments.Length; i++)
-        {
-            segments[i] = Uri.UnescapeDataString(segments[i]);
-        }
-
-        string path = string.Join('/', segments);
+        string path = ToPath(uri, streams);
         if (!streams.TryGetValue(path, out CfbStreamEntry? stream))
         {
             return result with { Status = ManifestReferenceStatus.Unresolved, ResolveError = PackageReferenceError.PartMissing };
@@ -264,6 +261,14 @@ internal static class BinaryXmlSignatureReader
 
         verified.Add(path);
         return result with { Status = ManifestReferenceStatus.Valid };
+    }
+
+    // PowerPoint writes the names as they are; those that are not in the file like that can be percent-encoded.
+    private static string ToPath(string uri, Dictionary<string, CfbStreamEntry> streams)
+    {
+        int query = uri.LastIndexOf(ContentTypeQuery, StringComparison.Ordinal);
+        string path = (query < 0 ? uri : uri[..query]).TrimStart('/');
+        return streams.ContainsKey(path) ? path : string.Join('/', Array.ConvertAll(path.Split('/'), Uri.UnescapeDataString));
     }
 
     /// <summary>Computes the digest of a stream as a signature holds it.</summary>

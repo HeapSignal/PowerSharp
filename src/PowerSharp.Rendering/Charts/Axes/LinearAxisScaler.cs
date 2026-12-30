@@ -68,9 +68,10 @@ internal static class LinearAxisScaler
     internal static int IntervalBudget(AxisExtent extent, AxisScalingParameters parameters, int integerDigits = 1)
     {
         double intervals = extent.IsHorizontal
-            ? extent.Length / GetSpacing(extent, parameters, integerDigits)
-            : (extent.Length / extent.LabelExtent) - parameters.ReservedLabelHeights;
-        intervals = Math.Floor(intervals + 1e-9);
+            ? Math.Floor((extent.Length / GetSpacing(extent, parameters, integerDigits)) + 1e-9)
+
+            // Lines that fill the axis exactly are one too many: 12 lines of 11.5 pt do not fit into 138 pt.
+            : Math.Ceiling((extent.Length / extent.LabelExtent) - 1e-9) - 1 - parameters.ReservedLabelHeights;
         return intervals >= 1 ? (int)Math.Min(intervals, NiceNumbers.MaxTicks) : 1;
     }
 

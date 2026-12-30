@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Writer;
@@ -31,8 +32,8 @@ namespace PowerSharp.Security.Signatures;
 /// one: it is left out and PS3203 is reported.
 /// </para>
 /// <para>
-/// Open question: [MS-OFFCRYPTO] does not say what the <c>URI</c> of a reference to a stream looks like. It is written as <see cref="BinaryXmlSignatureReader"/> reads it, a slash and the
-/// percent-encoded names. Whether PowerPoint accepts that form was not tested.
+/// [MS-OFFCRYPTO] does not say what the <c>URI</c> of a reference to a stream looks like. It is written as PowerPoint 16.0 build 20729 writes it: a slash, the names with their spaces, and
+/// <c>?ContentType=application/octet-stream</c>. PowerPoint calls the content changed when a space is percent-encoded.
 /// </para>
 /// </remarks>
 internal static class BinaryXmlSigner
@@ -118,7 +119,7 @@ internal static class BinaryXmlSigner
         string[] segments = path.Split('/');
         for (int i = 0; i < segments.Length; i++)
         {
-            string escaped = Uri.EscapeDataString(segments[i]);
+            string escaped = Escape(segments[i]);
             if (!string.Equals(Uri.UnescapeDataString(escaped), segments[i], StringComparison.Ordinal))
             {
                 throw new InvalidOperationException("The file has a stream or storage whose name is not valid Unicode text, so it cannot be signed. Nothing was written.");
@@ -127,7 +128,20 @@ internal static class BinaryXmlSigner
             segments[i] = escaped;
         }
 
-        return "/" + string.Join('/', segments);
+        return "/" + string.Join('/', segments) + BinaryXmlSignatureReader.ContentTypeQuery + "application/octet-stream";
+    }
+
+    // The names of PowerPoint need no escape. A character that would end the name, that XML cannot hold or that a reader could take for an escape gets one.
+    private static string Escape(string name)
+    {
+        var text = new StringBuilder(name.Length);
+        foreach (Rune rune in name.EnumerateRunes())
+        {
+            string character = rune.ToString();
+            _ = text.Append(rune.Value is < ' ' or '%' or '?' or '#' or 0xFFFE or 0xFFFF ? Uri.EscapeDataString(character) : character);
+        }
+
+        return text.ToString();
     }
 
     // [MS-OFFCRYPTO] 2.5.3 asks for a random number that no other stream has. This one comes from the signature, so that the same save gives the same file.

@@ -1324,7 +1324,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.22.03 — Consumer open checks
 
-- Status: review (LibreOffice and PowerPoint for Windows opened 1,068 of 1,068 files on 2026-12-29; two decks lose charts or tables in PowerPoint; the CI job is missing)
+- Status: review (LibreOffice and PowerPoint for Windows opened 1,068 of 1,068 files on 2026-12-29; two decks lose charts or tables in PowerPoint; the nightly steps for both are written and have not run)
 - Estimate: S
 - Depends on: T23.22.02
 - Spec: FR-ODP-433, TR-ODP-003

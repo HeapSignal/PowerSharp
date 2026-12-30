@@ -28,10 +28,13 @@ On 2026-12-29 with **PowerPoint 16.118.1 for macOS 27.3.1**. No macro ran, and n
 
 What the file cannot tell: the minor unit, and whether a value is automatic or fixed. All values in the charts are automatic.
 
-## Known differences
+## Results
 
-390 of the 396 scales agree. Six do not: `column-0`, `column-30`, `column-90`, `percent-252`, `percent-261` and `percent-270`. All six are 160 pt high with text of 10 pt. PowerPoint takes fewer and wider intervals there than PowerSharp, because the axis is within 0.02 pt of the length where the rule changes. PowerPoint counts with a line of 11.500 pt, and the font has 11.499 pt. The test names the six, and fails when the list changes.
+All 396 scales of PowerSharp are those of PowerPoint. The test fails when one of them changes.
 
-On date axes PowerPoint for macOS changes from days to months one day later than build 20625 for Windows was recorded to: at 15 K + 1 days instead of 15 K, for units of K = 2 to 7 days. PowerSharp follows the recorded Windows value; the cases here do not have such a span.
+On 2026-12-29 **PowerPoint 16.0 build 20729 for Windows** opened the same decks, and its object model (`Axis.MinimumScale`, `MaximumScale`, `MajorUnit`, `MajorUnitScale`) gave the same 396 scales. It names the unit of six date axes years where the file has 12 months or a multiple of them. Two more things were measured with it:
+
+- **Height of a line.** The height of a chart was changed until the major unit changed, for 15 sizes of Arial from 8 to 28 pt. The line with which PowerPoint counts is the ascent, the descent and the line gap of the font, each to the nearest 1/200 pt: 11.5 pt for 10 pt, 13.805 pt for 12 pt. This gives all 15 heights to 0.0001 pt. Twelve lines of 11.5 pt do not fit into 138 pt: lines that fill the axis exactly are one too many.
+- **Units of dates.** A date axis with room for K labels changes from days to months at 15 K + 1 days (K = 2 to 7), and from months to years at 181 K + 1 days (K = 2 to 7).
 
 Author: PowerSharp team. License: CC0-1.0.

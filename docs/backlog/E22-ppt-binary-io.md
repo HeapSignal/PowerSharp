@@ -1615,7 +1615,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.03 — Open-without-repair checks
 
-- Status: review (LibreOffice opened 708 of 708 written files, PowerPoint for Windows 719 of 719 on 2026-12-29; the nightly step has not run)
+- Status: review (LibreOffice opened 708 of 708 written files, PowerPoint for Windows 719 of 719 on 2026-12-29; the nightly steps for both are written and have not run)
 - Estimate: M
 - Depends on: T22.26.02
 - Spec: TR-PPT-003, FR-PPT-404

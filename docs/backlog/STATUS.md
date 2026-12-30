@@ -19,8 +19,8 @@
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 156 | 4 | 0 | 282.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 113 | 4 | 0 | 142.5 |
-| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 198 | 4 | 0 | 353.3 |
-| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 162 | 0 | 0 | 233.5 |
+| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 199 | 4 | 0 | 353.3 |
+| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 163 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 181 | 8 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 99 | 2 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 0 | 317.3 |
@@ -35,8 +35,8 @@
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 97 | 2 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 197 | 3 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 79 | 1 | 0 | 106 |
-| [E33](E33-vba.md) | VBA projects | 11 | 35 | 31 | 1 | 0 | 49.8 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 1 | 0 | 106 |
+| [E33](E33-vba.md) | VBA projects | 11 | 35 | 32 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 67 | 4 | 0 | 131.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 99 | 0 | 0 | 179 |
@@ -44,7 +44,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 105 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 214 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4559 | 71 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4563 | 70 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8866.
 

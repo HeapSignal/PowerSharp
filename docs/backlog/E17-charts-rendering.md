@@ -405,7 +405,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.07.01 — Axis-scaling corpus and recording macro
 
-- Status: review (390 of 396 axes agree; the six others and the date axes need PowerPoint for Windows)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHR-020

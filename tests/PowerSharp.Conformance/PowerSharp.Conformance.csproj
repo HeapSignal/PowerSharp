@@ -109,6 +109,7 @@
   <!-- T16.03.04: the pair files of the number formats and their loader and runner, which use no internal of the library. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Tests\Spreadsheet\NumberFormats\FormatPairs.cs" Link="Charts\NumberFormats\FormatPairs.cs" />
+    <Compile Include="..\PowerSharp.Tests\Security\Interop\PowerPointInterop.cs" Link="Charts\Workbook\PowerPointInterop.cs" />
   </ItemGroup>
 
   <!-- T40.14.05: the deck with an item of every category that the sanitizer removes. -->

@@ -71,7 +71,7 @@ public sealed class LogAxisScalerTests
     [DataRow(200.0, 10.0)]
     [DataRow(81.0, 10.0)]
     [DataRow(80.0, 100.0)]
-    [DataRow(46.0, 1000.0)]
+    [DataRow(46.1, 1000.0)]
     [DataRow(30.0, 100_000.0)]
     public void The_major_unit_is_the_power_that_leaves_room_for_the_labels(double length, double major)
     {

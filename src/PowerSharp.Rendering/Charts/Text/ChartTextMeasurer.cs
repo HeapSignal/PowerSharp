@@ -300,6 +300,28 @@ internal sealed class ChartTextMeasurer
         return !text.IsRich && height < MeasureLabel("0", text.Style, alignment: text.Alignment).TextHeight / 2;
     }
 
+    /// <summary>
+    /// Gets the height of a line of digits with which PowerPoint counts the lines that fit beside an axis: the ascent, the descent and the line gap of the font, each to the nearest 1/200 pt. Measured for
+    /// 15 sizes of Arial from 8 to 28 pt (corpus/charts/axis-scaling/README.md).
+    /// </summary>
+    internal double GetGridLineHeight(ChartTextStyle style)
+    {
+        const double StepsPerPoint = 200;
+        if (MeasureLabel("0", style).Layout.Lines is not [var line, ..])
+        {
+            return 0;
+        }
+
+        // The lines of titles have the line gap above their text, those of labels do not.
+        double gap = Measure(new ChartTextInput("0", style) { IsTitle = true }, rotationDegrees: 0).Layout.Lines is [var title, ..] ? title.AscentPt - line.AscentPt : 0;
+        return (Steps(line.AscentPt) + Steps(line.DescentPt) + Steps(gap)) / StepsPerPoint;
+
+        static double Steps(double points)
+        {
+            return Math.Round(points * StepsPerPoint, MidpointRounding.AwayFromZero);
+        }
+    }
+
     /// <summary>Gets the ascent and the descent of the font of a formatting in points, of which PowerPoint makes the distances around the axes.</summary>
     internal (double Ascent, double Descent) GetFont(ChartTextStyle style)
     {

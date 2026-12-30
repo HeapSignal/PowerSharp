@@ -125,7 +125,6 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
             Assert.Inconclusive(entry.Recorded is null
                 ? $"{Name}: no reference. Nobody drew the deck with PowerPoint yet; {Manifest} says how."
                 : $"{Name}: PowerPoint's pictures are in the corpus as feature:{entry.Recorded}-reference, and ours do not agree yet: {entry.Open}");
-            return;
         }
 
         if (PageKind == "slide")

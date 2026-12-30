@@ -40,10 +40,13 @@ public sealed class VbaModelTests
         Assert.AreEqual(VbaModuleKind.Class, module.Kind);
         Assert.AreEqual(
             "Attribute VB_Name = \"Widget\"\r\n"
+            + "Attribute VB_Base = \"0{FCFB3D2A-A0FA-1068-A738-08002B3371B5}\"\r\n"
             + "Attribute VB_GlobalNameSpace = False\r\n"
             + "Attribute VB_Creatable = False\r\n"
             + "Attribute VB_PredeclaredId = False\r\n"
-            + "Attribute VB_Exposed = False\r\n",
+            + "Attribute VB_Exposed = False\r\n"
+            + "Attribute VB_TemplateDerived = False\r\n"
+            + "Attribute VB_Customizable = False\r\n",
             module.SourceCode);
     }
 

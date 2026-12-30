@@ -229,11 +229,11 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.02 — Excel and PowerPoint open checks for written workbooks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.03.01, T16.18.04, S36.05
 - Spec: TR-CHM-014, FR-CHM-284
-- Files: tests/PowerSharp.Conformance/Charts/Workbook/WorkbookOpenTests.cs, tests/PowerSharp.Conformance/Charts/Workbook/Golden/README.md
+- Files: tests/PowerSharp.Conformance/Charts/Workbook/WorkbookOpenTests.cs, tests/PowerSharp.Conformance/Charts/Workbook/Snapshots/README.md, eng/interop/open-workbooks-in-office.ps1
 - Done when: Every workbook written by the creation, scenario and recovery suites validates through the S36.05 harness against the Transitional SpreadsheetML schemas and the [MS-XLSX] extension schemas, matches its golden XML, and on the chapter 36 reference runner opens without repair in Excel and in PowerPoint's chart data editor; failures attach the package.
 - Tests: The nightly job; a workbook with a duplicate `x:sheet@sheetId` proves that repairs are detected.
 

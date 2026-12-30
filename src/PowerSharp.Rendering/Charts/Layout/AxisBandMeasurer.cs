@@ -354,7 +354,7 @@ internal sealed class AxisBandMeasurer
     private AxisInput? GetValueAxis(AxisRole role, ChartRect inner)
     {
         return _input.FindAxis(role) is { } axis
-            ? new AxisInput(axis.Options, GetExtent(axis, inner, GetLineHeight(axis.Text), ValueLength ?? (axis.IsHorizontal ? _outer.Width : _outer.Height)), axis.IsDeleted)
+            ? new AxisInput(axis.Options, GetExtent(axis, inner, _text.GetGridLineHeight(axis.Text), ValueLength ?? (axis.IsHorizontal ? _outer.Width : _outer.Height)), axis.IsDeleted)
             : null;
     }
 

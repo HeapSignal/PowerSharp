@@ -314,7 +314,7 @@ internal static class VbaProjectWriter
             ModuleReadResult? stored = loaded is not null && loaded.Modules.TryGetValue(module, out ModuleReadResult? result) ? result : null;
             string streamName = ChooseStreamName(module.Name, stored, used);
             string partName = VbaProjectStorage.VbaStorageName + "/" + streamName;
-            byte[] source = text.EncodeStrict(module.SourceCode, "source of module '" + MessageText.Sanitize(module.Name) + "'", partName);
+            byte[] source = text.EncodeStrict(module is VbaClassModule ? VbaClassModule.WithBase(module.SourceCode) : module.SourceCode, "source of module '" + MessageText.Sanitize(module.Name) + "'", partName);
             if (source.Length > VbaLimits.MaxModuleSourceBytes)
             {
                 scope.Diagnostics.ThrowLimitExceeded(

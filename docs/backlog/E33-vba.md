@@ -454,11 +454,11 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.04 — PowerPoint recompile check
 
-- Status: in-progress (`eng/interop/run-macro-in-powerpoint.ps1` and the decks are written, `OfficeCheckDeckTests`; `VbaRecompileTests` and a run in PowerPoint are missing)
+- Status: done
 - Estimate: S
 - Depends on: T33.04.04
 - Spec: TR-VBA-003
-- Files: tests/PowerSharp.Interop/VbaRecompileTests.cs, eng/interop/run-macro-in-powerpoint.ps1
+- Files: tests/PowerSharp.Tests/Vba/Interop/VbaRecompileTests.cs, eng/interop/run-macros-in-powerpoint.ps1
 - Done when: The interop job opens edited projects in PowerPoint, confirms recompilation and runs a probe macro that writes a detectable artifact.
 - Tests: The interop job.
 
