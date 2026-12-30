@@ -1,7 +1,9 @@
 # Automated dependency updates (FR-PLT-058, T02.03.07).
-# Every ecosystem is checked weekly (Monday, UTC). Pull requests carry the `dependencies`
-# label and the `deps` commit prefix, and run the full `ci` workflow, including the
-# `dependency-audit` job, before merge.
+# Every ecosystem is checked once a month (UTC), and its small updates come together in one pull request, because each pull request
+# runs all workflows and keeps the runners from everything else (D-204). New major versions are taken by hand: they need changes of ours.
+# Neither rule holds for security updates, which come at once (`update-types` of `allow`, unlike `ignore`, is documented to leave them alone). Pull requests carry the `dependencies` label and the `deps` commit
+# prefix, and run the full `ci` workflow, including the `dependency-audit` job, before merge.
+# A change of this file makes Dependabot check everything at once.
 #
 # The pull requests of the npm job run the `web` workflow too, whose `check` job has the npm policy checks
 # (allow-list, licenses, install scripts, exact versions, advisories).
@@ -12,11 +14,21 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      small-updates:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    allow:
+      - update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     labels:
       - dependencies
     commit-message:
@@ -27,27 +39,21 @@ updates:
   - package-ecosystem: nuget
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: Etc/UTC
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 2
     groups:
-      microsoft-extensions:
+      small-updates:
         patterns:
-          - "Microsoft.Extensions.*"
-      microsoft-codeanalysis:
-        patterns:
-          - "Microsoft.CodeAnalysis*"
-      microsoft-testing:
-        patterns:
-          - "Microsoft.Testing.*"
-      mstest:
-        patterns:
-          - "MSTest*"
-      system:
-        patterns:
-          - "System.*"
+          - "*"
+        update-types:
+          - minor
+          - patch
+    allow:
+      - update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     labels:
       - dependencies
     commit-message:
@@ -59,11 +65,21 @@ updates:
   - package-ecosystem: cargo
     directory: "/native"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      small-updates:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    allow:
+      - update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     labels:
       - dependencies
     commit-message:
@@ -76,24 +92,22 @@ updates:
   - package-ecosystem: npm
     directory: "/apps/web"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     versioning-strategy: increase
     groups:
-      svelte:
+      small-updates:
         patterns:
-          - "svelte"
-          - "svelte-check"
-          - "@sveltejs/*"
-      eslint:
-        patterns:
-          - "eslint"
-          - "eslint-plugin-svelte"
-          - "@eslint/*"
-          - "typescript-eslint"
+          - "*"
+        update-types:
+          - minor
+          - patch
+    allow:
+      - update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     labels:
       - dependencies
     commit-message:
@@ -103,17 +117,22 @@ updates:
   - package-ecosystem: npm
     directory: "/apps/docs"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     versioning-strategy: increase
     groups:
-      angular:
+      small-updates:
         patterns:
-          - "@angular/*"
-          - "typescript"
+          - "*"
+        update-types:
+          - minor
+          - patch
+    allow:
+      - update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     labels:
       - dependencies
     commit-message:

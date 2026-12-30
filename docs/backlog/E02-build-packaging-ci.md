@@ -273,12 +273,12 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.07 — Automated dependency updates
 
-- Status: review (pull requests 1 to 3 of the update service exist, their ci runs failed; a green one is missing)
+- Status: review (the first pull requests failed and were closed on 2026-12-30, D-204; a green one is missing)
 - Estimate: XS
 - Depends on: T02.02.06
 - Spec: FR-PLT-058
 - Files: .github/dependabot.yml
-- Done when: Weekly update jobs exist for `github-actions` (keeping SHA pins with version comments), `nuget` (root, grouped by Microsoft package families) and `cargo` (`/native`); the `npm` job for `/apps/web` is added by T41.09.05 once that folder exists; pull requests are labelled `dependencies` and run the full `ci` workflow including `dependency-audit`.
+- Done when: Monthly update jobs exist (D-204) for `github-actions` (keeping SHA pins with version comments), `nuget` (root) and `cargo` (`/native`); the `npm` job for `/apps/web` is added by T41.09.05 once that folder exists; pull requests are labelled `dependencies` and run the full `ci` workflow including `dependency-audit`.
 - Tests: The first update pull request runs and passes `ci` (link recorded).
 
 ### S02.04 — NativeAOT smoke app

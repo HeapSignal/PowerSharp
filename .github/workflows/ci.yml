@@ -13,7 +13,7 @@
 #   - Read-only repository access at the top of the file; a job that needs more declares it itself.
 #   - Every third-party action is pinned to a full commit SHA, with the release in a comment. To update a pin, look
 #     up the release tag with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (dereference an annotated tag through
-#     git/tags/<sha>) and change SHA and comment together; Dependabot does this weekly (T02.03.07).
+#     git/tags/<sha>) and change SHA and comment together; Dependabot does this monthly (T02.03.07).
 #   - No secrets are used, and the workflow does not use the privileged pull request trigger, so a pull request from
 #     a fork cannot reach a secret (FR-PLT-052).
 #
