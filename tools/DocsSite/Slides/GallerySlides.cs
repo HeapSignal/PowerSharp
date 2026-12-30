@@ -33,7 +33,7 @@ internal static class GallerySlides
         new("Tables that look like boards", "docs/guides/tables.md", "shapes.AddTableFromData(rows, bounds)", "A board of night trains with times, places, tracks and what is late.", Departures),
         new("Equations you can edit", "docs/guides/math.md", "EquationItem.FromLatex(@\"f(x) = \\sum_{n} \\frac{4}{n\\pi} \\sin(nx)\")", "The sum of sines that makes a square wave, over the curves of its first steps.", SquareWave),
         new("Sunbursts and treemaps", "docs/guide/charts/rendering.md", "shapes.AddChart(ChartVariant.Sunburst, bounds, data)", "A sunburst: where the electricity of a city comes from.", Sunburst),
-        new("Shadows, glass and soft light", "docs/guide/formatting.md", "card.Format.Effects = new EffectList { OuterShadow = shadow }", "Glass cards over soft colored light: bikes out this morning, a ring with the share of electric ones, and trips by hour.", Glass),
+        new("Glass and soft light", "docs/guide/formatting.md", "card.Format.Fill = Fill.LinearGradient(angle, seeThroughStops)", "Glass cards over soft colored light: bikes out this morning, a ring with the share of electric ones, and trips by hour.", Glass),
         new("Real 3D", "docs/guide/formatting.md", "block.Format.Shape3D = new Shape3D(height, height, null, PresetMaterial.Matte, null, null, side, null)", "Twenty-five blocks of different height, seen from above: floor space by district.", Blocks),
         new("Type with a gradient", "docs/guides/text.md", "run.Properties.Fill = Fill.LinearGradient(angle, stops)", "A concert poster: the word Loud in a gradient from yellow to pink over rings of light.", Loud),
     ];
@@ -108,9 +108,12 @@ internal static class GallerySlides
 
     private static void Cycle(Slide slide)
     {
-        slide.Background.SetFill(Fill.Solid(ColorSpec.FromHex("FFE12E")));
-        _ = Text(slide, 72, 60, 520, 330, "Ship it,\nthen do it\nagain", 84, "17161C", bold: true, tight: true);
-        _ = Text(slide, 72, 606, 480, 60, "One turn takes a week", 30, "4B4310");
+        slide.Background.SetFill(Fill.LinearGradient(Angle.FromDegrees(45), Stop(0, "D3F5E4"), Stop(100, "A9E5D2")));
+        slide.ThemeOverride = new ThemeOverride();
+        slide.ThemeOverride.InitializeFromInherited(ThemeComponents.Colors);
+        slide.ThemeOverride.Colors!.Accent1 = ColorSpec.FromHex("0C5B50");
+        _ = Text(slide, 72, 60, 520, 330, "Ship it,\nthen do it\nagain", 84, "08372F", bold: true, tight: true);
+        _ = Text(slide, 72, 606, 480, 60, "One turn takes a week", 30, "1F5A4E");
         string[] steps = ["Sketch", "Build", "Test", "Ship", "Learn"];
         _ = slide.Shapes.Shapes.AddSmartArt(Box(560, 40, 680, 640), SmartArtLayout.BasicCycle, new SmartArtCreateOptions { Nodes = [.. steps.Select(static step => new SmartArtNodeSpec(step))] });
     }
@@ -153,8 +156,8 @@ internal static class GallerySlides
 
     private static void SquareWave(Slide slide)
     {
-        slide.Background.SetFill(Fill.LinearGradient(Angle.FromDegrees(45), Stop(0, "1420B8"), Stop(100, "3E55FF")));
-        (int Terms, string Color, double Width, double Alpha)[] curves = [(1, "FFFFFF", 3, 0.30), (2, "FFFFFF", 3, 0.42), (4, "FFFFFF", 3, 0.6), (12, "FFE12E", 6, 1)];
+        slide.Background.SetFill(Fill.LinearGradient(Angle.FromDegrees(45), Stop(0, "180A33"), Stop(100, "4F2086")));
+        (int Terms, string Color, double Width, double Alpha)[] curves = [(1, "FFFFFF", 3, 0.30), (2, "FFFFFF", 3, 0.42), (4, "FFFFFF", 3, 0.6), (12, "FFA37F", 6, 1)];
         foreach ((int terms, string color, double width, double alpha) in curves)
         {
             VectorShape curve = Path(slide, Wave(terms), Fill.None);

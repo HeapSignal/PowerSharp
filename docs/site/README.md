@@ -3,7 +3,7 @@
 `tools/DocsSite` writes the site as static files: the guides, the reference of the public API from the built assemblies and their XML documentation, every diagnostic code, the JSON schemas, `llms.txt`, the changelog and a search. The slides on the first page are made and drawn by PowerSharp while the site is built, by the code that the page shows.
 
 ```bash
-dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site 0.1
+dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site next
 ```
 
 It ends with exit code 1 and names the page when a link, a picture or a place on a page does not exist, or when a page breaks one of the accessibility rules that `AccessibilityChecker` reads from the files. [The record of the audits](../accessibility/site-audit.md) says what a person checks before a release. The search needs a web server; everything else also works from the files.
@@ -18,7 +18,9 @@ It ends with exit code 1 and names the page when a link, a picture or a place on
 
 ## Versions
 
-The site of a version is in the folder `v<major.minor>`, and the newest one is also in `latest`. `versions.json` lists them for the choice in the header. A release keeps its site as `docs-site.zip`; [`_docs.yml`](../../.github/workflows/_docs.yml) puts the sites of all releases together and deploys them to GitHub Pages. The settings that this needs are in [release.md](../dev/release.md#settings-of-the-repository).
+Every push to `main` deploys the site of `main` as the version `next`, and each page of it says so. A release has its own site in the folder `v<major.minor>`, and the newest release is also in `latest`, where the first page leads. Until there is a release the first page leads to `next`. `versions.json` lists the versions for the choice in the header.
+
+A release keeps its site as `docs-site.zip` and then starts the `docs` workflow of `main`. [`_docs.yml`](../../.github/workflows/_docs.yml) puts the sites of all releases beside `next` and deploys them to GitHub Pages. The one setting that this needs is in [release.md](../dev/release.md#settings-of-the-repository).
 
 ## What is not on it
 

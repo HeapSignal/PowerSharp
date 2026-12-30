@@ -96,7 +96,7 @@ public sealed partial class AccessibilityTests
         (string Front, string Back, double Least)[] pairs =
         [
             .. from front in (string[])["ink", "soft", "pen", "keyword", "string", "comment", "number", "bad"] from back in (string[])["paper", "panel"] select (front, back, 4.5),
-            ("on-field", "field", 4.5), ("field-soft", "field", 4.5), ("pen-on-field", "field", 4.5), ("pen", "field", 3),
+            ("on-act", "act", 4.5), ("on-act", "act-hover", 4.5),
         ];
         foreach (Dictionary<string, string> theme in (Dictionary<string, string>[])[light, dark])
         {
@@ -105,8 +105,16 @@ public sealed partial class AccessibilityTests
                 Assert.IsGreaterThanOrEqualTo(least, Contrast(theme[front], theme[back]), $"{front} {theme[front]} on {back} {theme[back]}");
             }
 
-            // The words on the yellow of the marker do not change with the theme.
-            Assert.IsGreaterThanOrEqualTo(4.5, Contrast("#17161c", theme["marker"]));
+            // The lights behind the first page and the tint of the present page, where they are strongest.
+            foreach ((string color, double part) in ((string, double)[])[("warm", 0.30), ("cool", 0.32), ("marker", 0.26)])
+            {
+                string back = Mixed(theme[color], theme["paper"], part);
+                Assert.IsGreaterThanOrEqualTo(4.5, Contrast(theme["ink"], back), $"ink on {color}");
+                Assert.IsGreaterThanOrEqualTo(4.5, Contrast(theme["soft"], back), $"soft on {color}");
+            }
+
+            // The words on the marker do not change with the theme.
+            Assert.IsGreaterThanOrEqualTo(4.5, Contrast("#1c1210", theme["marker"]));
         }
     }
 
@@ -119,6 +127,18 @@ public sealed partial class AccessibilityTests
     private static Dictionary<string, string> Colors(string block)
     {
         return Color().Matches(block).ToDictionary(static match => match.Groups[1].Value, static match => match.Groups[2].Value, StringComparer.Ordinal);
+    }
+
+    private static string Mixed(string color, string with, double part)
+    {
+        (int[] one, int[] other) = (Channels(color), Channels(with));
+        return "#" + string.Concat(one.Zip(other, (a, b) => ((int)Math.Round((a * part) + (b * (1 - part)))).ToString("x2", CultureInfo.InvariantCulture)));
+    }
+
+    private static int[] Channels(string color)
+    {
+        string digits = color.Length == 4 ? string.Concat(color[1..].Select(static c => new string(c, 2))) : color[1..];
+        return [.. digits.Chunk(2).Select(static pair => int.Parse(pair, NumberStyles.HexNumber, CultureInfo.InvariantCulture))];
     }
 
     private static double Contrast(string front, string back)

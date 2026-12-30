@@ -22,50 +22,49 @@ internal static class HeroSlide
             layout => layout.LayoutType == SlideLayoutKind.Blank);
         Slide slide = deck.Slides.Add(blank);
         ShapeList shapes = slide.Shapes.Shapes;
-        slide.Background.SetFill(Fill.LinearGradient(
-            Angle.FromDegrees(45),
-            new GradientStop(Ratio.Zero, ColorSpec.FromHex("1420B8")),
-            new GradientStop(Ratio.One, ColorSpec.FromHex("3E55FF"))));
+        slide.Background.SetFill(Gradient(60, "06222A", "0F545A"));
 
         //@Title
         VectorShape title = shapes.AddTextBox(
-            Inches(0.7, 0.5, 11.9, 1),
+            Inches(0.75, 0.6, 7.4, 1.9),
             "The harbor is busiest before seven");
-        Run words = title.TextBody!.Paragraphs[0].Runs.First();
-        words.Properties.Size = Length.FromPoints(46);
-        words.Properties.Bold = true;
-        words.Properties.Fill = Fill.Solid(ColorSpec.FromHex("FFFFFF"));
+        RunProperties words = title.TextBody!
+            .Paragraphs[0].Runs.First().Properties;
+        words.Size = Length.FromPoints(54);
+        words.Bold = true;
+        words.Fill = Fill.Solid(ColorSpec.FromHex("F4FAF8"));
 
         //@Chart
-        var boats = new NewChartData(
-            ["5:00", "6:00", "7:00", "8:00", "9:00", "10:00"],
-            [new NewChartSeries("Boats", [22, 38, 27, 16, 11, 9])]);
+        double[] boats =
+        [
+            3, 4, 6, 9, 14, 19, 26, 33, 38, 36, 31, 27, 24, 20,
+            17, 15, 13, 12, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5,
+        ];
+        var time = new TimeOnly(4, 0);
+        var data = new NewChartData(
+            [.. boats.Select((_, i) => $"{time.AddMinutes(15 * i):H:mm}")],
+            [new NewChartSeries("Boats", [.. boats])]);
         Chart chart = shapes.AddChart(
             ChartVariant.ClusteredColumn,
-            Inches(0.5, 1.8, 8.4, 5.2), boats).Chart;
-        chart.SetTitle("Boats leaving, by hour");
-        DataSeries columns = chart.Series[0];
-        columns.Format.Fill = Fill.Solid(
-            ColorSpec.FromScheme(ThemeColorName.Accent5));
-        columns.Points[1].GetOrCreateFormat().Format.Fill =
-            Fill.Solid(ColorSpec.FromScheme(ThemeColorName.Accent2));
+            Inches(0.35, 2.5, 12.6, 4.8), data).Chart;
+        chart.Series[0].Format.Fill =
+            Gradient(90, "FFD9A0", "FF8A5C", "7A3F56");
 
         //@Note
-        VectorShape note = shapes.AddGeometry(
-            PresetShape.Rectangle,
-            Inches(9.2, 2.1, 3.4, 1.8), "38 boats leave at 6:00");
-        note.Format.Fill = Fill.Solid(
-            ColorSpec.FromScheme(ThemeColorName.Accent2));
+        VectorShape note = shapes.AddTextBox(
+            Inches(8.3, 0.95, 4.4, 3.2), "38\nboats leave at six");
+        note.TextBody!.Paragraphs[0].Runs.First().Properties.Size =
+            Length.FromPoints(166);
 
-        //@Arrow
-        VectorShape arrow = shapes.AddGeometry(
-            PresetShape.LeftArrow, Inches(9.2, 4.3, 1.5, 0.9));
-        arrow.Format.Fill = Fill.Solid(
-            ColorSpec.FromScheme(ThemeColorName.Accent3));
+        //@Line
+        Connector line = shapes.AddLine(
+            Point(4.42, 2.87), Point(8.3, 2.87));
+        line.Format.Line = LineProperties.Solid(
+            ColorSpec.FromHex("FFD9A0"), Length.FromPoints(2));
         //</hero>
-        (title.Name, note.Name, arrow.Name) = ("Title", "Note", "Arrow");
+        (title.Name, note.Name, line.Name) = ("Title", "Note", "Line");
         shapes.OfType<ChartShape>().Single().Name = "Chart";
-        SlideGallery.Finish(note, arrow, chart);
+        SlideGallery.Finish(title, note, chart);
         return deck;
     }
 
@@ -76,6 +75,19 @@ internal static class HeroSlide
         return new Rect2D(
             Length.FromInches(x), Length.FromInches(y),
             Length.FromInches(width), Length.FromInches(height));
+    }
+
+    private static Point2D Point(double x, double y)
+    {
+        return new(Length.FromInches(x), Length.FromInches(y));
+    }
+
+    private static GradientFill Gradient(double degrees, params string[] colors)
+    {
+        return Fill.LinearGradient(Angle.FromDegrees(degrees),
+            [.. colors.Select((color, i) => new GradientStop(
+                Ratio.FromFraction((double)i / (colors.Length - 1)),
+                ColorSpec.FromHex(color)))]);
     }
     //</box>
 }

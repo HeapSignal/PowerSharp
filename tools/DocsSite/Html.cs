@@ -47,6 +47,7 @@ internal static class Html
             <a class="source" href="{config.Repository}">GitHub</a>
             <button type="button" class="theme" aria-label="Switch between light and dark colors"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z"/></svg></button>
             </header>
+            {(version == "next" ? "<p class=\"unreleased\">This is the next version, as it stands on the main branch. It can change before it is released.</p>" : "")}
             {body}
             <footer class="bottom"><p>{config.Title} is free software under the MIT license. It is a pre-release: its API can still change before 1.0.</p><nav class="versions" aria-label="Versions"></nav><nav aria-label="More"><a href="{config.Repository}">Source</a><a href="{root}llms.txt">llms.txt</a><a href="{root}schemas/index.html">Schemas</a><a href="{config.Repository}/issues">Report a problem</a></nav></footer>
             <dialog class="search" aria-label="Search"><form method="dialog"><input type="search" placeholder="Search guides, types and codes" aria-label="Search guides, types and codes" autocomplete="off" spellcheck="false"><button type="button">Close</button></form><p class="hint" role="status"></p><ul></ul></dialog>

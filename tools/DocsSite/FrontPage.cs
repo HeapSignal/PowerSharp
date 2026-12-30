@@ -37,20 +37,23 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             <section class="hero">
             <div class="say"><h1>Make PowerPoint decks in C#</h1>
             <p>PowerSharp creates, reads, edits and draws presentations on Windows, macOS and Linux. It needs no Office, and it is free under the MIT license.</p>
-            <p class="actions"><a class="button" href="guides/getting-started.html">Get started</a> <a class="plain" href="api/index.html">Look up a type</a></p></div>
+            <p class="actions"><a class="button" href="guides/getting-started.html">Get started</a> <a class="button quiet" href="files/gallery.pptx" download>Download this deck</a></p></div>
+            <figure class="show"><a href="files/gallery.html"><img src="slides/{MarkdownHtml.Slug(GallerySlides.All[0].Name)}.svg" width="1280" height="720" alt="{MarkdownHtml.Escape(GallerySlides.All[0].Picture)}"></a><figcaption>Nine slides made in C#, playing in PowerSharp’s own web player. PowerPoint plays the same file.</figcaption></figure>
+            </section>
+            <section class="making"><h2>A slide is a few lines of code</h2>
+            <p>Point at a part of the slide to find the lines that make it.</p>
             <div class="editor">
-            <figure class="canvas"><div class="slide"><img src="slides/harbor.svg" width="1280" height="720" alt="A slide with the title The harbor is busiest before seven, a column chart of boats by hour, a note and an arrow, on blue.">{shapes}</div><figcaption>Drawn by PowerSharp when this page was built. Choose a shape to find its code.</figcaption></figure>
+            <figure class="canvas"><div class="slide"><img src="slides/harbor.svg" width="1280" height="720" alt="A slide with the title The harbor is busiest before seven, over a skyline of slim glowing columns, one for each quarter of an hour. A line leads from the highest to the number 38.">{shapes}</div></figure>
             <div class="script" tabindex="0" role="group" aria-label="The code that makes the slide">{Code()}</div>
             </div>
             </section>
-            <section class="formats"><h2>One deck, every format</h2>
-            <p>The slide above, saved by the same library. Open the files and see for yourself.</p>
-            {files}
-            </section>
             <section class="sorter"><h2>What fits on a slide</h2>
-            <p>Nine slides, written in C# and drawn by PowerSharp. There is no picture on any of them: the mountains are shapes, the glow is an effect, the chart keeps its workbook. Take them apart in PowerPoint.</p>
+            <p>There is no picture on any of these. The mountains are shapes, the glow is an effect, the chart keeps its workbook. Take them apart in PowerPoint.</p>
             <ol>{Sheet()}</ol>
-            <p class="actions"><a class="button" href="files/gallery.pptx" download>Download the nine slides</a> <span>PPTX, set in the free font Archivo</span></p>
+            </section>
+            <section class="formats"><h2>One deck, every format</h2>
+            <p>The harbor slide, saved by the same library. Open the files and see for yourself.</p>
+            {files}
             </section>
             {agent}
             <section class="doors"><h2>Pick up where your work is</h2>
@@ -99,7 +102,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
         foreach (Shape shape in deck.Slides[0].Shapes.Shapes)
         {
             Rect2D box = shape.GetSlideBounds();
-            _ = html.Append(CultureInfo.InvariantCulture, $"<button type=\"button\" class=\"pick\" data-shape=\"{shape.Name}\" aria-pressed=\"{(shape.Name == "Chart" ? "true" : "false")}\" aria-label=\"Show the code of: {shape.Name}\" style=\"left:{box.X.Emu / width * 100:0.##}%;top:{box.Y.Emu / height * 100:0.##}%;width:{box.Width.Emu / width * 100:0.##}%;height:{box.Height.Emu / height * 100:0.##}%\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>");
+            _ = html.Append(CultureInfo.InvariantCulture, $"<button type=\"button\" class=\"pick\" data-shape=\"{shape.Name}\" aria-pressed=\"false\" aria-label=\"Show the code of: {shape.Name}\" style=\"left:{box.X.Emu / width * 100:0.##}%;top:{box.Y.Emu / height * 100:0.##}%;width:{box.Width.Emu / width * 100:0.##}%;height:{box.Height.Emu / height * 100:0.##}%\"></button>");
         }
 
         return html.ToString();
@@ -143,7 +146,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
 
     private string Sheet()
     {
-        var html = new StringBuilder();
+        var items = new List<string>();
         using Presentation deck = SlideGallery.NewDeck();
         for (int i = 0; i < GallerySlides.All.Count; i++)
         {
@@ -152,11 +155,19 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             item.Build(slide);
             string name = MarkdownHtml.Slug(item.Name);
             Draw(slide, name);
-            _ = html.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"{MarkdownHtml.Escape(item.Picture)}\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>");
+            items.Add(string.Create(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"{MarkdownHtml.Escape(item.Picture)}\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>"));
         }
 
+        GalleryMotion.AddTo(deck);
         deck.Save(Path.Combine(output, "files", "gallery.pptx"));
-        return html.ToString();
+        using FileStream show = File.Create(Path.Combine(output, "files", "gallery.html"));
+        _ = deck.SaveAsHtml5(show, new Html5ExportOptions
+        {
+            Rendering = new RenderOptions { Fonts = _fonts },
+            Player = new Html5PlayerOptions { AutoPlay = true, Loop = true },
+        });
+        // The show at the top of the page begins with the first slide, so the sheet ends with it.
+        return string.Concat([.. items.Skip(1), items[0]]);
     }
 
     private string Agent(Presentation deck)
@@ -175,8 +186,8 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
                 { "op": "setText", "target": "{{Target("Title")}}",
                   "text": "By eight, the piers are quiet",
                   "expectText": "The harbor is busiest before seven" },
-                { "op": "setFill", "targets": ["{{Target("Note")}}"],
-                  "fill": "accent5" }
+                { "op": "setBackground", "target": "slide:{{slide.Id}}",
+                  "fill": "#3A1A3D" }
               ]
             }
             """;
@@ -190,10 +201,10 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
         return $"""
             <section class="agents"><div class="say"><h2>A model edits the deck, the library checks the edit</h2>
             <p>An agent reads a deck as compact JSON, sends a batch of operations, and gets a picture back to look at. A batch is applied completely or not at all, and it is refused when the deck has changed since the agent read it.</p>
-            <p>The slide on the right is the slide from the top of this page after this request.</p>
+            <p>The slide beside this text is the harbor slide after this request.</p>
             <p><a href="{guide("docs/guides/agents.md")}">Let an agent edit a deck</a></p></div>
             {MarkdownHtml.CodeBlock(request, "json")}
-            <figure class="canvas"><img src="slides/harbor-changed.svg" width="1280" height="720" alt="The same slide with a new title and a new color behind the note." loading="lazy"></figure>
+            <figure class="canvas"><img src="slides/harbor-changed.svg" width="1280" height="720" alt="The same slide with a new title, on dark plum." loading="lazy"></figure>
             </section>
             """;
     }

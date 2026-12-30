@@ -48,23 +48,40 @@ internal static class SlideGallery
         return deck;
     }
 
-    /// <summary>What the page leaves out of the code: the text of the note, no outlines, and a quiet chart with white text.</summary>
-    public static void Finish(VectorShape note, VectorShape arrow, Chart chart)
+    /// <summary>What the page leaves out of the code: the spacing and colors of the text, and a chart that has nothing but its columns and a time for each hour.</summary>
+    public static void Finish(VectorShape title, VectorShape note, Chart chart)
     {
-        RunProperties text = note.TextBody!.Paragraphs[0].Runs.First().Properties;
-        text.Size = Length.FromPoints(28);
-        text.Bold = true;
-        text.Fill = Fill.Solid(ColorSpec.FromScheme(ThemeColorName.Dark1));
-        LineProperties none = new() { Fill = Fill.None };
-        note.Format.Line = arrow.Format.Line = none;
-        SolidFill white = Fill.Solid(ColorSpec.FromHex("FFFFFF"));
-        chart.TextFormat.DefaultRun.Size = Length.FromPoints(18);
-        chart.TextFormat.DefaultRun.Fill = white;
-        ((BarChartGroup)chart.PlotArea.Groups[0]).GapWidth = 45;
+        var tight = TextSpacing.FromPercent(Ratio.FromPercent(84));
+        title.TextBody!.Paragraphs[0].Properties.LineSpacing = tight;
+        foreach (Paragraph paragraph in note.TextBody!.Paragraphs)
+        {
+            paragraph.Properties.LineSpacing = tight;
+            foreach (Run run in paragraph.Runs)
+            {
+                run.Properties.Bold = true;
+                run.Properties.Fill = Fill.Solid(ColorSpec.FromHex("FFD9A0"));
+            }
+        }
+
+        note.TextBody.Paragraphs[1].Runs.First().Properties.Size = Length.FromPoints(30);
+        chart.RemoveTitle();
+        chart.HideLegend();
+        chart.TextFormat.DefaultRun.Size = Length.FromPoints(17);
+        chart.TextFormat.DefaultRun.Fill = Fill.Solid(ColorSpec.FromHex("9CC4C1"));
+        ((BarChartGroup)chart.PlotArea.Groups[0]).GapWidth = 60;
         foreach (ChartAxis axis in chart.PlotArea.Axes)
         {
-            axis.Format.Line = none;
-            axis.MajorGridlines?.Format.Line = LineProperties.Solid(ColorSpec.FromHex("FFFFFF").WithAlpha(Ratio.FromPercent(18)), Length.FromPoints(1));
+            axis.Format.Line = new LineProperties { Fill = Fill.None };
+            axis.MajorTickMark = TickMark.None;
+            axis.SetGridlines(major: false, minor: false);
+            if (axis.Kind == AxisKind.Value)
+            {
+                axis.TickLabelPosition = TickLabelPosition.None;
+            }
+            else
+            {
+                axis.TickLabelSkip = 4;
+            }
         }
     }
 

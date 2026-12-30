@@ -10,6 +10,8 @@ on:
     types: [opened, synchronize, reopened]
   push:
     branches: [main]
+  # Started by a release, whose site is deployed from here.
+  workflow_dispatch:
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -68,13 +70,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # T35.16.04, NFR-NFR-263: a link, picture or place of the documentation site that leads nowhere fails it. The site is an artifact of the run.
+  # T35.16.04, NFR-NFR-263: a link, picture or place of the documentation site that leads nowhere fails it. The site is an artifact of the run, and that of the main branch goes to GitHub Pages as the version `next`.
   site:
     uses: ./.github/workflows/_docs.yml
+    with:
+      publish: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     permissions:
-      # The jobs that publish do not run here; a called workflow still has to be given what they name.
+      # The job that changes a release does not run here; a called workflow still has to be given what it names.
       contents: write
       # See above.
+      actions: write
+      # Deploys the site of the main branch to GitHub Pages.
       pages: write
-      # See above.
+      # Proves to GitHub Pages which workflow deploys.
       id-token: write

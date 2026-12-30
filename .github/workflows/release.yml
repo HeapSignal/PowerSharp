@@ -587,24 +587,27 @@ jobs:
       # Of the jobs that publish, which do not run here.
       contents: write
       # See above.
+      actions: write
+      # See above.
       pages: write
       # See above.
       id-token: write
 
   publish-docs:
     needs: [plan, version, docs, github-release]
-    if: ${{ needs.plan.outputs.publish == 'true' && vars.DOCS_PAGES == 'true' }}
+    if: ${{ needs.plan.outputs.publish == 'true' }}
     uses: ./.github/workflows/_docs.yml
     with:
       version: ${{ needs.version.outputs.version }}
       tag: ${{ needs.plan.outputs.tag }}
-      publish: true
     permissions:
       # Adds the site to the release.
       contents: write
-      # Deploys to GitHub Pages.
+      # Starts the workflow that deploys the sites.
+      actions: write
+      # Of the jobs that deploy, which do not run here.
       pages: write
-      # Proves to GitHub Pages which workflow deploys.
+      # See above.
       id-token: write
 
   verify:

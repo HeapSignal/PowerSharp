@@ -55,22 +55,14 @@ if (entries.size) {
   mark();
 }
 
-// The slide of the first page: a shape and its code are selected together, and the guides run from its corner.
-const slide = document.querySelector(".hero .slide");
+// The slide of the first page: a shape and its code are selected together.
+const slide = document.querySelector(".making .slide");
 if (slide) {
-  const across = slide.appendChild(document.createElement("span"));
-  const down = slide.appendChild(document.createElement("span"));
-  across.className = "guide across";
-  down.className = "guide down";
   const script = document.querySelector(".script");
   const select = (name, show) => {
     for (const pick of all(".pick")) {
       const on = pick.dataset.shape === name;
       pick.setAttribute("aria-pressed", String(on));
-      if (on) {
-        across.style.top = pick.style.top;
-        down.style.left = pick.style.left;
-      }
     }
     for (const part of all("pre[data-shape]", script)) {
       const on = part.dataset.shape === name;
@@ -84,16 +76,20 @@ if (slide) {
   for (const part of all("pre[data-shape]", script)) {
     for (const event of ["pointerenter", "click"]) part.addEventListener(event, () => select(part.dataset.shape, false));
   }
-  select("Chart", false);
+  slide.addEventListener("pointerleave", () => select("", false));
 }
 
 // Versions
 fetch(root + "../versions.json").then(r => r.ok ? r.json() : []).then(versions => {
   if (versions.length < 2) return;
   const label = document.querySelector(".top .version");
+  const released = document.createElement("a");
+  released.href = root + "../latest/index.html";
+  released.textContent = "Go to the latest release";
+  document.querySelector("p.unreleased")?.append(" ", released);
   const links = () => versions.map(version => {
     const link = document.createElement("a");
-    link.href = `${root}../v${version}/index.html`;
+    link.href = `${root}../${version === "next" ? version : "v" + version}/index.html`;
     link.textContent = version;
     if (version === label.textContent) link.setAttribute("aria-current", "true");
     return link;
@@ -193,3 +189,13 @@ dialog.addEventListener("keydown", event => {
   const next = links.indexOf(document.activeElement) + (event.key === "ArrowDown" ? 1 : -1);
   (links[next] ?? (next < 0 ? input : links.at(-1)))?.focus();
 });
+
+// The show of the first page plays in the page. It has a button to pause, and stands still for those who want less motion. Without this script the picture leads to it.
+const poster = document.querySelector(".show a");
+if (poster) {
+  const show = document.createElement("iframe");
+  show.src = poster.href;
+  show.title = "Nine slides as a show";
+  show.addEventListener("load", () => poster.parentElement.classList.add("plays"));
+  poster.after(show);
+}

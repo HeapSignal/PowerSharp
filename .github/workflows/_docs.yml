@@ -1,6 +1,7 @@
 # The documentation site (T02.08.07, T35.16.04, FR-PLT-074, NFR-NFR-263), called by `docs` for every change and by `release` for a tag.
 # It writes the site with tools/DocsSite, which fails when a link leads nowhere, lists the paths that must exist, and keeps the site as an artifact.
-# With `publish` it also adds the site to the GitHub release of the tag and deploys it with the sites of the earlier releases to GitHub Pages.
+# The site of the main branch is the version `next`. With `publish` it is deployed to GitHub Pages together with the sites of all releases.
+# With a `tag` nothing is deployed here: the site is added to the GitHub release, and the `docs` workflow of the main branch is started, which deploys it.
 #
 # Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`).
 name: docs-site
@@ -9,15 +10,15 @@ on:
   workflow_call:
     inputs:
       version:
-        description: The package version, such as 1.2.3. The folder of the site is v<major.minor>
+        description: The package version, such as 1.2.3, for the folder v<major.minor>, or next for the main branch
         type: string
-        default: 0.1.0
+        default: next
       tag:
-        description: The release tag. Needed to publish
+        description: The release tag, to add the site to its release
         type: string
         default: ""
       publish:
-        description: Add the site to the release and deploy it to GitHub Pages
+        description: Deploy the site of the main branch and those of the releases to GitHub Pages
         type: boolean
         default: false
 
@@ -68,33 +69,75 @@ jobs:
           retention-days: 14
 
   # The release keeps the site of its version, so the sites of all versions can be put together again without a branch for them.
-  collect:
-    name: sites of all versions
+  attach:
+    name: site of the release
     needs: build
-    if: ${{ inputs.publish }}
+    if: ${{ inputs.tag != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release
     permissions:
       # Adds docs-site.zip to the release.
       contents: write
+      # Starts the workflow that deploys the sites.
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Download the site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-site
           path: artifacts/docs-site
-      - name: Add it to the release and fetch the earlier ones
-        run: bash eng/release/docs-sites.sh "$TAG" artifacts/docs-site
+      - name: Add it to the release
+        run: |
+          (cd artifacts/docs-site && zip -qr ../docs-site.zip v*/)
+          gh release upload "$TAG" artifacts/docs-site.zip --clobber
+      - name: Deploy it with the others
+        run: gh workflow run docs.yml --ref main
+
+  # Skipped as long as GitHub Pages does not take its site from a workflow.
+  collect:
+    name: sites of all versions
+    needs: build
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Reads whether GitHub Pages takes its site from a workflow.
+      pages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
+    steps:
+      - name: Look whether GitHub Pages is switched on
+        id: pages
+        run: |
+          type="$(gh api "repos/$GH_REPO/pages" --jq .build_type 2> /dev/null || true)"
+          if [[ "$type" == workflow ]]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::The site is not deployed: choose GitHub Actions as the source in Settings, Pages."
+      - name: Check out the repository
+        if: ${{ steps.pages.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the site
+        if: ${{ steps.pages.outputs.ready == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+          path: artifacts/docs-site
+      - name: Fetch the sites of the releases
+        if: ${{ steps.pages.outputs.ready == 'true' }}
+        run: bash eng/release/docs-sites.sh artifacts/docs-site
       - name: Upload the pages
+        if: ${{ steps.pages.outputs.ready == 'true' }}
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: artifacts/docs-site
@@ -102,6 +145,7 @@ jobs:
   deploy:
     name: deploy
     needs: collect
+    if: ${{ needs.collect.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
