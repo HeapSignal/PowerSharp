@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
-using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Formats.Pptx.Charts;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
 
