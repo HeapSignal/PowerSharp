@@ -2,7 +2,7 @@
 
 using System;
 using PowerSharp.Imaging.Processing;
-using PowerSharp.Primitives.Colors.Spaces;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Effects;
 
@@ -11,11 +11,12 @@ namespace PowerSharp.Imaging.Effects;
 /// </summary>
 /// <remarks>
 /// <para>
-/// No standard says what the numbers of the file do to a pixel. The algorithms are the PowerSharp team's own; <c>docs/research/picture-corrections.md</c> gives the formulas, their sources and what a
-/// comparison with PowerPoint has to settle. Every method leaves its argument alone and returns a new <see cref="PixelFormat.Rgba32"/> image with the size, resolution, profile and
-/// metadata of the source, which the caller disposes. The pixels are taken as sRGB, and the alpha never changes. A value that means no change gives the pixels of the source.
+/// No standard says what the numbers of the file do to a pixel. The formulas are the PowerSharp team's own, fitted to pictures that PowerPoint 16.0 build 20729 for Windows corrected;
+/// <c>docs/research/picture-corrections.md</c> has the measurements and how far the formulas are from them. Every method leaves its argument alone and returns a new
+/// <see cref="PixelFormat.Rgba32"/> image with the size, resolution, profile and metadata of the source, which the caller disposes. The pixels are taken as sRGB, and the alpha never changes. A value
+/// that means no change gives the pixels of the source.
 /// </para>
-/// <para>The arithmetic is scalar and uses only the basic operations of IEEE 754, so that the result has the same bytes on every machine (FR-FMT-172).</para>
+/// <para>The arithmetic is scalar and uses only the basic operations of IEEE 754 and <see cref="DeterministicMath"/>, so that the result has the same bytes on every machine (FR-FMT-172).</para>
 /// </remarks>
 public static class PictureCorrections
 {
@@ -28,24 +29,22 @@ public static class PictureCorrections
     /// <summary>The highest color temperature of the file format.</summary>
     public const int MaxTemperature = 11500;
 
-    // Of 65,536 shares of linear light the sRGB byte; the darkest step is a twentieth of a byte.
-    private static readonly Lazy<byte[]> s_encoded = new(static () =>
-    {
-        byte[] table = new byte[65536];
-        for (int i = 0; i < table.Length; i++)
-        {
-            table[i] = ToByte(SrgbTransfer.Encode(i / 65535.0) * 255);
-        }
+    // The curve of the brightness. It is a line through black up to the knee, and nearly a line from there to the end; Knee is where the knee of a very small change is. Fitted to the changes of -1, -0.5
+    // and 0.5; those of -0.2 and 0.2 and the color temperatures follow from them.
+    private const double Knee = 0.372;
+    private const double KneeRise = 0.578;
+    private const double BrightSlope = 0.5848;
+    private const double BrightBend = 0.0723;
+    private const double DarkSlope = 0.6735;
+    private const double DarkBend = 0.0554;
+    private const double DarkestSlope = 0.0317;
 
-        return table;
-    });
+    // A change of the lightness in a neighborhood that is smaller than this (5 percent of the range) is sharpened less, in proportion.
+    private const double SharpenThreshold = 12.75;
 
-    // IEC 61966-2-1: linear sRGB to CIE XYZ, for the white D65.
-    private static readonly double[] s_toXyz = [0.4124, 0.3576, 0.1805, 0.2126, 0.7152, 0.0722, 0.0193, 0.1192, 0.9505];
-
-    /// <summary>Changes the brightness and the contrast.</summary>
+    /// <summary>Changes the brightness and the contrast. The brightness comes first, which is an assumption where both change.</summary>
     /// <param name="source">The picture.</param>
-    /// <param name="brightness">The change of the brightness, from -1 (black) to 1 (white).</param>
+    /// <param name="brightness">The change of the brightness, from -1 (nearly black) to 1 (white).</param>
     /// <param name="contrast">The change of the contrast, from -1 (a flat gray) to 1 (only the darkest and the lightest values).</param>
     /// <returns>The corrected picture.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
@@ -54,14 +53,10 @@ public static class PictureCorrections
     {
         Require(brightness, -1, 1, nameof(brightness));
         Require(contrast, -1, 1, nameof(contrast));
-
-        // The formula of a:lum, which was measured in PowerPoint (spec 10 section 6.11), without its rounding to single precision.
-        double factor = contrast >= 0 ? 1 / Math.Max(1 - contrast, 0.001) : 1 + contrast;
-        double half = 127.5 * brightness;
         byte[] table = new byte[256];
         for (int i = 0; i < table.Length; i++)
         {
-            table[i] = brightness == 0 && contrast == 0 ? (byte)i : (byte)Math.Clamp(Math.Floor(((i + half - 127.5) * factor) + 127.5 + half), 0, 255);
+            table[i] = ToByte(255 * Contrast(Brighten(i / 255.0, brightness), contrast));
         }
 
         return Map(source, (ref byte r, ref byte g, ref byte b) =>
@@ -72,7 +67,7 @@ public static class PictureCorrections
         });
     }
 
-    /// <summary>Changes the saturation: every channel moves away from the gray of the pixel, or towards it.</summary>
+    /// <summary>Changes the saturation of the HSL model; hue and lightness stay. Below 1 the saturation is multiplied, above 1 it is raised to the power of one over the value.</summary>
     /// <param name="source">The picture.</param>
     /// <param name="saturation">The saturation: 0 gives grays, 1 changes nothing, and 4 is the most.</param>
     /// <returns>The corrected picture.</returns>
@@ -81,13 +76,34 @@ public static class PictureCorrections
     public static RasterImage AdjustSaturation(RasterImage source, double saturation)
     {
         Require(saturation, 0, 4, nameof(saturation));
+
+        // The factors of the pairs of greatest and least channel that occur; no factor is 0.
+        double[] factors = saturation > 1 ? new double[65536] : [];
         return Map(source, (ref byte r, ref byte g, ref byte b) =>
         {
-            // The gray of PowerPoint (spec 10 section 6.11, P1).
-            double gray = ((2125 * r) + (7154 * g) + (721 * b)) / 10000.0;
-            r = ToByte(gray + ((r - gray) * saturation));
-            g = ToByte(gray + ((g - gray) * saturation));
-            b = ToByte(gray + ((b - gray) * saturation));
+            int most = Math.Max(r, Math.Max(g, b));
+            int least = Math.Min(r, Math.Min(g, b));
+            if (most == least)
+            {
+                return;
+            }
+
+            double factor = saturation;
+            if (saturation > 1)
+            {
+                ref double known = ref factors[(most << 8) | least];
+                if (known == 0)
+                {
+                    known = DeterministicMath.Pow((most - least) / (double)(255 - Math.Abs(most + least - 255)), (1 / saturation) - 1);
+                }
+
+                factor = known;
+            }
+
+            double lightness = (most + least) / 2.0;
+            r = ToByte(lightness + ((r - lightness) * factor));
+            g = ToByte(lightness + ((g - lightness) * factor));
+            b = ToByte(lightness + ((b - lightness) * factor));
         });
     }
 
@@ -104,36 +120,39 @@ public static class PictureCorrections
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(kelvin, MinTemperature);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(kelvin, MaxTemperature);
-        if (kelvin == NeutralTemperature)
-        {
-            return Map(source, static (ref byte _, ref byte _, ref byte _) => { });
-        }
 
-        double[] matrix = GetAdaptation(kelvin);
-        byte[] encoded = s_encoded.Value;
-        double[] linear = new double[256];
-        for (int i = 0; i < linear.Length; i++)
-        {
-            linear[i] = SrgbTransfer.Decode(i / 255.0);
-        }
-
+        // Each channel is brightened or darkened alone, by the share that the light of the temperature has in it. The exponents are measured.
+        (double red, double green, double blue) = GetWhite(kelvin);
+        (double neutralRed, double neutralGreen, double neutralBlue) = GetWhite(NeutralTemperature);
+        byte[] reds = GetTable(neutralRed / red, 0.68);
+        byte[] greens = GetTable(neutralGreen / green, 0.7);
+        byte[] blues = GetTable(neutralBlue / blue, 0.6);
         return Map(source, (ref byte r, ref byte g, ref byte b) =>
         {
-            (double x, double y, double z) = (linear[r], linear[g], linear[b]);
-            r = Encode((matrix[0] * x) + (matrix[1] * y) + (matrix[2] * z));
-            g = Encode((matrix[3] * x) + (matrix[4] * y) + (matrix[5] * z));
-            b = Encode((matrix[6] * x) + (matrix[7] * y) + (matrix[8] * z));
+            r = reds[r];
+            g = greens[g];
+            b = blues[b];
         });
 
-        byte Encode(double value)
+        static byte[] GetTable(double gain, double exponent)
         {
-            return encoded[(int)Math.Floor((Math.Clamp(value, 0, 1) * 65535) + 0.5)];
+            double brightness = FindBrightness(DeterministicMath.Pow(gain, exponent));
+            byte[] table = new byte[256];
+            for (int i = 0; i < table.Length; i++)
+            {
+                table[i] = ToByte(255 * Brighten(i / 255.0, brightness));
+            }
+
+            return table;
         }
     }
 
-    /// <summary>Sharpens or softens the picture with a blur over 5 by 5 pixels: a positive amount adds the difference to it, a negative one takes it away.</summary>
+    /// <summary>
+    /// Sharpens or softens the picture. A negative amount gives the picture under a Gaussian blur. A positive one adds up to three times the difference of the luma to the blurred luma to all channels, so
+    /// that the hues stay. The blur grows with the amount and does not depend on the size of the picture.
+    /// </summary>
     /// <param name="source">The picture.</param>
-    /// <param name="amount">The amount, from -1 (the blurred picture) to 1.</param>
+    /// <param name="amount">The amount, from -1 (the softest) to 1.</param>
     /// <returns>The corrected picture.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is not from -1 to 1.</exception>
@@ -148,7 +167,7 @@ public static class PictureCorrections
 
         try
         {
-            Filter(result, amount > 0 ? 2 * amount : amount);
+            Filter(result, amount);
             return result;
         }
         catch
@@ -176,74 +195,215 @@ public static class PictureCorrections
         return result;
     }
 
-    // Adds a multiple of the difference to the blur, in place. The blur is that of the premultiplied colors, so that the color of transparent pixels has no part in it. The weights are 1 4 6 4 1 in both
-    // directions; beyond the edges the pixels of the edge go on.
-    private static void Filter(RasterImage image, double strength)
+    // The brightness curve for a value from 0 to 1.
+    private static double Brighten(double value, double brightness)
     {
-        int width = image.Width;
-        int height = image.Height;
-
-        // The rows of the source that the present one needs, already blurred along the row: sums with weights that add up to 16.
-        int[][] blurred = new int[5][];
-        for (int i = 0; i < blurred.Length; i++)
+        if (brightness == 0)
         {
-            blurred[i] = new int[4 * width];
+            return value;
         }
 
-        for (int i = -2; i < 2; i++)
+        double kneeX;
+        double slope;
+        double endX = 1;
+        double endY = 1;
+        double bend;
+        if (brightness > 0)
         {
-            BlurRow(image.GetRowSpan(Math.Clamp(i, 0, height - 1)), blurred[i + 2], width);
-        }
-
-        for (int y = 0; y < height; y++)
-        {
-            // The row two below was not changed yet; at the bottom it is the last one, whose sums are kept.
-            if (y + 2 < height)
+            // All that is above 1 - brightness becomes white.
+            endX = 1 - brightness;
+            if (value >= endX)
             {
-                BlurRow(image.GetRowSpan(y + 2), blurred[4], width);
+                return 1;
+            }
+
+            kneeX = Knee * endX;
+            slope = 1 / (endX * (1 - (BrightSlope * brightness)));
+            bend = BrightBend * brightness;
+        }
+        else
+        {
+            // White becomes 1 - dark, but the darkest picture is not quite black.
+            double dark = -brightness;
+            kneeX = Knee + ((1 - Knee) * dark * (KneeRise + ((1 - KneeRise) * dark)));
+            slope = GetDarkSlope(dark);
+            endY = Math.Max(1 - dark, slope);
+            bend = -DarkBend * dark * (1 - dark);
+        }
+
+        if (value <= kneeX)
+        {
+            return slope * value;
+        }
+
+        double kneeY = slope * kneeX;
+        double part = (value - kneeX) / (endX - kneeX);
+        return kneeY + ((endY - kneeY) * part) + (bend * part * (1 - part));
+    }
+
+    private static double GetDarkSlope(double dark)
+    {
+        return DarkestSlope + ((1 - DarkestSlope) * (1 - dark) / (1 + (DarkSlope * dark)));
+    }
+
+    // The brightness whose curve has a slope at black: the inverse of the two formulas for the slope.
+    private static double FindBrightness(double slope)
+    {
+        if (slope > 1)
+        {
+            double sum = 1 + BrightSlope;
+            return (sum - Math.Sqrt((sum * sum) - (4 * BrightSlope * (1 - (1 / slope))))) / (2 * BrightSlope);
+        }
+
+        double share = Math.Max(slope - DarkestSlope, 0) / (1 - DarkestSlope);
+        return -(1 - share) / (1 + (DarkSlope * share));
+    }
+
+    // The contrast curve for a value from 0 to 1. Less contrast is the inverse of more.
+    private static double Contrast(double value, double contrast)
+    {
+        switch (contrast)
+        {
+            case 0:
+                return value;
+            case 1:
+                return value < 0.5 ? 0 : 1;
+            case -1:
+                return value < 0.5 ? 127 / 255.0 : 128 / 255.0;
+            case > 0:
+                return AddContrast(value, contrast);
+        }
+
+        double low = 0;
+        double high = 1;
+        for (int i = 0; i < 50; i++)
+        {
+            double middle = (low + high) / 2;
+            if (AddContrast(middle, -contrast) < value)
+            {
+                low = middle;
             }
             else
             {
-                blurred[3].CopyTo(blurred[4], 0);
+                high = middle;
+            }
+        }
+
+        return high;
+    }
+
+    // A logistic curve through black, the middle and white, mixed with the value itself for a contrast below 0.5. How steep it is between 0.5 and 1 is an assumption.
+    private static double AddContrast(double value, double contrast)
+    {
+        double steepness = contrast <= 0.5 ? 6.2 + (4.4 * contrast) : 4.2 / (1 - contrast);
+        double least = Logistic(-steepness / 2);
+        double curve = (Logistic(steepness * (value - 0.5)) - least) / (1 - (2 * least));
+        return value + (Math.Min(2 * contrast, 1) * (curve - value));
+    }
+
+    private static double Logistic(double value)
+    {
+        return 1 / (1 + DeterministicMath.Exp(-value));
+    }
+
+    // Softens or sharpens in place. The blur is that of the premultiplied colors, so that the color of transparent pixels has no part in it; beyond the edges the pixels of the edge go on.
+    private static void Filter(RasterImage image, double amount)
+    {
+        int width = image.Width;
+        int height = image.Height;
+        double[] weights = GetWeights(Math.Abs(amount));
+        int radius = weights.Length - 1;
+
+        // The rows of the source that the present one needs, already blurred along the row; row y is at y modulo their number.
+        double[][] blurred = new double[(2 * radius) + 1][];
+        for (int i = 0; i < blurred.Length; i++)
+        {
+            blurred[i] = new double[4 * width];
+        }
+
+        int next = 0;
+        Span<double> sums = stackalloc double[4];
+        for (int y = 0; y < height; y++)
+        {
+            for (; next <= Math.Min(y + radius, height - 1); next++)
+            {
+                BlurRow(image.GetRowSpan(next), blurred[next % blurred.Length], width, weights);
             }
 
             Span<byte> row = image.GetRowSpan(y);
             for (int i = 0; i < 4 * width; i += 4)
             {
-                int alpha = Sum(blurred, i + 3);
-                if (alpha == 0 || row[i + 3] == 0)
+                if (row[i + 3] == 0)
                 {
                     continue;
                 }
 
-                for (int channel = i; channel < i + 3; channel++)
+                sums.Clear();
+                for (int offset = -radius; offset <= radius; offset++)
                 {
-                    double blur = Sum(blurred, channel) / (double)alpha;
-                    row[channel] = ToByte(row[channel] + ((row[channel] - blur) * strength));
+                    double[] other = blurred[Math.Clamp(y + offset, 0, height - 1) % blurred.Length];
+                    double weight = weights[Math.Abs(offset)];
+                    sums[0] += weight * other[i];
+                    sums[1] += weight * other[i + 1];
+                    sums[2] += weight * other[i + 2];
+                    sums[3] += weight * other[i + 3];
                 }
-            }
 
-            (blurred[0], blurred[1], blurred[2], blurred[3], blurred[4]) = (blurred[1], blurred[2], blurred[3], blurred[4], blurred[0]);
+                if (amount < 0)
+                {
+                    row[i] = ToByte(sums[0] / sums[3]);
+                    row[i + 1] = ToByte(sums[1] / sums[3]);
+                    row[i + 2] = ToByte(sums[2] / sums[3]);
+                    continue;
+                }
+
+                double difference = Luma(row[i], row[i + 1], row[i + 2]) - (Luma(sums[0], sums[1], sums[2]) / sums[3]);
+                double change = 3 * amount * difference * Math.Min(Math.Abs(difference) / SharpenThreshold, 1);
+                row[i] = ToByte(row[i] + change);
+                row[i + 1] = ToByte(row[i + 1] + change);
+                row[i + 2] = ToByte(row[i + 2] + change);
+            }
         }
     }
 
-    private static int Sum(int[][] rows, int index)
+    private static double Luma(double r, double g, double b)
     {
-        return rows[0][index] + (4 * rows[1][index]) + (6 * rows[2][index]) + (4 * rows[3][index]) + rows[4][index];
+        return (0.299 * r) + (0.587 * g) + (0.114 * b);
     }
 
-    private static void BlurRow(ReadOnlySpan<byte> row, int[] target, int width)
+    // The weights of a Gaussian in the middle and at each distance from it. Its deviation in pixels is measured: 0.38, 0.72 and 1.34 for amounts of 0.2, 0.5 and 1.
+    private static double[] GetWeights(double amount)
     {
+        double deviation = 0.1675 + (1.034 * amount) + (0.141 * amount * amount);
+        double[] weights = new double[(int)Math.Ceiling(3 * deviation) + 1];
+        double sum = 0;
+        for (int i = 0; i < weights.Length; i++)
+        {
+            weights[i] = DeterministicMath.Exp(-(i * i) / (2 * deviation * deviation));
+            sum += i == 0 ? weights[i] : 2 * weights[i];
+        }
+
+        for (int i = 0; i < weights.Length; i++)
+        {
+            weights[i] /= sum;
+        }
+
+        return weights;
+    }
+
+    private static void BlurRow(ReadOnlySpan<byte> row, double[] target, int width, double[] weights)
+    {
+        int radius = weights.Length - 1;
         for (int x = 0; x < width; x++)
         {
-            int r = 0;
-            int g = 0;
-            int b = 0;
-            int a = 0;
-            for (int offset = -2; offset <= 2; offset++)
+            double r = 0;
+            double g = 0;
+            double b = 0;
+            double a = 0;
+            for (int offset = -radius; offset <= radius; offset++)
             {
                 int at = 4 * Math.Clamp(x + offset, 0, width - 1);
-                int weight = (offset switch { 0 => 6, 1 or -1 => 4, _ => 1 }) * row[at + 3];
+                double weight = weights[Math.Abs(offset)] * row[at + 3];
                 r += weight * row[at];
                 g += weight * row[at + 1];
                 b += weight * row[at + 2];
@@ -257,26 +417,27 @@ public static class PictureCorrections
         }
     }
 
-    // The matrix on linear sRGB that turns the white of the light into the neutral white.
-    private static double[] GetAdaptation(int kelvin)
-    {
-        return Bradford.Multiply(Bradford.Invert(s_toXyz), Bradford.Multiply(Bradford.Adaptation(GetWhite(kelvin), GetWhite(NeutralTemperature)), s_toXyz));
-    }
-
-    // The color of a black body, with the luminance 1: M. Krystek, "An algorithm to calculate correlated colour temperature", Color Research and Application 10 (1985), for 1,000 to 15,000 K.
-    private static IccXyz GetWhite(double t)
+    // The color of a black body in linear sRGB (IEC 61966-2-1), with the luminance 1: M. Krystek, "An algorithm to calculate correlated colour temperature", Color Research and Application 10 (1985), for
+    // 1,000 to 15,000 K. Blue is not positive for the lowest temperatures, where the smallest share stands for it.
+    private static (double R, double G, double B) GetWhite(double t)
     {
         double u = (0.860117757 + (1.54118254e-4 * t) + (1.28641212e-7 * t * t)) / (1 + (8.42420235e-4 * t) + (7.08145163e-7 * t * t));
         double v = (0.317398726 + (4.22806245e-5 * t) + (4.20481691e-8 * t * t)) / (1 - (2.89741816e-5 * t) + (1.61456053e-7 * t * t));
         double scale = (2 * u) - (8 * v) + 4;
         double x = 3 * u / scale;
         double y = 2 * v / scale;
-        return new IccXyz(x / y, 1, (1 - x - y) / y);
+        double bigX = x / y;
+        double bigZ = (1 - x - y) / y;
+        return (
+            (3.2406 * bigX) - 1.5372 - (0.4986 * bigZ),
+            (-0.9689 * bigX) + 1.8758 + (0.0415 * bigZ),
+            Math.Max((0.0557 * bigX) - 0.204 + (1.057 * bigZ), 0.001));
     }
 
+    // Half a step goes up, as in PowerPoint.
     private static byte ToByte(double value)
     {
-        return (byte)Math.Clamp(Math.Round(value, MidpointRounding.ToEven), 0, 255);
+        return (byte)Math.Clamp(Math.Floor(value + 0.5), 0, 255);
     }
 
     private static void Require(double value, double least, double most, string name)
