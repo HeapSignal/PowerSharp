@@ -850,7 +850,7 @@ Requirements: FR-DIA-310 to FR-DIA-314.
 ## 13. Open questions
 
 1. D-007: ship the `Microsoft.Extensions.Logging` bridge (`PowerSharp.Extensions.Logging`) in 1.0. It needs `Microsoft.Extensions.Logging.Abstractions` on the allow-list for that package only. Default: ship it as P2 if the owner approves. Decides: owner.
-2. Preset values in §8.1 are initial estimates. Default: E05 sets `Server` to ten times the 99th percentile of the corpus and `Untrusted` to the 99th percentile. Decides: E05 with owner review.
+2. Preset values in §8.1 are initial estimates. Default: E05 sets `Server` to ten times the 99th percentile of the corpus and `Untrusted` to the 99th percentile. Decides: E05 with owner review. `MaxCompressionRatio` 100 refuses one deck of the corpus that PowerPoint wrote. Tracked as D-208.
 3. Whether `AllowedSchemes` should include http and https by default (they are still denied unless a caller resolver handles them). Default: included. Decides: security review in E05.
 4. Whether `KeepOpen` (file locked for writing by others while the presentation is open) or `CopyToTemp` should be the default for path sources. Default: `KeepOpen`, as spec 01 states. Decides: API review.
 5. Localization of diagnostic messages. Default: English only in 1.0, with stable codes for callers to localize. Decides: owner. Tracked as D-022.

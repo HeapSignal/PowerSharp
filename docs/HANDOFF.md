@@ -246,7 +246,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T10.13.03` (done) | A shape with a sketch is written with its bent outline and its own geometry beside the line (`SketchedGeometry`, `LineSketchMapping`). PowerPoint for macOS shows it as sketched, but bends it itself from the seed. The random numbers and ranges are those of PowerPoint since 2026-12-30 (spec 24 §6.5.6), so the bends are the same. New sketches are still plain in PPT and ODP. Not known: which connection sites PowerPoint counts for a connector that is glued to a sketched shape; it writes the corners, the preset has the middles of the sides |
 | `T15.15.06` | Pictures of Microsoft 365: PowerPoint 2019 draws no textures |
 | `T16.16.06` | Region maps and the reference runner |
-| `T22.26.02`, `T23.25.02` | No difference is left in the corpus that is there: both `open-differences.json` are empty for PPT and ODP. PowerPoint did not open links, ole, media, animation-legacy-text and the whole animation-legacy yet. The corpora of `T22.26.01` and `T23.25.01` are not there |
+| `T22.26.02`, `T23.25.02` | No difference is left in the corpus that is there: both `open-differences.json` are empty for PPT and ODP. PowerPoint for macOS opened links, ole, animation-builds, animation-legacy, animation-legacy-text, shape-formats and transitions as we write them (2026-12-30); it asks to repair `ppt-media`, as it does for the original, because of the CD sound. The corpora of `T22.26.01` and `T23.25.01` are not there |
 | `T02.03.07` | A green pull request of the update service |
 | `T39.19.01`, `T39.19.02`, `T39.19.03`, `T39.19.04` | Recordings of a hosted and a small local model |
 
