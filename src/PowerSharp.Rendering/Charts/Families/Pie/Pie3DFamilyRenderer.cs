@@ -58,7 +58,7 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
         // The circle gets smaller for the slices that are apart, and its thickness with it.
         height *= circle.Radius / 0.5;
         ScenePoint[] rim = [.. Enumerable.Range(0, 144).Select(static i => At(i * Math.Tau / 144)).SelectMany(point => new[] { point, point with { Y = height } })];
-        return new PlottedSolidPie(series, slices, height, ChartProjection.Fit(space.View with { RotationY = 0, IsRightAngle = false }, rim, context.Layout.PlotInner));
+        return new PlottedSolidPie(series, slices, height, ChartProjection.Fit(space.View with { RotationY = 0, IsRightAngle = false }, rim, context.Layout.SceneArea, isRound: true));
 
         static ScenePoint At(double angle)
         {

@@ -105,12 +105,9 @@ internal sealed record ChartView(double RotationX, double RotationY, double Pers
 /// </summary>
 internal sealed class ChartProjection
 {
-    // The distance of the camera from the middle of a rotated scene, as a multiple of the one from which the scene fills the plot area.
+    // The distance of the camera from the middle of a rotated scene, as a multiple of the one from which the scene fills the plot area. For a pie it is the distance from the points that touch
+    // the edges of the area, which have 35/36 of it between them then.
     private const double StepBack = 36.0 / 35;
-
-    // The points around a scene with right angles, at the size at which the box of the chart without its walls is as wide as the plot area. Behind the scene it is twice that, and nothing
-    // before it.
-    private const double RightAnglePadding = 1.875;
 
     // Without perspective, and with right angles, the camera is only very far away. Degrees.
     private const double LeastFieldOfView = 0.1;
@@ -145,7 +142,9 @@ internal sealed class ChartProjection
     /// <param name="points">What has to be inside of the area.</param>
     /// <param name="area">The area.</param>
     /// <param name="width">The width of the box of the chart without its walls. It is the measure of the room around a scene with right angles.</param>
-    internal static ChartProjection Fit(ChartView view, ReadOnlySpan<ScenePoint> points, ChartRect area, double width = 1)
+    /// <param name="room">The room around a scene with right angles, or <see langword="null"/> for that of a drawing without pixels.</param>
+    /// <param name="isRound">Whether the scene is a pie.</param>
+    internal static ChartProjection Fit(ChartView view, ReadOnlySpan<ScenePoint> points, ChartRect area, double width = 1, SceneRoom? room = null, bool isRound = false)
     {
         ArgumentNullException.ThrowIfNull(view);
         (double sinX, double cosX) = view.GetElevation();
@@ -156,19 +155,22 @@ internal sealed class ChartProjection
         double focus = area.Height / 2 * cos / sin;
         if (view.IsRightAngle)
         {
-            double padding = area.Width > 0 ? RightAnglePadding * width / area.Width : 0;
-            ScenePoint[] room = new SceneCell(low.X - padding, high.X + padding, low.Y - padding, high.Y + padding, low.Z, high.Z + (2 * padding)).GetCorners();
-            return Fit(room, new ScenePoint(1, 0, sinY), new ScenePoint(0, 1, sinX), new ScenePoint(0, 0, 1), 1);
+            (double around, double behind) = room ?? SceneRoom.Exact;
+            double unit = area.Width > 0 ? width / area.Width : 0;
+            (around, behind) = (around * unit, behind * unit);
+            ScenePoint[] corners = new SceneCell(low.X - around, high.X + around, low.Y - around, high.Y + around, low.Z, high.Z + behind).GetCorners();
+            return Fit(corners, new ScenePoint(1, 0, sinY), new ScenePoint(0, 1, sinX), new ScenePoint(0, 0, 1), 1);
         }
 
         return Fit(points, new ScenePoint(cosY, 0, sinY), new ScenePoint(-sinX * sinY, cosX, sinX * cosY), new ScenePoint(-cosX * sinY, -sinX, cosX * cosY), StepBack);
 
-        ChartProjection Fit(ReadOnlySpan<ScenePoint> room, ScenePoint x, ScenePoint y, ScenePoint z, double step)
+        ChartProjection Fit(ReadOnlySpan<ScenePoint> scene, ScenePoint x, ScenePoint y, ScenePoint z, double step)
         {
-            (double shiftX, double distanceX) = FitSide(room, x, z, area.Width / 2 / focus);
-            (double shiftY, double distanceY) = FitSide(room, y, z, area.Height / 2 / focus);
-            double middle = z.Dot((low + high) * 0.5);
-            return new ChartProjection(view, x, y, z, focus, ((Math.Max(distanceX, distanceY) + middle) * step) - middle, shiftX, shiftY, area);
+            (double shiftX, double distanceX, double depthX) = FitSide(scene, x, z, area.Width / 2 / focus);
+            (double shiftY, double distanceY, double depthY) = FitSide(scene, y, z, area.Height / 2 / focus);
+            double distance = Math.Max(distanceX, distanceY);
+            double depth = !isRound ? z.Dot((low + high) * 0.5) : distanceX >= distanceY ? depthX : depthY;
+            return new ChartProjection(view, x, y, z, focus, ((distance + depth) * step) - depth, shiftX, shiftY, area);
         }
     }
 
@@ -226,18 +228,30 @@ internal sealed class ChartProjection
         return (low, high);
     }
 
-    // The nearest camera that has all points inside of its field of view, whose half is an angle with the given tangent.
-    private static (double Shift, double Distance) FitSide(ReadOnlySpan<ScenePoint> points, ScenePoint side, ScenePoint away, double tangent)
+    // The nearest camera that has all points inside of its field of view, whose half is an angle with the given tangent, and the mean depth of the two points that touch its edges.
+    private static (double Shift, double Distance, double Depth) FitSide(ReadOnlySpan<ScenePoint> points, ScenePoint side, ScenePoint away, double tangent)
     {
-        double high = double.NegativeInfinity;
-        double low = double.NegativeInfinity;
+        (double high, double highDepth) = (double.NegativeInfinity, 0);
+        (double low, double lowDepth) = (double.NegativeInfinity, 0);
         foreach (ScenePoint point in points)
         {
-            (double place, double depth) = (side.Dot(point), away.Dot(point) * tangent);
-            high = Math.Max(high, place - depth);
-            low = Math.Max(low, -place - depth);
+            (double place, double depth) = (side.Dot(point), away.Dot(point));
+            (high, highDepth) = place - (depth * tangent) > high ? (place - (depth * tangent), depth) : (high, highDepth);
+            (low, lowDepth) = -place - (depth * tangent) > low ? (-place - (depth * tangent), depth) : (low, lowDepth);
         }
 
-        return points.IsEmpty || !(tangent > 0) ? (0, 1) : ((low - high) / 2, (high + low) / 2 / tangent);
+        return points.IsEmpty || !(tangent > 0) ? (0, 1, 0) : ((low - high) / 2, (high + low) / 2 / tangent, (highDepth + lowDepth) / 2);
     }
+}
+
+/// <summary>The points around a scene with right angles, at the size at which the box of the chart without its walls is as wide as the plot area. Nothing is before it.</summary>
+/// <param name="Around">The points at each side.</param>
+/// <param name="Behind">The points behind it.</param>
+internal readonly record struct SceneRoom(double Around, double Behind)
+{
+    /// <summary>Gets the room in a drawing without pixels, as measured in PDF files of PowerPoint for macOS.</summary>
+    internal static SceneRoom Exact { get; } = new(1.875, 3.75);
+
+    /// <summary>Gets the room in an image, where the plot area is on whole pixels, as measured in pictures of PowerPoint for Windows.</summary>
+    internal static SceneRoom Image { get; } = new(2.175, 6);
 }

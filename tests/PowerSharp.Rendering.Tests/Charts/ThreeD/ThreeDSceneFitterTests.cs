@@ -154,6 +154,27 @@ public sealed class ThreeDSceneFitterTests
     }
 
     // From below there is no floor, and its thickness takes no room, but it does with perspective (measured).
+    // In an image PowerPoint for Windows has 2.9 pixels around the scene and 8 behind it (views 4, 5, 7, 8, 10 and 11 of charts-view3d), which are 2.175 and 6 points.
+    [TestMethod]
+    public void Fit_RightAnglesInAnImage_LeavesMoreRoom()
+    {
+        ScenePoint[] corners = new SceneCell(0, 1, 0, 0.5, 0, 0).GetCorners();
+        var area = new ChartRect(0, 0, 400, 300);
+
+        double exact = GetLeft(SceneRoom.Exact);
+        double image = GetLeft(SceneRoom.Image);
+
+        Assert.AreEqual(1.875, exact, 0.03);
+        Assert.AreEqual(2.175, image, 0.03);
+        Assert.AreEqual(exact, GetLeft(null));
+
+        double GetLeft(SceneRoom? room)
+        {
+            var projection = ChartProjection.Fit(ChartView.Create(0, 0, 30, true), corners, area, 1, room);
+            return corners.Min(corner => projection.Project(corner).X);
+        }
+    }
+
     [TestMethod]
     [DataRow(-15, true, true)]
     [DataRow(15, true, false)]

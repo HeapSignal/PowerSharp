@@ -28,7 +28,7 @@ BeginElement "slide:256/shape:5"
       path4 = M 174.5264 140.0947 L 270.4084 112.1328 L 283.479 103.7832 L 190.7114 131.0417 Z
       FillPath path4 paint2 NonZero
       path5 = M 174.8252 140.9485 L 270.4543 113.1062 L 270.4084 112.1328 L 174.5264 140.0947 Z
-      paint3 = Solid rgba(0.7844 0 0 1)
+      paint3 = Solid rgba(0.7961 0 0 1)
       FillPath path5 paint3 NonZero
       path6 = M 270.4084 112.1328 L 283.479 103.7832 L 383.0344 135.9438 L 382.7825 136.814 L 373.6165 146.8662 L 270.4543 113.1062 Z
       paint4 = Solid rgba(0.4314 0 0 1)
@@ -39,7 +39,7 @@ BeginElement "slide:256/shape:5"
       paint5 = Solid rgba(0.6313 0 0 1)
       FillPath path8 paint5 NonZero
       path9 = M 270.4543 113.1062 L 373.6165 146.8662 L 373.876 145.962 L 270.4084 112.1328 Z
-      paint6 = Solid rgba(0.7883 0.004 0.004 1)
+      paint6 = Solid rgba(0.7961 0.004 0.004 1)
       FillPath path9 paint6 NonZero
       path10 = M 127.3499 154.2183 L 127.527 153.289 L 147.5276 142.664 L 248.6177 178.0286 L 232.6836 191.706 Z
       paint7 = Solid rgba(0.3137 0 0 1)
@@ -47,7 +47,7 @@ BeginElement "slide:256/shape:5"
       path11 = M 127.527 153.289 L 232.622 190.6577 L 248.6177 178.0286 L 147.5276 142.664 Z
       FillPath path11 paint7 NonZero
       path12 = M 127.3499 154.2183 L 232.6836 191.706 L 232.622 190.6577 L 127.527 153.289 Z
-      paint8 = Solid rgba(0.392 0 0 1)
+      paint8 = Solid rgba(0.396 0 0 1)
       FillPath path12 paint8 NonZero
       path13 = M 232.622 190.6577 L 248.6177 178.0286 L 358.677 149.1746 L 358.9966 150.166 L 347.5015 162.1487 L 232.6836 191.706 Z
       paint9 = Solid rgba(0.2942 0 0 1)
@@ -58,7 +58,7 @@ BeginElement "slide:256/shape:5"
       paint10 = Solid rgba(0.255 0 0 1)
       FillPath path15 paint10 NonZero
       path16 = M 232.6836 191.706 L 347.5015 162.1487 L 347.1643 161.1104 L 232.622 190.6577 Z
-      paint11 = Solid rgba(0.396 0.004 0.004 1)
+      paint11 = Solid rgba(0.4 0.004 0.004 1)
       FillPath path16 paint11 NonZero
     PopTransform
     path17 = M 150 80 L 550 80 L 550 320 L 150 320 Z

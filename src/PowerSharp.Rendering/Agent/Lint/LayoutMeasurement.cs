@@ -92,7 +92,7 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     internal ChartFrameLayout Try(ChartShape frame, ChartRun run, ChartRenderInput input, CancellationToken cancellationToken)
     {
         var text = ChartTextMeasurer.Create(_fonts ?? ChartLayoutCache.GetFonts(options?.Fonts, frame.Presentation), frame, input.Theme, cancellationToken);
-        return ChartLayoutEngine.Layout(input, run.Layout.Area.Width, run.Layout.Area.Height, text, run.Settings.Parameters, null, cancellationToken);
+        return ChartLayoutEngine.Layout(input, run.Layout.Area.Width, run.Layout.Area.Height, text, run.Settings.Parameters, ct: cancellationToken);
     }
 
     /// <summary>Gets where a shape is on its slide, or <see langword="null"/> when it is not drawn.</summary>

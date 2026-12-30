@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Tests.Charts.Families;
 
@@ -102,6 +103,20 @@ public sealed class ChartProjectionTests
                 Assert.IsGreaterThan(0.95, Math.Max(x, y), $"{elevation} {rotation}");
             }
         }
+    }
+
+    // The disc of a pie that is wider than high has 35/36 of the width, whatever its thickness (views 3, 6 and 15 of charts-view3d).
+    [TestMethod]
+    [DataRow(0.0)]
+    [DataRow(15.0)]
+    public void Fit_Pie_IsAsWideAsTheAreaLessItsMargin(double elevation)
+    {
+        ScenePoint[] rim = [.. Enumerable.Range(0, 144).Select(static i => DeterministicMath.SinCos(i * Math.Tau / 144)).SelectMany(static at => new ScenePoint[] { new(at.Sin, 0, at.Cos), new(at.Sin, 0.2, at.Cos) })];
+        var area = new ChartRect(0, 0, 360, 300);
+
+        ChartPlace[] places = [.. rim.Select(ChartProjection.Fit(ChartView.Create(elevation, 0, 30, false), rim, area, isRound: true).Project)];
+
+        Assert.AreEqual(350, places.Max(static place => place.X) - places.Min(static place => place.X), 0.05);
     }
 
     [TestMethod]

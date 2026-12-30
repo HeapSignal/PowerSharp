@@ -806,7 +806,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.06 — Composition-order calibration
 
-- Status: review (all 36 combinations pass 0.95 with the order of section 6.12 against PowerPoint for macOS, which counts, D-195; no other order was drawn and scored)
+- Status: done
 - Estimate: L
 - Depends on: T10.10.05, S36.04
 - Spec: RR-FMT-032, FR-FMT-133, TR-FMT-008

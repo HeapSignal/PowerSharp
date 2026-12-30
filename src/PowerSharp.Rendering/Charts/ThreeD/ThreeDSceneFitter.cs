@@ -54,8 +54,9 @@ internal static class ThreeDSceneFitter
     /// <param name="input">The chart.</param>
     /// <param name="axes">The axes with their scales.</param>
     /// <param name="plot">The inner plot area.</param>
+    /// <param name="room">The room around a scene with right angles, or <see langword="null"/> for that of a drawing without pixels.</param>
     /// <returns>The scene without the lines of its axes, or <see langword="null"/> for a chart that is flat or has no place.</returns>
-    internal static ChartSpace? Fit(ChartRenderInput input, AxisSet axes, ChartRect plot)
+    internal static ChartSpace? Fit(ChartRenderInput input, AxisSet axes, ChartRect plot, SceneRoom? room = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(axes);
@@ -77,7 +78,7 @@ internal static class ThreeDSceneFitter
             IsHorizontal = isLying,
             Thickness = thickness,
         };
-        return draft with { Projection = ChartProjection.Fit(space.View, GetPoints(draft), plot, box.Width) };
+        return draft with { Projection = ChartProjection.Fit(space.View, GetPoints(draft), plot, box.Width, room) };
 
         // A wall that is not seen still needs its room, but for the lower one in a view with right angles from below.
         double Of(ChartWallInput wall)

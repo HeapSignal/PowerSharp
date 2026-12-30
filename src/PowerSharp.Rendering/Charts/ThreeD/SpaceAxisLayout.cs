@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using PowerSharp.Charts;
@@ -15,8 +16,9 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Space">The scene with the lines of the axes.</param>
 /// <param name="Labels">The labels.</param>
 /// <param name="Bands">The room that the labels need around the plot area.</param>
+/// <param name="HasEnds">Whether the first and the last label of the categories can reach over the ends of their axis; not when they are beside it.</param>
 /// <param name="Sides">The side of each axis, and the middle of its edge.</param>
-internal sealed record PlacedSpaceAxes(ChartSpace Space, ImmutableArray<ChartPlacedText> Labels, ChartInsets Bands, IReadOnlyDictionary<AxisRole, (AxisPosition Side, ChartPlace Middle)> Sides);
+internal sealed record PlacedSpaceAxes(ChartSpace Space, ImmutableArray<ChartPlacedText> Labels, ChartInsets Bands, bool HasEnds, IReadOnlyDictionary<AxisRole, (AxisPosition Side, ChartPlace Middle)> Sides);
 
 /// <summary>
 /// Places the axes of a 3D chart on the edges of its box (T17.14.05, RR-CHR-156). Texts stay upright. The rules were measured in PowerPoint: vertical axes stand
@@ -29,8 +31,14 @@ internal sealed class SpaceAxisLayout
     private const double SideGapEm = 0.64;
 
     // The room of labels, beyond their own width or height.
-    private const double BesideBandEm = 1.07;
+    private const double BesideBandEm = 1.158;
+    private const double NameBandEm = 0.707;
     private const double BelowBandEm = 0.8;
+
+    // Seen from the front without perspective, the axis of the series is a point. PowerPoint stacks the letters of a name there, this far above the floor, and keeps the room of them below the chart.
+    // Measured with one name in 10 pt (views 13 and 14 of corpus/charts/charts-view3d.pptx).
+    private const double StackGapEm = 1.79;
+    private const double StackBandEm = 1.827;
 
     // Seen from above, the axis of the values has no length. At every size of chart and font it has room for so many steps of its unit, times half the sum of
     // the intervals and the series as a share of the categories. The measured cases, with 3 series and 4 to 7 categories, need between 7.5 and 7.7.
@@ -38,7 +46,7 @@ internal sealed class SpaceAxisLayout
 
     // A chart from above that needs more than this share of the width has the labels of its values outside of its area.
     private const double MaxAboveWidth = 0.95;
-    private const double AboveLabelBandEm = 1.02;
+    private const double AboveLabelBandEm = 1.005;
     private const double SideGapSlopeEm = 0.44;
     private readonly ChartRenderInput _input;
     private readonly AxisBandMeasurer _axes;
@@ -138,18 +146,18 @@ internal sealed class SpaceAxisLayout
 
         bands = bands with { Left = Math.Max(bands.Left, besides.Left), Right = Math.Max(bands.Right, besides.Right) };
 
-        if (space.Projection.View == ChartView.Above && bands.Left > 0 && input.FindAxis(AxisRole.PrimaryValue) is { } values)
+        if (space.Projection.View is { RotationX: 90, IsRightAngle: false } view && bands.Left > 0 && input.FindAxis(AxisRole.PrimaryValue) is { } values)
         {
             // Whatever bands the area was made for, it is compared as if all the labels were beside it.
             double width = plot.Width + taken.Left + taken.Right - bands.Left - bands.Right;
             double height = plot.Height + taken.Top + taken.Bottom - bands.Top - bands.Bottom;
-            if (space.Box.Width * height > MaxAboveWidth * width * space.Box.Depth)
+            if (view.RotationY != 0 || space.Box.Width * height > MaxAboveWidth * width * space.Box.Depth)
             {
                 bands = bands with { Left = 0, Bottom = bands.Bottom + (AboveLabelBandEm * values.Text.Size) };
             }
         }
 
-        return new PlacedSpaceAxes(space with { BackLines = [.. layout._grids.Concat(layout._back).Select(Thin)], FrontLines = [.. layout._front.Select(Thin)], AxisLines = layout._lines }, [.. layout._labels], bands, layout._sides);
+        return new PlacedSpaceAxes(space with { BackLines = [.. layout._grids.Concat(layout._back).Select(Thin)], FrontLines = [.. layout._front.Select(Thin)], AxisLines = layout._lines }, [.. layout._labels], bands, besides.Left == 0 && besides.Right == 0, layout._sides);
     }
 
     private static (Path, ChartElementStyle) Thin((Path Path, ChartElementStyle Style) line)
@@ -348,6 +356,15 @@ internal sealed class SpaceAxisLayout
         int step = axis.LabelSkip ?? (int)Math.Clamp(Math.Ceiling((line / Math.Max(slot, 1e-3)) - 1e-6), 1, rows);
         double widest = 0;
         int count = Math.Min(group.Series.Length, rows);
+        if (count > 0 && _space.Projection.View is { RotationX: 0, RotationY: 0 or 180 or 360, Perspective: 0, IsRightAngle: false })
+        {
+            // All names are at one place, so only the first one is there.
+            ChartTextBlock stack = _text.Measure(new ChartTextInput(Stack(group.Series[0].Name), axis.Text) { IsTitle = true }, rotationDegrees: 0);
+            var place = new ChartRect(start.X - (stack.Width / 2), start.Y - (StackGapEm * axis.Text.Size) - stack.Height, stack.Width, stack.Height);
+            _labels.Add(new ChartPlacedText(stack, place, ChartElementStyle.None) { Tick = new ChartTick(axis.Role, 0, 1, 0, count, count - 1) });
+            return (stack.Height + (StackBandEm * axis.Text.Size), true);
+        }
+
         for (int i = 0; i < count; i += step)
         {
             ChartTextBlock block = _text.MeasureLabel(group.Series[i].Name, axis.Text);
@@ -359,7 +376,20 @@ internal sealed class SpaceAxisLayout
 
         return widest <= 0 ? default
             : IsFlat(start, end) && !isAbove ? (line + (BelowBandEm * axis.Text.Size), true)
-            : (widest + ((SideGapEm + 0.1) * axis.Text.Size), false);
+            : (widest + (NameBandEm * axis.Text.Size), false);
+    }
+
+    // One letter on each line.
+    private static string Stack(string name)
+    {
+        var letters = new List<string>();
+        TextElementEnumerator elements = StringInfo.GetTextElementEnumerator(name);
+        while (elements.MoveNext())
+        {
+            letters.Add(elements.GetTextElement());
+        }
+
+        return string.Join('\n', letters);
     }
 
     // The place of the label of an axis that lies on the floor or above the chart.

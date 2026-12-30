@@ -23,7 +23,7 @@ BeginElement "slide:256/shape:5"
     PopTransform
     PushTransform [1 0 0 1 100 50]
       path3 = M 147.2341 125.6472 L 171.9165 113.4846 L 223.5818 117.7524 L 223.7842 144.0815 L 201.847 158.2236 L 148.051 152.886 Z
-      paint2 = Solid rgba(0.392 0 0 1)
+      paint2 = Solid rgba(0.4 0 0 1)
       FillPath path3 paint2 NonZero
       path4 = M 148.051 152.886 L 201.847 158.2236 L 201.4526 130.4353 L 147.2341 125.6472 Z
       FillPath path4 paint2 NonZero
@@ -34,7 +34,7 @@ BeginElement "slide:256/shape:5"
       paint4 = Solid rgba(0.298 0 0 1)
       FillPath path6 paint4 NonZero
       path7 = M 146.6125 104.93 L 171.4707 93.8503 L 223.4277 97.7373 L 223.5818 117.7524 L 201.4526 130.4353 L 147.2341 125.6472 Z
-      paint5 = Solid rgba(0.7844 0 0 1)
+      paint5 = Solid rgba(0.7961 0 0 1)
       FillPath path7 paint5 NonZero
       path8 = M 147.2341 125.6472 L 201.4526 130.4353 L 201.1526 109.2935 L 146.6125 104.93 Z
       FillPath path8 paint5 NonZero
@@ -45,7 +45,7 @@ BeginElement "slide:256/shape:5"
       paint7 = Solid rgba(0.592 0 0 1)
       FillPath path10 paint7 NonZero
       path11 = M 286.5076 215.682 L 287.044 166.6765 L 304.75 151.5999 L 361.6265 156.8813 L 360.0703 204.209 L 345.6467 222.653 Z
-      paint8 = Solid rgba(0.396 0.004 0.004 1)
+      paint8 = Solid rgba(0.4 0.004 0.004 1)
       FillPath path11 paint8 NonZero
       path12 = M 287.044 166.6765 L 347.0837 172.6335 L 345.6467 222.653 L 286.5076 215.682 Z
       FillPath path12 paint8 NonZero
@@ -54,7 +54,7 @@ BeginElement "slide:256/shape:5"
       path14 = M 287.044 166.6765 L 347.0837 172.6335 L 361.6265 156.8813 L 304.75 151.5999 Z
       FillPath path14 paint4 NonZero
       path15 = M 287.044 166.6765 L 287.5164 123.5112 L 305.4075 110.7778 L 362.9958 115.2363 L 361.6265 156.8813 L 347.0837 172.6335 Z
-      paint9 = Solid rgba(0.7883 0.004 0.004 1)
+      paint9 = Solid rgba(0.7961 0.004 0.004 1)
       FillPath path15 paint9 NonZero
       path16 = M 287.044 166.6765 L 347.0837 172.6335 L 348.3503 128.5476 L 287.5164 123.5112 Z
       FillPath path16 paint9 NonZero

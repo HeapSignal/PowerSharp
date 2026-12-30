@@ -31,6 +31,35 @@ public sealed class SpaceCalibrationTests
         Assert.AreEqual(expected, scale.MajorUnit);
     }
 
+    // Views 34 and 35 of charts-view3d: turned and from above, the values are below the names of the categories, and take no room at the left.
+    [TestMethod]
+    public void FromAbove_Turned_HasTheValuesBelow()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = AddContour(deck, 4, 480, 181, 5, is3D: true);
+        ChartRect straight = deck.LayOut(chart).PlotInner;
+        chart.View3D.RotationY = 20;
+
+        ChartRect turned = deck.LayOut(chart).PlotInner;
+
+        // The text has 10 points.
+        Assert.AreEqual(straight.Bottom - 10.05, turned.Bottom, 0.02);
+        Assert.IsLessThan(straight.X, turned.X);
+    }
+
+    // The colors take the light themselves: the parts of a band have one shape for each light, and no gray is over them.
+    [TestMethod]
+    public void Contour_SolidBands_HaveShapesInTheirOwnLight()
+    {
+        using var deck = new ChartTestDeck();
+        _ = AddContour(deck, 4, 480, 181);
+
+        string[] fills = [.. FamilyTestChart.List(deck.Build()).Where(static item => item.StartsWith("fill ", StringComparison.Ordinal)).Select(static item => item.Split(' ')[1])];
+
+        Assert.IsGreaterThan(6, fills.Distinct().Count());
+        Assert.IsFalse(fills.Any(static fill => fill[..2] == fill[2..4] && fill[2..4] == fill[4..]), string.Join(' ', fills));
+    }
+
     // The names are below the area, also when the values cross them at zero.
     [TestMethod]
     public void Contour_NegativeValues_KeepTheBandOfTheCategories()
@@ -85,10 +114,10 @@ public sealed class SpaceCalibrationTests
         Assert.IsTrue(input.Groups[0].BandStyles.All(static style => Equals(style.Fill, ChartTestDeck.Solid(77))));
     }
 
-    private static Chart AddContour(ChartTestDeck deck, int categories, double height, double high, double low = -21)
+    private static Chart AddContour(ChartTestDeck deck, int categories, double height, double high, double low = -21, bool is3D = false)
     {
         Chart chart = deck.AddChart(840, height);
-        SurfaceChartGroup group = ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D: false), 1, 2, 3);
+        SurfaceChartGroup group = ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D), 1, 2, 3);
         _ = ChartTestDeck.AddAxis(chart, 1, AxisKind.Category, 2, AxisPosition.Bottom);
         ChartTestDeck.AddAxis(chart, 2, AxisKind.Value, 1, AxisPosition.Left).CrossBetween = CrossBetween.MidpointOfCategory;
         _ = ChartTestDeck.AddAxis(chart, 3, AxisKind.Series, 1, AxisPosition.Bottom);

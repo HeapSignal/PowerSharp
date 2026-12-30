@@ -23,9 +23,10 @@ internal static class ChartLayoutEngine
     /// <param name="height">The height in points.</param>
     /// <param name="text">Measures the texts.</param>
     /// <param name="parameters">The parameters.</param>
-    /// <param name="ct">Cancels the layout between two passes.</param>
     /// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
-    internal static ChartFrameLayout Layout(ChartRenderInput input, double width, double height, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace = null, CancellationToken ct = default)
+    /// <param name="toPixels">Gets the whole pixels that hold an area, or <see langword="null"/> when the chart is not drawn for an image.</param>
+    /// <param name="ct">Cancels the layout between two passes.</param>
+    internal static ChartFrameLayout Layout(ChartRenderInput input, double width, double height, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace = null, Func<ChartRect, ChartRect>? toPixels = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(text);
@@ -64,10 +65,10 @@ internal static class ChartLayoutEngine
                 : [];
             ChartRect inner = PlotAreaLayout.GetShape(shape, target.Bounds, labels, text, layout, layout.RadarLabelWidthFraction * width);
             AxisSet? scaled = axes.HasAxes ? axes.Scale(inner) : null;
-            return frame with { PlotInner = inner, Axes = scaled, Passes = 1, AxisLabels = shape == ChartPlotShape.Web && scaled is not null && !inner.IsEmpty ? PlaceRadarLabels(input, inner, axes, scaled, text, layout, width) : [] };
+            return frame with { PlotInner = inner, SceneArea = toPixels is null || inner.IsEmpty ? inner : toPixels(inner), Axes = scaled, Passes = 1, AxisLabels = shape == ChartPlotShape.Web && scaled is not null && !inner.IsEmpty ? PlaceRadarLabels(input, inner, axes, scaled, text, layout, width) : [] };
         }
 
-        return LayOutAxes(input, frame, target, axes, text, parameters, trace, ct);
+        return LayOutAxes(input, frame, target, axes, text, parameters, trace, toPixels, ct);
     }
 
     /// <summary>Looks for the inner plot area: its axes need bands whose size depends on it.</summary>
@@ -100,7 +101,7 @@ internal static class ChartLayoutEngine
         }
     }
 
-    private static ChartFrameLayout LayOutAxes(ChartRenderInput input, ChartFrameLayout frame, PlotAreaTarget target, AxisBandMeasurer axes, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace, CancellationToken ct)
+    private static ChartFrameLayout LayOutAxes(ChartRenderInput input, ChartFrameLayout frame, PlotAreaTarget target, AxisBandMeasurer axes, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace, Func<ChartRect, ChartRect>? toPixels, CancellationToken ct)
     {
         DataTableLayout? table = input.DataTable is { } declared ? new DataTableLayout(declared, text, frame.Area, parameters.Layout) : null;
         List<AxisTitleBlocks> titles = axes.HasAxes ? [.. input.Axes.Where(static axis => (axis.Title ?? axis.UnitLabel) is not null).Select(axis => AxisTitleLayout.Measure(axis, frame.Area, text, parameters.Layout))] : [];
@@ -113,6 +114,13 @@ internal static class ChartLayoutEngine
 
         // The last pass scaled and measured for the area before; the drawing needs what belongs to the final one.
         _ = Next(inner);
+        ChartRect area = toPixels is null || inner.IsEmpty ? inner : toPixels(inner);
+        if (toPixels is not null && space is not null && ThreeDSceneFitter.Fit(input, scales!, area, SceneRoom.Image) is { } drawn)
+        {
+            // The scene is drawn for whole pixels. The areas and the scales stay those of the exact layout.
+            space = SpaceAxisLayout.Place(input, axes, scales!, drawn, area, bands, text, parameters.Layout);
+        }
+
         trace?.Add(
             ChartDecisionKind.IterationSummary,
             [RefStep.Create(RefStepKind.PlotArea)],
@@ -124,6 +132,7 @@ internal static class ChartLayoutEngine
         {
             PlotOuter = target.IsInner ? ChartRect.FromEdges(inner.X - bands.Left, inner.Y - bands.Top, inner.Right + bands.Right, inner.Bottom + bands.Bottom) : target.Bounds,
             PlotInner = inner,
+            SceneArea = area,
             Axes = scales,
             AxisTitles = placed,
             Space = space?.Space,
@@ -148,6 +157,7 @@ internal static class ChartLayoutEngine
                 scales = axes.Scale(current);
                 space = SpaceAxisLayout.Place(input, axes, scales, scene, current, taken, text, parameters.Layout);
                 bands = space.Bands;
+                ends = space.HasEnds ? ends : ends with { Left = 0, Right = 0 };
             }
 
             if (table is not null)

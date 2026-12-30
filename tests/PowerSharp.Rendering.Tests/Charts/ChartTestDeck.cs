@@ -137,10 +137,10 @@ internal sealed class ChartTestDeck : IDisposable
         return LayOut(chart, ChartRenderInputBuilder.Build(chart), parameters);
     }
 
-    public ChartFrameLayout LayOut(Chart chart, ChartRenderInput input, ChartRenderParameters? parameters = null)
+    public ChartFrameLayout LayOut(Chart chart, ChartRenderInput input, ChartRenderParameters? parameters = null, Func<ChartRect, ChartRect>? toPixels = null)
     {
         Primitives.Geometry.SizeF size = new((float)chart.Frame.DeclaredTransform!.Extent!.Value.Width.ToPoints(), (float)chart.Frame.DeclaredTransform.Extent.Value.Height.ToPoints());
-        return ChartLayoutEngine.Layout(input, size.Width, size.Height, NewMeasurer(chart), (parameters ?? ChartRenderParameters.Default).For(input));
+        return ChartLayoutEngine.Layout(input, size.Width, size.Height, NewMeasurer(chart), (parameters ?? ChartRenderParameters.Default).For(input), toPixels: toPixels);
     }
 
     public ScenePage Build(RenderOptions? options = null)

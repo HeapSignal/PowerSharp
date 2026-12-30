@@ -52,6 +52,17 @@ public sealed class FaceShadingTests
         Assert.AreEqual(0.4, NewShading(0, 0, false, SceneLightKind.Pie).Get(default, new ScenePoint(1, 0, 0)).Factor, 1e-9);
     }
 
+    // A face that looks into the light is brighter than its color, as the slices and the surfaces of PowerPoint are.
+    [TestMethod]
+    public void Get_FaceTowardsTheLight_IsBrighterThanItsColor()
+    {
+        double diagonal = 1 / Math.Sqrt(3);
+
+        double factor = NewShading(0, 0, false, SceneLightKind.Pie).Get(default, new ScenePoint(-diagonal, diagonal, -diagonal)).Factor;
+
+        Assert.AreEqual(0.4 + 0.7476, factor, 1e-6);
+    }
+
     // The overlay is the same light: over a color c it gives c x factor + highlight.
     [TestMethod]
     [DataRow(0.6, 0.0)]

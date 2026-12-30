@@ -80,7 +80,7 @@ internal sealed class FaceShading
         double factor = _ambient + (_diffuse * Math.Max(0, normal.Dot(_light)));
         double shine = Math.Max(0, normal.Dot((_light + camera).Normalize()));
         double highlight = HighlightStrength * DeterministicMath.Pow(shine, HighlightPower);
-        return double.IsFinite(factor + highlight) ? new FaceLight(Math.Min(1, factor), highlight) : FaceLight.None;
+        return double.IsFinite(factor + highlight) ? new FaceLight(factor, highlight) : FaceLight.None;
     }
 
     /// <summary>Applies a light to the colors of a fill. A picture keeps its own; <see cref="FaceLight.GetOverlay"/> goes over it.</summary>

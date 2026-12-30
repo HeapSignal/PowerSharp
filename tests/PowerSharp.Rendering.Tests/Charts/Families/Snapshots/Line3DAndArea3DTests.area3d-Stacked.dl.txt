@@ -40,10 +40,10 @@ BeginElement "slide:256/shape:5"
       paint6 = Solid rgba(0.502 0 0 1)
       FillPath path8 paint6 NonZero
       path9 = M 78.7222 141.6182 L 240.5498 185.5596 L 426.166 160.168 L 422.284 234.906 L 240.6277 213.2815 L 81.3694 194.3232 Z
-      paint7 = Solid rgba(0.392 0 0 1)
+      paint7 = Solid rgba(0.396 0 0 1)
       FillPath path9 paint7 NonZero
       path10 = M 76.6816 100.9907 L 240.3083 99.5605 L 429.4001 97.908 L 426.166 160.168 L 240.5498 185.5596 L 78.7222 141.6182 Z
-      paint8 = Solid rgba(0.7844 0 0 1)
+      paint8 = Solid rgba(0.7961 0 0 1)
       FillPath path10 paint8 NonZero
     PopTransform
     path11 = M 150 80 L 550 80 L 550 320 L 150 320 Z

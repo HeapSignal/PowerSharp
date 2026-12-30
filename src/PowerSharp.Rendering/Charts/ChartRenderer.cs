@@ -81,7 +81,8 @@ internal static class ChartRenderer
         using PageColorContext.ThemeScope colors = page.Colors.Use(input.Theme);
         var text = ChartTextMeasurer.Create(page, element.Shape, input.Theme);
         ChartRenderParameters parameters = settings.Parameters.For(input);
-        (input, ChartFrameLayout layout) = ChartRun.LayOutFrame(chart, input, element.Size, text, settings, page.CancellationToken);
+        ChartPixelGrid? pixels = input.IsExtended ? null : ChartPixelGrid.Create(page);
+        (input, ChartFrameLayout layout) = ChartRun.LayOutFrame(chart, input, element.Size, text, settings, page.CancellationToken, toPixels: pixels is null ? null : area => pixels.Enclose(area, corner));
         if (element.Shape.GetEffectiveFrame().Value is { } frame && (frame.Rotation != Angle.Zero || frame.FlipHorizontal || frame.FlipVertical || IsTurned(element.Transform)))
         {
             ChartDiagnostics.Report(element, DiagnosticDescriptors.RotationOrFlipOnChartFrame);

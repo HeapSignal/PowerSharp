@@ -34,7 +34,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
     private const int MaxPieces = 4 * MaxCells;
 
     // The width of the edges that close the gaps between two pieces.
-    private const double SeamWidth = 0.3;
+    internal const double SeamWidth = 0.3;
 
     /// <inheritdoc/>
     public override object? TakeGroup(ChartGroup group)

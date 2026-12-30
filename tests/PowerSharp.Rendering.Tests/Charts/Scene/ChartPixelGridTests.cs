@@ -77,6 +77,25 @@ public sealed class ChartPixelGridTests
         Assert.AreSame(path, NewGrid().AlignBoxes(path, null, default));
     }
 
+    // The plot area of a 3D chart takes every pixel that it touches, but not one that it only reaches because of rounding (charts-axes, 621.059 pixels; charts-view3d).
+    [TestMethod]
+    [DataRow(102.23, 621.059, 102, 622)]
+    [DataRow(101.985, 621.015, 102, 621)]
+    [DataRow(101.97, 621.03, 101, 622)]
+    [DataRow(102.0, 621.0, 102, 621)]
+    public void Enclose_Area_IsWholePixels(double from, double to, int first, int last)
+    {
+        var corner = new Vector2(12, 7);
+        var area = ChartRect.FromEdges((from * 0.75) - 12, (from * 0.75) - 7, (to * 0.75) - 12, (to * 0.75) - 7);
+
+        ChartRect pixels = NewGrid().Enclose(area, corner);
+
+        Assert.AreEqual(first, (pixels.X + 12) / 0.75, 1e-9);
+        Assert.AreEqual(first, (pixels.Y + 7) / 0.75, 1e-9);
+        Assert.AreEqual(last, (pixels.Right + 12) / 0.75, 1e-9);
+        Assert.AreEqual(last, (pixels.Bottom + 7) / 0.75, 1e-9);
+    }
+
     // Only an image has pixels, and a part of a page has them from the corner of the part.
     [TestMethod]
     public void Create_Region_CountsFromItsCorner()

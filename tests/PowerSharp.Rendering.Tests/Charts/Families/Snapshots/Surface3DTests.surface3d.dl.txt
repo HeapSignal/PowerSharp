@@ -197,15 +197,15 @@ BeginElement "slide:256/shape:5"
       FillPath path53 paint20 NonZero
       StrokePath path53 stroke1 paint20
       path54 = M 372.5012 117.346 L 375.9656 120.7258 L 381.5586 112.2847 Z
-      paint22 = Solid rgba(0.4824 0.3765 0.047 1)
+      paint22 = Solid rgba(0.553 0.4314 0.055 1)
       FillPath path54 paint22 NonZero
       StrokePath path54 stroke1 paint22
       path55 = M 356.8613 102.0876 L 372.5012 117.346 L 381.5586 112.2847 L 381.7068 112.0613 L 358.7659 101.1394 Z
-      paint23 = Solid rgba(0.6157 0.1804 0.3254 1)
+      paint23 = Solid rgba(0.7058 0.2039 0.3726 1)
       FillPath path55 paint23 NonZero
       StrokePath path55 stroke1 paint23
       path56 = M 353.1475 98.4646 L 356.8613 102.0876 L 358.7659 101.1394 Z
-      paint24 = Solid rgba(0.5374 0.592 0.7764 1)
+      paint24 = Solid rgba(0.6157 0.6785 0.8862 1)
       FillPath path56 paint24 NonZero
       StrokePath path56 stroke1 paint24
       path57 = M 375.9656 120.7258 L 400.3506 114.5042 L 381.5586 112.2847 Z
@@ -217,15 +217,15 @@ BeginElement "slide:256/shape:5"
       FillPath path58 paint26 NonZero
       StrokePath path58 stroke1 paint26
       path59 = M 388.9072 132.7202 L 398.9556 142.0332 L 401.2039 131.3804 Z
-      paint27 = Solid rgba(0.5803 0.4119 0.7295 1)
+      paint27 = Solid rgba(0.6157 0.4353 0.7764 1)
       FillPath path59 paint27 NonZero
       StrokePath path59 stroke1 paint27
       path60 = M 375.9656 120.7258 L 388.9072 132.7202 L 401.2039 131.3804 L 404.8616 114.0496 L 400.3506 114.5042 Z
-      paint28 = Solid rgba(0.6392 0.5293 0.2 1)
+      paint28 = Solid rgba(0.6785 0.5608 0.2039 1)
       FillPath path60 paint28 NonZero
       StrokePath path60 stroke1 paint28
       path61 = M 404.8616 114.0496 L 405.017 113.3135 L 400.3506 114.5042 Z
-      paint29 = Solid rgba(0.7646 0.3254 0.4746 1)
+      paint29 = Solid rgba(0.8157 0.341 0.502 1)
       FillPath path61 paint29 NonZero
       StrokePath path61 stroke1 paint29
       path62 = M 210.921 154.1555 L 212.9087 149.6318 L 207.0295 148.1655 Z
@@ -346,65 +346,73 @@ BeginElement "slide:256/shape:5"
       FillPath path95 paint44 NonZero
       StrokePath path95 stroke1 paint44
       path96 = M 345.8267 92.594 L 346.8948 93.7302 L 353.1475 98.4646 L 343.471 88.7979 Z
-      FillPath path96 paint24 NonZero
-      StrokePath path96 stroke1 paint24
+      paint45 = Solid rgba(0.5764 0.6353 0.8313 1)
+      FillPath path96 paint45 NonZero
+      StrokePath path96 stroke1 paint45
       path97 = M 331.2173 77.0522 L 345.8267 92.594 L 343.471 88.7979 L 330.5007 75.841 Z
-      paint45 = Solid rgba(0.7883 0.5803 0.5293 1)
-      FillPath path97 paint45 NonZero
-      StrokePath path97 stroke1 paint45
+      paint46 = Solid rgba(0.843 0.6235 0.5647 1)
+      FillPath path97 paint46 NonZero
+      StrokePath path97 stroke1 paint46
       path98 = M 323.5781 68.9255 L 331.2173 77.0522 L 330.5007 75.841 Z
-      paint46 = Solid rgba(0.5254 0.659 0.6313 1)
-      FillPath path98 paint46 NonZero
-      StrokePath path98 stroke1 paint46
+      paint47 = Solid rgba(0.5647 0.7097 0.6746 1)
+      FillPath path98 paint47 NonZero
+      StrokePath path98 stroke1 paint47
       path99 = M 373.0461 118.015 L 375.9656 120.7258 L 372.5012 117.346 Z
-      FillPath path99 paint22 NonZero
-      StrokePath path99 stroke1 paint22
+      paint48 = Solid rgba(0.5176 0.4 0.051 1)
+      FillPath path99 paint48 NonZero
+      StrokePath path99 stroke1 paint48
       path100 = M 359.6333 105.5596 L 373.0461 118.015 L 372.5012 117.346 L 356.8613 102.0876 Z
-      FillPath path100 paint23 NonZero
-      StrokePath path100 stroke1 paint23
+      paint49 = Solid rgba(0.659 0.1921 0.349 1)
+      FillPath path100 paint49 NonZero
+      StrokePath path100 stroke1 paint49
       path101 = M 346.8948 93.7302 L 359.6333 105.5596 L 356.8613 102.0876 L 353.1475 98.4646 Z
-      FillPath path101 paint24 NonZero
-      StrokePath path101 stroke1 paint24
+      paint50 = Solid rgba(0.5725 0.6353 0.8313 1)
+      FillPath path101 paint50 NonZero
+      StrokePath path101 stroke1 paint50
       path102 = M 366.4807 123.1108 L 369.975 128.3528 L 375.9656 120.7258 L 373.0461 118.015 Z
-      FillPath path102 paint22 NonZero
-      StrokePath path102 stroke1 paint22
+      paint51 = Solid rgba(0.5452 0.4236 0.051 1)
+      FillPath path102 paint51 NonZero
+      StrokePath path102 stroke1 paint51
       path103 = M 356.319 107.868 L 366.4807 123.1108 L 373.0461 118.015 L 359.6333 105.5596 Z
-      FillPath path103 paint23 NonZero
-      StrokePath path103 stroke1 paint23
+      paint52 = Solid rgba(0.698 0.2039 0.3687 1)
+      FillPath path103 paint52 NonZero
+      StrokePath path103 stroke1 paint52
       path104 = M 346.8948 93.7302 L 356.319 107.868 L 359.6333 105.5596 Z
-      FillPath path104 paint24 NonZero
-      StrokePath path104 stroke1 paint24
+      paint53 = Solid rgba(0.608 0.6707 0.8745 1)
+      FillPath path104 paint53 NonZero
+      StrokePath path104 stroke1 paint53
       path105 = M 385.244 135.5605 L 398.9556 142.0332 L 388.9072 132.7202 Z
-      paint47 = Solid rgba(0.4236 0.255 0.5764 1)
-      FillPath path105 paint47 NonZero
-      StrokePath path105 stroke1 paint47
+      paint54 = Solid rgba(0.4824 0.2903 0.6548 1)
+      FillPath path105 paint54 NonZero
+      StrokePath path105 stroke1 paint54
       path106 = M 369.975 128.3528 L 385.244 135.5605 L 388.9072 132.7202 L 375.9656 120.7258 Z
-      FillPath path106 paint22 NonZero
-      StrokePath path106 stroke1 paint22
+      paint55 = Solid rgba(0.549 0.4275 0.055 1)
+      FillPath path106 paint55 NonZero
+      StrokePath path106 stroke1 paint55
       path107 = M 387.787 153.6638 L 393.1 161.2136 L 396.3801 150.4695 Z
-      paint48 = Solid rgba(0.106 0.447 0.392 1)
-      FillPath path107 paint48 NonZero
-      StrokePath path107 stroke1 paint48
+      paint56 = Solid rgba(0.1216 0.5059 0.447 1)
+      FillPath path107 paint56 NonZero
+      StrokePath path107 stroke1 paint56
       path108 = M 377.0313 138.38 L 387.787 153.6638 L 396.3801 150.4695 L 398.9556 142.0332 L 385.244 135.5605 Z
-      paint49 = Solid rgba(0.4314 0.2627 0.5842 1)
-      FillPath path108 paint49 NonZero
-      StrokePath path108 stroke1 paint49
+      paint57 = Solid rgba(0.4902 0.298 0.6628 1)
+      FillPath path108 paint57 NonZero
+      StrokePath path108 stroke1 paint57
       path109 = M 369.975 128.3528 L 377.0313 138.38 L 385.244 135.5605 Z
-      paint50 = Solid rgba(0.4902 0.3843 0.055 1)
-      FillPath path109 paint50 NonZero
-      StrokePath path109 stroke1 paint50
+      paint58 = Solid rgba(0.557 0.4353 0.0627 1)
+      FillPath path109 paint58 NonZero
+      StrokePath path109 stroke1 paint58
       path110 = M 179.5474 161.735 L 210.921 154.1555 L 190.048 161.128 Z M 179.5474 161.735 L 196.5483 156.8804 L 204.3276 155.1309 L 210.921 154.1555 Z
-      paint51 = Solid rgba(0.251 0.1138 0.0393 1)
-      FillPath path110 paint51 NonZero
-      StrokePath path110 stroke1 paint51
+      paint59 = Solid rgba(0.251 0.1138 0.0393 1)
+      FillPath path110 paint59 NonZero
+      StrokePath path110 stroke1 paint59
       path111 = M 196.5483 156.8804 L 200.8982 155.6382 L 204.3276 155.1309 Z
-      paint52 = Solid rgba(0.0393 0.1765 0.1528 1)
-      FillPath path111 paint52 NonZero
-      StrokePath path111 stroke1 paint52
+      paint60 = Solid rgba(0.0393 0.1765 0.1528 1)
+      FillPath path111 paint60 NonZero
+      StrokePath path111 stroke1 paint60
       path112 = M 213.7227 151.202 L 210.921 154.1555 L 204.3276 155.1309 Z
-      paint53 = Solid rgba(0.2744 0.1255 0.0432 1)
-      FillPath path112 paint53 NonZero
-      StrokePath path112 stroke1 paint53
+      paint61 = Solid rgba(0.2744 0.1255 0.0432 1)
+      FillPath path112 paint61 NonZero
+      StrokePath path112 stroke1 paint61
       path113 = M 200.8982 155.6382 L 219.865 141.1516 L 225.3752 138.9182 L 213.7227 151.202 L 204.3276 155.1309 Z
       FillPath path113 paint38 NonZero
       StrokePath path113 stroke1 paint38
@@ -412,161 +420,174 @@ BeginElement "slide:256/shape:5"
       FillPath path114 paint39 NonZero
       StrokePath path114 stroke1 paint39
       path115 = M 200.8982 155.6382 L 212.615 144.7612 L 219.865 141.1516 Z
-      FillPath path115 paint52 NonZero
-      StrokePath path115 stroke1 paint52
+      FillPath path115 paint60 NonZero
+      StrokePath path115 stroke1 paint60
       path116 = M 212.615 144.7612 L 222.6113 135.4812 L 232.178 131.747 L 219.865 141.1516 Z
       FillPath path116 paint40 NonZero
       StrokePath path116 stroke1 paint40
       path117 = M 222.6113 135.4812 L 226.4854 131.3286 L 236.1353 126.3289 L 232.178 131.747 Z
-      paint54 = Solid rgba(0.2156 0.1294 0.2942 1)
-      FillPath path117 paint54 NonZero
-      StrokePath path117 stroke1 paint54
+      paint62 = Solid rgba(0.2156 0.1294 0.2942 1)
+      FillPath path117 paint62 NonZero
+      StrokePath path117 stroke1 paint62
       path118 = M 226.4854 131.3286 L 241.1375 115.6218 L 245.5703 113.4106 L 236.1353 126.3289 Z
-      paint55 = Solid rgba(0.247 0.1921 0.0234 1)
-      FillPath path118 paint55 NonZero
-      StrokePath path118 stroke1 paint55
+      paint63 = Solid rgba(0.247 0.1921 0.0234 1)
+      FillPath path118 paint63 NonZero
+      StrokePath path118 stroke1 paint63
       path119 = M 241.1375 115.6218 L 254.1191 101.7056 L 245.5703 113.4106 Z
-      paint56 = Solid rgba(0.3176 0.09 0.1687 1)
-      FillPath path119 paint56 NonZero
-      StrokePath path119 stroke1 paint56
+      paint64 = Solid rgba(0.3176 0.09 0.1687 1)
+      FillPath path119 paint64 NonZero
+      StrokePath path119 stroke1 paint64
       path120 = M 222.6113 135.4812 L 225.4326 132.0696 L 226.4854 131.3286 Z
-      paint57 = Solid rgba(0.196 0.1177 0.2627 1)
-      FillPath path120 paint57 NonZero
-      StrokePath path120 stroke1 paint57
+      paint65 = Solid rgba(0.196 0.1177 0.2627 1)
+      FillPath path120 paint65 NonZero
+      StrokePath path120 stroke1 paint65
       path121 = M 225.4326 132.0696 L 236.2725 118.9604 L 241.1375 115.6218 L 226.4854 131.3286 Z
-      paint58 = Solid rgba(0.2236 0.1726 0.0195 1)
-      FillPath path121 paint58 NonZero
-      StrokePath path121 stroke1 paint58
+      paint66 = Solid rgba(0.2236 0.1726 0.0195 1)
+      FillPath path121 paint66 NonZero
+      StrokePath path121 stroke1 paint66
       path122 = M 236.2725 118.9604 L 244.9873 108.4211 L 254.1191 101.7056 L 241.1375 115.6218 Z
-      paint59 = Solid rgba(0.2825 0.0823 0.149 1)
-      FillPath path122 paint59 NonZero
-      StrokePath path122 stroke1 paint59
+      paint67 = Solid rgba(0.2825 0.0823 0.149 1)
+      FillPath path122 paint67 NonZero
+      StrokePath path122 stroke1 paint67
       path123 = M 244.9873 108.4211 L 248.1584 105.095 L 255.312 100.3042 L 254.1191 101.7056 Z
-      paint60 = Solid rgba(0.2783 0.0823 0.145 1)
-      FillPath path123 paint60 NonZero
-      StrokePath path123 stroke1 paint60
+      paint68 = Solid rgba(0.2783 0.0823 0.145 1)
+      FillPath path123 paint68 NonZero
+      StrokePath path123 stroke1 paint68
       path124 = M 248.1584 105.095 L 263.3232 89.189 L 266.5623 87.0857 L 255.312 100.3042 Z
-      paint61 = Solid rgba(0.2432 0.2666 0.349 1)
-      FillPath path124 paint61 NonZero
-      StrokePath path124 stroke1 paint61
+      paint69 = Solid rgba(0.2432 0.2666 0.349 1)
+      FillPath path124 paint69 NonZero
+      StrokePath path124 stroke1 paint69
       path125 = M 263.3232 89.189 L 276.8274 75.025 L 266.5623 87.0857 Z
-      paint62 = Solid rgba(0.353 0.2627 0.2354 1)
-      FillPath path125 paint62 NonZero
-      StrokePath path125 stroke1 paint62
+      paint70 = Solid rgba(0.353 0.2627 0.2354 1)
+      FillPath path125 paint70 NonZero
+      StrokePath path125 stroke1 paint70
       path126 = M 244.9873 108.4211 L 247.6545 105.6575 L 248.1584 105.095 Z
-      paint63 = Solid rgba(0.251 0.0745 0.1333 1)
-      FillPath path126 paint63 NonZero
-      StrokePath path126 stroke1 paint63
+      paint71 = Solid rgba(0.251 0.0745 0.1333 1)
+      FillPath path126 paint71 NonZero
+      StrokePath path126 stroke1 paint71
       path127 = M 247.6545 105.6575 L 260.62 92.2234 L 263.3232 89.189 L 248.1584 105.095 Z
-      paint64 = Solid rgba(0.2197 0.2393 0.3137 1)
-      FillPath path127 paint64 NonZero
-      StrokePath path127 stroke1 paint64
+      paint72 = Solid rgba(0.2197 0.2393 0.3137 1)
+      FillPath path127 paint72 NonZero
+      StrokePath path127 stroke1 paint72
       path128 = M 260.62 92.2234 L 268.1313 84.4412 L 276.8274 75.025 L 263.3232 89.189 Z
-      paint65 = Solid rgba(0.3176 0.2354 0.2156 1)
-      FillPath path128 paint65 NonZero
-      StrokePath path128 stroke1 paint65
+      paint73 = Solid rgba(0.3176 0.2354 0.2156 1)
+      FillPath path128 paint73 NonZero
+      StrokePath path128 stroke1 paint73
       path129 = M 268.1313 84.4412 L 278.621 77.1392 L 279.1936 73.7195 L 276.8274 75.025 Z
-      paint66 = Solid rgba(0.4824 0.357 0.3215 1)
-      FillPath path129 paint66 NonZero
-      StrokePath path129 stroke1 paint66
+      paint74 = Solid rgba(0.4824 0.357 0.3215 1)
+      FillPath path129 paint74 NonZero
+      StrokePath path129 stroke1 paint74
       path130 = M 278.621 77.1392 L 300.1074 62.1826 L 279.1936 73.7195 Z
-      paint67 = Solid rgba(0.3215 0.4038 0.3843 1)
-      FillPath path130 paint67 NonZero
-      StrokePath path130 stroke1 paint67
+      paint75 = Solid rgba(0.3215 0.4038 0.3843 1)
+      FillPath path130 paint75 NonZero
+      StrokePath path130 stroke1 paint75
       path131 = M 268.1313 84.4412 L 279.637 78.9236 L 278.621 77.1392 Z
-      paint68 = Solid rgba(0.5137 0.3804 0.3452 1)
-      FillPath path131 paint68 NonZero
-      StrokePath path131 stroke1 paint68
+      paint76 = Solid rgba(0.5137 0.3804 0.3452 1)
+      FillPath path131 paint76 NonZero
+      StrokePath path131 stroke1 paint76
       path132 = M 279.637 78.9236 L 291.888 73.0488 L 300.1074 62.1826 L 278.621 77.1392 Z
-      paint69 = Solid rgba(0.3452 0.4314 0.4119 1)
-      FillPath path132 paint69 NonZero
-      StrokePath path132 stroke1 paint69
+      paint77 = Solid rgba(0.3452 0.4314 0.4119 1)
+      FillPath path132 paint77 NonZero
+      StrokePath path132 stroke1 paint77
       path133 = M 315.919 79.4377 L 323.5781 68.9255 L 300.1074 62.1826 Z
-      FillPath path133 paint46 NonZero
-      StrokePath path133 stroke1 paint46
+      paint78 = Solid rgba(0.549 0.6863 0.6548 1)
+      FillPath path133 paint78 NonZero
+      StrokePath path133 stroke1 paint78
       path134 = M 315.919 79.4377 L 300.1074 62.1826 L 291.888 73.0488 Z
-      FillPath path134 paint46 NonZero
-      StrokePath path134 stroke1 paint46
+      paint79 = Solid rgba(0.5452 0.6824 0.651 1)
+      FillPath path134 paint79 NonZero
+      StrokePath path134 stroke1 paint79
       path135 = M 339.9 102.243 L 346.8948 93.7302 L 345.8267 92.594 L 337.219 96.7703 Z
       FillPath path135 paint24 NonZero
       StrokePath path135 stroke1 paint24
       path136 = M 345.8267 92.594 L 331.2173 77.0522 L 328.194 78.3477 L 337.219 96.7703 Z
-      FillPath path136 paint45 NonZero
-      StrokePath path136 stroke1 paint45
+      paint80 = Solid rgba(0.898 0.6628 0.604 1)
+      FillPath path136 paint80 NonZero
+      StrokePath path136 stroke1 paint80
       path137 = M 331.2173 77.0522 L 323.5781 68.9255 L 328.194 78.3477 Z
-      FillPath path137 paint46 NonZero
-      StrokePath path137 stroke1 paint46
+      paint81 = Solid rgba(0.604 0.7568 0.7217 1)
+      FillPath path137 paint81 NonZero
+      StrokePath path137 stroke1 paint81
       path138 = M 339.9 102.243 L 337.219 96.7703 L 334.9631 97.5483 Z
-      paint70 = Solid rgba(0.5374 0.5962 0.7764 1)
-      FillPath path138 paint70 NonZero
-      StrokePath path138 stroke1 paint70
+      paint82 = Solid rgba(0.6157 0.6824 0.8901 1)
+      FillPath path138 paint82 NonZero
+      StrokePath path138 stroke1 paint82
       path139 = M 337.219 96.7703 L 328.194 78.3477 L 318.0454 81.46 L 334.9631 97.5483 Z
-      FillPath path139 paint45 NonZero
-      StrokePath path139 stroke1 paint45
+      paint83 = Solid rgba(0.9019 0.6667 0.608 1)
+      FillPath path139 paint83 NonZero
+      StrokePath path139 stroke1 paint83
       path140 = M 328.194 78.3477 L 323.5781 68.9255 L 315.919 79.4377 L 318.0454 81.46 Z
-      paint71 = Solid rgba(0.5293 0.6628 0.6313 1)
-      FillPath path140 paint71 NonZero
-      StrokePath path140 stroke1 paint71
+      FillPath path140 paint81 NonZero
+      StrokePath path140 stroke1 paint81
       path141 = M 363.7349 134.0122 L 369.975 128.3528 L 366.4807 123.1108 L 361.379 128.3772 Z
-      FillPath path141 paint22 NonZero
-      StrokePath path141 stroke1 paint22
+      paint84 = Solid rgba(0.5413 0.4197 0.051 1)
+      FillPath path141 paint84 NonZero
+      StrokePath path141 stroke1 paint84
       path142 = M 366.4807 123.1108 L 356.319 107.868 L 353.7778 110.1948 L 361.379 128.3772 Z
-      FillPath path142 paint23 NonZero
-      StrokePath path142 stroke1 paint23
+      paint85 = Solid rgba(0.6902 0.2 0.3647 1)
+      FillPath path142 paint85 NonZero
+      StrokePath path142 stroke1 paint85
       path143 = M 356.319 107.868 L 346.8948 93.7302 L 353.7778 110.1948 Z
-      FillPath path143 paint24 NonZero
-      StrokePath path143 stroke1 paint24
+      paint86 = Solid rgba(0.604 0.6667 0.8706 1)
+      FillPath path143 paint86 NonZero
+      StrokePath path143 stroke1 paint86
       path144 = M 363.7349 134.0122 L 361.379 128.3772 L 360.1238 129.199 Z
-      FillPath path144 paint22 NonZero
-      StrokePath path144 stroke1 paint22
+      FillPath path144 paint55 NonZero
+      StrokePath path144 stroke1 paint55
       path145 = M 361.379 128.3772 L 353.7778 110.1948 L 348.288 113.4233 L 360.1238 129.199 Z
-      FillPath path145 paint23 NonZero
-      StrokePath path145 stroke1 paint23
+      paint87 = Solid rgba(0.702 0.2039 0.3726 1)
+      FillPath path145 paint87 NonZero
+      StrokePath path145 stroke1 paint87
       path146 = M 353.7778 110.1948 L 346.8948 93.7302 L 339.9 102.243 L 348.288 113.4233 Z
-      FillPath path146 paint24 NonZero
-      StrokePath path146 stroke1 paint24
+      paint88 = Solid rgba(0.6118 0.6746 0.8823 1)
+      FillPath path146 paint88 NonZero
+      StrokePath path146 stroke1 paint88
       path147 = M 387.6558 164.2627 L 393.1 161.2136 L 387.787 153.6638 L 385.5889 160.065 Z
-      paint72 = Solid rgba(0.0981 0.4392 0.3843 1)
-      FillPath path147 paint72 NonZero
-      StrokePath path147 stroke1 paint72
+      paint89 = Solid rgba(0.1099 0.4863 0.4275 1)
+      FillPath path147 paint89 NonZero
+      StrokePath path147 stroke1 paint89
       path148 = M 387.787 153.6638 L 377.0313 138.38 L 376.0654 140.7227 L 385.5889 160.065 Z
-      FillPath path148 paint47 NonZero
-      StrokePath path148 stroke1 paint47
+      paint90 = Solid rgba(0.4707 0.2864 0.6392 1)
+      FillPath path148 paint90 NonZero
+      StrokePath path148 stroke1 paint90
       path149 = M 377.0313 138.38 L 369.975 128.3528 L 376.0654 140.7227 Z
-      FillPath path149 paint22 NonZero
-      StrokePath path149 stroke1 paint22
+      paint91 = Solid rgba(0.5374 0.4158 0.051 1)
+      FillPath path149 paint91 NonZero
+      StrokePath path149 stroke1 paint91
       path150 = M 387.6558 164.2627 L 385.5889 160.065 L 384.9832 160.8828 Z
-      FillPath path150 paint72 NonZero
-      StrokePath path150 stroke1 paint72
+      paint92 = Solid rgba(0.1138 0.4941 0.4353 1)
+      FillPath path150 paint92 NonZero
+      StrokePath path150 stroke1 paint92
       path151 = M 385.5889 160.065 L 376.0654 140.7227 L 372.4429 145.0244 L 384.9832 160.8828 Z
-      FillPath path151 paint47 NonZero
-      StrokePath path151 stroke1 paint47
+      paint93 = Solid rgba(0.4785 0.2903 0.651 1)
+      FillPath path151 paint93 NonZero
+      StrokePath path151 stroke1 paint93
       path152 = M 376.0654 140.7227 L 369.975 128.3528 L 363.7349 134.0122 L 372.4429 145.0244 Z
-      FillPath path152 paint22 NonZero
-      StrokePath path152 stroke1 paint22
+      FillPath path152 paint51 NonZero
+      StrokePath path152 stroke1 paint51
       path153 = M 196.5483 156.8804 L 179.5474 161.735 L 176.902 156.697 Z
-      FillPath path153 paint51 NonZero
-      StrokePath path153 stroke1 paint51
+      FillPath path153 paint59 NonZero
+      StrokePath path153 stroke1 paint59
       path154 = M 181.4558 146.1633 L 200.8982 155.6382 L 196.5483 156.8804 L 176.902 156.697 L 171.3237 146.073 Z
-      FillPath path154 paint52 NonZero
-      StrokePath path154 stroke1 paint52
+      FillPath path154 paint60 NonZero
+      StrokePath path154 stroke1 paint60
       path155 = M 167.9033 139.5588 L 181.4558 146.1633 L 171.3237 146.073 Z
       FillPath path155 paint40 NonZero
       StrokePath path155 stroke1 paint40
       path156 = M 195.416 146.8647 L 200.8982 155.6382 L 181.4558 146.1633 Z
-      FillPath path156 paint52 NonZero
-      StrokePath path156 stroke1 paint52
+      FillPath path156 paint60 NonZero
+      StrokePath path156 stroke1 paint60
       path157 = M 167.9033 139.5588 L 189.9734 138.1543 L 195.416 146.8647 L 181.4558 146.1633 Z
       FillPath path157 paint40 NonZero
       StrokePath path157 stroke1 paint40
       path158 = M 212.615 144.7612 L 200.8982 155.6382 L 195.416 146.8647 Z
-      paint73 = Solid rgba(0.047 0.2 0.1765 1)
-      FillPath path158 paint73 NonZero
-      StrokePath path158 stroke1 paint73
+      paint94 = Solid rgba(0.047 0.2 0.1765 1)
+      FillPath path158 paint94 NonZero
+      StrokePath path158 stroke1 paint94
       path159 = M 189.9734 138.1543 L 222.6113 135.4812 L 212.615 144.7612 L 195.416 146.8647 Z
-      paint74 = Solid rgba(0.1921 0.1177 0.2627 1)
-      FillPath path159 paint74 NonZero
-      StrokePath path159 stroke1 paint74
+      paint95 = Solid rgba(0.1921 0.1177 0.2627 1)
+      FillPath path159 paint95 NonZero
+      StrokePath path159 stroke1 paint95
       path160 = M 189.9734 138.1543 L 195.3816 136.411 L 219.13 133.9226 L 222.6113 135.4812 Z
       FillPath path160 paint40 NonZero
       StrokePath path160 stroke1 paint40
@@ -574,153 +595,154 @@ BeginElement "slide:256/shape:5"
       FillPath path161 paint16 NonZero
       StrokePath path161 stroke1 paint16
       path162 = M 225.4326 132.0696 L 222.6113 135.4812 L 219.13 133.9226 Z
-      paint75 = Solid rgba(0.2117 0.1255 0.2864 1)
-      FillPath path162 paint75 NonZero
-      StrokePath path162 stroke1 paint75
+      paint96 = Solid rgba(0.2117 0.1255 0.2864 1)
+      FillPath path162 paint96 NonZero
+      StrokePath path162 stroke1 paint96
       path163 = M 212.4185 130.9182 L 225.2446 122.0586 L 236.2725 118.9604 L 225.4326 132.0696 L 219.13 133.9226 Z
-      paint76 = Solid rgba(0.2393 0.1843 0.0234 1)
-      FillPath path163 paint76 NonZero
-      StrokePath path163 stroke1 paint76
+      paint97 = Solid rgba(0.2393 0.1843 0.0234 1)
+      FillPath path163 paint97 NonZero
+      StrokePath path163 stroke1 paint97
       path164 = M 225.2446 122.0586 L 244.9873 108.4211 L 236.2725 118.9604 Z
-      paint77 = Solid rgba(0.306 0.09 0.161 1)
-      FillPath path164 paint77 NonZero
-      StrokePath path164 stroke1 paint77
+      paint98 = Solid rgba(0.306 0.09 0.161 1)
+      FillPath path164 paint98 NonZero
+      StrokePath path164 stroke1 paint98
       path165 = M 212.4185 130.9182 L 226.456 124.8145 L 225.2446 122.0586 Z
-      paint78 = Solid rgba(0.3254 0.251 0.0315 1)
-      FillPath path165 paint78 NonZero
-      StrokePath path165 stroke1 paint78
+      paint99 = Solid rgba(0.3254 0.251 0.0315 1)
+      FillPath path165 paint99 NonZero
+      StrokePath path165 stroke1 paint99
       path166 = M 226.456 124.8145 L 235.3816 120.9333 L 244.9873 108.4211 L 225.2446 122.0586 Z
-      paint79 = Solid rgba(0.4158 0.1216 0.2197 1)
-      FillPath path166 paint79 NonZero
-      StrokePath path166 stroke1 paint79
+      paint100 = Solid rgba(0.4158 0.1216 0.2197 1)
+      FillPath path166 paint100 NonZero
+      StrokePath path166 stroke1 paint100
       path167 = M 235.3816 120.9333 L 245.347 109.829 L 247.6545 105.6575 L 244.9873 108.4211 Z
-      paint80 = Solid rgba(0.255 0.0745 0.1333 1)
-      FillPath path167 paint80 NonZero
-      StrokePath path167 stroke1 paint80
+      paint101 = Solid rgba(0.255 0.0745 0.1333 1)
+      FillPath path167 paint101 NonZero
+      StrokePath path167 stroke1 paint101
       path168 = M 245.347 109.829 L 259.8828 93.6323 L 260.62 92.2234 L 247.6545 105.6575 Z
-      paint81 = Solid rgba(0.2236 0.247 0.3215 1)
-      FillPath path168 paint81 NonZero
-      StrokePath path168 stroke1 paint81
+      paint102 = Solid rgba(0.2236 0.247 0.3215 1)
+      FillPath path168 paint102 NonZero
+      StrokePath path168 stroke1 paint102
       path169 = M 259.8828 93.6323 L 268.1313 84.4412 L 260.62 92.2234 Z
-      paint82 = Solid rgba(0.3254 0.2393 0.2197 1)
-      FillPath path169 paint82 NonZero
-      StrokePath path169 stroke1 paint82
+      paint103 = Solid rgba(0.3254 0.2393 0.2197 1)
+      FillPath path169 paint103 NonZero
+      StrokePath path169 stroke1 paint103
       path170 = M 235.3816 120.9333 L 257.7603 112.7622 L 245.347 109.829 Z
-      paint83 = Solid rgba(0.4392 0.1294 0.2314 1)
-      FillPath path170 paint83 NonZero
-      StrokePath path170 stroke1 paint83
+      paint104 = Solid rgba(0.4392 0.1294 0.2314 1)
+      FillPath path170 paint104 NonZero
+      StrokePath path170 stroke1 paint104
       path171 = M 257.7603 112.7622 L 258.9246 112.3372 L 264.754 94.6743 L 259.8828 93.6323 L 245.347 109.829 Z
-      paint84 = Solid rgba(0.3804 0.4197 0.553 1)
-      FillPath path171 paint84 NonZero
-      StrokePath path171 stroke1 paint84
+      paint105 = Solid rgba(0.3804 0.4197 0.553 1)
+      FillPath path171 paint105 NonZero
+      StrokePath path171 stroke1 paint105
       path172 = M 264.754 94.6743 L 268.1313 84.4412 L 259.8828 93.6323 Z
-      paint85 = Solid rgba(0.5608 0.4119 0.3765 1)
-      FillPath path172 paint85 NonZero
-      StrokePath path172 stroke1 paint85
+      paint106 = Solid rgba(0.5608 0.4119 0.3765 1)
+      FillPath path172 paint106 NonZero
+      StrokePath path172 stroke1 paint106
       path173 = M 258.9246 112.3372 L 272.157 96.5657 L 264.754 94.6743 Z
-      paint86 = Solid rgba(0.357 0.396 0.5176 1)
-      FillPath path173 paint86 NonZero
-      StrokePath path173 stroke1 paint86
+      paint107 = Solid rgba(0.357 0.396 0.5176 1)
+      FillPath path173 paint107 NonZero
+      StrokePath path173 stroke1 paint107
       path174 = M 272.157 96.5657 L 285.7764 80.333 L 279.637 78.9236 L 268.1313 84.4412 L 264.754 94.6743 Z
-      paint87 = Solid rgba(0.5254 0.3882 0.353 1)
-      FillPath path174 paint87 NonZero
-      StrokePath path174 stroke1 paint87
+      paint108 = Solid rgba(0.5254 0.3882 0.353 1)
+      FillPath path174 paint108 NonZero
+      StrokePath path174 stroke1 paint108
       path175 = M 285.7764 80.333 L 291.888 73.0488 L 279.637 78.9236 Z
-      paint88 = Solid rgba(0.353 0.4392 0.4197 1)
-      FillPath path175 paint88 NonZero
-      StrokePath path175 stroke1 paint88
+      paint109 = Solid rgba(0.353 0.4392 0.4197 1)
+      FillPath path175 paint109 NonZero
+      StrokePath path175 stroke1 paint109
       path176 = M 258.9246 112.3372 L 282.9983 108.9546 L 285.668 98.1716 L 272.157 96.5657 Z
-      paint89 = Solid rgba(0.4197 0.4626 0.608 1)
-      FillPath path176 paint89 NonZero
-      StrokePath path176 stroke1 paint89
+      paint110 = Solid rgba(0.4197 0.4626 0.608 1)
+      FillPath path176 paint110 NonZero
+      StrokePath path176 stroke1 paint110
       path177 = M 285.668 98.1716 L 289.9727 80.7856 L 285.7764 80.333 L 272.157 96.5657 Z
-      paint90 = Solid rgba(0.6157 0.4548 0.4119 1)
-      FillPath path177 paint90 NonZero
-      StrokePath path177 stroke1 paint90
+      paint111 = Solid rgba(0.6157 0.4548 0.4119 1)
+      FillPath path177 paint111 NonZero
+      StrokePath path177 stroke1 paint111
       path178 = M 289.9727 80.7856 L 291.888 73.0488 L 285.7764 80.333 Z
-      paint91 = Solid rgba(0.4119 0.5137 0.4902 1)
-      FillPath path178 paint91 NonZero
-      StrokePath path178 stroke1 paint91
+      paint112 = Solid rgba(0.4119 0.5137 0.4902 1)
+      FillPath path178 paint112 NonZero
+      StrokePath path178 stroke1 paint112
       path179 = M 307.4746 112.828 L 310.8696 99.4038 L 302.1035 99.12 Z
-      paint92 = Solid rgba(0.5098 0.5647 0.7334 1)
-      FillPath path179 paint92 NonZero
-      StrokePath path179 stroke1 paint92
+      paint113 = Solid rgba(0.5098 0.5647 0.7334 1)
+      FillPath path179 paint113 NonZero
+      StrokePath path179 stroke1 paint113
       path180 = M 310.8696 99.4038 L 315.36 81.6482 L 295.0232 81.0503 L 302.1035 99.12 Z
-      paint93 = Solid rgba(0.745 0.553 0.502 1)
-      FillPath path180 paint93 NonZero
-      StrokePath path180 stroke1 paint93
+      paint114 = Solid rgba(0.745 0.553 0.502 1)
+      FillPath path180 paint114 NonZero
+      StrokePath path180 stroke1 paint114
       path181 = M 315.36 81.6482 L 315.919 79.4377 L 291.888 73.0488 L 295.0232 81.0503 Z
-      paint94 = Solid rgba(0.502 0.6274 0.5962 1)
-      FillPath path181 paint94 NonZero
-      StrokePath path181 stroke1 paint94
+      paint115 = Solid rgba(0.502 0.6274 0.5962 1)
+      FillPath path181 paint115 NonZero
+      StrokePath path181 stroke1 paint115
       path182 = M 307.4746 112.828 L 302.1035 99.12 L 285.668 98.1716 L 282.9983 108.9546 Z
-      paint95 = Solid rgba(0.4785 0.5254 0.6863 1)
-      FillPath path182 paint95 NonZero
-      StrokePath path182 stroke1 paint95
+      paint116 = Solid rgba(0.4785 0.5254 0.6863 1)
+      FillPath path182 paint116 NonZero
+      StrokePath path182 stroke1 paint116
       path183 = M 302.1035 99.12 L 295.0232 81.0503 L 289.9727 80.7856 L 285.668 98.1716 Z
-      paint96 = Solid rgba(0.698 0.5137 0.4666 1)
-      FillPath path183 paint96 NonZero
-      StrokePath path183 stroke1 paint96
+      paint117 = Solid rgba(0.698 0.5137 0.4666 1)
+      FillPath path183 paint117 NonZero
+      StrokePath path183 stroke1 paint117
       path184 = M 295.0232 81.0503 L 291.888 73.0488 L 289.9727 80.7856 Z
-      paint97 = Solid rgba(0.4666 0.5842 0.557 1)
-      FillPath path184 paint97 NonZero
-      StrokePath path184 stroke1 paint97
+      paint118 = Solid rgba(0.4666 0.5842 0.557 1)
+      FillPath path184 paint118 NonZero
+      StrokePath path184 stroke1 paint118
       path185 = M 332.2236 123.428 L 334.6086 116.8464 L 330.0876 117.6648 Z
-      paint98 = Solid rgba(0.659 0.2236 0.3687 1)
-      FillPath path185 paint98 NonZero
-      StrokePath path185 stroke1 paint98
+      paint119 = Solid rgba(0.7412 0.247 0.4119 1)
+      FillPath path185 paint119 NonZero
+      StrokePath path185 stroke1 paint119
       path186 = M 334.6086 116.8464 L 339.9 102.243 L 334.9631 97.5483 L 323.3403 99.4607 L 330.0876 117.6648 Z
-      paint99 = Solid rgba(0.5803 0.6353 0.8196 1)
-      FillPath path186 paint99 NonZero
-      StrokePath path186 stroke1 paint99
+      paint120 = Solid rgba(0.651 0.7136 0.9177 1)
+      FillPath path186 paint120 NonZero
+      StrokePath path186 stroke1 paint120
       path187 = M 334.9631 97.5483 L 318.0454 81.46 L 316.7405 81.6538 L 323.3403 99.4607 Z
-      paint100 = Solid rgba(0.8235 0.6196 0.5647 1)
-      FillPath path187 paint100 NonZero
-      StrokePath path187 stroke1 paint100
+      paint121 = Solid rgba(0.9294 0.694 0.6353 1)
+      FillPath path187 paint121 NonZero
+      StrokePath path187 stroke1 paint121
       path188 = M 318.0454 81.46 L 315.919 79.4377 L 316.7405 81.6538 Z
-      paint101 = Solid rgba(0.5647 0.698 0.6667 1)
-      FillPath path188 paint101 NonZero
-      StrokePath path188 stroke1 paint101
+      paint122 = Solid rgba(0.6313 0.7844 0.749 1)
+      FillPath path188 paint122 NonZero
+      StrokePath path188 stroke1 paint122
       path189 = M 332.2236 123.428 L 330.0876 117.6648 L 318.635 117.608 Z
-      paint102 = Solid rgba(0.6392 0.2117 0.353 1)
-      FillPath path189 paint102 NonZero
-      StrokePath path189 stroke1 paint102
+      paint123 = Solid rgba(0.6392 0.2117 0.353 1)
+      FillPath path189 paint123 NonZero
+      StrokePath path189 stroke1 paint123
       path190 = M 330.0876 117.6648 L 323.3403 99.4607 L 310.8696 99.4038 L 307.4746 112.828 L 318.635 117.608 Z
-      paint103 = Solid rgba(0.5608 0.6118 0.7922 1)
-      FillPath path190 paint103 NonZero
-      StrokePath path190 stroke1 paint103
+      paint124 = Solid rgba(0.5608 0.6118 0.7922 1)
+      FillPath path190 paint124 NonZero
+      StrokePath path190 stroke1 paint124
       path191 = M 323.3403 99.4607 L 316.7405 81.6538 L 315.36 81.6482 L 310.8696 99.4038 Z
-      paint104 = Solid rgba(0.8 0.6 0.5452 1)
-      FillPath path191 paint104 NonZero
-      StrokePath path191 stroke1 paint104
+      paint125 = Solid rgba(0.8 0.6 0.5452 1)
+      FillPath path191 paint125 NonZero
+      StrokePath path191 stroke1 paint125
       path192 = M 316.7405 81.6538 L 315.919 79.4377 L 315.36 81.6482 Z
-      paint105 = Solid rgba(0.5413 0.6746 0.643 1)
-      FillPath path192 paint105 NonZero
-      StrokePath path192 stroke1 paint105
+      paint126 = Solid rgba(0.5413 0.6746 0.643 1)
+      FillPath path192 paint126 NonZero
+      StrokePath path192 stroke1 paint126
       path193 = M 357.2007 137.833 L 363.7349 134.0122 L 360.1238 129.199 L 356.0066 135.3762 Z
-      FillPath path193 paint22 NonZero
-      StrokePath path193 stroke1 paint22
+      FillPath path193 paint84 NonZero
+      StrokePath path193 stroke1 paint84
       path194 = M 360.1238 129.199 L 348.288 113.4233 L 346.474 115.7666 L 356.0066 135.3762 Z
-      FillPath path194 paint23 NonZero
-      StrokePath path194 stroke1 paint23
+      FillPath path194 paint85 NonZero
+      StrokePath path194 stroke1 paint85
       path195 = M 348.288 113.4233 L 339.9 102.243 L 346.474 115.7666 Z
-      FillPath path195 paint24 NonZero
-      StrokePath path195 stroke1 paint24
+      paint127 = Solid rgba(0.6 0.6628 0.8706 1)
+      FillPath path195 paint127 NonZero
+      StrokePath path195 stroke1 paint127
       path196 = M 357.2007 137.833 L 356.0066 135.3762 L 353.3938 135.6375 Z
-      paint106 = Solid rgba(0.5137 0.4038 0.0745 1)
-      FillPath path196 paint106 NonZero
-      StrokePath path196 stroke1 paint106
+      paint128 = Solid rgba(0.557 0.4353 0.0784 1)
+      FillPath path196 paint128 NonZero
+      StrokePath path196 stroke1 paint128
       path197 = M 356.0066 135.3762 L 346.474 115.7666 L 334.6086 116.8464 L 332.2236 123.428 L 353.3938 135.6375 Z
-      paint107 = Solid rgba(0.643 0.2078 0.353 1)
-      FillPath path197 paint107 NonZero
-      StrokePath path197 stroke1 paint107
+      paint129 = Solid rgba(0.698 0.2236 0.3843 1)
+      FillPath path197 paint129 NonZero
+      StrokePath path197 stroke1 paint129
       path198 = M 346.474 115.7666 L 339.9 102.243 L 334.6086 116.8464 Z
-      paint108 = Solid rgba(0.5608 0.6196 0.8 1)
-      FillPath path198 paint108 NonZero
-      StrokePath path198 stroke1 paint108
+      paint130 = Solid rgba(0.608 0.6707 0.8706 1)
+      FillPath path198 paint130 NonZero
+      StrokePath path198 stroke1 paint130
       path199 = M 386.8481 162.3047 L 387.6558 164.2627 L 384.9832 160.8828 Z
-      FillPath path199 paint52 NonZero
-      StrokePath path199 stroke1 paint52
+      FillPath path199 paint60 NonZero
+      StrokePath path199 stroke1 paint60
       path200 = M 382.9358 152.8184 L 386.8481 162.3047 L 384.9832 160.8828 L 372.4429 145.0244 Z
       FillPath path200 paint40 NonZero
       StrokePath path200 stroke1 paint40
@@ -728,8 +750,9 @@ BeginElement "slide:256/shape:5"
       FillPath path201 paint16 NonZero
       StrokePath path201 stroke1 paint16
       path202 = M 382.4968 151.7542 L 363.7349 134.0122 L 357.2007 137.833 Z
-      FillPath path202 paint22 NonZero
-      StrokePath path202 stroke1 paint22
+      paint131 = Solid rgba(0.5215 0.4038 0.051 1)
+      FillPath path202 paint131 NonZero
+      StrokePath path202 stroke1 paint131
       path203 = M 187.829 136.18 L 189.9734 138.1543 L 167.9033 139.5588 L 166.0896 134.8005 Z
       FillPath path203 paint40 NonZero
       StrokePath path203 stroke1 paint40
@@ -782,136 +805,137 @@ BeginElement "slide:256/shape:5"
       FillPath path219 paint17 NonZero
       StrokePath path219 stroke1 paint17
       path220 = M 216.115 131.0015 L 225.2878 136.3364 L 230.2769 128.723 Z
-      paint109 = Solid rgba(0.4863 0.3804 0.051 1)
-      FillPath path220 paint109 NonZero
-      StrokePath path220 stroke1 paint109
+      paint132 = Solid rgba(0.5413 0.4197 0.055 1)
+      FillPath path220 paint132 NonZero
+      StrokePath path220 stroke1 paint132
       path221 = M 201.5356 122.522 L 216.115 131.0015 L 230.2769 128.723 L 235.3816 120.9333 Z
-      paint110 = Solid rgba(0.6196 0.1843 0.3293 1)
-      FillPath path221 paint110 NonZero
-      StrokePath path221 stroke1 paint110
+      paint133 = Solid rgba(0.6863 0.2039 0.3647 1)
+      FillPath path221 paint133 NonZero
+      StrokePath path221 stroke1 paint133
       path222 = M 225.2878 136.3364 L 233.0022 130.8323 L 230.2769 128.723 Z
-      paint111 = Solid rgba(0.3452 0.2666 0.0315 1)
-      FillPath path222 paint111 NonZero
-      StrokePath path222 stroke1 paint111
+      paint134 = Solid rgba(0.3452 0.2666 0.0315 1)
+      FillPath path222 paint134 NonZero
+      StrokePath path222 stroke1 paint134
       path223 = M 233.0022 130.8323 L 258.0564 112.9565 L 257.7603 112.7622 L 235.3816 120.9333 L 230.2769 128.723 Z
-      FillPath path223 paint83 NonZero
-      StrokePath path223 stroke1 paint83
+      FillPath path223 paint104 NonZero
+      StrokePath path223 stroke1 paint104
       path224 = M 258.0564 112.9565 L 258.9246 112.3372 L 257.7603 112.7622 Z
-      paint112 = Solid rgba(0.3843 0.4236 0.553 1)
-      FillPath path224 paint112 NonZero
-      StrokePath path224 stroke1 paint112
+      paint135 = Solid rgba(0.3843 0.4236 0.553 1)
+      FillPath path224 paint135 NonZero
+      StrokePath path224 stroke1 paint135
       path225 = M 225.2878 136.3364 L 249.318 148.7317 L 254.0564 130.7805 L 233.0022 130.8323 Z
-      paint113 = Solid rgba(0.502 0.396 0.0745 1)
-      FillPath path225 paint113 NonZero
-      StrokePath path225 stroke1 paint113
+      paint136 = Solid rgba(0.502 0.396 0.0745 1)
+      FillPath path225 paint136 NonZero
+      StrokePath path225 stroke1 paint136
       path226 = M 254.0564 130.7805 L 258.7615 112.9548 L 258.0564 112.9565 L 233.0022 130.8323 Z
-      FillPath path226 paint102 NonZero
-      StrokePath path226 stroke1 paint102
+      FillPath path226 paint123 NonZero
+      StrokePath path226 stroke1 paint123
       path227 = M 258.7615 112.9548 L 258.9246 112.3372 L 258.0564 112.9565 Z
-      paint114 = Solid rgba(0.5608 0.6157 0.7961 1)
-      FillPath path227 paint114 NonZero
-      StrokePath path227 stroke1 paint114
+      paint137 = Solid rgba(0.5608 0.6157 0.7961 1)
+      FillPath path227 paint137 NonZero
+      StrokePath path227 stroke1 paint137
       path228 = M 249.318 148.7317 L 263.3884 132.1143 L 254.0564 130.7805 Z
-      paint115 = Solid rgba(0.3804 0.2942 0.0354 1)
-      FillPath path228 paint115 NonZero
-      StrokePath path228 stroke1 paint115
+      paint138 = Solid rgba(0.3804 0.2942 0.0354 1)
+      FillPath path228 paint138 NonZero
+      StrokePath path228 stroke1 paint138
       path229 = M 263.3884 132.1143 L 277.5264 115.417 L 258.7615 112.9548 L 254.0564 130.7805 Z
-      paint116 = Solid rgba(0.4824 0.141 0.255 1)
-      FillPath path229 paint116 NonZero
-      StrokePath path229 stroke1 paint116
+      paint139 = Solid rgba(0.4824 0.141 0.255 1)
+      FillPath path229 paint139 NonZero
+      StrokePath path229 stroke1 paint139
       path230 = M 277.5264 115.417 L 282.9983 108.9546 L 258.9246 112.3372 L 258.7615 112.9548 Z
-      FillPath path230 paint89 NonZero
-      StrokePath path230 stroke1 paint89
+      FillPath path230 paint110 NonZero
+      StrokePath path230 stroke1 paint110
       path231 = M 250.1743 148.991 L 273.6907 156.115 L 274.8276 150.3538 Z
-      paint117 = Solid rgba(0.3726 0.2275 0.502 1)
-      FillPath path231 paint117 NonZero
-      StrokePath path231 stroke1 paint117
+      paint140 = Solid rgba(0.3726 0.2275 0.502 1)
+      FillPath path231 paint140 NonZero
+      StrokePath path231 stroke1 paint140
       path232 = M 249.318 148.7317 L 250.1743 148.991 L 274.8276 150.3538 L 278.2769 132.878 L 263.3884 132.1143 Z
-      paint118 = Solid rgba(0.4236 0.3293 0.0432 1)
-      FillPath path232 paint118 NonZero
-      StrokePath path232 stroke1 paint118
+      paint141 = Solid rgba(0.4236 0.3293 0.0432 1)
+      FillPath path232 paint141 NonZero
+      StrokePath path232 stroke1 paint141
       path233 = M 278.2769 132.878 L 281.684 115.6138 L 277.5264 115.417 L 263.3884 132.1143 Z
-      paint119 = Solid rgba(0.5413 0.161 0.2864 1)
-      FillPath path233 paint119 NonZero
-      StrokePath path233 stroke1 paint119
+      paint142 = Solid rgba(0.5413 0.161 0.2864 1)
+      FillPath path233 paint142 NonZero
+      StrokePath path233 stroke1 paint142
       path234 = M 281.684 115.6138 L 282.9983 108.9546 L 277.5264 115.417 Z
-      paint120 = Solid rgba(0.4707 0.5215 0.6785 1)
-      FillPath path234 paint120 NonZero
-      StrokePath path234 stroke1 paint120
+      paint143 = Solid rgba(0.4707 0.5215 0.6785 1)
+      FillPath path234 paint143 NonZero
+      StrokePath path234 stroke1 paint143
       path235 = M 298.552 156.598 L 299.2969 152.9443 L 297.3093 152.7915 Z
-      paint121 = Solid rgba(0.3647 0.2197 0.4941 1)
-      FillPath path235 paint121 NonZero
-      StrokePath path235 stroke1 paint121
+      paint144 = Solid rgba(0.3647 0.2197 0.4941 1)
+      FillPath path235 paint144 NonZero
+      StrokePath path235 stroke1 paint144
       path236 = M 299.2969 152.9443 L 302.9517 135.0159 L 291.2336 134.1804 L 297.3093 152.7915 Z
-      paint122 = Solid rgba(0.4158 0.3215 0.0432 1)
-      FillPath path236 paint122 NonZero
-      StrokePath path236 stroke1 paint122
+      paint145 = Solid rgba(0.4158 0.3215 0.0432 1)
+      FillPath path236 paint145 NonZero
+      StrokePath path236 stroke1 paint145
       path237 = M 302.9517 135.0159 L 306.5537 117.3457 L 285.2813 115.9475 L 291.2336 134.1804 Z
-      paint123 = Solid rgba(0.5293 0.157 0.2825 1)
-      FillPath path237 paint123 NonZero
-      StrokePath path237 stroke1 paint123
+      paint146 = Solid rgba(0.5293 0.157 0.2825 1)
+      FillPath path237 paint146 NonZero
+      StrokePath path237 stroke1 paint146
       path238 = M 306.5537 117.3457 L 307.4746 112.828 L 282.9983 108.9546 L 285.2813 115.9475 Z
-      paint124 = Solid rgba(0.4587 0.5098 0.6628 1)
-      FillPath path238 paint124 NonZero
-      StrokePath path238 stroke1 paint124
+      paint147 = Solid rgba(0.4587 0.5098 0.6628 1)
+      FillPath path238 paint147 NonZero
+      StrokePath path238 stroke1 paint147
       path239 = M 298.552 156.598 L 297.3093 152.7915 L 274.8276 150.3538 L 273.6907 156.115 Z
-      paint125 = Solid rgba(0.3372 0.2039 0.4548 1)
-      FillPath path239 paint125 NonZero
-      StrokePath path239 stroke1 paint125
+      paint148 = Solid rgba(0.3372 0.2039 0.4548 1)
+      FillPath path239 paint148 NonZero
+      StrokePath path239 stroke1 paint148
       path240 = M 297.3093 152.7915 L 291.2336 134.1804 L 278.2769 132.878 L 274.8276 150.3538 Z
-      paint126 = Solid rgba(0.3843 0.298 0.0354 1)
-      FillPath path240 paint126 NonZero
-      StrokePath path240 stroke1 paint126
+      paint149 = Solid rgba(0.3843 0.298 0.0354 1)
+      FillPath path240 paint149 NonZero
+      StrokePath path240 stroke1 paint149
       path241 = M 291.2336 134.1804 L 285.2813 115.9475 L 281.684 115.6138 L 278.2769 132.878 Z
-      paint127 = Solid rgba(0.4863 0.141 0.2588 1)
-      FillPath path241 paint127 NonZero
-      StrokePath path241 stroke1 paint127
+      paint150 = Solid rgba(0.4863 0.141 0.2588 1)
+      FillPath path241 paint150 NonZero
+      StrokePath path241 stroke1 paint150
       path242 = M 285.2813 115.9475 L 282.9983 108.9546 L 281.684 115.6138 Z
-      paint128 = Solid rgba(0.4236 0.4707 0.6157 1)
-      FillPath path242 paint128 NonZero
-      StrokePath path242 stroke1 paint128
+      paint151 = Solid rgba(0.4236 0.4707 0.6157 1)
+      FillPath path242 paint151 NonZero
+      StrokePath path242 stroke1 paint151
       path243 = M 324.0586 150.6484 L 328.094 137.1956 L 318.2568 137.4175 Z
-      paint129 = Solid rgba(0.5098 0.4038 0.0745 1)
-      FillPath path243 paint129 NonZero
-      StrokePath path243 stroke1 paint129
+      paint152 = Solid rgba(0.5254 0.4119 0.0745 1)
+      FillPath path243 paint152 NonZero
+      StrokePath path243 stroke1 paint152
       path244 = M 328.094 137.1956 L 332.2236 123.428 L 318.635 117.608 L 309.6519 117.7932 L 318.2568 137.4175 Z
-      paint130 = Solid rgba(0.643 0.2039 0.353 1)
-      FillPath path244 paint130 NonZero
-      StrokePath path244 stroke1 paint130
+      paint153 = Solid rgba(0.659 0.2117 0.3608 1)
+      FillPath path244 paint153 NonZero
+      StrokePath path244 stroke1 paint153
       path245 = M 318.635 117.608 L 307.4746 112.828 L 309.6519 117.7932 Z
-      paint131 = Solid rgba(0.5608 0.6157 0.8 1)
-      FillPath path245 paint131 NonZero
-      StrokePath path245 stroke1 paint131
+      paint154 = Solid rgba(0.5725 0.6313 0.8196 1)
+      FillPath path245 paint154 NonZero
+      StrokePath path245 stroke1 paint154
       path246 = M 299.2969 152.9443 L 298.552 156.598 L 307.9346 154.4094 Z
-      paint132 = Solid rgba(0.306 0.1843 0.4158 1)
-      FillPath path246 paint132 NonZero
-      StrokePath path246 stroke1 paint132
+      paint155 = Solid rgba(0.306 0.1843 0.4158 1)
+      FillPath path246 paint155 NonZero
+      StrokePath path246 stroke1 paint155
       path247 = M 324.0586 150.6484 L 318.2568 137.4175 L 302.9517 135.0159 L 299.2969 152.9443 L 307.9346 154.4094 Z
-      paint133 = Solid rgba(0.349 0.2705 0.0354 1)
-      FillPath path247 paint133 NonZero
-      StrokePath path247 stroke1 paint133
+      paint156 = Solid rgba(0.349 0.2705 0.0354 1)
+      FillPath path247 paint156 NonZero
+      StrokePath path247 stroke1 paint156
       path248 = M 318.2568 137.4175 L 309.6519 117.7932 L 306.5537 117.3457 L 302.9517 135.0159 Z
-      paint134 = Solid rgba(0.447 0.1294 0.2354 1)
-      FillPath path248 paint134 NonZero
-      StrokePath path248 stroke1 paint134
+      paint157 = Solid rgba(0.447 0.1294 0.2354 1)
+      FillPath path248 paint157 NonZero
+      StrokePath path248 stroke1 paint157
       path249 = M 309.6519 117.7932 L 307.4746 112.828 L 306.5537 117.3457 Z
-      paint135 = Solid rgba(0.3882 0.4275 0.5608 1)
-      FillPath path249 paint135 NonZero
-      StrokePath path249 stroke1 paint135
+      paint158 = Solid rgba(0.3882 0.4275 0.5608 1)
+      FillPath path249 paint158 NonZero
+      StrokePath path249 stroke1 paint158
       path250 = M 353.7134 139.4229 L 357.2007 137.833 L 353.3938 135.6375 Z
-      FillPath path250 paint22 NonZero
-      StrokePath path250 stroke1 paint22
+      FillPath path250 paint131 NonZero
+      StrokePath path250 stroke1 paint131
       path251 = M 350.294 140.9817 L 353.7134 139.4229 L 353.3938 135.6375 L 332.2236 123.428 Z
-      FillPath path251 paint23 NonZero
-      StrokePath path251 stroke1 paint23
+      paint159 = Solid rgba(0.6628 0.1921 0.353 1)
+      FillPath path251 paint159 NonZero
+      StrokePath path251 stroke1 paint159
       path252 = M 328.094 137.1956 L 324.0586 150.6484 L 346.2834 142.4595 Z
-      paint136 = Solid rgba(0.3372 0.2627 0.0315 1)
-      FillPath path252 paint136 NonZero
-      StrokePath path252 stroke1 paint136
+      paint160 = Solid rgba(0.3372 0.2627 0.0315 1)
+      FillPath path252 paint160 NonZero
+      StrokePath path252 stroke1 paint160
       path253 = M 350.294 140.9817 L 332.2236 123.428 L 328.094 137.1956 L 346.2834 142.4595 Z
-      paint137 = Solid rgba(0.4314 0.1255 0.2275 1)
-      FillPath path253 paint137 NonZero
-      StrokePath path253 stroke1 paint137
+      paint161 = Solid rgba(0.4314 0.1255 0.2275 1)
+      FillPath path253 paint161 NonZero
+      StrokePath path253 stroke1 paint161
       path254 = M 379.8413 141.6814 L 382.4968 151.7542 L 357.2007 137.833 L 359.6355 137.0874 Z
       FillPath path254 paint16 NonZero
       StrokePath path254 stroke1 paint16
@@ -919,13 +943,13 @@ BeginElement "slide:256/shape:5"
       FillPath path255 paint17 NonZero
       StrokePath path255 stroke1 paint17
       path256 = M 359.6355 137.0874 L 357.2007 137.833 L 353.7134 139.4229 Z
-      paint138 = Solid rgba(0.3176 0.247 0.0315 1)
-      FillPath path256 paint138 NonZero
-      StrokePath path256 stroke1 paint138
+      paint162 = Solid rgba(0.3176 0.247 0.0315 1)
+      FillPath path256 paint162 NonZero
+      StrokePath path256 stroke1 paint162
       path257 = M 377.2112 131.7053 L 359.6355 137.0874 L 353.7134 139.4229 L 350.294 140.9817 Z
-      paint139 = Solid rgba(0.408 0.1177 0.2156 1)
-      FillPath path257 paint139 NonZero
-      StrokePath path257 stroke1 paint139
+      paint163 = Solid rgba(0.408 0.1177 0.2156 1)
+      FillPath path257 paint163 NonZero
+      StrokePath path257 stroke1 paint163
       path258 = M 164.468 99.4888 L 178.1096 111.3857 L 155.1423 106.081 L 151.0317 98.0142 Z
       FillPath path258 paint20 NonZero
       StrokePath path258 stroke1 paint20
@@ -954,127 +978,133 @@ BeginElement "slide:256/shape:5"
       FillPath path266 paint21 NonZero
       StrokePath path266 stroke1 paint21
       path267 = M 193.8562 118.907 L 201.5356 122.522 L 193.883 115.7344 Z
-      FillPath path267 paint23 NonZero
-      StrokePath path267 stroke1 paint23
+      paint164 = Solid rgba(0.6548 0.1921 0.349 1)
+      FillPath path267 paint164 NonZero
+      StrokePath path267 stroke1 paint164
       path268 = M 178.507 104.649 L 189.9844 117.0842 L 193.8562 118.907 L 193.883 115.7344 L 178.7117 102.2773 Z
-      FillPath path268 paint24 NonZero
-      StrokePath path268 stroke1 paint24
+      paint165 = Solid rgba(0.5725 0.6313 0.8274 1)
+      FillPath path268 paint165 NonZero
+      StrokePath path268 stroke1 paint165
       path269 = M 165.513 90.5703 L 178.507 104.649 L 178.7117 102.2773 Z
-      FillPath path269 paint45 NonZero
-      StrokePath path269 stroke1 paint45
+      paint166 = Solid rgba(0.8352 0.6196 0.5608 1)
+      FillPath path269 paint166 NonZero
+      StrokePath path269 stroke1 paint166
       path270 = M 218.53 132.6511 L 225.2878 136.3364 L 216.115 131.0015 Z
-      FillPath path270 paint22 NonZero
-      StrokePath path270 stroke1 paint22
+      paint167 = Solid rgba(0.4863 0.3765 0.047 1)
+      FillPath path270 paint167 NonZero
+      StrokePath path270 stroke1 paint167
       path271 = M 195.809 120.2605 L 218.53 132.6511 L 216.115 131.0015 L 201.5356 122.522 L 193.8562 118.907 Z
-      FillPath path271 paint23 NonZero
-      StrokePath path271 stroke1 paint23
+      paint168 = Solid rgba(0.6196 0.1804 0.3293 1)
+      FillPath path271 paint168 NonZero
+      StrokePath path271 stroke1 paint168
       path272 = M 189.9844 117.0842 L 195.809 120.2605 L 193.8562 118.907 Z
-      FillPath path272 paint24 NonZero
-      StrokePath path272 stroke1 paint24
+      paint169 = Solid rgba(0.5374 0.5962 0.7803 1)
+      FillPath path272 paint169 NonZero
+      StrokePath path272 stroke1 paint169
       path273 = M 205.1396 137.5452 L 214.641 150.373 L 225.2878 136.3364 L 218.53 132.6511 Z
-      paint140 = Solid rgba(0.4902 0.3804 0.051 1)
-      FillPath path273 paint140 NonZero
-      StrokePath path273 stroke1 paint140
+      paint170 = Solid rgba(0.557 0.4353 0.0588 1)
+      FillPath path273 paint170 NonZero
+      StrokePath path273 stroke1 paint170
       path274 = M 193.0247 121.1887 L 205.1396 137.5452 L 218.53 132.6511 L 195.809 120.2605 Z
-      paint141 = Solid rgba(0.6235 0.1843 0.3333 1)
-      FillPath path274 paint141 NonZero
-      StrokePath path274 stroke1 paint141
+      paint171 = Solid rgba(0.7097 0.2117 0.3765 1)
+      FillPath path274 paint171 NonZero
+      StrokePath path274 stroke1 paint171
       path275 = M 189.9844 117.0842 L 193.0247 121.1887 L 195.809 120.2605 Z
-      paint142 = Solid rgba(0.5413 0.6 0.7803 1)
-      FillPath path275 paint142 NonZero
-      StrokePath path275 stroke1 paint142
+      paint172 = Solid rgba(0.6196 0.6824 0.8901 1)
+      FillPath path275 paint172 NonZero
+      StrokePath path275 stroke1 paint172
       path276 = M 214.641 150.373 L 249.318 148.7317 L 225.2878 136.3364 Z
-      paint143 = Solid rgba(0.4863 0.3765 0.047 1)
-      FillPath path276 paint143 NonZero
-      StrokePath path276 stroke1 paint143
+      paint173 = Solid rgba(0.5334 0.4119 0.051 1)
+      FillPath path276 paint173 NonZero
+      StrokePath path276 stroke1 paint173
       path277 = M 231.6538 170.5112 L 239.3052 179.5684 L 242.8643 168.6074 Z
-      paint144 = Solid rgba(0.2588 0.6 0.5452 1)
-      FillPath path277 paint144 NonZero
-      StrokePath path277 stroke1 paint144
+      paint174 = Solid rgba(0.2705 0.643 0.5881 1)
+      FillPath path277 paint174 NonZero
+      StrokePath path277 stroke1 paint174
       path278 = M 217.6604 153.947 L 231.6538 170.5112 L 242.8643 168.6074 L 249.2427 148.964 Z
-      paint145 = Solid rgba(0.5842 0.4158 0.7373 1)
-      FillPath path278 paint145 NonZero
-      StrokePath path278 stroke1 paint145
+      paint175 = Solid rgba(0.6313 0.443 0.7961 1)
+      FillPath path278 paint175 NonZero
+      StrokePath path278 stroke1 paint175
       path279 = M 214.641 150.373 L 217.6604 153.947 L 249.2427 148.964 L 249.318 148.7317 Z
-      paint146 = Solid rgba(0.643 0.5374 0.2078 1)
-      FillPath path279 paint146 NonZero
-      StrokePath path279 stroke1 paint146
+      paint176 = Solid rgba(0.694 0.5764 0.2117 1)
+      FillPath path279 paint176 NonZero
+      StrokePath path279 stroke1 paint176
       path280 = M 239.3052 179.5684 L 254.826 168.9822 L 242.8643 168.6074 Z
-      paint147 = Solid rgba(0.102 0.4314 0.3804 1)
-      FillPath path280 paint147 NonZero
-      StrokePath path280 stroke1 paint147
+      paint177 = Solid rgba(0.102 0.4314 0.3804 1)
+      FillPath path280 paint177 NonZero
+      StrokePath path280 stroke1 paint177
       path281 = M 254.826 168.9822 L 273.6907 156.115 L 250.1743 148.991 L 249.2427 148.964 L 242.8643 168.6074 Z
-      paint148 = Solid rgba(0.4158 0.255 0.5647 1)
-      FillPath path281 paint148 NonZero
-      StrokePath path281 stroke1 paint148
+      paint178 = Solid rgba(0.4158 0.255 0.5647 1)
+      FillPath path281 paint178 NonZero
+      StrokePath path281 stroke1 paint178
       path282 = M 250.1743 148.991 L 249.318 148.7317 L 249.2427 148.964 Z
-      paint149 = Solid rgba(0.4746 0.3687 0.051 1)
-      FillPath path282 paint149 NonZero
-      StrokePath path282 stroke1 paint149
+      paint179 = Solid rgba(0.4746 0.3687 0.051 1)
+      FillPath path282 paint179 NonZero
+      StrokePath path282 stroke1 paint179
       path283 = M 252.1829 187.814 L 264.1064 195.4485 L 266.0527 187.4612 Z
-      paint150 = Solid rgba(0.6902 0.353 0.1726 1)
-      FillPath path283 paint150 NonZero
-      StrokePath path283 stroke1 paint150
+      paint180 = Solid rgba(0.6902 0.353 0.1726 1)
+      FillPath path283 paint180 NonZero
+      StrokePath path283 stroke1 paint180
       path284 = M 239.3052 179.5684 L 252.1829 187.814 L 266.0527 187.4612 L 270.647 168.6067 L 254.826 168.9822 Z
-      paint151 = Solid rgba(0.1648 0.502 0.451 1)
-      FillPath path284 paint151 NonZero
-      StrokePath path284 stroke1 paint151
+      paint181 = Solid rgba(0.1648 0.502 0.451 1)
+      FillPath path284 paint181 NonZero
+      StrokePath path284 stroke1 paint181
       path285 = M 270.647 168.6067 L 273.6907 156.115 L 254.826 168.9822 Z
-      paint152 = Solid rgba(0.498 0.3293 0.647 1)
-      FillPath path285 paint152 NonZero
-      StrokePath path285 stroke1 paint152
+      paint182 = Solid rgba(0.498 0.3293 0.647 1)
+      FillPath path285 paint182 NonZero
+      StrokePath path285 stroke1 paint182
       path286 = M 289.4033 193.3315 L 289.8765 191.4326 L 288.5256 191.2524 Z
-      paint153 = Solid rgba(0.5254 0.2393 0.0862 1)
-      FillPath path286 paint153 NonZero
-      StrokePath path286 stroke1 paint153
+      paint183 = Solid rgba(0.5254 0.2393 0.0862 1)
+      FillPath path286 paint183 NonZero
+      StrokePath path286 stroke1 paint183
       path287 = M 289.8765 191.4326 L 294.7437 171.8894 L 279.555 170.005 L 288.5256 191.2524 Z
-      paint154 = Solid rgba(0.0823 0.3687 0.3254 1)
-      FillPath path287 paint154 NonZero
-      StrokePath path287 stroke1 paint154
+      paint184 = Solid rgba(0.0823 0.3687 0.3254 1)
+      FillPath path287 paint184 NonZero
+      StrokePath path287 stroke1 paint184
       path288 = M 294.7437 171.8894 L 298.552 156.598 L 273.6907 156.115 L 279.555 170.005 Z
-      paint155 = Solid rgba(0.357 0.2156 0.4824 1)
-      FillPath path288 paint155 NonZero
-      StrokePath path288 stroke1 paint155
+      paint185 = Solid rgba(0.357 0.2156 0.4824 1)
+      FillPath path288 paint185 NonZero
+      StrokePath path288 stroke1 paint185
       path289 = M 289.4033 193.3315 L 288.5256 191.2524 L 266.0527 187.4612 L 264.1064 195.4485 Z
-      paint156 = Solid rgba(0.4902 0.2236 0.0823 1)
-      FillPath path289 paint156 NonZero
-      StrokePath path289 stroke1 paint156
+      paint186 = Solid rgba(0.4902 0.2236 0.0823 1)
+      FillPath path289 paint186 NonZero
+      StrokePath path289 stroke1 paint186
       path290 = M 288.5256 191.2524 L 279.555 170.005 L 270.647 168.6067 L 266.0527 187.4612 Z
-      paint157 = Solid rgba(0.0784 0.3452 0.302 1)
-      FillPath path290 paint157 NonZero
-      StrokePath path290 stroke1 paint157
+      paint187 = Solid rgba(0.0784 0.3452 0.302 1)
+      FillPath path290 paint187 NonZero
+      StrokePath path290 stroke1 paint187
       path291 = M 279.555 170.005 L 273.6907 156.115 L 270.647 168.6067 Z
-      paint158 = Solid rgba(0.3333 0.2 0.451 1)
-      FillPath path291 paint158 NonZero
-      StrokePath path291 stroke1 paint158
+      paint188 = Solid rgba(0.3333 0.2 0.451 1)
+      FillPath path291 paint188 NonZero
+      StrokePath path291 stroke1 paint188
       path292 = M 315.5984 174.3384 L 321.3042 158.3613 L 307.9346 154.4094 L 298.552 156.598 Z
-      paint159 = Solid rgba(0.3254 0.196 0.443 1)
-      FillPath path292 paint159 NonZero
-      StrokePath path292 stroke1 paint159
+      paint189 = Solid rgba(0.3254 0.196 0.443 1)
+      FillPath path292 paint189 NonZero
+      StrokePath path292 stroke1 paint189
       path293 = M 321.3042 158.3613 L 324.0586 150.6484 L 307.9346 154.4094 Z
-      paint160 = Solid rgba(0.3726 0.2903 0.0354 1)
-      FillPath path293 paint160 NonZero
-      StrokePath path293 stroke1 paint160
+      paint190 = Solid rgba(0.3726 0.2903 0.0354 1)
+      FillPath path293 paint190 NonZero
+      StrokePath path293 stroke1 paint190
       path294 = M 289.8765 191.4326 L 289.4033 193.3315 L 291.169 192.0515 Z
-      paint161 = Solid rgba(0.341 0.157 0.055 1)
-      FillPath path294 paint161 NonZero
-      StrokePath path294 stroke1 paint161
+      paint191 = Solid rgba(0.341 0.157 0.055 1)
+      FillPath path294 paint191 NonZero
+      StrokePath path294 stroke1 paint191
       path295 = M 294.7437 171.8894 L 289.8765 191.4326 L 291.169 192.0515 L 309.7935 178.5474 Z
-      paint162 = Solid rgba(0.055 0.2393 0.2117 1)
-      FillPath path295 paint162 NonZero
-      StrokePath path295 stroke1 paint162
+      paint192 = Solid rgba(0.055 0.2393 0.2117 1)
+      FillPath path295 paint192 NonZero
+      StrokePath path295 stroke1 paint192
       path296 = M 315.5984 174.3384 L 298.552 156.598 L 294.7437 171.8894 L 309.7935 178.5474 Z
-      paint163 = Solid rgba(0.2314 0.141 0.3137 1)
-      FillPath path296 paint163 NonZero
-      StrokePath path296 stroke1 paint163
+      paint193 = Solid rgba(0.2314 0.141 0.3137 1)
+      FillPath path296 paint193 NonZero
+      StrokePath path296 stroke1 paint193
       path297 = M 346.2834 142.4595 L 324.0586 150.6484 L 336.8013 146.979 Z
-      paint164 = Solid rgba(0.3137 0.2432 0.0315 1)
-      FillPath path297 paint164 NonZero
-      StrokePath path297 stroke1 paint164
+      paint194 = Solid rgba(0.3137 0.2432 0.0315 1)
+      FillPath path297 paint194 NonZero
+      StrokePath path297 stroke1 paint194
       path298 = M 342.9233 145.216 L 350.294 140.9817 L 346.2834 142.4595 L 336.8013 146.979 Z
-      paint165 = Solid rgba(0.4 0.1177 0.2117 1)
-      FillPath path298 paint165 NonZero
-      StrokePath path298 stroke1 paint165
+      paint195 = Solid rgba(0.4 0.1177 0.2117 1)
+      FillPath path298 paint195 NonZero
+      StrokePath path298 stroke1 paint195
       path299 = M 321.3042 158.3613 L 315.5984 174.3384 L 324.9712 164.349 Z
       FillPath path299 paint40 NonZero
       StrokePath path299 stroke1 paint40
@@ -1094,145 +1124,157 @@ BeginElement "slide:256/shape:5"
       FillPath path304 paint21 NonZero
       StrokePath path304 stroke1 paint21
       path305 = M 358.9688 130.937 L 350.294 140.9817 L 342.9233 145.216 L 353.2722 134.8027 Z
-      paint166 = Solid rgba(0.2705 0.0784 0.145 1)
-      FillPath path305 paint166 NonZero
-      StrokePath path305 stroke1 paint166
+      paint196 = Solid rgba(0.2705 0.0784 0.145 1)
+      FillPath path305 paint196 NonZero
+      StrokePath path305 stroke1 paint196
       path306 = M 369.25 119.0322 L 358.9688 130.937 L 353.2722 134.8027 L 368.3557 119.6252 Z
-      paint167 = Solid rgba(0.2393 0.2627 0.341 1)
-      FillPath path306 paint167 NonZero
-      StrokePath path306 stroke1 paint167
+      paint197 = Solid rgba(0.2393 0.2627 0.341 1)
+      FillPath path306 paint197 NonZero
+      StrokePath path306 stroke1 paint197
       path307 = M 371.2717 116.6912 L 369.25 119.0322 L 368.3557 119.6252 Z
-      paint168 = Solid rgba(0.349 0.255 0.2314 1)
-      FillPath path307 paint168 NonZero
-      StrokePath path307 stroke1 paint168
+      paint198 = Solid rgba(0.349 0.255 0.2314 1)
+      FillPath path307 paint198 NonZero
+      StrokePath path307 stroke1 paint198
       path308 = M 160.465 88.742 L 165.513 90.5703 L 159.5432 87.8215 Z
-      FillPath path308 paint45 NonZero
-      StrokePath path308 stroke1 paint45
+      paint199 = Solid rgba(0.8 0.592 0.5374 1)
+      FillPath path308 paint199 NonZero
+      StrokePath path308 stroke1 paint199
       path309 = M 127.9731 76.974 L 160.465 88.742 L 159.5432 87.8215 L 141.6367 79.577 Z
-      FillPath path309 paint46 NonZero
-      StrokePath path309 stroke1 paint46
+      paint200 = Solid rgba(0.5374 0.6707 0.6392 1)
+      FillPath path309 paint200 NonZero
+      StrokePath path309 stroke1 paint200
       path310 = M 160.786 90.2432 L 165.513 90.5703 L 160.465 88.742 Z
-      FillPath path310 paint45 NonZero
-      StrokePath path310 stroke1 paint45
+      paint201 = Solid rgba(0.8196 0.604 0.549 1)
+      FillPath path310 paint201 NonZero
+      StrokePath path310 stroke1 paint201
       path311 = M 127.9731 76.974 L 152.5598 89.6738 L 160.786 90.2432 L 160.465 88.742 Z
-      FillPath path311 paint46 NonZero
-      StrokePath path311 stroke1 paint46
+      paint202 = Solid rgba(0.549 0.6902 0.6548 1)
+      FillPath path311 paint202 NonZero
+      StrokePath path311 stroke1 paint202
       path312 = M 176.2354 107.0142 L 189.9844 117.0842 L 178.507 104.649 Z
-      FillPath path312 paint24 NonZero
-      StrokePath path312 stroke1 paint24
+      paint203 = Solid rgba(0.592 0.6548 0.859 1)
+      FillPath path312 paint203 NonZero
+      StrokePath path312 stroke1 paint203
       path313 = M 157.4102 93.2263 L 176.2354 107.0142 L 178.507 104.649 L 165.513 90.5703 L 160.786 90.2432 Z
-      FillPath path313 paint45 NonZero
-      StrokePath path313 stroke1 paint45
+      paint204 = Solid rgba(0.8667 0.643 0.5842 1)
+      FillPath path313 paint204 NonZero
+      StrokePath path313 stroke1 paint204
       path314 = M 152.5598 89.6738 L 157.4102 93.2263 L 160.786 90.2432 Z
-      FillPath path314 paint46 NonZero
-      StrokePath path314 stroke1 paint46
+      paint205 = Solid rgba(0.5803 0.7295 0.694 1)
+      FillPath path314 paint205 NonZero
+      StrokePath path314 stroke1 paint205
       path315 = M 169.9187 110.9038 L 177.8542 120.609 L 189.9844 117.0842 L 176.2354 107.0142 Z
-      FillPath path315 paint24 NonZero
-      StrokePath path315 stroke1 paint24
+      FillPath path315 paint86 NonZero
+      StrokePath path315 stroke1 paint86
       path316 = M 156.0623 93.9573 L 169.9187 110.9038 L 176.2354 107.0142 L 157.4102 93.2263 Z
-      FillPath path316 paint45 NonZero
-      StrokePath path316 stroke1 paint45
+      paint206 = Solid rgba(0.8823 0.651 0.592 1)
+      FillPath path316 paint206 NonZero
+      StrokePath path316 stroke1 paint206
       path317 = M 152.5598 89.6738 L 156.0623 93.9573 L 157.4102 93.2263 Z
-      FillPath path317 paint46 NonZero
-      StrokePath path317 stroke1 paint46
+      paint207 = Solid rgba(0.592 0.7412 0.7058 1)
+      FillPath path317 paint207 NonZero
+      StrokePath path317 stroke1 paint207
       path318 = M 201.8533 140.0264 L 214.641 150.373 L 205.1396 137.5452 Z
-      FillPath path318 paint22 NonZero
-      StrokePath path318 stroke1 paint22
+      FillPath path318 paint84 NonZero
+      StrokePath path318 stroke1 paint84
       path319 = M 185.1453 126.508 L 201.8533 140.0264 L 205.1396 137.5452 L 193.0247 121.1887 Z
-      FillPath path319 paint23 NonZero
-      StrokePath path319 stroke1 paint23
+      FillPath path319 paint85 NonZero
+      StrokePath path319 stroke1 paint85
       path320 = M 177.8542 120.609 L 185.1453 126.508 L 193.0247 121.1887 L 189.9844 117.0842 Z
-      FillPath path320 paint24 NonZero
-      StrokePath path320 stroke1 paint24
+      FillPath path320 paint127 NonZero
+      StrokePath path320 stroke1 paint127
       path321 = M 193.5115 144.4807 L 203.3267 159.4458 L 214.641 150.373 L 201.8533 140.0264 Z
-      FillPath path321 paint22 NonZero
-      StrokePath path321 stroke1 paint22
+      FillPath path321 paint51 NonZero
+      StrokePath path321 stroke1 paint51
       path322 = M 182.5488 127.7666 L 193.5115 144.4807 L 201.8533 140.0264 L 185.1453 126.508 Z
-      FillPath path322 paint23 NonZero
-      StrokePath path322 stroke1 paint23
+      paint208 = Solid rgba(0.694 0.2039 0.3687 1)
+      FillPath path322 paint208 NonZero
+      StrokePath path322 stroke1 paint208
       path323 = M 177.8542 120.609 L 182.5488 127.7666 L 185.1453 126.508 Z
-      FillPath path323 paint24 NonZero
-      StrokePath path323 stroke1 paint24
+      FillPath path323 paint53 NonZero
+      StrokePath path323 stroke1 paint53
       path324 = M 227.6165 173.0308 L 239.3052 179.5684 L 231.6538 170.5112 Z
-      paint169 = Solid rgba(0.0981 0.4392 0.3882 1)
-      FillPath path324 paint169 NonZero
-      StrokePath path324 stroke1 paint169
+      paint209 = Solid rgba(0.1138 0.498 0.4392 1)
+      FillPath path324 paint209 NonZero
+      StrokePath path324 stroke1 paint209
       path325 = M 205.6533 160.7468 L 227.6165 173.0308 L 231.6538 170.5112 L 217.6604 153.947 Z
-      paint170 = Solid rgba(0.4236 0.2588 0.5764 1)
-      FillPath path325 paint170 NonZero
-      StrokePath path325 stroke1 paint170
+      paint210 = Solid rgba(0.4824 0.2942 0.6548 1)
+      FillPath path325 paint210 NonZero
+      StrokePath path325 stroke1 paint210
       path326 = M 203.3267 159.4458 L 205.6533 160.7468 L 217.6604 153.947 L 214.641 150.373 Z
-      FillPath path326 paint143 NonZero
-      StrokePath path326 stroke1 paint143
+      paint211 = Solid rgba(0.553 0.4275 0.055 1)
+      FillPath path326 paint211 NonZero
+      StrokePath path326 stroke1 paint211
       path327 = M 217.2651 178.0674 L 228.7224 193.3745 L 239.3052 179.5684 L 227.6165 173.0308 Z
-      paint171 = Solid rgba(0.102 0.4392 0.3882 1)
-      FillPath path327 paint171 NonZero
-      StrokePath path327 stroke1 paint171
+      paint212 = Solid rgba(0.1177 0.502 0.443 1)
+      FillPath path327 paint212 NonZero
+      StrokePath path327 stroke1 paint212
       path328 = M 204.6394 161.1995 L 217.2651 178.0674 L 227.6165 173.0308 L 205.6533 160.7468 Z
-      paint172 = Solid rgba(0.4275 0.2588 0.5764 1)
-      FillPath path328 paint172 NonZero
-      StrokePath path328 stroke1 paint172
+      paint213 = Solid rgba(0.4863 0.2942 0.659 1)
+      FillPath path328 paint213 NonZero
+      StrokePath path328 stroke1 paint213
       path329 = M 203.3267 159.4458 L 204.6394 161.1995 L 205.6533 160.7468 Z
-      paint173 = Solid rgba(0.4863 0.3765 0.051 1)
-      FillPath path329 paint173 NonZero
-      StrokePath path329 stroke1 paint173
+      paint214 = Solid rgba(0.557 0.4314 0.055 1)
+      FillPath path329 paint214 NonZero
+      StrokePath path329 stroke1 paint214
       path330 = M 235.2803 193.7588 L 264.1064 195.4485 L 252.1829 187.814 Z
-      paint174 = Solid rgba(0.6235 0.2864 0.106 1)
-      FillPath path330 paint174 NonZero
-      StrokePath path330 stroke1 paint174
+      paint215 = Solid rgba(0.698 0.3215 0.1177 1)
+      FillPath path330 paint215 NonZero
+      StrokePath path330 stroke1 paint215
       path331 = M 228.7224 193.3745 L 235.2803 193.7588 L 252.1829 187.814 L 239.3052 179.5684 Z
-      FillPath path331 paint171 NonZero
-      StrokePath path331 stroke1 paint171
+      paint216 = Solid rgba(0.1138 0.4902 0.4314 1)
+      FillPath path331 paint216 NonZero
+      StrokePath path331 stroke1 paint216
       path332 = M 231.089 195.0784 L 254.165 211.691 L 264.1064 195.4485 L 235.2803 193.7588 Z
-      paint175 = Solid rgba(0.6313 0.2903 0.1099 1)
-      FillPath path332 paint175 NonZero
-      StrokePath path332 stroke1 paint175
+      paint217 = Solid rgba(0.7097 0.3254 0.1216 1)
+      FillPath path332 paint217 NonZero
+      StrokePath path332 stroke1 paint217
       path333 = M 228.7224 193.3745 L 231.089 195.0784 L 235.2803 193.7588 Z
-      paint176 = Solid rgba(0.106 0.443 0.392 1)
-      FillPath path333 paint176 NonZero
-      StrokePath path333 stroke1 paint176
+      paint218 = Solid rgba(0.1177 0.502 0.4392 1)
+      FillPath path333 paint218 NonZero
+      StrokePath path333 stroke1 paint218
       path334 = M 280.0667 208.996 L 289.4033 193.3315 L 264.1064 195.4485 Z
-      FillPath path334 paint153 NonZero
-      StrokePath path334 stroke1 paint153
+      FillPath path334 paint183 NonZero
+      StrokePath path334 stroke1 paint183
       path335 = M 280.0667 208.996 L 264.1064 195.4485 L 254.165 211.691 Z
-      paint177 = Solid rgba(0.5176 0.2354 0.0862 1)
-      FillPath path335 paint177 NonZero
-      StrokePath path335 stroke1 paint177
+      paint219 = Solid rgba(0.5176 0.2354 0.0862 1)
+      FillPath path335 paint219 NonZero
+      StrokePath path335 stroke1 paint219
       path336 = M 291.169 192.0515 L 289.4033 193.3315 L 290.7896 192.793 Z
-      paint178 = Solid rgba(0.306 0.1372 0.051 1)
-      FillPath path336 paint178 NonZero
-      StrokePath path336 stroke1 paint178
+      paint220 = Solid rgba(0.306 0.1372 0.051 1)
+      FillPath path336 paint220 NonZero
+      StrokePath path336 stroke1 paint220
       path337 = M 309.7935 178.5474 L 291.169 192.0515 L 290.7896 192.793 L 305.8613 186.9355 Z
-      paint179 = Solid rgba(0.047 0.2156 0.1882 1)
-      FillPath path337 paint179 NonZero
-      StrokePath path337 stroke1 paint179
+      paint221 = Solid rgba(0.047 0.2156 0.1882 1)
+      FillPath path337 paint221 NonZero
+      StrokePath path337 stroke1 paint221
       path338 = M 306.9146 186.5264 L 315.5984 174.3384 L 309.7935 178.5474 L 305.8613 186.9355 Z
-      paint180 = Solid rgba(0.2078 0.1255 0.2825 1)
-      FillPath path338 paint180 NonZero
-      StrokePath path338 stroke1 paint180
+      paint222 = Solid rgba(0.2078 0.1255 0.2825 1)
+      FillPath path338 paint222 NonZero
+      StrokePath path338 stroke1 paint222
       path339 = M 290.7896 192.793 L 289.4033 193.3315 L 280.0667 208.996 L 288.9277 201.5798 Z
-      paint181 = Solid rgba(0.2825 0.1294 0.047 1)
-      FillPath path339 paint181 NonZero
-      StrokePath path339 stroke1 paint181
+      paint223 = Solid rgba(0.2825 0.1294 0.047 1)
+      FillPath path339 paint223 NonZero
+      StrokePath path339 stroke1 paint223
       path340 = M 305.8613 186.9355 L 290.7896 192.793 L 288.9277 201.5798 L 305.7725 187.482 Z
-      paint182 = Solid rgba(0.0432 0.196 0.1726 1)
-      FillPath path340 paint182 NonZero
-      StrokePath path340 stroke1 paint182
+      paint224 = Solid rgba(0.0432 0.196 0.1726 1)
+      FillPath path340 paint224 NonZero
+      StrokePath path340 stroke1 paint224
       path341 = M 306.9146 186.5264 L 305.8613 186.9355 L 305.7725 187.482 Z
-      paint183 = Solid rgba(0.1921 0.1138 0.2588 1)
-      FillPath path341 paint183 NonZero
-      StrokePath path341 stroke1 paint183
+      paint225 = Solid rgba(0.1921 0.1138 0.2588 1)
+      FillPath path341 paint225 NonZero
+      StrokePath path341 stroke1 paint225
       path342 = M 324.9712 164.349 L 315.5984 174.3384 L 321.9817 167.0205 Z
-      FillPath path342 paint74 NonZero
-      StrokePath path342 stroke1 paint74
+      FillPath path342 paint95 NonZero
+      StrokePath path342 stroke1 paint95
       path343 = M 338.719 149.6973 L 324.9712 164.349 L 321.9817 167.0205 L 331.5867 156.0093 Z
-      paint184 = Solid rgba(0.2197 0.1726 0.0195 1)
-      FillPath path343 paint184 NonZero
-      StrokePath path343 stroke1 paint184
+      paint226 = Solid rgba(0.2197 0.1726 0.0195 1)
+      FillPath path343 paint226 NonZero
+      StrokePath path343 stroke1 paint226
       path344 = M 335.0142 152.0803 L 342.9233 145.216 L 338.719 149.6973 L 331.5867 156.0093 Z
-      paint185 = Solid rgba(0.2783 0.0823 0.149 1)
-      FillPath path344 paint185 NonZero
-      StrokePath path344 stroke1 paint185
+      paint227 = Solid rgba(0.2783 0.0823 0.149 1)
+      FillPath path344 paint227 NonZero
+      StrokePath path344 stroke1 paint227
       path345 = M 321.9817 167.0205 L 315.5984 174.3384 L 306.9146 186.5264 L 318.279 172.5947 Z
       FillPath path345 paint40 NonZero
       StrokePath path345 stroke1 paint40
@@ -1243,132 +1285,140 @@ BeginElement "slide:256/shape:5"
       FillPath path347 paint17 NonZero
       StrokePath path347 stroke1 paint17
       path348 = M 353.2722 134.8027 L 342.9233 145.216 L 349.4583 136.946 Z
-      paint186 = Solid rgba(0.2744 0.0784 0.145 1)
-      FillPath path348 paint186 NonZero
-      StrokePath path348 stroke1 paint186
+      paint228 = Solid rgba(0.2744 0.0784 0.145 1)
+      FillPath path348 paint228 NonZero
+      StrokePath path348 stroke1 paint228
       path349 = M 368.3557 119.6252 L 353.2722 134.8027 L 349.4583 136.946 L 359.205 124.6116 Z
-      paint187 = Solid rgba(0.2393 0.2666 0.349 1)
-      FillPath path349 paint187 NonZero
-      StrokePath path349 stroke1 paint187
+      paint229 = Solid rgba(0.2393 0.2666 0.349 1)
+      FillPath path349 paint229 NonZero
+      StrokePath path349 stroke1 paint229
       path350 = M 364.2778 118.192 L 371.2717 116.6912 L 368.3557 119.6252 L 359.205 124.6116 Z
-      paint188 = Solid rgba(0.353 0.2588 0.2354 1)
-      FillPath path350 paint188 NonZero
-      StrokePath path350 stroke1 paint188
+      paint230 = Solid rgba(0.353 0.2588 0.2354 1)
+      FillPath path350 paint230 NonZero
+      StrokePath path350 stroke1 paint230
       path351 = M 349.4583 136.946 L 342.9233 145.216 L 335.0142 152.0803 L 343.7703 141.9402 Z
-      paint189 = Solid rgba(0.298 0.0862 0.157 1)
-      FillPath path351 paint189 NonZero
-      StrokePath path351 stroke1 paint189
+      paint231 = Solid rgba(0.298 0.0862 0.157 1)
+      FillPath path351 paint231 NonZero
+      StrokePath path351 stroke1 paint231
       path352 = M 359.205 124.6116 L 349.4583 136.946 L 343.7703 141.9402 L 357.3564 126.207 Z
-      paint190 = Solid rgba(0.2588 0.2864 0.3726 1)
-      FillPath path352 paint190 NonZero
-      StrokePath path352 stroke1 paint190
+      paint232 = Solid rgba(0.2588 0.2864 0.3726 1)
+      FillPath path352 paint232 NonZero
+      StrokePath path352 stroke1 paint232
       path353 = M 364.2778 118.192 L 359.205 124.6116 L 357.3564 126.207 Z
-      paint191 = Solid rgba(0.3804 0.2783 0.255 1)
-      FillPath path353 paint191 NonZero
-      StrokePath path353 stroke1 paint191
+      paint233 = Solid rgba(0.3804 0.2783 0.255 1)
+      FillPath path353 paint233 NonZero
+      StrokePath path353 stroke1 paint233
       path354 = M 139.56 113.7158 L 149.6953 94.9717 L 133.8953 95.753 Z
-      paint192 = Solid rgba(0.8 0.592 0.5413 1)
-      FillPath path354 paint192 NonZero
-      StrokePath path354 stroke1 paint192
+      paint234 = Solid rgba(0.8472 0.6313 0.5725 1)
+      FillPath path354 paint234 NonZero
+      StrokePath path354 stroke1 paint234
       path355 = M 149.6953 94.9717 L 152.5598 89.6738 L 127.9731 76.974 L 133.8953 95.753 Z
-      paint193 = Solid rgba(0.5374 0.6707 0.6392 1)
-      FillPath path355 paint193 NonZero
-      StrokePath path355 stroke1 paint193
+      paint235 = Solid rgba(0.5725 0.7136 0.6824 1)
+      FillPath path355 paint235 NonZero
+      StrokePath path355 stroke1 paint235
       path356 = M 139.56 113.7158 L 133.8953 95.753 L 118.8083 95.7593 L 114.594 104.3975 Z
-      paint194 = Solid rgba(0.7922 0.5842 0.5334 1)
-      FillPath path356 paint194 NonZero
-      StrokePath path356 stroke1 paint194
+      paint236 = Solid rgba(0.7961 0.5881 0.5334 1)
+      FillPath path356 paint236 NonZero
+      StrokePath path356 stroke1 paint236
       path357 = M 133.8953 95.753 L 127.9731 76.974 L 118.8083 95.7593 Z
-      paint195 = Solid rgba(0.5293 0.6628 0.6353 1)
-      FillPath path357 paint195 NonZero
-      StrokePath path357 stroke1 paint195
+      paint237 = Solid rgba(0.5334 0.6667 0.6353 1)
+      FillPath path357 paint237 NonZero
+      StrokePath path357 stroke1 paint237
       path358 = M 165.2246 135.2622 L 166.9534 133.2563 L 164.8538 133.927 Z
-      paint196 = Solid rgba(0.6235 0.1882 0.3333 1)
-      FillPath path358 paint196 NonZero
-      StrokePath path358 stroke1 paint196
+      paint238 = Solid rgba(0.7136 0.2156 0.3804 1)
+      FillPath path358 paint238 NonZero
+      StrokePath path358 stroke1 paint238
       path359 = M 166.9534 133.2563 L 177.8542 120.609 L 169.9187 110.9038 L 159.31 113.9724 L 164.8538 133.927 Z
-      paint197 = Solid rgba(0.5452 0.6 0.7844 1)
-      FillPath path359 paint197 NonZero
-      StrokePath path359 stroke1 paint197
+      paint239 = Solid rgba(0.6235 0.6863 0.898 1)
+      FillPath path359 paint239 NonZero
+      StrokePath path359 stroke1 paint239
       path360 = M 169.9187 110.9038 L 156.0623 93.9573 L 153.9058 94.5186 L 159.31 113.9724 Z
-      paint198 = Solid rgba(0.7922 0.5881 0.5334 1)
-      FillPath path360 paint198 NonZero
-      StrokePath path360 stroke1 paint198
+      paint240 = Solid rgba(0.91 0.6746 0.6118 1)
+      FillPath path360 paint240 NonZero
+      StrokePath path360 stroke1 paint240
       path361 = M 156.0623 93.9573 L 152.5598 89.6738 L 153.9058 94.5186 Z
-      paint199 = Solid rgba(0.5334 0.6667 0.6353 1)
-      FillPath path361 paint199 NonZero
-      StrokePath path361 stroke1 paint199
+      paint241 = Solid rgba(0.6118 0.7646 0.7295 1)
+      FillPath path361 paint241 NonZero
+      StrokePath path361 stroke1 paint241
       path362 = M 165.2246 135.2622 L 164.8538 133.927 L 163.7988 134.0652 Z
-      paint200 = Solid rgba(0.6863 0.247 0.396 1)
-      FillPath path362 paint200 NonZero
-      StrokePath path362 stroke1 paint200
+      paint242 = Solid rgba(0.7568 0.2705 0.4314 1)
+      FillPath path362 paint242 NonZero
+      StrokePath path362 stroke1 paint242
       path363 = M 164.8538 133.927 L 159.31 113.9724 L 142.2815 116.0005 L 163.7988 134.0652 Z
-      paint201 = Solid rgba(0.608 0.6628 0.8472 1)
-      FillPath path363 paint201 NonZero
-      StrokePath path363 stroke1 paint201
+      paint243 = Solid rgba(0.6667 0.7295 0.9333 1)
+      FillPath path363 paint243 NonZero
+      StrokePath path363 stroke1 paint243
       path364 = M 159.31 113.9724 L 153.9058 94.5186 L 149.6953 94.9717 L 139.56 113.7158 L 142.2815 116.0005 Z
-      paint202 = Solid rgba(0.851 0.643 0.592 1)
-      FillPath path364 paint202 NonZero
-      StrokePath path364 stroke1 paint202
+      paint244 = Solid rgba(0.9373 0.7097 0.651 1)
+      FillPath path364 paint244 NonZero
+      StrokePath path364 stroke1 paint244
       path365 = M 153.9058 94.5186 L 152.5598 89.6738 L 149.6953 94.9717 Z
-      paint203 = Solid rgba(0.5842 0.7175 0.6863 1)
-      FillPath path365 paint203 NonZero
-      StrokePath path365 stroke1 paint203
+      paint245 = Solid rgba(0.643 0.7922 0.7568 1)
+      FillPath path365 paint245 NonZero
+      StrokePath path365 stroke1 paint245
       path366 = M 191.2087 162.2632 L 203.3267 159.4458 L 193.5115 144.4807 L 187.242 149.8906 Z
-      FillPath path366 paint22 NonZero
-      StrokePath path366 stroke1 paint22
+      paint246 = Solid rgba(0.5334 0.4158 0.051 1)
+      FillPath path366 paint246 NonZero
+      StrokePath path366 stroke1 paint246
       path367 = M 193.5115 144.4807 L 182.5488 127.7666 L 180.625 129.2515 L 187.242 149.8906 Z
-      FillPath path367 paint23 NonZero
-      StrokePath path367 stroke1 paint23
+      paint247 = Solid rgba(0.6824 0.2 0.3608 1)
+      FillPath path367 paint247 NonZero
+      StrokePath path367 stroke1 paint247
       path368 = M 182.5488 127.7666 L 177.8542 120.609 L 180.625 129.2515 Z
-      FillPath path368 paint24 NonZero
-      StrokePath path368 stroke1 paint24
+      FillPath path368 paint203 NonZero
+      StrokePath path368 stroke1 paint203
       path369 = M 191.2087 162.2632 L 187.242 149.8906 L 181.1838 151.8462 Z
-      paint204 = Solid rgba(0.4941 0.3843 0.055 1)
-      FillPath path369 paint204 NonZero
-      StrokePath path369 stroke1 paint204
+      paint248 = Solid rgba(0.5647 0.4392 0.0627 1)
+      FillPath path369 paint248 NonZero
+      StrokePath path369 stroke1 paint248
       path370 = M 187.242 149.8906 L 180.625 129.2515 L 166.9534 133.2563 L 165.2246 135.2622 L 181.1838 151.8462 Z
-      FillPath path370 paint196 NonZero
-      StrokePath path370 stroke1 paint196
+      paint249 = Solid rgba(0.7175 0.2156 0.3843 1)
+      FillPath path370 paint249 NonZero
+      StrokePath path370 stroke1 paint249
       path371 = M 180.625 129.2515 L 177.8542 120.609 L 166.9534 133.2563 Z
-      FillPath path371 paint197 NonZero
-      StrokePath path371 stroke1 paint197
+      paint250 = Solid rgba(0.6235 0.6902 0.898 1)
+      FillPath path371 paint250 NonZero
+      StrokePath path371 stroke1 paint250
       path372 = M 218.4814 186.8875 L 228.7224 193.3745 L 217.2651 178.0674 Z
-      FillPath path372 paint72 NonZero
-      StrokePath path372 stroke1 paint72
+      paint251 = Solid rgba(0.102 0.4587 0.4038 1)
+      FillPath path372 paint251 NonZero
+      StrokePath path372 stroke1 paint251
       path373 = M 217.3118 186.1465 L 218.4814 186.8875 L 217.2651 178.0674 L 204.6394 161.1995 L 204.7295 162.1243 Z
-      FillPath path373 paint47 NonZero
-      StrokePath path373 stroke1 paint47
+      paint252 = Solid rgba(0.443 0.2666 0.6 1)
+      FillPath path373 paint252 NonZero
+      StrokePath path373 stroke1 paint252
       path374 = M 204.6394 161.1995 L 203.3267 159.4458 L 204.7295 162.1243 Z
-      FillPath path374 paint22 NonZero
-      StrokePath path374 stroke1 paint22
+      paint253 = Solid rgba(0.5059 0.392 0.047 1)
+      FillPath path374 paint253 NonZero
+      StrokePath path374 stroke1 paint253
       path375 = M 217.3118 186.1465 L 204.7295 162.1243 L 199.4248 169.7808 Z
-      FillPath path375 paint47 NonZero
-      StrokePath path375 stroke1 paint47
+      paint254 = Solid rgba(0.4707 0.2825 0.6353 1)
+      FillPath path375 paint254 NonZero
+      StrokePath path375 stroke1 paint254
       path376 = M 204.7295 162.1243 L 203.3267 159.4458 L 191.2087 162.2632 L 199.4248 169.7808 Z
-      FillPath path376 paint22 NonZero
-      StrokePath path376 stroke1 paint22
+      FillPath path376 paint246 NonZero
+      StrokePath path376 stroke1 paint246
       path377 = M 247.1973 203.6843 L 254.165 211.691 L 231.089 195.0784 Z
-      FillPath path377 paint51 NonZero
-      StrokePath path377 stroke1 paint51
+      FillPath path377 paint59 NonZero
+      StrokePath path377 stroke1 paint59
       path378 = M 243.598 199.5483 L 247.1973 203.6843 L 231.089 195.0784 L 228.7224 193.3745 Z M 243.598 199.5483 L 228.7224 193.3745 L 218.4814 186.8875 L 221.3254 188.1929 Z
-      FillPath path378 paint52 NonZero
-      StrokePath path378 stroke1 paint52
+      FillPath path378 paint60 NonZero
+      StrokePath path378 stroke1 paint60
       path379 = M 218.4814 186.8875 L 217.3118 186.1465 L 221.3254 188.1929 Z
       FillPath path379 paint40 NonZero
       StrokePath path379 stroke1 paint40
       path380 = M 260.4688 203.919 L 280.0667 208.996 L 254.165 211.691 L 247.1973 203.6843 Z
-      FillPath path380 paint51 NonZero
-      StrokePath path380 stroke1 paint51
+      FillPath path380 paint59 NonZero
+      StrokePath path380 stroke1 paint59
       path381 = M 243.598 199.5483 L 260.4688 203.919 L 247.1973 203.6843 Z
-      FillPath path381 paint52 NonZero
-      StrokePath path381 stroke1 paint52
+      FillPath path381 paint60 NonZero
+      StrokePath path381 stroke1 paint60
       path382 = M 275.9063 204.5781 L 280.0667 208.996 L 260.4688 203.919 Z
-      FillPath path382 paint51 NonZero
-      StrokePath path382 stroke1 paint51
+      FillPath path382 paint59 NonZero
+      StrokePath path382 stroke1 paint59
       path383 = M 243.598 199.5483 L 270.3474 198.6753 L 275.9063 204.5781 L 260.4688 203.919 Z
-      FillPath path383 paint52 NonZero
-      StrokePath path383 stroke1 paint52
+      FillPath path383 paint60 NonZero
+      StrokePath path383 stroke1 paint60
       path384 = M 288.9277 201.5798 L 280.0667 208.996 L 275.9063 204.5781 Z
       FillPath path384 paint37 NonZero
       StrokePath path384 stroke1 paint37
@@ -1376,38 +1426,38 @@ BeginElement "slide:256/shape:5"
       FillPath path385 paint38 NonZero
       StrokePath path385 stroke1 paint38
       path386 = M 300.535 188.6458 L 306.9146 186.5264 L 305.7725 187.482 Z
-      paint205 = Solid rgba(0.1843 0.1099 0.251 1)
-      FillPath path386 paint205 NonZero
-      StrokePath path386 stroke1 paint205
+      paint255 = Solid rgba(0.1843 0.1099 0.251 1)
+      FillPath path386 paint255 NonZero
+      StrokePath path386 stroke1 paint255
       path387 = M 270.3474 198.6753 L 278.4377 194.484 L 300.535 188.6458 Z
-      FillPath path387 paint52 NonZero
-      StrokePath path387 stroke1 paint52
+      FillPath path387 paint60 NonZero
+      StrokePath path387 stroke1 paint60
       path388 = M 278.4377 194.484 L 297.9106 184.3958 L 306.9146 186.5264 L 300.535 188.6458 Z
       FillPath path388 paint40 NonZero
       StrokePath path388 stroke1 paint40
       path389 = M 297.9106 184.3958 L 304.0483 179.0503 L 318.279 172.5947 L 306.9146 186.5264 Z
-      paint206 = Solid rgba(0.2236 0.1333 0.302 1)
-      FillPath path389 paint206 NonZero
-      StrokePath path389 stroke1 paint206
+      paint256 = Solid rgba(0.2236 0.1333 0.302 1)
+      FillPath path389 paint256 NonZero
+      StrokePath path389 stroke1 paint256
       path390 = M 304.0483 179.0503 L 327.1377 158.9402 L 330.6812 157.3918 L 318.279 172.5947 Z
-      paint207 = Solid rgba(0.255 0.196 0.0234 1)
-      FillPath path390 paint207 NonZero
-      StrokePath path390 stroke1 paint207
+      paint257 = Solid rgba(0.255 0.196 0.0234 1)
+      FillPath path390 paint257 NonZero
+      StrokePath path390 stroke1 paint257
       path391 = M 327.1377 158.9402 L 335.0142 152.0803 L 330.6812 157.3918 Z
-      paint208 = Solid rgba(0.3254 0.0942 0.1726 1)
-      FillPath path391 paint208 NonZero
-      StrokePath path391 stroke1 paint208
+      paint258 = Solid rgba(0.3254 0.0942 0.1726 1)
+      FillPath path391 paint258 NonZero
+      StrokePath path391 stroke1 paint258
       path392 = M 297.9106 184.3958 L 302.893 180.5266 L 304.0483 179.0503 Z
-      paint209 = Solid rgba(0.196 0.1177 0.2666 1)
-      FillPath path392 paint209 NonZero
-      StrokePath path392 stroke1 paint209
+      paint259 = Solid rgba(0.196 0.1177 0.2666 1)
+      FillPath path392 paint259 NonZero
+      StrokePath path392 stroke1 paint259
       path393 = M 302.893 180.5266 L 322.1287 165.5886 L 327.1377 158.9402 L 304.0483 179.0503 Z
-      FillPath path393 paint58 NonZero
-      StrokePath path393 stroke1 paint58
+      FillPath path393 paint66 NonZero
+      StrokePath path393 stroke1 paint66
       path394 = M 322.1287 165.5886 L 326.5215 162.1772 L 335.0142 152.0803 L 327.1377 158.9402 Z
-      paint210 = Solid rgba(0.2864 0.0823 0.149 1)
-      FillPath path394 paint210 NonZero
-      StrokePath path394 stroke1 paint210
+      paint260 = Solid rgba(0.2864 0.0823 0.149 1)
+      FillPath path394 paint260 NonZero
+      StrokePath path394 stroke1 paint260
       path395 = M 326.5215 162.1772 L 339.461 147.1028 L 343.7703 141.9402 L 335.0142 152.0803 Z
       FillPath path395 paint17 NonZero
       StrokePath path395 stroke1 paint17
@@ -1418,73 +1468,76 @@ BeginElement "slide:256/shape:5"
       FillPath path397 paint21 NonZero
       StrokePath path397 stroke1 paint21
       path398 = M 326.5215 162.1772 L 342.663 150.357 L 339.461 147.1028 Z
-      paint211 = Solid rgba(0.3176 0.0942 0.1687 1)
-      FillPath path398 paint211 NonZero
-      StrokePath path398 stroke1 paint211
+      paint261 = Solid rgba(0.3176 0.0942 0.1687 1)
+      FillPath path398 paint261 NonZero
+      StrokePath path398 stroke1 paint261
       path399 = M 342.663 150.357 L 356.15 140.481 L 359.6226 130.9578 L 356.0215 127.8103 L 339.461 147.1028 Z
-      paint212 = Solid rgba(0.2783 0.306 0.4 1)
-      FillPath path399 paint212 NonZero
-      StrokePath path399 stroke1 paint212
+      paint262 = Solid rgba(0.2783 0.306 0.4 1)
+      FillPath path399 paint262 NonZero
+      StrokePath path399 stroke1 paint262
       path400 = M 359.6226 130.9578 L 364.2778 118.192 L 356.0215 127.8103 Z
-      paint213 = Solid rgba(0.408 0.298 0.2705 1)
-      FillPath path400 paint213 NonZero
-      StrokePath path400 stroke1 paint213
+      paint263 = Solid rgba(0.408 0.298 0.2705 1)
+      FillPath path400 paint263 NonZero
+      StrokePath path400 stroke1 paint263
       path401 = M 126.4832 155.4746 L 132.6992 135.625 L 121.7883 135.3047 Z
-      paint214 = Solid rgba(0.5803 0.1726 0.3098 1)
-      FillPath path401 paint214 NonZero
-      StrokePath path401 stroke1 paint214
+      paint264 = Solid rgba(0.5803 0.1726 0.3098 1)
+      FillPath path401 paint264 NonZero
+      StrokePath path401 stroke1 paint264
       path402 = M 132.6992 135.625 L 138.7944 116.1606 L 117.1973 115.5808 L 121.7883 135.3047 Z
-      paint215 = Solid rgba(0.5059 0.557 0.7295 1)
-      FillPath path402 paint215 NonZero
-      StrokePath path402 stroke1 paint215
+      paint265 = Solid rgba(0.5059 0.557 0.7295 1)
+      FillPath path402 paint265 NonZero
+      StrokePath path402 stroke1 paint265
       path403 = M 138.7944 116.1606 L 139.56 113.7158 L 114.594 104.3975 L 117.1973 115.5808 Z
-      paint216 = Solid rgba(0.7373 0.5452 0.498 1)
-      FillPath path403 paint216 NonZero
-      StrokePath path403 stroke1 paint216
+      paint266 = Solid rgba(0.7373 0.5452 0.498 1)
+      FillPath path403 paint266 NonZero
+      StrokePath path403 stroke1 paint266
       path404 = M 126.4832 155.4746 L 121.7883 135.3047 L 106.5903 133.8892 L 101.4204 152.94 Z
-      paint217 = Solid rgba(0.5059 0.149 0.2666 1)
-      FillPath path404 paint217 NonZero
-      StrokePath path404 stroke1 paint217
+      paint267 = Solid rgba(0.5059 0.149 0.2666 1)
+      FillPath path404 paint267 NonZero
+      StrokePath path404 stroke1 paint267
       path405 = M 121.7883 135.3047 L 117.1973 115.5808 L 111.6865 115.1108 L 106.5903 133.8892 Z
-      paint218 = Solid rgba(0.443 0.4863 0.6392 1)
-      FillPath path405 paint218 NonZero
-      StrokePath path405 stroke1 paint218
+      paint268 = Solid rgba(0.443 0.4863 0.6392 1)
+      FillPath path405 paint268 NonZero
+      StrokePath path405 stroke1 paint268
       path406 = M 117.1973 115.5808 L 114.594 104.3975 L 111.6865 115.1108 Z
-      paint219 = Solid rgba(0.647 0.4785 0.4353 1)
-      FillPath path406 paint219 NonZero
-      StrokePath path406 stroke1 paint219
+      paint269 = Solid rgba(0.647 0.4785 0.4353 1)
+      FillPath path406 paint269 NonZero
+      StrokePath path406 stroke1 paint269
       path407 = M 152.0654 158.0618 L 165.2246 135.2622 L 163.7988 134.0652 L 146.089 136.8684 Z
-      paint220 = Solid rgba(0.6667 0.2275 0.3765 1)
-      FillPath path407 paint220 NonZero
-      StrokePath path407 stroke1 paint220
+      paint270 = Solid rgba(0.745 0.251 0.4158 1)
+      FillPath path407 paint270 NonZero
+      StrokePath path407 stroke1 paint270
       path408 = M 163.7988 134.0652 L 142.2815 116.0005 L 140.2852 116.287 L 146.089 136.8684 Z
-      FillPath path408 paint99 NonZero
-      StrokePath path408 stroke1 paint99
+      paint271 = Solid rgba(0.647 0.7097 0.9177 1)
+      FillPath path408 paint271 NonZero
+      StrokePath path408 stroke1 paint271
       path409 = M 142.2815 116.0005 L 139.56 113.7158 L 140.2852 116.287 Z
-      paint221 = Solid rgba(0.8274 0.6196 0.5686 1)
-      FillPath path409 paint221 NonZero
-      StrokePath path409 stroke1 paint221
+      paint272 = Solid rgba(0.9255 0.694 0.6313 1)
+      FillPath path409 paint272 NonZero
+      StrokePath path409 stroke1 paint272
       path410 = M 152.0654 158.0618 L 146.089 136.8684 L 132.6992 135.625 L 126.4832 155.4746 Z
       FillPath path410 paint5 NonZero
       StrokePath path410 stroke1 paint5
       path411 = M 146.089 136.8684 L 140.2852 116.287 L 138.7944 116.1606 L 132.6992 135.625 Z
-      paint222 = Solid rgba(0.4587 0.5059 0.6628 1)
-      FillPath path411 paint222 NonZero
-      StrokePath path411 stroke1 paint222
+      paint273 = Solid rgba(0.4587 0.5059 0.6628 1)
+      FillPath path411 paint273 NonZero
+      StrokePath path411 stroke1 paint273
       path412 = M 140.2852 116.287 L 139.56 113.7158 L 138.7944 116.1606 Z
-      paint223 = Solid rgba(0.6707 0.4941 0.451 1)
-      FillPath path412 paint223 NonZero
-      StrokePath path412 stroke1 paint223
+      paint274 = Solid rgba(0.6707 0.4941 0.451 1)
+      FillPath path412 paint274 NonZero
+      StrokePath path412 stroke1 paint274
       path413 = M 178.1833 160.7031 L 191.2087 162.2632 L 181.1838 151.8462 Z
-      FillPath path413 paint22 NonZero
-      StrokePath path413 stroke1 paint22
+      paint275 = Solid rgba(0.5254 0.408 0.051 1)
+      FillPath path413 paint275 NonZero
+      StrokePath path413 stroke1 paint275
       path414 = M 178.1833 160.7031 L 181.1838 151.8462 L 165.2246 135.2622 Z
-      FillPath path414 paint23 NonZero
-      StrokePath path414 stroke1 paint23
+      paint276 = Solid rgba(0.6667 0.196 0.353 1)
+      FillPath path414 paint276 NonZero
+      StrokePath path414 stroke1 paint276
       path415 = M 178.1833 160.7031 L 165.2246 135.2622 L 152.0654 158.0618 Z
-      paint224 = Solid rgba(0.5764 0.1687 0.306 1)
-      FillPath path415 paint224 NonZero
-      StrokePath path415 stroke1 paint224
+      paint277 = Solid rgba(0.5764 0.1687 0.306 1)
+      FillPath path415 paint277 NonZero
+      StrokePath path415 stroke1 paint277
       path416 = M 211.5376 175.6038 L 217.3118 186.1465 L 199.4248 169.7808 Z
       FillPath path416 paint40 NonZero
       StrokePath path416 stroke1 paint40
@@ -1492,8 +1545,8 @@ BeginElement "slide:256/shape:5"
       FillPath path417 paint16 NonZero
       StrokePath path417 stroke1 paint16
       path418 = M 241.1987 192.584 L 243.598 199.5483 L 221.3254 188.1929 Z
-      FillPath path418 paint52 NonZero
-      StrokePath path418 stroke1 paint52
+      FillPath path418 paint60 NonZero
+      StrokePath path418 stroke1 paint60
       path419 = M 236.7266 179.601 L 241.1987 192.584 L 221.3254 188.1929 L 217.3118 186.1465 L 224.1248 176.9333 Z
       FillPath path419 paint40 NonZero
       StrokePath path419 stroke1 paint40
@@ -1507,8 +1560,8 @@ BeginElement "slide:256/shape:5"
       FillPath path422 paint16 NonZero
       StrokePath path422 stroke1 paint16
       path423 = M 265.345 194.4224 L 270.3474 198.6753 L 243.598 199.5483 L 241.1987 192.584 Z
-      FillPath path423 paint52 NonZero
-      StrokePath path423 stroke1 paint52
+      FillPath path423 paint60 NonZero
+      StrokePath path423 stroke1 paint60
       path424 = M 248.958 180.4912 L 265.345 194.4224 L 241.1987 192.584 L 236.7266 179.601 Z
       FillPath path424 paint40 NonZero
       StrokePath path424 stroke1 paint40
@@ -1516,8 +1569,8 @@ BeginElement "slide:256/shape:5"
       FillPath path425 paint16 NonZero
       StrokePath path425 stroke1 paint16
       path426 = M 268.997 194.8267 L 270.3474 198.6753 L 265.345 194.4224 Z
-      FillPath path426 paint52 NonZero
-      StrokePath path426 stroke1 paint52
+      FillPath path426 paint60 NonZero
+      StrokePath path426 stroke1 paint60
       path427 = M 264.547 182.1438 L 268.997 194.8267 L 265.345 194.4224 L 248.958 180.4912 Z
       FillPath path427 paint40 NonZero
       StrokePath path427 stroke1 paint40
@@ -1525,8 +1578,8 @@ BeginElement "slide:256/shape:5"
       FillPath path428 paint16 NonZero
       StrokePath path428 stroke1 paint16
       path429 = M 278.4377 194.484 L 270.3474 198.6753 L 268.997 194.8267 Z
-      FillPath path429 paint52 NonZero
-      StrokePath path429 stroke1 paint52
+      FillPath path429 paint60 NonZero
+      StrokePath path429 stroke1 paint60
       path430 = M 290.176 181.2546 L 297.9106 184.3958 L 278.4377 194.484 L 268.997 194.8267 L 264.547 182.1438 Z
       FillPath path430 paint40 NonZero
       StrokePath path430 stroke1 paint40
@@ -1540,34 +1593,34 @@ BeginElement "slide:256/shape:5"
       FillPath path433 paint16 NonZero
       StrokePath path433 stroke1 paint16
       path434 = M 302.893 180.5266 L 297.9106 184.3958 L 295.9834 181.8623 Z
-      paint225 = Solid rgba(0.1765 0.106 0.2393 1)
-      FillPath path434 paint225 NonZero
-      StrokePath path434 stroke1 paint225
+      paint278 = Solid rgba(0.1765 0.106 0.2393 1)
+      FillPath path434 paint278 NonZero
+      StrokePath path434 stroke1 paint278
       path435 = M 288.3628 171.8457 L 322.1287 165.5886 L 302.893 180.5266 L 295.9834 181.8623 Z
-      paint226 = Solid rgba(0.2 0.157 0.0195 1)
-      FillPath path435 paint226 NonZero
-      StrokePath path435 stroke1 paint226
+      paint279 = Solid rgba(0.2 0.157 0.0195 1)
+      FillPath path435 paint279 NonZero
+      StrokePath path435 stroke1 paint279
       path436 = M 288.3628 171.8457 L 326.5215 162.1772 L 322.1287 165.5886 Z
-      FillPath path436 paint80 NonZero
-      StrokePath path436 stroke1 paint80
+      FillPath path436 paint101 NonZero
+      StrokePath path436 stroke1 paint101
       path437 = M 288.3628 171.8457 L 317.4292 174.7852 L 326.5215 162.1772 Z
       FillPath path437 paint11 NonZero
       StrokePath path437 stroke1 paint11
       path438 = M 317.4292 174.7852 L 341.2266 153.7024 L 342.663 150.357 L 326.5215 162.1772 Z
-      FillPath path438 paint189 NonZero
-      StrokePath path438 stroke1 paint189
+      FillPath path438 paint231 NonZero
+      StrokePath path438 stroke1 paint231
       path439 = M 341.2266 153.7024 L 356.15 140.481 L 342.663 150.357 Z
-      paint227 = Solid rgba(0.2627 0.2903 0.3765 1)
-      FillPath path439 paint227 NonZero
-      StrokePath path439 stroke1 paint227
+      paint280 = Solid rgba(0.2627 0.2903 0.3765 1)
+      FillPath path439 paint280 NonZero
+      StrokePath path439 stroke1 paint280
       path440 = M 317.4292 174.7852 L 347.145 177.7905 L 352.703 154.7625 L 341.2266 153.7024 Z
-      paint228 = Solid rgba(0.549 0.161 0.2903 1)
-      FillPath path440 paint228 NonZero
-      StrokePath path440 stroke1 paint228
+      paint281 = Solid rgba(0.549 0.161 0.2903 1)
+      FillPath path440 paint281 NonZero
+      StrokePath path440 stroke1 paint281
       path441 = M 352.703 154.7625 L 356.15 140.481 L 341.2266 153.7024 Z
-      paint229 = Solid rgba(0.4785 0.5293 0.6902 1)
-      FillPath path441 paint229 NonZero
-      StrokePath path441 stroke1 paint229
+      paint282 = Solid rgba(0.4785 0.5293 0.6902 1)
+      FillPath path441 paint282 NonZero
+      StrokePath path441 stroke1 paint282
     PopTransform
     path442 = M 150 80 L 550 80 L 550 320 L 150 320 Z
     PushClip path442 NonZero antialias

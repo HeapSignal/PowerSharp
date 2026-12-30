@@ -19,7 +19,7 @@ BeginElement "slide:256/shape:5"
   PushClip path2 NonZero antialias
     PushTransform [1 0 0 1 100 50]
       path3 = M 148.634 36.53 L 160.549 33.0273 L 411.1255 45.7666 L 404.6292 187.1226 L 399.1338 195.3108 L 152.4614 169.261 Z
-      paint2 = Solid rgba(0.7844 0 0 1)
+      paint2 = Solid rgba(0.7961 0 0 1)
       FillPath path3 paint2 NonZero
       path4 = M 152.4614 169.261 L 399.1338 195.3108 L 405.5894 50.0173 L 148.634 36.53 Z
       FillPath path4 paint2 NonZero
@@ -30,7 +30,7 @@ BeginElement "slide:256/shape:5"
       paint4 = Solid rgba(0.592 0 0 1)
       FillPath path6 paint4 NonZero
       path7 = M 97.761 201.9443 L 163.8396 162.4626 L 404.6292 187.1226 L 403.392 214.0369 L 371.1738 266.292 L 99.0425 230.14 Z
-      paint5 = Solid rgba(0.392 0 0 1)
+      paint5 = Solid rgba(0.396 0 0 1)
       FillPath path7 paint5 NonZero
       path8 = M 99.0425 230.14 L 371.1738 266.292 L 372.3184 235.2659 L 97.761 201.9443 Z
       FillPath path8 paint5 NonZero
@@ -41,7 +41,7 @@ BeginElement "slide:256/shape:5"
       paint7 = Solid rgba(0.298 0 0 1)
       FillPath path10 paint7 NonZero
       path11 = M 91.0132 53.4685 L 148.634 36.53 L 173.8433 37.8533 L 176.747 171.8257 L 124.4927 205.1885 L 97.761 201.9443 Z
-      paint8 = Solid rgba(0.5881 0 0 1)
+      paint8 = Solid rgba(0.5962 0 0 1)
       FillPath path11 paint8 NonZero
       path12 = M 97.761 201.9443 L 124.4927 205.1885 L 118.866 55.159 L 91.0132 53.4685 Z
       FillPath path12 paint8 NonZero
@@ -63,7 +63,7 @@ BeginElement "slide:256/shape:5"
     PopTransform
     PushTransform [1 0 0 1 100 50]
       path17 = M 173.4302 141.0215 L 193.3635 129.857 L 237.9382 133.7957 L 238.1343 189.356 L 220.412 203.5002 L 174.7136 198.192 Z
-      paint13 = Solid rgba(0.9805 0 0 1)
+      paint13 = Solid rgba(0.9922 0 0 1)
       FillPath path17 paint13 NonZero
       path18 = M 174.7136 198.192 L 220.412 203.5002 L 219.8984 145.3665 L 173.4302 141.0215 Z
       FillPath path18 paint13 NonZero
@@ -74,7 +74,7 @@ BeginElement "slide:256/shape:5"
       paint15 = Solid rgba(0.7412 0 0 1)
       FillPath path20 paint15 NonZero
       path21 = M 292.1577 211.8345 L 293.4932 106.0452 L 308.563 95.9834 L 357.9443 99.5264 L 354.7349 202.1687 L 342.2622 217.6548 Z
-      paint16 = Solid rgba(0.9844 0.004 0.004 1)
+      paint16 = Solid rgba(0.996 0.004 0.004 1)
       FillPath path21 paint16 NonZero
       path22 = M 292.1577 211.8345 L 342.2622 217.6548 L 345.242 109.9766 L 293.4932 106.0452 Z
       FillPath path22 paint16 NonZero

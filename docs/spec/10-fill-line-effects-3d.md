@@ -700,7 +700,7 @@ The direction is the tangent of the path at the end (the derivative of the last 
 
 Effects with zero radius and distance are not emitted, except an outer shadow that is scaled, skewed or mirrored, which stays visible (several preset shadows of section 6.13).
 
-The following was measured in PowerPoint 16.0 build 20625 (`Slide.Export` to PNG at 1920 × 1080, 45 shapes; the renders of PowerSharp reach SSIM 0.988 to 1.000 per shape); T10.10.06 confirms it over all pairs.
+The following was measured in PowerPoint 16.0 build 20625 (`Slide.Export` to PNG at 1920 × 1080, 45 shapes; the renders of PowerSharp reach SSIM 0.988 to 1.000 per shape); T10.10.06 confirms it over all pairs, also against each pair swapped ([study](../research/effect-composition-order.md)).
 
 - **Blur.** The Gaussian of `outerShdw`, `innerShdw`, `reflection` and `blur` has σ = radius ÷ 3. The display list has σ = radius ÷ 2, so it gets two thirds of these radii.
 - **What the effects work on.** `innerShdw` and `fillOverlay` work on the fill alone: the line above keeps its color, and a shape without a fill has none. `softEdge`, `blur` and `glow` work on the fill and the line and leave the text alone. The outer shadow and the reflection hold the text too. A shape with neither fill nor line shows the outer shadow, unless it is scaled or skewed, and the reflection of its text, and none of the other effects.

@@ -117,20 +117,21 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
     }
 
     /// <summary>Lays out the frame of a chart. The bands of a surface change the input once the scale of the values is known.</summary>
-    internal static (ChartRenderInput Input, ChartFrameLayout Layout) LayOutFrame(Chart chart, ChartRenderInput input, SizeF size, ChartTextMeasurer text, ChartRenderSettings settings, CancellationToken ct, ChartLayoutTrace? trace = null)
+    /// <remarks><paramref name="toPixels"/> gets the whole pixels that hold an area of the chart, when it is drawn for an image.</remarks>
+    internal static (ChartRenderInput Input, ChartFrameLayout Layout) LayOutFrame(Chart chart, ChartRenderInput input, SizeF size, ChartTextMeasurer text, ChartRenderSettings settings, CancellationToken ct, ChartLayoutTrace? trace = null, Func<ChartRect, ChartRect>? toPixels = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(text);
         ChartRenderParameters parameters = settings.Parameters.For(input);
-        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
+        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, toPixels, ct);
         SurfaceBands? known = null;
         for (int pass = 0; pass < MaxBandPasses && ChartRenderer.GetBands(input, layout) is { } bands && bands != known; pass++)
         {
             // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
             known = bands;
             input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, settings.Options.ColorVisionSafe, ct);
-            layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
+            layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, toPixels, ct);
         }
 
         return (input, layout);

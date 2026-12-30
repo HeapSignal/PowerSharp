@@ -23,7 +23,7 @@ BeginElement "slide:256/shape:5"
     PopTransform
     PushTransform [1 0 0 1 100 50]
       path3 = M 148.051 152.886 L 169.6218 123.3323 L 179.8906 118.061 L 202.3333 119.9497 L 223.7842 144.0815 L 201.847 158.2236 Z
-      paint2 = Solid rgba(0.408 0.0156 0.0156 1)
+      paint2 = Solid rgba(0.451 0.0156 0.0156 1)
       FillPath path3 paint2 NonZero
       path4 = M 148.051 152.886 L 201.847 158.2236 L 192.5332 125.3164 L 169.6218 123.3323 Z
       FillPath path4 paint2 NonZero
@@ -34,7 +34,7 @@ BeginElement "slide:256/shape:5"
       paint4 = Solid rgba(0.298 0 0 1)
       FillPath path6 paint4 NonZero
       path7 = M 169.6218 123.3323 L 185.7266 101.2676 L 202.3333 119.9497 L 192.5332 125.3164 Z
-      paint5 = Solid rgba(0.8 0.0156 0.0156 1)
+      paint5 = Solid rgba(0.8862 0.0156 0.0156 1)
       FillPath path7 paint5 NonZero
       path8 = M 169.6218 123.3323 L 192.5332 125.3164 L 185.7266 101.2676 L 185.7266 101.2676 Z
       FillPath path8 paint5 NonZero
@@ -52,7 +52,7 @@ BeginElement "slide:256/shape:5"
       path13 = M 287.044 166.6765 L 347.0837 172.6335 L 361.6265 156.8813 L 304.75 151.5999 Z
       FillPath path13 paint4 NonZero
       path14 = M 287.044 166.6765 L 320.5828 119.8862 L 322.943 118.034 L 331.3616 118.7043 L 361.6265 156.8813 L 347.0837 172.6335 Z
-      paint9 = Solid rgba(0.8196 0.0354 0.0354 1)
+      paint9 = Solid rgba(0.9058 0.0354 0.0354 1)
       FillPath path14 paint9 NonZero
       path15 = M 287.044 166.6765 L 347.0837 172.6335 L 329.0674 120.5684 L 320.5828 119.8862 Z
       FillPath path15 paint9 NonZero

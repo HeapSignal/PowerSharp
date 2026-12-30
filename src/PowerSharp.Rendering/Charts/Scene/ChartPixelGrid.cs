@@ -12,12 +12,15 @@ namespace PowerSharp.Rendering.Charts;
 
 /// <summary>
 /// The pixels of the image that a page is drawn for (RR-CHR-183). PowerPoint draws the straight lines and the boxes of flat charts on whole pixels, so that they are sharp, but
-/// not those of the extended kinds; the layout, and what is reported of it, does not change.
+/// not those of the extended kinds, and it fits the scene of a 3D chart into the whole pixels that hold its plot area; the layout, and what is reported of it, does not change.
 /// </summary>
 internal sealed class ChartPixelGrid
 {
     // Places are computed as float, so an edge on a pixel can be a little beside it.
     private const double Tolerance = 1e-3;
+
+    // The edges of a plot area follow from the sizes of texts, which PowerPoint rounds.
+    private const double AreaTolerance = 0.02;
     private readonly double _scaleX;
     private readonly double _scaleY;
     private readonly Vector2 _origin;
@@ -53,6 +56,25 @@ internal sealed class ChartPixelGrid
         (double width, double height) = RasterSizing.GetSides(region.Width, region.Height, options);
         (width, height) = (Math.Round(width, MidpointRounding.AwayFromZero), Math.Round(height, MidpointRounding.AwayFromZero));
         return width >= 1 && height >= 1 && double.IsFinite(width) && double.IsFinite(height) ? new ChartPixelGrid(width / region.Width, height / region.Height, new Vector2(region.X, region.Y)) : null;
+    }
+
+    /// <summary>Gets the whole pixels that hold an area.</summary>
+    /// <param name="area">The area.</param>
+    /// <param name="corner">The place of the space of the area on the page.</param>
+    internal ChartRect Enclose(ChartRect area, Vector2 corner)
+    {
+        (double x, double y) = ((double)corner.X - _origin.X, (double)corner.Y - _origin.Y);
+        return ChartRect.FromEdges(First(area.X, x, _scaleX), First(area.Y, y, _scaleY), Last(area.Right, x, _scaleX), Last(area.Bottom, y, _scaleY));
+
+        static double First(double place, double corner, double scale)
+        {
+            return (Math.Floor(((place + corner) * scale) + AreaTolerance) / scale) - corner;
+        }
+
+        static double Last(double place, double corner, double scale)
+        {
+            return (Math.Ceiling(((place + corner) * scale) - AreaTolerance) / scale) - corner;
+        }
     }
 
     /// <summary>Moves the upright and level lines of a path so that they cover whole pixels. The ends of a line stay where they are along it.</summary>

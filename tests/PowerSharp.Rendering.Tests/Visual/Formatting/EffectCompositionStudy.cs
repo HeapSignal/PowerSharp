@@ -5,6 +5,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using static PowerSharp.Rendering.Tests.Visual.Drawing;
 
 namespace PowerSharp.Rendering.Tests.Visual.Formatting;
@@ -51,6 +52,58 @@ public sealed class EffectCompositionStudy
     public void Combinations_LookAsInPowerPoint()
     {
         Fixture.AssertLooksAsInPowerPoint(TestContext);
+    }
+
+    /// <summary>
+    /// Draws every shape again with two neighbouring effects swapped, one swap at a time, and compares both orders with PowerPoint. A pair is compared on its own shape and on the triples in which
+    /// nothing is between the two.
+    /// </summary>
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void OtherOrders_AreNotCloserToPowerPoint()
+    {
+        var effects = Combinations().ToDictionary(static item => item.Name, static item => item.List);
+        var usual = effects.Keys.ToDictionary(static name => name, static name => EffectOrderProbe.Usual.Where(name.Split(' ').Contains).ToArray());
+        using Presentation deck = Fixture.Load();
+        IReadOnlyList<(int Page, RgbaImage Expected, RgbaImage Actual)> pages = Fixture.PowerPointPages(deck);
+        Dictionary<string, double> own = Get(static (page, _) => page.Actual);
+
+        // The probe draws the usual order as the library does.
+        Dictionary<string, double> same = Get((page, copy) => new EffectOrderProbe(usual, effects).Render(copy, page.Page, page.Expected.Width));
+        Assert.IsEmpty(own.Where(item => Math.Abs(item.Value - same[item.Key]) > 1e-3).Select(item => $"{item.Key} {item.Value:F4} {same[item.Key]:F4}"));
+
+        var results = new List<(string Pair, double Own, double Swapped)>();
+        for (int first = 0; first < 2; first++)
+        {
+            int at = first;
+            var swapped = usual.ToDictionary(static item => item.Key, item => item.Value.Length > at + 1 ? [.. item.Value[..at], item.Value[at + 1], item.Value[at], .. item.Value[(at + 2)..]] : item.Value);
+            Dictionary<string, double> scores = Get((page, copy) => new EffectOrderProbe(swapped, effects).Render(copy, page.Page, page.Expected.Width));
+            results.AddRange(usual.Where(item => item.Value.Length > at + 1).Select(item => ($"{item.Value[at]}, {item.Value[at + 1]}", own[item.Key], scores[item.Key])));
+        }
+
+        (string Pair, int Count, (double Median, double Lowest) Own, (double Median, double Lowest) Swapped)[] lines = results.GroupBy(static item => item.Pair).Select(static group => (
+            Pair: group.Key,
+            Count: group.Count(),
+            Own: (Median: Median(group.Select(static item => item.Own)), Lowest: group.Min(static item => item.Own)),
+            Swapped: (Median: Median(group.Select(static item => item.Swapped)), Lowest: group.Min(static item => item.Swapped)))).OrderBy(static line => line.Swapped.Median - line.Own.Median).ToArray();
+        string table = string.Join('\n', lines.Select(static line => $"| {line.Pair} | {line.Count} | {line.Own.Median:F4} | {line.Own.Lowest:F4} | {line.Swapped.Median:F4} | {line.Swapped.Lowest:F4} |"));
+        TestContext.WriteLine("| Pair | Shapes | Median | Lowest | Median swapped | Lowest swapped |\n" + table);
+        Assert.HasCount(21, lines);
+
+        // Four pairs give nearly the same picture in both orders; their scores are within 0.0015 of each other.
+        Assert.IsEmpty(lines.Where(static line => line.Swapped.Median > line.Own.Median + 0.002).Select(static line => line.Pair), table);
+
+        Dictionary<string, double> Get(Func<(int Page, RgbaImage Expected, RgbaImage Actual), Presentation, RgbaImage> draw)
+        {
+            using Presentation copy = Fixture.Load();
+            return pages.SelectMany(page => Fixture.Compare(deck, page.Page, page.Expected, draw(page, copy))).ToDictionary(static score => score.Name[(score.Name.IndexOf(", ", StringComparison.Ordinal) + 2)..], static score => score.Ssim);
+        }
+
+        static double Median(IEnumerable<double> values)
+        {
+            double[] sorted = [.. values.Order()];
+            return (sorted[(sorted.Length - 1) / 2] + sorted[sorted.Length / 2]) / 2;
+        }
     }
 
     /// <summary>The deck has 7 effects, their 21 pairs and the triples.</summary>

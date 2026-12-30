@@ -61,6 +61,9 @@ internal sealed record ChartFrameLayout
     /// <summary>Gets the area between the axes, in which series are drawn.</summary>
     internal required ChartRect PlotInner { get; init; }
 
+    /// <summary>Gets the area that the scene of a 3D chart fills: the inner plot area, or in an image the whole pixels that hold it.</summary>
+    internal ChartRect SceneArea { get; init; }
+
     /// <summary>Gets the scaled axes, or <see langword="null"/> for a kind without axes.</summary>
     internal AxisSet? Axes { get; init; }
 
