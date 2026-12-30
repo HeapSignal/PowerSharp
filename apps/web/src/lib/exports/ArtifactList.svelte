@@ -34,7 +34,7 @@
       <li>
         <span class="name" dir="auto">{artifact.name}</span>
         <span class="hint">{bytes(artifact.size)}{#if artifact.version !== undefined && artifact.version !== version}{t('files.earlier')}{/if}</span>
-        <button type="button" class="button" disabled={loading !== null} onclick={() => download(artifact)} aria-label={t('action.downloadOf', { name: artifact.name })}><Icon name="download" />{loading === artifact.id ? t('state.loading') : t('action.download')}</button>
+        <button type="button" class="button" aria-disabled={loading !== null} onclick={() => download(artifact)} aria-label={t('action.downloadOf', { name: artifact.name })}><Icon name="download" />{loading === artifact.id ? t('state.loading') : t('action.download')}</button>
       </li>
     {/each}
   </ul>

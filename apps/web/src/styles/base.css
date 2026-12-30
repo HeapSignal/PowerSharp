@@ -125,7 +125,7 @@ label {
   transition: background-color var(--quick);
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--accent-soft);
 }
 
@@ -135,7 +135,7 @@ label {
   color: var(--on-accent);
 }
 
-.button.main:hover:not(:disabled) {
+.button.main:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
 }
@@ -155,7 +155,7 @@ label {
   background: transparent;
 }
 
-.button.plain:hover:not(:disabled) {
+.button.plain:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--accent-soft);
 }
 
@@ -163,18 +163,18 @@ label {
   padding: 0;
 }
 
-.button:disabled {
+.button:is(:disabled, [aria-disabled='true']) {
   border-color: var(--line);
   background: transparent;
   color: var(--muted);
   cursor: default;
 }
 
-.button.plain:disabled {
+.button.plain:is(:disabled, [aria-disabled='true']) {
   border-color: transparent;
 }
 
-.button.icon:disabled {
+.button.icon:is(:disabled, [aria-disabled='true']) {
   opacity: 0.5;
 }
 

@@ -8,6 +8,7 @@ const showNotes = () => {
   if (!panel) {
     return;
   }
+  const hadFocus = panel.contains(document.activeElement);
   giveBack();
   if (!panel.hidden) {
     for (const element of current().section.querySelectorAll(".ps-notes,.ps-comments")) {
@@ -17,10 +18,16 @@ const showNotes = () => {
       lent.push([element, mark]);
     }
   }
+  if (hadFocus && !panel.contains(document.activeElement)) {
+    panel.focus({ preventScroll: true });
+  }
   fit();
 };
 const toggleNotes = () => {
   if (panel) {
+    if (panel.contains(document.activeElement)) {
+      show.focus({ preventScroll: true });
+    }
     panel.hidden = !panel.hidden;
     showNotes();
     changed(false);

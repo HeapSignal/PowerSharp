@@ -18,6 +18,14 @@ function setUp() {
 }
 
 describe('Announcer', () => {
+  it('says the same words again, so that they are heard twice', () => {
+    const test = setUp();
+    test.say('Deleted.');
+    test.pause();
+    test.say('Deleted.');
+    expect(test.said.map((text) => text.trim())).toEqual(['Deleted.', 'Deleted.']);
+  });
+
   it('gives a long answer in a few updates of whole sentences and loses nothing', () => {
     const test = setUp();
     const words = Array.from({ length: 120 }, (_, i) => `Sentence ${i} has some words. `).join('').match(/\S+\s*/g)!;

@@ -1,15 +1,23 @@
 <script lang="ts">
   import { t } from '../i18n/t';
   import Failure from './Failure.svelte';
+  import { handOn, pageHeading } from './focus';
   import Icon from './Icon.svelte';
   import { notices } from './noticeList.svelte';
+
+  let area = $state<HTMLElement>();
+
+  function close(id: number): void {
+    notices.remove(id);
+    void handOn(() => area?.querySelector('button') ?? pageHeading());
+  }
 </script>
 
-<div class="notices" role="alert">
+<div class="notices" role="alert" bind:this={area}>
   {#each notices.list as notice (notice.id)}
     <div class="notice">
       <Failure what={notice.what} error={notice.error} />
-      <button type="button" class="button plain icon" aria-label={t('action.dismiss', { what: notice.what })} onclick={() => notices.remove(notice.id)}><Icon name="close" /></button>
+      <button type="button" class="button plain icon" aria-label={t('action.dismiss', { what: notice.what })} onclick={() => close(notice.id)}><Icon name="close" /></button>
     </div>
   {/each}
 </div>

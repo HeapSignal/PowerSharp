@@ -10,11 +10,11 @@ const actions = {
   previous,
   next: () => next(false),
   play: togglePlay,
-  restart: () => goTo(0, -1, false),
+  restart: () => go(0, -1, false),
   notes: toggleNotes,
   full: toggleFull,
-  first: () => goTo(0, -1, true),
-  last: () => goTo(slides.length - 1, -1, true),
+  first: () => go(0, -1, true),
+  last: () => go(slides.length - 1, -1, true),
   end: goToEnd
 };
 
@@ -36,11 +36,9 @@ const setButtons = () => {
   bar.querySelector(".ps-counter").textContent = place.slide + 1 + " / " + slides.length;
 };
 
-let written = "";
 const writeAddress = () => {
   const address = "#slide=" + current().number + "&step=" + place.step;
-  if (options.hash && address !== written) {
-    written = address;
+  if (options.hash && address !== location.hash) {
     try {
       history.replaceState(null, "", address);
     } catch {
@@ -56,6 +54,8 @@ const readAddress = () => {
 listeners.push(setButtons, writeAddress);
 
 if (bar) {
+  // A page inside another one may not be allowed to fill the screen, and some browsers cannot.
+  button("full").hidden = !document.fullscreenEnabled;
   bar.addEventListener("click", event => {
     const pressed = event.target.closest("button");
     if (pressed && pressed.getAttribute("aria-disabled") !== "true") {
@@ -75,7 +75,7 @@ show.addEventListener("click", event => {
       if (action) {
         actions[action]();
       } else {
-        goTo(index, -1, true);
+        go(index, -1, true);
       }
     }
     return;
@@ -101,8 +101,8 @@ const keys = {
   Backspace: previous,
   PageUp: previous,
   p: previous,
-  Home: () => goTo(0, -1, false),
-  End: () => goTo(last, -1, false),
+  Home: () => go(0, -1, false),
+  End: () => go(last, -1, false),
   f: toggleFull,
   s: toggleNotes,
   Enter: () => {
@@ -110,7 +110,7 @@ const keys = {
     if (digits === "") {
       next(false);
     } else if (number >= 1 && number <= slides.length) {
-      goTo(number - 1, -1, false);
+      go(number - 1, -1, false);
     }
   }
 };
@@ -134,6 +134,8 @@ show.addEventListener("keydown", event => {
 addEventListener("hashchange", () => {
   const target = readAddress();
   if (target && (target[0] !== place.slide || target[1] !== place.step)) {
-    goTo(target[0], target[1], false);
+    go(target[0], target[1], false);
+  } else {
+    writeAddress();
   }
 });

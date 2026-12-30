@@ -6,13 +6,11 @@
 
   let { state: deck, editor }: { state: AgentUiState; editor: DeckEditor } = $props();
 
-  const can = $derived({ undo: deck.workspace.canUndo && !editor.isSending, redo: deck.workspace.canRedo && !editor.isSending });
 
   async function go(direction: 'undo' | 'redo'): Promise<void> {
-    if (!can[direction]) return;
-    // The deck as this page shows it: when it has changed meanwhile, the server refuses (FR-AGT-408).
+    // The deck as this page shows it: when somebody else has changed it meanwhile, the server refuses (FR-AGT-408).
     const { version } = deck.workspace;
-    await (direction === 'undo' ? editor.history(t('history.undoFailed'), direction, version, 1, t('history.undone')) : editor.history(t('history.redoFailed'), direction, version, 1, t('history.redone')));
+    await (direction === 'undo' ? editor.step(t('history.undoFailed'), direction, version, t('history.undone')) : editor.step(t('history.redoFailed'), direction, version, t('history.redone')));
   }
 
   function keys(event: KeyboardEvent): void {
@@ -28,5 +26,5 @@
 
 <svelte:window onkeydown={keys} />
 
-<button type="button" class="button plain icon" disabled={!can.undo} onclick={() => go('undo')} aria-label={t('history.undo')} title={t('history.undo')}><Icon name="undo" /></button>
-<button type="button" class="button plain icon" disabled={!can.redo} onclick={() => go('redo')} aria-label={t('history.redo')} title={t('history.redo')}><Icon name="redo" /></button>
+<button type="button" class="button plain icon" aria-disabled={!deck.workspace.canUndo} onclick={() => go('undo')} aria-label={t('history.undo')} title={t('history.undo')}><Icon name="undo" /></button>
+<button type="button" class="button plain icon" aria-disabled={!deck.workspace.canRedo} onclick={() => go('redo')} aria-label={t('history.redo')} title={t('history.redo')}><Icon name="redo" /></button>

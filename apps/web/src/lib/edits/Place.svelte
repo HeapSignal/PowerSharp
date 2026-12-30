@@ -2,6 +2,7 @@
   import type { ShapeNode } from '../api/types';
   import { t } from '../i18n/t';
   import { announcer } from '../shell/announcer.svelte';
+  import { lifetime } from '../shell/lifetime';
   import type { DeckEditor, Failed } from './deckEditor.svelte';
   import { Draft } from './draft.svelte';
   import EditDialog, { first } from './EditDialog.svelte';
@@ -18,6 +19,7 @@
   const now = $derived(t('place.now', { x: inCentimetres.x, y: inCentimetres.y, width: inCentimetres.cx, height: inCentimetres.cy }));
   let failure = $state.raw<Failed | null>(null);
   let isSaving = $state(false);
+  const life = lifetime();
 
   const FIELDS = [
     ['x', t('place.x'), -1000],
@@ -38,6 +40,7 @@
     // The changes before this one can have moved the element. Then the person looks at that first.
     const outcome = await editor.attempt(t('place.failed'), version, { version: () => version, operations: () => (shape === null || now !== seen ? null : operations()) });
     isSaving = false;
+    if (life.isOver) return editor.tell(t('place.failed'), t('place.done'), outcome);
     if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {

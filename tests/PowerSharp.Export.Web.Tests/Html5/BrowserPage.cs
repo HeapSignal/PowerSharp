@@ -83,8 +83,9 @@ internal sealed class BrowserPage : IAsyncDisposable
     /// <param name="hash">The fragment of the address.</param>
     /// <param name="hasScript">Whether the page may run its script.</param>
     /// <param name="files">Files beside the page.</param>
+    /// <param name="before">A script that runs before those of the page.</param>
     public static async Task<BrowserPage> OpenAsync(
-        string page, CancellationToken ct, int width = 960, int height = 540, bool hasClock = true, bool isReduced = false, string hash = "", bool hasScript = true, IReadOnlyDictionary<string, string>? files = null)
+        string page, CancellationToken ct, int width = 960, int height = 540, bool hasClock = true, bool isReduced = false, string hash = "", bool hasScript = true, IReadOnlyDictionary<string, string>? files = null, string? before = null)
     {
         Browser browser = await GetBrowserAsync(ct);
         string folder = Directory.CreateTempSubdirectory("powersharp-html5-").FullName;
@@ -116,6 +117,11 @@ internal sealed class BrowserPage : IAsyncDisposable
         if (hasClock)
         {
             _ = await result.SendAsync("Page.addScriptToEvaluateOnNewDocument", new() { ["source"] = Clock }, ct);
+        }
+
+        if (before is not null)
+        {
+            _ = await result.SendAsync("Page.addScriptToEvaluateOnNewDocument", new() { ["source"] = before }, ct);
         }
 
         _ = await result.SendAsync("Page.navigate", new() { ["url"] = result._address + hash }, ct);

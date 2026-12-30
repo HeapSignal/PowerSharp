@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { RunInfo } from '../api/types';
   import { t } from '../i18n/t';
+  import { handsOn, messageField } from '../shell/focus';
   import Icon from '../shell/Icon.svelte';
   import { duration } from '../shell/words';
 
@@ -31,7 +32,7 @@
     <span class="words">{words}</span>
     {#each usage as part (part)}<span class="hint">{part}</span>{/each}
     {#if isRunning}
-      <button type="button" class="button stop" onclick={onstop} disabled={isStopping}><Icon name="stop" />{t('run.stop')}</button>
+      <button type="button" class="button stop" {@attach handsOn(messageField)} onclick={onstop} aria-disabled={isStopping}><Icon name="stop" />{t('run.stop')}</button>
     {/if}
   </div>
 {/if}

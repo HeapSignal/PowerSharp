@@ -3,6 +3,7 @@
   import type { Size } from '../api/client';
   import type { ShapeNode } from '../api/types';
   import { t } from '../i18n/t';
+  import { handsOn } from '../shell/focus';
   import type { DeckEditor } from './deckEditor.svelte';
   import { HANDLES, isSameFrame, move, resize, setFrame, stepOf, toCentimetres, type Frame, type Handle } from './geometry';
 
@@ -15,7 +16,8 @@
     version,
     editor,
     onopen,
-  }: { shape: ShapeNode & { bounds: Frame }; name: string; /** The size of the slide in EMU. */ slide: Size; /** Its size on the screen. */ shown: Size; version: number; editor: DeckEditor; onopen: () => void } = $props();
+    next,
+  }: { shape: ShapeNode & { bounds: Frame }; name: string; /** The size of the slide in EMU. */ slide: Size; /** Its size on the screen. */ shown: Size; version: number; editor: DeckEditor; onopen: () => void; /** What has the focus when the element is no longer selected. */ next: () => HTMLElement | null | undefined } = $props();
 
   /** This far a pointer goes before it is a drag and no click. */
   const THRESHOLD = 4;
@@ -47,7 +49,16 @@
     });
   });
 
-  $effect(() => () => clearTimeout(timer));
+  /** What a change is made from. The element can go from the page before the change goes out, and then it has no properties any more. */
+  let base = untrack(() => ({ ref: shape.ref, frame, version }));
+  $effect.pre(() => {
+    base = { ref: shape.ref, frame, version };
+  });
+
+  // The agent or the person goes to another slide before the pause after the last arrow key is over.
+  $effect(() => () => {
+    if (timer !== undefined) void commit();
+  });
 
   function wait(): void {
     clearTimeout(timer);
@@ -56,9 +67,11 @@
 
   async function commit(): Promise<void> {
     clearTimeout(timer);
+    timer = undefined;
+    const { ref, frame, version } = base;
     const target = draft;
     if (target === null || drag !== null || sent !== null) return;
-    const operations = setFrame(shape.ref, frame, target);
+    const operations = setFrame(ref, frame, target);
     if (operations.length === 0) {
       draft = null;
       return;
@@ -84,7 +97,12 @@
       return;
     }
     const step = event.ctrlKey || event.metaKey || event.altKey ? null : stepOf(event.key, event.shiftKey);
-    if (step === null || drag !== null) return;
+    if (step === null) {
+      // The next key may lead away from here or delete the element, and the change comes before that.
+      if (timer !== undefined && !['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) void commit();
+      return;
+    }
+    if (drag !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (handle === null) draft = move(box, step.dx, step.dy);
@@ -98,6 +116,7 @@
 
   function cancel(): void {
     clearTimeout(timer);
+    timer = undefined;
     drag = null;
     draft = sent;
   }
@@ -168,6 +187,7 @@
 <div
   class={['frame', { moving: draft !== null }]}
   data-testid="handles"
+  {@attach handsOn(next)}
   style:left="{(box.x / slide.width) * 100}%"
   style:top="{(box.y / slide.height) * 100}%"
   style:width="{(box.cx / slide.width) * 100}%"

@@ -8,6 +8,7 @@
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
   import Failure from '../shell/Failure.svelte';
+  import { handsOn } from '../shell/focus';
   import { notices } from '../shell/noticeList.svelte';
   import { moment, since } from '../shell/words';
   import type { DeckView } from '../workspaces/deckView.svelte';
@@ -28,6 +29,7 @@
   let restoring = $state.raw<Snapshot | null>(null);
   let comparing = $state.raw<{ title: string; baseline: Baseline; slides: Ref[]; start: Ref } | null>(null);
   let request: AbortController | null = null;
+  let area = $state<HTMLElement>();
 
   const wanted = $derived(isShown ? `${deck.workspace.etag} ${deck.run?.id}` : null);
 
@@ -95,7 +97,7 @@
 <section>
   <h2 id="versions-title">{t('version.title')}</h2>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="list" role="region" aria-labelledby="versions-title" aria-busy={isLoading} tabindex="0">
+  <div class="list" role="region" aria-labelledby="versions-title" aria-busy={isLoading} tabindex="0" bind:this={area}>
     {#if error !== null}
       <div class="problem" role="alert"><Failure what={t('version.loadFailed')} {error} /><button type="button" class="button" onclick={() => load(0)}>{t('action.tryAgain')}</button></div>
     {/if}
@@ -109,7 +111,7 @@
       <label for="checkpoint-name">{t('snapshot.name')}</label>
       <div class="mark">
         <input id="checkpoint-name" class="input" dir="auto" maxlength="100" autocomplete="off" bind:value={name} />
-        <button type="submit" class="button" disabled={isMarking || name.trim() === ''}>{t('snapshot.make')}</button>
+        <button type="submit" class="button" aria-disabled={isMarking || name.trim() === ''}>{t('snapshot.make')}</button>
       </div>
       <p class="hint">{t('snapshot.hint')}</p>
     </form>
@@ -123,8 +125,8 @@
             <span class="what" dir="auto">{called}</span>
             <span class="hint"><time datetime={snapshot.createdAt} title={moment(snapshot.createdAt)}>{since(snapshot.createdAt)}</time>, {t('count.slides', { count: snapshot.slideCount })}</span>
             <div class="row">
-              <button type="button" class="button" disabled={deck.slides.length === 0} onclick={() => compare(called, { snapshot: snapshot.number }, [])}>{t('version.compare')}<span class="unseen">: {called}</span></button>
-              <button type="button" class="button" disabled={editor.isSending} onclick={() => (restoring = snapshot)}>{t('snapshot.restore')}<span class="unseen">: {called}</span></button>
+              <button type="button" class="button" aria-disabled={deck.slides.length === 0} onclick={() => compare(called, { snapshot: snapshot.number }, [])}>{t('version.compare')}<span class="unseen">: {called}</span></button>
+              <button type="button" class="button" aria-disabled={editor.isSending} onclick={() => (restoring = snapshot)}>{t('snapshot.restore')}<span class="unseen">: {called}</span></button>
             </div>
           </li>
         {/each}
@@ -147,16 +149,16 @@
               {originName(change)}, <time datetime={change.time} title={moment(change.time)}>{since(change.time)}</time>{places === '' ? '' : ` · ${places}`}{change.status === 'undone' ? ` · ${t('version.isUndone')}` : ''}
             </span>
             {#if change.status === 'present' && typeof change.undoSteps === 'number'}
-              <div class="row">
+              <div class="row" {@attach handsOn(() => area)}>
                 <button type="button" class="button" onclick={() => compare(called, { fromVersion: change.versionBefore }, change.slides)}>{t('version.compare')}<span class="unseen">: {called}</span></button>
-                <button type="button" class="button" disabled={editor.isSending} onclick={() => undo(change)}>{change.undoSteps === 1 ? t('version.undoThis') : t('version.undoTo')}<span class="unseen">: {called}</span></button>
+                <button type="button" class="button" aria-disabled={editor.isSending} onclick={() => undo(change)}>{change.undoSteps === 1 ? t('version.undoThis') : t('version.undoTo')}<span class="unseen">: {called}</span></button>
               </div>
             {/if}
           </li>
         {/each}
       </ol>
       {#if page.changes.length < page.total}
-        <div><button type="button" class="button" disabled={isLoading} onclick={() => load(page!.changes.length)}>{t('list.more')}</button></div>
+        <div><button type="button" class="button" aria-disabled={isLoading} onclick={() => load(page!.changes.length)}>{t('list.more')}</button></div>
       {/if}
     {/if}
   </div>

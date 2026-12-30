@@ -161,6 +161,14 @@ const scripts: Script[] = [
       (turn) => ({ text: /PSA3901|declined/i.test(turn.result) ? 'I built nothing. What should be different?' : 'The deck is built. It opens with the result and ends with the next steps.' }),
     ],
   },
+  // Works on a slide that the person may not be looking at.
+  {
+    asks: /polish the third slide/i,
+    answers: [
+      () => ({ calls: [{ tool: 'apply_operations', arguments: { ops: [{ op: 'setText', target: 'slide:258/shape:2', text: 'Polished' }] } }] }),
+      () => ({ text: 'The third slide is polished.' }),
+    ],
+  },
   {
     asks: /shorter|rewrite/i,
     answers: [

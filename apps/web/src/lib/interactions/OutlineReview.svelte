@@ -41,6 +41,13 @@
   let draft = $state(untrack(() => toDraft(outline)));
   let comment = $state('');
   let isDeclining = $state(false);
+  let decline = $state<HTMLButtonElement>();
+
+  async function back(): Promise<void> {
+    isDeclining = false;
+    await tick();
+    decline?.focus();
+  }
   let list = $state<HTMLElement>();
   let over = $state.raw<Drop | null>(null);
 
@@ -54,7 +61,7 @@
     await tick();
     const row = list?.querySelector(`[data-key="${key}"]`);
     // At an end of the list the button for that direction is off, so the other one takes the focus.
-    const target = [control, 'up', 'down', 'title'].map((name) => row?.querySelector<HTMLElement>(`[data-control="${name}"]:not(:disabled)`)).find((element) => element !== null && element !== undefined);
+    const target = [control, 'up', 'down', 'title'].map((name) => row?.querySelector<HTMLElement>(`[data-control="${name}"]:not([aria-disabled="true"])`)).find((element) => element !== null && element !== undefined);
     target?.focus();
   }
 
@@ -135,10 +142,10 @@
               ><Icon name="grip" /></span
             >
             <span class="number">{number}</span>
-            <button type="button" class="button plain icon" data-control="up" disabled={disabled || (g === 0 && number === 1)} aria-label={t('outline.up', { number })} onclick={() => move(key, -1)}><Icon name="up" /></button>
-            <button type="button" class="button plain icon" data-control="down" disabled={disabled || (g === draft.length - 1 && number === total)} aria-label={t('outline.down', { number })} onclick={() => move(key, 1)}><Icon name="down" /></button>
-            <button type="button" class="button plain icon" data-control="add" {disabled} aria-label={t('outline.add', { number })} onclick={() => add(key)}><Icon name="plus" /></button>
-            <button type="button" class="button plain icon" data-control="remove" disabled={disabled || total === 1} aria-label={t('outline.remove', { number })} onclick={() => remove(key)}><Icon name="close" /></button>
+            <button type="button" class="button plain icon" data-control="up" aria-disabled={disabled || (g === 0 && number === 1)} aria-label={t('outline.up', { number })} onclick={() => move(key, -1)}><Icon name="up" /></button>
+            <button type="button" class="button plain icon" data-control="down" aria-disabled={disabled || (g === draft.length - 1 && number === total)} aria-label={t('outline.down', { number })} onclick={() => move(key, 1)}><Icon name="down" /></button>
+            <button type="button" class="button plain icon" data-control="add" aria-disabled={disabled} aria-label={t('outline.add', { number })} onclick={() => add(key)}><Icon name="plus" /></button>
+            <button type="button" class="button plain icon" data-control="remove" aria-disabled={disabled || total === 1} aria-label={t('outline.remove', { number })} onclick={() => remove(key)}><Icon name="close" /></button>
           </div>
           <select class="input kind" aria-label={t('outline.kind', { number })} {disabled} bind:value={() => kindOf(slide) ?? '', (value) => setKind(slide, value === '' ? null : (value as Kind))}>
             {#if kindOf(slide) === null}<option value="">{t('kind.auto')}</option>{/if}
@@ -182,13 +189,13 @@
     <textarea id="{id}-comment" class="input" dir="auto" rows="2" maxlength="2000" bind:value={comment} {@attach (node) => node.focus()}></textarea>
   </div>
   <div class="row">
-    <button type="button" class="button danger main" {disabled} onclick={() => respond(false)}>{t('approval.decline')}</button>
-    <button type="button" class="button plain" {disabled} onclick={() => (isDeclining = false)}>{t('action.back')}</button>
+    <button type="button" class="button danger main" aria-disabled={disabled} onclick={() => respond(false)}>{t('approval.decline')}</button>
+    <button type="button" class="button plain" aria-disabled={disabled} onclick={back}>{t('action.back')}</button>
   </div>
 {:else}
   <div class="row">
-    <button type="button" class="button main" {disabled} onclick={() => respond(true)}>{isEdited ? t('outline.buildEdited', { count: total }) : t('outline.build', { count: total })}</button>
-    <button type="button" class="button" {disabled} onclick={() => (isDeclining = true)}>{t('approval.declineMore')}</button>
+    <button type="button" class="button main" aria-disabled={disabled} onclick={() => respond(true)}>{isEdited ? t('outline.buildEdited', { count: total }) : t('outline.build', { count: total })}</button>
+    <button type="button" class="button" bind:this={decline} aria-disabled={disabled} onclick={() => (isDeclining = true)}>{t('approval.declineMore')}</button>
   </div>
 {/if}
 

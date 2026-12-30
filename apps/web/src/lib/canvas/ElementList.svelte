@@ -2,16 +2,18 @@
   import type { HitMapEntry, Ref } from '../api/types';
   import { t } from '../i18n/t';
   import type { DeckView } from '../workspaces/deckView.svelte';
+  import { handsOn } from '../shell/focus';
   import { nameEntries } from './hitTest';
 
   // The way to the elements of a slide without a pointer (FR-AGT-405).
   let { entries, view, scope = $bindable(), onpoint }: { entries: HitMapEntry[]; view: DeckView; scope: 'topLevel' | 'all'; onpoint: (ref: Ref | null) => void } = $props();
 
+  let title = $state<HTMLElement>();
   const names = $derived(nameEntries(entries));
 </script>
 
 <details>
-  <summary>{t('elements.title', { count: entries.length })}</summary>
+  <summary bind:this={title}>{t('elements.title', { count: entries.length })}</summary>
   {#if entries.length === 0}
     <p class="hint">{t('elements.none')}</p>
   {:else}
@@ -21,6 +23,7 @@
           <button
             type="button"
             class="button"
+            {@attach handsOn(() => title)}
             aria-pressed={view.selection.includes(entry.ref)}
             onclick={() => view.toggle(entry.ref)}
             onfocus={() => onpoint(entry.ref)}
@@ -67,7 +70,7 @@
     color: var(--on-accent);
   }
 
-  [aria-pressed='true']:hover:not(:disabled) {
+  [aria-pressed='true']:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--accent-strong);
   }
 

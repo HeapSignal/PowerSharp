@@ -36,6 +36,11 @@
     }
   }
 
+  function open(): void {
+    error = null;
+    isOpen = true;
+  }
+
   async function start(): Promise<void> {
     const format = formats.find((item) => item.format === chosen);
     if (format === undefined) return;
@@ -45,15 +50,17 @@
       const artifact = await api.exportDeck(workspace, format.format, targetOf(deck.workspace.title, format));
       announcer.say(t('export.ready', { name: artifact.name }));
     } catch (thrown) {
-      error = toApiError(thrown);
+      // Whoever closed the dialog has to hear of it too.
+      if (isOpen) error = toApiError(thrown);
+      else notices.add(t('export.failed'), thrown);
     } finally {
       isExporting = false;
     }
   }
 </script>
 
-<button type="button" class="button" data-testid="open-export" onclick={() => (isOpen = true)}>{t('export.title')}</button>
-<button type="button" class="button main" disabled={isDownloading} onclick={download}>{isDownloading ? t('state.loading') : t('action.download')}<span class="unseen">{t('export.theDeck')}</span></button>
+<button type="button" class="button" data-testid="open-export" onclick={open}>{t('export.title')}</button>
+<button type="button" class="button main" aria-disabled={isDownloading} onclick={download}>{isDownloading ? t('state.loading') : t('action.download')}<span class="unseen">{t('export.theDeck')}</span></button>
 
 {#if isOpen}
   <Dialog title={t('export.title')} onclose={() => (isOpen = false)}>
@@ -71,7 +78,7 @@
         </select>
       </div>
       <div class="row">
-        <button type="submit" class="button main" disabled={isExporting || isEmpty}>{isExporting ? t('export.running') : t('export.title')}</button>
+        <button type="submit" class="button main" aria-disabled={isExporting || isEmpty}>{isExporting ? t('export.running') : t('export.title')}</button>
         {#if isEmpty}<span class="hint">{t('export.empty')}</span>{/if}
       </div>
       {#if error !== null}<div class="problem" role="alert"><Failure what={t('export.failed')} {error} /></div>{/if}

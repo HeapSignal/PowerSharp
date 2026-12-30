@@ -138,7 +138,8 @@ export class ChatSession {
     if (isActive) this.thread = run.threadId;
     if (this.thread === null) {
       const threads = await this.api.threads(this.workspace);
-      this.thread = threads.toSorted((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]?.id ?? null;
+      // A message that was sent meanwhile has a conversation already.
+      this.thread ??= threads.toSorted((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]?.id ?? null;
     }
     await this.reload();
   }
@@ -174,8 +175,9 @@ export class ChatSession {
     this.draft = '';
     this.attachments = [];
     if (await this.post(text, attachments.map((file) => file.id))) return;
-    if (this.draft === '') this.draft = text;
-    if (this.attachments.length === 0) this.attachments = attachments;
+    // What the person began meanwhile comes after it.
+    this.draft = this.draft.trim() === '' ? text : `${text}\n${this.draft}`;
+    this.attachments = [...attachments, ...this.attachments];
   }
 
   /** Sends a request that the app wrote for the person, and leaves alone what the person is writing. Returns whether the server took it. */

@@ -77,7 +77,7 @@
     <h2 id="chat-title">{t('chat.title')}</h2>
     <div class="row">
       <CommandMenu {workspace} state={deck} {chat} {view} isFree={chat.isLoaded && !isWorking && !isWaiting} {onopen} />
-      <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>{t('chat.startNew')}</button>
+      <button type="button" class="button plain" aria-disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>{t('chat.startNew')}</button>
     </div>
   </header>
 

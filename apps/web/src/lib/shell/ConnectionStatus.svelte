@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../i18n/t';
   import type { ConnectionState } from '../state/eventStream';
+  import { handsOn, pageHeading } from './focus';
 
   let { connection, onretry }: { connection: ConnectionState; onretry: () => void } = $props();
 
@@ -17,7 +18,7 @@
 
 <div role="status">
   {#if connection.name === 'lost'}
-    <div class="lost" data-testid="connection-lost">
+    <div class="lost" data-testid="connection-lost" {@attach handsOn(pageHeading)}>
       <p>{t('connection.lost')} {connection.error.message} <span class="code">{connection.error.code}</span></p>
       <button type="button" class="button" onclick={onretry}>{t('action.tryAgain')}<span aria-hidden="true">{seconds > 0 ? ` ${t('connection.wait', { seconds })}` : ''}</span></button>
     </div>

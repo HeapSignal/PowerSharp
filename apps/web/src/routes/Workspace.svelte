@@ -11,10 +11,12 @@
   import { t } from '../lib/i18n/t';
   import { fixRequest } from '../lib/lint/fixRequests.v1';
   import LintPanel from '../lib/lint/LintPanel.svelte';
+  import { comeback } from '../lib/shell/comeback.svelte';
   import ConflictNotice from '../lib/shell/ConflictNotice.svelte';
   import ConnectionStatus from '../lib/shell/ConnectionStatus.svelte';
   import { getApp } from '../lib/shell/context';
   import Failure from '../lib/shell/Failure.svelte';
+  import { goOn, heading, messageField } from '../lib/shell/focus';
   import Icon from '../lib/shell/Icon.svelte';
   import { notices } from '../lib/shell/noticeList.svelte';
   import Shell from '../lib/shell/Shell.svelte';
@@ -45,10 +47,12 @@
   let connection = $state.raw<ConnectionState>({ name: 'connecting' });
   let error = $state.raw<ApiError | null>(null);
   const deck = $derived(store.current);
-  const canAsk = $derived(!session.isStreaming && deck?.run?.state !== 'running' && deck?.interactions.length === 0);
+  const canAsk = $derived(session.isLoaded && !session.isStreaming && deck?.run?.state !== 'running' && deck?.interactions.length === 0);
 
   function askToFix(finding: Finding): void {
     side = 'chat';
+    // The button of the finding is hidden with its panel.
+    void goOn(messageField);
     void session.ask(fixRequest(finding));
   }
 
@@ -65,13 +69,21 @@
     if (request !== null) void session.ask(request);
   }
 
+  let wasLost = false;
   let stream: EventStream | null = null;
   $effect(() => {
     void open();
     const events = new EventStream((after, signal) => api.events(id, after, signal), {
       snapshot: (state) => store.snapshot(state),
       patch: (patch) => store.patch(patch),
-      connection: (state) => (connection = state),
+      connection: (state) => {
+        if (state.name === 'lost') wasLost = true;
+        else if (state.name === 'live' && wasLost) {
+          wasLost = false;
+          comeback.count++;
+        }
+        connection = state;
+      },
     });
     stream = events;
     void events.run();
@@ -107,7 +119,7 @@
   <main class="start">
     <a class="button plain" href="#/"><Icon name="back" />{t('decks.all')}</a>
     {#if error !== null}
-      <h1>{t('deck.openFailed')}</h1>
+      <h1 {@attach heading}>{t('deck.openFailed')}</h1>
       <Failure {error} />
       <div><button type="button" class="button main" onclick={open}>{t('action.tryAgain')}</button></div>
     {:else}
@@ -118,7 +130,7 @@
   <Shell>
     {#snippet header()}
       <a class="button plain icon" href="#/" aria-label={t('decks.all')} title={t('decks.all')}><Icon name="back" /></a>
-      <h1 dir="auto">{deck.workspace.title}</h1>
+      <h1 dir="auto" {@attach heading}>{deck.workspace.title}</h1>
       <span class={['hint', 'saved', { problem: deck.workspace.error !== null }]}>
         {#if deck.workspace.error !== null}{t('deck.notSaved')} <span class="code">{deck.workspace.error}</span>{:else}{deck.workspace.saved ? t('deck.saved') : t('deck.saving')}{/if}
       </span>

@@ -36,6 +36,18 @@ describe('StateStore', () => {
     expect(failed).not.toHaveBeenCalled();
   });
 
+  it('loads the state again when the load on its way is older than an update', async () => {
+    const answers: ((state: AgentUiState) => void)[] = [];
+    const { store } = storeWith(() => new Promise((resolve) => answers.push(resolve)));
+    store.patch(update(7, 'missed 6'));
+    // The server has already answered with 7 when the update to 9 comes.
+    store.patch(update(9, 'missed 8'));
+    answers[0]!(stateOf(7));
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]!(stateOf(9));
+    await vi.waitFor(() => expect(store.current?.seq).toBe(9));
+  });
+
   it('loads the state once after a gap', async () => {
     const load = vi.fn(() => Promise.resolve(stateOf(9)));
     const { store } = storeWith(load);

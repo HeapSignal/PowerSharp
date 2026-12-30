@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { AgentUiState, ApprovalPayload, Interaction } from '../api/types';
   import { around, capital, list, t } from '../i18n/t';
   import { getApp } from '../shell/context';
@@ -28,6 +29,13 @@
   const id = $props.id();
   let comment = $state('');
   let isDeclining = $state(false);
+  let decline = $state<HTMLButtonElement>();
+
+  async function back(): Promise<void> {
+    isDeclining = false;
+    await tick();
+    decline?.focus();
+  }
   let enlarged = $state.raw<{ path: string; alt: string } | null>(null);
 
   const aspect = $derived(deck.workspace.deckSize.widthEmu / deck.workspace.deckSize.heightEmu);
@@ -95,13 +103,13 @@
     <textarea id="{id}-comment" class="input" dir="auto" rows="2" maxlength="2000" bind:value={comment} {@attach (node) => node.focus()}></textarea>
   </div>
   <div class="row">
-    <button type="button" class="button danger main" {disabled} onclick={() => onrespond(answer(false))}>{t('approval.decline')}</button>
-    <button type="button" class="button plain" {disabled} onclick={() => (isDeclining = false)}>{t('action.back')}</button>
+    <button type="button" class="button danger main" aria-disabled={disabled} onclick={() => onrespond(answer(false))}>{t('approval.decline')}</button>
+    <button type="button" class="button plain" aria-disabled={disabled} onclick={back}>{t('action.back')}</button>
   </div>
 {:else}
   <div class="row">
-    <button type="button" class="button main" {disabled} onclick={() => onrespond({ approved: true })}>{t('approval.approve')}</button>
-    <button type="button" class="button" {disabled} onclick={() => (isDeclining = true)}>{t('approval.declineMore')}</button>
+    <button type="button" class="button main" aria-disabled={disabled} onclick={() => onrespond({ approved: true })}>{t('approval.approve')}</button>
+    <button type="button" class="button" bind:this={decline} aria-disabled={disabled} onclick={() => (isDeclining = true)}>{t('approval.declineMore')}</button>
   </div>
 {/if}
 

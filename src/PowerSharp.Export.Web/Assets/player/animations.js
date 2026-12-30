@@ -48,5 +48,11 @@ const animate = (part, effect) => {
     frames.push({ ...last, offset: 1 });
   }
   const timing = { delay: effect.delayMs, duration: effect.durationMs, iterations: effect.repeat === null ? Infinity : 1, fill: "forwards" };
-  return find(part).map(element => element.animate(frames, timing));
+  return find(part).map(element => {
+    const animation = element.animate(frames, timing);
+    if (isPaused) {
+      animation.pause();
+    }
+    return animation;
+  });
 };

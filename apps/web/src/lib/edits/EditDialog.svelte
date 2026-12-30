@@ -69,7 +69,7 @@
       {/if}
     {/if}
     <div class="row">
-      <button type="submit" class="button main" disabled={isSending || isGone}>{isSending ? t('edit.saving') : isStale ? t('edit.replace') : t('edit.save')}</button>
+      <button type="submit" class="button main" aria-disabled={isSending || isGone}>{isSending ? t('edit.saving') : isStale ? t('edit.replace') : t('edit.save')}</button>
       <button type="button" class="button plain" onclick={onclose}>{t('action.cancel')}</button>
     </div>
   </form>

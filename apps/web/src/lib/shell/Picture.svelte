@@ -3,6 +3,7 @@
   import { BlobImage } from '../api/blobImage';
   import { toApiError, type ApiError } from '../api/problem';
   import { t } from '../i18n/t';
+  import { comeback } from './comeback.svelte';
   import { getApp } from './context';
 
   // A raster image of the server. It is fetched with the token and shown through a blob: address (FR-AGT-414, FR-AGT-511).
@@ -65,6 +66,11 @@
         asked = of;
         image.show(next);
       });
+  });
+
+  // A picture that the lost connection held back is fetched again when it is back.
+  $effect(() => {
+    if (comeback.count > 0) untrack(() => error !== null && image.show(path));
   });
 
   $effect(() => () => image.dispose());

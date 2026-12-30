@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { ApiError, toApiError } from '../api/problem';
   import type { AgentUiState } from '../api/types';
   import type { ChatSession } from '../chat/chatSession.svelte';
@@ -55,6 +56,9 @@
   let language = $state('');
   let isCopying = $state(false);
   let isMissing = $state(false);
+  let submit = $state<HTMLButtonElement>();
+  /** The number of the dialog. Another one is not that in which a copy was asked for. */
+  let opened = 0;
   let error = $state.raw<{ what: string; error: ApiError } | null>(null);
 
   const isEmpty = $derived(deck.slides.length === 0);
@@ -86,7 +90,10 @@
     error = null;
   }
 
+  onDestroy(() => opened++);
+
   function close(): void {
+    opened++;
     isOpen = false;
     choose(null);
   }
@@ -105,11 +112,12 @@
     if (await chat.ask(requestOf(wanted), files)) {
       if (wanted.id === 'generate') topic = '';
       if (wanted.id === 'ask') question = '';
-    } else if (files.length > 0 && chat.attachments.length === 0) chat.attachments = files;
+    } else if (files.length > 0) chat.attachments = [...files, ...chat.attachments];
   }
 
   /** Copies the deck and goes on there, so that this one stays as it is. */
   async function translate(language: string, request: string): Promise<void> {
+    const mine = opened;
     isCopying = true;
     error = null;
     try {
@@ -118,7 +126,7 @@
       if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
       const name = languages().find((item) => item.tag === language)?.name ?? language;
       const copy = await api.createWorkspaceFrom(new File([file], fileName(t('command.copyName', { title: deck.workspace.title.slice(0, 60), language: name }), 'pptx')));
-      if (!isOpen) {
+      if (mine !== opened) {
         // The person closed the dialog meanwhile.
         await api.deleteWorkspace(copy.id);
         return;
@@ -127,7 +135,7 @@
       handOver(copy.id, request);
       onopen(copy.id);
     } catch (thrown) {
-      error = { what: t('command.copyFailed'), error: toApiError(thrown) };
+      if (mine === opened) error = { what: t('command.copyFailed'), error: toApiError(thrown) };
     } finally {
       isCopying = false;
     }
@@ -149,7 +157,7 @@
         {#each COMMANDS as item (item.id)}
           {const isOff = $derived(isEmpty && item.id !== 'generate')}
           <li>
-            <button type="button" class="button" disabled={isOff} aria-describedby="{id}-{item.id}" onclick={() => choose(item.id)}>{t(item.name)}</button>
+            <button type="button" class="button" aria-disabled={isOff} aria-describedby="{id}-{item.id}" onclick={() => choose(item.id)}>{t(item.name)}</button>
             <span class="hint" id="{id}-{item.id}">{isOff ? t('command.needsSlides') : t(item.hint)}</span>
           </li>
         {/each}
@@ -206,7 +214,7 @@
           </div>
         {/if}
         <!-- A translation runs in the copy, where nothing is selected. -->
-        {#if chosen !== 'translate'}<GoesWith {chat} {view} files={chosen === 'generate'} />{/if}
+        {#if chosen !== 'translate'}<GoesWith {chat} {view} files={chosen === 'generate'} next={() => submit} />{/if}
         {#if request !== null}
           <details>
             <summary>{t('command.request')}</summary>
@@ -216,7 +224,7 @@
         <ModelNotice model={config.model} />
         {#if error !== null}<div class="problem" role="alert"><Failure what={error.what} error={error.error} /></div>{/if}
         <div class="row">
-          <button type="submit" class="button main" disabled={isCopying || (!isFree && chosen !== 'translate')}>{isCopying ? t('command.copying') : t('command.start')}</button>
+          <button type="submit" class="button main" bind:this={submit} aria-disabled={isCopying || (!isFree && chosen !== 'translate')}>{isCopying ? t('command.copying') : t('command.start')}</button>
           <button type="button" class="button plain" onclick={close}>{t('action.cancel')}</button>
         </div>
         {#if !isFree && chosen !== 'translate'}<p class="hint" role="status">{t('command.busy')}</p>{/if}

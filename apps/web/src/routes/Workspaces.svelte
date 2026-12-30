@@ -7,6 +7,7 @@
   import { announcer } from '../lib/shell/announcer.svelte';
   import { getApp } from '../lib/shell/context';
   import Failure from '../lib/shell/Failure.svelte';
+  import { heading } from '../lib/shell/focus';
   import { notices } from '../lib/shell/noticeList.svelte';
   import { fileName, since } from '../lib/shell/words';
   import CreateWorkspace from '../lib/workspaces/CreateWorkspace.svelte';
@@ -19,22 +20,25 @@
   let list = $state.raw<WorkspaceInfo[] | null>(null);
   let error = $state.raw<ApiError | null>(null);
   let dialog = $state.raw<{ name: 'create' } | { name: 'rename' | 'delete'; workspace: WorkspaceInfo } | null>(null);
-  let downloading = $state.raw<string | null>(null);
+  let downloading = $state.raw<ReadonlySet<string>>(new Set());
+  let loads = 0;
   let newDeck = $state<HTMLButtonElement>();
 
   async function load(): Promise<void> {
+    // A list that comes late is older than the one that was asked for after it.
+    const mine = ++loads;
     error = null;
     try {
-      list = (await api.workspaces()).toSorted((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+      const next = await api.workspaces();
+      if (mine === loads) list = next.toSorted((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
     } catch (thrown) {
-      error = toApiError(thrown);
+      if (mine === loads) error = toApiError(thrown);
     }
   }
 
   void load();
 
   function done(words: string): void {
-    dialog = null;
     announcer.say(words);
     void load();
   }
@@ -43,17 +47,17 @@
   async function deleted(): Promise<void> {
     done(t('decks.deleted'));
     await tick();
-    newDeck?.focus();
+    if (dialog === null) newDeck?.focus();
   }
 
   async function download(workspace: WorkspaceInfo): Promise<void> {
-    downloading = workspace.id;
+    downloading = new Set([...downloading, workspace.id]);
     try {
       saveFile(await api.deck(workspace.id), fileName(workspace.title, 'pptx'));
     } catch (thrown) {
       notices.add(t('decks.downloadFailed', { title: workspace.title }), thrown);
     } finally {
-      downloading = null;
+      downloading = new Set([...downloading].filter((id) => id !== workspace.id));
     }
   }
 </script>
@@ -62,7 +66,7 @@
 
 <main>
   <header>
-    <h1>{t('decks.title')}</h1>
+    <h1 {@attach heading}>{t('decks.title')}</h1>
     <button bind:this={newDeck} type="button" class="button main" onclick={() => (dialog = { name: 'create' })}>{t('decks.new')}</button>
   </header>
 
@@ -89,7 +93,7 @@
           </div>
           <div class="row">
             <button type="button" class="button plain" aria-label={t('decks.renameOf', { title: workspace.title })} onclick={() => (dialog = { name: 'rename', workspace })}>{t('decks.rename')}</button>
-            <button type="button" class="button plain" aria-label={t('action.downloadOf', { name: workspace.title })} disabled={downloading === workspace.id} onclick={() => download(workspace)}>{t('action.download')}</button>
+            <button type="button" class="button plain" aria-label={t('action.downloadOf', { name: workspace.title })} aria-disabled={downloading.has(workspace.id)} onclick={() => download(workspace)}>{t('action.download')}</button>
             <button type="button" class="button plain" aria-label={t('decks.deleteOf', { title: workspace.title })} onclick={() => (dialog = { name: 'delete', workspace })}>{t('decks.delete')}</button>
           </div>
         </li>
@@ -99,7 +103,7 @@
 </main>
 
 {#if dialog?.name === 'create'}
-  <CreateWorkspace oncreated={(workspace) => open(workspace.id)} onclose={() => (dialog = null)} />
+  <CreateWorkspace oncreated={(workspace) => open(workspace.id)} oncalledoff={load} onclose={() => (dialog = null)} />
 {:else if dialog?.name === 'rename'}
   <RenameWorkspace workspace={dialog.workspace} onrenamed={() => done(t('decks.renamed'))} onclose={() => (dialog = null)} />
 {:else if dialog?.name === 'delete'}

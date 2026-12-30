@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import './styles/base.css';
 import App from './App.svelte';
 import { setLanguage } from './lib/i18n/t';
+import { watchButtons } from './lib/shell/focus';
 
 const target = document.getElementById('app');
 if (target === null) {
@@ -9,4 +10,5 @@ if (target === null) {
 }
 
 setLanguage(document.documentElement);
+watchButtons(document);
 mount(App, { target });

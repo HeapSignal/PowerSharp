@@ -45,7 +45,9 @@ export class Announcer {
     const cut = end > 0 ? end : this.pending.length > 0 && this.hasWaited ? this.pending.length : 0;
     this.hasWaited = this.pending.length > 0 && cut === 0;
     if (cut > 0) {
-      this.text = this.pending.slice(0, cut).trim();
+      const next = this.pending.slice(0, cut).trim();
+      // The same words again, such as those of a second deletion, would change nothing on the page, and nobody would hear them. A space that nobody sees makes them new.
+      this.text = next === this.text ? `${next}\u00a0` : next;
       this.pending = this.pending.slice(cut);
     }
     if (cut > 0 || this.pending !== '') this.wait();

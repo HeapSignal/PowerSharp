@@ -161,7 +161,7 @@ test('a command waits for the agent, and a refused one keeps what was written', 
   await dialog(page).getByRole('button', { name: 'Ask about the deck' }).click();
   await dialog(page).getByLabel('Question').fill('What now?');
   await expect(dialog(page).getByRole('button', { name: 'Start' })).toBeDisabled();
-  await expect(dialog(page).getByText('The agent is working')).toBeVisible();
+  await expect(dialog(page).getByText('The agent is working or waits for your answer.')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('open-commands')).toBeFocused();
   await app.status.getByRole('button', { name: 'Stop' }).click();

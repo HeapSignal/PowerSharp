@@ -3,6 +3,7 @@
   import type { ShapeNode } from '../api/types';
   import { t } from '../i18n/t';
   import { announcer } from '../shell/announcer.svelte';
+  import { lifetime } from '../shell/lifetime';
   import type { DeckEditor, Failed } from './deckEditor.svelte';
   import { Draft } from './draft.svelte';
   import EditDialog, { first } from './EditDialog.svelte';
@@ -19,6 +20,7 @@
   let failure = $state.raw<Failed | null>(null);
   let isRefused = $state(false);
   let isSaving = $state(false);
+  const life = lifetime();
 
   async function save(): Promise<void> {
     if (shape === null || isSaving) return;
@@ -38,6 +40,7 @@
       },
     });
     isSaving = false;
+    if (life.isOver) return editor.tell(t('text.failed'), t('text.done'), outcome);
     if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {

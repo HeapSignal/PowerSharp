@@ -2,6 +2,7 @@
   import { t } from '../i18n/t';
   import type { Conflict } from '../state/conflicts';
   import { changeName, originName } from '../versions/changeWords';
+  import { handsOn, pageHeading } from './focus';
   import Icon from './Icon.svelte';
   import { since } from './words';
 
@@ -9,7 +10,7 @@
   let { conflict, onclose = null }: { conflict: Conflict; onclose?: (() => void) | null } = $props();
 </script>
 
-<div class="conflict" role="alert" data-testid="conflict">
+<div class="conflict" role="alert" data-testid="conflict" {@attach handsOn(pageHeading)}>
   <div class="text">
     <strong>{conflict.what}</strong>
     <p>{t('conflict.why')}</p>

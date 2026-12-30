@@ -5,6 +5,7 @@
   import { t } from '../lib/i18n/t';
   import { browserHost, createRouter, type RouteDefinition } from '../lib/router';
   import { setApp } from '../lib/shell/context';
+  import { heading, openPage } from '../lib/shell/focus';
   import { notices } from '../lib/shell/noticeList.svelte';
   import Workspace from './Workspace.svelte';
   import Workspaces from './Workspaces.svelte';
@@ -25,6 +26,7 @@
   $effect(() =>
     router.subscribe((match) => {
       notices.clear();
+      openPage();
       route = match;
     }),
   );
@@ -32,7 +34,7 @@
 
 {#if route === null}
   <main>
-    <h1>{t('page.missing')}</h1>
+    <h1 {@attach heading}>{t('page.missing')}</h1>
     <p><a href="#/">{t('decks.all')}</a></p>
   </main>
 {:else if route.name === 'home'}

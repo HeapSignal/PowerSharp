@@ -2,6 +2,7 @@
   import type { Operation, Ref, ShapeNode } from '../api/types';
   import { t } from '../i18n/t';
   import { announcer } from '../shell/announcer.svelte';
+  import { lifetime } from '../shell/lifetime';
   import type { DeckEditor, Failed } from './deckEditor.svelte';
   import { Draft } from './draft.svelte';
   import EditDialog, { first } from './EditDialog.svelte';
@@ -9,7 +10,7 @@
 
   // What a slide has besides its picture: the description of an element for people who cannot see it, and the notes for the person who speaks.
   type Target = { kind: 'altText'; shape: ShapeNode | null } | { kind: 'notes'; slide: Ref; notes: string };
-  let { target, version, editor, onclose }: { target: Target; version: number; editor: DeckEditor; onclose: () => void } = $props();
+  let { target, isGone, version, editor, onclose }: { target: Target; /** What this belongs to is no longer in the deck. */ isGone: boolean; version: number; editor: DeckEditor; onclose: () => void } = $props();
 
   const id = $props.id();
   let last: AltText = { altText: '', isDecorative: false };
@@ -17,7 +18,6 @@
   const notes = $derived(target.kind === 'notes' ? target.notes : '');
   const isNotes = $derived(target.kind === 'notes');
   const draft = new Draft(() => ({ text: isNotes ? notes : altText.altText, isDecorative: !isNotes && altText.isDecorative }));
-  const isGone = $derived(target.kind === 'altText' && target.shape === null);
   const words = $derived(
     isNotes
       ? { title: t('notes.title'), label: t('notes.label'), hint: t('notes.hint'), failed: t('notes.failed'), done: t('notes.done'), most: 100_000 }
@@ -26,6 +26,7 @@
   const now = $derived(isNotes ? notes : altText.isDecorative ? t('altText.decorative') : altText.altText);
   let failure = $state.raw<Failed | null>(null);
   let isSaving = $state(false);
+  const life = lifetime();
 
   function operations(): Operation[] {
     if (target.kind === 'notes') return editNotes(target.slide, notes, draft.value.text);
@@ -36,10 +37,12 @@
     if (isGone || isSaving) return;
     if (operations().length === 0) return onclose();
     isSaving = true;
+    const { failed: failedWhat, done } = words;
     const seen = now;
     // The changes before this one can have changed the same text. Then the person looks at it first.
     const outcome = await editor.attempt(words.failed, version, { version: () => version, operations: () => (isGone || now !== seen ? null : operations()) });
     isSaving = false;
+    if (life.isOver) return editor.tell(failedWhat, done, outcome);
     if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {

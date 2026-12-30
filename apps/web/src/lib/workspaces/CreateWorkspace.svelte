@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { ApiError, toApiError } from '../api/problem';
   import type { TemplateInfo, WorkspaceInfo } from '../api/types';
   import { t } from '../i18n/t';
@@ -7,7 +8,7 @@
   import Failure from '../shell/Failure.svelte';
   import { bytes } from '../shell/words';
 
-  let { oncreated, onclose }: { oncreated: (workspace: WorkspaceInfo) => void; onclose: () => void } = $props();
+  let { oncreated, oncalledoff, onclose }: { oncreated: (workspace: WorkspaceInfo) => void; /** The dialog was closed after the server had made the deck, and the deck is gone again. */ oncalledoff: () => void; onclose: () => void } = $props();
 
   const { api, config } = getApp();
   let start = $state<'empty' | 'template' | 'upload'>('empty');
@@ -17,6 +18,40 @@
   let file = $state.raw<File | null>(null);
   let isSending = $state(false);
   let error = $state.raw<ApiError | null>(null);
+  /** The deck that the server has made of the file, when it could not be named. The next try only names it. */
+  let made: { file: File; workspace: WorkspaceInfo } | null = null;
+  let isClosed = false;
+
+  onDestroy(() => {
+    isClosed = true;
+    if (made !== null) void callOff(made.workspace, oncalledoff);
+  });
+
+  /** Whoever closes the dialog wants no deck. */
+  async function callOff(workspace: WorkspaceInfo, done: () => void): Promise<void> {
+    await api.deleteWorkspace(workspace.id).catch(() => {
+      // It is in the list then, and can be deleted there.
+    });
+    done();
+  }
+
+  /** Makes the deck. */
+  async function make(name: string): Promise<WorkspaceInfo> {
+    if (start !== 'upload' || file === null) return api.createWorkspace({ ...(name === '' ? {} : { title: name }), ...(start === 'template' ? { templateId: template } : {}) });
+    const most = config.limits.deckUploadBytes;
+    if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
+    const chosen = file;
+    const before = made;
+    if (before !== null && before.file !== chosen) {
+      made = null;
+      await callOff(before.workspace, oncalledoff);
+    }
+    const workspace = made?.workspace ?? (await api.createWorkspaceFrom(chosen));
+    if (name === '' || isClosed) return workspace;
+    made = { file: chosen, workspace };
+    const named = await api.renameWorkspace(workspace.id, name);
+    return named;
+  }
 
   api.templates().then(
     (list) => {
@@ -34,13 +69,15 @@
     isSending = true;
     error = null;
     try {
-      const name = title.trim() === '' ? {} : { title: title.trim() };
-      if (start === 'upload' && file !== null) {
-        const most = config.limits.deckUploadBytes;
-        if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
-        const workspace = await api.createWorkspaceFrom(file);
-        oncreated(title.trim() === '' ? workspace : await api.renameWorkspace(workspace.id, title.trim()));
-      } else oncreated(await api.createWorkspace(start === 'template' ? { ...name, templateId: template } : name));
+      const calledOff = oncalledoff;
+      const workspace = await make(title.trim());
+      if (isClosed) {
+        // The deck that was only named is called off already.
+        if (made === null) await callOff(workspace, calledOff);
+        return;
+      }
+      made = null;
+      oncreated(workspace);
     } catch (thrown) {
       error = toApiError(thrown);
     } finally {
@@ -85,7 +122,7 @@
     </fieldset>
     {#if error !== null}<div class="problem" role="alert"><Failure {error} /></div>{/if}
     <div class="row">
-      <button type="submit" class="button main" disabled={isSending}>{isSending ? t('create.sending') : t('create.send')}</button>
+      <button type="submit" class="button main" aria-disabled={isSending}>{isSending ? t('create.sending') : t('create.send')}</button>
       <button type="button" class="button plain" onclick={onclose}>{t('action.cancel')}</button>
     </div>
   </form>

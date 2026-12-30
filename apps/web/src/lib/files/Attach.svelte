@@ -11,18 +11,20 @@
     workspace,
     disabled,
     onattached,
+    sending = $bindable(0),
     onfailed = (name, error) => notices.add(t('attach.failed', { name }), error),
   }: {
     workspace: string;
     disabled: boolean;
     onattached: (file: UploadInfo) => void;
+    /** How many files are on their way. */
+    sending?: number;
     /** Shows a failure where the person looks: a dialog covers the notices of the page. */
     onfailed?: (name: string, error: unknown) => void;
   } = $props();
 
   const { api, config } = getApp();
   let input = $state<HTMLInputElement>();
-  let sending = $state(0);
 
   /** Takes files from the button, from a drop and from the clipboard. */
   export async function add(files: Iterable<File>): Promise<void> {
@@ -54,5 +56,5 @@
     void add(files);
   }}
 />
-<button type="button" class="button plain icon" {disabled} onclick={() => input?.click()} aria-label={t('attach.title')} title={t('attach.title')}><Icon name="attach" /></button>
+<button type="button" class="button plain icon" aria-disabled={disabled} onclick={() => input?.click()} aria-label={t('attach.title')} title={t('attach.title')}><Icon name="attach" /></button>
 {#if sending > 0}<span class="hint" role="status">{t('attach.sending')}</span>{/if}

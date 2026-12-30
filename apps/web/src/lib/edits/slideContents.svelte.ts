@@ -14,6 +14,8 @@ export function findShape(shapes: readonly ShapeNode[], ref: Ref): ShapeNode | n
 /** What is on the slide of the canvas, as the server describes it. It says for which version of the deck it is true, and the edits that start from it name that version. */
 export class SlideReader {
   current = $state.raw<{ slide: Ref; contents: SlideContents } | null>(null);
+  /** Whether the last slide could not be read. */
+  isFailed = false;
   private request: AbortController | null = null;
 
   constructor(
@@ -26,6 +28,7 @@ export class SlideReader {
   read(slide: Ref | null): void {
     this.request?.abort();
     if (this.current?.slide !== slide) this.current = null;
+    this.isFailed = false;
     if (slide === null) return;
     const request = new AbortController();
     this.request = request;
@@ -34,7 +37,9 @@ export class SlideReader {
         if (!request.signal.aborted) this.current = { slide, contents };
       },
       (error: unknown) => {
-        if (!isAbort(error)) this.failed(error);
+        if (isAbort(error) || request.signal.aborted) return;
+        this.isFailed = true;
+        this.failed(error);
       },
     );
   }

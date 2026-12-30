@@ -6,6 +6,7 @@
   import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
+  import { handsOn } from '../shell/focus';
   import { slideName } from '../shell/words';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import { groupFindings, join, SEVERITIES } from './findings';
@@ -28,6 +29,8 @@
   let error = $state.raw<ApiError | null>(null);
   let isLoading = $state(false);
   let request: AbortController | null = null;
+
+  let area = $state<HTMLElement>();
 
   const groups = $derived(groupFindings(page?.findings ?? [], deck.slides));
   // Each change of the deck can change what is found.
@@ -86,7 +89,7 @@
   </header>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="list" role="region" aria-labelledby="lint-title" aria-busy={isLoading} tabindex="0">
+  <div class="list" role="region" aria-labelledby="lint-title" aria-busy={isLoading} tabindex="0" bind:this={area}>
     <p class="hint" role="status">
       {#if page === null}{isLoading ? t('state.loading') : ''}{:else}{t('count.findings', { count: page.total })}{page.isIncomplete ? ` ${t('lint.incomplete')}` : ''}{/if}
     </p>
@@ -99,13 +102,13 @@
         <h4><bdi>{placeOf(slide)}</bdi></h4>
         <ul data-testid="findings">
           {#each findings as finding, i (`${finding.ruleId} ${finding.ref} ${i}`)}
-            <li>
+            <li {@attach handsOn(() => area)}>
               <strong><bdi>{finding.title}</bdi></strong> <span class="code">{finding.ruleId}</span>
               <p class="message" dir="auto">{finding.message}</p>
               <div class="row">
                 {#if slide !== null}<button type="button" class="button" onclick={() => view.open(finding.ref)}>{t('lint.go')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>{/if}
-                {#if finding.suggestedOps.length > 0}<button type="button" class="button" disabled={editor.isSending} onclick={() => fix(finding)}>{t('lint.fix')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>{/if}
-                <button type="button" class="button" disabled={!canAsk} onclick={() => onask(finding)}>{t('lint.ask')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>
+                {#if finding.suggestedOps.length > 0}<button type="button" class="button" aria-disabled={editor.isSending} onclick={() => fix(finding)}>{t('lint.fix')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>{/if}
+                <button type="button" class="button" aria-disabled={!canAsk} onclick={() => onask(finding)}>{t('lint.ask')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>
               </div>
             </li>
           {/each}
@@ -113,7 +116,7 @@
       {/each}
     {/each}
     {#if page !== null && page.findings.length < page.total}
-      <div><button type="button" class="button" disabled={isLoading} onclick={() => load(page)}>{t('list.more')}</button></div>
+      <div><button type="button" class="button" aria-disabled={isLoading} onclick={() => load(page)}>{t('list.more')}</button></div>
     {/if}
   </div>
 </section>

@@ -7,8 +7,9 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { t } from '../i18n/t';
+  import { announcer } from './announcer.svelte';
   import Icon from './Icon.svelte';
 
   // The shared dialog. The browser keeps the focus inside of a modal dialog, closes it with Escape and gives the focus back to where it was.
@@ -22,6 +23,10 @@
 
   const id = $props.id();
   let dialog = $state<HTMLDialogElement>();
+  /** The pointer went down beside the dialog. A text that is marked can end there too, and that closes nothing. */
+  let isBeside = false;
+  // The live region of the page is behind the dialog, where nobody hears it. What was said before the dialog came is no news.
+  const saidBefore = untrack(() => announcer.text);
 
   $effect(() => {
     const element = dialog;
@@ -45,8 +50,9 @@
     event.preventDefault();
     onclose();
   }}
+  onpointerdown={(event) => (isBeside = event.target === dialog)}
   onclick={(event) => {
-    if (event.target === dialog) onclose();
+    if (event.target === dialog && isBeside) onclose();
   }}
 >
   {#if full}
@@ -58,6 +64,7 @@
         <button type="button" class="button plain icon" onclick={onclose} aria-label={t('action.close')}><Icon name="close" /></button>
       </div>
       {@render children()}
+      <p class="unseen" role="status">{announcer.text === saidBefore ? '' : announcer.text}</p>
     </div>
   {/if}
 </dialog>

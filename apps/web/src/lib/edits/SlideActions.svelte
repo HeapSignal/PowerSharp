@@ -41,6 +41,17 @@
     return (await change(t('slides.moveFailed'), operations, () => t('slides.moved', { number: position + 1, count: deck.slides.length }))) !== null;
   }
 
+  /** Hides a slide, or shows it again. A second press can come before the page knows the first one, and takes it back. */
+  async function turn(ref: Ref): Promise<void> {
+    let isHidden = false;
+    const operations = () => {
+      const now = deck.slides.find((item) => item.ref === ref);
+      isHidden = now?.hidden === false;
+      return now === undefined ? null : hideSlide(ref, isHidden);
+    };
+    await change(t('slides.hideFailed'), operations, () => t(isHidden ? 'slides.hidden' : 'slides.shown'));
+  }
+
   export async function remove(): Promise<void> {
     if (slide === null) return;
     const { ref, index } = slide;
@@ -50,22 +61,22 @@
 </script>
 
 <div class="actions" role="group" aria-label={t('slides.actions')}>
-  <button type="button" class="button plain icon" aria-label={t('slides.add')} title={t('slides.add')} disabled={editor.isSending} onclick={() => (isAdding = true)}><Icon name="plus" /></button>
+  <button type="button" class="button plain icon" aria-label={t('slides.add')} title={t('slides.add')} onclick={() => (isAdding = true)}><Icon name="plus" /></button>
   {#if slide !== null}
-    <button type="button" class="button plain icon" aria-label={t('slides.duplicate')} title={t('slides.duplicate')} disabled={editor.isSending} onclick={() => create(duplicateSlide(slide.ref))}><Icon name="copy" /></button>
+    <button type="button" class="button plain icon" aria-label={t('slides.duplicate')} title={t('slides.duplicate')} onclick={() => create(duplicateSlide(slide.ref))}><Icon name="copy" /></button>
     <button
       type="button"
       class="button plain icon"
       aria-label={slide.hidden ? t('slides.show') : t('slides.hide')}
       title={slide.hidden ? t('slides.show') : t('slides.hide')}
-      disabled={editor.isSending}
-      onclick={() => change(t('slides.hideFailed'), hideSlide(slide.ref, !slide.hidden), slide.hidden ? t('slides.shown') : t('slides.hidden'))}><Icon name={slide.hidden ? 'eye' : 'eyeOff'} /></button
+     
+      onclick={() => turn(slide.ref)}><Icon name={slide.hidden ? 'eye' : 'eyeOff'} /></button
     >
-    <button type="button" class="button plain icon" aria-label={t('slides.up')} title={t('slides.up')} disabled={editor.isSending || slide.index === 1} onclick={() => place(slide.ref, (from) => from - 1)}><Icon name="up" /></button>
-    <button type="button" class="button plain icon" aria-label={t('slides.down')} title={t('slides.down')} disabled={editor.isSending || slide.index === deck.slides.length} onclick={() => place(slide.ref, (from) => from + 1)}
+    <button type="button" class="button plain icon" aria-label={t('slides.up')} title={t('slides.up')} aria-disabled={slide.index === 1} onclick={() => place(slide.ref, (from) => from - 1)}><Icon name="up" /></button>
+    <button type="button" class="button plain icon" aria-label={t('slides.down')} title={t('slides.down')} aria-disabled={slide.index === deck.slides.length} onclick={() => place(slide.ref, (from) => from + 1)}
       ><Icon name="down" /></button
     >
-    <button type="button" class="button plain icon" aria-label={t('slides.delete')} title={t('slides.delete')} disabled={editor.isSending} onclick={remove}><Icon name="trash" /></button>
+    <button type="button" class="button plain icon" aria-label={t('slides.delete')} title={t('slides.delete')} onclick={remove}><Icon name="trash" /></button>
   {/if}
 </div>
 

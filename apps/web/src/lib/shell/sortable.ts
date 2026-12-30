@@ -58,7 +58,7 @@ const EDGE = 36;
 /** Makes the item that has this element movable. The element is the handle. */
 export function sortable(item: () => HTMLElement | null, options: SortableOptions): Attachment<HTMLElement> {
   return (handle) => {
-    let start: { x: number; y: number; id: number; from: number } | null = null;
+    let start: { x: number; y: number; id: number; element: HTMLElement } | null = null;
     let last: Drop | null = null;
     let frame = 0;
     let pointer = { x: 0, y: 0 };
@@ -87,7 +87,8 @@ export function sortable(item: () => HTMLElement | null, options: SortableOption
     };
 
     const end = (isDrop: boolean): void => {
-      const { from } = start ?? { from: -1 };
+      // Somebody else may have changed the list meanwhile, so the item is looked for where it is now.
+      const from = start === null ? -1 : options.items().indexOf(start.element);
       const drop = last;
       const wasDragging = frame !== 0;
       cancelAnimationFrame(frame);
@@ -105,7 +106,7 @@ export function sortable(item: () => HTMLElement | null, options: SortableOption
       };
       window.addEventListener('click', stop, { capture: true, once: true });
       setTimeout(() => window.removeEventListener('click', stop, { capture: true }));
-      if (isDrop && drop !== null && indexAfter(from, drop) !== null) options.ondrop(from, drop);
+      if (isDrop && from >= 0 && drop !== null && indexAfter(from, drop) !== null) options.ondrop(from, drop);
     };
 
     const escape = (event: KeyboardEvent): void => {
@@ -121,7 +122,7 @@ export function sortable(item: () => HTMLElement | null, options: SortableOption
     const down = (event: PointerEvent): void => {
       const element = item();
       if (event.button !== 0 || !event.isPrimary || element === null || (event.pointerType === 'touch' && !options.takesTouch)) return;
-      start = { x: event.clientX, y: event.clientY, id: event.pointerId, from: options.items().indexOf(element) };
+      start = { x: event.clientX, y: event.clientY, id: event.pointerId, element };
       // From the start: a quick pointer is off the handle before its first move is told.
       handle.setPointerCapture(event.pointerId);
       window.addEventListener('selectstart', keep, { capture: true });

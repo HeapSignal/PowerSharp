@@ -11,6 +11,8 @@ export class StateStore {
   current = $state.raw<AgentUiState | null>(null);
 
   private loading: Promise<void> | null = null;
+  /** The number of the last update that did not fit, and so what a load has to bring at least. */
+  private wanted = 0;
 
   /**
    * @param load Gets the whole state from the server.
@@ -27,6 +29,16 @@ export class StateStore {
       .then((state) => this.snapshot(state))
       .finally(() => (this.loading = null));
     return this.loading;
+  }
+
+  /** Loads the state until it has an update. A load that was already on its way can be older than the update. */
+  private async catchUp(seq: number): Promise<void> {
+    this.wanted = Math.max(this.wanted, seq);
+    const isOnItsWay = this.loading !== null;
+    const before = this.current;
+    await this.reload();
+    if (!isOnItsWay || this.current === null || this.current.seq >= this.wanted || (before !== null && loadOf(before) !== loadOf(this.current))) return;
+    await this.reload();
   }
 
   /** Takes a whole state, unless a newer one is here. */
@@ -51,7 +63,7 @@ export class StateStore {
         }
       }
     }
-    this.reload().catch(this.failed);
+    this.catchUp(seq ?? 0).catch(this.failed);
   }
 }
 

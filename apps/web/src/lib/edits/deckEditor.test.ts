@@ -17,7 +17,7 @@ function setUp(apply: () => Promise<typeof result>) {
     changes: vi.fn(() => Promise.resolve({ deckVersion: 2, total: 0, changes: [] })),
   };
   const state = stateOf(1);
-  return { reload, api, editor: new DeckEditor('w', api, { current: { ...state, workspace: { ...state.workspace, version: 1 } }, reload }) };
+  return { reload, api, editor: new DeckEditor('w', api, { current: { ...state, workspace: { ...state.workspace, version: 1, canUndo: true, canRedo: false } }, reload }) };
 }
 
 describe('the changes of a person', () => {
@@ -96,6 +96,29 @@ describe('the changes of a person', () => {
     expect(api.apply.mock.calls.map(([, version]) => version)).toEqual([1, 3, 2, 2]);
     await editor.history('x', 'undo', 1, 2, 'x');
     expect(api.history).toHaveBeenLastCalledWith('w', 'undo', 1, 2);
+  });
+
+  it('are taken back one by one, also before the page knows them', async () => {
+    let deck = 1;
+    const { api, editor } = setUp(() => Promise.resolve({ ...result, versionBefore: deck, versionAfter: ++deck }));
+    api.history.mockImplementation(() => Promise.resolve({ ...result, versionBefore: deck, versionAfter: ++deck, steps: 1 }));
+    const sent = editor.change('x', 1, [], 'x');
+    // The person has seen version 1 only.
+    const undone = [editor.step('x', 'undo', 1, 'x'), editor.step('x', 'undo', 1, 'x')];
+    await Promise.all([sent, ...undone]);
+    expect(api.history.mock.calls).toEqual([['w', 'undo', 2, 1], ['w', 'undo', 3, 1]]);
+    // The state says that there is nothing to make again.
+    expect(await editor.step('x', 'redo', 4, 'x')).toBeNull();
+    expect(api.history).toHaveBeenCalledTimes(2);
+    expect(notices.list).toEqual([]);
+  });
+
+  it('are told when their form is gone', () => {
+    const { editor } = setUp(() => Promise.resolve(result));
+    editor.tell('Not saved', 'Saved.', { error: new ApiError('No.', { code: 'PSA0905' }), conflict: null });
+    editor.tell('Not moved', 'Moved.', null);
+    editor.tell('Not deleted', 'Deleted.', { result });
+    expect(notices.list.map(({ what, error }) => [what, error.code])).toEqual([['Not saved', 'PSA0905'], ['Not moved', 'CHANGED']]);
   });
 
   it('are told as failures otherwise', async () => {

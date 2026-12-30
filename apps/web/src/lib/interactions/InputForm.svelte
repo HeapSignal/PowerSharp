@@ -63,7 +63,7 @@
       {#if error !== undefined}<p class="problem" id="{id}-{i}-error">{error}</p>{/if}
     </div>
   {/each}
-  <div><button type="submit" class="button main" {disabled}>{t('form.send')}</button></div>
+  <div><button type="submit" class="button main" aria-disabled={disabled}>{t('form.send')}</button></div>
 </form>
 
 <style>

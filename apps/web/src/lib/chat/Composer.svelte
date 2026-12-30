@@ -3,6 +3,7 @@
   import Attach from '../files/Attach.svelte';
   import { t } from '../i18n/t';
   import Icon from '../shell/Icon.svelte';
+  import { notices } from '../shell/noticeList.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import type { ChatSession } from './chatSession.svelte';
   import GoesWith from './GoesWith.svelte';
@@ -28,10 +29,11 @@
 
   let attach = $state<Attach>();
   let field = $state<HTMLTextAreaElement>();
-  /** Something was sent while the agent was working. It goes out when the agent is done. */
+  /** Something was sent while the agent was working or a file was on its way. It goes out after that. */
   let isWaiting = $state(false);
+  let uploads = $state(0);
   const hasText = $derived(chat.draft.trim() !== '' || chat.attachments.length > 0);
-  const isFree = $derived(chat.isLoaded && !chat.isStreaming && !isWorking && !isAsked);
+  const isFree = $derived(chat.isLoaded && !chat.isStreaming && !isWorking && !isAsked && uploads === 0);
   const blocked = $derived(isAsked ? t('composer.blocked') : null);
 
   $effect(() => {
@@ -50,6 +52,11 @@
     if (isWaiting) return;
     view.follows = true;
     void chat.send();
+  }
+
+  /** The person sends. A message that waited goes out by itself later, and takes the focus from nobody. */
+  function submit(): void {
+    send();
     field?.focus();
   }
 </script>
@@ -57,10 +64,10 @@
 <form
   onsubmit={(event) => {
     event.preventDefault();
-    send();
+    submit();
   }}
 >
-  <GoesWith {chat} {view} />
+  <GoesWith {chat} {view} next={() => field} />
   <label class="unseen" for="message">{t('composer.label')}</label>
   <textarea
     id="message"
@@ -70,10 +77,15 @@
     dir="auto"
     placeholder={blocked ?? invitation}
     aria-describedby={blocked === null ? undefined : 'message-blocked'}
+    oninput={() => {
+      // Whoever writes on is not done, so nothing goes out until it is sent again.
+      isWaiting = false;
+    }}
     onkeydown={(event) => {
-      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      // Enter that takes a word of an input method sends nothing. Safari says so only with the old number of the key.
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault();
-        send();
+        submit();
       }
     }}
     onpaste={(event) => {
@@ -89,13 +101,19 @@
       bind:this={attach}
       {workspace}
       disabled={false}
+      bind:sending={uploads}
       onattached={(file) => {
         chat.names.set(file.id, file.name);
         chat.attachments = [...chat.attachments, file];
       }}
+      onfailed={(name, error) => {
+        // The message was meant to go with the file.
+        isWaiting = false;
+        notices.add(t('attach.failed', { name }), error);
+      }}
     />
-    <span class="hint" role="status">{isWaiting ? t('composer.queued') : ''}</span>
-    <button type="submit" class="button main send" disabled={isAsked || !hasText}><Icon name="send" />{t('composer.send')}</button>
+    <span class="hint" role="status">{isWaiting ? t(uploads > 0 ? 'composer.uploading' : 'composer.queued') : ''}</span>
+    <button type="submit" class="button main send" aria-disabled={isAsked || !hasText}><Icon name="send" />{t('composer.send')}</button>
   </div>
 </form>
 

@@ -17,6 +17,8 @@
 
   const { api } = getApp();
   const start = untrack(() => view.slide?.ref ?? '');
+  // Nothing goes on by itself, also not with the agent.
+  untrack(() => (view.follows = false));
   let innerWidth = $state(window.innerWidth);
   let innerHeight = $state(window.innerHeight);
   /** Whether the browser has answered. What takes the screen lies above a dialog that was opened before it, so in Safari the page would cover the slides. */
@@ -76,12 +78,12 @@
       <!-- The keys do the same. -->
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="slide" style:width="{shown.width}px" onclick={() => go(at + 1)}>
-        {#if slide !== undefined}<Picture {path} {aspect} alt={slideName(slide)} />{/if}
+        {#if slide !== undefined}<Picture {path} {aspect} alt={slideName(slide)} subject={slide.ref} standIn={view.thumbnails.get(slide.ref) ?? null} />{/if}
       </div>
       <div class="bar">
-        <button type="button" class="button icon" aria-label={t('canvas.previous')} disabled={at === 0} onclick={() => go(at - 1)}><Icon name="back" /></button>
+        <button type="button" class="button icon" aria-label={t('canvas.previous')} aria-disabled={at === 0} onclick={() => go(at - 1)}><Icon name="back" /></button>
         <span class="place">{t('canvas.place', { number: at + 1, count: slides.length })}</span>
-        <button type="button" class="button icon" aria-label={t('canvas.next')} disabled={at >= slides.length - 1} onclick={() => go(at + 1)}><Icon name="next" /></button>
+        <button type="button" class="button icon" aria-label={t('canvas.next')} aria-disabled={at >= slides.length - 1} onclick={() => go(at + 1)}><Icon name="next" /></button>
         <!-- svelte-ignore a11y_autofocus -->
         <button type="button" class="button icon" aria-label={t('present.end')} title={t('present.end')} autofocus onclick={onclose}><Icon name="close" /></button>
       </div>

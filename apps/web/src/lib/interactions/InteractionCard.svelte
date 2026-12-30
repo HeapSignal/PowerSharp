@@ -5,6 +5,7 @@
   import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
+  import { handsOn, messageField } from '../shell/focus';
   import { keepFocusInSight } from '../shell/focusInSight';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import A2uiFallback from './A2uiFallback.svelte';
@@ -73,7 +74,7 @@
   }
 </script>
 
-<section class="card" bind:this={card} aria-labelledby="{id}-title" data-testid="interaction">
+<section class="card" bind:this={card} aria-labelledby="{id}-title" data-testid="interaction" {@attach handsOn(messageField)}>
   <header>
     <h3 id="{id}-title" dir="auto">{summary.title}</h3>
     <ExpiryTimer expiresAt={summary.expiresAt} onexpired={() => (isExpired = true)} />
@@ -115,7 +116,7 @@
     <p class="row">{t('question.kept')} <button type="button" class="button plain" onclick={onchange}>{t('question.change')}</button></p>
   {:else}
     <div class="cancel">
-      <button type="button" class="button plain" disabled={isSending} onclick={() => onanswer({ interruptId: summary.id, status: 'cancelled' })}>{t('question.cancel')}</button>
+      <button type="button" class="button plain" aria-disabled={isSending} onclick={() => onanswer({ interruptId: summary.id, status: 'cancelled' })}>{t('question.cancel')}</button>
     </div>
   {/if}
 </section>

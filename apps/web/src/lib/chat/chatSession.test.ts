@@ -71,6 +71,31 @@ function setUp(segments: AgentEvent[][], fail?: unknown) {
 }
 
 describe('ChatSession', () => {
+  it('keeps a refused message and what was written after it', async () => {
+    const { chat } = setUp([[]], new ApiError('Busy', { status: 409 }));
+    await chat.open();
+    chat.draft = 'First';
+    chat.attachments = [{ id: 'f1', name: 'one.md' } as (typeof chat.attachments)[number]];
+    const sent = chat.send();
+    chat.draft = 'Second';
+    chat.attachments = [{ id: 'f2', name: 'two.md' } as (typeof chat.attachments)[number]];
+    await sent;
+    expect(chat.draft).toBe('First\nSecond');
+    expect(chat.attachments.map((file) => file.id)).toEqual(['f1', 'f2']);
+  });
+
+  it('stays in the conversation of a message that was sent while the conversations were loaded', async () => {
+    const { chat, api, requests } = setUp([[{ type: 'started' }, { type: 'finished', outcome: 'success' }]]);
+    let answer: (threads: { id: string; createdAt: string; updatedAt: string; messageCount: number }[]) => void = () => undefined;
+    api.threads.mockImplementation((() => new Promise((resolve) => (answer = resolve))) as unknown as typeof api.threads);
+    const opened = chat.open();
+    expect(await chat.ask('Hello')).toBe(true);
+    answer([{ id: 'old', createdAt: at, updatedAt: at, messageCount: 2 }]);
+    await opened;
+    expect(requests[0]?.threadId).toBe('new');
+    expect(chat.thread).toBe('new');
+  });
+
   it('sends a message in a new conversation with what the person points at', async () => {
     const { chat, api, requests } = setUp([[{ type: 'started' }, { type: 'finished', outcome: 'success' }]]);
     await chat.open();

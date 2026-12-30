@@ -23,13 +23,15 @@ const startClock = (ms, action) => {
   return clock;
 };
 
-const startGroup = (animations, ms, done, extra) => {
+// The keys are those of the parts that the group moves.
+const startGroup = (animations, ms, done, keys) => {
   const group = {
     all: animations,
+    keys: keys || [],
     end: () => {
       if (groups.delete(group)) {
         done();
-        [...group.all, ...(extra || [])].forEach(animation => animation.cancel());
+        group.all.forEach(animation => animation.cancel());
         group.clock.cancel();
         changed(false);
       }
@@ -59,11 +61,14 @@ const commit = effects => {
 
 const startEffects = (slide, all, done) => {
   const effects = inOrder(all);
+  const keys = effects.flatMap(partsOf).map(keyOf);
+  // What still moves the same parts ends first. It would put its own end over that of this one later.
+  [...groups].filter(group => group.keys.some(key => keys.includes(key))).forEach(group => group.end());
   const finite = effects.filter(effect => effect.repeat !== null);
   const total = Math.max(0, ...finite.map(endOf));
   if (isReduced() || (total === 0 && finite.length === effects.length)) {
     effects.filter(effect => effect.command).forEach(effect => runMedia(slide, effect));
-    effects.flatMap(partsOf).forEach(part => stopLoop(keyOf(part)));
+    keys.forEach(stopLoop);
     commit(effects);
     done();
     changed(false);
@@ -87,15 +92,22 @@ const startEffects = (slide, all, done) => {
       extra.push(command);
     }
   }
-  startGroup(animations, total, () => {
+  startGroup([...animations, ...extra], total, () => {
     // A click that ends a step early does not lose a command.
     extra.filter(command => !command.isDone).forEach(command => runMedia(...command.media));
     commit(finite);
     done();
-  }, extra);
+  }, keys);
 };
 
 const settle = () => [...groups].forEach(group => group.end());
+
+// The viewer wants something, so what stood still goes on.
+const wake = () => {
+  if (isPaused && !document.hidden) {
+    resume();
+  }
+};
 
 const clearSlide = slide => {
   [...loops.keys()].forEach(stopLoop);
@@ -157,7 +169,10 @@ const runStep = step => {
 };
 
 const goTo = (index, step, isAnimated) => {
-  settle();
+  // The end of a transition starts the first step of its slide, and that ends as well.
+  while (groups.size > 0) {
+    settle();
+  }
   const from = current();
   const to = slides[index];
   if (from) {
@@ -197,6 +212,7 @@ const goTo = (index, step, isAnimated) => {
 
 const resume = () => {
   isPaused = false;
+  resumeMedia();
   for (const animation of allAnimations()) {
     if (animation.playState === "paused") {
       animation.play();
@@ -207,14 +223,13 @@ const resume = () => {
 const allAnimations = () => [...[...groups].flatMap(group => [...group.all, group.clock]), ...[...loops.values()].flat(), ...(timeUp ? [timeUp] : [])];
 const pause = () => {
   isPaused = true;
+  pauseMedia(current());
   allAnimations().filter(animation => animation.playState === "running").forEach(animation => animation.pause());
 };
 
 // A click first ends what is still running, as it does in PowerPoint, and then goes on.
 const next = isClick => {
-  if (isPaused) {
-    resume();
-  }
+  wake();
   const isTransition = [...groups].some(group => group.isTransition);
   settle();
   const slide = current();
@@ -233,30 +248,40 @@ const next = isClick => {
 };
 // A show that plays by itself takes the steps of a slide by itself, so back is the slide before: it would take a step again at once.
 const previous = () => {
+  wake();
   settle();
   if (isPlaying && current().advance.afterMs !== null) {
     const index = Math.max(0, place.slide - 1);
     goTo(index, place.slide > 0 ? slides[index].steps.length - 1 : -1, false);
   } else if (place.step > 0) {
+    endMedia(current(), current().steps[place.step].effects);
     seek(current(), place.step - 1);
     place = { slide: place.slide, step: place.step - 1 };
+    clicks = {};
     changed(false);
   } else if (place.slide > 0) {
     goTo(place.slide - 1, slides[place.slide - 1].steps.length - 1, false);
   }
 };
-const goToEnd = () => goTo(slides.length - 1, slides[slides.length - 1].steps.length - 1, false);
+const go = (index, step, isAnimated) => {
+  wake();
+  goTo(index, step, isAnimated);
+};
+const goToEnd = () => go(slides.length - 1, slides[slides.length - 1].steps.length - 1, false);
 
 const pull = target => {
   const list = current().triggers.filter(trigger => trigger.target === target);
   const count = clicks[target] || 0;
   if (count < list.length || (list.length > 0 && list[0].repeats)) {
+    wake();
     clicks[target] = count + 1;
     startEffects(current(), list[count % list.length].effects, () => {});
   }
 };
 
-const isActive = () => !isPaused && (isPlaying || groups.size > 0 || loops.size > 0);
+// A slide without a time waits for the viewer, also in a show that plays by itself.
+const isActive = () => !isPaused && ((isPlaying && current().advance.afterMs !== null) || groups.size > 0 || loops.size > 0);
+const isAtEnd = () => place.slide === slides.length - 1 && place.step === current().steps.length - 1 && !options.loop && (!timeUp || !!timeUp.isOver);
 const togglePlay = () => {
   if (isActive()) {
     pause();
@@ -265,6 +290,8 @@ const togglePlay = () => {
     isPlaying = true;
     if (isPaused) {
       resume();
+    } else if (isAtEnd()) {
+      goTo(0, -1, true);
     } else if (current().advance.afterMs === null) {
       next(false);
     } else {
@@ -284,3 +311,6 @@ document.addEventListener("visibilitychange", () => {
     resume();
   }
 });
+if (document.hidden) {
+  wasHidden = isPaused = true;
+}

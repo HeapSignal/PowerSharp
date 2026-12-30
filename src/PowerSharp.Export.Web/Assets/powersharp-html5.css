@@ -1,7 +1,7 @@
 /* PowerSharp: the page of a slide show. Without the script (no ps-on on the root) it is a document with every slide. */
 .ps-html5 main{max-width:82rem;margin:0 auto}
 .ps-html5 .ps-header{max-width:82rem;margin:0 auto}
-.ps-bar[hidden],.ps-panel[hidden],.ps-trigger[hidden]{display:none}
+.ps-bar[hidden],.ps-bar button[hidden],.ps-panel[hidden],.ps-trigger[hidden]{display:none}
 .ps-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.25rem;color:#fff;background:#1b1b1f}
 .ps-bar button{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;padding:0;color:inherit;background:none;border:1px solid transparent;border-radius:.25rem;cursor:pointer}
 .ps-bar button:hover{background:#3a3a42}

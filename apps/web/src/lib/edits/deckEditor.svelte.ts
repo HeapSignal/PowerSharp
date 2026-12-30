@@ -1,5 +1,6 @@
 import type { ApiClient } from '../api/client';
-import { toApiError, type ApiError } from '../api/problem';
+import { ApiError, toApiError } from '../api/problem';
+import { t } from '../i18n/t';
 import type { ApplyResult, HistoryResult, Operation } from '../api/types';
 import { announcer } from '../shell/announcer.svelte';
 import { notices } from '../shell/noticeList.svelte';
@@ -68,6 +69,26 @@ export class DeckEditor {
   /** Makes a change that no form belongs to. Gives null when it did not happen, and then the page says why. */
   async change(what: string, version: number, change: readonly Operation[] | Later, said: string | (() => string)): Promise<ApplyResult | null> {
     return this.show(what, said, await this.attempt(what, version, change));
+  }
+
+  /** Tells how a change ended whose form the person closed before the answer was here. */
+  tell<T>(what: string, said: string, outcome: Outcome<T> | null): void {
+    if (outcome === null) notices.add(what, new ApiError(t('edit.overtaken'), { code: 'CHANGED' }));
+    else this.show(what, said, outcome);
+  }
+
+  /**
+   * Takes the last step back, or makes it again. It waits for the changes before it, and when all of them are from this page it is for the deck with them in it: whoever undoes at once
+   * means the change that was just made. Gives null when there is nothing to undo.
+   */
+  async step(what: string, direction: 'undo' | 'redo', version: number, said: string): Promise<HistoryResult | null> {
+    let isIdle = false;
+    const outcome = await this.send(what, version, () => {
+      const deck = this.store.current?.workspace;
+      isIdle = !(direction === 'undo' ? deck?.canUndo : deck?.canRedo);
+      return isIdle ? Promise.resolve(null) : this.api.history(this.workspace, direction, this.follow(version), 1);
+    });
+    return isIdle ? null : this.show(what, said, outcome);
   }
 
   // The steps to undo, and what a snapshot replaces, are those of the version that the person saw, so these two never go on to a later one.

@@ -4,7 +4,7 @@
 
 <ul>
   {#each options as option (option.id)}
-    <li><button type="button" class="button" {disabled} onclick={() => onrespond({ choice: option.id })}>{option.label}</button></li>
+    <li><button type="button" class="button" aria-disabled={disabled} onclick={() => onrespond({ choice: option.id })}>{option.label}</button></li>
   {/each}
 </ul>
 
