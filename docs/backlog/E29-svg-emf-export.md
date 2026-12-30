@@ -777,7 +777,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlidePictureFormat` for HTM
 
 #### T29.16.04 — Determinism, extraction and fuzzing
 
-- Status: review (SVG and EMF are equal on three platforms; osx-arm64 has not been seen on GitHub yet)
+- Status: done (ci run 52669029571 of 2026-12-30: SVG and EMF are equal on all four Tier 1 systems)
 - Estimate: S
 - Depends on: T29.09.03
 - Spec: TR-SVG-007, TR-SVG-009, TR-SVG-010

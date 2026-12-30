@@ -1011,7 +1011,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.04 — Cross-RID determinism job
 
-- Status: review (the raster surfaces are equal on three platforms and a missing one fails; osx-arm64 has not been seen on GitHub yet)
+- Status: done (ci run 52669029571 of 2026-12-30: the raster surfaces are equal on all four Tier 1 systems)
 - Estimate: S
 - Depends on: T25.13.03, T02.03.02, T02.03.03
 - Spec: TR-RAS-015, RR-RAS-012

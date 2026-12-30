@@ -906,7 +906,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.01 — Desktop and server targets
 
-- Status: review (win-x64, win-x86, win-arm64, linux-x64 and osx-x64 are green in native run 52275568086; linux-arm64, linux-arm, both musl and osx-arm64 are missing)
+- Status: review (win-x64, win-x86, win-arm64, linux-x64, linux-arm64, linux-arm and both musl are green in native run 52669029502; the job of the Apple libraries got no runner there)
 - Estimate: M
 - Depends on: T26.01.06, T02.07.04
 - Spec: FR-NAT-120, FR-NAT-126
@@ -916,7 +916,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.02 — glibc 2.17 floor and static musl
 
-- Status: review (linux-x64 is green in native run 52275568086; both musl jobs, linux-arm and linux-arm64 were not)
+- Status: review (linux-x64, linux-arm64, linux-arm and both musl jobs are green in native run 52669029502; missing is the link of the dispatched run that loads the musl libraries in Alpine)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-121

@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 6 | 13 | 10 | 0 | 1 | 17 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 39 | 5 | 0 | 97 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 40 | 5 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 93 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 74 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
@@ -19,7 +19,7 @@
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 156 | 4 | 0 | 282.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 113 | 4 | 0 | 142.5 |
-| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 197 | 4 | 0 | 353.3 |
+| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 198 | 4 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 162 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 181 | 8 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 99 | 2 | 0 | 159 |
@@ -28,23 +28,23 @@
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 132 | 4 | 0 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 1 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 148 | 6 | 0 | 251.8 |
-| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 114 | 2 | 0 | 172 |
+| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 85 | 3 | 0 | 180 |
-| [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 139 | 1 | 0 | 210.3 |
+| [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 140 | 1 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 45 | 0 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 60 | 0 | 0 | 83.5 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 96 | 3 | 0 | 143 |
-| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 196 | 3 | 0 | 330.3 |
+| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 197 | 3 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 79 | 1 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 31 | 1 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
-| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 66 | 4 | 0 | 131.3 |
+| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 67 | 4 | 0 | 131.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 99 | 0 | 0 | 179 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 97 | 0 | 0 | 144.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 105 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 214 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4542 | 74 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4549 | 74 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8866.
 

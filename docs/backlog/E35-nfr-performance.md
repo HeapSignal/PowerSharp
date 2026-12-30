@@ -597,7 +597,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.02 — Cross-RID determinism job
 
-- Status: review (hashes of PPTX, PDF and PNG are compared on every push; osx-arm64 has not been seen on GitHub yet)
+- Status: done (ci run 52669029571 of 2026-12-30: the hashes of PPTX, PDF and PNG are equal on all four Tier 1 systems)
 - Estimate: M
 - Depends on: S36.03
 - Spec: NFR-NFR-151, TR-NFR-004

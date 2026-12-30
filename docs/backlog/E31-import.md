@@ -2312,7 +2312,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.07 — Determinism across runs and RIDs
 
-- Status: review (needs a green run of the determinism job on all systems)
+- Status: done (ci run 52669029571 of 2026-12-30: the imported decks are equal on all four Tier 1 systems)
 - Estimate: S
 - Depends on: T31.29.02
 - Spec: TR-IMP-015, FR-IMP-005

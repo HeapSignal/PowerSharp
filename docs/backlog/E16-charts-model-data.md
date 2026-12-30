@@ -185,7 +185,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.06 — Chart output determinism
 
-- Status: review (the chart hashes came after the last weekly and ci runs; a run on a second platform is missing)
+- Status: done (ci run 52669029571 of 2026-12-30: the hashes of the chart decks are equal on win-x64, linux-x64, linux-arm64 and osx-arm64)
 - Estimate: S
 - Depends on: T16.02.01, T16.17.04, T16.18.04
 - Spec: TR-CHM-006, SR-CHM-137

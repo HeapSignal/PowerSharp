@@ -797,7 +797,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.05 — Build-time gates and CI duration warning
 
-- Status: review (the night of 29 December failed for a time over its budget, with name and values; the step for the duration in ci-success was not seen yet)
+- Status: done (the nightly run of 2026-12-29 failed for a time over its budget, with name and values; ci run 52669029571 warns that it took 5,208 s of 1,500)
 - Estimate: S
 - Depends on: T02.09.03
 - Spec: NFR-PLT-001, NFR-PLT-003, NFR-PLT-005

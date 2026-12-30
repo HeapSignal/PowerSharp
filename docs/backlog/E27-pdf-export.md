@@ -1683,7 +1683,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.03 — Determinism across RIDs
 
-- Status: review (PDF and the deflater give the same bytes on win-x64, linux-x64 and linux-arm64; osx-arm64 has not been seen on GitHub yet)
+- Status: done (ci run 52669029571 of 2026-12-30: PDF and the deflater give the same bytes on all four Tier 1 systems)
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: TR-PDF-023, FR-PDF-391
