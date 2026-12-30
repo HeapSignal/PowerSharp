@@ -1,0 +1,464 @@
+{
+    "build":  "16.0.20729",
+    "cases":  [
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      -1,
+                                      0
+                                  ],
+                      "slide":  1,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide1-hdphoto1.wdp",
+                                       "slide1-image1.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      -0.5,
+                                      0
+                                  ],
+                      "slide":  2,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide2-hdphoto1.wdp",
+                                       "slide2-image2.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      -0.2,
+                                      0
+                                  ],
+                      "slide":  3,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide3-hdphoto1.wdp",
+                                       "slide3-image3.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      0.2,
+                                      0
+                                  ],
+                      "slide":  4,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide4-hdphoto1.wdp",
+                                       "slide4-image4.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      0.5,
+                                      0
+                                  ],
+                      "slide":  5,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide5-hdphoto1.wdp",
+                                       "slide5-image5.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "brightness",
+                      "type":  3,
+                      "amounts":  [
+                                      1,
+                                      0
+                                  ],
+                      "slide":  6,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide6-hdphoto1.wdp",
+                                       "slide6-image6.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      -1
+                                  ],
+                      "slide":  7,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide7-hdphoto1.wdp",
+                                       "slide7-image7.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      -0.5
+                                  ],
+                      "slide":  8,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide8-hdphoto1.wdp",
+                                       "slide8-image8.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      -0.2
+                                  ],
+                      "slide":  9,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide9-hdphoto1.wdp",
+                                       "slide9-image9.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      0.2
+                                  ],
+                      "slide":  10,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide10-hdphoto1.wdp",
+                                       "slide10-image10.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      0.5
+                                  ],
+                      "slide":  11,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide11-hdphoto1.wdp",
+                                       "slide11-image11.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "contrast",
+                      "type":  3,
+                      "amounts":  [
+                                      0,
+                                      1
+                                  ],
+                      "slide":  12,
+                      "parameters":  [
+                                         "Brightness",
+                                         "Contrast"
+                                     ],
+                      "pictures":  [
+                                       "slide12-hdphoto1.wdp",
+                                       "slide12-image12.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "saturation",
+                      "type":  24,
+                      "amounts":  [
+                                      0
+                                  ],
+                      "slide":  13,
+                      "parameters":  [
+                                         "Saturation"
+                                     ],
+                      "pictures":  [
+                                       "slide13-hdphoto1.wdp",
+                                       "slide13-image13.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "saturation",
+                      "type":  24,
+                      "amounts":  [
+                                      0.33
+                                  ],
+                      "slide":  14,
+                      "parameters":  [
+                                         "Saturation"
+                                     ],
+                      "pictures":  [
+                                       "slide14-hdphoto1.wdp",
+                                       "slide14-image14.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "saturation",
+                      "type":  24,
+                      "amounts":  [
+                                      0.66
+                                  ],
+                      "slide":  15,
+                      "parameters":  [
+                                         "Saturation"
+                                     ],
+                      "pictures":  [
+                                       "slide15-hdphoto1.wdp",
+                                       "slide15-image15.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "saturation",
+                      "type":  24,
+                      "amounts":  [
+                                      2
+                                  ],
+                      "slide":  16,
+                      "parameters":  [
+                                         "Saturation"
+                                     ],
+                      "pictures":  [
+                                       "slide16-hdphoto1.wdp",
+                                       "slide16-image16.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "saturation",
+                      "type":  24,
+                      "amounts":  [
+                                      4
+                                  ],
+                      "slide":  17,
+                      "parameters":  [
+                                         "Saturation"
+                                     ],
+                      "pictures":  [
+                                       "slide17-hdphoto1.wdp",
+                                       "slide17-image17.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      4700
+                                  ],
+                      "slide":  18,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide18-hdphoto1.wdp",
+                                       "slide18-image18.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      5300
+                                  ],
+                      "slide":  19,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide19-hdphoto1.wdp",
+                                       "slide19-image19.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      5900
+                                  ],
+                      "slide":  20,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide20-hdphoto1.wdp",
+                                       "slide20-image20.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      7200
+                                  ],
+                      "slide":  21,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide21-hdphoto1.wdp",
+                                       "slide21-image21.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      8800
+                                  ],
+                      "slide":  22,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide22-hdphoto1.wdp",
+                                       "slide22-image22.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "temperature",
+                      "type":  7,
+                      "amounts":  [
+                                      11200
+                                  ],
+                      "slide":  23,
+                      "parameters":  [
+                                         "ColorTemperature"
+                                     ],
+                      "pictures":  [
+                                       "slide23-hdphoto1.wdp",
+                                       "slide23-image23.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      -1
+                                  ],
+                      "slide":  24,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide24-hdphoto1.wdp",
+                                       "slide24-image24.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      -0.5
+                                  ],
+                      "slide":  25,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide25-hdphoto1.wdp",
+                                       "slide25-image25.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      -0.2
+                                  ],
+                      "slide":  26,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide26-hdphoto1.wdp",
+                                       "slide26-image26.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      0.2
+                                  ],
+                      "slide":  27,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide27-hdphoto1.wdp",
+                                       "slide27-image27.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      0.5
+                                  ],
+                      "slide":  28,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide28-hdphoto1.wdp",
+                                       "slide28-image28.png"
+                                   ]
+                  },
+                  {
+                      "kind":  "sharpen",
+                      "type":  25,
+                      "amounts":  [
+                                      1
+                                  ],
+                      "slide":  29,
+                      "parameters":  [
+                                         "SharpenSoften"
+                                     ],
+                      "pictures":  [
+                                       "slide29-hdphoto1.wdp",
+                                       "slide29-image29.png"
+                                   ]
+                  }
+              ]
+}

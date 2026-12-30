@@ -1,0 +1,725 @@
+{
+    "build":  "16.0.20729",
+    "bodies":  [
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  1,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  2,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  3,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  4,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  5,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  6,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  7,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  8,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  9,
+                       "fontScale":  "",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  10,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  11,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  12,
+                       "fontScale":  "85000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  13,
+                       "fontScale":  "77500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  14,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  15,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  16,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  17,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  18,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  19,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  20,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  21,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  22,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  23,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  24,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  25,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  26,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  27,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  28,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  29,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-100",
+                       "lines":  30,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  1,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  2,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  3,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  4,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  5,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  6,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  7,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  8,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  9,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  10,
+                       "fontScale":  "",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  11,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  12,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  13,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  14,
+                       "fontScale":  "85000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  15,
+                       "fontScale":  "77500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  16,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  17,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  18,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  19,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  20,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  21,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  22,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  23,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  24,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  25,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  26,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  27,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  28,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  29,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-arial-90",
+                       "lines":  30,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  1,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  2,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  3,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  4,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  5,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  6,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  7,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  8,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  9,
+                       "fontScale":  "",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  10,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  11,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  12,
+                       "fontScale":  "85000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  13,
+                       "fontScale":  "77500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  14,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  15,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  16,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  17,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  18,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  19,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  20,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  21,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  22,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  23,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  24,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  25,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  26,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  27,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  28,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  29,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-100",
+                       "lines":  30,
+                       "fontScale":  "32500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  1,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  2,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  3,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  4,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  5,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  6,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  7,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  8,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  9,
+                       "fontScale":  "",
+                       "lnSpcReduction":  ""
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  10,
+                       "fontScale":  "",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  11,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "10000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  12,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  13,
+                       "fontScale":  "92500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  14,
+                       "fontScale":  "85000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  15,
+                       "fontScale":  "77500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  16,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  17,
+                       "fontScale":  "70000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  18,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  19,
+                       "fontScale":  "62500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  20,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  21,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  22,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  23,
+                       "fontScale":  "55000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  24,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  25,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  26,
+                       "fontScale":  "47500",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  27,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  28,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  29,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   },
+                   {
+                       "deck":  "autofit-timesnewroman-90",
+                       "lines":  30,
+                       "fontScale":  "40000",
+                       "lnSpcReduction":  "20000"
+                   }
+               ]
+}

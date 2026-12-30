@@ -1,0 +1,110 @@
+# Pairs of cells.tsv measured with Excel 16.0.20729 by automation (T31.26.06); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+0	n:0	1900	Invariant	Cell	0	excel-16.0.20729
+0	n:0.4	1900	Invariant	Cell	0	excel-16.0.20729
+0	n:0.5	1900	Invariant	Cell	1	excel-16.0.20729
+0	n:-0.5	1900	Invariant	Cell	-1	excel-16.0.20729
+0	n:1234.6	1900	Invariant	Cell	1235	excel-16.0.20729
+0.00	n:3.14159	1900	Invariant	Cell	3.14	excel-16.0.20729
+0.00	n:-3.14159	1900	Invariant	Cell	-3.14	excel-16.0.20729
+0.00	n:10000000000	1900	Invariant	Cell	10000000000.00	excel-16.0.20729
+0.00	n:0.005	1900	Invariant	Cell	0.01	excel-16.0.20729
+#	n:0	1900	Invariant	Cell		excel-16.0.20729
+#.##	n:0.5	1900	Invariant	Cell	.5	excel-16.0.20729
+#.##	n:5	1900	Invariant	Cell	5.	excel-16.0.20729
+#,##0	n:999	1900	Invariant	Cell	999	excel-16.0.20729
+#,##0	n:1000	1900	Invariant	Cell	1,000	excel-16.0.20729
+#,##0	n:1234567.89	1900	Invariant	Cell	1,234,568	excel-16.0.20729
+#,##0	n:-1234	1900	Invariant	Cell	-1,234	excel-16.0.20729
+#,##0.00	n:0	1900	Invariant	Cell	0.00	excel-16.0.20729
+#,##0.00	n:1234.567	1900	Invariant	Cell	1,234.57	excel-16.0.20729
+0,	n:12345	1900	Invariant	Cell	12	excel-16.0.20729
+0.0,,	n:1234567	1900	Invariant	Cell	1.2	excel-16.0.20729
+#,##0,"K"	n:1234567	1900	Invariant	Cell	1,235K	excel-16.0.20729
+0%	n:0.256	1900	Invariant	Cell	26%	excel-16.0.20729
+0.00%	n:0.12345	1900	Invariant	Cell	12.35%	excel-16.0.20729
+0%	n:-0.5	1900	Invariant	Cell	-50%	excel-16.0.20729
+00000	n:123	1900	Invariant	Cell	00123	excel-16.0.20729
+000-00-0000	n:123456789	1900	Invariant	Cell	123-45-6789	excel-16.0.20729
+(000) 000-0000	n:5551234567	1900	Invariant	Cell	(555) 123-4567	excel-16.0.20729
+0.000	n:1.0005	1900	Invariant	Cell	1.001	excel-16.0.20729
+0.??	n:1.5	1900	Invariant	Cell	1.5 	excel-16.0.20729
+$#,##0.00	n:1234.5	1900	Invariant	Cell	$1,234.50	excel-16.0.20729
+$#,##0.00;($#,##0.00)	n:-1234.5	1900	Invariant	Cell	($1,234.50)	excel-16.0.20729
+#,##0;(#,##0)	n:-5	1900	Invariant	Cell	(5)	excel-16.0.20729
+#,##0;(#,##0)	n:0	1900	Invariant	Cell	0	excel-16.0.20729
+#,##0;[Red]-#,##0	n:-1234	1900	Invariant	Cell	-1,234	excel-16.0.20729
+0;-0;"zero"	n:0	1900	Invariant	Cell	zero	excel-16.0.20729
+0;-0;"zero"	n:3	1900	Invariant	Cell	3	excel-16.0.20729
+0;-0;"zero"	n:-3	1900	Invariant	Cell	-3	excel-16.0.20729
+0;;	n:-1	1900	Invariant	Cell		excel-16.0.20729
+;;;	n:5	1900	Invariant	Cell		excel-16.0.20729
+;;;	t:a	1900	Invariant	Cell		excel-16.0.20729
+0;-0;0;"T: "@	t:abc	1900	Invariant	Cell	T: abc	excel-16.0.20729
+@	t:abc	1900	Invariant	Cell	abc	excel-16.0.20729
+@	n:12	1900	Invariant	Cell	12	excel-16.0.20729
+"Qty: "0	n:7	1900	Invariant	Cell	Qty: 7	excel-16.0.20729
+0" pcs"	n:-7	1900	Invariant	Cell	-7 pcs	excel-16.0.20729
+0\\ x	n:2	1900	Invariant	Cell	2 x	excel-16.0.20729
+0_)	n:5	1900	Invariant	Cell	5 	excel-16.0.20729
+0.00E+00	n:12345	1900	Invariant	Cell	1.23E+04	excel-16.0.20729
+0.00E+00	n:0.00012	1900	Invariant	Cell	1.20E-04	excel-16.0.20729
+0.00E+00	n:0	1900	Invariant	Cell	0.00E+00	excel-16.0.20729
+0E+0	n:1500	1900	Invariant	Cell	2E+3	excel-16.0.20729
+##0.0E+0	n:12345	1900	Invariant	Cell	12.3E+3	excel-16.0.20729
+0.0E-0	n:12345	1900	Invariant	Cell	1.2E4	excel-16.0.20729
+0.0E-0	n:0.00123	1900	Invariant	Cell	1.2E-3	excel-16.0.20729
+# ?/?	n:1.5	1900	Invariant	Cell	1 1/2	excel-16.0.20729
+# ?/?	n:2.25	1900	Invariant	Cell	2 1/4	excel-16.0.20729
+# ?/2	n:1.5	1900	Invariant	Cell	1 1/2	excel-16.0.20729
+# ?/4	n:1.25	1900	Invariant	Cell	1 1/4	excel-16.0.20729
+# ?/8	n:2.625	1900	Invariant	Cell	2 5/8	excel-16.0.20729
+?/?	n:1.5	1900	Invariant	Cell	3/2	excel-16.0.20729
+# ??/100	n:1.5	1900	Invariant	Cell	1 50/100	excel-16.0.20729
+yyyy-mm-dd	n:45351.5	1900	Invariant	Cell	2024-02-29	excel-16.0.20729
+d/m/yy	n:45351.5	1900	Invariant	Cell	29/2/24	excel-16.0.20729
+dd.mm.yyyy	n:45351.5	1900	Invariant	Cell	29.02.2024	excel-16.0.20729
+mmm d, yyyy	n:45351.5	1900	Invariant	Cell	Feb 29, 2024	excel-16.0.20729
+mmmm	n:45351.5	1900	Invariant	Cell	February	excel-16.0.20729
+mmmmm	n:45351.5	1900	Invariant	Cell	F	excel-16.0.20729
+ddd	n:45351.5	1900	Invariant	Cell	Thu	excel-16.0.20729
+dddd	n:45351.5	1900	Invariant	Cell	Thursday	excel-16.0.20729
+yy	n:45351.5	1900	Invariant	Cell	24	excel-16.0.20729
+yyyy	n:45351.5	1900	Invariant	Cell	2024	excel-16.0.20729
+d	n:45351.5	1900	Invariant	Cell	29	excel-16.0.20729
+h:mm	n:45351.5	1900	Invariant	Cell	12:00	excel-16.0.20729
+h AM/PM	n:45351.5	1900	Invariant	Cell	12 PM	excel-16.0.20729
+hh:mm:ss	n:45351.5	1900	Invariant	Cell	12:00:00	excel-16.0.20729
+m/d/yyyy h:mm	n:45351.5	1900	Invariant	Cell	2/29/2024 12:00	excel-16.0.20729
+h:mm AM/PM	n:45351.5	1900	Invariant	Cell	12:00 PM	excel-16.0.20729
+h:mm A/P	n:45351.5	1900	Invariant	Cell	12:00 P	excel-16.0.20729
+h:mm	n:0.1	1900	Invariant	Cell	2:24	excel-16.0.20729
+hh:mm:ss	n:0.1	1900	Invariant	Cell	02:24:00	excel-16.0.20729
+h:mm AM/PM	n:0.1	1900	Invariant	Cell	2:24 AM	excel-16.0.20729
+mm:ss	n:0.1	1900	Invariant	Cell	24:00	excel-16.0.20729
+[h]:mm	n:1.5	1900	Invariant	Cell	36:00	excel-16.0.20729
+[mm]:ss	n:0.1	1900	Invariant	Cell	144:00	excel-16.0.20729
+[s]	n:0.001	1900	Invariant	Cell	86	excel-16.0.20729
+[h]	n:2.5	1900	Invariant	Cell	60	excel-16.0.20729
+h:mm:ss.00	n:0.5	1900	Invariant	Cell	12:00:00.00	excel-16.0.20729
+ddd d mmm	n:45292	1900	Invariant	Cell	Mon 1 Jan	excel-16.0.20729
+dd/mm/yyyy	n:45292	1900	Invariant	Cell	01/01/2024	excel-16.0.20729
+"Week of "mmm d	n:45292	1900	Invariant	Cell	Week of Jan 1	excel-16.0.20729
+mm	n:45292	1900	Invariant	Cell	01	excel-16.0.20729
+m	n:45292	1900	Invariant	Cell	1	excel-16.0.20729
+[>=1000]#,##0,"K";0	n:1500	1900	Invariant	Cell	2K	excel-16.0.20729
+[>=1000]#,##0,"K";0	n:999	1900	Invariant	Cell	999	excel-16.0.20729
+[<1]0%;0.0	n:0.5	1900	Invariant	Cell	50%	excel-16.0.20729
+[<1]0%;0.0	n:2	1900	Invariant	Cell	2.0	excel-16.0.20729
+[=1]"one";[=2]"two";0	n:1	1900	Invariant	Cell	one	excel-16.0.20729
+[=1]"one";[=2]"two";0	n:2	1900	Invariant	Cell	two	excel-16.0.20729
+[=1]"one";[=2]"two";0	n:3	1900	Invariant	Cell	3	excel-16.0.20729
+[Red]0	n:5	1900	Invariant	Cell	5	excel-16.0.20729
+[Color10]0.0	n:5	1900	Invariant	Cell	5.0	excel-16.0.20729
+General	n:1234567.891	1900	Invariant	Cell	1234567.891	excel-16.0.20729
+General	n:123456789012	1900	Invariant	Cell	1.23457E+11	excel-16.0.20729
+General	n:12345678901	1900	Invariant	Cell	12345678901	excel-16.0.20729
+General	n:0.0001	1900	Invariant	Cell	0.0001	excel-16.0.20729
+General	n:100	1900	Invariant	Cell	100	excel-16.0.20729
+General	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20729
+0.00	t:text	1900	Invariant	Cell	text	excel-16.0.20729
