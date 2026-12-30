@@ -418,7 +418,15 @@ internal static class RawXmlScan
 
                 if (isChoice && name is "Requires")
                 {
-                    required.AddRange(xml.Substring(value, valueLength).Split((char[])[' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+                    foreach (string prefix in xml.Substring(value, valueLength).Split((char[])[' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        if (Find(prefix) is null)
+                        {
+                            return false;
+                        }
+
+                        required.Add(prefix);
+                    }
                 }
             }
 

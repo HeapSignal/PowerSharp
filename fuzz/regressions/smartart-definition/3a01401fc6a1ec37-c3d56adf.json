@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-definition",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 77,
+  "firstSeen": "2026-12-30T08:58:02.5782840Z",
+  "lastSeen": "2026-12-30T08:58:02.5782840Z",
+  "message": "Unexpected System.InvalidOperationException: The written definition reads as another one at 584: 2006/main}lightRig rig=threePt dir1=t\u003E\u003C1 {http://schemas.openxmlformat | 2006/main}lightRig rig=threePt\u003E\u003C1 {http://schemas.openxmlformats.org/d"
+}

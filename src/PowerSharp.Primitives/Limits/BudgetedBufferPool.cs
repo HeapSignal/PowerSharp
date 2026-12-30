@@ -30,7 +30,8 @@ namespace PowerSharp.Primitives.Limits;
 /// <para>
 /// An array of more than <see cref="MaxSharedBytes"/> is allocated at its exact length and left to the garbage collector when it is
 /// returned. The shared pool keeps returned arrays alive for the life of the process, several of each bucket size, so large arrays
-/// would hold memory that no budget counts any more.
+/// would hold memory that no budget counts any more. Until the collector takes it, such an array is given to the next request of
+/// about its length (<see cref="DroppedArrays{T}"/>): a page that draws the same large tile several times would otherwise hold them all.
 /// </para>
 /// <para>
 /// The pool knows every buffer that was rented and not yet returned. The operation scope returns them with
@@ -100,7 +101,7 @@ public sealed class BudgetedBufferPool
         bool rented = false;
         try
         {
-            array = !IsShared<T>(minimumLength) ? GC.AllocateUninitializedArray<T>(minimumLength)
+            array = !IsShared<T>(minimumLength) ? DroppedArrays<T>.Take(minimumLength) ?? GC.AllocateUninitializedArray<T>(minimumLength)
                 : IsLarge<T>(minimumLength) ? LargeArrayStore.Rent<T>(minimumLength)
                 : ArrayPool<T>.Shared.Rent(minimumLength);
             long actualBytes = array.Length * elementSize;
@@ -185,9 +186,14 @@ public sealed class BudgetedBufferPool
                 ArrayPool<T>.Shared.Return(array, clear);
             }
         }
-        else if (clear)
+        else
         {
-            Array.Clear(array);
+            if (clear)
+            {
+                Array.Clear(array);
+            }
+
+            DroppedArrays<T>.Add(array);
         }
     }
 

@@ -171,7 +171,6 @@ public sealed class ShapeTreeWriterTests
             + "<p:sp useBgFill=\"0\"><p:nvSpPr><p:cNvPr id=\"3\" name=\"B\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>"
             + "<p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"C\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>",
         ];
-        yield return ["duplicate header", Header + "<p:nvGrpSpPr><p:cNvPr id=\"99\" name=\"\"/></p:nvGrpSpPr>"];
         yield return [
             "group payloads",
             Header

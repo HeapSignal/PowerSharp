@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -140,9 +141,25 @@ internal sealed class DefinitionElementReader
         string namespaceUri = Reader.NamespaceURI;
         string localName = Reader.LocalName;
         int depth = Reader.Depth;
+        List<(string NamespaceUri, string Name)>? read = null;
         for (int index = 0; FillReader.NextChild(Reader, depth); index++)
         {
-            if (!visit(state, Reader.NamespaceURI, Reader.LocalName))
+            (string NamespaceUri, string Name) child = (Reader.NamespaceURI, Reader.LocalName);
+            if (visit(state, child.NamespaceUri, child.Name))
+            {
+                read ??= [];
+                if (!read.Contains(child))
+                {
+                    read.Add(child);
+                }
+            }
+            else if (read is not null && read.Contains(child))
+            {
+                // One that is allowed once: the writer puts what was read in the order of the schema, where a second one that was kept could stand in front of the first.
+                Reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.Name));
+                _ = Reader.ReadRawElement(out _);
+            }
+            else
             {
                 Recorder.OnUnhandledChild(
                     new PptxUnhandledChild(PartKind.DiagramLayout, namespaceUri, localName, Reader.NamespaceURI, Reader.LocalName, index, 0), Reader);

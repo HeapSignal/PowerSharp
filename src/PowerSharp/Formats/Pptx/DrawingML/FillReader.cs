@@ -447,7 +447,6 @@ internal static class FillReader
         var stops = new List<GradientStop>();
         GradientShading? shading = null;
         RelativeRect? tileRect = null;
-        bool hasStops = false;
         if (!reader.IsEmptyElement)
         {
             int depth = reader.Depth;
@@ -458,8 +457,8 @@ internal static class FillReader
                 {
                     switch (reader.LocalName)
                     {
-                        case "gsLst" when !hasStops:
-                            hasStops = true;
+                        // A list without stops is not written again, so the one behind it is the list.
+                        case "gsLst" when stops.Count == 0:
                             ReadStops(context, reader, values, details, stops);
                             FormattingLimits.ReportExcessGradientStops(context, reader, stops.Count);
                             TextReadSupport.FinishChild(reader, childDepth);

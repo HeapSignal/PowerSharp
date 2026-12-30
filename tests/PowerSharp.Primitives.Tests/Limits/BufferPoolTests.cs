@@ -91,6 +91,29 @@ public sealed class BufferPoolTests
         Assert.AreEqual(0, budget.GetCharged(LimitIds.MemoryBudgetBytes));
     }
 
+    // A page that draws a large tile several times would otherwise hold one array of each time until the next collection.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_ALargeArrayAfterOneOfItsLength_TakesThatOneAgain()
+    {
+        (ResourceBudget budget, _) = Create();
+        const int Length = BudgetedBufferPool.MaxSharedBytes + 7;
+        byte[] first;
+        using (RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(Length))
+        {
+            first = buffer.Array;
+        }
+
+        using RentedBuffer<byte> larger = budget.Buffers.Rent<byte>(Length + 1);
+        using RentedBuffer<byte> again = budget.Buffers.Rent<byte>(Length - 5);
+        using RentedBuffer<byte> atTheSameTime = budget.Buffers.Rent<byte>(Length - 5);
+
+        Assert.AreNotSame(first, larger.Array);
+        Assert.AreSame(first, again.Array);
+        Assert.AreNotSame(first, atTheSameTime.Array);
+        Assert.AreEqual(larger.Array.Length + again.Array.Length + atTheSameTime.Array.Length, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+    }
+
     // The store of large arrays has one limit for the process, however many operations return arrays at the same time (NFR-NFR-123).
     [TestMethod]
     [DoNotParallelize]

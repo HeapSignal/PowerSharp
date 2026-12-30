@@ -121,6 +121,13 @@ internal readonly record struct ResolvedWorkerLimits(long MemoryBytes, TimeSpan 
         }
     }
 
+    /// <summary>
+    /// Gets the limit of the runtime's heap on Unix: the memory limit without the headroom, so the budget of the oracle where nothing else was asked for. Near this limit the garbage collector takes what is
+    /// not used any more, so the working set that the watchdog reads tells what an input holds and not what waits for a collection; an input that holds more ends with an
+    /// <see cref="OutOfMemoryException"/>, which is the same finding.
+    /// </summary>
+    public long HeapBytes => Math.Max(MemoryBytes - WorkerLimits.DefaultMemoryHeadroomBytes, MemoryBytes / 2);
+
     /// <summary>Gets the processor time limit in whole seconds, rounded up (the unit of <c>ulimit -t</c>).</summary>
     public long CpuSeconds => Math.Max(1L, (long)Math.Ceiling(CpuTime.TotalSeconds));
 
@@ -156,6 +163,6 @@ internal readonly record struct ResolvedWorkerLimits(long MemoryBytes, TimeSpan 
         }
 
         // The runtime's heap hard limit is a hexadecimal value without a prefix; past it the runtime throws OutOfMemoryException.
-        info.Environment["DOTNET_GCHeapHardLimit"] = MemoryBytes.ToString("X", CultureInfo.InvariantCulture);
+        info.Environment["DOTNET_GCHeapHardLimit"] = HeapBytes.ToString("X", CultureInfo.InvariantCulture);
     }
 }

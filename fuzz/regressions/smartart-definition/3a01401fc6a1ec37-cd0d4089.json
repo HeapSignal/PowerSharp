@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-definition",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 20261230,
+  "firstSeen": "2026-12-30T08:27:17.0209550Z",
+  "lastSeen": "2026-12-30T08:27:17.0209550Z",
+  "message": "Unexpected System.InvalidOperationException: The written definition reads as another one at 945: 6/main}schemeClr val=accent1\u003E\u003C4 {http://schemas.openxmlformats.org/dra | 6/main}schemeClr val=accent1\u003E\u003C3 {http://schemas.openxmlformats.org/dra"
+}

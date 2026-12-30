@@ -422,12 +422,17 @@ public sealed class ShapeTreeReaderTests
     }
 
     [TestMethod]
-    public void Read_ADuplicateHeaderElementIsAnUnknownShape()
+    [DataRow("<p:nvGrpSpPr><p:cNvPr id=\"99\" name=\"\"/></p:nvGrpSpPr>")]
+    [DataRow("<p:grpSpPr/>")]
+    public void Read_ADuplicateHeaderElement_IsDroppedWithPS2123(string second)
     {
-        Run run = Read(Header + "<p:nvGrpSpPr><p:cNvPr id=\"99\" name=\"\"/></p:nvGrpSpPr>");
+        var sink = new CollectingDiagnosticsSink();
 
-        AssertSequence(TypeNames(run.Tree.Shapes), "UnknownShape");
+        Run run = Read(Header + second, sink: sink);
+
+        Assert.AreEqual(0, run.Tree.Shapes.Count);
         Assert.AreEqual(7u, run.Tree.RootId);
+        Assert.AreEqual("PS2123", string.Join(' ', sink.Diagnostics.Select(static diagnostic => diagnostic.Code)));
     }
 
     // ---- group payloads ----

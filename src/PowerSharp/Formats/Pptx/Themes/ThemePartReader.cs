@@ -713,7 +713,7 @@ internal static class ThemePartReader
             ReadOwnAttributes(_reader.LocalName);
             using (_cursor.Enter(SlotColorContentBase + slot))
             {
-                ColorSpec? color = DrawingColorReader.ReadChoice(_reader, _values, _recorder);
+                ColorSpec? color = ExtraColorSink.ReadChoice(_reader, _values, _recorder);
                 if (color is null || color.Kind == ColorKind.Scheme)
                 {
                     return false;
@@ -1179,7 +1179,7 @@ internal static class ThemePartReader
             ColorSpec? color;
             using (_cursor.Enter(SlotCustomColorContentBase + index))
             {
-                color = DrawingColorReader.ReadChoice(_reader, _values, _recorder);
+                color = ExtraColorSink.ReadChoice(_reader, _values, _recorder);
             }
 
             if (color is null)

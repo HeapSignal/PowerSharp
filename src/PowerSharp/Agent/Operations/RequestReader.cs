@@ -892,7 +892,13 @@ public static class RequestReader
 
             try
             {
-                _ = JsonSerializer.Deserialize(value, info);
+                object? read = JsonSerializer.Deserialize(value, info);
+                if (read is double.PositiveInfinity or double.NegativeInfinity or float.PositiveInfinity or float.NegativeInfinity)
+                {
+                    // JSON has no limit for a number, and no way to write this one back.
+                    string pointer = _tracker.ToString();
+                    Add(RequestErrorKind.InvalidValue, pointer, ["number"], "number", "The number at " + Where(pointer) + " is too large.");
+                }
             }
             catch (JsonException exception)
             {

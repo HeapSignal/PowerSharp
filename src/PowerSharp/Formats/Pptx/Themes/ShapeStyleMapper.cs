@@ -3,7 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Pictures;
@@ -211,12 +213,17 @@ internal static class ShapeStyleMapper
                 }
                 : StyleReferenceParts.None;
 
-            // A repeated reference is kept as it is.
+            // The schema has one reference of each kind: kept, a second one would stand in for the first on save.
             bool known = part != StyleReferenceParts.None && (_read & part) == 0;
             if (known)
             {
                 _read |= part;
                 ReadReference(part);
+            }
+            else if (part != StyleReferenceParts.None)
+            {
+                reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.LocalName));
+                _ = reader.ReadRawElement(out _);
             }
             else
             {
@@ -233,7 +240,7 @@ internal static class ShapeStyleMapper
                 _ = _values.TryReadString(IndexAttribute, out string? token, required: true);
                 int collection = Array.IndexOf(s_collections, token);
                 _style.Font = new FontReference((ThemeFontCollectionIndex)Math.Max(collection, 0), ReadColor());
-                _style.UnknownCollection = collection < 0 ? token : null;
+                _style.UnknownCollection = collection < 0 && token is not null ? CommonSlideDataMapper.ToAttributeText(token) : null;
                 return;
             }
 
@@ -256,7 +263,7 @@ internal static class ShapeStyleMapper
 
         private ColorSpec? ReadColor()
         {
-            return DrawingColorReader.ReadChoice(_reader, _values, _recorder);
+            return ExtraColorSink.ReadChoice(_reader, _values, _recorder);
         }
     }
 }

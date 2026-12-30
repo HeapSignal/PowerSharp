@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-data",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 52658954840,
+  "firstSeen": "2026-12-30T08:08:36.6096190Z",
+  "lastSeen": "2026-12-30T08:08:36.6096190Z",
+  "message": "Unexpected System.InvalidOperationException: The diagram is not valid after the load: I2 NodeTree points [4] connections [304, {A5A591CD-886C-517D-8D41-468923944208}]; I4 Transitions points [104, 204] connections [{A5A591CD-886C-517D-8D41-468923944208}]"
+}

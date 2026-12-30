@@ -425,10 +425,24 @@ public static class Stroker
 
             // The outline of a dash reaches half the width from its centerline, and further at a miter or at the corner of a square cap.
             DashClip? reached = clip?.Grow((geometry.HalfWidth * Math.Max(style.MiterLimit, 1.5)) + tolerance);
-            leftOut = Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan, style.DashArray, style.DashOffset, reached, dashPoints, dashes, maxDashes);
-            if (dashes.WrittenCount <= maxDashes)
+            if (maxDashes == int.MaxValue)
             {
-                StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
+                // The pattern begins anew in each subpath, so the dashes of one can be outlined and forgotten before those of the next.
+                for (int i = 0; i < subpaths.WrittenCount; i++)
+                {
+                    dashPoints.ResetWrittenCount();
+                    dashes.ResetWrittenCount();
+                    leftOut |= Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan.Slice(i, 1), style.DashArray, style.DashOffset, reached, dashPoints, dashes, maxDashes);
+                    StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
+                }
+            }
+            else
+            {
+                leftOut = Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan, style.DashArray, style.DashOffset, reached, dashPoints, dashes, maxDashes);
+                if (dashes.WrittenCount <= maxDashes)
+                {
+                    StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
+                }
             }
         }
         else

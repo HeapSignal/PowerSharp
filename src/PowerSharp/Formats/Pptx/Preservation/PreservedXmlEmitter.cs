@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
@@ -318,6 +319,8 @@ internal sealed class PreservedXmlEmitter
             _ = namespaces.UseKnown(MceConventionalPrefix);
         }
 
+        // A payload that names a prefix where nothing declares it would get a meaning by the declaration of another one on the root.
+        HashSet<string> unbound = [.. _order.SelectMany(static plan => plan.Unbound)];
         foreach (PlannedPayload plan in _order)
         {
             // What the payload needs from outside its text: on the root, or on the payload when the root binds the prefix to another namespace. A
@@ -339,7 +342,10 @@ internal sealed class PreservedXmlEmitter
             // The prefixes of the names in its text, which the text declares as well (SR-PPTX-040).
             foreach (PreservedNamespace name in DeclaresOnElements && plan.Payload.Kind != PreservedKind.Attribute ? [] : plan.Names)
             {
-                _ = namespaces.Use(name.Prefix, name.NamespaceUri);
+                if (!unbound.Contains(name.Prefix))
+                {
+                    _ = namespaces.Use(name.Prefix, name.NamespaceUri);
+                }
             }
         }
 
@@ -839,7 +845,7 @@ internal sealed class PreservedXmlEmitter
                         else if (string.Equals(namespaceUri, MceUri, StringComparison.Ordinal))
                         {
                             plan.Use(reader.Prefix, namespaceUri);
-                            NeedValuePrefixes(plan, reader.Value, reader.LocalName is "Ignorable" or "MustUnderstand");
+                            NeedValuePrefixes(plan, reader.Value, reader.LocalName is "Ignorable" or "MustUnderstand", reader);
                         }
                         else if (namespaceUri.Length != 0)
                         {
@@ -848,7 +854,7 @@ internal sealed class PreservedXmlEmitter
                         }
                         else if (isChoice && string.Equals(reader.LocalName, "Requires", StringComparison.Ordinal))
                         {
-                            NeedValuePrefixes(plan, reader.Value, prefixTokens: true);
+                            NeedValuePrefixes(plan, reader.Value, prefixTokens: true, reader);
                         }
                     }
                     while (reader.MoveToNextAttribute());
@@ -917,18 +923,22 @@ internal sealed class PreservedXmlEmitter
     }
 
     // Marks the prefixes that a markup-compatibility value names as needed: its tokens, or the prefix part of its qualified names.
-    private static void NeedValuePrefixes(PlannedPayload plan, string value, bool prefixTokens)
+    // A prefix that has no declaration there keeps none: the root must not make the one of an element further inside.
+    private static void NeedValuePrefixes(PlannedPayload plan, string value, bool prefixTokens, XmlReader? scope = null)
     {
         foreach (string token in value.Split(s_whiteSpace, StringSplitOptions.RemoveEmptyEntries))
         {
             int colon = token.IndexOf(':', StringComparison.Ordinal);
-            if (prefixTokens)
+            if (!prefixTokens && colon <= 0)
             {
-                plan.Need(token);
+                continue;
             }
-            else if (colon > 0)
+
+            string prefix = prefixTokens ? token : token[..colon];
+            plan.Need(prefix);
+            if (scope is not null && scope.LookupNamespace(prefix) is null)
             {
-                plan.Need(token[..colon]);
+                plan.LeaveUnbound(prefix);
             }
         }
     }
@@ -968,6 +978,7 @@ internal sealed class PreservedXmlEmitter
         private readonly HashSet<(string Prefix, string NamespaceUri)> _seenNames = [];
         private HashSet<string>? _declaredInText;
         private HashSet<string>? _needed;
+        private List<string>? _unbound;
         private List<PreservedNamespace>? _locals;
         private Dictionary<string, string>? _renames;
         private string? _text;
@@ -1029,6 +1040,14 @@ internal sealed class PreservedXmlEmitter
         public bool Needs(string prefix)
         {
             return _needed is not null && _needed.Contains(prefix);
+        }
+
+        // The prefixes that a value of the text names where nothing declares them.
+        public IEnumerable<string> Unbound => _unbound ?? [];
+
+        public void LeaveUnbound(string prefix)
+        {
+            (_unbound ??= []).Add(prefix);
         }
 
         public void DeclaredInText(string prefix)

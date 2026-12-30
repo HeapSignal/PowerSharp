@@ -765,7 +765,6 @@ internal sealed class ShapeTreeReader
         private readonly ShapeTree? _root;
         private bool _nonVisualSeen;
         private bool _propertiesSeen;
-        private bool _extensionsSeen;
 
         public ContainerWalk(ShapeTreeReader owner, ShapeList shapes, ModelNode node, ShapeElementKind kind, ShapeChildTracker tracker, ShapeTree? root)
         {
@@ -792,7 +791,8 @@ internal sealed class ShapeTreeReader
             _tracker.Add(known);
         }
 
-        // nvGrpSpPr, grpSpPr and extLst, once each and in the PresentationML namespace; every other element is a shape.
+        // nvGrpSpPr and grpSpPr, once each, and extLst, all in the PresentationML namespace; every other element is a shape. The schema has no place for more of them: a second set of properties is dropped with
+        // PS2123, because it would stand in for the first one on save, and the extensions of a second list are read like those of the first, as in a shape.
         private bool TryReadHeader(in PptxUnhandledChild child, PptxPartReader reader)
         {
             switch (child.LocalName)
@@ -805,8 +805,11 @@ internal sealed class ShapeTreeReader
                     _propertiesSeen = true;
                     ReadHeader(in child, reader);
                     return true;
-                case PptxNames.ExtLst when !_extensionsSeen:
-                    _extensionsSeen = true;
+                case NvGrpSpPr or GrpSpPr:
+                    reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.LocalName));
+                    _ = reader.ReadRawElement(out _);
+                    return true;
+                case PptxNames.ExtLst:
                     _owner.ReadExtensionList(in child, reader, _node);
                     return true;
                 default:

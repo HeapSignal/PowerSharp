@@ -109,6 +109,8 @@ internal sealed class GlyphRunRenderer : IDisposable
 
     private readonly ResourceBudget _budget;
     private readonly DeviceFlattener _flattener = new();
+    private readonly OutlineBuffer<Vector2> _strokePoints;
+    private readonly OutlineBuffer<FlatSubpath> _strokeContours;
     private readonly EdgeList _flattened;
     private readonly EdgeList _edges;
     private readonly FixedEdgeList _fixedEdges;
@@ -118,7 +120,6 @@ internal sealed class GlyphRunRenderer : IDisposable
     private readonly SpanList _clipped;
     private readonly Dictionary<OutlineKey, Path> _outlines = [];
     private RentedBuffer<Matrix3x2>? _transforms;
-    private RentedBuffer<FlatSubpath>? _contours;
 
     /// <summary>Initializes a renderer whose buffers are rented from a budget.</summary>
     /// <param name="budget">The resource budget of the render.</param>
@@ -128,6 +129,8 @@ internal sealed class GlyphRunRenderer : IDisposable
     {
         ArgumentNullException.ThrowIfNull(budget);
         _budget = budget;
+        _strokePoints = new OutlineBuffer<Vector2>(budget, 256);
+        _strokeContours = new OutlineBuffer<FlatSubpath>(budget, 16);
         _flattened = new EdgeList(budget);
         _edges = new EdgeList(budget);
         _fixedEdges = new FixedEdgeList(budget);
@@ -269,8 +272,8 @@ internal sealed class GlyphRunRenderer : IDisposable
     public void Dispose()
     {
         _outlines.Clear();
-        _contours?.Dispose();
-        _contours = null;
+        _strokeContours.Dispose();
+        _strokePoints.Dispose();
         _transforms?.Dispose();
         _transforms = null;
         _clipped.Dispose();
@@ -465,12 +468,14 @@ internal sealed class GlyphRunRenderer : IDisposable
             return;
         }
 
-        Path outline;
+        _strokePoints.Clear();
+        _strokeContours.Clear();
         try
         {
-            // As for a StrokePath, the dashes that cannot reach the pixels are left out: the dashes of a large text with a thin line take gigabytes.
+            // As for a StrokePath, the dashes that cannot reach the pixels are left out: the dashes of a large text with a thin line take gigabytes. A transform that is nearly singular leaves most of them
+            // in, so the outline also counts for the memory budget while it grows.
             DashClip? clip = stroke.IsDashed && !context.OutlinesEveryDash ? StrokeRasterizer.ClipFor(box, 0.0, in transform) : null;
-            _ = Stroker.TryStrokeWithin(centreline, stroke, tolerance, clip, int.MaxValue, out outline);
+            _ = Stroker.StrokeWithin(centreline, stroke, tolerance, clip, _strokePoints, _strokeContours);
         }
         catch (ArgumentException)
         {
@@ -479,17 +484,16 @@ internal sealed class GlyphRunRenderer : IDisposable
             return;
         }
 
-        if (outline.IsEmpty)
+        if (_strokeContours.Count == 0)
         {
             return;
         }
 
-        int contourCount = WriteContours(outline);
         context.Fills.FillOutline(
             context,
             Opcode.DrawGlyphRun,
-            outline.Points,
-            _contours!.Array.AsSpan(0, contourCount),
+            _strokePoints.WrittenSpan,
+            _strokeContours.WrittenSpan,
             in transform,
             box,
             FillRule.NonZero,
@@ -526,65 +530,6 @@ internal sealed class GlyphRunRenderer : IDisposable
 
         centreline = builder.ToPath();
         return true;
-    }
-
-    // Writes the contours of a stroke outline (closed polygons: a MoveTo, LineTos and a Close each) as point ranges into the rented contour
-    // buffer and returns their number.
-    private int WriteContours(Path outline)
-    {
-        int needed = Math.Max(outline.SubpathCount, 1);
-        if (_contours is null || _contours.Length < needed)
-        {
-            _contours?.Dispose();
-            _contours = null;
-            _contours = _budget.Buffers.Rent<FlatSubpath>(needed);
-        }
-
-        Span<FlatSubpath> contours = _contours.Span;
-        int count = 0;
-        int point = 0;
-        int start = 0;
-        bool open = false;
-        foreach (PathVerb verb in outline.Verbs)
-        {
-            switch (verb)
-            {
-                case PathVerb.MoveTo:
-                    if (open)
-                    {
-                        contours[count++] = new FlatSubpath(start, point - start, true);
-                    }
-
-                    start = point;
-                    point++;
-                    open = true;
-                    break;
-                case PathVerb.LineTo:
-                    point++;
-                    break;
-                case PathVerb.QuadTo:
-                    point += 2;
-                    break;
-                case PathVerb.CubicTo:
-                    point += 3;
-                    break;
-                default:
-                    if (open)
-                    {
-                        contours[count++] = new FlatSubpath(start, point - start, true);
-                        open = false;
-                    }
-
-                    break;
-            }
-        }
-
-        if (open)
-        {
-            contours[count++] = new FlatSubpath(start, point - start, true);
-        }
-
-        return count;
     }
 
     // The pixels a glyph may change: the integer box of the clip stack, inside the surface that drawing goes to.

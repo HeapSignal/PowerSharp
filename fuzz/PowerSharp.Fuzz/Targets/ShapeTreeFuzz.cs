@@ -251,6 +251,43 @@ internal static class ShapeTreeFuzz
         return Escape(text.Length > 2048 ? text[..2048] : text);
     }
 
+    private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+
+    private static bool IsIgnorable(XmlReader reader)
+    {
+        return reader.LocalName is "Ignorable" && string.Equals(reader.NamespaceURI, "http://schemas.openxmlformats.org/markup-compatibility/2006", StringComparison.Ordinal);
+    }
+
+    // The namespaces of the elements and attributes of a part, and those that a Requires names.
+    private static HashSet<string> UsedNamespaces(byte[] part, XmlReaderSettings settings)
+    {
+        using var stream = new MemoryStream(part, writable: false);
+        using var reader = XmlReader.Create(stream, settings);
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        while (reader.Read())
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                continue;
+            }
+
+            _ = used.Add(reader.NamespaceURI);
+            for (bool isOn = reader.MoveToFirstAttribute(); isOn; isOn = reader.MoveToNextAttribute())
+            {
+                _ = used.Add(reader.NamespaceURI);
+                if (reader.LocalName is "Requires" && reader.NamespaceURI.Length == 0)
+                {
+                    used.UnionWith(reader.Value.Split((char[])[' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(prefix => reader.LookupNamespace(prefix) ?? string.Empty));
+                }
+            }
+
+            _ = reader.MoveToElement();
+        }
+
+        return used;
+    }
+
+
     /// <summary>Makes the infoset of a written part comparable: its elements by namespace name and local name with their attributes in order of name, and its text.</summary>
     /// <param name="part">The part.</param>
     /// <returns>The canonical text.</returns>
@@ -258,6 +295,7 @@ internal static class ShapeTreeFuzz
     public static string Canonical(byte[] part)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+        HashSet<string> used = UsedNamespaces(part, settings);
         using var stream = new MemoryStream(part, writable: false);
         using var reader = XmlReader.Create(stream, settings);
         var text = new StringBuilder();
@@ -274,9 +312,14 @@ internal static class ShapeTreeFuzz
                     {
                         do
                         {
-                            if (!string.Equals(reader.NamespaceURI, "http://www.w3.org/2000/xmlns/", StringComparison.Ordinal))
+                            // The root names the namespaces of a block before it is known that no choice of the block has content to write; such a name means nothing, like a declaration that is not used.
+                            string value = reader.Depth == 1 && IsIgnorable(reader)
+                                ? string.Join(' ', reader.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(prefix => reader.LookupNamespace(prefix) is not { } name || used.Contains(name)))
+                                : reader.Value;
+                            bool isLeftOver = value.Length == 0 && reader.Value.Length != 0;
+                            if (!isLeftOver && !string.Equals(reader.NamespaceURI, XmlnsNamespace, StringComparison.Ordinal))
                             {
-                                attributes.Add(string.Concat("{", reader.NamespaceURI, "}", reader.LocalName, "=", Escape(reader.Value)));
+                                attributes.Add(string.Concat("{", reader.NamespaceURI, "}", reader.LocalName, "=", Escape(value)));
                             }
                         }
                         while (reader.MoveToNextAttribute());

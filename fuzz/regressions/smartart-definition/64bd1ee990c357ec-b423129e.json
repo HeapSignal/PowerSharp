@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-definition",
+  "kind": "UnexpectedException",
+  "signature": "64bd1ee990c357ec",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 52658954840,
+  "firstSeen": "2026-12-30T08:13:31.7471550Z",
+  "lastSeen": "2026-12-30T08:13:31.7471550Z",
+  "message": "Unexpected System.ArgumentException: \u0027\uFFFF\u0027, hexadecimal value 0xFFFF, is an invalid character."
+}

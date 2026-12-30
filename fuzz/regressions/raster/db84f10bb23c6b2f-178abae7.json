@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "raster",
+  "kind": "MemoryBudgetExceeded",
+  "signature": "db84f10bb23c6b2f",
+  "exception": null,
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 20261230,
+  "firstSeen": "2026-12-30T08:28:43.0174390Z",
+  "lastSeen": "2026-12-30T08:28:43.0174390Z",
+  "message": "The worker\u0027s memory grew by 1092059136 bytes; the budget is 1073741824 bytes; the watchdog killed the worker."
+}

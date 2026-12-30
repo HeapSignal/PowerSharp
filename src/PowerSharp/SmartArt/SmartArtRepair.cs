@@ -399,6 +399,13 @@ internal static class SmartArtRepair
         {
             if (parents.ContainsKey(node))
             {
+                // A connection from a point that is no node would be a second parent.
+                foreach (SmartArtConnection other in incoming[node].Where(static connection => connection.Source is { IsNode: false }))
+                {
+                    _ = removed.Add(other);
+                    affected.Add(node.ModelId);
+                }
+
                 continue;
             }
 

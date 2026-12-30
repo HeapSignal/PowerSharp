@@ -107,6 +107,7 @@ public sealed class RawXmlScanTests
     [DataRow("<a:t xmlns:p=\"urn:p\" xmlns:p=\"urn:p\"/>")]
     [DataRow("<a:t xmlns:p=\"urn:&amp;\"/>")]
     [DataRow("<a:t><b mc:Ignorable=\"a\"/></a:t>")]
+    [DataRow("<mc:AlternateContent><mc:Choice Requires=\"undeclared\"/></mc:AlternateContent>")]
     [DataRow("<a:1/>")]
     [DataRow("<a:b:c/>")]
     [DataRow("<\u00e4/>")]

@@ -38,6 +38,7 @@ public sealed class ShapeStyleMapperTests
         ["<p:style><a:lnRef idx=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"other\"/></p:style>"],
         ["<p:style><a:lnRef idx=\"1\"/><x:more v=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"minor\"/></p:style>"],
         ["<p:style x:flag=\"1\"><a:lnRef idx=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"minor\"/></p:style>"],
+        [Full.Replace("</a:lnRef>", "<a:srgbClr val=\"010203\"/><a:srgbClr val=\"040506\"/><a:srgbClr val=\"070809\"/></a:lnRef>", StringComparison.Ordinal)],
         [Alternate(Full, "<p:style><a:lnRef idx=\"3\"/><a:fillRef idx=\"3\"/><a:effectRef idx=\"3\"/><a:fontRef idx=\"none\"/></p:style>")],
         [
             "<p:style>" + Alternate("<a:lnRef idx=\"2\"/>", "<a:lnRef idx=\"1\"/>") + "<a:fillRef idx=\"1\">"
@@ -52,6 +53,17 @@ public sealed class ShapeStyleMapperTests
         using Presentation presentation = PageRoundTrip.Load(Deck(style));
 
         Assert.AreEqual(string.Empty, string.Join("\n", PageRoundTrip.FindDifferences(presentation)));
+    }
+
+    [TestMethod]
+    public void ASecondReferenceOfAKind_IsLeftOut()
+    {
+        using Presentation presentation = PageRoundTrip.Load(Deck(Full.Replace("</a:lnRef>", "</a:lnRef><a:lnRef idx=\"1\"/>", StringComparison.Ordinal)));
+        using Presentation expected = PageRoundTrip.Load(Deck(Full));
+
+        ShapeStyleReference style = ((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).Style!;
+        Assert.AreEqual(2, style.Line.Index);
+        Assert.AreEqual(ShapeStyleReference.Of(expected.Slides[0].Shapes.Shapes[0])!.Preserved.Count, style.Preserved.Count);
     }
 
     [TestMethod]

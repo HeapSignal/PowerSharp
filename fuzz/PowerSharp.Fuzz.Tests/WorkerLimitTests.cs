@@ -64,6 +64,7 @@ public sealed class WorkerLimitTests
         ResolvedWorkerLimits resolved = new WorkerLimits().Resolve(oracle);
 
         Assert.AreEqual((100L << 20) + WorkerLimits.DefaultMemoryHeadroomBytes, resolved.MemoryBytes);
+        Assert.AreEqual(OracleOptions.Default.MemoryBudgetBytes, new WorkerLimits().Resolve(OracleOptions.Default).HeapBytes);
         Assert.AreEqual(TimeSpan.FromMinutes(10), resolved.CpuTime);
         Assert.AreEqual(600L, resolved.CpuSeconds);
         Assert.IsTrue(resolved.MemoryBytes > oracle.MemoryBudgetBytes, "The operating system's memory limit must lie above the watchdog's budget.");

@@ -591,6 +591,8 @@ Document-model repairs (PS07xx) and theme repairs (PS08xx) run after these.
 
 ### 8.1 Diagnostics
 
+PS2123 is for a second element that the schema allows once and that would stand in for the first when it was written: the non-visual properties of a shape, the header elements of a group, a reference of `p:style`, a child of a diagram definition. Its content is not kept.
+
 | Code | Name | Severity |
 |---|---|---|
 | PS2101 | ContentTypeMissing | warning |

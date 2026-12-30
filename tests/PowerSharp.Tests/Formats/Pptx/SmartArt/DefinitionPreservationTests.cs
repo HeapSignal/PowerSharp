@@ -88,6 +88,20 @@ public sealed class DefinitionPreservationTests
         Check(XElement.Parse(DefinitionXml.Root(root, content, "uniqueId=\"\"")), root);
     }
 
+    // The writer puts the children in the order of the schema, so a second scene that was kept would have come in front of the first.
+    [TestMethod]
+    public void ASecondElementOfAKindThatIsAllowedOnce_IsLeftOut()
+    {
+        const string Scene = "<dgm:scene3d><a:camera prst=\"orthographicFront\"/><a:lightRig rig=\"threePt\" dir=\"t\"/></dgm:scene3d>";
+        const string Title = "<dgm:title val=\"\"/>";
+        const string End = "<dgm:catLst><dgm:cat type=\"simple\" pri=\"10100\"/></dgm:catLst>";
+
+        XElement written = DefinitionXml.RoundTrip(DefinitionXml.Root("styleDef", Title + Scene + Scene.Replace("\"t\"", "\"b\"", StringComparison.Ordinal) + End, "uniqueId=\"u\""));
+
+        Assert.AreEqual(DataModelWriterTests.Normalize(XElement.Parse(DefinitionXml.Root("styleDef", Title + End + Scene, "uniqueId=\"u\""))), DataModelWriterTests.Normalize(written));
+        Check(written, "the written definition");
+    }
+
     // The elements of the diagram namespace, whose unknown content the definitions keep. The sample data is kept whole.
     private static List<XElement> Places(XElement part)
     {
