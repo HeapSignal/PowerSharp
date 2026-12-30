@@ -38,7 +38,7 @@ internal sealed class WmfPlayer
         }
 
         canvas.DrawsLikeGdi = DrawingStyle.IsLikeGdi(session, data, file.Start);
-        var player = new GdiPlayer(canvas, DeviceResolution.Default, new ObjectTable(int.MaxValue, session.Limits.MaxMetafileObjects)) { ArcsFollowDevice = true, Idioms = RopIdiomDetector.Find(data, file.Start), DeviceWidth = device.X };
+        var player = new GdiPlayer(canvas, DeviceResolution.Default, new ObjectTable(int.MaxValue, session.Limits.MaxMetafileObjects)) { ArcsFollowDevice = true, Idioms = RopIdiomDetector.Find(data, file.Start), Masks = XorMaskDetector.Find(data, file.Start), DeviceWidth = device.X };
         DeviceContext dc = player.Dc;
         dc.MapMode = file.Mode;
         dc.WindowOrigin = file.Origin;
@@ -59,6 +59,7 @@ internal sealed class WmfPlayer
                 return;
             }
 
+            _player.RecordOffset = reader.Offset;
             var cursor = new MetafileCursor(reader.Parameters);
             if (!PlayRecord(reader.Function, reader.Words, ref cursor, reader.Offset) || cursor.Failed)
             {
@@ -129,7 +130,7 @@ internal sealed class WmfPlayer
                 return true;
             case Escape:
                 return true;
-            case (>= 0x00F7 and <= 0x01F9) or (>= 0x02FA and <= 0x02FC) or 0x06FF or 0x0142 or 0x012D or 0x0234 or 0x012C or 0x0037 or 0x0436 or 0x0139:
+            case 0x00F7 or 0x01F0 or 0x01F9 or (>= 0x02FA and <= 0x02FC) or 0x06FF or 0x0142 or 0x012D or 0x0234 or 0x012C or 0x0037 or 0x0436 or 0x0139:
                 return PlayObject(function, ref cursor);
             case 0x0228 or 0x0429 or 0x012A or 0x012B:
                 return PlayRegion(function, ref cursor);

@@ -28,8 +28,10 @@ internal static class MetafileFixtures
     {
         ["emf-shapes.emf"] = Shapes,
         ["emf-polygons.emf"] = Polygons,
-        ["emf-pens.emf"] = Pens,
-        ["emf-hatches.emf"] = Hatches,
+        ["emf-pens.emf"] = static () => Pens(New()),
+        ["emf-pens-gdi.emf"] = static () => Pens(NewForGdi()),
+        ["emf-hatches.emf"] = static () => Hatches(New()),
+        ["emf-hatches-gdi.emf"] = static () => Hatches(NewForGdi()),
         ["emf-paths.emf"] = Paths,
         ["emf-transforms.emf"] = Transforms,
         ["emf-bitmaps.emf"] = Bitmaps,
@@ -46,6 +48,12 @@ internal static class MetafileFixtures
     private static EmfBuilder New()
     {
         return new EmfBuilder(Size, Size);
+    }
+
+    // A binary raster operation makes PowerPoint draw the whole file as GDI does. Nothing is drawn with it here.
+    private static EmfBuilder NewForGdi()
+    {
+        return New().Record(20, 7).Record(20, 13);
     }
 
     private static byte[] Shapes()
@@ -74,9 +82,8 @@ internal static class MetafileFixtures
     }
 
     // Plain pens of three widths, then geometric ones with each cap and join, dashes, and a pen inside of its figure.
-    private static byte[] Pens()
+    private static byte[] Pens(EmfBuilder emf)
     {
-        EmfBuilder emf = New();
         foreach ((int width, int i) in new[] { (1, 0), (3, 1), (7, 2) })
         {
             _ = emf.Pen(i + 1, 0, width, Ink).Line(10, 12 + (i * 12), 190, 12 + (i * 12));
@@ -96,9 +103,9 @@ internal static class MetafileFixtures
         return emf.Pen(11, 6, 8, Green).Select(unchecked((uint)NullBrush)).Rectangle(15, 158, 90, 190).Extended(12, 0x10000 | 0x2000, 8, Green).Rectangle(110, 158, 185, 190).ToArray();
     }
 
-    private static byte[] Hatches()
+    private static byte[] Hatches(EmfBuilder emf)
     {
-        EmfBuilder emf = New().NoPen().Record(25, 0xD0F0FF);
+        _ = emf.NoPen().Record(25, 0xD0F0FF);
         for (int i = 0; i < 12; i++)
         {
             // The second half has no background: what is below shows between the lines.
@@ -175,7 +182,9 @@ internal static class MetafileFixtures
     private static byte[] PlusBrushes()
     {
         Plus plus = new Plus().Start().Smooth();
-        _ = plus.Object(0x100, 4, 0, 0, 10f, 10f, 180f, 60f, PlusBlue, 0xFFF0C030u, 0, 0).Record(0x400A, 0, 0, 1, 10f, 10f, 180f, 60f);
+
+        // GDI+ writes the two colors again into the reserved fields, and draws nothing when they are zero.
+        _ = plus.Object(0x100, 4, 0, 0, 10f, 10f, 180f, 60f, PlusBlue, 0xFFF0C030u, PlusBlue, 0xFFF0C030u).Record(0x400A, 0, 0, 1, 10f, 10f, 180f, 60f);
         foreach ((int hatch, int i) in new[] { (0, 0), (5, 1), (12, 2), (38, 3) })
         {
             _ = plus.Object(0x101 + i, 1, hatch, 0xFF303038u, 0xFFE4EAF2u).Record(0x400A, 0, 1 + i, 1, 10f + (i * 46), 80f, 42f, 50f);

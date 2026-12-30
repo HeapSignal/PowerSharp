@@ -627,4 +627,52 @@ public sealed class EmfPlusTests
             using var image = new MetafileSampler(data[..length]);
         }
     }
+
+    /// <summary>A pen in pixels has the width of the pixels that are drawn, not of those of the reference device.</summary>
+    [TestMethod]
+    [Requirement("RR-IMG-003")]
+    [DataRow(1f, "FFFFFF")]
+    [DataRow(2f, "FF0000")]
+    public void PenInPixels_HasPixelsOfTheOutput(float pixel, string expected)
+    {
+        float side = EmfBuilder.PointsPerPixel * pixel;
+        using var image = new MetafileSampler(Line(Pen(0, 10)).ToArray(), pixelSize: new SizeF(side, side));
+        Assert.AreEqual("FF0000", image.At(50, 53));
+        Assert.AreEqual(expected, image.At(50, 57));
+    }
+
+    /// <summary>GDI+ begins the dashes of a closed figure with the side that closes it.</summary>
+    [TestMethod]
+    public void DashesOfAClosedFigure_StartAtItsLastCorner()
+    {
+        Builder builder = Start().Object(PenType, Pen(0x20 | 0x100, 4, 5, 2, 5f, 500f)).Record(0x400B, 0, 1, 20f, 20f, 60f, 60f);
+        AssertPainted(builder, [20, 78, 20, 62], [20, 50, 30, 20, 78, 80]);
+    }
+
+    /// <summary>Three styles have cells beside their lines with a quarter of the color.</summary>
+    [TestMethod]
+    [DataRow(0, false)]
+    [DataRow(2, true)]
+    [DataRow(3, true)]
+    [DataRow(4, false)]
+    [DataRow(5, true)]
+    public void HatchBrush_HasSoftEdges(int style, bool expected)
+    {
+        using MetafileSampler image = Play(Start().Object(BrushType, 1, style, Red, Blue).Record(0x400A, 0, 0, 1, 0f, 0f, 50f, 50f));
+        int soft = Enumerable.Range(0, 64).Count(i => image.At(16.5f + (i % 8), 16.5f + (i / 8)) is not ("FF0000" or "0000FF"));
+        Assert.AreEqual(expected, soft > 0, $"{soft} soft cells");
+    }
+
+    /// <summary>With gamma correction the halves of two colors are those of their light.</summary>
+    [TestMethod]
+    [DataRow(8, 128)]
+    [DataRow(8 | 0x80, 188)]
+    public void BlendFactors_AreOfLightWithGammaCorrection(int flags, int half)
+    {
+        using MetafileSampler image = Play(
+            Start().Object(BrushType, 4, flags, 0, 0f, 0f, 40f, 40f, Red, Blue, Red, Blue, 3, 0f, 0.5f, 1f, 0.5f, 0.5f, 0.5f).Record(0x400A, 0, 0, 1, 0f, 0f, 40f, 40f));
+        string color = image.At(20, 20);
+        Assert.AreEqual(half, Convert.ToInt32(color[..2], 16), 1);
+        Assert.AreEqual(half, Convert.ToInt32(color[4..], 16), 1);
+    }
 }

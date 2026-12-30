@@ -129,8 +129,7 @@ internal sealed class MetafileText
 
         FontMetrics metrics = font.Face.Metrics;
         float unitScale = em / font.Face.UnitsPerEm;
-        float ascent = metrics.WinAscent * unitScale;
-        float descent = metrics.WinDescent * unitScale;
+        (float ascent, float descent) = LineBox(font.Face, escapement, em);
         bool updatesPosition = (dc.TextAlign & 1) != 0;
         Vector2 reference = updatesPosition ? dc.Position : call.Reference;
         uint align = dc.TextAlign & 6;
@@ -405,6 +404,19 @@ internal sealed class MetafileText
         return CharUnicodeInfo.GetUnicodeCategory(codePoint) is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.SpaceSeparator
             or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.NonSpacingMark
             or UnicodeCategory.EnclosingMark or UnicodeCategory.SpacingCombiningMark;
+    }
+
+    // The distances from the baseline to the top and to the bottom of the line. GDI takes them from OS/2 for text that is level, adds a sixtieth of the em for text that stands, and uses the box of
+    // all glyphs in the font header with the same addition at every other angle (measured with seven fonts at 100 to 400 pixels).
+    private static (float Ascent, float Descent) LineBox(FontFace face, int escapement, float em)
+    {
+        const int Half = 1800;
+        const int Quarter = 900;
+        float scale = em / face.UnitsPerEm;
+        float extra = escapement % Half == 0 ? 0f : em / 60f;
+        return escapement % Quarter == 0
+            ? ((face.Metrics.WinAscent * scale) + extra, (face.Metrics.WinDescent * scale) + extra)
+            : ((face.Head.YMax * scale) + extra, (-face.Head.YMin * scale) + extra);
     }
 
     // Without GM_ADVANCED text is upright whatever the transform mirrors or turns: only the lengths of its axes count, and the escapement

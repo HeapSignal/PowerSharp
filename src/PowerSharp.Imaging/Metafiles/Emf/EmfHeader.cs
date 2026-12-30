@@ -69,32 +69,33 @@ internal sealed class EmfHeader
             return null;
         }
 
+        // Windows plays the records with the size in whole millimetres, also when the second extension has it in micrometres: GDI and GDI+ both leave that out (measured).
+        DeviceResolution resolution = Resolve(deviceX, deviceY, millimetresX, millimetresY);
+        DeviceResolution natural = resolution;
         if (size >= 108)
         {
-            // The second extension has the size of the device in micrometres, which is not rounded as much.
             cursor.Skip(12);
             double x = cursor.I32() / 1000.0;
             double y = cursor.I32() / 1000.0;
             if (!cursor.Failed && x > 0 && y > 0)
             {
-                (millimetresX, millimetresY) = (x, y);
+                natural = Resolve(deviceX, deviceY, x, y);
             }
         }
 
-        DeviceResolution resolution = deviceX > 0 && deviceY > 0 && millimetresX > 0 && millimetresY > 0
-            ? new DeviceResolution(deviceX / millimetresX, deviceY / millimetresY)
-            : DeviceResolution.Default;
         double left = frame.Left * resolution.X / 100;
         double top = frame.Top * resolution.Y / 100;
         double width = frame.Width * resolution.X / 100;
         double height = frame.Height * resolution.Y / 100;
+        var points = new SizeF((float)(frame.Width / 100.0 * PointsPerMillimetre), (float)(frame.Height / 100.0 * PointsPerMillimetre));
         if (!(width > 0 && height > 0))
         {
-            // Without a frame the drawing itself is the image; its last pixels belong to it.
+            // Without a frame the drawing itself is the image; its last pixels belong to it. Nothing but the resolution gives its size, so the more exact one counts.
             left = bounds.Left;
             top = bounds.Top;
             width = Math.Max(bounds.Width + 1, 1);
             height = Math.Max(bounds.Height + 1, 1);
+            points = new SizeF((float)(width / natural.X * PointsPerMillimetre), (float)(height / natural.Y * PointsPerMillimetre));
         }
 
         return new EmfHeader
@@ -103,7 +104,12 @@ internal sealed class EmfHeader
             Resolution = resolution,
             DeviceWidth = deviceX > 0 ? (float)deviceX : (float)(left + left + width),
             Frame = new RectangleF((float)left, (float)top, (float)width, (float)height),
-            Size = new SizeF((float)(width / resolution.X * PointsPerMillimetre), (float)(height / resolution.Y * PointsPerMillimetre)),
+            Size = points,
         };
+    }
+
+    private static DeviceResolution Resolve(double x, double y, double millimetresX, double millimetresY)
+    {
+        return x > 0 && y > 0 && millimetresX > 0 && millimetresY > 0 ? new DeviceResolution(x / millimetresX, y / millimetresY) : DeviceResolution.Default;
     }
 }

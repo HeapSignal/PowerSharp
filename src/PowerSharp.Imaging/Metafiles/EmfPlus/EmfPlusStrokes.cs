@@ -38,11 +38,13 @@ internal sealed class EmfPlusStrokes
     /// <param name="world">The path in world units.</param>
     /// <param name="pen">The pen.</param>
     /// <param name="toDevice">The matrix from world units to device pixels.</param>
-    /// <param name="unitScale">The size of the unit of the pen in device pixels, or 0 for world units.</param>
+    /// <param name="unitScale">The size of the unit of the pen in device pixels, or 0 for world units. A pen in pixels has the size of those of the output, which do not grow with the picture.</param>
+    /// <param name="smallest">The width in device pixels from which on the pen has a shape of its own.</param>
     /// <param name="origin">The rendering origin.</param>
-    internal void Stroke(Path world, EmfPlusPen pen, in Matrix3x2 toDevice, float unitScale, Vector2 origin)
+    internal void Stroke(Path world, EmfPlusPen pen, in Matrix3x2 toDevice, float unitScale, float smallest, Vector2 origin)
     {
-        Path device = MetafilePaths.Transform(world, toDevice);
+        // GDI+ counts the dashes of a closed figure from its last corner, as PowerPoint does for the outlines of shapes (measured).
+        Path device = MetafilePaths.Transform(pen.Dashes.Length > 0 ? DashStart.Move(world) : world, toDevice);
         if (device.IsEmpty || _paints.CreatePaint(pen.Brush, toDevice, origin) is not { } paint)
         {
             return;
@@ -54,7 +56,7 @@ internal sealed class EmfPlusStrokes
         float width = pen.Width * scale;
 
         // In the space of the pen it is a circle, so ends and dashes have their sizes there. A path that does not fit into that space has a line without them.
-        Path local = width >= SmallestWidth && Matrix3x2.Invert(linear, out Matrix3x2 inverse) ? MetafilePaths.Transform(device, inverse) : Path.Empty;
+        Path local = width >= smallest * SmallestWidth && Matrix3x2.Invert(linear, out Matrix3x2 inverse) ? MetafilePaths.Transform(device, inverse) : Path.Empty;
         if (local.IsEmpty)
         {
             _canvas.Stroke(device, new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, 10f, DashArray(pen, _canvas.PixelLength, 0f), Finite(pen.DashOffset * _canvas.PixelLength)), paint);

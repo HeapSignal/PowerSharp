@@ -29,6 +29,9 @@ internal sealed class GdiPen
     // The shortest dash that is stored: a round cap on it is a dot.
     private const float ShortestDash = 1f / 256f;
 
+    // A pen of one pixel of the reference device has a width that grows with the picture, in GDI and in GDI+ (measured); only thinner ones are hairlines. The number leaves room for rounding.
+    private const float SmallestWidth = 0.999f;
+
     internal PenLineStyle Style { get; init; }
 
     /// <summary>Gets a value that tells whether the pen is one of the extended kind, whose wide lines may be dashed.</summary>
@@ -79,7 +82,7 @@ internal sealed class GdiPen
     /// <param name="isGeometric">Tells whether the pen has a shape of its own; it is one device pixel wide otherwise.</param>
     internal StrokeStyle CreateStroke(float scale, float unit, float miterLimit, float pixel, bool likeGdi, out bool isGeometric)
     {
-        isGeometric = IsGeometric && Width * scale > 1f;
+        isGeometric = IsGeometric && Width * scale >= SmallestWidth;
         float limit = Math.Max(1f, miterLimit);
         if (!isGeometric)
         {

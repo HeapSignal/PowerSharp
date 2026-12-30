@@ -244,4 +244,51 @@ public sealed class WmfTests
 
         Assert.AreEqual(count, found);
     }
+
+    /// <summary>The records that set a mode have numbers between those of the records of objects.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-401")]
+    [DataRow(1, "FF0000")]
+    [DataRow(2, "FFFFFF")]
+    public void BackgroundMode_FillsTheGapsOfAHatch(int mode, string gap)
+    {
+        byte[] data = new Builder().Window().NoPen(0).Brush(Red).Record(0x02FC, 2, unchecked((uint)Blue), 0).Select(1).Rectangle(0, 0, 80, 80)
+            .Record(0x0102, mode).Select(2).Rectangle(0, 0, 80, 80).ToArray();
+        using var image = new MetafileSampler(data);
+        string[] column = [.. Enumerable.Range(16, 8).Select(y => image.At(20.5f, y + 0.5f))];
+        CollectionAssert.AreEquivalent((string[])["0000FF", gap], column.Distinct().ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-401")]
+    public void RasterOperation_IsSetSavedAndRestored()
+    {
+        // R2_NOP draws nothing.
+        byte[] data = new Builder().Window().NoPen(0).Brush(Red).Select(1).Record(0x001E).Record(0x0104, 11).Rectangle(0, 0, 40, 40)
+            .Record(0x0127, -1).Rectangle(50, 50, 80, 80).ToArray();
+        using var image = new MetafileSampler(data);
+        Assert.AreEqual("FFFFFF FF0000", $"{image.At(20, 20)} {image.At(60, 60)}");
+    }
+
+    /// <summary>PowerPoint writes half clear colors and gradients so: XOR, a mask in black or in a pattern, and XOR again.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-408")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ShapesThroughAMask_AreDrawnWhereTheMaskIsBlack(bool pattern)
+    {
+        // Rows of black and white in turn, one bit a pixel.
+        byte[] rows = [.. Enumerable.Range(0, 8).SelectMany(y => new byte[] { (byte)(y % 2 == 0 ? 0 : 0xFF), 0, 0, 0 })];
+        object[] mask = pattern ? [5, 0, EmfBuilder.Header(8, 8, 1, 0, 0xFFFFFF), rows] : [0, 0u, 0];
+        byte[] data = new Builder().Window().NoPen(0).Brush(Red).Record(pattern ? 0x0142 : 0x02FC, mask)
+            .Record(0x0104, 7).Select(1).Rectangle(0, 0, 80, 80)
+            .Record(0x0104, 9).Select(2).Rectangle(20, 20, 60, 60)
+            .Record(0x0104, 7).Select(1).Rectangle(0, 0, 80, 80)
+            .Record(0x0104, 13).Rectangle(90, 90, 95, 95).ToArray();
+        using var image = new MetafileSampler(data);
+        Assert.AreEqual("FFFFFF FFFFFF FF0000", $"{image.At(10, 40)} {image.At(70, 40)} {image.At(92, 92)}");
+        string[] column = [.. Enumerable.Range(32, 8).Select(y => image.At(40.5f, y + 0.5f))];
+        Assert.AreEqual(pattern ? 4 : 8, column.Count(c => c == "FF0000"), string.Join(' ', column));
+        Assert.AreEqual(pattern ? 4 : 0, column.Count(c => c == "FFFFFF"), string.Join(' ', column));
+    }
 }

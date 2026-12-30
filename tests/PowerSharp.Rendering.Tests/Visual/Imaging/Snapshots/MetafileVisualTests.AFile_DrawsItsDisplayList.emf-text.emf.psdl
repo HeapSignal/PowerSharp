@@ -67,7 +67,7 @@ PushTransform [0.72 0 0 0.72 0 0]
       run4 = GlyphRun {
         face face1
         em 16
-        origin (0 17.984)
+        origin (0 17.3386)
         text "Turned by 30"
         glyph 55 10 (0 0) 0 1
         glyph 88 9 (0 0) 1 1

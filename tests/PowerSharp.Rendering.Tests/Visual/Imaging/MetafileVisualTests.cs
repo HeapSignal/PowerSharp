@@ -38,6 +38,8 @@ public sealed class MetafileVisualTests
     private const string Folder = "tests/fixtures/imaging/metafiles/";
     private const double LeastSsim = 0.98;
     private const double DotsPerPoint = 150 / 72.0;
+    private const int Scale = 4;
+    private const int SmallestSide = 96;
 
     private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
@@ -79,9 +81,12 @@ public sealed class MetafileVisualTests
         {
             byte[] data = Read(file);
             using var blobs = new BlobStore();
-            PixelSize size = SizeOf(Interpret(data, blobs, true, null));
+            SizeF points = Interpret(data, blobs, true, null).Size;
+
+            // A picture of a few pixels shows nothing but the antialiasing of the letters, so it is drawn larger.
+            double dots = DotsPerPoint * Math.Max(1, Math.Ceiling(SmallestSide / (Math.Min(points.Width, points.Height) * DotsPerPoint)));
             File.WriteAllBytes(Path.Combine(folder, file.Name), data);
-            list.Add(new { file.Name, size.Width, size.Height, file.PlayAs });
+            list.Add(new { file.Name, Width = (int)Math.Round(points.Width * dots), Height = (int)Math.Round(points.Height * dots), file.PlayAs, Scale = file.Scale ?? Scale });
         }
 
         File.WriteAllText(Path.Combine(folder, "list.json"), JsonSerializer.Serialize(list, s_json));
@@ -105,12 +110,12 @@ public sealed class MetafileVisualTests
 
             using var blobs = new BlobStore();
             RgbaImage expected = ExpectedPictures.Decode(pictures.Read(picture)!);
-            RgbaImage actual = Draw(Interpret(file is null ? pictures.Read(name)! : Read(file), blobs, false, null), blobs, new PixelSize(expected.Width, expected.Height));
-            double ssim = Ssim.Compute(expected, actual);
+            RgbaImage actual = DrawAsWindows(file is null ? pictures.Read(name)! : Read(file), blobs, new PixelSize(expected.Width, expected.Height), file?.Scale ?? Scale);
+            double ssim = Ssim.Compute(Enlarge(expected), Enlarge(actual));
             string line = string.Create(CultureInfo.InvariantCulture, $"{name}: SSIM {ssim:0.0000}");
             TestContext.WriteLine(line);
             compared++;
-            if (ssim < LeastSsim)
+            if (ssim < LeastSsim != file?.Differs is { Length: > 0 })
             {
                 faults.Add(line);
             }
@@ -125,21 +130,58 @@ public sealed class MetafileVisualTests
         Assert.IsEmpty(faults, string.Join('\n', faults));
     }
 
+    // Draw-Metafiles.ps1 draws four times as large, or as the manifest says, and reduces, and GDI counts hatches, dashes and hairlines in the pixels that it draws. So does this.
+    private static RgbaImage DrawAsWindows(byte[] data, BlobStore blobs, PixelSize size, int scale)
+    {
+        SizeF points = Interpret(data, blobs, false, null).Size;
+        VectorImage image = Interpret(data, blobs, false, null, new SizeF(points.Width / (size.Width * scale), points.Height / (size.Height * scale)));
+        RgbaImage large = Draw(image, blobs, new PixelSize(size.Width * scale, size.Height * scale)).Over(255);
+        byte[] pixels = new byte[size.Width * size.Height * 4];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            int x = i / 4 % size.Width * scale;
+            int y = i / 4 / size.Width * scale;
+            int sum = scale * scale / 2;
+            for (int j = 0; j < scale * scale; j++)
+            {
+                sum += large.Pixels[((((y + (j / scale)) * large.Width) + x + (j % scale)) * 4) + (i % 4)];
+            }
+
+            pixels[i] = (byte)(sum / (scale * scale));
+        }
+
+        return new RgbaImage(size.Width, size.Height, pixels);
+    }
+
+    // SSIM has a window of 11 pixels. A picture that is not twice as large in a direction is compared with each pixel repeated: every pixel counts, none is added.
+    private static RgbaImage Enlarge(RgbaImage image)
+    {
+        int factor = (int)Math.Ceiling(2.0 * Ssim.WindowSize / Math.Min(image.Width, image.Height));
+        if (factor <= 1)
+        {
+            return image;
+        }
+
+        int width = image.Width * factor;
+        byte[] pixels = new byte[width * image.Height * factor * 4];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = image.Pixels[(((i / 4 / width / factor * image.Width) + (i / 4 % width / factor)) * 4) + (i % 4)];
+        }
+
+        return new RgbaImage(width, image.Height * factor, pixels);
+    }
+
     // The fonts of the test set for what must be the same everywhere, those of the computer beside a picture of Windows.
-    private static VectorImage Interpret(byte[] data, BlobStore blobs, bool testFonts, RecordingDiagnosticsSink? sink)
+    private static VectorImage Interpret(byte[] data, BlobStore blobs, bool testFonts, RecordingDiagnosticsSink? sink, SizeF? pixel = null)
     {
         return MetafileInterpreter.Interpret(data, new MetafileOptions
         {
             Blobs = blobs,
             Diagnostics = sink,
             Fonts = testFonts ? TestFonts.Provider : s_installed.Value,
-            PixelSize = new SizeF((float)(1 / DotsPerPoint), (float)(1 / DotsPerPoint)),
+            PixelSize = pixel ?? new SizeF((float)(1 / DotsPerPoint), (float)(1 / DotsPerPoint)),
         });
-    }
-
-    private static PixelSize SizeOf(VectorImage image)
-    {
-        return new PixelSize((int)Math.Round(image.Size.Width * DotsPerPoint), (int)Math.Round(image.Size.Height * DotsPerPoint));
     }
 
     private static RgbaImage Draw(VectorImage image, BlobStore blobs, PixelSize size)
@@ -178,7 +220,9 @@ public sealed class MetafileVisualTests
     /// <param name="License">The license.</param>
     /// <param name="Deck">The deck of the corpus that holds it, or <see langword="null"/> when <see cref="MetafileFixtures"/> makes it.</param>
     /// <param name="Part">The part of the deck.</param>
-    /// <param name="PlayAs">What Windows plays: <c>emf</c> for the plain records, <see langword="null"/> for those that count.</param>
+    /// <param name="PlayAs">What Windows plays: <c>emf</c> for the plain records, <c>gdi+</c> for an EMF that PowerPoint draws by the rules of GDI+, <see langword="null"/> for the records that count.</param>
     /// <param name="Reports">The codes that the interpreter reports.</param>
-    private sealed record FileEntry(string Name, string Purpose, string License, string? Deck = null, string? Part = null, string? PlayAs = null, string? Reports = null);
+    /// <param name="Differs">Why the picture of Windows is not what PowerPoint draws. Such a file scores below the limit; the note goes when it no longer does.</param>
+    /// <param name="Scale">How many times as large the file is drawn before it is reduced, or <see langword="null"/> for four times.</param>
+    private sealed record FileEntry(string Name, string Purpose, string License, string? Deck = null, string? Part = null, string? PlayAs = null, string? Reports = null, string? Differs = null, int? Scale = null);
 }

@@ -4,7 +4,7 @@ size 144 144
 background none
 PushTransform [0.72 0 0 0.72 0 0]
   path1 = M 10 12 L 190 12
-  stroke1 = width 0
+  stroke1 = width 1 cap Round
   paint1 = Solid rgba(0.1882 0.1882 0.2197 1)
   StrokePath path1 stroke1 paint1
   path2 = M 10 24 L 190 24

@@ -11,8 +11,6 @@ PushTransform [0.75 0 0 0.75 0 0]
   path3 = M 2.4 2.1333 L 35.1333 2.1333 L 35.1333 4.9333 L 2.4 4.9333 Z
   PushClip path3 EvenOdd antialias
     PushTransform [0.0667 0 0 0.0667 2.4 2.1333]
-      path4 = M 0 0 L 190 0 L 190 56.2031 L 0 56.2031 Z
-      FillPath path4 paint1 NonZero
       PushTransform [1 0 0 1 0 0]
         face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
         run1 = GlyphRun {

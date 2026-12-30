@@ -269,4 +269,19 @@ public sealed class MetafileTextTests
         Assert.IsEmpty(image.Runs);
         Assert.AreEqual("PS1409", string.Join(" ", image.Codes));
     }
+
+    /// <summary>GDI has a higher line for turned text: the box of all glyphs in the font header, and a sixtieth of the em more.</summary>
+    [TestMethod]
+    [DataRow(0, false, 0f)]
+    [DataRow(1800, false, 0f)]
+    [DataRow(900, false, 1 / 60f)]
+    [DataRow(300, true, 1 / 60f)]
+    public void TopOfTurnedText_IsThatOfTheBoxOfTheFont(int escapement, bool isBox, float extra)
+    {
+        using MetafileSampler image = Draw(Start(escapement).Text(200, 200, "ab"));
+        FontFace face = FaceOf(image.Runs[0].Run);
+        int top = System.Buffers.Binary.BinaryPrimitives.ReadInt16BigEndian(face.GetTable(OpenTypeTag.Create("head")).Span[42..]);
+        float ascent = ((isBox ? top : face.Metrics.WinAscent) / (float)face.UnitsPerEm) + extra;
+        Assert.AreEqual(ascent * Size, Vector2.Distance(new Vector2(200, 200), OriginOf(image)), 0.05f);
+    }
 }

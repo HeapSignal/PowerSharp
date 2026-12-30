@@ -86,6 +86,13 @@ internal sealed class GdiBrush
         }
     }
 
+    /// <summary>Gets the black cells of a brush of 8 by 8 pixels in black and white, as <see cref="HatchTiles"/> has them.</summary>
+    internal bool TryGetMask(out ulong mask)
+    {
+        mask = 0;
+        return Kind == GdiBrushKind.Pattern && new DibSource(_info, _bits, _usage).TryGetMask(out mask);
+    }
+
     /// <summary>Gets the color that stands for the brush where only one color can be used.</summary>
     internal uint RepresentativeColor(DeviceContext dc)
     {

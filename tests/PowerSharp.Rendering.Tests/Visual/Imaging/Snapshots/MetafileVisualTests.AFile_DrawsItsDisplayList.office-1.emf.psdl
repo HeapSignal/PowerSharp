@@ -2,7 +2,7 @@ psdl-text 1
 page Slide 0 ""
 size 480.2456 269.6316
 background none
-PushTransform [0.12 0 0 0.12 0.085 0.085]
+PushTransform [0.12 0 0 0.1199 0.085 0.085]
   path1 = M 0 0 L 4000 0 L 4000 2250 L 0 2250 Z
   PushClip path1 EvenOdd antialias
     paint1 = Solid rgba(1 1 1 1)

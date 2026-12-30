@@ -12,24 +12,24 @@ PushTransform [0.72 0 0 0.72 0 0]
   path3 = M 165 35 L 186.6506 47.5 C 180.5845 58.0068 167.85 62.6418 156.4495 58.4924 C 145.0488 54.3428 138.273 42.607 140.38 30.6587 C 142.4866 18.7107 152.8677 10 165 10 Z
   paint3 = Solid rgba(0.251 0.5647 0.3765 1)
   FillPath path3 paint3 EvenOdd
-  PushTransform [1 0 0 1 0 0]
-    path4 = M 60 100 C 60 113.8071 48.8071 125 35 125 C 21.1929 125 10 113.8071 10 100 C 10 86.1929 21.1929 75 35 75 C 48.8071 75 60 86.1929 60 100 Z
+  PushTransform [0.6667 0 0 0.6667 0 0]
+    path4 = M 90 150 C 90 170.7107 73.2107 187.5 52.5 187.5 C 31.7893 187.5 15 170.7107 15 150 C 15 129.2893 31.7893 112.5 52.5 112.5 C 73.2107 112.5 90 129.2893 90 150 Z
     stroke1 = width 4
     paint4 = Solid rgba(0.1882 0.1882 0.2197 1)
     StrokePath path4 stroke1 paint4
   PopTransform
-  PushTransform [1 0 0 1 0 0]
-    path5 = M 76.5076 91.4495 C 80.846 79.53 93.4229 72.7488 105.7654 75.6738 C 118.108 78.599 126.3035 90.3037 124.831 102.9023 C 123.3584 115.501 112.6843 125 100 125
+  PushTransform [0.6667 0 0 0.6667 0 0]
+    path5 = M 114.7615 137.1743 C 121.269 119.2952 140.1345 109.123 158.6482 113.5107 C 177.1619 117.8987 189.4553 135.4556 187.2463 154.3535 C 185.0376 173.2515 169.0266 187.5 150 187.5
     stroke2 = width 6
     StrokePath path5 stroke2 paint1
   PopTransform
-  PushTransform [1 0 0 1 0 0]
-    path6 = M 140 80 L 190 80 L 140 120 L 190 120
+  PushTransform [0.6667 0 0 0.6667 0 0]
+    path6 = M 210 120 L 285 120 L 210 180 L 285 180
     stroke3 = width 5 dash 15 5
     StrokePath path6 stroke3 paint2
   PopTransform
-  PushTransform [1 0 0 1 0 0]
-    path7 = M 10 190 C 60 100 120 230 190 140
+  PushTransform [0.6667 0 0 0.6667 0 0]
+    path7 = M 15 285 C 90 150 180 345 285 210
     StrokePath path7 stroke2 paint1
   PopTransform
 PopTransform

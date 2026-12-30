@@ -12,7 +12,7 @@ PushTransform [0.6592 0 0 0.6497 0 0]
   path3 = M 4 4 L 316 4 L 316 51 L 4 51 Z M 4 51 L 266 51 L 266 108 L 4 108 Z M 311 51 L 316 51 L 316 108 L 311 108 Z M 4 108 L 316 108 L 316 156 L 4 156 Z
   PushClip path3 EvenOdd antialias
     path4 = M 59 120 L 62 117
-    stroke1 = width 0
+    stroke1 = width 1 cap Round join Round
     paint2 = Solid rgba(0 0 0 1)
     StrokePath path4 stroke1 paint2
     path5 = M 62 117 L 237 117
@@ -357,13 +357,14 @@ PushTransform [0.6592 0 0 0.6497 0 0]
   path68 = M 0 0 L 320 0 L 320 160 L 0 160 Z
   PushClip path68 EvenOdd antialias
     path69 = M 266 51 L 310 51 L 310 108 L 266 108 Z
-    StrokePath path69 stroke1 paint2
+    stroke2 = width 1
+    StrokePath path69 stroke2 paint2
   PopClip
   path70 = M 266 51 L 311 51 L 311 108 L 266 108 Z
   PushClip path70 EvenOdd antialias
     path71 = M 270 58 L 276 58 L 276 64 L 270 64 Z
     FillPath path71 paint4 EvenOdd
-    StrokePath path71 stroke1 paint2
+    StrokePath path71 stroke2 paint2
     PushTransform [1 0 0 1 280 65]
       PushTransform [1 0 0 1 0 0]
         run11 = GlyphRun {
@@ -384,7 +385,7 @@ PushTransform [0.6592 0 0 0.6497 0 0]
   PushClip path70 EvenOdd antialias
     path72 = M 270 77 L 276 77 L 276 83 L 270 83 Z
     FillPath path72 paint7 EvenOdd
-    StrokePath path72 stroke1 paint2
+    StrokePath path72 stroke2 paint2
     PushTransform [1 0 0 1 280 84]
       PushTransform [1 0 0 1 0 0]
         run12 = GlyphRun {
@@ -405,7 +406,7 @@ PushTransform [0.6592 0 0 0.6497 0 0]
   PushClip path70 EvenOdd antialias
     path73 = M 270 96 L 276 96 L 276 102 L 270 102 Z
     FillPath path73 paint10 EvenOdd
-    StrokePath path73 stroke1 paint2
+    StrokePath path73 stroke2 paint2
     PushTransform [1 0 0 1 280 103]
       PushTransform [1 0 0 1 0 0]
         run13 = GlyphRun {

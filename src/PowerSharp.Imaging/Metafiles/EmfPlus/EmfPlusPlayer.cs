@@ -283,7 +283,12 @@ internal sealed class EmfPlusPlayer
         }
 
         BeginDrawing();
-        _strokes.Stroke(path, pen, ToDevice, pen.Unit == 0 ? 0f : UnitScale(pen.Unit, _reader.DpiX), _state.RenderingOrigin);
+        const uint World = 0;
+        const uint Pixel = 2;
+
+        // GDI+ draws a pen that is measured in pixels with the pixels of what it draws on, at every size of the picture (measured).
+        float unit = pen.Unit switch { World => 0f, Pixel => _canvas.PixelLength, _ => UnitScale(pen.Unit, _reader.DpiX) };
+        _strokes.Stroke(path, pen, ToDevice, unit, pen.Unit == Pixel ? unit : 1f, _state.RenderingOrigin);
         return true;
     }
 

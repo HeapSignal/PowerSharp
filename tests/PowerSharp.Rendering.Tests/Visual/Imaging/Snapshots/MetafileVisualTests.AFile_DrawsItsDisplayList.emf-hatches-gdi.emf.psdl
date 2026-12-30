@@ -1,0 +1,97 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  path1 = M 8 6 L 64 6 L 64 46 L 8 46 Z
+  sub1 = {
+    path2 = M 0 0 L 8 0 L 8 8 L 0 8 Z
+    paint1 = Solid rgba(1 0.9412 0.8157 1)
+    FillPath path2 paint1 NonZero
+    path3 = M 0 3 L 8 3 L 8 4 L 0 4 Z
+    paint2 = Solid rgba(0.1882 0.1882 0.2197 1)
+    FillPath path3 paint2 NonZero
+  }
+  paint3 = Pattern sub1 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path1 paint3 EvenOdd
+  path4 = M 72 6 L 128 6 L 128 46 L 72 46 Z
+  sub2 = {
+    FillPath path2 paint1 NonZero
+    path5 = M 4 0 L 5 0 L 5 1 L 4 1 Z M 4 1 L 5 1 L 5 2 L 4 2 Z M 4 2 L 5 2 L 5 3 L 4 3 Z M 4 3 L 5 3 L 5 4 L 4 4 Z M 4 4 L 5 4 L 5 5 L 4 5 Z M 4 5 L 5 5 L 5 6 L 4 6 Z M 4 6 L 5 6 L 5 7 L 4 7 Z M 4 7 L 5 7 L 5 8 L 4 8 Z
+    paint4 = Solid rgba(0.2354 0.4707 0.7217 1)
+    FillPath path5 paint4 NonZero
+  }
+  paint5 = Pattern sub2 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path4 paint5 EvenOdd
+  path6 = M 136 6 L 192 6 L 192 46 L 136 46 Z
+  sub3 = {
+    FillPath path2 paint1 NonZero
+    path7 = M 0 0 L 1 0 L 1 1 L 0 1 Z M 1 1 L 2 1 L 2 2 L 1 2 Z M 2 2 L 3 2 L 3 3 L 2 3 Z M 3 3 L 4 3 L 4 4 L 3 4 Z M 4 4 L 5 4 L 5 5 L 4 5 Z M 5 5 L 6 5 L 6 6 L 5 6 Z M 6 6 L 7 6 L 7 7 L 6 7 Z M 7 7 L 8 7 L 8 8 L 7 8 Z
+    FillPath path7 paint2 NonZero
+  }
+  paint6 = Pattern sub3 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path6 paint6 EvenOdd
+  path8 = M 8 54 L 64 54 L 64 94 L 8 94 Z
+  sub4 = {
+    FillPath path2 paint1 NonZero
+    path9 = M 7 0 L 8 0 L 8 1 L 7 1 Z M 6 1 L 7 1 L 7 2 L 6 2 Z M 5 2 L 6 2 L 6 3 L 5 3 Z M 4 3 L 5 3 L 5 4 L 4 4 Z M 3 4 L 4 4 L 4 5 L 3 5 Z M 2 5 L 3 5 L 3 6 L 2 6 Z M 1 6 L 2 6 L 2 7 L 1 7 Z M 0 7 L 1 7 L 1 8 L 0 8 Z
+    FillPath path9 paint4 NonZero
+  }
+  paint7 = Pattern sub4 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path8 paint7 EvenOdd
+  path10 = M 72 54 L 128 54 L 128 94 L 72 94 Z
+  sub5 = {
+    FillPath path2 paint1 NonZero
+    path11 = M 4 0 L 5 0 L 5 1 L 4 1 Z M 4 1 L 5 1 L 5 2 L 4 2 Z M 4 2 L 5 2 L 5 3 L 4 3 Z M 0 3 L 8 3 L 8 4 L 0 4 Z M 4 4 L 5 4 L 5 5 L 4 5 Z M 4 5 L 5 5 L 5 6 L 4 6 Z M 4 6 L 5 6 L 5 7 L 4 7 Z M 4 7 L 5 7 L 5 8 L 4 8 Z
+    FillPath path11 paint2 NonZero
+  }
+  paint8 = Pattern sub5 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path10 paint8 EvenOdd
+  path12 = M 136 54 L 192 54 L 192 94 L 136 94 Z
+  sub6 = {
+    FillPath path2 paint1 NonZero
+    path13 = M 0 0 L 1 0 L 1 1 L 0 1 Z M 7 0 L 8 0 L 8 1 L 7 1 Z M 1 1 L 2 1 L 2 2 L 1 2 Z M 6 1 L 7 1 L 7 2 L 6 2 Z M 2 2 L 3 2 L 3 3 L 2 3 Z M 5 2 L 6 2 L 6 3 L 5 3 Z M 3 3 L 5 3 L 5 4 L 3 4 Z M 3 4 L 5 4 L 5 5 L 3 5 Z M 2 5 L 3 5 L 3 6 L 2 6 Z M 5 5 L 6 5 L 6 6 L 5 6 Z M 1 6 L 2 6 L 2 7 L 1 7 Z M 6 6 L 7 6 L 7 7 L 6 7 Z M 0 7 L 1 7 L 1 8 L 0 8 Z M 7 7 L 8 7 L 8 8 L 7 8 Z
+    FillPath path13 paint4 NonZero
+  }
+  paint9 = Pattern sub6 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path12 paint9 EvenOdd
+  path14 = M 0 100 L 200 100 L 200 200 L 0 200 Z
+  paint10 = Solid rgba(0.8157 0.8784 0.9412 1)
+  FillPath path14 paint10 EvenOdd
+  path15 = M 8 102 L 64 102 L 64 142 L 8 142 Z
+  sub7 = {
+    FillPath path3 paint2 NonZero
+  }
+  paint11 = Pattern sub7 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path15 paint11 EvenOdd
+  path16 = M 72 102 L 128 102 L 128 142 L 72 142 Z
+  sub8 = {
+    FillPath path5 paint4 NonZero
+  }
+  paint12 = Pattern sub8 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path16 paint12 EvenOdd
+  path17 = M 136 102 L 192 102 L 192 142 L 136 142 Z
+  sub9 = {
+    FillPath path7 paint2 NonZero
+  }
+  paint13 = Pattern sub9 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path17 paint13 EvenOdd
+  path18 = M 8 150 L 64 150 L 64 190 L 8 190 Z
+  sub10 = {
+    FillPath path9 paint4 NonZero
+  }
+  paint14 = Pattern sub10 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path18 paint14 EvenOdd
+  path19 = M 72 150 L 128 150 L 128 190 L 72 190 Z
+  sub11 = {
+    FillPath path11 paint2 NonZero
+  }
+  paint15 = Pattern sub11 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path19 paint15 EvenOdd
+  path20 = M 136 150 L 192 150 L 192 190 L 136 190 Z
+  sub12 = {
+    FillPath path13 paint4 NonZero
+  }
+  paint16 = Pattern sub12 tile (0 0 8 8) transform [0.6667 0 0 0.6667 0 0]
+  FillPath path20 paint16 EvenOdd
+PopTransform

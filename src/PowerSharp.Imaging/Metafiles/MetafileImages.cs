@@ -72,6 +72,27 @@ internal readonly ref struct DibSource
         return offset > dib.Length ? default : new DibSource(dib[..(int)offset], dib[(int)offset..], usage);
     }
 
+    /// <summary>Gets the black pixels of a bitmap of 8 by 8 pixels in black and white: rows from top to bottom, one byte each, with the left pixel in the highest bit.</summary>
+    internal bool TryGetMask(out ulong mask)
+    {
+        const int Side = 8;
+        const int Stride = 4;
+        mask = 0;
+        if (!IsMonochrome || Bits.Length < Side * Stride || BinaryPrimitives.ReadInt32LittleEndian(Info[4..]) != Side || BinaryPrimitives.ReadInt32LittleEndian(Info[16..]) != 0)
+        {
+            return false;
+        }
+
+        int height = BinaryPrimitives.ReadInt32LittleEndian(Info[8..]);
+        for (int y = 0; y < Side; y++)
+        {
+            // The last row comes first unless the height is negative.
+            mask = (mask << Side) | (byte)~Bits[(height < 0 ? y : Side - 1 - y) * Stride];
+        }
+
+        return Math.Abs((long)height) == Side;
+    }
+
     /// <summary>
     /// Gets a value that tells whether the bitmap has one bit per pixel, black for 0 and white for 1. GDI makes a monochrome bitmap of such a
     /// source in some records, which has the text and the background color; any other color table is used as it is (measured).

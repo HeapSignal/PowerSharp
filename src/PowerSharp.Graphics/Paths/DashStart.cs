@@ -2,9 +2,8 @@
 
 using System;
 using System.Numerics;
-using PowerSharp.Graphics.Paths;
 
-namespace PowerSharp.Rendering.Scene;
+namespace PowerSharp.Graphics.Paths;
 
 /// <summary>Where the dashes of a closed outline start (FR-SCN-100).</summary>
 /// <remarks>

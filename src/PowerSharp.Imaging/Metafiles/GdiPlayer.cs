@@ -6,6 +6,7 @@ using System.Numerics;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Imaging.Metafiles.Wmf;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Metafiles;
@@ -25,6 +26,8 @@ internal sealed class GdiPlayer
     private ClipRegion? _clipSource;
     private ClipRegion? _metaSource;
     private ClipRegion _effectiveClip = ClipRegion.Unbounded;
+    private ClipRegion? _mask;
+    private ulong? _maskCells;
 
     internal GdiPlayer(MetafileCanvas canvas, DeviceResolution resolution, ObjectTable objects)
     {
@@ -51,6 +54,12 @@ internal sealed class GdiPlayer
 
     /// <summary>Gets the transparency idioms of the file, or <see langword="null"/>.</summary>
     internal RopIdiomDetector? Idioms { get; init; }
+
+    /// <summary>Gets the drawings through a mask in the file, or <see langword="null"/> when it has none.</summary>
+    internal XorMaskDetector? Masks { get; init; }
+
+    /// <summary>Gets or sets the offset of the record that is played.</summary>
+    internal long RecordOffset { get; set; }
 
     /// <summary>Gets or sets a value that tells whether records only change the state, because others draw the image.</summary>
     internal bool IsMuted { get; set; }
@@ -638,6 +647,46 @@ internal sealed class GdiPlayer
         return pen.CreateStroke(scale, isUniform ? scale : 1f, Dc.MiterLimit, Canvas.PixelLength, DrawsLikeGdi, out isGeometric);
     }
 
+    /// <summary>Plays a record of a drawing through a mask.</summary>
+    /// <param name="device">The shape in device space.</param>
+    /// <param name="rule">The fill rule.</param>
+    /// <returns><see langword="false"/> when the record belongs to none.</returns>
+    internal bool PaintMasked(Path device, FillRule rule)
+    {
+        if (Masks is null || !Masks.TryGetRole(RecordOffset, out XorMaskRole role))
+        {
+            return false;
+        }
+
+        if (role == XorMaskRole.Mask)
+        {
+            _mask = CombineOrKeep(ClipRegion.FromPath(device, rule), EffectiveClip, RegionOperation.And);
+            _maskCells = Dc.Brush.TryGetMask(out ulong cells) ? cells : null;
+        }
+        else if (role != XorMaskRole.First && _mask is { } mask)
+        {
+            // Cells of one bit let the color through where they are black.
+            Paint? paint = _maskCells is { } black
+                ? HatchTiles.CreatePaint(Canvas, black, MetafileCanvas.ToColor(Dc.Brush.RepresentativeColor(Dc)), null, Dc.BrushOrigin)
+                : Dc.Brush.CreatePaint(Canvas, Dc);
+            if (paint is not null)
+            {
+                // The shapes of a gradient are bands side by side. With soft edges what is below would show between them, so each pixel belongs to one band; the mask has soft edges.
+                RectangleF box = device.Bounds;
+                float edge = Canvas.PixelLength;
+                Canvas.SetClip(mask);
+                using (Canvas.Builder.Clip(Canvas.Builder.AddPath(device), rule, antialias: false))
+                {
+                    Canvas.Fill(ClipRegion.BuildPath([new RectangleF(box.X - edge, box.Y - edge, box.Width + (2 * edge), box.Height + (2 * edge))]), FillRule.NonZero, paint);
+                }
+            }
+
+            _mask = role == XorMaskRole.Last ? null : mask;
+        }
+
+        return true;
+    }
+
     // Paints figures in device space with the current brush and pen under the binary raster operation.
     private void Paint(Path device, bool fill, bool stroke, FillRule rule, bool hasMiters = false)
     {
@@ -646,7 +695,7 @@ internal sealed class GdiPlayer
         const int Nop = 11;
         const int White = 16;
         int rop = Dc.Rop2;
-        if (IsMuted || device.IsEmpty || rop == Nop)
+        if (IsMuted || device.IsEmpty || rop == Nop || PaintMasked(device, rule))
         {
             return;
         }

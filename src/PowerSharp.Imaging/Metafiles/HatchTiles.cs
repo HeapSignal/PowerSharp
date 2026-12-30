@@ -40,8 +40,8 @@ internal static class HatchTiles
         0xFF888888_FF888888, 0x99666699_99666699, 0xF0F0F0F0_0F0F0F0F, 0x82442810_28448201, 0x10387CFE_7C381000,
     ];
 
-    // The cells beside the lines of the three diagonal hatches, and how much of the color the lines and these cells have. PowerPoint draws them
-    // as it does the pattern fills of the same names (spec 10 section 6.8).
+    // The cells beside the lines of the three diagonal hatches, and how much of the color the lines and these cells have. GDI+ draws them so in all 53 styles of EMF+ only for
+    // these three (measured), and PowerPoint draws the pattern fills of the same names so (spec 10 section 6.8).
     private const float SmoothLine = 234 / 255f;
     private const float SmoothEdge = 64 / 255f;
 
@@ -58,6 +58,12 @@ internal static class HatchTiles
     internal static ulong GdiEdge(uint hatch)
     {
         return hatch switch { 2 => 0x41A05028_140A0582, 3 => 0x82050A14_2850A041, 5 => 0x42A55A24_245AA542, _ => 0 };
+    }
+
+    /// <summary>Gets the mask of the cells beside the lines of a hatch style of EMF+. Its first six styles are those of GDI.</summary>
+    internal static ulong EmfPlusEdge(uint style)
+    {
+        return GdiEdge(style);
     }
 
     /// <summary>Gets the mask of a hatch style of EMF+, or <see langword="null"/> for an unknown one.</summary>

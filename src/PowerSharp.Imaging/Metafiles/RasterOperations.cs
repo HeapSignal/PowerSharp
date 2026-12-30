@@ -155,6 +155,11 @@ internal static class RasterOperations
         }
 
         Path path = MetafilePaths.Transform(GdiArcs.Rectangle(new GdiBox(0, 0, 1, 1)), toDevice);
+        if (operation == PatternInvert && player.PaintMasked(path, FillRule.NonZero))
+        {
+            return;
+        }
+
         bool inverts = operation is DestinationInvert or PatternInvert;
         if (inverts)
         {

@@ -105,4 +105,18 @@ public sealed class MappingModeTests
     {
         AssertBox(new EmfBuilder().Record(35, float.NaN, 0f, 0f, 1f, 0f, 0f), [20, 20, 60, 50], 20, 20, 60, 50);
     }
+
+    /// <summary>GDI and GDI+ take the resolution from the whole millimeters of the header, whatever its micrometers say.</summary>
+    [TestMethod]
+    [DataRow(17, 1)]
+    [DataRow(17, 8)]
+    public void Micrometers_DoNotChangeThePicture(int record, int mode)
+    {
+        byte[] first = new EmfBuilder().Record(record, mode).NoPen().Rectangle(20, 20, 60, 50).ToArray();
+        byte[] second = new EmfBuilder { Micrometers = 508_000 }.Record(record, mode).NoPen().Rectangle(20, 20, 60, 50).ToArray();
+        using var one = new MetafileSampler(first);
+        using var two = new MetafileSampler(second);
+        Assert.AreEqual(one.Image.Size, two.Image.Size);
+        Assert.AreEqual(Graphics.Debug.DisplayListTextWriter.ToText(one.Image.Content), Graphics.Debug.DisplayListTextWriter.ToText(two.Image.Content));
+    }
 }

@@ -289,4 +289,15 @@ public sealed class PenBrushTests
         Assert.AreEqual("0000FF", image.At(1.5f, 5));
         Assert.AreEqual("FF0000", image.At(5.5f, 5));
     }
+
+    /// <summary>A line of one pixel of the reference device gets wider with the picture, as GDI and GDI+ draw it.</summary>
+    [TestMethod]
+    public void WidthOfOnePixel_IsAWidth()
+    {
+        byte[] data = new EmfBuilder().Pen(1, 0, 1, Red).Record(27, 0, 50).Record(54, 100, 50).ToArray();
+        using var same = new MetafileSampler(data);
+        using var finer = new MetafileSampler(data, pixelSize: new SizeF(EmfBuilder.PointsPerPixel / 4, EmfBuilder.PointsPerPixel / 4));
+        Assert.AreEqual(1f, StrokeOf(same).Width, 0.01f);
+        Assert.AreEqual(1f, StrokeOf(finer).Width, 0.01f);
+    }
 }

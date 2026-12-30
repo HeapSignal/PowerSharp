@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Colors.Spaces;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Metafiles.EmfPlus;
@@ -96,7 +97,7 @@ internal sealed class EmfPlusPaints
                 return new SolidPaint(ToColor(brush.Color));
             case EmfPlusBrushKind.Hatch:
                 return HatchTiles.EmfPlus(brush.Hatch) is { } mask
-                    ? HatchTiles.CreatePaint(_canvas, mask, ToColor(brush.Color), ToColor(brush.Second), origin)
+                    ? HatchTiles.CreatePaint(_canvas, mask, ToColor(brush.Color), ToColor(brush.Second), origin, HatchTiles.EmfPlusEdge(brush.Hatch))
                     : new SolidPaint(ToColor(brush.Color));
             case EmfPlusBrushKind.Texture:
                 return CreateTexture(brush, transform);
@@ -135,7 +136,7 @@ internal sealed class EmfPlusPaints
         {
             // Positions that go back stay where the one before was.
             last = Math.Clamp(brush.Positions[i], last, 1f);
-            ColorF color = brush.Colors.Length > 0 ? ToColor(brush.Colors[i]) : Mix(start, end, Math.Clamp(brush.Factors[i], 0f, 1f));
+            ColorF color = brush.Colors.Length > 0 ? ToColor(brush.Colors[i]) : Mix(start, end, Math.Clamp(brush.Factors[i], 0f, 1f), brush.IsGammaCorrected);
             stops.Add(new GradientStop(last, color));
         }
 
@@ -157,9 +158,21 @@ internal sealed class EmfPlusPaints
         return GradientStops.Create(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(stops));
     }
 
-    private static ColorF Mix(ColorF a, ColorF b, float t)
+    // A factor is a share of light when the brush is gamma corrected, as the space between the stops is (measured with GDI+).
+    private static ColorF Mix(ColorF a, ColorF b, float t, bool linear)
     {
+        if (linear)
+        {
+            return new ColorF(MixLight(a.R, b.R, t), MixLight(a.G, b.G, t), MixLight(a.B, b.B, t), a.A + ((b.A - a.A) * t));
+        }
+
         return new ColorF(a.R + ((b.R - a.R) * t), a.G + ((b.G - a.G) * t), a.B + ((b.B - a.B) * t), a.A + ((b.A - a.A) * t));
+    }
+
+    private static float MixLight(float a, float b, float t)
+    {
+        double from = SrgbTransfer.Decode(a);
+        return (float)SrgbTransfer.Encode(from + ((SrgbTransfer.Decode(b) - from) * t));
     }
 
     private Paint CreatePathGradient(EmfPlusBrush brush, in Matrix3x2 transform)
