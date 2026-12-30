@@ -201,6 +201,32 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
 
 # Writes a value into a cell of Excel. Windows PowerShell keeps the type of the first value that a line assigns to a COM property, and then refuses a number where a text was ("Unable to cast object of type
 # System.Int32 to type System.String"), so the property is set by its name.
+# Gives a SmartArt graphic the nodes of an outline: '1 Root', '2 Child', '3 Grandchild', '2 Other child', each with its level. Hierarchies add a node below (5) or after (2) another one. Layouts of lists
+# refuse 5; there each node is added at the end and demoted, which hierarchies refuse. The object of a node is of no use after it was demoted, so it is asked for again.
+function Set-SmartArtOutline($SmartArt, [string[]] $Outline) {
+    for ($i = $SmartArt.AllNodes.Count; $i -gt 1; $i--) { $SmartArt.AllNodes.Item($i).Delete() }
+    if ($SmartArt.AllNodes.Count -eq 0) { $null = $SmartArt.AllNodes.Add() }
+    $last = @{ 1 = $SmartArt.AllNodes.Item(1) }
+    $last[1].TextFrame2.TextRange.Text = $Outline[0].Substring(2)
+    $isList = $false
+    foreach ($line in $Outline | Select-Object -Skip 1) {
+        $level = [int] $line.Substring(0, 1)
+        $node = $null
+        if (-not $isList) {
+            if ($level -eq 1) { $node = $last[1].AddNode(2) }
+            else { try { $node = $last[$level - 1].AddNode(5) } catch { $isList = $true } }
+        }
+        if ($isList) {
+            $node = $SmartArt.AllNodes.Add()
+            $node.TextFrame2.TextRange.Text = $line.Substring(2)
+            for ($i = $SmartArt.AllNodes.Item($SmartArt.AllNodes.Count).Level; $i -lt $level; $i++) { $SmartArt.AllNodes.Item($SmartArt.AllNodes.Count).Demote() }
+        }
+        else { $node.TextFrame2.TextRange.Text = $line.Substring(2) }
+        $last[$level] = $node
+    }
+    $is = @(foreach ($node in $SmartArt.AllNodes) { "$($node.Level) $($node.TextFrame2.TextRange.Text)" }) -join ', '
+    if ($is -ne ($Outline -join ', ')) { throw "The nodes are $is" }
+}
 function Set-ComValue($Object, [string] $Name, $Value) { $null = [__ComObject].InvokeMember($Name, [Reflection.BindingFlags]::SetProperty, $null, $Object, @(, $Value)) }
 function Set-CellValue($Cell, $Value) { Set-ComValue $Cell 'Value2' $Value }
 
@@ -209,6 +235,7 @@ function Set-CellValue($Cell, $Value) { Set-ComValue $Cell 'Value2' $Value }
 function Close-ChartBook($Chart) {
     $book = $Chart.ChartData.Workbook
     $excel = $book.Application
+    try { $book.RemovePersonalInformation = $true } catch { }   # the workbook names the account as its author otherwise
     $book.Close()
     $book = $null
     Start-Sleep -Seconds 1

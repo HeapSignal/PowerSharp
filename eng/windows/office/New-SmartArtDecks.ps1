@@ -23,18 +23,22 @@ function Save-Deck($deck, [string] $name, $list) {
     "$name $(@($list).Count) slides"
 }
 
-# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window, and changes the nodes of a graphic only in a presentation with one.
 $window = $app.Presentations.Add(-1)
 if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
+# Read once: a list has empty entries for a moment after a presentation was closed.
+$layouts = @(foreach ($one in $app.SmartArtLayouts) { $one })
+$colors = @(foreach ($one in $app.SmartArtColors) { $one })
+$styles = @(foreach ($one in $app.SmartArtQuickStyles) { $one })
 foreach ($layout in 'default', 'orgChart1') {
     foreach ($kind in 'colors', 'quickstyles') {
-        $collection = if ($kind -eq 'colors') { $app.SmartArtColors } else { $app.SmartArtQuickStyles }
-        $deck = $app.Presentations.Add(0)
+        $collection = if ($kind -eq 'colors') { $colors } else { $styles }
+        $deck = $app.Presentations.Add(-1)
         $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
         $list = @()
         foreach ($style in $collection) {
             $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
-            $smart = $slide.Shapes.AddSmartArt((Find-One $app.SmartArtLayouts "/layout/$layout"), 80, 60, 800, 420).SmartArt
+            $smart = $slide.Shapes.AddSmartArt((Find-One $layouts "/layout/$layout"), 80, 60, 800, 420).SmartArt
             Set-Texts $smart 5
             if ($kind -eq 'colors') { $smart.Color = $style } else { $smart.QuickStyle = $style }
             $list += [ordered]@{ slide = $slide.SlideIndex; layout = $smart.Layout.Id; style = $style.Id }
@@ -43,10 +47,10 @@ foreach ($layout in 'default', 'orgChart1') {
     }
 }
 
-foreach ($layout in 'pictureOrgChart', 'radial2', 'radial5', 'RadialCluster', 'hierarchy4', 'hierarchy5', 'hierarchy6') {
-    $definition = Find-One $app.SmartArtLayouts "/layout/$layout"
+foreach ($layout in 'pictureOrgChart+Icon', 'radial2', 'radial5', 'RadialCluster', 'hierarchy4', 'hierarchy5', 'hierarchy6') {
+    $definition = Find-One $layouts "/layout/$layout"
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(0)
+    $deck = $app.Presentations.Add(-1)
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
     $list = @()
     # A flat list of n nodes, then a root with n children of which the first has two of its own.
@@ -56,19 +60,15 @@ foreach ($layout in 'pictureOrgChart', 'radial2', 'radial5', 'RadialCluster', 'h
             $smart = $slide.Shapes.AddSmartArt($definition, 80, 60, 800, 420).SmartArt
             $error1 = ''
             try {
-                Set-Texts $smart 1
-                $root = $smart.AllNodes.Item(1)
-                if ($shape -eq 'flat') { for ($i = 2; $i -le $n; $i++) { ($root.AddNode(3)).TextFrame2.TextRange.Text = "Node $i" } }   # 3: after, on the same level
-                else {
-                    for ($i = 1; $i -le $n; $i++) { ($root.AddNode(5)).TextFrame2.TextRange.Text = "Child $i" }   # 5: below
-                    foreach ($i in 1, 2) { ($root.Nodes.Item(1).AddNode(5)).TextFrame2.TextRange.Text = "Grandchild $i" }
-                }
+                $outline = if ($shape -eq 'flat') { 1..$n | ForEach-Object { "1 Node $_" } }
+                else { '1 Node 1'; '2 Child 1'; '3 Grandchild 1'; '3 Grandchild 2'; for ($i = 2; $i -le $n; $i++) { "2 Child $i" } }
+                Set-SmartArtOutline $smart @($outline)
             }
             catch { $error1 = $_.Exception.Message }
             $list += [ordered]@{ slide = $slide.SlideIndex; layout = $definition.Id; case = "$shape-$n"; nodes = $smart.AllNodes.Count; error = $error1 }
         }
     }
-    Save-Deck $deck "smartart-layout-$layout" $list
+    Save-Deck $deck "smartart-layout-$($layout.Replace('+Icon', ''))" $list
 }
 $window.Saved = -1
 $window.Close()

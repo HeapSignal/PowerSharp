@@ -19,16 +19,13 @@ $bitmap.Dispose()
 $children = @{ 1 = @(0); 3 = @(0, 0, 0); 7 = @(2, 1, 1); 12 = @(2, 2, 2, 2) }
 
 function Set-Nodes($smart, [int] $count) {
-    for ($i = $smart.AllNodes.Count; $i -gt 1; $i--) { $smart.AllNodes.Item($i).Delete() }
-    if ($smart.AllNodes.Count -eq 0) { $null = $smart.AllNodes.Add() }
-    $node = $smart.AllNodes.Item(1)
     $number = 0
-    foreach ($below in $children[$count]) {
+    $outline = @(foreach ($below in $children[$count]) {
         $number++
-        if ($number -gt 1) { $node = $node.AddNode(3) }   # 3: after, on the same level
-        $node.TextFrame2.TextRange.Text = "Node $number"
-        for ($i = 1; $i -le $below; $i++) { $node.AddNode(5).TextFrame2.TextRange.Text = "Child $number.$i" }   # 5: below
-    }
+        "1 Node $number"
+        for ($i = 1; $i -le $below; $i++) { "2 Child $number.$i" }
+    })
+    Set-SmartArtOutline $smart $outline
 }
 
 function Set-Pictures($smart) {
@@ -43,7 +40,7 @@ function Set-Pictures($smart) {
     $set
 }
 
-# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window, and changes the nodes of a graphic only in a presentation with one.
 $window = $app.Presentations.Add(-1)
 if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
 $layouts = @(foreach ($layout in $app.SmartArtLayouts) { $layout })
@@ -51,7 +48,7 @@ $made = 0
 for ($first = 0; $first -lt $layouts.Count; $first += 8) {
     $name = 'smartart-corpus-{0:00}' -f ($first / 8 + 1)
     if (Test-Path -LiteralPath (Join-Path $out "$name.json")) { "$name is there"; continue }
-    $deck = $app.Presentations.Add(0)
+    $deck = $app.Presentations.Add(-1)
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
     $list = @()
     foreach ($layout in $layouts[$first..([Math]::Min($first + 7, $layouts.Count - 1))]) {

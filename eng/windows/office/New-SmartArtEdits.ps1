@@ -8,11 +8,11 @@ function Read-Nodes($smart) {
     @(foreach ($node in $smart.AllNodes) { [ordered]@{ level = $node.Level; text = $node.TextFrame2.TextRange.Text; hidden = ($node.Hidden -ne 0); type = $node.Type; shapes = @(foreach ($shape in $node.Shapes) { $shape.Name }) } })
 }
 $edits = [ordered]@{
-    'add-after'      = { param($s) $s.AllNodes.Item(2).AddNode(3).TextFrame2.TextRange.Text = 'New' }
-    'add-before'     = { param($s) $s.AllNodes.Item(2).AddNode(2).TextFrame2.TextRange.Text = 'New' }
+    'add-after'      = { param($s) $s.AllNodes.Item(2).AddNode(2).TextFrame2.TextRange.Text = 'New' }
+    'add-before'     = { param($s) $s.AllNodes.Item(2).AddNode(3).TextFrame2.TextRange.Text = 'New' }
     'add-above'      = { param($s) $s.AllNodes.Item(2).AddNode(4).TextFrame2.TextRange.Text = 'New' }
     'add-below'      = { param($s) $s.AllNodes.Item(2).AddNode(5).TextFrame2.TextRange.Text = 'New' }
-    'add-assistant'  = { param($s) $s.AllNodes.Item(1).AddNode(5, 2).TextFrame2.TextRange.Text = 'New' }
+    'add-assistant'  = { param($s) $s.AllNodes.Item(1).AddNode(1, 2).TextFrame2.TextRange.Text = 'New' }
     'delete'         = { param($s) $s.AllNodes.Item(2).Delete() }
     'delete-parent'  = { param($s) $s.AllNodes.Item(1).Delete() }
     'promote'        = { param($s) $s.AllNodes.Item(3).Promote() }
@@ -22,7 +22,7 @@ $edits = [ordered]@{
     'move-down'      = { param($s) $s.AllNodes.Item(2).ReorderDown() }
     'text'           = { param($s) $s.AllNodes.Item(2).TextFrame2.TextRange.Text = 'Other text' }
 }
-# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window, and changes the nodes of a graphic only in a presentation with one.
 $window = $app.Presentations.Add(-1)
 if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
 $all = @()
@@ -30,16 +30,11 @@ foreach ($layout in 'default', 'orgChart1', 'hierarchy2', 'process1', 'cycle2') 
     $definition = $null
     foreach ($one in $app.SmartArtLayouts) { if ($one.Id.EndsWith("/layout/$layout", [StringComparison]::OrdinalIgnoreCase)) { $definition = $one } }
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(0)
+    $deck = $app.Presentations.Add(-1)
     foreach ($name in $edits.Keys) {
         $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
         $smart = $slide.Shapes.AddSmartArt($definition, 80, 60, 560, 400).SmartArt
-        for ($i = $smart.AllNodes.Count; $i -gt 1; $i--) { $smart.AllNodes.Item($i).Delete() }
-        # Root, its children A and B, A1 below A, then a second root.
-        $root = $smart.AllNodes.Item(1); $root.TextFrame2.TextRange.Text = 'Root'
-        $a = $root.AddNode(5); $a.TextFrame2.TextRange.Text = 'A'
-        $b = $root.AddNode(5); $b.TextFrame2.TextRange.Text = 'B'
-        try { $a.AddNode(5).TextFrame2.TextRange.Text = 'A1'; $root.AddNode(3).TextFrame2.TextRange.Text = 'Second' } catch { }
+        Set-SmartArtOutline $smart '1 Root', '2 A', '3 A1', '2 B', '1 Second'
         $before = Read-Nodes $smart
         $copy = $slide.Duplicate().Item(1)
         $edited = @($copy.Shapes | Where-Object { $_.HasSmartArt })[0].SmartArt
