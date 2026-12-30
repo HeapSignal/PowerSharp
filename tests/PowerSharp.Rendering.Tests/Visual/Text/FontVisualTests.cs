@@ -138,10 +138,16 @@ public sealed class FontVisualTests
 
     private static void Color(Slide slide)
     {
-        (string Family, string Text)[] fonts = [("Bungee Color", "COLOR 123"), ("noto_handwriting-sbix", "\u270D\u270D"), ("noto_handwriting-picosvgz", "\u270D\u270D")];
+        // Windows knows a font by the family name of name ID 1, which is another one than the typographic name "Bungee Color".
+        (string Label, string Family, string Text)[] fonts =
+        [
+            ("Bungee Color", "Bungee Color Regular", "COLOR 123"),
+            ("noto_handwriting-sbix", "noto_handwriting-sbix", "\u270D\u270D"),
+            ("noto_handwriting-picosvgz", "noto_handwriting-picosvgz", "\u270D\u270D"),
+        ];
         for (int i = 0; i < fonts.Length; i++)
         {
-            AddLabel(slide, 20, 14 + (i * 160), 440, fonts[i].Family);
+            AddLabel(slide, 20, 14 + (i * 160), 440, fonts[i].Label);
             SetFont(AddText(slide, "color", 20, 30 + (i * 160), 440, 130, fonts[i].Text, 54), fonts[i].Family, "en-US");
         }
     }
