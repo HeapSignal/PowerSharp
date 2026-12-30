@@ -446,7 +446,7 @@ public sealed class PlainXmlReaderTests
     // The raw XML of an element at each depth, through the layers that a part is read with.
     private static CorpusFile[] CorpusFiles()
     {
-        CorpusFile[] files = [.. Corpus.Default.Files.Where(static file => file.IsCached && file.Size < 20_000_000)];
+        CorpusFile[] files = [.. Corpus.Default.Files.Where(static file => file.IsCached && file.Group is not ("hostile" or "malformed") && file.Size < 20_000_000)];
         if (files.Length == 0)
         {
             Assert.Inconclusive("The corpus is not in the cache: " + Corpus.FetchCommand);

@@ -236,6 +236,7 @@ public sealed class FontIndexCacheTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
+    [Timeout(TestTimeouts.Slow)]
     public void AnyChangedByte_GivesTheFontsOrANewScan(bool repairsHash)
     {
         string path = Write("a.ttf", "Alpha");
@@ -280,8 +281,9 @@ public sealed class FontIndexCacheTests
         CollectionAssert.AreEqual(content, File.ReadAllBytes(IndexFile), "The same fonts give the same index.");
     }
 
-    /// <summary>Counts and lengths of two billion are refused before memory is taken for them.</summary>
+    /// <summary>Counts and lengths of two billion are refused before memory is taken for them. The thousands of files take 10 seconds on Windows, where each is looked at for viruses.</summary>
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void ForgedNumbers_TakeNoMemory()
     {
         string path = Write("a.ttf", "Alpha");

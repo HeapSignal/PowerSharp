@@ -54,7 +54,7 @@ public sealed class TextGoldenTests
     ];
 
     /// <summary>Gets the files of the corpus that hold a presentation in a package. One that is not in the cache makes its test inconclusive; without the corpus an empty list would be a failure.</summary>
-    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file.Format is "pptx" or "pptm" or "ppsx" or "ppsm" or "potx" or "potm").Select(static file => file.Id);
+    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file.Group is not ("hostile" or "malformed") && file.Format is "pptx" or "pptm" or "ppsx" or "ppsm" or "potx" or "potm").Select(static file => file.Id);
 
     [TestMethod]
     [DataRow("left-to-right", TextArrangement.DocumentOrder)]

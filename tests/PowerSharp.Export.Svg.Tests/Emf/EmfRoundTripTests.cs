@@ -28,21 +28,12 @@ public sealed class EmfRoundTripTests
     // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here.
     private static readonly Dictionary<string, string> s_finer = new(StringComparer.Ordinal)
     {
-        ["team-authored/chartex-regionmap-1"] =
-            "One line of 9-point text on white and nothing else. The raster backend places glyphs on quarter pixels, the text of the file is drawn as exact outlines, 0.12 pixels lower: "
-            + "0.9758 by EMF+ and 0.9755 by GDI at 96 pixels per inch, 0.9967 and 0.9951 at 192.",
         ["team-authored/activex-forms-properties-1"] =
             "Dither pattern finer than a pixel at 96 dpi: the scroll bar track of a control preview, which the replay averages to flat gray: "
             + "0.9777 by EMF+ and 0.9779 by GDI at 96 pixels per inch, 0.9963 and 0.9956 at 192.",
         ["team-authored/ppt-shape-formats-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-custom-geometry-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-word-art-converted-3"] = PresetPatterns,
-    };
-
-    // Slides of s_finer whose numbers hold for the glyphs of one typeface: with another one in its place the slide may reach the limits at 96 pixels per inch.
-    private static readonly Dictionary<string, string> s_typefaces = new(StringComparer.Ordinal)
-    {
-        ["team-authored/chartex-regionmap-1"] = "Calibri",
     };
 
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.
@@ -61,7 +52,6 @@ public sealed class EmfRoundTripTests
         }
 
         using var fonts = FontProvider.Create();
-        var installed = fonts.GetFamilies().Select(static family => family.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var results = new ConcurrentBag<(string Slide, double Plus, double Gdi, int Bytes, int Islands)>();
         var listed = new ConcurrentBag<string>();
         var unreadable = new ConcurrentBag<string>();
@@ -101,7 +91,7 @@ public sealed class EmfRoundTripTests
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} is below {MinListed} at 96 DPI"));
                         }
-                        else if (plus >= MinPlus && gdi >= MinGdi && (!s_typefaces.TryGetValue(name, out string? typeface) || installed.Contains(typeface)))
+                        else if (plus >= MinPlus && gdi >= MinGdi)
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} reaches the limits at 96 DPI: remove it from s_finer"));
                         }

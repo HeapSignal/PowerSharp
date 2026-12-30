@@ -80,6 +80,12 @@ internal static class PdfTool
         string file = OperatingSystem.IsWindows() ? name + ".exe" : name;
         return (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
             .Select(directory => Path.Combine(directory.Trim(), file))
-            .FirstOrDefault(File.Exists);
+            .FirstOrDefault(IsProgram);
+
+        // Windows has empty files with the names of programs of its store that are not installed, such as python3.exe.
+        static bool IsProgram(string path)
+        {
+            return File.Exists(path) && (!OperatingSystem.IsWindows() || new FileInfo(path).Length > 0);
+        }
     }
 }
