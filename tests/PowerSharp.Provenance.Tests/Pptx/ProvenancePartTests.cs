@@ -57,6 +57,8 @@ public sealed class ProvenancePartTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void EveryChangedByteOutsideTheStore_IsFound()
     {
         byte[] signed = Embed(Deck("Hash"));

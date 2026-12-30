@@ -59,6 +59,8 @@ public sealed class EvalRunnerTests
     [DataRow("hosted")]
     [DataRow("local-small")]
     [Requirement("FR-AIS-151")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public async Task TheRecordingsOfAProfile_ReachItsThresholds(string name)
     {
         var profile = EvalProfile.Load(RepositoryFiles.Path("eval/profiles/" + name + ".json"));

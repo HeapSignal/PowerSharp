@@ -95,11 +95,10 @@ public sealed class AccessibleOutputTests
     private static CliRun Run(CliRunner cli, string command, string name, params string[] options)
     {
         Assert.IsTrue(s_runs.TryGetValue(command, out (string[] Arguments, string Property) run), "The command has no run in this test: " + command);
-        string deck = cli.Deck();
         var files = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["{deck}"] = deck,
-            ["{other}"] = cli.Deck("other.pptx", slides: 3),
+            ["{deck}"] = DeckOf(cli, "deck.pptx", 2),
+            ["{other}"] = DeckOf(cli, "other.pptx", 3),
             ["{damaged}"] = Repairs.Damage(cli.Deck("damaged.pptx")),
             ["{ops}"] = cli.Write("ops.json", """{"ops":[{"op":"replaceText","find":"Slide","replace":"Page"}]}"""),
         };
@@ -110,6 +109,12 @@ public sealed class AccessibleOutputTests
         Assert.IsLessThanOrEqualTo(ExitCodes.Findings, result.ExitCode, result.Error);
         Assert.IsNotEmpty(result.Output);
         return result;
+    }
+
+    // The same file for every run: a deck holds the time it was made, so the size of another one can differ by a byte.
+    private static string DeckOf(CliRunner cli, string name, int slides)
+    {
+        return File.Exists(cli[name]) ? cli[name] : cli.Deck(name, slides);
     }
 
     private static void AssertPlain(CliRun run)
