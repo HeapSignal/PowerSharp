@@ -13,7 +13,7 @@ So far no person has used the site with a screen reader. Until that is done, the
 1. Build the site. The build itself reads every page and ends with exit code 1 when a page breaks a rule of the first list below.
 
    ```bash
-   dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site 0.1
+   bash eng/ci/docs-site.sh artifacts/docs-site 0.1
    ```
 
 2. Run the tests, which measure the contrast of the palette in the light and the dark theme:

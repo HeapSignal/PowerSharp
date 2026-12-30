@@ -6,7 +6,7 @@ PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, e
 
 | What | Size |
 |---|---|
-| Spec | 42 chapters (00–41), 8,857 requirement rows, 10 ADRs |
+| Spec | 42 chapters (00–41), 8,857 requirement rows, 13 ADRs |
 | Backlog | 42 epics, 915 stories, 4,779 tasks (about 7,000 task-days by estimate) |
 | Decisions | 186 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
@@ -14,7 +14,7 @@ When the docs were handed over, every requirement row, every backlog field and d
 
 ## Rules that are never negotiable
 
-3. **Dependencies:** the .NET 10 shared framework plus the allow-list in [spec 02 §2](docs/spec/02-platform-build-packaging.md#2-dependency-policy). Nothing else without an approved ADR. npm packages exist only under `apps/web`, under the policy of spec 02 §2.4.
+3. **Dependencies:** the .NET 10 shared framework plus the allow-list in [spec 02 §2](docs/spec/02-platform-build-packaging.md#2-dependency-policy). Nothing else without an approved ADR. npm packages exist only under `apps/web` and `apps/docs`, under the policy of spec 02 §2.4.
 4. **AI-first:** a feature is done only when its operations, `DeckView` fields and lint rules exist ([spec 38](docs/spec/38-ai-agent-interface.md), AP9 in [spec 01](docs/spec/01-architecture.md)).
 5. **Latest standards:** the newest edition is normative ([ADR-0008](docs/spec/adr/0008-latest-standards-policy.md)).
 6. **NativeAOT and trimming safe, deterministic output, culture-invariant, no network or process launching in library code** ([spec 00 §6](docs/spec/00-overview.md#6-constraints)).

@@ -45,6 +45,9 @@ apps/web/dist/
 apps/web/dist-viewer/
 apps/web/playwright-report/
 apps/web/test-results/
+# Documentation site (apps/docs)
+apps/docs/dist/
+apps/docs/.angular/
 
 # Display-list snapshot failures (DisplayListSnapshot, FR-DLS-093) leave the received text beside the snapshot
 *.received.dl.txt

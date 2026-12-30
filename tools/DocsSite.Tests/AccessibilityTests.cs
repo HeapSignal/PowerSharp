@@ -66,23 +66,33 @@ public sealed partial class AccessibilityTests
         }
     }
 
-    /// <summary>Everything around a page: the header, whose words a narrow screen hides, the dialog of the search and the end.</summary>
+    /// <summary>A narrow screen hides the words in the header, so its controls need names of their own. The written pages are checked when the site is built.</summary>
     [TestMethod]
-    public void WhatSurroundsAPage_HasNoFinding_AndItsControlsHaveNamesOfTheirOwn()
+    public void TheControlsOfTheHeader_HaveNamesOfTheirOwn()
     {
-        var config = SiteConfig.Load(Path.Combine(Repository.Root, "docs", "site", "site.json"));
-        string page = Html.Page(config, "0.1", "guides/a.html", "A guide", "About it.", "guides", "<main id=\"content\"><h1>A guide</h1></main>", "reading");
+        string header = Repository.Read("apps/docs/src/app/header.ts");
 
-        CollectionAssert.AreEqual(Array.Empty<string>(), AccessibilityChecker.CheckPage(page).ToArray());
-        Assert.MatchesRegex("<a class=\"brand\"[^>]* aria-label=\"PowerSharp\"", page);
-        Assert.MatchesRegex("<button type=\"button\" class=\"find\"[^>]* aria-label=\"Search\"", page);
+        Assert.MatchesRegex("<a class=\"brand\"[^>]* \\[attr\\.aria-label\\]=\"site\\.title\"", header);
+        Assert.MatchesRegex("<button type=\"button\" class=\"find\"[^>]* aria-label=\"Search\"", header);
+    }
+
+    /// <summary>The pages of the app have elements of its own around the known ones, comments, and pictures whose parts have an end.</summary>
+    [TestMethod]
+    public void WhatAngularWrites_IsReadAsAPage()
+    {
+        const string Page = """
+            <!DOCTYPE html><html lang="en"><head><base href="../"><title>A page</title></head><body ng-version="22"><docs-root ng-server-context="ssg"><docs-header><header><button aria-label="Search"><svg aria-hidden="true"><circle r="1"></circle><path d="M0 0"></path></svg></button></header></docs-header><!---->
+            <docs-page><main id="content" tabindex="-1"><h1>A page</h1><h2>Part</h2></main></docs-page></docs-root></body></html>
+            """;
+
+        CollectionAssert.AreEqual(Array.Empty<string>(), AccessibilityChecker.CheckPage(Page).ToArray());
     }
 
     /// <summary>1.4.3 and 1.4.11: words have a contrast of 4.5 with what they stand on, and rings of the focus 3, in both themes.</summary>
     [TestMethod]
     public void TheColors_HaveEnoughContrast()
     {
-        string css = Repository.Read("docs/site/assets/site.css");
+        string css = Repository.Read("apps/docs/src/styles.css");
         Dictionary<string, string> light = Colors(Between(css, ":root {", "}"));
         Dictionary<string, string> chosen = Colors(Between(css, ":root[data-theme=\"dark\"] {", "}"));
         Dictionary<string, string> system = Colors(Between(css, ":root:not([data-theme=\"light\"]) {", "}"));

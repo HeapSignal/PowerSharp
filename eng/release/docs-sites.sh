@@ -24,7 +24,7 @@ done < <(gh release list --exclude-drafts --limit 200 --json tagName,isPrereleas
 versions="$(cd "$site" && find . -maxdepth 1 -type d -name 'v*' | sed 's#^./v##' | sort -rV)"
 if [[ -n "$versions" ]]; then
   cp -R "$site/v$(head -1 <<< "$versions")" "$site/latest"
-  sed 's#next/index.html#latest/index.html#g' "$site/index.html" > "$work/index.html"
+  sed 's#next/#latest/#g' "$site/index.html" > "$work/index.html"
   cp "$work/index.html" "$site/index.html"
 fi
 

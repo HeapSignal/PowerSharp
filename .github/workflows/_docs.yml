@@ -1,5 +1,5 @@
 # The documentation site (T02.08.07, T35.16.04, FR-PLT-074, NFR-NFR-263), called by `docs` for every change and by `release` for a tag.
-# It writes the site with tools/DocsSite, which fails when a link leads nowhere, lists the paths that must exist, and keeps the site as an artifact.
+# tools/DocsSite writes the content, the Angular app of apps/docs writes the pages (ADR-0013), and tools/DocsSite puts them together and fails when a link leads nowhere. The workflow lists the paths that must exist, and keeps the site as an artifact.
 # The site of the main branch is the version `next`. With `publish` it is deployed to GitHub Pages together with the sites of all releases.
 # With a `tag` nothing is deployed here: the site is added to the GitHub release, and the `docs` workflow of the main branch is started, which deploys it.
 #
@@ -53,8 +53,22 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/docs/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/docs/package-lock.json
+      - name: Install the packages from the lock file
+        working-directory: apps/docs
+        run: npm ci --ignore-scripts
+      - name: Check the packages and test the search
+        working-directory: apps/docs
+        run: |
+          bash ../../eng/ci/annotate.sh npm run check:policy
+          bash ../../eng/ci/annotate.sh npm test
       - name: Write the site and check its links
-        run: bash eng/ci/annotate.sh dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site "$(cut -d. -f1,2 <<< "$VERSION")"
+        run: bash eng/ci/annotate.sh bash eng/ci/docs-site.sh artifacts/docs-site "$(cut -d. -f1,2 <<< "$VERSION")"
       - name: List the paths that must exist
         run: bash eng/ci/docs-site-paths.sh artifacts/docs-site
       - name: Upload the site

@@ -70,9 +70,9 @@ updates:
       prefix: deps
       include: scope
 
-  # npm. The web app is the only place with npm packages (FR-PLT-080). package.json has exact versions, and `increase`
+  # npm. The web app and the documentation site are the only places with npm packages (FR-PLT-080). package.json has exact versions, and `increase`
   # writes the new exact version there instead of a range (FR-PLT-081). A package that is not on the list of
-  # apps/web/policy/allowlist.json fails the policy checks of the `web` workflow, so an update can add none.
+  # apps/web/policy/allowlist.json or apps/docs/policy/allowlist.json fails the policy checks of the `web` or `docs` workflow, so an update can add none.
   - package-ecosystem: npm
     directory: "/apps/web"
     schedule:
@@ -94,6 +94,26 @@ updates:
           - "eslint-plugin-svelte"
           - "@eslint/*"
           - "typescript-eslint"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+
+  - package-ecosystem: npm
+    directory: "/apps/docs"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "typescript"
     labels:
       - dependencies
     commit-message:

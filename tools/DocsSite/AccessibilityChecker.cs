@@ -57,6 +57,11 @@ internal static partial class AccessibilityChecker
             string name = tag.Groups["name"].Value;
             if (tag.Groups["end"].Length > 0)
             {
+                if (s_empty.Contains(name))
+                {
+                    continue;
+                }
+
                 while (open.TryPop(out Element? element))
                 {
                     string text = (element["aria-label"] ?? element.Text.ToString()).Trim();

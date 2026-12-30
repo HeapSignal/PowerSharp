@@ -1,0 +1,75 @@
+{
+  "description": "npm allow-list of apps/docs (spec 02 section 2.4, ADR-0013). Read by apps/web/scripts/check-policy.mjs. Adding a production root needs an approved ADR; its closure is listed here so that a change to it shows in review.",
+  "registry": "https://registry.npmjs.org/",
+  "licenses": {
+    "base": [
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC",
+      "0BSD"
+    ],
+    "developmentOnly": [
+      "MPL-2.0",
+      "BlueOak-1.0.0",
+      "CC-BY-4.0"
+    ],
+    "developmentOnlyReason": "D-152 and D-203: lightningcss (MPL-2.0), lru-cache (BlueOak-1.0.0) and the browser data of caniuse-lite (CC-BY-4.0) come with the build of Angular and never ship; the base list alone applies to the production closure."
+  },
+  "production": {
+    "description": "Packages whose code is in the scripts of the site.",
+    "roots": {
+      "@angular/common": {
+        "usedFor": "Addresses and the location",
+        "closure": []
+      },
+      "@angular/core": {
+        "usedFor": "The framework",
+        "closure": [
+          "@angular/compiler"
+        ]
+      },
+      "@angular/platform-browser": {
+        "usedFor": "Start in the browser on the written pages",
+        "closure": []
+      },
+      "@angular/router": {
+        "usedFor": "Pages without loading the site again",
+        "closure": []
+      },
+      "rxjs": {
+        "usedFor": "Peer of @angular/core and @angular/router",
+        "closure": []
+      },
+      "tslib": {
+        "usedFor": "Peer of the Angular packages",
+        "closure": []
+      }
+    }
+  },
+  "development": {
+    "description": "Tools that build the site. Their transitive closure is unrestricted by name but passes the license, install-script and advisory checks.",
+    "roots": [
+      "@angular/build",
+      "@angular/cli",
+      "@angular/compiler",
+      "@angular/compiler-cli",
+      "@angular/platform-server",
+      "@angular/ssr",
+      "@types/node",
+      "typescript"
+    ],
+    "installScripts": {
+      "@parcel/watcher": "Has a prebuilt binary for each platform as an optional package and never runs its script, because every install uses --ignore-scripts.",
+      "esbuild": "Has a prebuilt binary for each platform as an optional package and never runs its script, because every install uses --ignore-scripts.",
+      "fsevents": "Has a prebuilt binary for each platform as an optional package and never runs its script, because every install uses --ignore-scripts.",
+      "lmdb": "Has a prebuilt binary for each platform as an optional package and never runs its script, because every install uses --ignore-scripts.",
+      "msgpackr-extract": "Has a prebuilt binary for each platform as an optional package and never runs its script, because every install uses --ignore-scripts."
+    }
+  },
+  "audit": {
+    "failOn": "high",
+    "description": "npm audit severities from this one upward (high and critical) fail the check in both closures."
+  }
+}

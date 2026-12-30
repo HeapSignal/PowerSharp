@@ -62,7 +62,7 @@ The Rust core ([26](26-native-core.md)) may use crates under MIT, Apache-2.0, BS
 
 ### 2.4 Web app (npm) dependencies
 
-The web app and the MCP Apps deck viewer of [41](41-agent-host-web-app.md) are built with the Node.js toolchain. That toolchain is confined to `/apps/web` and governed like the Rust one: an allow-list, a lock file and automated checks. The policy is pending owner decision D-109.
+The web app and the MCP Apps deck viewer of [41](41-agent-host-web-app.md) are built with the Node.js toolchain. That toolchain is confined to `/apps/web`, and to `/apps/docs` for the documentation site, and governed like the Rust one: an allow-list, a lock file and automated checks. The policy is pending owner decision D-109.
 
 Shipped to a browser (the production closure):
 
@@ -73,6 +73,8 @@ Shipped to a browser (the production closure):
 | `@a2ui/lit`, `@a2ui/web_core` and their closure | The official A2UI renderer, loaded only as the fallback of [41](41-agent-host-web-app.md) FR-AGT-435 | Optional (P2); same condition |
 
 Development only, never shipped: `typescript`, `vite`, `@sveltejs/vite-plugin-svelte`, `svelte-check`, `eslint` with its Svelte and TypeScript plugins, `vitest`, `@playwright/test`, `@axe-core/playwright`, `vite-plugin-singlefile`, an official A2A client SDK for the interoperability test ([41](41-agent-host-web-app.md) TR-AGT-006), a CycloneDX SBOM generator and a license checker. External tools used by the `web` workflow (not packages): a Node.js LTS release and the browsers that Playwright downloads.
+
+The documentation site in `/apps/docs` ([ADR-0013](adr/0013-angular-docs-site.md)) ships `@angular/common`, `@angular/core`, `@angular/platform-browser`, `@angular/router`, `rxjs` and `tslib`. Development only: `@angular/build`, `@angular/cli`, `@angular/compiler`, `@angular/compiler-cli`, `@angular/platform-server`, `@angular/ssr`, `@types/node` and `typescript`. The rules below hold for it too, with its own `package-lock.json` and allow-list, checked by the `docs` workflow.
 
 Rules:
 
@@ -285,12 +287,12 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 | FR-PLT-071 | A release MUST publish the NuGet and symbol packages, the `powersharp` and `powersharp-mcp` tool packages, and a GitHub release with NativeAOT single-file `powersharp-mcp` binaries for every Tier 1 and Tier 2 RID, SHA-256 checksums and the SBOMs. | P0 | M3 | C |
 | FR-PLT-072 | Every release artifact (packages, binaries, SBOMs) MUST carry a SLSA build-provenance attestation produced by the CI host and verifiable with the host's attestation tooling. | P1 | M3 | C |
 | FR-PLT-073 | When the signing certificate of D-005 is available, packages MUST be author-signed and native and NativeAOT binaries code-signed (Authenticode on Windows, codesign and notarization on macOS); without it the release notes MUST state that artifacts are unsigned. | P1 | M3 | C |
-| FR-PLT-074 | The release workflow MUST publish the documentation site for the released version: user docs, API reference generated from XML documentation, `llms.txt` and `llms-full.txt`, and the JSON schemas ([38](38-ai-agent-interface.md) section 11). A push to `main` MUST publish the site of `main` as the version `next`, marked as unreleased on each page; the newest release stays the default, and the sites of the released versions stay. | P1 | M3 | C |
+| FR-PLT-074 | The release workflow MUST publish the documentation site for the released version: user docs, API reference generated from XML documentation, `llms.txt` and `llms-full.txt`, and the JSON schemas ([38](38-ai-agent-interface.md) section 11). A push to `main` MUST publish the site of `main` as the version `next`, marked as unreleased on each page; the newest release stays the default, and the sites of the released versions stay. Every page MUST be a static file that can be read without scripts. | P1 | M3 | C |
 | FR-PLT-075 | Release notes MUST be generated from merged pull requests grouped by epic and MUST list breaking changes reported by API baselines and package validation. | P2 | M3 | M |
 | FR-PLT-076 | The release workflow MUST offer a dry-run mode that performs every stage except publishing, and prerelease tags (`-preview.N`, `-rc.N`) MUST publish as NuGet prereleases. | P1 | M3 | C |
 | FR-PLT-077 | NuGet publishing MUST use short-lived credentials (trusted publishing with OIDC) where the feed supports it, otherwise an API key scoped to the `PowerSharp.*` package IDs held in a protected environment with required reviewers. | P1 | M3 | C |
 | FR-PLT-078 | After publishing, the release workflow MUST restore `PowerSharp.All` from the feed into a fresh project, install both tools, run `powersharp --version`, and run MCP `server/discover` against a downloaded NativeAOT binary. | P1 | M3 | C |
-| FR-PLT-080 | The Node.js toolchain MUST be confined to `/apps/web`: no .NET project MAY run npm or Node.js during restore, build, test or pack, and building, testing and packing `PowerSharp.slnx` MUST succeed on a machine without Node.js. | P0 | M3 | C |
+| FR-PLT-080 | The Node.js toolchain MUST be confined to `/apps/web` and `/apps/docs`: no .NET project MAY run npm or Node.js during restore, build, test or pack, and building, testing and packing `PowerSharp.slnx` MUST succeed on a machine without Node.js. | P0 | M3 | C |
 | FR-PLT-081 | `apps/web` MUST pin its Node.js version (an LTS release), commit `package-lock.json`, declare exact versions, resolve only from registry.npmjs.org, and CI MUST install with `npm ci --ignore-scripts`. | P0 | M3 | C |
 | FR-PLT-082 | The `web` workflow MUST fail when the resolved production closure of `apps/web` contains a package outside the allow-list of section 2.4, a license outside its license list, or a known vulnerability of high or critical severity. | P0 | M3 | C |
 | FR-PLT-083 | Development-time npm packages MUST be the tools named in section 2.4 and their transitive closure, MUST pass the same license and advisory checks, and MUST NOT be imported by code that ships. | P0 | M3 | C |

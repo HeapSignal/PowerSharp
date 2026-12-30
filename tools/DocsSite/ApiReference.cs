@@ -62,7 +62,7 @@ internal sealed class ApiReference
             }
         }
 
-        _docs.Resolve = id => _addresses.TryGetValue(id, out string? address) ? "../../" + address : null;
+        _docs.Resolve = id => _addresses.TryGetValue(id, out string? address) ? address : null;
         _extensions = _types.Where(static t => t.IsAbstract && t.IsSealed).SelectMany(static t => t.GetMethods(Declared)).Where(static m => m.IsPublic && m.IsDefined(typeof(ExtensionAttribute), false))
             .ToLookup(static m => Definition(m.GetParameters()[0].ParameterType));
     }
@@ -90,7 +90,7 @@ internal sealed class ApiReference
 
     private static string File(Type type)
     {
-        return $"api/{type.Namespace}/{Short(type).Replace('<', '-').Replace(">", "", StringComparison.Ordinal).Replace(", ", "-", StringComparison.Ordinal)}.html";
+        return $"api/{type.Namespace}/{Short(type).Replace('<', '-').Replace(">", "", StringComparison.Ordinal).Replace(", ", "-", StringComparison.Ordinal)}/";
     }
 
     // Outer.Inner<T>
@@ -157,7 +157,7 @@ internal sealed class ApiReference
         var headings = new List<Heading>();
         var names = new List<string>();
         _ = html.Append(CultureInfo.InvariantCulture, $"<p class=\"lead\">{_docs.Html(id, "summary")}</p>\n");
-        _ = html.Append(CultureInfo.InvariantCulture, $"<p class=\"facts\"><span>Package <code>{type.Assembly.GetName().Name}</code></span> <span>Namespace <a href=\"../index.html#{type.Namespace}\"><code>{type.Namespace}</code></a></span></p>\n");
+        _ = html.Append(CultureInfo.InvariantCulture, $"<p class=\"facts\"><span>Package <code>{type.Assembly.GetName().Name}</code></span> <span>Namespace <a href=\"api/#{type.Namespace}\"><code>{type.Namespace}</code></a></span></p>\n");
         _ = html.Append(MarkdownHtml.CodeBlock(Declaration(type), "csharp"));
         Section(html, "p", _docs.Html(id, "remarks"));
         (MemberInfo Member, string Anchor)[] members = [.. Anchors(type)];
@@ -203,7 +203,7 @@ internal sealed class ApiReference
             _ = html.Append(MarkdownHtml.TableStart("Method", "What it does") + "<thead><tr><th scope=\"col\">Method</th><th scope=\"col\">What it does</th></tr></thead><tbody>");
             foreach (MethodInfo method in extensions)
             {
-                string address = "../../" + _addresses[XmlDocs.Id(method)];
+                string address = _addresses[XmlDocs.Id(method)];
                 _ = html.Append(CultureInfo.InvariantCulture, $"<tr><td><a href=\"{MarkdownHtml.Escape(address)}\"><code>{method.Name}</code></a><br><small>{method.DeclaringType!.Assembly.GetName().Name}</small></td><td>{_docs.Html(XmlDocs.Id(method), "summary")}</td></tr>\n");
             }
 

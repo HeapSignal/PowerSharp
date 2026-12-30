@@ -1,0 +1,35 @@
+{
+  "name": "powersharp-docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The documentation site of PowerSharp: an Angular app whose pages are all written as static HTML (spec 02, FR-PLT-074).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "ng": "ng",
+    "build": "ng build",
+    "test": "node --test src/app/*.test.ts",
+    "check:policy": "node ../web/scripts/check-policy.mjs --dir . --allowlist policy/allowlist.json"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler": "22.3.4",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@angular/ssr": "22.3.2",
+    "@types/node": "24.10.1",
+    "typescript": "6.0.3"
+  }
+}

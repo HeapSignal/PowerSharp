@@ -1,20 +1,31 @@
 # The documentation site
 
-`tools/DocsSite` writes the site as static files: the guides, the reference of the public API from the built assemblies and their XML documentation, every diagnostic code, the JSON schemas, `llms.txt`, the changelog and a search. The slides on the first page are made and drawn by PowerSharp while the site is built, by the code that the page shows.
+An Angular app whose pages are all written as static files ([ADR-0013](../spec/adr/0013-angular-docs-site.md)). It has the guides, the reference of the public API from the built assemblies and their XML documentation, every diagnostic code, the JSON schemas, `llms.txt`, the changelog and a search. The slides on the first page are made and drawn by PowerSharp while the site is built, by the code that the page shows.
+
+Install the packages once, with the Node.js version of `apps/docs/.nvmrc`:
 
 ```bash
-dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site next
+npm ci --prefix apps/docs --ignore-scripts
 ```
 
-It ends with exit code 1 and names the page when a link, a picture or a place on a page does not exist, or when a page breaks one of the accessibility rules that `AccessibilityChecker` reads from the files. [The record of the audits](../accessibility/site-audit.md) says what a person checks before a release. The search needs a web server; everything else also works from the files.
+Write the site:
+
+```bash
+bash eng/ci/docs-site.sh artifacts/docs-site next
+```
+
+It works in three steps. `tools/DocsSite content` writes what is on the pages as JSON files, with the slides and files beside them. `npm run build` in `apps/docs` renders every page. `tools/DocsSite finish` puts both together. The last step ends with exit code 1 and names the page when a link, a picture or a place on a page does not exist, or when a page breaks one of the accessibility rules that `AccessibilityChecker` reads from the files. [The record of the audits](../accessibility/site-audit.md) says what a person checks before a release.
+
+The base of every page is relative, so the site works in any folder of any web server.
 
 | File | What |
 |---|---|
-| `site.json` | The contents: which documents are guides, and in which order. A test fails when a file of `docs/guides` is missing here |
-| `assets/site.css`, `assets/site.js` | How it looks and what moves. No framework, no request to another host |
-| `assets/theme.js` | The chosen theme, before the page is painted |
-| `404.html` | The page for an address that does not exist |
-| `assets/fonts` | Archivo and JetBrains Mono from Google Fonts under the SIL Open Font License 1.1, with their licenses. The `.woff2` files are for the browser, the `.ttf` files for the slides that PowerSharp draws |
+| `docs/site/site.json` | The contents: which documents are guides, and in which order. A test fails when a file of `docs/guides` is missing here |
+| `docs/site/404.html` | The page for an address that does not exist |
+| `docs/site/assets` | The icon, and the fonts Archivo and JetBrains Mono from Google Fonts under the SIL Open Font License 1.1, with their licenses. The `.woff2` files are for the browser, the `.ttf` files for the slides that PowerSharp draws |
+| `apps/docs/src/app` | The parts of the pages. `content.ts` has the shapes of the JSON files, which `tools/DocsSite/PageData.cs` writes |
+| `apps/docs/src/styles.css` | How the site looks. No request goes to another host |
+| `apps/docs/policy/allowlist.json` | The npm packages that are allowed |
 
 ## Versions
 

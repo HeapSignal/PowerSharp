@@ -36,6 +36,25 @@ public sealed partial class DocsSiteTests
     }
 
     [TestMethod]
+    public void APageWithABase_LeadsToFoldersFromThere()
+    {
+        string folder = Directory.CreateTempSubdirectory("docs-site").FullName;
+        try
+        {
+            _ = Directory.CreateDirectory(Path.Combine(folder, "guides", "a"));
+            File.WriteAllText(Path.Combine(folder, "index.html"), Publication.Relative("<base href=\"/\"><a href=\"guides/a/#there\">good</a>", "index.html"));
+            File.WriteAllText(Path.Combine(folder, "guides", "a", "index.html"), Publication.Relative("<base href=\"/\"><h2 id=\"there\">There</h2><a href=\"./\">good</a><a href=\"guides/a/#there\">good</a><a href=\"guides/b/\">bad</a>", "guides/a/index.html"));
+
+            Assert.AreEqual("guides/a/index.html: guides/b/ does not exist", Assert.ContainsSingle(LinkChecker.Check(folder)));
+            Assert.Contains("<base href=\"../../\">", File.ReadAllText(Path.Combine(folder, "guides", "a", "index.html")));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [TestMethod]
     public void Markdown_IsWrittenAsHtml_WithoutItsComments()
     {
         const string Source = """
@@ -91,7 +110,7 @@ public sealed partial class DocsSiteTests
         ApiPage[] pages = [.. new ApiReference([typeof(PowerSharp.Primitives.Length).Assembly]).Pages()];
 
         ApiPage length = pages.Single(static p => p.Name == "Length");
-        Assert.AreEqual("api/PowerSharp.Primitives/Length.html", length.Path);
+        Assert.AreEqual("api/PowerSharp.Primitives/Length/", length.Path);
         Assert.Contains("struct", length.Kind);
         CollectionAssert.IsSubsetOf(s_lengthMembers, length.Members.ToArray());
         Assert.IsGreaterThan(20, length.Summary.Length);

@@ -7,7 +7,7 @@ missing=0
 # A release has its version and the same as latest; the main branch has only next.
 if [[ -d "$site/next" ]]; then folders=(next); else folders=(latest "$(cd "$site" && ls -d v*/ | sort -V | tail -1 | tr -d /)"); fi
 for folder in "${folders[@]}"; do
-  for path in index.html 404.html llms.txt llms-full.txt api/PowerSharp/Presentation.html guides/getting-started.html codes/index.html schemas/deck-operation.schema.json assets/search.json; do
+  for path in index.html llms.txt llms-full.txt licenses.txt api/PowerSharp/Presentation/index.html guides/getting-started/index.html codes/index.html schemas/index.html schemas/deck-operation.schema.json content/search.json files/gallery.pptx; do
     if [[ -s "$site/$folder/$path" ]]; then echo "ok      $folder/$path"; else echo "missing $folder/$path"; missing=1; fi
   done
 done

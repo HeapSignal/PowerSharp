@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
-using System.Text;
 using System.Text.Json.Nodes;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
@@ -23,48 +22,15 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
 {
     private readonly FontOptions _fonts = SlideGallery.Fonts(assets);
 
-    public string Write()
+    public FrontData Write()
     {
         _ = Directory.CreateDirectory(Path.Combine(output, "slides"));
         _ = Directory.CreateDirectory(Path.Combine(output, "files"));
         using Presentation deck = HeroSlide.Build();
         Draw(deck.Slides[0], "harbor");
-        string shapes = Picks(deck);
-        string files = Files(deck);
-        string agent = Agent(deck);
-        return $"""
-            <main id="content">
-            <section class="hero">
-            <div class="say"><h1>Make PowerPoint decks in C#</h1>
-            <p>PowerSharp creates, reads, edits and draws presentations on Windows, macOS and Linux. It needs no Office, and it is free under the MIT license.</p>
-            <p class="actions"><a class="button" href="guides/getting-started.html">Get started</a> <a class="button quiet" href="files/gallery.pptx" download>Download this deck</a></p></div>
-            <figure class="show"><a href="files/gallery.html"><img src="slides/{MarkdownHtml.Slug(GallerySlides.All[0].Name)}.svg" width="1280" height="720" alt="{MarkdownHtml.Escape(GallerySlides.All[0].Picture)}"></a><figcaption>Nine slides made in C#, playing in PowerSharp’s own web player. PowerPoint plays the same file.</figcaption></figure>
-            </section>
-            <section class="making"><h2>A slide is a few lines of code</h2>
-            <p>Point at a part of the slide to find the lines that make it.</p>
-            <div class="editor">
-            <figure class="canvas"><div class="slide"><img src="slides/harbor.svg" width="1280" height="720" alt="A slide with the title The harbor is busiest before seven, over a skyline of slim glowing columns, one for each quarter of an hour. A line leads from the highest to the number 38.">{shapes}</div></figure>
-            <div class="script" tabindex="0" role="group" aria-label="The code that makes the slide">{Code()}</div>
-            </div>
-            </section>
-            <section class="sorter"><h2>What fits on a slide</h2>
-            <p>There is no picture on any of these. The mountains are shapes, the glow is an effect, the chart keeps its workbook. Take them apart in PowerPoint.</p>
-            <ol>{Sheet()}</ol>
-            </section>
-            <section class="formats"><h2>One deck, every format</h2>
-            <p>The harbor slide, saved by the same library. Open the files and see for yourself.</p>
-            {files}
-            </section>
-            {agent}
-            <section class="doors"><h2>Pick up where your work is</h2>
-            <ul>
-            <li><a href="{guide("docs/guides/cli.md")}">Convert files from a shell</a><span>The <code>powersharp</code> tool converts, checks and compares decks without a line of code.</span></li>
-            <li><a href="{guide("docs/guides/template-binding.md")}">Fill a template with data</a><span>Keep the design in PowerPoint and bind text, tables and charts to JSON.</span></li>
-            <li><a href="{guide("docs/guides/markdown-to-deck.md")}">Turn Markdown into slides</a><span>Headings become slides, lists and tables find their placeholders.</span></li>
-            <li><a href="{guide("docs/guides/deployment-profiles.md")}">Run it on a server</a><span>Trimming, NativeAOT, containers, and limits for files that you do not trust.</span></li>
-            </ul></section>
-            </main>
-            """;
+        PickData[] picks = Picks(deck);
+        FileData[] files = Files(deck);
+        return new FrontData($"slides/{MarkdownHtml.Slug(GallerySlides.All[0].Name)}.svg", GallerySlides.All[0].Picture, picks, Code(), Sheet(), files, Agent(deck));
     }
 
     /// <summary>The part of a source file between two marks, without its indent.</summary>
@@ -79,36 +45,39 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
     }
 
     // Each part of the code that begins with //@Name belongs to the shape of that name.
-    private static string Code()
+    private static CodeData[] Code()
     {
-        var html = new StringBuilder();
         string[] parts = Region("HeroSlide.cs", "hero").Split("//@");
-        _ = html.Append(CultureInfo.InvariantCulture, $"<pre><code>{MarkdownHtml.Code(parts[0].Trim(), "csharp")}</code></pre>");
-        foreach (string part in parts.Skip(1))
-        {
-            int end = part.IndexOf('\n', StringComparison.Ordinal);
-            _ = html.Append(CultureInfo.InvariantCulture, $"<pre data-shape=\"{part[..end]}\"><code>{MarkdownHtml.Code(part[end..].Trim('\n').TrimEnd(), "csharp")}</code></pre>");
-        }
-
-        return html.Append(CultureInfo.InvariantCulture, $"<pre><code>{MarkdownHtml.Code(Region("HeroSlide.cs", "box"), "csharp")}</code></pre>").ToString();
+        return
+        [
+            new CodeData(null, MarkdownHtml.Code(parts[0].Trim(), "csharp")),
+            .. parts.Skip(1).Select(static part =>
+            {
+                int end = part.IndexOf('\n', StringComparison.Ordinal);
+                return new CodeData(part[..end], MarkdownHtml.Code(part[end..].Trim('\n').TrimEnd(), "csharp"));
+            }),
+            new CodeData(null, MarkdownHtml.Code(Region("HeroSlide.cs", "box"), "csharp")),
+        ];
     }
 
-    // A button over each shape, in parts of the slide, so it works at every size and from the keyboard.
-    private static string Picks(Presentation deck)
+    // The place of each shape in parts of the slide, so the buttons over them fit at every size.
+    private static PickData[] Picks(Presentation deck)
     {
         double width = deck.DeckSize.Width.Emu;
         double height = deck.DeckSize.Height.Emu;
-        var html = new StringBuilder();
-        foreach (Shape shape in deck.Slides[0].Shapes.Shapes)
+        return [.. deck.Slides[0].Shapes.Shapes.Select(shape =>
         {
             Rect2D box = shape.GetSlideBounds();
-            _ = html.Append(CultureInfo.InvariantCulture, $"<button type=\"button\" class=\"pick\" data-shape=\"{shape.Name}\" aria-pressed=\"false\" aria-label=\"Show the code of: {shape.Name}\" style=\"left:{box.X.Emu / width * 100:0.##}%;top:{box.Y.Emu / height * 100:0.##}%;width:{box.Width.Emu / width * 100:0.##}%;height:{box.Height.Emu / height * 100:0.##}%\"></button>");
-        }
+            return new PickData(shape.Name, Percent(box.X.Emu / width), Percent(box.Y.Emu / height), Percent(box.Width.Emu / width), Percent(box.Height.Emu / height));
+        })];
 
-        return html.ToString();
+        static double Percent(double part)
+        {
+            return Math.Round(part * 100, 2);
+        }
     }
 
-    private string Files(Presentation deck)
+    private FileData[] Files(Presentation deck)
     {
         string folder = Path.Combine(output, "files");
         var render = new RenderOptions { Fonts = _fonts };
@@ -134,19 +103,12 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             ("pdf", "PDF", "deck.SaveAsPdf(\"harbor.pdf\")"), ("xps", "XPS", "deck.SaveAsXps(\"harbor.xps\")"), ("svg", "SVG", "slide.SaveAsSvg(stream)"),
             ("png", "PNG, 1920 pixels wide", "slide.RenderToImage(options)"), ("html", "One HTML file", "deck.SaveAsHtml(stream)"),
         ];
-        var text = new StringBuilder("<ul>");
-        foreach ((string extension, string meaning, string call) in rows)
-        {
-            long size = new FileInfo(Path.Combine(folder, "harbor." + extension)).Length;
-            _ = text.Append(CultureInfo.InvariantCulture, $"<li><a href=\"files/harbor.{extension}\" download><b>.{extension}</b><span>{meaning}</span><code>{MarkdownHtml.Escape(call)}</code><em>{Math.Max(1, (size + 512) / 1024)} KB</em></a></li>");
-        }
-
-        return text.Append("</ul>").ToString();
+        return [.. rows.Select(row => new FileData(row.Extension, row.Meaning, row.Call, Math.Max(1, (new FileInfo(Path.Combine(folder, "harbor." + row.Extension)).Length + 512) / 1024)))];
     }
 
-    private string Sheet()
+    private SheetData[] Sheet()
     {
-        var items = new List<string>();
+        var items = new List<SheetData>();
         using Presentation deck = SlideGallery.NewDeck();
         for (int i = 0; i < GallerySlides.All.Count; i++)
         {
@@ -155,7 +117,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             item.Build(slide);
             string name = MarkdownHtml.Slug(item.Name);
             Draw(slide, name);
-            items.Add(string.Create(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"{MarkdownHtml.Escape(item.Picture)}\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>"));
+            items.Add(new SheetData(item.Name, guide(item.Guide), $"slides/{name}.svg", item.Picture, item.Code));
         }
 
         GalleryMotion.AddTo(deck);
@@ -167,7 +129,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             Player = new Html5PlayerOptions { AutoPlay = true, Loop = true },
         });
         // The show at the top of the page begins with the first slide, so the sheet ends with it.
-        return string.Concat([.. items.Skip(1), items[0]]);
+        return [.. items.Skip(1), items[0]];
     }
 
     private string Agent(Presentation deck)
@@ -198,15 +160,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
         }
 
         Draw(slide, "harbor-changed");
-        return $"""
-            <section class="agents"><div class="say"><h2>A model edits the deck, the library checks the edit</h2>
-            <p>An agent reads a deck as compact JSON, sends a batch of operations, and gets a picture back to look at. A batch is applied completely or not at all, and it is refused when the deck has changed since the agent read it.</p>
-            <p>The slide beside this text is the harbor slide after this request.</p>
-            <p><a href="{guide("docs/guides/agents.md")}">Let an agent edit a deck</a></p></div>
-            {MarkdownHtml.CodeBlock(request, "json")}
-            <figure class="canvas"><img src="slides/harbor-changed.svg" width="1280" height="720" alt="The same slide with a new title, on dark plum." loading="lazy"></figure>
-            </section>
-            """;
+        return MarkdownHtml.CodeBlock(request, "json");
     }
 
     private void Draw(Slide slide, string name)

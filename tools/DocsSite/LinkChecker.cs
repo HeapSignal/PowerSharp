@@ -20,7 +20,10 @@ internal static partial class LinkChecker
         var problems = new List<string>();
         foreach (string page in pages)
         {
-            foreach (string target in Links().Matches(File.ReadAllText(page)).Select(static m => WebUtility.HtmlDecode(m.Groups[1].Value)).Distinct(StringComparer.Ordinal))
+            // Addresses on a page begin at its <base>, and an address that ends with a slash is the index.html of that folder.
+            string html = File.ReadAllText(page);
+            string root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(page)!, Base().Match(html).Groups[1].Value));
+            foreach (string target in Links().Matches(html).Select(static m => WebUtility.HtmlDecode(m.Groups[1].Value)).Distinct(StringComparer.Ordinal))
             {
                 if (target.Contains(':', StringComparison.Ordinal))
                 {
@@ -28,7 +31,12 @@ internal static partial class LinkChecker
                 }
 
                 string[] parts = target.Split('#', 2);
-                string file = parts[0].Length == 0 ? page : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(page)!, Uri.UnescapeDataString(parts[0].Split('?')[0])));
+                string file = parts[0].Length == 0 ? page : Path.GetFullPath(Path.Combine(root, Uri.UnescapeDataString(parts[0].Split('?')[0])));
+                if (parts[0].EndsWith('/'))
+                {
+                    file = Path.Combine(file, "index.html");
+                }
+
                 string name = Path.GetRelativePath(folder, page).Replace('\\', '/');
                 if (!File.Exists(file))
                 {
@@ -43,6 +51,9 @@ internal static partial class LinkChecker
 
         return problems;
     }
+
+    [GeneratedRegex("<base href=\"([^\"]*)\">")]
+    private static partial Regex Base();
 
     [GeneratedRegex("\\sid=\"([^\"]*)\"")]
     private static partial Regex Ids();
