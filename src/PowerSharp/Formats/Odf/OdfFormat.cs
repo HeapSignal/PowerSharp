@@ -39,7 +39,7 @@ internal sealed class OdfFormat : IPresentationReader, ISigningPresentationWrite
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ValueTask<Presentation>(Task.Run(() => OdpPresentationLoader.Load(stream, format, options, cancellationToken: cancellationToken), cancellationToken));
+        return FormatWork.Run(() => OdpPresentationLoader.Load(stream, format, options, cancellationToken: cancellationToken), cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -60,7 +60,7 @@ internal sealed class OdfFormat : IPresentationReader, ISigningPresentationWrite
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ValueTask(Task.Run(() => OdpPresentationSaver.Save(presentation, stream, format, options, cancellationToken), cancellationToken));
+        return FormatWork.Run(() => OdpPresentationSaver.Save(presentation, stream, format, options, cancellationToken), cancellationToken);
     }
 
     private static void RequireMember(DocumentFormat format)

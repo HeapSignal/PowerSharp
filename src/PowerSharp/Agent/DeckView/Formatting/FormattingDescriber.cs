@@ -191,7 +191,7 @@ internal static class FormattingDescriber
         return Object(members);
     }
 
-    private static List<DeckViewValue> EffectSummaries(EffectProperties effects, ColorScope theme)
+    internal static List<DeckViewValue> EffectSummaries(EffectProperties effects, ColorScope theme)
     {
         var result = new List<DeckViewValue>();
         if (effects is EffectDag)

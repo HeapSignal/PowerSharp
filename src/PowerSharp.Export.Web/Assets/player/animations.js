@@ -43,6 +43,10 @@ const changesOf = slide => {
 
 const animate = (part, effect) => {
   const frames = part.frames.map(frame => frame.v === "" ? { offset: frame.t, easing: frame.easing } : { offset: frame.t, easing: frame.easing, [part.property]: css(part.property, frame.v) });
+  // A browser may end an animation a rounding error too early, so the last value comes just before the end.
+  if (effect.repeat !== null) {
+    frames.forEach(frame => { frame.offset = Math.min(frame.offset, 1 - 1e-6); });
+  }
   const last = frames[frames.length - 1];
   if (last.offset < 1) {
     frames.push({ ...last, offset: 1 });

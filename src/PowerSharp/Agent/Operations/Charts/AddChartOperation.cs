@@ -76,6 +76,7 @@ public sealed record AddChartOperation() : DeckOperation("addChart")
 
     /// <summary>Gets the title: a text, <c>null</c> for none or <c>auto</c>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [AcceptsNull]
     public JsonElement Title { get; init; }
 
     /// <summary>Gets the legend: <c>right</c>, <c>left</c>, <c>top</c>, <c>bottom</c>, <c>topRight</c> or <c>none</c>.</summary>

@@ -111,7 +111,7 @@ internal static class TextLayoutRules
                 int paragraph = layout.Lines.First(static line => line.EndReason == LineEndReason.Emergency).ParagraphIndex;
                 context.Report(
                     reference.Append(RefStep.Paragraph(paragraph)),
-                    "{breaks} lines of the text end inside a word.",
+                    breaks == 1 ? "{breaks} line of the text ends inside a word." : "{breaks} lines of the text end inside a word.",
                     [new LintValue("breaks", breaks)],
                     [Fix(context, fonts, body, reference, input)]);
             }

@@ -43,6 +43,25 @@ public sealed class SetAnimationOperationTests
     }
 
     [TestMethod]
+    [DataRow("byLevel")]
+    [DataRow("allParagraphs")]
+    public void ABuildOfAShapeWithEmptyText_IsRefused(string build)
+    {
+        using var deck = new AnimationViewDeck();
+        deck.Button.TextBody!.SetText("");
+
+        OpError error = AnimationOps.Run(deck, "{ \"op\": \"setAnimation\", \"target\": \"@3\", \"effect\": \"wipe\", \"class\": \"entrance\", \"textBuild\": \"" + build + "\" }").Errors.Single();
+        Assert.AreEqual("PSA2003", error.Code);
+        StringAssert.EndsWith(error.JsonPointer, "/textBuild", System.StringComparison.Ordinal);
+
+        // As one object the shape comes in without text too, and then its build cannot be changed to paragraphs either.
+        ApplyResult whole = AnimationOps.Applied(deck, """{ "op": "setAnimation", "target": "@3", "effect": "wipe", "class": "entrance", "textBuild": "whole" }""");
+        string effect = whole.Operations[0].Created.Single().ToString();
+        error = AnimationOps.Run(deck, "{ \"op\": \"setTextBuild\", \"effect\": \"" + effect + "\", \"build\": \"" + build + "\" }").Errors.Single();
+        Assert.AreEqual("PSA2003", error.Code);
+    }
+
+    [TestMethod]
     public void APosition_APlaceBeforeOthers_AndReplace_Work()
     {
         using var deck = new AnimationViewDeck();

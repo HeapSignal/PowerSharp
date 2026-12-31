@@ -293,6 +293,11 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartShape>
             AddAxisLayout(members, axis);
         }
 
+        if (detail >= DetailLevel.Style)
+        {
+            AddAxisStyle(members, chart, axis);
+        }
+
         return Object(members);
     }
 

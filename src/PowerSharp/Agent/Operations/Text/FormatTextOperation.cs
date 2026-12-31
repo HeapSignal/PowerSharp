@@ -38,7 +38,29 @@ internal static class FormatTextOperations
             {
                 _ = TextTargets.CheckLock(context, text.Body, operation.OverrideLocks, pointer);
                 _ = TextTargets.CheckExpectText(context, operation.ExpectText, text, target);
+                operation.Format.CheckEffects(context, PropertiesIn(text), pointer, target);
             }
+        }
+    }
+
+    // The run properties of what lies in a target, also in part.
+    private static IEnumerable<RunProperties?> PropertiesIn(TextRefTarget text)
+    {
+        int offset = 0;
+        foreach (Paragraph paragraph in text.Range.Paragraph is { } own ? [own] : text.Body!.Paragraphs)
+        {
+            foreach (InlineItem item in paragraph.Items)
+            {
+                if (offset < text.Range.Start + text.Range.Length && offset + item.AgentLength > text.Range.Start)
+                {
+                    yield return RunSplitter.PropertiesOf(item);
+                }
+
+                offset += item.AgentLength;
+            }
+
+            // The separator of paragraphs.
+            offset++;
         }
     }
 
@@ -48,7 +70,7 @@ internal static class FormatTextOperations
         {
             TextRefTarget text = TextTargets.Text(context, target);
             ElementRef changed = text.Range.ToRef();
-            operation.Format.ApplyTo(TextTargets.RangeOf(text));
+            operation.Format.ApplyTo(TextTargets.RangeOf(text), context);
             if (operation.Normalize ?? true)
             {
                 _ = RunNormalizer.Normalize(text.Paragraph is { } paragraph ? [paragraph] : text.Body!.Paragraphs, null);

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Collections;
@@ -68,8 +69,17 @@ public sealed record RunFormatJson
     /// <summary>Gets the symbol typeface.</summary>
     public string? SymbolFont { get; init; }
 
-    /// <summary>Gets the color of the text.</summary>
+    /// <summary>Gets the color of the text. It is the short form of a solid <see cref="Fill"/>, so only one of the two is given.</summary>
     public ColorValueJson? Color { get; init; }
+
+    /// <summary>Gets the fill of the letters: what <c>setFill</c> takes, without <c>group</c> and <c>background</c>. <c>none</c> leaves only the outline, and <c>inherit</c> removes the declared fill.</summary>
+    public FillSpecJson? Fill { get; init; }
+
+    /// <summary>Gets the outline of the letters: what <c>setLine</c> takes. Its members change the declared outline.</summary>
+    public LineSpecJson? Outline { get; init; }
+
+    /// <summary>Gets the effects of the text: what <c>setEffects</c> takes. Effects that are not named stay.</summary>
+    public EffectsSpecJson? Effects { get; init; }
 
     /// <summary>Gets the highlight color.</summary>
     public ColorValueJson? Highlight { get; init; }
@@ -96,6 +106,7 @@ public sealed record RunFormatJson
         ["complexScriptFont"] = RunProperty.ComplexScript,
         ["symbolFont"] = RunProperty.Symbol,
         ["color"] = RunProperty.Fill,
+        ["fill"] = RunProperty.Fill,
         ["highlight"] = RunProperty.Highlight,
         ["language"] = RunProperty.Language,
         ["outline"] = RunProperty.Outline,
@@ -103,13 +114,16 @@ public sealed record RunFormatJson
         ["link"] = RunProperty.ClickHyperlink,
     };
 
+    // The fills, outlines and effects of the checked formats, so that applying does not read them again.
+    private static readonly ConditionalWeakTable<RunFormatJson, RunPaintRequest> s_paints = [];
+
     internal bool IsEmpty => this == new RunFormatJson { Clear = Clear } && Clear is null or { Count: 0 };
 
     internal void Validate(ValidationContext context, string pointer)
     {
         if (IsEmpty)
         {
-            context.Report(PsaCodes.SchemaViolation, pointer, "The run format has no member.", null, ["size", "bold", "font", "color", "clear"], "an empty object", "Give at least one property to set, or leave the format out.");
+            context.Report(PsaCodes.SchemaViolation, pointer, "The run format has no member.", null, ["size", "bold", "font", "color", "fill", "clear"], "an empty object", "Give at least one property to set, or leave the format out.");
         }
 
         Check(Size, 1, 4000, "/size");
@@ -132,6 +146,19 @@ public sealed record RunFormatJson
         TextFormatChecks.Typeface(context, SymbolFont, pointer + "/symbolFont");
         _ = TextOperationErrors.CheckLanguage(context, Language, pointer + "/language");
         TextFormatChecks.Names(context, Clear, Clearable.Names, pointer + "/clear");
+        if (Fill is not null || Outline is not null || Effects is not null)
+        {
+            var reader = new SpecReader(context);
+            if (Color is not null && Fill is not null)
+            {
+                reader.Violation(pointer + "/fill", "color and fill both set the paint of the text.", ["one of color and fill"], "both", "Give one of color and fill.");
+            }
+
+            s_paints.AddOrUpdate(this, new RunPaintRequest(
+                Fill is null ? null : FillRequest.Parse(reader, Fill.Value, pointer + "/fill", FillUse.Text),
+                Outline is null ? null : LineRequest.Parse(reader, Outline.Value, pointer + "/outline"),
+                Effects is null ? null : EffectsRequest.Parse(reader, Effects.Value, pointer + "/effects")));
+        }
 
         void Check(double? value, double minimum, double maximum, string member)
         {
@@ -142,11 +169,92 @@ public sealed record RunFormatJson
         }
     }
 
-    internal void ApplyTo(RichText.TextRange range)
+    /// <summary>Reports text whose effects are a graph, which a change of single effects would replace.</summary>
+    internal void CheckEffects(ValidationContext context, IEnumerable<RunProperties?> targets, string pointer, string? target)
     {
-        range.ChangeRunFormat(ApplyTo);
+        if (Effects is not null && s_paints.TryGetValue(this, out RunPaintRequest? paint) && paint.Effects is { Inherit: false, None: false } && Clear?.Contains("effects", StringComparer.Ordinal) != true
+            && targets.Any(static properties => properties?.Effects is EffectDag))
+        {
+            context.Report(
+                "PSA1009", pointer, PsaCodes.Format("PSA1009", "The text has an effect graph, which cannot be edited effect by effect."), target,
+                ["effects none or inherit", "effects in clear"], "effectDag", "Add \"effects\" to clear to replace the graph, or remove it with \"none\" or \"inherit\".");
+        }
     }
 
+    /// <summary>Changes the runs of a range. An image of the fill is added to the presentation here.</summary>
+    internal void ApplyTo(RichText.TextRange range, ApplyContext context)
+    {
+        if (PaintOf() is not { } paint)
+        {
+            range.ChangeRunFormat(ApplyTo);
+            return;
+        }
+
+        Fill? fill = paint.Fill?.Resolve(context, null);
+
+        // A run is tried on a copy first, which is in no text and so has no inherited effects of its own.
+        EffectList inherited = paint.Effects is null ? EffectList.Empty : InheritedEffects(range.Body);
+        range.ChangeRunFormat(target => ApplyTo(target, paint, fill, inherited));
+    }
+
+    /// <summary>Changes the run properties of a level of a style. An image of the fill is added to the presentation here.</summary>
+    internal void ApplyTo(RunProperties target, ApplyContext context)
+    {
+        if (PaintOf() is { } paint)
+        {
+            ApplyTo(target, paint, paint.Fill?.Resolve(context, null), EffectList.Empty);
+        }
+        else
+        {
+            ApplyTo(target);
+        }
+    }
+
+    private RunPaintRequest? PaintOf()
+    {
+        return Fill is null && Outline is null && Effects is null ? null
+            : s_paints.TryGetValue(this, out RunPaintRequest? paint) ? paint
+            : throw new InvalidOperationException("The run format was not checked.");
+    }
+
+    private void ApplyTo(RunProperties target, RunPaintRequest paint, Fill? fill, EffectList inherited)
+    {
+        ApplyTo(target);
+        if (paint.Fill is not null)
+        {
+            target.Fill = fill;
+        }
+
+        if (paint.Outline is not null)
+        {
+            target.Outline = paint.Outline.Change(target.Outline);
+        }
+
+        if (paint.Effects is not null)
+        {
+            target.Effects = paint.Effects.Apply(target.Effects, () => EffectiveEffects(target) ?? inherited, merge: true);
+        }
+    }
+
+    private static EffectList InheritedEffects(TextBody body)
+    {
+        return body.Paragraphs.SelectMany(static paragraph => paragraph.Runs).Where(static run => run.Properties.Effects is null)
+            .Select(static run => run.GetEffective().Effects).OfType<EffectList>().FirstOrDefault(static effects => !effects.IsEmpty) ?? EffectList.Empty;
+    }
+
+    private static EffectList? EffectiveEffects(RunProperties target)
+    {
+        return target.Parent switch
+        {
+            Run run => run.GetEffective().Effects as EffectList,
+            TextField field => field.GetEffective().Effects as EffectList,
+            LineBreak line => line.GetEffective().Effects as EffectList,
+            Paragraph paragraph => paragraph.GetEffectiveEndProperties().Effects as EffectList,
+            _ => null,
+        };
+    }
+
+    /// <summary>Changes run properties by the members that need no presentation: all but <see cref="Fill"/>, <see cref="Outline"/> and <see cref="Effects"/>.</summary>
     internal void ApplyTo(RunProperties target)
     {
         RichText.TextRange.ApplyPatch(target, ToPatch());
@@ -193,6 +301,9 @@ public sealed record RunFormatJson
         return typeface is null ? null : new TextFont(typeface);
     }
 }
+
+/// <summary>The parsed fill, outline and effects of a <see cref="RunFormatJson"/>.</summary>
+internal sealed record RunPaintRequest(FillRequest? Fill, LineRequest? Outline, EffectsRequest? Effects);
 
 internal sealed class TextUnderlineConverter() : EnumNameConverter<TextUnderline>(JsonNamingPolicy.CamelCase);
 

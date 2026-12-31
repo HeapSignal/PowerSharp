@@ -41,6 +41,16 @@
         }
       ]
     },
+    "effects": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/effectsSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "marker": {
       "type": [
         "object",
@@ -140,6 +150,43 @@
     "target"
   ],
   "$defs": {
+    "effectsSpec": {
+      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outerShadow": {
+              "description": "{ color, blur, distance, direction, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "innerShadow": {
+              "description": "{ color, blur, distance, direction }"
+            },
+            "presetShadow": {
+              "description": "{ preset: shdw1 to shdw20, color, distance, direction }"
+            },
+            "glow": {
+              "description": "{ color, radius }"
+            },
+            "softEdge": {
+              "description": "{ radius }"
+            },
+            "reflection": {
+              "description": "{ blur, startOpacity, startPosition, endOpacity, endPosition, distance, direction, fadeDirection, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "blur": {
+              "description": "{ radius, grow }"
+            },
+            "fillOverlay": {
+              "description": "{ fill, blend: over, mult, screen, darken or lighten }"
+            }
+          }
+        }
+      ]
+    },
     "fillSpec": {
       "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
       "anyOf": [

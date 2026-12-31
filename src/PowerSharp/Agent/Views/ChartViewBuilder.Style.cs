@@ -17,9 +17,9 @@ internal sealed partial class ChartViewBuilder
         return LayoutContributor.PageOf(chart.Frame)?.GetEffectiveTheme();
     }
 
-    private static void AddStyle(Members members, Chart chart)
+    private static void AddStyle(Members style, Chart chart)
     {
-        members.Add(new("style", DeckViewValue.FromInteger(chart.Style.Number)));
+        style.Add(new("style", DeckViewValue.FromInteger(chart.Style.Number)));
         List<DeckViewValue> points = [];
         if (ThemeOf(chart) is { } theme)
         {
@@ -27,18 +27,24 @@ internal sealed partial class ChartViewBuilder
             {
                 foreach (DataPointFormat point in series.PointFormats)
                 {
-                    points.Add(Object(
+                    Members members =
                     [
                         new("ref", DeckViewValue.FromText(series.Ref.ToString() + "/point:" + point.Index.ToString(System.Globalization.CultureInfo.InvariantCulture))),
                         new("fill", Object(StyleContributor.FillMembers(point.Format.GetEffective().Fill.Value, theme))),
-                    ]));
+                    ];
+                    if (point.Format.Effects is { } effects)
+                    {
+                        members.Add(new("effects", DeckViewValue.FromArray(FormattingDescriber.EffectSummaries(effects, theme))));
+                    }
+
+                    points.Add(Object(members));
                 }
             }
         }
 
         if (points.Count > 0)
         {
-            members.Add(new("points", DeckViewValue.FromArray(points)));
+            style.Add(new("points", DeckViewValue.FromArray(points)));
         }
 
         PowerSharp.RichText.EffectiveRunProperties run = chart.TextFormat.GetEffective();
@@ -52,7 +58,7 @@ internal sealed partial class ChartViewBuilder
             font.Add(new("color", ValueRendering.ColorOf(solid.Color, colors)));
         }
 
-        members.Add(new("font", Object(font)));
+        style.Add(new("font", Object(font)));
     }
 
     private static void AddSeriesStyle(Members members, Chart chart, DataSeries series)
@@ -66,9 +72,13 @@ internal sealed partial class ChartViewBuilder
         members.Add(new("fill", Object(StyleContributor.FillMembers(format.Fill.Value, theme))));
         if (format.Line.IsVisible)
         {
-            Members line = StyleContributor.FillMembers(format.Line.Fill.Value, theme);
-            line.Add(new("width", DeckViewValue.FromNumber(format.Line.Width.Value.ToPoints())));
-            members.Add(new("line", Object(line)));
+            members.Add(new("line", LineOf(format.Line, theme)));
+        }
+
+        List<DeckViewValue> effects = FormattingDescriber.EffectSummaries(format.Effects.Value, theme);
+        if (effects.Count > 0)
+        {
+            members.Add(new("effects", DeckViewValue.FromArray(effects)));
         }
 
         if (series.Marker is { } marker)
@@ -77,5 +87,30 @@ internal sealed partial class ChartViewBuilder
             Add(value, "size", marker.Size);
             members.Add(new("marker", Object(value)));
         }
+    }
+
+    // The lines that the chart declares; those of its style are in most charts and say nothing.
+    private static void AddAxisStyle(Members members, Chart chart, ChartAxis axis)
+    {
+        if (ThemeOf(chart) is not { } theme)
+        {
+            return;
+        }
+
+        foreach ((string name, ChartElementFormat? format) in new[] { ("line", axis.Format), ("majorGridlines", axis.MajorGridlines?.Format), ("minorGridlines", axis.MinorGridlines?.Format) })
+        {
+            if (format?.Line is not null)
+            {
+                EffectiveLine line = format.GetEffective().Line;
+                members.Add(new(name, line.IsVisible ? LineOf(line, theme) : Object([new("type", DeckViewValue.FromToken("none"))])));
+            }
+        }
+    }
+
+    private static DeckViewValue LineOf(EffectiveLine line, EffectiveTheme theme)
+    {
+        Members members = StyleContributor.FillMembers(line.Fill.Value, theme);
+        members.Add(new("width", DeckViewValue.FromNumber(line.Width.Value.ToPoints())));
+        return Object(members);
     }
 }

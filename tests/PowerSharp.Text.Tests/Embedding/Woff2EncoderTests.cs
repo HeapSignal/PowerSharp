@@ -28,6 +28,28 @@ public sealed class Woff2EncoderTests
     private static readonly string[] s_directoryOrder = ["OS/2", "TEST", "cmap", "zzzz"];
     private static readonly string[] s_locaOrder = ["glyf", "loca", "head", "hmtx"];
 
+    // ------------------------------------------------------------------ the stream without compression
+
+    [TestMethod]
+    [Requirement("FR-LYT-353")]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(65_536)]
+    [DataRow(65_537)]
+    [DataRow(200_000)]
+    public void Store_AnyLength_IsABrotliStreamOfTheData(int length)
+    {
+        byte[] data = new byte[length];
+        new Random(length).NextBytes(data);
+
+        byte[] stream = Woff2Encoder.Store(data);
+
+        byte[] back = new byte[length + 1];
+        Assert.IsTrue(BrotliDecoder.TryDecompress(stream, back, out int written));
+        Assert.AreEqual(length, written);
+        CollectionAssert.AreEqual(data, back[..length]);
+    }
+
     // ------------------------------------------------------------------ round trips of the bundled fonts
 
     [TestMethod]

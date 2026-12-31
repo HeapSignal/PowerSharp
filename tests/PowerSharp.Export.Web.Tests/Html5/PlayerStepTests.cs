@@ -274,9 +274,9 @@ public sealed class PlayerStepTests
         var output = new MemoryExportOutput();
         WebExportResult result = deck.SaveAsHtml5(output, new Html5ExportOptions { Rendering = HtmlDeck.Hermetic(), Player = new Html5PlayerOptions { ExternalScript = true } });
 
-        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.2.js"], result.Files.ToArray());
+        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.3.js"], result.Files.ToArray());
         string markup = Encoding.UTF8.GetString(output.Files["index.html"].Span);
-        Assert.Contains("<script src=\"assets/powersharp-player-1.0.2.js\"></script>", markup);
+        Assert.Contains("<script src=\"assets/powersharp-player-1.0.3.js\"></script>", markup);
         Assert.Contains("script-src 'self'", result.ContentSecurityPolicy);
         await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, files: new Dictionary<string, string> { [result.Files[1]] = Encoding.UTF8.GetString(output.Files[result.Files[1]].Span) });
         await page.KeyAsync("ArrowRight", Ct);
@@ -296,7 +296,7 @@ public sealed class PlayerStepTests
             Assert.DoesNotContain(forbidden, PlayerScript.Text);
         }
 
-        Assert.AreEqual("1.0.2 0af0bb20bbc958f1", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
+        Assert.AreEqual("1.0.3 530b82282d1bae2f", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
     }
 
     [TestMethod]
@@ -309,5 +309,43 @@ public sealed class PlayerStepTests
     public void TheMinifier_KeepsTextsAndExpressions(string script, string expected)
     {
         Assert.AreEqual(expected + "\n", ScriptMinifier.Minify(script));
+    }
+
+    // Chrome ends an animation at 2009.9999999999998 ms instead of 2010, so a last keyframe at the very end is never reached.
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-169")]
+    public async Task ShapesThatAppearLate_ShowWhenTheirTimeComes_AndNotAfterTheWholeStep()
+    {
+        using Presentation deck = Html5Deck.Create(41);
+        for (int i = 0; i < 40; i++)
+        {
+            _ = Html5Deck.Add(deck, 0, i, Html5Deck.Appear, EffectTrigger.WithPrevious, 10, 1000 + (30 * i));
+        }
+
+        _ = Html5Deck.Add(deck, 0, 40, Html5Deck.FadeIn, EffectTrigger.WithPrevious, 1000, 60_000);
+        await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), TestContext.CancellationToken);
+        await page.TickAsync(3000, TestContext.CancellationToken);
+
+        Assert.AreEqual("40", await page.EvalAsync("[...document.querySelectorAll('[data-layer]')].filter(e=>getComputedStyle(e).visibility==='visible').length", TestContext.CancellationToken));
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-169")]
+    public async Task ShapesThatFadedOut_CanAppearAgain()
+    {
+        using Presentation deck = Html5Deck.Create(41);
+        for (int i = 0; i < 40; i++)
+        {
+            _ = Html5Deck.Add(deck, 0, i, Html5Deck.FadeOut, EffectTrigger.WithPrevious, 20, 1000 + (30 * i));
+            _ = Html5Deck.Add(deck, 0, i, Html5Deck.Appear, EffectTrigger.WithPrevious, 10, 3000 + (30 * i));
+        }
+
+        _ = Html5Deck.Add(deck, 0, 40, Html5Deck.FadeIn, EffectTrigger.WithPrevious, 1000, 60_000);
+        await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), TestContext.CancellationToken);
+        await page.TickAsync(5000, TestContext.CancellationToken);
+
+        Assert.AreEqual("40", await page.EvalAsync("[...document.querySelectorAll('[data-layer]')].map(e=>getComputedStyle(e)).filter(s=>s.visibility==='visible'&&s.opacity==='1').length", TestContext.CancellationToken));
     }
 }

@@ -29,7 +29,7 @@ A chart frame has a `chart` object. What is in it depends on the detail level.
 | Outline | the frame only, with its `ref` |
 | Content | `type`, `family`, `title`, `categories` or `categoryLevels` with their `counts`, `series` (each with `ref`, `name`, `values`, `xValues`, `sizes` or `bubbleSizes`, `points` and `truncated` when cut), `legend` (`visible`, `position`, `overlay`), `axes` (`ref`, `role`, `title`, `min`, `max`), `dataSource` (`workbook`, `externalLink`, `header`, `sheets`, `rows`, `formulaCount`, `unsupportedFunctions`, `staleCaches`, `recovered`, `protected`, `pivotChart`), `summary` (with `applyChartSummary` to write it), `shapes` (the shapes drawn on the chart, each with `ref`, `name`, `text` and its corners `from` and `to` as fractions of the chart; one of a fixed size has `width` and `height` in place of `to`), `extended` |
 | Layout | what Content has, and `position`, `size`, `width`, `height`, `layout`, `titleLayout` |
-| Full | what Layout has, and `style`, `color`, `fill`, `line`, `font`, `format`, `marker`, `dataLabels` (`show`, `position`, `numberFormat`, `separator`, `valueFromCells`), `trendlines` (`order`, `period`, `displayEquation`, `displayRSquared`), `errorBars`, `minorUnit`, `majorUnit`, `logBase`, `reversed`, `crosses`, `crossesAt`, `tickLabelRotation`, `tickLabelSkip`, `displayUnits`, `deleted`, `axisGroup`, `binning` (`binCount`, `binWidth`), `parentLabelLayout`, `quartileMethod`, `regionLabels`, `projection`, `subtotals`, `notes`, `preserved` |
+| Full | what Layout has, and `style`, `color`, `fill`, `line`, `effects`, `majorGridlines`, `minorGridlines`, `font`, `format`, `marker`, `dataLabels` (`show`, `position`, `numberFormat`, `separator`, `valueFromCells`), `trendlines` (`order`, `period`, `displayEquation`, `displayRSquared`), `errorBars`, `minorUnit`, `majorUnit`, `logBase`, `reversed`, `crosses`, `crossesAt`, `tickLabelRotation`, `tickLabelSkip`, `displayUnits`, `deleted`, `axisGroup`, `binning` (`binCount`, `binWidth`), `parentLabelLayout`, `quartileMethod`, `regionLabels`, `projection`, `subtotals`, `notes`, `preserved` |
 
 At the detail level Layout, `layoutAvailable` tells whether a layout engine was given in `DescribeOptions.Layout`. If it is true, `layout` holds what the engine computed: where the parts of the chart are and which labels were left out. If it is false, nothing is known about the drawn chart, which does not mean that it is empty.
 
@@ -39,7 +39,7 @@ At the detail level Layout, `layoutAvailable` tells whether a layout engine was 
 { "chart": { "type": "clusteredColumn", "title": "Sales", "categories": ["Q1", "Q2"], "series": [ { "ref": "slide:256/shape:4/chart/series:0", "name": "North", "values": [1, 2] } ] } }
 ```
 
-All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `axes`, `axisGroup`, `binCount`, `binning`, `binWidth`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `color`, `count`, `counts`, `crosses`, `crossesAt`, `dataLabels`, `dataRange`, `dataSource`, `deleted`, `displayEquation`, `displayRSquared`, `displayUnits`, `errorBars`, `errors`, `extended`, `externalLink`, `family`, `fill`, `font`, `format`, `formulaCount`, `from`, `header`, `height`, `kind`, `layout`, `legend`, `line`, `logBase`, `majorUnit`, `marker`, `max`, `min`, `minorUnit`, `name`, `notes`, `numberFormat`, `order`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `pivotChart`, `plotArea`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `quartileMethod`, `recovered`, `ref`, `regionLabels`, `reversed`, `role`, `rows`, `separator`, `series`, `shapes`, `sheets`, `show`, `size`, `sizes`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `text`, `tickLabelRotation`, `tickLabelSkip`, `title`, `titleLayout`, `to`, `trend`, `trendlines`, `truncated`, `type`, `unsupportedFunctions`, `value`, `valueFromCells`, `values`, `visible`, `width`, `workbook`, `x`, `xValues`, `y`.
+All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `axes`, `axisGroup`, `binCount`, `binning`, `binWidth`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `color`, `count`, `counts`, `crosses`, `crossesAt`, `dataLabels`, `dataRange`, `dataSource`, `deleted`, `displayEquation`, `displayRSquared`, `displayUnits`, `effects`, `errorBars`, `errors`, `extended`, `externalLink`, `family`, `fill`, `font`, `format`, `formulaCount`, `from`, `header`, `height`, `kind`, `layout`, `legend`, `line`, `logBase`, `majorGridlines`, `majorUnit`, `marker`, `max`, `min`, `minorGridlines`, `minorUnit`, `name`, `notes`, `numberFormat`, `order`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `pivotChart`, `plotArea`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `quartileMethod`, `recovered`, `ref`, `regionLabels`, `reversed`, `role`, `rows`, `separator`, `series`, `shapes`, `sheets`, `show`, `size`, `sizes`, `spec`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `text`, `tickLabelRotation`, `tickLabelSkip`, `title`, `titleLayout`, `to`, `trend`, `trendlines`, `truncated`, `type`, `unsupportedFunctions`, `value`, `valueFromCells`, `values`, `visible`, `width`, `workbook`, `x`, `xValues`, `y`.
 
 ## Operations
 
@@ -379,8 +379,9 @@ The Charts operation setAxis: it changes the presentation and is not idempotent.
 | `tickLabelPosition` | any | no | `high`, `low`, `nextTo`, `none`, `` |
 | `majorTickMark` | any | no | `cross`, `inside`, `none`, `outside`, `` |
 | `minorTickMark` | any | no | `cross`, `inside`, `none`, `outside`, `` |
-| `majorGridlines` | boolean or null | no |  |
-| `minorGridlines` | boolean or null | no |  |
+| `line` | any | no | the line of the axis, as in `setLine` |
+| `majorGridlines` | any | no | `true`, `false` or a line as in `setLine`, which also shows them |
+| `minorGridlines` | any | no | `true`, `false` or a line as in `setLine`, which also shows them |
 | `crosses` | any | no |  |
 | `displayUnits` | any | no |  |
 | `labelRotation` | number or null | no | at least -90; at most 90 |
@@ -396,13 +397,13 @@ The Charts operation setAxis: it changes the presentation and is not idempotent.
 A valid batch:
 
 ```json
-{ "ops": [ {"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","majorGridlines":true,"numberFormat":{"code":"#,##0"}} ] }
+{ "ops": [ {"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}} ] }
 ```
 
 A batch whose ref names nothing, and its result:
 
 ```json
-{ "ops": [ {"op":"setAxis","target":"slide:999999/shape:9999/chart","min":0,"max":"auto","majorGridlines":true,"numberFormat":{"code":"#,##0"}} ] }
+{ "ops": [ {"op":"setAxis","target":"slide:999999/shape:9999/chart","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}} ] }
 ```
 
 Result: `rejected` with `PSA3803`.
@@ -642,6 +643,7 @@ The Charts operation setSeriesFormat: it changes the presentation and is not ide
 | `target` | string | yes |  |
 | `fill` | any | no |  |
 | `line` | any | no |  |
+| `effects` | any | no | as in `setEffects`; effects that are not named stay |
 | `marker` | object or null | no |  |
 | `smooth` | boolean or null | no |  |
 | `invertIfNegative` | boolean or null | no |  |
@@ -654,13 +656,13 @@ The Charts operation setSeriesFormat: it changes the presentation and is not ide
 A valid batch:
 
 ```json
-{ "ops": [ {"op":"setSeriesFormat","target":"slide:256/shape:4/chart/series:0","fill":"accent2","line":{"width":"1pt","color":"tx1"}} ] }
+{ "ops": [ {"op":"setSeriesFormat","target":"slide:256/shape:4/chart/series:0","fill":"accent2","line":{"width":"1pt","color":"tx1"},"effects":{"glow":{"radius":"6pt","color":"accent2"}}} ] }
 ```
 
 A batch whose ref names nothing, and its result:
 
 ```json
-{ "ops": [ {"op":"setSeriesFormat","target":"slide:999999/shape:9999/chart","fill":"accent2","line":{"width":"1pt","color":"tx1"}} ] }
+{ "ops": [ {"op":"setSeriesFormat","target":"slide:999999/shape:9999/chart","fill":"accent2","line":{"width":"1pt","color":"tx1"},"effects":{"glow":{"radius":"6pt","color":"accent2"}}} ] }
 ```
 
 Result: `rejected` with `PSA3803`.
@@ -674,6 +676,7 @@ The Charts operation setPointFormat: it changes the presentation and is not idem
 | `target` | string | yes |  |
 | `fill` | any | no |  |
 | `line` | any | no |  |
+| `effects` | any | no | as in `setEffects`; effects that are not named stay |
 | `marker` | object or null | no |  |
 | `invertIfNegative` | boolean or null | no |  |
 | `explosion` | integer or null | no | at least 0; at most 400 |

@@ -45,6 +45,9 @@ internal enum FillUse
     Line,
     Background,
     Overlay,
+
+    // No group and no slide behind it, and no box that an image could cover.
+    Text,
 }
 
 /// <summary>A picture fill whose source was checked; the fill is made for each target, because <c>cover</c> and <c>contain</c> follow its box.</summary>
@@ -122,7 +125,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
             {
                 case "none":
                     return new FillRequest(PowerSharp.Formatting.Fill.None);
-                case "inherit" when use is FillUse.Shape or FillUse.Background:
+                case "inherit" when use is FillUse.Shape or FillUse.Background or FillUse.Text:
                     return new FillRequest(null, Inherit: true);
                 case "group" when use == FillUse.Shape:
                     return new FillRequest(PowerSharp.Formatting.Fill.Group);
@@ -147,7 +150,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
             "solid" => Solid(reader, value, pointer),
             "gradient" => Gradient(reader, value, pointer),
             "pattern" => Pattern(reader, value, pointer),
-            "picture" when use is FillUse.Shape or FillUse.Background => PictureOf(reader, value, pointer),
+            "picture" when use is FillUse.Shape or FillUse.Background or FillUse.Text => PictureOf(reader, value, pointer, use),
             _ => Unknown(reader, type, pointer, use),
         };
         return reader.Context.Errors.Count == errors ? request : null;
@@ -155,7 +158,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
 
     private static FillRequest? Unknown(SpecReader reader, JsonElement type, string pointer, FillUse use)
     {
-        string[] types = use is FillUse.Shape or FillUse.Background ? ["solid", "gradient", "pattern", "picture"] : ["solid", "gradient", "pattern"];
+        string[] types = use is FillUse.Shape or FillUse.Background or FillUse.Text ? ["solid", "gradient", "pattern", "picture"] : ["solid", "gradient", "pattern"];
         reader.Violation(pointer + "/type", "The fill has no such type here.", types, type.GetRawText(), "Use a type that expected lists.");
         return null;
     }
@@ -301,7 +304,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         return preset is { } pattern ? new FillRequest(PowerSharp.Formatting.Fill.Pattern(pattern, foreground, background)) : null;
     }
 
-    private static FillRequest? PictureOf(SpecReader reader, JsonElement value, string pointer)
+    private static FillRequest? PictureOf(SpecReader reader, JsonElement value, string pointer, FillUse use)
     {
         _ = reader.Object(value, pointer, "type", "image", "mode", "crop", "focus", "tile", "transparency", "rotateWithShape");
         string? image = reader.Text(value, "image", pointer);
@@ -309,6 +312,11 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         if (mode is not ("stretch" or "tile" or "cover" or "contain"))
         {
             reader.Violation(pointer + "/mode", "The mode is not known.", ["stretch", "tile", "cover", "contain"], mode, "Use a mode that expected lists.");
+        }
+
+        if (use == FillUse.Text && mode is "cover" or "contain")
+        {
+            reader.Violation(pointer + "/mode", "Text has no box that an image could cover.", ["stretch", "tile"], mode, "Set mode to stretch or tile, and use crop for a part of the image.");
         }
 
         RelativeRect? crop = Rect(reader, value, "crop", pointer, "PSA1007");

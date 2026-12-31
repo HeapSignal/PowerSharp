@@ -8768,6 +8768,38 @@
                 {
                   "type": "null"
                 }
+              ],
+              "description": "The short form of a solid fill; give color or fill."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "As in setFill, without group and background; an image stretches or tiles."
+            },
+            "outline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effects": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/effectsSpec"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "highlight": {
@@ -10576,6 +10608,38 @@
               "anyOf": [
                 {
                   "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The short form of a solid fill; give color or fill."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "As in setFill, without group and background; an image stretches or tiles."
+            },
+            "outline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effects": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/effectsSpec"
                 },
                 {
                   "type": "null"
@@ -14738,7 +14802,11 @@
           "target": "slide:256/shape:4/chart/axis:value",
           "min": 0,
           "max": "auto",
-          "majorGridlines": true,
+          "line": "none",
+          "majorGridlines": {
+            "width": "0.5pt",
+            "color": "bg2"
+          },
           "numberFormat": {
             "code": "#,##0"
           }
@@ -14816,17 +14884,21 @@
             null
           ]
         },
-        "majorGridlines": {
-          "type": [
-            "boolean",
-            "null"
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
+        "majorGridlines": {
+          "description": "true, false, or a line as in setLine, which also shows them."
+        },
         "minorGridlines": {
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "description": "true, false, or a line as in setLine, which also shows them."
         },
         "crosses": {},
         "displayUnits": {},
@@ -20398,6 +20470,16 @@
             }
           ]
         },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/effectsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "marker": {
           "type": [
             "object",
@@ -21016,6 +21098,12 @@
           "line": {
             "width": "1pt",
             "color": "tx1"
+          },
+          "effects": {
+            "glow": {
+              "radius": "6pt",
+              "color": "accent2"
+            }
           }
         }
       ],
@@ -21042,6 +21130,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/effectsSpec"
             },
             {
               "type": "null"
@@ -23337,6 +23435,38 @@
               "anyOf": [
                 {
                   "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The short form of a solid fill; give color or fill."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "As in setFill, without group and background; an image stretches or tiles."
+            },
+            "outline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effects": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/effectsSpec"
                 },
                 {
                   "type": "null"

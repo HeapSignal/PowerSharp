@@ -292,6 +292,11 @@ internal static class Woff2Encoder
 
     private static byte[] Compress(byte[] data, int quality, DiagnosticsReporter reporter)
     {
+        if (OperatingSystem.IsBrowser())
+        {
+            return Store(data);
+        }
+
         byte[] buffer = new byte[BrotliEncoder.GetMaxCompressedLength(data.Length)];
         if (!BrotliEncoder.TryCompress(data, buffer, out int written, quality, BrotliWindow))
         {
@@ -299,6 +304,40 @@ internal static class Woff2Encoder
         }
 
         return buffer.AsSpan(0, written).ToArray();
+    }
+
+    /// <summary>
+    /// Makes a Brotli stream of uncompressed meta-blocks (RFC 7932 section 9.2). The runtime of a browser has no Brotli encoder, and every reader
+    /// of WOFF 2.0 takes such a stream.
+    /// </summary>
+    /// <param name="data">The bytes.</param>
+    /// <returns>The stream, a few bytes longer than the data.</returns>
+    internal static byte[] Store(ReadOnlySpan<byte> data)
+    {
+        const int MaxBlock = 1 << 16;
+        int blocks = (data.Length + MaxBlock - 1) / MaxBlock;
+        byte[] stream = new byte[data.Length + (3 * blocks) + 1];
+        int position = 0;
+
+        // The first bit of the stream is WBITS, where 0 means a window of 64 KiB.
+        int shift = 1;
+        for (int start = 0; start < data.Length; start += MaxBlock)
+        {
+            ReadOnlySpan<byte> block = data.Slice(start, Math.Min(MaxBlock, data.Length - start));
+
+            // ISLAST 0, MNIBBLES 0 (four of them), MLEN - 1 in 16 bits, ISUNCOMPRESSED 1, then zeros up to the next byte.
+            int header = (((block.Length - 1) << 3) | (1 << 19)) << shift;
+            stream[position] = (byte)header;
+            stream[position + 1] = (byte)(header >> 8);
+            stream[position + 2] = (byte)(header >> 16);
+            block.CopyTo(stream.AsSpan(position + 3));
+            position += block.Length + 3;
+            shift = 0;
+        }
+
+        // ISLAST 1 and ISLASTEMPTY 1.
+        stream[position] = (byte)(3 << shift);
+        return stream;
     }
 
     /// <summary>One table of the table directory: its tag and the bytes that go into the Brotli stream.</summary>

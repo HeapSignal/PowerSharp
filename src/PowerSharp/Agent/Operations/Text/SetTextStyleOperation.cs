@@ -129,7 +129,7 @@ internal static class SetTextStyleOperations
             BulkFormatting.ApplyPatch(level, paragraph.ToPatch());
         }
 
-        operation.Run?.ApplyTo(level.DefaultRunProperties);
+        operation.Run?.ApplyTo(level.DefaultRunProperties, context);
         context.ReportChanged(reference);
     }
 

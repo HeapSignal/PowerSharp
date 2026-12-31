@@ -52,7 +52,9 @@ internal sealed class PseudoLocalizedOverflowRule(ILayoutMeasurement measurement
                 {
                     context.Report(
                         reference,
-                        "At {factor} times its length the text is {points} points and {lines} lines too high.",
+                        text.OverflowLines == 1
+                            ? "At {factor} times its length the text is {points} points and {lines} line too high."
+                            : "At {factor} times its length the text is {points} points and {lines} lines too high.",
                         [new LintValue("points", Math.Round(text.OverflowPoints, 1, MidpointRounding.ToEven)), new LintValue("lines", text.OverflowLines)],
                         OverflowRule.Shrink(body, text, minimum));
                 }

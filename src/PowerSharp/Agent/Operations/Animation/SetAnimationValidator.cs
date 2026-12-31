@@ -288,6 +288,10 @@ internal static class SetAnimationOperations
         {
             Report(context, TargetCannotTake, operation.TextBuild is null ? "/textUnit" : "/textBuild", "The target has no text for a text build or unit.");
         }
+        else if (operation.TextBuild is "allParagraphs" or "byLevel" && target.Shape is VectorShape shape && !TimingMaintenance.HasText(shape))
+        {
+            Report(context, TargetCannotTake, "/textBuild", "The text of the target is empty, so no paragraph can come in by itself.", ["whole"], operation.TextBuild);
+        }
 
         if (operation.TextBuild is not (null or "whole" or "allParagraphs" or "byLevel"))
         {

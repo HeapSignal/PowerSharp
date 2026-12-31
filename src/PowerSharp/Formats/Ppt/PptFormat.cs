@@ -53,7 +53,7 @@ internal sealed class PptFormat : IPresentationReader, ISigningPresentationWrite
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ValueTask<Presentation>(Task.Run(() => PptPresentationLoader.Load(stream, format, options, cancellationToken: cancellationToken), cancellationToken));
+        return FormatWork.Run(() => PptPresentationLoader.Load(stream, format, options, cancellationToken: cancellationToken), cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -74,7 +74,7 @@ internal sealed class PptFormat : IPresentationReader, ISigningPresentationWrite
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ValueTask(Task.Run(() => PptPresentationSaver.Save(presentation, stream, format, options, cancellationToken), cancellationToken));
+        return FormatWork.Run(() => PptPresentationSaver.Save(presentation, stream, format, options, cancellationToken), cancellationToken);
     }
 
     private static void RequireMember(DocumentFormat format)

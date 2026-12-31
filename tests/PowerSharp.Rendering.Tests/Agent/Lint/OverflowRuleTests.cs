@@ -41,6 +41,7 @@ public sealed class OverflowRuleTests
         LintFinding finding = deck.FixAndRecheck("PSL3820");
 
         Assert.AreEqual(AutofitModeJson.Normal, ((SetAutofitOperation)finding.SuggestedOps.Single()).Mode);
+        StringAssert.EndsWith(finding.Message, " and 1 line too high.", System.StringComparison.Ordinal);
     }
 
     [TestMethod]

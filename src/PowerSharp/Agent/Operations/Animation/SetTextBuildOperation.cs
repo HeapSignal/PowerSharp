@@ -50,6 +50,11 @@ internal static class SetTextBuildOperations
             Report(context, TargetCannotTake, "/effect", "The effect is not on a shape with text.", null, operation.Effect);
         }
 
+        if (operation.Build is "allParagraphs" or "byLevel" && effect.TextBuild?.Shape is { } shape && !TimingMaintenance.HasText(shape))
+        {
+            Report(context, TargetCannotTake, "/build", "The text of the shape is empty, so no paragraph can come in by itself.", ["whole"], operation.Build);
+        }
+
         if (operation.Build is not (null or "whole" or "allParagraphs" or "byLevel"))
         {
             context.Report(PsaCodes.SchemaViolation, "/build", "build is whole, allParagraphs or byLevel.", null, ["whole", "allParagraphs", "byLevel"], operation.Build);

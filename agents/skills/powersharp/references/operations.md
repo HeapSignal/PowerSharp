@@ -222,10 +222,10 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setAxis
 
-`target`* string, `visible` boolean, `title` any value, `min` any value, `max` any value, `majorUnit` any value, `minorUnit` any value, `logBase` any value, `reversed` boolean, `numberFormat` object, `tickLabelPosition` (high | low | nextTo | none), `majorTickMark` (cross | inside | none | outside), `minorTickMark` (cross | inside | none | outside), `majorGridlines` boolean, `minorGridlines` boolean, `crosses` any value, `displayUnits` any value, `labelRotation` number, `tickLabelSkip` any value, `tickMarkSkip` any value, `categoryType` string, `baseTimeUnit` (days | months | years), `position` (bottom | left | right | top), `fontSize` number.
+`target`* string, `visible` boolean, `title` any value, `min` any value, `max` any value, `majorUnit` any value, `minorUnit` any value, `logBase` any value, `reversed` boolean, `numberFormat` object, `tickLabelPosition` (high | low | nextTo | none), `majorTickMark` (cross | inside | none | outside), `minorTickMark` (cross | inside | none | outside), `line` lineSpec, `majorGridlines` any value, `minorGridlines` any value, `crosses` any value, `displayUnits` any value, `labelRotation` number, `tickLabelSkip` any value, `tickMarkSkip` any value, `categoryType` string, `baseTimeUnit` (days | months | years), `position` (bottom | left | right | top), `fontSize` number.
 
 ```json
-{"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","majorGridlines":true,"numberFormat":{"code":"#,##0"}}
+{"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}}
 ```
 
 ### setChartData
@@ -334,7 +334,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setPointFormat
 
-`target`* string, `fill` fillSpec, `line` lineSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `clear` boolean, `expectValue` guardValue.
+`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `clear` boolean, `expectValue` guardValue.
 
 ```json
 {"op":"setPointFormat","target":"slide:256/shape:4/chart/series:0/point:1","fill":"#C00000"}
@@ -350,10 +350,10 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setSeriesFormat
 
-`target`* string, `fill` fillSpec, `line` lineSpec, `marker` object, `smooth` boolean, `invertIfNegative` boolean, `invertedFill` colorValue, `explosion` integer, `shape` (box | cylinder | cone | coneToMax | pyramid | pyramidToMax).
+`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `smooth` boolean, `invertIfNegative` boolean, `invertedFill` colorValue, `explosion` integer, `shape` (box | cylinder | cone | coneToMax | pyramid | pyramidToMax).
 
 ```json
-{"op":"setSeriesFormat","target":"slide:256/shape:4/chart/series:0","fill":"accent2","line":{"width":"1pt","color":"tx1"}}
+{"op":"setSeriesFormat","target":"slide:256/shape:4/chart/series:0","fill":"accent2","line":{"width":"1pt","color":"tx1"},"effects":{"glow":{"radius":"6pt","color":"accent2"}}}
 ```
 
 ### setSeriesType

@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 //
-// A static file server, a headless Chromium and a client of the Chrome DevTools Protocol, with nothing but what Node.js 22 has. Used by run-headless.mjs next to this file and by
-// samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs.
+// A static file server, a headless Chromium and a client of the Chrome DevTools Protocol, with nothing but what Node.js 22 has. Used by run-headless.mjs next to this file, by
+// samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs and by tools/DocsPlayground/e2e/run-headless.mjs.
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -17,6 +17,9 @@ const mimeTypes = {
     '.wasm': 'application/wasm',
     '.map': 'application/json; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.woff2': 'font/woff2',
+    '.zip': 'application/zip',
 };
 
 /** Serves a folder on 127.0.0.1 with the content types a WebAssembly app needs; no directory listing, no path outside the folder. */

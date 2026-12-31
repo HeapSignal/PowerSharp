@@ -42,6 +42,18 @@ public sealed class AddChartSourcesTests
             series.GetEffectiveName() + "=" + string.Join(',', Enumerable.Range(0, series.Values.PointCount).Select(i => series.Values[i].Number.ToString(System.Globalization.CultureInfo.InvariantCulture)))));
     }
 
+    /// <summary>A null title is a chart without a title, as the schema and the validation say.</summary>
+    [TestMethod]
+    public void ANullTitle_GivesNoTitle()
+    {
+        (Presentation deck, ApplyResult result) = Add(""" "type": "pie", "csv": "k,North\r\nQ1,1", "title": null """);
+        using (deck)
+        {
+            Assert.AreEqual(ApplyStatus.Applied, result.Status, ChartOps.Errors(result));
+            Assert.IsNull(Added(deck).Title);
+        }
+    }
+
     [TestMethod]
     [DataRow(""" "type": "clusteredColumn", "data": { "categories": ["Q1", "Q2"], "series": [ { "name": "North", "values": [1, 2] }, { "name": "South", "values": [3, 4] } ] } """)]
     [DataRow(""" "type": "clusteredColumn", "csv": "k,North,South\r\nQ1,1,3\r\nQ2,2,4" """)]

@@ -66,7 +66,7 @@ internal sealed class PptxFormat : IPresentationReader, ISigningPresentationWrit
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
         Stream source = stream.CanSeek ? stream : new AsyncStream(stream, cancellationToken);
-        return new ValueTask<Presentation>(Task.Run(() => PptxPresentationLoader.Load(source, format, options, cancellationToken: cancellationToken), cancellationToken));
+        return FormatWork.Run(() => PptxPresentationLoader.Load(source, format, options, cancellationToken: cancellationToken), cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -87,7 +87,7 @@ internal sealed class PptxFormat : IPresentationReader, ISigningPresentationWrit
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ValueTask(Task.Run(() => Write(presentation, stream, format, options, cancellationToken), cancellationToken));
+        return FormatWork.Run(() => Write(presentation, stream, format, options, cancellationToken), cancellationToken);
     }
 
     private static void RequireMember(DocumentFormat format)

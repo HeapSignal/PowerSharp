@@ -20566,6 +20566,10 @@ PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Clear.get -> System.Coll
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Clear.init -> void
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Effects.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Fill.init -> void
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.ComplexScriptFont.get -> string?
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.ComplexScriptFont.init -> void
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.EastAsianFont.get -> string?
@@ -20573,6 +20577,8 @@ PowerSharp.AgentInterface.Operations.Text.RunFormatJson.EastAsianFont.init -> vo
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Equals(PowerSharp.AgentInterface.Operations.Text.RunFormatJson? other) -> bool
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Font.get -> string?
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Font.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Outline.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Outline.init -> void
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Highlight.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Highlight.init -> void
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Italic.get -> bool?
@@ -23321,6 +23327,8 @@ PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.ExpectValue.
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.ExpectValue.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Explosion.get -> int?
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Explosion.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Effects.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Fill.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.InvertIfNegative.get -> bool?
@@ -23336,6 +23344,8 @@ PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? other) -> bool
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Explosion.get -> int?
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Explosion.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Effects.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Fill.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.InvertIfNegative.get -> bool?
@@ -23704,7 +23714,9 @@ PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelRotation.get -
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelRotation.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LogBase.get -> System.Text.Json.JsonElement?
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LogBase.init -> void
-PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorGridlines.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorGridlines.get -> System.Text.Json.JsonElement
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorGridlines.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorTickMark.get -> PowerSharp.Charts.TickMark?
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorTickMark.init -> void
@@ -23714,7 +23726,7 @@ PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Max.get -> System.T
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Max.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Min.get -> System.Text.Json.JsonElement
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.Min.init -> void
-PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorGridlines.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorGridlines.get -> System.Text.Json.JsonElement
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorGridlines.init -> void
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorTickMark.get -> PowerSharp.Charts.TickMark?
 PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorTickMark.init -> void

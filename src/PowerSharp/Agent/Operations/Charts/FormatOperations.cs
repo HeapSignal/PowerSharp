@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
@@ -38,6 +39,9 @@ public sealed record SetSeriesFormatOperation() : DeckOperation("setSeriesFormat
     /// <summary>Gets the line.</summary>
     public LineSpecJson? Line { get; init; }
 
+    /// <summary>Gets the effects: what <c>setEffects</c> takes. Effects that are not named stay.</summary>
+    public EffectsSpecJson? Effects { get; init; }
+
     /// <summary>Gets the marker.</summary>
     public ChartMarkerJson? Marker { get; init; }
 
@@ -70,6 +74,9 @@ public sealed record SetPointFormatOperation() : DeckOperation("setPointFormat")
     /// <summary>Gets the line.</summary>
     public LineSpecJson? Line { get; init; }
 
+    /// <summary>Gets the effects: what <c>setEffects</c> takes. Effects that are not named stay.</summary>
+    public EffectsSpecJson? Effects { get; init; }
+
     /// <summary>Gets the marker.</summary>
     public ChartMarkerJson? Marker { get; init; }
 
@@ -86,16 +93,17 @@ public sealed record SetPointFormatOperation() : DeckOperation("setPointFormat")
     public GuardValue? ExpectValue { get; init; }
 }
 
-internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, FillRequest? MarkerFill, LineRequest? MarkerLine)
+internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, EffectsRequest? Effects, FillRequest? MarkerFill, LineRequest? MarkerLine)
 {
-    /// <summary>Reads the fills and lines of an operation; errors are reported.</summary>
-    public static ChartFormatRequest? Parse(ValidationContext context, FillSpecJson? fill, LineSpecJson? line, ChartMarkerJson? marker)
+    /// <summary>Reads the fills, lines and effects of an operation; errors are reported.</summary>
+    public static ChartFormatRequest? Parse(ValidationContext context, FillSpecJson? fill, LineSpecJson? line, EffectsSpecJson? effects, ChartMarkerJson? marker)
     {
         int errors = context.Errors.Count;
         var reader = new SpecReader(context);
         var request = new ChartFormatRequest(
             Read(reader, fill, "/fill"),
             line is null ? null : LineRequest.Parse(reader, line.Value, "/line"),
+            effects is null ? null : EffectsRequest.Parse(reader, effects.Value, "/effects"),
             Read(reader, marker?.Fill, "/marker/fill"),
             marker?.Line is { } outline ? LineRequest.Parse(reader, outline.Value, "/marker/line") : null);
         return context.Errors.Count == errors ? request : null;
@@ -106,8 +114,16 @@ internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, 
         return fill is null ? null : FillRequest.Parse(reader, fill.Value, pointer, FillUse.Line);
     }
 
-    public void ApplyTo(ChartElementFormat format)
+    public bool ApplyTo(ChartElementFormat format, ChartFault fault)
     {
+        if (Effects is { Inherit: false, None: false } && format.Effects is EffectDag)
+        {
+            fault(
+                "PSA1009", "/effects", "The element has an effect graph, which cannot be edited effect by effect.", "effects none or inherit", "effectDag",
+                "Remove the graph with \"none\" or \"inherit\" first.");
+            return false;
+        }
+
         if (Fill is not null)
         {
             format.Fill = Fill.Fill;
@@ -117,6 +133,13 @@ internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, 
         {
             format.Line = Line.Change(format.Line);
         }
+
+        if (Effects is not null)
+        {
+            format.Effects = Effects.Apply(format.Effects, () => format.GetEffective().Effects.Value as EffectList ?? EffectList.Empty, merge: true);
+        }
+
+        return true;
     }
 
     public bool Marker(Marker marker, ChartMarkerJson given, ChartFault fault)
@@ -149,7 +172,7 @@ internal static class FormatOperations
 
     public static void Validate(SetSeriesFormatOperation operation, ValidationContext context)
     {
-        if (ChartFormatRequest.Parse(context, operation.Fill, operation.Line, operation.Marker) is not { } request)
+        if (ChartFormatRequest.Parse(context, operation.Fill, operation.Line, operation.Effects, operation.Marker) is not { } request)
         {
             return;
         }
@@ -169,7 +192,7 @@ internal static class FormatOperations
 
     public static void Validate(SetPointFormatOperation operation, ValidationContext context)
     {
-        if (ChartFormatRequest.Parse(context, operation.Fill, operation.Line, operation.Marker) is not { } request)
+        if (ChartFormatRequest.Parse(context, operation.Fill, operation.Line, operation.Effects, operation.Marker) is not { } request)
         {
             return;
         }
@@ -255,7 +278,11 @@ internal static class FormatOperations
             return;
         }
 
-        request.ApplyTo(series.Format);
+        if (!request.ApplyTo(series.Format, fault))
+        {
+            return;
+        }
+
         if (operation.Marker is { } marker && !request.Marker(series.GetOrCreateMarker(), marker, fault))
         {
             return;
@@ -300,13 +327,17 @@ internal static class FormatOperations
             series.ClearPointFormat(path.Point);
         }
 
-        if (operation is { Fill: null, Line: null, Marker: null, InvertIfNegative: null, Explosion: null })
+        if (operation is { Fill: null, Line: null, Effects: null, Marker: null, InvertIfNegative: null, Explosion: null })
         {
             return;
         }
 
         DataPointFormat point = series.GetOrCreatePointFormat(path.Point);
-        request.ApplyTo(point.Format);
+        if (!request.ApplyTo(point.Format, fault))
+        {
+            return;
+        }
+
         if (operation.Marker is { } marker && !request.Marker(point.GetOrCreateMarker(), marker, fault))
         {
             return;

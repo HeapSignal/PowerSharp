@@ -3,6 +3,7 @@
 #pragma warning disable PSR003 // Rotations are degrees, as the agent writes them (spec 16 section 12.3).
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
@@ -74,11 +75,18 @@ public sealed record SetAxisOperation() : DeckOperation("setAxis")
     [JsonConverter(typeof(ChartTickMarkConverter))]
     public TickMark? MinorTickMark { get; init; }
 
-    /// <summary>Gets a value indicating whether there are major gridlines.</summary>
-    public bool? MajorGridlines { get; init; }
+    /// <summary>Gets the line of the axis, which its tick marks have too: what <c>setLine</c> takes. Its members change the declared line.</summary>
+    public LineSpecJson? Line { get; init; }
 
-    /// <summary>Gets a value indicating whether there are minor gridlines.</summary>
-    public bool? MinorGridlines { get; init; }
+    /// <summary>Gets the major gridlines: a boolean, or a line, which also shows them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [AcceptsNull]
+    public JsonElement MajorGridlines { get; init; }
+
+    /// <summary>Gets the minor gridlines: a boolean, or a line, which also shows them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [AcceptsNull]
+    public JsonElement MinorGridlines { get; init; }
 
     /// <summary>Gets where the other axis crosses: <c>autoZero</c>, <c>max</c>, <c>min</c> or a number.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -116,8 +124,24 @@ public sealed record SetAxisOperation() : DeckOperation("setAxis")
 
 internal static class SetAxisOperations
 {
+    private sealed record Lines(LineRequest? Axis, LineRequest? Major, LineRequest? Minor);
+
+    private static readonly ConditionalWeakTable<SetAxisOperation, Lines> s_lines = [];
+
     public static void Validate(SetAxisOperation operation, ValidationContext context)
     {
+        int errors = context.Errors.Count;
+        var reader = new SpecReader(context);
+        var lines = new Lines(
+            operation.Line is { } own ? LineRequest.Parse(reader, own.Value, "/line") : null,
+            Read(reader, operation.MajorGridlines, "/majorGridlines"),
+            Read(reader, operation.MinorGridlines, "/minorGridlines"));
+        if (context.Errors.Count != errors)
+        {
+            return;
+        }
+
+        s_lines.AddOrUpdate(operation, lines);
         if (TryPath(context, operation.Target) is not { } path)
         {
             return;
@@ -131,12 +155,24 @@ internal static class SetAxisOperations
             return;
         }
 
-        _ = Trial(context, path, operation.Target, (chart, at, fault) => Edit(operation, chart, at, fault));
+        _ = Trial(context, path, operation.Target, (chart, at, fault) => Edit(operation, lines, chart, at, fault));
     }
 
     public static void Apply(SetAxisOperation operation, ApplyContext context)
     {
-        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, chart, at, fault));
+        Lines lines = s_lines.TryGetValue(operation, out Lines? found) ? found : throw new InvalidOperationException("The lines were not parsed.");
+        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, lines, chart, at, fault));
+    }
+
+    // A boolean and nothing at all have no line.
+    private static LineRequest? Read(SpecReader reader, JsonElement value, string pointer)
+    {
+        return value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.True or JsonValueKind.False ? null : LineRequest.Parse(reader, value, pointer);
+    }
+
+    private static bool Shows(JsonElement value, ChartLines? present)
+    {
+        return value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null ? present is not null : value.ValueKind != JsonValueKind.False;
     }
 
     /// <summary>Checks a format code and gives it to the model.</summary>
@@ -173,7 +209,7 @@ internal static class SetAxisOperations
         return false;
     }
 
-    private static void Edit(SetAxisOperation operation, Chart chart, ChartPath path, ChartFault fault)
+    private static void Edit(SetAxisOperation operation, Lines lines, Chart chart, ChartPath path, ChartFault fault)
     {
         ChartAxis axis = chart.PlotArea.GetAxis(path.Axis!.Value)!;
         if (!ChartTextSupport.CheckSize(operation.FontSize, "/fontSize", fault) || !EditScale(operation, axis, fault))
@@ -214,9 +250,13 @@ internal static class SetAxisOperations
         axis.TickLabelPosition = operation.TickLabelPosition ?? axis.TickLabelPosition;
         axis.MajorTickMark = operation.MajorTickMark ?? axis.MajorTickMark;
         axis.MinorTickMark = operation.MinorTickMark ?? axis.MinorTickMark;
-        if (operation.MajorGridlines is not null || operation.MinorGridlines is not null)
+        axis.SetGridlines(Shows(operation.MajorGridlines, axis.MajorGridlines), Shows(operation.MinorGridlines, axis.MinorGridlines));
+        foreach ((LineRequest? line, ChartElementFormat? target) in new[] { (lines.Axis, axis.Format), (lines.Major, axis.MajorGridlines?.Format), (lines.Minor, axis.MinorGridlines?.Format) })
         {
-            axis.SetGridlines(operation.MajorGridlines ?? axis.MajorGridlines is not null, operation.MinorGridlines ?? axis.MinorGridlines is not null);
+            if (line is not null && target is not null)
+            {
+                target.Line = line.Change(target.Line);
+            }
         }
 
         if (operation.LabelRotation is { } degrees)

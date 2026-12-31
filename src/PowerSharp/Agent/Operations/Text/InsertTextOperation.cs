@@ -50,7 +50,7 @@ internal static class InsertTextOperations
         int before = AgentText.GetLength(body);
         place.SetText(operation.Text);
         int end = start + AgentText.GetLength(body) - before;
-        operation.Format?.ApplyTo(body.GetRange(start, end - start));
+        operation.Format?.ApplyTo(body.GetRange(start, end - start), context);
         context.ReportChanged(TextRange.Create(body, new RefRange(start, end)).ToRef());
     }
 }

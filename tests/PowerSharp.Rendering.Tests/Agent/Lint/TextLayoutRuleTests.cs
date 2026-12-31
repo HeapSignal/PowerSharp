@@ -60,7 +60,7 @@ public sealed class TextLayoutRuleTests
 
         Assert.AreEqual(DiagnosticSeverity.Info, finding.Severity);
         Assert.AreEqual(ElementRef.Of(body.Paragraphs[1]), finding.Ref);
-        StringAssert.Contains(finding.Message, "1 lines of the text end inside a word.");
+        StringAssert.Contains(finding.Message, "1 line of the text ends inside a word.");
         Assert.AreEqual(13, ((FitTextOperation)finding.SuggestedOps.Single()).MaxSize!.AbsoluteLength!.Value.ToPoints());
     }
 

@@ -48,7 +48,7 @@ internal sealed class OverflowRule(ILayoutMeasurement measurement) : LayoutRule(
 
             context.Report(
                 reference,
-                "The text is {points} points and {lines} lines too high.",
+                text.OverflowLines == 1 ? "The text is {points} points and {lines} line too high." : "The text is {points} points and {lines} lines too high.",
                 [new LintValue("points", Round(text.OverflowPoints)), new LintValue("lines", text.OverflowLines)],
                 Fix(context, shape, body, reference, text, minimum));
         }

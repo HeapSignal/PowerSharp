@@ -204,9 +204,14 @@ internal sealed class TimelineBuilder
             }
 
             double interval = Math.Max(TrackSampler.Interval, (stop - begin) / MaxSamples);
-            for (int i = 1; begin + (i * interval) < stop - Before; i++)
+
+            // The effects of a step share their samples: the whole slide is evaluated at each time, and effects that start at times of their own would need as many as all of them together.
+            for (double i = Math.Floor(begin / interval) + 1; i * interval < stop - Before; i++)
             {
-                _ = times.Add(begin + (i * interval));
+                if (i * interval > begin + Before)
+                {
+                    _ = times.Add(i * interval);
+                }
             }
         }
 

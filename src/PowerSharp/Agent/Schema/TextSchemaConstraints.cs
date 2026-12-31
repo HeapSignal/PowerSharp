@@ -84,6 +84,8 @@ internal static class TextSchemaConstraints
             new(typeof(RunFormatJson), "spacing", """{ "minimum": -4000, "maximum": 4000, "description": "Points between characters." }"""),
             new(typeof(RunFormatJson), "kerning", """{ "minimum": 0, "maximum": 4000, "description": "The smallest kerned font size in points; 0 is off." }"""),
             new(typeof(RunFormatJson), "baseline", """{ "minimum": -100, "maximum": 100, "description": "Percent of the font size; positive is superscript." }"""),
+            new(typeof(RunFormatJson), "color", """{ "description": "The short form of a solid fill; give color or fill." }"""),
+            new(typeof(RunFormatJson), "fill", """{ "description": "As in setFill, without group and background; an image stretches or tiles." }"""),
             new(typeof(RunFormatJson), "clear", """{ "description": "Names of members whose declared value is removed, and outline, effects or link." }"""),
             new(typeof(ParagraphFormatJson), "level", """{ "minimum": 0, "maximum": 8 }"""),
             new(typeof(ParagraphFormatJson), "tabStops", """{ "description": "At most 32 tab stops; they replace the declared ones." }"""),
