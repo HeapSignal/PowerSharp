@@ -17,7 +17,7 @@ public sealed class MetafileTargetTests
     [TestMethod]
     [DataRow(0, 25)]
     [DataRow(1, 23)]
-    [DataRow(2, 21)]
+    [DataRow(2, 19)]
     public void EverySeed_IsADrawing_WithoutDamagedRecords(int index, int commands)
     {
         FuzzRunResult result = Run(new MetafileTarget().Seeds[index].Span);

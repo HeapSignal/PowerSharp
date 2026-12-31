@@ -111,6 +111,11 @@ internal static class ChartGroupReader
         });
         content.GroupKind = null;
         group.AxisIds = axisIds.ToImmutable();
+        if (group is StockChartGroup stock)
+        {
+            stock.ReadCount = group.SeriesList.Count;
+        }
+
         if (group.Kind == ChartGroupKind.Stock && group.Series.Count is < 3 or > 4)
         {
             content.Report(ChartDiagnostics.InvalidChartValue);

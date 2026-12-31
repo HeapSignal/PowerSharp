@@ -329,7 +329,9 @@ internal static class CustomGeometryWriter
                 declared = read.PathAttributes[index];
             }
 
-            OutlinePath fitted = PathCoordinateRange.Fit(path);
+            // A path that is still as the file has it keeps its numbers.
+            bool isUnchanged = _read is { } source && index < source.Geometry.Paths.Count && ReferenceEquals(source.Geometry.Paths[index], path);
+            OutlinePath fitted = isUnchanged ? path : PathCoordinateRange.Fit(path);
             _writer.StartElement("a", "path", s_pathOrder);
             _writer.WriteCoordinate("w", new Length(fitted.Width), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Width) != 0 ? null : Length.Zero);
             _writer.WriteCoordinate("h", new Length(fitted.Height), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Height) != 0 ? null : Length.Zero);

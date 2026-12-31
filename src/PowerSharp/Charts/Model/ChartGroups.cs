@@ -651,9 +651,12 @@ public sealed class StockChartGroup : ChartGroup
         SetPart(ref _upDownBars, bars);
     }
 
+    /// <summary>Gets or sets how many series the group had in the file it was read from, or -1. With that number it stays a stock chart, also when it is not three or four.</summary>
+    internal int ReadCount { get; set; } = -1;
+
     private protected override ChartGroup CopyGroup(ChartCloner cloner)
     {
-        var copy = new StockChartGroup();
+        var copy = new StockChartGroup { ReadCount = ReadCount };
         copy._dropLines = cloner.Child(copy, _dropLines);
         copy._highLowLines = cloner.Child(copy, _highLowLines);
         copy._upDownBars = cloner.Child(copy, _upDownBars);

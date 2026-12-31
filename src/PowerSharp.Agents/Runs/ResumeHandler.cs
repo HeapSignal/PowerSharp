@@ -26,7 +26,9 @@ internal sealed class ResumeHandler(AgentHostOptions options, WorkspaceCatalog w
         ClientStateValidator.Validate(request.Client);
         InteractionResponse[] responses = Read(request.Responses);
         string digest = DigestOf(responses);
-        if (run.Interactions.FindSegment(digest) is { } known)
+
+        // The number of a segment is known a moment before the segment begins; the lock below waits for that.
+        if (run.Interactions.FindSegment(digest) is { } known && known < run.Events.NextSegment)
         {
             return Join(run, request, known);
         }
