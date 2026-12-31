@@ -12,7 +12,8 @@ const notesOf = async (app: App, id: string, slide: number): Promise<string> =>
 test('notes that are being written stay with their slide while the agent goes to another one', async ({ app, page }) => {
   const id = await app.open('Notes');
   await edit(app.server, id, { op: 'setNotes', slide: 'slide:258', text: 'Notes of slide 3' });
-  const run = await hold(page, /\/agui$/);
+  // The request waits, not the answer: the page hears from the state of the workspace too where the agent is.
+  const run = await hold(page, /\/agui$/, 'POST', 'request');
   await app.say('Polish the third slide');
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Notes of the slide' });
