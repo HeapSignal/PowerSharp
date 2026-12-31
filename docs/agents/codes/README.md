@@ -1179,7 +1179,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL3801](../../reference/codes.md#psl3801) | warning | Slide has no title (title placeholder empty or missing). | _not written yet_ |
 | [PSL3802](../../reference/codes.md#psl3802) | info | Empty placeholder left on a slide. | _not written yet_ |
 | [PSL3803](../../reference/codes.md#psl3803) | info | Duplicate slide titles. | _not written yet_ |
-| [PSL3810](../../reference/codes.md#psl3810) | error | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16). | _not written yet_ |
+| [PSL3810](../../reference/codes.md#psl3810) | error | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1). | _not written yet_ |
 | [PSL3811](../../reference/codes.md#psl3811) | warning | Reading order differs from visual order by more than a threshold (WCAG 1.3.2). | Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide. |
 | [PSL3812](../../reference/codes.md#psl3812) | warning | Table without a header row (WCAG 1.3.1). | Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers. |
 | [PSL3813](../../reference/codes.md#psl3813) | warning | Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4). | _not written yet_ |

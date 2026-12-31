@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recordings } from '../testing/recordings';
-import { details, errorOf, statusOf, summarize, type ToolCall } from './toolSummaries';
+import { details, errorOf, exportedFile, statusOf, summarize, type ToolCall } from './toolSummaries';
 
 const call = (name: string, result: unknown = null, args: unknown = {}, isError = false): ToolCall => ({
   id: 'a',
@@ -69,4 +69,14 @@ describe('details', () => {
     expect(details('{"a":')).toBe('{"a":');
     expect(details('x'.repeat(10_000)).length).toBeLessThan(8_100);
   });
+});
+
+it('the file of an export is known when it was written', () => {
+  const made = { format: 'pdf', output: { target: 'deck.pdf' } };
+  expect(exportedFile(call('export_presentation', made))).toBe('deck.pdf');
+  expect(exportedFile(call('export_presentation'))).toBeNull();
+  expect(exportedFile(call('export_presentation', { ...made, status: 'declined' }))).toBeNull();
+  expect(exportedFile(call('export_presentation', made, {}, true))).toBeNull();
+  expect(exportedFile(call('export_presentation', { output: null }))).toBeNull();
+  expect(exportedFile(call('find_text', made))).toBeNull();
 });

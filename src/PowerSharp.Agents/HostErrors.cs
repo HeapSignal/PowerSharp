@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Agents;
 
@@ -34,9 +35,38 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer) { IsTooLarge = true };
     }
 
-    internal static AgentHostException UploadRejected(string detail, Exception? cause = null)
+    internal static AgentHostException UploadRejected(string detail)
     {
-        return new AgentHostException(AgentHostCodes.UploadRejected, detail, innerException: cause);
+        return new AgentHostException(AgentHostCodes.UploadRejected, detail);
+    }
+
+    /// <summary>The upload has no content.</summary>
+    internal static AgentHostException UploadEmpty()
+    {
+        return new AgentHostException(
+            AgentHostCodes.UploadRejected, "The file is empty.", "Look for another copy of the file: a download or a copy of it may have broken off.");
+    }
+
+    /// <summary>The upload is a deck with a password, which the host has no way to ask for.</summary>
+    internal static AgentHostException UploadEncrypted(Exception cause)
+    {
+        return new AgentHostException(
+            AgentHostCodes.UploadRejected,
+            "The deck is protected with a password, so the server cannot open it.",
+            "Open the deck in the program that made it, remove the password, save it and upload it again.",
+            innerException: cause);
+    }
+
+    /// <summary>The file that was to be opened as a deck is none, or too much of it is damaged.</summary>
+    internal static AgentHostException UnreadableDeck(Exception cause)
+    {
+        return cause is EncryptedDocumentException
+            ? UploadEncrypted(cause)
+            : new AgentHostException(
+                AgentHostCodes.UploadRejected,
+                "The file is not a deck that can be read.",
+                "Upload a PowerPoint or OpenDocument presentation. If the file is one, open it in the program that made it and save it as a new file.",
+                innerException: cause);
     }
 
     /// <summary>An upload is over a bound of the host.</summary>

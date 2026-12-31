@@ -3,6 +3,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Http;
 using PowerSharp.Agents.TestKit;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Testing;
@@ -56,6 +57,16 @@ public sealed class ErrorMappingTests
         Assert.IsTrue(Uri.TryCreate(problem.GetProperty("type").GetString(), UriKind.Absolute, out _));
         Assert.AreEqual("Not Found", problem.GetProperty("title").GetString());
         Assert.AreNotEqual(string.Empty, problem.GetProperty("detail").GetString());
+    }
+
+    [TestMethod]
+    public async Task Problem_NamesWhatIsWrongInThisRequest()
+    {
+        using var body = new MemoryStream();
+        HttpResponse response = new DefaultHttpContext().Response;
+        response.Body = body;
+        await AgUiErrorMapper.WriteAsync(response, 413, AgUiErrors.TooLarge("/messages", "Too many."));
+        Assert.AreEqual("Too many.", JsonElement.Parse(body.ToArray()).GetProperty("detail").GetString());
     }
 
     [TestMethod]

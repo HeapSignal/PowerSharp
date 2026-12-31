@@ -88,7 +88,7 @@
 <nav aria-label={t('strip.name')}>
   <SlideActions bind:this={actions} state={deck} {view} {editor} />
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <ol bind:this={list} onkeydown={keys}>
+  <ol bind:this={list} style:--digits={String(deck.slides.length).length} onkeydown={keys}>
     {#each deck.slides as slide, i (slide.ref)}
       {const isCurrent = $derived(slide.ref === current)}
       <li class={{ before: over?.index === i && !over.isAfter, after: over?.index === i && over.isAfter }}>
@@ -104,8 +104,9 @@
           })}>
           <span class="number">{slide.index}</span>
           <span class="picture"><Picture path={api.slideImagePath(workspace, slide, deck.workspace.etag, size)} alt="" {aspect} lazy brief onshown={(url) => view.keepThumbnail(slide.ref, url)} /></span>
-          <span class="title">
-            <bdi>{slide.title === undefined || slide.title === '' ? t('strip.noTitle') : slide.title}</bdi>
+          <span class="about">
+            <!-- A title from right to left has its beginning on the right, so it is cut on the left. -->
+            {#if slide.title === undefined || slide.title === ''}<span class="title">{t('strip.noTitle')}</span>{:else}<bdi class="title" title={slide.title}>{slide.title}</bdi>{/if}
             {#if slide.hidden}<span class="note">{t('strip.hidden')}</span>{/if}
             {#if slide.lint.error + slide.lint.warning > 0}<span class="note">{t('count.findings', { count: slide.lint.error + slide.lint.warning })}</span>{/if}
           </span>
@@ -160,7 +161,7 @@
 
   button {
     display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr);
+    grid-template-columns: max(1.4rem, var(--digits) * 0.55rem + 0.15rem) minmax(0, 1fr);
     gap: var(--space-1) var(--space-1);
     inline-size: 100%;
     padding: var(--space-1);
@@ -202,16 +203,21 @@
     opacity: 0.45;
   }
 
-  .title {
+  .about {
     grid-column: 2;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-inline-size: 0;
     font-size: var(--size-small);
   }
 
+  .title,
   .note {
     display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note {
     color: var(--muted);
   }
 

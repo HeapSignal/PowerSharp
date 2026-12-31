@@ -73,6 +73,16 @@ describe('ApiClient', () => {
     await expect(proxy.client.workspaces()).rejects.toMatchObject({ status: 502, code: 'HTTP 502' });
   });
 
+  it('has words of its own for codes whose text is for programs, and keeps the code', async () => {
+    const { client } = clientWith(() => json({ title: 'Not Found', detail: 'The workspace is unknown to the principal.', code: 'PSA4101', hint: 'List the workspaces.' }, 404));
+    await expect(client.workspaces()).rejects.toMatchObject({ message: 'It is not there, or not there any more.', status: 404, code: 'PSA4101' });
+    await expect(client.workspaces()).rejects.not.toMatchObject({ hint: 'List the workspaces.' });
+    const other = clientWith(() => json({ title: 'x', detail: 'Too long.', code: 'PSA4110', hint: 'Fix the member that the pointer names.' }, 400));
+    await expect(other.client.workspaces()).rejects.toMatchObject({ message: 'Too long.', code: 'PSA4110', hint: null });
+    const special = clientWith(() => json({ title: 'x', detail: 'The template is gone.', code: 'PSA4110', hint: 'Choose another one.' }, 400));
+    await expect(special.client.workspaces()).rejects.toMatchObject({ hint: 'Choose another one.' });
+  });
+
   it('says when the server is not there', async () => {
     const client = new ApiClient({ get: () => Promise.resolve(null), rejected: () => {} }, () => Promise.reject(new TypeError('fetch failed')));
     await expect(client.workspaces()).rejects.toMatchObject({ code: 'NETWORK', status: 0 });

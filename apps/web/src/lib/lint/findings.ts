@@ -33,6 +33,9 @@ export function groupFindings<F extends Pick<Finding, 'severity' | 'ref'>>(findi
   });
 }
 
+/** What a finding says beyond its title. The server begins the message with the title, and nobody wants to read that twice. */
+export const beyondTitle = ({ title, message }: Pick<Finding, 'title' | 'message'>): string => (message.startsWith(title) ? message.slice(title.length).trim() : message);
+
 /** Adds the next part of a list, or null when the deck changed between the two, so that the parts do not belong together. */
 export function join(first: LintPage, next: LintPage): LintPage | null {
   return first.deckVersion === next.deckVersion ? { ...next, findings: [...first.findings, ...next.findings] } : null;

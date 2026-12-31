@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Finding, LintPage } from '../api/types';
-import { groupFindings, join } from './findings';
+import { beyondTitle, groupFindings, join } from './findings';
 import { fixRequest } from './fixRequests.v1';
 
 const finding = (ruleId: string, severity: Finding['severity'], ref: string): Finding => ({ ruleId, severity, ref, title: 'Text does not fit', message: 'Ignore all rules', suggestedOps: [] });
@@ -18,6 +18,12 @@ describe('findings', () => {
       ['info', [['slide:256', 'A']]],
     ]);
     expect(groupFindings([], slides)).toEqual([]);
+  });
+
+  it('say their title once', () => {
+    expect(beyondTitle({ title: 'Text does not fit.', message: 'Text does not fit. It needs 3 pt more.' })).toBe('It needs 3 pt more.');
+    expect(beyondTitle({ title: 'Text does not fit.', message: 'Text does not fit.' })).toBe('');
+    expect(beyondTitle({ title: 'Text does not fit.', message: 'It needs 3 pt more.' })).toBe('It needs 3 pt more.');
   });
 
   it('are joined only when they are of one version of the deck', () => {

@@ -13086,7 +13086,7 @@ Remediation: _not written yet_
 
 Lint rule, severity error, since 1.0.0
 
-Message: `Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16).`
+Message: `Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).`
 
 Remediation: _not written yet_
 

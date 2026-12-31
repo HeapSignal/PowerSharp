@@ -38,22 +38,20 @@
   /* The place on a slide is not text, so it goes by left and top in every writing direction. */
   .box {
     position: absolute;
-    outline: 2px solid #ffffff;
-    box-shadow:
-      0 0 0 4px #101412,
-      inset 0 0 0 1px #101412;
+    outline: 1px solid #ffffff;
+    box-shadow: 0 0 0 3px #084b3c;
   }
 
   .hover {
-    outline-width: 1px;
-    box-shadow: 0 0 0 2px #101412;
+    box-shadow: 0 0 0 2px #084b3c;
   }
 
   i {
     position: absolute;
     inline-size: 9px;
     block-size: 9px;
-    border: 2px solid #101412;
+    border: 2px solid #084b3c;
+    border-radius: 50%;
     background: #ffffff;
     translate: -50% -50%;
     left: 0;

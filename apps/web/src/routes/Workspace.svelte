@@ -9,7 +9,7 @@
   import { DeckEditor } from '../lib/edits/deckEditor.svelte';
   import ExportMenu from '../lib/exports/ExportMenu.svelte';
   import { damaged, wasRepaired } from '../lib/files/repaired';
-  import { t } from '../lib/i18n/t';
+  import { around, t } from '../lib/i18n/t';
   import { fixRequest } from '../lib/lint/fixRequests.v1';
   import LintPanel from '../lib/lint/LintPanel.svelte';
   import { comeback } from '../lib/shell/comeback.svelte';
@@ -30,6 +30,7 @@
   import { createTransport } from '../lib/transport/createTransport';
   import VersionView from '../lib/versions/VersionView.svelte';
   import { DeckView } from '../lib/workspaces/deckView.svelte';
+  import { keepPlace, placeOf } from '../lib/workspaces/lastPlace';
 
   // One deck. The page makes a new component for another deck, so the ID stays.
   let { id: given, onopen }: { id: string; /** Goes to another deck. */ onopen: (id: string) => void } = $props();
@@ -40,11 +41,12 @@
     () => api.state(id),
     (error) => notices.add(t('deck.stateFailed'), error),
   );
-  const view = new DeckView(() => store.current);
+  const view = new DeckView(() => store.current, placeOf(id));
   const session = new ChatSession(id, api, store, () => createTransport((path, init) => api.send(path, init)), () => view.toClient());
 
   const editor = new DeckEditor(id, api, store);
 
+  const [codeBefore, codeAfter] = around('failure.code', 'code');
   let side = $state<'chat' | 'lint' | 'versions'>('chat');
   let connection = $state.raw<ConnectionState>({ name: 'connecting' });
   let error = $state.raw<ApiError | null>(null);
@@ -84,6 +86,7 @@
         else if (state.name === 'live' && wasLost) {
           wasLost = false;
           comeback.count++;
+          if (error !== null) void open();
         }
         connection = state;
       },
@@ -99,6 +102,10 @@
       events.stop();
       // A run goes on when the person looks at another page: only a closed stream would end it.
     };
+  });
+
+  $effect(() => {
+    if (view.slide !== null) keepPlace(id, { ref: view.slide.ref, index: view.slide.index - 1 });
   });
 
   // The page goes along with the agent.
@@ -123,7 +130,11 @@
 {#if deck === null}
   <main class="start">
     <a class="button plain" href="#/"><Icon name="back" />{t('decks.all')}</a>
-    {#if error !== null}
+    {#if error?.status === 404}
+      <h1 {@attach heading}>{t('deck.none')}</h1>
+      <p>{t('deck.noneHint')}</p>
+      <p class="hint">{codeBefore}<span class="code">{error.code}</span>{codeAfter}</p>
+    {:else if error !== null}
       <h1 {@attach heading}>{t('deck.openFailed')}</h1>
       <Failure {error} />
       <div><button type="button" class="button main" onclick={open}>{t('action.tryAgain')}</button></div>
@@ -135,7 +146,7 @@
   <Shell>
     {#snippet header()}
       <a class="button plain icon" href="#/" aria-label={t('decks.all')} title={t('decks.all')}><Icon name="back" /></a>
-      <h1 dir="auto" {@attach heading}>{deck.workspace.title}</h1>
+      <h1 dir="auto" title={deck.workspace.title} {@attach heading}>{deck.workspace.title}</h1>
       <span class={['hint', 'saved', { problem: deck.workspace.error !== null }]}>
         {#if deck.workspace.error !== null}{t('deck.notSaved')} <span class="code">{deck.workspace.error}</span>{:else}{deck.workspace.saved ? t('deck.saved') : t('deck.saving')}{/if}
       </span>
@@ -193,6 +204,11 @@
     white-space: nowrap;
   }
 
+  /* Its sign stands under nothing, and its words in line with the rest. */
+  .start > .button {
+    margin-inline-start: calc(var(--space-3) * -1);
+  }
+
   .start h1 {
     font-size: var(--size-page);
     white-space: normal;
@@ -215,6 +231,7 @@
 
   .open {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-4);

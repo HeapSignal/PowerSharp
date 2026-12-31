@@ -209,7 +209,7 @@
 
   .moving {
     outline: 2px dashed #ffffff;
-    box-shadow: 0 0 0 2px #101412;
+    box-shadow: 0 0 0 2px #084b3c;
   }
 
   button {
@@ -237,7 +237,8 @@
     content: '';
     position: absolute;
     inset: 7px;
-    border: 2px solid #101412;
+    border: 2px solid #084b3c;
+    border-radius: 50%;
     background: #ffffff;
   }
 

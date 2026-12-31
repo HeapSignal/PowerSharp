@@ -1,6 +1,6 @@
 import { SvelteMap } from 'svelte/reactivity';
 import type { ApiClient } from '../api/client';
-import { ApiError, isAbort, toApiError } from '../api/problem';
+import { isAbort, serverError, toApiError, type ApiError } from '../api/problem';
 import type { AgentUiState, ClientState, ResumeEntry, ThreadMessage, UploadInfo } from '../api/types';
 import { list, t } from '../i18n/t';
 import { announcer } from '../shell/announcer.svelte';
@@ -44,7 +44,7 @@ export function toItems(messages: readonly ThreadMessage[]): ChatItem[] {
         break;
       }
       case 'interaction':
-        items.push({ kind: 'answer', id: message.id, title: message.title, answer: answerInWords(message) });
+        items.push({ kind: 'answer', id: message.id, title: message.title, answer: answerInWords(message, calls.get(message.toolCallId ?? '')?.args) });
         break;
     }
   }
@@ -68,7 +68,18 @@ export function toHistory(messages: readonly ThreadMessage[]): OutgoingMessage[]
   });
 }
 
-function answerInWords(message: ThreadMessage & { role: 'interaction' }): string {
+/** What a button said. The answer has only the ID of the option, and the call that asked has its words. */
+function labelOf(choice: string, args: string | undefined): string {
+  try {
+    const { options } = JSON.parse(args ?? '{}') as { options?: { id?: unknown; label?: unknown }[] };
+    const label = Array.isArray(options) ? options.find((option) => option.id === choice)?.label : undefined;
+    return typeof label === 'string' ? label : choice;
+  } catch {
+    return choice;
+  }
+}
+
+function answerInWords(message: ThreadMessage & { role: 'interaction' }, args: string | undefined): string {
   if (message.isExpired === true) return t('answer.expired');
   if (message.status === 'cancelled') return t('answer.cancelled');
   let response: Record<string, unknown> = {};
@@ -85,7 +96,7 @@ function answerInWords(message: ThreadMessage & { role: 'interaction' }): string
       return (response['approved'] === true ? (isEdited ? t('answer.approvedEdited') : t('answer.approved')) : t('answer.declined')) + comment;
     }
     case 'choice':
-      return t('answer.choice', { choice: String(response['choice'] ?? '') });
+      return t('answer.choice', { choice: labelOf(String(response['choice'] ?? ''), args) });
     case 'input':
       return list(
         Object.values(response).map((value) => (value === true ? t('answer.yes') : value === false ? t('answer.no') : String(value))),
@@ -201,7 +212,7 @@ export class ChatSession {
     const run = this.store.current?.run ?? null;
     if (run === null || run.threadId !== this.thread || run.state !== 'failed' || run.failure === undefined) return [];
     const { code, message, hint = null } = run.failure;
-    return [{ kind: 'failure', id: run.id, error: new ApiError(message, { code, hint }) }];
+    return [{ kind: 'failure', id: run.id, error: serverError(message, { code, hint }) }];
   }
 
   /** Starts another conversation with the next message. */
@@ -402,7 +413,7 @@ export class ChatSession {
         announcer.say(t(({ success: 'say.done', interrupt: 'say.waiting', cancelled: 'say.stopped' } as const)[event.outcome]));
         break;
       case 'failed':
-        this.fail(new ApiError(event.message, { code: event.code, hint: event.hint }));
+        this.fail(serverError(event.message, { code: event.code, hint: event.hint }));
         break;
     }
   }

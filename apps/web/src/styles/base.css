@@ -196,6 +196,55 @@ label {
   border-color: var(--danger);
 }
 
+/* The button of the browser for a file, as one of ours. */
+.input[type='file'] {
+  padding: var(--space-1);
+  cursor: pointer;
+}
+
+.input::file-selector-button {
+  min-block-size: calc(var(--target) - 2 * var(--space-1));
+  margin-inline-end: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* A list that opens has the sign of the other lists and not the triangle of the browser. */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:not(.own)::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  margin-inline: 0.2rem 0.55rem;
+  border: solid currentColor;
+  border-width: 1.6px 1.6px 0 0;
+  rotate: 45deg;
+  translate: 0 -0.1em;
+  transition: rotate var(--quick);
+}
+
+summary:not(.own):dir(rtl)::before {
+  rotate: -135deg;
+}
+
+[open] > summary:not(.own)::before {
+  rotate: 135deg;
+}
+
 .hint {
   color: var(--muted);
   font-size: var(--size-small);

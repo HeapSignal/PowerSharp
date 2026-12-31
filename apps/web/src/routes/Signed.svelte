@@ -28,6 +28,8 @@
       notices.clear();
       openPage();
       route = match;
+      // The address has no place on the page, so a browser leaves the next page where this one was scrolled to.
+      window.scrollTo(0, 0);
     }),
   );
 </script>

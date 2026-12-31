@@ -56,7 +56,9 @@ public sealed class WorkspaceApiTests
         Assert.Contains("Uploaded", (await server.StateAsync(copy.GetProperty("id").GetString()!)).GetRawText());
 
         using HttpResponseMessage none = await server.SendAsync(HttpMethod.Post, Workspaces, TestServer.File([1, 2, 3], "x.pptx"));
-        _ = await TestServer.ProblemAsync(none, HttpStatusCode.UnsupportedMediaType, "PSA4112");
+        JsonElement problem = await TestServer.ProblemAsync(none, HttpStatusCode.UnsupportedMediaType, "PSA4112");
+        Assert.AreEqual("The file is not a deck that can be read.", problem.GetProperty("detail").GetString(), "The detail says what is wrong with this file, and not what the code can mean.");
+        Assert.Contains("PowerPoint or OpenDocument", problem.GetProperty("hint").GetString()!);
     }
 
     [TestMethod]

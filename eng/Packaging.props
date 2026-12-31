@@ -15,11 +15,10 @@
 
   <PropertyGroup>
     <!--
-      TODO(owner): PLACEHOLDER. The repository has no remote yet. Replace this default with the real repository
-      URL, or pass -p:PowerSharpRepositoryUrl=... (or set an environment variable of that name) in the release
-      workflow. It feeds RepositoryUrl and PackageProjectUrl; SourceLink reads the URL of the git remote.
+      The public address of the repository. -p:PowerSharpRepositoryUrl=... or an environment variable of that name replaces it.
+      It feeds RepositoryUrl, PackageProjectUrl and the help links of the codes; SourceLink reads the URL of the git remote.
     -->
-    <PowerSharpRepositoryUrl Condition="'$(PowerSharpRepositoryUrl)' == ''">https://github.com/REPLACE-WITH-OWNER/PowerSharp</PowerSharpRepositoryUrl>
+    <PowerSharpRepositoryUrl Condition="'$(PowerSharpRepositoryUrl)' == ''">https://github.com/ViswanathBalusu/PowerSharp</PowerSharpRepositoryUrl>
   </PropertyGroup>
 
   <PropertyGroup>

@@ -27,6 +27,6 @@ test('an address that leads nowhere says so', async ({ app, page }) => {
   await page.goto(`${app.server.origin}/#/nowhere/at/all`);
   await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
   await page.goto(`${app.server.origin}/#/w/00000000000000000000000000000000`);
-  await expect(page.getByRole('heading', { name: 'This deck cannot be opened' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'There is no such deck' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('PSA4101');
 });

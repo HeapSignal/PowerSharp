@@ -4,6 +4,12 @@ import { t } from '../i18n/t';
 
 const slideOf = (ref: Ref): Ref => ref.split('/')[0]!;
 
+/** A slide, and its place from zero, which counts when the slide is gone. */
+export interface Place {
+  ref: Ref;
+  index: number;
+}
+
 /** What the person looks at and points at. It belongs to the page and never to the deck, and it goes to the agent with each request (FR-AGT-411). */
 export class DeckView {
   selection = $state.raw<Ref[]>([]);
@@ -16,9 +22,15 @@ export class DeckView {
   /** The small pictures that the page has, by slide. One of them is shown at once when its slide is opened, until the large one is there (NFR-AGT-008). */
   readonly thumbnails = new SvelteMap<Ref, string>();
 
-  private wanted = $state.raw<{ ref: Ref; index: number } | null>(null);
+  private wanted = $state.raw<Place | null>(null);
 
-  constructor(private readonly state: () => AgentUiState | null) {}
+  /** @param start Where the person was before, such as before a reload. */
+  constructor(
+    private readonly state: () => AgentUiState | null,
+    start: Place | null = null,
+  ) {
+    this.wanted = start;
+  }
 
   /** The slide on the canvas. When it is deleted, the one that took its place. */
   readonly slide = $derived.by((): SlideSummary | null => {

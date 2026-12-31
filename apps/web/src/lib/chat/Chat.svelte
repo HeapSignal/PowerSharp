@@ -23,7 +23,10 @@
   let log = $state<HTMLElement>();
   let end = $state<HTMLElement>();
   let drags = $state(0);
+  let footerHeight = $state(0);
   let isAtEnd = true;
+  /** The conversation has not been shown yet. */
+  let isNew = true;
 
   const isWaiting = $derived(deck.interactions.length > 0);
   const isWorking = $derived(chat.isStreaming || deck.run?.state === 'running');
@@ -39,10 +42,15 @@
 
   $effect(() => {
     const last = chat.items.at(-1);
-    void [chat.items.length, deck.interactions.length, last?.kind === 'text' ? last.text.length : 0];
+    void [chat.isLoaded, chat.items.length, deck.interactions.length, last?.kind === 'text' ? last.text.length : 0];
     const isOwn = last?.kind === 'user' && chat.isStreaming;
     untrack(() => {
-      if (!isAtEnd && !isOwn) return;
+      const isFirst = isNew;
+      if (chat.isLoaded) isNew = false;
+      // On a phone the page itself scrolls, and who opens a deck wants to see the slide first.
+      if (isFirst && !isOwn && log !== undefined && getComputedStyle(log).overflowY === 'visible') return;
+      // A question brings itself into sight, with its beginning. Its end may be far below.
+      if (isWaiting || (!isAtEnd && !isOwn)) return;
       void tick().then(() => {
         end?.scrollIntoView({ block: 'nearest' });
         // A long answer does not push the control with the focus out at the top.
@@ -91,15 +99,15 @@
       </p>
     {/if}
     {#each chat.items as item (item.kind + item.id)}
-      <Message {item} {view} {order} names={chat.names} />
+      <Message {item} {view} {order} names={chat.names} {workspace} artifacts={deck.artifacts} />
     {/each}
     {#if isWaiting}
       <InteractionPanel {workspace} state={deck} {view} texts={chat.questionTexts} isSending={chat.isStreaming} onanswer={(answers) => chat.resume(answers)} />
     {/if}
-    <div class="end" bind:this={end}></div>
+    <div class="end" style:--footer="{footerHeight}px" bind:this={end}></div>
   </div>
 
-  <footer>
+  <footer bind:clientHeight={footerHeight}>
     {#if deck.plan !== null}<Plan plan={deck.plan} />{/if}
     <RunStatus
       run={deck.run}
@@ -142,6 +150,8 @@
   }
 
   .log {
+    /* The words for screen readers have places of their own, and would make the page as long as the list otherwise. */
+    position: relative;
     display: grid;
     align-content: start;
     gap: var(--space-4);
@@ -182,7 +192,7 @@
     }
 
     .end {
-      scroll-margin-block-end: 14rem;
+      scroll-margin-block-end: calc(var(--footer) + var(--space-3));
     }
 
     footer {

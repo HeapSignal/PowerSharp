@@ -4,12 +4,13 @@
   import type { AgentUiState, Finding, LintPage, Ref, Severity } from '../api/types';
   import type { DeckEditor } from '../edits/deckEditor.svelte';
   import { t } from '../i18n/t';
+  import { comeback } from '../shell/comeback.svelte';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
   import { handsOn } from '../shell/focus';
   import { slideName } from '../shell/words';
   import type { DeckView } from '../workspaces/deckView.svelte';
-  import { groupFindings, join, SEVERITIES } from './findings';
+  import { beyondTitle, groupFindings, join, SEVERITIES } from './findings';
 
   // What the check of the deck found (FR-AGT-431). The titles come from the server; the messages can quote the deck and are shown as plain text.
   let {
@@ -39,6 +40,10 @@
   $effect(() => {
     if (wanted !== null) untrack(() => void load(null));
     return () => request?.abort();
+  });
+  $effect(() => {
+    // What the lost connection held back.
+    if (comeback.count > 0) untrack(() => isShown && error !== null && void load(null));
   });
 
   async function load(first: LintPage | null): Promise<void> {
@@ -104,7 +109,7 @@
           {#each findings as finding, i (`${finding.ruleId} ${finding.ref} ${i}`)}
             <li {@attach handsOn(() => area)}>
               <strong><bdi>{finding.title}</bdi></strong> <span class="code">{finding.ruleId}</span>
-              <p class="message" dir="auto">{finding.message}</p>
+              {#if beyondTitle(finding) !== ''}<p class="message" dir="auto">{beyondTitle(finding)}</p>{/if}
               <div class="row">
                 {#if slide !== null}<button type="button" class="button" onclick={() => view.open(finding.ref)}>{t('lint.go')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>{/if}
                 {#if finding.suggestedOps.length > 0}<button type="button" class="button" aria-disabled={editor.isSending} onclick={() => fix(finding)}>{t('lint.fix')}<span class="unseen">: <bdi>{finding.title}</bdi></span></button>{/if}
@@ -148,6 +153,8 @@
   }
 
   .list {
+    /* The words for screen readers have places of their own, and would make the page as long as the list otherwise. */
+    position: relative;
     display: grid;
     align-content: start;
     gap: var(--space-3);

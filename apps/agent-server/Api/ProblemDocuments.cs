@@ -57,7 +57,7 @@ internal static class ProblemDocuments
         int status = StatusOf(exception);
         return WriteAsync(context, new ProblemDocument(TypeOf(exception.Code), TitleOf(status), status)
         {
-            Detail = exception.Message,
+            Detail = exception.Detail ?? exception.Message,
             Code = exception.Code.ToString(),
             Hint = exception.Hint.Length == 0 ? null : exception.Hint,
             Pointer = string.IsNullOrEmpty(exception.RequestPointer) ? null : exception.RequestPointer,

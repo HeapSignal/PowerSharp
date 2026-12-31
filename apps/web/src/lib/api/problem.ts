@@ -18,6 +18,28 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * What the app says to a person for a code of the server. The server speaks to programs too, and calls a deck a workspace and a person a principal. A code that is not here
+ * is shown in the words of the server, which name what is special about the failure.
+ */
+const WORDS: Partial<Record<string, { message?: () => string; hint: (given: string | null) => string | null }>> = {
+  PSA4101: { message: () => t('error.gone'), hint: () => t('error.goneHint') },
+  PSA4102: { message: () => t('error.busy'), hint: () => t('error.busyHint') },
+  PSA4103: { message: () => t('error.asked'), hint: () => t('error.askedHint') },
+  PSA4104: { message: () => t('error.answered'), hint: () => t('error.answeredHint') },
+  PSA4105: { message: () => t('answer.expired'), hint: () => t('error.expiredHint') },
+  PSA4109: { message: () => t('error.model'), hint: () => t('error.modelHint') },
+  // The hint of the code tells whoever writes requests to look at the pointer. A hint for this one failure stays.
+  PSA4110: { hint: (given) => (given !== null && /\bpointer\b/.test(given) ? null : given) },
+  PSA4114: { hint: () => t('error.storeHint') },
+};
+
+/** A failure that the server named, in the words of the app. */
+export function serverError(message: string, options: ConstructorParameters<typeof ApiError>[1] & { code: string }): ApiError {
+  const words = WORDS[options.code];
+  return new ApiError(words?.message?.() ?? message, words === undefined ? options : { ...options, hint: words.hint(options.hint ?? null) });
+}
+
 const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 
 /** The first message of the error array of rejected operations or of an export, which says more than the title of the status. */
@@ -35,7 +57,9 @@ export async function readProblem(response: Response): Promise<ApiError> {
     if (typeof problem === 'object' && problem !== null) {
       const message = firstError(problem.errors) ?? text(problem.detail) ?? text(problem.title);
       if (message !== null) {
-        return new ApiError(message, { ...options, code: text(problem.code) ?? undefined, hint: text(problem.hint) } as ConstructorParameters<typeof ApiError>[1]);
+        const code = text(problem.code);
+        const hint = text(problem.hint);
+        return code === null ? new ApiError(message, { ...options, hint }) : serverError(message, { ...options, code, hint });
       }
     }
   } catch {

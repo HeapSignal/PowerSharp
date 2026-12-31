@@ -16481,7 +16481,7 @@
       "kind": "lintRule",
       "chapter": 38,
       "severity": "error",
-      "message": "Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16).",
+      "message": "Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",

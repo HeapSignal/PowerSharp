@@ -90,12 +90,17 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
             ?? throw HostErrors.UploadTooLarge("The deck is larger than the host allows.");
         await using (spool.ConfigureAwait(false))
         {
+            if (spool.Length == 0)
+            {
+                throw HostErrors.UploadEmpty();
+            }
+
             return await CreateAsync(
                 principal,
                 title,
                 spool,
                 name,
-                cause => HostErrors.UploadRejected("The file is not a deck that can be read.", cause),
+                HostErrors.UnreadableDeck,
                 cancellationToken).ConfigureAwait(false);
         }
     }

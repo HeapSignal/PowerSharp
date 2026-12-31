@@ -213,7 +213,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL3801` SlideHasNoTitle (warning): Slide has no title (title placeholder empty or missing).
 - `PSL3802` EmptyPlaceholderLeftOnSlide (info): Empty placeholder left on a slide.
 - `PSL3803` DuplicateSlideTitles (info): Duplicate slide titles.
-- `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16).
+- `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).
 - `PSL3811` ReadingOrderDiffersFromVisualOrder (warning): Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide.
 - `PSL3812` TableWithoutHeaderRow (warning): Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers.
 - `PSL3813` HyperlinkTextIsNotDescriptive (warning): Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4).

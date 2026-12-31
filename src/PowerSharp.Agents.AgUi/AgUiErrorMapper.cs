@@ -36,7 +36,7 @@ internal static class AgUiErrorMapper
         string type = CodeCatalog.TryGet(exception.Code, out CodeInfo? info) ? info.HelpUrl : NoType;
         return WriteAsync(response, new ProblemDocument(type, TitleOf(status), status)
         {
-            Detail = exception.Message,
+            Detail = exception.Detail ?? exception.Message,
             Code = exception.Code.ToString(),
             Hint = exception.Hint.Length == 0 ? null : exception.Hint,
             Pointer = string.IsNullOrEmpty(exception.RequestPointer) ? null : exception.RequestPointer,

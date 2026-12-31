@@ -12023,7 +12023,7 @@ A lint finding carries the rule code, its severity, the ref, measured values and
   Remediation: none written yet.
 - `PSL3803` DuplicateSlideTitles (info): Duplicate slide titles.
   Remediation: none written yet.
-- `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16).
+- `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).
   Remediation: none written yet.
 - `PSL3811` ReadingOrderDiffersFromVisualOrder (warning): Reading order differs from visual order by more than a threshold (WCAG 1.3.2).
   Remediation: Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide.

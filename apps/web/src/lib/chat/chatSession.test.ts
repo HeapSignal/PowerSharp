@@ -43,6 +43,18 @@ describe('a stored conversation', () => {
   });
 });
 
+it('a choice is told in the words of its button', () => {
+  const ask = (args: string): ThreadMessage[] => [
+    { role: 'assistant', id: 'a', createdAt: at, text: '', toolCalls: [{ id: 'c', name: 'ask_user', arguments: args }] },
+    { role: 'interaction', id: 'i', createdAt: at, interactionId: 'x', kind: 'choice', title: 'T', status: 'resolved', response: '{"choice":"board"}', toolCallId: 'c' },
+  ];
+  const answer = (args: string) => toItems(ask(args)).find((item) => item.kind === 'answer')?.answer;
+  expect(answer('{"options":[{"id":"team","label":"The team"},{"id":"board","label":"The board"}]}')).toBe('You chose “The board”.');
+  expect(answer('{"options":[{"id":"team","label":"The team"}]}')).toBe('You chose “board”.');
+  expect(answer('{"options":7}')).toBe('You chose “board”.');
+  expect(answer('{"opt')).toBe('You chose “board”.');
+});
+
 function setUp(segments: AgentEvent[][], fail?: unknown, storage: Kept | null = null) {
   const store = { current: null as AgentUiState | null, snapshot: vi.fn(), patch: vi.fn(), reload: vi.fn() };
   const requests: AgentRequest[] = [];

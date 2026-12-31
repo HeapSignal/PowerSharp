@@ -138,6 +138,17 @@ export function summarize(call: ToolCall, name: SlideName): string {
   }
 }
 
+/** The name of the file that a call has made, or null. */
+export function exportedFile(call: ToolCall): string | null {
+  if (call.name !== 'export_presentation' || call.result === null || statusOf(call) !== 'done') return null;
+  try {
+    const { output } = JSON.parse(call.result) as { output?: { target?: unknown } | null };
+    return typeof output?.target === 'string' ? output.target : null;
+  } catch {
+    return null;
+  }
+}
+
 const SHOWN = 8_000;
 
 /** The JSON of a call for people who want to see it: indented, and cut when it is long. */

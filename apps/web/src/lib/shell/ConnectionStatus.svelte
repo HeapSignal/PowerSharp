@@ -24,7 +24,7 @@
     </div>
   {:else if connection.name === 'ended'}
     <div class="lost">
-      <p>{connection.error.message} <span class="code">{connection.error.code}</span></p>
+      <p>{connection.error.status === 404 ? t('deck.gone') : connection.error.message} <span class="code">{connection.error.code}</span></p>
       <a class="button" href="#/">{t('decks.all')}</a>
     </div>
   {/if}

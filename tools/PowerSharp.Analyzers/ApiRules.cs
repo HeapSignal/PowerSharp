@@ -17,8 +17,8 @@ internal static class ApiRules
     /// <summary>The name of the attribute that opts a public class into being non-sealed (spec 09 section 3, spec 14 section 3.3).</summary>
     public const string ModelHierarchyAttributeName = "ModelHierarchyAttribute";
 
-    // The repository URL is the placeholder of eng/Packaging.props (PowerSharpRepositoryUrl); replace both together.
-    private const string GuideUrl = "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/api/review-guide.md#3-checklist";
+    // The repository URL is the one of eng/Packaging.props (PowerSharpRepositoryUrl); change both together.
+    private const string GuideUrl = "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/api/review-guide.md#3-checklist";
 
     /// <summary>PSR001: a public class that is not sealed and not marked <c>[ModelHierarchy]</c> (API3).</summary>
     public static readonly DiagnosticDescriptor NonSealedPublicClass = Create(

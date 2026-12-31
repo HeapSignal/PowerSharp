@@ -171,6 +171,8 @@ export type ThreadMessage = StoredMessage &
         status: 'resolved' | 'cancelled';
         response?: string | null;
         isExpired?: boolean;
+        /** The call that asked. */
+        toolCallId?: string | null;
       }
   );
 

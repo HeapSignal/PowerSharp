@@ -236,13 +236,49 @@
 <style>
   .list {
     display: grid;
-    gap: var(--space-3);
+    margin-inline: calc(var(--space-3) * -1);
   }
 
   li {
+    position: relative;
     display: grid;
     justify-items: start;
-    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+  }
+
+  li:hover:not(:has([aria-disabled='true'])),
+  li:has(:focus-visible) {
+    background: var(--accent-soft);
+  }
+
+  /* The whole row belongs to its button. */
+  li .button {
+    position: static;
+    min-block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  li .button:hover:not([aria-disabled='true']) {
+    background: none;
+  }
+
+  li .button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  li .button:focus-visible {
+    outline: none;
+  }
+
+  li .button:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
 
   .back {

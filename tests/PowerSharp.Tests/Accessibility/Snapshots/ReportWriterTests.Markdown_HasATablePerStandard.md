@@ -66,7 +66,7 @@ Text layout was not available: contrast and the other rules that need it did not
 
 ### 1.1.1 Non-text Content
 
-- `slide:256/shape:3` PSL3810: Non-decorative picture, chart, SmartArt or graphic without alt text \(WCAG 1.1.1\); for charts the suggested fix is applyChartSummary \(16\). The picture has only a title for it. The suggested fix uses the title; look at the picture \(RenderForVision with Crop\) to write a better text.
+- `slide:256/shape:3` PSL3810: Non-decorative picture, chart, SmartArt or graphic without alt text \(WCAG 1.1.1\). The picture has only a title for it. The suggested fix uses the title; look at the picture \(RenderForVision with Crop\) to write a better text.
 
 ### 2.4.2 Page Titled
 

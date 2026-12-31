@@ -37,8 +37,13 @@ internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog w
             SpoolFile spool = await SpoolFile.CreateAsync(content, LimitFor, ContentTypeSniffer.HeadBytes, cancellationToken).ConfigureAwait(false) ?? throw TooLarge();
             await using (spool.ConfigureAwait(false))
             {
+                if (spool.Length == 0)
+                {
+                    throw HostErrors.UploadEmpty();
+                }
+
                 ContentType type = await _sniffer.FindAsync(spool.Rewind(), cancellationToken).ConfigureAwait(false)
-                    ?? throw HostErrors.UploadRejected("The host takes decks that it can open, pictures, plain text, Markdown and CSV in UTF-8.");
+                    ?? throw HostErrors.UploadRejected("The type of the file is not one that the host takes: decks that open, pictures, plain text, Markdown and CSV in UTF-8.");
                 if (type.Type != UploadType.Deck && spool.Length > options.Limits.MaxFileUploadBytes)
                 {
                     throw TooLarge();

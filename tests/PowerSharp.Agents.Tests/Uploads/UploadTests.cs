@@ -6,6 +6,7 @@ using PowerSharp.Agents.TestKit;
 using PowerSharp.Agents.Tests.Runs;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Imaging;
+using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
 using PowerSharp.Testing.Imaging;
@@ -195,6 +196,33 @@ public sealed class UploadTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-164")]
+    [DataRow("", "The file is empty.", "another copy")]
+    [DataRow("encrypted", "protected with a password", "remove the password")]
+    [DataRow("damaged", "not a deck that can be read", "PowerPoint or OpenDocument")]
+    public async Task RefusedDeck_SaysWhatIsWrongWithIt(string content, string detail, string hint)
+    {
+        byte[] file = content == "encrypted" ? Encrypted() : Encoding.UTF8.GetBytes(content);
+        await using var host = new AgentHost(TestHost.Options());
+        AgentHostException exception = await TestHost.FailsAsync(
+            "PSA4112", async () => await host.Workspaces.CreateFromStreamAsync(TestHost.Ann, new MemoryStream(file), fileName: "private.pptx"));
+        AssertSays(exception);
+        if (content != "damaged")
+        {
+            // Text is no deck, and yet it can go with a message.
+            string id = await host.CreateAsync(TestHost.Ann, "One");
+            AssertSays(await TestHost.FailsAsync("PSA4112", async () => await UploadAsync(host, id, file, "private.pptx")));
+        }
+
+        void AssertSays(AgentHostException refusal)
+        {
+            Assert.Contains(detail, refusal.Detail!);
+            Assert.Contains(hint, refusal.Hint!);
+            Assert.DoesNotContain("private", refusal.Message);
+        }
+    }
+
+    [TestMethod]
     public async Task Polyglot_IsWhatItBeginsAs()
     {
         // A picture with a deck behind it: a ZIP reader finds the deck from the end.
@@ -328,6 +356,15 @@ public sealed class UploadTests
         using var file = new MemoryStream();
         image.Encode(file, new JpegEncoderOptions());
         return file.ToArray();
+    }
+
+    private static byte[] Encrypted()
+    {
+        using var deck = Presentation.Load(new MemoryStream(TestHost.Deck(DocumentFormat.Pptx, "Two")));
+        deck.Security.SetPassword(SecretValue.FromChars("test-only"));
+        using var stream = new MemoryStream();
+        deck.Save(stream, DocumentFormat.Pptx);
+        return stream.ToArray();
     }
 
     private static byte[] Zip()

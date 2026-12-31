@@ -112,6 +112,10 @@ internal sealed class ContentTypeSniffer(ResourceLimits limits)
             (string extension, string mediaType) = DeckFormats.Of(deck.SourceFormat);
             return mediaType == ImageContentTypes.UnknownContentType ? null : new ContentType(UploadType.Deck, mediaType, extension) { Check = UploadCheck.Of(deck) };
         }
+        catch (EncryptedDocumentException exception)
+        {
+            throw HostErrors.UploadEncrypted(exception);
+        }
         catch (PowerSharpException)
         {
             return null;

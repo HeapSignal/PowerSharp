@@ -14,8 +14,8 @@ internal static class LibraryRules
     /// <summary>The category of every rule in this class.</summary>
     public const string Category = "PowerSharp.Library";
 
-    // The repository URL is the placeholder of eng/Packaging.props (PowerSharpRepositoryUrl); replace both together.
-    private const string GuideUrl = "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/api/review-guide.md#library-code-rules-psr006-and-psr007";
+    // The repository URL is the one of eng/Packaging.props (PowerSharpRepositoryUrl); change both together.
+    private const string GuideUrl = "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/api/review-guide.md#library-code-rules-psr006-and-psr007";
 
     /// <summary>PSR006: a number formatted or parsed with the host culture (FR-CORE-300, TR-CORE-016).</summary>
     public static readonly DiagnosticDescriptor CultureSensitiveFormatting = Create(

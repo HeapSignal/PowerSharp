@@ -11,7 +11,7 @@
 </script>
 
 <details class={status}>
-  <summary>
+  <summary class="own">
     <span class="mark" aria-hidden="true">
       {#if status === 'done'}<Icon name="check" />{:else if status === 'declined' || status === 'ended'}<Icon name="close" />{:else if status === 'failed'}<Icon name="alert" />{:else}<span class="dot"></span>{/if}
     </span>
@@ -48,11 +48,6 @@
     gap: var(--space-2);
     min-block-size: 1.75rem;
     cursor: pointer;
-    list-style: none;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
   }
 
   summary:hover {

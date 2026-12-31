@@ -34,9 +34,16 @@ public sealed class AgentHostException : PowerSharpException
     private AgentHostException(CodeInfo info, string? detail, string? hint, string? requestPointer, Exception? innerException)
         : base(info.Code, string.IsNullOrEmpty(detail) ? info.MessageTemplate : info.MessageTemplate + " " + detail, null, innerException)
     {
+        Detail = string.IsNullOrEmpty(detail) ? null : detail;
         Hint = hint ?? info.Remediation;
         RequestPointer = requestPointer;
     }
+
+    /// <summary>
+    /// Gets what is specific to this failure, without the text of the code, or <see langword="null"/>. It is what a person needs to read where the text of the code names
+    /// several causes.
+    /// </summary>
+    public string? Detail { get; }
 
     /// <summary>Gets what to do about the failure.</summary>
     public string Hint { get; }

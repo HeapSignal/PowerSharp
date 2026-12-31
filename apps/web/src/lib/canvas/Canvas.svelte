@@ -171,7 +171,10 @@
 <section aria-label={t('canvas.name')} onkeydown={keys} bind:this={area}>
   <div class={['stage', { zoomed: view.zoom > 1 }]} bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
     {#if slide === null}
-      <p class="empty">{t('canvas.empty')}</p>
+      <div class="empty">
+        <p>{t('canvas.empty')}</p>
+        <p class="hint">{t('canvas.emptyHint')}</p>
+      </div>
     {:else}
       <!-- The list of elements below does the same for the keyboard. -->
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -220,7 +223,7 @@
       </div>
     </div>
     <EditTools bind:this={tools} state={deck} {slide} {view} {reader} {editor} {form} next={elements} onopen={edit} onclose={() => (form = null)} />
-    <ElementList entries={map?.entries ?? []} {view} bind:scope onpoint={(ref) => (hovered = ref)} />
+    <ElementList entries={map?.entries ?? []} isLoading={map === null} {view} bind:scope onpoint={(ref) => (hovered = ref)} />
   {/if}
 </section>
 
@@ -257,6 +260,13 @@
   }
 
   .empty {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    text-align: center;
+  }
+
+  .empty > :first-child {
     color: var(--muted);
     font-family: var(--font-title);
     font-size: var(--size-title);

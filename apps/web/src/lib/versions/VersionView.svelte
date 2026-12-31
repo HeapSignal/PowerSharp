@@ -5,6 +5,7 @@
   import type { DeckEditor } from '../edits/deckEditor.svelte';
   import { list, t } from '../i18n/t';
   import { announcer } from '../shell/announcer.svelte';
+  import { comeback } from '../shell/comeback.svelte';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
   import Failure from '../shell/Failure.svelte';
@@ -36,6 +37,10 @@
   $effect(() => {
     if (wanted !== null) untrack(() => void load(0));
     return () => request?.abort();
+  });
+  $effect(() => {
+    // What the lost connection held back.
+    if (comeback.count > 0) untrack(() => isShown && error !== null && void load(0));
   });
 
   async function load(offset: number): Promise<void> {
@@ -192,6 +197,8 @@
   }
 
   .list {
+    /* The words for screen readers have places of their own, and would make the page as long as the list otherwise. */
+    position: relative;
     display: grid;
     align-content: start;
     gap: var(--space-3);

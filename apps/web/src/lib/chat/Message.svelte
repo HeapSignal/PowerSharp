@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { ArtifactSummary } from '../api/types';
+  import ExportedFile from '../exports/ExportedFile.svelte';
   import { t } from '../i18n/t';
   import Markdown from '../markdown/Markdown.svelte';
   import Failure from '../shell/Failure.svelte';
@@ -6,8 +8,22 @@
   import type { DeckView } from '../workspaces/deckView.svelte';
   import type { ChatItem } from './chatSession.svelte';
   import ToolStep from './ToolStep.svelte';
+  import { exportedFile } from './toolSummaries';
 
-  let { item, view, order, names }: { item: ChatItem; view: DeckView; order: string; names: ReadonlyMap<string, string> } = $props();
+  let {
+    item,
+    view,
+    order,
+    names,
+    workspace,
+    artifacts,
+  }: { item: ChatItem; view: DeckView; order: string; names: ReadonlyMap<string, string>; workspace: string; /** The files that the deck was exported to. */ artifacts: readonly ArtifactSummary[] } = $props();
+
+  // Several exports can have one name, and the last file is the newest.
+  const file = $derived.by(() => {
+    const name = item.kind === 'tool' ? exportedFile(item.call) : null;
+    return name === null ? null : (artifacts.findLast((artifact) => artifact.name === name) ?? null);
+  });
 </script>
 
 {#if item.kind === 'user'}
@@ -24,7 +40,7 @@
     <Markdown source={item.text} {order} refLabel={view.label} onRef={(ref) => view.open(ref)} />
   </div>
 {:else if item.kind === 'tool'}
-  <div class="tool"><ToolStep call={item.call} slideName={(ref) => view.label(ref) ?? t('slide.some')} /></div>
+  <div class="tool"><ToolStep call={item.call} slideName={(ref) => view.label(ref) ?? t('slide.some')} />{#if file !== null}<ExportedFile {workspace} artifact={file} />{/if}</div>
 {:else if item.kind === 'answer'}
   <div class="answer">
     <p class="hint" dir="auto">{item.title}</p>

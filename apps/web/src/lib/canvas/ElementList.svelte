@@ -6,7 +6,7 @@
   import { nameEntries } from './hitTest';
 
   // The way to the elements of a slide without a pointer (FR-AGT-405).
-  let { entries, view, scope = $bindable(), onpoint }: { entries: HitMapEntry[]; view: DeckView; scope: 'topLevel' | 'all'; onpoint: (ref: Ref | null) => void } = $props();
+  let { entries, isLoading, view, scope = $bindable(), onpoint }: { entries: HitMapEntry[]; isLoading: boolean; view: DeckView; scope: 'topLevel' | 'all'; onpoint: (ref: Ref | null) => void } = $props();
 
   let title = $state<HTMLElement>();
   const names = $derived(nameEntries(entries));
@@ -15,7 +15,7 @@
 <details>
   <summary bind:this={title}>{t('elements.title', { count: entries.length })}</summary>
   {#if entries.length === 0}
-    <p class="hint">{t('elements.none')}</p>
+    <p class="hint">{t(isLoading ? 'state.loading' : 'elements.none')}</p>
   {:else}
     <ul aria-label={t('elements.list')}>
       {#each entries as entry (entry.ref)}

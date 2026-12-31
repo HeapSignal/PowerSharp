@@ -22,6 +22,13 @@ describe('DeckView', () => {
     expect(view.slide?.ref).toBe('slide:258');
   });
 
+  it('begins where the person was, or near it when that slide is gone', () => {
+    const state = stateOf(1, { slides: slides(256, 257, 258) });
+    expect(new DeckView(() => state, { ref: 'slide:257', index: 1 }).slide?.ref).toBe('slide:257');
+    expect(new DeckView(() => state, { ref: 'slide:999', index: 1 }).slide?.ref).toBe('slide:257');
+    expect(new DeckView(() => state, { ref: 'slide:999', index: 70 }).slide?.ref).toBe('slide:258');
+  });
+
   it('stays with its slide when others move, and near its place when it is deleted', () => {
     const { view, set } = setUp(256, 257, 258);
     view.go('slide:257');

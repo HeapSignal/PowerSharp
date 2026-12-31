@@ -112,7 +112,7 @@
         notices.add(t('attach.failed', { name }), error);
       }}
     />
-    <span class="hint" role="status">{isWaiting ? t(uploads > 0 ? 'composer.uploading' : 'composer.queued') : ''}</span>
+    <span class="hint" role="status">{isWaiting ? t(uploads > 0 ? 'composer.uploading' : chat.isLoaded ? 'composer.queued' : 'composer.loading') : ''}</span>
     <button type="submit" class="button main send" aria-disabled={isAsked || !hasText}><Icon name="send" />{t('composer.send')}</button>
   </div>
 </form>

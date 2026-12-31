@@ -58,6 +58,7 @@ PowerSharp.Agents.AgentHost.WatchAsync(PowerSharp.Agents.Principal! principal, s
 PowerSharp.Agents.AgentHost.Workspaces.get -> PowerSharp.Agents.IWorkspaceCatalog!
 PowerSharp.Agents.AgentHostException
 PowerSharp.Agents.AgentHostException.AgentHostException(string! code, string? detail = null, string? hint = null, string? requestPointer = null, System.Exception? innerException = null) -> void
+PowerSharp.Agents.AgentHostException.Detail.get -> string?
 PowerSharp.Agents.AgentHostException.Hint.get -> string!
 PowerSharp.Agents.AgentHostException.IsTooLarge.get -> bool
 PowerSharp.Agents.AgentHostException.IsTooLarge.init -> void
