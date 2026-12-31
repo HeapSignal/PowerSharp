@@ -123,7 +123,7 @@ public sealed class RegisterTableTests
     [TestMethod]
     public void TryFindById_FindsAnItemWithoutRequestKeys()
     {
-        Assert.IsTrue(OutOfScopeRegister.TryFindById("licensing-apis", out OutOfScopeItem? item));
+        Assert.IsTrue(OutOfScopeRegister.TryFindById("product-non-goals", out OutOfScopeItem? item));
         Assert.AreEqual(0, item.RequestKeys.Count);
         Assert.IsFalse(OutOfScopeRegister.TryFindById("nothing", out _));
     }
@@ -158,11 +158,11 @@ public sealed class RegisterTableTests
     [TestMethod]
     public void ItemWithoutAlternatives_HasNoAlternativesSentenceAndTheHeadIsTheMessage()
     {
-        OutOfScopeRegister.TryFindById("licensing-apis", out OutOfScopeItem? item);
+        OutOfScopeRegister.TryFindById("product-non-goals", out OutOfScopeItem? item);
 
         Assert.AreEqual(string.Empty, item!.AlternativesText);
         Assert.AreEqual(string.Empty, item.AlternativesSentence);
-        Assert.AreEqual("No licensing.", item.RefusalMessage("No licensing"));
+        Assert.AreEqual("No media transcoding.", item.RefusalMessage("No media transcoding"));
         Assert.AreEqual(0, item.AlternativeIds.Count);
     }
 
@@ -299,7 +299,6 @@ public sealed class RegisterTableTests
             OutOfScopeKind.Format => "format",
             OutOfScopeKind.Feature => "feature",
             OutOfScopeKind.Api => "api",
-            OutOfScopeKind.Resource => "resource",
             OutOfScopeKind.NonGoal => "nonGoal",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };

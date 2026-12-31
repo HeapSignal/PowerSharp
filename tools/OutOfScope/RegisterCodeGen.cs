@@ -17,7 +17,6 @@ internal static class RegisterCodeGen
         ["format"] = "Format",
         ["feature"] = "Feature",
         ["api"] = "Api",
-        ["resource"] = "Resource",
         ["nonGoal"] = "NonGoal",
     };
 

@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 5 | 10 | 9 | 0 | 0 | 11 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 45 | 5 | 0 | 97 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 12 | 77 | 48 | 5 | 0 | 99.3 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 93 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 74 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
@@ -40,14 +40,14 @@
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 18 | 99 | 71 | 3 | 0 | 132 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 0 | 179 |
-| [E37](E37-out-of-scope.md) | Out-of-scope list | 4 | 14 | 14 | 0 | 0 | 11.8 |
+| [E37](E37-out-of-scope.md) | Out-of-scope list | 3 | 11 | 11 | 0 | 0 | 9.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 98 | 0 | 0 | 144.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
 | **Total** | | 920 | 4845 | 4623 | 53 | 1 | 7117.5 |
 
-Requirements defined in the spec: 8819.
+Requirements defined in the spec: 8816.
 
 ## Next ready tasks
 

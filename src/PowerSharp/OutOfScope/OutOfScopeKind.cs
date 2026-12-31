@@ -14,9 +14,6 @@ internal enum OutOfScopeKind
     /// <summary>A group of public types that PowerSharp does not have.</summary>
     Api,
 
-    /// <summary>A resource such as a project template.</summary>
-    Resource,
-
     /// <summary>A non-goal of the product.</summary>
     NonGoal,
 }

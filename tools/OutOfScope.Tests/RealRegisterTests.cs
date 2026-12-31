@@ -13,13 +13,10 @@ public sealed partial class RealRegisterTests
     private static readonly string[] s_specOrder =
     [
         "SWF export",
-        "Licensing APIs",
-        "Metering APIs",
-        "Build-version constants",
         "Live map geodata",
         "Vendor AI clients",
         "PowerPoint 95 write",
-        "Xamarin-specific resources",
+        "XAML for .NET MAUI and WinUI",
         "Product non-goals",
     ];
 

@@ -222,8 +222,7 @@ public static class ProvenanceTags
     /// <summary>The prefix of every provenance tag name, <c>PowerSharp.Import.</c>.</summary>
     public const string NamePrefix = "PowerSharp.Import.";
 
-    // The names are static readonly, not const: the compliance scan refuses a public const whose name has a version word (FR-CMP-006),
-    // and one rule for all six keeps them alike.
+    // The names are static readonly, not const, so that callers read them from this assembly and hold no copy of their own.
 
     /// <summary>The name of the tag that holds the kind of the source.</summary>
     public static readonly string KindName = NamePrefix + "Kind";

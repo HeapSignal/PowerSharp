@@ -33,9 +33,8 @@ public static class PowerSharpTelemetry
     /// <summary>The name of the <see cref="ActivitySource"/> and of the <see cref="Meter"/>: <c>PowerSharp</c>.</summary>
     public const string SourceName = "PowerSharp";
 
-    // The informational version of this assembly (FR-CMP-006, FR-CMP-007). It labels the ActivitySource and the Meter,
-    // so hosts that subscribe by name can report which PowerSharp they run. It is read from the metadata, not stored
-    // as a constant, so it cannot go stale.
+    // The informational version of this assembly (FR-PLT-088). It labels the ActivitySource and the Meter,
+    // so hosts that subscribe by name can report which PowerSharp they run. It is read from the metadata.
     private static readonly string? s_version = typeof(PowerSharpTelemetry).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 

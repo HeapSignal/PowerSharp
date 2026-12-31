@@ -14,7 +14,7 @@ namespace PowerSharp.Formats.Pptx;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The record is immutable. There is no factory (IR-PPTX-004): create the options with <see langword="new"/> and change a copy with a <c>with</c>
+/// The record is immutable (IR-PPTX-004): create the options with <see langword="new"/> and change a copy with a <c>with</c>
 /// expression, for example <c>new PptxSaveOptions { Conformance = OoxmlConformance.Strict }</c>. A member is checked by <see cref="Validate"/>, which
 /// every save calls, and not as it is assigned.
 /// </para>

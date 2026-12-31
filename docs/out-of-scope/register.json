@@ -20,54 +20,6 @@
       "requirements": ["FR-CMP-002", "FR-CMP-011", "FR-CMP-090"]
     },
     {
-      "id": "licensing-apis",
-      "item": "Licensing APIs",
-      "kind": "api",
-      "reason": "PowerSharp is MIT-licensed: no license keys, activation, evaluation limits or watermarks",
-      "alternatives": [],
-      "alternativeNote": "None needed",
-      "behaviour": {
-        "summary": "No such types",
-        "exception": null,
-        "operationErrorCode": null
-      },
-      "requestKeys": [],
-      "requirements": ["FR-CMP-004", "FR-CMP-005"]
-    },
-    {
-      "id": "metering-apis",
-      "item": "Metering APIs",
-      "kind": "api",
-      "reason": "No usage metering and no network access from library code (C3)",
-      "alternatives": [
-        { "id": "meter-counters", "text": "Hosts that need usage accounting read the `Meter(\"PowerSharp\")` counters" }
-      ],
-      "behaviour": {
-        "summary": "No such types",
-        "exception": null,
-        "operationErrorCode": null
-      },
-      "requestKeys": [],
-      "requirements": ["FR-CMP-004", "FR-CMP-005"]
-    },
-    {
-      "id": "build-version-constants",
-      "item": "Build-version constants",
-      "kind": "api",
-      "reason": "Duplicates standard assembly metadata, and constant fields compile into callers and go stale",
-      "alternatives": [
-        { "id": "informational-version", "text": "`AssemblyInformationalVersionAttribute` (SemVer with source revision)" },
-        { "id": "assembly-version", "text": "`AssemblyName.Version`" }
-      ],
-      "behaviour": {
-        "summary": "No dedicated type",
-        "exception": null,
-        "operationErrorCode": null
-      },
-      "requestKeys": [],
-      "requirements": ["FR-CMP-006", "FR-CMP-007"]
-    },
-    {
       "id": "map-chart-geodata",
       "item": "Live map geodata",
       "kind": "feature",
@@ -106,13 +58,13 @@
       "id": "powerpoint-95-write",
       "item": "PowerPoint 95 write",
       "kind": "format",
-      "reason": "Obsolete format without a public specification and without current consumers; reading is P3",
+      "reason": "Obsolete format without a public specification and without current consumers; reading was dropped (D-100)",
       "alternatives": [
         { "id": "ppt97", "text": "PPT 97–2003", "chapter": "22" },
         { "id": "pptx", "text": "PPTX" }
       ],
       "behaviour": {
-        "summary": "No save format; loading raises `UnsupportedFormatException` unless the P3 reader exists",
+        "summary": "No save format; loading throws `UnsupportedFormatException`",
         "exception": "UnsupportedFormatException",
         "operationErrorCode": null
       },
@@ -120,15 +72,15 @@
       "requirements": ["FR-CMP-003"]
     },
     {
-      "id": "xamarin-resources",
-      "item": "Xamarin-specific resources",
-      "kind": "resource",
-      "reason": "Xamarin support ended on 1 May 2024",
+      "id": "xaml-dialects",
+      "item": "XAML for .NET MAUI and WinUI",
+      "kind": "feature",
+      "reason": "Each of these frameworks has a XAML dialect of its own, and the export writes the WPF dialect (D-077)",
       "alternatives": [
-        { "id": "maui-xaml", "text": "XAML output for WPF, WinUI and .NET MAUI apps without project templates", "chapter": "30" }
+        { "id": "slide-images", "text": "Images of the slides, as the guide `docs/guides/xaml-in-apps.md` shows", "chapter": "30" }
       ],
       "behaviour": {
-        "summary": "Not generated",
+        "summary": "XAML export writes the WPF dialect only",
         "exception": null,
         "operationErrorCode": null
       },

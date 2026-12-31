@@ -108,8 +108,8 @@ internal readonly struct UrlCheck
 /// <c>image/*</c> and <c>font/*</c> (the media type and its parameters are checked, the payload is not; an image or a font is never run as a script, and
 /// the exporters write such URLs only to <c>img</c>, <c>source</c>, <c>video</c> poster and CSS <c>url()</c>). Every other scheme (<c>javascript</c>,
 /// <c>vbscript</c>, <c>file</c>, <c>blob</c>, <c>about</c>, <c>view-source</c>, any <c>data:</c> type that is not an image or a font and any scheme
-/// that this list does not name) is dropped and reported as <c>PS3002</c> (warning). The check is the same for every output format; it is the
-/// <c>SkipJavaScriptLinks</c> behaviour, always on.
+/// that this list does not name) is dropped and reported as <c>PS3002</c> (warning). The check is the same for every output format; no
+/// option turns it off.
 /// </para>
 /// <para>
 /// <b>Reading the scheme the way a browser does.</b> A browser ignores white space and control characters at the start of a URL, ignores tab, line feed

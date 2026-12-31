@@ -74,6 +74,8 @@ MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119. A requirement withou
 - AREA: the chapter's area code from the table above.
 - NNN: three digits, unique within KIND+AREA, never reused after deletion. Leave gaps of 10 between groups so new requirements can be inserted.
 
+A row that begins with "Enhancement:" asks for something that goes beyond reading, writing, editing and drawing what the file formats define, such as a check, a report or a helper for agents. The mark is informative; priority and milestone apply as in every other row.
+
 Each requirement row has these columns:
 
 | ID | Requirement | Pri | MS | Verify |
@@ -104,7 +106,7 @@ C# in chapters is illustrative. It fixes names, shapes and semantics, but signat
 
 ### Public types
 
-Every area chapter has a table of its public types in section 11: the type or member, the requirement IDs that define it, its priority and short notes. It is an index of PowerSharp's own API; the requirements stay normative.
+Every area chapter has a table of its public types in section 11: the type or member, the requirement IDs that define it, its priority and short notes. It is an index of the public API; the requirements stay normative.
 
 ### Chapter template
 

@@ -110,7 +110,7 @@ public sealed class PptxSaveOptionsTests
     [TestMethod]
     public void Type_HasNoFactory()
     {
-        // IR-PPTX-004: no save-options factory; options are created with new and with.
+        // IR-PPTX-004: options are created with new and changed with a with expression.
         System.Reflection.MethodInfo[] statics = typeof(PptxSaveOptions).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly);
         foreach (System.Reflection.MethodInfo method in statics)
         {

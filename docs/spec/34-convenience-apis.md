@@ -9,7 +9,7 @@ In scope:
 - `ExportFormat` and format-enum dispatch over every reader, writer and exporter, extension mapping, and the source-format to save-format mapping.
 - One-call conversion (`Converter`) for files, streams and loaded presentations, with slide selection, per-slide output naming and batch conversion.
 - `PresentationMerger` (concatenating decks with a formatting policy), `PresentationCompressor` (unused masters and layouts, image downsampling and cropping, font subsetting, unused media).
-- Iteration helpers equivalent to "for each" and "collect" utilities, and query helpers equivalent to slide and shape utilities (find by alternative text, placeholders by type, text bodies, presentation-wide replace, path conversions).
+- Helpers that walk through the slides, shapes and text of a presentation, and queries over them (find by alternative text, placeholders by type, text bodies, presentation-wide replace, path conversions).
 - Text extraction (`ExtractedText`, per-slide text with master, layout, notes and comment text) in document order or reading order, with a model-free fast path and prefix-stable output for prompts.
 - The `powersharp` command-line tool: `convert`, `inspect`, `render`, `validate`, `describe`, `apply`, `lint`, plus entry points to chapter 40 features (`diff`, `inspect --hidden-data`, `lint --sarif`).
 - The AI surface for compression operations and size lint rules.

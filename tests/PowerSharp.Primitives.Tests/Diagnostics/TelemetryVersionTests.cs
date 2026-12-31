@@ -6,10 +6,10 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Primitives.Tests.Diagnostics;
 
-/// <summary>Tests that the shared <c>ActivitySource</c> and <c>Meter</c> carry the informational version (T37.02.02, FR-CMP-007).</summary>
+/// <summary>Tests that the shared <c>ActivitySource</c> and <c>Meter</c> carry the informational version (T02.12.02, FR-PLT-088).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
-[Requirement("FR-CMP-007")]
+[Requirement("FR-PLT-088")]
 public sealed class TelemetryVersionTests
 {
     [TestMethod]
@@ -49,7 +49,7 @@ public sealed class TelemetryVersionTests
         AssemblyInformationalVersionAttribute? attribute = typeof(PowerSharpTelemetry).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>();
 
-        Assert.IsNotNull(attribute, "The assembly carries no AssemblyInformationalVersionAttribute (FR-CMP-006).");
+        Assert.IsNotNull(attribute, "The assembly carries no AssemblyInformationalVersionAttribute (FR-PLT-088).");
         return attribute.InformationalVersion;
     }
 }

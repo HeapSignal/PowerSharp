@@ -753,7 +753,7 @@ public sealed class PresentationFileInfo
 | IR-DOM-002 | Collections MUST implement `IReadOnlyList<T>` with the mutation methods named in section 3.4 and MUST never be null (API2, API4). | P0 | M1 | A |
 | IR-DOM-003 | `DeckSize`, `Placeholder`, `Tag`, `HeadingCount`, `PropertyValue`, `RestoredRegion` and `ViewScale` MUST be readonly record structs; `Hyperlink`, `HeaderFooterFlags`, `HeaderFooterSettings`, `CloneOptions`, `LoadOptions` and `CreateOptions` MUST be sealed records (API3, API8). | P0 | M1 | A |
 | IR-DOM-004 | Lengths, positions and sizes MUST use `Length`, `Point`, `Size` and `Rect` from chapter 04, ratios MUST use `Ratio`, and timestamps MUST use `DateTimeOffset` (API5). | P0 | M1 | A |
-| IR-DOM-005 | There MUST be no factory or manager objects: header/footer, notes, theme and hyperlink members live on the owning page or value. | P0 | M1 | A |
+| IR-DOM-005 | Header/footer, notes, theme and hyperlink members MUST live on the page or value that owns them, without a separate object that manages them. | P0 | M1 | A |
 | IR-DOM-006 | Typed methods that mirror an operation in section 12 MUST call the shared operations engine (FR-ARC-090). | P0 | M1 | U |
 
 ## 5. Serialization mapping
@@ -1140,7 +1140,7 @@ Epic exit: TR-DOM-001..015 pass; every lint rule in section 12 has positive and 
 |---|---|---|---|
 | `Presentation` | FR-DOM-001..008, IR-DOM-001 | P0 | Save and image overloads: chapters 21, 24, 34; text search and replace: chapter 11; protection, signatures, labels: chapter 32; fonts: chapter 12; images and media: chapters 14, 15; VBA: chapter 33 |
 | `ModelNode.Presentation` and the owning page through `ModelNode` ancestry | IR-ARC-010, IR-DOM-005 | P0 | |
-| Static `Presentation.Create`, `Load`, `Inspect`; text extraction in chapter 34 | FR-DOM-300, FR-DOM-305 | P0 | No factory object (IR-DOM-005) |
+| Static `Presentation.Create`, `Load`, `Inspect`; text extraction in chapter 34 | FR-DOM-300, FR-DOM-305 | P0 | Static members |
 | `PresentationFileInfo` | FR-DOM-305..309 | P0 | `Presentation.UpdateProperties` writes changed properties |
 | `LoadOptions` record | FR-DOM-300..304 | P0 | Fonts: chapter 12; diagnostics: chapter 05; blobs: 01 §6.5; external resources: `IResourceResolver`; charts and workbooks: chapter 16 |
 | `LoadOptions.Format` (`DocumentFormat?`, null = detect) | FR-DOM-301 | P0 | PowerPoint 95 files are refused (chapter 22) |
@@ -1170,7 +1170,7 @@ Epic exit: TR-DOM-001..015 pass; every lint rule in section 12 has positive and 
 | `PlaceholderRole` | FR-DOM-100, SR-DOM-031 | P0 | |
 | `PlaceholderExtent` | SR-DOM-032 | P0 | |
 | `SlideLayout.AddPlaceholder(PlaceholderKind, Rect, string?)` | FR-DOM-052 | P1 | |
-| `HeaderFooterFlags`, `SlideHeaderFooter` | FR-DOM-120..129 | P0 | No manager objects (IR-DOM-005) |
+| `HeaderFooterFlags`, `SlideHeaderFooter` | FR-DOM-120..129 | P0 | Members of the page (IR-DOM-005) |
 | `SlideHeaderFooter` | FR-DOM-121..125 | P0 | |
 | Header item on `SlideHeaderFooter` (notes slides) and the notes and handout master flags | FR-DOM-126 | P0 | |
 | `Slide.HeaderFooter` | FR-DOM-121..125 | P0 | |

@@ -463,7 +463,7 @@ Identity table schema (one JSON object per layout): `member` (the `SmartArtLayou
 ### 3.9 Enumerations
 
 - `SmartArtLayout`: 136 members, the 135 built-in layouts plus `Custom` (any definition whose unique ID is not in the identity table). Member names follow the gallery titles in PascalCase (`NameAndTitleOrganizationChart`, `PlusAndMinus`).
-- `SmartArtColorStyle` (38 members) and `SmartArtQuickStyle` (14 members) as in section 3.8 (`IntenseEffect`, not `IntenceEffect`).
+- `SmartArtColorStyle` (38 members) and `SmartArtQuickStyle` (14 members) as in section 3.8.
 - `OrgChartBranchStyle`: `Standard` (`std`), `BothHanging` (`hang`), `LeftHanging` (`l`), `RightHanging` (`r`), `Initial` (`init`).
 - Definition enums mirror the §21.4 simple types listed in section 2, each with `Unknown`.
 

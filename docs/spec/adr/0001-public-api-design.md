@@ -1,4 +1,4 @@
-# ADR-0001: Own API, designed for modern .NET
+# ADR-0001: Public API designed for modern .NET
 
 Status: Accepted (2026-11-07), revised 2026-12-31. The owner may revisit before E01 API review closes.
 
@@ -8,7 +8,7 @@ PowerSharp needs a public API for documents, rendering, export and import. The A
 
 ## Decision
 
-PowerSharp defines its own API following [01-architecture](../01-architecture.md#12-public-api-rules): sealed model classes without an interface for each, `Length` and `Angle` value types, records for options, exporters and importers as extension methods, nullable annotations, spans and asynchronous I/O where they help. Names follow the Framework Design Guidelines and the vocabulary of the file formats. The scope is what the chapters of the specification require; each chapter lists its public types with their requirements.
+The public API follows [01-architecture](../01-architecture.md#12-public-api-rules): sealed model classes without an interface for each, `Length` and `Angle` value types, records for options, exporters and importers as extension methods, nullable annotations, spans and asynchronous I/O where they help. Names follow the Framework Design Guidelines and the vocabulary of the file formats. The scope is what the chapters of the specification require; each chapter lists its public types with their requirements.
 
 ## Consequences
 

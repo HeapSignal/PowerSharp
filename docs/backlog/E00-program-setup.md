@@ -166,7 +166,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Priority: P0
 - Depends on: T00.02.01, T00.02.02
 - Spec: FR-GEN-006
-- Story: As the project owner, I want the legal and licensing gates closed before publishing, so that the first public release is defensible.
+- Story: As the project owner, I want the legal and licensing gates closed before publishing, so that users can rely on the license of the first public release.
 - Acceptance criteria:
   1. Decision D-011 (legal review) is recorded as approved before the `release` workflow publishes.
   2. LICENSE and THIRD-PARTY-NOTICES are present in every package.

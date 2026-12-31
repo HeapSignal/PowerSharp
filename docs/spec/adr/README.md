@@ -2,7 +2,7 @@
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](0001-own-api.md) | Own API, designed for modern .NET | Accepted (owner may revisit) |
+| [0001](0001-public-api-design.md) | Public API designed for modern .NET | Accepted (owner may revisit) |
 | [0002](0002-no-open-xml-sdk.md) | Own streaming PresentationML implementation instead of the Open XML SDK | Accepted; Amendment 1: own deterministic ZIP writer (owner confirmation D-024) |
 | [0003](0003-managed-first-rendering.md) | Managed-first rendering through a display list; Rust core as optional accelerator | Accepted (1.5× enable, 1.3× disable hysteresis) |
 | [0004](0004-test-and-benchmark-tooling.md) | MSTest and Microsoft.Testing.Platform; BenchmarkDotNet and SharpFuzz pending | Proposed |

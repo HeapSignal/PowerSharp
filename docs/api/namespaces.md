@@ -49,7 +49,7 @@ Assembly names are the module-map names of [01 §3](../spec/01-architecture.md#3
 | Compound files: `CompoundFile`, `CfbStorage`, `CfbStreamEntry`, `CfbWriteOptions` | 06 | `PowerSharp.Packaging.Cfb` | `PowerSharp.Packaging` | Stated. |
 | Format detection: `FormatDetector`, `DetectionResult`, `DetectedFormat`, `MediaSniffer` | 06 | `PowerSharp.Packaging.Detection` | `PowerSharp.Packaging` | Stated. |
 | Safe XML: `SafeXml`, `SafeXmlReaderOptions`, `SafeXmlWriterOptions`, `XmlDtdPolicy` | 06 | `PowerSharp.Packaging.Xml` | `PowerSharp.Packaging` | Stated. |
-| Document model: `Presentation`, `SlideBase`, `Slide`, `SlideLayout`, `SlideMaster`, `NotesPage`, `NotesMaster`, `HandoutMaster`, slide/layout/master collections, `DeckSize`, `Placeholder`, header/footer types, `Section`, `Commenter`, `Comment`, `PresentationMetadata`, `CustomXmlItem`, `Tag`, `Hyperlink`, `ViewSettings`, `ShowSettings`, `CustomShow`, `PresentationFileInfo` | 07 | `PowerSharp` | core | Stated (`namespace PowerSharp;`). 01 §3 mentions `PowerSharp.Slides`: not used (C1, S1). |
+| Document model: `Presentation`, `SlideBase`, `Slide`, `SlideLayout`, `SlideMaster`, `NotesPage`, `NotesMaster`, `HandoutMaster`, slide/layout/master collections, `DeckSize`, `Placeholder`, header/footer types, `Section`, `Commenter`, `Comment`, `PresentationMetadata`, `CustomXmlItem`, `Tag`, `Hyperlink`, `ViewSettings`, `ShowSettings`, `CustomShow`, `PresentationFileInfo` | 07 | `PowerSharp` | core | Stated (`namespace PowerSharp;`). |
 | Themes and styles: `Theme`, `ThemeColors`, `ThemeFonts`, `ThemeFormats`, `ColorMap`, `ThemeOverride`, `ObjectDefaults`, `EffectiveTheme`, `BuiltInThemes` | 08 | `PowerSharp.Themes` | core | Stated. |
 | Shapes: `Shape`, `VectorShape`, `ShapeGroup`, `Connector`, `GraphicShape`, `ShapeTree`, `ShapeList`, `ShapePlacement`, locks, alignment, black-and-white mode | 09, 24 | `PowerSharp.Shapes` | core | Stated (ch 09 and `GrayscaleMode` in ch 24). |
 | Geometry model: `PresetShape`, `ShapeGeometry`, `CustomGeometry`, paths and commands, adjust handles, `CustomGeometryBuilder`, `GeometryEvaluator`, `PresetTextWarp` | 09 | `PowerSharp.Shapes.Geometry` | core | Stated. Not to be confused with `PowerSharp.Primitives.Geometry` (math). |
@@ -214,7 +214,7 @@ Choices made where chapters disagree or are silent. S-numbers refer to section 5
 
 | ID | Subject | Choice | Reason |
 |---|---|---|---|
-| C1 | Namespaces of the model root | Presentation, slides, layouts, masters, sections, comments, properties and load options stay in `PowerSharp` (ch 07). There is no `PowerSharp.Slides` namespace. Domain areas have their own namespaces as the chapters state. | Chapter 07 declares `namespace PowerSharp;` for these types; 01 §3 lists `PowerSharp.Slides` as an example only. |
+| C1 | Namespaces of the model root | Presentation, slides, layouts, masters, sections, comments, properties and load options stay in `PowerSharp` (ch 07). Domain areas have their own namespaces as the chapters state. | Chapter 07 declares `namespace PowerSharp;` for these types. |
 | C2 | Image sniffing types | `ImageFormat`, `ImageInfo`, `ImageColorType`, `ExifOrientation`, `ImageSniffer` are in `PowerSharp.Primitives.Imaging`. | They live in the Primitives assembly so the core can use them; declaring them as `PowerSharp.Imaging` would make two assemblies define one namespace (NS1, NS8). |
 | C3 | `DeterministicMath` | Declared once, `PowerSharp.Primitives.Geometry` (ch 04). Chapters 03, 25 and 36 use that type. | Chapter 25 writes `PowerSharp.Graphics.DeterministicMath`; Graphics sits above Primitives and the ch 03/04 text already says "of [04]". |
 | C4 | `RelativeRect` | One declaration, `PowerSharp.Primitives.Geometry.RelativeRect` (ch 04). Chapter 10 uses it. | Both chapters declare the same shape `(Ratio Left, Top, Right, Bottom)`. |
@@ -237,7 +237,7 @@ Status 2026-12-11: after the owner approved this table (D-006), every location b
 
 | ID | Where | Text | This table |
 |---|---|---|---|
-| S1 | 01 §3 (namespace sentence), §14 Q1 | Lists `PowerSharp.Slides` and `PowerSharp.Text` as document-core names. | `PowerSharp.Text` is owned by the Text assembly (NS5) and the core text namespace is `PowerSharp.RichText`; there is no `PowerSharp.Slides` (C1). |
+| S1 | 01 §3 (namespace sentence), §14 Q1 | Lists `PowerSharp.Text` as a document-core name. | `PowerSharp.Text` is owned by the Text assembly (NS5) and the core text namespace is `PowerSharp.RichText`. |
 | S2 | 14 §3.4 (line 232) | `namespace PowerSharp.Imaging;` for types that live in `PowerSharp.Primitives`. | `PowerSharp.Primitives.Imaging` (C2). |
 | S3 | 25 §6.4 (line 376) | `PowerSharp.Graphics.DeterministicMath`. | `PowerSharp.Primitives.Geometry.DeterministicMath` (C3). |
 | S4 | 10 §3 (line 128) and 11 §3.3 (line 152) | Chapter 10 declares a second `RelativeRect`; chapter 11 declares `EquationItem` while chapter 19 declares it too. | One declaration each (C4, C5). |

@@ -4,7 +4,7 @@ Status: Draft 0.1 · Area code: ENH · Epic: [E40](../backlog/E40-enhancements.m
 
 ## 1. Scope
 
-This chapter specifies cross-cutting capabilities on top of the area chapters ([00](00-overview.md#11-what-sets-powersharp-apart)), chosen because they matter for AI-driven document work, modern compliance, or developer productivity:
+This chapter specifies cross-cutting capabilities on top of the area chapters ([00](00-overview.md#11-main-features)), chosen because they matter for AI-driven document work, modern compliance, or developer productivity:
 
 | ID | Enhancement | Package | Pri | MS |
 |---|---|---|---|---|

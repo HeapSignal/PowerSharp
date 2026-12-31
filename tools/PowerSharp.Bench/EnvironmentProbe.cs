@@ -71,7 +71,7 @@ public static class EnvironmentProbe
             return sha;
         }
 
-        // The SDK appends "+<commit>" to the informational version of a build from a checkout (FR-CMP-006).
+        // The SDK appends "+<commit>" to the informational version of a build from a checkout (FR-PLT-088).
         string? version = typeof(EnvironmentProbe).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         int plus = version?.IndexOf('+', StringComparison.Ordinal) ?? -1;
         return plus >= 0 ? version![(plus + 1)..] : "unknown";

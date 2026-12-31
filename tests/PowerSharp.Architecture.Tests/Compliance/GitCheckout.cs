@@ -6,7 +6,7 @@ namespace PowerSharp.Architecture.Tests.Compliance;
 
 /// <summary>
 /// Tells whether a folder is a git checkout whose <c>HEAD</c> names a commit, which is what the SourceLink of the .NET SDK needs to put the source
-/// revision into <c>InformationalVersion</c> (T37.02.01). It reads the <c>.git</c> folder or file directly, like SourceLink does, and runs no
+/// revision into <c>InformationalVersion</c> (T02.12.01). It reads the <c>.git</c> folder or file directly, like SourceLink does, and runs no
 /// process: a checkout without commits (a fresh <c>git init</c>) and a source archive have no revision to expect.
 /// </summary>
 internal static partial class GitCheckout

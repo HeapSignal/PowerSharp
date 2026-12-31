@@ -279,7 +279,7 @@ public sealed class RegisterBehaviourTests
             return;
         }
 
-        // FR-CMP-003: loading a PowerPoint 95 file raises UnsupportedFormatException unless the P3 reader of chapter 22 is present; the test changes with that reader.
+        // FR-CMP-003: loading a PowerPoint 95 file throws UnsupportedFormatException.
         using var stream = new MemoryStream([1, 2, 3]);
 
         UnsupportedFormatException thrown = Assert.ThrowsExactly<UnsupportedFormatException>(

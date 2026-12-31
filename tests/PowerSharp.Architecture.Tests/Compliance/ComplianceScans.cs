@@ -6,9 +6,8 @@ using PowerSharp.Architecture.Tests.Security;
 namespace PowerSharp.Architecture.Tests.Compliance;
 
 /// <summary>
-/// The compliance rules of spec 37 decided on compiled assemblies (T37.02.01, T37.02.03): no licensing, activation or metering code
-/// (FR-CMP-004, FR-CMP-005, TR-CMP-004), no public version constants and one SemVer 2.0.0 informational version on every
-/// assembly (FR-CMP-006). Every method is a pure function of <see cref="ComplianceFacts"/> and returns one message per violation.
+/// Two rules of spec 02 decided on compiled assemblies (T02.12.01, T02.12.03): no license-key, activation or metering code (FR-PLT-087), and a
+/// SemVer 2.0.0 informational version on every assembly (FR-PLT-088). Every method is a pure function of <see cref="ComplianceFacts"/> and returns one message per violation.
 /// </summary>
 internal static partial class ComplianceScans
 {
@@ -25,9 +24,6 @@ internal static partial class ComplianceScans
     /// whose attribute is <c>onactivate</c>. Each entry is the declaring type and the member name, joined by a dot.
     /// </summary>
     private static readonly HashSet<string> s_unrelatedMembers = new(StringComparer.Ordinal) { "PowerSharp.Export.Svg.SvgElementEvent.OnActivate" };
-
-    /// <summary>Words of a constant's name that say it is a version or revision number.</summary>
-    private static readonly HashSet<string> s_versionWords = new(StringComparer.Ordinal) { "version", "versions", "revision" };
 
     /// <summary>Host labels of a URL that name a license, activation or metering service.</summary>
     private static readonly HashSet<string> s_serviceHostLabels = new(StringComparer.Ordinal)
@@ -95,7 +91,7 @@ internal static partial class ComplianceScans
     [GeneratedRegex(@"^[0-9a-f]{7,64}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex RevisionPattern();
 
-    /// <summary>Splits a PascalCase name into its lower-case words: <c>IMeteredKey</c> gives <c>i</c>, <c>metered</c>, <c>key</c>.</summary>
+    /// <summary>Splits a PascalCase name into its lower-case words: <c>UsageMeteredPlan</c> gives <c>usage</c>, <c>metered</c>, <c>plan</c>.</summary>
     /// <param name="name">The simple name.</param>
     /// <returns>The words.</returns>
     public static IReadOnlyList<string> Words(string name)
@@ -103,7 +99,7 @@ internal static partial class ComplianceScans
         return [.. NameWordPattern().Matches(name).Select(static match => match.Value.ToLowerInvariant())];
     }
 
-    /// <summary>Checks that the assembly defines no type or member about licensing, activation or metering (FR-CMP-004, TR-CMP-004).</summary>
+    /// <summary>Checks that the assembly defines no type or member about licensing, activation or metering (FR-PLT-087).</summary>
     /// <param name="facts">The assembly.</param>
     /// <returns>The violations.</returns>
     public static IReadOnlyList<string> CheckNoLicensingTypes(ComplianceFacts facts)
@@ -111,19 +107,19 @@ internal static partial class ComplianceScans
         List<string> violations = [];
         foreach (string type in facts.TypeNames.Where(static name => HasLicensingWord(SimpleName(name))))
         {
-            violations.Add($"{facts.AssemblyName} defines the type {type}. PowerSharp is MIT licensed and has no license key, activation or metering code (FR-CMP-004, TR-CMP-004).");
+            violations.Add($"{facts.AssemblyName} defines the type {type}. PowerSharp works without a license key, activation or metering (FR-PLT-087).");
         }
 
         foreach (MemberFact member in facts.Members.Where(static member => IsLicensingMember(member)))
         {
-            violations.Add($"{facts.AssemblyName} defines the member {member.DeclaringType}.{member.Name}. PowerSharp has no license key, activation or metering code (FR-CMP-004, TR-CMP-004).");
+            violations.Add($"{facts.AssemblyName} defines the member {member.DeclaringType}.{member.Name}. PowerSharp works without a license key, activation or metering (FR-PLT-087).");
         }
 
         return Distinct(violations);
     }
 
     /// <summary>
-    /// Checks that the assembly does not contact a license, activation or metering service (FR-CMP-005): no string of its code is a URL that names
+    /// Checks that the assembly does not contact a license, activation or metering service (FR-PLT-087): no string of its code is a URL that names
     /// such a service, and no network API is used together with licensing code. Network APIs alone are the business of the security tests
     /// (NFR-NFR-175).
     /// </summary>
@@ -135,7 +131,7 @@ internal static partial class ComplianceScans
         List<string> serviceUrls = [.. ServiceUrls(facts)];
         foreach (string url in serviceUrls)
         {
-            violations.Add($"{facts.AssemblyName} contains the URL {url}, which names a license, activation or metering service. Library code never contacts such a service (FR-CMP-005).");
+            violations.Add($"{facts.AssemblyName} contains the URL {url}, which names a license, activation or metering service. Library code never contacts such a service (FR-PLT-087).");
         }
 
         IReadOnlyList<string> network = NetworkReferences(facts);
@@ -144,27 +140,14 @@ internal static partial class ComplianceScans
             || facts.Members.Any(static member => IsLicensingMember(member));
         if (network.Count > 0 && licensingCode)
         {
-            violations.Add($"{facts.AssemblyName} refers to network APIs ({string.Join(", ", network)}) and contains licensing, activation or metering code, so it can reach a license service. Library code never contacts one (FR-CMP-005).");
+            violations.Add($"{facts.AssemblyName} refers to network APIs ({string.Join(", ", network)}) and contains licensing, activation or metering code, so it can reach a license service. Library code never contacts one (FR-PLT-087).");
         }
 
         return Distinct(violations);
     }
 
-    /// <summary>Checks that the assembly exposes no public or protected <c>const</c> field that holds a version or revision (FR-CMP-006, TR-CMP-004).</summary>
-    /// <param name="facts">The assembly.</param>
-    /// <returns>The violations.</returns>
-    public static IReadOnlyList<string> CheckNoVersionConstants(ComplianceFacts facts)
-    {
-        return Distinct(
-        [
-            .. facts.ExposedConstants
-                .Where(static constant => Words(constant.Name).Any(s_versionWords.Contains))
-                .Select(constant => $"{facts.AssemblyName} exposes the constant {constant.DeclaringType}.{constant.Name}. A const compiles into its callers and goes stale; report the version through AssemblyInformationalVersionAttribute and AssemblyName.Version instead (FR-CMP-006)."),
-        ]);
-    }
-
     /// <summary>
-    /// Checks the informational version of an assembly (FR-CMP-006, FR-PLT-029): the attribute exists, its value is a SemVer 2.0.0 version whose major
+    /// Checks the informational version of an assembly (FR-PLT-029, FR-PLT-088): the attribute exists, its value is a SemVer 2.0.0 version whose major
     /// part is the major part of the assembly version, and the build metadata, when there is any, is a commit hash. A revision is required when
     /// <paramref name="revisionExpected"/> is true (the build ran in a git checkout) and is never invented otherwise.
     /// </summary>
@@ -176,13 +159,13 @@ internal static partial class ComplianceScans
         string? value = facts.InformationalVersion;
         if (value is null)
         {
-            return [$"{facts.AssemblyName} has no AssemblyInformationalVersionAttribute. Every assembly carries its SemVer 2.0.0 version and source revision (FR-CMP-006); see eng/Versioning.targets."];
+            return [$"{facts.AssemblyName} has no AssemblyInformationalVersionAttribute. Every assembly carries its SemVer 2.0.0 version and source revision (FR-PLT-088); see eng/Versioning.targets."];
         }
 
         Match match = SemVerPattern().Match(value);
         if (!match.Success)
         {
-            return [$"{facts.AssemblyName} has the informational version '{value}', which is not a SemVer 2.0.0 version (FR-CMP-006)."];
+            return [$"{facts.AssemblyName} has the informational version '{value}', which is not a SemVer 2.0.0 version (FR-PLT-088)."];
         }
 
         List<string> violations = [];
@@ -197,12 +180,12 @@ internal static partial class ComplianceScans
         {
             if (!RevisionPattern().IsMatch(metadata.Value))
             {
-                violations.Add($"{facts.AssemblyName} has the build metadata '{metadata.Value}' in its informational version '{value}'; the metadata is the source revision, 7 to 64 lower-case hexadecimal digits (FR-CMP-006).");
+                violations.Add($"{facts.AssemblyName} has the build metadata '{metadata.Value}' in its informational version '{value}'; the metadata is the source revision, 7 to 64 lower-case hexadecimal digits (FR-PLT-088).");
             }
         }
         else if (revisionExpected)
         {
-            violations.Add($"{facts.AssemblyName} has the informational version '{value}' without the source revision, although the build ran in a git checkout. The version ends in +<commit SHA> (FR-CMP-006, FR-PLT-029); see eng/Versioning.targets.");
+            violations.Add($"{facts.AssemblyName} has the informational version '{value}' without the source revision, although the build ran in a git checkout. The version ends in +<commit SHA> (FR-PLT-029, FR-PLT-088); see eng/Versioning.targets.");
         }
 
         return violations;

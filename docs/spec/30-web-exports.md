@@ -9,12 +9,12 @@ In scope, all in `PowerSharp.Export.Web` unless noted:
 - Static HTML export: document, slide-show and per-slide-file layouts; slides as inline or external SVG ([29](29-svg-emf-export.md)) or bitmaps ([25](25-raster-backend.md)); responsive layout; an accessible semantic text layer per slide (headings, lists, tables, links, alternate text, MathML Core for formulas); notes and comments as HTML text; font embedding (WOFF2, WOFF, EOT as P3) with exclusions; developer hooks and a safe HTML builder; resource link-or-embed decisions; video and audio players with captions; picture resolution control.
 - Text-to-HTML conversion of text bodies and paragraph ranges, with inheritance limits, clipboard fragment headers and output encodings.
 - HTML5 export: slides with transitions and shape animations driven by the timeline engine (S20.03) through a self-contained, keyboard- and screen-reader-accessible player script.
-- The web templating pipeline, redesigned as PowerSharp extension points with a safe, logic-less template language, a typed model, outputs, storage and output sinks; the built-in HTML and HTML5 exports are implemented on it.
+- The web template pipeline: extension points with a safe, logic-less template language, a typed model, outputs, storage and output sinks; the built-in HTML and HTML5 exports are implemented on it.
 - Markdown export: all 24 flavors mapped to explicit feature sets on a CommonMark 0.31.2 and GFM base, export types, image saving callbacks, new-line types, repeated-space handling, slide numbers, comments, hidden slides, and an LLM-friendly prefix-stable profile.
 - XAML export (P2): WPF XAML per slide reusing the XPS markup writer ([28](28-xps-export.md)).
 - Animated GIF export.
 - The frame generator (an `IAsyncEnumerable` of frames) and the per-slide animation player.
-- HTML escaping, URL scheme filtering (the `SkipJavaScriptLinks` behaviour is always on), and content-security-policy friendliness.
+- HTML escaping, URL scheme filtering (always on), and content-security-policy friendliness.
 - The `html`, `html5`, `markdown`, `xaml`, `gif` and `frames` parameters of the shared `exportPresentation` request ([27](27-pdf-export.md) §12), plus `convertTextToHtml` and `renderAnimationFrames`.
 
 Out of scope:
@@ -463,7 +463,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-002 | Identical inputs, options and fonts MUST produce byte-identical files and identical file lists, for any `MaxDegreeOfParallelism`. | P1 | M6 | U |
 | FR-WEB-003 | Multi-file exports MUST write through `IExportOutput`; single-file overloads MUST embed every resource (data URIs, inline SVG, inline styles and scripts). | P1 | M6 | U |
 | FR-WEB-004 | All document-derived output MUST be escaped for its context: HTML text (`&`, `<`, `>`), double-quoted attribute values (`&`, `"`, `<`, `>`), URLs (validated and percent-encoded), CSS strings, and JSON inside `<script>` (`<`, `>`, `&`, U+2028 and U+2029 as `\u` escapes). | P1 | M6 | U |
-| FR-WEB-005 | URLs MUST be limited to `http`, `https`, `mailto`, `tel`, `ftp`, relative references and fragments, plus `data:image/*` and `data:font/*` for embedded resources; any other scheme (including `javascript:`, `vbscript:` and other `data:` types) MUST be dropped with `PS3002` (warning). This is the `SkipJavaScriptLinks` behaviour, always on. | P1 | M6 | U |
+| FR-WEB-005 | URLs MUST be limited to `http`, `https`, `mailto`, `tel`, `ftp`, relative references and fragments, plus `data:image/*` and `data:font/*` for embedded resources; any other scheme (including `javascript:`, `vbscript:` and other `data:` types) MUST be dropped with `PS3002` (warning). The filter MUST have no option that turns it off. | P1 | M6 | U |
 | FR-WEB-006 | With `OpenExternalLinksInNewTab`, absolute external links MUST carry `target="_blank"` and `rel="noopener noreferrer"`. | P2 | M6 | U |
 | FR-WEB-007 | Output MUST NOT contain inline event-handler attributes or scripts other than PowerSharp's own player; the result's CSP string MUST be `default-src 'none'` plus the `img-src`, `media-src`, `font-src`, `style-src` and `script-src` sources the files need, with SHA-256 hashes for inline blocks. | P1 | M6 | U |
 | FR-WEB-008 | HTML files MUST be UTF-8 without BOM and start with `<!DOCTYPE html>`, `<html lang>`, `<meta charset="utf-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1">` and `<meta name="generator" content="PowerSharp <version>">`. | P1 | M6 | U |

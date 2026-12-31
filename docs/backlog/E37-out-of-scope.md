@@ -1,20 +1,20 @@
 # E37 — Out-of-scope list
 
 - Status: todo
-- Milestones: M4, M6, M7
+- Milestones: M4, M6
 - Priority: P1
 - Spec: [37-out-of-scope.md](../spec/37-out-of-scope.md)
 - Depends on: E00, E01, E16, E38
-- Goal: Out-of-scope capabilities fail clearly with alternatives, and PowerSharp carries no licensing machinery.
+- Goal: Requests for out-of-scope capabilities fail clearly and name the alternatives.
 
 ## Scope
 
-The out-of-scope register and its runtime behaviour (APIs, operations, tools), version metadata instead of version constants, the map-chart geodata boundary, and the documentation of alternatives. The features themselves belong to their area epics.
+The out-of-scope register and its runtime behaviour (APIs, operations, tools), the map-chart geodata boundary, and the documentation of alternatives. The features themselves belong to their area epics.
 
 ## Exit criteria
 
 1. Every register item has tested runtime behaviour and documentation generated from one data file.
-2. No assembly has licensing, activation or metering code, and the version comes from assembly metadata.
+2. The guides show the alternatives to vendor AI clients and to XAML for .NET MAUI and WinUI.
 
 ## Stories
 
@@ -80,48 +80,6 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Done when: Every register item with runtime behaviour has an integration test through the API, the operations engine and, when present, the AI tools.
 - Tests: The suite itself.
 
-### S37.02 — No licensing, metering or version constants
-
-- Status: todo
-- Milestone: M7
-- Priority: P0
-- Depends on: S01.01, S01.08
-- Spec: FR-CMP-004..007, TR-CMP-004
-- Story: As a user of an MIT-licensed library, I want no license keys, metering or stale version constants, so that PowerSharp works offline and reports its version through standard metadata.
-- Acceptance criteria:
-  1. An architecture test proves no licensing, activation or metering types exist.
-  2. Version information is available from assembly metadata and telemetry.
-
-#### T37.02.01 — Informational version metadata
-
-- Status: done
-- Estimate: S
-- Depends on: T01.01.01
-- Spec: FR-CMP-006
-- Files: Directory.Build.props, eng/Versioning.targets
-- Done when: Every assembly carries `AssemblyInformationalVersionAttribute` with SemVer 2.0.0 and the source revision, and no public version constants exist.
-- Tests: tests/PowerSharp.Architecture.Tests/VersionMetadataTests.cs reads every shipped assembly.
-
-#### T37.02.02 — Telemetry version
-
-- Status: done
-- Estimate: XS
-- Depends on: T01.08.03, T37.02.01
-- Spec: FR-CMP-007
-- Files: src/PowerSharp.Primitives/Diagnostics/PowerSharpTelemetry.cs
-- Done when: The `PowerSharp` `ActivitySource` and `Meter` are created with the informational version.
-- Tests: tests/PowerSharp.Primitives.Tests/Diagnostics/TelemetryVersionTests.cs.
-
-#### T37.02.03 — Licensing-code architecture test
-
-- Status: done
-- Estimate: S
-- Depends on: T01.02.01
-- Spec: FR-CMP-004, FR-CMP-005, TR-CMP-004
-- Files: tests/PowerSharp.Architecture.Tests/NoLicensingTests.cs
-- Done when: The test fails when any assembly defines licensing, activation or metering types, public version constants, or references network APIs for such purposes.
-- Tests: The test, with a fixture assembly that violates it.
-
 ### S37.03 — Map-chart geodata boundary
 
 - Status: todo
@@ -164,17 +122,17 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Done when: The guide explains cached geography and how to supply geometry.
 - Tests: The docs build with link checking.
 
-### S37.04 — Alternatives for vendor AI clients and Xamarin resources
+### S37.04 — Alternatives for vendor AI clients and for XAML in apps
 
 - Status: todo
 - Milestone: M6
 - Priority: P2
 - Depends on: S39.06, T30.24.02
 - Spec: FR-CMP-009, FR-CMP-010
-- Story: As an application developer, I want documented alternatives to vendor AI clients and Xamarin project templates, so that I can build those parts of my app with supported means.
+- Story: As an application developer, I want documented ways to connect a model of my choice and to show slides in WPF, .NET MAUI and WinUI apps, so that I can build those parts of my app with supported means.
 - Acceptance criteria:
   1. Guides show vendor `IChatClient` adapters and local models with PowerSharp.Ai, and the MCP prompts that let a client's own model drive the tools.
-  2. A guide shows embedding XAML output in .NET MAUI, WPF and WinUI.
+  2. A guide shows XAML output in WPF apps and slides in .NET MAUI and WinUI apps.
 
 #### T37.04.01 — Chat client alternatives guide
 
@@ -193,7 +151,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Depends on: T30.24.02
 - Spec: FR-CMP-010
 - Files: docs/guides/xaml-in-apps.md
-- Done when: The guide shows XAML output used in WPF apps, and slides shown in .NET MAUI and WinUI apps, which cannot load the WPF dialect of the export (D-077), without generated project templates.
+- Done when: The guide shows XAML output used in WPF apps, and slides shown in .NET MAUI and WinUI apps, which cannot load the WPF dialect of the export (D-077).
 - Tests: The guide's snippets compile in the snippet job.
 
 #### T37.04.03 — Architecture check for vendor clients

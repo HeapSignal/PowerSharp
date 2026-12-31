@@ -6,15 +6,13 @@ using PowerSharp.Testing;
 namespace PowerSharp.Architecture.Tests;
 
 /// <summary>
-/// PowerSharp is MIT licensed and has no license-key, activation, evaluation-limit or metering code, and no library contacts a license service
-/// (FR-CMP-004, FR-CMP-005, TR-CMP-004, T37.02.03). The tests read the compiled assemblies of the projects under src/ that the test project builds (see
+/// PowerSharp works without a license key, an activation or usage metering, and no library contacts a service for them
+/// (FR-PLT-087, T02.12.03). The tests read the compiled assemblies of the projects under src/ that the test project builds (see
 /// PowerSharp.Architecture.Tests.csproj) and prove on emitted fixture assemblies that each check catches a violation.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
-[Requirement("FR-CMP-004")]
-[Requirement("FR-CMP-005")]
-[Requirement("TR-CMP-004")]
+[Requirement("FR-PLT-087")]
 public sealed class NoLicensingTests
 {
     private const string Fixtures = "Fixture.Licensing";
@@ -30,7 +28,6 @@ public sealed class NoLicensingTests
         [
             .. ComplianceScans.CheckNoLicensingTypes(facts),
             .. ComplianceScans.CheckNoLicenseServiceAccess(facts),
-            .. ComplianceScans.CheckNoVersionConstants(facts),
         ];
     }
 
@@ -56,16 +53,6 @@ public sealed class NoLicensingTests
         AssertNone(violations);
     }
 
-    [TestMethod]
-    public void VersionConstants_ShippedAssemblies_AreNotExposed()
-    {
-        Assert.IsNotEmpty(ShippedAssemblies.All, "No compiled assembly was found; see layering-assemblies.txt.");
-
-        IReadOnlyList<string> violations = [.. ShippedAssemblies.All.SelectMany(ComplianceScans.CheckNoVersionConstants)];
-
-        AssertNone(violations);
-    }
-
     // ------------------------------------------------------------------ the checks catch violations
 
     [TestMethod]
@@ -83,13 +70,9 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
-    [DataRow("Fixture.Licensing.License")]
-    [DataRow("Fixture.Licensing.ILicense")]
-    [DataRow("Fixture.Licensing.LicenseManager")]
+    [DataRow("Fixture.Licensing.LicenseKey")]
     [DataRow("Fixture.Licensing.LicenceKey")]
-    [DataRow("Fixture.Licensing.LicensedFeatureSet")]
-    [DataRow("Fixture.Licensing.IMetered")]
-    [DataRow("Fixture.Licensing.Metered")]
+    [DataRow("Fixture.Licensing.MeteredPlan")]
     [DataRow("Fixture.Licensing.UsageMetering")]
     [DataRow("Fixture.Licensing.Activation")]
     [DataRow("Fixture.Licensing.ProductActivator")]
@@ -104,8 +87,8 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
-    [DataRow("SetLicense")]
-    [DataRow("SetMeteredKey")]
+    [DataRow("CheckLicense")]
+    [DataRow("ReportMeteredUse")]
     [DataRow("ActivateProduct")]
     public void CheckNoLicensingTypes_MemberAboutLicensingActivationOrMetering_Fails(string method)
     {
@@ -162,11 +145,11 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
-    public void CheckNoLicensingTypes_NoOpShimsInAShippedAssembly_Fail()
+    public void CheckNoLicensingTypes_TypeAndMember_ReportsBoth()
     {
-        ComplianceFacts facts = new FixtureAssembly("PowerSharp.Conversion")
-            .WithType("PowerSharp.Conversion.License")
-            .WithMethod("PowerSharp.Conversion.License", "SetLicense")
+        ComplianceFacts facts = new FixtureAssembly(Fixtures)
+            .WithType("Fixture.Licensing.LicenseKey")
+            .WithMethod("Fixture.Licensing.LicenseKey", "CheckLicense")
             .Build();
 
         IReadOnlyList<string> violations = ComplianceScans.CheckNoLicensingTypes(facts);
@@ -250,19 +233,16 @@ public sealed class NoLicensingTests
     public void CheckAll_FixtureThatViolatesEveryRule_FailsOnEachOne()
     {
         ComplianceFacts facts = new FixtureAssembly("Fixture.Violating")
-            .WithType("Fixture.Violating.LicenseManager")
-            .WithMethod("Fixture.Violating.LicenseManager", "Validate")
-            .WithType("Fixture.Violating.BuildInfo")
-            .WithConstant("Fixture.Violating.BuildInfo", "Version", "1.2.3")
+            .WithType("Fixture.Violating.LicenseChecker")
+            .WithMethod("Fixture.Violating.LicenseChecker", "Validate")
             .WithCall(typeof(HttpClient).GetConstructor(Type.EmptyTypes)!)
             .WithString("https://license.example.com/activate")
             .Build();
 
         IReadOnlyList<string> violations = CheckAll(facts);
 
-        Assert.IsTrue(violations.Any(static message => message.Contains("defines the type Fixture.Violating.LicenseManager", StringComparison.Ordinal)), string.Join(Environment.NewLine, violations));
+        Assert.IsTrue(violations.Any(static message => message.Contains("defines the type Fixture.Violating.LicenseChecker", StringComparison.Ordinal)), string.Join(Environment.NewLine, violations));
         Assert.IsTrue(violations.Any(static message => message.Contains("names a license, activation or metering service", StringComparison.Ordinal)), string.Join(Environment.NewLine, violations));
         Assert.IsTrue(violations.Any(static message => message.Contains("can reach a license service", StringComparison.Ordinal)), string.Join(Environment.NewLine, violations));
-        Assert.IsTrue(violations.Any(static message => message.Contains("exposes the constant Fixture.Violating.BuildInfo.Version", StringComparison.Ordinal)), string.Join(Environment.NewLine, violations));
     }
 }

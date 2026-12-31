@@ -6,14 +6,13 @@ using PowerSharp.Testing;
 namespace PowerSharp.Architecture.Tests;
 
 /// <summary>
-/// Every shipped assembly carries <c>AssemblyInformationalVersionAttribute</c> with the SemVer 2.0.0 version and the source revision, and none
-/// exposes a version constant (FR-CMP-006, T37.02.01). The tests read the compiled assemblies of the projects under src/ that the test project
-/// builds (see PowerSharp.Architecture.Tests.csproj) and prove on emitted fixture assemblies that each check catches a violation.
+/// Every shipped assembly carries <c>AssemblyInformationalVersionAttribute</c> with the SemVer 2.0.0 version and the source revision
+/// (FR-PLT-088, T02.12.01). The tests read the compiled assemblies of the projects under src/ that the test project builds (see
+/// PowerSharp.Architecture.Tests.csproj) and prove on emitted fixture assemblies that the check catches a violation.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
-[Requirement("FR-CMP-006")]
-[Requirement("TR-CMP-004")]
+[Requirement("FR-PLT-088")]
 public sealed class VersionMetadataTests
 {
     private const string Sha = "0123456789abcdef0123456789abcdef01234567";
@@ -43,16 +42,6 @@ public sealed class VersionMetadataTests
         Assert.IsNotEmpty(ShippedAssemblies.All, "No compiled assembly was found; see layering-assemblies.txt.");
 
         IReadOnlyList<string> violations = [.. ShippedAssemblies.All.SelectMany(facts => ComplianceScans.CheckInformationalVersion(facts, ShippedAssemblies.SourceRevisionAvailable))];
-
-        AssertNone(violations);
-    }
-
-    [TestMethod]
-    public void VersionConstants_EveryShippedAssembly_AreNotExposed()
-    {
-        Assert.IsNotEmpty(ShippedAssemblies.All, "No compiled assembly was found; see layering-assemblies.txt.");
-
-        IReadOnlyList<string> violations = [.. ShippedAssemblies.All.SelectMany(ComplianceScans.CheckNoVersionConstants)];
 
         AssertNone(violations);
     }
@@ -132,43 +121,6 @@ public sealed class VersionMetadataTests
         StringAssert.Contains(violations[0], "major parts must agree", StringComparison.Ordinal);
     }
 
-    [TestMethod]
-    [DataRow("Version")]
-    [DataRow("InformationalVersion")]
-    [DataRow("CurrentVersion")]
-    [DataRow("BuildRevision")]
-    [DataRow("PRODUCT_VERSION")]
-    [DataRow("Version2")]
-    public void CheckNoVersionConstants_PublicConstantWithAVersionName_Fails(string name)
-    {
-        ComplianceFacts facts = new FixtureAssembly("Fixture.Constants")
-            .WithType("Fixture.Constants.BuildInfo")
-            .WithConstant("Fixture.Constants.BuildInfo", name, "1.2.3")
-            .Build();
-
-        IReadOnlyList<string> violations = ComplianceScans.CheckNoVersionConstants(facts);
-
-        Assert.HasCount(1, violations);
-        StringAssert.Contains(violations[0], "Fixture.Constants.BuildInfo." + name, StringComparison.Ordinal);
-    }
-
-    [TestMethod]
-    public void CheckNoVersionConstants_ConstantsThatAreNotPublicVersions_Pass()
-    {
-        ComplianceFacts facts = new FixtureAssembly("Fixture.Constants")
-            .WithType("Fixture.Constants.Limits")
-            .WithConstant("Fixture.Constants.Limits", "MaxDepth", "8")
-            .WithConstant("Fixture.Constants.Limits", "Versioned", "yes")
-            .WithConstant("Fixture.Constants.Limits", "Version", "1.2.3", isPublic: false)
-            .WithType("Fixture.Constants.Hidden", isPublic: false)
-            .WithConstant("Fixture.Constants.Hidden", "Version", "1.2.3")
-            .Build();
-
-        IReadOnlyList<string> violations = ComplianceScans.CheckNoVersionConstants(facts);
-
-        AssertNone(violations);
-    }
-
     // ------------------------------------------------------------------ when a revision can be expected
 
     [TestMethod]
@@ -205,18 +157,5 @@ public sealed class VersionMetadataTests
         worktree.Write("main/.git/worktrees/w/commondir", "../..\n");
         worktree.Write("w/.git", "gitdir: " + System.IO.Path.Combine(worktree.Path, "main", ".git", "worktrees", "w") + "\n");
         Assert.IsTrue(GitCheckout.HasCommit(System.IO.Path.Combine(worktree.Path, "w")), "linked worktree");
-    }
-
-    [TestMethod]
-    public void CheckNoVersionConstants_AVersionConstantOfAnyShippedAssembly_Fails()
-    {
-        ComplianceFacts facts = new FixtureAssembly("PowerSharp.Conversion")
-            .WithType("PowerSharp.Conversion.VersionInfo")
-            .WithConstant("PowerSharp.Conversion.VersionInfo", "Version", "1.2.3")
-            .Build();
-
-        IReadOnlyList<string> violations = ComplianceScans.CheckNoVersionConstants(facts);
-
-        Assert.HasCount(1, violations);
     }
 }

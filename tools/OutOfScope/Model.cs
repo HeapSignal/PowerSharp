@@ -15,7 +15,7 @@ internal sealed record RegisterBehaviour(string Summary, string? Exception, stri
 /// <summary>One row of the out-of-scope register (spec 37 section 3.4).</summary>
 /// <param name="Id">Stable kebab-case identifier.</param>
 /// <param name="Item">Display name.</param>
-/// <param name="Kind">One of <c>format</c>, <c>feature</c>, <c>api</c>, <c>resource</c> or <c>nonGoal</c>.</param>
+/// <param name="Kind">One of <c>format</c>, <c>feature</c>, <c>api</c> or <c>nonGoal</c>.</param>
 /// <param name="Reason">Why PowerSharp does not provide it (Markdown).</param>
 /// <param name="Alternatives">What callers use instead.</param>
 /// <param name="AlternativeNote">Prose for the Alternative column when there are no alternatives.</param>

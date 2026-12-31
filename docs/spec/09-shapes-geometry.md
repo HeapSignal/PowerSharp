@@ -13,7 +13,7 @@ In scope:
 - The preset geometry engine: all 187 presets of ECMA-376 `presetShapeDefinitions.xml`, the guide formula language with all 17 operators, built-in guides, adjust values and handles, connection sites, text rectangles, path commands and path fill modes; preset text warp geometry (41 presets of `presetTextWarpDefinitions.xml`).
 - Custom geometry (`a:custGeom`): model, read, write and an editing API, including conversion of presets to custom geometry and (Enhancement) SVG path data import and export.
 - Connectors: connection ends, connection-site resolution, following moved shapes, PowerPoint-compatible rerouting, and (Enhancement) obstacle-avoiding smart routing.
-- Groups (group, ungroup, bounds recomputation), z-order, alignment and distribution (`ShapesAlignmentType` vocabulary), and (Enhancement) smart guides.
+- Groups (group, ungroup, bounds recomputation), z-order, alignment and distribution (`ShapeAlignment`, `DistributeDirection`), and (Enhancement) smart guides.
 - Shape editing: add, insert, remove, clone, move between parents, default object styles and default names.
 - Duplicate shape ID repair on read (diagnostic `PS0902`, required by FR-AIX-003).
 - The shape AI surface: operations, `DeckView` fields and lint rules (section 12).

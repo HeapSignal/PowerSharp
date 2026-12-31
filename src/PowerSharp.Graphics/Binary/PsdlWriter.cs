@@ -62,8 +62,8 @@ public static class PsdlWriter
 {
     // The format version (docs/formats/psdl.md section 11). The major part changes only with an incompatible layout. MinorVersion is the newest
     // minor version that the writer and the reader know; the writer puts the lowest one that holds the list into the header, so a list without
-    // the additions of minor version 1 is written as version 1.0. They are internal: a public const would compile into callers and go stale
-    // (FR-CMP-006), and readers find the version in the file.
+    // the additions of minor version 1 is written as version 1.0. They are internal, since readers
+    // find the version in the file.
     internal const ushort MajorVersion = 1;
 
     internal const ushort MinorVersion = 2;

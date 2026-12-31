@@ -314,7 +314,7 @@ public static class BuiltInThemes
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| IR-THM-001 | Theme types MUST be sealed classes in `PowerSharp.Themes`; there MUST be no theme manager objects: themes are properties of pages and `GetEffectiveTheme()`. | P0 | M1 | A |
+| IR-THM-001 | Theme types MUST be sealed classes in `PowerSharp.Themes`, and pages MUST give their theme through properties and `GetEffectiveTheme()`. | P0 | M1 | A |
 | IR-THM-002 | `ThemeFont`, `ScriptFont`, `CustomColor`, `StyleMatrixReference` and `FontReference` MUST be readonly record structs; `ThemeEffectStyle` and `ThemeFamily` MUST be sealed records. | P0 | M1 | A |
 | IR-THM-003 | Effective theme results MUST be immutable snapshots; mutating them MUST be impossible through the public API (01 §6.3). | P0 | M1 | A |
 
@@ -527,7 +527,7 @@ Epic exit: TR-THM-001..009 pass and every type in section 11 is mapped.
 | `EffectiveTheme.GetEffectStyle` | FR-THM-142 | P0 | |
 | `AlternateColors` | FR-THM-082, FR-THM-084 | P1 | |
 | `AlternateColorsList` | FR-THM-082 | P1 | |
-| `Theme` properties on masters and `GetEffectiveTheme()` on pages | IR-THM-001, FR-THM-104 | P0 | No manager objects |
+| `Theme` properties on masters and `GetEffectiveTheme()` on pages | IR-THM-001, FR-THM-104 | P0 | |
 | `SlideMaster.Theme`, `NotesMaster.Theme`, `HandoutMaster.Theme`, `Presentation.ApplyTheme` | FR-THM-100, FR-THM-162 | P0 | |
 | `ThemeOverride` properties on pages | FR-THM-101 | P0 | `ApplyColorVariant` applies an extra color scheme |
 | `Slide.ThemeOverride` | FR-THM-101 | P0 | |

@@ -4,7 +4,7 @@ Status: Accepted (2026-11-07, owner direction: "we always should be following th
 
 ## Context
 
-Presentation software sits on dozens of standards that keep moving: OOXML extensions ship with every Microsoft 365 release, PDF 2.0 and its PDF/A-4 and PDF/UA-2 profiles have replaced older baselines for new work, Unicode adds characters and changes algorithms every September, image formats such as PNG gained APNG and HDR metadata in its third edition, and agent protocols such as MCP revise often. Libraries that pin old editions accumulate silent incompatibilities.
+Presentation software sits on dozens of standards that keep moving: OOXML extensions ship with every Microsoft 365 release, PDF 2.0 and its PDF/A-4 and PDF/UA-2 profiles have replaced older baselines for new work, Unicode adds characters and changes algorithms every September, image formats such as PNG gained APNG and HDR metadata in its third edition, and agent protocols such as MCP revise often. Code that stays with old editions becomes incompatible without anybody noticing.
 
 ## Decision
 
@@ -21,7 +21,7 @@ The "AI and agents" row was updated on 2026-12-05: MCP moved from 2025-11-25 to 
 | Area | Normative baseline | Also supported |
 |---|---|---|
 | Office Open XML | ECMA-376 Parts 1 and 4 5th edition (2016), Part 2 5th edition (2021), Part 3 (MCE); ISO/IEC 29500:2016 with amendments; latest [MS-PPTX], [MS-ODRAWXML], [MS-OI29500], [MS-OE376], [MS-OSHARED] | ECMA-376 1st edition (2006) conformance |
-| Binary Office | Latest [MS-PPT], [MS-ODRAW], [MS-CFB], [MS-OFFCRYPTO], [MS-OVBA], [MS-OFFMACRO], [MS-OLEPS], [MS-OLEDS], [MS-OFORMS], [MS-LCID] (language identifiers) | PowerPoint 95 (read, P3) |
+| Binary Office | Latest [MS-PPT], [MS-ODRAW], [MS-CFB], [MS-OFFCRYPTO], [MS-OVBA], [MS-OFFMACRO], [MS-OLEPS], [MS-OLEDS], [MS-OFORMS], [MS-LCID] (language identifiers) | PowerPoint 95 files are recognized and refused (D-100) |
 | Metafiles | Latest [MS-EMF], [MS-EMFPLUS], [MS-WMF] | |
 | OpenDocument | ODF 1.3 (OASIS 2021) | ODF 1.2; ODF 1.4 once an OASIS Standard |
 | PDF | ISO 32000-2:2020 (PDF 2.0); PDF/A-4 (ISO 19005-4:2020); PDF/UA-2 (ISO 14289-2:2024) with WTPDF 1.0; PAdES baseline (ETSI EN 319 142-1) | PDF 1.4–1.7; PDF/A-1/2/3; PDF/UA-1 |
@@ -34,7 +34,7 @@ The "AI and agents" row was updated on 2026-12-05: MCP moved from 2025-11-25 to 
 | Media, captions and ink | ISO/IEC 14496-12 (ISO base media file format) for media probing; WebVTT (W3C) for captions; InkML (W3C) for ink | |
 | Language tags | BCP 47 (RFC 5646 with RFC 4647 matching) | |
 | Web output | WHATWG HTML Living Standard; WAI-ARIA 1.2; CSS current Recommendations; MathML Core | |
-| Markdown | CommonMark 0.31.2; GitHub Flavored Markdown | The 24 dialects of [30](../30-web-exports.md) |
+| Markdown | CommonMark 0.31.2; GitHub Flavored Markdown | The dialects of [30](../30-web-exports.md) |
 | Accessibility | WCAG 2.2 (W3C 2023); EN 301 549; European Accessibility Act (applies since 28 June 2025) | |
 | AI and agents | Model Context Protocol 2026-07-28 or later, with its Tasks extension and MCP Apps 2026-01-26; Agent2Agent (A2A) protocol 1.0; AG-UI protocol 1.0; A2UI 1.0; JSON Schema 2020-12; RFC 6902 JSON Patch; OpenTelemetry generative-AI semantic conventions; C2PA 2.2 or later; IPTC Digital Source Type vocabulary; EU AI Act Article 50 transparency (applies from 2 August 2026) | MCP 2025-11-25 and earlier through the legacy handshake ([39](../39-ai-services-mcp.md) FR-AIS-126) |
 | Localization | XLIFF 2.1 (OASIS) | XLIFF 2.2 when approved |

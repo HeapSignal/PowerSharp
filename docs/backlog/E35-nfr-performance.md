@@ -9,7 +9,7 @@
 
 ## Scope
 
-The benchmark harness, methodology, corpus generator and the benchmarks for every budget of chapter 35; regression gates and the trend store; soak, determinism, cancellation and stress testing; the threat model and security checks; SBOMs, provenance, Scorecard and reproducible builds; accessibility conformance; culture and time-zone matrices; compatibility checks with PowerPoint, LibreOffice, PDF viewers and browsers; documentation and telemetry gates; the native-core enablement gate; performance lint rules; and the optional, legally gated comparison suite. Area epics own the code that has to meet the budgets; this epic measures and gates it.
+The benchmark harness, methodology, corpus generator and the benchmarks for every budget of chapter 35; regression gates and the trend store; soak, determinism, cancellation and stress testing; the threat model and security checks; SBOMs, provenance, Scorecard and reproducible builds; accessibility conformance; culture and time-zone matrices; compatibility checks with PowerPoint, LibreOffice, PDF viewers and browsers; documentation and telemetry gates; the native-core enablement gate; and performance lint rules. Area epics own the code that has to meet the budgets; this epic measures and gates it.
 
 ## Exit criteria
 

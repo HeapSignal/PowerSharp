@@ -58,7 +58,7 @@ Assemblies, lowest layer first. A module may reference only modules in lower lay
 | opt | `PowerSharp.Extensions.Logging` | `IDiagnosticsSink` bridge to `Microsoft.Extensions.Logging` (pending D-007) | Primitives, `Microsoft.Extensions.Logging.Abstractions` |
 | test | `PowerSharp.TestUtilities`, `PowerSharp.Graphics.Testing`, `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit` | Shared test helpers ([36](36-testing-conformance.md) S36.01), display-list test helpers (E03), operation, lint and equivalence kits for area AI surfaces (E38), scripted chat client (E39); under `tests/`, never packed | The assemblies they test |
 
-Namespace ↔ assembly: each assembly owns its namespace prefix (`PowerSharp.Graphics.*` lives only in `PowerSharp.Graphics`). The document core owns the root `PowerSharp` (model root, presentation, slides, layouts, masters) and a closed list of sub-namespaces such as `PowerSharp.Shapes`, `PowerSharp.Themes`, `PowerSharp.RichText` (the core text model; `PowerSharp.Text` belongs to the Text assembly) and `PowerSharp.Formats`, none of which collides with an assembly-owned prefix. There is no `PowerSharp.Slides` namespace. The namespace table, [docs/api/namespaces.md](../api/namespaces.md) (decision D-006), is authoritative; a chapter's code sketch that differs from it is wrong.
+Namespace ↔ assembly: each assembly owns its namespace prefix (`PowerSharp.Graphics.*` lives only in `PowerSharp.Graphics`). The document core owns the root `PowerSharp` (model root, presentation, slides, layouts, masters) and a closed list of sub-namespaces such as `PowerSharp.Shapes`, `PowerSharp.Themes`, `PowerSharp.RichText` (the core text model; `PowerSharp.Text` belongs to the Text assembly) and `PowerSharp.Formats`, none of which collides with an assembly-owned prefix. The namespace table, [docs/api/namespaces.md](../api/namespaces.md) (decision D-006), is authoritative; a chapter's code sketch that differs from it is wrong.
 
 ### 3.1 Why these boundaries
 
@@ -243,7 +243,7 @@ Recoverable problems are warnings, not exceptions. Readers repair what PowerPoin
 | API2 | Nullable reference types on; public API never returns `null` collections. |
 | API3 | Model types are sealed classes; small immutable values are `readonly record struct`. |
 | API4 | Collections expose `IReadOnlyList<T>` plus explicit mutation methods (`Add…`, `Insert…`, `Remove…`, `Move…`). No settable collection properties. |
-| API5 | Units are explicit in types (`Length`, `Angle`, `Ratio`), never bare `float` points in new API. Conversion helpers exist for points, inches, centimeters, millimeters and pixels at a DPI. |
+| API5 | Units are explicit in types (`Length`, `Angle`, `Ratio`), never bare `float` points. Conversion helpers exist for points, inches, centimeters, millimeters and pixels at a DPI. |
 | API6 | Long-running operations accept `CancellationToken` and report `IProgress<T>`. Async overloads exist only for I/O-bound entry points (load, save, export to stream). |
 | API7 | Binary inputs accept `Stream`, `ReadOnlyMemory<byte>` and file paths. Outputs write to `Stream` or a path. |
 | API8 | Options are records (section 7). Methods have at most one options parameter. |

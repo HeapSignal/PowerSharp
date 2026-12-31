@@ -2150,6 +2150,68 @@
     "line": 927
   },
   {
+    "kind": "story",
+    "id": "S02.12",
+    "title": "Version metadata and use without keys",
+    "parent": "E02",
+    "status": "todo",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": null,
+    "dependsOn": [
+      "S01.01",
+      "S01.08"
+    ],
+    "file": "E02-build-packaging-ci.md",
+    "line": 937
+  },
+  {
+    "kind": "task",
+    "id": "T02.12.01",
+    "title": "Informational version metadata",
+    "parent": "S02.12",
+    "status": "done",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T01.01.01"
+    ],
+    "file": "E02-build-packaging-ci.md",
+    "line": 949
+  },
+  {
+    "kind": "task",
+    "id": "T02.12.02",
+    "title": "Telemetry version",
+    "parent": "S02.12",
+    "status": "done",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "XS",
+    "dependsOn": [
+      "T01.08.03",
+      "T02.12.01"
+    ],
+    "file": "E02-build-packaging-ci.md",
+    "line": 959
+  },
+  {
+    "kind": "task",
+    "id": "T02.12.03",
+    "title": "Architecture test for use without keys",
+    "parent": "S02.12",
+    "status": "done",
+    "milestone": "M0",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T01.02.01"
+    ],
+    "file": "E02-build-packaging-ci.md",
+    "line": 969
+  },
+  {
     "kind": "epic",
     "id": "E03",
     "title": "Display list and rendering contract",
@@ -79790,68 +79852,6 @@
   },
   {
     "kind": "story",
-    "id": "S37.02",
-    "title": "No licensing, metering or version constants",
-    "parent": "E37",
-    "status": "todo",
-    "milestone": "M7",
-    "priority": "P0",
-    "estimate": null,
-    "dependsOn": [
-      "S01.01",
-      "S01.08"
-    ],
-    "file": "E37-out-of-scope.md",
-    "line": 83
-  },
-  {
-    "kind": "task",
-    "id": "T37.02.01",
-    "title": "Informational version metadata",
-    "parent": "S37.02",
-    "status": "done",
-    "milestone": "M7",
-    "priority": "P0",
-    "estimate": "S",
-    "dependsOn": [
-      "T01.01.01"
-    ],
-    "file": "E37-out-of-scope.md",
-    "line": 95
-  },
-  {
-    "kind": "task",
-    "id": "T37.02.02",
-    "title": "Telemetry version",
-    "parent": "S37.02",
-    "status": "done",
-    "milestone": "M7",
-    "priority": "P0",
-    "estimate": "XS",
-    "dependsOn": [
-      "T01.08.03",
-      "T37.02.01"
-    ],
-    "file": "E37-out-of-scope.md",
-    "line": 105
-  },
-  {
-    "kind": "task",
-    "id": "T37.02.03",
-    "title": "Licensing-code architecture test",
-    "parent": "S37.02",
-    "status": "done",
-    "milestone": "M7",
-    "priority": "P0",
-    "estimate": "S",
-    "dependsOn": [
-      "T01.02.01"
-    ],
-    "file": "E37-out-of-scope.md",
-    "line": 115
-  },
-  {
-    "kind": "story",
     "id": "S37.03",
     "title": "Map-chart geodata boundary",
     "parent": "E37",
@@ -79863,7 +79863,7 @@
       "S16.01"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 125
+    "line": 83
   },
   {
     "kind": "task",
@@ -79878,7 +79878,7 @@
       "T16.02.01"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 137
+    "line": 95
   },
   {
     "kind": "task",
@@ -79893,7 +79893,7 @@
       "T16.17.05"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 147
+    "line": 105
   },
   {
     "kind": "task",
@@ -79908,12 +79908,12 @@
       "T37.03.02"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 157
+    "line": 115
   },
   {
     "kind": "story",
     "id": "S37.04",
-    "title": "Alternatives for vendor AI clients and Xamarin resources",
+    "title": "Alternatives for vendor AI clients and for XAML in apps",
     "parent": "E37",
     "status": "todo",
     "milestone": "M6",
@@ -79924,7 +79924,7 @@
       "T30.24.02"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 167
+    "line": 125
   },
   {
     "kind": "task",
@@ -79939,7 +79939,7 @@
       "S39.06"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 179
+    "line": 137
   },
   {
     "kind": "task",
@@ -79954,7 +79954,7 @@
       "T30.24.02"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 189
+    "line": 147
   },
   {
     "kind": "task",
@@ -79969,7 +79969,7 @@
       "T01.02.01"
     ],
     "file": "E37-out-of-scope.md",
-    "line": 199
+    "line": 157
   },
   {
     "kind": "epic",

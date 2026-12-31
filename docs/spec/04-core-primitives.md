@@ -1199,7 +1199,7 @@ Exit criteria for E04:
 | `WindowsColor` and `SystemColorPolicy` | FR-CORE-138, FR-CORE-194, SR-CORE-004 | P0 | Built-in table, no operating-system lookup |
 | `ModelNode` (01 §6.1) | IR-ARC-010 | P0 | |
 | `GetEffective()` methods returning `EffectiveValue<T>` snapshots (01 §6.3) | FR-ARC-030 | P0 | |
-| Typed `Clone()` methods on model nodes; `with` expressions on records | IR-CORE-001 | P1 | No `ICloneable` |
+| Typed `Clone()` methods on model nodes; `with` expressions on records | IR-CORE-001 | P1 | Typed results |
 | `IReadOnlyList<T>` plus explicit mutation methods (rule API4) | IR-ARC-003 | P0 | |
 
 ## 12. AI surface

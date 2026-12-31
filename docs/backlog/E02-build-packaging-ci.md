@@ -933,3 +933,45 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Files: .devcontainer/devcontainer.json, .devcontainer/post-create.sh
 - Done when: The container uses a Microsoft .NET 10 dev container image, installs the Rust toolchain pinned in `native/rust-toolchain.toml`, sets `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `post-create.sh` runs `Build.cs restore`; `Build.cs test` passes inside it.
 - Tests: Manual: open the repository in a dev container host and run `dotnet run tools/Build/Build.cs -- test` (output recorded in the PR).
+
+### S02.12 — Version metadata and use without keys
+
+- Status: todo
+- Milestone: M0
+- Priority: P0
+- Depends on: S01.01, S01.08
+- Spec: FR-PLT-087, FR-PLT-088
+- Story: As a developer who ships PowerSharp in an app, I want it to work offline without keys and to report its version through standard metadata, so that deployment and support stay simple.
+- Acceptance criteria:
+  1. An architecture test proves that no assembly has license-key, activation or metering code.
+  2. The version is available from the assembly metadata and from telemetry.
+
+#### T02.12.01 — Informational version metadata
+
+- Status: done
+- Estimate: S
+- Depends on: T01.01.01
+- Spec: FR-PLT-088
+- Files: Directory.Build.props, eng/Versioning.targets
+- Done when: Every assembly carries `AssemblyInformationalVersionAttribute` with the SemVer 2.0.0 version and the source revision.
+- Tests: tests/PowerSharp.Architecture.Tests/VersionMetadataTests.cs reads every shipped assembly.
+
+#### T02.12.02 — Telemetry version
+
+- Status: done
+- Estimate: XS
+- Depends on: T01.08.03, T02.12.01
+- Spec: FR-PLT-088
+- Files: src/PowerSharp.Primitives/Diagnostics/PowerSharpTelemetry.cs
+- Done when: The `PowerSharp` `ActivitySource` and `Meter` are created with the informational version.
+- Tests: tests/PowerSharp.Primitives.Tests/Diagnostics/TelemetryVersionTests.cs.
+
+#### T02.12.03 — Architecture test for use without keys
+
+- Status: done
+- Estimate: S
+- Depends on: T01.02.01
+- Spec: FR-PLT-087
+- Files: tests/PowerSharp.Architecture.Tests/NoLicensingTests.cs
+- Done when: The test fails when an assembly defines license-key, activation or metering types or members, or refers to a service for them.
+- Tests: The test, with a fixture assembly that violates it.

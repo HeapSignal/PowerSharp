@@ -14,7 +14,7 @@ In scope:
 Out of scope:
 
 - SVG and metafile import and interpretation ([14](14-pictures-imaging.md)); WMF export (P3, open question 6).
-- Scene construction options that SVG options historically carried (3D text flattening, line-end cropping under arrowheads, ligature switching): they are scene options in `RenderOptions` ([24](24-scene-construction.md)); this chapter only maps them (section 11).
+- 3D text flattening, line-end cropping under arrowheads and ligature switching: they are scene options in `RenderOptions` ([24](24-scene-construction.md)); this chapter only maps them (section 11).
 - HTML pages that embed SVG slides ([30](30-web-exports.md)).
 - Animated SVG (SMIL or CSS): HTML5 export covers animation ([30](30-web-exports.md)).
 

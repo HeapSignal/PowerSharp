@@ -283,7 +283,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | IR-PPTX-001 | `PptxSaveOptions` and `ThumbnailRequest` MUST be sealed records; `OoxmlConformance`, `ThumbnailPolicy`, `PartNamingPolicy` and `MacroPolicy` MUST be enums in `PowerSharp.Formats.Pptx`. | P0 | M1 | A |
 | IR-PPTX-002 | The PPTX reader and writer MUST implement chapter 01's `IPresentationReader` and `IPresentationWriter` and be listed in the static format table (no reflection). | P0 | M1 | A |
 | IR-PPTX-003 | The part table, element hand-off table and extension table MUST be static arrays edited in one file each, so area epics add entries without reflection or module initializers (AP6). | P0 | M1 | A |
-| IR-PPTX-004 | There MUST be no save-options factory; options are created with `new` and `with` (section 11). | P0 | M1 | A |
+| IR-PPTX-004 | Save options MUST be created with `new` and changed with `with` (section 11). | P0 | M1 | A |
 | IR-PPTX-005 | `IThumbnailService` MUST be part of the chapter 01 `LayoutServices` record and MUST be implemented by `PowerSharp.Rendering`. | P1 | M2 | A |
 
 ## 5. Serialization mapping

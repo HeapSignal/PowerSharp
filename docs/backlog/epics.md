@@ -41,7 +41,7 @@ Epic `ENN` implements spec chapter `NN`. Story and task counts and progress are 
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | [34](../spec/34-convenience-apis.md) | M6, M7 | P1 | E07, E21, E25, E27, E38 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | [35](../spec/35-nfr-performance.md) | M1–M7 | P0 | E02, E36 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | [36](../spec/36-testing-conformance.md) | M0–M3, M5–M7 | P0 | E00, E02 |
-| [E37](E37-out-of-scope.md) | Out-of-scope list | [37](../spec/37-out-of-scope.md) | M4, M6, M7 | P1 | E00, E01, E16, E38 |
+| [E37](E37-out-of-scope.md) | Out-of-scope list | [37](../spec/37-out-of-scope.md) | M4, M6 | P1 | E00, E01, E16, E38 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | [38](../spec/38-ai-agent-interface.md) | M1, M2, M4 | P0 | E01, E07, E21 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | [39](../spec/39-ai-services-mcp.md) | M3, M6, M7 | P1 | E38, E24, E27, E41 |
 | [E40](E40-enhancements.md) | Enhancements | [40](../spec/40-enhancements.md) | M2–M7 | P1 | E38, E21, E24, E27 |

@@ -4,7 +4,7 @@ Status: Draft 0.1 · Area code: GEN · Epic: [E00](../backlog/E00-program-setup.
 
 ## 1. Product definition
 
-PowerSharp is an AI-first library that lets .NET 10 applications and AI agents create, read, modify, convert and render presentations without Microsoft Office, on every platform .NET 10 supports. It has its own API ([ADR-0001](adr/0001-own-api.md)) and is implemented from public standards. Its scope is the content of the presentation formats and what people and agents do with it (section 5).
+PowerSharp is an AI-first library that lets .NET 10 applications and AI agents create, read, modify, convert and render presentations without Microsoft Office, on every platform .NET 10 supports. Its API is designed for modern .NET ([ADR-0001](adr/0001-public-api-design.md)), and it is implemented from public standards. Its scope is the content of the presentation formats and what people and agents do with it (section 5).
 
 AI-first means three things:
 
@@ -14,9 +14,9 @@ AI-first means three things:
 
 Package identity: NuGet `PowerSharp` (document core) plus component packages listed in [01-architecture](01-architecture.md#3-module-map). Root namespace `PowerSharp`. License: MIT ([ADR-0009](adr/0009-mit-license.md)).
 
-### 1.1 What sets PowerSharp apart
+### 1.1 Main features
 
-PowerSharp covers the presentation formats completely and adds what today's AI and platform capabilities allow:
+PowerSharp reads, writes, edits and draws the presentation formats, and offers on top of them:
 
 - AI-first agent interface and AI services ([38](38-ai-agent-interface.md), [39](39-ai-services-mcp.md)), and an agent workspace: a web app in which a person builds and changes decks with an agent, with the same agent reachable over AG-UI, A2A and MCP ([41](41-agent-host-web-app.md)).
 - Current standards by policy: PDF 2.0, PDF/A-4, PDF/UA-2, Unicode 17, PNG 3rd edition, variable and color fonts, MCP 2026-07-28, A2A 1.0, AG-UI 1.0 and A2UI 1.0 ([ADR-0008](adr/0008-latest-standards-policy.md)).
@@ -66,9 +66,9 @@ PowerSharp covers the presentation formats completely and adds what today's AI a
 Each line links to the chapter that owns it.
 
 - Formats in: PPTX, PPTM, PPSX, PPSM, POTX, POTM, flat OPC XML, PPT, PPS, POT (PowerPoint 97–2003), ODP, OTP, FODP ([21](21-pptx-io.md), [22](22-ppt-binary-io.md), [23](23-odp-io.md)). PowerPoint 95 files are recognized and refused (D-100).
-- Formats out: all of the above plus PDF ([27](27-pdf-export.md)), XPS ([28](28-xps-export.md)), SVG and EMF ([29](29-svg-emf-export.md)), PNG, JPEG, BMP, GIF (static and animated), TIFF ([25](25-raster-backend.md)), HTML, HTML5, Markdown (24 dialects), XAML and frame sequences ([30](30-web-exports.md)).
+- Formats out: all of the above plus PDF ([27](27-pdf-export.md)), XPS ([28](28-xps-export.md)), SVG and EMF ([29](29-svg-emf-export.md)), PNG, JPEG, BMP, GIF (static and animated), TIFF ([25](25-raster-backend.md)), HTML, HTML5, Markdown, XAML and frame sequences ([30](30-web-exports.md)).
 - Import: PDF pages to slides, HTML to text, Excel ranges and charts ([31](31-import.md)).
-- Document model: slides, masters, layouts, notes, handouts, sections, comments (legacy and modern), properties, custom XML, tags, view and show settings ([07](07-document-model.md)); themes and styles ([08](08-themes-styles.md)); shapes and 189 preset geometries ([09](09-shapes-geometry.md)); fills, lines, effects and 3D ([10](10-fill-line-effects-3d.md)); text ([11](11-text-model.md)); tables ([13](13-tables.md)); pictures ([14](14-pictures-imaging.md)); audio, video, OLE, ActiveX, ink and zoom ([15](15-media-ole-ink-zoom.md)); charts ([16](16-charts-model-data.md), [17](17-charts-rendering.md)); SmartArt ([18](18-smartart.md)); math ([19](19-math.md)); animation and transitions ([20](20-animation-transitions.md)); VBA ([33](33-vba.md)).
+- Document model: slides, masters, layouts, notes, handouts, sections, comments (legacy and modern), properties, custom XML, tags, view and show settings ([07](07-document-model.md)); themes and styles ([08](08-themes-styles.md)); shapes and 187 preset geometries ([09](09-shapes-geometry.md)); fills, lines, effects and 3D ([10](10-fill-line-effects-3d.md)); text ([11](11-text-model.md)); tables ([13](13-tables.md)); pictures ([14](14-pictures-imaging.md)); audio, video, OLE, ActiveX, ink and zoom ([15](15-media-ole-ink-zoom.md)); charts ([16](16-charts-model-data.md), [17](17-charts-rendering.md)); SmartArt ([18](18-smartart.md)); math ([19](19-math.md)); animation and transitions ([20](20-animation-transitions.md)); VBA ([33](33-vba.md)).
 - Engines: fonts and text layout ([12](12-fonts-text-layout.md)), imaging codecs and metafiles ([14](14-pictures-imaging.md)), scene construction ([24](24-scene-construction.md)), managed rasterizer ([25](25-raster-backend.md)), optional Rust core ([26](26-native-core.md)).
 - Security: OOXML and binary encryption, write protection, digital signatures, sensitivity labels ([32](32-security.md)).
 - Convenience: one-call conversion, merge, compress, iteration helpers, text extraction ([34](34-convenience-apis.md)).
