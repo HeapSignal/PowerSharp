@@ -279,7 +279,8 @@ internal sealed class TextBodyEmitter : IElementPart
         return group.End;
     }
 
-    // Whether white space or a line break follows the run and then another line of the paragraph.
+    // Whether white space or a line break follows the run and then another line of the paragraph. A line with right-to-left text gets no space:
+    // readers order the replacement text like glyphs, so it would stand at the wrong side of the word.
     private static bool IsBeforeWrap(TextLayout layout, int index)
     {
         PositionedGlyphRun run = layout.GlyphRuns[index];
@@ -299,7 +300,7 @@ internal sealed class TextBodyEmitter : IElementPart
 
         for (int i = first; i < layout.GlyphRuns.Count && layout.GlyphRuns[i].LineIndex == run.LineIndex; i++)
         {
-            if (layout.GlyphRuns[i].Start >= end)
+            if (layout.GlyphRuns[i].Start >= end || layout.GlyphRuns[i].Run.IsRightToLeft)
             {
                 return false;
             }
