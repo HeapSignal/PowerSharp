@@ -40,6 +40,9 @@ internal sealed class TextFlow : IDisposable
     /// <summary>Gets a value indicating whether the text is a part of the structure of the document.</summary>
     internal bool IsTagged => _tags is not null;
 
+    /// <summary>Gets a value indicating whether the paragraph of the line is a part of the structure: it shows more than white space.</summary>
+    internal bool HasElement => _tags is { IsInArtifact: false };
+
     private bool AwaitsLabel => _tags is { AwaitsLabel: true };
 
     /// <summary>Goes to the paragraph of a line.</summary>

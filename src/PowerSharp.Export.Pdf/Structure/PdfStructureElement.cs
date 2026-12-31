@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Text;
 using PowerSharp.Graphics.Tags;
 
@@ -15,7 +17,8 @@ namespace PowerSharp.Export.Pdf.Structure;
 /// <param name="Page">The object number of the page that has the sequence or the annotation, or 0 for an element.</param>
 /// <param name="Stream">The object number of the Form XObject whose content has the sequence, or 0 for the content of the page itself.</param>
 /// <param name="Annotation">The object number of an annotation, or 0.</param>
-internal readonly record struct StructureKid(PdfStructureElement? Element, int ContentId = -1, int Page = 0, int Stream = 0, int Annotation = 0);
+/// <param name="Order">The reading-order index among the children that have one, or <see langword="null"/>; the others stay where they are.</param>
+internal readonly record struct StructureKid(PdfStructureElement? Element, int ContentId = -1, int Page = 0, int Stream = 0, int Annotation = 0, int? Order = null);
 
 /// <summary>An element of the structure tree while the pages are written (spec 27 section 6.11).</summary>
 internal sealed class PdfStructureElement(StructureTag tag, PdfStructureElement? parent, int pageIndex)
@@ -62,6 +65,13 @@ internal sealed class PdfStructureElement(StructureTag tag, PdfStructureElement?
     /// <summary>Puts the child elements in the order of their reading-order indices (spec 03 FR-DLS-104). Without indices nothing moves.</summary>
     public void OrderKids()
     {
+        if (Kids.Exists(static kid => kid.Order is not null))
+        {
+            // The parts of the lines of a text: a link and an equation stand among them.
+            Order(Kids, static kid => kid.Order ?? kid.Element?.Tag.ReadingOrder);
+            return;
+        }
+
         List<int> slots = [];
         bool indexed = false;
         for (int i = 0; i < Kids.Count; i++)
@@ -90,6 +100,30 @@ internal sealed class PdfStructureElement(StructureTag tag, PdfStructureElement?
         for (int i = 0; i < order.Length; i++)
         {
             Kids[slots[i]] = kids[order[i]];
+        }
+    }
+
+    /// <summary>Puts the items that have an index in the order of their indices, into the places of these items; the others stay where they are.</summary>
+    /// <typeparam name="T">The type of the items.</typeparam>
+    /// <param name="items">The items.</param>
+    /// <param name="getOrder">Gets the index of an item.</param>
+    internal static void Order<T>(List<T> items, Func<T, int?> getOrder)
+    {
+        List<int> places = [];
+        List<(int Order, T Item)> ordered = [];
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (getOrder(items[i]) is { } order)
+            {
+                places.Add(i);
+                ordered.Add((order, items[i]));
+            }
+        }
+
+        int place = 0;
+        foreach ((_, T item) in ordered.OrderBy(static entry => entry.Order))
+        {
+            items[places[place++]] = item;
         }
     }
 }

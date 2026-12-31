@@ -377,7 +377,7 @@ public sealed partial class A11yRoundTripTests
         return bytes is [0xFE, 0xFF, ..] ? Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2) : Encoding.Latin1.GetString(bytes);
     }
 
-    [GeneratedRegex(@"/Alt\s*(\((?:[^\\()]|\\.)*\)|<[0-9A-Fa-f\s]*>)", RegexOptions.Singleline)]
+    [GeneratedRegex(@"/(?:Alt|Summary)\s*(\((?:[^\\()]|\\.)*\)|<[0-9A-Fa-f\s]*>)", RegexOptions.Singleline)]
     private static partial Regex PdfAlternative();
 
     [GeneratedRegex(@"/Lang\s*(\((?:[^\\()]|\\.)*\)|<[0-9A-Fa-f\s]*>)", RegexOptions.Singleline)]

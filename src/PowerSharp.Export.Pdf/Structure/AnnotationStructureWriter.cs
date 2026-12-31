@@ -28,7 +28,8 @@ internal sealed record PdfPageLink(PdfQuad Quad, PdfLinkAction Action, object So
 /// </summary>
 /// <remarks>
 /// The display list has no tags for links, so the text of a link is found by its place: a glyph run whose middle is in the region of a link
-/// belongs to it. A link without such text, for example that of a picture, becomes an element of its own at the end of the page.
+/// belongs to it. The link of a picture or another figure is an element around the figure. A link with neither becomes an element of its own at the end of the
+/// page.
 /// </remarks>
 internal sealed class AnnotationStructureWriter
 {
@@ -127,10 +128,17 @@ internal sealed class AnnotationStructureWriter
 
             foreach (IGrouping<object, Region> link in remaining.GroupBy(static region => region.Link.Source, ReferenceEqualityComparer.Instance))
             {
-                string? description = GetFigureText(section, link.First().Link.Quad);
-                _structure.Open(new StructureTag(StructureRole.Link));
-                var text = new LinkText(_structure.Current);
-                _ = text.Text.Append(description);
+                PdfStructureElement? figure = FindFigure(section, link.First().Link.Quad);
+                if (figure is null)
+                {
+                    _structure.Open(new StructureTag(StructureRole.Link));
+                }
+                else
+                {
+                    _structure.OpenAround(figure, new StructureTag(StructureRole.Link, readingOrder: figure.Tag.ReadingOrder));
+                }
+
+                var text = new LinkText(_structure.Current) { Description = figure?.Tag.AlternateText };
                 foreach (Region region in link)
                 {
                     AddAnnotation(region, text);
@@ -148,33 +156,61 @@ internal sealed class AnnotationStructureWriter
         foreach (Region region in _ordered)
         {
             PdfPageLink link = region.Link;
-            string text = string.Join(' ', region.Text!.Text.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            string text = string.Join(' ', region.Text!.GetText().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             string contents = !string.IsNullOrWhiteSpace(link.Tooltip) ? link.Tooltip : text.Length > 0 ? text : link.Target;
             LinkAnnotationWriter.Write(packer.BeginObject(region.Number), link.Quad, link.Action, quadPoints, contents, region.Key);
             packer.EndObject();
         }
 
-        return [.. _ordered.Select(static region => region.Number)];
+        return GetNumbers();
     }
 
-    // The alternate text of the figure in the region of a link.
-    private string? GetFigureText(PdfStructureElement? section, in PdfQuad quad)
+    // FR-PDF-238: the order of the structure, which is not always that in which the runs were drawn.
+    private int[] GetNumbers()
+    {
+        if (_ordered.Count < 2 || _structure.PageElement is not { } section)
+        {
+            return [.. _ordered.Select(static region => region.Number)];
+        }
+
+        var numbers = new List<int>(_ordered.Count);
+        foreach (PdfStructureElement element in PdfStructureBuilder.GetElements(section))
+        {
+            element.OrderKids();
+            numbers.AddRange(element.Kids.Where(static kid => kid.Annotation != 0).Select(static kid => kid.Annotation));
+        }
+
+        // A link outside the section of the page comes last.
+        return [.. numbers, .. _ordered.Select(static region => region.Number).Except(numbers)];
+    }
+
+    // The figure that a link covers: each has its middle in the other, and of several figures the one whose size is nearest.
+    private PdfStructureElement? FindFigure(PdfStructureElement? section, in PdfQuad quad)
     {
         if (section is null)
         {
             return null;
         }
 
+        PdfStructureElement? found = null;
+        double nearest = double.PositiveInfinity;
+        Vector2 middle = (quad.TopLeft + quad.BottomRight) / 2;
         foreach (PdfStructureElement element in PdfStructureBuilder.GetElements(section))
         {
-            if (element.Tag is { Role: StructureRole.Figure, AlternateText: { Length: > 0 } text, BoundingBox: { } box }
-                && Contains(quad, new Vector2(box.X + (box.Width / 2), (float)(_pageHeight - box.Y - (box.Height / 2)))))
+            if (element is not { Tag: { Role: StructureRole.Figure, BoundingBox: { } box }, Parent.Role: not StructureRole.Link })
             {
-                return text;
+                continue;
+            }
+
+            double difference = Math.Abs(((double)box.Width * box.Height) - QuadPointsBuilder.Area(quad));
+            if (difference < nearest && Contains(quad, new Vector2(box.X + (box.Width / 2), (float)(_pageHeight - box.Y - (box.Height / 2))))
+                && middle.X >= box.Left && middle.X <= box.Right && _pageHeight - middle.Y >= box.Top && _pageHeight - middle.Y <= box.Bottom)
+            {
+                (found, nearest) = (element, difference);
             }
         }
 
-        return null;
+        return found;
     }
 
     private static bool Contains(in PdfQuad quad, Vector2 point)
@@ -195,14 +231,7 @@ internal sealed class AnnotationStructureWriter
 
     private void Add(Region region, LinkText link, GlyphRun run)
     {
-        if (link.Last is { } last && last != region && link.Text.Length > 0 && run.SourceText.Length > 0 && !(IsWrittenWithoutSpaces(link.Text[^1]) && IsWrittenWithoutSpaces(run.SourceText[0])))
-        {
-            // The space at which a line wraps is in no run.
-            _ = link.Text.Append(' ');
-        }
-
-        link.Last = region;
-        _ = link.Text.Append(run.SourceText);
+        link.Parts.Add((region, run.SourceText, _structure.Order));
         if (region.Text is null)
         {
             AddAnnotation(region, link);
@@ -247,10 +276,38 @@ internal sealed class AnnotationStructureWriter
         /// <summary>Gets the element.</summary>
         public PdfStructureElement Element { get; } = element;
 
-        /// <summary>Gets or sets the region of the last run.</summary>
-        public Region? Last { get; set; }
+        /// <summary>Gets or sets the text of a link without runs.</summary>
+        public string? Description { get; set; }
 
-        /// <summary>Gets the text of the runs so far.</summary>
-        public StringBuilder Text { get; } = new();
+        /// <summary>Gets the runs in the order in which they are drawn, each with its region and its reading-order index.</summary>
+        public List<(Region Region, string Text, int? Order)> Parts { get; } = [];
+
+        /// <summary>Gets the text in reading order.</summary>
+        public string GetText()
+        {
+            if (Parts.Count == 0)
+            {
+                return Description ?? string.Empty;
+            }
+
+            List<(Region Region, string Text, int? Order)> parts = [.. Parts];
+            PdfStructureElement.Order(parts, static part => part.Order);
+            var text = new StringBuilder();
+            Region? last = null;
+            foreach ((Region region, string part, int? order) in parts)
+            {
+                if (last is not null && last != region && text.Length > 0 && part.Length > 0 && !(IsWrittenWithoutSpaces(text[^1]) && IsWrittenWithoutSpaces(part[0]))
+                    && !(order is not null && last.Link.Quad.TopLeft.Y == region.Link.Quad.TopLeft.Y))
+                {
+                    // The space at which a line wraps is in no run. The parts of a link in a line with both directions can have regions of their own.
+                    _ = text.Append(' ');
+                }
+
+                last = region;
+                _ = text.Append(part);
+            }
+
+            return text.ToString();
+        }
     }
 }

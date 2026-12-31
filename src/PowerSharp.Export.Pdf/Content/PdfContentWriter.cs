@@ -572,6 +572,9 @@ internal sealed partial class PdfContentWriter
         EmitName(name);
     }
 
+    /// <summary>Gets the number of marked-content sequences with properties that were begun so far.</summary>
+    public int SequenceCount { get; private set; }
+
     /// <summary>
     /// Writes an operator after its operands, such as <c>Do</c>, <c>sh</c>, <c>BT</c> or <c>EMC</c>. The operator must not change a parameter
     /// that the tracker follows; use the methods of this class for those.
@@ -581,6 +584,10 @@ internal sealed partial class PdfContentWriter
     {
         Materialize();
         EmitOperator(name);
+        if (name.SequenceEqual("BDC"u8))
+        {
+            SequenceCount++;
+        }
     }
 
     /// <summary>Ends the content stream: every scope must be closed. A compact stream gets a final line feed.</summary>

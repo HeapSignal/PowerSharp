@@ -51,11 +51,17 @@ internal sealed partial class PdfPageEmitter
 
     private void DrawMarkedRun(DrawGlyphRunView view, int depth, CancellationToken ct)
     {
+        int sequences = _content.SequenceCount;
         bool isSpan = Tags?.BeginRun(GetRun(view.GlyphRun)) ?? false;
         DrawGlyphRun(view, depth, ct);
         if (isSpan)
         {
             Tags!.EndRun();
+        }
+
+        if (_content.SequenceCount != sequences)
+        {
+            Tags?.EndSequence();
         }
     }
 

@@ -7,6 +7,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
@@ -144,6 +145,7 @@ internal sealed class TextBodyEmitter : IElementPart
         int nextRun = 0;
         int nextObject = 0;
         int nextBullet = 0;
+        TabbedText? tabs = null;
         bool isWhole = text.ThreeD is not null && flow.UnitMarkers is null && !element.IsTextInvisible;
         if (isWhole)
         {
@@ -203,9 +205,10 @@ internal sealed class TextBodyEmitter : IElementPart
             }
 
             int firstRun = nextRun;
+            LineReadingOrder? order = flow.HasElement ? LineReadingOrder.Find(element.Page.TextInputs, layout, firstRun, nextObject) : null;
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged);
+                nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged ? tabs ??= new TabbedText(text.Body) : null, order);
             }
 
             if (flow.IsTagged && CreateSpace(layout, firstRun, nextRun) is { } space)
@@ -215,7 +218,7 @@ internal sealed class TextBodyEmitter : IElementPart
 
             for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
             {
-                InlineMathEmitter.Emit(layout.InlineObjects[nextObject], frame);
+                InlineMathEmitter.Emit(layout.InlineObjects[nextObject], frame, order?.OfObject(nextObject));
             }
 
             for (; IsNext(TextDecorationKind.Underline, line) || IsNext(TextDecorationKind.Strikethrough, line); nextDecoration++)
@@ -273,15 +276,30 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
-    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, bool isTagged)
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, TabbedText? tagged, LineReadingOrder? order)
     {
+        DisplayListBuilder builder = line.Element.Builder;
         RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
         using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
+        int depth = builder.ScopeDepth;
         for (int i = start; i < group.End; i++)
         {
+            if (order is not null && (i == start || !order.IsReadAfterPrevious(i)))
+            {
+                builder.CloseScopesTo(depth);
+                builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.Span, readingOrder: order.OfRun(i))));
+            }
+
             PositionedGlyphRun run = layout.GlyphRuns[i];
-            GlyphRunEmitter.Emit(isTagged && IsBeforeWrap(layout, i) ? run with { Run = WithSpace(run.Run) } : run, line);
+            bool isBeforeTab = tagged?.HasTabAfter(run) == true;
+            GlyphRunEmitter.Emit((isBeforeTab && run.Run.BidiLevel == 0) || (tagged is not null && IsBeforeWrap(layout, i)) ? run with { Run = WithSpace(run.Run) } : run, line);
+            if (isBeforeTab && run.Run.BidiLevel != 0 && CreateSpace(run, GetTabEdge(layout, i)) is { } space)
+            {
+                builder.DrawGlyphRun(builder.AddGlyphRun(space));
+            }
         }
+
+        builder.CloseScopesTo(depth);
 
         return group.End;
     }
@@ -334,17 +352,41 @@ internal sealed class TextBodyEmitter : IElementPart
             last = last is null || next.Start > last.Start ? next : last;
         }
 
-        if (!isRightToLeft || last is null || !IsBeforeWrap(layout, last) || last.IsUpright || last.Run.Orientation != GlyphOrientation.Horizontal
-            || last.Run.Face is not FontFace face || !face.TryGetGlyph(' ', out ushort glyph))
+        if (!isRightToLeft || last is null || !IsBeforeWrap(layout, last))
         {
             return null;
         }
 
         // In a left-to-right paragraph some text has level 0, unless the whole line is right-to-left.
-        GlyphRun run = last.Run;
-        float advance = face.GetAdvance(glyph, vertical: false) * run.EmSize / face.UnitsPerEm;
         RectangleF bounds = layout.Lines[last.LineIndex].Bounds;
-        var origin = new PointF(isLeft ? bounds.Left - advance : bounds.Right, run.Origin.Y);
+        return CreateSpace(last, (isLeft ? bounds.Left : bounds.Right, isLeft));
+    }
+
+    // The side of a run in a line with right-to-left text at which the tab behind it is: that of the text that follows it.
+    private static (float X, bool IsLeft) GetTabEdge(TextLayout layout, int index)
+    {
+        PositionedGlyphRun run = layout.GlyphRuns[index];
+        bool isLeft = index > 0 && layout.GlyphRuns[index - 1] is { } before && before.LineIndex == run.LineIndex && before.Start > run.Start;
+        float right = run.Run.Origin.X;
+        foreach (float advance in run.Run.Positions.Advances)
+        {
+            right += advance;
+        }
+
+        return (isLeft ? run.Run.Origin.X : right, isLeft);
+    }
+
+    // Makes a space beside a place of a line.
+    private static GlyphRun? CreateSpace(PositionedGlyphRun beside, (float X, bool IsLeft) edge)
+    {
+        GlyphRun run = beside.Run;
+        if (beside.IsUpright || run.Orientation != GlyphOrientation.Horizontal || run.Face is not FontFace face || !face.TryGetGlyph(' ', out ushort glyph))
+        {
+            return null;
+        }
+
+        float advance = face.GetAdvance(glyph, vertical: false) * run.EmSize / face.UnitsPerEm;
+        var origin = new PointF(edge.IsLeft ? edge.X - advance : edge.X, run.Origin.Y);
         return GlyphRun.Create(
             run.Face, run.EmSize, [glyph], GlyphPositions.FromAdvances([advance]), origin, run.Orientation, bidiLevel: 0, run.Language, " ", [new GlyphCluster(0, 1)]);
     }
@@ -389,5 +431,26 @@ internal sealed class TextBodyEmitter : IElementPart
         }
 
         return links;
+    }
+
+    /// <summary>Finds the tabs of a text. A tab has no glyph, so the words on both sides of it would be one word for readers that follow the structure.</summary>
+    private sealed class TabbedText(TextBody body)
+    {
+        private int _paragraph = -1;
+        private string? _text;
+
+        /// <summary>Tells whether a tab follows a run in the text.</summary>
+        internal bool HasTabAfter(PositionedGlyphRun run)
+        {
+            if (run.ParagraphIndex != _paragraph)
+            {
+                _paragraph = run.ParagraphIndex;
+                Paragraph paragraph = body.Paragraphs[_paragraph];
+                _text = paragraph.Items.Any(static item => item is Run { Text: { } text } && text.Contains('\t')) ? AgentText.GetText(paragraph) : null;
+            }
+
+            int end = run.Start + run.Length;
+            return end < _text?.Length && _text[end] == '\t';
+        }
     }
 }

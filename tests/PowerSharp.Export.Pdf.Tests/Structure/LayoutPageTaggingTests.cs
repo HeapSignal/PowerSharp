@@ -39,6 +39,24 @@ public sealed class LayoutPageTaggingTests
     }
 
     [TestMethod]
+    [DataRow(true, "Document(Sect(Figure[0] Sect(P[1]) Link[{OBJR/Obj}]))")]
+    [DataRow(false, "Document(Sect(Figure[0] Link[{OBJR/Obj}]))")]
+    public void SaveAsPdf_NotesPages_DoNotPutTheLinksOfTheSlideIntoTheNotes(bool hasNotes, string tree)
+    {
+        using var deck = Presentation.Create();
+        Slide slide = deck.Slides.Add(deck.Layouts[^1]);
+        slide.Shapes.Shapes.AddTextBox(TestDeck.Box(10, 10, 100, 30), "Go").ClickAction = Hyperlink.ToUrl("https://example.com/a");
+        if (hasNotes)
+        {
+            slide.EnsureNotes().Text = "First";
+        }
+
+        byte[] file = TestDeck.Export(deck, TestDeck.Plain with { Layout = new NotesPageLayout() }).File;
+
+        Assert.AreEqual(tree, System.Text.RegularExpressions.Regex.Replace(TaggedPdf.Tree(file), "OBJR/Obj[^}]*", "OBJR/Obj"));
+    }
+
+    [TestMethod]
     public void SaveAsPdf_Handout_TagsEverySlideAsAFigureAndTheRestAsArtifacts()
     {
         byte[] file = Export(new HandoutPageLayout { Kind = HandoutKind.Two, PrintSlideNumbers = true }, PdfStandard.PdfUa1);

@@ -154,8 +154,24 @@ internal sealed class PdfStructureBuilder
 
         PdfStructureElement parent = Current;
         var element = new PdfStructureElement(tag, parent, PageIndex) { ElementRef = elementRef ?? parent.ElementRef, TypeName = typeName };
-        parent.Kids.Add(new StructureKid(element));
+        parent.Kids.Add(new StructureKid(element, Order: Order));
         _open.Add(element);
+    }
+
+    /// <summary>Puts an element around a closed one and opens it.</summary>
+    /// <param name="element">The element, which has a parent.</param>
+    /// <param name="tag">The role and the attributes of the new parent.</param>
+    public void OpenAround(PdfStructureElement element, StructureTag tag)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(tag);
+        PdfStructureElement parent = element.Parent!;
+        var around = new PdfStructureElement(tag, parent, element.PageIndex) { ElementRef = element.ElementRef };
+        int at = parent.Kids.FindIndex(kid => kid.Element == element);
+        parent.Kids[at] = parent.Kids[at] with { Element = around };
+        around.Kids.Add(new StructureKid(element));
+        element.Parent = around;
+        _open.Add(around);
     }
 
     /// <summary>Gets the last element of the page at the top level, which is its section, or <see langword="null"/> when the page has none.</summary>
@@ -172,7 +188,18 @@ internal sealed class PdfStructureBuilder
         }
 
         _open.Add(element);
+        int kid = Order is null ? -1 : element.Parent!.Kids.FindIndex(kid => kid.Element == element);
+        if (kid >= 0 && element.Parent!.Kids[kid] is { Order: { } first } known && first > Order)
+        {
+            element.Parent.Kids[kid] = known with { Order = Order };
+        }
     }
+
+    /// <summary>
+    /// Gets or sets the reading-order index of the content that follows, or <see langword="null"/> for content that is read as it is drawn (FR-PDF-332). A Span
+    /// that says nothing but its index is no element of the file: what it holds belongs to the open element, which puts it in order.
+    /// </summary>
+    public int? Order { get; set; }
 
     /// <summary>Closes the innermost open element.</summary>
     /// <exception cref="InvalidOperationException">No element of the page is open.</exception>
@@ -340,7 +367,7 @@ internal sealed class PdfStructureBuilder
 
     private void AddKid(PdfStructureElement element, in StructureKid kid)
     {
-        element.Kids.Add(kid);
+        element.Kids.Add(kid with { Order = Order });
         if (element.Page == 0)
         {
             element.Page = _page;

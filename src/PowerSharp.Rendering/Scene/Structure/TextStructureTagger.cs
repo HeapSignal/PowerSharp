@@ -84,6 +84,9 @@ internal sealed class TextStructureTagger
     /// <summary>Gets a value indicating whether an item is open whose text has not begun.</summary>
     internal bool AwaitsLabel { get; private set; }
 
+    /// <summary>Gets a value indicating whether the paragraph shows only white space, which is an artifact.</summary>
+    internal bool IsInArtifact { get; private set; }
+
     /// <summary>Gets the tagger of a text, or <see langword="null"/> when its shape is no part of the structure.</summary>
     internal static TextStructureTagger? Of(ElementContext element, SceneText text)
     {
@@ -125,7 +128,8 @@ internal sealed class TextStructureTagger
 
         CloseBlock();
         AwaitsLabel = false;
-        if (!_visible.Contains(paragraph))
+        IsInArtifact = !_visible.Contains(paragraph);
+        if (IsInArtifact)
         {
             _blockDepth = _builder.ScopeDepth;
             _builder.BeginArtifact(ArtifactKind.Layout);

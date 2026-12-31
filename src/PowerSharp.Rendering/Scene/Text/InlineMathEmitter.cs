@@ -76,7 +76,8 @@ internal static class InlineMathEmitter
     /// <summary>Draws an inline object when it is an equation.</summary>
     /// <param name="placed">The object at its place.</param>
     /// <param name="line">The line it stands in.</param>
-    internal static void Emit(PositionedInlineObject placed, in TextLineFrame line)
+    /// <param name="readingOrder">Its place among the runs of the line when these are not read in the order in which they are drawn.</param>
+    internal static void Emit(PositionedInlineObject placed, in TextLineFrame line, int? readingOrder = null)
     {
         ElementContext element = line.Element;
         PageBuildState page = element.Page;
@@ -121,7 +122,7 @@ internal static class InlineMathEmitter
             return known;
         }
 
-        bool tagged = MathStructureTags.Begin(element, item, renderer, PathTransform.Transform(LinkRegionEmitter.GetPath([placed.Bounds]), line.ToPage).Bounds);
+        bool tagged = MathStructureTags.Begin(element, item, renderer, PathTransform.Transform(LinkRegionEmitter.GetPath([placed.Bounds]), line.ToPage).Bounds, readingOrder);
         using (element.Builder.Transform(local))
         {
             element.HasMissingEquation |= !SceneContext.Render(element, renderer, item, new MathSceneInput(box, frame, placed, source.Style, Resolve));

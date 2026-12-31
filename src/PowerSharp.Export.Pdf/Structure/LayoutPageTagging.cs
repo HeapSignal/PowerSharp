@@ -16,7 +16,7 @@ internal static class LayoutPageTagging
     public const string NotesTitle = "Notes";
 
     /// <summary>
-    /// Puts everything on a notes page but the image of the slide into one element: an <c>Aside</c> in PDF 2.0, a <c>Sect</c> titled
+    /// Puts everything on a notes page but the image of the slide and its links into one element: an <c>Aside</c> in PDF 2.0, a <c>Sect</c> titled
     /// <c>Notes</c> before. A page without notes is left as it is. Call it right after the page is written.
     /// </summary>
     /// <param name="structure">The structure of the document.</param>
@@ -27,7 +27,7 @@ internal static class LayoutPageTagging
             return;
         }
 
-        List<StructureKid> notes = page.Kids.FindAll(static kid => kid.Element is { Role: not (StructureRole.Figure or StructureRole.Annot) });
+        List<StructureKid> notes = page.Kids.FindAll(IsNotes);
         if (notes.Count == 0)
         {
             return;
@@ -40,12 +40,17 @@ internal static class LayoutPageTagging
             TypeName = structure.IsPdf20 ? "Aside" : null,
         };
         int first = page.Kids.IndexOf(notes[0]);
-        _ = page.Kids.RemoveAll(static kid => kid.Element is { Role: not (StructureRole.Figure or StructureRole.Annot) });
+        _ = page.Kids.RemoveAll(IsNotes);
         page.Kids.Insert(first, new StructureKid(gathered));
         foreach (StructureKid kid in notes)
         {
             kid.Element!.Parent = gathered;
             gathered.Kids.Add(kid);
         }
+    }
+
+    private static bool IsNotes(StructureKid kid)
+    {
+        return kid.Element is { Role: not (StructureRole.Figure or StructureRole.Annot or StructureRole.Link) };
     }
 }

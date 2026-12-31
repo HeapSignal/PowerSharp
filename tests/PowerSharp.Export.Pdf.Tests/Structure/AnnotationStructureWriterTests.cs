@@ -72,7 +72,7 @@ public sealed partial class AnnotationStructureWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-237")]
-    public void ALinkWithoutText_IsAnElementAtTheEndOfThePage()
+    public void TheLinkOfAFigure_IsAnElementAroundIt()
     {
         using Presentation deck = Deck(out VectorShape box);
         _ = box.TextBody!.Paragraphs[0].AppendRun("text");
@@ -84,11 +84,27 @@ public sealed partial class AnnotationStructureWriterTests
 
         byte[] file = Export(deck);
 
-        Assert.AreEqual("Document(Sect(P[0] Figure[1] Figure[2] Link[{OBJR/Obj}] Link[{OBJR/Obj}]))", Normalize(TaggedPdf.Tree(file)));
+        Assert.AreEqual("Document(Sect(P[0] Link[{OBJR/Obj}](Figure[1]) Link[{OBJR/Obj}](Figure[2])))", Normalize(TaggedPdf.Tree(file)));
 
         // Without a screen tip and a text the description is that of the figure, and without one the target.
         Assert.Contains(static annotation => annotation.Contains("/Contents(A square)", StringComparison.Ordinal), Annotations(file));
         Assert.Contains(static annotation => annotation.Contains("/Contents(https://example.com/b)", StringComparison.Ordinal), Annotations(file));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-237")]
+    public void ALinkWithoutTextAndFigure_IsAnElementAtTheEndOfThePage()
+    {
+        using Presentation deck = Deck(out VectorShape box);
+        VectorShape decorative = deck.Slides[0].Shapes.Shapes.AddGeometry(PresetShape.Rectangle, TestDeck.Box(300, 200, 50, 50));
+        decorative.IsDecorative = true;
+        decorative.ClickAction = Hyperlink.ToUrl("https://example.com/a");
+        _ = box.TextBody!.Paragraphs[0].AppendRun("text");
+
+        byte[] file = Export(deck);
+
+        Assert.AreEqual("Document(Sect(P[0] Link[{OBJR/Obj}]))", Normalize(TaggedPdf.Tree(file)));
+        Assert.Contains("/Contents(https://example.com/a)", Annotations(file).Single());
     }
 
     [TestMethod]

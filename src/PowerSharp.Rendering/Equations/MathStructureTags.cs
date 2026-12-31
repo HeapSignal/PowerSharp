@@ -23,8 +23,9 @@ internal static class MathStructureTags
     /// <param name="item">The equation.</param>
     /// <param name="renderer">What draws the equation.</param>
     /// <param name="bounds">The box around it on the page, in points.</param>
+    /// <param name="readingOrder">Its index among the parts of its line, or <see langword="null"/>.</param>
     /// <returns>Whether an element was opened; the caller then ends it with <c>EndTag</c>.</returns>
-    public static bool Begin(ElementContext element, EquationItem item, IInlineMathRenderer renderer, RectangleF bounds)
+    public static bool Begin(ElementContext element, EquationItem item, IInlineMathRenderer renderer, RectangleF bounds, int? readingOrder = null)
     {
         if (!IsTagged(element))
         {
@@ -41,7 +42,7 @@ internal static class MathStructureTags
             // The equation can be drawn all the same; a renderer that fails there too is reported then.
         }
 
-        element.Builder.BeginTag(element.Builder.AddTag(Create(MathPlainText.GetAccessibleText(item.Content), mathml, bounds.IsFinite ? bounds : null)));
+        element.Builder.BeginTag(element.Builder.AddTag(Create(MathPlainText.GetAccessibleText(item.Content), mathml, bounds.IsFinite ? bounds : null, readingOrder)));
         return true;
     }
 
@@ -72,12 +73,13 @@ internal static class MathStructureTags
         return element.Page.Options.Structure == StructureMode.Tagged && !StructureContext.IsInherited(element.Shape, element.Page);
     }
 
-    private static StructureTag Create(string text, string? mathml, RectangleF? bounds)
+    private static StructureTag Create(string text, string? mathml, RectangleF? bounds, int? readingOrder = null)
     {
         return new StructureTag(
             StructureRole.Formula,
             boundingBox: bounds,
             alternateText: text.Length == 0 ? null : text,
+            readingOrder: readingOrder,
             associatedContent: string.IsNullOrEmpty(mathml) ? [] : [AssociatedContent.CreateText(AssociatedContent.MathMlMediaType, mathml)]);
     }
 }

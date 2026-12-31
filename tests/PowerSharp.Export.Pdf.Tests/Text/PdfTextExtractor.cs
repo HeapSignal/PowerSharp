@@ -35,6 +35,9 @@ internal sealed class PdfTextExtractor
     private double _baseline;
     private List<ShownCode> _codes = [];
 
+    // The text of the marked-content sequences of a page or a form, both by their object.
+    private readonly Dictionary<object, Dictionary<int, StringBuilder>> _contents = new(ReferenceEqualityComparer.Instance);
+
     private PdfTextExtractor(byte[] file)
     {
         _file = file;
@@ -69,6 +72,71 @@ internal sealed class PdfTextExtractor
         var pages = new List<PageText>();
         reader.ReadPages((Dictionary<string, object?>)reader.Get(reader.Dictionary(reader.Trailer["Root"])["Pages"])!, pages);
         return pages;
+    }
+
+    /// <summary>
+    /// Gets the text of a tagged file as assistive technology reads it: the structure tree from the Document element on, <c>P[Read Link[@(this)this] now]</c>, with an
+    /// at sign and the contents of an annotation, and the alternate text of an element after an equals sign.
+    /// </summary>
+    public static string ExtractStructure(byte[] file)
+    {
+        var reader = new PdfTextExtractor(file);
+        Dictionary<string, object?> root = reader.Dictionary(reader.Trailer["Root"]);
+        reader.ReadPages(reader.Dictionary(root["Pages"]), []);
+        var result = new StringBuilder();
+        reader.ReadElement(reader.Dictionary(reader.Dictionary(root["StructTreeRoot"])["K"]), null, result);
+        return result.ToString();
+    }
+
+    private void ReadElement(Dictionary<string, object?> element, object? page, StringBuilder result)
+    {
+        page = element.TryGetValue("Pg", out object? own) ? Get(own) : page;
+        _ = result.Append(((Name)element["S"]!).Value);
+        if (element.TryGetValue("Alt", out object? alternate))
+        {
+            _ = result.Append('=').Append(DecodeText((byte[])Get(alternate)!));
+        }
+
+        _ = result.Append('[');
+        object? kids = element.TryGetValue("K", out object? k) ? Get(k) : new List<object?>();
+        foreach (object? item in kids as List<object?> ?? [kids])
+        {
+            object? kid = Get(item);
+            if (kid is double id)
+            {
+                _ = result.Append(GetContent(page!, (int)id));
+            }
+            else if (kid is Dictionary<string, object?> part && part.TryGetValue("MCID", out object? content))
+            {
+                object place = part.TryGetValue("Stm", out object? stream) ? Get(stream)! : part.TryGetValue("Pg", out object? other) ? Get(other)! : page!;
+                _ = result.Append(GetContent(place, (int)(double)content!));
+            }
+            else if (kid is Dictionary<string, object?> reference && reference.ContainsKey("Obj"))
+            {
+                _ = result.Append('@').Append('(').Append(DecodeText((byte[])Get(Dictionary(reference["Obj"])["Contents"])!)).Append(')');
+            }
+            else
+            {
+                ReadElement((Dictionary<string, object?>)kid!, page, result);
+            }
+        }
+
+        _ = result.Append(']');
+    }
+
+    private StringBuilder GetContent(object stream, int id)
+    {
+        if (!_contents.TryGetValue(stream, out Dictionary<int, StringBuilder>? contents))
+        {
+            _contents.Add(stream, contents = []);
+        }
+
+        if (!contents.TryGetValue(id, out StringBuilder? text))
+        {
+            contents.Add(id, text = new StringBuilder());
+        }
+
+        return text;
     }
 
     /// <summary>Gets the number of elements of the <c>/W</c> array of every CIDFont of a file, those of the inner arrays included.</summary>
@@ -117,17 +185,18 @@ internal sealed class PdfTextExtractor
         object? contents = Get(node["Contents"]);
         List<object?> parts = contents is List<object?> list ? list : [contents];
         byte[] data = [.. parts.SelectMany(part => ((StreamData)Get(part)!).Data.Append((byte)'\n'))];
-        Run(data, Dictionary(node["Resources"]), Transform.Identity, 0);
+        Run(data, Dictionary(node["Resources"]), Transform.Identity, 0, node);
         pages.Add(new PageText(Join(_pieces), _codes));
     }
 
-    private void Run(byte[] data, Dictionary<string, object?> resources, Transform matrix, int depth)
+    private void Run(byte[] data, Dictionary<string, object?> resources, Transform matrix, int depth, object stream)
     {
         Assert.IsLessThan(32, depth);
         var reader = new Reader(data, 0);
         var operands = new List<object?>();
         var states = new Stack<State>();
         var spans = new Stack<string?>();
+        var sequences = new Stack<StringBuilder?>();
         int hidden = 0;
         State state = new(matrix, null, 0, 0);
         Transform text = Transform.Identity;
@@ -170,12 +239,13 @@ internal sealed class PdfTextExtractor
                     text = ToMatrix(operands);
                     break;
                 case "Tj":
-                    Show([operands[0]], state, ref text, hidden > 0);
+                    Show([operands[0]], state, ref text, hidden > 0, sequences);
                     break;
                 case "TJ":
-                    Show((List<object?>)operands[0]!, state, ref text, hidden > 0);
+                    Show((List<object?>)operands[0]!, state, ref text, hidden > 0, sequences);
                     break;
                 case "BDC":
+                    sequences.Push(operands[1] is Dictionary<string, object?> marks && marks.TryGetValue("MCID", out object? id) ? GetContent(stream, (int)(double)id!) : sequences.TryPeek(out StringBuilder? outer) ? outer : null);
                     string? actual = operands[1] is Dictionary<string, object?> properties && properties.TryGetValue("ActualText", out object? value) ? DecodeText((byte[])value!) : null;
                     spans.Push(actual);
                     if (actual is not null)
@@ -183,6 +253,7 @@ internal sealed class PdfTextExtractor
                         if (hidden++ == 0)
                         {
                             _ = _piece.Append(actual);
+                            _ = sequences.Peek()?.Append(actual);
                             _baseline = double.NaN;
                         }
                     }
@@ -190,8 +261,10 @@ internal sealed class PdfTextExtractor
                     break;
                 case "BMC":
                     spans.Push(null);
+                    sequences.Push(sequences.TryPeek(out StringBuilder? around) ? around : null);
                     break;
                 case "EMC":
+                    _ = sequences.Pop();
                     if (spans.Pop() is not null && --hidden == 0)
                     {
                         EndPiece();
@@ -200,7 +273,7 @@ internal sealed class PdfTextExtractor
                     break;
                 case "Do" when Get(Dictionary(resources["XObject"])[((Name)operands[0]!).Value]) is StreamData form && form.Dictionary["Subtype"] is Name { Value: "Form" }:
                     Transform own = form.Dictionary.TryGetValue("Matrix", out object? entry) ? ToMatrix((List<object?>)Get(entry)!) : Transform.Identity;
-                    Run(form.Data, form.Dictionary.TryGetValue("Resources", out object? inner) ? Dictionary(inner) : resources, own * state.Matrix, depth + 1);
+                    Run(form.Data, form.Dictionary.TryGetValue("Resources", out object? inner) ? Dictionary(inner) : resources, own * state.Matrix, depth + 1, form);
                     break;
                 default:
                     break;
@@ -261,7 +334,7 @@ internal sealed class PdfTextExtractor
         }
     }
 
-    private void Show(List<object?> items, State state, ref Transform text, bool isHidden)
+    private void Show(List<object?> items, State state, ref Transform text, bool isHidden, Stack<StringBuilder?> sequences)
     {
         FontData font = state.Font ?? throw new InvalidDataException("Text without a font.");
         foreach (object? item in items)
@@ -283,6 +356,7 @@ internal sealed class PdfTextExtractor
                 if (!isHidden)
                 {
                     _ = _piece.Append(shown);
+                    _ = sequences.TryPeek(out StringBuilder? sequence) ? sequence?.Append(shown) : null;
                 }
 
                 text = Transform.Move(font.Widths.GetValueOrDefault(code, font.DefaultWidth) / 1000 * state.Size) * text;

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -34,6 +35,21 @@ public sealed class StructureAttributeWriterTests
 
         file = TaggedPdf.Export(TaggedPdf.Settings with { LayoutAttributes = false }, page => TaggedPdf.Tag(page, tag, () => TaggedPdf.Rect(page, 10)));
         Assert.DoesNotContain("/BBox", TaggedPdf.Elements(file, "Figure")[0]);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-335")]
+    public void TheDescriptionOfATable_IsItsSummary_AndNoReplacementOfItsCells()
+    {
+        var tag = new StructureTag(StructureRole.Table, alternateText: "Sales of two regions", boundingBox: new RectangleF(10, 20, 30, 40));
+        void Draw(DisplayListBuilder page) => TaggedPdf.Tag(page, tag, () => TaggedPdf.Tag(page, StructureRole.TR, () => TaggedPdf.Tag(page, StructureRole.TD, () => TaggedPdf.Rect(page, 10))));
+
+        string table = TaggedPdf.Elements(TaggedPdf.Export(TaggedPdf.Settings, Draw), "Table")[0];
+        Assert.DoesNotContain("/Alt", table);
+        Assert.Contains("/O/Table/Summary(Sales of two regions)", table);
+
+        table = TaggedPdf.Elements(TaggedPdf.Export(TaggedPdf.Settings with { LayoutAttributes = false }, Draw), "Table")[0];
+        Assert.Contains("/A[<</O/Table/Summary(Sales of two regions)>>]", table);
     }
 
     [TestMethod]

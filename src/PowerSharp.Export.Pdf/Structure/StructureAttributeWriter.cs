@@ -67,11 +67,26 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true, bool pdf
         }
 
         // An empty alternate text says that none is needed, which a figure in the tree cannot say.
-        WriteText(values, "Alt"u8, tag.AlternateText);
+        // One of a table would stand for its cells, which would not be read; its description is a Summary.
+        WriteText(values, "Alt"u8, tag.Role == StructureRole.Table ? null : tag.AlternateText);
         WriteText(values, "ActualText"u8, tag.ActualText);
         switch (tag.Role)
         {
+            case StructureRole.Table when !string.IsNullOrEmpty(tag.AlternateText):
+                values.WriteName("A"u8);
+                values.BeginArray();
+                BeginOwner(values, "Table"u8);
+                WriteText(values, "Summary"u8, tag.AlternateText);
+                values.EndDictionary();
+                if (writeLayout && tag.BoundingBox is { } bounds && element.Page != 0)
+                {
+                    WriteBounds(values, bounds, element.PageHeight);
+                }
+
+                values.EndArray();
+                break;
             case StructureRole.Figure or StructureRole.Formula or StructureRole.Table when writeLayout && tag.BoundingBox is { } box && element.Page != 0:
+                values.WriteName("A"u8);
                 WriteBounds(values, box, element.PageHeight);
                 break;
             case StructureRole.TH:
@@ -241,7 +256,7 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true, bool pdf
     // Page space has its origin at the top, default user space at the bottom.
     private static void WriteBounds(PdfValueWriter values, RectangleF box, double pageHeight)
     {
-        BeginAttributes(values, "Layout"u8);
+        BeginOwner(values, "Layout"u8);
         values.WriteName("BBox"u8);
         values.BeginArray();
         values.WriteReal(box.Left);
@@ -255,6 +270,11 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true, bool pdf
     private static void BeginAttributes(PdfValueWriter values, ReadOnlySpan<byte> owner)
     {
         values.WriteName("A"u8);
+        BeginOwner(values, owner);
+    }
+
+    private static void BeginOwner(PdfValueWriter values, ReadOnlySpan<byte> owner)
+    {
         values.BeginDictionary();
         values.WriteName("O"u8);
         values.WriteName(owner);

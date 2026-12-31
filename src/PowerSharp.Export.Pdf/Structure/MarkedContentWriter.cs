@@ -64,6 +64,7 @@ internal sealed class MarkedContentWriter
         Tag,
         IgnoredTag,
         Artifact,
+        Order,
     }
 
     /// <summary>Gets the key of the stream, for its <c>/StructParents</c>.</summary>
@@ -98,15 +99,36 @@ internal sealed class MarkedContentWriter
             return;
         }
 
+        if (IsOrderOnly(tag) && _structure.IsInTag)
+        {
+            _structure.Order = tag.ReadingOrder;
+            _scopes.Add(Scope.Order);
+            return;
+        }
+
         _structure.Open(tag, ElementRef);
         _scopes.Add(Scope.Tag);
+    }
+
+    // The runs of a line with both directions, and those around an equation (spec 24 section 6.17).
+    private static bool IsOrderOnly(StructureTag tag)
+    {
+        return tag is { Role: StructureRole.Span, ReadingOrder: not null, AlternateText: null, ActualText: null, Language: null, Title: null, BoundingBox: null, AssociatedContent.IsEmpty: true };
     }
 
     /// <summary>Closes the innermost tag.</summary>
     public void EndTag()
     {
-        if (Pop() == Scope.IgnoredTag)
+        Scope scope = Pop();
+        if (scope == Scope.IgnoredTag)
         {
+            return;
+        }
+
+        if (scope == Scope.Order)
+        {
+            EndContent();
+            _structure.Order = null;
             return;
         }
 
@@ -185,6 +207,19 @@ internal sealed class MarkedContentWriter
                 values.WriteTextString(element.Tag.Language);
             }
         });
+    }
+
+    /// <summary>
+    /// Closes the open sequence of a tag, so that what follows in the same tag gets one of its own (FR-PDF-333). Poppler gives up a sequence at the end of the
+    /// first Span in it and loses the rest of its text.
+    /// </summary>
+    public void EndSequence()
+    {
+        if (_isOpen && !IsInArtifact && _structure.IsInTag)
+        {
+            _isOpen = false;
+            _content.WriteOperator("EMC"u8);
+        }
     }
 
     /// <summary>Closes the open sequence, when there is one. The end of the content stream needs it.</summary>
