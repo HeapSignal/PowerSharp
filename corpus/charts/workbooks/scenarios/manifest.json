@@ -7,8 +7,8 @@
     { "scenario": "waterfall-cells", "path": "caches/1", "difference": "expected cat Sheet1!$A$2:$A$4 3 -: 0=start 1=more 2=end, actual val Sheet1!$B$2:$B$4 3 General: 0=10 1=2.5 2=-3", "reason": "PowerPoint writes the categories before the values, PowerSharp new dimensions in the order of table 5.11.1 (SR-CHM-102). PowerPoint read the deck before the edit with the values first, and both dimensions have the same content." },
     { "scenario": "waterfall-cells", "path": "caches/2", "difference": "expected val Sheet1!$B$2:$B$4 3 General: 0=10 1=2.5 2=-3, actual cat Sheet1!$A$2:$A$4 3 -: 0=start 1=more 2=end", "reason": "PowerPoint writes the categories before the values, PowerSharp new dimensions in the order of table 5.11.1 (SR-CHM-102). PowerPoint read the deck before the edit with the values first, and both dimensions have the same content." },
     { "scenario": "treemap-sizes", "path": "caches/1", "difference": "expected cat Sheet1!$A$2:$B$4 3 -: 0=Apple 1=Pear 2=Almond | 0=Fruit 1= 2=Nuts, actual cat Sheet1!$A$2:$B$4 3 -: 0=Apple 1=Pear 2=Almond | 0=Fruit 2=Nuts", "reason": "For the empty cell of a parent PowerPoint writes a point without text, PowerSharp no point (FR-CHM-341). Both say that the cell is empty: PowerPoint kept the missing points of the 8 treemaps and sunbursts of charts-default, charts-labels, charts-axes and powerpoint-chart-calibration-extended when it saved them, and PowerSharp reads both as the parent of the row before (SR-CHM-106)." },
-    { "scenario": "dates-1900", "path": "caches/3", "difference": "expected cat Sheet1!$A$2:$A$3 2 General: 0=45306 1=45351, actual cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=45306 1=45351", "reason": "The edit in PowerPoint typed the serial numbers into cells with the format General; SetDates also gives the cells the format that the cache repeats. The numbers are the same. eng/windows/office/Edit-ChartData.ps1 sets the format since 2026-12-31." },
-    { "scenario": "dates-1904", "path": "caches/3", "difference": "expected cat Sheet1!$A$2:$A$3 2 General: 0=43844 1=43889, actual cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=43844 1=43889", "reason": "The edit in PowerPoint typed the serial numbers into cells with the format General; SetDates also gives the cells the format that the cache repeats. The numbers are the same. eng/windows/office/Edit-ChartData.ps1 sets the format since 2026-12-31." },
+    { "scenario": "dates-1900", "path": "caches/3", "difference": "expected cat Sheet1!$A$2:$A$3 2 yyyy\\-mm\\-dd: 0=45306 1=45351, actual cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=45306 1=45351", "reason": "Excel writes a hyphen of a number format as a character of its own, \\-. It is the same format, and the numbers are the same." },
+    { "scenario": "dates-1904", "path": "caches/3", "difference": "expected cat Sheet1!$A$2:$A$3 2 yyyy\\-mm\\-dd: 0=43844 1=43889, actual cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=43844 1=43889", "reason": "Excel writes a hyphen of a number format as a character of its own, \\-. It is the same format, and the numbers are the same." },
     { "scenario": "unsupported-function", "path": "caches/4", "difference": "expected val Sheet1!$B$2:$B$3 2 General: 0=8 1=#N/A, actual val Sheet1!$B$2:$B$3 2 General: 0=8 1=2", "reason": "Excel calculates CUBEVALUE and gives #N/A without a connection. PowerSharp does not calculate it and keeps the value of the file (FR-CHM-313)." },
     { "scenario": "unsupported-function", "path": "cells/3", "difference": "expected b | =CUBEVALUE(\"a\",\"b\") NA, actual b | =CUBEVALUE(\"a\",\"b\") 2", "reason": "Excel calculates CUBEVALUE and gives #N/A without a connection. PowerSharp does not calculate it and keeps the value of the file (FR-CHM-313)." }
   ],
@@ -155,7 +155,7 @@
       "name": "dates-1900",
       "covers": "Date categories in the 1900 date system",
       "edits": "The categories become 2024-01-31 and 2024-02-29; then A2 = 2024-01-15",
-      "reference": { "corpus": "team-authored/chart-workbook-edits-powerpoint", "before": "dates-1900.before.pptx", "after": "dates-1900.after.pptx" },
+      "reference": { "corpus": "team-authored/chart-literal-and-date-edits-powerpoint", "before": "dates-1900.before.pptx", "after": "dates-1900.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "tx Sheet1!$B$1 1 -: 0=S",
@@ -172,7 +172,7 @@
       "name": "dates-1904",
       "covers": "Date categories in the 1904 date system",
       "edits": "The categories become 2024-01-31 and 2024-02-29; then A2 = 2024-01-15",
-      "reference": { "corpus": "team-authored/chart-workbook-edits-powerpoint", "before": "dates-1904.before.pptx", "after": "dates-1904.after.pptx" },
+      "reference": { "corpus": "team-authored/chart-literal-and-date-edits-powerpoint", "before": "dates-1904.before.pptx", "after": "dates-1904.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "tx Sheet1!$B$1 1 -: 0=S",

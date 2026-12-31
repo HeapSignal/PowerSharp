@@ -23,7 +23,16 @@ function Set-Source($chart, $sheet, [string] $range) {
 $deck = $app.Presentations.Open2007($before, 0, 0, -1, 0)   # with a window: the chart data needs one
 try {
     $chart = @($deck.Slides.Item(1).Shapes | Where-Object { $_.HasChart })[0].Chart
-    if ($scenario -eq 'literal-only') { throw 'PowerPoint cannot edit the data of a chart without a workbook.' }
+    if ($scenario -eq 'literal-only') {
+        # Without Activate, which would make a workbook from the literal values. Reading Series.Formula of such a chart ends PowerPoint 16.0 build 20729.
+        $series = $chart.SeriesCollection().NewSeries()
+        $series.Name = 'East'
+        $series.Values = [object[]](5, 6)
+        foreach ($i in 1..$chart.SeriesCollection().Count) { $chart.SeriesCollection($i).XValues = [object[]]('x', 'y') }
+        $deck.RemovePersonalInformation = -1
+        $deck.SaveAs($after, 24)
+        return "$scenario saved"
+    }
     $chart.ChartData.Activate()
     $book = $chart.ChartData.Workbook
     $sheet = $book.Worksheets.Item(1)

@@ -6559,6 +6559,24 @@
       "notes": "16 charts with extensions that PowerPoint wrote: filtered series of 11 kinds of groups, inverted fill, data labels from cells, callout shapes, label sizes and leader lines, and the display of #N/A. The charts were injected as self-written XML into a blank deck, edited through the object model, and written by PowerPoint 16.0 build 20625 (Office Home and Business 2019 retail). They have cached values and no workbook. Personal information removed and checked."
     },
     {
+      "id": "team-authored/chart-literal-and-date-edits-powerpoint",
+      "sha256": "ea7c3ede644475b2979ae2bf06b5968cf1804e7fa8973d82c3e082085a85ebb0",
+      "size": 133703,
+      "format": "unknown",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "PowerSharp team",
+      "producer": { "application": "PowerPoint", "version": "16.0", "build": "20729" },
+      "tags": ["container:zip", "format:unknown"],
+      "manualTags": ["feature:chart-data-edits"],
+      "expectations": { "opensWithoutRepair": false, "schemaValid": false, "knownIssues": [] },
+      "redistributable": false,
+      "privacyReview": { "reviewer": null, "date": null },
+      "added": "2026-12-31",
+      "status": "active",
+      "notes": "T16.17.08, T16.03.01: the scenario literal-only of corpus/charts/dataapi/manifest.json, and dates-1900 and dates-1904 of corpus/charts/workbooks/scenarios/manifest.json with the format of the dates set, as <scenario>.before.pptx, which PowerSharp wrote, and <scenario>.after.pptx, by eng/windows/office/Edit-ChartData.ps1. PowerPoint 16.0 build 20729 for Windows, with Excel of the same build. Personal information removed; parts and workbooks checked for names and user-profile paths."
+    },
+    {
       "id": "team-authored/chart-view-defaults-pie-labels-1",
       "sha256": "9efd9947074fa57b85322f9d416429dbe6c794b03a1cc10c19ac3d31c1c42b2a",
       "size": 136758,

@@ -131,7 +131,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T16.03.01` | `chart-edits` | Done 2026-12-31 |
 | `T16.03.02` | `workbooks` | By hand: "Edit Data" in PowerPoint |
 | `T16.16.06` | `axes` | By hand: region maps, which ask a map service |
-| `T16.17.08` | `chart-edits` | The files of 2026-12-30 are in the corpus, and the differences are judged. `literal-only` has no file: the script does not try it |
+| `T16.17.08` | `chart-edits` | Done 2026-12-31 |
 | `T17.07.01` | `axes` |  |
 | `T17.09.04` | `pictures` | Done 2026-12-30 |
 | `T18.01.05` | `open`, `open-tests` |  |

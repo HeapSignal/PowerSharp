@@ -1241,7 +1241,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 ### S16.17 — Chart data API: categories, series, points, literals, data ranges, switch row and column
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P0
 - Depends on: S16.01, S16.19
@@ -1326,7 +1326,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.08 — PowerPoint-equivalence scenarios for data edits
 
-- Status: in-progress (PowerPoint's files are recorded for 9 of the 10 scenarios and every difference is judged; missing: literal-only, which eng/windows/office/Edit-ChartData.ps1 does not try)
+- Status: done
 - Estimate: M
 - Depends on: T16.17.05, T16.17.06, T16.17.07
 - Spec: TR-CHM-016

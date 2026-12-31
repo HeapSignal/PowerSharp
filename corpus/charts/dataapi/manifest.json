@@ -15,6 +15,7 @@
     { "path": "/c:chartSpace/c:chart/c:plotArea/c:valAx/c:majorGridlines/c:spPr/a:noFill", "difference": "UnexpectedElement, expected nothing, actual \"<a:noFill/>\"", "reason": "PowerPoint dropped it from the deck before the edit in all 9 decks: gridlines are lines and have nothing to fill." },
     { "path": "/c:chartSpace/c:externalData@r:id", "difference": "AttributeValue, expected \"rId1\", actual \"rId3\"", "reason": "The name of the relationship to the workbook, which is the only one in the 9 parts of PowerPoint: it left out the parts for the style and the colors." },
     { "scenario": "add-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint draws the ID of a series that it adds at random; PowerSharp derives it from the part and the index (SR-CHM-137)." },
+    { "scenario": "literal-only", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint draws the ID of a series that it adds at random; PowerSharp derives it from the part and the index (SR-CHM-137)." },
     { "scenario": "insert-series-by-range", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint draws the ID of a series that it adds at random; PowerSharp derives it from the part and the index (SR-CHM-137)." },
     { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[2]/c:idx@val", "difference": "AttributeValue, expected \"1\", actual \"2\"", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
     { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:idx@val", "difference": "AttributeValue, expected \"2\", actual \"1\"", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
@@ -241,7 +242,7 @@
       "name": "literal-only",
       "covers": "A chart without references and without a workbook: a series is added and the categories are replaced, and all stays literal",
       "edit": "ChartData.AddSeries(\"East\", [5, 6]), ChartData.Categories.Set([\"x\", \"y\"])",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-literal-and-date-edits-powerpoint", "before": "literal-only.before.pptx", "after": "literal-only.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",

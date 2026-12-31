@@ -307,7 +307,6 @@ function Get-Steps {
             foreach ($file in Get-ChildItem -LiteralPath (Join-Path $c.Decks $suite) -Filter *.before.pptx -ErrorAction SilentlyContinue | Sort-Object Name) {
                 $scenario = $file.Name -replace '\.before\.pptx$', ''
                 Copy-Item -LiteralPath $file.FullName -Destination $target -Force
-                if ($scenario -eq 'literal-only') { continue }   # PowerPoint has no way to edit a chart without a workbook
                 $jobs += [ordered]@{ id = "$suite/$scenario"; op = 'script'; script = (Join-Path $PSScriptRoot 'office/Edit-ChartData.ps1'); arguments = @($file.FullName, (Join-Path $target "$scenario.after.pptx"), $scenario) }
             }
         }

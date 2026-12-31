@@ -162,7 +162,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
 | `T15.15.06`, `T15.21.04` | Ink textures are drawn, their likeness to those of PowerPoint is not measured; checks in PowerPoint |
-| `T16.17.08` | PowerPoint's files are recorded for 9 of the 10 scenarios and the differences are judged. `literal-only` has none: the script skips it, and nobody has measured whether PowerPoint can do it. Try `SeriesCollection().NewSeries()` with literal values and record the file or the error. The format codes of the two date scenarios (`dates-1900`, `dates-1904`) differ because the script set none; it is corrected, so repeat the step `chart-edits` for them and remove their two rules (`T16.03.01`, done) |
 | SR-CHM-102 | The code does not write new dimensions of an extended chart in this order yet: change `ChartExDataMapper`, then remove the two rules for `waterfall-cells` from `corpus/charts/workbooks/scenarios/manifest.json` |
 | `T18.13.03` | Checked layouts |
 | `T20.13.06`, `T19.20.01` | Edits of charts with chart animations and the deck of equations need PowerPoint |
