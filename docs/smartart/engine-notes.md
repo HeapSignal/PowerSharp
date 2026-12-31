@@ -224,6 +224,20 @@ The later processes and the cycles of the catalog added these, measured with Pow
   - A connector with `dim` `1D` and no `styleLbl` has the labels `parChTrans1D` and `sibTrans1D`; a text in a connector has the label of the connector.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 550 are within the tolerances of TR-SMA-005, 154 in 59 layouts are not. The causes are not known unless the table says so.
+
+| Layouts | PowerPoint | PowerSharp |
+|---|---|---|
+| Equation, 3 nodes | circles of 178.3 pt with gaps of 14.5 pt | circles of 192.2 pt without gaps. Traced: the width of the space refers to itself, and the engine takes the value 0 |
+| `hProcess7`, 3 nodes | columns of 260.5 pt, gaps of 9.2 pt | 229.9 and 55 pt |
+| Captioned Pictures, 3 nodes | pictures of 231.8 pt, gaps of 52.0 pt | 250 and 25 pt |
+| `cycle1`, 3 nodes | texts of 158.2 pt | 1.4 pt; the sizes are right at first and are lost when the circle is scaled |
+| `bProcess4`, 3 nodes | connectors 28.0 pt thick | 72.0 pt |
+| `radial6`, `cycle3` | arcs around the ring | arcs of another circle; the shapes agree |
+| `arrow1`, `arrow5`, 3 nodes | turned arrows of 209.8 pt | 247.5 pt |
+| Step Up Process, Step Down Process | three steps over the whole frame | steps above each other |
+| `hierarchy4`, `architecture`, `hierarchy5`, `hierarchy6` | | shifts up to 23 % |
+
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 
 **Hierarchies** (`hierarchy.json`; cases `root-`, `child-`, `aide-` and `line-`)
