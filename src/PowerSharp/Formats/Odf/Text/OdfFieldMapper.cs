@@ -500,6 +500,11 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
     private void ReadPageNumber(XmlReader reader, OdfInlineSink sink)
     {
         DiagnosticLocation? location = sink.Locate(reader);
+        if (ReadMarkedText(reader, sink, location))
+        {
+            return;
+        }
+
         string? select = OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "select-page");
         string? adjust = OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "page-adjust");
         bool approximated = select is not null && !string.Equals(select.Trim(), "current", StringComparison.Ordinal);
@@ -586,15 +591,8 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         }
 
         DiagnosticLocation? location = sink.Locate(reader);
-        if (UsesMarkers && OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text") is { } marked)
+        if (ReadMarkedText(reader, sink, location))
         {
-            // The master page had this text where ODF has only the field.
-            _ = ReadFieldText(reader, location);
-            string text = Clean(marked);
-            sink.CountText(text.Length, location);
-            var run = new Run(text);
-            FormatItem(run.Properties, run, sink);
-            sink.Add(run);
             return true;
         }
 
@@ -611,6 +609,30 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
     }
 
     // ---- Shared ----
+
+    // The master page had this text, or nothing, where ODF has only the field: the span around the field then gives the look of the empty paragraph.
+    private bool ReadMarkedText(XmlReader reader, OdfInlineSink sink, DiagnosticLocation? location)
+    {
+        if (!UsesMarkers || OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text") is not { } marked)
+        {
+            return false;
+        }
+
+        _ = ReadFieldText(reader, location);
+        string text = Clean(marked);
+        if (text.Length == 0)
+        {
+            // The next save must write the field again, and not the empty paragraph that is left of it.
+            _names.OtherStyles?.Invoke(sink.Target);
+            return true;
+        }
+
+        sink.CountText(text.Length, location);
+        var run = new Run(text);
+        FormatItem(run.Properties, run, sink);
+        sink.Add(run);
+        return true;
+    }
 
     // Reads the content of the field element as its cached text and adds the field.
     private void AddField(XmlReader reader, OdfInlineSink sink, TextField field, DiagnosticLocation? location)

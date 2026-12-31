@@ -74,6 +74,28 @@ public sealed class TextLossRulesTests
         Assert.AreEqual(action, loss.Action);
     }
 
+    [TestMethod]
+    public void TransparencyUnderlineColorAndRightMargin_AreReported()
+    {
+        Presentation presentation = NewPresentation();
+        TextBody body = AddTextShape(AddSlide(presentation), "text").EnsureTextBody();
+        var red = ColorSpec.FromSrgb(255, 0, 0);
+        Add(body, properties => properties.Fill = new SolidFill(red.WithAlpha(Ratio.FromPercent(50))));
+        Add(body, properties => properties.Fill = new SolidFill(red.WithAlpha(Ratio.FromPercent(100))));
+        Add(body, static properties => properties.Fill = new NoFill());
+        Add(body, properties => (properties.Underline, properties.UnderlineFill) = (TextUnderline.Single, new UnderlineFill.Explicit(new SolidFill(red))));
+        Add(body, properties => properties.UnderlineFill = new UnderlineFill.Explicit(new SolidFill(red)));
+        body.Paragraphs[0].Properties.MarginRight = Length.FromCentimeters(1);
+
+        var planner = new PptConversionPlanner([new TextLossRules()]);
+        PptConversionPlan plan = planner.Plan(presentation, new PptSaveOptions(), DocumentFormat.Ppt);
+
+        CollectionAssert.AreEquivalent(
+            (string[])["text.fill.none 1", "text.fill.transparency 1", "text.underline.format 1", "text.margin.right 1"],
+            plan.Report.Losses.Select(static loss => loss.Feature + " " + loss.Occurrences).ToArray());
+        Assert.IsTrue(plan.Report.Losses.All(static loss => loss.Code == "PS2250"));
+    }
+
     // ---- Levels (FR-PPT-352) ----
 
     [TestMethod]

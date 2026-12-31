@@ -141,6 +141,9 @@ internal sealed class FormattingLossRules : IPptLossRule
     /// <summary>The feature key of the crop and the stretch of a fill picture.</summary>
     internal const string FillCropFeature = "fill.picture.crop";
 
+    /// <summary>The feature key of the offset, the scale, the flip and the alignment of a tiled picture fill.</summary>
+    internal const string FillTileFeature = "fill.picture.tile";
+
     /// <summary>The feature of a gradient line fill.</summary>
     internal const string LineGradientFeature = "line.gradient";
 
@@ -329,6 +332,11 @@ internal sealed class FormattingLossRules : IPptLossRule
         if (fill is PictureFill picture && (IsPart(picture.SourceRect) || (picture.Mode is StretchMode { FillRect: var place } && IsPart(place))))
         {
             recorder.Report("PS2242", ConversionLossKind.Approximated, LossSeverity.Minor, FillCropFeature, "the whole picture on the whole shape");
+        }
+
+        if (fill is PictureFill { Mode: TileMode tile } && tile != TileMode.Default)
+        {
+            recorder.Report("PS2242", ConversionLossKind.Approximated, LossSeverity.Minor, FillTileFeature, "tiled at the size of the picture from the top left corner");
         }
 
         if (element is not Shape shape)

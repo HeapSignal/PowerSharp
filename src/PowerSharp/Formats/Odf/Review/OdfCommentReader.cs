@@ -250,7 +250,7 @@ internal sealed class OdfCommentReader
         }
         else if (OdfTextReader.IsTextContent(child))
         {
-            body ??= _part.BeginText(new OdfShapeStyleRefs(null, null, null, _part.Source), null, null);
+            body ??= _part.BeginText(new OdfShapeStyleRefs(null, null, null, _part.Source), null, null, null);
             _ = body.TryReadChild(child);
         }
         else

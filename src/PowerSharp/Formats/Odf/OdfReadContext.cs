@@ -222,10 +222,11 @@ internal sealed class OdfPartContext
     /// <param name="styles">The style names of the shape.</param>
     /// <param name="inherited">The style names whose formatting the model inherits for the text (the outline style of a placeholder), or <see langword="null"/> for a shape that inherits the default text style.</param>
     /// <param name="inheritedLevels">The list style whose levels the text inherits, or <see langword="null"/>.</param>
+    /// <param name="inheritedBullets">The list style whose bullets the text inherits, or <see langword="null"/>.</param>
     /// <returns>The builder, which takes the children of the shape one by one.</returns>
-    public OdfTextBodyBuilder BeginText(OdfShapeStyleRefs styles, OdfShapeStyleRefs? inherited, ListStyle? inheritedLevels)
+    public OdfTextBodyBuilder BeginText(OdfShapeStyleRefs styles, OdfShapeStyleRefs? inherited, ListStyle? inheritedLevels, ListStyle? inheritedBullets)
     {
-        _formatter.Begin(styles, inherited, inheritedLevels);
+        _formatter.Begin(styles, inherited, inheritedLevels, inheritedBullets);
         return _text.CreateBody();
     }
 

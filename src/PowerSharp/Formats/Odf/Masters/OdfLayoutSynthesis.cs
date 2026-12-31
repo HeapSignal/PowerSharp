@@ -212,6 +212,7 @@ internal sealed class OdfLayoutSynthesis
         {
             [Run text, ..] => text.Properties,
             [TextField field, ..] => field.Properties,
+            [] => first.EndProperties,
             _ => null,
         };
         ParagraphProperties level = first.Properties.Clone();

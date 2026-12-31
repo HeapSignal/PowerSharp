@@ -95,6 +95,7 @@ internal static class OdfMetaWriter
         WriteTemplate(xml, extended.Template, source, profile.IsFlat);
         Text(xml, OdfNamespace.Dc, "language", core.Language);
         WriteRevision(xml, core.Revision, profile);
+        ReportOmitted(core, extended, profile);
         if (extended.TotalEditingTime is { } editing)
         {
             Text(xml, OdfNamespace.Meta, "editing-duration", OdfDuration.Format(editing < TimeSpan.Zero ? TimeSpan.Zero : editing));
@@ -266,6 +267,22 @@ internal static class OdfMetaWriter
         MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "href", address);
         MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "title", safe);
         xml.WriteEndElement();
+    }
+
+    // The properties of the other formats that ODF has no element for.
+    private static void ReportOmitted(CoreProperties core, ExtendedProperties extended, OdfTargetProfile profile)
+    {
+        foreach ((string name, string? value) in (ReadOnlySpan<(string, string?)>)
+            [
+                ("category", core.Category), ("contentStatus", core.ContentStatus), ("contentType", core.ContentType), ("identifier", core.Identifier), ("version", core.Version),
+                ("company", extended.Company), ("manager", extended.Manager), ("hyperlinkBase", extended.HyperlinkBase),
+            ])
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                profile.Omit(OdfTargetProfile.OmissionCode, OmissionKeyPrefix + name);
+            }
+        }
     }
 
     private static void WriteRevision(XmlWriter xml, string? revision, OdfTargetProfile profile)

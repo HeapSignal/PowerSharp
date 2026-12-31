@@ -6,6 +6,7 @@ using System.Linq;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -34,6 +35,15 @@ internal enum PptRunExtras
 
     /// <summary>Text effects (<c>a:effectLst</c> or <c>a:effectDag</c> of the run properties).</summary>
     Effects = 16,
+
+    /// <summary>A solid color of the text that is not opaque: PPT holds the color without it.</summary>
+    Transparency = 32,
+
+    /// <summary>Text without a fill: PPT always gives the text a color.</summary>
+    NoFill = 64,
+
+    /// <summary>An underline with a line or a fill of its own: PPT draws it like the text.</summary>
+    UnderlineFormat = 128,
 }
 
 /// <summary>
@@ -59,8 +69,15 @@ internal interface IPptRunExtrasSource
                 GradientFill => PptRunExtras.GradientFill,
                 PictureFill => PptRunExtras.PictureFill,
                 PatternFill => PptRunExtras.PatternFill,
+                SolidFill solid when IsTransparent(solid.Color) => PptRunExtras.Transparency,
+                NoFill => PptRunExtras.NoFill,
                 _ => PptRunExtras.None,
             };
+            if (properties.UnderlineLine is UnderlineLine.Explicit || properties.UnderlineFill is UnderlineFill.Explicit)
+            {
+                extras |= PptRunExtras.UnderlineFormat;
+            }
+
             if (properties.Outline is { Fill: not null and not NoFill })
             {
                 extras |= PptRunExtras.Outline;
@@ -72,6 +89,28 @@ internal interface IPptRunExtrasSource
                 EffectList list when (list with { OuterShadow = null }).IsEmpty => extras,
                 _ => extras | PptRunExtras.Effects,
             };
+        }
+
+        // The transforms of the color decide alone: no color of a theme has a transparency of its own.
+        private static bool IsTransparent(ColorSpec color)
+        {
+            double alpha = 1;
+            foreach (ColorTransform transform in color.Transforms)
+            {
+                double value = transform.Value / 100_000d;
+                alpha = Math.Clamp(
+                    transform.Kind switch
+                    {
+                        ColorTransformKind.Alpha => value,
+                        ColorTransformKind.AlphaOffset => alpha + value,
+                        ColorTransformKind.AlphaModulation => alpha * value,
+                        _ => alpha,
+                    },
+                    0,
+                    1);
+            }
+
+            return alpha < 1;
         }
     }
 }
@@ -90,7 +129,7 @@ internal interface IPptRunExtrasSource
 /// <para>
 /// The other run properties are <c>PS2250</c>: <c>text.highlight</c>, <c>text.outline</c>, <c>text.effect</c>, <c>text.spacing</c>,
 /// <c>text.kerning</c> and <c>text.caps</c> are dropped; <c>text.fill.gradient</c>, <c>text.fill.picture</c>, <c>text.fill.pattern</c>,
-/// <c>text.underline</c> and <c>text.baseline</c> are approximated or clamped (FR-PPT-353). [MS-PPT] has no strikethrough at all, so <c>text.strike</c> and
+/// <c>text.fill.none</c>, <c>text.fill.transparency</c>, <c>text.underline</c>, <c>text.underline.format</c> and <c>text.baseline</c> are approximated or clamped (FR-PPT-353). [MS-PPT] has no strikethrough at all, so <c>text.strike</c> and
 /// <c>text.strike.double</c> are dropped. The runs, fields and line
 /// breaks of the body and the default run properties of its list style are examined; inherited values are not, because the chain they come from
 /// is a page, and the writer reads them from there.
@@ -103,6 +142,7 @@ internal interface IPptRunExtrasSource
 /// <para>
 /// The margins, the indent and the tab stops are in the ruler of a text, one margin and indent for each level and one set of tab stops for all. Paragraphs with other values than the first
 /// one of their level are <c>PS2250</c> with <c>text.margin</c>, and those with other tab stops than the first one with <c>text.tabs</c>.
+/// The format has no right margin (<c>text.margin.right</c>).
 /// </para>
 /// <para>
 /// WordArt keeps the fill, the outline and the effects of its letters, because they are those of the shape in the file, and the shape also has properties for the spacing, kerning, small
@@ -153,6 +193,10 @@ internal sealed class TextLossRules : IPptLossRule
         Baseline,
         Margin,
         Tabs,
+        FillNone,
+        FillTransparency,
+        UnderlineFormat,
+        MarginRight,
     }
 
     /// <inheritdoc/>
@@ -185,6 +229,7 @@ internal sealed class TextLossRules : IPptLossRule
                 counts[(int)Id.Level]++;
             }
 
+            CountMarginRight(paragraph.Properties, counts);
             foreach (InlineItem item in paragraph.Items)
             {
                 switch (item)
@@ -219,8 +264,17 @@ internal sealed class TextLossRules : IPptLossRule
         }
     }
 
+    private static void CountMarginRight(ParagraphProperties? properties, Span<int> counts)
+    {
+        if (properties?.MarginRight is { } margin && margin != Length.Zero)
+        {
+            counts[(int)Id.MarginRight]++;
+        }
+    }
+
     private void CountLevel(ParagraphProperties? level, bool isWordArt, Span<int> counts)
     {
+        CountMarginRight(level, counts);
         if (level?.DefaultRunPropertiesOrNull is { } run)
         {
             Count(run, isWordArt, counts);
@@ -282,6 +336,12 @@ internal sealed class TextLossRules : IPptLossRule
         CountIf(extras, PptRunExtras.PatternFill, Id.FillPattern, counts);
         CountIf(extras, PptRunExtras.Outline, Id.Outline, counts);
         CountIf(extras, PptRunExtras.Effects, Id.Effects, counts);
+        CountIf(extras, PptRunExtras.NoFill, Id.FillNone, counts);
+        CountIf(extras, PptRunExtras.Transparency, Id.FillTransparency, counts);
+        if (properties.Underline is { } drawn && drawn != TextUnderline.None)
+        {
+            CountIf(extras, PptRunExtras.UnderlineFormat, Id.UnderlineFormat, counts);
+        }
 
         if (!isWordArt && properties.Spacing is { } spacing && spacing.Emu != 0)
         {
@@ -350,6 +410,10 @@ internal sealed class TextLossRules : IPptLossRule
         features[(int)Id.Baseline] = new(Text, ConversionLossKind.Clamped, LossSeverity.Minor, "text.baseline", "limited to 100 % of the font size");
         features[(int)Id.Margin] = new(Text, ConversionLossKind.Approximated, LossSeverity.Minor, "text.margin", "written with the margin and indent of the first paragraph of the level");
         features[(int)Id.Tabs] = new(Text, ConversionLossKind.Approximated, LossSeverity.Minor, "text.tabs", "written with the tab stops of the first paragraph that has some");
+        features[(int)Id.FillNone] = new(Text, ConversionLossKind.Approximated, LossSeverity.Major, "text.fill.none", "written in the text color of the theme, so that the text can be seen");
+        features[(int)Id.FillTransparency] = new(Text, ConversionLossKind.Approximated, LossSeverity.Minor, "text.fill.transparency", "written as the opaque color");
+        features[(int)Id.UnderlineFormat] = new(Text, ConversionLossKind.Dropped, LossSeverity.Minor, "text.underline.format", "omitted: the underline has the color of the text");
+        features[(int)Id.MarginRight] = new(Text, ConversionLossKind.Dropped, LossSeverity.Minor, "text.margin.right", Omitted);
         return features;
     }
 

@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Persist;
@@ -18,7 +20,8 @@ namespace PowerSharp.Formats.Ppt;
 /// Inspects PPT, PPS and POT files (FR-DOM-305, FR-DOM-306, NFR-PPT-004): the slide list, the slide size and the macros come from the document container and no slide, picture or object is read;
 /// the document properties come from the property-set streams alone.
 /// </summary>
-/// <remarks>Of an encrypted file only the properties can be read, without a password when the file keeps them in the open (FR-SEC-007) and with the password when it does not (FR-SEC-076).</remarks>
+/// <remarks>Of a file that a password opens only the properties can be read, without a password when the file keeps them in the open (FR-SEC-007) and with the password when it does not (FR-SEC-076).
+/// A file with nothing but a password to modify is encrypted too, but with the password of the standard, and is read like a plain one (FR-SEC-095).</remarks>
 internal sealed class PptInspector : IPresentationInspector
 {
     private static readonly DocumentFormat[] s_formats = [DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot];
@@ -39,8 +42,8 @@ internal sealed class PptInspector : IPresentationInspector
         }
 
         OperationScope scope = context.Scope;
+        using PptPersistDecryptor? decryptor = context.Encryption.IsEncrypted ? new PptPersistDecryptor(new LoadOptions(), scope) : null;
         context.Source.Position = 0;
-        using var decryptor = new PptPersistDecryptor(new LoadOptions(), scope);
         var reader = PptReader.Open(context.Source, context.FileName, new PptLoadOptions(), scope, decryptor);
         if (reader.Store.IsEncrypted)
         {
@@ -81,6 +84,27 @@ internal sealed class PptInspector : IPresentationInspector
         using var file = CompoundFile.Open(context.Source, scope);
         _ = EncryptedSummaryStream.ReadPlaintextProperties(file, properties, scope.Diagnostics, PptLimits.From(scope.Limits));
         return properties;
+    }
+
+    /// <summary>Checks a password to modify against the one that the file holds (FR-DOM-306, FR-SEC-095).</summary>
+    /// <param name="context">The document and the operation; the password of its options opens a file that has one to open.</param>
+    /// <param name="password">The password; it is not kept.</param>
+    /// <returns><see langword="true"/> when it is the password to modify of the file.</returns>
+    internal static bool VerifyModifyPassword(InspectionContext context, SecretValue password)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(password);
+        OperationScope scope = context.Scope;
+        using PptPersistDecryptor? decryptor = context.Encryption.IsEncrypted ? new PptPersistDecryptor(context.Options.ToPasswordOptions(), scope) : null;
+        context.Source.Position = 0;
+        var reader = PptReader.Open(context.Source, context.FileName, new PptLoadOptions(), scope, decryptor);
+        if (reader.Store.TryGet(reader.Directory.DocumentPersistId, PersistObjectRecordKind.Document, out PersistObject document) != PersistLookupStatus.Found)
+        {
+            return false;
+        }
+
+        using SecretValue? modify = PptWriteProtection.Find(document.Reader, DocumentContainerReader.Read(document, scope.Diagnostics).DocInfo);
+        return modify is not null && CryptographicOperations.FixedTimeEquals(MemoryMarshal.AsBytes(modify.AsSpan()), MemoryMarshal.AsBytes(password.AsSpan()));
     }
 
     // The keys of the stream come from the encryption session of the document, which the user edits name.

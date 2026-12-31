@@ -243,7 +243,7 @@ public sealed class PresentationFileInfo
     /// known to have no write protection (<see cref="IsWriteProtected"/> is <see langword="false"/>), which is not read at all then.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="password"/> is <see langword="null"/>.</exception>
-    /// <exception cref="FeatureNotSupportedException">The check is not implemented yet for the format.</exception>
+    /// <exception cref="EncryptedDocumentException">The verifier is inside the encryption, and the password of the options is missing or wrong.</exception>
     /// <exception cref="CorruptDocumentException">The document is damaged, or changed since it was inspected (PS0553).</exception>
     /// <exception cref="IOException">The file cannot be opened or read.</exception>
     public bool VerifyModifyPassword(SecretValue password)

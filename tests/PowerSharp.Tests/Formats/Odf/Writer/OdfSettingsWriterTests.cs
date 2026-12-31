@@ -9,6 +9,7 @@ using System.Xml.Linq;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -361,6 +362,20 @@ public sealed class OdfSettingsWriterTests
         Assert.AreEqual("enabled", (string?)settings.Attribute(s_presentation + "animations"));
         Assert.IsNull(settings.Attribute(s_presentation + "pause"));
         Assert.IsNull(settings.Attribute(s_presentation + "start-page"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-400")]
+    public void WritePresentationSettings_TheColorOfThePenIsAnOmission()
+    {
+        using var run = new Run();
+        ShowSettings show = run.Presentation.SlideShow;
+        show.Loop = true;
+        show.PenColor = ColorSpec.FromSrgb(0, 255, 0);
+
+        _ = run.PresentationSettings(show, ["A"], []);
+
+        Assert.AreEqual("show.penColor", run.Profile.GetOmissions().Single().Feature);
     }
 
     [TestMethod]

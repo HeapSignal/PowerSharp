@@ -20,6 +20,7 @@ using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Irm;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Security;
 
@@ -420,7 +421,7 @@ internal static class SecurityInspector
         if (package.Relationships.GetByType(OfficeDocumentRelationshipType).FirstOrDefault()?.ResolvedTarget is { } mainName
             && package.GetPart(mainName) is { } main)
         {
-            writeProtected = HasModifyVerifier(main, scope);
+            writeProtected = ReadModifyVerifier(main, scope, static (_, _) => true);
         }
 
         return new SecurityInspection(
@@ -441,9 +442,26 @@ internal static class SecurityInspector
         return InspectPackage(package, scope);
     }
 
+    /// <summary>Checks a password to modify against the <c>p:modifyVerifier</c> of a plain OOXML package (FR-DOM-306, FR-SEC-091).</summary>
+    /// <param name="source">The package, readable and seekable.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="password">The password; it is not kept.</param>
+    /// <returns><see langword="true"/> when the package has a verifier that accepts the password.</returns>
+    internal static bool VerifyModifyPassword(Stream source, OperationScope scope, SecretValue password)
+    {
+        RequireSeekable(source);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(password);
+        source.Position = 0;
+        using var package = OpcPackage.Open(source, new PackageReadOptions { NormalizeStrictRelationshipTypes = true }, scope);
+        return package.Relationships.GetByType(OfficeDocumentRelationshipType).FirstOrDefault()?.ResolvedTarget is { } mainName
+            && package.GetPart(mainName) is { } main
+            && ReadModifyVerifier(main, scope, (reader, name) => ModifyVerifier.Read(reader, scope, name).Verify(password, scope) == WriteProtectionCheck.Accepted);
+    }
+
     // A presentation is write protected when p:presentation has a modifyVerifier child (FR-SEC-090). Only the children of the root are looked at; their
     // content is skipped, so the scan reads the part once and builds nothing.
-    private static bool HasModifyVerifier(OpcPart main, OperationScope scope)
+    private static bool ReadModifyVerifier(OpcPart main, OperationScope scope, Func<XmlReader, string, bool> read)
     {
         using Stream stream = main.OpenRead();
         using XmlReader reader = SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, main.Name.ToString());
@@ -460,7 +478,7 @@ internal static class SecurityInspector
             {
                 if (reader.LocalName == ModifyVerifierName)
                 {
-                    return true;
+                    return read(reader, main.Name.ToString());
                 }
 
                 reader.Skip();

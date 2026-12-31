@@ -9,7 +9,8 @@ using PowerSharp.Formats.Odf.Charts;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>The data styles of the date and time formats (<c>datetime1</c> to <c>datetime13</c>) that the fields of one part use (FR-ODP-206, spec 23 section 4.4).</summary>
-internal sealed class OdfDateStyleTable
+/// <param name="prefix">What the names begin with: the automatic styles of the two parts share one element in a flat document, so their names must differ.</param>
+internal sealed class OdfDateStyleTable(string prefix = "")
 {
     // Each code has the components by which OdfFieldMapper finds the number of the format again.
     private static readonly string[] s_codes =
@@ -56,8 +57,8 @@ internal sealed class OdfDateStyleTable
         }
     }
 
-    private static string NameOf(int format)
+    private string NameOf(int format)
     {
-        return "datetime" + format.ToString(CultureInfo.InvariantCulture);
+        return prefix + "datetime" + format.ToString(CultureInfo.InvariantCulture);
     }
 }

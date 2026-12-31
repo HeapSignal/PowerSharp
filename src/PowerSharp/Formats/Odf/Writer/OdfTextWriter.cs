@@ -920,6 +920,7 @@ internal sealed class OdfTextWriter
                 {
                     // The number of the current page is what the field shows by itself.
                     HasNoSelection = context.Kept is not null && !StyleNameMemory.TryGet(field, OdfNamespace.Text, "select-page", out _),
+                    Marked = context.FieldText,
                 });
                 break;
             case FieldKind.Header:
@@ -933,7 +934,11 @@ internal sealed class OdfTextWriter
                 {
                     atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.PageDateTime, styleName, link)
                     {
-                        DateFormat = context is { MarksDateFormat: true, Kept: null } && field.Type.DateTimeFormatNumber is > 0 and var marked ? marked : null,
+
+                        // A text that is kept has the marker only when the file had it.
+                        DateFormat = context.MarksDateFormat && (context.Kept is null || StyleNameMemory.TryGet(field, OdfNamespace.PowerSharp, "format", out _))
+                            && field.Type.DateTimeFormatNumber is > 0 and var marked ? marked : null,
+                        Marked = context.FieldText,
                     });
                     break;
                 }

@@ -143,7 +143,7 @@ internal static class MeasureConverter
             rotation == Angle.Zero ? null : rotation,
             null,
             null);
-        TextBody body = page.Part.BeginText(attributes.Styles, null, null).Complete();
+        TextBody body = page.Part.BeginText(attributes.Styles, null, null, null).Complete();
         _ = body.Paragraphs[0].AppendRun(text);
         body.Paragraphs[0].Properties.Alignment = alignment;
         body.Properties.Anchor = TextAnchor.Center;

@@ -62,6 +62,18 @@ internal static class PptWriteProtection
     internal static void Read(RecordReader reader, DocInfoList info, Presentation presentation)
     {
         ArgumentNullException.ThrowIfNull(presentation);
+        if (Find(reader, info) is { } password)
+        {
+            presentation.RecordedSecurity.LoadWritePassword(password);
+        }
+    }
+
+    /// <summary>Finds the password to modify.</summary>
+    /// <param name="reader">The reader of the document container.</param>
+    /// <param name="info">The tags of the presentation.</param>
+    /// <returns>The password, which the caller owns, or <see langword="null"/> when the file has none.</returns>
+    internal static SecretValue? Find(RecordReader reader, DocInfoList info)
+    {
         foreach (RecordEntry record in ProgTagMapper.ReadExtension(reader, info, ProgTagMapper.Tag10))
         {
             if (record.Header.Type != (ushort)RecordType.CString || record.Header.Instance != Instance)
@@ -82,16 +94,16 @@ internal static class PptWriteProtection
             {
                 body.Slice(0, bytes.Length).CopyTo(bytes);
                 _ = Encoding.Unicode.GetChars(bytes, text);
-                presentation.RecordedSecurity.LoadWritePassword(SecretValue.FromChars(text));
+                return SecretValue.FromChars(text);
             }
             finally
             {
                 CryptographicOperations.ZeroMemory(bytes);
                 CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(text.AsSpan()));
             }
-
-            return;
         }
+
+        return null;
     }
 
     /// <summary>Writes the password to modify; nothing when the presentation has none or knows only its hash.</summary>

@@ -128,6 +128,11 @@ public sealed class FormatConversionTests
         AssertReports(DocumentFormat.Ppt, "text.overflow", static shape => shape.TextBody!.Properties.VerticalOverflow = TextVerticalOverflow.Ellipsis);
         AssertReports(DocumentFormat.Ppt, "fill.picture.crop", static shape => shape.Format.Fill = Picture(shape));
         AssertReports(DocumentFormat.Ppt, "fill.picture.crop", static shape => shape.Presentation!.Slides[0].Background.SetFill(Picture(shape)));
+        AssertReports(DocumentFormat.Ppt, "fill.picture.tile", static shape => shape.Format.Fill = Picture(shape) with
+        {
+            SourceRect = null,
+            Mode = TileMode.Default with { ScaleX = Ratio.FromPercent(50) },
+        });
 
         static PictureFill Picture(Shape shape)
         {

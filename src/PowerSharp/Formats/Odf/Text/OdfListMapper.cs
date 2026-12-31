@@ -280,6 +280,12 @@ internal sealed class OdfListMapper : IOdfTextExtension
     public Func<int, ParagraphProperties?>? InheritedLevel { get; set; }
 
     /// <summary>
+    /// Gets or sets where the model takes the bullet of a level (0 to 8) from when a paragraph says nothing, or <see langword="null"/> when it has none. This is known also for
+    /// placeholders whose other formatting is declared as a whole (<see cref="InheritedLevel"/>).
+    /// </summary>
+    public Func<int, ParagraphProperties?>? InheritedBullet { get; set; }
+
+    /// <summary>
     /// Gets or sets the mapper of paragraph properties that runs on the same paragraphs, or <see langword="null"/>: when the margin of a list paragraph
     /// differs from the one the tab stops were converted with, the mapper moves them by the difference.
     /// </summary>
@@ -311,6 +317,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
                 ClearFrom(level);
             }
 
+            RemoveInheritedBullet(paragraph.Properties, level);
             return;
         }
 
@@ -528,6 +535,31 @@ internal sealed class OdfListMapper : IOdfTextExtension
         }
 
         return count;
+    }
+
+    // In ODF only a list gives a paragraph a bullet and its indent, also in a placeholder whose outline style has a list style, while the model inherits both from the master.
+    private void RemoveInheritedBullet(ParagraphProperties properties, int level)
+    {
+        if (InheritedBullet?.Invoke(level) is not { Bullet: not (null or Bullet.None) } given)
+        {
+            return;
+        }
+
+        properties.Bullet ??= s_noBullet;
+        if (InheritedLevel?.Invoke(level) is null)
+        {
+            return;
+        }
+
+        if ((given.MarginLeft ?? Length.Zero) != Length.Zero)
+        {
+            properties.MarginLeft ??= Length.Zero;
+        }
+
+        if ((given.Indent ?? Length.Zero) != Length.Zero)
+        {
+            properties.Indent ??= Length.Zero;
+        }
     }
 
     private void DeclareLevel(ParagraphProperties properties, ParagraphProperties? baseline, OdfMappedListLevel mapped, Bullet bullet, bool labelled, Length indent, in OdfParagraphStyleRefs refs)

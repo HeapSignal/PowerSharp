@@ -35,7 +35,8 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
     /// <param name="styles">The style names of the shape.</param>
     /// <param name="inherited">The style names whose formatting the model inherits, or <see langword="null"/> for the default text style.</param>
     /// <param name="inheritedLevels">The list style whose levels the text inherits, or <see langword="null"/>.</param>
-    public void Begin(OdfShapeStyleRefs styles, OdfShapeStyleRefs? inherited, ListStyle? inheritedLevels)
+    /// <param name="inheritedBullets">The list style whose bullets the text inherits, or <see langword="null"/>.</param>
+    public void Begin(OdfShapeStyleRefs styles, OdfShapeStyleRefs? inherited, ListStyle? inheritedLevels, ListStyle? inheritedBullets)
     {
         OdfStyleLayers container = _document.ShapeStyles.ResolveTextLayers(styles);
 
@@ -43,14 +44,14 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
         OdfStyleLayers baseline = inherited is { PresentationStyleName: { } name } refs && _document.Index.TryFindCommon(OdfStyleFamily.Presentation, name, out _)
             ? _document.TextStyles.ResolveParagraphLayers(new OdfParagraphStyleRefs(null, null, null, refs.Source), _document.ShapeStyles.ResolveTextLayers(refs))
             : _document.TextStyles.ModelDefaultLayers();
-        SetLayers(container, baseline, inheritedLevels);
+        SetLayers(container, baseline, inheritedLevels, inheritedBullets);
     }
 
     /// <summary>Sets the table cell whose text comes next. The model gives it the default text style.</summary>
     /// <param name="container">The formatting that the style of the cell gives its text, or <see langword="null"/>.</param>
     public void BeginCell(OdfStyleLayers? container)
     {
-        SetLayers(container, _document.TextStyles.ModelDefaultLayers(), null);
+        SetLayers(container, _document.TextStyles.ModelDefaultLayers(), null, null);
     }
 
     /// <inheritdoc/>
@@ -77,12 +78,13 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
         _lists.FormatParagraphList(paragraph, in refs, list);
     }
 
-    private void SetLayers(OdfStyleLayers? container, OdfStyleLayers baseline, ListStyle? inheritedLevels)
+    private void SetLayers(OdfStyleLayers? container, OdfStyleLayers baseline, ListStyle? inheritedLevels, ListStyle? inheritedBullets)
     {
         _paragraphs.Container = container;
         _paragraphs.Inherited = baseline;
         _runs = CreateRuns(container, baseline);
         _lists.InheritedLevel = inheritedLevels is null ? null : inheritedLevels.GetLevel;
+        _lists.InheritedBullet = inheritedBullets is null ? null : inheritedBullets.GetLevel;
     }
 
     private OdfTextPropertiesMapper CreateRuns(OdfStyleLayers? container, OdfStyleLayers? inherited)

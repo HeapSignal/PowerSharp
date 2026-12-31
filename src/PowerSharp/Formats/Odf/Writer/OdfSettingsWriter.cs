@@ -366,6 +366,12 @@ internal sealed class OdfSettingsWriter
         {
             Attribute(xml, written, "animations", animations ? "enabled" : "disabled");
         }
+
+        // ODF says whether the pointer is a pen, but not which color it has.
+        if (show.PenColor is not null)
+        {
+            _profile.Omit(OdfTargetProfile.OmissionCode, "show.penColor");
+        }
     }
 
     private static void Attribute(XmlWriter xml, HashSet<string> written, string localName, string value)

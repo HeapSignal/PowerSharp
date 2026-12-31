@@ -287,10 +287,11 @@ internal sealed class OdfDrawingReader
             return page.Part.BeginText(
                 attributes.Styles,
                 OutlineStyleMapper.StylesOf(page.MasterPage.Name, placeholder.Class),
-                PlaceholderReader.InheritedLevels(placeholder.Class, page.MasterPage));
+                PlaceholderReader.InheritedLevels(placeholder.Class, page.MasterPage),
+                PlaceholderReader.InheritedBullets(placeholder.Class, page.MasterPage));
         }
 
-        return page.Part.BeginText(attributes.Styles, null, null);
+        return page.Part.BeginText(attributes.Styles, null, null, null);
     }
 
     /// <summary>Makes the item of a shape.</summary>

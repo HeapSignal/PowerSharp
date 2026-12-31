@@ -12,6 +12,7 @@ using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp;
 
@@ -243,6 +244,13 @@ internal static class PresentationInspection
         if (info.IsIrmProtected)
         {
             ThrowIrmProtected(context.Scope.Diagnostics);
+        }
+
+        if (context.Encryption.OpensWithoutPassword)
+        {
+            // Only a password to modify, which restricts no one here (FR-SEC-094): the fixed password of the standard opens the file, and a copy keeps it.
+            using var known = SecretValue.FromChars(PptWriteProtection.OpenPassword);
+            return use(ReadUnlockedProperties(info, context, known), known);
         }
 
         if (info.Security.PropertiesReadable && !(requirePassword && info.IsEncrypted))

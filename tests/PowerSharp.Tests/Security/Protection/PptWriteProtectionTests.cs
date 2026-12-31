@@ -39,6 +39,65 @@ public sealed class PptWriteProtectionTests
     }
 
     [TestMethod]
+    [Requirement("FR-DOM-305")]
+    [Requirement("FR-DOM-306")]
+    public void Inspect_OfAFileWithOnlyAPasswordToModify_SaysThatItNeedsNoneToOpen()
+    {
+        using Presentation source = Protected();
+        source.Properties.Core.Title = "Plan";
+        using var stream = new MemoryStream(Save(source, DocumentFormat.Ppt));
+
+        PresentationFileInfo info = Presentation.Inspect(stream);
+
+        Assert.IsTrue(info.IsEncrypted);
+        Assert.IsFalse(info.IsPasswordProtected);
+        Assert.AreEqual(true, info.IsWriteProtected);
+        Assert.AreEqual(source.Slides.Count, info.SlideCount);
+        Assert.AreEqual((source.DeckSize.Width, source.DeckSize.Height), (info.DeckSize!.Value.Width, info.DeckSize.Value.Height));
+        Assert.AreEqual("Plan", info.ReadProperties().Core.Title);
+        Assert.IsTrue(info.VerifyModifyPassword(WritePassword));
+        Assert.IsFalse(info.VerifyModifyPassword("änderung-1"));
+
+        using var copy = new MemoryStream();
+        stream.Position = 0;
+        Presentation.UpdateProperties(stream, copy, static properties => properties.Core.Title = "New plan");
+        using Presentation updated = Load(copy.ToArray());
+        Assert.AreEqual("New plan", updated.Properties.Core.Title);
+        AssertAccepts(updated);
+    }
+
+    [TestMethod]
+    [Requirement("FR-DOM-306")]
+    [DataRow(DocumentFormat.Ppt, null)]
+    [DataRow(DocumentFormat.Pptx, null)]
+    [DataRow(DocumentFormat.Ppt, "open")]
+    [DataRow(DocumentFormat.Pptx, "open")]
+    public void VerifyModifyPassword_ReadsTheVerifierOfTheFile(DocumentFormat format, string? open)
+    {
+        using Presentation source = Protected();
+        if (open is not null)
+        {
+            source.Security.SetPassword(SecretValue.FromChars(open));
+        }
+
+        byte[] file = Save(source, format);
+        PresentationFileInfo info = Presentation.Inspect(new MemoryStream(file), new InspectOptions { Password = open is null ? null : SecretValue.FromChars(open) });
+
+        Assert.AreEqual(open is not null, info.IsPasswordProtected);
+        Assert.IsTrue(info.VerifyModifyPassword(WritePassword));
+        Assert.IsFalse(info.VerifyModifyPassword("other"));
+        if (open is not null)
+        {
+            Assert.ThrowsExactly<EncryptedDocumentException>(() => Presentation.Inspect(new MemoryStream(file)).VerifyModifyPassword(WritePassword));
+        }
+
+        source.Security.RemoveWriteProtection();
+        info = Presentation.Inspect(new MemoryStream(Save(source, format)), new InspectOptions { Password = open is null ? null : SecretValue.FromChars(open) });
+        Assert.AreEqual(open is null ? false : null, info.IsWriteProtected);
+        Assert.IsFalse(info.VerifyModifyPassword(WritePassword));
+    }
+
+    [TestMethod]
     public void LoadedPpt_KeepsThePasswordInEverySave()
     {
         using Presentation loaded = Load(Save(Protected(), DocumentFormat.Ppt));

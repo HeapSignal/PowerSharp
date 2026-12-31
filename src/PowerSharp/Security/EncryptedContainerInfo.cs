@@ -108,8 +108,8 @@ internal sealed record EncryptedContainerInfo(
     internal bool NeedsOpenPgpKey { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether the file needs no password although it is encrypted: a binary file that is only protected against changes, which PowerPoint encrypts with a
-    /// password that everybody knows (FR-SEC-095).
+    /// Gets a value indicating whether the container opens without a password: it is a PPT that has only a password to modify, which is encrypted with the fixed password of
+    /// [MS-OFFCRYPTO] 2.4.2.3 (FR-SEC-095). It is known after <see cref="SecurityInspector.Inspect"/>, and not after the detector alone.
     /// </summary>
     internal bool OpensWithoutPassword { get; init; }
 

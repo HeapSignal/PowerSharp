@@ -83,6 +83,18 @@ internal static class PlaceholderReader
         };
     }
 
+    /// <summary>Gets the list style whose bullets the text of a placeholder has in the model when a paragraph says nothing.</summary>
+    /// <param name="presentationClass">The class.</param>
+    /// <param name="masterPage">The master page.</param>
+    /// <returns>The list style, or <see langword="null"/> when the text has no bullets then.</returns>
+    public static ListStyle? InheritedBullets(string presentationClass, OdfMasterPage masterPage)
+    {
+        ArgumentNullException.ThrowIfNull(masterPage);
+        return presentationClass is "object" or "chart" or "table" or "orgchart" or "graphic"
+            ? masterPage.TextStyles?.Body
+            : InheritedLevels(presentationClass, masterPage);
+    }
+
     /// <summary>Makes a shape a placeholder of a master or a layout.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="type">The placeholder type.</param>

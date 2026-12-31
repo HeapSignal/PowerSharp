@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
@@ -76,19 +77,36 @@ internal sealed class OdfShapeTarget
 internal sealed class OdfShapeIds(Func<ModelNode, string?>? find = null)
 {
     private readonly Dictionary<Shape, string> _ids = new(ReferenceEqualityComparer.Instance);
-    private int _count;
+    private readonly StrongBox<int> _count = new();
+
+    private OdfShapeIds(Func<ModelNode, string?>? find, StrongBox<int> count)
+        : this(find)
+    {
+        _count = count;
+    }
+
+    /// <summary>
+    /// Makes the identifiers of a page that repeats shapes of another page, as each master page repeats the shapes of its master: the same shape gets another identifier there,
+    /// because an identifier must be unique in its file.
+    /// </summary>
+    /// <returns>Identifiers that differ from those of this object.</returns>
+    public OdfShapeIds ForPage()
+    {
+        return new OdfShapeIds(find, _count);
+    }
 
     /// <summary>Gives the targets of the connectors of a page identifiers. This must be done before the first shape of the page is written.</summary>
     /// <param name="shapes">The shapes of the page.</param>
-    public void AddTargets(IEnumerable<Shape> shapes)
+    /// <param name="isWritten">Whether the page has a shape, or <see langword="null"/> when it has all of them.</param>
+    public void AddTargets(IEnumerable<Shape> shapes, Func<Shape, bool>? isWritten = null)
     {
         ArgumentNullException.ThrowIfNull(shapes);
         foreach (Shape shape in shapes)
         {
             if (shape is Connector connector)
             {
-                Add(connector, connector.Start);
-                Add(connector, connector.End);
+                Add(connector, connector.Start, isWritten);
+                Add(connector, connector.End, isWritten);
             }
         }
     }
@@ -102,12 +120,12 @@ internal sealed class OdfShapeIds(Func<ModelNode, string?>? find = null)
         return find?.Invoke(shape) ?? _ids.GetValueOrDefault(shape);
     }
 
-    private void Add(Connector connector, ConnectionEnd? end)
+    private void Add(Connector connector, ConnectionEnd? end, Func<Shape, bool>? isWritten)
     {
-        if (end is { } glue && ConnectionResolver.FindTarget(connector, glue) is { } target && Find(target) is null)
+        if (end is { } glue && ConnectionResolver.FindTarget(connector, glue) is { } target && Find(target) is null && isWritten?.Invoke(target) != false)
         {
-            _count++;
-            _ids.Add(target, "shape" + _count.ToString(CultureInfo.InvariantCulture));
+            _count.Value++;
+            _ids.Add(target, "shape" + _count.Value.ToString(CultureInfo.InvariantCulture));
         }
     }
 }
@@ -796,7 +814,7 @@ internal sealed class OdfShapeWriter
 
     private static string? PlainTextOf(Paragraph paragraph)
     {
-        return paragraph.Items.Count > 0 && paragraph.Items.All(static item => item is Run) ? XmlSafe(string.Concat(paragraph.Items.Cast<Run>().Select(static run => run.Text))) : null;
+        return paragraph.Items.All(static item => item is Run) ? XmlSafe(string.Concat(paragraph.Items.Cast<Run>().Select(static run => run.Text))) : null;
     }
 
     private static bool IsField(TextBody body)
@@ -804,18 +822,27 @@ internal sealed class OdfShapeWriter
         return body is { Paragraphs: [{ Items: [TextField { Type.Kind: FieldKind.Footer or FieldKind.Header }] }] };
     }
 
-    // The footer and the header of a master page stand for the text that a slide declares.
+    // The footer and the header of a master page stand for the text that a slide declares. Without a field in it, the place shows nothing on any slide,
+    // so that an empty place, which most templates have for their footer, gets one too, as do the empty places of the date and of the number.
     private static TextBody AsField(TextBody body, PlaceholderRole type)
     {
-        if (type is not (PlaceholderRole.Footer or PlaceholderRole.Header) || IsField(body))
+        TextFieldKind? kind = type switch
+        {
+            PlaceholderRole.Footer => TextFieldKind.Footer,
+            PlaceholderRole.Header => TextFieldKind.Header,
+            PlaceholderRole.DateTime when !HasText(body) => TextFieldKind.DateTime,
+            PlaceholderRole.SlideNumber when !HasText(body) => TextFieldKind.SlideNumber,
+            _ => null,
+        };
+        if (kind is not { } shown || IsField(body))
         {
             return body;
         }
 
         TextBody made = body.Clone();
         Paragraph paragraph = made.Paragraphs[0];
-        RunProperties? look = paragraph.Items is [Run run, ..] ? run.Properties : null;
-        TextField field = paragraph.AppendField(type == PlaceholderRole.Footer ? TextFieldKind.Footer : TextFieldKind.Header, look);
+        RunProperties? look = paragraph.Items is [Run run, ..] ? run.Properties : paragraph.Items.Count == 0 ? paragraph.EndProperties : null;
+        TextField field = paragraph.AppendField(shown, look);
         while (!ReferenceEquals(paragraph.Items[0], field))
         {
             paragraph.RemoveItemAt(0);
@@ -914,7 +941,9 @@ internal sealed class OdfShapeWriter
                 return;
             }
 
-            bool isEmpty = !HasText(shape.TextBody);
+            OdfKeptNames? names = KeptOf(shape, target)?.Names;
+            bool isFurniture = target.IsTemplate && names is null && shape is { TextBody.Paragraphs.Count: > 0, Placeholder.Type: PlaceholderRole.DateTime or PlaceholderRole.Footer or PlaceholderRole.Header or PlaceholderRole.SlideNumber };
+            bool isEmpty = !isFurniture && !HasText(shape.TextBody);
             StartPlaceholder(xml, shape, frame, target, properties, presentationClass, isEmpty);
             if (shape.TextBody is null && KeptOf(shape, target) is not null)
             {
@@ -926,7 +955,7 @@ internal sealed class OdfShapeWriter
             Start(xml, "text-box");
             if (!isEmpty)
             {
-                WriteText(xml, target.IsTemplate && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, KeptOf(shape, target)?.Names);
+                WriteText(xml, target.IsTemplate && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, names);
             }
 
             xml.WriteEndElement();

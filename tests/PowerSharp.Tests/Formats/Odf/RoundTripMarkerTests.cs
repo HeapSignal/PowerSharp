@@ -55,6 +55,143 @@ public sealed class RoundTripMarkerTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-084")]
+    [Requirement("FR-ODP-201")]
+    public void EmptyFooterOfTheMaster_ShowsTheFooterOfTheSlides()
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        Slide slide = presentation.Slides.Count > 0 ? presentation.Slides[0] : presentation.Slides.Add(master.Layouts[0]);
+        TextBody place = FooterOf(master);
+        Assert.IsEmpty(place.Paragraphs[0].Items);
+        place.ListStyle.GetOrCreateLevel(0).Alignment = ParagraphAlignment.Right;
+        slide.HeaderFooter.FooterText = "Quarter";
+
+        // Without the field in the master page, no program shows the footer that the slides declare.
+        byte[] plain = Save(presentation, OdfExtensions.None);
+        string styles = Entry(plain, "styles.xml");
+        Assert.AreEqual(CountOf(styles, "presentation:class=\"footer\""), CountOf(styles, "<presentation:footer"));
+
+        using Presentation first = Load(Save(presentation));
+        using Presentation back = Load(Save(first));
+        foreach (Presentation read in (Presentation[])[first, back])
+        {
+            TextBody again = FooterOf(read.Masters[0]);
+            Assert.IsEmpty(again.Paragraphs[0].Items);
+            Assert.AreEqual(ParagraphAlignment.Right, again.ListStyle.GetLevel(0)!.Alignment);
+        }
+
+        Shape footer = back.Slides[0].Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Footer);
+        TextBody text = ((VectorShape)footer).TextBody!;
+        Assert.AreEqual("Quarter", ((Run)text.Paragraphs[0].Items[0]).Text);
+        Assert.AreEqual(ParagraphAlignment.Right, text.Paragraphs[0].GetEffective().Alignment);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-035")]
+    [Requirement("FR-ODP-113")]
+    public void ConnectorOfTheMaster_KeepsItsEndsInEveryMasterPage()
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        _ = presentation.Slides.Add(master.Layouts[0]);
+        _ = presentation.Slides.Add(master.Layouts[1]);
+        Shape from = master.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, new Rect2D(Length.FromCentimeters(1), Length.FromCentimeters(1), Length.FromCentimeters(2), Length.FromCentimeters(1)));
+        Shape to = master.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, new Rect2D(Length.FromCentimeters(6), Length.FromCentimeters(1), Length.FromCentimeters(2), Length.FromCentimeters(1)));
+        _ = master.Shapes.Shapes.AddConnector(ConnectorRouting.Straight, ConnectorEndpoint.To(from, 3), ConnectorEndpoint.To(to, 1));
+
+        byte[] file = Save(presentation);
+
+        // Each master page repeats the shapes of the master, and an identifier is unique in its file.
+        string styles = Entry(file, "styles.xml");
+        string[] ids = [.. styles.Split("xml:id=\"").Skip(1).Select(static rest => rest[..rest.IndexOf('"', StringComparison.Ordinal)])];
+        Assert.IsGreaterThanOrEqualTo(4, ids.Length);
+        CollectionAssert.AllItemsAreUnique(ids);
+        Assert.AreEqual(ids.Length, CountOf(styles, "draw:start-shape=") + CountOf(styles, "draw:end-shape="));
+        using Presentation back = Load(file);
+        Assert.IsFalse(back.LoadDiagnostics.Entries.Any(static entry => entry.Code.ToString() == "PS2306"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-206")]
+    [Requirement("FR-ODP-023")]
+    public void DatesOfAMasterAndASlide_HaveStylesOfTheirOwnInAFlatDocument()
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        Slide slide = presentation.Slides.Add(master.Layouts[0]);
+        foreach (SlideBase page in (SlideBase[])[master, slide])
+        {
+            VectorShape box = page.Shapes.Shapes.AddTextBox(new Rect2D(Length.Zero, Length.Zero, Length.FromCentimeters(5), Length.FromCentimeters(1)));
+            _ = box.TextBody!.Paragraphs[0].AppendField(TextFieldKind.DateTimeFormat(4));
+        }
+
+        using var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Fodp);
+
+        using Presentation back = Load(stream.ToArray());
+        foreach (SlideBase page in (SlideBase[])[back.Masters[0], back.Slides[0]])
+        {
+            Assert.IsTrue(page.Shapes.Shapes.OfType<VectorShape>().Any(static shape => shape.TextBody?.Paragraphs[0].Items.OfType<TextField>().Any(static field => field.Type.DateTimeFormatNumber == 4) == true));
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-206")]
+    public void DateFormatOfAPlaceholder_OutlivesASecondSave()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        slide.HeaderFooter.DateTime = DateTimeItem.Auto(TextFieldKind.DateTimeFormat(4));
+
+        using Presentation first = Load(Save(presentation));
+        using Presentation back = Load(Save(first));
+
+        foreach (Presentation read in (Presentation[])[first, back])
+        {
+            Shape date = read.Slides[0].Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.DateTime);
+            Assert.AreEqual(4, ((TextField)((VectorShape)date).TextBody!.Paragraphs[0].Items[0]).Type.DateTimeFormatNumber);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(OdfExtensions.PowerSharpRoundTrip)]
+    [DataRow(OdfExtensions.None)]
+    [Requirement("FR-ODP-192")]
+    public void ParagraphOutsideLists_HasNoBullet(OdfExtensions extensions)
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        SlideLayout layout = master.Layouts.First(static layout => layout.Shapes.Shapes.Any(static shape => shape.Placeholder?.Type == PlaceholderRole.Object));
+        TextBody body = BodyOf(presentation.Slides.Add(layout));
+        body.SetText("With\nWithout");
+        body.Paragraphs[1].Properties.Bullet = new Bullet.None();
+        Assert.AreEqual(BulletKind.Character, body.Paragraphs[0].GetEffective().Bullet.Kind);
+
+        // ODF gives a bullet to list items only; in the model the paragraph would inherit that of the master.
+        using Presentation back = Load(Save(presentation, extensions));
+
+        TextBody read = BodyOf(back.Slides[0]);
+        Assert.AreEqual(BulletKind.Character, read.Paragraphs[0].GetEffective().Bullet.Kind);
+        Assert.AreEqual(BulletKind.None, read.Paragraphs[1].GetEffective().Bullet.Kind);
+
+        static TextBody BodyOf(Slide slide)
+        {
+            return ((VectorShape)slide.Shapes.Shapes.First(static shape => shape.Placeholder?.Type is PlaceholderRole.Object or PlaceholderRole.Body)).TextBody!;
+        }
+    }
+
+    private static int CountOf(string text, string part)
+    {
+        return text.Split(part).Length - 1;
+    }
+
+    private static TextBody FooterOf(SlideBase page)
+    {
+        return ((VectorShape)page.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Footer)).TextBody!;
+    }
+
+    [TestMethod]
     [DataRow("ctrTitle", null)]
     [DataRow("obj", 13u)]
     [DataRow("sldNum", 4294967295u)]

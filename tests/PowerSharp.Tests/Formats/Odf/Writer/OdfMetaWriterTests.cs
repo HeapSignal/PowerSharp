@@ -264,6 +264,24 @@ public sealed class OdfMetaWriterTests
         Assert.AreEqual("odf.meta.revision", run.Profile.GetOmissions().Single().Feature);
     }
 
+    [TestMethod]
+    [Requirement("FR-ODP-400")]
+    public void Write_PropertiesWithoutAnElement_AreOmissions()
+    {
+        using var run = new Run();
+        var properties = new PresentationMetadata();
+        properties.Core.Category = "Plans";
+        properties.Core.ContentStatus = "Draft";
+        properties.Core.Version = string.Empty;
+        properties.Extended.Company = "Example";
+
+        _ = run.Meta(properties);
+
+        CollectionAssert.AreEquivalent(
+            new[] { "odf.meta.category", "odf.meta.contentStatus", "odf.meta.company" },
+            run.Profile.GetOmissions().Select(static omission => omission.Feature).ToArray());
+    }
+
     // ---- Generator ----
 
     [TestMethod]

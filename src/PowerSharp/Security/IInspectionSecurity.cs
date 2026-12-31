@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security.Encryption;
@@ -153,11 +154,39 @@ internal sealed class BuiltInInspectionSecurity : IInspectionSecurity
     public bool VerifyModifyPassword(InspectionContext context, SecretValue password)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(password);
+        if (context.Format is DocumentFormat.Ppt or DocumentFormat.Pps or DocumentFormat.Pot)
+        {
+            return PptInspector.VerifyModifyPassword(context, password);
+        }
 
-        // The hash or the password is in the main part or in the tags of the document, which every reader finds in its own way; the slides are not parsed for it.
+        if (context.Format is not (DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm))
+        {
+            // A flat XML document has the same hash in its one file; OpenDocument has none.
+            context.Source.Position = 0;
+            using var presentation = Presentation.Load(context.Source, context.Options.ToPasswordOptions() with { DeferSlideParsing = true });
+            return presentation.ExistingSecurity?.VerifyWriteProtectionPassword(password) ?? false;
+        }
+
+        if (!context.Encryption.IsEncrypted)
+        {
+            return SecurityInspector.VerifyModifyPassword(context.Source, context.Scope, password);
+        }
+
+        // The verifier is inside the encrypted package, which the password of the options opens (FR-DOM-308).
+        EncryptedContainerDetector.ThrowIfRejected(context.Encryption, context.Scope.Diagnostics);
+        using SecretValue open = PasswordResolution.Unlock(
+            context.Options.ToPasswordOptions(),
+            context.Format,
+            context.Scope,
+            candidate =>
+            {
+                context.Source.Position = 0;
+                return VerifyPassword(context, candidate);
+            });
         context.Source.Position = 0;
-        using var presentation = Presentation.Load(context.Source, context.Options.ToPasswordOptions() with { DeferSlideParsing = true });
-        return presentation.ExistingSecurity?.VerifyWriteProtectionPassword(password) ?? false;
+        using Stream package = OpenDecryptedPackage(context with { Password = open });
+        return SecurityInspector.VerifyModifyPassword(package, context.Scope, password);
     }
 
     /// <inheritdoc/>
