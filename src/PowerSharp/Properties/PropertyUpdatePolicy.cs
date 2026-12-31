@@ -113,7 +113,7 @@ internal static class PropertyUpdatePolicy
     private static bool KeepsSignatures(Presentation presentation, SecuritySettings security)
     {
         return presentation.IsContentAsLoaded
-            && security.Signatures.KeepsFileSignatures
+            && security.Signatures.LeavesFileSignatures
             && presentation.SourcePackage is { } source
             && SignatureSaveStage.IsSigned(source.Package);
     }
