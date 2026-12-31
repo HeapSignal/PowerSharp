@@ -5,7 +5,7 @@ The lint rules of text (spec 11 section 12.4, FR-TXT-450). The thresholds are co
 ## PSL1101
 
 - Name: `TextBodyHasMoreThanMaxWordsPerTextBody`
-- Meaning: A text body has more than MaxWordsPerTextBody words (default 60) or more than 8 level-0 paragraphs.
+- Meaning: A text body has more words than the threshold `maxWords` (default 60) or more level-0 paragraphs than `maxParagraphs` (default 8).
 - Severity: info
 - Raised by: `validate` and lint
 - Example: A text box with 85 words.
@@ -25,7 +25,7 @@ Remediation: splitParagraph and setParagraphFormat level + 1
 ## PSL1103
 
 - Name: `BulletNestingDeeperThanMaxBulletDepth`
-- Meaning: Bullet nesting deeper than MaxBulletDepth (default level 3).
+- Meaning: Bullet nesting deeper than the threshold `maxLevel` (default 3).
 - Severity: info
 - Raised by: `validate` and lint
 - Example: A bullet at level 4 (`lvl="4"`).
@@ -65,7 +65,7 @@ Remediation: setText with paragraphs
 ## PSL1107
 
 - Name: `DeclaredNormAutofitFontScaleBelowMinAutofitScale`
-- Meaning: Declared normAutofit@fontScale below MinAutofitScale (default 70 %): the text is too dense.
+- Meaning: Declared normAutofit@fontScale below the threshold `minScale` (default 70 %): the text is too dense.
 - Severity: info
 - Raised by: `validate` and lint
 - Example: `<a:normAutofit fontScale="55000"/>`.

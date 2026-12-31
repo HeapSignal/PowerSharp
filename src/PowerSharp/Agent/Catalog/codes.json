@@ -11697,7 +11697,7 @@
       "chapter": 8,
       "severity": "warning",
       "category": null,
-      "message": "Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3).",
+      "message": "Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold minRatio (default 4.5, WCAG 1.4.3).",
       "remediation": "setThemeColors with colors adjusted by chapter 04 AdjustForContrast",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0801"
@@ -11733,7 +11733,7 @@
       "chapter": 8,
       "severity": "info",
       "category": null,
-      "message": "Literal colors within CIEDE2000 2 of a theme color.",
+      "message": "Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color.",
       "remediation": "convertColorsToTheme",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0804"
@@ -12021,7 +12021,7 @@
       "chapter": 11,
       "severity": "info",
       "category": null,
-      "message": "A text body has more than MaxWordsPerTextBody words (default 60) or more than 8 level-0 paragraphs.",
+      "message": "A text body has more words than the threshold maxWords (default 60) or more level-0 paragraphs than maxParagraphs (default 8).",
       "remediation": "setAutofit normal; split with duplicateSlide and deleteParagraph",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1101"
@@ -12045,7 +12045,7 @@
       "chapter": 11,
       "severity": "info",
       "category": null,
-      "message": "Bullet nesting deeper than MaxBulletDepth (default level 3).",
+      "message": "Bullet nesting deeper than the threshold maxLevel (default 3).",
       "remediation": "setParagraphFormat with a smaller level",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1103"
@@ -12093,7 +12093,7 @@
       "chapter": 11,
       "severity": "info",
       "category": null,
-      "message": "Declared normAutofit@fontScale below MinAutofitScale (default 70 %): the text is too dense.",
+      "message": "Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense.",
       "remediation": "Split the slide; shorten the text",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1107"

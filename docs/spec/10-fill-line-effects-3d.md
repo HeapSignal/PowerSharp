@@ -867,9 +867,9 @@ Diagnostics:
 | PS1005 | Info | 3D formatting rendered approximately (once per document) |
 | PS1006 | Warning | Style reference index outside the theme's style lists |
 | PS1007 | Warning | Value out of range clamped |
-| PS1008 | Warning | Linked image not resolved |
+| PS1008 | Warning | Linked image not resolved. Kept for its number; PS1405 is what a load or an export reports (FR-FMT-058) |
 | PS1009 | Info | Office image layer present; baked image used |
-| PS1010 | Info | Sketched line rendered as a plain line |
+| PS1010 | Info | Sketched line rendered as a plain line. Kept for its number; sketched lines are drawn as such |
 | PS1011 | Warning | Image-effect combination approximated or skipped |
 
 | ID | Requirement | Pri | MS | Verify |
@@ -877,7 +877,7 @@ Diagnostics:
 | FR-FMT-300 | Readers and renderers MUST enforce the limits above with the stated outcomes. | P0 | M1 | U |
 | FR-FMT-301 | Every diagnostic code above MUST be registered (T05.01.01) with severity and remediation text. | P0 | M1 | C |
 | FR-FMT-302 | Linked images MUST NOT be fetched except through the caller's `IResourceResolver`; the default resolver performs no network I/O (constraint C3). | P0 | M1 | U |
-| FR-FMT-303 | Out-of-range effect and 3D parameters MUST be clamped for rendering with `PS1007` while the model keeps the declared values. | P0 | M2 | U |
+| FR-FMT-303 | Out-of-range effect and 3D parameters of a file MUST be clamped on read with `PS0411`, as every number is (chapter 04); the text of the file MUST be written back while the property is not edited. | P0 | M2 | U |
 | FR-FMT-304 | Image effects and 3D rendering MUST honour cancellation and the pixel budget. | P0 | M2 | U |
 | FR-FMT-305 | Color values in formatting MUST be finite and in range; NaN or infinite scRGB components read from files MUST be clamped to 0 with `PS1007`. | P0 | M1 | U |
 

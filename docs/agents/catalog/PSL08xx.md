@@ -5,7 +5,7 @@ The theme lint rules of spec 08 section 12.3, in `src/PowerSharp/Agent/Lint/Rule
 ## PSL0801
 
 - Name: `EffectiveThemePairsTx1Bg1`
-- Meaning: Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3).
+- Meaning: Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold `minRatio` (default 4.5, WCAG 1.4.3).
 - Severity: warning
 
 Remediation: setThemeColors with colors adjusted by chapter 04 AdjustForContrast
@@ -29,7 +29,7 @@ Remediation: setThemeFonts adding a script font from FontOptions defaults
 ## PSL0804
 
 - Name: `LiteralColorsWithinCIEDE20002`
-- Meaning: Literal colors within CIEDE2000 2 of a theme color.
+- Meaning: Literal colors within the threshold `maxDeltaE` (CIEDE2000, default 2) of a theme color.
 - Severity: info
 
 Remediation: convertColorsToTheme

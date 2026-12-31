@@ -11646,13 +11646,13 @@ A lint finding carries the rule code, its severity, the ref, measured values and
   Remediation: setPresentationSettings removePersonalInfoOnSave; full sanitization in chapter 40
 - `PSL0712` HiddenSlidesPresent (info): Hidden slides present (count, refs).
   Remediation: none written yet.
-- `PSL0801` EffectiveThemePairsTx1Bg1 (warning): Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3).
+- `PSL0801` EffectiveThemePairsTx1Bg1 (warning): Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold minRatio (default 4.5, WCAG 1.4.3).
   Remediation: setThemeColors with colors adjusted by chapter 04 AdjustForContrast
 - `PSL0802` AccentColorsCloserThanCIEDE200010 (info): Accent colors closer than CIEDE2000 10 (configurable) to each other.
   Remediation: Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart.
 - `PSL0803` TextInScriptWhoseEffectiveTheme (warning): Text in a script whose effective theme font is empty and has no script entry (script from the chapter 11 UCD tables).
   Remediation: setThemeFonts adding a script font from FontOptions defaults
-- `PSL0804` LiteralColorsWithinCIEDE20002 (info): Literal colors within CIEDE2000 2 of a theme color.
+- `PSL0804` LiteralColorsWithinCIEDE20002 (info): Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color.
   Remediation: convertColorsToTheme
 - `PSL0805` SlidesUseMastersWithMore (info): Slides use masters with more than one distinct theme.
   Remediation: applyTheme with the most used theme
@@ -11700,11 +11700,11 @@ A lint finding carries the rule code, its severity, the ref, measured values and
   Remediation: Replace the image (no mechanical fix)
 - `PSL1010` MoreThanThreeEffectsOnOne (info): More than three effects on one shape.
   Remediation: setEffects removing the extra effects
-- `PSL1101` TextBodyHasMoreThanMaxWordsPerTextBody (info): A text body has more than MaxWordsPerTextBody words (default 60) or more than 8 level-0 paragraphs.
+- `PSL1101` TextBodyHasMoreThanMaxWordsPerTextBody (info): A text body has more words than the threshold maxWords (default 60) or more level-0 paragraphs than maxParagraphs (default 8).
   Remediation: setAutofit normal; split with duplicateSlide and deleteParagraph
 - `PSL1102` BulletedParagraphHasMoreThanMaxWordsPerBullet (info): A bulleted paragraph has more than MaxWordsPerBullet words (default 30).
   Remediation: splitParagraph and setParagraphFormat level + 1
-- `PSL1103` BulletNestingDeeperThanMaxBulletDepth (info): Bullet nesting deeper than MaxBulletDepth (default level 3).
+- `PSL1103` BulletNestingDeeperThanMaxBulletDepth (info): Bullet nesting deeper than the threshold maxLevel (default 3).
   Remediation: setParagraphFormat with a smaller level
 - `PSL1104` TwoOrMoreConsecutiveParagraphsStart (warning): Two or more consecutive paragraphs start with typed numbering or bullet characters (1., a), •, -, * and a space) while their effective bullet is none.
   Remediation: setBullets and deleteText of the typed prefixes
@@ -11712,7 +11712,7 @@ A lint finding carries the rule code, its severity, the ref, measured values and
   Remediation: normalizeRuns
 - `PSL1106` BulletedParagraphContainsTwoOrMore (warning): A bulleted paragraph contains two or more line breaks used as separate items.
   Remediation: setText with paragraphs
-- `PSL1107` DeclaredNormAutofitFontScaleBelowMinAutofitScale (info): Declared normAutofit@fontScale below MinAutofitScale (default 70 %): the text is too dense.
+- `PSL1107` DeclaredNormAutofitFontScaleBelowMinAutofitScale (info): Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense.
   Remediation: Split the slide; shorten the text
 - `PSL1108` RunSLanguageDisagreesWithDominant (warning): A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic).
   Remediation: setLanguage

@@ -791,7 +791,7 @@ PPTX mapping only; PPT and ODP mappings of the same model members are in [22](22
 | SR-TXT-164 | Unknown child elements of text elements MUST be preserved at their anchors (01 §6.4) and re-emitted in place. | P0 | M1 | R |
 | SR-TXT-165 | `mc:Ignorable` declarations and `mc:AlternateContent` blocks inside text elements MUST go through MCE processing ([06]) before mapping and MUST be re-emitted with the chosen and fallback branches intact. | P0 | M1 | R |
 | SR-TXT-166 | Rewritten text parts MUST use the prefixes `a`, `p`, `r`, `a14` and `mc` as PowerPoint does and MUST be byte-identical for identical models (C8). | P0 | M1 | R |
-| SR-TXT-167 | Enumeration values held as `Unknown` MUST be written back with their raw token. | P0 | M1 | R |
+| SR-TXT-167 | Enumeration values held as `Unknown` MUST be reported with PS1109 once per token and load and MUST be written back with their raw token. | P0 | M1 | R |
 
 ## 6. Behaviour and algorithms
 
@@ -1314,13 +1314,13 @@ Operation error codes:
 
 | Rule | Severity | Package | Checks | Suggested operations |
 |---|---|---|---|---|
-| PSL1101 | info | core | A text body has more than `MaxWordsPerTextBody` words (default 60) or more than 8 level-0 paragraphs | `setAutofit` normal, which shrinks but does not clear the finding; split with `duplicateSlide` and `deleteParagraph` |
+| PSL1101 | info | core | A text body has more words than threshold `maxWords` (default 60) or more level-0 paragraphs than `maxParagraphs` (default 8) | `setAutofit` normal, which shrinks but does not clear the finding; split with `duplicateSlide` and `deleteParagraph` |
 | PSL1102 | info | core | A bulleted paragraph has more than `MaxWordsPerBullet` words (default 30) | `splitParagraph` and `setParagraphFormat` level + 1 |
-| PSL1103 | info | core | Bullet nesting deeper than `MaxBulletDepth` (default level 3) | `setParagraphFormat` with a smaller level |
+| PSL1103 | info | core | Bullet nesting deeper than threshold `maxLevel` (default 3) | `setParagraphFormat` with a smaller level |
 | PSL1104 | warning | core | Two or more consecutive paragraphs start with typed numbering or bullet characters (`1.`, `a)`, `•`, `-`, `*` and a space) while their effective bullet is none | `setBullets` and `deleteText` of the typed prefixes |
 | PSL1105 | info | core | Four or more adjacent runs with formatting equal under section 6.7 | `normalizeRuns` |
 | PSL1106 | warning | core | A bulleted paragraph contains two or more line breaks used as separate items | `splitParagraph` at each break and `deleteText` of the break, which keep the formatting |
-| PSL1107 | info | core | Declared `normAutofit@fontScale` below `MinAutofitScale` (default 70 %): the text is too dense | Split the slide; shorten the text |
+| PSL1107 | info | core | Declared `normAutofit@fontScale` below threshold `minScale` (default 70 %): the text is too dense | Split the slide; shorten the text |
 | PSL1108 | warning | core | A run's language disagrees with the dominant script of its text (for example `en-US` on Cyrillic) | `setLanguage` |
 | PSL1109 | info | core | Title placeholders override layout formatting (size, typeface or colour) on some slides but not on others | `formatText` with `clear` of the overriding properties |
 
@@ -1369,7 +1369,7 @@ Operation error codes:
 9. Closed by T11.06.04: section 6.3 records what PowerPoint does. Tracked as D-161.
 10. Should the shape-style level get its own `SourceLevel` member (`ShapeStyle`) instead of `Theme` with a detail? Proposed default: yes. Decides: E01.
 11. Box over which gradient text fills are mapped (RR-TXT-012). Closed by T11.24.02: the box of each laid-out line, measured in PowerPoint.
-12. Body and paragraph readers, found by T11.02.01 and T11.02.03. Warp guides and picture bullets are resolved by T11.29.01: TextBodyProperties.Warp holds the preset with its guides, and a:buBlip maps to Bullet.Picture when the caller gives an image host; without one it is kept raw. Unknown content on autofit and warp elements is dropped, having no node. Bullet.AutoNumber.StartAt cannot tell absent from 1, so writers treat 1 as undeclared. An unknown autonumber token is reported with PS1109 (FR-TXT-070); other unknown enum tokens in these readers are reported with PS1103, which SR-TXT-167 does not name. Empty bullet colour, spacing, buChar without char and buAutoNum without type declare nothing with PS1103.
+12. Body and paragraph readers, found by T11.02.01 and T11.02.03. Warp guides and picture bullets are resolved by T11.29.01: TextBodyProperties.Warp holds the preset with its guides, and a:buBlip maps to Bullet.Picture when the caller gives an image host; without one it is kept raw. Unknown content on autofit and warp elements is dropped, having no node. Bullet.AutoNumber.StartAt cannot tell absent from 1, so writers treat 1 as undeclared. An unknown enum token of these readers is reported with PS1109, once per token and load. Empty bullet colour, spacing, buChar without char and buAutoNum without type declare nothing with PS1103.
 13. Run properties reader, found by T11.02.05. RunProperties has no slot for the hyperlink extensions HyperlinkMapper returns raw, so the reader returns them for the run reader (T11.02.07) to keep; through the a:defRPr delegate they are dropped. Lines, fills, effects and underline line and fill are preserved raw until T11.28.01. TextReadSupport.TryReadClampedInteger reads through the int range, so smtId above 2^31 would clamp wrongly; the run reader reads smtId itself. A clamped spc given as a universal measure reports PS0411 from the value reader rather than PS1103. An empty or unparsable rtl val declares nothing.
 14. Body and paragraph writers, found by T11.02.02 and T11.02.04. SR-TXT-162 asks for the original lexical value of an out-of-range input to be written back; resolved by T11.02.08, whose readers keep the original token while the value stays clamped. S11.02's Transitional and Strict schema validation is untested for want of a schema harness. A newly set bullet replaces a kept a:buBlip since T11.29.01. The readers discard the extension list layout, so nothing supplies it to the writers yet. a:prstTxWarp always gets an a:avLst.
 15. Text bodies, found by T11.02.07. a14 is understood only for chapters 10 and 14 from M2, so a14:m also reports PS0653 and PS2110 although SR-TXT-130 maps it; chapter 11 should own it. Field ids read are not reserved with the presentation's generator, and a repaired field outside a presentation is written with the empty GUID. Unbraced GUIDs count as malformed under SR-TXT-127. Unknown a:p children before pPr or after endParaRPr move between them. mc:AlternateContent inside a:p is no longer written twice (T11.02.08), but a block directly inside a:txBody, a:r, a:fld or a:br still is. MathItems built in code are not written until chapter 19's OMML writer. No shape yet owns a text body, so the shape tree does not call these yet.

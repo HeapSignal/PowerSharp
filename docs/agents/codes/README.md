@@ -994,10 +994,10 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL0710](../../reference/codes.md#psl0710) | warning | Unsafe hyperlinks: javascript, vbscript or data schemes, program and macro actions, links to local files. | setHyperlink null |
 | [PSL0711](../../reference/codes.md#psl0711) | info | Personal data present (creator, last-modified-by, comment-author user IDs) while removePersonalInfoOnSave is false. | setPresentationSettings removePersonalInfoOnSave; full sanitization in chapter 40 |
 | [PSL0712](../../reference/codes.md#psl0712) | info | Hidden slides present (count, refs). | _not written yet_ |
-| [PSL0801](../../reference/codes.md#psl0801) | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3). | setThemeColors with colors adjusted by chapter 04 AdjustForContrast |
+| [PSL0801](../../reference/codes.md#psl0801) | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold minRatio (default 4.5, WCAG 1.4.3). | setThemeColors with colors adjusted by chapter 04 AdjustForContrast |
 | [PSL0802](../../reference/codes.md#psl0802) | info | Accent colors closer than CIEDE2000 10 (configurable) to each other. | Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart. |
 | [PSL0803](../../reference/codes.md#psl0803) | warning | Text in a script whose effective theme font is empty and has no script entry (script from the chapter 11 UCD tables). | setThemeFonts adding a script font from FontOptions defaults |
-| [PSL0804](../../reference/codes.md#psl0804) | info | Literal colors within CIEDE2000 2 of a theme color. | convertColorsToTheme |
+| [PSL0804](../../reference/codes.md#psl0804) | info | Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color. | convertColorsToTheme |
 | [PSL0805](../../reference/codes.md#psl0805) | info | Slides use masters with more than one distinct theme. | applyTheme with the most used theme |
 | [PSL0806](../../reference/codes.md#psl0806) | info | Theme overrides on slides or layouts. | clearThemeOverride |
 | [PSL0901](../../reference/codes.md#psl0901) | info | Shapes on one slide share a name, or a shape has an empty name. | setShapeName with unique names |
@@ -1021,13 +1021,13 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL1008](../../reference/codes.md#psl1008) | warning | Linked picture fill or background that cannot be resolved. | setFill with an embedded image |
 | [PSL1009](../../reference/codes.md#psl1009) | info | Picture fill or background image below 150 DPI at its displayed size. | Replace the image (no mechanical fix) |
 | [PSL1010](../../reference/codes.md#psl1010) | info | More than three effects on one shape. | setEffects removing the extra effects |
-| [PSL1101](../../reference/codes.md#psl1101) | info | A text body has more than MaxWordsPerTextBody words (default 60) or more than 8 level-0 paragraphs. | setAutofit normal; split with duplicateSlide and deleteParagraph |
+| [PSL1101](../../reference/codes.md#psl1101) | info | A text body has more words than the threshold maxWords (default 60) or more level-0 paragraphs than maxParagraphs (default 8). | setAutofit normal; split with duplicateSlide and deleteParagraph |
 | [PSL1102](../../reference/codes.md#psl1102) | info | A bulleted paragraph has more than MaxWordsPerBullet words (default 30). | splitParagraph and setParagraphFormat level + 1 |
-| [PSL1103](../../reference/codes.md#psl1103) | info | Bullet nesting deeper than MaxBulletDepth (default level 3). | setParagraphFormat with a smaller level |
+| [PSL1103](../../reference/codes.md#psl1103) | info | Bullet nesting deeper than the threshold maxLevel (default 3). | setParagraphFormat with a smaller level |
 | [PSL1104](../../reference/codes.md#psl1104) | warning | Two or more consecutive paragraphs start with typed numbering or bullet characters (1., a), •, -, * and a space) while their effective bullet is none. | setBullets and deleteText of the typed prefixes |
 | [PSL1105](../../reference/codes.md#psl1105) | info | Four or more adjacent runs with formatting equal under section 6.7. | normalizeRuns |
 | [PSL1106](../../reference/codes.md#psl1106) | warning | A bulleted paragraph contains two or more line breaks used as separate items. | setText with paragraphs |
-| [PSL1107](../../reference/codes.md#psl1107) | info | Declared normAutofit@fontScale below MinAutofitScale (default 70 %): the text is too dense. | Split the slide; shorten the text |
+| [PSL1107](../../reference/codes.md#psl1107) | info | Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense. | Split the slide; shorten the text |
 | [PSL1108](../../reference/codes.md#psl1108) | warning | A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic). | setLanguage |
 | [PSL1109](../../reference/codes.md#psl1109) | info | Title placeholders override layout formatting (size, typeface or colour) on some slides but not on others. | formatText with clear of the overriding properties |
 | [PSL1201](../../reference/codes.md#psl1201) | warning | A requested typeface is missing and the substitute is not metric-compatible, so line breaks may differ from PowerPoint. | embedFont (when the font is available to the caller), replaceFont |

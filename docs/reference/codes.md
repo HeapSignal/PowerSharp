@@ -2466,7 +2466,7 @@ Remediation: Target an autoshape, a connector or a picture; other shape kinds ha
 
 Lint rule, severity warning, since 1.0.0
 
-Message: `Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3).`
+Message: `Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold minRatio (default 4.5, WCAG 1.4.3).`
 
 Remediation: setThemeColors with colors adjusted by chapter 04 AdjustForContrast
 
@@ -2498,7 +2498,7 @@ Remediation: setThemeFonts adding a script font from FontOptions defaults
 
 Lint rule, severity info, since 1.0.0
 
-Message: `Literal colors within CIEDE2000 2 of a theme color.`
+Message: `Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color.`
 
 Remediation: convertColorsToTheme
 
@@ -3684,7 +3684,7 @@ Requirements: FR-TXT-440
 
 Lint rule, severity info, since 1.0.0
 
-Message: `A text body has more than MaxWordsPerTextBody words (default 60) or more than 8 level-0 paragraphs.`
+Message: `A text body has more words than the threshold maxWords (default 60) or more level-0 paragraphs than maxParagraphs (default 8).`
 
 Remediation: setAutofit normal; split with duplicateSlide and deleteParagraph
 
@@ -3706,7 +3706,7 @@ Remediation: splitParagraph and setParagraphFormat level + 1
 
 Lint rule, severity info, since 1.0.0
 
-Message: `Bullet nesting deeper than MaxBulletDepth (default level 3).`
+Message: `Bullet nesting deeper than the threshold maxLevel (default 3).`
 
 Remediation: setParagraphFormat with a smaller level
 
@@ -3752,7 +3752,7 @@ Requirements: FR-TXT-451
 
 Lint rule, severity info, since 1.0.0
 
-Message: `Declared normAutofit@fontScale below MinAutofitScale (default 70 %): the text is too dense.`
+Message: `Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense.`
 
 Remediation: Split the slide; shorten the text
 

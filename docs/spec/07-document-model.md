@@ -452,12 +452,12 @@ public sealed record LoadOptions
 {
     public DocumentFormat? Format { get; init; }             // null = detect
     public string? Password { get; init; }
-    public FontOptions Fonts { get; init; }                  // PowerSharp.Primitives.Fonts (chapter 12 §3.3): default regular, Asian and symbol fonts, sources; plain data, no Text assembly reference
+    public FontOptions Fonts { get; init; }                  // PowerSharp.Primitives.Fonts (chapter 12 §3.3): default Latin, Asian and symbol fonts, sources; plain data, no Text assembly reference
     public DiagnosticsOptions Diagnostics { get; init; }     // chapter 05
     public BlobStoreOptions Blobs { get; init; }             // 01 §6.5
     public SourceAccess SourceAccess { get; init; }
     public IResourceResolver? Resources { get; init; }       // chapter 05
-    public SpreadsheetOptions? Spreadsheet { get; init; }    // chapter 16
+    public ChartWorkbookOptions Charts { get; init; }        // chapter 16
     public PptLoadOptions Ppt { get; init; }                 // chapter 22
     public OdpLoadOptions Odp { get; init; }                 // chapter 23
     public string? DefaultTextLanguage { get; init; }        // BCP 47

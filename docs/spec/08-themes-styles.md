@@ -572,10 +572,10 @@ Color parameters use the chapter 04 color literal syntax. Targets default to all
 
 | Rule | Severity | Checks | Suggested fix |
 |---|---|---|---|
-| PSL0801 | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3) | `setThemeColors` with colors adjusted by chapter 04 `AdjustForContrast` |
+| PSL0801 | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of threshold `minRatio` (default 4.5, WCAG 1.4.3) | `setThemeColors` with colors adjusted by chapter 04 `AdjustForContrast` |
 | PSL0802 | info | Accent colors closer than CIEDE2000 10 (configurable) to each other | None |
 | PSL0803 | warning | Text in a script whose effective theme font is empty and has no script entry (script from the chapter 11 UCD tables) | `setThemeFonts` adding a script font from `FontOptions` defaults |
-| PSL0804 | info | Literal colors within CIEDE2000 2 of a theme color | `convertColorsToTheme` |
+| PSL0804 | info | Literal colors within threshold `maxDeltaE` (CIEDE2000, default 2) of a theme color | `convertColorsToTheme` |
 | PSL0805 | info | Slides use masters with more than one distinct theme | `applyTheme` with the most used theme |
 | PSL0806 | info | Theme overrides on slides or layouts | `clearThemeOverride` |
 
