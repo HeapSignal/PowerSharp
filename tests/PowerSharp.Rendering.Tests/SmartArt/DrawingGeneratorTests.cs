@@ -125,6 +125,34 @@ public sealed class DrawingGeneratorTests
         Assert.AreEqual(new SolidFill(ColorSpec.FromScheme(ThemeColorName.Accent1)), shapes[2].Properties.Fill);
     }
 
+    /// <summary>The scene of a label is in the drawing unless it is the usual one, whatever the scene of the diagram is, as PowerPoint 16.0 build 20729 wrote for such definitions (docs/smartart/engine-notes.md).</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-114")]
+    [DataRow(PresetCamera.PerspectiveLeft, LightRigType.Morning, PresetCamera.OrthographicFront, LightRigType.ThreePoint, 0, false)]
+    [DataRow(PresetCamera.PerspectiveLeft, LightRigType.Morning, PresetCamera.OrthographicFront, LightRigType.Flat, 0, true)]
+    [DataRow(PresetCamera.PerspectiveLeft, LightRigType.Morning, PresetCamera.PerspectiveRight, LightRigType.Flat, 0, true)]
+    [DataRow(PresetCamera.OrthographicFront, LightRigType.Flat, PresetCamera.OrthographicFront, LightRigType.ThreePoint, 0, false)]
+    [DataRow(PresetCamera.OrthographicFront, LightRigType.Flat, PresetCamera.OrthographicFront, LightRigType.Flat, 0, true)]
+    [DataRow(PresetCamera.OrthographicFront, LightRigType.ThreePoint, PresetCamera.OrthographicFront, LightRigType.ThreePoint, 0, false)]
+    [DataRow(PresetCamera.OrthographicFront, LightRigType.ThreePoint, PresetCamera.OrthographicFront, LightRigType.ThreePoint, 20, true)]
+    public void SceneOfALabel_IsWrittenUnlessItIsTheUsualOne(PresetCamera sharedCamera, LightRigType sharedLight, PresetCamera camera, LightRigType light, int turn, bool isWritten)
+    {
+        using var deck = new SmartArtTestDeck();
+        Scene3D own = Scene(camera, light, turn);
+        var solid = new Shape3D(null, Length.FromPoints(15), null, PresetMaterial.Matte, null, null, null, null);
+        deck.Diagram.SetQuickStyle(new QuickStyleDefinition { UniqueId = "urn:powersharp:test/scenes", Scene = Scene(sharedCamera, sharedLight, 0), Labels = [new QuickStyleLabel("node1", own, solid)] });
+
+        SmartArtDrawingShape shape = deck.Draw().Shapes.First(static shape => shape.Text is not null);
+
+        Assert.AreEqual(isWritten ? own : null, shape.Properties.Scene3D);
+
+        static Scene3D Scene(PresetCamera camera, LightRigType light, int turn)
+        {
+            Rotation3D? rotation = turn == 0 ? null : new Rotation3D(default, default, Angle.FromDegrees(turn));
+            return new Scene3D(new Camera3D(camera, null, null, null), new LightRig3D(light, LightRigDirection.Top, rotation), null);
+        }
+    }
+
     [TestMethod]
     public void ContainerWithAShape_ShowsItsText()
     {

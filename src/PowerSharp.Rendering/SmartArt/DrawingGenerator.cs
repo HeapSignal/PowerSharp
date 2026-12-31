@@ -16,6 +16,9 @@ namespace PowerSharp.Rendering.SmartArt;
 /// </summary>
 internal sealed class DrawingGenerator
 {
+    // The scene that says nothing: seen from the front, with three lights from above.
+    private static readonly Scene3D s_usualScene = new(new Camera3D(PresetCamera.OrthographicFront, null, null, null), new LightRig3D(LightRigType.ThreePoint, LightRigDirection.Top, null), null);
+
     private readonly SmartArtStyleSources _sources;
 
     // The first shape of each data point, which has the formatting of the point (FR-SMA-060).
@@ -107,10 +110,11 @@ internal sealed class DrawingGenerator
             properties.Format.Shape3D = format.Shape3D.Value;
         }
 
-        // Written also when there are none, so that nothing comes from the effect reference of the style. PowerPoint writes the scene of a label, and leaves the one for the whole diagram out.
+        // Written also when there are none, so that nothing comes from the effect reference of the style. PowerPoint writes the scene of a label, and leaves out the one for the whole diagram and
+        // the scene of a label that is the usual one. Written, that would stand in the way of the light of the diagram.
         properties.Format.Effects = shape.HidesGeometry ? EffectList.Empty : format.Effects.Value;
         QuickStyleLabel? label = _sources.GetQuickStyleLabel(instance.StyleLabel);
-        properties.Format.Scene3D = styled.ShapeProperties?.Scene3D ?? (shape.HidesGeometry ? null : label?.Scene);
+        properties.Format.Scene3D = styled.ShapeProperties?.Scene3D ?? (shape.HidesGeometry || s_usualScene.Equals(label?.Scene) ? null : label?.Scene);
 
         ShapeFrameText? text = DrawingTextWriter.Create(shape, SmartArtSceneResolver.Resolve(_sources.QuickStyle, label, styled).Text);
         return new SmartArtDrawingShape(

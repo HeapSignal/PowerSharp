@@ -25,7 +25,13 @@ Measured with PowerPoint for macOS 16.118.1, whose PDF file was drawn by Poppler
 | `smartart-styles-quick-list` | 0.977 | 0.934 | Moderate and Intense Effect 2.4, Flat Scene 2.1, Metallic Scene 2.6 |
 | `smartart-styles-quick-chart` | 0.982 | 0.951 | Moderate and Intense Effect 2.4 |
 
-Moderate and Intense Effect have a gradient of the theme. PowerPoint for macOS begins it with #295EB2, but a solid fill of the same accent has the color of the theme, #2D5BB0. Pictures of
-PowerPoint for Windows have to show whether that is only its PDF output.
+Moderate and Intense Effect have a gradient of the theme. PowerPoint for macOS begins it with #295EB2, but a solid fill of the same accent has the color of the theme, #2D5BB0. That is only
+its PDF output: in the pictures of PowerPoint for Windows the fills of both styles are within the limit.
 
 The Windows PC makes its own decks in the step `smartart` of `eng/windows/Run-WindowsTasks.ps1`. `EveryStyle_LooksAsInPowerPointForWindows` compares those.
+Measured with PowerPoint 16.0 for Windows (104 slides, no fill over the limit):
+
+| Our picture from | Median SSIM | Fifth percentile |
+|---|---:|---:|
+| the drawing of the file | 0.9814 | 0.9519 |
+| the layout engine | 0.9724 | 0.9518 |

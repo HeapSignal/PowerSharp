@@ -2084,7 +2084,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.04 — Color and quick-style visual matrix
 
-- Status: in-progress (all colors pass; the quick styles 3d6 to 3d9 differ in fill with the layout engine)
+- Status: done
 - Estimate: S
 - Depends on: T18.28.01
 - Spec: TR-SMA-006

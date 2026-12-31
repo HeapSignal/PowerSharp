@@ -105,7 +105,7 @@ Found while the first layouts and styles of the library were written ([authoring
 
 - **Color lists.** `repeat` takes the colors in turn, `cycle` goes to the last color and back, and `span` goes to the last color. PowerPoint interpolates hue, saturation, luminance and alpha linearly in HSL of the sRGB values, by signed differences, and ignores `hueDir`. It writes the result as offsets from the lower of the two colors.
 - **Text colors** are not in the drawing part. PowerPoint applies them from the colors definition when it shows the diagram.
-- **The scene of a quick style** (`dgm:scene3d` below `dgm:styleDef`) is not in the drawing part either.
+- **The scene of a quick style** (`dgm:scene3d` below `dgm:styleDef`) is not in the drawing part either. The scene of a label is, except the usual one (`orthographicFront`, `threePt` from `t`, no rotation), whether the diagram has a scene or not (12 definitions of our own, build 20729).
 - **`alignOff`** of `hierRoot` is a fraction of the width of the root box, not a length.
 - **`bendDist`** of a connector is an absolute distance from the end that `bendPt` names. With `op="equ"` it follows the boxes when they shrink to fit; without it the value from before the shrinking stays. An organization chart shows it: its elbows are 0.105 box widths above the reports, also where assistants make the way longer.
 - **The children of `hierRoot`** come in the order box, reports, assistants.

@@ -1009,7 +1009,7 @@ Shape properties of an output shape for presentation point R with style label L,
 
 1. Declared overrides in R's `dgm:spPr`; for the node's primary shape also the data point's `dgm:spPr`.
 2. Colors definition label L: fill color = Pick(`fillClrLst`, i, N), line color = Pick(`linClrLst`, i, N), effect color = Pick(`effectClrLst`, i, N).
-3. Quick-style label L: `dgm:style` references resolved through the theme style matrix ([08]); a color from step 2 replaces the reference color of the matching reference (fill, line, effect); `dgm:sp3d` and the scene apply as in FR-SMA-114.
+3. Quick-style label L: `dgm:style` references resolved through the theme style matrix ([08]); a color from step 2 replaces the reference color of the matching reference (fill, line, effect); `dgm:sp3d` and the scene apply as in FR-SMA-114. The drawing part gets the scene of the label unless it is the usual one (`orthographicFront`, `threePt` from `t`, without rotations), whatever the scene of the diagram is (measured with 12 definitions of our own in PowerPoint 16.0 build 20729).
 4. Built-in defaults: no fill, no line, no effects.
 
 Text of a shape: declared node text properties (including the `a:lstStyle` inside `dgm:t`), then text colors Pick(`txFillClrLst`, i, N), Pick(`txLinClrLst`, i, N), Pick(`txEffectClrLst`, i, N), then the quick style's `fontRef` (font and color) and `dgm:txPr`, then the fitted size from section 6.7 (unless `custT`), then the theme minor font and the presentation's default text style level 1.
