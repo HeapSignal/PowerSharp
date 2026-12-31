@@ -182,8 +182,8 @@ public sealed record OutlineColumn
 public sealed record OutlineImage
 {
     /// <summary>
-    /// Gets the source: a name that <see cref="BuildOptions.ResolveImage"/> or a blob reference resolves. The builder never fetches it
-    /// (FR-AIX-183).
+    /// Gets the source: the picture itself as a data URI such as <c>data:image/png;base64,...</c>, a name that <see cref="BuildOptions.ResolveImage"/> resolves, or the ref of an
+    /// image of the template. The builder never fetches it (FR-AIX-183).
     /// </summary>
     public required string Source { get; init; }
 

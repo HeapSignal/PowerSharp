@@ -51,7 +51,7 @@ internal static class InspectCommand
                 Limits = context.Options.Limits,
                 Diagnostics = new DiagnosticsOptions { Sink = context.Output },
                 IncludeContentSummary = true,
-            }));
+            }), input);
         IReadOnlyList<PackagePartInfo>? parts = context.Line.Has("parts") ? info.Package.Parts : null;
         List<(string Name, string Value)>? properties = null;
         if (context.Line.Has("properties"))

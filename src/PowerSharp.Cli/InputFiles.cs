@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Enumeration;
 using System.Linq;
+
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Cli;
 
@@ -37,6 +40,10 @@ internal static class InputFiles
             {
                 Read(() => AddFolder(files, argument, recursive, skipped));
             }
+            else if (IsPattern(argument))
+            {
+                files.AddRange(Match(argument).Select(static path => new InputFile(path, string.Empty)));
+            }
             else
             {
                 throw new CliException(ExitCodes.Input, "The input does not exist: " + argument);
@@ -56,7 +63,7 @@ internal static class InputFiles
 
     /// <summary>Runs code that reads an input, so that its errors are about the input.</summary>
     /// <exception cref="InputException">The code failed.</exception>
-    public static T Read<T>(Func<T> read)
+    public static T Read<T>(Func<T> read, string? path = null)
     {
         try
         {
@@ -64,7 +71,9 @@ internal static class InputFiles
         }
         catch (Exception exception) when (exception is not (CliException or OperationCanceledException or InputException))
         {
-            throw new InputException(exception);
+            throw path is not null && IsEmpty(path)
+                ? new CliException(ExitCodes.Input, "The input is empty, it has 0 bytes: " + path, (exception as PowerSharpException)?.Code.ToString(), exception)
+                : new InputException(exception, path);
         }
     }
 
@@ -75,7 +84,7 @@ internal static class InputFiles
         {
             using FileStream stream = File.OpenRead(path);
             return ReadAll(stream, maxBytes, tooGreat);
-        });
+        }, path);
     }
 
     /// <summary>Reads a stream to its end.</summary>
@@ -96,6 +105,53 @@ internal static class InputFiles
         return bytes.ToArray();
     }
 
+    /// <summary>
+    /// Finds the presentations of a pattern such as <c>reports/*.pptx</c>. The shells of Unix do that themselves; those of Windows leave it to the program.
+    /// </summary>
+    /// <exception cref="CliException">No presentation has such a name.</exception>
+    public static IReadOnlyList<string> Match(string pattern)
+    {
+        string folder = Path.GetDirectoryName(pattern) ?? string.Empty;
+        string name = Path.GetFileName(pattern);
+        string[] files = Directory.Exists(folder.Length == 0 ? "." : folder)
+            ? Read<string[]>(
+                () =>
+                [
+                    .. new DirectoryInfo(folder.Length == 0 ? "." : folder).EnumerateFiles()
+                        .Where(file => FileSystemName.MatchesSimpleExpression(name, file.Name) && IsPresentation(file.Name) && !file.Name.StartsWith('.'))
+                        .Select(file => Path.Combine(folder, file.Name))
+                        .Order(StringComparer.Ordinal),
+                ],
+                folder)
+            : [];
+        return files.Length > 0 ? files : throw new CliException(ExitCodes.Input, "No presentation has a name like this: " + pattern);
+    }
+
+    /// <summary>Finds whether an argument that is no file and no folder is a pattern for names of files.</summary>
+    public static bool IsPattern(string argument)
+    {
+        return Path.GetFileName(argument).AsSpan().ContainsAny('*', '?') && !File.Exists(argument) && !Directory.Exists(argument);
+    }
+
+    private static bool IsPresentation(string name)
+    {
+        // Office keeps its locks in files with these names.
+        return s_extensions.Contains(Path.GetExtension(name)) && !name.StartsWith("~$", StringComparison.Ordinal);
+    }
+
+    /// <summary>Returns whether an input is a file of 0 bytes.</summary>
+    public static bool IsEmpty(string path)
+    {
+        try
+        {
+            return new FileInfo(path) is { Exists: true, Length: 0 };
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     private static bool AddFolder(List<InputFile> files, string root, bool recursive, Action<string> skipped)
     {
         string real = RealPath(new DirectoryInfo(Path.GetFullPath(root)));
@@ -109,9 +165,7 @@ internal static class InputFiles
             foreach (FileSystemInfo entry in entries)
             {
                 bool isFolder = entry is DirectoryInfo;
-
-                // Office keeps its locks in files with these names.
-                if (isFolder ? !recursive : !s_extensions.Contains(entry.Extension) || entry.Name.StartsWith("~$", StringComparison.Ordinal))
+                if (isFolder ? !recursive : !IsPresentation(entry.Name))
                 {
                     continue;
                 }

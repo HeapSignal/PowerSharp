@@ -134,6 +134,21 @@ public sealed class ExporterTests
     }
 
     [TestMethod]
+    public void ACancelledExport_LeavesTheFolderAsItWas()
+    {
+        using var folder = new CodeFolder();
+        using Presentation deck = CodeFolder.NewDeck();
+        DeckAsCodeExporter.ToFolder(deck, folder.Path);
+        string[] before = [.. folder.Files().Keys];
+        deck.Slides.RemoveAt(2);
+
+        _ = Assert.ThrowsExactly<OperationCanceledException>(() => DeckAsCodeExporter.ToFolder(deck, folder.Path, new CancellationToken(canceled: true)));
+        _ = Assert.ThrowsExactly<OperationCanceledException>(() => DeckAsCodeExporter.ToSingleFile(deck, cancellationToken: new CancellationToken(canceled: true)));
+
+        CollectionAssert.AreEqual(before, folder.Files().Keys.ToArray());
+    }
+
+    [TestMethod]
     public void ASecondExport_RemovesTheFilesOfWhatIsGone_AndNoOther()
     {
         using var folder = new CodeFolder();

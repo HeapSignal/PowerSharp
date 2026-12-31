@@ -118,6 +118,11 @@ public sealed class SlideOperationTests
         _ = Error("""{ "op": "addSlide", "layout": { "type": "nope" }, "master": "@M" }""", "PSA0712", "/layout");
         _ = Error("""{ "op": "addSlide", "layout": "layout:77" }""", "PSA3803", "/layout");
         _ = Error("""{ "op": "addSlide", "layout": "@A" }""", "PSA3804", "/layout");
+
+        // The name alone, as a model writes it at first: the hint has the form that works, and the layouts.
+        OpError bare = Error("""{ "op": "addSlide", "layout": "Two Content" }""", "PSA0712", "/layout");
+        StringAssert.Contains(bare.Hint, "{ \"name\": \"...\" }", StringComparison.Ordinal);
+        CollectionAssert.Contains(bare.Expected.ToArray(), "Two Content (twoObj)");
     }
 
     [TestMethod]

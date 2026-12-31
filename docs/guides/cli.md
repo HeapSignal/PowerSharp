@@ -15,8 +15,17 @@ The examples below use the files `deck.pptx`, `before.pptx`, `after.pptx`, `a.pp
 - Outputs appear completely or not at all. A file that exists is replaced only with `--overwrite`.
 - A password of an input comes from an environment variable (`--password-env NAME`) or the first line of the standard input (`--password-stdin`), never from the command line.
 - Inputs are untrusted: one file may use 512 MiB and 60 seconds (`--max-memory`, `--timeout`).
-- With `--json` the result is one JSON document on the standard output. Diagnostics and errors go to the standard error.
+- With `--json` the result is one JSON document on the standard output. Diagnostics and errors go to the standard error. When a command fails before it has a result, the standard output is empty.
+- A damaged file is used as far as it can be read. The command succeeds, and a warning says that content can be missing. `powersharp validate` lists what was found and fails.
+- An error of an input is one line. `--verbose` and `--diagnostics` have what was found before it.
 - The output has no colors and no other control sequences, in a terminal and in a file, so `NO_COLOR` is always honoured. The words `error`, `warning` and `info` say how serious a message is.
+
+## Names of files
+
+- A folder stands for the presentations in it, for `convert` and `validate`.
+- The shells of Unix replace a pattern such as `*.pptx` by the names. For the shells of Windows, and for a pattern in quotes, `convert`, `validate` and `merge` do that themselves, in the order of the names. Only presentations count.
+- `convert` and `render` write one file for each slide in formats such as PNG. For `convert`, `-o images` is the beginning of the names (`images_001.png`), and `-o images/` is a folder.
+- Presentations are not read from the standard input and not written to the standard output, so a hyphen is refused as a name. `apply --ops -` reads the operations from the standard input.
 
 ## Options of every command
 
@@ -42,7 +51,7 @@ The examples below use the files `deck.pptx`, `before.pptx`, `after.pptx`, `a.pp
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | `validate`, `lint`, `scan` or `inspect --sarif` has findings, the presentations of `diff` differ, or `apply` rejected the batch |
+| 1 | `lint` has findings, `validate`, `scan` or `inspect --sarif` has findings with the severity error (`validate --strict` also with warning), the presentations of `diff` differ, or `apply` rejected the batch |
 | 2 | The command line is not valid |
 | 3 | An input does not exist, cannot be read or is damaged |
 | 4 | A password is needed or wrong |
@@ -59,7 +68,7 @@ Usage: `powersharp convert <inputs> [-o path] [--to format] [options]`
 
 | Option | Meaning |
 |---|---|
-| `-o, --output <path>` | Output file, or the folder for several inputs. By default next to the input. |
+| `-o, --output <path>` | Output file, or the folder for several inputs. By default next to the input. With one image for each slide it is the beginning of the names, or a folder when it ends with `/`. |
 | `--to <format>` | pdf, pptx, ppt, odp, html, html5, png, svg, markdown, text and others. By default from the extension of the output. |
 | `--slides <list>` | Slides such as `1-3,5,8-`. |
 | `--include-hidden` | Write hidden slides too. |

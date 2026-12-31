@@ -11,7 +11,15 @@ namespace PowerSharp.Cli;
 /// <param name="ExitCode">The exit code.</param>
 /// <param name="Message">What happened.</param>
 /// <param name="Code">The code of the code catalog, or <see langword="null"/>.</param>
-internal sealed record Failure(int ExitCode, string Message, string? Code);
+internal sealed record Failure(int ExitCode, string Message, string? Code)
+{
+    /// <summary>Returns the failure for a line that begins with the name of the input, which the message does not repeat then.</summary>
+    public Failure For(string input)
+    {
+        string end = ": " + input;
+        return Message.EndsWith(end, StringComparison.Ordinal) ? this with { Message = Message[..^end.Length] } : this;
+    }
+}
 
 /// <summary>Turns exceptions and refusals into exit codes (spec 34 section 6.10, FR-LOW-142).</summary>
 internal static class ErrorMapper
@@ -23,7 +31,7 @@ internal static class ErrorMapper
         return exception switch
         {
             CliException own => new Failure(own.ExitCode, own.Message, own.Code),
-            InputException { InnerException: { } inner } => Input(inner),
+            InputException { InnerException: { } inner } input => Input(inner, input.Path),
             OperationCanceledException => new Failure(ExitCodes.Cancelled, "Cancelled.", null),
             PowerSharpException known => Known(known),
             AggregateException { InnerExceptions: [{ } first, ..] } => Map(first),
@@ -55,14 +63,15 @@ internal static class ErrorMapper
         };
     }
 
-    private static Failure Input(Exception exception)
+    private static Failure Input(Exception exception, string? path)
     {
+        string name = path is null ? "." : ": " + path;
         return exception switch
         {
             PowerSharpException known => Known(known),
             CliException or OperationCanceledException => Map(exception)!,
-            FileNotFoundException or DirectoryNotFoundException => new Failure(ExitCodes.Input, "The input does not exist.", null),
-            UnauthorizedAccessException => new Failure(ExitCodes.Input, "The input may not be read.", null),
+            FileNotFoundException or DirectoryNotFoundException => new Failure(ExitCodes.Input, "The input does not exist" + name, null),
+            UnauthorizedAccessException => new Failure(ExitCodes.Input, "There is no permission to read the input" + name, null),
             _ => new Failure(ExitCodes.Input, FirstLine(exception), null),
         };
     }
@@ -83,14 +92,30 @@ internal static class ErrorMapper
             ResourceLimitExceededException limit when limit.LimitId == LimitIds.MaxDuration => " A greater --timeout allows more.",
             _ => string.Empty,
         };
-        return new Failure(exitCode, WithoutAdviceForCode(exception) + hint, exception.Code.ToString());
+        string message = exception.Code.ToString() == "PS0610"
+            ? "The file is damaged, or it is no presentation. " + WithoutOffset(exception.Message)
+            : WithoutAdviceForCode(exception);
+        return new Failure(exitCode, message + hint, exception.Code.ToString());
     }
 
     // The library names the property of the options that takes the password, which a user of the program does not have.
     private static string WithoutAdviceForCode(PowerSharpException exception)
     {
-        int end = exception is EncryptedDocumentException ? exception.Message.IndexOf(" Set Password ", StringComparison.Ordinal) : -1;
-        return end < 0 ? exception.Message : exception.Message[..end];
+        int end = exception switch
+        {
+            EncryptedDocumentException => exception.Message.IndexOf(" Set Password ", StringComparison.Ordinal),
+
+            // The program tries once, so the number of attempts says nothing.
+            WrongPasswordException => exception.Message.IndexOf(" (1 attempt", StringComparison.Ordinal),
+            _ => -1,
+        };
+        return end < 0 ? exception.Message : exception.Message[..end] + (exception.Message[end - 1] == '.' ? string.Empty : ".");
+    }
+
+    private static string WithoutOffset(string message)
+    {
+        int end = message.LastIndexOf(" (offset ", StringComparison.Ordinal);
+        return end < 0 ? message : message[..end];
     }
 
     // The runtime adds the name of the parameter of a method, which is nothing that a user knows.

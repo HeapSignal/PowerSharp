@@ -83,16 +83,15 @@ internal static class ConvertCommand
         // In the order of the inputs, whichever was ready first.
         foreach (Result result in results)
         {
+            string? name = jobs.Length > 1 ? result.Input : null;
             if (result.Failure is { } failure)
             {
-                // The diagnostic with the code of the failure says the same.
-                context.Output.Record(result.Diagnostics.Where(diagnostic => diagnostic.Code.ToString() == failure.Code));
-                context.Output.ReportAll(result.Diagnostics.Where(diagnostic => diagnostic.Code.ToString() != failure.Code));
-                context.Output.Error(failure, jobs.Length > 1 ? result.Input : null);
+                context.Output.ReportAll(result.Diagnostics, name);
+                context.Output.Error(name is null ? failure : failure.For(name), name);
             }
             else
             {
-                context.Output.ReportAll(result.Diagnostics);
+                context.Output.ReportAll(result.Diagnostics, name);
                 foreach (string file in result.Outputs)
                 {
                     context.Output.Done(result.Input + " -> " + file);
@@ -268,7 +267,7 @@ internal static class ConvertCommand
 
         if (answer.TryGetProperty("error", out JsonElement error))
         {
-            throw Refused(error);
+            throw Refused(error, presentation.Slides.Count);
         }
 
         context.Token.ThrowIfCancellationRequested();
@@ -276,9 +275,16 @@ internal static class ConvertCommand
         return new Result(job.Input, format.Name, files?.Targets ?? [Path.GetFullPath(job.Output)], answer.GetProperty("pageCount").GetInt32()) { Export = answer };
     }
 
-    private static CliException Refused(JsonElement error)
+    private static CliException Refused(JsonElement error, int slides)
     {
         string code = error.GetProperty("code").GetString()!;
+        if (code == "PSA2702")
+        {
+            // The text of the code is for agents, which name slides by their refs.
+            string some = "--slides and --include-hidden select no slide, or one that is not there. The presentation has " + ConsoleOutput.Count(slides, "slide") + ".";
+            return new CliException(ErrorMapper.ExitCodeOfExport(code), some, code);
+        }
+
         string pointer = error.GetProperty("jsonPointer").GetString()!;
         string message = error.GetProperty("message").GetString()!;
         string found = error.TryGetProperty("found", out JsonElement value) ? " Found: " + value.GetString() + "." : string.Empty;
@@ -289,7 +295,8 @@ internal static class ConvertCommand
     private static Presentation Load(CommandContext context, Job job, CollectingDiagnosticsSink sink)
     {
         context.Token.ThrowIfCancellationRequested();
-        return InputFiles.Read(() => Presentation.Load(InputFiles.Single(job.Input), DocumentOutput.BeforeReplacing(context.Options.ToLoadOptions(context.Password, sink), job.Output)));
+        return InputFiles.Read(
+            () => Presentation.Load(InputFiles.Single(job.Input), DocumentOutput.BeforeReplacing(context.Options.ToLoadOptions(context.Password, sink), job.Output)), job.Input);
     }
 
     private sealed record Job(string Input, string Output, ExportFormat Format, bool IsZip, string Like, bool IsTaken)

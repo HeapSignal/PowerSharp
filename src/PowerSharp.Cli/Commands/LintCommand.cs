@@ -108,7 +108,7 @@ internal static class LintCommand
         }
 
         string rest = failed == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $", {failed} could not be");
-        context.Output.Note(string.Create(CultureInfo.InvariantCulture, $"{applied} corrections were applied{rest}."));
+        context.Output.Note(string.Create(CultureInfo.InvariantCulture, $"{ConsoleOutput.Count(applied, "correction")} {(applied == 1 ? "was" : "were")} applied{rest}."));
     }
 
     private static LintOptions Options(CommandContext context, LintRuleRegistry registry, JsonElement? config)

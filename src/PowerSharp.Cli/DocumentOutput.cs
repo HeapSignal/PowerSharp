@@ -33,7 +33,7 @@ internal sealed record DocumentOutput(string Path, ExportFormat Format)
         {
             context.Token.ThrowIfCancellationRequested();
             return Presentation.Load(input, BeforeReplacing(context.Options.ToLoadOptions(context.Password, context.Output), Path));
-        });
+        }, input);
     }
 
     /// <summary>

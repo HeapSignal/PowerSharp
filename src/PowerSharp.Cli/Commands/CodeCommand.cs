@@ -61,14 +61,14 @@ internal static class CodeCommand
             using AtomicOutputSet files = OutputGuard.Open(Path.GetDirectoryName(full)!, context.Options.Overwrite);
             using (Stream stream = files.CreateFile(Path.GetFileName(full), "application/json"))
             {
-                stream.Write(s_utf8.GetBytes(DeckAsCodeExporter.ToSingleFile(presentation).Json));
+                stream.Write(s_utf8.GetBytes(DeckAsCodeExporter.ToSingleFile(presentation, cancellationToken: context.Token).Json));
             }
 
             files.Commit();
         }
         else
         {
-            DeckAsCodeExporter.ToFolder(presentation, target);
+            DeckAsCodeExporter.ToFolder(presentation, target, context.Token);
         }
 
         return Finish(context, input, InputFiles.Display(Path.GetFullPath(target), target), presentation.Slides.Count);

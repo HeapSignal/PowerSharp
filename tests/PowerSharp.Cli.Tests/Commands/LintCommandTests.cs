@@ -92,7 +92,7 @@ public sealed class LintCommandTests
         CliRun run = cli.Run("lint", deck, "--rules", rule, "--fix", "-o", cli["fixed.pptx"], "--json");
         Assert.AreEqual(0, run.ExitCode, run.Output + run.Error);
         Assert.IsEmpty(run.Json("agent/lint-report").GetProperty("findings").EnumerateArray().ToArray());
-        Assert.Contains("corrections were applied", run.Error);
+        Assert.Contains("1 correction was applied", run.Error);
         Assert.AreEqual(0, cli.Run("lint", cli["fixed.pptx"], "--rules", rule).ExitCode);
         CollectionAssert.AreEqual(before, File.ReadAllBytes(deck));
         Assert.AreEqual(2, cli.Run("lint", deck, "-o", cli["other.pptx"]).ExitCode, "Without --fix there is no output.");

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
+using System.Threading;
 
 namespace PowerSharp.DeckAsCode;
 
@@ -25,24 +26,28 @@ public static class DeckAsCodeExporter
     /// </summary>
     /// <param name="presentation">The deck, which stays as it is.</param>
     /// <param name="folder">The folder. It is made when it is missing. Files of an earlier export that the deck does not have any more are deleted; other files stay.</param>
+    /// <param name="cancellationToken">Cancels the export. The folder stays as it is then: once the first file is written, the rest follows.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="folder"/> is <see langword="null"/> or empty.</exception>
     /// <exception cref="DeckAsCodeException">A file or folder of the layout is a link, which could lead out of the folder.</exception>
     /// <exception cref="System.IO.IOException">A file cannot be written.</exception>
-    public static void ToFolder(Presentation presentation, string folder)
+    /// <exception cref="OperationCanceledException">The export was cancelled.</exception>
+    public static void ToFolder(Presentation presentation, string folder, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentException.ThrowIfNullOrEmpty(folder);
-        DeckCodeFolder.Write(DeckCodeWriter.Write(presentation), folder);
+        DeckCodeFolder.Write(DeckCodeWriter.Write(presentation, cancellationToken), folder, cancellationToken);
     }
 
     /// <summary>Writes a deck as one JSON document.</summary>
     /// <param name="presentation">The deck, which stays as it is.</param>
     /// <param name="media">Where the media are.</param>
+    /// <param name="cancellationToken">Cancels the export.</param>
     /// <returns>The document and, for <see cref="SingleFileMedia.References"/>, the media.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="media"/> is not a defined value.</exception>
-    public static SingleFileDeck ToSingleFile(Presentation presentation, SingleFileMedia media = SingleFileMedia.Inline)
+    /// <exception cref="OperationCanceledException">The export was cancelled.</exception>
+    public static SingleFileDeck ToSingleFile(Presentation presentation, SingleFileMedia media = SingleFileMedia.Inline, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         if (media is not (SingleFileMedia.Inline or SingleFileMedia.References))
@@ -50,7 +55,7 @@ public static class DeckAsCodeExporter
             throw new ArgumentOutOfRangeException(nameof(media), media, "The value is not defined.");
         }
 
-        DeckCode code = DeckCodeWriter.Write(presentation);
+        DeckCode code = DeckCodeWriter.Write(presentation, cancellationToken);
         bool isInline = media == SingleFileMedia.Inline;
         var document = new DeckAsCodeContract
         {

@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Xml.Linq;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
@@ -46,14 +47,15 @@ internal sealed class DeckCodeWriter
     }
 
     /// <summary>Makes the files. The deck stays as it is. The files are plain text also when the deck has a password: who has it open can read all of it.</summary>
-    public static DeckCode Write(Presentation presentation)
+    public static DeckCode Write(Presentation presentation, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var stream = new MemoryStream();
-        presentation.WritePlainPackage(stream, FormatOf(presentation));
+        presentation.WritePlainPackage(stream, FormatOf(presentation), cancellationToken: cancellationToken);
         stream.Position = 0;
-        using var scope = new OperationScope(ResourceLimits.TrustedDesktop, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        using var scope = new OperationScope(ResourceLimits.TrustedDesktop, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: cancellationToken);
         using var package = OpcPackage.Open(stream, new PackageReadOptions(), scope);
-        return new DeckCodeWriter(package).Write();
+        return new DeckCodeWriter(package).Write(cancellationToken);
     }
 
     // The variant of the PPTX family that the deck came from, as long as it can hold the macros.
@@ -69,7 +71,7 @@ internal sealed class DeckCodeWriter
     }
 
 
-    private DeckCode Write()
+    private DeckCode Write(CancellationToken cancellationToken)
     {
         XElement root = Load(_root);
         ListPages(root);
@@ -78,6 +80,7 @@ internal sealed class DeckCodeWriter
         var pages = new SortedDictionary<string, PageDocumentContract>(StringComparer.Ordinal);
         foreach (Page page in _pages)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             pages.Add(page.Path, Write(page));
         }
 

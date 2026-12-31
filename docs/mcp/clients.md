@@ -25,6 +25,8 @@ A client that was started from the desktop often does not know the search path o
 
 `--allow-root` names a directory in which decks can be opened and saved. Give the directory with the decks, not your home directory. Without the option the server takes the directory in which the client starts it, and that is a different one for each client, so all examples name it. A relative path begins at that same directory.
 
+The server opens decks, and PDF, HTML, CSV and workbook files for an import, below these directories. It reads no pictures or media from them: an agent gives a picture as a data URI (`data:image/png;base64,...`), as `dataUri` in `addPicture` or as `source` of an image in `build_from_outline`. For many or large pictures start from a deck that has them, as the `template`, and name them by their refs.
+
 ## Claude Desktop
 
 `claude_desktop_config.json`, which the developer settings of the application open:

@@ -156,7 +156,9 @@ internal static class LayoutSelection
     public static bool TryResolve(
         LayoutSelectorJson selector, ValidationContext context, string pointer, SlideMaster? only, SlideMaster? first, IReadOnlyList<LayoutNeed> needs, [NotNullWhen(true)] out SlideLayout? layout)
     {
-        if (selector.Ref is { } reference)
+        // Text without a scope, a position or an alias is the name of a layout, which has its own form in an object.
+        bool isBareName = selector.Ref is { } text && text.AsSpan().IndexOfAny(':', '#', '$') < 0;
+        if (selector.Ref is { } reference && !isBareName)
         {
             if (!context.TryResolveTarget(reference, pointer, out layout, "Give the ref of a layout, or { \"name\": ... }, { \"type\": ... } or { \"hint\": ... }."))
             {
@@ -168,6 +170,10 @@ internal static class LayoutSelection
                 return true;
             }
 
+            layout = null;
+        }
+        else if (isBareName)
+        {
             layout = null;
         }
         else
@@ -189,7 +195,7 @@ internal static class LayoutSelection
             only is null ? null : ElementRef.Of(only).ToString(),
             names,
             MessageText.Sanitize(asked),
-            names.Length == 0 ? "The presentation has no layout to choose from." : "Use one of these layouts by name or type: " + string.Join(", ", names) + ".");
+            names.Length == 0 ? "The presentation has no layout to choose from." : (isBareName ? "Text alone is a ref such as layout:2147483650. Write a name as { \"name\": \"...\" }. " : string.Empty) + "Use one of these layouts by name or type: " + string.Join(", ", names) + ".");
         return false;
     }
 

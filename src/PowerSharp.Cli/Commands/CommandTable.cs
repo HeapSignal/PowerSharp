@@ -37,7 +37,7 @@ internal sealed record CommandContext(
     public Presentation Load(string path)
     {
         Token.ThrowIfCancellationRequested();
-        return InputFiles.Read(() => Presentation.Load(path, Options.ToLoadOptions(Password, Output)));
+        return InputFiles.Read(() => Presentation.Load(path, Options.ToLoadOptions(Password, Output)), path);
     }
 }
 

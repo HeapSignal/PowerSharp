@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -14,14 +15,25 @@ using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Builder;
 
-/// <summary>Finds the images of an outline: through the resolver of the caller, or as a reference to an image of the template. Nothing is fetched (FR-AIX-183).</summary>
+/// <summary>Finds the images of an outline: in the outline itself as a data URI, through the resolver of the caller, or as a reference to an image of the template. Nothing is fetched (FR-AIX-183).</summary>
 internal static class PictureContent
 {
     /// <summary>Returns the image, or <see langword="null"/> with the code of the reason.</summary>
     internal static PresentationImage? Resolve(Presentation presentation, BuildOptions options, Presentation? template, string source, out string code)
     {
         code = "PSA1402";
-        ReadOnlyMemory<byte>? data = options.ResolveImage?.Invoke(source);
+        ReadOnlyMemory<byte>? data;
+        if (source.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+        {
+            // The picture itself: no resolver is asked.
+            code = "PSA1401";
+            data = ReadDataUri(source);
+        }
+        else
+        {
+            data = options.ResolveImage?.Invoke(source);
+        }
+
         if (data is null && (presentation.Images.Find(source) ?? template?.Images.Find(source)) is { } known)
         {
             data = known.ReadAllBytes();
@@ -41,6 +53,19 @@ internal static class PictureContent
         {
             return null;
         }
+    }
+
+    private static ReadOnlyMemory<byte>? ReadDataUri(string source)
+    {
+        int comma = source.IndexOf(',', StringComparison.Ordinal);
+        if (comma < 0 || !source.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase) || !source.AsSpan(0, comma).EndsWith(";base64", StringComparison.OrdinalIgnoreCase)
+            || (source.Length - comma) / 4L * 3 > ImageSourceResolver.MaxDataUriBytes)
+        {
+            return null;
+        }
+
+        byte[] buffer = new byte[((source.Length - comma) / 4 * 3) + 3];
+        return Convert.TryFromBase64Chars(source.AsSpan(comma + 1), buffer, out int written) && written > 0 ? buffer.AsMemory(0, written) : null;
     }
 
     /// <summary>Puts the image into an empty placeholder, or into a rectangle of the slide.</summary>

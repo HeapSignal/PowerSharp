@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
@@ -55,6 +56,8 @@ internal static class ChartContent
             _ = chart.SetTitle(MarkdownSubset.Clean(source.Title).Trim());
         }
 
+        // Charts without a size have 10 points, less than the builder allows for any other text (PSL3824). The title follows with 1.2 times the size.
+        chart.TextFormat.DefaultRun.Size = Length.FromPoints(12);
         frame.AltText = chart.CreateSummary().AltText;
         return frame;
     }

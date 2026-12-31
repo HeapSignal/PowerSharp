@@ -25,7 +25,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
           "description": "The outline; its schema is deck-outline.",
           "properties": {
             "title": { "type": "string", "description": "The title of the deck." },
-            "theme": { "type": "string", "description": "The name of a built-in theme." },
+            "theme": { "type": "string", "description": "The name of a built-in theme; PowerSharp is the only one and the default. setThemeColors and setThemeFonts change it afterwards." },
             "slides": { "type": "array", "items": { "type": "object" }, "description": "The slides: kind (title, section, bullets, twoColumn, comparison, picture, chart, table, quote, blank, closing), title and the content of the kind." },
             "sections": { "type": "array", "items": { "type": "object" }, "description": "Named groups of slides, after slides." }
           }
@@ -208,6 +208,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
     private ToolOutcome Outcome(BuildReport report, DeckHandle? deck, long? version, bool isDryRun, bool isBuilt)
     {
         JsonObject root = ToolJson.Read(report.ToJson());
+        KeepChosenLayouts(root);
         if (deck is { } handle)
         {
             root["deck"] = handle.ToString();
@@ -227,6 +228,21 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
             TrimmableList.Plain("warnings"),
             TrimmableList.Plain("errors"));
         return new ToolOutcome(json) { Deck = deck, IsError = !isBuilt };
+    }
+
+    // The report of the library has the score of every layout of the template for every slide, the chosen one first. The others are four fifths of the result, and no tool takes them.
+    private static void KeepChosenLayouts(JsonObject root)
+    {
+        foreach (JsonNode? item in root["slides"] as JsonArray ?? [])
+        {
+            foreach (JsonNode? slide in item?["slides"] as JsonArray ?? [])
+            {
+                if (slide?["layouts"] is JsonArray { Count: > 1 } layouts)
+                {
+                    layouts.RemoveRange(1, layouts.Count - 1);
+                }
+            }
+        }
     }
 
     private static System.Collections.Generic.IEnumerable<string> RefsOfSlides(JsonNode item)

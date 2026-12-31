@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -22,7 +24,9 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     private readonly Lock _gate = new();
     private readonly CliHost _host;
     private readonly List<Diagnostic> _all = [];
-    private string? _lastError;
+
+    // Diagnostics that wait for the end of the loading: when it fails, its error says the same in one line.
+    private readonly List<(Diagnostic Diagnostic, string? Input)> _held = [];
 
     public ConsoleOutput(CliHost host)
     {
@@ -37,6 +41,7 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     {
         if (!Options.Json)
         {
+            Flush();
             Write(_host.Output, Clean(text) + "\n");
         }
     }
@@ -46,6 +51,7 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     {
         if (!Options.Json && text.Length > 0)
         {
+            Flush();
             Write(_host.Output, Clean(text) + (text.EndsWith('\n') ? string.Empty : "\n"));
         }
     }
@@ -64,6 +70,7 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     {
         if (Options.Json)
         {
+            Flush();
             Write(_host.Output, json + "\n");
         }
     }
@@ -71,12 +78,14 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     /// <summary>Writes a result whose form the command chose itself, and which has no control characters.</summary>
     public void Result(string text)
     {
+        Flush();
         Write(_host.Output, text.EndsWith('\n') ? text : text + "\n");
     }
 
     /// <summary>Writes bytes to the standard output.</summary>
     public void Bytes(ReadOnlySpan<byte> bytes)
     {
+        Flush();
         _host.Output.Write(bytes);
         _host.Output.Flush();
     }
@@ -86,6 +95,7 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     {
         if (!Options.Quiet)
         {
+            Flush();
             Write(_host.Error, "note: " + Clean(text) + "\n");
         }
     }
@@ -93,11 +103,16 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     /// <summary>Writes an error to the standard error, unless a diagnostic said the same.</summary>
     public void Error(Failure failure, string? input = null)
     {
-        if (input is null && failure.Message == _lastError)
+        if (failure.Code is not null)
         {
-            return;
+            // What the reader found before it gave up helps nobody who did not ask for it; the file of --diagnostics has it.
+            lock (_gate)
+            {
+                _held.Clear();
+            }
         }
 
+        Flush();
         Write(_host.Error, "error" + (failure.Code is null ? string.Empty : " " + failure.Code) + ": " + (input is null ? string.Empty : Clean(input) + ": ") + Clean(failure.Message) + "\n");
     }
 
@@ -105,31 +120,79 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
     public DiagnosticAction Report(Diagnostic diagnostic)
     {
         ArgumentNullException.ThrowIfNull(diagnostic);
+        Report(diagnostic, null);
+        return DiagnosticAction.Continue;
+    }
+
+    /// <summary>Reports the diagnostics of one of several inputs, with its name in front of each.</summary>
+    public void ReportAll(IEnumerable<Diagnostic> diagnostics, string? input)
+    {
+        foreach (Diagnostic diagnostic in diagnostics)
+        {
+            Report(diagnostic, input);
+        }
+    }
+
+    /// <summary>Returns a number with its word, such as <c>1 slide</c> and <c>2 slides</c>.</summary>
+    public static string Count(int number, string word)
+    {
+        return number.ToString(CultureInfo.InvariantCulture) + " " + word + (number == 1 ? string.Empty : "s");
+    }
+
+    /// <summary>Writes the diagnostics that wait, and says in plain words when a file is damaged.</summary>
+    public void Flush()
+    {
+        lock (_gate)
+        {
+            foreach ((Diagnostic diagnostic, string? input) in _held)
+            {
+                Show(diagnostic, input);
+            }
+
+            foreach (string? input in _held.Where(static held => IsDamage(held.Diagnostic)).Select(static held => held.Input).Distinct())
+            {
+                Write(_host.Error, Clean(
+                    "warning: " + (input is null ? string.Empty : input + ": ") + "The file is damaged. What could be read was used, so content can be missing. 'powersharp validate' lists what was found.") + "\n");
+            }
+
+            _held.Clear();
+        }
+    }
+
+    private static bool IsDamage(Diagnostic diagnostic)
+    {
+        // A ZIP structure that is damaged, and a list of parts that was made again.
+        return diagnostic.Code.ToString() is "PS0610" or "PS0615";
+    }
+
+    private void Report(Diagnostic diagnostic, string? input)
+    {
         lock (_gate)
         {
             _all.Add(diagnostic);
-            bool shown = Options.Verbose || diagnostic.Severity >= (Options.Quiet ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning)
 
-                // The user asked for the renderer that is not there.
-                || (!Options.Quiet && diagnostic.Code.ToString() == "PS2601");
-            if (shown)
+            // The user asked for the renderer that is not there.
+            if (Options.Verbose || (!Options.Quiet && diagnostic.Code.ToString() == "PS2601"))
             {
-                string place = diagnostic.Location?.PartName is { } part ? " [" + part + "]" : string.Empty;
-                _lastError = diagnostic.Severity == DiagnosticSeverity.Error ? diagnostic.Message : _lastError;
-                Write(_host.Error, Clean(Name(diagnostic.Severity) + " " + diagnostic.Code + ": " + diagnostic.Message + place) + "\n");
+                Show(diagnostic, input);
+            }
+            else if (diagnostic.Severity >= (Options.Quiet ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning))
+            {
+                _held.Add((diagnostic, input));
             }
         }
+    }
 
-        return DiagnosticAction.Continue;
+    private void Show(Diagnostic diagnostic, string? input)
+    {
+        string place = diagnostic.Location?.PartName is { } part ? " [" + part + "]" : string.Empty;
+        Write(_host.Error, Clean(Name(diagnostic.Severity) + " " + diagnostic.Code + ": " + (input is null ? string.Empty : input + ": ") + diagnostic.Message + place) + "\n");
     }
 
     /// <summary>Reports what was collected for one input.</summary>
     public void ReportAll(IEnumerable<Diagnostic> diagnostics)
     {
-        foreach (Diagnostic diagnostic in diagnostics)
-        {
-            _ = Report(diagnostic);
-        }
+        ReportAll(diagnostics, null);
     }
 
     /// <summary>Keeps diagnostics for the file of <c>--diagnostics</c> without writing them to the standard error.</summary>

@@ -95,6 +95,21 @@ internal sealed class OpenPresentationTool(ToolsetOptions options, SandboxProvid
             // The message of the exception has the full path.
             throw new ToolFailureException(ToolError.Of("PSA0504", "The file cannot be read.") with { Pointer = "/path", Hint = "Another program may be using it. Try again, or use another file." });
         }
+        catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
+        {
+            // What the library advises is an option of its own, which a model cannot set.
+            int advice = exception.Message.IndexOf(" Set ", StringComparison.Ordinal);
+            throw new ToolFailureException(new ToolError(exception.Code.ToString(), advice < 0 ? exception.Message : exception.Message[..advice])
+            {
+                Pointer = "/path",
+                Hint = exception switch
+                {
+                    EncryptedDocumentException or WrongPasswordException => "This tool takes no password. Ask the user for a copy without one.",
+                    UnsupportedFormatException => "Open a presentation, such as a .pptx file. A picture is no presentation; apply_operations adds it to a slide with addPicture.",
+                    _ => "The file is damaged or is no presentation. Ask the user for another copy.",
+                },
+            });
+        }
     }
 }
 
@@ -155,7 +170,7 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
         DocumentFormat format = PresentationResources.FormatOfPath(arguments.Path);
         if (format == DocumentFormat.Unknown)
         {
-            throw new ToolFailureException(ToolError.Argument("/path", "The extension names no format that decks are saved in.") with { Expected = [".pptx"], Hint = "Use a path that ends in .pptx." });
+            throw new ToolFailureException(ToolError.Argument("/path", "The extension names no format that decks are saved in.") with { Expected = [".pptx"], Hint = "Use a path that ends in .pptx. PDF, images, HTML and Markdown are written by export_presentation." });
         }
 
         OdpSaveOptions? odp = arguments.OdpSaveOptions is { } given ? OdpSaveArgument.Read(given, "/odpSaveOptions", format) : null;

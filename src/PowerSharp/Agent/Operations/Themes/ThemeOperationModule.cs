@@ -71,7 +71,7 @@ internal static class ThemeSchemaConstraints
         ];
         SchemaConstraint[] constraints =
         [
-            Example(typeof(ApplyThemeOperation), """{ "op": "applyTheme", "theme": { "builtIn": "Office" } }"""),
+            Example(typeof(ApplyThemeOperation), """{ "op": "applyTheme", "theme": { "builtIn": "PowerSharp" } }"""),
             Example(typeof(ApplyDesignOperation), """{ "op": "applyDesign", "template": { "deck": "brand" } }"""),
             Example(typeof(ApplyColorVariantOperation), """{ "op": "applyColorVariant", "variant": 0 }"""),
             Example(typeof(RenameThemeOperation), """{ "op": "renameTheme", "master": "master:2147483648", "name": "Contoso" }"""),

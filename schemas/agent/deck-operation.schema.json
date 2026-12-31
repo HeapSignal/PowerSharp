@@ -5703,7 +5703,7 @@
         {
           "op": "applyTheme",
           "theme": {
-            "builtIn": "Office"
+            "builtIn": "PowerSharp"
           }
         }
       ],

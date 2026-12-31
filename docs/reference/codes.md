@@ -4788,7 +4788,7 @@ Operation error, since 1.0.0
 
 Message: `The image source cannot be resolved.`
 
-Remediation: _not written yet_
+Remediation: Give the picture itself with dataUri, or a path that the host reads.
 
 <a id="psa1403"></a>
 
@@ -13030,7 +13030,7 @@ Operation error, since 1.0.0
 
 Message: `The operation does not match its schema: unknown or missing property, or wrong JSON type.`
 
-Remediation: A JSON Pointer names the offending location.
+Remediation: Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.
 
 Requirements: FR-AIX-134
 

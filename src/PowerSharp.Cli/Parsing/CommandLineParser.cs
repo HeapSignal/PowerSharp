@@ -64,6 +64,11 @@ internal static class CommandLineParser
                     break;
                 }
             }
+            else if (command is null && !ended && arg == "help" && !options.ContainsKey(arg))
+            {
+                // 'help' and 'help convert' are what many programs understand.
+                Add(GlobalOptions.Specs.First(static option => option.Name == "help"), string.Empty);
+            }
             else if (command is null && !ended)
             {
                 command = table.Find(arg) ?? throw new UsageException("The program has no such command. The commands are " + string.Join(", ", table.Commands.Select(static item => item.Name)) + "." + Hint);
@@ -87,7 +92,7 @@ internal static class CommandLineParser
 
         if (arguments.Count < command.MinArguments || arguments.Count > command.MaxArguments)
         {
-            throw new UsageException((arguments.Count < command.MinArguments ? "The input is missing." : "There are too many arguments.") + " Usage: powersharp " + command.Name + " " + command.Usage);
+            throw new UsageException((arguments.Count < command.MinArguments ? (arguments.Count == 0 ? "The input is missing." : "An argument is missing.") : "There are too many arguments.") + " Usage: powersharp " + command.Name + " " + command.Usage);
         }
 
         return arguments.Contains(string.Empty) ? throw new UsageException("An argument is empty.") : parsed;

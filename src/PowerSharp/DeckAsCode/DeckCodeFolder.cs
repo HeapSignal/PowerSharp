@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 
 namespace PowerSharp.DeckAsCode;
 
@@ -19,10 +20,9 @@ internal static class DeckCodeFolder
     private static readonly string[] s_folders = [.. DeckCode.PageFolders, DeckCode.MediaFolder];
 
     /// <summary>Writes the files, and removes those of an earlier export that the deck does not have any more.</summary>
-    public static void Write(DeckCode code, string folder)
+    public static void Write(DeckCode code, string folder, CancellationToken cancellationToken = default)
     {
         string root = Path.GetFullPath(folder);
-        _ = Directory.CreateDirectory(root);
         var files = new SortedDictionary<string, ReadOnlyMemory<byte>>(StringComparer.Ordinal)
         {
             [DeckCode.DeckFile] = CanonicalJsonWriter.Write(code.Deck, DeckAsCodeJsonContext.Default.DeckDocumentContract),
@@ -37,6 +37,9 @@ internal static class DeckCodeFolder
             files.Add(DeckCode.MediaFolder + "/" + name, media);
         }
 
+        // The last place to stop: a folder with half of a deck in it would be read as a damaged one.
+        cancellationToken.ThrowIfCancellationRequested();
+        _ = Directory.CreateDirectory(root);
         foreach (string name in s_folders)
         {
             string path = Path.Combine(root, name);

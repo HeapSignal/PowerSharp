@@ -66,6 +66,25 @@ internal static class OutputGuard
         }
     }
 
+    /// <summary>Refuses a hyphen where a command needs a file: presentations are not read from the standard input or written to the standard output, and a file with that name surprises everyone.</summary>
+    /// <param name="line">The command line.</param>
+    /// <exception cref="UsageException">An input or an option for a file is a hyphen.</exception>
+    public static void CheckStandardStreams(ParsedCommandLine line)
+    {
+        if (line.Arguments.Contains("-"))
+        {
+            throw new UsageException("A presentation is not read from the standard input or written to the standard output: give the name of a file. A file with the name - is ./-.");
+        }
+
+        foreach (OptionSpec option in GlobalOptions.Specs.Concat(line.Command!.Options).Where(static option => option.Value is "file" or "path" or "dir" or "folder" && option.Name != "ops"))
+        {
+            if (line.GetAll(option.Name).Contains("-"))
+            {
+                throw new UsageException("The option --" + option.Name + " needs the name of a file or folder; the standard input and output cannot be used there.");
+            }
+        }
+    }
+
     private static string RealPath(string path)
     {
         try

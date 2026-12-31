@@ -59,18 +59,18 @@ internal sealed record ToolError(string Code, string Message)
             Pointer = "/deck",
             Found = found is null ? null : MessageText.Sanitize(found),
             Hint = found is null
-                ? "Name the deck: leave deck out only when exactly one deck is open."
-                : "Use the handle that the tool that opened, created or built the deck returned.",
+                ? "When no deck is open, open or make one first. When there are several, name the deck by its handle."
+                : "Use the handle that the tool that opened, created or built the deck returned. A deck that was closed, or not used for a long time, has to be opened again.",
         };
     }
 
     internal static ToolError UnknownRef(string pointer, string reference, string? reason)
     {
-        return Of(PsaCodes.UnknownTarget, reason is null ? null : MessageText.Sanitize(reason)) with
+        return Of(PsaCodes.UnknownTarget, reason is null ? null : MessageText.Escape(reason)) with
         {
             Pointer = pointer,
             Target = MessageText.Sanitize(reference),
-            Hint = "Read the deck again with describe_presentation and use a ref of the result.",
+            Hint = "Use a ref of describe_presentation, such as slide:256/shape:2. slide#3 is the third slide.",
         };
     }
 }

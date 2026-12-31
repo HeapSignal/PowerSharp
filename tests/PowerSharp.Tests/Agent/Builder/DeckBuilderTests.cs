@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -173,6 +174,27 @@ public sealed class DeckBuilderTests
         Assert.IsEmpty(result.Report.Slides);
         using var document = JsonDocument.Parse(result.Report.ToJson());
         Assert.AreEqual(item, document.RootElement.GetProperty("errors")[0].GetProperty("item").GetString());
+    }
+
+    [TestMethod]
+    [DataRow("data:image/png;base64,not base64", "PSA1401")]
+    [DataRow("data:text/plain;base64,QUJD", "PSA1401")]
+    [DataRow("data:image/png;base64,QUJD", "PSA1401")]
+    [DataRow("photo.png", "PSA1402")]
+    public void APictureThatCannotBeUsed_SaysHowToGiveOne(string source, string code)
+    {
+        DeckBuildResult result = DeckBuilder.Build(DeckOutline.FromJson("{\"slides\":[{\"title\":\"a\",\"image\":{\"source\":" + JsonSerializer.Serialize(source) + "}}]}"));
+        OpError error = result.Report.Errors.Single();
+        Assert.AreEqual(code, error.Code);
+        StringAssert.Contains(error.Hint, "data:image/png;base64,", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void APictureAsDataUri_NeedsNoResolver()
+    {
+        const string Pixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        using Presentation deck = Build("{\"slides\":[{\"title\":\"a\",\"image\":{\"source\":\"data:image/png;base64," + Pixel + "\",\"altText\":\"Dot\"}}]}");
+        Assert.AreEqual("Dot", deck.Slides[0].Shapes.Shapes.OfType<PictureShape>().Single().AltText);
     }
 
     [TestMethod]

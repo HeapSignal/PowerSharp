@@ -11436,7 +11436,7 @@
       "kind": "operationError",
       "chapter": 14,
       "message": "The image source cannot be resolved.",
-      "remediation": "",
+      "remediation": "Give the picture itself with dataUri, or a path that the host reads.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13379,7 +13379,7 @@
       "kind": "operationError",
       "chapter": 38,
       "message": "The operation does not match its schema: unknown or missing property, or wrong JSON type.",
-      "remediation": "A JSON Pointer names the offending location.",
+      "remediation": "Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

@@ -212,6 +212,11 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
             {
                 // Windows refuses the name of a file that is being deleted until the last handle is closed: the next number too. In a folder that nobody may write into, all are refused.
             }
+            catch (UnauthorizedAccessException exception)
+            {
+                // The name of the temporary file means nothing to the caller.
+                throw new UnauthorizedAccessException("There is no permission to write into the folder '" + folder + "'.", exception);
+            }
         }
     }
 

@@ -3,6 +3,8 @@
 using System.Linq;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Charts;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
@@ -29,6 +31,9 @@ public sealed class ChartContentTests
         Assert.AreEqual(1.5, chart.Series[0].Values[0].Number);
         Assert.AreEqual(4, chart.Series[1].Values[1].Number);
         Assert.IsFalse(string.IsNullOrWhiteSpace(chart.Frame.AltText));
+
+        // As small as any other text of a built deck may be; a chart without a size has 10 points.
+        Assert.AreEqual(Length.FromPoints(12), chart.TextFormat.DefaultRun.Size);
     }
 
     [TestMethod]

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using PowerSharp.Cli.Output;
 using PowerSharp.Conversion;
 using PowerSharp.Primitives.Diagnostics;
@@ -63,10 +64,10 @@ internal static class ValidateCommand
         try
         {
             context.Token.ThrowIfCancellationRequested();
-            using Presentation presentation = InputFiles.Read(() => Presentation.Load(path, context.Options.ToLoadOptions(context.Password, sink)));
+            using Presentation presentation = InputFiles.Read(() => Presentation.Load(path, context.Options.ToLoadOptions(context.Password, sink)), path);
             findings.AddRange(presentation.ValidateModel().ToFindings());
         }
-        catch (InputException exception)
+        catch (Exception exception) when (exception is InputException or CliException)
         {
             failure = ErrorMapper.Map(exception);
             if (failure is null)
@@ -74,12 +75,19 @@ internal static class ValidateCommand
                 throw;
             }
 
+            failure = failure.For(shown);
             context.Output.Error(failure, shown);
         }
 
         // The repairs are findings, so they are not written as diagnostics as well.
         context.Output.Record(sink.Diagnostics);
-        findings.InsertRange(0, sink.Diagnostics.ToFindings());
+
+        // That a password is needed is no finding about the file, and an empty file has nothing to find.
+        if (!InputFiles.IsEmpty(path))
+        {
+            findings.InsertRange(0, sink.Diagnostics.Where(diagnostic => failure is not { ExitCode: ExitCodes.Password } || diagnostic.Code.ToString() != failure.Code).ToFindings());
+        }
+
         return new InputFindings(shown, findings, failure);
     }
 }

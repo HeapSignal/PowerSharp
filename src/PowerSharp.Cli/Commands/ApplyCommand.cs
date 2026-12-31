@@ -93,7 +93,7 @@ internal static class ApplyCommand
     {
         output.Line(string.Create(
             CultureInfo.InvariantCulture,
-            $"{(result.IsDryRun ? "dry run: " : string.Empty)}{ConsoleOutput.Camel(result.Status)}, {result.Operations.Count} operations, version {result.VersionBefore} -> {result.VersionAfter}"));
+            $"{(result.IsDryRun ? "dry run: " : string.Empty)}{ConsoleOutput.Camel(result.Status)}, {ConsoleOutput.Count(result.Operations.Count, "operation")}, version {result.VersionBefore} -> {result.VersionAfter}"));
         foreach (OperationResult operation in result.Operations)
         {
             output.Line(string.Create(CultureInfo.InvariantCulture, $"  {operation.Index}: {operation.Op} {ConsoleOutput.Camel(operation.Status)}")
@@ -102,7 +102,7 @@ internal static class ApplyCommand
 
         foreach (OpError error in result.Errors)
         {
-            output.Line("  error " + error.Code + " " + error.JsonPointer + ": " + error.Message + (error.Hint is null ? string.Empty : " " + error.Hint));
+            output.Line("  error " + error.Code + (error.JsonPointer is { Length: > 0 } pointer ? " " + pointer : string.Empty) + ": " + error.Message + (error.Hint is null ? string.Empty : " " + error.Hint));
         }
 
         foreach (AgentInterface.Lint.LintFinding finding in result.Lint?.Findings ?? [])

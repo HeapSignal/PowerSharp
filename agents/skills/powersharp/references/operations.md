@@ -2049,7 +2049,7 @@ No members of its own.
 `theme`* object, `masters` list of string, `variant` string, `clearOverrides` boolean.
 
 ```json
-{"op":"applyTheme","theme":{"builtIn":"Office"}}
+{"op":"applyTheme","theme":{"builtIn":"PowerSharp"}}
 ```
 
 ### clearThemeOverride

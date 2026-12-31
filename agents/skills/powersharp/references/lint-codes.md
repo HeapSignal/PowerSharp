@@ -373,7 +373,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1311` AutoFitNeedsRenderingLayoutServices: Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().
 - `PSA1312` CellsStillOverflowAfterAutoFit: A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text.
 - `PSA1401` ImageHeaderNotDecodable: The image header cannot be decoded.
-- `PSA1402` ImageSourceNotResolvable: The image source cannot be resolved.
+- `PSA1402` ImageSourceNotResolvable: Give the picture itself with dataUri, or a path that the host reads.
 - `PSA1403` ImageLimitExceeded: The image exceeds a resource limit.
 - `PSA1404` PlaceholderNotPictureCapable: The placeholder is not empty or cannot hold a picture.
 - `PSA1405` CropSumsBelowOne: The crop insets sum to at least 1, which would leave no visible area.
@@ -538,7 +538,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA3802` GuardMismatch: The actual value is in `found`.
 - `PSA3803` UnknownTarget: The target ref does not exist.
 - `PSA3804` WrongTargetKind: The target ref has the wrong kind for the operation.
-- `PSA3805` SchemaViolation: A JSON Pointer names the offending location.
+- `PSA3805` SchemaViolation: Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.
 - `PSA3806` ValueOutOfRange: A value is out of range.
 - `PSA3807` UnknownOperation: The closest known names are in `expected`.
 - `PSA3808` RequestTooLarge: Split the batch.

@@ -42,7 +42,7 @@ public sealed class ApplyCommandTests
         Assert.AreEqual(7, cli.Run("apply", deck, "--ops", ops).ExitCode);
         CliRun run = cli.Run("apply", deck, "--ops", ops, "--overwrite");
         Assert.AreEqual(0, run.ExitCode, run.Output + run.Error);
-        Assert.Contains("applied, 1 operations", run.Output);
+        Assert.Contains("applied, 1 operation", run.Output);
         Assert.AreEqual("New text", TextOf(deck));
         CliRunner.AssertList(cli.Files, "deck.pptx", "ops.json");
     }

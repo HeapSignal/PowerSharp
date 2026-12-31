@@ -20,4 +20,8 @@ internal class CliException(int exitCode, string message, string? code = null, E
 internal sealed class UsageException(string message) : CliException(ExitCodes.Usage, message);
 
 /// <summary>An input cannot be read; <see cref="Exception.InnerException"/> says why. The same exceptions mean something else for an output.</summary>
-internal sealed class InputException(Exception inner) : Exception(inner.Message, inner);
+internal sealed class InputException(Exception inner, string? path = null) : Exception(inner.Message, inner)
+{
+    /// <summary>Gets the input as the user named it, when it is known.</summary>
+    public string? Path { get; } = path;
+}

@@ -674,7 +674,7 @@ internal sealed class BuildSession
                 case PieceRole.Picture:
                     if (PictureContent.Resolve(_presentation, _options, _template, piece.Image!.Source, out string code) is not { } image)
                     {
-                        Errors.Add(BuildProblems.Create(code, piece.Item + "/source", "The image '" + MessageText.Sanitize(piece.Image.Source) + "' " + (code == "PSA1401" ? "is not an image that can be read." : "was not found."), "Give BuildOptions.ResolveImage, or refer to an image of the template."));
+                        Errors.Add(BuildProblems.Create(code, piece.Item + "/source", "The image '" + MessageText.Sanitize(piece.Image.Source.Length > 100 ? piece.Image.Source[..100] + "..." : piece.Image.Source) + "' " + (code == "PSA1401" ? "is not an image that can be read." : "was not found."), "Give the picture itself as source, data:image/png;base64,... for example, or the ref of an image of the template. A path or a URL works only where the host reads them (BuildOptions.ResolveImage)."));
                         continue;
                     }
 

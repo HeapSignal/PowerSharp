@@ -44,7 +44,7 @@ internal static class MergeCommand
             throw new UsageException("The options '--formatting template' and --template go together.");
         }
 
-        string[] inputs = [.. context.Line.Arguments.Select(InputFiles.Single)];
+        string[] inputs = [.. context.Line.Arguments.SelectMany(static argument => InputFiles.IsPattern(argument) ? InputFiles.Match(argument) : [InputFiles.Single(argument)])];
         if (template is not null)
         {
             _ = InputFiles.Single(template);
@@ -56,8 +56,8 @@ internal static class MergeCommand
             _ = InputFiles.Read(() =>
             {
                 using FileStream stream = File.OpenRead(input);
-                return true;
-            });
+                return stream.ReadByte() >= 0 ? true : throw new EndOfStreamException();
+            }, input);
         }
 
         // An input can be the output too, and is replaced while it is open.
@@ -82,10 +82,10 @@ internal static class MergeCommand
         {
             context.Output.Done(string.Create(
                 CultureInfo.InvariantCulture,
-                $"{source.Name}: {source.SlideCount} slides, {source.CopiedMasters} masters and {source.CopiedLayouts} layouts copied{(source.IsScaled ? ", scaled" : string.Empty)}"));
+                $"{source.Name}: {ConsoleOutput.Count(source.SlideCount, "slide")}, {ConsoleOutput.Count(source.CopiedMasters, "master")} and {ConsoleOutput.Count(source.CopiedLayouts, "layout")} copied{(source.IsScaled ? ", scaled" : string.Empty)}"));
         }
 
-        context.Output.Done(string.Create(CultureInfo.InvariantCulture, $"{result.Sources.Sum(static source => source.SlideCount)} slides -> ") + output.Display());
+        context.Output.Done(ConsoleOutput.Count(result.Sources.Sum(static source => source.SlideCount), "slide") + " -> " + output.Display());
         context.Output.Json(JsonText.Write(writer =>
         {
             writer.WriteString("output", output.Display());

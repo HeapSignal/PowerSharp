@@ -55,6 +55,8 @@ internal sealed class CliApplication(CliHost host, CommandTable commands, Output
 
         try
         {
+            output.Flush();
+
             // After a failure too, because that is when they are needed.
             output.SaveDiagnostics();
         }
@@ -82,6 +84,7 @@ internal sealed class CliApplication(CliHost host, CommandTable commands, Output
             return ExitCodes.Success;
         }
 
+        OutputGuard.CheckStandardStreams(line);
         var options = GlobalOptions.From(line);
         OutputGuard.CheckReports(line, ["diagnostics", .. formats.Options.Select(static option => option.Name)]);
         if (options.DiagnosticsFile is { } file)
