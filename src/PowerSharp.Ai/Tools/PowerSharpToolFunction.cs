@@ -204,7 +204,9 @@ public abstract class PowerSharpToolFunction : AIFunction
                 Pointer = violation.InstancePointer,
                 Expected = violation.Expected,
                 Found = violation.Found,
-                Hint = violation.Hint ?? PsaCodes.DefaultHint(violation.Code),
+                Hint = violation is { InstancePointer: "/slide", Found: "number" }
+                    ? "Use a ref, such as slide#2 for the second slide."
+                    : violation.Hint ?? PsaCodes.DefaultHint(violation.Code),
             });
         }
     }

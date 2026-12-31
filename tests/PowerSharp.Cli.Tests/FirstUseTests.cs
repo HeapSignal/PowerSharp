@@ -153,6 +153,37 @@ public sealed class FirstUseTests
     }
 
     [TestMethod]
+    public void AnOutputInAnotherPlace_IsAnsweredWithTheWayToNameIt()
+    {
+        using var cli = new CliRunner();
+        string deck = cli.Deck();
+        _ = cli.Write("ops.json", """{"ops":[{"op":"replaceText","find":"Slide","replace":"Page"}]}""");
+        byte[] before = File.ReadAllBytes(deck);
+
+        CliRun converted = cli.Run("convert", deck, cli["deck.pdf"]);
+        CliRun missing = cli.Run("convert", deck, cli["letter.txt2"]);
+        CliRun rendered = cli.Run("render", deck, "-o", cli["one.png"]);
+        CliRun applied = cli.Run("apply", deck, "--ops", cli["ops.json"]);
+        CliRun corrected = cli.Run("lint", deck, "--fix");
+
+        Assert.AreEqual(ExitCodes.Input, converted.ExitCode);
+        Assert.Contains("If it is the output, write -o before it.", converted.Error);
+        Assert.DoesNotContain("-o", missing.Error);
+        Assert.AreEqual(ExitCodes.Usage, rendered.ExitCode);
+        Assert.Contains("this looks like a file: " + cli["one.png"], rendered.Error);
+        Assert.IsFalse(Path.Exists(cli["one.png"]));
+        Assert.AreEqual(ExitCodes.Success, cli.Run("render", deck, "-o", cli["two.png"] + "/").ExitCode, "A separator at the end says that it is a folder.");
+        foreach (CliRun run in (CliRun[])[applied, corrected])
+        {
+            Assert.AreEqual(ExitCodes.Output, run.ExitCode, run.Error);
+            Assert.Contains("Name another file with -o, or use --overwrite.", run.Error);
+        }
+
+        CollectionAssert.AreEqual(before, File.ReadAllBytes(deck));
+        Assert.AreEqual(ExitCodes.Input, cli.Run("apply", cli["none.pptx"], "--ops", cli["ops.json"]).ExitCode);
+    }
+
+    [TestMethod]
     [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void AFolderWithoutPermission_IsNamed_AndNotATemporaryFile()
     {

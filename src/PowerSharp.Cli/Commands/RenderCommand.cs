@@ -115,6 +115,11 @@ internal static class RenderCommand
             throw new CliException(ExitCodes.Output, "The value of --out-dir is a file.");
         }
 
+        if (like is not null && !Directory.Exists(folder) && !Path.EndsInDirectorySeparator(like) && ExportFormats.TryFromExtension(Path.GetExtension(like), out _))
+        {
+            throw new UsageException("The value of --out-dir is the folder of the images, and this looks like a file: " + like + ". --name-pattern sets the names of the images.");
+        }
+
         // Read before the input is, so that a wrong one costs no time.
         Func<Presentation, ConvertOptions> size = Size(context, options);
         using Presentation presentation = context.Load(input);

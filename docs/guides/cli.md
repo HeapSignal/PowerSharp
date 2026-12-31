@@ -139,7 +139,7 @@ Usage: `powersharp render <input> [options]`
 | `--height <n>` | Height in pixels. |
 | `--dpi <n>` | Pixels per inch; 96 by default. |
 | `--scale <n>` | Pixels per point. |
-| `-o, --out-dir <dir>` | Folder of the images; by default that of the input. |
+| `-o, --out-dir <dir>` | Folder of the images, not the name of one; by default that of the input. `--name-pattern` sets the names. |
 | `--name-pattern <pattern>` | Names of the images. |
 | `--vision` | Images in the size that suits models. |
 | `--marks` | Like --vision, with numbered marks and a JSON file that maps them to refs. |

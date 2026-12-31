@@ -68,6 +68,12 @@ internal static class ConvertCommand
     private static int Run(CommandContext context)
     {
         var settings = Settings.Read(context);
+        if (context.Line.Arguments is [_, .., var last] && !context.Line.Has("output") && !Path.Exists(last) && !InputFiles.IsPattern(last) && ExportFormats.TryFromExtension(Path.GetExtension(last), out _))
+        {
+            // Many programs take the output as the last name.
+            throw new CliException(ExitCodes.Input, "The input does not exist: " + last + ". If it is the output, write -o before it.");
+        }
+
         IReadOnlyList<InputFile> inputs = InputFiles.Expand(context.Line.Arguments, context.Line.Has("recursive"), context.Output.Note);
         if (inputs.Count == 0)
         {

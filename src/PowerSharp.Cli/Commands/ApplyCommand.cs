@@ -44,7 +44,7 @@ internal static class ApplyCommand
         }
 
         int? version = context.Line.GetNumber("if-match-version", 0, int.MaxValue);
-        DocumentOutput? output = isDryRun ? null : DocumentOutput.Of(context.Line.Get("output") ?? input, context.Options.Overwrite);
+        DocumentOutput? output = isDryRun ? null : DocumentOutput.OfOrInput(context, input);
         const long Most = RequestLimits.DefaultMaxRequestBytes;
         const string TooGreat = "The batch is greater than 16 MiB.";
         byte[] json = batch == "-" ? InputFiles.Read(() => InputFiles.ReadAll(context.Host.Input, Most, TooGreat)) : InputFiles.ReadAll(batch, Most, TooGreat);

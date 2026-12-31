@@ -113,6 +113,29 @@ public sealed class CoreOperationModulesTests
         StringAssert.StartsWith(error.Message, "The operation 'noSuchOperationAnywhere' is unknown.");
     }
 
+    [TestMethod]
+    [DataRow("addTextBox", "addShape")]
+    [DataRow("add_image", "addPicture")]
+    [DataRow("insertVideo", "addMedia")]
+    [DataRow("newSlide", "addSlide")]
+    [DataRow("removeSlide", "deleteSlide")]
+    [DataRow("deleteShape", "deleteElement")]
+    [DataRow("moveShape", "setBounds")]
+    [DataRow("set-title", "setText")]
+    [DataRow("setFontSize", "formatText")]
+    [DataRow("setFillColor", "setFill")]
+    [DataRow("addSpeakerNotes", "setNotes")]
+    [DataRow("addLink", "setHyperlink")]
+    [DataRow("addAnimation", "setAnimation")]
+    [DataRow("addTransition", "setTransition")]
+    public void AUsualName_LeadsToTheOperationThatDoesIt(string name, string expected)
+    {
+        UnknownOperationError error = OperationRegistry.Core.GetUnknownOperationError(name);
+
+        Assert.AreEqual(expected, error.Expected[0]);
+        Assert.HasCount(3, error.Expected.Distinct());
+    }
+
     // ------------------------------------------------------------------ operations in no module
 
     [TestMethod]

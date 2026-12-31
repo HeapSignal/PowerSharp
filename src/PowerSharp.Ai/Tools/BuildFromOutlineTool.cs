@@ -188,6 +188,20 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
         }
         catch (JsonException exception)
         {
+            // The schema says what is wrong and what is expected; the reader knows only the place.
+            if (AgentSchemas.TryGetText("deck-outline", out string? schema)
+                && JsonSchemaValidator.Create(JsonElement.Parse(schema)).Validate(element) is { IsValid: false } result)
+            {
+                JsonSchemaViolation violation = result.Violations[0];
+                throw new ToolFailureException(new ToolError(violation.Code, violation.Message)
+                {
+                    Pointer = "/outline" + violation.InstancePointer,
+                    Expected = violation.Expected,
+                    Found = violation.Found,
+                    Hint = (violation.Hint is { } hint ? hint + " " : string.Empty) + "The schema deck-outline of get_schema has all members.",
+                });
+            }
+
             string path = exception.Path is { Length: > 1 } found && found.StartsWith("$.", StringComparison.Ordinal)
                 ? "/" + found[2..].Replace("[", "/", StringComparison.Ordinal).Replace("]", string.Empty, StringComparison.Ordinal).Replace('.', '/')
                 : string.Empty;
@@ -231,13 +245,13 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
     }
 
     // The report of the library has the score of every layout of the template for every slide, the chosen one first. The others are four fifths of the result, and no tool takes them.
-    private static void KeepChosenLayouts(JsonObject root)
+    internal static void KeepChosenLayouts(JsonObject root)
     {
         foreach (JsonNode? item in root["slides"] as JsonArray ?? [])
         {
-            foreach (JsonNode? slide in item?["slides"] as JsonArray ?? [])
+            foreach (JsonNode? slide in (item as JsonObject)?["slides"] as JsonArray ?? [])
             {
-                if (slide?["layouts"] is JsonArray { Count: > 1 } layouts)
+                if ((slide as JsonObject)?["layouts"] is JsonArray { Count: > 1 } layouts)
                 {
                     layouts.RemoveRange(1, layouts.Count - 1);
                 }

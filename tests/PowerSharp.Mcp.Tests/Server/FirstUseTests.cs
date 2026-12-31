@@ -54,9 +54,11 @@ public sealed class FirstUseTests
         string deck = await client.BuildAsync();
 
         JsonElement number = await client.FailAsync("describe_slide", "{\"deck\":\"" + deck + "\",\"slide\":\"2\"}", "PSA3803");
+        JsonElement bare = await client.FailAsync("describe_slide", "{\"deck\":\"" + deck + "\",\"slide\":2}", "PSA3805");
         JsonElement missing = await client.FailAsync("describe_slide", "{\"deck\":\"" + deck + "\",\"slide\":\"slide:999\"}", "PSA3803");
 
         Assert.Contains("slide#3", number.GetProperty("hint").GetString()!);
+        Assert.Contains("slide#2 for the second slide", bare.GetProperty("hint").GetString()!);
         Assert.DoesNotContain("\u2026", number.GetProperty("message").GetString()!);
         Assert.DoesNotContain("\u2026", missing.GetProperty("message").GetString()!);
         _ = await client.UseAsync("describe_slide", "{\"deck\":\"" + deck + "\",\"slide\":\"slide#2\"}");
@@ -70,6 +72,15 @@ public sealed class FirstUseTests
         _ = await client.BuildAsync();
         JsonElement error = await client.FailAsync("save_presentation", """{"path":"deck.pdf"}""", "PSA3805");
         Assert.Contains("export_presentation", error.GetProperty("hint").GetString()!);
+
+        JsonElement noFormat = await client.FailAsync("export_presentation", """{"path":"deck.pdf"}""", "PSA3805");
+        Assert.AreEqual("/format", noFormat.GetProperty("jsonPointer").GetString());
+        Assert.Contains("The member 'format' is missing", noFormat.GetProperty("message").GetString()!);
+        foreach ((string request, string code) in ((string, string)[])[("""{"format":"pdf","path":"deck.pdf"}""", "PSA3805"), ("""{"format":"pdf"}""", "PSA2704")])
+        {
+            JsonElement noOutput = await client.FailAsync("export_presentation", request, code);
+            Assert.Contains("{\"output\":{\"target\":\"deck.pdf\"}}", noOutput.GetProperty("hint").GetString()!);
+        }
     }
 
     [TestMethod]
@@ -87,6 +98,38 @@ public sealed class FirstUseTests
             Assert.AreEqual(1, layouts.GetArrayLength());
             Assert.IsNotEmpty(layouts[0].GetProperty("name").GetString()!);
         }
+    }
+
+    [TestMethod]
+    public async Task TheReportOfAMarkdownImport_HasTheChosenLayoutsOnly()
+    {
+        await using var client = TestClient.Create();
+        JsonElement made = await client.UseAsync("import_markdown", """{"markdown":"# Hello\n\n- a\n- b\n\n# Two\n\ntext"}""");
+        foreach (JsonElement item in made.GetProperty("report").GetProperty("slides").EnumerateArray())
+        {
+            Assert.AreEqual(1, item.GetProperty("slides")[0].GetProperty("layouts").GetArrayLength());
+        }
+    }
+
+    [TestMethod]
+    public async Task AWrongOutline_IsAnsweredWithWhatIsExpected()
+    {
+        await using var client = TestClient.Create();
+        JsonElement bullet = await client.FailAsync("build_from_outline", """{"outline":{"slides":[{"title":"One","bullets":["a"]}]}}""", "PSA3805");
+        JsonElement chart = await client.FailAsync("build_from_outline", """{"outline":{"slides":[{"title":"One","chart":{"type":"bar"}}]}}""", "PSA3805");
+
+        Assert.AreEqual("/outline/slides/0/bullets/0", bullet.GetProperty("jsonPointer").GetString());
+        Assert.AreEqual("object", bullet.GetProperty("expected")[0].GetString());
+        Assert.AreEqual("/outline/slides/0/chart/type", chart.GetProperty("jsonPointer").GetString());
+        Assert.IsGreaterThan(0, chart.GetProperty("expected").GetArrayLength());
+    }
+
+    [TestMethod]
+    public async Task ASchemaOfAUsualName_LeadsToTheOperationThatDoesIt()
+    {
+        await using var client = TestClient.Create();
+        JsonElement error = await client.FailAsync("get_schema", """{"name":"operations/addImage"}""", "PSA3803");
+        Assert.AreEqual("operations/addPicture", error.GetProperty("expected")[0].GetString());
     }
 
     [TestMethod]

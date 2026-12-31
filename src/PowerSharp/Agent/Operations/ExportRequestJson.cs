@@ -87,7 +87,10 @@ internal static class ExportRequestJson
             if (property is null)
             {
                 return Error(
-                    PsaCodes.SchemaViolation, MessageText.Sanitize(pointer), "The member does not exist.", [.. contract.Properties.Select(static item => item.Name)], MessageText.Sanitize(member.Name), "Leave the member out, or use one that exists.");
+                    PsaCodes.SchemaViolation, MessageText.Sanitize(pointer), "The member does not exist.", [.. contract.Properties.Select(static item => item.Name)], MessageText.Sanitize(member.Name),
+                    prefix.Length == 0 && member.Name is ("path" or "file" or "target" or "filename" or "fileName")
+                        ? "The name of the file goes into output: {\"output\":{\"target\":\"deck.pdf\"}}."
+                        : "Leave the member out, or use one that exists.");
             }
 
             JsonTypeInfo inner = contract.Options.GetTypeInfo(property.PropertyType);

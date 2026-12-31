@@ -26,6 +26,17 @@ internal sealed record DocumentOutput(string Path, ExportFormat Format)
         return new DocumentOutput(path, format);
     }
 
+    /// <summary>Checks the output of a command that writes over its input when no other file is named.</summary>
+    /// <exception cref="UsageException">The extension is not one of a presentation.</exception>
+    /// <exception cref="CliException">The file exists or cannot be written.</exception>
+    public static DocumentOutput OfOrInput(CommandContext context, string input)
+    {
+        string? output = context.Line.Get("output");
+        return output is null && !context.Options.Overwrite && File.Exists(input)
+            ? throw new CliException(ExitCodes.Output, "Without -o the command replaces its input: " + input + ". Name another file with -o, or use --overwrite.")
+            : Of(output ?? input, context.Options.Overwrite);
+    }
+
     /// <summary>Loads the input of a command that writes this output.</summary>
     public Presentation Load(CommandContext context, string input)
     {

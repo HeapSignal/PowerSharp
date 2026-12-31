@@ -160,7 +160,7 @@ public sealed partial class ExportOperations : IPresentationExporter
 
         if (read.Output is null && read.DryRun != true)
         {
-            throw Refuse(ExportErrorCodes.OutputRefused, "/output", "The request names no output.", ["output.target"]);
+            throw Refuse(ExportErrorCodes.OutputRefused, "/output", "The request names no output.", ["output.target"], "Name the file: {\"output\":{\"target\":\"deck.pdf\"}}.");
         }
 
         if (read.Output is { Kind: ExportOutputKind.Inline } inline)
@@ -206,7 +206,13 @@ public sealed partial class ExportOperations : IPresentationExporter
         if (json.ValueKind != JsonValueKind.Object || !json.TryGetProperty("format", out JsonElement value) || value.ValueKind != JsonValueKind.String)
         {
             throw new RefusedException(ExportRequestJson.Error(
-                PsaCodes.SchemaViolation, json.ValueKind == JsonValueKind.Object ? "/format" : string.Empty, "The request is an object with the format as a name.", ExportFormatCatalog.Names));
+                PsaCodes.SchemaViolation,
+                json.ValueKind == JsonValueKind.Object ? "/format" : string.Empty,
+                json.ValueKind == JsonValueKind.Object && !json.TryGetProperty("format", out _)
+                    ? "The member 'format' is missing; the extension of a file does not stand in for it."
+                    : "The request is an object with the format as a name.",
+                ExportFormatCatalog.Names,
+                hint: "Add format with one of the names that are listed."));
         }
 
         string name = value.GetString()!;

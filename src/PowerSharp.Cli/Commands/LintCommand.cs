@@ -50,7 +50,7 @@ internal static class LintCommand
         }
 
         FindingOutput.Check(context);
-        DocumentOutput? output = fixes ? DocumentOutput.Of(context.Line.Get("output") ?? input, context.Options.Overwrite) : null;
+        DocumentOutput? output = fixes ? DocumentOutput.OfOrInput(context, input) : null;
         using var tools = new DeckTools(context);
         JsonElement? config = context.Line.Get("config") is { } path ? OptionsFile.Read(path, OptionsFile.LintConfig) : null;
         LintOptions options = Options(context, tools.Linter.Registry, config);

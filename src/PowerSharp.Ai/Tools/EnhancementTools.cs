@@ -171,6 +171,10 @@ internal static class Enhancements
         if (result.Report is { } report)
         {
             made["report"] = JsonNode.Parse(report);
+            if (made["report"] is JsonObject built)
+            {
+                BuildFromOutlineTool.KeepChosenLayouts(built);
+            }
         }
 
         return new ToolOutcome(Fit(budget, made)) { Deck = handle };

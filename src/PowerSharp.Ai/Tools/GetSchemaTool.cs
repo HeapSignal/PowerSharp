@@ -88,7 +88,9 @@ internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArgu
     private static string[] ClosestNames(string name)
     {
         int slash = name.LastIndexOf('/');
-        return [.. OperationRegistry.Core.GetClosestNames(name[(slash + 1)..]).Select(static item => OperationPrefix + item)];
+        string last = name[(slash + 1)..];
+        IReadOnlyList<string> closest = OperationRegistry.Core.TryGetDescriptor(last, out _) ? OperationRegistry.Core.GetClosestNames(last) : OperationRegistry.Core.GetUnknownOperationError(last).Expected;
+        return [.. closest.Select(static item => OperationPrefix + item)];
     }
 
     private static void WriteNames(Utf8JsonWriter writer, IReadOnlyList<string> names)

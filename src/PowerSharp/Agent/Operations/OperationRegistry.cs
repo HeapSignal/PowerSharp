@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -148,7 +149,10 @@ public sealed class OperationRegistry
         return suggestions.ToArray();
     }
 
-    /// <summary>Creates the <c>PSA3807</c> error of an <c>op</c> that is not registered, with the closest known names (FR-AIX-132).</summary>
+    /// <summary>
+    /// Creates the <c>PSA3807</c> error of an <c>op</c> that is not registered, with the closest known names (FR-AIX-132). For a name that callers often try, such as <c>addTextBox</c>, the
+    /// operation that does it comes first.
+    /// </summary>
     /// <param name="name">The <c>op</c> as the request has it.</param>
     /// <returns>The error.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
@@ -161,7 +165,33 @@ public sealed class OperationRegistry
             throw new ArgumentException("The operation '" + name + "' is registered.", nameof(name));
         }
 
-        return new UnknownOperationError(name, GetClosestNames(name));
+        IReadOnlyList<string> closest = GetClosestNames(name);
+        return new UnknownOperationError(
+            name,
+            FindOperationOfUsualName(name) is { } meant && _byName.ContainsKey(meant) ? [.. closest.Where(item => item != meant).Take(2).Prepend(meant)] : closest);
+    }
+
+    // Names that callers try first and whose spelling is far from the operation that does it: 'addTextBox' is nearer to 'addSection' than to 'addShape'.
+    private static string? FindOperationOfUsualName(string name)
+    {
+        return name.Length > 32 ? null : name.Replace("_", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal).ToUpperInvariant() switch
+        {
+            "ADDTEXTBOX" or "ADDTEXT" or "INSERTTEXTBOX" or "CREATESHAPE" or "INSERTSHAPE" => "addShape",
+            "ADDIMAGE" or "INSERTIMAGE" or "INSERTPICTURE" => "addPicture",
+            "ADDVIDEO" or "ADDAUDIO" or "INSERTVIDEO" or "INSERTAUDIO" => "addMedia",
+            "INSERTSLIDE" or "CREATESLIDE" or "NEWSLIDE" => "addSlide",
+            "REMOVESLIDE" => "deleteSlide",
+            "DELETESHAPE" or "REMOVESHAPE" or "REMOVEELEMENT" => "deleteElement",
+            "MOVESHAPE" or "RESIZESHAPE" or "MOVEELEMENT" or "RESIZEELEMENT" or "SETPOSITION" or "SETSIZE" => "setBounds",
+            "UPDATETEXT" or "EDITTEXT" or "SETTITLE" => "setText",
+            "SETFONT" or "SETFONTSIZE" or "SETTEXTCOLOR" => "formatText",
+            "SETFILLCOLOR" => "setFill",
+            "ADDNOTES" or "ADDSPEAKERNOTES" => "setNotes",
+            "ADDHYPERLINK" or "ADDLINK" => "setHyperlink",
+            "ADDANIMATION" => "setAnimation",
+            "ADDTRANSITION" => "setTransition",
+            _ => null,
+        };
     }
 }
 
