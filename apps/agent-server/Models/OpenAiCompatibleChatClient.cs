@@ -65,6 +65,7 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
         var lines = new EventReader(body, MaxLineBytes);
         var calls = new ToolCallAssembler();
         bool isComplete = false;
+        bool isCut = false;
         while (true)
         {
             // The time starts anew with each event: a long answer is fine, and a service that says nothing is not.
@@ -100,6 +101,7 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
                 {
                     isComplete = true;
                     update.FinishReason = ReasonOf(reason);
+                    isCut = update.FinishReason == ChatFinishReason.Length || update.FinishReason == ChatFinishReason.ContentFilter;
                 }
             }
 
@@ -121,7 +123,7 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
             throw new HttpRequestException("The answer of the model service ended early.");
         }
 
-        if (calls.Take() is { Count: > 0 } complete)
+        if (calls.Take(isCut) is { Count: > 0 } complete)
         {
             yield return new ChatResponseUpdate(ChatRole.Assistant, complete);
         }
@@ -216,6 +218,11 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
     private sealed class ToolCallAssembler
     {
         private readonly SortedDictionary<int, (string? Id, string? Name, StringBuilder Arguments)> _calls = [];
+
+        // The place of each ID, and the call that an index of the service means at the moment.
+        private readonly Dictionary<string, int> _places = new(StringComparer.Ordinal);
+        private readonly Dictionary<int, int> _named = [];
+        private int _last;
         private long _length;
 
         internal void Add(IReadOnlyList<WireToolCallDelta?>? pieces)
@@ -227,8 +234,7 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
                     continue;
                 }
 
-                // Some services leave out the index of a call that comes in one piece.
-                int index = piece.Index ?? (piece.Id is null && _calls.Count > 0 ? _calls.Keys.Last() : _calls.Count);
+                int index = PlaceOf(piece);
                 (string? id, string? name, StringBuilder arguments) = _calls.TryGetValue(index, out (string? Id, string? Name, StringBuilder Arguments) known) ? known : (null, null, new StringBuilder());
                 _calls[index] = (id ?? piece.Id, name ?? piece.Function?.Name, arguments.Append(piece.Function?.Arguments));
                 _length += piece.Function?.Arguments?.Length ?? 0;
@@ -239,15 +245,52 @@ internal sealed class OpenAiCompatibleChatClient : IChatClient
             }
         }
 
-        internal IList<AIContent> Take()
+        // Some services leave out the index, and some give each call the index 0. The ID tells the calls apart then, and a piece without one goes on with the last call.
+        private int PlaceOf(WireToolCallDelta piece)
         {
-            return [.. _calls.Select(call => Read(call.Key, call.Value.Id, call.Value.Name, call.Value.Arguments.ToString()))];
+            string? id = string.IsNullOrEmpty(piece.Id) ? null : piece.Id;
+            bool isNew = piece.Index is { } first && !_named.ContainsKey(first);
+            if (id is not null && !isNew && _places.TryGetValue(id, out int known))
+            {
+                return known;
+            }
+
+            int index;
+            if (id is null)
+            {
+                index = piece.Index is { } given && _named.TryGetValue(given, out int place) ? place : piece.Index ?? (_calls.Count > 0 ? _last : 0);
+            }
+            else
+            {
+                index = piece.Index ?? _calls.Count;
+                if (_calls.TryGetValue(index, out (string? Id, string? Name, StringBuilder Arguments) other) && !string.IsNullOrEmpty(other.Id))
+                {
+                    index = _calls.Keys.Last() + 1;
+                }
+
+                _places[id] = index;
+            }
+
+            if (piece.Index is { } said)
+            {
+                _named[said] = index;
+            }
+
+            return _last = index;
         }
 
-        private static FunctionCallContent Read(int index, string? id, string? name, string arguments)
+        /// <summary>Gives the calls.</summary>
+        /// <param name="isCut">Whether the service stopped the answer before its end, which can be before the arguments of the last call.</param>
+        internal IList<AIContent> Take(bool isCut)
+        {
+            int last = _calls.Count == 0 ? 0 : _calls.Keys.Last();
+            return [.. _calls.Select(call => Read(call.Key, call.Value.Id, call.Value.Name, call.Value.Arguments.ToString(), isCut && call.Key == last))];
+        }
+
+        private static FunctionCallContent Read(int index, string? id, string? name, string arguments, bool isCut)
         {
             string callId = string.IsNullOrEmpty(id) ? "call_" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) : id;
-            if (string.IsNullOrWhiteSpace(arguments))
+            if (!isCut && string.IsNullOrWhiteSpace(arguments))
             {
                 return new FunctionCallContent(callId, name ?? string.Empty, new Dictionary<string, object?>());
             }

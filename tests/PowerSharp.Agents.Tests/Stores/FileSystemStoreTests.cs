@@ -125,6 +125,50 @@ public sealed class FileSystemStoreTests : StoreContractTests, IDisposable
     }
 
     [TestMethod]
+    [DataRow("")]
+    [DataRow("{")]
+    [DataRow("{}")]
+    [DataRow("""{"schemaVersion":1}""")]
+    public async Task Host_DamagedFileOrThread_DoesNotTakeTheWorkspaceWithIt(string content)
+    {
+        string id;
+        string thread;
+        await using (var before = new AgentHost(Stores))
+        {
+            id = await before.CreateAsync(TestHost.Ann, "Start");
+            using var text = new MemoryStream("Notes"u8.ToArray());
+            _ = await before.Artifacts.UploadAsync(TestHost.Ann, id, text, "notes.txt");
+            using var request = System.Text.Json.JsonDocument.Parse("""{"format":"pdf","output":{"target":"plan.pdf"}}""");
+            Assert.IsNotNull((await before.Artifacts.ExportAsync(TestHost.Ann, id, request.RootElement)).Artifact);
+            thread = (await before.Threads.CreateAsync(TestHost.Ann, id)).Id;
+        }
+
+        string[] damaged =
+        [
+            .. Directory.EnumerateFiles(_directory.Path, "meta.json", SearchOption.AllDirectories),
+            .. Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Directory.EnumerateFiles(_directory.Path, "workspace.json", SearchOption.AllDirectories).Single())!, "threads")),
+        ];
+        Assert.HasCount(3, damaged);
+        foreach (string path in damaged)
+        {
+            await System.IO.File.WriteAllTextAsync(path, content);
+        }
+
+        Reopen();
+        await using var host = new AgentHost(Stores);
+
+        CollectionAssert.AreEqual((string[])["Start"], await host.TitlesAsync(TestHost.Ann, id));
+        Assert.IsEmpty((await host.GetStateAsync(TestHost.Ann, id)).Artifacts);
+        Assert.IsEmpty(await host.Artifacts.ListUploadsAsync(TestHost.Ann, id));
+        using var more = new MemoryStream("More"u8.ToArray());
+        _ = await host.Artifacts.UploadAsync(TestHost.Ann, id, more, "more.txt");
+        _ = await host.Threads.CreateAsync(TestHost.Ann, id);
+        Assert.HasCount(1, await host.Threads.ListAsync(TestHost.Ann, id));
+        _ = await TestHost.FailsAsync("PSA4114", async () => await host.Threads.GetAsync(TestHost.Ann, id, thread));
+        Assert.IsTrue(damaged.All(path => System.IO.File.ReadAllText(path) == content), "The host repairs nothing.");
+    }
+
+    [TestMethod]
     public async Task Open_LeftoversOfAWrite_AreDeletedAndNothingElse()
     {
         await Stores.WorkspaceStore.CreateAsync(TestHost.Ann, Record(First, "One"), Write("deck"), default);

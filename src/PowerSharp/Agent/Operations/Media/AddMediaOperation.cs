@@ -176,5 +176,9 @@ internal static class AddMediaOperations
         {
             MediaOperationErrors.OutOfRange(context, pointer, "The text is longer than " + max.ToString(System.Globalization.CultureInfo.InvariantCulture) + " characters.", "Shorten it.");
         }
+        else if (text?.Contains('\0', System.StringComparison.Ordinal) == true)
+        {
+            MediaOperationErrors.OutOfRange(context, pointer, "The text holds U+0000.", "Remove the character.");
+        }
     }
 }

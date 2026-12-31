@@ -141,7 +141,7 @@ internal static class MacroOperations
             ReportUnknown(context, operation.Module, "Give kind to add the module.");
         }
 
-        CheckEncoding(operation.Source, context);
+        CheckEncoding(operation.Source, "/source", "Write such a character with ChrW.", context);
     }
 
     internal static void ApplySet(SetMacroSourceOperation operation, ApplyContext context)
@@ -226,6 +226,7 @@ internal static class MacroOperations
             try
             {
                 rule(value);
+                CheckEncoding(value, pointer, "Copy the value from a project that has the reference.", context);
             }
             catch (ArgumentException)
             {
@@ -353,24 +354,24 @@ internal static class MacroOperations
             UnknownModule, "/module", "The VBA project has no module of this name.", null, [.. names.Take(20).Select(static item => MessageText.Sanitize(item))], MessageText.Sanitize(name), hint);
     }
 
-    private static void CheckEncoding(string source, ValidationContext context)
+    private static void CheckEncoding(string text, string pointer, string hint, ValidationContext context)
     {
-        int codePage = Look(context, "/source", static project => project.CodePage, out _);
+        int codePage = Look(context, pointer, static project => project.CodePage, out _);
         try
         {
-            _ = VbaTextEncoding.FindStrict(codePage).GetByteCount(source);
+            _ = VbaTextEncoding.FindStrict(codePage).GetByteCount(text);
         }
         catch (EncoderFallbackException exception)
         {
             int unknown = exception.CharUnknownHigh != '\0' ? char.ConvertToUtf32(exception.CharUnknownHigh, exception.CharUnknownLow) : exception.CharUnknown;
             context.Report(
                 NotEncodable,
-                "/source",
+                pointer,
                 string.Create(CultureInfo.InvariantCulture, $"The character at index {exception.Index} is not in the code page {codePage} of the project."),
                 null,
                 [string.Create(CultureInfo.InvariantCulture, $"characters of code page {codePage}")],
                 string.Create(CultureInfo.InvariantCulture, $"U+{unknown:X4}"),
-                "Write such a character with ChrW.");
+                hint);
         }
     }
 

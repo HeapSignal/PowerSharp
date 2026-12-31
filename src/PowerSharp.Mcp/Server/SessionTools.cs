@@ -189,18 +189,27 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
 
         try
         {
-            long bytes;
+            long bytes = 0;
             OutputFile file = await sandbox.CreateOutputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
             await using (file.ConfigureAwait(false))
             {
                 SaveOptions? save = Progress is not null || odp is not null || ppt is not null || pptx is not null
                     ? new SaveOptions { Limits = Session.Options.Limits, Progress = Progress, Odp = odp ?? new OdpSaveOptions(), Ppt = ppt ?? new PptSaveOptions(), Pptx = pptx ?? new PptxSaveOptions() }
                     : null;
-                await Session.SaveAsync(deck, file.Stream, format, save, origin: Options.Origin, cancellationToken: cancellationToken).ConfigureAwait(false);
-                bytes = file.Stream.Length;
 
-                // Only a file that was there when the approval was asked for is replaced.
-                await file.CommitAsync(replace: exists, cancellationToken).ConfigureAwait(false);
+                // Only a file that was there when the approval was asked for is replaced. Until it is in its place, the deck has unsaved changes.
+                version = await Session.SaveAsync(
+                    deck,
+                    file.Stream,
+                    format,
+                    save,
+                    Options.Origin,
+                    async stop =>
+                    {
+                        bytes = file.Stream.Length;
+                        await file.CommitAsync(replace: exists, stop).ConfigureAwait(false);
+                    },
+                    cancellationToken).ConfigureAwait(false);
             }
 
             return new ToolOutcome(ToolJson.Write(writer =>

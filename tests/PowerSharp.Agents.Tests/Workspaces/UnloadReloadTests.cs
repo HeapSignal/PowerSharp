@@ -114,4 +114,57 @@ public sealed class UnloadReloadTests
             await host.Catalog().WhenIdleAsync();
         }
     }
+
+    [TestMethod]
+    public async Task Load_DeckThatTookTooLongOnce_IsReadAgain()
+    {
+        var clock = new BusyClock();
+        AgentHostOptions options = TestHost.Options() with { WorkspaceStore = new SwitchableWorkspaceStore(), TimeProvider = clock };
+        string id;
+        await using (var before = new AgentHost(options))
+        {
+            id = await before.CreateAsync(TestHost.Ann, "Start");
+        }
+
+        // The machine is busy, and the time limit of a load ends.
+        await using var host = new AgentHost(options);
+        clock.IsBusy = true;
+        _ = await TestHost.FailsAsync("PSA4114", async () => await host.TitlesAsync(TestHost.Ann, id));
+
+        // The file is whole, so the next request gets it.
+        clock.IsBusy = false;
+        CollectionAssert.AreEqual((string[])["Start"], await host.TitlesAsync(TestHost.Ann, id));
+        Assert.IsNull((await host.Workspaces.GetAsync(TestHost.Ann, id)).ErrorCode);
+    }
+
+    /// <summary>A clock on which, while the machine is busy, the minute that a load may take ends at once.</summary>
+    private sealed class BusyClock : TimeProvider
+    {
+        private int _minutes;
+
+        internal bool IsBusy { get; set; }
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return TestClock.DefaultStart.AddMinutes(Volatile.Read(ref _minutes));
+        }
+
+        public override long GetTimestamp()
+        {
+            return GetUtcNow().Ticks;
+        }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            if (IsBusy && dueTime == PowerSharp.Primitives.Limits.ResourceLimits.Untrusted.MaxDuration)
+            {
+                _ = Interlocked.Increment(ref _minutes);
+                callback(state);
+            }
+
+            return base.CreateTimer(callback, state, dueTime, period);
+        }
+    }
 }

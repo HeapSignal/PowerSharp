@@ -21,6 +21,8 @@ public sealed partial class Presentation
         DiagnosticsReporter reporter = options.Diagnostics.CreateReporter();
         if (options.Layout.FontEmbedding is { } service)
         {
+            // The characters of a font follow from the texts: making them again is no edit.
+            using var update = DerivedUpdate.Begin(this);
             _ = service.Refresh(this, reporter, cancellationToken);
             return;
         }

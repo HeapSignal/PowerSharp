@@ -430,11 +430,11 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     }
 
     /// <inheritdoc/>
-    void IChangeJournal.OnFieldChanging<T>(object owner, ref T field)
+    void IChangeJournal.OnFieldChanging<T>(object owner, ref T field, bool isMark)
     {
         if (FieldAddress.TryGetOffset(owner, ref field, out nint offset))
         {
-            Add(new FieldChangeRecord<T>(owner, offset, field));
+            Add(new FieldChangeRecord<T>(owner, offset, field, isMark ? ChangeRecordKind.Tracking : ChangeRecordKind.Property));
         }
         else
         {

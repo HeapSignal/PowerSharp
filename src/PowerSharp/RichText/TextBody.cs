@@ -388,14 +388,26 @@ public sealed partial class TextBody : ModelNode
     /// Clears <see cref="IsLayoutDirty"/>: for the format readers once the body is built, and for the text fit service once it
     /// has written new autofit values (spec 12 FR-LYT-265). Not a mutation of the model, so it records nothing.
     /// </summary>
-    internal void MarkLayoutClean()
+    /// <param name="isRecorded">Whether an undo sets the mark again, for a caller that runs inside a change or a <see cref="DerivedUpdate"/>.</param>
+    internal void MarkLayoutClean(bool isRecorded = false)
     {
+        if (_isLayoutDirty && isRecorded)
+        {
+            ModelJournal.MarkChanging(this, ref _isLayoutDirty);
+        }
+
         _isLayoutDirty = false;
     }
 
     private void MarkEdited()
     {
-        _isLayoutDirty = true;
+        // An undo, a redo and a rollback restore the mark itself: a text that is again what it was needs no new scale.
+        if (!_isLayoutDirty && PresentationVersion.Find(this) is not { IsReplaying: true })
+        {
+            ModelJournal.MarkChanging(this, ref _isLayoutDirty);
+            _isLayoutDirty = true;
+        }
+
         _rangeMark = null;
         (Parent as SmartArtPoint)?.OnTextChanged();
     }

@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Agents;
 
@@ -374,7 +375,12 @@ internal sealed class WorkspaceLoader
         }
         catch (AgentHostException exception) when (exception.InnerException is PowerSharpException cause)
         {
-            workspace.DeckFailure = cause;
+            // A machine that is busy says nothing about the file, so the next request tries again.
+            if (cause is not ResourceLimitExceededException { LimitId: var limit } || limit != LimitIds.MaxDuration)
+            {
+                workspace.DeckFailure = cause;
+            }
+
             throw CannotLoad(cause);
         }
     }

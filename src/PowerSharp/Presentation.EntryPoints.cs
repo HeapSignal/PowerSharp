@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface.History;
@@ -645,9 +646,10 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     internal static FileStream CreateTemporaryFor(string target)
     {
         int refusals = 0;
+        string stem = StemOf(target);
         for (int counter = 1; counter <= MaxTemporaryFileAttempts; counter++)
         {
-            string candidate = target + FormattableString.Invariant($".~{counter}.tmp");
+            string candidate = stem + FormattableString.Invariant($".~{counter}.tmp");
             try
             {
                 return new FileStream(candidate, FileMode.CreateNew, FileAccess.Write, FileShare.None);
@@ -663,6 +665,32 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         }
 
         throw new IOException(FormattableString.Invariant($"No free temporary file name was found next to '{target}' after {MaxTemporaryFileAttempts} attempts."));
+    }
+
+    // A name of the greatest length has no room for the ending. File systems count bytes or UTF-16 units; the bytes of UTF-8 are never fewer.
+    private static string StemOf(string target)
+    {
+        const int MostBytes = 255 - 16;
+        string name = Path.GetFileName(target);
+        if (Encoding.UTF8.GetByteCount(name) <= MostBytes)
+        {
+            return target;
+        }
+
+        int bytes = 0;
+        int length = 0;
+        foreach (Rune rune in name.EnumerateRunes())
+        {
+            bytes += rune.Utf8SequenceLength;
+            if (bytes > MostBytes)
+            {
+                break;
+            }
+
+            length += rune.Utf16SequenceLength;
+        }
+
+        return target[..^(name.Length - length)];
     }
 
     // Windows refuses to replace a file for a moment while another save replaces it, or while a virus scanner reads it. The waits add up to a quarter of a second.

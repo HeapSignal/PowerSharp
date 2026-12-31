@@ -65,6 +65,11 @@ internal static class RenderCommand
             throw new UsageException("The option --contact-sheet excludes --vision and --marks.");
         }
 
+        if (isSheet && context.Line.Has("name-pattern"))
+        {
+            throw new UsageException("The contact sheet has a name of its own, so --contact-sheet excludes --name-pattern.");
+        }
+
         if ((isVision || isSheet) && s_sizes.Any(context.Line.Has))
         {
             throw new UsageException("The images for models have their own size; --width, --height, --dpi and --scale are for the others.");
@@ -216,7 +221,9 @@ internal static class RenderCommand
             Write(files, file, image.MediaType, image.Data.Span);
             if (hasMarks)
             {
-                map = Path.ChangeExtension(file, ".marks.json");
+                // A pattern can leave the extension out, and what follows the last dot is then a part of the name.
+                string extension = ExportFormats.GetDefaultExtension(options.Format!.Value);
+                map = (file.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? file[..^extension.Length] : file) + ".marks.json";
                 Write(files, map, "application/json", MarkMapOf(image, ElementRef.Of(slide)));
             }
 

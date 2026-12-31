@@ -38,14 +38,19 @@ public sealed partial class Table
     }
 
     /// <summary>Records that the sizes of the table are those of its layout: for the reader, and for the service that wrote them. It is no edit.</summary>
-    internal void MarkLayoutClean()
+    internal void MarkLayoutClean(bool isRecorded = false)
     {
         foreach (TableRow row in Rows)
         {
             foreach (TableCell cell in row.CellList)
             {
-                cell.TextBody?.MarkLayoutClean();
+                cell.TextBody?.MarkLayoutClean(isRecorded);
             }
+        }
+
+        if (isRecorded)
+        {
+            ModelJournal.MarkChanging(this, ref _cleanLayout);
         }
 
         _cleanLayout = GetLayoutKey();

@@ -76,6 +76,21 @@ internal sealed class StoreAccess(StoreLayout layout, IStoreFiles files)
         }
     }
 
+    /// <summary>Reads one of several entries for a list. One that is damaged is left out: without it the others can be used, and with it the whole workspace could not. One of a newer version is not damaged.</summary>
+    /// <returns>The entry, or <see langword="null"/> when there is none that can be read.</returns>
+    internal static async ValueTask<T?> ReadListedAsync<T>(Func<ValueTask<T?>> read)
+        where T : class
+    {
+        try
+        {
+            return await read().ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is JsonException or AgentHostException { InnerException: JsonException })
+        {
+            return null;
+        }
+    }
+
     /// <summary>Writes a JSON file in place of the present one, which stays when a newer version wrote it.</summary>
     internal async ValueTask ReplaceAsync<T>(string path, T content, JsonTypeInfo<T> contract, CancellationToken cancellationToken)
     {
@@ -124,6 +139,6 @@ internal sealed class StoreAccess(StoreLayout layout, IStoreFiles files)
 
     internal static AgentHostException Damaged()
     {
-        return HostErrors.Store("A file of the store is damaged.");
+        return HostErrors.Store("A file of the store is damaged.", new JsonException());
     }
 }

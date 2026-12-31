@@ -52,6 +52,42 @@ public sealed class OpenAiCompatibleChatClientTests
     }
 
     [TestMethod]
+    [DataRow("\"index\":0,", "", DisplayName = "Each call has the index 0.")]
+    [DataRow("", "", DisplayName = "No call has an index.")]
+    [DataRow("", "\"id\":\"%\",", DisplayName = "Each piece repeats the ID.")]
+    [DataRow("\"index\":0,", "\"id\":\"%\",", DisplayName = "Each piece has the ID and the index 0.")]
+    public async Task ToolCalls_OfAServiceThatNumbersThemWrongly_StayApart(string index, string again)
+    {
+        static string Piece(string members, string function)
+        {
+            return Event("{\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{" + members + "\"function\":{" + function + "}}]}}]}");
+        }
+
+        string stream = string.Concat(((string[])["a", "b"]).Select(id =>
+            Piece(index + "\"id\":\"" + id + "\",", "\"name\":\"tool_" + id + "\",\"arguments\":\"{\\\"x\\\":\"")
+            + Piece(index + again.Replace("%", id, StringComparison.Ordinal), "\"arguments\":\"1}\"")))
+            + Event("""{"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}""") + Done;
+        using OpenAiCompatibleChatClient client = Client(stream);
+
+        FunctionCallContent[] calls = [.. (await client.GetResponseAsync([new(ChatRole.User, "Hi")])).Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>()];
+
+        CollectionAssert.AreEqual((string[])["a tool_a 1", "b tool_b 1"], calls.Select(call => call.CallId + " " + call.Name + " " + call.Arguments?["x"]).ToArray());
+    }
+
+    [TestMethod]
+    [DataRow("length", "")]
+    [DataRow("length", "{\\\"x\\\":1}")]
+    [DataRow("content_filter", "")]
+    public async Task ToolCall_ThatTheServiceCutOff_IsNotCarriedOut(string reason, string arguments)
+    {
+        string stream = Event("{\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"a\",\"function\":{\"name\":\"undo\",\"arguments\":\"" + arguments + "\"}}]},\"finish_reason\":\"" + reason + "\"}]}") + Done;
+        using OpenAiCompatibleChatClient client = Client(stream);
+        ChatResponse response = await client.GetResponseAsync([new(ChatRole.User, "Hi")]);
+        FunctionCallContent call = response.Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>().Single();
+        Assert.AreEqual(arguments.Length == 0, call.Exception is FormatException, "A call without arguments is not whole; one whose arguments are a whole object is.");
+    }
+
+    [TestMethod]
     [DataRow("{\\\"x\\\":")]
     [DataRow("[1]")]
     [DataRow("7")]

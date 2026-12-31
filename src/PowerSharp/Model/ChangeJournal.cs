@@ -23,7 +23,8 @@ internal interface IChangeJournal
     /// <typeparam name="T">The type of the field.</typeparam>
     /// <param name="owner">The node or presentation whose instance field <paramref name="field"/> is.</param>
     /// <param name="field">The field.</param>
-    void OnFieldChanging<T>(object owner, ref T field);
+    /// <param name="isMark">Whether the field is bookkeeping: an undo restores it, but it does not count as a change.</param>
+    void OnFieldChanging<T>(object owner, ref T field, bool isMark = false);
 
     /// <summary>
     /// Called immediately before a single-child slot of <paramref name="owner"/> is overwritten; the slot still holds the old
@@ -309,6 +310,16 @@ internal static class ModelJournal
     {
         PresentationVersion? stamp = Find(node, out _);
         stamp?.Journal!.OnFieldChanging(owner, ref field);
+    }
+
+    /// <summary>Reports that a mark, for example "needs a new layout", is about to be overwritten: an undo restores it, but it is no change that somebody made.</summary>
+    /// <typeparam name="T">The type of the field.</typeparam>
+    /// <param name="owner">The node whose instance field <paramref name="field"/> is.</param>
+    /// <param name="field">The field, still holding the old value.</param>
+    internal static void MarkChanging<T>(ModelNode owner, ref T field)
+    {
+        PresentationVersion? stamp = Find(owner, out _);
+        stamp?.Journal!.OnFieldChanging(owner, ref field, isMark: true);
     }
 
     /// <summary>Reports that a list held by <paramref name="owner"/> is about to change in place.</summary>

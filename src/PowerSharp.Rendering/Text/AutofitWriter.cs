@@ -105,7 +105,7 @@ internal sealed record AutofitChange(TextBody Body, Autofit.Normal? Normal, Decl
             ((Shape)Body.Owner!).Transform = Frame;
         }
 
-        Body.MarkLayoutClean();
+        Body.MarkLayoutClean(isRecorded: true);
     }
 
     // An inherited value counts too: a placeholder without values of its own needs none when those of its layout fit.

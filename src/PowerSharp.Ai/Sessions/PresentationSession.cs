@@ -432,12 +432,28 @@ public sealed partial class PresentationSession : IDisposable
         DeckHandle deck, Stream destination, DocumentFormat format, SaveOptions? options = null, string? origin = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(destination);
+        _ = await SaveAsync(deck, destination, format, options, origin, static _ => ValueTask.CompletedTask, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Saves a deck, and takes it for saved only when what was written has reached its place.</summary>
+    /// <param name="deck">The deck.</param>
+    /// <param name="destination">Where to.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="options">The options, or <see langword="null"/>.</param>
+    /// <param name="origin">A tag that says who asks, or <see langword="null"/>.</param>
+    /// <param name="commit">Puts what was written in its place. When it throws, the deck has unsaved changes as before.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The version of the deck that was saved.</returns>
+    internal async ValueTask<long> SaveAsync(
+        DeckHandle deck, Stream destination, DocumentFormat format, SaveOptions? options, string? origin, Func<CancellationToken, ValueTask> commit, CancellationToken cancellationToken)
+    {
         if (_shared is not null)
         {
             using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: false, cancellationToken).ConfigureAwait(false);
-            await lease.Session.SaveAsync(deck, destination, format, options, lease.Origin, cancellationToken).ConfigureAwait(false);
-            return;
+            return await lease.Session.SaveAsync(deck, destination, format, options, lease.Origin, commit, cancellationToken).ConfigureAwait(false);
         }
+
+        long version;
 
         OpenDeck target = Find(deck);
         using (await DeckLease.TakeAsync([target], cancellationToken).ConfigureAwait(false))
@@ -451,11 +467,14 @@ public sealed partial class PresentationSession : IDisposable
 
             long before = target.Presentation.Version;
             await target.Presentation.SaveAsync(destination, format, save, cancellationToken).ConfigureAwait(false);
-            target.SavedVersion = target.Presentation.Version;
-            _publisher.Enqueue(new SessionCommit(deck, SessionCommitKind.Save, before, target.Presentation.Version, CommitRefs.None, origin));
+            version = target.Presentation.Version;
+            await commit(cancellationToken).ConfigureAwait(false);
+            target.SavedVersion = version;
+            _publisher.Enqueue(new SessionCommit(deck, SessionCommitKind.Save, before, version, CommitRefs.None, origin));
         }
 
         _publisher.Deliver();
+        return version;
     }
 
     /// <summary>Closes a deck. What was not saved is lost.</summary>

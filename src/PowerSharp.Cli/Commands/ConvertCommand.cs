@@ -152,7 +152,13 @@ internal static class ConvertCommand
             throw new UsageException("Only an export, such as pdf or png, can be written to a ZIP file.");
         }
 
+        // Names of images that do not have the name of the input are the same for every input of a folder.
+        bool sharesNames = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide && !settings.NamePattern.Contains("{name", StringComparison.Ordinal);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // An input that is read later must not be replaced by the output of an earlier one.
+        string[] sources = [.. inputs.Select(static input => Path.GetFullPath(input.Path))];
+        var read = new HashSet<string>(sources, StringComparer.OrdinalIgnoreCase);
         var jobs = new Job[inputs.Count];
         for (int i = 0; i < jobs.Length; i++)
         {
@@ -161,7 +167,11 @@ internal static class ConvertCommand
             string path = isFolder
                 ? Path.Combine(output!, input.Folder.Replace('/', Path.DirectorySeparatorChar), name)
                 : output ?? Path.Combine(Path.GetDirectoryName(input.Path) ?? string.Empty, name);
-            jobs[i] = new Job(input.Path, path, format, isZip, output ?? input.Path, IsTaken: !used.Add(Path.GetFullPath(path)));
+            string full = Path.GetFullPath(path);
+            jobs[i] = new Job(input.Path, path, format, isZip, output ?? input.Path, IsTaken: !used.Add(sharesNames ? Path.GetDirectoryName(full)! : full))
+            {
+                IsInput = read.Contains(full) && !string.Equals(full, sources[i], StringComparison.OrdinalIgnoreCase),
+            };
         }
 
         return jobs;
@@ -176,6 +186,11 @@ internal static class ConvertCommand
             if (job.IsTaken)
             {
                 throw new CliException(ExitCodes.Output, "Another input has the same output.");
+            }
+
+            if (job.IsInput)
+            {
+                throw new CliException(ExitCodes.Output, "The output is another input: " + job.Output);
             }
 
             Result result = ExportFormatCatalog.All.FirstOrDefault(entry => entry.Format == job.Format) is { } export
@@ -277,7 +292,10 @@ internal static class ConvertCommand
         return InputFiles.Read(() => Presentation.Load(InputFiles.Single(job.Input), context.Options.ToLoadOptions(context.Password, sink)));
     }
 
-    private sealed record Job(string Input, string Output, ExportFormat Format, bool IsZip, string Like, bool IsTaken);
+    private sealed record Job(string Input, string Output, ExportFormat Format, bool IsZip, string Like, bool IsTaken)
+    {
+        public bool IsInput { get; init; }
+    }
 
     private sealed record Result(string Input, string Format, IReadOnlyList<string> Outputs, int PageCount)
     {

@@ -67,7 +67,7 @@ internal static class WorkbookLinkOperations
 
     public static void Validate(LinkExternalWorkbookOperation operation, ValidationContext context)
     {
-        if (!System.Uri.TryCreate(operation.Uri, UriKind.RelativeOrAbsolute, out _) || string.IsNullOrWhiteSpace(operation.Uri))
+        if (!System.Uri.TryCreate(operation.Uri, UriKind.RelativeOrAbsolute, out _) || string.IsNullOrWhiteSpace(operation.Uri) || RichText.TextValueChecks.FindInvalidXmlCharacter(operation.Uri) >= 0)
         {
             Report(context, ChartErrorCodes.DataShapeInvalid, "/uri", "The address of the workbook cannot be read.", operation.Target, operation.Uri, "an absolute or relative URI");
             return;

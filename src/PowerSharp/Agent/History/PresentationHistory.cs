@@ -75,6 +75,9 @@ public sealed partial class PresentationHistory
     // True while an undo or a redo changes the presentation: the one change it makes is not a change set of its own.
     private bool _replaying;
 
+    // True while values that follow from the content are written (DerivedUpdate), which are no change set of their own either.
+    private bool _isDeriving;
+
     // The open scopes, and what the outermost one collects: the changes of the calls and batches made while it is open.
     private int _scopeDepth;
     private string? _scopeLabel;
@@ -437,7 +440,7 @@ public sealed partial class PresentationHistory
     // One mutation of the presentation was recorded; outside a transaction and a scope, what the ambient transaction described is one call.
     private void OnChanged(PresentationChange change)
     {
-        if (_replaying || _scopeDepth > 0 || DeckTransaction.GetOpen(Presentation) is not null)
+        if (_replaying || _isDeriving || _scopeDepth > 0 || DeckTransaction.GetOpen(Presentation) is not null)
         {
             return;
         }
@@ -468,6 +471,48 @@ public sealed partial class PresentationHistory
         }
 
         _ = Record(committed);
+    }
+
+    /// <summary>Begins to collect the changes of a <see cref="DerivedUpdate"/>, made outside a transaction.</summary>
+    internal void BeginDerived()
+    {
+        if (_scopeDepth == 0)
+        {
+            _ = RecordAmbient();
+            _isDeriving = true;
+        }
+    }
+
+    /// <summary>
+    /// Ends the update that <see cref="BeginDerived"/> began. The state of the presentation is still the one between the newest set and the one that could be
+    /// redone next, with other values in it: both sets take the values back first when they are replayed, because each knows only the state that it left.
+    /// </summary>
+    internal void EndDerived()
+    {
+        if (!_isDeriving)
+        {
+            // An open scope takes the changes with those of its own.
+            return;
+        }
+
+        _isDeriving = false;
+        ChangeRecord[] records = _ambient.Drain(untrack: true, out bool reversible, out _);
+        if (records.Length == 0)
+        {
+            return;
+        }
+
+        if (_sets.Count > 0)
+        {
+            _usedBytes += _sets[^1].Join(records, reversible);
+        }
+
+        if (_undone.Count > 0)
+        {
+            _usedBytes += _undone[^1].Join(records, reversible);
+        }
+
+        KeepToBudget();
     }
 
     // Records what the ambient transaction holds as one change set of a call.
@@ -502,6 +547,13 @@ public sealed partial class PresentationHistory
         set.Id = _nextId++;
         _sets.Add(set);
         _usedBytes += set.SizeBytes;
+        KeepToBudget();
+        return set;
+    }
+
+    // Discards the oldest sets until the history fits MaxBytes.
+    private void KeepToBudget()
+    {
         int evicted = HistoryBudget.CountEvictions(_sets, _usedBytes, Options.MaxBytes, out long used);
         if (evicted > 0)
         {
@@ -513,7 +565,5 @@ public sealed partial class PresentationHistory
             _checkpoints.RemoveBefore(lastId);
             HistoryBudget.Report(Presentation, evicted, lastId, Options.MaxBytes);
         }
-
-        return set;
     }
 }

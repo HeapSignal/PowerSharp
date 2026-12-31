@@ -35,9 +35,13 @@ internal sealed class FileSystemThreadStore(StoreAccess access) : IThreadStore
                     }
 
                     string path = Path.Combine(folder, name);
-                    if (await access.ReadAsync(path, StoreJsonContext.Default.ThreadFileInfo, cancellationToken).ConfigureAwait(false) is { } file)
+                    ThreadInfo? thread = await StoreAccess.ReadListedAsync(
+                        async () => await access.ReadAsync(path, StoreJsonContext.Default.ThreadFileInfo, cancellationToken).ConfigureAwait(false) is { } file
+                            ? Check(file.Thread, directory, workspaceId, path)
+                            : null).ConfigureAwait(false);
+                    if (thread is not null)
                     {
-                        threads.Add(Check(file.Thread, directory, workspaceId, path));
+                        threads.Add(thread);
                     }
                 }
 

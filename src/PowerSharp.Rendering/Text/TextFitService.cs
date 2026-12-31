@@ -69,13 +69,18 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
                     }
 
                     examined++;
-                    if (!change.IsNeeded)
+                    if (!change.IsNeeded && !body.IsLayoutDirty)
                     {
-                        body.MarkLayoutClean();
                         continue;
                     }
 
                     update ??= DerivedUpdate.Begin(presentation);
+                    if (!change.IsNeeded)
+                    {
+                        body.MarkLayoutClean(isRecorded: true);
+                        continue;
+                    }
+
                     change.Write();
                     updated++;
                 }

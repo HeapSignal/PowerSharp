@@ -7,6 +7,7 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Blobs;
 
@@ -89,6 +90,11 @@ internal sealed class TimingPatch : IPageMarkup
             if (writer is BranchTrackingXmlWriter { IsCounting: false } && _document.CanCopy(writer))
             {
                 _copiedAround = [.. _pieces.Keys.Order()];
+            }
+
+            foreach (XElement element in _pieces.Values.OfType<XElement>().DescendantsAndSelf())
+            {
+                KeepXmlSafe(element);
             }
 
             Write(0, writer);
@@ -386,6 +392,26 @@ internal sealed class TimingPatch : IPageMarkup
         int next = Array.BinarySearch(pieces, index);
         next = next < 0 ? ~next : next;
         return next == pieces.Length || _document.RangeOf(pieces[next]).Start >= end;
+    }
+
+    // The names and values of behaviors are text of the caller, which can hold what XML has no place for.
+    private static void KeepXmlSafe(XElement element)
+    {
+        foreach (XAttribute attribute in element.Attributes())
+        {
+            if (HyperlinkMapper.XmlSafe(attribute.Value) is var safe && !ReferenceEquals(safe, attribute.Value))
+            {
+                attribute.Value = safe;
+            }
+        }
+
+        foreach (XText text in element.Nodes().OfType<XText>())
+        {
+            if (HyperlinkMapper.XmlSafe(text.Value) is var safe && !ReferenceEquals(safe, text.Value))
+            {
+                text.Value = safe;
+            }
+        }
     }
 
     private void Write(XElement element, XmlWriter writer)

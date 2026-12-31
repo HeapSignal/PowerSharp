@@ -36,9 +36,15 @@ public sealed partial class ChartData
     /// </summary>
     /// <param name="target">The workbook, absolute or relative to the presentation.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentException"><paramref name="target"/> holds a character that no file can hold.</exception>
     public void LinkExternalWorkbook(Uri target, ExternalWorkbookLinkOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(target);
+        if (RichText.TextValueChecks.FindInvalidXmlCharacter(target.OriginalString) >= 0)
+        {
+            throw new ArgumentException("The address holds a character that no file can hold.", nameof(target));
+        }
+
         ExternalWorkbookLinkOptions effective = options ?? new ExternalWorkbookLinkOptions();
         Change(() =>
         {

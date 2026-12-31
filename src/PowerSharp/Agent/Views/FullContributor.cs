@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.AgentInterface.Views;
 
@@ -37,6 +38,11 @@ internal static class FullContributor
             markers = new Dictionary<object, List<PreservedItem>>(ReferenceEqualityComparer.Instance);
             foreach (PreservedItem item in presentation.PreservedContent.Items)
             {
+                if (IsInDrawingOfSmartArt(item.Owner))
+                {
+                    continue;
+                }
+
                 object holder = HolderOf(item.Owner) ?? (object)presentation;
                 if (!markers.TryGetValue(holder, out List<PreservedItem>? items))
                 {
@@ -51,6 +57,20 @@ internal static class FullContributor
         }
 
         return markers.GetValueOrDefault(node);
+    }
+
+    // The picture that a file keeps of a SmartArt graphic is read when something asks for it. A view that listed what is in it would depend on what was called before.
+    private static bool IsInDrawingOfSmartArt(ModelNode owner)
+    {
+        for (ModelNode? current = owner; current is not null; current = current.Parent)
+        {
+            if (current is SmartArtDrawing)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The nearest node of the view that shows the content of a node, or null for the deck.

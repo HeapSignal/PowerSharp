@@ -84,6 +84,14 @@ public readonly record struct DeckSize(Length Width, Length Height, SlideSizePre
             : new DeckSize(new Length(width), new Length(height), preset);
     }
 
+    /// <summary>Gets a value indicating whether a size is the widescreen one, on either side: files give that preset no name.</summary>
+    /// <param name="width">The width in EMU.</param>
+    /// <param name="height">The height in EMU.</param>
+    internal static bool IsWidescreen(long width, long height)
+    {
+        return (width, height) == (Default.Width.Emu, Default.Height.Emu) || (width, height) == (Default.Height.Emu, Default.Width.Emu);
+    }
+
     /// <summary>Returns whether <paramref name="extent"/> is a valid side of a slide: 914,400 to 51,206,400 EMU (<c>ST_SlideSizeCoordinate</c>).</summary>
     /// <param name="extent">The width or height.</param>
     /// <returns><see langword="true"/> when the extent is in range.</returns>

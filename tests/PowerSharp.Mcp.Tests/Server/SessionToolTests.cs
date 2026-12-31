@@ -1,7 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Ai;
+using PowerSharp.Mcp.Sandbox;
+using PowerSharp.Mcp.Server;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Mcp.Tests.Server;
@@ -40,6 +45,33 @@ public sealed class SessionToolTests
         // The file is free while the deck is open.
         File.Delete(folder.File("plan.pptx"));
         _ = await client.UseAsync("describe_presentation", "{\"deck\":\"" + opened.GetProperty("deck").GetString() + "\"}");
+    }
+
+    [TestMethod]
+    public async Task Save_ThatFailsAtTheEnd_LeavesTheDeckUnsaved()
+    {
+        using var folder = new TestFolder();
+        using var session = new PresentationSession();
+        DeckHandle deck = await session.CreateAsync("Plan");
+        _ = await session.ApplyAsync(deck, RequestReader.Read("""{"ops":[{"op":"addSlide","layout":{"type":"blank"}}]}""", OperationRegistry.Core).Request!);
+        Assert.IsTrue(session.GetDecks().Single().IsModified);
+        PowerSharpToolFunction save = SessionTools.Create(new ToolsetOptions { Session = session }, new SandboxProvider([folder.Path], null, mayOverwrite: false))
+            .OfType<PowerSharpToolFunction>().Single(static tool => tool.Name == "save_presentation");
+
+        // Another program writes a file of the same name while the deck is written.
+        string target = folder.File("plan.pptx");
+        var context = new ToolCallContext { Progress = new Interruption(() => File.WriteAllText(target, "other")) };
+        ToolOutcome failed = await save.CallAsync([KeyValuePair.Create("path", (object?)"plan.pptx")], context, CancellationToken.None);
+
+        Assert.IsTrue(failed.IsError, failed.Json);
+        Assert.AreEqual("other", await File.ReadAllTextAsync(target));
+        Assert.IsTrue(session.GetDecks().Single().IsModified, "Nothing was saved, so closing the deck still has to warn.");
+        Assert.HasCount(1, Directory.GetFiles(folder.Path));
+
+        File.Delete(target);
+        ToolOutcome saved = await save.CallAsync([KeyValuePair.Create("path", (object?)"plan.pptx")], new ToolCallContext(), CancellationToken.None);
+        Assert.IsFalse(saved.IsError, saved.Json);
+        Assert.IsFalse(session.GetDecks().Single().IsModified);
     }
 
     [TestMethod]
@@ -220,6 +252,19 @@ public sealed class SessionToolTests
         {
             Tools.Add(request.Tool);
             return ValueTask.FromResult(ApprovalDecision.Refuse("Not today."));
+        }
+    }
+
+    private sealed class Interruption(Action action) : IProgress<ProgressInfo>
+    {
+        private int _count;
+
+        public void Report(ProgressInfo value)
+        {
+            if (Interlocked.Increment(ref _count) == 1)
+            {
+                action();
+            }
         }
     }
 }

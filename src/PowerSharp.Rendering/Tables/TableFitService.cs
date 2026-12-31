@@ -46,14 +46,20 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter, ITab
                 examined++;
                 TableLayout layout = TableLayoutEngine.Measure(table, CellTextMeasurer.Create(SharedFonts.For(presentation, _fonts), cancellationToken: cancellationToken), cancellationToken);
                 DeclaredTransform? frame = GetFrame(table, layout.Size);
-                if (frame is not null || HasOtherSizes(table, layout))
+                bool isNeeded = frame is not null || HasOtherSizes(table, layout);
+                if (!isNeeded && !table.IsLayoutDirty)
                 {
-                    update ??= DerivedUpdate.Begin(presentation);
+                    continue;
+                }
+
+                update ??= DerivedUpdate.Begin(presentation);
+                if (isNeeded)
+                {
                     Write(table, layout, frame);
                     updated++;
                 }
 
-                table.MarkLayoutClean();
+                table.MarkLayoutClean(isRecorded: true);
             }
         }
         finally

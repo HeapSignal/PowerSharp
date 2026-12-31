@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.AgentInterface.History;
 
 namespace PowerSharp.AgentInterface;
@@ -98,10 +99,10 @@ public sealed class ChangeSet
     /// that changed) and 256 bytes for each detached node it keeps alive; the descendants of such a node and blobs are not counted. The value is
     /// the same on every run.
     /// </summary>
-    public long SizeBytes { get; }
+    public long SizeBytes { get; private set; }
 
     /// <summary>Gets a value indicating whether every change of the set can be undone; a change that did not describe itself to the journal cannot.</summary>
-    public bool IsReversible { get; }
+    public bool IsReversible { get; private set; }
 
     /// <summary>Gets the presentation the changes were made to.</summary>
     internal Presentation Presentation { get; }
@@ -111,4 +112,17 @@ public sealed class ChangeSet
     /// replaces those with the records of the redo (<see cref="PresentationHistory.Undo"/>).
     /// </summary>
     internal IReadOnlyList<ChangeRecord> Records { get; set; }
+
+    /// <summary>Adds changes that were made after those of the set and that are no step of their own (<see cref="DerivedUpdate"/>); they are reverted first.</summary>
+    /// <param name="records">The changes.</param>
+    /// <param name="isReversible">Whether all of them described themselves to the journal.</param>
+    /// <returns>The bytes that they add to the size of the set.</returns>
+    internal long Join(ChangeRecord[] records, bool isReversible)
+    {
+        long bytes = records.Sum(static record => ChangeRecord.ReferenceBytes + record.EstimatedBytes);
+        Records = [.. Records, .. records];
+        IsReversible &= isReversible;
+        SizeBytes += bytes;
+        return bytes;
+    }
 }

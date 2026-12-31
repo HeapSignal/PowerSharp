@@ -72,6 +72,11 @@ internal static class NumberFormatParser
             return CreateInvalid(code, "The code is longer than 255 characters.");
         }
 
+        if (RichText.TextValueChecks.FindInvalidXmlCharacter(code) >= 0)
+        {
+            return CreateInvalid(code, "The code holds a character that no file can hold.");
+        }
+
         if (code.Length == 0)
         {
             return new NumberFormatCode(code, [NumberFormatSection.General], Array.Empty<string>());

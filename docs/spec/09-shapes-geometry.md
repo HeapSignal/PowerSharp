@@ -1079,7 +1079,7 @@ Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md
 | FR-SHP-411 | Enhancement: `PSA0901` MUST suggest up to five presets ranked by edit distance to the token and by match against the preset metadata keywords (FR-SHP-090). | P1 | M1 | U |
 | FR-SHP-412 | `deleteElement` MUST delete shapes of every kind with the dependent cleanup of FR-SHP-255 and report deleted refs, including group descendants. | P0 | M1 | U |
 | FR-SHP-413 | `duplicateShape` MUST follow FR-SHP-253 and return the new ref. | P0 | M1 | U |
-| FR-SHP-414 | `setBounds` MUST apply partial bounds, anchors, aspect locking, snapping and connector updates as specified. | P0 | M1 | U |
+| FR-SHP-414 | `setBounds` MUST apply partial bounds, anchors, aspect locking, snapping and connector updates as specified. On a table the columns and rows MUST be scaled to the new size (FR-TBL-133). | P0 | M1 | U |
 | FR-SHP-415 | `setRotation` MUST set or add rotation in degrees and normalize it. | P0 | M1 | U |
 | FR-SHP-416 | `setFlip` MUST set or toggle flips. | P0 | M1 | U |
 | FR-SHP-417 | `setZOrder` MUST implement the five actions with both step modes. | P0 | M1 | U |

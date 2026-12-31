@@ -204,6 +204,9 @@ internal static class SetBoundsOperations
                 null,
                 null,
                 null);
+            (shape as PowerSharp.Tables.Table)?.ScaleGrid(
+                plan.Width == frame.Width.Emu ? null : new Length(plan.Width),
+                plan.Height == frame.Height.Emu ? null : new Length(plan.Height));
         }
         finally
         {

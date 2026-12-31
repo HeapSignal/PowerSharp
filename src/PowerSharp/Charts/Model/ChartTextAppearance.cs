@@ -23,6 +23,9 @@ public sealed class ChartTextAppearance : ChartElement
     // What an extended chart writes, until the next change.
     private TextBody? _extended;
 
+    private bool _isPresent;
+    private bool _isEdited;
+
     internal ChartTextAppearance()
     {
         _text = Adopt(new TextBody());
@@ -39,10 +42,10 @@ public sealed class ChartTextAppearance : ChartElement
     public RunProperties DefaultRun => Paragraph.DefaultRunProperties;
 
     /// <summary>Gets a value indicating whether the writer writes the element: the file has it, or a member was set.</summary>
-    internal bool IsPresent { get; private set; }
+    internal bool IsPresent { get => _isPresent; private set => _isPresent = value; }
 
     /// <summary>Gets a value indicating whether a member was set after the file was read.</summary>
-    internal bool IsEdited { get; private set; }
+    internal bool IsEdited { get => _isEdited; private set => _isEdited = value; }
 
     /// <summary>Gets the element as a text body, for the writer.</summary>
     internal TextBody Text => _text!;
@@ -122,8 +125,15 @@ public sealed class ChartTextAppearance : ChartElement
 
     internal override void MarkChanged()
     {
-        IsPresent = true;
-        IsEdited = true;
+        // A change that an undo or a redo brings back carries the marks of its time.
+        if (!(_isPresent && _isEdited) && PresentationVersion.Find(this) is not { IsReplaying: true })
+        {
+            ModelJournal.MarkChanging(this, ref _isPresent);
+            _isPresent = true;
+            ModelJournal.MarkChanging(this, ref _isEdited);
+            _isEdited = true;
+        }
+
         _extended = null;
         base.MarkChanged();
     }

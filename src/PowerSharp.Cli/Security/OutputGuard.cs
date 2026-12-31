@@ -1,10 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai.Export;
+using PowerSharp.Cli.Parsing;
 using PowerSharp.Conversion;
 
 namespace PowerSharp.Cli.Security;
@@ -27,6 +30,51 @@ internal static class OutputGuard
         if (!overwrite && File.Exists(path))
         {
             throw new CliException(ExitCodes.Output, "The output exists: " + path + ". Use --overwrite to replace it.");
+        }
+    }
+
+    /// <summary>Checks that a report has a file of its own: it is written last, and would replace what the command read or wrote before.</summary>
+    /// <param name="line">The command line.</param>
+    /// <param name="reports">The names of the options that take the file of a report.</param>
+    /// <exception cref="UsageException">An input, the output or another report has the same path.</exception>
+    public static void CheckReports(ParsedCommandLine line, IReadOnlyList<string> reports)
+    {
+        List<(string Path, string Shown)> others =
+        [
+            .. line.Arguments.Select(static argument => (argument, "an argument of the command")),
+            .. line.Command!.Options.Where(option => option.Value is "file" or "path" && !reports.Contains(option.Name))
+                .SelectMany(option => line.GetAll(option.Name).Select(value => (value, "the option --" + option.Name))),
+        ];
+        foreach (string report in reports)
+        {
+            if (line.Get(report) is not { Length: > 0 } path)
+            {
+                continue;
+            }
+
+            string full = RealPath(path);
+            foreach ((string other, string shown) in others)
+            {
+                // File systems that see no difference between capital and small letters are common, so names that differ in nothing else count as the same.
+                if (other.Length > 0 && string.Equals(RealPath(other), full, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UsageException("The option --" + report + " and " + shown + " name the same file: " + path);
+                }
+            }
+
+            others.Add((path, "the option --" + report));
+        }
+    }
+
+    private static string RealPath(string path)
+    {
+        try
+        {
+            return File.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName ?? Path.GetFullPath(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return Path.GetFullPath(path);
         }
     }
 

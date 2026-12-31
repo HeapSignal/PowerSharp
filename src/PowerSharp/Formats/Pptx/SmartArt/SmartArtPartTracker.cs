@@ -268,9 +268,16 @@ internal sealed class SmartArtPartTracker(
         {
             if (diagram.IsPresentationStale && !owner.IsPlan)
             {
+                using DerivedUpdate? update = Derive(diagram);
                 _ = diagram.RebuildPresentation(
                     _scope.Diagnostics, new DiagnosticLocation(PartName: page.Source?.Value), "presentation points of " + diagram.Parent?.DiagnosticName, _scope.Cancellation);
             }
+        }
+
+        // What a save makes of the content of a diagram is no edit of the presentation.
+        private static DerivedUpdate? Derive(SmartArtDiagram diagram)
+        {
+            return diagram.Presentation is { } presentation ? DerivedUpdate.Begin(presentation) : null;
         }
 
         // False when the drawing is not wanted, or nothing can make it.
@@ -281,6 +288,7 @@ internal sealed class SmartArtPartTracker(
                 return false;
             }
 
+            using DerivedUpdate? update = Derive(diagram);
             bool isDone = diagram.TryRefreshDrawing(service, out IReadOnlyList<Diagnostic> diagnostics, _scope.Cancellation);
             foreach (Diagnostic diagnostic in diagnostics)
             {

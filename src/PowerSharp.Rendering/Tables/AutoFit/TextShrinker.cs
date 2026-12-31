@@ -50,7 +50,7 @@ internal sealed class TextShrinker
         int best = Steps;
 
         // The trials are no edits: only the final sizes are written as one change.
-        DerivedUpdate? trial = table.Presentation is { } presentation ? DerivedUpdate.Begin(presentation) : null;
+        DerivedUpdate? trial = table.Presentation is { } presentation ? DerivedUpdate.Begin(presentation, isTrial: true) : null;
         try
         {
             for (int step = Steps - 1; step > 0 && height.Emu > targetHeight + RowHeightSolver.Tolerance && shrinker.CanShrink(best); step--)

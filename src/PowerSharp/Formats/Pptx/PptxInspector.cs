@@ -226,7 +226,7 @@ internal sealed class PptxInspector : IPresentationInspector
         SlideSizePreset preset;
         if (type is null)
         {
-            preset = cx == DeckSize.Default.Width.Emu && cy == DeckSize.Default.Height.Emu ? SlideSizePreset.Widescreen : SlideSizePreset.Custom;
+            preset = DeckSize.IsWidescreen(cx, cy) ? SlideSizePreset.Widescreen : SlideSizePreset.Custom;
         }
         else if (!PresentationPartReader.TryParseSlideSizeType(type, out preset))
         {

@@ -51,9 +51,9 @@ internal static class PictureChecks
 
     public static void Length(ValidationContext context, string? value, int max, string pointer)
     {
-        if (value is not null && value.Length > max)
+        if (value is not null && (value.Length > max || value.Contains('\0', StringComparison.Ordinal)))
         {
-            context.Report(PsaCodes.ValueOutOfRange, pointer, "The text is too long.", null, ["at most " + max.ToString(CultureInfo.InvariantCulture) + " characters"], value.Length.ToString(CultureInfo.InvariantCulture), "Shorten the text.");
+            context.Report(PsaCodes.ValueOutOfRange, pointer, "The text is too long or holds U+0000.", null, ["at most " + max.ToString(CultureInfo.InvariantCulture) + " characters"], value.Length.ToString(CultureInfo.InvariantCulture), "Shorten the text.");
         }
     }
 

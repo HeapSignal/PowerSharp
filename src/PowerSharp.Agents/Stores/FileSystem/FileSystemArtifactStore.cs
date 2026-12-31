@@ -28,7 +28,7 @@ internal sealed class FileSystemArtifactStore(StoreAccess access) : IArtifactSto
                 var files = new List<StoredFile>();
                 foreach (string id in access.Files.ListDirectories(StoreLayout.Files(directory, kind)))
                 {
-                    if (EntityId.Is(id, StoreLayout.EntityOf(kind)) && await ReadAsync(directory, id, cancellationToken).ConfigureAwait(false) is { } file)
+                    if (EntityId.Is(id, StoreLayout.EntityOf(kind)) && await StoreAccess.ReadListedAsync(() => ReadAsync(directory, id, cancellationToken)).ConfigureAwait(false) is { } file)
                     {
                         files.Add(file);
                     }

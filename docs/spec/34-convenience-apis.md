@@ -439,7 +439,7 @@ Not applicable: this chapter defines no file-format mapping. Files are written b
 | 7 | Output error (target exists without `--overwrite`, write failure) |
 | 130 | Cancelled |
 
-An option of a library that is refused is a usage error (2); a name of an output that cannot be used is an output error (7). With several inputs the exit code is the one of the first error, and an error comes before findings.
+An option of a library that is refused is a usage error (2); a name of an output that cannot be used, or that is another input or output of the command, is an output error (7). A report (`--diagnostics` and the like) that names an input, the output or another report, and options that exclude each other (`--no-images` with image options, `--contact-sheet` with `--name-pattern`) are usage errors. With several inputs the exit code is the one of the first error, and an error comes before findings.
 
 ## 7. Rendering rules
 

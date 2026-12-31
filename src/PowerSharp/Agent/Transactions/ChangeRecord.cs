@@ -39,7 +39,7 @@ internal enum ChangeRecordKind
     /// <summary>A list or set of values held by a node changed in place.</summary>
     Values,
 
-    /// <summary>A detached subtree started being tracked by the transaction; bookkeeping, not a change of the deck.</summary>
+    /// <summary>A detached subtree started being tracked by the transaction, or a mark of a node changed; bookkeeping, not a change of the deck.</summary>
     Tracking,
 
     /// <summary>A mutation that did not describe itself to the transaction; it cannot be undone.</summary>
@@ -141,8 +141,8 @@ internal sealed class FieldChangeRecord<T> : ChangeRecord
     private readonly nint _offset;
     private readonly T _oldValue;
 
-    internal FieldChangeRecord(object owner, nint offset, T oldValue)
-        : base(ChangeRecordKind.Property, owner, owner as ModelNode)
+    internal FieldChangeRecord(object owner, nint offset, T oldValue, ChangeRecordKind kind)
+        : base(kind, owner, owner as ModelNode)
     {
         _offset = offset;
         _oldValue = oldValue;
@@ -164,7 +164,7 @@ internal sealed class FieldChangeRecord<T> : ChangeRecord
     /// <inheritdoc/>
     internal override void Revert(List<ChangeRecord> inverses)
     {
-        inverses.Add(new FieldChangeRecord<T>(Scope, _offset, FieldAddress.At<T>(Scope, _offset)));
+        inverses.Add(new FieldChangeRecord<T>(Scope, _offset, FieldAddress.At<T>(Scope, _offset), Kind));
         Undo();
     }
 }

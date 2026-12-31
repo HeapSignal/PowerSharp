@@ -132,6 +132,39 @@ public sealed partial class Table
         return columns;
     }
 
+    /// <summary>Scales the columns and the rows to a new size of the frame, which follows them (FR-TBL-133): without that a new size would be gone after a save.</summary>
+    /// <param name="width">The new width, or <see langword="null"/> to keep the columns.</param>
+    /// <param name="height">The new height, or <see langword="null"/> to keep the rows; a row still grows to its text.</param>
+    internal void ScaleGrid(Length? width, Length? height)
+    {
+        using var batch = ChangeBatch.Begin(this);
+        if (width is { } newWidth)
+        {
+            ScaleColumns(newWidth.Emu);
+        }
+
+        long sum = 0;
+        foreach (TableRow row in Rows)
+        {
+            sum += row.Height.Emu;
+        }
+
+        if (height is not { Emu: > 0 } newHeight || sum <= 0)
+        {
+            return;
+        }
+
+        long before = 0;
+        long line = 0;
+        foreach (TableRow row in Rows)
+        {
+            before += row.Height.Emu;
+            long next = (long)((((Int128)before * newHeight.Emu * 2) + sum) / ((Int128)sum * 2));
+            row.Height = new Length(next - line);
+            line = next;
+        }
+    }
+
     // Scales the columns to a sum, rounding the grid lines and not the widths, which gives the numbers that PowerPoint writes.
     private void ScaleColumns(long width)
     {

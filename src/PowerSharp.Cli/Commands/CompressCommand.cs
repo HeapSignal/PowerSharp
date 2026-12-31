@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using PowerSharp.Cli.Output;
 using PowerSharp.Conversion;
 
@@ -11,6 +12,8 @@ namespace PowerSharp.Cli.Commands;
 internal static class CompressCommand
 {
     /// <summary>Gets the command.</summary>
+    private static readonly string[] s_imageOptions = ["dpi", "quality", "delete-cropped", "png-to-jpeg"];
+
     public static CommandSpec Spec { get; } = new(
         "compress",
         "Write a smaller copy of a presentation.",
@@ -31,6 +34,11 @@ internal static class CompressCommand
 
     private static int Run(CommandContext context)
     {
+        if (context.Line.Has("no-images") && s_imageOptions.FirstOrDefault(context.Line.Has) is { } option)
+        {
+            throw new UsageException("The option --no-images leaves pictures as they are, so it excludes --" + option + ".");
+        }
+
         string input = InputFiles.Single(context.Line.Arguments[0]);
         var output = DocumentOutput.Of(context.Line.Require("output"), context.Options.Overwrite);
         var images = new ImageCompressionOptions();

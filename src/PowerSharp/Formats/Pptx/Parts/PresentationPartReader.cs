@@ -675,7 +675,7 @@ internal sealed class PresentationPartReader
         string? type = reader.GetAttribute("type");
         if (type is null)
         {
-            preset = width == WidescreenWidthEmu && height == WidescreenHeightEmu ? SlideSizePreset.Widescreen : SlideSizePreset.Custom;
+            preset = DeckSize.IsWidescreen(width, height) ? SlideSizePreset.Widescreen : SlideSizePreset.Custom;
         }
         else if (!TryParseSlideSizeType(type, out preset))
         {

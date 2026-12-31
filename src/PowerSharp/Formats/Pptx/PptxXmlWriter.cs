@@ -238,17 +238,16 @@ internal sealed class PptxXmlWriter : IDisposable
         LeaveStartTag();
     }
 
-    /// <summary>Writes character data, escaped; a character that XML 1.0 forbids must have been replaced before (chapter 04's <c>EncodeXstring</c>).</summary>
+    /// <summary>Writes character data, escaped; a character that XML 1.0 forbids and that was not escaped before (chapter 04's <c>EncodeXstring</c>) becomes U+FFFD.</summary>
     /// <param name="text">The text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">No element is open.</exception>
-    /// <exception cref="ArgumentException"><paramref name="text"/> has a character that XML 1.0 forbids.</exception>
     public void WriteText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfDisposed();
         ThrowIfNoRoot();
-        _writer.WriteString(text);
+        _writer.WriteString(Mapping.HyperlinkMapper.XmlSafe(text));
         LeaveStartTag();
     }
 
@@ -272,7 +271,10 @@ internal sealed class PptxXmlWriter : IDisposable
 
     // ---- attributes --------------------------------------------------------------------------------------------------------------------
 
-    /// <summary>Writes a string attribute, escaped; use it for enumeration tokens, names, identifiers and text.</summary>
+    /// <summary>
+    /// Writes a string attribute, escaped; use it for enumeration tokens, names, identifiers and text. A character that XML has no place for becomes U+FFFD: a name with one,
+    /// from any caller, must not make a deck that can never be saved.
+    /// </summary>
     /// <param name="name">The attribute name, with its prefix when it has one (<c>r:id</c>).</param>
     /// <param name="value">The value.</param>
     /// <param name="omitWhen">The default of the attribute: when the value equals it, nothing is written (ordinal comparison); <see langword="null"/> to always write.</param>
@@ -288,7 +290,7 @@ internal sealed class PptxXmlWriter : IDisposable
         }
 
         Start(name);
-        _writer.WriteString(value);
+        _writer.WriteString(Mapping.HyperlinkMapper.XmlSafe(value));
         _writer.WriteEndAttribute();
     }
 

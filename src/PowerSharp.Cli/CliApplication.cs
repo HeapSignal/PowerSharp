@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using PowerSharp.Cli.Commands;
 using PowerSharp.Cli.Output;
@@ -82,19 +83,22 @@ internal sealed class CliApplication(CliHost host, CommandTable commands, Output
         }
 
         var options = GlobalOptions.From(line);
+        OutputGuard.CheckReports(line, ["diagnostics", .. formats.Options.Select(static option => option.Name)]);
         if (options.DiagnosticsFile is { } file)
         {
             OutputGuard.Check(file, options.Overwrite);
         }
 
         output.Options = options;
-        using SecretValue? password = PasswordSource.Read(line, host);
         if (options.Timeout is { } timeout)
         {
             cancellation.Start(timeout);
         }
 
-        return line.Command!.Run(new CommandContext(line, options, host, output, formats, password, cancellation.Token));
+        using var input = new CancellableInput(host.Input, cancellation.Token);
+        CliHost own = host with { Input = input };
+        using SecretValue? password = PasswordSource.Read(line, own);
+        return line.Command!.Run(new CommandContext(line, options, own, output, formats, password, cancellation.Token));
     }
 
     private static Failure? Explain(Exception exception, GlobalOptions options, CancellationHandler cancellation)

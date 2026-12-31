@@ -687,6 +687,11 @@ internal static class HyperlinkMapper
     // An xsd:string attribute has no escape for the characters that XML 1.0 forbids, which the writer refuses.
     internal static string XmlSafe(string text)
     {
+        if (!text.AsSpan().ContainsAnyExceptInRange(' ', '\uD7FF'))
+        {
+            return text;
+        }
+
         int first = -1;
         for (int i = 0; i < text.Length; i++)
         {

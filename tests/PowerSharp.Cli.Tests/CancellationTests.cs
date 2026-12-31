@@ -60,6 +60,26 @@ public sealed class CancellationTests
         Assert.IsFalse(Directory.Exists(cli["out"]), "The folder was made for the images.");
     }
 
+    /// <summary>A person starts a command that reads the standard input, and types nothing: the system does not end such a read by itself.</summary>
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [DataRow("--ops -", false, ExitCodes.Cancelled)]
+    [DataRow("--ops -", true, ExitCodes.Limit)]
+    [DataRow("--ops ops.json --password-stdin", false, ExitCodes.Cancelled)]
+    [DataRow("--ops ops.json --password-stdin", true, ExitCodes.Limit)]
+    public void AnInputThatNeverComes_CanBeCancelledAndTimedOut(string options, bool hasTimeout, int exitCode)
+    {
+        using var cancellation = new CancellationHandler();
+        using var cli = new CliRunner();
+        string deck = cli.Deck();
+        string ops = cli.Write("ops.json", """{"ops":[]}""");
+        using var output = new MemoryStream();
+        using var input = new SilentInput(() => hasTimeout || cancellation.Signal());
+        var host = new CliHost(input, output, output, static _ => null);
+        string[] args = ["apply", deck, .. options.Replace("ops.json", ops, StringComparison.Ordinal).Split(' '), "--dry-run", .. hasTimeout ? (string[])["--timeout", "1"] : []];
+        Assert.AreEqual(exitCode, new CliApplication(host).Run(args, cancellation), System.Text.Encoding.UTF8.GetString(output.ToArray()));
+    }
+
     [TestMethod]
     public void ASignalBeforeTheWork_EndsEveryCommand()
     {
@@ -104,6 +124,25 @@ public sealed class CancellationTests
             _ = cancellation.Signal();
             context.Token.ThrowIfCancellationRequested();
             return 0;
+        }
+    }
+
+    /// <summary>An input that gives nothing until it is disposed.</summary>
+    private sealed class SilentInput(Func<bool> whenRead) : MemoryStream
+    {
+        private readonly ManualResetEventSlim _end = new();
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            _ = whenRead();
+            _end.Wait();
+            return 0;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            _end.Set();
+            base.Dispose(disposing);
         }
     }
 }

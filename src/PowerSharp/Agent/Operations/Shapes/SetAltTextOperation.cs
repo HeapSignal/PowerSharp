@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Globalization;
 using System.Text.Json.Serialization;
 using PowerSharp.Shapes;
@@ -52,12 +53,12 @@ internal static class AltTextOperations
 
     private static void CheckLength(ValidationContext context, string? value, int most, string pointer)
     {
-        if (value?.Length > most)
+        if (value is not null && (value.Length > most || value.Contains('\0', StringComparison.Ordinal)))
         {
             context.Report(
                 PsaCodes.ValueOutOfRange,
                 pointer,
-                "The text is too long.",
+                "The text is too long or holds U+0000.",
                 null,
                 ["at most " + most.ToString(CultureInfo.InvariantCulture) + " characters"],
                 value.Length.ToString(CultureInfo.InvariantCulture),
