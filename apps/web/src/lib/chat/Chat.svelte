@@ -109,6 +109,7 @@
     />
     <Composer bind:this={composer} {workspace} {chat} {view} {isWorking} isAsked={isWaiting} invitation={deck.slides.length === 0 ? t('chat.askTopic') : t('chat.askChange')} />
     <ModelNotice model={config.model} />
+    {#if !config.model}<p class="hint" data-testid="no-model">{t('chat.noModel')}</p>{/if}
   </footer>
 </section>
 

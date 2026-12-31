@@ -5,6 +5,7 @@
   import { getApp } from '../shell/context';
   import Icon from '../shell/Icon.svelte';
   import { notices } from '../shell/noticeList.svelte';
+  import { damaged } from './repaired';
   import { bytes } from '../shell/words';
 
   let {
@@ -34,7 +35,9 @@
         // The server says the same, but only after all of the file has gone there.
         const most = config.limits.fileUploadBytes;
         if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
-        onattached(await api.upload(workspace, file));
+        const taken = await api.upload(workspace, file);
+        onattached(taken);
+        if (taken.wasRepaired === true) notices.add(t('repaired.what', { name: file.name }), damaged());
       } catch (error) {
         onfailed(file.name, error);
       } finally {

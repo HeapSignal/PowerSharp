@@ -9,7 +9,7 @@ using PowerSharp.AgentServer.Http;
 namespace PowerSharp.AgentServer.Api;
 
 /// <summary>
-/// Takes the files that a person gives the agent. The body is the file; the host reads it as a stream, finds out by itself what it is and takes only what it knows (FR-AGT-164).
+/// Takes the files that a person gives the agent, and deletes one that the person took out of a message again, because a workspace has room for a few only. The body is the file; the host reads it as a stream, finds out by itself what it is and takes only what it knows (FR-AGT-164).
 /// No endpoint gives an upload back, so a file with scripts never comes from the application's origin (FR-AGT-357).
 /// </summary>
 internal static class FileEndpoints
@@ -24,5 +24,13 @@ internal static class FileEndpoints
                     ApiServices.PrincipalOf(context), ApiServices.WorkspaceOf(context), context.Request.Body, ApiServices.FileNameOf(context.Request), context.RequestAborted);
                 await ApiServices.WriteAsync(context, StatusCodes.Status201Created, UploadResource.Of(record), ApiJsonContext.Default.UploadResource);
             })).WithRules(new EndpointRules { Access = AccessGroups.Write, Body = RequestBody.File, Effect = DeckEffect.Surroundings });
+        _ = api.MapDelete(
+            "/workspaces/{id}/files/{fileId}",
+            (RequestDelegate)(async context =>
+            {
+                await services.Host.Artifacts.DeleteUploadAsync(
+                    ApiServices.PrincipalOf(context), ApiServices.WorkspaceOf(context), ApiServices.RouteText(context, "fileId"), context.RequestAborted);
+                context.Response.StatusCode = StatusCodes.Status204NoContent;
+            })).WithRules(new EndpointRules { Access = AccessGroups.Write, Effect = DeckEffect.Surroundings });
     }
 }

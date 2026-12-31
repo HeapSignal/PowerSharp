@@ -25,6 +25,7 @@ public sealed class RunBudgetTests
         AgentUiState state = await test.StateAsync();
         Assert.AreEqual((RunState.Failed, true), (state.Run!.State, state.Workspace.CanUndo));
         Assert.HasCount(2, state.Run.Versions);
+        Assert.AreEqual(new RunFailure(failed.Code, failed.Message, failed.Hint), state.Run.Failure, "Who comes later hears the same.");
         await test.AssertFreeAsync();
     }
 

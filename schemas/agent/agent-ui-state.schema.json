@@ -211,6 +211,27 @@
           "items": {
             "type": "integer"
           }
+        },
+        "failure": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^PSA[0-9]{4}$"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string",
+              "default": null
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "description": "Why the run failed. It is missing for every other run."
         }
       },
       "required": [

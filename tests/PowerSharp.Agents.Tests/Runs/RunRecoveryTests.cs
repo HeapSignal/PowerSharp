@@ -44,6 +44,7 @@ public sealed class RunRecoveryTests
         AgentUiState state = await second.Host.GetStateAsync(TestHost.Ann, first.Workspace);
         Assert.AreEqual(asked[0].RunId, state.Run!.Id);
         Assert.AreEqual(RunState.Failed, state.Run.State);
+        Assert.AreEqual("PSA4114", state.Run.Failure!.Code);
         Assert.IsEmpty(state.Interactions);
 
         // Who comes back to the run hears what happened to it, and nobody can answer its question any more.

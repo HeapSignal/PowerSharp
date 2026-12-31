@@ -1,4 +1,7 @@
 #nullable enable
+override PowerSharp.Agents.RunFailure.Equals(object? obj) -> bool
+override PowerSharp.Agents.RunFailure.GetHashCode() -> int
+override PowerSharp.Agents.RunFailure.ToString() -> string!
 PowerSharp.Agents.A2uiSurface
 PowerSharp.Agents.A2uiSurface.<Clone>$() -> PowerSharp.Agents.A2uiSurface!
 PowerSharp.Agents.A2uiSurface.A2uiSurface(string! SurfaceId, string? InteractionId, System.Text.Json.JsonElement Messages, string! PlainText) -> void
@@ -931,6 +934,17 @@ PowerSharp.Agents.RunFailed.Equals(PowerSharp.Agents.RunFailed? other) -> bool
 PowerSharp.Agents.RunFailed.Hint.get -> string?
 PowerSharp.Agents.RunFailed.Message.get -> string!
 PowerSharp.Agents.RunFailed.Usage.get -> PowerSharp.Agents.RunUsage!
+PowerSharp.Agents.RunFailure
+PowerSharp.Agents.RunFailure.<Clone>$() -> PowerSharp.Agents.RunFailure!
+PowerSharp.Agents.RunFailure.Code.get -> string!
+PowerSharp.Agents.RunFailure.Code.init -> void
+PowerSharp.Agents.RunFailure.Deconstruct(out string! Code, out string! Message, out string? Hint) -> void
+PowerSharp.Agents.RunFailure.Equals(PowerSharp.Agents.RunFailure? other) -> bool
+PowerSharp.Agents.RunFailure.Hint.get -> string?
+PowerSharp.Agents.RunFailure.Hint.init -> void
+PowerSharp.Agents.RunFailure.Message.get -> string!
+PowerSharp.Agents.RunFailure.Message.init -> void
+PowerSharp.Agents.RunFailure.RunFailure(string! Code, string! Message, string? Hint = null) -> void
 PowerSharp.Agents.RunFinished
 PowerSharp.Agents.RunFinished.Equals(PowerSharp.Agents.RunFinished? other) -> bool
 PowerSharp.Agents.RunFinished.Interactions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.Interaction!>!
@@ -1012,6 +1026,8 @@ PowerSharp.Agents.RunSummary.Channel.get -> PowerSharp.Agents.ChangeChannel
 PowerSharp.Agents.RunSummary.Channel.init -> void
 PowerSharp.Agents.RunSummary.Deconstruct(out string! Id, out string! ThreadId, out PowerSharp.Agents.RunState State, out PowerSharp.Agents.ChangeChannel Channel, out System.DateTimeOffset StartedAt, out PowerSharp.Agents.RunUsage! Usage, out System.Collections.Generic.IReadOnlyList<long>! Versions) -> void
 PowerSharp.Agents.RunSummary.Equals(PowerSharp.Agents.RunSummary? other) -> bool
+PowerSharp.Agents.RunSummary.Failure.get -> PowerSharp.Agents.RunFailure?
+PowerSharp.Agents.RunSummary.Failure.init -> void
 PowerSharp.Agents.RunSummary.Id.get -> string!
 PowerSharp.Agents.RunSummary.Id.init -> void
 PowerSharp.Agents.RunSummary.IsActive.get -> bool
@@ -1434,6 +1450,8 @@ PowerSharp.Agents.WorkspaceInfo.CanRedo.get -> bool
 PowerSharp.Agents.WorkspaceInfo.CanRedo.init -> void
 PowerSharp.Agents.WorkspaceInfo.CanUndo.get -> bool
 PowerSharp.Agents.WorkspaceInfo.CanUndo.init -> void
+PowerSharp.Agents.WorkspaceInfo.Check.get -> PowerSharp.Agents.UploadCheck?
+PowerSharp.Agents.WorkspaceInfo.Check.init -> void
 PowerSharp.Agents.WorkspaceInfo.CreatedAt.get -> System.DateTimeOffset
 PowerSharp.Agents.WorkspaceInfo.CreatedAt.init -> void
 PowerSharp.Agents.WorkspaceInfo.DeckVersion.get -> long
@@ -2089,6 +2107,8 @@ static PowerSharp.Agents.RunContext.operator !=(PowerSharp.Agents.RunContext? le
 static PowerSharp.Agents.RunContext.operator ==(PowerSharp.Agents.RunContext? left, PowerSharp.Agents.RunContext? right) -> bool
 static PowerSharp.Agents.RunFailed.operator !=(PowerSharp.Agents.RunFailed? left, PowerSharp.Agents.RunFailed? right) -> bool
 static PowerSharp.Agents.RunFailed.operator ==(PowerSharp.Agents.RunFailed? left, PowerSharp.Agents.RunFailed? right) -> bool
+static PowerSharp.Agents.RunFailure.operator !=(PowerSharp.Agents.RunFailure? left, PowerSharp.Agents.RunFailure? right) -> bool
+static PowerSharp.Agents.RunFailure.operator ==(PowerSharp.Agents.RunFailure? left, PowerSharp.Agents.RunFailure? right) -> bool
 static PowerSharp.Agents.RunFinished.operator !=(PowerSharp.Agents.RunFinished? left, PowerSharp.Agents.RunFinished? right) -> bool
 static PowerSharp.Agents.RunFinished.operator ==(PowerSharp.Agents.RunFinished? left, PowerSharp.Agents.RunFinished? right) -> bool
 static PowerSharp.Agents.RunRecord.operator !=(PowerSharp.Agents.RunRecord? left, PowerSharp.Agents.RunRecord? right) -> bool

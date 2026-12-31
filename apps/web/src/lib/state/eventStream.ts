@@ -45,6 +45,7 @@ export class EventStream {
   private last: number | null = null;
   private failures = 0;
   private stopped = false;
+  private paused = false;
   private request: AbortController | null = null;
   private wake: (() => void) | null = null;
 
@@ -57,6 +58,11 @@ export class EventStream {
   /** Runs until `stop`. */
   async run(): Promise<void> {
     while (!this.stopped) {
+      if (this.paused) {
+        await new Promise<void>((resolve) => (this.wake = resolve));
+        this.wake = null;
+        continue;
+      }
       let error: unknown;
       if (this.failures === 0) this.events.connection({ name: 'connecting' });
       try {
@@ -66,6 +72,7 @@ export class EventStream {
         error = thrown;
       }
       if (this.stopped) return;
+      if (this.paused) continue;
       const failure = isAbort(error) ? new ApiError(t('error.streamLost')) : toApiError(error);
       if (failure.status === 401 || failure.status === 404) {
         this.events.connection({ name: 'ended', error: failure });
@@ -79,6 +86,24 @@ export class EventStream {
 
   /** Tries again at once, for example when the computer is online again. */
   retry(): void {
+    this.wake?.();
+  }
+
+  /**
+   * Lets the connection go for a while, as a tab does that nobody looks at. A browser has six connections for all tabs of a server that speaks HTTP/1.1, and the server has
+   * a limit for each person: with a stream in every tab, the next tab would wait for ever.
+   */
+  pause(): void {
+    this.paused = true;
+    this.failures = 0;
+    this.request?.abort();
+    this.wake?.();
+  }
+
+  /** Comes back after a pause, and gets what was missed. */
+  resume(): void {
+    if (!this.paused) return;
+    this.paused = false;
     this.wake?.();
   }
 

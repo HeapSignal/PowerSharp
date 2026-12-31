@@ -48,10 +48,17 @@ internal sealed record WorkspaceResource(
     bool CanRedo,
     string? ErrorCode)
 {
+    /// <summary>Gets whether the file that the workspace was just made from was damaged, so that content may be missing. Only the answer to the creation has it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool WasRepaired { get; init; }
+
     internal static WorkspaceResource Of(WorkspaceInfo info)
     {
         return new WorkspaceResource(
-            info.Id, info.Title, info.CreatedAt, info.UpdatedAt, info.DeckVersion, info.SlideCount, info.IsLoaded, info.HasUnsavedChanges, info.CanUndo, info.CanRedo, info.ErrorCode);
+            info.Id, info.Title, info.CreatedAt, info.UpdatedAt, info.DeckVersion, info.SlideCount, info.IsLoaded, info.HasUnsavedChanges, info.CanUndo, info.CanRedo, info.ErrorCode)
+        {
+            WasRepaired = info.Check is { WasRepaired: true },
+        };
     }
 }
 
@@ -67,7 +74,10 @@ internal sealed record ThreadResource(string Id, DateTimeOffset CreatedAt, DateT
 
 internal sealed record ThreadList(IReadOnlyList<ThreadResource> Threads);
 
-internal sealed record ThreadContent(ThreadResource Thread, IReadOnlyList<ThreadMessage> Messages);
+/// <summary>A conversation, and what the files are called that its messages name by their IDs. A file that was deleted is not among them.</summary>
+internal sealed record ThreadContent(ThreadResource Thread, IReadOnlyList<ThreadMessage> Messages, IReadOnlyList<ThreadFileResource> Files);
+
+internal sealed record ThreadFileResource(string Id, string Name);
 
 /// <summary>Undo and redo. Either a number of changes or, for undo, the name of a checkpoint.</summary>
 internal sealed record HistoryRequest(long? IfMatchVersion = null, int? Steps = null, string? Checkpoint = null);
@@ -80,9 +90,13 @@ internal sealed record CheckpointResource(string Name, long Version);
 
 internal sealed record UploadResource(string Id, string Name, UploadType Type, string MediaType, long Size, string Sha256, DateTimeOffset CreatedAt)
 {
+    /// <summary>Gets whether the file is a deck that was damaged, so that content may be missing (FR-AGT-164).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool WasRepaired { get; init; }
+
     internal static UploadResource Of(UploadRecord record)
     {
-        return new UploadResource(record.Id, record.Name, record.Type, record.MediaType, record.Size, record.Sha256, record.CreatedAt);
+        return new UploadResource(record.Id, record.Name, record.Type, record.MediaType, record.Size, record.Sha256, record.CreatedAt) { WasRepaired = record.Check is { WasRepaired: true } };
     }
 }
 

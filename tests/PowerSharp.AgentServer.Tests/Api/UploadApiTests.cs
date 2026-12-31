@@ -76,6 +76,49 @@ public sealed class UploadApiTests
         Assert.IsLessThan(2_000_000, endless.Count);
     }
 
+    [TestMethod]
+    [Requirement("FR-AGT-164")]
+    public async Task Upload_Deleted_GivesItsPlaceBack()
+    {
+        await using TestServer server = await TestServer.StartAsync(configure: options => options with { HostLimits = options.HostLimits with { MaxUploadsPerWorkspace = 1 } });
+        string files = "/api/v1/workspaces/" + await server.CreateWorkspaceAsync() + "/files";
+        string id = await UploadAsync(server, files, "one.txt");
+        using HttpResponseMessage full = await server.SendAsync(HttpMethod.Post, files, TestServer.File("Two"u8.ToArray(), "two.txt"));
+        _ = await TestServer.ProblemAsync(full, HttpStatusCode.RequestEntityTooLarge, "PSA4112");
+        using HttpResponseMessage foreign = await server.SendAsync(HttpMethod.Delete, files + "/" + id, token: TestServer.Bob);
+        _ = await TestServer.ProblemAsync(foreign, HttpStatusCode.NotFound, "PSA4101");
+
+        using HttpResponseMessage deleted = await server.SendAsync(HttpMethod.Delete, files + "/" + id);
+        Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
+        _ = await UploadAsync(server, files, "two.txt");
+        using HttpResponseMessage gone = await server.SendAsync(HttpMethod.Delete, files + "/" + id);
+        Assert.AreEqual(HttpStatusCode.NotFound, gone.StatusCode);
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-164")]
+    public async Task DamagedDeck_IsTakenAndSaysSo()
+    {
+        await using TestServer server = await TestServer.StartAsync();
+        string workspace = await server.CreateWorkspaceAsync();
+        _ = await server.AddSlideAsync(workspace);
+        using HttpResponseMessage deck = await server.SendAsync(HttpMethod.Get, "/api/v1/workspaces/" + workspace + "/deck");
+        byte[] whole = await deck.Content.ReadAsByteArrayAsync();
+        foreach (string path in new[] { "/api/v1/workspaces", "/api/v1/workspaces/" + workspace + "/files" })
+        {
+            using HttpResponseMessage damaged = await server.SendAsync(HttpMethod.Post, path, TestServer.File(whole[..(whole.Length / 2)], "half.pptx"));
+            Assert.IsTrue((await TestServer.ReadAsync(damaged, HttpStatusCode.Created)).GetProperty("wasRepaired").GetBoolean(), path);
+            using HttpResponseMessage sound = await server.SendAsync(HttpMethod.Post, path, TestServer.File(whole, "whole.pptx"));
+            Assert.IsFalse((await TestServer.ReadAsync(sound, HttpStatusCode.Created)).TryGetProperty("wasRepaired", out _), path);
+        }
+    }
+
+    private static async Task<string> UploadAsync(TestServer server, string files, string name)
+    {
+        using HttpResponseMessage answer = await server.SendAsync(HttpMethod.Post, files, TestServer.File("Notes"u8.ToArray(), name));
+        return (await TestServer.ReadAsync(answer, HttpStatusCode.Created)).GetProperty("id").GetString()!;
+    }
+
     private static byte[] TextOf(int length)
     {
         byte[] text = new byte[length];

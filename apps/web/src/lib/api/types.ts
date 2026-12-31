@@ -54,6 +54,8 @@ export interface WorkspaceInfo {
   hasUnsavedChanges: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  /** The file that the deck was just made from was damaged. Only the answer to the creation says it. */
+  wasRepaired?: boolean;
   errorCode?: string | null;
 }
 
@@ -89,6 +91,8 @@ export interface RunInfo {
   startedAt: string;
   usage: { modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; durationMs?: number };
   versions: number[];
+  /** Why the run failed. It is missing for every other run. */
+  failure?: { code: string; message: string; hint?: string };
 }
 
 export type InteractionKind = 'approval' | 'outlineReview' | 'input' | 'choice';
@@ -176,6 +180,8 @@ export interface UploadInfo {
   type: 'deck' | 'image' | 'text';
   mediaType: string;
   size: number;
+  /** The file is a deck that was damaged: content may be missing. */
+  wasRepaired?: boolean;
 }
 
 export interface OutlineBullet {

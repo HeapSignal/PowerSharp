@@ -31,4 +31,10 @@ public sealed record WorkspaceInfo(
 {
     /// <summary>The most characters of a title.</summary>
     public const int MaxTitleLength = 200;
+
+    /// <summary>
+    /// Gets what the reader said about the file that the workspace was made from (FR-AGT-164), or <see langword="null"/>. Only the answer to the creation has it: that is the moment
+    /// when a person can still look for a better copy of a damaged file.
+    /// </summary>
+    public UploadCheck? Check { get; init; }
 }

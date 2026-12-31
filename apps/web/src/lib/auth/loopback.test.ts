@@ -31,6 +31,15 @@ describe('takeLoopbackToken', () => {
     expect(win.entries).toEqual(['/#/']);
   });
 
+  it('goes back to where the page was before the address with the token came', () => {
+    const win = fakeWindow('#token=' + TOKEN);
+    expect(takeLoopbackToken(win, '#/w/1')).toBe(TOKEN);
+    expect(win.entries).toEqual(['/#/w/1']);
+    win.location.hash = '#token=' + TOKEN;
+    takeLoopbackToken(win, '#token=' + TOKEN);
+    expect(win.entries).toEqual(['/#/']);
+  });
+
   it('keeps it for the tab, and forgets it', () => {
     const win = fakeWindow('#token=' + TOKEN);
     takeLoopbackToken(win);

@@ -299,7 +299,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         run.State = state;
         RunUsage usage = run.Usage;
-        run.Report(access, usage);
+        run.Report(access, usage, failure);
         EndSpan(span, run, state, failure);
         run.Finish(ToEvent(state, failure, usage, pending));
         return (state, failure);

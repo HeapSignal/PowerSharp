@@ -19,7 +19,8 @@ public sealed class JsonInputGuardTests
         Assert.AreEqual(64, AgentHostLimits.Default.MaxJsonDepth);
         Assert.AreEqual(4 * 1024 * 1024, AgentHostLimits.Default.MaxRequestBytes);
         Assert.AreEqual(8 * 1024, AgentHostLimits.Default.MaxClientContextBytes);
-        Assert.AreEqual(500, AgentHostLimits.Default.MaxRequestMessages);
+        Assert.AreEqual(2_100, AgentHostLimits.Default.MaxRequestMessages);
+        Assert.IsGreaterThan(AgentHostLimits.Default.MaxMessagesPerThread, AgentHostLimits.Default.MaxRequestMessages, "A client sends the whole thread and a new message.");
     }
 
     [TestMethod]

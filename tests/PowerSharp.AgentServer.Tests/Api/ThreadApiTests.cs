@@ -38,6 +38,33 @@ public sealed class ThreadApiTests
     }
 
     [TestMethod]
+    public async Task Thread_NamesTheFilesOfItsMessages()
+    {
+        await using TestServer server = await TestServer.StartAsync(new ChatScript().Respond("Read.").CreateClient());
+        string workspace = await server.CreateWorkspaceAsync();
+        string path = "/api/v1/workspaces/" + workspace;
+        var ids = new List<string>();
+        foreach (string name in new[] { "sent.txt", "not sent.txt" })
+        {
+            using HttpResponseMessage upload = await server.SendAsync(HttpMethod.Post, path + "/files", TestServer.File("Notes"u8.ToArray(), name));
+            ids.Add((await TestServer.ReadAsync(upload, HttpStatusCode.Created)).GetProperty("id").GetString()!);
+        }
+
+        string thread = await server.CreateThreadAsync(workspace);
+        string input = $$$"""
+            {"threadId":"{{{thread}}}","runId":"r","state":{},"tools":[],"context":[],"forwardedProps":{},"messages":[{"id":"m","role":"user","content":[
+              {"type":"text","text":"Read it."},{"type":"document","source":{"type":"file","provider":"powersharp","value":"{{{ids[0]}}}"}}]}]}
+            """;
+        using (HttpResponseMessage run = await server.SendAsync(HttpMethod.Post, "/agui", TestServer.Json(input)))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, run.StatusCode, await run.Content.ReadAsStringAsync());
+        }
+
+        JsonElement file = (await server.CallAsync(HttpMethod.Get, path + "/threads/" + thread)).GetProperty("files").EnumerateArray().Single();
+        Assert.AreEqual((ids[0], "sent.txt"), (file.GetProperty("id").GetString(), file.GetProperty("name").GetString()));
+    }
+
+    [TestMethod]
     public async Task Cancel_EndsTheRun()
     {
         await using TestServer server = await TestServer.StartAsync(new ChatScript().Turn(turn => turn.WaitForCancellation()).CreateClient());

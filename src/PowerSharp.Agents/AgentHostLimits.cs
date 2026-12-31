@@ -94,8 +94,11 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets the most bytes of a request without its uploads (FR-AGT-504).</summary>
     public long MaxRequestBytes { get; init; } = 4L * 1024 * 1024;
 
-    /// <summary>Gets the most messages of a request (FR-AGT-504).</summary>
-    public int MaxRequestMessages { get; init; } = 500;
+    /// <summary>
+    /// Gets the most messages of a request (FR-AGT-504). A client of AG-UI sends its whole history with each request, so this is more than a thread can have
+    /// (<see cref="MaxMessagesPerThread"/>): with less, a long conversation could not go on.
+    /// </summary>
+    public int MaxRequestMessages { get; init; } = 2_100;
 
     /// <summary>Gets the deepest nesting of the JSON of a request (FR-AGT-504).</summary>
     public int MaxJsonDepth { get; init; } = 64;

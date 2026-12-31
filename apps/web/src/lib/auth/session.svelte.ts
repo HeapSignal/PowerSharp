@@ -31,17 +31,18 @@ export class Session {
     this.api = new ApiClient(this.tokens, fetch);
     this.fetch = fetch;
     // The server has started again and the person pasted its new address into this tab.
-    win.addEventListener('hashchange', () => {
-      if (hasToken(win.location.hash)) void this.start();
+    win.addEventListener('hashchange', (event) => {
+      if (hasToken(win.location.hash)) void this.start(event.oldURL.slice(event.oldURL.indexOf('#')));
     });
   }
 
   private readonly fetch: FetchFunction;
 
-  async start(): Promise<void> {
+  /** @param before The fragment that the address had before it got one with a token. The person goes on at that place. */
+  async start(before = ''): Promise<void> {
     this.state = { name: 'starting' };
     try {
-      const token = takeLoopbackToken(this.win);
+      const token = takeLoopbackToken(this.win, before);
       if (token !== null) {
         this.isLoopback = true;
         this.tokens.set({ accessToken: token, refreshToken: null, expiresAt: null });

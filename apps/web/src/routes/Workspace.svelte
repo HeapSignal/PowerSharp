@@ -8,6 +8,7 @@
   import { ChatSession } from '../lib/chat/chatSession.svelte';
   import { DeckEditor } from '../lib/edits/deckEditor.svelte';
   import ExportMenu from '../lib/exports/ExportMenu.svelte';
+  import { damaged, wasRepaired } from '../lib/files/repaired';
   import { t } from '../lib/i18n/t';
   import { fixRequest } from '../lib/lint/fixRequests.v1';
   import LintPanel from '../lib/lint/LintPanel.svelte';
@@ -22,6 +23,7 @@
   import Shell from '../lib/shell/Shell.svelte';
   import Tabs from '../lib/shell/Tabs.svelte';
   import { EventStream, type ConnectionState } from '../lib/state/eventStream';
+  import { pauseWhileHidden } from '../lib/state/hiddenTab';
   import { StateStore } from '../lib/state/store.svelte';
   import SlideStrip from '../lib/strip/SlideStrip.svelte';
   import HistoryControls from '../lib/toolbar/HistoryControls.svelte';
@@ -65,6 +67,7 @@
       error = toApiError(thrown);
       return;
     }
+    if (wasRepaired(id)) notices.add(t('repaired.what', { name: store.current?.workspace.title ?? '' }), damaged());
     const request = takeOver(id);
     if (request !== null) void session.ask(request);
   }
@@ -86,11 +89,13 @@
       },
     });
     stream = events;
+    const stopLooking = pauseWhileHidden(events);
     void events.run();
     const retry = () => events.retry();
     window.addEventListener('online', retry);
     return () => {
       window.removeEventListener('online', retry);
+      stopLooking();
       events.stop();
       // A run goes on when the person looks at another page: only a closed stream would end it.
     };

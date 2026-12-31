@@ -136,10 +136,23 @@ public sealed record LintEntry(string Code, DiagnosticSeverity Severity, Element
 public sealed record RunSummary(
     string Id, string ThreadId, RunState State, ChangeChannel Channel, DateTimeOffset StartedAt, RunUsage Usage, IReadOnlyList<long> Versions)
 {
+    /// <summary>
+    /// Gets why the run failed, or <see langword="null"/> when it did not. The last event of the run says the same, but only to who was there: a page that was loaded later, or another
+    /// one of the same person, has it from here (FR-AGT-415).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RunFailure? Failure { get; init; }
+
     /// <summary>Gets a value indicating whether the run runs or waits for an answer.</summary>
     [JsonIgnore]
     public bool IsActive => State is RunState.Running or RunState.Waiting;
 }
+
+/// <summary>Why a run failed. It has no text of the deck, of a person or of the model.</summary>
+/// <param name="Code">The code, for example <c>PSA4108</c>.</param>
+/// <param name="Message">What happened.</param>
+/// <param name="Hint">What to do, or <see langword="null"/>.</param>
+public sealed record RunFailure(string Code, string Message, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Hint = null);
 
 /// <summary>What a run has used.</summary>
 /// <param name="ModelCalls">The calls of the model.</param>

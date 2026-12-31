@@ -15,11 +15,14 @@ export function hasToken(hash: string): boolean {
   return hash.startsWith('#token=');
 }
 
-/** Takes the token out of the address, or the one that this tab has. Null when there is none. */
-export function takeLoopbackToken(win: LoopbackWindow): string | null {
+/**
+ * Takes the token out of the address, or the one that this tab has. Null when there is none.
+ * @param before The fragment to go back to, when the page had one before the address with the token came.
+ */
+export function takeLoopbackToken(win: LoopbackWindow, before = ''): string | null {
   if (!hasToken(win.location.hash)) return win.sessionStorage.getItem(KEY);
   const token = win.location.hash.slice('#token='.length);
-  win.history.replaceState(null, '', win.location.pathname + '#/');
+  win.history.replaceState(null, '', win.location.pathname + (before.startsWith('#/') ? before : '#/'));
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(token)) return win.sessionStorage.getItem(KEY);
   win.sessionStorage.setItem(KEY, token);
   return token;

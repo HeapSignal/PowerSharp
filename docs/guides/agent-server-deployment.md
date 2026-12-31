@@ -48,6 +48,8 @@ Give the key of the model as the variable `POWERSHARP_AGENT_SERVER_Model__Key`, 
 2. Register the web app as a public client with PKCE and the redirect address `https://decks.example.com/`. Its identifier is the `ClientId`.
 3. Set `Issuer` to the exact value of the `iss` claim, and `KeysAddress` to the `jwks_uri` of the provider's `/.well-known/openid-configuration`.
 
+The web app signs people in through the provider with these values. It gets them from the server, and which part of its settings the server gives before the sign-in is not decided yet: until then the web app of a server in the mode `bearer` says that it does not know where to sign in. Programs that bring a token of the provider work.
+
 A person is the value of the claim `sub`. Set `Authentication:PrincipalClaim` when your provider has a better identifier that never changes, and do not change it later: the decks belong to that value. `ReadScope`, `WriteScope` and `ExportScope` below `Authentication` name the scopes that a token needs for reading, for changes and for exports; without them a valid token may do everything with the decks of its person.
 
 ## Proxy
@@ -70,7 +72,7 @@ server {
         proxy_buffering off;
         proxy_request_buffering off;
         proxy_read_timeout 1h;
-        client_max_body_size 200m;
+        client_max_body_size 520m;
     }
 }
 ```
@@ -87,7 +89,7 @@ Without a proxy the server speaks TLS itself: `Urls` with `https://*:443`, `Tls:
 
 ## Limits
 
-`Limits` has the numbers for runs, streams, requests, uploads and workspaces of each person, and `Limits:Runs` that for all. The defaults suit a team. Raise `client_max_body_size` of the proxy together with `Limits:DeckUploadBytes`.
+`Limits` has the numbers for runs, streams, requests, uploads and workspaces of each person, and `Limits:Runs` that for all. The defaults suit a team. `client_max_body_size` of the proxy must be a little more than `Limits:DeckUploadBytes` (512 MB when you set nothing), or the proxy refuses a large deck before the server can say why. Keep `http2 on`: with HTTP/1.1 a browser has six connections for all tabs of a server, and each deck that somebody looks at holds one of them.
 
 ## What the server protects from, and what it does not
 

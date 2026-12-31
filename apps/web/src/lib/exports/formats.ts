@@ -27,4 +27,9 @@ export const formatName = (format: ExportFormat): string => {
 /** Several files come as one archive. */
 const extensionOf = (format: ExportFormat): string => (format.multiFile ? '.zip' : '.' + format.extension.replace(/^\./, ''));
 
-export const targetOf = (title: string, format: ExportFormat): string => fileName(format.multiFile ? `${title} ${format.format}` : title, extensionOf(format));
+/** Has the extension of another format of the server. */
+const SHARES_ITS_EXTENSION = new Set(['html5']);
+
+/** The name of the file. Where the extension does not say which format it is, the name does, or the list of files would show one name twice. */
+export const targetOf = (title: string, format: ExportFormat): string =>
+  fileName(format.multiFile || SHARES_ITS_EXTENSION.has(format.format) ? `${title} ${format.format}` : title, extensionOf(format));

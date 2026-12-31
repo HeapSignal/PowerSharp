@@ -6,6 +6,7 @@ import { list, t } from '../i18n/t';
 import { announcer } from '../shell/announcer.svelte';
 import type { StateStore } from '../state/store.svelte';
 import type { AgentEvent, AgentTransport, OutgoingMessage } from '../transport/AgentTransport';
+import { draftOf, keepDraft, tabStorage, type Draft } from './drafts';
 import type { ToolCall } from './toolSummaries';
 
 export type ChatItem =
@@ -95,6 +96,9 @@ function answerInWords(message: ThreadMessage & { role: 'interaction' }): string
   }
 }
 
+/** A text that comes back, and what was begun after it. */
+const together = (text: string, later: string): string => (later.trim() === '' ? text : `${text}\n${later}`);
+
 /** How long a stop waits for the run that it is for, before it ends the request. */
 const STOP_WAIT_MS = 3000;
 
@@ -104,16 +108,17 @@ export class ChatSession {
   isLoaded = $state(false);
   isStreaming = $state(false);
   isStopping = $state(false);
-  /** The text that is being written, and the files that go with it. */
-  draft = $state('');
-  attachments = $state.raw<UploadInfo[]>([]);
+  private written = $state('');
+  private attached = $state.raw<UploadInfo[]>([]);
   thread = $state.raw<string | null>(null);
-  /** The names of the files that were attached on this page. */
+  /** The names of the files that go with messages, by their IDs. */
   readonly names = new SvelteMap<string, string>();
   /** What the open questions say as plain text, by their IDs. */
   readonly questionTexts = new SvelteMap<string, string>();
 
   private history: OutgoingMessage[] = [];
+  /** What was sent and is not with the server yet. */
+  private leaving: Draft | null = null;
   /** Whether the server may have messages that are not in `history`. */
   private isBehind = false;
   private request: AbortController | null = null;
@@ -124,12 +129,43 @@ export class ChatSession {
 
   constructor(
     private readonly workspace: string,
-    private readonly api: Pick<ApiClient, 'threads' | 'thread' | 'createThread' | 'cancelRun'>,
+    private readonly api: Pick<ApiClient, 'threads' | 'thread' | 'createThread' | 'cancelRun' | 'deleteUpload'>,
     private readonly store: Pick<StateStore, 'current' | 'snapshot' | 'patch' | 'reload'>,
     private readonly transport: () => Promise<AgentTransport>,
     private readonly client: () => ClientState,
     private readonly newId: () => string = () => crypto.randomUUID(),
-  ) {}
+    private readonly storage = tabStorage(),
+  ) {
+    const { text, attachments } = draftOf(workspace, storage);
+    this.written = text;
+    this.attached = [...attachments];
+    for (const file of attachments) this.names.set(file.id, file.name);
+  }
+
+  /** The text that is being written. The tab keeps it until it is sent. */
+  get draft(): string {
+    return this.written;
+  }
+
+  set draft(text: string) {
+    this.written = text;
+    this.keep();
+  }
+
+  /** The files that go with it. */
+  get attachments(): UploadInfo[] {
+    return this.attached;
+  }
+
+  set attachments(files: UploadInfo[]) {
+    this.attached = files;
+    this.keep();
+  }
+
+  private keep(): void {
+    const { leaving, written, attached } = this;
+    keepDraft(this.workspace, { text: leaving === null ? written : together(leaving.text, written), attachments: [...(leaving?.attachments ?? []), ...attached] }, this.storage);
+  }
 
   /** Opens the conversation that a run belongs to, or the last one. */
   async open(): Promise<void> {
@@ -148,15 +184,24 @@ export class ChatSession {
   async reload(): Promise<void> {
     const { thread } = this;
     if (thread !== null) {
-      const { messages } = await this.api.thread(this.workspace, thread);
+      const { messages, files } = await this.api.thread(this.workspace, thread);
       // Another conversation or a new message came first.
       if (this.thread !== thread || this.isStreaming) return;
+      for (const file of files) this.names.set(file.id, file.name);
       const failures = this.items.filter((item) => item.kind === 'failure');
       this.history = toHistory(messages);
-      this.items = [...toItems(messages), ...failures];
+      this.items = [...toItems(messages), ...(failures.length > 0 ? failures : this.failureOfRun())];
     }
     this.isBehind = false;
     this.isLoaded = true;
+  }
+
+  /** Why the last run of this conversation failed, for a page that was not there when it did. */
+  private failureOfRun(): ChatItem[] {
+    const run = this.store.current?.run ?? null;
+    if (run === null || run.threadId !== this.thread || run.state !== 'failed' || run.failure === undefined) return [];
+    const { code, message, hint = null } = run.failure;
+    return [{ kind: 'failure', id: run.id, error: new ApiError(message, { code, hint }) }];
   }
 
   /** Starts another conversation with the next message. */
@@ -172,12 +217,30 @@ export class ChatSession {
     const text = this.draft.trim();
     if (this.isStreaming || (text === '' && this.attachments.length === 0)) return;
     const { attachments } = this;
+    this.leaving = { text, attachments };
     this.draft = '';
     this.attachments = [];
-    if (await this.post(text, attachments.map((file) => file.id))) return;
+    const isTaken = await this.post(text, attachments.map((file) => file.id));
+    this.arrived();
+    if (isTaken) return;
     // What the person began meanwhile comes after it.
-    this.draft = this.draft.trim() === '' ? text : `${text}\n${this.draft}`;
+    this.draft = together(text, this.draft);
     this.attachments = [...attachments, ...this.attachments];
+  }
+
+  /** Takes a file out of the message. The server forgets it too, because a deck has room for a few files only. */
+  detach(file: UploadInfo): void {
+    this.attachments = this.attachments.filter((item) => item !== file);
+    this.api.deleteUpload(this.workspace, file.id).catch(() => {
+      // It takes the place of another file until the deck is deleted, and nobody waits for it.
+    });
+  }
+
+  /** The server has what was sent, so the tab forgets it. */
+  private arrived(): void {
+    if (this.leaving === null) return;
+    this.leaving = null;
+    this.keep();
   }
 
   /** Sends a request that the app wrote for the person, and leaves alone what the person is writing. Returns whether the server took it. */
@@ -243,7 +306,10 @@ export class ChatSession {
           ...(resume === undefined ? {} : { resume }),
         },
         (event) => {
-          if (event.type !== 'failed') isTaken = true;
+          if (event.type !== 'failed') {
+            isTaken = true;
+            this.arrived();
+          }
           this.take(event);
           this.stopWhenKnown();
         },

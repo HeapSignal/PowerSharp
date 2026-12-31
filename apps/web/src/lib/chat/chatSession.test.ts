@@ -3,6 +3,7 @@ import { ApiError } from '../api/problem';
 import type { AgentUiState, ThreadMessage } from '../api/types';
 import { recordings, stateOf } from '../testing/recordings';
 import { toAgentEvent, type AgentEvent, type AgentRequest } from '../transport/AgentTransport';
+import type { Kept } from './drafts';
 import { ChatSession, toHistory, toItems } from './chatSession.svelte';
 
 const at = '2026-12-24T10:00:00Z';
@@ -42,14 +43,15 @@ describe('a stored conversation', () => {
   });
 });
 
-function setUp(segments: AgentEvent[][], fail?: unknown) {
+function setUp(segments: AgentEvent[][], fail?: unknown, storage: Kept | null = null) {
   const store = { current: null as AgentUiState | null, snapshot: vi.fn(), patch: vi.fn(), reload: vi.fn() };
   const requests: AgentRequest[] = [];
   const api = {
     threads: vi.fn(() => Promise.resolve([])),
     createThread: vi.fn(() => Promise.resolve({ id: 'new', createdAt: at, updatedAt: at, messageCount: 0 })),
-    thread: vi.fn((_: string, id: string) => Promise.resolve({ thread: { id, createdAt: at, updatedAt: at, messageCount: 0 }, messages: stored })),
+    thread: vi.fn((_: string, id: string) => Promise.resolve({ thread: { id, createdAt: at, updatedAt: at, messageCount: 0 }, messages: stored, files: [{ id: 'f1', name: 'notes.txt' }] })),
     cancelRun: vi.fn(() => Promise.resolve()),
+    deleteUpload: vi.fn(() => Promise.resolve()),
   };
   let id = 0;
   const chat = new ChatSession(
@@ -66,8 +68,15 @@ function setUp(segments: AgentEvent[][], fail?: unknown) {
       }),
     () => ({ selection: ['slide:256/shape:2'] }),
     () => 'id' + ++id,
+    storage,
   );
   return { chat, api, store, requests };
+}
+
+/** The storage of a tab. */
+function tab() {
+  const all = new Map<string, string>();
+  return { all, getItem: (key: string) => all.get(key) ?? null, setItem: (key: string, value: string) => void all.set(key, value), removeItem: (key: string) => void all.delete(key) };
 }
 
 describe('ChatSession', () => {
@@ -82,6 +91,69 @@ describe('ChatSession', () => {
     await sent;
     expect(chat.draft).toBe('First\nSecond');
     expect(chat.attachments.map((file) => file.id)).toEqual(['f1', 'f2']);
+  });
+
+  it('has what was written and not sent when the page is loaded again', async () => {
+    const storage = tab();
+    const file = { id: 'f1', name: 'one.md' } as ChatSession['attachments'][number];
+    const before = setUp([], undefined, storage).chat;
+    before.draft = 'Half a thought';
+    before.attachments = [file];
+    const { chat } = setUp([[{ type: 'started' }, { type: 'finished', outcome: 'success' }]], undefined, storage);
+    expect(chat.draft).toBe('Half a thought');
+    expect(chat.attachments).toEqual([file]);
+    await chat.send();
+    expect(storage.all.size).toBe(0);
+  });
+
+  it('keeps a message that nobody took, also for a page that comes before the answer', async () => {
+    const storage = tab();
+    const { chat } = setUp([], new ApiError('Busy', { status: 409 }), storage);
+    chat.draft = 'Hello';
+    const sent = chat.send();
+    expect(chat.draft).toBe('');
+    expect(setUp([], undefined, storage).chat.draft).toBe('Hello');
+    await sent;
+    expect(setUp([], undefined, storage).chat.draft).toBe('Hello');
+  });
+
+  it('writes on when the browser keeps nothing', () => {
+    const full = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    const { chat } = setUp([], undefined, { getItem: full, setItem: full, removeItem: full });
+    chat.draft = 'Hello';
+    expect(chat.draft).toBe('Hello');
+  });
+
+  it('calls the files of stored messages by their names', async () => {
+    const { chat } = setUp([]);
+    chat.thread = 't';
+    await chat.reload();
+    expect(chat.names.get('f1')).toBe('notes.txt');
+  });
+
+  it('gives the place of a file back that is taken out of the message', () => {
+    const { chat, api } = setUp([]);
+    const file = { id: 'f1', name: 'one.md' } as ChatSession['attachments'][number];
+    chat.attachments = [file];
+    chat.detach(file);
+    expect(chat.attachments).toEqual([]);
+    expect(api.deleteUpload).toHaveBeenCalledWith('w', 'f1');
+  });
+
+  it.each([
+    ['failed', 't', ['PSA4109']],
+    ['failed', 'another', []],
+    ['completed', 't', []],
+  ])('says why the last run failed to a page that was not there (%s, conversation %s)', async (state, threadId, codes) => {
+    const { chat, store } = setUp([]);
+    const failure = { code: 'PSA4109', message: 'The model failed.', hint: 'Try again.' };
+    store.current = stateOf(1, { run: { id: 'r1', threadId, state, failure } as AgentUiState['run'] });
+    chat.thread = 't';
+    await chat.reload();
+    await chat.reload();
+    expect(chat.items.filter((item) => item.kind === 'failure').map((item) => item.error.code)).toEqual(codes);
   });
 
   it('stays in the conversation of a message that was sent while the conversations were loaded', async () => {

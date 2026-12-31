@@ -249,11 +249,31 @@
           }
         ]
       }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "thread",
-    "messages"
+    "messages",
+    "files"
   ],
   "additionalProperties": false
 }

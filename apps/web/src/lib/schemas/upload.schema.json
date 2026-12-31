@@ -26,6 +26,9 @@
     "createdAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "wasRepaired": {
+      "type": "boolean"
     }
   },
   "required": [

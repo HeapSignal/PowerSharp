@@ -34,7 +34,7 @@
   ],
   "limits": {
     "requestBytes": 4194304,
-    "requestMessages": 500,
+    "requestMessages": 2100,
     "jsonDepth": 64,
     "jsonStringBytes": 1048576,
     "jsonArrayItems": 10000,

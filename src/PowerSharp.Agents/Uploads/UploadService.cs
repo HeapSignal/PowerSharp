@@ -121,7 +121,9 @@ internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog w
     {
         if (files.Count >= options.Limits.MaxUploadsPerWorkspace)
         {
-            throw HostErrors.UploadTooLarge("The workspace has as many files as the host allows. Delete one first.");
+            throw HostErrors.UploadTooLarge(
+                "The workspace has as many files as the host allows.",
+                "Take out a file that was not sent yet, or go on in a new workspace with a copy of the deck, which begins without files.");
         }
     }
 

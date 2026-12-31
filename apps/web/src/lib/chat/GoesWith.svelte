@@ -6,7 +6,7 @@
   import type { ChatSession } from './chatSession.svelte';
 
   // What the agent is told besides the words of a message, as chips that the person can take away (FR-AGT-411).
-  let { chat, view, files = true, next }: { chat: Pick<ChatSession, 'attachments'>; view: DeckView; /** Whether the attached files go too. */ files?: boolean; /** What has the focus after a chip was taken away. */ next: () => HTMLElement | null | undefined } = $props();
+  let { chat, view, files = true, next }: { chat: Pick<ChatSession, 'attachments' | 'detach'>; view: DeckView; /** Whether the attached files go too. */ files?: boolean; /** What has the focus after a chip was taken away. */ next: () => HTMLElement | null | undefined } = $props();
 </script>
 
 {#if (view.slide !== null && view.tellsSlide) || view.selection.length > 0 || (files && chat.attachments.length > 0)}
@@ -26,7 +26,7 @@
     {#each files ? chat.attachments : [] as file (file.id)}
       <li class="chip">
         <span class="name" dir="auto">{file.name}</span>
-        <button type="button" {@attach handsOn(next)} aria-label={t('composer.dropFile', { name: file.name })} onclick={() => (chat.attachments = chat.attachments.filter((item) => item !== file))}><Icon name="close" /></button>
+        <button type="button" {@attach handsOn(next)} aria-label={t('composer.dropFile', { name: file.name })} onclick={() => chat.detach(file)}><Icon name="close" /></button>
       </li>
     {/each}
   </ul>

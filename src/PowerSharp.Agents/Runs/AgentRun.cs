@@ -26,6 +26,7 @@ internal sealed class AgentRun : IStateObserver
     private int _listeners = 1;
     private long _changedAt;
     private AgentEvent? _last;
+    private RunFailure? _failure;
 
     internal AgentRun(RunContext context, AgentHostOptions options, Action<string>? hook, DateTimeOffset? workUntil = null)
     {
@@ -137,8 +138,9 @@ internal sealed class AgentRun : IStateObserver
     /// Brings the run into the shared state of its workspace and follows that. A state that could not be kept up is replaced by another, which the run then follows, beginning
     /// with a snapshot.
     /// </summary>
-    internal void Report(WorkspaceAccess access, RunUsage usage)
+    internal void Report(WorkspaceAccess access, RunUsage usage, AgentHostException? failure = null)
     {
+        _failure = ToFailure(failure);
         WorkspaceState state = access.State;
         InteractionSummary[] open = [.. Interactions.GetOpen().Select(interaction => interaction.Summarize())];
         state.Update(current => current with
@@ -158,7 +160,7 @@ internal sealed class AgentRun : IStateObserver
     /// <summary>Makes a run that a restart of the host broke off. It has ended, and its only event says so (spec 41 section 6.8).</summary>
     internal static AgentRun BrokenOff(RunContext context, AgentHostOptions options, StoredRun stored, AgentHostException failure)
     {
-        var run = new AgentRun(context, options, null) { State = RunState.Failed, StartedAt = stored.StartedAt };
+        var run = new AgentRun(context, options, null) { State = RunState.Failed, StartedAt = stored.StartedAt, _failure = ToFailure(failure) };
         run.Finish(new RunFailed(failure.Code.ToString(), failure.Message, failure.Hint, new RunUsage()));
         run.Release();
         return run;
@@ -300,12 +302,17 @@ internal sealed class AgentRun : IStateObserver
     {
         if (present?.Id == Id)
         {
-            return present with { State = State, Usage = usage };
+            return present with { State = State, Usage = usage, Failure = _failure };
         }
 
         lock (_lock)
         {
-            return new RunSummary(Id, Context.ThreadId, State, Context.Channel, StartedAt, usage, Array.AsReadOnly<long>([.. _versions]));
+            return new RunSummary(Id, Context.ThreadId, State, Context.Channel, StartedAt, usage, Array.AsReadOnly<long>([.. _versions])) { Failure = _failure };
         }
+    }
+
+    private static RunFailure? ToFailure(AgentHostException? failure)
+    {
+        return failure is null ? null : new RunFailure(failure.Code.ToString(), failure.Message, string.IsNullOrEmpty(failure.Hint) ? null : failure.Hint);
     }
 }

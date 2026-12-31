@@ -144,7 +144,7 @@ export class ApiClient {
 
   createThread = (id: string): Promise<ThreadInfo> => this.post(this.at(id, 'threads'));
 
-  thread = (id: string, thread: string): Promise<{ thread: ThreadInfo; messages: ThreadMessage[] }> => this.json(this.at(id, 'threads', thread));
+  thread = (id: string, thread: string): Promise<{ thread: ThreadInfo; messages: ThreadMessage[]; files: { id: string; name: string }[] }> => this.json(this.at(id, 'threads', thread));
 
   cancelRun = async (run: string): Promise<void> => {
     await this.send(`/api/v1/runs/${segment(run)}/cancel`, { method: 'POST' });
@@ -187,6 +187,10 @@ export class ApiClient {
     this.post(this.at(id, 'checkpoints'), { name, ifMatchVersion: version });
 
   upload = (id: string, file: File): Promise<UploadInfo> => this.postFile(this.at(id, 'files'), file);
+
+  deleteUpload = async (id: string, file: string): Promise<void> => {
+    await this.send(this.at(id, 'files', file), { method: 'DELETE' });
+  };
 
   exportDeck = async (id: string, format: string, target: string): Promise<ArtifactSummary> =>
     (await this.post<{ artifact: ArtifactSummary }>(this.at(id, 'exports'), { format, output: { target } })).artifact;

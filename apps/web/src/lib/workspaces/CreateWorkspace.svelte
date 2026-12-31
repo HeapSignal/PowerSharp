@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { ApiError, toApiError } from '../api/problem';
   import type { TemplateInfo, WorkspaceInfo } from '../api/types';
+  import { noteRepaired } from '../files/repaired';
   import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
@@ -47,6 +48,7 @@
       await callOff(before.workspace, oncalledoff);
     }
     const workspace = made?.workspace ?? (await api.createWorkspaceFrom(chosen));
+    if (workspace.wasRepaired === true) noteRepaired(workspace.id);
     if (name === '' || isClosed) return workspace;
     made = { file: chosen, workspace };
     const named = await api.renameWorkspace(workspace.id, name);

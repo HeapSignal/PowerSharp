@@ -38,6 +38,9 @@
         "string",
         "null"
       ]
+    },
+    "wasRepaired": {
+      "type": "boolean"
     }
   },
   "required": [

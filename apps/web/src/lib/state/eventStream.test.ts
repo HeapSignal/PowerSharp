@@ -148,6 +148,35 @@ describe('EventStream', () => {
     expect(open).toHaveBeenCalledTimes(1);
   });
 
+  it('lets the connection go while it is paused, without a word of a loss, and then gets what it missed', async () => {
+    const first = connection();
+    const { stream, timers, states, open } = start([() => first.response]);
+    open.mock.calls[0]?.[1].addEventListener('abort', first.abort);
+    first.write('id: 6\nevent: update\ndata: {"patch":[]}\n\n');
+    await settle();
+    stream.pause();
+    await settle();
+    await timers.pass(600_000);
+    expect(open.mock.calls[0]?.[1].aborted).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(states.map((state) => state.name)).toEqual(['connecting', 'live']);
+    stream.resume();
+    await settle();
+    expect(open.mock.calls[1]?.[0]).toBe(6);
+    stream.stop();
+  });
+
+  it('ends while it is paused', async () => {
+    const first = connection();
+    const { stream, open, done } = start([() => first.response]);
+    open.mock.calls[0]?.[1].addEventListener('abort', first.abort);
+    stream.pause();
+    await settle();
+    stream.stop();
+    await done;
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it('tries again at once when asked to, and stops', async () => {
     const { stream, open, done } = start([refuse(new TypeError()), refuse(new TypeError())]);
     await settle();

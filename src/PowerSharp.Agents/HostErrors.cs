@@ -40,9 +40,9 @@ internal static class HostErrors
     }
 
     /// <summary>An upload is over a bound of the host.</summary>
-    internal static AgentHostException UploadTooLarge(string detail)
+    internal static AgentHostException UploadTooLarge(string detail, string? hint = null)
     {
-        return new AgentHostException(AgentHostCodes.UploadRejected, detail) { IsTooLarge = true };
+        return new AgentHostException(AgentHostCodes.UploadRejected, detail, hint) { IsTooLarge = true };
     }
 
     internal static AgentHostException Store(string? detail = null, Exception? cause = null)

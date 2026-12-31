@@ -1,6 +1,7 @@
 <script lang="ts">
   import { toApiError, type ApiError } from '../api/problem';
   import type { WorkspaceInfo } from '../api/types';
+  import { keepDraft } from '../chat/drafts';
   import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
@@ -25,6 +26,7 @@
         // Another tab was faster, and the deck is gone all the same.
         if (toApiError(thrown).status !== 404) throw thrown;
       });
+      keepDraft(id, { text: '', attachments: [] });
       if (!life.isOver) onclose();
       deleted();
     } catch (thrown) {

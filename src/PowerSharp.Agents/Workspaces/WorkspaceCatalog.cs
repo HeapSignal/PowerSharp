@@ -361,7 +361,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
             }
 
             workspace.Record = record;
-            WorkspaceInfo info = await ToInfoAsync(workspace, record, cancellationToken).ConfigureAwait(false);
+            WorkspaceInfo info = await ToInfoAsync(workspace, record, cancellationToken).ConfigureAwait(false) with { Check = source is null ? null : check };
             isComplete = true;
             _loader.TellListChanged(principal);
             return info;
