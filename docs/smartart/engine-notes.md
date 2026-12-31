@@ -159,7 +159,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 
 **Constraints** (`constraints.json`)
 
-- A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. A length without `op` that refers to the same length of one of the items it sets takes the value that the constraint before it gave that item, for all of its items (Equation). The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
+- A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
 - A bound without a reference has no effect.
 - `ptType` of a constraint asks for the point that the item was made for. For a font size an item counts too when it shows such a point: `ptType="node"` finds an item of the document point whose `presOf` picks a node (macOS 16.118.1). For a width it does not, except that `for="des"` found the first such item, which the engine does not do.
 - A container that had to scale what is in it counts as one that does not fit, also when it stands deeper in the tree. A `lin` with `fallback` `2D` therefore shrinks until no column in it needs a scale of its own (macOS 16.118.1, Stacked List), and the rules of the containers around it go on: a font size gets smaller until columns with heights that follow it need no scale (macOS 16.118.1, Horizontal Bullet List and Accent Process).

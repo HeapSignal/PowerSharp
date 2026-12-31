@@ -26,7 +26,6 @@ internal sealed class ConstraintSolver
 
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<ConstraintBinding, ConstraintBinding> _earlier = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
     private readonly List<ConstraintBinding> _followers = [];
     private readonly Dictionary<(int Item, ConstraintType Type), LayoutItem> _leaders = [];
@@ -65,13 +64,6 @@ internal sealed class ConstraintSolver
             if (constraint.Operator is not (BoolOperator.GreaterThanOrEqual or BoolOperator.LessThanOrEqual))
             {
                 latest[(binding.Declarer, constraint.For, constraint.ForName ?? string.Empty, constraint.PointType, constraint.Type)] = binding;
-            }
-
-            // A length of an item that refers to the same length of one of the items it sets: the reference has the value of the constraint before this one.
-            if (constraint is { Operator: BoolOperator.None, ReferenceFor: not ConstraintRelationship.Self } && constraint.ReferenceType == constraint.Type && IsLength(constraint.Type)
-                && FindReference(binding) is { } own && binding.Targets.Contains(own) && Store.FindAssignment(own, constraint.Type) is { } earlier && earlier.Declarer == binding.Declarer)
-            {
-                _earlier.Add(binding, earlier);
             }
 
             foreach (LayoutItem target in binding.Targets)
@@ -359,14 +351,6 @@ internal sealed class ConstraintSolver
     private double Evaluate(ConstraintBinding binding, LayoutItem target)
     {
         Constraint constraint = binding.Constraint;
-        if (_earlier.TryGetValue(binding, out ConstraintBinding? earlier) && FindReference(binding) is { } own && _open < MaxChain)
-        {
-            _open++;
-            double before = Evaluate(earlier, own);
-            _open--;
-            return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * before);
-        }
-
         if (constraint is { Operator: BoolOperator.Equal, ReferenceType: ConstraintType.Diameter } && Ring is { } ring && FindReference(binding) == ring.Item)
         {
             // With op="equ" the circle that was drawn counts, not the diameter that its constraint gives (Windows 16.0.20729).
@@ -432,8 +416,8 @@ internal sealed class ConstraintSolver
         {
             Constraint constraint = binding.Constraint;
             IReadOnlyList<LayoutItem> items = ConstraintCollector.Select(binding.Declarer, constraint.ReferenceFor, constraint.ReferenceForName, constraint.ReferencePointType, Count);
-            // Space counts only when the constraint names it (Windows 16.0.20729, Equation).
-            _references.Add(binding, found = (string.IsNullOrEmpty(constraint.ReferenceForName) ? items.FirstOrDefault(static item => item.Algorithm != AlgorithmType.Space) : null) ?? (items.Count > 0 ? items[0] : null));
+            // Space without a shape counts only when the constraint names it (Windows 16.0.20729, Equation).
+            _references.Add(binding, found = (string.IsNullOrEmpty(constraint.ReferenceForName) ? items.FirstOrDefault(static item => item is not { Algorithm: AlgorithmType.Space, Instance.HasShape: false }) : null) ?? (items.Count > 0 ? items[0] : null));
         }
 
         return found;
