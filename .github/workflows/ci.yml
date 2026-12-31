@@ -289,8 +289,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          QPDF_VERSION: "12.4.3"
-          QPDF_SHA256: "ca71e0cf021ba87613d791ac4c5ce735c10b6e21aee3ed1dae40a87f48cb7e30"
+          QPDF_VERSION: "12.4.4"
+          QPDF_SHA256: "1923ff288877af3ed67dcf3cfa2ef17eebb7e7b230f6775beeb2aa85dbd6cdad"
         run: |
           $zip = Join-Path $env:RUNNER_TEMP "qpdf.zip"
           Invoke-WebRequest -Uri "https://github.com/qpdf/qpdf/releases/download/v$env:QPDF_VERSION/qpdf-$env:QPDF_VERSION-msvc64.zip" -OutFile $zip

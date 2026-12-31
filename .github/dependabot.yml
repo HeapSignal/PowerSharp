@@ -3,6 +3,7 @@
 # runs all workflows and keeps the runners from everything else (D-204). New major versions are taken by hand: they need changes of ours.
 # Neither rule holds for security updates, which come at once (`update-types` of `allow`, unlike `ignore`, is documented to leave them alone). Pull requests carry the `dependencies` label and the `deps` commit
 # prefix, and run the full `ci` workflow, including the `dependency-audit` job, before merge.
+# Until version 1.0 the latest stable versions are taken, major versions included and without a waiting period (D-209).
 # A change of this file makes Dependabot check everything at once.
 #
 # The pull requests of the npm job run the `web` workflow too, whose `check` job has the npm policy checks

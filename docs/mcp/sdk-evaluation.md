@@ -2,6 +2,8 @@
 
 Task T39.02.01, for decision D-012. Evaluated on 2026-12-23 with `ModelContextProtocol` 2.4.1 and protocol revision 2026-07-28.
 
+Since 2026-12-30 PowerSharp uses version 2.5.0. Its closure has the abstractions packages of `Microsoft.Extensions` in version 11.0.1 and, new, `System.Diagnostics.DiagnosticSource` (Microsoft, MIT), because they are newer than those of the .NET 10 shared framework.
+
 ## Result
 
 PowerSharp uses the official C# SDK. That is the default of D-012, whose two conditions, NativeAOT and the dependency closure, are met. The choice is behind `IMcpServerCore` in `src/PowerSharp.Mcp/Hosting`: only `SdkServerCore` and the folder `Protocol` name types of the SDK, and a test keeps it so. The tools, resources, prompts and subscriptions are written against `IMcpApplication`, which has no type of any protocol library.

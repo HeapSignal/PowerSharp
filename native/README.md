@@ -36,7 +36,7 @@ Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/
 
 ## Build contract (FR-PLT-032, FR-NAT-001, FR-NAT-002, FR-NAT-004, FR-NAT-005)
 
-- The toolchain is pinned to one exact stable version (currently 1.100.1) with `rustfmt` and `clippy`
+- The toolchain is pinned to one exact stable version (currently 1.101.0) with `rustfmt` and `clippy`
   and the targets of the RID table in spec 26 section 6.5. Update the pin only in a reviewed pull
   request.
 - Crates use `edition = "2024"` and inherit `[workspace.package]` and `[workspace.lints]`
@@ -134,8 +134,8 @@ With `rust-toolchain.toml` present, rustup 1.29 installs every listed target the
 explicitly, which overrides the file:
 
 ```bash
-rustup toolchain install 1.100.1 --profile minimal -c rustfmt -c clippy
-RUSTUP_TOOLCHAIN=1.100.1 cargo build --release --locked
+rustup toolchain install 1.101.0 --profile minimal -c rustfmt -c clippy
+RUSTUP_TOOLCHAIN=1.101.0 cargo build --release --locked
 ```
 
 The release library is `target/release/powersharp_render.dll` on Windows,

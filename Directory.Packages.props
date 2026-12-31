@@ -30,11 +30,11 @@
     <!-- PowerSharp.Ai, PowerSharp.Agents -->
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
     <!-- PowerSharp.Extensions.Logging; also reached by PowerSharp.Mcp through ModelContextProtocol (ADR-0011, decision D-007) -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <!-- PowerSharp.Ai.Tokenizers -->
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <!-- PowerSharp.Mcp; pending owner decision D-012 -->
-    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.5.0" />
     <!-- PowerSharp.Provenance; pending owner decision D-016 -->
     <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
   </ItemGroup>

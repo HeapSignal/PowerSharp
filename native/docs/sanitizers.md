@@ -16,17 +16,17 @@ ThreadSanitizer has a job of its own, `thread-sanitizer` (T26.10.05).
 Both need the nightly toolchain that `RUST_NIGHTLY` names in the workflow. xtask installs nothing.
 
 ```bash
-rustup toolchain install nightly-2026-12-01 --profile minimal --component rust-src --component miri
+rustup toolchain install nightly-2026-12-30 --profile minimal --component rust-src --component miri
 ```
 
 ```bash
 cd native
-RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --sanitize address
+RUSTUP_TOOLCHAIN=nightly-2026-12-30 cargo xtask test --sanitize address
 ```
 
 ```bash
 cd native
-RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --miri
+RUSTUP_TOOLCHAIN=nightly-2026-12-30 cargo xtask test --miri
 ```
 
 - AddressSanitizer runs on linux-x64 with clang, because LeakSanitizer does not work on the other systems of the core. The library is in

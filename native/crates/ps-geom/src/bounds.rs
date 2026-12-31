@@ -240,7 +240,7 @@ fn cubic_extrema([p0, p1, p2, p3]: [f64; 4], mut add: impl FnMut(f64)) {
         }
         let root = discriminant.sqrt();
         let q = -0.5 * if b >= 0.0 { b + root } else { b - root };
-        [Some(q / a), (q != 0.0).then(|| c / q)]
+        [Some(q / a), (q != 0.0).then_some(c / q)]
     };
     for t in roots.into_iter().flatten().filter(|&t| is_inside(t)) {
         let u = 1.0 - t;

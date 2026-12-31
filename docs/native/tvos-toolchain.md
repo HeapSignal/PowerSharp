@@ -2,7 +2,7 @@
 
 Spec: [26 native core](../spec/26-native-core.md) FR-NAT-123 and open question 2. MIT licensed.
 
-**Choice: the pinned stable toolchain of `native/rust-toolchain.toml`.** Its release (1.100.1) ships the standard library for
+**Choice: the pinned stable toolchain of `native/rust-toolchain.toml`.** Its release (1.101.0) ships the standard library for
 `aarch64-apple-tvos` and `aarch64-apple-tvos-sim`, so `cargo xtask build --rid tvos-arm64` and `--rid tvossimulator-arm64` need nothing that
 the builds for iOS do not. The targets are in the list of `rust-toolchain.toml`.
 

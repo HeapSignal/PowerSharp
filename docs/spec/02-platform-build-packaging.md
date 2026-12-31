@@ -81,6 +81,7 @@ Rules:
 
 - Licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC or 0BSD, for the production and the development closure.
 - `package-lock.json` is committed, versions are exact, the only registry is registry.npmjs.org, and CI installs with `npm ci --ignore-scripts`. A package that needs an install script is not allowed.
+- Until version 1.0 every package and tool of the repository, npm or not, is taken in its latest stable version, new major versions included and without a waiting period, unless something that depends on it refuses that version or approved test results rest on the old one (D-209).
 - Adding a package to the production closure needs the same approval as a NuGet package (an ADR approved by the owner).
 - No .NET project runs npm. Nothing from npm reaches a NuGet package except one generated file: the deck viewer document embedded in `PowerSharp.Mcp` ([41](41-agent-host-web-app.md) section 6.9). It contains compiled Svelte code (MIT), is reproducible from the lock file, and is listed in that package's third-party notices.
 

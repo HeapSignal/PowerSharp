@@ -39,7 +39,7 @@ test('the header has the version, the digests and the tools, and no commit', asy
   assert.ok(header.includes(`Build version: ${version}\n`));
   assert.match(header, /Sources: sha256 [0-9a-f]{64}\n/);
   assert.match(header, /Lock file: sha256 [0-9a-f]{64}\n/);
-  assert.match(header, /Tools: Node\.js 24\.\d+\.\d+, vite [\d.]+, @sveltejs\/vite-plugin-svelte [\d.]+, svelte [\d.]+\n/);
+  assert.match(header, /Tools: Node\.js 26\.\d+\.\d+, vite [\d.]+, @sveltejs\/vite-plugin-svelte [\d.]+, svelte [\d.]+\n/);
   assert.doesNotMatch(header, /(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])/);
 });
 

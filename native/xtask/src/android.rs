@@ -14,7 +14,7 @@ use crate::rids::Rid;
 use crate::tool::{self, Failure, Outcome};
 
 /// The version of the NDK. The workflow installs the same one.
-pub const NDK: &str = "27.1.12297006";
+pub const NDK: &str = "30.0.16248370";
 
 /// The API level of Android 5.0.
 const API: u32 = 21;
@@ -188,8 +188,7 @@ mod tests {
 
     #[test]
     fn the_version_of_an_ndk_is_read() {
-        let text =
-            "Pkg.Desc = Android NDK\nPkg.Revision = 27.1.12297006\nPkg.BaseRevision = 27.1.1\n";
+        let text = "Pkg.Desc = Android NDK\nPkg.Revision = 30.0.16248370\nPkg.BaseRevision = 30.0.16248370\n";
         assert_eq!(revision(text), Some(NDK));
         assert_eq!(revision("Pkg.Desc = Android NDK\n"), None);
     }

@@ -12,7 +12,7 @@ use crate::tool::{self, Failure, Outcome};
 /// The section that lists what an object uses.
 const SECTION: &str = "target_features";
 
-/// The features that rustc 1.100 compiles for and that Emscripten 3.1.56 knows. The list of rustc has `bulk-memory-opt` and
+/// The features that rustc 1.101 compiles for and that Emscripten 3.1.56 knows. The list of rustc has `bulk-memory-opt` and
 /// `call-indirect-overlong` too, for which the optimizer of that Emscripten ends with "Unknown option". The first is a part of `bulk-memory`, and
 /// the second says how a number is written.
 const FEATURES: [&str; 6] = [

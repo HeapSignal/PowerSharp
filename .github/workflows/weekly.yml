@@ -617,7 +617,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     env:
-      WASMTIME_VERSION: "36.0.2"
+      WASMTIME_VERSION: "52.0.1"
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

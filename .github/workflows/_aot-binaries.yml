@@ -76,7 +76,7 @@ jobs:
     env:
       RID: ${{ matrix.rid }}
       # The image of the musl legs of nightly.yml.
-      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24-aot
+      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.25-aot
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -74,15 +74,15 @@ env:
   DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
   # Versions of the supply-chain tools, installed with `cargo install --locked`. Change a version in a reviewed pull
   # request; the cache key below contains both, so a change installs the new one.
-  CARGO_DENY_VERSION: "0.18.9"
-  CARGO_ABOUT_VERSION: "0.8.2"
+  CARGO_DENY_VERSION: "0.22.3"
+  CARGO_ABOUT_VERSION: "0.9.3"
   # What links the libraries for Linux against glibc 2.17 and musl (T26.12.02). Zig comes as a Python package, which pip has for each system.
-  CARGO_ZIGBUILD_VERSION: "0.20.1"
-  ZIG_VERSION: "0.14.1"
+  CARGO_ZIGBUILD_VERSION: "0.25.1"
+  ZIG_VERSION: "0.17.1"
   # The NDK that xtask asks for (native/xtask/src/android.rs, T26.12.03).
-  ANDROID_NDK_VERSION: "27.1.12297006"
+  ANDROID_NDK_VERSION: "30.0.16248370"
   # The nightly compiler of the sanitizer and Miri jobs (T26.10.05, T26.14.04, T26.14.05); change it together with native/rust-toolchain.toml.
-  RUST_NIGHTLY: nightly-2026-12-01
+  RUST_NIGHTLY: nightly-2026-12-30
 
 defaults:
   run:
@@ -285,7 +285,7 @@ jobs:
     env:
       RID: ${{ matrix.rid }}
       # The image of the musl legs of nightly.yml.
-      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24-aot
+      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.25-aot
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -604,7 +604,7 @@ jobs:
           key: cargo-tools-${{ runner.os }}-${{ runner.arch }}-about-${{ env.CARGO_ABOUT_VERSION }}
       - name: Install cargo-about
         if: steps.tools-cache.outputs.cache-hit != 'true'
-        run: cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked
+        run: cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
       - name: Stage the files of the package
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package
@@ -889,7 +889,7 @@ jobs:
           - rid: linux-arm
             os: ubuntu-24.04-arm
             assets: linux-arm
-            image: mcr.microsoft.com/dotnet/runtime:10.0-noble-arm32v7
+            image: mcr.microsoft.com/dotnet/runtime:10.0-resolute-arm32v7
             platform: linux/arm/v7
             fonts: apt-get update && apt-get install -y --no-install-recommends fonts-liberation
           - rid: linux-musl-x64
@@ -1345,7 +1345,7 @@ jobs:
         if: steps.tools-cache.outputs.cache-hit != 'true'
         run: |
           cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked
-          cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked
+          cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
       - name: cargo deny check
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo deny --locked check --config deny.toml

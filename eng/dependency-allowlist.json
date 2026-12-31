@@ -198,6 +198,15 @@
       "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
       "notes": "Dependency of several Microsoft.Extensions.* packages (through ModelContextProtocol)."
     },
+    {
+      "id": "System.Diagnostics.DiagnosticSource",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["PowerSharp.Extensions.Logging", "PowerSharp.Mcp", "PowerSharp.Mcp.Tool"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "notes": "Dependency of Microsoft.Extensions.Logging.Abstractions 11 (the logging bridge, ADR-0011, and through ModelContextProtocol) and of Microsoft.Extensions.Diagnostics.Abstractions 11 (Microsoft package). The .NET 10 shared framework has version 10 of it."
+    },
 
     {
       "id": "Microsoft.Agents.AI",

@@ -5,7 +5,7 @@
 #
 #   docker build -t powersharp-odfvalidator eng/containers/odfvalidator
 #   docker run --rm --network none -v "$PWD":/data:ro powersharp-odfvalidator 1.3 /data/deck.odp /data/deck.fodp
-FROM mcr.microsoft.com/openjdk/jdk@sha256:0fe5d70ccc573f09ab56426215533bf67661dd99dffab47d59158bc4d7397590
+FROM mcr.microsoft.com/openjdk/jdk@sha256:10e859984de12d904fff8a6885f0923dcdae4c42417b863ee93daa68f076340a
 ADD --checksum=sha256:5684feec5cbdcd5783998978c096ac9ccea53a454e2d6ae803ce482d2336d1dc https://repo1.maven.org/maven2/org/odftoolkit/odfvalidator/0.13.0/odfvalidator-0.13.0-jar-with-dependencies.jar /opt/odfvalidator.jar
 RUN chmod 644 /opt/odfvalidator.jar
 COPY odfvalidator /usr/local/bin/odfvalidator

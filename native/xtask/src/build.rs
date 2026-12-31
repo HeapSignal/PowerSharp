@@ -107,8 +107,8 @@ fn remaps(root: &Path) -> Vec<(PathBuf, &'static str)> {
     remaps
 }
 
-/// What rustc 1.100 passes to the linker of every Linux system on arm64: a repair for a defect of the first Cortex-A53, which rewrites some
-/// `ADRP` instructions. Zig 0.14 refuses it as an "unsupported linker arg", so the library is linked without it, as it was with
+/// What rustc 1.101 passes to the linker of every Linux system on arm64: a repair for a defect of the first Cortex-A53, which rewrites some
+/// `ADRP` instructions. Zig 0.17 refuses it as an "unsupported linker arg", so the library is linked without it, as it was with
 /// the versions of rustc that did not ask for it.
 const UNKNOWN_TO_ZIG: &str = "-Wl,--fix-cortex-a53-843419";
 

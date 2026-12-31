@@ -251,8 +251,8 @@ jobs:
     timeout-minutes: 80
     env:
       CONTAINER: alpine-leg
-      # SDK 11.0.101 as pinned by global.json, Alpine 3.24, with the NativeAOT prerequisites; multi-platform (amd64, arm64).
-      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24-aot
+      # SDK 11.0.101 as pinned by global.json, Alpine 3.25, with the NativeAOT prerequisites; multi-platform (amd64, arm64).
+      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.25-aot
     strategy:
       fail-fast: false
       matrix:
@@ -401,7 +401,7 @@ jobs:
     timeout-minutes: 90
     env:
       # The .NET 10 SDK, which has the runtimes of .NET and ASP.NET Core that the assemblies target.
-      ARM_IMAGE: mcr.microsoft.com/dotnet/sdk:10.0-noble-arm32v7
+      ARM_IMAGE: mcr.microsoft.com/dotnet/sdk:10.0-resolute-arm32v7
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

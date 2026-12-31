@@ -4,7 +4,7 @@
 # `targets` lists every Rust target of the RID table in docs/spec/26-native-core.md section 6.5. That the release has the
 # two of tvOS is recorded in docs/native/tvos-toolchain.md.
 [toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 profile = "minimal"
 components = ["rustfmt", "clippy"]
 targets = [
