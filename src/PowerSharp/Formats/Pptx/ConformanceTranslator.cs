@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Charts;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
@@ -27,6 +28,9 @@ namespace PowerSharp.Formats.Pptx;
 /// <b>Which parts.</b> <see cref="IsTranslated"/>: XML of the Office vocabularies. Custom XML items, inks, SVG images and the parts of the package layer have the same form in every class, and an
 /// item can hold anything, so they are never touched.
 /// </para>
+/// <para>
+/// <b>Office Math.</b> PowerPoint 16.0 (build 20729) leaves the equations of a Strict file in the Transitional math namespace. A Strict file that came so is written so (SR-MTH-057).
+/// </para>
 /// </remarks>
 internal sealed class ConformanceTranslator
 {
@@ -38,14 +42,16 @@ internal sealed class ConformanceTranslator
     private readonly OperationScope _scope;
     private readonly OoxmlConformance _target;
     private readonly Action<string, string> _reportDropped;
+    private readonly Func<string, bool>? _keepsMath;
 
     /// <summary>Initializes a translator.</summary>
     /// <param name="scope">The scope of the save.</param>
     /// <param name="target">The class that is written, not <see cref="OoxmlConformance.AsLoaded"/>.</param>
     /// <param name="reportDropped">Called with the part name and the construct for everything that Strict cannot hold, and for an object that lacks what Strict requires; it may throw to refuse the save.</param>
+    /// <param name="keepsMath">Tells for a part name whether Office Math stays Transitional in Strict output, or <see langword="null"/> when it never does. It is asked only for a part with math.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="target"/> is not a class that can be written.</exception>
-    public ConformanceTranslator(OperationScope scope, OoxmlConformance target, Action<string, string> reportDropped)
+    public ConformanceTranslator(OperationScope scope, OoxmlConformance target, Action<string, string> reportDropped, Func<string, bool>? keepsMath = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(reportDropped);
@@ -57,6 +63,7 @@ internal sealed class ConformanceTranslator
         _scope = scope;
         _target = target;
         _reportDropped = reportDropped;
+        _keepsMath = keepsMath;
     }
 
     private enum FrameKind
@@ -272,11 +279,16 @@ internal sealed class ConformanceTranslator
         return string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal) || string.Equals(namespaceUri, PptxNames.Relationships, StringComparison.Ordinal);
     }
 
+    private bool IsKeptMath(string namespaceUri, string partName)
+    {
+        return IsStrict && _keepsMath is not null && string.Equals(namespaceUri, MathReader.MathNamespace, StringComparison.Ordinal) && _keepsMath(partName);
+    }
+
     // The start tag in the form of the target. The reader ends on the element.
     private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName, bool keepsNames)
     {
         string localName = reader.LocalName;
-        bool isKept = keepsNames && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal);
+        bool isKept = (keepsNames && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal)) || IsKeptMath(namespaceUri, partName);
         OoxmlConformance target = isKept ? OoxmlConformance.Transitional : _target;
         bool isFirstEdition = _target == OoxmlConformance.Ecma376First;
         var tag = new StartTag(reader.Prefix, isFirstEdition ? FirstEditionConstraints.NameOf(namespaceUri, localName, ancestors) : localName, isKept ? namespaceUri : Map(namespaceUri), []);
@@ -287,7 +299,8 @@ internal sealed class ConformanceTranslator
             string attributeUri = reader.NamespaceURI;
             if (string.Equals(attributeUri, XmlnsUri, StringComparison.Ordinal))
             {
-                value = keepsNames && IsKeptInExtendedCharts(OoxmlNamespaces.ToTransitional(value)) ? OoxmlNamespaces.ToTransitional(value) : Map(value);
+                string declared = OoxmlNamespaces.ToTransitional(value);
+                value = (keepsNames && IsKeptInExtendedCharts(declared)) || IsKeptMath(declared, partName) ? declared : Map(value);
             }
             else if (attributeUri.Length != 0)
             {
@@ -298,7 +311,7 @@ internal sealed class ConformanceTranslator
                     value = ConformanceValues.Translate(namespaceUri, localName, reader.LocalName, value, target);
                 }
 
-                attributeUri = keepsNames && IsKeptInExtendedCharts(attributeUri) ? attributeUri : Map(attributeUri);
+                attributeUri = (keepsNames && IsKeptInExtendedCharts(attributeUri)) || IsKeptMath(attributeUri, partName) ? attributeUri : Map(attributeUri);
             }
             else if (IsStrict && !isKept && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
             {

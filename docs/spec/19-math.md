@@ -480,7 +480,7 @@ Namespaces: `m` = `http://schemas.openxmlformats.org/officeDocument/2006/math` (
 | SR-MTH-054 | `m:ctrlPr` MUST map its `a:rPr` to `ControlProperties` and preserve `w:rPr`, `w:ins` and `w:del` from WordprocessingML. | P0 | M4 | R |
 | SR-MTH-055 | `ST_Char` values MUST hold one Unicode code point or the empty string; longer values MUST keep their first code point with PS1907. | P1 | M4 | U |
 | SR-MTH-056 | `m:argSz` and `m:alnAt` values outside their ranges MUST be clamped with PS1907, keeping the original token for unedited round-trip. | P1 | M4 | U |
-| SR-MTH-057 | Math in Strict documents MUST be read and written with the Strict math namespace. | P1 | M4 | R |
+| SR-MTH-057 | Math in Strict documents MUST be read in the Strict and in the Transitional math namespace. It MUST be written with the Strict one, except when the source is a Strict file whose equations are Transitional: PowerPoint 16.0 (build 20729) writes such files, and a part is written with the namespace that its equations had. A part without equations in the source follows the first part of the file that has some. | P1 | M4 | R |
 | SR-MTH-058 | Rewritten math MUST use the prefixes `m`, `a14`, `a` and `mc` and be byte-identical for identical models (C8). | P0 | M4 | R |
 
 ## 6. Behaviour and algorithms

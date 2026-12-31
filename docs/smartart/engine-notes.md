@@ -159,7 +159,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 
 **Constraints** (`constraints.json`)
 
-- A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
+- A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. A length without `op` that refers to the same length of one of the items it sets takes the value that the constraint before it gave that item, for all of its items (Equation). The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
 - A bound without a reference has no effect.
 - `ptType` of a constraint asks for the point that the item was made for. For a font size an item counts too when it shows such a point: `ptType="node"` finds an item of the document point whose `presOf` picks a node (macOS 16.118.1). For a width it does not, except that `for="des"` found the first such item, which the engine does not do.
 - A container that had to scale what is in it counts as one that does not fit, also when it stands deeper in the tree. A `lin` with `fallback` `2D` therefore shrinks until no column in it needs a scale of its own (macOS 16.118.1, Stacked List), and the rules of the containers around it go on: a font size gets smaller until columns with heights that follow it need no scale (macOS 16.118.1, Horizontal Bullet List and Accent Process).
@@ -228,7 +228,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 
 | Layouts | PowerPoint | PowerSharp |
 |---|---|---|
-| Equation, 3 nodes | circles of 178.3 pt with gaps of 14.5 pt | circles of 192.2 pt without gaps. Traced: the width of the space refers to itself, and the engine takes the value 0 |
+| Equation, 3 nodes | circles of 178.3 pt with gaps of 14.5 pt | were circles of 192.2 pt without gaps, because the width of the space refers to itself and the engine took the value 0. Repaired with a definition of our own that gives both sizes of PowerPoint (`LengthThatRefersToItsOwnItems_TakesTheValueOfTheConstraintBefore`); not yet compared with the deck itself |
 | `hProcess7`, 3 nodes | columns of 260.5 pt, gaps of 9.2 pt | 229.9 and 55 pt |
 | Captioned Pictures, 3 nodes | pictures of 231.8 pt, gaps of 52.0 pt | 250 and 25 pt |
 | `cycle1`, 3 nodes | texts of 158.2 pt | 1.4 pt; the sizes are right at first and are lost when the circle is scaled |

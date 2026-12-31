@@ -437,7 +437,8 @@ Quick-style definitions (`urn:microsoft.com/office/officeart/2005/8/quickstyle/<
 | `SmartArtQuickStyle` members | Identifier names |
 |---|---|
 | `SimpleFill`, `WhiteOutline`, `SubtleEffect`, `ModerateEffect`, `IntenseEffect` | `simple1`, `simple2`, `simple3`, `simple4`, `simple5` |
-| `Polished`, `Inset`, `Cartoon`, `Powder`, `BrickScene`, `FlatScene`, `MetallicScene`, `SunsetScene`, `BirdsEyeScene` | `3d1`, `3d2`, `3d3`, `3d4`, `3d5`, `3d6`, `3d7`, `3d8`, `3d9` |
+| `Polished`, `Inset`, `Cartoon`, `Powder`, `BrickScene`, `FlatScene`, `MetallicScene`, `BirdsEyeScene` | `3d1`, `3d2`, `3d3`, `3d4`, `3d5`, `3d6`, `3d7`, `3d9` |
+| `SunsetScene` | `3d8`, but under `urn:microsoft.com/office/officeart/2009/2/quickstyle/` (PowerPoint 16.0 build 20729; build 20625 does not have it) |
 
 Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`. The spec fixes only the entries below; E18 compiles the full 135-row table (`src/PowerSharp/SmartArt/Library/layouts.json`) by asking PowerPoint: for a candidate identifier it reports the title, the category and the identifier of the layout it uses (`tools/SmartArtIdentity`, `corpus/smartart/identity/observations.json`). PowerPoint 16.0 build 20625 has eleven more layouts than these 135; they have no member and are identified as `Custom`. The quick style `3d8` (`SunsetScene`) is the only one with another form, `urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8` (measured with build 20729): PowerPoint does not know it by the `2005/8` form and draws `simple1` for that.
 

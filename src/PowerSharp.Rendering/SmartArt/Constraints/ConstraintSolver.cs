@@ -26,6 +26,7 @@ internal sealed class ConstraintSolver
 
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ConstraintBinding, ConstraintBinding> _earlier = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
     private readonly List<ConstraintBinding> _followers = [];
     private readonly Dictionary<(int Item, ConstraintType Type), LayoutItem> _leaders = [];
@@ -64,6 +65,13 @@ internal sealed class ConstraintSolver
             if (constraint.Operator is not (BoolOperator.GreaterThanOrEqual or BoolOperator.LessThanOrEqual))
             {
                 latest[(binding.Declarer, constraint.For, constraint.ForName ?? string.Empty, constraint.PointType, constraint.Type)] = binding;
+            }
+
+            // A length of an item that refers to the same length of one of the items it sets: the reference has the value of the constraint before this one.
+            if (constraint is { Operator: BoolOperator.None, ReferenceFor: not ConstraintRelationship.Self } && constraint.ReferenceType == constraint.Type && IsLength(constraint.Type)
+                && FindReference(binding) is { } own && binding.Targets.Contains(own) && Store.FindAssignment(own, constraint.Type) is { } earlier && earlier.Declarer == binding.Declarer)
+            {
+                _earlier.Add(binding, earlier);
             }
 
             foreach (LayoutItem target in binding.Targets)
@@ -339,6 +347,14 @@ internal sealed class ConstraintSolver
     private double Evaluate(ConstraintBinding binding, LayoutItem target)
     {
         Constraint constraint = binding.Constraint;
+        if (_earlier.TryGetValue(binding, out ConstraintBinding? earlier) && FindReference(binding) is { } own && _open < MaxChain)
+        {
+            _open++;
+            double before = Evaluate(earlier, own);
+            _open--;
+            return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * before);
+        }
+
         return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)
             : constraint.ReferenceType != ConstraintType.Unknown && FindReference(binding) is { } reference && (reference != target || constraint.ReferenceType != constraint.Type)
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Get(reference, constraint.ReferenceType, asDeclared: reference != binding.Declarer))
