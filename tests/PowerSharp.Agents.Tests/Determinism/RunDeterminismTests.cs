@@ -10,8 +10,12 @@ using PowerSharp.Agents.TestKit;
 using PowerSharp.Agents.Tests.Runs;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Formats;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Rendering;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Snapshots;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Agents.Tests.Determinism;
 
@@ -19,8 +23,7 @@ namespace PowerSharp.Agents.Tests.Determinism;
 /// With a script, IDs that count and a clock that stands still, a run gives the same bytes each time. The hashes are in a golden file, and the test matrix runs this test on
 /// every Tier 1 RID, so the same file is compared on each of them (TR-AGT-018). The weekly job, whose legs also have other time zones, compares the hashes with each other
 /// (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, they are added to it. The golden file has the parts of the deck unpacked, because what the Deflate encoder gives
-/// can differ between runtimes (D-034), and the run lays out no text, because the fonts of a machine are its own.
-/// Lint does look at them for the text of slides, so that text has only characters that every machine has; the emoji, which a machine without an emoji font reports, is in a comment.
+/// can differ between runtimes (D-034). The run measures text, for the fit and for lint, with one font that is made here: the fonts of a machine are its own, and some have none.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -107,6 +110,8 @@ public sealed class RunDeterminismTests
     private static async Task<(string Hashes, byte[] Deck)> RunAsync()
     {
         using var folder = new TestTempDirectory();
+        var installed = new FontOptions();
+        using var fonts = FontProvider.Create(installed with { Sources = installed.Sources with { MemoryFonts = [MetricTestFont.Create("Arial", ranges: (0xA0, 0xFF))], IncludeSystemFonts = false } });
         var text = new StringBuilder();
         byte[] deck = [];
         using (var stores = FileSystemStores.Open(folder.Path))
@@ -123,7 +128,7 @@ public sealed class RunDeterminismTests
                         RunTest.Apply("f", RunTest.SetTitle("slide:257", "Second")),
                         RunTest.Call("g", "no_such_tool")))
                     .Turn(turn => turn.StreamText("Do", "ne.")),
-                options => options.With(stores) with { Session = options.Session with { Layout = LayoutServices.None } }));
+                options => options.With(stores) with { Session = options.Session with { Layout = LayoutServices.None with { TextFit = RenderingLayoutServices.Create(fonts).TextFit } } }));
             List<AgentEvent> events = await test.RunAsync("Please change it.", new ClientState { CurrentSlide = ElementRef.Parse("slide:256") });
             RunTest.AssertCompleted(events);
             CollectionAssert.AreEqual((string[])["g"], events.OfType<ToolCallResult>().Where(item => item.IsError).Select(item => item.ToolCallId).ToArray());

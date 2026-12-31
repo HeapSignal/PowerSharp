@@ -14,8 +14,10 @@ namespace PowerSharp.Rendering.Tests.Raster.Fuzz;
 /// <summary>
 /// The inputs of fixed findings of the target <c>raster</c>, <c>fuzz/regressions/raster</c>, drawn with the rules of the target (T25.15.04, TR-RAS-012): only a limit may refuse a picture, the memory is given
 /// back, a render takes less than the time budget of the fuzzer and a second one has the same pixels. How a finding gets there is in <c>docs/testing/raster-fuzzing.md</c>.
+/// The time is measured, and a render takes every processor: beside other tests, both this one and they run out of time on a machine with few processors.
 /// </summary>
 [TestClass]
+[DoNotParallelize]
 [TestCategory(TestCategories.Fuzz)]
 [Requirement("TR-RAS-012")]
 public sealed class FuzzRegressionTests
