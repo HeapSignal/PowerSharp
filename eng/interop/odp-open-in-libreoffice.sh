@@ -23,8 +23,10 @@ while [ $# -gt 0 ]; do
   if [ "$1" = "--password" ]; then password=(--password "$2"); shift 2; continue; fi
   if [ -d "$1" ]; then
     while IFS= read -r -d '' file; do files+=("$file"); done < <(find "$1" -type f \( -name '*.odp' -o -name '*.otp' -o -name '*.fodp' \) -print0 | sort -z)
-  else
+  elif [ -f "$1" ]; then
     files+=("$1")
+  else
+    echo "There is no file or folder $1. Did the tests write anything?" >&2; exit 2
   fi
   shift
 done

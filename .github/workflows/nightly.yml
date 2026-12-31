@@ -1222,6 +1222,10 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Ppt.|FullyQualifiedName~ConversionMatrixTests.EveryInput|FullyQualifiedName~VbaRoundTripTests|FullyQualifiedName~CrossFormatRoundTripTests" || status=1
           bash eng/ci/annotate.sh bash eng/interop/open-in-libreoffice.sh "$POWERSHARP_POWERPOINT_DECKS/ppt" || status=1
           exit "$status"
+      # FR-TST-195: the published schemas are never in git. Without them the tests that write ODP are inconclusive and write no file.
+      - name: Fetch the published schemas
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/annotate.sh dotnet run tools/suites/FetchSuites.cs
       # T23.22.03, TR-ODP-003: every ODP file that the conformance suite writes.
       - name: Open the written ODP files
         if: ${{ !cancelled() }}
