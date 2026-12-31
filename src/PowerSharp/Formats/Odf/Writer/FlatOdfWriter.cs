@@ -52,6 +52,9 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// </remarks>
 internal sealed class FlatOdfWriter
 {
+    /// <summary>The number of core parts, of which the progress is told.</summary>
+    internal const int CoreParts = 4;
+
     private const int LineBytes = 57;
     private const int LineChars = 76;
     private const int LinesPerChunk = 256;
@@ -147,12 +150,13 @@ internal sealed class FlatOdfWriter
 
     /// <summary>Writes the flat document from the current position of the stream. The stream is neither closed nor flushed beyond the document.</summary>
     /// <param name="output">The writable stream.</param>
+    /// <param name="progress">Is told of each core part, <see cref="CoreParts"/> in all, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> is not writable.</exception>
     /// <exception cref="InvalidOperationException">A core part was not set, or the two files of the document name an automatic style of one kind alike.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A part exceeds an XML limit, or the subdocuments are nested deeper than the limit (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public void Write(Stream output)
+    public void Write(Stream output, ProgressScope? progress = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite)
@@ -168,6 +172,7 @@ internal sealed class FlatOdfWriter
             OdfXmlPartWriter.Write(buffer, kind, _profile.Version, part.WriteChildren, _scope, part.AlsoDeclare);
             byte[] bytes = buffer.ToArray();
             root.Parts[(int)kind] = () => new MemoryStream(bytes, writable: false);
+            progress?.Advance();
         }
 
         Populate(root, string.Empty);

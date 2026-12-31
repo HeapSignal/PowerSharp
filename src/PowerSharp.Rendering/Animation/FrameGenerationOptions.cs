@@ -104,6 +104,7 @@ public sealed record FrameGenerationOptions : OptionsBase
         }
 
         RequireNotNull(Rendering, nameof(Rendering));
+        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
     }
 
     private static void RequireTime(TimeSpan value, string name)

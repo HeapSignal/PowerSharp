@@ -37,6 +37,9 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
         _overwrite = overwrite;
     }
 
+    /// <summary>Gets what a file is written through, so that a test can let the disk be full.</summary>
+    internal Func<FileStream, Stream>? Through { get; init; }
+
     /// <summary>Gets the places of the files in the order in which they were made.</summary>
     public IReadOnlyList<string> Targets => _files.ConvertAll(static file => file.Target);
 
@@ -56,10 +59,11 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
         CreateFolder(folder);
         FileStream stream = CreateTemporary(folder);
         _files.Add((stream.Name, target));
-        _streams.Add(stream);
+        Stream file = Through?.Invoke(stream) ?? stream;
+        _streams.Add(file);
 
         // An exporter that names a document after its file must not see the temporary name.
-        return new LimitedStream(stream);
+        return new LimitedStream(file);
     }
 
     public bool Exists(string relativePath)
@@ -137,7 +141,19 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
 
     public void Dispose()
     {
-        CloseStreams();
+        foreach (Stream stream in _streams)
+        {
+            try
+            {
+                stream.Dispose();
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
+            {
+                // The disk is full or the file is too large for it, so what was left in the buffer is lost. The file is closed, and it goes now.
+            }
+        }
+
+        _streams.Clear();
         foreach ((string temporary, _) in _files.Skip(_moved))
         {
             TryDelete(temporary);

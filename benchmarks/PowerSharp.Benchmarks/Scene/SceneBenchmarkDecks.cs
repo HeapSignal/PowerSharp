@@ -40,7 +40,7 @@ internal static class SceneBenchmarkDecks
         "scene/single-layout-1.pptx", 50, "500512032a4045d598d155543988360416ef8d4c5aa5c0bafcdeba6ff0d7ae06", static () => Mixed(50, SlideLayoutKind.SingleObject));
 
     /// <summary>20 text slides with a page of notes each (NFR-SCN-003).</summary>
-    public static SceneBenchmarkDeck Notes { get; } = new("scene/notes-1.pptx", 20, "a4cd329dbbb4daf879dea5a57be7855da6de64ed947e06eaa886124d972aa856", CreateNotes);
+    public static SceneBenchmarkDeck Notes { get; } = new("scene/notes-1.pptx", 20, "c11670c2a02de8b9ee8c41951c93e5b9b19060fda4811b78819fc8d695bbf970", CreateNotes);
 
     /// <summary>One slide with 100 glyphs on an arch (NFR-SCN-007).</summary>
     public static SceneBenchmarkDeck Warped { get; } = new("scene/warped-1.pptx", 1, "c56acb975072321ab76c46d73a5207bd2013bb96ddbb1b5d77a32e079a341e1d", CreateWarped);

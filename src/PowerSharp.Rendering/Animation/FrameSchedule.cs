@@ -148,7 +148,7 @@ internal sealed class FrameSchedule
     /// <summary>Gets the slides that the options select.</summary>
     public static IEnumerable<Slide> GetSlides(Presentation presentation, FrameGenerationOptions options)
     {
-        ExportPageSelection pages = options.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages;
+        ExportPageSelection pages = options.IncludeHiddenSlides || options.Rendering.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages;
         return pages.Resolve(presentation).Select(position => presentation.Slides[position - 1]);
     }
 

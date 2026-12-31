@@ -471,7 +471,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-011 | Page selection and hidden slides MUST follow [27](27-pdf-export.md) §4.2. | P1 | M6 | U |
 | FR-WEB-012 | Exports MUST report progress per slide and honour cancellation between slides and inside image, font and media handling. | P1 | M6 | U |
 | FR-WEB-013 | Resource paths MUST be deterministic: `slides/slide-<n>.svg` or `.png`, `images/<sha256-12>.<ext>`, `fonts/<family-hash>.<ext>`, `media/<sha256-12>.<ext>`, `captions/<sha256-12>.vtt`, `assets/powersharp-<version>.css` and `.js`. | P1 | M6 | U |
-| FR-WEB-014 | Resources with the same content MUST be written once per export and shared by every page that uses them. In one page with the standard templates, a picture that several slides draw is defined once. | P1 | M6 | U |
+| FR-WEB-014 | Resources with the same content MUST be written once per export and shared by every page that uses them. In one page with the standard templates, of the HTML export and of the HTML5 export, a picture that several slides draw is defined once. | P1 | M6 | U |
 | FR-WEB-015 | `ResourceUrl` MUST receive each resource and the referring page's path and return its `href`; the default MUST be the relative path from the referring page, percent-encoded per segment. | P1 | M6 | U |
 
 ### 4.2 Static HTML structure and accessibility

@@ -253,8 +253,8 @@ public enum GrayscaleMode { Color, Automatic, Gray, LightGray, InverseGray, Gray
 |---|---|---|---|---|
 | FR-SCN-001 | `RenderSession.Create` MUST capture the presentation version, options and font provider; building a page after the presentation changed MUST throw `InvalidOperationException` naming both versions. | P0 | M2 | U |
 | FR-SCN-002 | A session MUST be safe for concurrent `BuildPage` calls on different pages (FR-ARC-070). | P0 | M2 | U |
-| FR-SCN-003 | `GetPages` MUST enumerate pages for the selection and page layout: one page per selected slide for `SlidePageLayout`, one or more per slide for `NotesPageLayout`, and ⌈n ÷ slots⌉ pages for `HandoutPageLayout`, plus comment pages when requested. | P0 | M2 | U |
-| FR-SCN-004 | Hidden slides (`p:sld@show="0"`) MUST be excluded unless `IncludeHiddenSlides` or `PageSelection.IncludeHidden` is true. | P0 | M2 | U |
+| FR-SCN-003 | `GetPages` MUST enumerate pages for the selection and page layout: one page per selected slide for `SlidePageLayout`, one or more per slide for `NotesPageLayout`, and ⌈n ÷ slots⌉ pages for `HandoutPageLayout`, plus comment pages when requested. An export with a layout option of its own (PDF, XPS, SVG, HTML) MUST refuse a `RenderOptions.PageLayout` other than the default with `ArgumentException`, and so MUST an export that has only slides (Markdown, XAML, GIF, frames, EMF); images and TIFF take it. | P0 | M2 | U |
+| FR-SCN-004 | Hidden slides (`p:sld@show="0"`) MUST be excluded unless `IncludeHiddenSlides` or `PageSelection.IncludeHidden` is true. This holds for every export: `RenderOptions.IncludeHiddenSlides` counts as much as the option of the export. | P0 | M2 | U |
 | FR-SCN-005 | Disposing a session MUST release its caches; display lists already returned MUST stay valid. | P0 | M2 | U |
 | FR-SCN-006 | Pages of layouts, masters, the notes master and the handout master MUST be buildable on their own (`PageKind.Layout` and so on). | P1 | M2 | U |
 | FR-SCN-007 | Scene construction MUST read effective values only through the 01 §6.3 resolver and never mutate the model. | P0 | M2 | A |

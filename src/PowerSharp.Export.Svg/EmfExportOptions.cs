@@ -96,6 +96,7 @@ public sealed record EmfExportOptions
         Require(ShapeExport is not null, nameof(ShapeExport), "ShapeExport is not null.");
         Require(Rendering is not null, nameof(Rendering), "Rendering is not null.");
         Require(Runtime is not null, nameof(Runtime), "Runtime is not null.");
+        PageLayoutChecks.RequireLayoutOfExport(Rendering!, SlidePageLayout.Default, option: null);
     }
 
     private static void Require(bool condition, string property, string message)

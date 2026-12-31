@@ -550,7 +550,7 @@ public sealed class PresentationFileInfo
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-DOM-060 | `NotesPage` MUST expose its slide, `DrawsMasterShapes`, `ShowMasterPlaceholderAnimations`, `ThemeOverride`, `HeaderFooter`, the `TextBody` of its body placeholder (`NotesText`) and a plain-text `Text` accessor. | P0 | M1 | U |
-| FR-DOM-061 | `Slide.EnsureNotes()` MUST return the existing notes slide or create one from the notes master with a slide-image placeholder, a body placeholder and the header, date, footer and slide-number placeholders that the notes master's `p:hf` flags require, creating the default notes master first when none exists. | P0 | M1 | U |
+| FR-DOM-061 | `Slide.EnsureNotes()` MUST return the existing notes slide or create one from the notes master with a slide-image placeholder, a body placeholder and the header, date, footer and slide-number placeholders that the notes master's `p:hf` flags require, creating the default notes master first when none exists. The body placeholder of the default notes master has no autofit, as in PowerPoint, so that long notes continue on further pages (FR-SCN-283). | P0 | M1 | U |
 | FR-DOM-062 | Setting `NotesPage.Text` MUST replace the notes body with one paragraph per line (LF, CR LF or CR separators), keeping the formatting of the first existing run. | P0 | M1 | U |
 | FR-DOM-063 | `Slide.RemoveNotes()` MUST delete the notes slide and leave the slide and the notes master unchanged. | P0 | M1 | U |
 | FR-DOM-064 | `NotesMaster` MUST expose `Theme`, `ColorMap`, `NotesStyle` (`p:notesStyle`), `HeaderFooter` and `Guides`; `HandoutMaster` MUST expose `Theme`, `ColorMap`, `HeaderFooter` and `Guides`. | P0 | M1 | A |

@@ -31,7 +31,7 @@ internal static class SvgDeckExporter
             IReadOnlyList<PageRef> pages = writer.Scene.GetPages(options.Pages, ct);
             if (pages.Count == 0)
             {
-                SvgExportException.Throw(writer.Reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export.");
+                SvgExportException.Throw(writer.Reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
             // A callback may change the model that a build on another thread is reading, so callbacks make the builds sequential.

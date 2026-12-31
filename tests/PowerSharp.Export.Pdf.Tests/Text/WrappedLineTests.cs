@@ -28,4 +28,18 @@ public sealed class WrappedLineTests
         Assert.IsGreaterThan(3, text.TrimEnd('\n').Split('\n').Length, "The text wraps.");
         Assert.AreEqual(Words + " home", text.Replace("\n", string.Empty));
     }
+    [TestMethod]
+    [Requirement("FR-PDF-333")]
+    [DataRow("מצגת זו נוצרה בשנה זו והיא כוללת שורות של טקסט", true)]
+    [DataRow("This box says מצגת זו נוצרה בשנה זו and goes on in English", false)]
+    public void ALineWithRightToLeftText_EndsWithASpaceOfItsOwn(string words, bool rightToLeft)
+    {
+        using var deck = Presentation.Create();
+        VectorShape box = deck.Slides.Add(deck.Layouts[^1]).Shapes.Shapes.AddTextBox(TestDeck.Box(20, 20, 130, 200), words);
+        box.TextBody!.Paragraphs[0].Properties.RightToLeft = rightToLeft;
+
+        string text = PdfTextExtractor.Extract(TestDeck.Export(deck).File)[0].Text;
+
+        Assert.AreEqual(words, text.Replace("\n", string.Empty));
+    }
 }

@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Security.Rc4;
 using PowerSharp.Vba;
 
@@ -49,11 +50,15 @@ internal static class PptPresentationWriter
         using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses, request?.VbaSignature), services, losses, request?.Forms);
         using DowngradedOoxmlTagWriter? copies = options.PreserveDowngradedOoxml && request is { Encrypts: true } ? new DowngradedOoxmlTagWriter(context) : null;
         var pages = new List<byte[]>(plan.Pages.Length);
-        foreach (PptPageEntry page in plan.Pages)
+        using (ProgressScope progress = scope.Progress.BeginPhase(ProgressPhase.Writing, 1, plan.Pages.Length, ProgressUnit.Pages))
         {
-            scope.Cancellation.ThrowIfCancellationRequested();
-            byte[] records = WritePage(page, context);
-            pages.Add(copies?.AddTag(page, records) ?? records);
+            foreach (PptPageEntry page in plan.Pages)
+            {
+                scope.Cancellation.ThrowIfCancellationRequested();
+                byte[] records = WritePage(page, context);
+                pages.Add(copies?.AddTag(page, records) ?? records);
+                progress.Advance();
+            }
         }
 
         context.Stage.AllocateStorages(persist.Allocate);

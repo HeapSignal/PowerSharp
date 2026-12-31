@@ -56,4 +56,46 @@ public sealed class AtomicOutputSetTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    // What a stream has in its buffer is written when it is closed, so on a full disk closing it fails.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    [Requirement("FR-LOW-033")]
+    public void WhenTheDiskIsFull_NothingStays(bool commit)
+    {
+        string folder = Directory.CreateTempSubdirectory("powersharp-outputs-full-").FullName;
+        try
+        {
+            using (var outputs = new AtomicOutputSet(Path.Combine(folder, "new"), overwrite: false) { Through = static file => new FullDisk(file) })
+            {
+                outputs.CreateFile("a.txt", "text/plain").WriteByte(1);
+                outputs.CreateFile("b.txt", "text/plain").WriteByte(1);
+                if (commit)
+                {
+                    _ = Assert.ThrowsExactly<IOException>(outputs.Commit);
+                }
+            }
+
+            Assert.IsEmpty(Directory.GetFileSystemEntries(folder));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private sealed class FullDisk(FileStream file) : MemoryStream
+    {
+        protected override void Dispose(bool disposing)
+        {
+            if (file.CanWrite)
+            {
+                file.Dispose();
+                throw new IOException("No space left on device");
+            }
+
+            base.Dispose(disposing);
+        }
+    }
 }

@@ -53,8 +53,6 @@ public sealed class NotesOverflowTests
         NotesPage notes = scene.Presentation.Slides[0].EnsureNotes();
         notes.Text = string.Join('\n', Enumerable.Repeat("Line", lines));
 
-        // The body of the default notes master shrinks its text.
-        notes.Shapes.Shapes.OfType<VectorShape>().Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Body).EnsureTextBody().Properties.Autofit = new Autofit.None();
         ScenePage page = NotesPageTests.Build(scene, options: new RenderOptions { PageLayout = new NotesPageLayout { ContinueLongNotes = false } });
         return (page, overflow, scene.Sink.Diagnostics.Count(static diagnostic => diagnostic.Code.ToString() == "PS2411"));
     }

@@ -228,11 +228,33 @@ public sealed class ConverterTests
 
     [TestMethod]
     [Requirement("FR-LOW-029")]
+    [DynamicData(nameof(AllFormats))]
+    public async Task ConvertAsync_ReportsItsProgress_WhateverTheFormatIs(ExportFormat format)
+    {
+        string folder = NewFolder();
+        string input = Input(folder, slides: 3);
+        var reports = new List<ProgressInfo>();
+
+        _ = await Converter.ConvertAsync(input, Path.Combine(folder, "to" + ExportFormats.GetDefaultExtension(format)), new ConvertOptions { Format = format }, new Collect(reports), TestContext.CancellationToken);
+
+        Assert.IsNotEmpty(reports);
+        Assert.AreEqual(1d, reports[^1].Fraction);
+        CollectionAssert.AreEqual(reports.Select(static report => report.Fraction).Order().ToArray(), reports.Select(static report => report.Fraction).ToArray());
+        if (ExportFormats.GetKind(format) is ExportFormatKind.FixedLayout or ExportFormatKind.PerSlide)
+        {
+            CollectionAssert.AreEqual(new long[] { 1, 2, 3 }, reports.Select(static report => report.Completed).Distinct().Order().Where(static done => done > 0).ToArray());
+        }
+    }
+
+    public static IEnumerable<ExportFormat> AllFormats => Enum.GetValues<ExportFormat>();
+
+    [TestMethod]
+    [Requirement("FR-LOW-029")]
     public async Task ConvertAsync_ThatIsCancelledHalfway_LeavesNoOutput()
     {
         string folder = NewFolder();
         string input = Input(folder, slides: 3);
-        foreach (string name in new[] { "a.pdf", "a.svg", "a.png" })
+        foreach (string name in new[] { "a.pdf", "a.svg", "a.png", "a.tiff", "a.ppt" })
         {
             using var stop = new CancellationTokenSource();
             var progress = new Collect([], _ => stop.Cancel());

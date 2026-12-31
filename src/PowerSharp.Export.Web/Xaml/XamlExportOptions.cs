@@ -55,6 +55,7 @@ public sealed record XamlExportOptions
         WebOptionsValidation.RequireRelativePath(GetFileName(1), nameof(FileNamePattern));
         WebOptionsValidation.RequireNotNull(Pages, nameof(Pages));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
+        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
         WebOptionsValidation.RequireNotNull(Runtime, nameof(Runtime));
     }
 

@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Output.Tiff;
 using PowerSharp.Rendering.Tests.Scene.Testing;
@@ -61,6 +62,23 @@ public sealed class SaveAsTiffTests
         List<SortedDictionary<int, long[]>> pages = Save(scene);
         Assert.AreEqual(("Plan für 2027", (string?)null), (TiffTestReader.Name(pages[0]), TiffTestReader.Name(pages[1])));
         Assert.IsNull(TiffTestReader.Name(Save(scene, new TiffExportOptions { WritePageNames = false })[0]));
+    }
+
+    [TestMethod]
+    public void Progress_IsToldOfEachPage_WhenItIsWritten()
+    {
+        using var scene = new TestSceneEnvironment(slides: 3);
+        var reports = new List<ProgressInfo>();
+        var render = new RenderOptions { Progress = new Collect(reports), MaxDegreeOfParallelism = 2 };
+
+        scene.Presentation.SaveAsTiff(new MemoryStream(), new TiffExportOptions { Render = render });
+        ProgressInfo[] tiff = [.. reports];
+        reports.Clear();
+        scene.Presentation.SaveAsImages(_ => new MemoryStream(), new RasterOptions { Dpi = 24f }, render, PageSelection.Slides(2, 0));
+
+        CollectionAssert.AreEqual(new (long, long?, int?)[] { (1, 3, 0), (2, 3, 1), (3, 3, 2) }, tiff.Select(static report => (report.Completed, report.Total, report.SlideIndex)).ToArray());
+        CollectionAssert.AreEqual(new (long, long?, int?)[] { (1, 2, 2), (2, 2, 0) }, reports.Select(static report => (report.Completed, report.Total, report.SlideIndex)).ToArray());
+        Assert.AreEqual((1d, 1d), (tiff[^1].Fraction, reports[^1].Fraction));
     }
 
     [TestMethod]
@@ -137,5 +155,13 @@ public sealed class SaveAsTiffTests
         Assert.IsLessThanOrEqualTo(degree, peak);
         Assert.IsTrue(images.All(static image => image.Pixels.IsDisposed));
         Assert.HasCount(10, TiffTestReader.Pages(stream.ToArray()));
+    }
+
+    private sealed class Collect(List<ProgressInfo> into) : IProgress<ProgressInfo>
+    {
+        public void Report(ProgressInfo value)
+        {
+            into.Add(value);
+        }
     }
 }

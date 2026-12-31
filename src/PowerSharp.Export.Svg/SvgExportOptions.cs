@@ -205,6 +205,7 @@ public sealed record SvgExportOptions
         Require(ShapeExport is not null, nameof(ShapeExport), "ShapeExport is not null.");
         Require(Rendering is not null, nameof(Rendering), "Rendering is not null.");
         Require(Runtime is not null, nameof(Runtime), "Runtime is not null.");
+        PageLayoutChecks.RequireLayoutOfExport(Rendering!, SlidePageLayout.Default, "SvgDeckOptions.Layout");
         Require(Images != SvgResourceMode.External || Resources is not null, nameof(Resources), "External images need Resources.");
         Require(Fonts != SvgFontMode.Link || Resources is not null, nameof(Resources), "Linked fonts need Resources.");
     }

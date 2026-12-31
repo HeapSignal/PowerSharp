@@ -19,6 +19,12 @@ public readonly record struct PageRef(ScenePageKind Kind, int Index, ElementRef 
     /// </summary>
     internal HandoutSlides? Slides { get; init; }
 
+    /// <summary>Gets a value indicating whether the page is a page of a handout.</summary>
+    internal bool IsHandout => Kind == ScenePageKind.HandoutPage;
+
+    /// <summary>Gets the zero-based position of the first slide that the page shows.</summary>
+    internal int FirstSlide => !IsHandout ? Index : Slides is { Indexes: [int first, ..] } ? first : 0;
+
     /// <summary>Gets the clicks after which the page shows its slide, or <see langword="null"/> when it shows the slide as declared.</summary>
     internal BuildStep? Step { get; init; }
 

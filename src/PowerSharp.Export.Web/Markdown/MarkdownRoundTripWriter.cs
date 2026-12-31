@@ -105,7 +105,7 @@ internal sealed class MarkdownRoundTripWriter
     /// <returns>The text and the number of slides in it.</returns>
     public (string Text, int Count) Write()
     {
-        ExportPageSelection pages = _options.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages;
+        ExportPageSelection pages = _options.IncludeHiddenSlides || _options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages;
         IReadOnlyList<int> positions = pages.Resolve(_presentation);
         foreach (int position in (pages with { IncludeHidden = true }).Resolve(_presentation).Except(positions))
         {

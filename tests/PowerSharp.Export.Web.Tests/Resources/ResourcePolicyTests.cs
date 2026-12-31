@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.Export.Web.Templating;
+using PowerSharp.Export.Web.Tests.Html5;
 using PowerSharp.Media;
 using PowerSharp.Pictures;
 using PowerSharp.RichText;
@@ -100,6 +101,24 @@ public sealed partial class ResourcePolicyTests
                 Assert.Contains("id=\"" + use.Groups[1].Value + "\"", file);
             }
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-014")]
+    public void APictureOfTheMaster_IsInThePageOfThePlayerOnce()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"], ["C"]);
+        _ = deck.Slides[0].Layout!.Master!.Shapes.Shapes.AddPicture(HtmlDeck.AddImage(deck, HtmlDeck.Png(64, 64, isNoise: true)), HtmlDeck.Box(0, 0, 72, 72));
+
+        string page = Html5Deck.Export(deck);
+
+        string id = Regex.Match(page, "<image id=\"([^\"]+)\"").Groups[1].Value;
+        Assert.HasCount(1, Regex.Matches(page, "data:image/png;base64,"));
+        Assert.HasCount(3, Regex.Matches(page, "<use [^>]*href=\"#" + id + "\""));
+
+        // A template of the caller can leave slides out, so each slide keeps its own.
+        string own = Html5Deck.Export(deck, new Html5ExportOptions { Templates = Html5TemplateSet.Default.With(Html5TemplateSet.Page, Html5TemplateSet.Default.GetText(Html5TemplateSet.Page) + " ") });
+        Assert.HasCount(3, Regex.Matches(own, "data:image/png;base64,"));
     }
 
     [TestMethod]

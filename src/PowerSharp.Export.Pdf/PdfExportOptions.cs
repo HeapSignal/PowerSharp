@@ -101,11 +101,7 @@ public sealed record PdfExportOptions
         PdfOptionChecks.NotNull(Accessibility, nameof(Accessibility));
         PdfOptionChecks.NotNull(Attachments, nameof(Attachments));
         PdfOptionChecks.NotNull(Runtime, nameof(Runtime));
-        if (Rendering.PageLayout != SlidePageLayout.Default && Rendering.PageLayout != Layout)
-        {
-            throw new ArgumentException("The page layout of an export is set with PdfExportOptions.Layout, not with RenderOptions.PageLayout.", nameof(RenderOptions.PageLayout));
-        }
-
+        PageLayoutChecks.RequireLayoutOfExport(Rendering, Layout, "PdfExportOptions.Layout");
         Fonts.Validate();
         Images.Validate();
         Compression.Validate();

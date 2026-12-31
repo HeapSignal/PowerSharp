@@ -7,6 +7,8 @@ using System.Text.Json;
 using PowerSharp.Conformance.Determinism;
 using PowerSharp.CorpusGen;
 using PowerSharp.Export.Pdf;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
 
@@ -147,6 +149,12 @@ public sealed class FileSizeTests
             while (deck.Slides.Count > MostSlides)
             {
                 deck.Slides.RemoveAt(deck.Slides.Count - 1);
+            }
+
+            // PowerPoint exported the decks when the default notes master still had an autofit. The pages of the slides do not show it.
+            if (deck.NotesMaster?.Shapes.Shapes.OfType<VectorShape>().FirstOrDefault(static shape => shape.Placeholder?.Type == PlaceholderRole.Body) is { TextBody: { } notes })
+            {
+                notes.Properties.Autofit = new Autofit.Normal();
             }
 
             yield return (size.ToString().ToLowerInvariant() + "-1", CorpusGenerator.Save(deck, DocumentFormat.Pptx));

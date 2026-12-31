@@ -116,7 +116,7 @@ internal sealed class EmfDocumentWriter : IDisposable
             IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages, ct);
             if (pages.Count == 0)
             {
-                SvgExportException.Throw(writer._reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export.");
+                SvgExportException.Throw(writer._reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
             SvgDeckOptions naming = options.Names;

@@ -62,7 +62,7 @@ internal static class MarkdownDeckReader
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null, MarkdownDeckContent? content = null)
     {
-        ExportPageSelection pages = options.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages;
+        ExportPageSelection pages = options.IncludeHiddenSlides || options.Rendering.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages;
         IReadOnlyList<int> positions = pages.Resolve(presentation);
         var slides = new List<MarkdownSlide>(positions.Count);
         foreach (int position in positions)

@@ -22,6 +22,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.RichText;
 using PowerSharp.Security;
 using PowerSharp.Security.Protection;
@@ -194,7 +195,7 @@ internal sealed class OdfDocumentComposer
     {
         if (_profile.IsFlat)
         {
-            Write(Stream.Null, null);
+            WriteFlat(Stream.Null, null);
             return;
         }
 
@@ -217,25 +218,8 @@ internal sealed class OdfDocumentComposer
                 throw new ArgumentException("A flat document cannot be encrypted.", nameof(encryptor));
             }
 
-            var flat = new FlatOdfWriter(_profile, _scope);
-            foreach ((OdfRootKind kind, Action<XmlWriter> write, IReadOnlyCollection<OdfNamespace>? declare) in Parts())
-            {
-                flat.SetPart(kind, _profile.Filter(write), declare);
-            }
-
-            foreach (OutputFile file in _files)
-            {
-                if (file.Source is { } source)
-                {
-                    flat.AddFile(file.Path, file.MediaType, source);
-                }
-                else
-                {
-                    flat.AddDirectory(file.Path, file.MediaType);
-                }
-            }
-
-            flat.Write(output);
+            using ProgressScope progress = _scope.Progress.BeginPhase(ProgressPhase.Writing, 1, FlatOdfWriter.CoreParts, ProgressUnit.Parts);
+            WriteFlat(output, progress);
             return;
         }
 
@@ -259,6 +243,29 @@ internal sealed class OdfDocumentComposer
 
         package.SetEncryption(encryptor);
         package.Write(output);
+    }
+
+    private void WriteFlat(Stream output, ProgressScope? progress)
+    {
+        var flat = new FlatOdfWriter(_profile, _scope);
+        foreach ((OdfRootKind kind, Action<XmlWriter> write, IReadOnlyCollection<OdfNamespace>? declare) in Parts())
+        {
+            flat.SetPart(kind, _profile.Filter(write), declare);
+        }
+
+        foreach (OutputFile file in _files)
+        {
+            if (file.Source is { } source)
+            {
+                flat.AddFile(file.Path, file.MediaType, source);
+            }
+            else
+            {
+                flat.AddDirectory(file.Path, file.MediaType);
+            }
+        }
+
+        flat.Write(output, progress);
     }
 
     // Bits 1 to 3 of fsType say what the license permits; an outline may be embedded unless it is restricted or only its bitmaps may be.

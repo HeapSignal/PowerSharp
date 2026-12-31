@@ -228,7 +228,7 @@ public sealed partial record RenderOptions
     /// <see cref="RenderSession.BuildPages(PageSelection, System.Threading.CancellationToken)"/>, and what builds its pages with it, reports every page once, in page order and on the thread that takes the pages:
     /// <see cref="ProgressInfo.Completed"/> pages of <see cref="ProgressInfo.Total"/> are done, so the page has the index <c>Completed - 1</c>, and
     /// <see cref="ProgressInfo.SlideIndex"/> is its slide, <see langword="null"/> for a handout page. The reports are not throttled. After a cancellation nothing is
-    /// reported, and an exception of the handler ends the enumeration.
+    /// reported, and an exception of the handler ends the enumeration. Exports of slides as images and as a TIFF file report each page in the same way when it is written.
     /// </remarks>
     public IProgress<ProgressInfo>? Progress { get; init; }
 

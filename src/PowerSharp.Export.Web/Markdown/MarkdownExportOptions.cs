@@ -121,6 +121,7 @@ public sealed record MarkdownExportOptions
         WebOptionsValidation.RequireNotNull(Pages, nameof(Pages));
         WebOptionsValidation.RequireNotNull(VisualImages, nameof(VisualImages));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
+        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
         WebOptionsValidation.RequireSlideNumberFormat(SlideNumberFormat, nameof(SlideNumberFormat));
         if (BaseUrl is null)
         {

@@ -65,7 +65,7 @@ public static class GifExport
         string[] slides = [.. FrameGenerator.GetSlides(presentation, generation).Select(static slide => AgentInterface.ElementRef.Of(slide).ToString())];
         if (slides.Length == 0)
         {
-            WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");
+            WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export, or every selected slide is hidden.");
         }
 
         long version = presentation.Version;

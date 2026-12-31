@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
@@ -96,6 +97,8 @@ public static class RasterExportExtensions
 
                     stream.Flush();
                 }
+
+                Report(export, selected, index);
             },
             static page => page.Image.Dispose(),
             ct);
@@ -146,6 +149,18 @@ public static class RasterExportExtensions
             index => new TiffSourcePage(export.Render(selected[index], ct), names[index]),
             raster,
             output,
-            ct);
+            ct,
+            index => Report(export, selected, index));
+    }
+
+    private static void Report(RasterDispatch export, IReadOnlyList<PageRef> pages, int index)
+    {
+        export.Session.Options.Progress?.Report(new ProgressInfo(
+            ProgressPhase.Exporting,
+            (index + 1.0) / pages.Count,
+            index + 1,
+            pages.Count,
+            ProgressUnit.Pages,
+            SlideIndex: pages[index].IsHandout ? null : pages[index].Index));
     }
 }

@@ -71,7 +71,7 @@ internal sealed class HtmlExportSession : IDisposable
             _pages = Svg.Scene.GetPages(options.Pages, ct);
             if (_pages.Count == 0)
             {
-                WebExportException.Throw(Reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");
+                WebExportException.Throw(Reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
             Slides = [.. _pages.Select((page, index) => CreateEntry(presentation.Slides[page.Index], index))];

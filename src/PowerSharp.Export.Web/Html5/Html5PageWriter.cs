@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using PowerSharp.Animation;
+using PowerSharp.Export.Svg.Images;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.Export.Web.Layouts;
 using PowerSharp.Export.Web.Templating;
@@ -99,6 +100,7 @@ internal static class Html5PageWriter
     // The parts are made in the order of the page, because a hook, a file name or a font may depend on what came before.
     private static byte[] WritePage(HtmlExportSession session, Html5Show player, Html5ExportOptions options, CancellationToken ct)
     {
+        session.PageImages = ReferenceEquals(options.Templates, Html5TemplateSet.Default) ? new SvgPageImages() : null;
         List<KeyValuePair<string, WebValue>> model =
         [
             new("title", WebValue.From(session.Title)),

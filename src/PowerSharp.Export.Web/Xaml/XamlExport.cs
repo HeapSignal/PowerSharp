@@ -68,7 +68,7 @@ public static class XamlExport
         IReadOnlyList<PageRef> pages = scene.GetPages(used.Pages, ct);
         if (pages.Count == 0)
         {
-            WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");
+            WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export, or every selected slide is hidden.");
         }
 
         ResourceLimits limits = used.Runtime.Limits ?? ResourceLimits.Server;

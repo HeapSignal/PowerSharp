@@ -97,7 +97,7 @@ public static class FramesExport
 
             if (files.Count == 0)
             {
-                WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");
+                WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
             json.WriteEndArray();

@@ -163,8 +163,9 @@ internal static class FormatDispatch
                 {
                     TiffExportOptions tiff = options.Tiff ?? new TiffExportOptions();
                     using Stream file = Create(target, format);
-                    presentation.SaveAsTiff(file, tiff with { Render = Rendering(tiff.Render, target, options) }, Indices(positions), ct);
-                    return new DispatchResult(positions.Count);
+                    var progress = new PageCounter(target.Progress, tiff.Render.Progress);
+                    presentation.SaveAsTiff(file, tiff with { Render = Rendering(tiff.Render, target, options) with { Progress = progress } }, Indices(positions), ct);
+                    return new DispatchResult(progress.Count);
                 }
 
             case ExportFormat.Gif:
@@ -241,6 +242,11 @@ internal static class FormatDispatch
                     List<SlideTextParts> slides = [.. ExtractedText.Extract(presentation, text).Slides.Where(slide => selected.Contains(slide.Index + 1))];
                     using Stream file = Create(target, format);
                     file.Write(s_utf8.GetBytes(TextFormatters.ToPlainText(slides) + "\n"));
+                    if (slides.Count > 0)
+                    {
+                        Report(target, slides.Count, slides.Count, slides[^1].Index);
+                    }
+
                     return new DispatchResult(slides.Count);
                 }
 
@@ -307,7 +313,9 @@ internal static class FormatDispatch
         Presentation presentation, ExportFormat format, RasterFormat raster, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
     {
         Stream? open = null;
-        int done = 0;
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        RenderOptions render = Rendering(options.Rendering ?? new RenderOptions(), target, options);
+        var progress = new PageCounter(target.Progress, render.Progress);
         try
         {
             presentation.SaveAsImages(
@@ -315,11 +323,11 @@ internal static class FormatDispatch
                 {
                     // The streams are asked for one after the other, so the one before is complete.
                     Close();
-                    open = target.Output.CreateFile(NameOf(target, presentation.Slides[page.Index], page.Index + 1), MediaTypeOf(format));
+                    open = target.Output.CreateFile(NameOf(presentation, page, positions, target, used), MediaTypeOf(format));
                     return open;
                 },
                 (options.Raster ?? new RasterOptions()) with { Format = raster },
-                Rendering(options.Rendering ?? new RenderOptions(), target, options),
+                render with { Progress = progress },
                 Indices(positions),
                 ct);
             Close();
@@ -329,17 +337,31 @@ internal static class FormatDispatch
             open?.Dispose();
         }
 
-        return new DispatchResult(positions.Count);
+        return new DispatchResult(progress.Count);
 
         void Close()
         {
-            if (open is not null)
-            {
-                open.Dispose();
-                open = null;
-                Report(target, ++done, positions.Count, positions[done - 1] - 1);
-            }
+            Stream? done = open;
+            open = null;
+            done?.Dispose();
         }
+    }
+
+    // The pages of a handout have numbers of their own and the first slide on them. Notes that go on on a second page have the name of their slide with -2.
+    private static string NameOf(Presentation presentation, PageRef page, IReadOnlyList<int> positions, DispatchTarget target, HashSet<string> used)
+    {
+        string name = NameOf(target, presentation.Slides[page.FirstSlide], page.Index + 1);
+        if (page.IsHandout || page.SubPage == 0)
+        {
+            return name;
+        }
+
+        if (used.Count == 0)
+        {
+            used.UnionWith(positions.Select(position => NameOf(target, presentation.Slides[position - 1], position)));
+        }
+
+        return SvgDeckExporter.Unique(used, name);
     }
 
     private static string NameOf(DispatchTarget target, Slide slide, int position)
@@ -388,6 +410,19 @@ internal static class FormatDispatch
     internal static void Report(DispatchTarget target, int done, int count, int slideIndex)
     {
         target.Progress?.Report(new ProgressInfo(ProgressPhase.Exporting, (double)done / count, done, count, ProgressUnit.Pages, null, slideIndex));
+    }
+
+    // Counts the pages too, because a handout has fewer of them than slides, and long notes have more.
+    private sealed class PageCounter(IProgress<ProgressInfo>? to, IProgress<ProgressInfo>? also) : IProgress<ProgressInfo>
+    {
+        public int Count { get; private set; }
+
+        public void Report(ProgressInfo value)
+        {
+            Count = (int)value.Completed;
+            also?.Report(value);
+            to?.Report(value);
+        }
     }
 
     // Not Progress<T>, which reports later and on another thread.

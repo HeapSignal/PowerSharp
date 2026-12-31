@@ -9,6 +9,7 @@ using PowerSharp.Conversion.Export;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Conversion;
@@ -157,13 +158,16 @@ public static partial class Converter
         try
         {
             IReadOnlyList<int> positions = FormatDispatch.Select(presentation, format, options);
-            Dictionary<int, string>? names = perSlide ? NamesOf(presentation, format, positions, baseName, options, namer, files) : null;
+
+            // The pages of a handout are known only when they are drawn, so their names are not checked ahead.
+            bool isHandout = perSlide && format is not (ExportFormat.Svg or ExportFormat.Emf) && options.Rendering?.PageLayout is HandoutPageLayout;
+            Dictionary<int, string>? names = perSlide && !isHandout ? NamesOf(presentation, format, positions, baseName, options, namer, files) : null;
             var sink = new CollectingDiagnosticsSink();
             IDiagnosticsSink all = options.Diagnostics is { } also ? DiagnosticsSinks.Composite(sink, also) : sink;
             options.ReportIgnored(format, all);
             var target = new DispatchTarget(files, fileName, all)
             {
-                NameOf = names is null ? null : (_, position) => names[position],
+                NameOf = names is null ? (isHandout ? NameOfHandout : null) : (_, position) => names[position],
                 Progress = progress,
             };
             DispatchResult result = FormatDispatch.Write(presentation, format, positions, target, options, ct);
@@ -182,6 +186,11 @@ public static partial class Converter
             {
                 presentation.Dispose();
             }
+        }
+
+        string NameOfHandout(Slide first, int number)
+        {
+            return OutputNaming.NameOf(new SlideOutputContext(first, number - 1, number, format, baseName, ExportFormats.GetDefaultExtension(format)[1..]), options.NamePattern, namer);
         }
     }
 

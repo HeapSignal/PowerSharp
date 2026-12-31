@@ -22,19 +22,22 @@ internal static class MultiPageTiffExporter
     /// <param name="options">The options that the pages are rendered with.</param>
     /// <param name="output">The stream, which stays open.</param>
     /// <param name="ct">The token that stops the export.</param>
-    internal static void Write(int pageCount, int? maxDegreeOfParallelism, Func<int, TiffSourcePage> render, RasterOptions options, Stream output, CancellationToken ct)
+    /// <param name="written">Is told the index of each page that was written, or <see langword="null"/>.</param>
+    internal static void Write(int pageCount, int? maxDegreeOfParallelism, Func<int, TiffSourcePage> render, RasterOptions options, Stream output, CancellationToken ct, Action<int>? written = null)
     {
         using var writer = new TiffWriter(output);
         PageScheduler.Run(
             pageCount,
             maxDegreeOfParallelism,
             render,
-            (_, page) =>
+            (index, page) =>
             {
                 using (page.Image)
                 {
                     Add(writer, page, options, ct);
                 }
+
+                written?.Invoke(index);
             },
             static page => page.Image.Dispose(),
             ct);

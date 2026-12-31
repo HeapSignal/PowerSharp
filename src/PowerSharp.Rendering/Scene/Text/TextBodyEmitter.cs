@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
+using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
@@ -201,9 +202,15 @@ internal sealed class TextBodyEmitter : IElementPart
                 continue;
             }
 
+            int firstRun = nextRun;
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
                 nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged);
+            }
+
+            if (flow.IsTagged && CreateSpace(layout, firstRun, nextRun) is { } space)
+            {
+                element.Builder.DrawGlyphRun(element.Builder.AddGlyphRun(space));
             }
 
             for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
@@ -279,14 +286,12 @@ internal sealed class TextBodyEmitter : IElementPart
         return group.End;
     }
 
-    // Whether white space or a line break follows the run and then another line of the paragraph. A line with right-to-left text gets no space:
-    // readers order the replacement text like glyphs, so it would stand at the wrong side of the word.
+    // Whether white space or a line break follows the run and then another line of the paragraph. A line with right-to-left text gets a space of its own instead:
+    // readers order the replacement text of a run like glyphs, so it would stand at the wrong side of the word.
     private static bool IsBeforeWrap(TextLayout layout, int index)
     {
         PositionedGlyphRun run = layout.GlyphRuns[index];
-        LayoutLine line = layout.Lines[run.LineIndex];
-        int end = run.Start + run.Length;
-        if (line.EndReason == LineEndReason.ParagraphEnd || end >= line.Start + line.Length)
+        if (!IsBeforeWrap(layout, run))
         {
             return false;
         }
@@ -300,13 +305,48 @@ internal sealed class TextBodyEmitter : IElementPart
 
         for (int i = first; i < layout.GlyphRuns.Count && layout.GlyphRuns[i].LineIndex == run.LineIndex; i++)
         {
-            if (layout.GlyphRuns[i].Start >= end || layout.GlyphRuns[i].Run.IsRightToLeft)
+            if (layout.GlyphRuns[i].Start >= run.Start + run.Length || layout.GlyphRuns[i].Run.IsRightToLeft)
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static bool IsBeforeWrap(TextLayout layout, PositionedGlyphRun run)
+    {
+        LayoutLine line = layout.Lines[run.LineIndex];
+        return line.EndReason != LineEndReason.ParagraphEnd && run.Start + run.Length < line.Start + line.Length;
+    }
+
+    // Makes the space at the end of a line with right-to-left text, beyond its last word. It is drawn without a paint, as invisible text.
+    private static GlyphRun? CreateSpace(TextLayout layout, int first, int end)
+    {
+        PositionedGlyphRun? last = null;
+        bool isRightToLeft = false;
+        bool isLeft = true;
+        for (int i = first; i < end; i++)
+        {
+            PositionedGlyphRun next = layout.GlyphRuns[i];
+            isRightToLeft |= next.Run.IsRightToLeft;
+            isLeft &= next.Run.BidiLevel != 0;
+            last = last is null || next.Start > last.Start ? next : last;
+        }
+
+        if (!isRightToLeft || last is null || !IsBeforeWrap(layout, last) || last.IsUpright || last.Run.Orientation != GlyphOrientation.Horizontal
+            || last.Run.Face is not FontFace face || !face.TryGetGlyph(' ', out ushort glyph))
+        {
+            return null;
+        }
+
+        // In a left-to-right paragraph some text has level 0, unless the whole line is right-to-left.
+        GlyphRun run = last.Run;
+        float advance = face.GetAdvance(glyph, vertical: false) * run.EmSize / face.UnitsPerEm;
+        RectangleF bounds = layout.Lines[last.LineIndex].Bounds;
+        var origin = new PointF(isLeft ? bounds.Left - advance : bounds.Right, run.Origin.Y);
+        return GlyphRun.Create(
+            run.Face, run.EmSize, [glyph], GlyphPositions.FromAdvances([advance]), origin, run.Orientation, bidiLevel: 0, run.Language, " ", [new GlyphCluster(0, 1)]);
     }
 
     // The words of a tagged file must have white space between them, also where a line ends (ISO 32000-2 section 14.8.2.6.2). It has no glyph.
