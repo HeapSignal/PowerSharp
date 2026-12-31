@@ -138,7 +138,7 @@ internal static partial class PackageIntegrity
                         faults.Add($"{source}: {id} points to the missing part {target}");
                     }
                 }
-                else if (target.Length == 0 || !Uri.TryCreate(target, UriKind.RelativeOrAbsolute, out _) || target.Any(static character => character is <= ' ' or > '~' or '<' or '>' or '"' or '{' or '}' or '|' or '\\' or '^' or '`') || BadEscape().IsMatch(target))
+                else if (target.Length == 0 || !Uri.TryCreate(target, UriKind.RelativeOrAbsolute, out _) || IsNoTarget(target, isLink: ((string)element.Attribute("Type")!).EndsWith("/hyperlink", StringComparison.Ordinal)))
                 {
                     faults.Add($"{source}: the target of {id} is no URI: {target}");
                 }
@@ -169,6 +169,13 @@ internal static partial class PackageIntegrity
         }
 
         faults.AddRange(parts.Keys.Where(name => !seen.Contains(name) && name != "/[Content_Types].xml" && !name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase)).Select(static name => "nothing leads to " + name));
+    }
+
+    // The target of a link is an IRI: PowerPoint 16.118.1 for macOS writes letters outside of ASCII, a bar and everything behind the first number sign as they were typed.
+    private static bool IsNoTarget(string target, bool isLink)
+    {
+        string address = isLink ? target.Split('#')[0] : target;
+        return address.Any(character => character is <= ' ' or '\u007F' or '<' or '>' or '"' or '{' or '}' or '\\' or '^' or '`' || (!isLink && character is (> '~' or '|'))) || BadEscape().IsMatch(address);
     }
 
     private static void References(string name, XElement root, Dictionary<string, Link>? links, List<string> faults)

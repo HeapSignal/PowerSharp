@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1187 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1189 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -147,6 +147,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS0909](../../reference/codes.md#ps0909) | warning | Coordinate outside its simple-type range clamped. | A coordinate, extent or position is outside the range of its simple type in ECMA-376, for example a negative `ST_PositiveCoordinate` or a value beyond the range of `ST_Coordinate`. The value is clamped to the nearest valid one, and PowerSharp never writes an out-of-range value. Correct the value in the source file. |
 | [PS0910](../../reference/codes.md#ps0910) | warning | Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}. | Evaluating a path of the geometry gave a coordinate that is not a finite number, for example because a guide overflowed or divided by zero. The path is dropped and the other paths of the shape are kept; the arguments give the number of dropped paths and the first one. Check the formulas that feed the path, and the shape size they are evaluated at. |
 | [PS0911](../../reference/codes.md#ps0911) | warning | Group nesting deeper than MaxGroupDepth. | Groups nest deeper than `MaxGroupDepth` (32 for untrusted files, 64 by default). The group that would be the first beyond the limit is not read: it stays in the file as it is, on the deepest group that was read, is written back unchanged and is not rendered. Reported once for each shape tree. Flatten the nesting in the source file, or raise `MaxGroupDepth` in `ResourceLimits` for trusted files. |
+| [PS0912](../../reference/codes.md#ps0912) | warning | The adjust value {name} was not written, because the preset {preset} does not define it. | The geometry was given an adjust value that its preset does not have. The value changes nothing, and PowerPoint repairs a file that has it, so it is left out. Use a name that the preset defines, or set the adjustments with setGeometry. A name that a loaded file has stays in the file. |
 | [PS1001](../../reference/codes.md#ps1001) | warning | Gradient with no stops; rendered as no fill. | Add at least one gradient stop to the fill, or replace the gradient with another fill. |
 | [PS1002](../../reference/codes.md#ps1002) | warning | Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used. | Save the file again in the application that made it, or set a preset token that the format defines. The declared token is kept. |
 | [PS1003](../../reference/codes.md#ps1003) | warning | Missing or broken image relationship in a blip. | Add the picture again, or repair the relationship of the blip in the source file. |
@@ -1002,6 +1003,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL0908](../../reference/codes.md#psl0908) | info | Upside-down text: text shape with flipV or rotation between 91° and 269° and horizontal text. | setFlip or setRotation |
 | [PSL0909](../../reference/codes.md#psl0909) | info | Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt. | distributeShapes |
 | [PSL0910](../../reference/codes.md#psl0910) | info | Groups nested deeper than 5 levels. | ungroup on inner levels |
+| [PSL0911](../../reference/codes.md#psl0911) | warning | Adjust value whose name the preset of the shape does not define. | The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first. |
 | [PSL1001](../../reference/codes.md#psl1001) | info | Gradient whose stops all resolve to the same color. | setFill solid with that color |
 | [PSL1002](../../reference/codes.md#psl1002) | warning | Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame). | deleteElement, or setLine |
 | [PSL1003](../../reference/codes.md#psl1003) | info | Fill alpha below 5% on a shape without line and text. | setFill "none" |

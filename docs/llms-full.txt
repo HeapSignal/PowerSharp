@@ -11677,6 +11677,8 @@ A lint finding carries the rule code, its severity, the ref, measured values and
   Remediation: distributeShapes
 - `PSL0910` GroupsNestedDeeperThan5Levels (info): Groups nested deeper than 5 levels.
   Remediation: ungroup on inner levels
+- `PSL0911` UnknownAdjustValue (warning): Adjust value whose name the preset of the shape does not define.
+  Remediation: The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.
 - `PSL1001` GradientWhoseStopsAllResolve (info): Gradient whose stops all resolve to the same color.
   Remediation: setFill solid with that color
 - `PSL1002` InvisibleShape (warning): Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame).

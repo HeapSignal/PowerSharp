@@ -454,7 +454,7 @@ public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 | FR-SHP-080 | The engine MUST implement all 187 presets of ECMA-376 `presetShapeDefinitions.xml` with their adjust defaults, guides, handles, connection sites, text rectangles and paths. | P0 | M1–M2 | U |
 | FR-SHP-081 | Preset definitions MUST be compiled at build time from the ECMA-376 attachment by a generator in `tools/` into compact tables, with no XML parsing at run time. | P0 | M1 | C |
 | FR-SHP-082 | The generator MUST fail the build when a definition references a guide that is neither defined earlier in the preset nor built in (section 6.6), or uses an unknown operator or path command. | P0 | M1 | C |
-| FR-SHP-083 | Declared adjust values MUST override preset defaults by name; names not defined by the preset MUST be preserved and ignored in evaluation. The writer MUST leave out a name that the preset does not define unless the shape was read with it, because PowerPoint repairs a file with such a name (measured in PowerPoint 16.118.1 for macOS). | P0 | M1 | R |
+| FR-SHP-083 | Declared adjust values MUST override preset defaults by name; names not defined by the preset MUST be preserved and ignored in evaluation. The list that the writer makes MUST be empty when no value is declared, and MUST otherwise hold every adjust value of the preset once and in the order of the preset, with the default for one that is not declared. A name that the preset does not define MUST be left out with `PS0912`. PowerPoint repairs a file whose list has an unknown name, lacks some of the names, or has them in another order (measured in PowerPoint 16.118.1 for macOS). A list that was read for the same preset and not changed MUST be written as it was; names of such a list that the preset does not define stay also after a change of another value. | P0 | M1 | R |
 | FR-SHP-084 | Adjust values outside the range a preset pins them to MUST be kept as declared and limited only by the preset's own `pin` guides during evaluation. | P0 | M1 | U |
 | FR-SHP-085 | `DescribeAdjustments` MUST return, for each adjust value, its default, current value, minimum and maximum from the bound handle, unit and semantic role. | P1 | M1 | U |
 | FR-SHP-087 | An unknown `prst` token MUST be preserved (`PresetShape.Unknown` with `RawToken`), reported `PS0906`, and evaluated as `rect`. | P0 | M1 | R |
@@ -513,7 +513,7 @@ public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 |---|---|---|---|---|
 | FR-SHP-150 | The engine MUST evaluate all 41 presets of ECMA-376 `presetTextWarpDefinitions.xml`, compiled by the generator of FR-SHP-081. | P0 | M2 | U |
 | FR-SHP-151 | `EvaluateWarp` MUST return the warp's envelope paths (upper and lower for two-path warps, a single path for one-path warps) in the text box's local space for the given adjust values. | P0 | M2 | U |
-| FR-SHP-152 | Text-warp adjust values MUST follow FR-SHP-083 and FR-SHP-084. | P0 | M2 | U |
+| FR-SHP-152 | Text-warp adjust values MUST follow FR-SHP-083 and FR-SHP-084, except that the writer keeps the list of a warp as it is: PowerPoint opens a warp with an unknown name or without one of the names, and saves the list unchanged (measured in PowerPoint 16.118.1 for macOS). | P0 | M2 | U |
 | FR-SHP-153 | `PresetTextWarp` MUST have one member per `ST_TextShapeType` token plus `Unknown`; unknown tokens MUST be preserved and treated as `textNoShape`. | P0 | M1 | R |
 | FR-SHP-154 | Attaching warps to text bodies (`a:bodyPr/a:prstTxWarp`) MUST use these types in the model of [11](11-text-model.md); mapping glyphs onto the envelope is specified by [24](24-scene-construction.md). | P0 | M2 | A |
 
@@ -675,7 +675,7 @@ All lock attributes are `xsd:boolean` with default false.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-SHP-050 | `a:prstGeom@prst` (required, `ST_ShapeType`) MUST map to `PresetGeometry.Preset` through the 187-entry token table, and its child `a:avLst/a:gd` (`name`, `fmla`) to `Adjustments` (declared values only). | P0 | M1 | R |
+| SR-SHP-050 | `a:prstGeom@prst` (required, `ST_ShapeType`) MUST map to `PresetGeometry.Preset` through the 187-entry token table, and its child `a:avLst/a:gd` (`name`, `fmla`) to `Adjustments` (declared values only; a file that PowerSharp made therefore reads back with all values of a preset declared as soon as one was). | P0 | M1 | R |
 | SR-SHP-051 | Adjust guides in `a:prstGeom` normally use `fmla="val N"`; other formulas MUST be evaluated with built-in guides only and preserved verbatim; the writer MUST write `val N` for values set through the API. | P0 | M1 | R |
 | SR-SHP-052 | `a:custGeom` MUST map children `a:avLst`, `a:gdLst`, `a:ahLst`, `a:cxnLst`, `a:rect` (all optional) and `a:pathLst` (required) in that order to `CustomGeometry`. | P0 | M1 | R |
 | SR-SHP-053 | `a:gd` MUST map `name` (`ST_GeomGuideName`) and `fmla` (`ST_GeomGuideFormula`) to `GeometryGuide`, keeping the original formula text for verbatim output (FR-SHP-122). | P0 | M1 | R |
@@ -929,6 +929,7 @@ Diagnostics:
 | PS0909 | Warning | Coordinate outside its simple-type range clamped |
 | PS0910 | Warning | Non-finite geometry result; path dropped |
 | PS0911 | Warning | Group nesting deeper than `MaxGroupDepth` |
+| PS0912 | Warning | An adjust value that the preset does not define was not written |
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -1065,6 +1066,7 @@ Length values in operation JSON are either a number (EMU) or a string with a uni
 | PSL0908 | info | core | Upside-down text: text shape with `flipV` or rotation between 91° and 269° and horizontal text | `setFlip` or `setRotation` |
 | PSL0909 | info | core | Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt | `distributeShapes` |
 | PSL0910 | info | core | Groups nested deeper than 5 levels | `ungroup` on inner levels |
+| PSL0911 | warning | core | Adjust value whose name the preset of the shape does not define; PowerPoint repairs a file that has it | `setGeometry` with `resetAdjustments` and the defined values; none for a locked shape |
 
 Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md) §7). Hidden-content findings belong to chapter 40.
 

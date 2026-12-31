@@ -111,6 +111,7 @@ internal sealed partial class PptxPresentationLoader
         _report = report;
         _content = source.Content;
         _content.Lazy = lazy;
+        _content.WideCoordinates.AttachTo(scope);
         _context = new PptxReadContext(scope, _workers > 0 ? new PptxNameTable(isConcurrent: true) : null, conformance: source.Package.Conformance)
         {
             UnlistedLinkKept = () => presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),

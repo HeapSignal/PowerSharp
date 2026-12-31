@@ -61,6 +61,8 @@ internal static class StressDecks
         ["names"] = OddNames,
         ["links-odd"] = OddLinks,
         ["shapes-odd"] = OddShapes,
+        ["guides-odd"] = OddGuides,
+        ["coordinates-odd"] = OddCoordinates,
         ["tables-odd"] = OddTables,
         ["text-odd"] = OddText,
         ["media-shared"] = SharedMedia,
@@ -437,6 +439,40 @@ internal static class StressDecks
         VectorShape deep = solids.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(3, 2, 3, 3), "Deep");
         deep.Format.Scene3D = new Scene3D(new Camera3D(PresetCamera.PerspectiveFront, Angle.FromDegrees(180), Ratio.FromPercent(1000), new Rotation3D(Angle.FromDegrees(359), Angle.FromDegrees(1), Angle.FromDegrees(300))), new LightRig3D(LightRigType.Flood, LightRigDirection.BottomRight, null), null);
         deep.Format.Shape3D = new Shape3D(Length.FromPoints(-100), Length.FromPoints(1584), Length.FromPoints(100), PresetMaterial.Metal, new Bevel3D(Length.FromPoints(500), default, BevelPreset.Divot), new Bevel3D(default, default, BevelPreset.Circle), ColorSpec.FromSrgb(0, 0, 1), ColorSpec.FromSrgb(0, 0, 0));
+    }
+
+    // Presets and text warps with some of their guides, in another order, and with a name that they do not have.
+    private static void OddGuides(Presentation deck)
+    {
+        Slide slide = Blank(deck);
+        GeometryGuide[][] lists = [[Guide("adj2", 20_000)], [Guide("adj2", 20_000), Guide("adj1", 10_000)], [Guide("adj1", 10_000)], [Guide("extra", 1)], [Guide("extra", 1), Guide("adj2", 20_000)], []];
+        for (int i = 0; i < lists.Length; i++)
+        {
+            slide.Shapes.Shapes.AddGeometry(PresetShape.Round2SameRectangle, Cell(i, 6, 3), "Shape").Geometry = new PresetGeometry(PresetShape.Round2SameRectangle, lists[i]);
+            TextBody body = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Cell(i + 6, 6, 3), "Warp").TextBody!;
+            body.Properties.Warp = new TextWarp(TextWarpPreset.DoubleWave1, [.. lists[i].Select(static guide => Guide(guide.Name, 5_000))]);
+        }
+
+        _ = slide.Shapes.Shapes.AddTextBox(Box(5, 6, 3, 0.5), "Middle");
+
+        static GeometryGuide Guide(string name, long value)
+        {
+            return new GeometryGuide(name, new GuideFormula(GuideOperator.Value, GeometryValue.Of(value)));
+        }
+    }
+
+    // Lengths beyond 32 bits, each on a slide behind the first.
+    private static void OddCoordinates(Presentation deck)
+    {
+        _ = Blank(deck).Shapes.Shapes.AddTextBox(Box(5, 3, 3, 1), "Middle");
+        var large = new Length(5_000_000_000);
+        VectorShape far = Blank(deck).Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(1, 1, 2, 1), "Far");
+        far.Transform = new DeclaredTransform(new Point2D(large, new Length(-5_000_000_000)), new Size2D(large, large), null, null, null);
+        VectorShape effects = Blank(deck).Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(1, 1, 2, 1), "Effects");
+        effects.Format.Shape3D = new Shape3D(large, default, default, PresetMaterial.Metal, null, null, null, null);
+        Table table = Blank(deck).Shapes.Shapes.AddTable(2, 2, Box(1, 1, 4, 1));
+        table.Columns[0].Width = large;
+        table.Rows[0].Height = large;
     }
 
     private static void OddTables(Presentation deck)

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/unknown-adjustments",
+  "goal": "Remove adjust values that the presets do not have.",
+  "start": { "deck": "unknown-adjustments" },
+  "steps": [ { "do": "fix", "rule": "PSL0911" } ]
+}

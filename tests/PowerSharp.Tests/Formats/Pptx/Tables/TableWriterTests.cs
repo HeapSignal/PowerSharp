@@ -263,7 +263,9 @@ public sealed class TableWriterTests
     {
         Table table = new([Length.MaxCoordinate, Length.MaxCoordinate], [new Length(1)]);
 
-        Assert.AreEqual("0 0 " + Length.MaxCoordinate.Emu.ToString(CultureInfo.InvariantCulture) + " 1", TransformOf(Write(Attach(table))));
+        // PowerPoint keeps the coordinates to 32 bits and repairs a file with a larger one.
+        Assert.AreEqual("0 0 2147483647 1", TransformOf(FrameOf(WritePart(Attach(table), out string[] codes))));
+        Assert.IsTrue(codes.Length > 0 && codes.All(static code => code == "PS0420"), string.Join(' ', codes));
     }
 
     // ---- edits of a table that was read ----

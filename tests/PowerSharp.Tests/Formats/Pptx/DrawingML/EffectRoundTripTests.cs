@@ -95,9 +95,11 @@ public sealed class EffectRoundTripTests
         EffectFixtureKind kind,
         string xml,
         RelationshipList relationships,
-        RecordingDiagnosticsSink sink)
+        RecordingDiagnosticsSink sink,
+        WideCoordinates coordinates)
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
+        coordinates.AttachTo(scope);
         var context = new PptxReadContext(scope);
         string document = "<p:root " + EffectFixtureCatalog.NamespaceDeclarations + ">" + xml + "</p:root>";
         using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(document)), SlidePart, ownsStream: true);
@@ -154,7 +156,10 @@ public sealed class EffectRoundTripTests
     {
         var problems = new List<string>();
         var readSink = new RecordingDiagnosticsSink();
-        (object model, _, Action<PptxXmlWriter, NamespaceOrder, RelationshipBlipWriteHost> write, Action<NamespaceOrder> register) = Read(kind, xml, readRelationships, readSink);
+
+        // The load and the save of a presentation share the coordinates that the file has beyond 32 bits.
+        var coordinates = new WideCoordinates();
+        (object model, _, Action<PptxXmlWriter, NamespaceOrder, RelationshipBlipWriteHost> write, Action<NamespaceOrder> register) = Read(kind, xml, readRelationships, readSink, coordinates);
         foreach (Diagnostic diagnostic in readSink.Diagnostics)
         {
             problems.Add("the read reported " + diagnostic.Code.Value);
@@ -166,6 +171,7 @@ public sealed class EffectRoundTripTests
         using (var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(writeSink)))
         using (var stream = new MemoryStream())
         {
+            coordinates.AttachTo(scope);
             using (var writer = new PptxXmlWriter(stream, scope, SlidePart))
             {
                 var namespaces = new NamespaceOrder("p", EffectFixtureCatalog.P);

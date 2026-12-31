@@ -31,7 +31,8 @@ public sealed class PptxXmlWriterTests
     private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n";
 
     // The largest ST_Coordinate, ECMA-376 Part 1 section 20.1.10.16.
-    private const long MaxCoordinateEmu = 27_273_042_316_900;
+    // PowerPoint keeps the coordinates to 32 bits and repairs a file with a larger one; the schema goes to 27,273,042,316,900.
+    private const long MaxCoordinateEmu = int.MaxValue;
 
     private static readonly string[] s_cultures = ["tr-TR", "ar-SA", "fa-IR", "de-DE", "hi-IN"];
 
@@ -528,7 +529,7 @@ public sealed class PptxXmlWriterTests
         });
 
         string xml = Encoding.UTF8.GetString(bytes);
-        Assert.IsTrue(xml.Contains("<a:off x=\"27273042316900\" y=\"27273042316900\" />", StringComparison.Ordinal), xml);
+        Assert.IsTrue(xml.Contains("<a:off x=\"2147483647\" y=\"2147483647\" />", StringComparison.Ordinal), xml);
         Assert.IsTrue(xml.Contains("<a:ext cx=\"0\" rot=\"0\" val=\"100000\" />", StringComparison.Ordinal), xml);
 
         // Two elements, one diagnostic each: the first attribute that was clamped names the location.

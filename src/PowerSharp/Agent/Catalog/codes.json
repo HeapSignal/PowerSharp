@@ -1647,6 +1647,18 @@
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0911"
     },
     {
+      "code": "PS0912",
+      "name": "UnknownGuideLeftOut",
+      "kind": "diagnostic",
+      "chapter": 9,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "The adjust value {name} was not written, because the preset {preset} does not define it.",
+      "remediation": "The geometry was given an adjust value that its preset does not have. The value changes nothing, and PowerPoint repairs a file that has it, so it is left out. Use a name that the preset defines, or set the adjustments with setGeometry. A name that a loaded file has stays in the file.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0912"
+    },
+    {
       "code": "PS1001",
       "name": "GradientWithNoStops",
       "kind": "diagnostic",
@@ -11785,6 +11797,18 @@
       "remediation": "ungroup on inner levels",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl0910"
+    },
+    {
+      "code": "PSL0911",
+      "name": "UnknownAdjustValue",
+      "kind": "lintRule",
+      "chapter": 9,
+      "severity": "warning",
+      "category": null,
+      "message": "Adjust value whose name the preset of the shape does not define.",
+      "remediation": "The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl0911"
     },
     {
       "code": "PSL1001",

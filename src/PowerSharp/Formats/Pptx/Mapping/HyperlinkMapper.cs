@@ -46,8 +46,8 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <para>
 /// <b>Writing.</b> <see cref="Write"/> writes the element with the attributes in schema order and <c>r:id</c> always present, the way PowerPoint writes it. A URL
 /// and a file, presentation or program path go through an external relationship, a slide through an internal one, a sound through an audio relationship;
-/// <see cref="IHyperlinkWriteHost"/> adds them. A URL that is not a valid URI reference has no relationship: it is written as <c>invalidUrl</c> with an empty
-/// <c>r:id</c> (FR-DOM-223). A <c>noaction</c> link that was read is written back as it was. <see cref="Hyperlink.None"/> is written as <c>r:id=""</c> and <c>action="ppaction://noaction"</c> only when it has attributes, a sound or
+/// <see cref="IHyperlinkWriteHost"/> adds them. A URL that is not a valid URI reference is written as <c>invalidUrl</c>, and the relationship has the target that
+/// <see cref="HyperlinkUrl.ToTarget"/> makes from it, as PowerPoint writes it; without one <c>r:id</c> is empty, and a link that a file has without one stays so (FR-DOM-223). A <c>noaction</c> link that was read is written back as it was. <see cref="Hyperlink.None"/> is written as <c>r:id=""</c> and <c>action="ppaction://noaction"</c> only when it has attributes, a sound or
 /// extensions that must be kept, and is otherwise left out (SR-DOM-084). A slide or custom show that the save does not write makes the link no action
 /// (FR-PPTX-009). A character that XML 1.0 forbids in a string is written as U+FFFD, since <c>xsd:string</c> has no escape for it.
 /// </para>
@@ -281,7 +281,9 @@ internal static class HyperlinkMapper
             {
                 if (relationship.Target.Length > 0)
                 {
-                    return Hyperlink.ToUrl(relationship.Target, allowUnsafeScheme: true);
+                    // PowerPoint keeps the address as it was typed next to the target that it made from it.
+                    bool isTyped = !string.IsNullOrEmpty(invalidUrl) && string.Equals(HyperlinkUrl.ToTarget(invalidUrl), relationship.Target, StringComparison.Ordinal);
+                    return Hyperlink.ToUrl(isTyped ? invalidUrl! : relationship.Target, allowUnsafeScheme: true);
                 }
             }
             else if (relationship.ResolvedTarget is { } part && host.FindSlide(part) is { } slide)
@@ -294,7 +296,7 @@ internal static class HyperlinkMapper
             }
         }
 
-        return string.IsNullOrEmpty(invalidUrl) ? Hyperlink.None : Hyperlink.ToUrl(invalidUrl, allowUnsafeScheme: true);
+        return string.IsNullOrEmpty(invalidUrl) ? Hyperlink.None : Hyperlink.ToUrl(invalidUrl, allowUnsafeScheme: true) with { ReadInvalidUrl = new Hyperlink.SourceText(invalidUrl) };
     }
 
     private static void ReportTargetRemoved(PptxPartReader reader, string key)
@@ -518,7 +520,12 @@ internal static class HyperlinkMapper
                 }
                 else
                 {
+                    // What a file has without a relationship stays so.
                     invalidUrl = link.Url;
+                    if (link.ReadInvalidUrl.Value is null && HyperlinkUrl.ToTarget(XmlSafe(link.Url!)) is { Length: > 0 } target)
+                    {
+                        relationshipId = host.AddExternalRelationship(target);
+                    }
                 }
 
                 break;

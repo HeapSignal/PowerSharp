@@ -117,6 +117,11 @@ public sealed record Hyperlink
     /// <summary>Gets the <c>action</c> attribute that the link was read from. It takes no part in equality, and is written only while it still says what the link says.</summary>
     internal SourceText ReadAction { get; init; }
 
+    /// <summary>
+    /// Gets the <c>invalidUrl</c> attribute of a link that was read without a relationship. It takes no part in equality. Such a link is written without a relationship again.
+    /// </summary>
+    internal SourceText ReadInvalidUrl { get; init; }
+
     /// <summary>Gets the name of the macro of a <see cref="LinkAction.Macro"/> link, or <see langword="null"/> for other actions. It is data; nothing runs it.</summary>
     public string? MacroName { get; private init; }
 

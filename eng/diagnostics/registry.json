@@ -2550,6 +2550,21 @@
       ]
     },
     {
+      "code": "PS0912",
+      "name": "UnknownGuideLeftOut",
+      "kind": "diagnostic",
+      "chapter": 9,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "The adjust value {name} was not written, because the preset {preset} does not define it.",
+      "remediation": "The geometry was given an adjust value that its preset does not have. The value changes nothing, and PowerPoint repairs a file that has it, so it is left out. Use a name that the preset defines, or set the adjustments with setGeometry. A name that a loaded file has stays in the file.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-SHP-083"
+      ]
+    },
+    {
       "code": "PS1001",
       "name": "GradientWithNoStops",
       "kind": "diagnostic",
@@ -14144,6 +14159,20 @@
       "status": "active",
       "since": "1.0.0",
       "requirements": []
+    },
+    {
+      "code": "PSL0911",
+      "name": "UnknownAdjustValue",
+      "kind": "lintRule",
+      "chapter": 9,
+      "severity": "warning",
+      "message": "Adjust value whose name the preset of the shape does not define.",
+      "remediation": "The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-SHP-083"
+      ]
     },
     {
       "code": "PSL1001",

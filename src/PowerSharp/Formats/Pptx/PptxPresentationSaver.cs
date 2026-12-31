@@ -150,6 +150,7 @@ internal sealed class PptxPresentationSaver
         _options = options;
         _scope = scope;
         _loaded = presentation.SourcePackage is { Content.Tracker: not null } source ? new LoadedParts(source) : s_nothing;
+        _loaded.Content?.WideCoordinates.AttachTo(scope);
         _xml = new PptxReadContext(scope);
         _blobs = scope.Register(new BlobStore(presentation.Blobs.Options, scope.Diagnostics));
         _variant = PptxWriter.ResolveVariant(format, presentation.SourceFormat ?? DocumentFormat.Unknown);

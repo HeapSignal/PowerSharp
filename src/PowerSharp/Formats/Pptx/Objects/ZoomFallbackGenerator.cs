@@ -210,16 +210,16 @@ internal sealed class ZoomFallbackGenerator : IFallbackGenerator
     private static void WritePoint(PptxXmlWriter writer, string name, Point2D point)
     {
         writer.StartElement("a", name);
-        writer.WriteInt64("x", point.X.Emu);
-        writer.WriteInt64("y", point.Y.Emu);
+        writer.WriteCoordinate("x", point.X, CoordinateType.Coordinate);
+        writer.WriteCoordinate("y", point.Y, CoordinateType.Coordinate);
         writer.EndElement();
     }
 
     private static void WriteSize(PptxXmlWriter writer, string name, Size2D size)
     {
         writer.StartElement("a", name);
-        writer.WriteInt64("cx", size.Width.Emu);
-        writer.WriteInt64("cy", size.Height.Emu);
+        writer.WriteCoordinate("cx", size.Width, CoordinateType.PositiveCoordinate);
+        writer.WriteCoordinate("cy", size.Height, CoordinateType.PositiveCoordinate);
         writer.EndElement();
     }
 

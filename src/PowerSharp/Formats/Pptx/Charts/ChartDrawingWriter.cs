@@ -297,9 +297,10 @@ internal static class ChartDrawingWriter
         }
     }
 
+    // The place is a part of the frame of the chart, whose writer reports a size beyond the limit.
     private static XAttribute Emu(string name, long value)
     {
-        return new XAttribute(name, value.ToString(CultureInfo.InvariantCulture));
+        return new XAttribute(name, Math.Clamp(value, WideCoordinates.Minimum, WideCoordinates.Maximum).ToString(CultureInfo.InvariantCulture));
     }
 
     // A shape of cdr: has no nvPr, no extension list and no slide background.

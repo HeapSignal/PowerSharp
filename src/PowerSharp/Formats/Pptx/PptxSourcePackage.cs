@@ -271,6 +271,9 @@ internal sealed class PackageContent
     /// <summary>Gets or sets the tracker that tells which source parts a change of the model concerns.</summary>
     public SourcePartTracker? Tracker { get; set; }
 
+    /// <summary>Gets the coordinates of the file that are beyond the limit of PowerPoint.</summary>
+    public WideCoordinates WideCoordinates { get; } = new();
+
     /// <summary>Gets or sets the main part as a node of the part graph.</summary>
     public PartGraphNode? Main { get; set; }
 

@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1187 codes in 39 chapters.
+1189 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -15,7 +15,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 06](#chapter-06) | 54 | [spec 06](../spec/06-packaging.md) |
 | [Chapter 07](#chapter-07) | 61 | [spec 07](../spec/07-document-model.md) |
 | [Chapter 08](#chapter-08) | 26 | [spec 08](../spec/08-themes-styles.md) |
-| [Chapter 09](#chapter-09) | 39 | [spec 09](../spec/09-shapes-geometry.md) |
+| [Chapter 09](#chapter-09) | 41 | [spec 09](../spec/09-shapes-geometry.md) |
 | [Chapter 10](#chapter-10) | 36 | [spec 10](../spec/10-fill-line-effects-3d.md) |
 | [Chapter 11](#chapter-11) | 34 | [spec 11](../spec/11-text-model.md) |
 | [Chapter 12](#chapter-12) | 36 | [spec 12](../spec/12-fonts-text-layout.md) |
@@ -2614,6 +2614,20 @@ Remediation: Groups nest deeper than `MaxGroupDepth` (32 for untrusted files, 64
 
 Requirements: FR-SHP-302, RR-SHP-016
 
+<a id="ps0912"></a>
+
+### PS0912 UnknownGuideLeftOut
+
+Diagnostic, severity warning, category Compatibility, since 1.0.0
+
+Message: `The adjust value {name} was not written, because the preset {preset} does not define it.`
+
+Arguments: `name`, `preset`
+
+Remediation: The geometry was given an adjust value that its preset does not have. The value changes nothing, and PowerPoint repairs a file that has it, so it is left out. Use a name that the preset defines, or set the adjustments with setGeometry. A name that a loaded file has stays in the file.
+
+Requirements: FR-SHP-083
+
 <a id="psa0901"></a>
 
 ### PSA0901 UnknownPresetGeometryName
@@ -2929,6 +2943,18 @@ Lint rule, severity info, since 1.0.0
 Message: `Groups nested deeper than 5 levels.`
 
 Remediation: ungroup on inner levels
+
+<a id="psl0911"></a>
+
+### PSL0911 UnknownAdjustValue
+
+Lint rule, severity warning, since 1.0.0
+
+Message: `Adjust value whose name the preset of the shape does not define.`
+
+Remediation: The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.
+
+Requirements: FR-SHP-083
 
 <a id="chapter-10"></a>
 

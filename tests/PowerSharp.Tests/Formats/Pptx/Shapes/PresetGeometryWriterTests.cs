@@ -238,12 +238,12 @@ public sealed class PresetGeometryWriterTests
         return (GeometryTreeHarness.ShapeProperties(written).Single(), codes);
     }
 
-    private static void AssertGeometry(string expected, ShapeGeometry? geometry)
+    private static void AssertGeometry(string expected, ShapeGeometry? geometry, string reported = "")
     {
         (XElement spPr, string[] codes) = WriteGeometry(geometry);
 
         GeometryTreeHarness.AssertSameXml(GeometryTreeHarness.Parse(expected.Length == 0 ? "<p:spPr/>" : "<p:spPr>" + expected + "</p:spPr>").Elements().Single(), spPr, "p:spPr");
-        Assert.AreEqual(string.Empty, string.Join(", ", codes), "Nothing is reported on a write.");
+        Assert.AreEqual(reported, string.Join(", ", codes));
     }
 
     // ---- default, adjusted ----
@@ -281,16 +281,16 @@ public sealed class PresetGeometryWriterTests
     }
 
     [TestMethod]
-    public void Write_SeveralAdjustValues_KeepTheirDeclarationOrder()
+    public void Write_SeveralAdjustValues_AreInTheOrderOfThePreset()
     {
-        // WithAdjustment replaces the first declaration in place and adds a new name at the end.
+        // WithAdjustment adds a new name at the end. PowerPoint 16.118.1 for macOS repairs a file whose guides are in another order than those of the preset.
         PresetGeometry geometry = PresetGeometry.Create(PresetShape.LeftRightArrow)
             .WithAdjustment("adj2", 40_000)
             .WithAdjustment("adj1", 60_000)
             .WithAdjustment("adj2", 45_000);
 
         AssertGeometry(
-            "<a:prstGeom prst=\"leftRightArrow\"><a:avLst><a:gd name=\"adj2\" fmla=\"val 45000\"/><a:gd name=\"adj1\" fmla=\"val 60000\"/></a:avLst></a:prstGeom>",
+            "<a:prstGeom prst=\"leftRightArrow\"><a:avLst><a:gd name=\"adj1\" fmla=\"val 60000\"/><a:gd name=\"adj2\" fmla=\"val 45000\"/></a:avLst></a:prstGeom>",
             geometry);
     }
 
@@ -300,7 +300,7 @@ public sealed class PresetGeometryWriterTests
         // PowerPoint 16.118.1 for macOS repairs a file with such a name. A name that a file had stays (PowerPointRepairTests).
         var geometry = new PresetGeometry(PresetShape.RoundRectangle, [Gd("extra", "val 3"), Gd("adj", "val 5"), Gd("extra", "val 4")]);
 
-        AssertGeometry("<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 5\"/></a:avLst></a:prstGeom>", geometry);
+        AssertGeometry("<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 5\"/></a:avLst></a:prstGeom>", geometry, "PS0912");
     }
 
     [TestMethod]

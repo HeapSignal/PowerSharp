@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Lint.Shapes.ShapeLintDeck;
 
@@ -24,6 +25,7 @@ public sealed class ShapeLintFixVerificationTests
     [DataRow("PSL0908")]
     [DataRow("PSL0909")]
     [DataRow("PSL0910")]
+    [DataRow("PSL0911")]
     public void TheSuggestionClearsTheFinding(string rule)
     {
         using var deck = new ShapeLintDeck();
@@ -72,6 +74,9 @@ public sealed class ShapeLintFixVerificationTests
                 break;
             case "PSL0910":
                 DeepNestingRuleTests.Nest(deck, 6);
+                break;
+            case "PSL0911":
+                deck.Rectangle(100, 100).Geometry = new PresetGeometry(PresetShape.Rectangle, [new GeometryGuide("adj", new GuideFormula(GuideOperator.Value, GeometryValue.Of(1)))]);
                 break;
             default:
                 throw new ArgumentException("No fixture for " + rule + ".", nameof(rule));

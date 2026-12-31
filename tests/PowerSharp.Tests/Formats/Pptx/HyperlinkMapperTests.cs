@@ -680,11 +680,63 @@ public sealed class HyperlinkMapperTests
     }
 
     [TestMethod]
-    public void Write_UrlThatIsNotAValidUri_UsesInvalidUrlAndNoRelationship()
+    public void Write_UrlThatIsNotAValidUri_UsesInvalidUrlAndTheEscapedTarget()
     {
         WriteResult result = WriteOne(Hyperlink.ToUrl("htp:/bad url"));
 
-        Assert.AreEqual("<a:hlinkClick r:id=\"\" invalidUrl=\"htp:/bad url\" />", result.Inner);
+        Assert.AreEqual("<a:hlinkClick r:id=\"rId1\" invalidUrl=\"htp:/bad url\" />", result.Inner);
+        Assert.AreEqual("htp:/bad%20url", result.Relationships.Single().Target);
+        Assert.AreEqual(TargetMode.External, result.Relationships.Single().TargetMode);
+    }
+
+    // What PowerPoint 16.118.1 for macOS writes when it saves a file that has the address only as invalidUrl.
+    [TestMethod]
+    [Requirement("FR-DOM-223")]
+    [DataRow("https://example.org/ä ö/漢字?q=a b&c=\"d\"", "https://example.org/ä%20ö/漢字?q=a%20b&c=%22d%22")]
+    [DataRow("https://example.org/100%", "https://example.org/100%25")]
+    [DataRow("https://example.org/a%20b c", "https://example.org/a%20b%20c")]
+    [DataRow("https://example.org/a#b#c", "https://example.org/a#b#c")]
+    [DataRow("https://example.org/a b?c=100%&d=\"e\"#f%g", "https://example.org/a%20b?c=100%25&d=%22e%22#f%g")]
+    [DataRow("https://example.org/{id}|^`<x>", "https://example.org/%7bid%7d|%5e%60%3cx%3e")]
+    [DataRow("https://example.org/a[1] b", "https://example.org/a%5b1%5d%20b")]
+    [DataRow("http://example.org/a\\b c", "http://example.org/a/b%20c")]
+    [DataRow("https://user name:pw@example.org/a", "https://user%20name:pw@example.org/a")]
+    [DataRow("http://bücher.example/", "http://bücher.example/")]
+    [DataRow("mailto:a@example.org?subject=Grüße & more", "mailto:a@example.org?subject=Grüße%20&%20more")]
+    [DataRow("tel:+49 30 123", "tel:+49%2030%20123")]
+    [DataRow("file:///C:/My Files/a b.docx", "file:///C:/My%20Files/a%20b.docx")]
+    [DataRow("file://C:\\a b.docx", "file:///C:/a%20b.docx")]
+    [DataRow("C:\\My Files\\a b.docx", "file:///C:/My%20Files/a%20b.docx")]
+    [DataRow("C:\\a#b c%20d.docx", "file:///C:/a%23b%20c%2520d.docx")]
+    [DataRow("\\\\server\\share\\a b.docx", "file://server/share/a%20b.docx")]
+    [DataRow("..\\other deck.pptx", "../other%20deck.pptx")]
+    [DataRow("other.docx#Bookmark 1", "other.docx#Bookmark 1")]
+    [DataRow("not a url", "not%20a%20url")]
+    [DataRow("http://exa mple.org/", null)]
+    public void Write_UrlThatIsNotAValidUri_HasTheTargetOfPowerPoint_AndIsReadAsItWas(string url, string? target)
+    {
+        WriteResult result = WriteOne(Hyperlink.ToUrl(url));
+
+        Assert.AreEqual(target, result.Relationships.SingleOrDefault()?.Target);
+        StringAssert.Contains(result.Inner, "invalidUrl=");
+        Assert.AreEqual(url, Link(result.Inner, relationships =>
+        {
+            if (target is not null)
+            {
+                AddExternal(relationships, "rId1", target);
+            }
+        }).Url);
+    }
+
+    [TestMethod]
+    [Requirement("FR-DOM-223")]
+    public void Write_InvalidUrlThatWasReadWithoutARelationship_StaysWithoutOne()
+    {
+        const string Read = "<a:hlinkClick r:id=\"\" invalidUrl=\"htp:/bad url\" />";
+
+        WriteResult result = WriteOne(Link(Read) with { Tooltip = "New" });
+
+        Assert.AreEqual("<a:hlinkClick r:id=\"\" invalidUrl=\"htp:/bad url\" tooltip=\"New\" />", result.Inner);
         Assert.AreEqual(0, result.Relationships.Count);
     }
 

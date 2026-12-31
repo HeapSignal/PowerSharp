@@ -85,6 +85,14 @@ internal sealed class PptxXmlWriter : IDisposable
     // The longest text of a simple type is a braced GUID (38 characters).
     private const int ValueBufferLength = 64;
 
+    private static readonly DiagnosticDescriptor s_guideLeftOut = new(
+        DiagnosticCode.Parse("PS0912", CultureInfo.InvariantCulture),
+        "UnknownGuideLeftOut",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The adjust value {name} was not written, because the preset {preset} does not define it."),
+        "ps0912");
+
     private static readonly DiagnosticDescriptor s_valueClamped = new(
         DiagnosticCode.Parse("PS0420", CultureInfo.InvariantCulture),
         "ValueClampedOnWrite",
@@ -141,6 +149,9 @@ internal sealed class PptxXmlWriter : IDisposable
     /// <see cref="BranchTrackingXmlWriter"/> over the framework writer, so that an <c>mc:AlternateContent</c> block and the content read from it are written once.
     /// </summary>
     public XmlWriter Writer => _writer;
+
+    /// <summary>Gets a value indicating whether coordinates beyond 32 bits are written: for a comparison of content, which no file gets.</summary>
+    public bool KeepsWideCoordinates { get; init; }
 
     /// <summary>Gets the number of elements that are open.</summary>
     public int Depth => _path.Count;
@@ -347,7 +358,10 @@ internal sealed class PptxXmlWriter : IDisposable
         _writer.WriteEndAttribute();
     }
 
-    /// <summary>Writes a coordinate attribute (<c>ST_Coordinate</c> and its relatives) as an integer count of EMU, clamped to the type (FR-CORE-252, FR-CORE-254).</summary>
+    /// <summary>
+    /// Writes a coordinate attribute (<c>ST_Coordinate</c> and its relatives) as an integer count of EMU, clamped to the type (FR-CORE-252, FR-CORE-254) and to the 32 bits of PowerPoint
+    /// (<see cref="WideCoordinates"/>).
+    /// </summary>
     /// <param name="name">The attribute name.</param>
     /// <param name="value">The value.</param>
     /// <param name="type">The simple type whose range is enforced.</param>
@@ -361,10 +375,11 @@ internal sealed class PptxXmlWriter : IDisposable
         }
 
         Start(name);
-        _ = OoxmlValues.TryFormatCoordinate(value, type, _buffer, out int written, out bool clamped);
+        Length limited = KeepsWideCoordinates ? value : WideCoordinates.Limit(_scope, value, type);
+        _ = OoxmlValues.TryFormatCoordinate(limited, type, _buffer, out int written, out bool clamped);
         _writer.WriteChars(_buffer, 0, written);
         _writer.WriteEndAttribute();
-        if (clamped)
+        if (clamped || limited != value)
         {
             ReportClamped(name);
         }
@@ -513,6 +528,17 @@ internal sealed class PptxXmlWriter : IDisposable
     }
 
     // One PS0420 for each part and element (FR-DIA-042): the key is the element, whatever the attribute.
+    /// <summary>Reports the guides of the open element that are not written, because the preset does not define them.</summary>
+    /// <param name="names">The names of the guides.</param>
+    /// <param name="preset">The token of the preset.</param>
+    public void ReportLeftOutGuides(IReadOnlyList<string> names, string preset)
+    {
+        foreach (string name in names)
+        {
+            _scope.Diagnostics.Report(s_guideLeftOut, new DiagnosticLocation(PartName: _partName, XmlPath: string.Join('/', _path)), default, name, preset);
+        }
+    }
+
     private void ReportClamped(string attribute)
     {
         string element = _path[^1];

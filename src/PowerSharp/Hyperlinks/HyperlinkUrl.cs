@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
+using System.Text;
 
 namespace PowerSharp;
 
@@ -204,6 +206,94 @@ internal static class HyperlinkUrl
         }
 
         return IsPath(rest);
+    }
+
+    /// <summary>
+    /// Makes the target of a relationship from an address that is no valid URI reference, as PowerPoint does when it saves such a link (measured in PowerPoint 16.118.1 for macOS): blanks and the characters that
+    /// a URI forbids become percent escapes, a drive or a UNC path becomes a <c>file</c> URI, a backslash becomes a slash. Letters outside of ASCII and everything behind the first <c>#</c> stay as they are.
+    /// </summary>
+    /// <param name="url">The address.</param>
+    /// <returns>The target, or <see langword="null"/> when the address has a host that no escape can make valid; PowerPoint then writes no relationship either.</returns>
+    internal static string? ToTarget(string url)
+    {
+        url = url.Trim();
+        var target = new StringBuilder(url.Length + 16);
+        if (url.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            AppendEscaped(target.Append("file:"), url, isPath: true);
+            return target.ToString();
+        }
+
+        if (IsDrivePath(url))
+        {
+            AppendEscaped(target.Append("file:///"), url, isPath: true);
+            return target.ToString();
+        }
+
+        int hash = url.IndexOf('#', StringComparison.Ordinal);
+        ReadOnlySpan<char> rest = hash < 0 ? url : url.AsSpan(0, hash);
+        int colon = rest.IndexOf(':');
+        if (colon > 0 && IsScheme(rest[..colon]))
+        {
+            _ = target.Append(rest[..(colon + 1)]);
+            bool isFile = rest[..colon].Equals("file", StringComparison.OrdinalIgnoreCase);
+            rest = rest[(colon + 1)..];
+            if (isFile && rest.StartsWith("//", StringComparison.Ordinal) && IsDrivePath(rest[2..]))
+            {
+                _ = target.Append("///");
+                rest = rest[2..];
+            }
+        }
+
+        if (rest.StartsWith("//", StringComparison.Ordinal))
+        {
+            int length = rest[2..].IndexOfAny('/', '\\', '?');
+            ReadOnlySpan<char> authority = length < 0 ? rest[2..] : rest.Slice(2, length);
+            int at = authority.LastIndexOf('@');
+            ReadOnlySpan<char> host = authority[(at + 1)..];
+            foreach (char c in host)
+            {
+                if (c is <= ' ' or '\u007F' or '"' or '<' or '>' or '^' or '`' or '{' or '}' or '|' or '%')
+                {
+                    return null;
+                }
+            }
+
+            _ = target.Append("//");
+            AppendEscaped(target, authority[..(at + 1)], isPath: false);
+            _ = target.Append(host);
+            rest = rest[(2 + authority.Length)..];
+        }
+
+        AppendEscaped(target, rest, isPath: false);
+        return hash < 0 ? target.ToString() : target.Append(url, hash, url.Length - hash).ToString();
+    }
+
+    private static bool IsDrivePath(ReadOnlySpan<char> text)
+    {
+        return text.Length > 2 && char.IsAsciiLetter(text[0]) && text[1] == ':' && (text[2] is '\\' or '/');
+    }
+
+    // In the path of a file, a percent sign, a number sign and a question mark are characters like others. In a URI a percent sign that already starts an escape stays.
+    private static void AppendEscaped(StringBuilder target, ReadOnlySpan<char> text, bool isPath)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            bool isEscape = c == '%' && !isPath && i + 2 < text.Length && char.IsAsciiHexDigit(text[i + 1]) && char.IsAsciiHexDigit(text[i + 2]);
+            if (c == '\\')
+            {
+                _ = target.Append('/');
+            }
+            else if ((c == '%' && !isEscape) || c is <= ' ' or '\u007F' or '"' or '<' or '>' or '^' or '`' or '{' or '}' or '[' or ']' || (isPath && (c is '#' or '?')))
+            {
+                _ = target.Append(CultureInfo.InvariantCulture, $"%{(int)c:x2}");
+            }
+            else
+            {
+                _ = target.Append(c);
+            }
+        }
     }
 
     // scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )

@@ -253,6 +253,7 @@ internal sealed class PptxValueReader
     {
         ValueParseResult<Length> result = OoxmlValues.ParseCoordinate(text, type, ParseStrictness.Lenient);
         value = result.Value;
+        WideCoordinates.Note(_context.Scope, value.Emu);
         return Complete(result.Status, result.DiagnosticCode, text, name, isAttribute ? name : null, CoordinateTypeName(type), required, result.Value.Emu, null);
     }
 

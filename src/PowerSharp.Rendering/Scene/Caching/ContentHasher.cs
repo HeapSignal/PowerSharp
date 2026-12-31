@@ -182,7 +182,7 @@ internal static class ContentHasher
     private static void AddXml(XxHash128 hash, OperationScope scope, Action<PptxXmlWriter, PreservedXmlEmitter> write)
     {
         using var output = new MemoryStream();
-        using (var writer = new PptxXmlWriter(output, scope, PartName))
+        using (var writer = new PptxXmlWriter(output, scope, PartName) { KeepsWideCoordinates = true })
         {
             write(writer, new PreservedXmlEmitter(scope, readContext: null, PartName));
             writer.Writer.Flush();

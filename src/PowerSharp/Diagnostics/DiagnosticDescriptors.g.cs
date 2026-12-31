@@ -427,6 +427,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Group nesting deeper than MaxGroupDepth."),
         "ps0911"));
 
+    /// <summary>PS0912 warning: The adjust value {name} was not written, because the preset {preset} does not define it.</summary>
+    public static DiagnosticDescriptor UnknownGuideLeftOut => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS0912"),
+        "UnknownGuideLeftOut",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The adjust value {name} was not written, because the preset {preset} does not define it."),
+        "ps0912"));
+
     /// <summary>PS1001 warning: Gradient with no stops; rendered as no fill.</summary>
     public static DiagnosticDescriptor GradientWithNoStops => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1001"),

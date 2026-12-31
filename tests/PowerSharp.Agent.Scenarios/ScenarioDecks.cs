@@ -38,6 +38,12 @@ internal static class ScenarioDecks
             ("ppt/slides/slide1.xml", static part => Replace(part, "spid=\"5\"", "spid=\"99\"")),
         ],
 
+        // An adjust value that the preset of a shape does not have, which no operation accepts.
+        ["unknown-adjustments"] =
+        [
+            ("ppt/slides/slide1.xml", static part => Replace(part, "name=\"adj\" fmla=\"val 20000\" />", "name=\"adj\" fmla=\"val 20000\" /><a:gd name=\"extra\" fmla=\"val 1\" />")),
+        ],
+
         // The embedding permission of the header of an embedded font: 2 is restricted.
         ["restricted-font"] = [("ppt/fonts/font1.fntdata", static part => [.. part[..32], 2, 0, .. part[34..]])],
     };
@@ -58,6 +64,14 @@ internal static class ScenarioDecks
                 """;
             Apply(deck, Ops);
         },
+
+        ["unknown-adjustments"] = static deck => Apply(deck, """
+            { "ops": [
+              { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Plan" } },
+              { "op": "addShape", "parent": "slide:256", "kind": "vectorShape", "preset": "roundRect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Step", "as": "box" },
+              { "op": "setGeometry", "target": "$box", "adjustments": { "adj": 20000 } }
+            ] }
+            """),
 
         // An attached file without a picture, which addOleObject always makes.
         ["ole-without-preview"] = static deck =>

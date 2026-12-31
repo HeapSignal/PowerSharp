@@ -145,7 +145,7 @@ internal sealed class ContentHasher
         }
 
         using var output = new MemoryStream();
-        using (var writer = new PptxXmlWriter(output, scope, PartName))
+        using (var writer = new PptxXmlWriter(output, scope, PartName) { KeepsWideCoordinates = true })
         {
             write(writer, new PreservedXmlEmitter(scope), id => targets.GetValueOrDefault(id));
         }

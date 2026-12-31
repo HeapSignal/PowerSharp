@@ -17,6 +17,7 @@ internal static class ShapeRules
     [
         new ShapeNameRule(), new SingleChildGroupRule(), new NearMissConnectorRule(), new BrokenConnectorRule(), new NearRightAngleRule(),
         new UpsideDownTextRule(), new DegenerateShapeRule(), new DuplicateShapeRule(), new UnevenSpacingRule(), new DeepNestingRule(),
+        new UnknownAdjustmentRule(),
     ]);
 
     /// <summary>Every shape of the slide, groups before their shapes, in paint order.</summary>

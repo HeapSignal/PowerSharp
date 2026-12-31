@@ -40,6 +40,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL0908` UpsideDownText (info): setFlip or setRotation
 - `PSL0909` UnevenSpacing (info): distributeShapes
 - `PSL0910` GroupsNestedDeeperThan5Levels (info): ungroup on inner levels
+- `PSL0911` UnknownAdjustValue (warning): The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.
 - `PSL1001` GradientWhoseStopsAllResolve (info): setFill solid with that color
 - `PSL1002` InvisibleShape (warning): deleteElement, or setLine
 - `PSL1003` FillAlphaBelow5OnShape (info): setFill "none"

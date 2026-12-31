@@ -804,4 +804,4 @@ ContactSheet, ContactSheetCell, ContactSheetOptions, MarkMap, MarkMapEntry, Mark
 
 ## Optional
 
-- [llms-full.txt](llms-full.txt): the schema documents, every member of the public API listed above, and the 564 operation errors and lint rules with their messages and remediation text.
+- [llms-full.txt](llms-full.txt): the schema documents, every member of the public API listed above, and the 565 operation errors and lint rules with their messages and remediation text.
