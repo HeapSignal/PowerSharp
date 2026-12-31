@@ -5,6 +5,7 @@ using System.Linq;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Animation;
 using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Tests.Agent.Views;
 
 namespace PowerSharp.Tests.Agent.Lint.Animations;
@@ -48,5 +49,27 @@ public sealed class AnimationStructureRuleTests
         _ = main.AddEffect(deck.Button, AnimationViewDeck.Named("appear"), EffectTrigger.OnClick);
 
         Assert.HasCount(2, AnimationLints.Run(deck.Presentation, "PSL2008"));
+    }
+
+    [TestMethod]
+    public void AShapeInAHiddenGroup_IsHidden()
+    {
+        using var deck = new AnimationViewDeck();
+        ShapeGroup group = deck.Slide.Shapes.Group([deck.Second, deck.Button]);
+        group.IsHidden = true;
+        _ = deck.Slide.GetOrCreateTiming().MainSequence.AddEffect(deck.Second, AnimationViewDeck.Named("fade"), EffectTrigger.OnClick);
+        _ = deck.Slide.Timing!.AddInteractiveSequence(deck.Button).AddEffect(deck.First, AnimationViewDeck.Named("fade", EffectClass.Exit), EffectTrigger.OnClick);
+
+        Assert.HasCount(1, AnimationLints.Run(deck.Presentation, "PSL2009"));
+        Assert.HasCount(1, AnimationLints.Run(deck.Presentation, "PSL2010"));
+    }
+
+    [TestMethod]
+    public void ABuildEntryOfAShapeThatIsGone_IsReported()
+    {
+        using var deck = new AnimationViewDeck();
+        deck.Slide.Timing!.Builds.Add(new ParagraphBuild(999, 0));
+
+        Assert.HasCount(1, AnimationLints.Run(deck.Presentation, "PSL2005"));
     }
 }

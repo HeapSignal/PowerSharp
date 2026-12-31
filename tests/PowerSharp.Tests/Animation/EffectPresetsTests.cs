@@ -79,7 +79,7 @@ public sealed class EffectPresetsTests
     public void APresetThatTheCatalogDoesNotHave_KeepsItsKey_AndIsReportedOnce()
     {
         string known = TimingFixtures.Level(3, "indefinite", TimingFixtures.Level(4, "0", TimingFixtures.Effect(5) + Unknown(10, "777") + Unknown(20, "777") + Unknown(30, "778")));
-        (SlideTiming timing, string codes) = TimingFixtures.Read(TimingFixtures.MainSequence(known));
+        (SlideTiming timing, string codes) = TimingFixtures.Read(TimingFixtures.MainSequence(known), "<p:bldLst><p:bldP spid=\"2\" grpId=\"0\" animBg=\"1\"/></p:bldLst>");
         IReadOnlyList<AnimationEffect> effects = timing.MainSequence.Effects;
 
         Assert.AreEqual("PS2004 PS2004", codes);

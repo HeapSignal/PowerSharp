@@ -22,6 +22,12 @@ internal static class AnimationStructureRules
         return new RemoveAnimationOperation { Target = effect.Ref.ToString() };
     }
 
+    // A shape in a hidden group is not shown either.
+    private static bool IsHidden(Shape shape)
+    {
+        return shape.IsHidden || (shape.FindAncestor<ShapeGroup>() is { } group && IsHidden(group));
+    }
+
     private sealed class Dangling : ILintRule
     {
         public LintRuleDescriptor Descriptor { get; } = new("PSL2005", LintRuleTarget.Slide);
@@ -30,17 +36,25 @@ internal static class AnimationStructureRules
         {
             Slide slide = context.Slide;
 
+            var named = new HashSet<uint>();
+
             // From the last, so that the positions of the suggested removals stay true while they apply in order.
             foreach (SlideEffect one in Enumerable.Reverse(AnimationLintSupport.Effects(slide)))
             {
                 if (one.Effect.Target is ShapeTarget { ShapeId: var id } && slide.Shapes.FindById(id) is null)
                 {
+                    _ = named.Add(id);
                     context.Report(one.Ref, "The effect targets the shape {shapeId}, which the slide does not have.", [new LintValue("shapeId", id)], [Remove(one)]);
                 }
                 else if (one.Sequence is InteractiveSequence { TriggerShape: null })
                 {
                     context.Report(one.Ref, "The trigger shape of the sequence is not on the slide.", null, [Remove(one)]);
                 }
+            }
+
+            foreach (uint id in (slide.Timing?.BuildsOrNull?.Select(static build => build.ShapeId).Distinct() ?? []).Where(id => slide.Shapes.FindById(id) is null).Except(named))
+            {
+                context.Report(ElementRef.Of(slide), "A build entry names the shape {shapeId}, which the slide does not have.", [new LintValue("shapeId", id)]);
             }
         }
     }
@@ -101,7 +115,7 @@ internal static class AnimationStructureRules
             Slide slide = context.Slide;
             foreach (SlideEffect one in Enumerable.Reverse(AnimationLintSupport.Effects(slide)))
             {
-                if (one.Effect.Target is ShapeTarget { ShapeId: var id } && slide.Shapes.FindById(id) is { IsHidden: true })
+                if (one.Effect.Target is ShapeTarget { ShapeId: var id } && slide.Shapes.FindById(id) is { } shape && IsHidden(shape))
                 {
                     context.Report(one.Ref, "The shape of the effect is hidden.", null, [Remove(one)]);
                 }
@@ -117,7 +131,7 @@ internal static class AnimationStructureRules
         {
             foreach (SlideEffect one in Enumerable.Reverse(AnimationLintSupport.Effects(context.Slide)))
             {
-                if (one.Sequence is InteractiveSequence { TriggerShape: { IsHidden: true } shape })
+                if (one.Sequence is InteractiveSequence { TriggerShape: { } shape } && IsHidden(shape))
                 {
                     context.Report(one.Ref, "The shape that starts the effect, {shapeId}, is hidden.", [new LintValue("shapeId", shape.Id)],
                         [new MoveAnimationOperation { Effect = one.Ref.ToString(), ToSequence = "main", Trigger = "onClick" }]);

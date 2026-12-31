@@ -450,7 +450,7 @@ internal static class StructureReadSupport
     /// <param name="properties">Reads a child other than <c>m:ctrlPr</c>, or <see langword="null"/>.</param>
     private static void ReadProperties(MathReadState state, EquationNode node, Func<MathReadState, bool>? properties)
     {
-        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
+        MathPreservation.KeepElementAttributes(state, node, allowValue: false);
         MathValueReader.ReadPropertyChildren(state, current =>
         {
             if (string.Equals(current.Reader.LocalName, MathValueReader.ControlPropertiesName, StringComparison.Ordinal))

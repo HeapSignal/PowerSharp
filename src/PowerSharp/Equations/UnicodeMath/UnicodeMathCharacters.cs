@@ -400,7 +400,7 @@ internal static class UnicodeMathCharacters
     }
 
     /// <summary>
-    /// Maps the ASCII letters and digits of a run with a declared script or style to the mathematical alphanumeric symbols (spec 19
+    /// Maps the Latin and Greek letters and the ASCII digits of a run with a declared script or style to the mathematical alphanumeric symbols (spec 19
     /// section 6.6.3), using the Letterlike Symbols where the block has holes.
     /// </summary>
     /// <param name="text">The run text.</param>
@@ -423,6 +423,7 @@ internal static class UnicodeMathCharacters
         bool bold = style is MathStyle.Bold or MathStyle.BoldItalic;
         bool italic = style is MathStyle.Italic or MathStyle.BoldItalic;
         (int letters, int digits) = AlphabetBases(alphabet, bold, italic);
+        int greek = GreekBase(alphabet, bold, italic);
         if (letters < 0 && digits < 0)
         {
             return text;
@@ -444,6 +445,10 @@ internal static class UnicodeMathCharacters
             else if (digits >= 0 && c is >= '0' and <= '9')
             {
                 mapped = digits + (c - '0');
+            }
+            else if (greek >= 0 && c > '\u007F' && LatexRunWriter.GreekBases.IndexOf(c, StringComparison.Ordinal) is >= 0 and int position)
+            {
+                mapped = greek + position;
             }
 
             if (mapped >= 0)
@@ -473,6 +478,18 @@ internal static class UnicodeMathCharacters
                 : (italic ? 0x1D608 : 0x1D5A0, 0x1D7E2),
             EquationScript.Monospace => (0x1D670, 0x1D7F6),
             _ => (-1, -1),
+        };
+    }
+
+    // The first of the 58 Greek characters of an alphabet, or -1 for the alphabets without Greek.
+    private static int GreekBase(EquationScript alphabet, bool bold, bool italic)
+    {
+        return (alphabet, bold) switch
+        {
+            (EquationScript.Roman, true) => italic ? 0x1D71C : 0x1D6A8,
+            (EquationScript.Roman, false) => 0x1D6E2,
+            (EquationScript.SansSerif, true) => italic ? 0x1D790 : 0x1D756,
+            _ => -1,
         };
     }
 

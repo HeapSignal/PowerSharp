@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Xml;
@@ -89,7 +90,7 @@ internal static class MathRunReader
             }
             else if (MathReader.IsMathElement(reader, "t"))
             {
-                AppendText(current, ref text);
+                AppendText(current, run, ref text);
                 hasText = true;
                 gap = TextChild;
             }
@@ -115,7 +116,7 @@ internal static class MathRunReader
                         gap = Math.Max(gap, TextChild);
                         break;
                     case "t":
-                        AppendText(current, ref text);
+                        AppendText(current, run, ref text);
                         hasText = true;
                         break;
                     default:
@@ -186,8 +187,9 @@ internal static class MathRunReader
     }
 
     // Appends the content of the m:t or w:t element that the reader is on, with its white space; repairs what run text cannot hold (see the remarks of the class).
-    private static void AppendText(MathReadState state, ref RunText text)
+    private static void AppendText(MathReadState state, EquationRun run, ref RunText text)
     {
+        MathPreservation.KeepElementAttributes(state, run, allowValue: false);
         PptxPartReader reader = state.Reader;
         if (reader.IsEmptyElement)
         {
@@ -325,9 +327,10 @@ internal static class MathValueReader
     /// <param name="handler">Reads the child that the reader is on.</param>
     /// <param name="owner">The node that keeps the unknown children.</param>
     /// <param name="positional"><see langword="true"/> when the anchor of an unknown child is the number of properties in front of it.</param>
+    /// <param name="position">The number of elements of the same name in front of the property element, for one that a node can have more than once.</param>
     /// <remarks>On return the reader is on the end tag of the element, or on its start tag when it is empty.</remarks>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static void ReadPropertyChildren(MathReadState state, Func<MathReadState, bool> handler, ModelNode owner, bool positional = false)
+    internal static void ReadPropertyChildren(MathReadState state, Func<MathReadState, bool> handler, ModelNode owner, bool positional = false, int position = 0)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(handler);
@@ -350,13 +353,14 @@ internal static class MathValueReader
                 return;
             }
 
-            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
+            List<PreservedPayload>? attributes = MathPreservation.ReadElementAttributes(current, allowValue: true, position);
             if (!handler(current))
             {
                 _ = MathPreservation.KeepChild(current, owner, KeptAnchor(positional, count));
                 return;
             }
 
+            MathPreservation.AddAll(owner, attributes);
             seen ??= new string[8];
             if (count == seen.Length)
             {

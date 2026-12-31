@@ -148,7 +148,7 @@ internal static class RunPropertiesWriter
 
         writer.StartElement(prefix, elementName, s_order);
         WriteAttributes(writer, source);
-        _ = emitter?.WriteAttributes(writer.Writer, source);
+        _ = emitter?.WriteAttributes(writer.Writer, source, static payload => payload.Element is null);
 
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
         RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.Outline, images, gaps);

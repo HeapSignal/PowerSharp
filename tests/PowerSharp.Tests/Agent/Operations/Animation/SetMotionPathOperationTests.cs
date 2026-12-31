@@ -37,4 +37,22 @@ public sealed class SetMotionPathOperationTests
 
         CollectionAssert.Contains(AnimationOps.Refused(deck, """{ "op": "setMotionPath", "target": "@3", "path": """ + path + " }"), "PSA2011");
     }
+
+    [TestMethod]
+    [DataRow("line", "down", "motionDown")]
+    [DataRow("arc", "up", "motionArcUp")]
+    [DataRow("turn", "upRight", "motionTurnUpRight")]
+    [DataRow("circle", null, "motionCircle")]
+    [DataRow("square", null, "motionSquare")]
+    [DataRow("triangle", null, "motionEqualTriangle")]
+    [DataRow("loop", null, "motionLoopdeLoop")]
+    public void APresetPath_IsFoundByItsFamilyAndDirection(string preset, string? direction, string expected)
+    {
+        using var deck = new AnimationViewDeck();
+        string path = "{ \"preset\": \"" + preset + "\"" + (direction is null ? "" : ", \"direction\": \"" + direction + "\"") + " }";
+
+        _ = AnimationOps.Applied(deck, "{ \"op\": \"setMotionPath\", \"target\": \"@3\", \"path\": " + path + " }");
+
+        Assert.AreEqual(expected, deck.Slide.Timing!.MainSequence.Effects[^1].PresetInfo!.Name);
+    }
 }

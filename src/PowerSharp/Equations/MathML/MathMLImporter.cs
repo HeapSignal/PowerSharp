@@ -235,7 +235,7 @@ internal sealed class MathMLImporter
     private static bool IsStructureRow(MathMLElement row)
     {
         List<MathMLElement> children = Presentation(row.Children);
-        return row.Attribute("style") is not null || (children.Count > 0 && (IsFence(children[0], opening: true) || IsFence(children[^1], opening: false)));
+        return row.Attribute("style") is not null || IsEnclosed(children, out _, out _);
     }
 
     private List<EquationNode> Sequence(List<MathMLElement> elements, Environment environment)
@@ -489,8 +489,62 @@ internal sealed class MathMLImporter
         }
 
         // Without the attribute, the characters that the operator dictionary makes fences.
-        string text = TokenText(element);
-        return opening ? text is "(" or "[" or "{" or "\u27E8" or "\u230A" or "\u2308" : text is ")" or "]" or "}" or "\u27E9" or "\u230B" or "\u2309";
+        return Side(element) == (opening ? 1 : -1);
+    }
+
+    // 1 for an opening character, -1 for a closing one, 0 for one that can be either, such as a bar.
+    private static int Side(MathMLElement element)
+    {
+        return TokenText(element) switch
+        {
+            "(" or "[" or "{" or "\u27E8" or "\u230A" or "\u2308" => 1,
+            ")" or "]" or "}" or "\u27E9" or "\u230B" or "\u2309" => -1,
+            _ => 0,
+        };
+    }
+
+    // Whether the fences at the ends of a row belong together, or one of them has no partner. In f(x) and (a)+(b) they do not enclose the row.
+    private static bool IsEnclosed(List<MathMLElement> children, out bool opens, out bool closes)
+    {
+        opens = children.Count > 0 && IsFence(children[0], opening: true);
+        closes = children.Count > (opens ? 1 : 0) && IsFence(children[^1], opening: false);
+        if (!opens && !closes)
+        {
+            return false;
+        }
+
+        // Where the ends are marked as fences, characters without the mark are text.
+        MathMLElement end = opens ? children[0] : children[^1];
+        bool isMarked = end.Attribute("fence") == "true";
+        int side = Side(end);
+        int depth = 0;
+        for (int i = opens ? 1 : 0; i < children.Count - (closes ? 1 : 0); i++)
+        {
+            MathMLElement child = children[i];
+            if (child.Name != "mo" || child.Attribute("separator") == "true" || child.Attribute("fence") == "false" || (isMarked && child.Attribute("fence") != "true"))
+            {
+                continue;
+            }
+
+            if (side == 0 && TokenText(child) == TokenText(end))
+            {
+                return false;
+            }
+
+            depth += Side(child);
+            if (depth < 0)
+            {
+                if (opens)
+                {
+                    return false;
+                }
+
+                depth = 0;
+            }
+        }
+
+        // A fence that is still open inside belongs to the one at the end.
+        return !closes || depth == 0;
     }
 
     private void Row(List<EquationNode> output, MathMLElement row, List<MathMLElement> children, Environment environment)
@@ -502,9 +556,7 @@ internal sealed class MathMLImporter
             return;
         }
 
-        bool opens = children.Count > 0 && IsFence(children[0], opening: true);
-        bool closes = children.Count > (opens ? 1 : 0) && IsFence(children[^1], opening: false);
-        if (!opens && !closes)
+        if (!IsEnclosed(children, out bool opens, out bool closes))
         {
             output.AddRange(Sequence(children, environment));
             return;
@@ -949,14 +1001,17 @@ internal sealed class MathMLImporter
             EquationArgument line = r < array.Rows.Count ? array.Rows[r] : array.InsertRow(r);
             var parts = new List<List<MathMLElement>>();
             var part = new List<MathMLElement>();
+            bool isFirst = true;
             foreach (MathMLElement cell in rows[r])
             {
-                if (part.Count > 0 || parts.Count > 0)
+                // An empty cell in front counts as well: a row that begins at the alignment point.
+                if (!isFirst)
                 {
                     parts.Add(part);
                     part = [];
                 }
 
+                isFirst = false;
                 foreach (MathMLElement child in Presentation(cell.Children))
                 {
                     // A cell of the writer is a row of several nodes written bare; maligngroup and malignmark split.

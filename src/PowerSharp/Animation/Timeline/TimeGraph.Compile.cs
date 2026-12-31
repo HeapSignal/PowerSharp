@@ -284,7 +284,7 @@ internal sealed partial class TimeGraph
 
         private void CompileBehaviors(TimeGraphNode[] nodes, TargetTable targets, EffectiveTheme theme)
         {
-            var compiler = new BehaviorCompiler(theme);
+            var compiler = new BehaviorCompiler(theme, reporter);
             foreach (TimeGraphNode node in nodes)
             {
                 if (_entries[node.Index].Model is null)

@@ -57,8 +57,8 @@ public sealed class TimingMappingTests
     {
         var codes = new List<string>();
         using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml), codes);
-        // It has an exclusive container where PowerPoint has a group, and its media nodes name shapes that are no media.
-        Assert.AreEqual("PS2001 PS2010", string.Join(' ', codes.Where(static code => code.StartsWith("PS20", StringComparison.Ordinal))));
+        // It has an exclusive container where PowerPoint has a group, and its media nodes name shapes that are no media. No effect belongs to its five build entries.
+        Assert.AreEqual("PS2001 PS2010 PS2009 PS2009 PS2009 PS2009 PS2009", string.Join(' ', codes.Where(static code => code.StartsWith("PS20", StringComparison.Ordinal))));
     }
 
     [TestMethod]

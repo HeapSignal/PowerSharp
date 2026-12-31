@@ -196,11 +196,11 @@ public sealed class UnicodeMathWriterTests
     }
 
     [TestMethod]
-    public void PlainRomanLetters_StayAscii_AndOtherCharactersAreNotMapped()
+    public void PlainRomanLetters_StayAscii_AndBoldGreekIsMapped()
     {
         Assert.AreEqual("sin", W(Styled("sin", MathStyle.Plain)));
         Assert.AreEqual("sin", W(R("sin")));
-        Assert.AreEqual("\u03B1" + Sm(0x1D41A), W(Styled("\u03B1a", MathStyle.Bold)));
+        Assert.AreEqual(Sm(0x1D6C2) + Sm(0x1D41A), W(Styled("\u03B1a", MathStyle.Bold)));
         Assert.AreEqual(Sm(0x1D41A), W(R(Sm(0x1D41A))));
     }
 
@@ -1041,5 +1041,21 @@ public sealed class UnicodeMathWriterTests
         Assert.ThrowsExactly<ArgumentNullException>(() => UnicodeMathWriter.Write((MathContent)null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => UnicodeMathWriter.Write((EquationNode)null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => UnicodeMathWriter.Write((EquationArgument)null!));
+    }
+
+    [TestMethod]
+    [DataRow("", "|", "├x┤|")]
+    [DataRow("|", "", "├|x┤")]
+    [DataRow("[", "‖", "[x┤‖")]
+    [DataRow("|", "|", "|x|")]
+    public void ABarWithoutItsPartner_SaysOnWhichSideItIs(string begin, string end, string expected)
+    {
+        EquationDelimiter delimiter = Paren(T("x"));
+        delimiter.BeginCharacter = begin;
+        delimiter.EndCharacter = end;
+
+        Assert.AreEqual(expected, W(delimiter));
+        var read = (EquationDelimiter)((EquationZone)EquationItem.FromUnicodeMath(expected).Content).Nodes.Single();
+        Assert.AreEqual((begin, end), (read.EffectiveBeginCharacter, read.EffectiveEndCharacter));
     }
 }

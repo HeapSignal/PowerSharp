@@ -42,7 +42,7 @@ public sealed partial class TextBody
                 paragraphs[i] = TextEditing.CreateParagraph(new Paragraph(), parts[i], plain, plain, default);
             }
 
-            ReplaceParagraphs(paragraphs);
+            ReplaceRange(0, _paragraphs.Count, paragraphs);
             return;
         }
 

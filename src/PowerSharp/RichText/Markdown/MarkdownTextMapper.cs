@@ -87,8 +87,7 @@ namespace PowerSharp.RichText.Markdown
             }
 
             using var batch = ChangeBatch.Begin(body);
-            body.DetachRange(first, count);
-            body.AttachRange(first, paragraphs);
+            body.ReplaceRange(first, count, paragraphs);
             for (int i = 0; i < blocks.Count; i++)
             {
                 SetBullet(paragraphs[i], blocks[i]);

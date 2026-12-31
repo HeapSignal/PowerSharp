@@ -211,8 +211,7 @@ internal static class TextContent
         }
 
         using var batch = ChangeBatch.Begin(body);
-        body.DetachRange(first, count);
-        body.AttachRange(first, added);
+        body.ReplaceRange(first, count, added);
     }
 
     /// <summary>Makes a paragraph with the paragraph and end-of-paragraph formatting of another one, as <see cref="TextBody.InsertParagraph(int, string?, FormatSource)"/> does.</summary>

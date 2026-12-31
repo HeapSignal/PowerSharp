@@ -95,7 +95,7 @@ internal static class StructureWriters
     private static void WriteAccent(MathWriteContext context, EquationAccent accent)
     {
         context.Start("acc", accent);
-        var properties = new MathPropertyElement(context, "accPr");
+        var properties = new MathPropertyElement(context, "accPr", accent);
         properties.Value("chr", accent.Character);
         Finish(context, properties, accent, ("e", accent.Base));
     }
@@ -103,7 +103,7 @@ internal static class StructureWriters
     private static void WriteBar(MathWriteContext context, EquationBar bar)
     {
         context.Start("bar", bar);
-        var properties = new MathPropertyElement(context, "barPr");
+        var properties = new MathPropertyElement(context, "barPr", bar);
         properties.Value("pos", bar.PositionToken);
         Finish(context, properties, bar, ("e", bar.Base));
     }
@@ -111,7 +111,7 @@ internal static class StructureWriters
     private static void WriteBorderBox(MathWriteContext context, EquationBorderBox box)
     {
         context.Start("borderBox", box);
-        var properties = new MathPropertyElement(context, "borderBoxPr");
+        var properties = new MathPropertyElement(context, "borderBoxPr", box);
         properties.Flag("hideTop", box.HideTop);
         properties.Flag("hideBot", box.HideBottom);
         properties.Flag("hideLeft", box.HideLeft);
@@ -126,7 +126,7 @@ internal static class StructureWriters
     private static void WriteBox(MathWriteContext context, EquationBox box)
     {
         context.Start("box", box);
-        var properties = new MathPropertyElement(context, "boxPr");
+        var properties = new MathPropertyElement(context, "boxPr", box);
         properties.Flag("opEmu", box.ActsAsOperator);
         properties.Flag("noBreak", box.NoBreak);
         properties.Flag("diff", box.Differential);
@@ -138,7 +138,7 @@ internal static class StructureWriters
     private static void WriteDelimiter(MathWriteContext context, EquationDelimiter delimiter)
     {
         context.Start("d", delimiter);
-        var properties = new MathPropertyElement(context, "dPr");
+        var properties = new MathPropertyElement(context, "dPr", delimiter);
         properties.Value("begChr", delimiter.BeginCharacter);
         properties.Value("sepChr", delimiter.SeparatorSign);
         properties.Value("endChr", delimiter.EndCharacter);
@@ -150,7 +150,7 @@ internal static class StructureWriters
     private static void WriteEquationArray(MathWriteContext context, EquationRows array)
     {
         context.Start("eqArr", array);
-        var properties = new MathPropertyElement(context, "eqArrPr");
+        var properties = new MathPropertyElement(context, "eqArrPr", array);
         properties.Value("baseJc", array.BaseJustificationToken);
         properties.Flag("maxDist", array.MaximumDistribution);
         properties.Flag("objDist", array.ObjectDistribution);
@@ -162,7 +162,7 @@ internal static class StructureWriters
     private static void WriteFraction(MathWriteContext context, EquationFraction fraction)
     {
         context.Start("f", fraction);
-        var properties = new MathPropertyElement(context, "fPr");
+        var properties = new MathPropertyElement(context, "fPr", fraction);
         properties.Value("type", fraction.KindToken);
         Finish(context, properties, fraction, ("num", fraction.Numerator), ("den", fraction.Denominator));
     }
@@ -170,7 +170,7 @@ internal static class StructureWriters
     private static void WriteGroupCharacter(MathWriteContext context, EquationGroupCharacter group)
     {
         context.Start("groupChr", group);
-        var properties = new MathPropertyElement(context, "groupChrPr");
+        var properties = new MathPropertyElement(context, "groupChrPr", group);
         properties.Value("chr", group.Character);
         properties.Value("pos", group.PositionToken);
         properties.Value("vertJc", group.VerticalJustificationToken);
@@ -180,7 +180,7 @@ internal static class StructureWriters
     private static void WriteNary(MathWriteContext context, EquationNary nary)
     {
         context.Start("nary", nary);
-        var properties = new MathPropertyElement(context, "naryPr");
+        var properties = new MathPropertyElement(context, "naryPr", nary);
         properties.Value("chr", nary.Operator);
         properties.Value("limLoc", nary.LimitLocationToken);
         properties.Flag("grow", nary.Grow);
@@ -192,7 +192,7 @@ internal static class StructureWriters
     private static void WritePhantom(MathWriteContext context, EquationPhantom phantom)
     {
         context.Start("phant", phantom);
-        var properties = new MathPropertyElement(context, "phantPr");
+        var properties = new MathPropertyElement(context, "phantPr", phantom);
         properties.Flag("show", phantom.Show);
         properties.Flag("zeroWid", phantom.ZeroWidth);
         properties.Flag("zeroAsc", phantom.ZeroAscent);
@@ -204,7 +204,7 @@ internal static class StructureWriters
     private static void WriteRadical(MathWriteContext context, EquationRadical radical)
     {
         context.Start("rad", radical);
-        var properties = new MathPropertyElement(context, "radPr");
+        var properties = new MathPropertyElement(context, "radPr", radical);
         properties.Flag("degHide", radical.HideDegree);
         Finish(context, properties, radical, ("deg", radical.Degree), ("e", radical.Base));
     }
@@ -212,7 +212,7 @@ internal static class StructureWriters
     private static void WriteSubSuperscript(MathWriteContext context, EquationSubSuperscript scripts)
     {
         context.Start("sSubSup", scripts);
-        var properties = new MathPropertyElement(context, "sSubSupPr");
+        var properties = new MathPropertyElement(context, "sSubSupPr", scripts);
         properties.Flag("alnScr", scripts.AlignScripts);
         Finish(context, properties, scripts, ("e", scripts.Base), ("sub", scripts.Subscript), ("sup", scripts.Superscript));
     }
@@ -221,7 +221,7 @@ internal static class StructureWriters
     private static void WritePlain(MathWriteContext context, string localName, EquationNode node, params ReadOnlySpan<(string Name, EquationArgument Argument)> arguments)
     {
         context.Start(localName, node);
-        Finish(context, new MathPropertyElement(context, localName + "Pr"), node, arguments);
+        Finish(context, new MathPropertyElement(context, localName + "Pr", node), node, arguments);
     }
 
     // Ends the property element, writes the arguments with what the structure keeps between them, and ends the structure.
@@ -259,7 +259,7 @@ internal static class StructureWriters
     private static void WriteMatrix(MathWriteContext context, EquationMatrix matrix)
     {
         context.Start("m", matrix);
-        var properties = new MathPropertyElement(context, "mPr");
+        var properties = new MathPropertyElement(context, "mPr", matrix);
         properties.Value("baseJc", matrix.BaseJustificationToken);
         properties.Flag("plcHide", matrix.HidePlaceholders);
         properties.Value("rSpRule", matrix.RowSpacingRuleToken);
@@ -274,7 +274,7 @@ internal static class StructureWriters
         for (int row = 0; row < matrix.RowCount; row++)
         {
             WriteKept(context, matrix, PreservedAnchorKind.BeforeChild, cell);
-            context.Start("mr");
+            context.StartIn("mr", matrix, row, andLater: row == matrix.RowCount - 1);
             for (int column = 0; column < matrix.ColumnCount; column++, cell++)
             {
                 if (column > 0)
@@ -314,8 +314,9 @@ internal static class StructureWriters
     // m:mcs (CT_MCS): one m:mc for each run of columns with the same declared alignment.
     private static void WriteColumns(MathWriteContext context, EquationMatrix matrix)
     {
-        context.Start("mcs");
-        for (int column = 0; column < matrix.ColumnCount;)
+        context.StartIn("mcs", matrix);
+        int entry = 0;
+        for (int column = 0; column < matrix.ColumnCount; entry++)
         {
             string? alignment = matrix.GetColumnAlignmentToken(column);
             int count = 1;
@@ -326,8 +327,9 @@ internal static class StructureWriters
                 count++;
             }
 
-            context.Start("mc");
-            var properties = new MathPropertyElement(context, "mcPr");
+            bool isLast = column + count == matrix.ColumnCount;
+            context.StartIn("mc", matrix, entry, isLast);
+            var properties = new MathPropertyElement(context, "mcPr", matrix, entry, isLast);
             properties.Value("count", count.ToString(CultureInfo.InvariantCulture));
             properties.Value("mcJc", alignment);
             properties.Close();

@@ -32,11 +32,14 @@ public sealed class CanonicalStructureTests
     {
         string group = Level(4, "0", Effect(5) + Effect(7, "withEffect")) + Level(9, "500", Effect(10, "afterEffect"));
         string typed = "<p:par><p:cTn id=\"3\" nodeType=\"clickPar\" u:a=\"1\" xmlns:u=\"urn:test\"><p:childTnLst><p:par><p:cTn id=\"20\" nodeType=\"withGroup\"><p:childTnLst>" + Effect(21) + "</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>";
-        (SlideTiming timing, string codes) = Read(MainSequence(typed + Level(30, "indefinite", group)) + Interactive + Level(61, "0", Level(62, "0", Effect(63))) + "</p:childTnLst></p:cTn></p:seq>");
+        (SlideTiming timing, string codes) = Read(MainSequence(typed + Level(30, "indefinite", group)) + Interactive + Level(61, "0", Level(62, "0", Effect(63))) + "</p:childTnLst></p:cTn></p:seq>", Build);
 
         Assert.AreEqual(string.Empty, codes);
         Assert.IsTrue(timing.IsCanonical);
     }
+
+    // The entry that the effects of the shape belong to.
+    private const string Build = "<p:bldLst><p:bldP spid=\"2\" grpId=\"0\" animBg=\"1\"/></p:bldLst>";
 
     public static IEnumerable<object[]> Broken()
     {
@@ -54,7 +57,7 @@ public sealed class CanonicalStructureTests
     [DynamicData(nameof(Broken))]
     public void AnotherStructure_NamesItsFirstNode(string content, uint node)
     {
-        (SlideTiming timing, string codes) = Read(content);
+        (SlideTiming timing, string codes) = Read(content, content.Contains("grpId", StringComparison.Ordinal) ? Build : "");
         CanonicalReport report = timing.GetCanonicalReport();
 
         Assert.AreEqual("PS2010", codes);

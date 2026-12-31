@@ -90,7 +90,7 @@ internal static class MathWriter
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(argument);
         context.Start(localName, argument);
-        var properties = new MathPropertyElement(context, "argPr");
+        var properties = new MathPropertyElement(context, "argPr", argument);
         if (HasVisibleContent(argument))
         {
             properties.Value("argSz", argument.ArgumentSizeToken ?? argument.ArgumentSize?.ToString(CultureInfo.InvariantCulture));
@@ -217,7 +217,7 @@ internal static class MathWriter
     private static void WriteParagraph(MathWriteContext context, EquationParagraph paragraph)
     {
         context.Start("oMathPara", paragraph);
-        var properties = new MathPropertyElement(context, "oMathParaPr");
+        var properties = new MathPropertyElement(context, "oMathParaPr", paragraph);
         properties.Value("jc", paragraph.JustificationToken);
         properties.Finish(paragraph, controlProperties: null);
         TextWriteSupport.ChildGaps gaps = context.Gaps(paragraph);
@@ -304,8 +304,54 @@ internal sealed class MathWriteContext
         MathNamespaces.Start(Xml, localName);
         if (node is not null)
         {
-            _ = Emitter?.WriteAttributes(Xml, node);
+            _ = Emitter?.WriteAttributes(Xml, node, static payload => payload.Element is null);
         }
+    }
+
+    /// <summary>Starts a math element that has no node of its own, with the attributes that the node which holds its values keeps for it.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="owner">The node.</param>
+    /// <param name="position">The number of elements of the same name in front of it.</param>
+    /// <param name="andLater">Whether the attributes of the elements behind it, which are not written, go here.</param>
+    public void StartIn(string localName, ModelNode owner, int position = 0, bool andLater = false)
+    {
+        MathNamespaces.Start(Xml, localName);
+        WriteElementAttributes(localName, owner, position, andLater);
+    }
+
+    /// <summary>Writes the attributes that a node keeps for an element without a node, into the start tag of the element.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="owner">The node.</param>
+    /// <param name="position">The number of elements of the same name in front of it.</param>
+    /// <param name="andLater">Whether the attributes of the elements behind it go here.</param>
+    public void WriteElementAttributes(string localName, ModelNode owner, int position = 0, bool andLater = false)
+    {
+        if (Emitter is { } emitter && HasElementAttributes(localName, owner))
+        {
+            _ = emitter.WriteAttributes(Xml, owner, payload => payload.Element is { } element && element.Path == localName && (element.Position == position || (andLater && element.Position > position)));
+        }
+    }
+
+    /// <summary>Tells whether a node keeps attributes for an element without a node.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="owner">The node.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool HasElementAttributes(string localName, ModelNode owner)
+    {
+        if (Emitter is null || owner.PreservedOrNull is not { } content)
+        {
+            return false;
+        }
+
+        foreach (PreservedPayload payload in content)
+        {
+            if (payload.Element is { } element && element.Path == localName)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Ends the element.</summary>
@@ -392,15 +438,24 @@ internal struct MathPropertyElement
 {
     private readonly MathWriteContext _context;
     private readonly string _localName;
+    private readonly ModelNode _owner;
+    private readonly int _position;
+    private readonly bool _isLast;
     private bool _isOpen;
 
     /// <summary>Initializes the element.</summary>
     /// <param name="context">The services of the write.</param>
     /// <param name="localName">The local name.</param>
-    public MathPropertyElement(MathWriteContext context, string localName)
+    /// <param name="owner">The node that holds the properties.</param>
+    /// <param name="position">The number of elements of the same name in front of it.</param>
+    /// <param name="isLast">Whether no other element of the name follows.</param>
+    public MathPropertyElement(MathWriteContext context, string localName, ModelNode owner, int position = 0, bool isLast = false)
     {
         _context = context;
         _localName = localName;
+        _owner = owner;
+        _position = position;
+        _isLast = isLast;
         _isOpen = false;
     }
 
@@ -415,8 +470,9 @@ internal struct MathPropertyElement
         }
 
         Open();
-        _context.Start(name);
+        MathNamespaces.Start(_context.Xml, name);
         MathNamespaces.Attribute(_context.Xml, "val", value);
+        _context.WriteElementAttributes(name, _owner, _position, _isLast);
         _context.End();
     }
 
@@ -446,11 +502,13 @@ internal struct MathPropertyElement
         }
 
         Open();
-        _context.Start("brk");
+        MathNamespaces.Start(_context.Xml, "brk");
         if ((value.OriginalAlignAtToken ?? value.AlignAt?.ToString(CultureInfo.InvariantCulture)) is { } alignAt)
         {
             MathNamespaces.Attribute(_context.Xml, "alnAt", alignAt);
         }
+
+        _context.WriteElementAttributes("brk", _owner);
 
         _context.End();
     }
@@ -460,7 +518,7 @@ internal struct MathPropertyElement
     {
         if (!_isOpen)
         {
-            _context.Start(_localName);
+            _context.StartIn(_localName, _owner, _position, _isLast);
             _isOpen = true;
         }
     }
@@ -470,6 +528,11 @@ internal struct MathPropertyElement
     /// <param name="controlProperties">The control properties, or <see langword="null"/>.</param>
     public void Finish(ModelNode node, RunProperties? controlProperties)
     {
+        if (_context.HasElementAttributes(_localName, _owner))
+        {
+            Open();
+        }
+
         if (_context.HasPartLevel(node))
         {
             Open();

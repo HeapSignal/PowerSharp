@@ -522,6 +522,7 @@ internal sealed class TimingValueCache
     private readonly Dictionary<(XName Kind, string Text), AnimVariant> _variants = [];
     private readonly Dictionary<AnimationKeyframe, AnimationKeyframe> _keyframes = [];
     private readonly Dictionary<string, FilterSpec> _filters = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _formulas = new(StringComparer.Ordinal);
 
     /// <summary>Gets a list for the keyframes of the behavior that is being read.</summary>
     public List<AnimationKeyframe> Keyframes { get; } = [];
@@ -580,8 +581,17 @@ internal sealed class TimingValueCache
         _filters[text] = filter;
     }
 
+    /// <summary>Tells whether a formula was not seen before, so that each is checked once.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns><see langword="true"/> the first time.</returns>
+    public bool IsNewFormula(string text)
+    {
+        return _formulas.Add(text);
+    }
+
     public void Clear()
     {
+        _formulas.Clear();
         _conditions.Clear();
         _shapes.Clear();
         _variants.Clear();

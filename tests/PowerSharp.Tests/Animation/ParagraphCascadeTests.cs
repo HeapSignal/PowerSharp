@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.RichText.Markdown;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Animation.BuildDeck;
@@ -155,5 +158,58 @@ public sealed class ParagraphCascadeTests
         Assert.AreEqual(expected, TargetDeck.Ranges(presentation));
         Assert.AreEqual((TextBuildKind.Custom, (int?)null), (effect.TextBuild!.Kind, effect.TextBuild.Level));
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => effect.TextBuild.Reverse = true);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-093")]
+    public void TextThatIsReplacedAsMarkdown_KeepsTheEffectsOfItsParagraphs()
+    {
+        using Presentation presentation = Built(out TextBody body);
+        AnimationEffect second = presentation.Slides[0].Timing!.MainSequence.Effects[1];
+
+        body.SetMarkdown("- One\n- Two\n- Three");
+        Assert.AreEqual("0-0 1-1 2-2", TargetDeck.Ranges(presentation));
+        Assert.AreEqual(second, presentation.Slides[0].Timing!.MainSequence.Effects[1]);
+
+        body.SetMarkdown("One\n\nTwo\n\nThree\n\nFour\n\nFive");
+        Assert.AreEqual("0-0 1-1 2-2 3-3 4-4", TargetDeck.Ranges(presentation));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-093")]
+    [DataRow("{ \"op\": \"setText\", \"target\": \"@\", \"paragraphs\": [ { \"text\": \"A\" }, { \"text\": \"B\" } ] }", "0-0 1-1")]
+    [DataRow("{ \"op\": \"setText\", \"target\": \"@\", \"markdown\": \"A\\n\\nB\", \"keepFormatting\": false }", "0-0 1-1")]
+    [DataRow("{ \"op\": \"setText\", \"target\": \"@/para:1\", \"paragraphs\": [ { \"text\": \"A\" }, { \"text\": \"B\" }, { \"text\": \"C\" } ] }", "0-0 1-1 2-2 3-3 4-4 5-5")]
+    [DataRow("{ \"op\": \"setText\", \"target\": \"@/para:1\", \"markdown\": \"A\" }", "0-0 1-1 2-2 3-3")]
+    public void SetText_KeepsTheEffectsOfTheParagraphs(string operation, string expected)
+    {
+        using Presentation presentation = Built(out TextBody body);
+        string batch = "{ \"ops\": [ " + operation.Replace("@", ElementRef.Of(body).ToString(), StringComparison.Ordinal) + " ] }";
+
+        RequestReadResult read = RequestReader.Read(batch, OperationRegistry.Core, null);
+        Assert.IsNotNull(read.Request, string.Join("; ", read.Errors));
+        Assert.AreEqual(ApplyStatus.Applied, presentation.Apply(read.Request!.Operations).Status);
+
+        Assert.AreEqual(expected, TargetDeck.Ranges(presentation));
+    }
+
+    // The characters behind a paragraph that gets longer or shorter are the same ones as before.
+    [TestMethod]
+    [Requirement("FR-ANI-093")]
+    [DataRow("A", "One\n[Two]\nThree")]
+    [DataRow("A much longer text\n\nwith a second paragraph", "One\n[Two]\nThree")]
+    public void ACharacterRange_StaysOnItsTextWhenAParagraphBeforeItIsReplaced(string markdown, string text)
+    {
+        using Presentation presentation = TargetDeck.Create();
+        TextBody body = TargetDeck.Text(presentation);
+        string[] parts = text.Split('[', ']');
+        body.SetText(string.Concat(parts));
+        AnimationEffect effect = presentation.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(body.Paragraphs[1], EffectPresets.Resolve(AnimationPreset.Fade), EffectTrigger.OnClick);
+        EffectNodes.SetTarget(effect.Node, 2, new ShapeTarget(2, new CharacterRangeSubTarget((uint)parts[0].Length, (uint)(parts[0].Length + parts[1].Length - 1))));
+
+        MarkdownTextMapper.Apply(body, 0, 1, body.Paragraphs[0], markdown);
+
+        var range = (CharacterRangeSubTarget)((ShapeTarget)effect.Target!).Sub!;
+        Assert.AreEqual(parts[1], body.GetRange((int)range.Start, (int)(range.End - range.Start + 1)).Text);
     }
 }

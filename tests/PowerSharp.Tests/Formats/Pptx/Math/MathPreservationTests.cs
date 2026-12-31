@@ -221,7 +221,7 @@ public sealed class MathPreservationTests
         EquationAccent accent = ReadNode<EquationAccent>("<m:acc><m:accPr extra=\"1\"><m:chr m:val=\"x\" other=\"2\"/></m:accPr>" + Arg("e", "a") + "</m:acc>", out RecordingDiagnosticsSink sink);
 
         Assert.AreEqual("x", accent.Character);
-        Assert.IsEmpty(accent.Preserved);
+        AssertKept(accent, "Attribute :extra at Attributes", "Attribute :other at Attributes");
         sink.AssertCodes("PS1901", "PS1901");
     }
 
@@ -382,6 +382,32 @@ public sealed class MathPreservationTests
         AssertKept(run.Properties, "Element m:other at BeforeChild(1)");
         StringAssert.Contains(run.Preserved[0].Text, "unknownChild");
         sink.AssertCodesInAnyOrder("PS1901", "PS1901", "PS1901", "PS1901", "PS1901", "PS1907", "PS1907");
+    }
+
+    [TestMethod]
+    public void AttributesOfElementsWithoutANode_AreWrittenBackOnTheirElements()
+    {
+        const string Deck = "<m:oMathPara><m:oMathParaPr p=\"1\"><m:jc m:val=\"left\" p=\"2\"/></m:oMathParaPr><m:oMath>"
+            + "<m:f><m:fPr x:f=\"3\"><m:type m:val=\"lin\" x:t=\"4\"/><m:ctrlPr c=\"5\"><a:rPr i=\"1\"/></m:ctrlPr></m:fPr>"
+            + "<m:num><m:argPr n=\"6\"><m:argSz m:val=\"-1\" n=\"7\"/></m:argPr><m:r><m:rPr><m:sty m:val=\"b\" s=\"8\"/><m:brk m:alnAt=\"2\" s=\"9\"/></m:rPr><m:t t=\"10\">a</m:t></m:r></m:num>"
+            + "<m:den><m:r><m:t>b</m:t></m:r></m:den></m:f>"
+            + "<m:sSub><m:sSubPr only=\"11\"/><m:e><m:r><m:t>c</m:t></m:r></m:e><m:sub><m:r><m:t>d</m:t></m:r></m:sub></m:sSub>"
+            + "<m:m><m:mPr><m:mcs g=\"12\"><m:mc g=\"13\"><m:mcPr><m:count m:val=\"1\"/><m:mcJc m:val=\"left\"/></m:mcPr></m:mc><m:mc g=\"14\"><m:mcPr g=\"15\"><m:count m:val=\"1\"/><m:mcJc m:val=\"right\" g=\"16\"/></m:mcPr></m:mc></m:mcs></m:mPr>"
+            + "<m:mr><m:e><m:r><m:t>1</m:t></m:r></m:e><m:e><m:r><m:t>2</m:t></m:r></m:e></m:mr><m:mr r=\"17\"><m:e><m:r><m:t>3</m:t></m:r></m:e><m:e><m:r><m:t>4</m:t></m:r></m:e></m:mr></m:m>"
+            + "</m:oMath></m:oMathPara>";
+        const string Math = "xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" xmlns:m=\"" + M + "\" xmlns:x=\"" + X + "\"";
+        using Presentation presentation = MathDeck.Load(MathDeck.Shape("<a14:m " + Math + ">" + Deck + "</a14:m>"), out _);
+
+        ((EquationParagraph)MathDeck.Items(presentation).Single().Content).Zones[0].Add(new EquationRun("z"));
+        string saved = MathDeck.PartText(MathDeck.Save(presentation), "ppt/slides/slide1.xml");
+
+        XElement[] elements = [.. XDocument.Parse(saved).Descendants().Where(static element => element.Name.NamespaceName == M)];
+        string kept = string.Join(' ', elements.SelectMany(static element => element.Attributes()
+            .Where(static attribute => !attribute.IsNamespaceDeclaration && attribute.Name.NamespaceName is "" or X)
+            .Select(attribute => element.Name.LocalName + "=" + attribute.Value)));
+        Assert.AreEqual(
+            "oMathParaPr=1 jc=2 fPr=3 type=4 ctrlPr=5 argPr=6 argSz=7 sty=8 brk=9 t=10 sSubPr=11 mcs=12 mc=13 mc=14 mcPr=15 mcJc=16 mr=17",
+            kept);
     }
 
     // ---- round trip through the emitter -------------------------------------------------------------------------------------------------

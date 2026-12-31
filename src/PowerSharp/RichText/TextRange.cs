@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
@@ -235,25 +236,36 @@ public sealed partial class TextBody
         targets.Insert(index, paragraphs.Count, offset, length);
     }
 
-    /// <summary>Replaces all paragraphs. The ranges of targets keep their places as far as the new text reaches.</summary>
+    /// <summary>Replaces paragraphs. The ranges of animation targets keep their places as far as the new text reaches (FR-ANI-093).</summary>
+    /// <param name="index">The index of the first one.</param>
+    /// <param name="count">Their number; 0 only inserts.</param>
     /// <param name="paragraphs">The new paragraphs, at least one.</param>
-    internal void ReplaceParagraphs(IReadOnlyList<Paragraph> paragraphs)
+    internal void ReplaceRange(int index, int count, IReadOnlyList<Paragraph> paragraphs)
     {
+        if (count == 0)
+        {
+            AttachRange(index, paragraphs);
+            return;
+        }
+
         var targets = TextTargets.Find(this);
-        int count = _paragraphs.Count;
-        int length = targets is null ? 0 : AgentText.GetLength(this);
+        int offset = targets is null ? 0 : AgentText.GetParagraphStart(this, index);
+        int length = targets is null ? 0 : LengthOf(_paragraphs.Skip(index).Take(count));
         using var batch = ChangeBatch.Begin(this);
-        DetachCore(0, count);
-        AttachCore(0, paragraphs);
+        DetachCore(index, count);
+        AttachCore(index, paragraphs);
         if (targets is not null)
         {
-            int newLength = AgentText.GetLength(this);
-            targets.Remove(paragraphs.Count, Math.Max(0, count - paragraphs.Count), newLength, Math.Max(0, length - newLength));
-            if (paragraphs.Count > count)
-            {
-                targets.Insert(count, paragraphs.Count - count, newLength + 1, 0);
-            }
+            int newLength = LengthOf(paragraphs);
+            targets.Remove(index + paragraphs.Count, Math.Max(0, count - paragraphs.Count), offset + newLength, Math.Max(0, length - newLength));
+            targets.Insert(index + count, Math.Max(0, paragraphs.Count - count), offset + length, Math.Max(0, newLength - length));
         }
+    }
+
+    // With the breaks between the paragraphs.
+    private static int LengthOf(IEnumerable<Paragraph> paragraphs)
+    {
+        return paragraphs.Sum(static paragraph => AgentText.GetLength(paragraph) + 1) - 1;
     }
 
     /// <summary>Detaches a range of paragraphs. The caller leaves or adds at least one.</summary>

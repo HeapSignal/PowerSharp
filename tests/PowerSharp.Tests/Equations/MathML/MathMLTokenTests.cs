@@ -247,11 +247,12 @@ public sealed class MathMLTokenTests
     }
 
     [TestMethod]
-    public void UpperCaseGreek_WithoutAStyle_IsUpright_AndOtherLettersAreNot()
+    public void GreekLetters_WithoutAStyle_AreItalic()
     {
-        // The TeX convention of section 6.6.3: upper-case Greek upright, Latin and lower-case Greek italic (by MathML Core itself).
-        Assert.AreEqual("mi[mathvariant=normal]:Δ", Tokens("Δ"));
-        Assert.AreEqual("mi[mathvariant=normal]:Ω", Tokens("Ω"));
+        // As PowerPoint draws them (section 6.6.3); MathML Core makes a single letter italic by itself.
+        Assert.AreEqual("mi:Δ", Tokens("Δ"));
+        Assert.AreEqual("mi:Ω", Tokens("Ω"));
+        Assert.AreEqual("mi[mathvariant=normal]:Δ", Tokens("Δ", static p => p.Style = MathStyle.Plain));
         Assert.AreEqual("mi:π", Tokens("π"));
         Assert.AreEqual("mi:α", Tokens("α"));
         Assert.AreEqual("mi:X", Tokens("X"));
@@ -277,6 +278,18 @@ public sealed class MathMLTokenTests
     public void BoldItalicStyle_WritesBoldItalicLetters()
     {
         Assert.AreEqual("mi:\U0001D499", Tokens("x", static p => p.Style = MathStyle.BoldItalic));
+    }
+
+    [TestMethod]
+    public void GreekLetters_WriteTheLettersOfTheStyle()
+    {
+        // Bold capital gamma U+1D6AA, bold small alpha U+1D6C2, bold phi symbol U+1D6DF, and small alpha in the other alphabets that have Greek.
+        Assert.AreEqual("mi:\U0001D6AA mi:\U0001D6C2 mi:\U0001D6DF", Tokens("Γαϕ", static p => p.Style = MathStyle.Bold));
+        Assert.AreEqual("mi:\U0001D6FC", Tokens("α", static p => p.Style = MathStyle.Italic));
+        Assert.AreEqual("mi:\U0001D736", Tokens("α", static p => p.Style = MathStyle.BoldItalic));
+        Assert.AreEqual("mi:\U0001D770", Tokens("α", static p => (p.Script, p.Style) = (EquationScript.SansSerif, MathStyle.Bold)));
+        Assert.AreEqual("mi:\U0001D7AA", Tokens("α", static p => (p.Script, p.Style) = (EquationScript.SansSerif, MathStyle.BoldItalic)));
+        Assert.AreEqual("mi:α", Tokens("α", static p => p.Script = EquationScript.Fraktur));
     }
 
     [TestMethod]

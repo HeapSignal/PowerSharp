@@ -63,13 +63,14 @@ internal readonly struct GridKept(PreservedPayload payload, int row, int cells)
 /// </description></item>
 /// </list>
 /// <para>
-/// The <c>m:val</c>, <c>m:alnAt</c> and other attributes of a property element and of its children have no node to sit on either. They are reported with PS1901 and stay in the
-/// element that the item keeps for the writer.
+/// <b>Attributes of an element without a node</b> (a property element, a child of one, <c>m:mr</c> and <c>m:t</c>) sit at <see cref="PreservedAnchor.Attributes"/> of the node that
+/// holds the values, with the name of their element (<see cref="PreservedPayload.Element"/>), and are written when the element is.
 /// </para>
 /// </remarks>
 internal static class MathPreservation
 {
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
     private const string MceNamespace = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string MustUnderstandName = "MustUnderstand";
     private const string ValueName = "val";
@@ -191,40 +192,76 @@ internal static class MathPreservation
     }
 
     /// <summary>
-    /// Reports PS1901 for each attribute of the element that the reader is on that the readers do not read: any attribute of a property element (<paramref name="allowValue"/> is
-    /// <see langword="false"/>), and any other than <c>m:val</c> and <c>m:alnAt</c> of the child of one. These elements have no node to keep them on; they stay in the element that
-    /// the item keeps (see the remarks of the class).
+    /// Keeps the attributes that the readers do not read of an element that has no node of its own (a property element, the child of one, a row or a text) on the node that holds its
+    /// values, each with PS1901 (SR-MTH-011). They carry the name of the element, so that the writer puts them on it again.
     /// </summary>
     /// <param name="state">The state of the read, whose reader is on the element.</param>
+    /// <param name="owner">The node.</param>
     /// <param name="allowValue"><see langword="true"/> for the child of a property element, which has <c>m:val</c> and <c>m:alnAt</c>.</param>
-    internal static void ReportUnknownAttributes(MathReadState state, bool allowValue)
+    /// <param name="position">The number of elements of the same name in front of it, for one that a node can have more than once.</param>
+    internal static void KeepElementAttributes(MathReadState state, ModelNode owner, bool allowValue, int position = 0)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        AddAll(owner, ReadElementAttributes(state, allowValue, position));
+    }
+
+    /// <summary>Reads the attributes as <see cref="KeepElementAttributes"/> does, for a caller that does not know yet whether the element is one that the model has.</summary>
+    /// <param name="state">The state of the read, whose reader is on the element.</param>
+    /// <param name="allowValue"><see langword="true"/> for the child of a property element.</param>
+    /// <param name="position">The number of elements of the same name in front of it.</param>
+    /// <returns>The attributes, or <see langword="null"/> without any.</returns>
+    internal static List<PreservedPayload>? ReadElementAttributes(MathReadState state, bool allowValue, int position = 0)
     {
         ArgumentNullException.ThrowIfNull(state);
         PptxPartReader reader = state.Reader;
         _ = reader.MoveToElement();
-        if (!reader.HasAttributes || !reader.MoveToFirstAttribute())
+        if (!reader.HasAttributes)
         {
-            return;
+            return null;
         }
 
-        do
+        string element = reader.LocalName;
+        List<PreservedPayload>? kept = null;
+        MceScope? scope = null;
+        if (reader.MoveToFirstAttribute())
         {
-            string namespaceUri = reader.NamespaceURI;
-            if (string.Equals(namespaceUri, XmlnsNamespace, StringComparison.Ordinal))
+            do
             {
-                continue;
-            }
+                string namespaceUri = reader.NamespaceURI;
+                if (namespaceUri == XmlnsNamespace || (namespaceUri == XmlNamespace && reader.LocalName == "space"))
+                {
+                    continue;
+                }
 
-            // A value without the namespace is not the value, and is reported as a missing one (PS1907) by the reader of the property.
-            if (allowValue && (namespaceUri.Length == 0 || MathReader.IsMathNamespace(namespaceUri)) && reader.LocalName is ValueName or AlignAtName)
-            {
-                continue;
-            }
+                // A value without the namespace is not the value, and is reported as a missing one (PS1907) by the reader of the property.
+                if (allowValue && (namespaceUri.Length == 0 || MathReader.IsMathNamespace(namespaceUri)) && reader.LocalName is ValueName or AlignAtName)
+                {
+                    continue;
+                }
 
-            state.ReportUnknownAttribute();
+                state.ReportUnknownAttribute();
+                scope ??= reader.Mce.GetPreservationScope();
+                PreservationSink sink = Sink(state);
+                PreservedPayload payload = sink.Adapter.AddAttribute(namespaceUri, reader.LocalName, reader.Prefix, reader.Value, scope);
+                _ = sink.Holder.Preserved.Remove(payload);
+                (kept ??= []).Add(payload.InElement(element, position));
+            }
+            while (reader.MoveToNextAttribute());
+            _ = reader.MoveToElement();
         }
-        while (reader.MoveToNextAttribute());
-        _ = reader.MoveToElement();
+
+        return kept;
+    }
+
+    /// <summary>Adds payloads to a node.</summary>
+    /// <param name="owner">The node.</param>
+    /// <param name="payloads">The payloads, or <see langword="null"/>.</param>
+    internal static void AddAll(ModelNode owner, List<PreservedPayload>? payloads)
+    {
+        foreach (PreservedPayload payload in payloads ?? [])
+        {
+            owner.Preserved.Add(payload);
+        }
     }
 
     /// <summary>

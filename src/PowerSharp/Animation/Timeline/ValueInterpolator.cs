@@ -3,6 +3,8 @@
 using System;
 using System.Globalization;
 using PowerSharp.Animation.Formulas;
+using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Animation;
 
@@ -11,6 +13,7 @@ internal readonly struct ValueSource
 {
     private readonly double _constant;
     private readonly FormulaEvaluator? _formula;
+    private readonly DiagnosticsReporter? _reporter;
 
     /// <summary>Initializes a constant.</summary>
     /// <param name="constant">The number.</param>
@@ -19,16 +22,18 @@ internal readonly struct ValueSource
         _constant = constant;
     }
 
-    private ValueSource(FormulaEvaluator formula)
+    private ValueSource(FormulaEvaluator formula, DiagnosticsReporter? reporter)
     {
         _formula = formula;
+        _reporter = reporter;
     }
 
     /// <summary>Reads a number or a formula.</summary>
     /// <param name="text">The text.</param>
+    /// <param name="reporter">What a value outside the domain of a formula is reported to (FR-ANI-432).</param>
     /// <param name="value">The value.</param>
     /// <returns>Whether the text is one that the engine can evaluate.</returns>
-    public static bool TryRead(string text, out ValueSource value)
+    public static bool TryRead(string text, DiagnosticsReporter? reporter, out ValueSource value)
     {
         value = default;
         if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number))
@@ -42,15 +47,16 @@ internal readonly struct ValueSource
             return false;
         }
 
-        value = new ValueSource(evaluator);
+        value = new ValueSource(evaluator, reporter);
         return true;
     }
 
     /// <summary>Reads the value of a keyframe or of a set behavior.</summary>
     /// <param name="variant">The value.</param>
+    /// <param name="reporter">What a value outside the domain of a formula is reported to (FR-ANI-432).</param>
     /// <param name="value">The value as a number.</param>
     /// <returns>Whether it can be evaluated.</returns>
-    public static bool TryRead(AnimVariant variant, out ValueSource value)
+    public static bool TryRead(AnimVariant variant, DiagnosticsReporter? reporter, out ValueSource value)
     {
         switch (variant)
         {
@@ -65,7 +71,7 @@ internal readonly struct ValueSource
                 value = new ValueSource(flag.Value ? 1 : 0);
                 return true;
             case StringVariant text:
-                return TryRead(text.Value, out value);
+                return TryRead(text.Value, reporter, out value);
             default:
                 value = default;
                 return false;
@@ -80,7 +86,18 @@ internal readonly struct ValueSource
     /// <returns>The number.</returns>
     public double Get(in ShapeVariables current, in ShapeVariables declared, double dollar, in SeededRandom random)
     {
-        return _formula is null ? _constant : _formula.Evaluate(current.Bind(in declared, dollar), in random);
+        if (_formula is null)
+        {
+            return _constant;
+        }
+
+        double result = _formula.Evaluate(current.Bind(in declared, dollar), in random, out bool isOutsideDomain);
+        if (isOutsideDomain && _reporter is not null && _formula.TryReportDomainError())
+        {
+            _reporter.Report(DiagnosticDescriptors.FormulaCannotBeParsedOrEvaluates, deduplicationKey: _formula.Formula.RawText);
+        }
+
+        return result;
     }
 }
 

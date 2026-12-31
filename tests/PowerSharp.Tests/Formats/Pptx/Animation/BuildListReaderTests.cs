@@ -97,7 +97,7 @@ public sealed class BuildListReaderTests
     {
         string builds = "<p:bldLst>" + xml + "</p:bldLst>";
         (SlideTiming timing, string codes) = Read(string.Empty, builds);
-        Assert.AreEqual(string.Empty, codes);
+        Assert.AreEqual("PS2009", codes, "The deck has no effect that belongs to the entry.");
         AssertWritten(string.Empty, builds);
         return (T)timing.Builds.Single();
     }

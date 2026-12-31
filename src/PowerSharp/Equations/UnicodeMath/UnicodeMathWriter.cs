@@ -662,7 +662,9 @@ internal static class UnicodeMathWriter
             string end = delimiter.EffectiveEndCharacter;
             string separator = delimiter.EffectiveSeparatorSign;
             var builder = new StringBuilder();
-            builder.Append(OpenText(begin));
+            // A bar opens and closes only as one of a pair.
+            bool isPair = begin == end;
+            builder.Append(OpenText(begin, isPair));
             for (int i = 0; i < arguments.Length; i++)
             {
                 if (i > 0)
@@ -677,29 +679,29 @@ internal static class UnicodeMathWriter
                 builder.Append(clarify ? "(" + text + ")" : text);
             }
 
-            builder.Append(CloseText(end));
-            bool bracketed = IsRegularOpen(begin) && IsRegularClose(end);
+            builder.Append(CloseText(end, isPair));
+            bool bracketed = IsRegularOpen(begin, isPair) && IsRegularClose(end, isPair);
             return new Fragment(builder.ToString(), bracketed ? FragmentKind.Bracketed : FragmentKind.Other);
         }
 
-        private static string OpenText(string begin)
+        private static string OpenText(string begin, bool isPair)
         {
             if (begin.Length == 0)
             {
                 return UnicodeMathCharacters.Open.ToString();
             }
 
-            return IsRegularOpen(begin) ? begin : UnicodeMathCharacters.Open + begin;
+            return IsRegularOpen(begin, isPair) ? begin : UnicodeMathCharacters.Open + begin;
         }
 
-        private static string CloseText(string end)
+        private static string CloseText(string end, bool isPair)
         {
             if (end.Length == 0)
             {
                 return UnicodeMathCharacters.Close.ToString();
             }
 
-            return IsRegularClose(end) ? end : UnicodeMathCharacters.Close + end;
+            return IsRegularClose(end, isPair) ? end : UnicodeMathCharacters.Close + end;
         }
 
         private static string SeparatorText(string separator)
@@ -719,16 +721,16 @@ internal static class UnicodeMathWriter
         }
 
         // The characters the reader takes as the opening or closing delimiter without the \open and \close operators.
-        private static bool IsRegularOpen(string begin)
+        private static bool IsRegularOpen(string begin, bool isPair)
         {
             return IsSingleRune(begin, out Rune rune)
-                && (rune.Value is '|' or 0x2016 || MathClass.Get(rune.Value) == UnicodeMathClass.Opening);
+                && (rune.Value is '|' or 0x2016 ? isPair : MathClass.Get(rune.Value) == UnicodeMathClass.Opening);
         }
 
-        private static bool IsRegularClose(string end)
+        private static bool IsRegularClose(string end, bool isPair)
         {
             return IsSingleRune(end, out Rune rune)
-                && (rune.Value is '|' or 0x2016 || MathClass.Get(rune.Value) == UnicodeMathClass.Closing);
+                && (rune.Value is '|' or 0x2016 ? isPair : MathClass.Get(rune.Value) == UnicodeMathClass.Closing);
         }
 
         private static bool IsSingleRune(string text, out Rune rune)

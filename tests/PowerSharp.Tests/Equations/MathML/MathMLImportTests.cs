@@ -91,4 +91,40 @@ public sealed class MathMLImportTests
         Assert.IsTrue(item.IsDisplay);
         Assert.AreEqual(@"\frac{1}{2}", item.ToLatex());
     }
+
+    // The fences of MathML are ordinary operators: only a pair around the whole row, or one without a partner, makes a delimiter of the row.
+    [TestMethod]
+    [DataRow("f(x)", "f(x)")]
+    [DataRow("(a)+(b)", "(a)+(b)")]
+    [DataRow("(x)+1", "(x)+1")]
+    [DataRow("a)(b)", "a)(b)")]
+    [DataRow("(a+b)", @"\left(a+b\right)")]
+    [DataRow("(f(x))", @"\left(f(x)\right)")]
+    [DataRow("[a)", @"\left[a\right)")]
+    [DataRow("{a", @"\left\{a\right.")]
+    [DataRow("a]", @"\left.a\right]")]
+    public void ARowWithFences_IsADelimiterOnlyWhenTheyEncloseIt(string row, string expected)
+    {
+        string tokens = string.Concat(row.Select(static c => char.IsLetter(c) ? "<mi>" + c + "</mi>" : char.IsDigit(c) ? "<mn>" + c + "</mn>" : "<mo>" + c + "</mo>"));
+
+        Assert.AreEqual(expected, EquationItem.FromMathML("<math><mrow>" + tokens + "</mrow></math>").ToLatex());
+        Assert.AreEqual(expected, EquationItem.FromMathML(EquationItem.FromLatex(expected).ToMathML()).ToLatex());
+    }
+
+    [TestMethod]
+    [DataRow(@"\begin{aligned}a&=b\\&=c\end{aligned}")]
+    [DataRow(@"\begin{aligned}&a\\b&=c\end{aligned}")]
+    public void ARowThatBeginsAtTheAlignmentPoint_KeepsIt(string latex)
+    {
+        Assert.AreEqual(latex, EquationItem.FromMathML(EquationItem.FromLatex(latex).ToMathML()).ToLatex());
+    }
+
+    [TestMethod]
+    public void BarsMarkedAsFences_BelongToThePairTheyStandIn()
+    {
+        const string Bar = "<mo fence=\"true\">|</mo>";
+
+        Assert.AreEqual(@"\left|x\right|", EquationItem.FromMathML("<math><mrow>" + Bar + "<mi>x</mi>" + Bar + "</mrow></math>").ToLatex());
+        Assert.AreEqual("|x|+|y|", EquationItem.FromMathML("<math><mrow>" + Bar + "<mi>x</mi>" + Bar + "<mo>+</mo>" + Bar + "<mi>y</mi>" + Bar + "</mrow></math>").ToLatex());
+    }
 }

@@ -162,4 +162,52 @@ public sealed class TimingRepairTests
             return default;
         }
     }
+
+    [TestMethod]
+    [Requirement("FR-ANI-235")]
+    [DataRow("#ppt_x+(1", "", "PS2006")]
+    [DataRow("#ppt_x", " fmla=\"$*(2\"", "PS2006")]
+    [DataRow("#ppt_x+1", " fmla=\"$*unknown(2)\"", "")]
+    [DataRow("(visible", "", "")]
+    public void AFormulaThatCannotBeRead_IsReportedAndKept(string value, string formula, string expected)
+    {
+        string content = "<p:tavLst><p:tav tm=\"0\"" + formula + "><p:val><p:strVal val=\"" + value + "\"/></p:val></p:tav></p:tavLst>";
+        string animate = Behavior("anim", " calcmode=\"lin\" valueType=\"num\"", content, names: "<p:attrNameLst><p:attrName>ppt_x</p:attrName></p:attrNameLst>");
+
+        (SlideTiming timing, string codes) = Read(animate);
+
+        Assert.AreEqual(expected, codes);
+        Assert.AreEqual(value, ((StringVariant)((AnimateBehavior)timing.Root.Timing.Children[0]).Keyframes[0].Value!).Value);
+        AssertWritten(animate);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-232")]
+    [DataRow("AA", "")]
+    [DataRow("", "")]
+    [DataRow("AAA", "PS2005")]
+    [DataRow("AX", "PS2005")]
+    public void PointTypesThatDoNotFitThePath_AreReportedAndKept(string types, string expected)
+    {
+        string motion = Behavior("animMotion", " path=\"M 0 0 L 0.5 0.5 E\" ptsTypes=\"" + types + "\"", "", names: "<p:attrNameLst><p:attrName>ppt_x</p:attrName></p:attrNameLst>");
+
+        (SlideTiming timing, string codes) = Read(motion);
+
+        Assert.AreEqual(expected, codes);
+        Assert.AreEqual(types, ((AnimateMotionBehavior)timing.Root.Timing.Children[0]).PointTypes);
+    }
+
+    [TestMethod]
+    [DataRow("grpId=\"0\"", "grpId=\"0\"", "")]
+    [DataRow("grpId=\"0\"", "grpId=\"1\"", "PS2009 PS2009")]
+    [DataRow("", "", "")]
+    [DataRow("grpId=\"0\"", "", "PS2009")]
+    public void ABuildEntryAndAnEffectThatDoNotMeet_AreReported(string effect, string entry, string expected)
+    {
+        string children = MainSequence(Level(3, "indefinite", Level(4, "0", Effect(5, more: " " + effect))));
+
+        (_, string codes) = Read(children, entry.Length == 0 ? "" : "<p:bldLst><p:bldP spid=\"2\" " + entry + " animBg=\"1\"/></p:bldLst>");
+
+        Assert.AreEqual(expected, codes);
+    }
 }

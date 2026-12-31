@@ -47,8 +47,8 @@ internal readonly struct MathMLToken(string element, string text, string? attrib
 /// <c>mspace</c> per space, because MathML collapses the white space of a token. The letters and digits of a token are written as
 /// mathematical alphanumeric characters from the alphabet and the style of the run (<c>m:scr</c>, <c>m:sty</c>), because MathML Core
 /// has no <c>mathvariant</c> but <c>normal</c>. A single letter that MathML Core would set in math italic by itself (<c>mi</c> of one
-/// Latin or Greek letter) but that the run sets upright gets <c>mathvariant="normal"</c>: a letter of an upright run, and an
-/// upper-case Greek letter of a run without a style (the TeX convention of section 6.6.3).
+/// Latin or Greek letter) but that the run sets upright gets <c>mathvariant="normal"</c>. An upper-case Greek letter of a run
+/// without a style is italic, as in PowerPoint (section 6.6.3).
 /// </para>
 /// </remarks>
 internal static class MathMLTokens
@@ -307,11 +307,6 @@ internal static class MathMLTokens
             return false;
         }
 
-        return style == MathStyle.Plain || (style is null && IsUpperCaseGreek(rune.Value));
-    }
-
-    private static bool IsUpperCaseGreek(int codePoint)
-    {
-        return codePoint is >= 0x391 and <= 0x3A9 or 0x3F4;
+        return style == MathStyle.Plain;
     }
 }

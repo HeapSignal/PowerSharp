@@ -306,6 +306,7 @@ internal static class StructureReadersB
                 return;
             }
 
+            MathPreservation.KeepElementAttributes(current, matrix, allowValue: false, columns.Count);
             int count = 1;
             string? alignment = null;
             bool hasProperties = false;
@@ -322,7 +323,7 @@ internal static class StructureReadersB
                     return;
                 }
 
-                MathPreservation.ReportUnknownAttributes(child, allowValue: false);
+                MathPreservation.KeepElementAttributes(child, matrix, allowValue: false, columns.Count);
                 MathValueReader.ReadPropertyChildren(child, property =>
                 {
                     switch (property.Reader.LocalName)
@@ -340,7 +341,7 @@ internal static class StructureReadersB
                         default:
                             return false;
                     }
-                }, matrix);
+                }, matrix, position: columns.Count);
             });
 
             columns.Add((count, alignment));
@@ -353,6 +354,7 @@ internal static class StructureReadersB
     private static int ReadMatrixRow(MathReadState state, EquationMatrix matrix, int row, List<GridKept> kept)
     {
         int cells = 0;
+        MathPreservation.KeepElementAttributes(state, matrix, allowValue: false, row);
         MathReader.ReadChildren(state, current =>
         {
             // CT_MR holds only m:e; anything else is kept with the number of cells in front of it (SR-MTH-011).

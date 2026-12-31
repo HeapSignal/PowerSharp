@@ -47,6 +47,8 @@ internal static class MathRunWriter
             context.Xml.WriteAttributeString("xml", SpaceAttribute, null, "preserve");
         }
 
+        context.WriteElementAttributes("t", run);
+
         if (run.Text.Length > 0)
         {
             context.Xml.WriteString(run.Text);
@@ -90,7 +92,7 @@ internal static class MathRunWriter
             return;
         }
 
-        context.Start(MathValueReader.ControlPropertiesName);
+        context.StartIn(MathValueReader.ControlPropertiesName, properties!);
         if (HasDrawingContent(context, properties!))
         {
             WriteRunProperties(context, properties!);
@@ -122,11 +124,13 @@ internal static class MathRunWriter
         if (properties.Break is { } lineBreak)
         {
             gaps.BeforeChild();
-            context.Start("brk");
+            MathNamespaces.Start(context.Xml, "brk");
             if ((lineBreak.OriginalAlignAtToken ?? lineBreak.AlignAt?.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } alignAt)
             {
                 MathNamespaces.Attribute(context.Xml, "alnAt", alignAt);
             }
+
+            context.WriteElementAttributes("brk", properties);
 
             context.End();
             gaps.ChildWritten();
@@ -144,8 +148,9 @@ internal static class MathRunWriter
             }
 
             gaps.BeforeChild();
-            context.Start(name);
+            MathNamespaces.Start(context.Xml, name);
             MathNamespaces.Attribute(context.Xml, "val", token);
+            context.WriteElementAttributes(name, properties);
             context.End();
             gaps.ChildWritten();
         }
@@ -179,7 +184,7 @@ internal static class MathRunWriter
 
         foreach (PreservedPayload payload in content)
         {
-            if (payload.Anchor.Kind != PreservedAnchorKind.PartLevel)
+            if (payload.Anchor.Kind != PreservedAnchorKind.PartLevel && payload.Element is null)
             {
                 return true;
             }

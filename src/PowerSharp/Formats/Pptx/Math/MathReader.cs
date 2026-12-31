@@ -318,7 +318,7 @@ internal static class MathReader
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(target);
         bool hasRunProperties = false;
-        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
+        MathPreservation.KeepElementAttributes(state, target, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -530,7 +530,7 @@ internal static class MathReader
     private static void ReadParagraphProperties(MathReadState state, EquationParagraph paragraph)
     {
         bool hasJustification = false;
-        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
+        MathPreservation.KeepElementAttributes(state, paragraph, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -545,7 +545,7 @@ internal static class MathReader
                 return;
             }
 
-            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
+            MathPreservation.KeepElementAttributes(current, paragraph, allowValue: true);
 
             string? token = reader.GetAttribute(ValueName, MathNamespace);
             if (token is null || token.Length == 0 || TextValueChecks.FindInvalidXmlCharacter(token) >= 0)
@@ -586,7 +586,7 @@ internal static class MathReader
     private static void ReadArgumentProperties(MathReadState state, EquationArgument target)
     {
         bool hasSize = false;
-        MathPreservation.ReportUnknownAttributes(state, allowValue: false);
+        MathPreservation.KeepElementAttributes(state, target, allowValue: false);
         ReadChildren(state, current =>
         {
             PptxPartReader reader = current.Reader;
@@ -601,7 +601,7 @@ internal static class MathReader
                 return;
             }
 
-            MathPreservation.ReportUnknownAttributes(current, allowValue: true);
+            MathPreservation.KeepElementAttributes(current, target, allowValue: true);
             string? text = reader.GetAttribute(ValueName, MathNamespace);
             if (text is null)
             {

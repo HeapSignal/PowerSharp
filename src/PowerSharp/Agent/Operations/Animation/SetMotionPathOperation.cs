@@ -154,7 +154,7 @@ internal static class SetMotionPathOperations
                 return MotionRoute.Parse(text);
             }
 
-            Report(context, InvalidPath, "/path/preset", "No path preset has this name.", null, name, "line takes direction down, up, left or right; other names are the path presets of setAnimation.");
+            Report(context, InvalidPath, "/path/preset", "No path preset has this name.", null, name, "line and arc take direction down, up, left or right, turn takes down, up, right or upRight; other names are the path presets of setAnimation.");
             return null;
         }
 
@@ -190,14 +190,24 @@ internal static class SetMotionPathOperations
         }
 
         string name = preset.GetString()!;
-        return string.Equals(name, "line", StringComparison.OrdinalIgnoreCase)
-            && value.TryGetProperty("direction", out JsonElement way) && way.ValueKind == JsonValueKind.String && way.GetString() is { Length: > 0 } direction
-            ? "motion" + char.ToUpperInvariant(direction[0]) + direction[1..]
-            : name;
+        if (!value.TryGetProperty("direction", out JsonElement way) || way.ValueKind != JsonValueKind.String || way.GetString() is not { Length: > 0 } direction)
+        {
+            return name;
+        }
+
+        // The presets of lines are named by the direction alone, those of the other families by both, as "arcUp".
+        direction = char.ToUpperInvariant(direction[0]) + direction[1..];
+        return string.Equals(name, "line", StringComparison.OrdinalIgnoreCase) ? "motion" + direction : FindPreset(name + direction) is not null ? name + direction : name;
     }
 
     private static EffectPreset? FindPreset(string name)
     {
+        name = name.ToUpperInvariant() switch
+        {
+            "TRIANGLE" => "motionEqualTriangle",
+            "LOOP" => "motionLoopdeLoop",
+            _ => name,
+        };
         return EffectPresets.FindByName(name, EffectClass.MotionRoute) ?? EffectPresets.FindByName("motion" + name, EffectClass.MotionRoute);
     }
 

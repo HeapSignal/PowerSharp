@@ -133,7 +133,56 @@ internal static class TimingReader
             }
         }
 
+        ReportBuilds(timing, context);
         return timing;
+    }
+
+    // An entry that no effect belongs to, and an effect whose group has no entry (invariant 4 of spec 20 section 3.11). Both stay.
+    private static void ReportBuilds(SlideTiming timing, TimingReadContext context)
+    {
+        if (context.Report is null)
+        {
+            return;
+        }
+
+        // Whether an effect belongs to the entry; a group without an entry is added with its report, so that it is reported once.
+        var entries = new Dictionary<(uint Shape, uint Group), bool>(timing.BuildsOrNull?.Count ?? 0);
+        foreach (BuildEntry entry in timing.BuildsOrNull ?? Enumerable.Empty<BuildEntry>())
+        {
+            entries[(entry.ShapeId, entry.GroupId)] = false;
+        }
+
+        foreach (TimeNode effect in timing.RootOrNull is { } root ? SlideTiming.Subtree(root) : [])
+        {
+            if (!BehaviorTargets.IsEffect(effect) || EffectNodes.ShapeOf(effect) is not { } shape)
+            {
+                continue;
+            }
+
+            (uint Shape, uint Group) key = (shape, effect.Timing.GroupId ?? 0);
+            if (entries.ContainsKey(key))
+            {
+                entries[key] = true;
+            }
+            else if (effect.Timing.GroupId is { } group)
+            {
+                entries[key] = true;
+                Report(shape, group);
+            }
+        }
+
+        foreach (((uint shape, uint group), bool isReferenced) in entries)
+        {
+            if (!isReferenced)
+            {
+                Report(shape, group);
+            }
+        }
+
+        void Report(uint shape, uint group)
+        {
+            context.Report(DiagnosticDescriptors.BuildEntryWithoutReferencingEffect, string.Create(CultureInfo.InvariantCulture, $"spid {shape} grpId {group}"));
+        }
     }
 
     // An effect whose preset is not in the catalog stays as it is and is named once (FR-ANI-179).

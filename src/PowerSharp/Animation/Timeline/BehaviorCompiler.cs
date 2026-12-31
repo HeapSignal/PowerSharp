@@ -4,13 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Animation;
 
 /// <summary>Makes the programs of behaviors. A behavior that the engine cannot evaluate has none, and a problem that says why (FR-ANI-425).</summary>
 /// <param name="colors">Resolves the colors of the slide.</param>
-internal sealed class BehaviorCompiler(EffectiveTheme colors)
+/// <param name="reporter">What a formula reports to while it is evaluated.</param>
+internal sealed class BehaviorCompiler(EffectiveTheme colors, DiagnosticsReporter? reporter)
 {
     // What a browser and not PowerPoint does; PowerPoint writes it beside its own behavior.
     private const string BrowserContext = "IE";
@@ -106,7 +108,7 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
         return node.Keyframes.Where(static frame => !frame.Time.IsIndefinite).Select(static frame => (frame.Time.Fraction!.Value.Units / (double)Primitives.Ratio.UnitsPerWhole, frame));
     }
 
-    private static NumberProgram? CompileNumbers(AnimateBehavior node, AttributeInfo[] attributes, bool isDiscrete)
+    private NumberProgram? CompileNumbers(AnimateBehavior node, AttributeInfo[] attributes, bool isDiscrete)
     {
         bool accumulates = node.Accumulate == BehaviorAccumulate.Always;
         if (node.Keyframes.Count > 0)
@@ -118,7 +120,7 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
                 ValueSource? formula = null;
                 if (frame.Value is not null)
                 {
-                    if (!ValueSource.TryRead(frame.Value, out ValueSource read))
+                    if (!ValueSource.TryRead(frame.Value, reporter, out ValueSource read))
                     {
                         return null;
                     }
@@ -128,7 +130,7 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
 
                 if (!string.IsNullOrWhiteSpace(frame.Formula))
                 {
-                    if (!ValueSource.TryRead(frame.Formula, out ValueSource read))
+                    if (!ValueSource.TryRead(frame.Formula, reporter, out ValueSource read))
                     {
                         return null;
                     }
@@ -166,9 +168,9 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
             : null;
     }
 
-    private static ValueSource? Read(string? text)
+    private ValueSource? Read(string? text)
     {
-        return !string.IsNullOrWhiteSpace(text) && ValueSource.TryRead(text, out ValueSource value) ? value : null;
+        return !string.IsNullOrWhiteSpace(text) && ValueSource.TryRead(text, reporter, out ValueSource value) ? value : null;
     }
 
     private static TextProgram? CompileTexts(AnimateBehavior node, AttributeInfo[] attributes)
@@ -261,7 +263,7 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
         {
             program = (TextOf(node.ToValue) ?? node.To) is { } text ? new TextProgram(attributes, [(0, text)]) : null;
         }
-        else if ((node.ToValue is { } value && ValueSource.TryRead(value, out ValueSource source)) || (node.To is { } plain && ValueSource.TryRead(plain, out source)))
+        else if ((node.ToValue is { } value && ValueSource.TryRead(value, reporter, out ValueSource source)) || (node.To is { } plain && ValueSource.TryRead(plain, reporter, out source)))
         {
             program = new NumberProgram(attributes, [new NumberFrame(0, source, null)], NumberProgram.FrameKind.Values, isDiscrete: true, ModeOf(node, isOffsetOnly: false), node.Accumulate == BehaviorAccumulate.Always);
         }
@@ -323,10 +325,10 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors)
         return new ScaleProgram(ScaleProgram.Factors(node.From), ScaleProgram.Factors(node.To), ScaleProgram.Factors(node.By), ModeOf(node, isOffsetOnly: false), node.ZoomContents);
     }
 
-    private static FilterProgram? Compile(AnimateEffectBehavior node, out string? problem)
+    private FilterProgram? Compile(AnimateEffectBehavior node, out string? problem)
     {
         problem = null;
-        double? progress = node.Progress is { } given && ValueSource.TryRead(given, out ValueSource source) ? Math.Clamp(source.Get(default, default, 0, default), 0, 1) : null;
+        double? progress = node.Progress is { } given && ValueSource.TryRead(given, reporter, out ValueSource source) ? Math.Clamp(source.Get(default, default, 0, default), 0, 1) : null;
         bool isOut = node.Transition == FilterTransition.Out;
         FilterSpec? filter = node.Filter;
         if (filter is null || filter.Kind is FilterKind.None)

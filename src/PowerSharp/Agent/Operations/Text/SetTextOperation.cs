@@ -117,12 +117,15 @@ internal static class SetTextOperations
         }
         else if (operation.Markdown is { } markdown)
         {
-            if (!keep)
+            if (keep)
             {
-                body.SetText(string.Empty, TextSetMode.ClearFormatting);
+                body.SetMarkdown(markdown);
             }
-
-            body.SetMarkdown(markdown);
+            else
+            {
+                _ = TextEditing.SplitParagraphs(markdown, nameof(markdown));
+                MarkdownTextMapper.Apply(body, 0, body.Paragraphs.Count, new Paragraph(), markdown);
+            }
         }
         else
         {

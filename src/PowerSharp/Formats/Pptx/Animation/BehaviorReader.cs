@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Animation.Formulas;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -126,6 +128,9 @@ internal static class BehaviorReader
         behavior.ByValue = TimingReadContext.Text(element, TimingAttributes.By);
         behavior.FromValue = TimingReadContext.Text(element, TimingAttributes.From);
         behavior.ToValue = TimingReadContext.Text(element, TimingAttributes.To);
+        CheckExpression(behavior.ByValue, element, TimingAttributes.By, context);
+        CheckExpression(behavior.FromValue, element, TimingAttributes.From, context);
+        CheckExpression(behavior.ToValue, element, TimingAttributes.To, context);
         if (context.Token(element, TimingAttributes.Calcmode) is { } mode)
         {
             behavior.SetCalcModeFromToken(mode);
@@ -156,12 +161,32 @@ internal static class BehaviorReader
 
             keyframe.MarkItem();
             var item = new AnimationKeyframe(time, ReadVariant(keyframe.Element(TimingNames.Val), context), TimingReadContext.Text(keyframe, TimingAttributes.Fmla));
+            CheckFormula(item.Formula, keyframe, TimingAttributes.Fmla, context);
+            CheckExpression((item.Value as StringVariant)?.Value, keyframe, TimingNames.Val, context);
             items.Add(keyframe.Document?.Values.Share(item) ?? item);
         }
 
         if (items.Count > 0)
         {
             behavior.SetReadKeyframes([.. items]);
+        }
+    }
+
+    // Only a text that names a variable is certain to be a formula: a value can also be a word or a color.
+    private static void CheckExpression(string? text, TimingElement element, XName name, TimingReadContext context)
+    {
+        if (text is not null && (text.Contains("#ppt_", StringComparison.Ordinal) || text.Contains('$', StringComparison.Ordinal)))
+        {
+            CheckFormula(text, element, name, context);
+        }
+    }
+
+    // The text stays as it is. A formula that the engine does not know parses, and is reported when it is evaluated.
+    private static void CheckFormula(string? text, TimingElement element, XName name, TimingReadContext context)
+    {
+        if (context.Report is { } report && !string.IsNullOrWhiteSpace(text) && element.Document?.Values.IsNewFormula(text) != false && !AnimationFormula.TryParse(text, out _))
+        {
+            report(DiagnosticDescriptors.FormulaCannotBeParsedOrEvaluates, element.Name.LocalName + "@" + name.LocalName);
         }
     }
 
@@ -249,6 +274,13 @@ internal static class BehaviorReader
 
         behavior.PathRotation = context.Angle(element, TimingAttributes.RAng);
         behavior.PointTypes = TimingReadContext.Text(element, TimingAttributes.PtsTypes);
+
+        // PowerPoint writes an empty text for the paths of its presets, which names no types.
+        if (behavior is { PointTypes: { Length: > 0 } types, Path: { } route } && !MotionPointTypes.TryParse(types, route.PointCount, out _))
+        {
+            context.Report?.Invoke(DiagnosticDescriptors.MotionPathOrPointTypesCannot, "animMotion@ptsTypes");
+        }
+
         behavior.ByPoint = ReadPoint(TimingNames.By);
         behavior.FromPoint = ReadPoint(TimingNames.From);
         behavior.ToPoint = ReadPoint(TimingNames.To);

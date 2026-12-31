@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Animation;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 using PowerSharp.Transitions;
 
 namespace PowerSharp.Tests.Animation.Timeline;
@@ -140,5 +142,22 @@ public sealed class TimelineCompileTests
         SlideTimeline timeline = TimelineDeck.Compile(TimelineDeck.Timing(TimelineDeck.Click(TimelineDeck.Effect(10, TimelineDeck.Move(1000), "emph", 0))));
 
         _ = Parallel.For(0, 1000, i => Assert.AreEqual(0.4 * (i % 1000) / 1000, timeline.At(1, i % 1000).Offset.X, 1e-12));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-432")]
+    public void AFormulaOutsideItsDomain_IsReportedOnceWhileItIsEvaluated()
+    {
+        string timing = TimelineDeck.Timing(TimelineDeck.Click(TimelineDeck.Effect(10, TimelineDeck.Anim("ppt_x", 1000, frames: [(0, "sqrt(0-1)"), (100000, "#ppt_x")]))));
+        var sink = new CollectingDiagnosticsSink();
+        SlideTimeline timeline = TimelineDeck.Compile(timing, new TimelineOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        Assert.IsEmpty(sink.Diagnostics);
+        for (int i = 0; i < 5; i++)
+        {
+            _ = timeline.At(1, 100 * i);
+        }
+
+        Assert.AreEqual("PS2006", string.Join(' ', sink.Diagnostics.Select(static one => one.Code.ToString())));
     }
 }
