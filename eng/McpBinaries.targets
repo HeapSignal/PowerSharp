@@ -134,7 +134,9 @@
 
     <Copy SourceFiles="$(_McpBinaryDrop)$(_McpBinaryName);$(PowerSharpRepoRoot)LICENSE;$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" DestinationFolder="$(_McpBinaryFolder)" />
     <!-- .NET is in the program, and .NET has code of others in it: their notices go along. -->
-    <Copy SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(_McpBinaryFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
+    <!-- The pack of the Windows desktop has only its license. A pack with neither file stops the build. -->
+    <Copy Condition="Exists('%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(_McpBinaryFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
+    <Copy Condition="!Exists('%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/LICENSE" DestinationFiles="$(_McpBinaryFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
     <GetFileHash Files="$(_McpBinaryFolder)$(_McpBinaryName);$(_McpBinaryFolder)$(ToolCommandName).spdx.json" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="_McpHashed" />
     </GetFileHash>

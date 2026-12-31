@@ -39,7 +39,9 @@
     <Copy SourceFiles="@(_ServerWebFile)" DestinationFiles="@(_ServerWebFile->'$(_ServerFolder)wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="$(PowerSharpRepoRoot)LICENSE;$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" DestinationFolder="$(_ServerFolder)" />
     <!-- An archive that brings .NET has the notices of .NET too. The portable one brings none. -->
-    <Copy Condition="'@(ResolvedRuntimePack)' != '' and '$(SelfContained)' == 'true'" SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(_ServerFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
+    <!-- The pack of the Windows desktop has only its license. A pack with neither file stops the build. -->
+    <Copy Condition="'@(ResolvedRuntimePack)' != '' and '$(SelfContained)' == 'true' and Exists('%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(_ServerFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
+    <Copy Condition="'@(ResolvedRuntimePack)' != '' and '$(SelfContained)' == 'true' and !Exists('%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/LICENSE" DestinationFiles="$(_ServerFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
     <Copy SourceFiles="@(_ServerAssets)" DestinationFiles="@(_ServerAssets->'$(_ServerComponents)%(Project)/project.assets.json')" />
 
     <!-- See _PowerSharpWriteMcpBinary in eng/McpBinaries.targets, which makes the SBOM of the other programs in the same way. The driver sets SOURCE_DATE_EPOCH. -->
