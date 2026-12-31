@@ -2,10 +2,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using PowerSharp.Conformance.Corpora;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
@@ -22,7 +25,7 @@ namespace PowerSharp.Conformance.Charts;
 [Requirement("FR-CHM-410")]
 [Requirement("FR-CHM-412")]
 [Requirement("FR-CHM-413")]
-public sealed class ChartRoundTripTests
+public sealed partial class ChartRoundTripTests
 {
     private const int MinimumCharts = 400;
 
@@ -86,7 +89,7 @@ public sealed class ChartRoundTripTests
         byte[] input = ChartCorpus.ReadAllBytes(id);
         IRoundTripSubject subject = RoundTripSubject.Create("pptx", static package => Presentation.Load(package), static (presentation, output) => presentation.Save(output, DocumentFormat.Pptx, s_rewrite));
         RoundTripFileResult result = ChartEqualForms.Run(subject, id, input);
-        string[] differences = [.. result.Failures.Where(static finding => !IsRepaired(finding)).Select(static finding => finding.ToString())];
+        string[] differences = [.. result.Failures.Where(finding => !IsRepaired(input, finding)).Select(static finding => finding.ToString())];
         Assert.IsEmpty(differences, id + "\n" + string.Join('\n', differences.Take(20)));
         Assert.IsTrue(result.Outcome is RoundTripOutcome.Passed or RoundTripOutcome.Failed, id + " " + result.SkipReason);
 
@@ -99,11 +102,37 @@ public sealed class ChartRoundTripTests
         }
     }
 
-    // LibreOffice 26.8 names a third axis of its 3D line chart that it does not write. The reader repairs that with PS1604 (SR-CHM-033).
-    private static bool IsRepaired(RoundTripFinding finding)
+    // What the reader leaves out or repairs in the files of LibreOffice 26.8: the third axis of a 3D line chart, which it writes as a second category axis
+    // instead of a series axis (PS1604, SR-CHM-033), and points that say nothing but their index (SR-CHM-050).
+    private static bool IsRepaired(byte[] input, RoundTripFinding finding)
     {
-        return finding.Path is "/c:chartSpace/c:chart/c:plotArea/c:line3DChart/c:axId[3]@val" or "/c:chartSpace/c:chart/c:plotArea/c:serAx" && finding.Expected is null or "9340190";
+        const string PlotArea = "/c:chartSpace/c:chart/c:plotArea";
+        switch (finding.Path)
+        {
+            case PlotArea + "/c:line3DChart/c:axId[3]@val":
+                return ReadPart().Descendants().Where(static element => element.Name.LocalName is "catAx" or "valAx" or "dateAx" or "serAx")
+                    .Single(axis => axis.Elements().Any(element => element.Name.LocalName == "axId" && element.Attribute("val")?.Value == finding.Expected)).Name.LocalName == "catAx";
+            case PlotArea + "/c:serAx":
+                return finding.Expected is null && ReadPart().Descendants().All(static element => element.Name.LocalName != "serAx");
+            case { } path when finding.Kind == "MissingElement" && PointPattern().Match(path) is { Success: true } point:
+                XElement series = ReadPart().Descendants().Where(element => element.Name.LocalName == point.Groups[1].Value).Single().Elements().Where(static element => element.Name.LocalName == "ser")
+                    .ElementAt(point.Groups[2].Success ? int.Parse(point.Groups[2].Value, CultureInfo.InvariantCulture) - 1 : 0);
+                return series.Elements().Where(static element => element.Name.LocalName == "dPt").ElementAt(point.Groups[3].Success ? int.Parse(point.Groups[3].Value, CultureInfo.InvariantCulture) - 1 : 0)
+                    .Elements().All(static element => element.Name.LocalName == "idx");
+            default:
+                return false;
+        }
+
+        XElement ReadPart()
+        {
+            using var archive = new ZipArchive(new MemoryStream(input, writable: false));
+            using Stream part = archive.GetEntry(finding.Part[1..])!.Open();
+            return XElement.Load(part);
+        }
     }
+
+    [GeneratedRegex(@"^/c:chartSpace/c:chart/c:plotArea/c:(\w+)/c:ser(?:\[(\d+)\])?/c:dPt(?:\[(\d+)\])?$", RegexOptions.CultureInvariant)]
+    private static partial Regex PointPattern();
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]

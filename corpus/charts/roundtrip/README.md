@@ -25,7 +25,11 @@ POWERSHARP_UPDATE_SNAPSHOTS=1 dotnet test tests/PowerSharp.Conformance --filter 
 
 ## Files of another producer
 
-[tests/PowerSharp.Conformance/Charts/LibreOffice](../../../tests/PowerSharp.Conformance/Charts/LibreOffice) has the chart parts, the style and the colors as LibreOffice 26.8.4.1 wrote them: five decks of the corpus store (`charts-default`, `charts-bar-line-area`, `charts-pie-xy-stock-surface`, `chart-extensions` and `chartex-regionmap`) were loaded and saved with `soffice --headless --convert-to pptx`, and one chart part of each kind was taken from the results. The workbooks and slides are not kept. No file of a further producer is here.
+[tests/PowerSharp.Conformance/Charts/LibreOffice](../../../tests/PowerSharp.Conformance/Charts/LibreOffice) has the chart parts, the style and the colors as LibreOffice 26.8.4.1 wrote them: five decks of the corpus store (`charts-default`, `charts-bar-line-area`, `charts-pie-xy-stock-surface`, `chart-extensions` and `chartex-regionmap`) were loaded and saved with `soffice --headless --convert-to pptx`, and one chart part of each kind was taken from the results. The workbooks and slides are not kept.
+
+Two whole files are in the corpus store: `libreoffice/charts-default-libreoffice` and `libreoffice/chart-extensions-libreoffice`, which are `charts-default` and `chart-extensions` as LibreOffice 26.8.3.1 for Windows saved them with the same command. LibreOffice leaves out the workbooks. When their parts are written from the model, two things differ, as the spec says: the third axis of a 3D line chart, which LibreOffice writes as a second category axis, becomes a series axis (PS1604), and a `c:dPt` with nothing but its index goes (SR-CHM-050).
+
+No file of a further producer is here.
 
 ## Strict files, user shapes and links of PowerPoint
 
