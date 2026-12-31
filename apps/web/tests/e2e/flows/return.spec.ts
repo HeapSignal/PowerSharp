@@ -79,7 +79,7 @@ test('a damaged deck is opened and says so', async ({ app, page, sample }) => {
   await app.signIn();
   await page.getByRole('button', { name: 'New deck' }).click();
   await page.getByLabel('A deck of mine').check();
-  await page.getByLabel('File').setInputFiles({ name: 'cut.pptx', mimeType: 'application/octet-stream', buffer: Buffer.from(sample.subarray(0, sample.length / 2)) });
+  await page.getByRole('dialog').getByLabel('File').setInputFiles({ name: 'cut.pptx', mimeType: 'application/octet-stream', buffer: Buffer.from(sample.subarray(0, sample.length / 2)) });
   await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click();
   await expect(page.getByText('“cut” was damaged')).toBeVisible();
   await expect(page.getByText('Slides or other content may be missing.')).toBeVisible();

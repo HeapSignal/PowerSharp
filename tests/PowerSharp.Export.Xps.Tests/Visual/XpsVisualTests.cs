@@ -133,6 +133,7 @@ public sealed class XpsVisualTests
 
     // Needs no consumer: the scenes are in the library, their packages are written, and the reference draws them with something on the page.
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void ScenesThatWaitedForTheHarness_AreDrawnAndExported()
     {
         foreach (string name in s_waiting)

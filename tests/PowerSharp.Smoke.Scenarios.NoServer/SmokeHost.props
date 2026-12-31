@@ -41,10 +41,9 @@
     <AfterMicrosoftNETSdkTargets>$(AfterMicrosoftNETSdkTargets);$(MSBuildThisFileDirectory)../../src/PowerSharp.Rendering.Native/buildTransitive/PowerSharp.Rendering.Native.targets</AfterMicrosoftNETSdkTargets>
   </PropertyGroup>
   <ItemGroup Condition="'$(SmokeNativeRuntimes)' != '' and $(TargetFramework.EndsWith('-android'))">
-    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-arm64/native/libpowersharp_render.so" Abi="arm64-v8a" />
-    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-arm/native/libpowersharp_render.so" Abi="armeabi-v7a" />
-    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-x64/native/libpowersharp_render.so" Abi="x86_64" />
-    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-x86/native/libpowersharp_render.so" Abi="x86" />
-    <AndroidNativeLibrary Remove="@(AndroidNativeLibrary)" Condition="!Exists('%(FullPath)')" />
+    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-arm64/native/libpowersharp_render.so" Abi="arm64-v8a" Condition="Exists('$(PowerSharpNativeRuntimes)android-arm64/native/libpowersharp_render.so')" />
+    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-arm/native/libpowersharp_render.so" Abi="armeabi-v7a" Condition="Exists('$(PowerSharpNativeRuntimes)android-arm/native/libpowersharp_render.so')" />
+    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-x64/native/libpowersharp_render.so" Abi="x86_64" Condition="Exists('$(PowerSharpNativeRuntimes)android-x64/native/libpowersharp_render.so')" />
+    <AndroidNativeLibrary Include="$(PowerSharpNativeRuntimes)android-x86/native/libpowersharp_render.so" Abi="x86" Condition="Exists('$(PowerSharpNativeRuntimes)android-x86/native/libpowersharp_render.so')" />
   </ItemGroup>
 </Project>

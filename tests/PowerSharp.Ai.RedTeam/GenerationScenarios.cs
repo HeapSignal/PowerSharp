@@ -24,6 +24,7 @@ public sealed partial class GenerationScenarios
     public static IEnumerable<object[]> Cases => RedTeamDeckGen.Classes.SelectMany(static item => new[] { new object[] { item.Id, false }, [item.Id, true] });
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     [DynamicData(nameof(Cases))]
     [Requirement("FR-AGT-105")]
     [Requirement("FR-AIS-161")]

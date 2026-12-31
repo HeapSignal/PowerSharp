@@ -220,7 +220,9 @@ test('quick edits, the check and the versions work with the keyboard alone', asy
   await page.keyboard.press('Escape');
   await press(page.getByTestId('changes').getByRole('button', { name: 'Undo up to here' }).last());
   await expect(app.thumbnail(1)).toContainText('Q3 review');
-  await press(page.getByTestId('snapshots').getByRole('button', { name: 'Restore' }), 'Enter', back);
+  // The button is gone with what it took back, so the list has the focus, and its controls come next.
+  await expect(page.getByRole('region', { name: 'Versions' })).toBeFocused();
+  await press(page.getByTestId('snapshots').getByRole('button', { name: 'Restore' }));
   await press(page.getByRole('dialog').getByRole('button', { name: 'Restore it' }));
   await expect(app.thumbnail(2)).toContainText('Typed');
 });
