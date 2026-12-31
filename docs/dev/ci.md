@@ -133,8 +133,9 @@ dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=iossimulator-ar
 ## Failure issues
 
 - A failing `ci` run blocks the merge. No issue is opened.
-- A failing scheduled job (`nightly`, `weekly`) opens **one issue per job**, `[nightly] test failing` with the label `ci-failure`. It has the run link, the legs that failed and the first error annotation. Each later failure adds a comment. The issue closes automatically when the job passes again (FR-PLT-055).
-- The job `report-failures` at the end of the two workflows does this with `eng/ci/report-failures.sh`. It is the only one with that permission and runs only for the schedule. A new job must be in its `needs`; `ScheduledFailureWorkflowTests` checks that.
+- A failing scheduled job (`nightly`, `weekly`, `native`) opens **one issue per job**, `[nightly] test failing` with the label `ci-failure`. It has the run link, the legs that failed and the first error annotation. Each later failure adds a comment. The issue closes automatically when the job passes again in a scheduled run, or when the workflow does not have the job any more (FR-PLT-055). A run that a person starts changes none of these issues.
+- The job `report-failures` at the end of these workflows does this with `eng/ci/report-failures.sh`. It is the only one with that permission and runs only for the schedule. A new job must be in its `needs`; `ScheduledFailureWorkflowTests` checks that.
+- The job `dashboard` of `nightly` opens one issue for each test assembly with tests that failed twice, and one for the coverage, with the label `nightly-regression`. These issues and those with the label `flaky-test` do not close by themselves: a person closes them when the test is repaired.
 - A lower Scorecard score than the previous run opens an issue (FR-PLT-057).
 
 ## Flaky tests

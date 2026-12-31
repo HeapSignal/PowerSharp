@@ -46,6 +46,12 @@ fi
 git switch --quiet -C "$branch"
 cp "$folder/quarantine.json" tests/quarantine.json
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "$title" -- tests/quarantine.json
+# With the token of a workflow GitHub refuses to move a branch when the files in .github/workflows change with it, and since the night before the base branch
+# has often changed some. A new branch may have them, because the base branch has that commit. So the old branch goes first, and GitHub closes its request.
+if git fetch --quiet --depth=1 origin "refs/heads/$branch" 2> /dev/null && ! git diff --quiet FETCH_HEAD HEAD -- .github/workflows; then
+  git push --quiet origin --delete "$branch"
+  request=""
+fi
 # Each night builds the branch anew on the base branch; nobody else writes to it.
 git push --quiet --force origin "$branch"
 if [ -n "$request" ]; then

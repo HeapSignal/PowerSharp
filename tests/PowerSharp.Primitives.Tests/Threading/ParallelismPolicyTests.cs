@@ -294,6 +294,11 @@ public sealed class ParallelismPolicyTests
                     {
                         source.Cancel();
                     }
+                    else
+                    {
+                        // The other threads could run all items before the first one is given the processor again to cancel.
+                        _ = source.Token.WaitHandle.WaitOne();
+                    }
                 },
                 sequential: false,
                 source.Token));

@@ -26,6 +26,8 @@ public sealed class BudgetEnforcerTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It draws a picture for each of four elements, and the first row pays for the start of the renderer.
     [DataRow(AiBudgetLimit.Calls)]
     [DataRow(AiBudgetLimit.InputTokens)]
     [DataRow(AiBudgetLimit.OutputTokens)]

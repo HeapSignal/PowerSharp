@@ -129,6 +129,19 @@ public sealed partial class ScheduledFailureWorkflowTests
         Assert.DoesNotContain("exit code", calls[1]);
     }
 
+    /// <summary>A job got another name or was removed: it does not pass again, so nothing else would close its issue. The issues of other workflows and those of people stay.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_ClosesTheIssueOfAJobThatIsGone()
+    {
+        string[] calls = Run(
+            """{"test":{"result":"success"},"powerpoint":{"result":"skipped"}}""",
+            """[{"number":3,"title":"[nightly] old-name failing"},{"number":4,"title":"[native] old-name failing"},{"number":5,"title":"[nightly] powerpoint failing"},{"number":6,"title":"[nightly] is late"}]""");
+
+        Assert.HasCount(1, calls);
+        Assert.StartsWith("gh issue close 3 --comment The workflow `nightly` does not have this job any more: https://github.com/o/r/actions/runs/9", calls[0]);
+    }
+
     [TestMethod]
     [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void Script_DoesNothing_WhenEveryJobPassesAndNoIssueIsOpen()

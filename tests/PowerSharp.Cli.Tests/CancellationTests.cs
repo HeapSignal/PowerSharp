@@ -11,14 +11,27 @@ namespace PowerSharp.Cli.Tests;
 public sealed class CancellationTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("pdf")]
     [DataRow("png")]
     public void ASignalDuringAConversion_LeavesNothingAndGives130(string format)
     {
-        // The signal comes as soon as the command writes its first temporary file.
+        // The signal comes as soon as the command writes its first temporary file. A full computer can give the watcher no processor until the file is in its place, and then the signal is
+        // too late for this conversion: a longer one gives it more time.
+        int slides = 40;
+        while (!IsCancelled(format, slides))
+        {
+            slides *= 4;
+            Assert.IsLessThan(3000, slides, "No conversion ended with the signal.");
+        }
+    }
+
+    private static bool IsCancelled(string format, int slides)
+    {
         using var cancellation = new CancellationHandler();
         using var cli = new CliRunner();
-        string deck = cli.Deck("in/deck.pptx", slides: 40);
+        string deck = cli.Deck("in/deck.pptx", slides: slides);
         _ = Directory.CreateDirectory(cli["out"]);
         bool ended = false;
 
@@ -28,11 +41,19 @@ public sealed class CancellationTests
         CliRun run = cli.Run(cancellation, "convert", deck, "--to", format, "-o", cli["out"] + "/");
         Volatile.Write(ref ended, true);
         watcher.Join();
+        if (run.ExitCode == ExitCodes.Success)
+        {
+            // Too late means that everything is there, and nothing else.
+            Assert.HasCount(format == "pdf" ? 1 : slides, Directory.GetFiles(cli["out"], "*." + format));
+            Assert.IsEmpty(Directory.GetFiles(cli["out"], "*.tmp"));
+            return false;
+        }
 
         Assert.AreEqual(ExitCodes.Cancelled, run.ExitCode, run.Error);
         Assert.Contains("Cancelled", run.Error);
         Assert.IsEmpty(run.Output);
         CliRunner.AssertList(cli.Files, "in/deck.pptx");
+        return true;
 
         void Watch()
         {

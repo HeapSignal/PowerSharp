@@ -58,6 +58,8 @@ public sealed class PortableKernelTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It draws every scene twice without wide vectors.
     [DynamicData(nameof(Scenes))]
     public void ScalarAndVector128_GiveTheSameBytes(string name)
     {

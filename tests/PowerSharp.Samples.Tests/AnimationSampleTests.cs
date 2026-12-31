@@ -13,6 +13,8 @@ namespace PowerSharp.Samples.Tests;
 public sealed class AnimationSampleTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The first row pays for the schemas.
     [TestCategory(TestCategories.Schema)]
     [DataRow("BuildBullets", "bullets.pptx")]
     [DataRow("ChartBySeries", "chart.pptx")]
@@ -27,6 +29,8 @@ public sealed class AnimationSampleTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It draws the frames of an animation.
     [TestCategory(TestCategories.Integration)]
     public void Frames_AreWritten()
     {

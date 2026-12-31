@@ -18,6 +18,8 @@ public sealed class SchemaDriftTests
     // ------------------------------------------------------------------ the checked-in schemas of this repository
 
     [TestMethod]
+    [TestCategory("Slow")]
+    [Timeout(240_000)] // It generates every schema of the repository.
     public void CheckedInSchemas_EqualAFreshGeneration()
     {
         var output = new StringWriter { NewLine = "\n" };

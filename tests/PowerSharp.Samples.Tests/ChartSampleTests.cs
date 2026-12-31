@@ -13,6 +13,8 @@ namespace PowerSharp.Samples.Tests;
 public sealed class ChartSampleTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The first row pays for the schemas.
     [DataRow("CreateCharts")]
     [DataRow("EditChartData")]
     [DataRow("AgentChartBatch")]

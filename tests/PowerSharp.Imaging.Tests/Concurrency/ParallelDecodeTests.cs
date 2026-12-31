@@ -20,6 +20,8 @@ public sealed class ParallelDecodeTests
     private const int Rounds = 4;
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Sixteen threads encode thousands of pictures, on as few processors as the computer has.
     public void DecodeProcessAndEncode_OnSixteenThreads_GivesTheSequentialResults()
     {
         byte[][] files = Files();

@@ -2,6 +2,7 @@
 
 using PowerSharp.Diffing;
 using PowerSharp.Samples.DeckDiff;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Samples.Tests;
 
@@ -12,6 +13,8 @@ public sealed class DeckDiffSampleTests
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It draws the slides of two decks.
     public void TheDiff_IsWrittenAsMarkdownAndImages()
     {
         string folder = Path.Combine(TestContext.TestRunDirectory ?? Path.GetTempPath(), "deck-diff-" + Path.GetRandomFileName());

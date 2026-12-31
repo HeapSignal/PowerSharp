@@ -5,7 +5,7 @@
 #
 # A job is a key below `jobs:`; the legs of a matrix share one issue. For a job that failed, the open issue "[<workflow>] <job> failing" with the label
 # ci-failure gets a comment, or it is opened: the run, the legs that failed and the first error that a leg showed as an annotation. For a job that
-# passed, the open issue is closed. A job that was skipped changes nothing. A job that ran out of time counts as failed; GitHub calls it cancelled.
+# passed, or that the workflow does not have any more, the open issue is closed. A job that was skipped changes nothing. A job that ran out of time counts as failed; GitHub calls it cancelled.
 #
 # Environment: NEEDS is the `needs` context of the calling job as JSON (results by job), GH_TOKEN may read the run and its checks and write issues, and the
 # variables that GitHub sets in every step (GITHUB_REPOSITORY, GITHUB_WORKFLOW, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_SERVER_URL).
@@ -100,3 +100,12 @@ while IFS=$'\t' read -r job result <&3; do
     *) echo "$job: $result, nothing to do." ;;
   esac
 done 3< "$work/results.tsv"
+
+# A job that was renamed or removed never passes again, so its issue would stay for ever.
+jq -r --arg start "[$GITHUB_WORKFLOW] " --slurpfile names "$work/names.json" '
+  .[] | . as $issue | select(.title | startswith($start) and endswith(" failing"))
+  | select($names[0] | any($start + .key + " failing" == $issue.title) | not) | .number' "$work/open.json" > "$work/gone.txt"
+while IFS= read -r number <&3; do
+  echo "#$number is about a job that the workflow does not have any more: closing it."
+  gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "The workflow \`$GITHUB_WORKFLOW\` does not have this job any more: $run_url"
+done 3< "$work/gone.txt"

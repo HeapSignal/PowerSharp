@@ -38,6 +38,8 @@ public sealed class EncoderHashTests
     ];
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Every encoder writes four pictures twice.
     public async Task Encoders_WriteTheSameBytesAgain_AndTheirHashesWhenAsked()
     {
         List<string> lines = [];

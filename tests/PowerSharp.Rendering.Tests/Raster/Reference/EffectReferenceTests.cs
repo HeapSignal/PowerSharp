@@ -103,6 +103,8 @@ public sealed class EffectReferenceTests
 
     // The bound of TR-RAS-005 for every σ, and the tolerance of spec 03 section 7: 99.9 % of the pixels within 2 steps and none beyond 16.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The reference adds up a wide kernel at each pixel.
     [DynamicData(nameof(WideCases))]
     [Requirement("FR-RAS-231")]
     public void WideBlur_MatchesTheReference(string name, float sigma)

@@ -134,6 +134,8 @@ public sealed class OdfInspectorTests
 
     /// <summary>The ways of LibreOffice: Blowfish and AES for each file, and one encrypted package.</summary>
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Argon2id with the 64 MB of LibreOffice: a second or more for each key.
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(2)]

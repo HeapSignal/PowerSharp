@@ -399,6 +399,8 @@ public sealed class GaussianBlurTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It adds up every kernel pixel by pixel.
     [Requirement("RR-DLS-002")]
     public void AWideBlur_IsTheKernelInDoublePrecision_AtEverySigma()
     {

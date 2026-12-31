@@ -49,6 +49,8 @@ public sealed class Base64TapTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Twelve thousand documents, each read twice.
     [DataRow(true)]
     [DataRow(false)]
     public void Read_RandomDocuments_GivesTheSameNodesPositionsAndFailures(bool recover)

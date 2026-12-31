@@ -658,6 +658,8 @@ public sealed class SourcePolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It reads every source file of the libraries.
     public void Command_PassesOnTheRealSrcTree()
     {
         (int exitCode, string output, string error) = RunInProcess("check-sources", RepoPaths.Combine("src"), "--policy", RepoPaths.Combine("eng", "source-policy.json"));

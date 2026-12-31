@@ -28,6 +28,8 @@ public sealed class IslandParityTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The same island in two backends, in software.
     [DynamicData(nameof(Scenes))]
     public void Island_IsTheSameInBothBackends(string name)
     {

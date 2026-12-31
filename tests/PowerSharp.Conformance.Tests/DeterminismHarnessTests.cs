@@ -17,6 +17,8 @@ public sealed class DeterminismHarnessTests
     private static int s_calls;
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts a program.
+    [Timeout(TestTimeouts.Slow)]
     public void Run_DeterministicSubject_ReportsNothing()
     {
         Assert.IsNull(DeterminismHarness.Run(new DeterminismSubject("same", Same), [("a", [1, 2, 3])]));
@@ -32,6 +34,8 @@ public sealed class DeterminismHarnessTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts a program.
+    [Timeout(TestTimeouts.Slow)]
     public void Run_OutputThatChangesWithTheProcess_IsCaughtByTheChild()
     {
         string? failure = DeterminismHarness.Run(new DeterminismSubject("process", ProcessStamp), [("a", [5])]);

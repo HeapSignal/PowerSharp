@@ -256,9 +256,11 @@ public sealed class PlayerStepTests
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct, hasClock: false);
         const string Wait = "new Promise(done=>{const look=()=>document.querySelector('.ps-stage').getAnimations({subtree:true}).length?requestAnimationFrame(look):done('over');look();})";
 
+        // The page looks in each of its frames: on a full computer the step is over before the question of the test arrives.
+        _ = await page.EvalAsync("(()=>{window.seen=false;const look=()=>{seen=document.querySelector('.ps-stage').getAnimations({subtree:true}).length>0;if(!seen)requestAnimationFrame(look);};look();return 'looks';})()", Ct);
         await page.KeyAsync("ArrowRight", Ct);
-        Assert.AreEqual("true", await page.EvalAsync("document.querySelector('.ps-stage').getAnimations({subtree:true}).length>0", Ct));
         Assert.AreEqual("over", await page.EvalAsync(Wait, Ct));
+        Assert.AreEqual("true", await page.EvalAsync("window.seen", Ct));
         Assert.AreEqual("1", await page.EvalAsync(Opacity(deck, 0, 0), Ct));
         await page.KeyAsync("ArrowRight", Ct);
         Assert.AreEqual("over", await page.EvalAsync(Wait, Ct));

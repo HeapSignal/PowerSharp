@@ -269,6 +269,8 @@ public sealed class OdfGcmCipherTests
     // ---- writing (FR-ODP-347, FR-ODP-350) ----
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Argon2id with the 64 MB of LibreOffice: a second or more for each key.
     [Requirement("FR-ODP-350")]
     public void EncryptAll_Gcm_OneSaltPerSaveANoncePerEntryAndTheLibreOfficeManifestForm()
     {
@@ -309,6 +311,8 @@ public sealed class OdfGcmCipherTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Argon2id with the 64 MB of LibreOffice: a second or more for each key.
     public void EncryptAll_Gcm_TheLibraryReaderReadsItBackAndRejectsAWrongPassword()
     {
         using var run = new Run();
@@ -326,6 +330,8 @@ public sealed class OdfGcmCipherTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Argon2id with the 64 MB of LibreOffice: a second or more for each key.
     public void EncryptAll_Gcm_TheKeyOfTheSaveIsDerivedOnceAndClearedOnDispose()
     {
         using var run = new Run();
@@ -341,6 +347,8 @@ public sealed class OdfGcmCipherTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Argon2id with the 64 MB of LibreOffice: a second or more for each key.
     public void PackageWriter_Odf14WithGcm_IsUnlockedAndReadBackByTheReadingSide()
     {
         byte[] zip;

@@ -166,6 +166,9 @@ public static class DeterminismHarness
             runtime["configProperties"] ??= new JsonObject();
             runtime["configProperties"]!["System.Globalization.Invariant"] = false;
             runtime["configProperties"]!["System.Globalization.PredefinedCulturesOnly"] = false;
+
+            // The runtime ignores SetMinThreads, with which the variation sets the threads of the pool, when the configuration has a number of its own.
+            _ = runtime["configProperties"]!.AsObject().Remove("System.Threading.ThreadPool.MinThreads");
             string runtimeConfiguration = Path.Combine(work.FullName, "child.runtimeconfig.json");
             File.WriteAllText(runtimeConfiguration, configuration.ToJsonString());
 

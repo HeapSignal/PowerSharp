@@ -134,6 +134,36 @@ public sealed class QuarantineWorkflowTests
         Assert.AreEqual("1\n", Git(folder, "origin.git", "rev-list", "--count", "main..quarantine/update"));
     }
 
+    /// <summary>
+    /// GitHub refuses to move a branch with the token of a workflow when a file in <c>.github/workflows</c> changes with it; the hook does the same. Main got such a change since the night
+    /// before.
+    /// </summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_MakesTheBranchAnew_WhenMainHasOtherWorkflows()
+    {
+        using TempFolder folder = new();
+        _ = Run(folder, "[]", request: "", pullRequest: "first");
+        string hook = folder.Write(
+            "origin.git/hooks/update",
+            "#!/bin/sh\n[ \"$1\" = refs/heads/main ] && exit 0\ncase \"$2$3\" in *0000000000*) exit 0 ;; esac\ngit diff --quiet \"$2\" \"$3\" -- .github/workflows\n");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(hook, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        _ = folder.Write("seed/.github/workflows/ci.yml", "name: ci\n");
+        _ = Git(folder, "seed", "add", ".");
+        _ = Git(folder, "seed", "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "-m", "workflow");
+        _ = Git(folder, "seed", "push", "--quiet", folder.Combine("origin.git"), "main");
+
+        string[] calls = Run(folder, "[]", request: "12", pullRequest: "second");
+
+        Assert.AreEqual("gh pr create --head quarantine/update --base main --title E36: Quarantine of flaky tests {second}", calls[^1]);
+        Assert.AreEqual("tests/quarantine.json\n", Git(folder, "origin.git", "diff", "--name-only", "main", "quarantine/update"));
+        Assert.AreEqual("1\n", Git(folder, "origin.git", "rev-list", "--count", "main..quarantine/update"));
+    }
+
     [TestMethod]
     [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void Script_ClosesThePullRequest_WhenNothingChangesAnyMore()

@@ -14,6 +14,8 @@ namespace PowerSharp.Samples.Tests;
 public sealed class ChartRenderingSampleTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The first row pays for the start of the renderer.
     [DataRow("RenderChart", "slide.png", 1000)]
     [DataRow("ActualLayout", "layout.txt", 200)]
     [DataRow("ChartSnapshot", "chart.png", 1000)]

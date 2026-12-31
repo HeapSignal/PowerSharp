@@ -107,6 +107,8 @@ public sealed class IslandDeterminismTests
     // ------------------------------------------------------------------ the tests
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // Islands at several resolutions, in software.
     [DynamicData(nameof(Scenes))]
     public void IslandHashes_AtTheDefaultKernels_EqualTheCommittedValues(string scene)
     {
