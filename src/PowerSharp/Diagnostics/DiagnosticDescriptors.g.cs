@@ -2038,6 +2038,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Duplicate element that the schema allows once; only the first is kept."),
         "ps2123"));
 
+    /// <summary>PS2124 warning: Slide master used by a slide but not listed by the presentation.</summary>
+    public static DiagnosticDescriptor MasterNotListed => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS2124"),
+        "MasterNotListed",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.SourceCorruption,
+        CompositeFormatTemplate.Parse("Slide master used by a slide but not listed by the presentation."),
+        "ps2124"));
+
     /// <summary>PS2201 warning: Current User missing or invalid; user edit recovered by scanning.</summary>
     public static DiagnosticDescriptor CurrentUserMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2201"),

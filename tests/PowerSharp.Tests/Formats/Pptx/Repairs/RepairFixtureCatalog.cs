@@ -11,7 +11,7 @@ using static PowerSharp.Tests.Formats.Pptx.Repairs.RepairDeck;
 namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 
 /// <summary>One repair that a fixture is expected to produce: the code, the part that the load report names and how many times it occurred.</summary>
-/// <param name="Code">The code of the repair (PS2101 to PS2121).</param>
+/// <param name="Code">The code of the repair (PS2101 to PS2124).</param>
 /// <param name="Part">The part the repair is reported for.</param>
 /// <param name="Occurrences">The number of occurrences in the load report.</param>
 internal sealed record ExpectedRepair(string Code, string Part, int Occurrences);
@@ -95,6 +95,7 @@ internal static class RepairFixtureCatalog
         new("PS2119", "Slide related but not listed in p:sldIdLst", true),
         new("PS2120", "Layout related from a slide but not listed by its master", true),
         new("PS2121", "Master without layouts", true),
+        new("PS2124", "Master of a slide's layout not listed in p:sldMasterIdLst", true),
     ];
 
     private static readonly NotExercised[] s_notExercised =
@@ -161,6 +162,7 @@ internal static class RepairFixtureCatalog
             Ps2119(),
             Ps2120(),
             Ps2121(),
+            Ps2124(),
         ];
         return fixtures;
     }
@@ -591,6 +593,27 @@ internal static class RepairFixtureCatalog
                 Assert.AreSame(master, attached.Layout.Master);
                 Assert.AreEqual(3, master.Layouts.Count);
                 Assert.AreSame(attached.Layout, load.Layouts[load.Presentation.Slides[1]]);
+            });
+    }
+
+    private static RepairFixture Ps2124()
+    {
+        return new RepairFixture(
+            "ps2124-master-not-listed",
+            "PS2124",
+            "master of the slides without a list entry",
+            "The slides use layouts 1 and 2 of slide master 1, which p:sldMasterIdLst does not list. The master is added after master 2, which is listed, with its layouts.",
+            [new("PS2124", Master1, 1)],
+            null,
+            "PS2124",
+            () => RepairFixturePackages.Build("ps2124-master-not-listed"),
+            static load =>
+            {
+                AssertSequence(load.Masters.Select(static m => m.Part.Name.Value), Master2, Master1);
+                Assert.AreSame(load.LayoutOf(Layout1), load.Layouts[load.Presentation.Slides[0]]);
+                Assert.AreSame(load.Presentation.Masters[1], load.Layouts[load.Presentation.Slides[1]]!.Master);
+                uint[] ids = [.. load.Presentation.Masters.Select(static m => m.Id), .. load.Presentation.Masters.SelectMany(static m => m.Layouts).Select(static l => l.Id)];
+                Assert.AreEqual(ids.Length, ids.Distinct().Count(), "The added master takes a free ID.");
             });
     }
 

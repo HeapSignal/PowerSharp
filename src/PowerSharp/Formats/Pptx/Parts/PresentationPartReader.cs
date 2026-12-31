@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -971,8 +972,35 @@ internal sealed class PresentationPartReader
     // ---- pages ------------------------------------------------------------------------------------------------------------------------------------------------------
 
     // Makes the pages of the ID lists, repairs their IDs and attaches them (SR-DOM-002 to SR-DOM-004, INV-DOM-2).
+    // PS2124 (spec 21 section 6.10): the masters that the layouts of the listed slides lead to and that p:sldMasterIdLst leaves out follow the listed ones, in slide order.
+    private void AddUnlistedMasters()
+    {
+        var listed = new HashSet<PartGraphNode>(_masterEntries.Select(static entry => entry.Part), ReferenceEqualityComparer.Instance);
+        foreach (ListEntry slide in _slideEntries)
+        {
+            if (CommonSlideDataMapper.FindRelated(slide.Part, PartKind.SlideLayout) is { } layout
+                && CommonSlideDataMapper.FindRelated(layout, PartKind.SlideMaster) is { } master
+                && listed.Add(master))
+            {
+                var location = new DiagnosticLocation(PartName: master.Name.Value);
+                if (_report is not null)
+                {
+                    _ = _report.Repairs.Report(DiagnosticDescriptors.MasterNotListed, master.Name.Value);
+                }
+                else
+                {
+                    _context.Scope.Diagnostics.Report(DiagnosticDescriptors.MasterNotListed, location, default, master.Name.Value);
+                }
+
+                // The save gives the presentation part a relationship to a master that has none.
+                _masterEntries.Add(new ListEntry(master, string.Empty, hasId: false, 0, location, null));
+            }
+        }
+    }
+
     private PresentationPartReadResult BuildPages()
     {
+        AddUnlistedMasters();
         var masters = new List<PresentationPagePart<SlideMaster>>(_masterEntries.Count);
         var withFileIds = new List<SlideMaster>(_masterEntries.Count);
         var withoutIds = new List<SlideMaster>();

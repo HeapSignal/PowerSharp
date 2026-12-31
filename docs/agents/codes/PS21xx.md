@@ -1,4 +1,4 @@
-# Diagnostic codes PS2101 to PS2123
+# Diagnostic codes PS2101 to PS2124
 
 What loading and saving says about PPTX files (spec 21). Every code is in the code registry ([the code reference](../../reference/codes.md)).
 
@@ -208,3 +208,12 @@ Remediation: Give a PNG or JPEG image within the limits of the message.
 - Raised by: reading or writing a file
 
 Remediation: Remove the repeated element from the part, or save the file again with the program that wrote it.
+
+## PS2124
+
+- Name: `MasterNotListed`
+- Meaning: Slide master used by a slide but not listed by the presentation.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: None needed: a save lists the master.

@@ -265,6 +265,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Interleaved pieces are incomplete or inconsistent."),
         "ps0637"));
 
+    /// <summary>PS0638 warning: Relationship {id} was read as what it means, because {problem}.</summary>
+    public static DiagnosticDescriptor RelationshipRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS0638"),
+        "RelationshipRepaired",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("Relationship {id} was read as what it means, because {problem}."),
+        "ps0638"));
+
     /// <summary>PS0640 warning: Markup compatibility or a DTD in the core properties part.</summary>
     public static DiagnosticDescriptor ForbiddenMarkupInCoreProperties => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0640"),
@@ -435,6 +444,15 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("{count} forbidden XML characters were replaced with U+FFFD."),
         "ps0692"));
+
+    /// <summary>PS0693 warning: The part was read although {problem}.</summary>
+    public static DiagnosticDescriptor XmlTextRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS0693"),
+        "XmlTextRepaired",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The part was read although {problem}."),
+        "ps0693"));
 
     // The first of several threads wins, so that a descriptor stays one object.
     private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)

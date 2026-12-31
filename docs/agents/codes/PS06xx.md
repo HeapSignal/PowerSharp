@@ -1,4 +1,4 @@
-# Diagnostic codes PS0602 to PS0692
+# Diagnostic codes PS0602 to PS0693
 
 What loading and saving says about the file as a package (spec 06). Every code is in the code registry ([the code reference](../../reference/codes.md)).
 
@@ -254,6 +254,15 @@ Remediation: The relationships of the part were not read. Compare its content wi
 
 Remediation: Copy the file again, because a part of it is missing.
 
+## PS0638
+
+- Name: `RelationshipRepaired`
+- Meaning: Relationship {id} was read as what it means, because {problem}.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: Nothing to do for this deck: the next save writes the relationship correctly.
+
 ## PS0640
 
 - Name: `ForbiddenMarkupInCoreProperties`
@@ -424,3 +433,12 @@ Remediation: Nothing to do for this deck: the next save writes it correctly.
 - Raised by: reading or writing a file
 
 Remediation: Check the text that the message names and type the lost characters again.
+
+## PS0693
+
+- Name: `XmlTextRepaired`
+- Meaning: The part was read although {problem}.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: Nothing to do for this deck: a save that changes the part writes it correctly.

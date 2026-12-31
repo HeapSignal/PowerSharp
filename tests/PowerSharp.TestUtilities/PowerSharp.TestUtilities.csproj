@@ -48,6 +48,8 @@
   -->
   <ItemGroup>
     <EmbeddedResource Include="Builders\Templates\**\*.xml" />
+    <!-- The deck of Foreign/ForeignDeck.cs, one file with all its text parts. -->
+    <EmbeddedResource Include="Foreign\deck.txt" LogicalName="ForeignDeck.txt" />
   </ItemGroup>
 
   <!--

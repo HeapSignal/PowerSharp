@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PowerSharp.Packaging.Opc;
 
@@ -43,4 +45,25 @@ public sealed class RelationshipsReadOptions
     /// that is read or reported. The default is <see langword="null"/>.
     /// </summary>
     public long? ContentLength { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether a relationship that breaks a rule of the package format in a way that leaves no doubt about its meaning is
+    /// read as what it means: a target with white space around it, with a backslash, with a character that has to be percent-encoded or with an escape
+    /// that must not be there; a target mode in another case; and an absolute URI without a target mode. Each is reported with PS0638 and sets <see cref="RelationshipList.WasRepaired"/>; <see cref="Relationship.Target"/> then
+    /// holds the corrected text. The default is <see langword="false"/>; <see cref="OpcPackage"/> sets it.
+    /// </summary>
+    public bool Repair { get; init; }
+
+    /// <summary>Gets the known types in a set that ignores case, made once for a package; it stands in for <see cref="KnownTypes"/>.</summary>
+    internal FrozenSet<string>? KnownTypesIgnoringCase { get; init; }
+
+    /// <summary>Makes the set of <see cref="KnownTypesIgnoringCase"/>; a frozen set that ignores case is used as it is. Of types that differ only in case the first is found.</summary>
+    /// <param name="types">The known types.</param>
+    /// <returns>The set.</returns>
+    internal static FrozenSet<string> IndexTypes(IReadOnlyCollection<string> types)
+    {
+        return types is FrozenSet<string> set && ReferenceEquals(set.Comparer, StringComparer.OrdinalIgnoreCase)
+            ? set
+            : types.Where(static type => type is not null).ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+    }
 }

@@ -258,6 +258,12 @@ public sealed class RelationshipList : IReadOnlyList<Relationship>
     }
 
     /// <summary>
+    /// Gets a value indicating whether the relationships were not read as they are written, because the source broke a rule (PS0630, PS0634, PS0638): a
+    /// writer then writes them instead of copying the bytes of the source.
+    /// </summary>
+    public bool WasRepaired { get; internal set; }
+
+    /// <summary>
     /// Resolves an internal target against <see cref="Source"/> and separates its fragment (FR-PKG-108, FR-PKG-153, FR-PKG-162). The package
     /// relationships resolve against the package root, where an empty path has no part to denote.
     /// </summary>

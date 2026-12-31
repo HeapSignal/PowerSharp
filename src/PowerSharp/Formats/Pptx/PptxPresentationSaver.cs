@@ -2134,9 +2134,12 @@ internal sealed class PptxPresentationSaver
 
         public string ContentTypeOf(PartName name)
         {
+            // A part that the source declares only as XML gets the content type of what it was read as (PS2101, PS2102).
+            PptxPartRow row = PptxPartTable.Get(KindOf(name));
             return source is not null && source.Content.Tracker!.TryGetPart(name, out SourcePart? part) && part!.ContentType.Length > 0
+                && !(row.WriteContentType is { } known && known.EndsWith("+xml", StringComparison.Ordinal) && PartDispatcher.IsGeneric(part.ContentType))
                 ? part.ContentType
-                : PptxPartTable.Get(KindOf(name)).WriteContentType ?? UnknownContentType;
+                : row.WriteContentType ?? UnknownContentType;
         }
 
         // With the Transitional types that the mappers know, whatever the class of the source.

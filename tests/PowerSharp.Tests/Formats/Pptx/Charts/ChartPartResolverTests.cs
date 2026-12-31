@@ -50,7 +50,7 @@ public sealed class ChartPartResolverTests
 
     [TestMethod]
     [DataRow("../charts/missing.xml", ChartDeck.ChartVariant, "/chart", DisplayName = "missing part")]
-    [DataRow("../charts/chart1.xml", "application/xml", "/chart", DisplayName = "wrong content type")]
+    [DataRow("../charts/chart1.xml", "image/png", "/chart", DisplayName = "wrong content type")]
     [DataRow("../charts/chart1.xml", ChartDeck.ChartExType, "/chart", DisplayName = "content type of the other family")]
     [DataRow("../charts/chart1.xml", ChartDeck.ChartVariant, "/image", DisplayName = "wrong relationship type")]
     public void FrameWithoutAChartPart_IsReportedOnce_AndAnExistingPartIsKept(string target, string type, string relationship)

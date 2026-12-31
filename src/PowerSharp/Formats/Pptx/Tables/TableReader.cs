@@ -429,7 +429,7 @@ internal sealed class TableReader
         _frames.Clear();
     }
 
-    /// <summary>Reads the GUID of a preserved <c>a:tableStyleId</c> that holds nothing but a braced GUID.</summary>
+    /// <summary>Reads the GUID of a preserved <c>a:tableStyleId</c> that holds nothing but a GUID. Some writers leave out the braces.</summary>
     /// <param name="payload">The payload.</param>
     /// <param name="id">The GUID.</param>
     /// <returns><see langword="false"/> for any other payload and for an element with attributes or children.</returns>
@@ -443,8 +443,8 @@ internal sealed class TableReader
 
         try
         {
-            using var text = new StringReader(xml);
-            using var reader = XmlReader.Create(text, s_payloadSettings);
+            using var input = new StringReader(xml);
+            using var reader = XmlReader.Create(input, s_payloadSettings);
             if (reader.MoveToContent() != XmlNodeType.Element)
             {
                 return false;
@@ -459,7 +459,13 @@ internal sealed class TableReader
             }
 
             _ = reader.MoveToElement();
-            return !reader.IsEmptyElement && Guid.TryParseExact(reader.ReadElementContentAsString().Trim(), "B", out id);
+            if (reader.IsEmptyElement)
+            {
+                return false;
+            }
+
+            string text = reader.ReadElementContentAsString().Trim();
+            return Guid.TryParseExact(text, "B", out id) || Guid.TryParseExact(text, "D", out id);
         }
         catch (XmlException)
         {
@@ -737,6 +743,11 @@ internal sealed class TableReader
             {
                 if (TryParseStyleId(payload, out Guid id))
                 {
+                    if (!payload.Text!.Contains('{', StringComparison.Ordinal))
+                    {
+                        _values.ReportNonCanonical(StyleIdName);
+                    }
+
                     _table.ReadStyle(BuiltInTableStyleIds.TryFind(id, out BuiltInTableStyle style) ? new BuiltInTableStyleReference(style) : new TableStyleIdReference(id));
                     return;
                 }

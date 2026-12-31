@@ -170,6 +170,11 @@ internal sealed class InvalidCharacterRecovery : IDisposable
         }
 
         _completed = true;
+        if (_filter.HasTrailingZeros)
+        {
+            XmlEncodingPolicy.ReportRepair(_scope.Diagnostics, _location, "zero bytes follow its end");
+        }
+
         long count = _filter.ReplacedCount;
         if (count > 0)
         {
@@ -286,6 +291,7 @@ internal sealed class InvalidCharacterRecovery : IDisposable
         private int _end;
         private bool _inputEnded;
         private char _carry;
+        private long _zeros;
 
         public ReplacingTextReader(TextReader inner)
         {
@@ -294,6 +300,9 @@ internal sealed class InvalidCharacterRecovery : IDisposable
 
         /// <summary>Gets the number of characters and references that were replaced so far.</summary>
         public long ReplacedCount { get; private set; }
+
+        // Whether the input ended with U+0000: a file that was padded to a block, which is no text that was lost.
+        public bool HasTrailingZeros => _inputEnded && _start == _end && _zeros > 0;
 
         public override int Read()
         {
@@ -319,6 +328,22 @@ internal sealed class InvalidCharacterRecovery : IDisposable
             while (written < buffer.Length && EnsureAvailable(1))
             {
                 char c = _buffer[_start];
+                if (c == '\0')
+                {
+                    // Held back until it is known whether anything follows.
+                    _zeros++;
+                    _start++;
+                    continue;
+                }
+
+                if (_zeros > 0)
+                {
+                    buffer[written++] = '\uFFFD';
+                    _zeros--;
+                    ReplacedCount++;
+                    continue;
+                }
+
                 if (c == '&')
                 {
                     if (!TryReplaceReference(buffer, ref written))

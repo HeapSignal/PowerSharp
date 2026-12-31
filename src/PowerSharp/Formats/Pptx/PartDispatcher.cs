@@ -259,6 +259,13 @@ internal static class PartDispatcher
         return false;
     }
 
+    // True for a content type that says nothing about what a part holds: none, the one of any bytes, or the one of any XML.
+    internal static bool IsGeneric(string contentType)
+    {
+        ReadOnlySpan<char> mediaType = PptxVariants.MediaTypeOf(contentType);
+        return IsMissing(contentType) || mediaType.Equals("application/xml", StringComparison.OrdinalIgnoreCase) || mediaType.Equals("text/xml", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static bool IsMissing(string contentType)
     {
         ReadOnlySpan<char> mediaType = PptxVariants.MediaTypeOf(contentType);

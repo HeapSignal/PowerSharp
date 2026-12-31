@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.ExceptionServices;
@@ -37,15 +36,19 @@ internal sealed class RawDeflateEntryStream : Stream
     private readonly DiagnosticsReporter _diagnostics;
     private readonly DiagnosticLocation _location;
     private bool _closed;
+    private readonly bool _endsAtDamage;
     private CorruptDocumentException? _failure;
+    private bool _ended;
 
     /// <summary>Initializes a wrapper.</summary>
     /// <param name="decompressed">The decompressor output; disposed with this stream.</param>
     /// <param name="owner">A resource that <paramref name="decompressed"/> reads through and that is disposed after it, or <see langword="null"/>.</param>
     /// <param name="diagnostics">The reporter of the operation.</param>
     /// <param name="location">The entry that is read, for the diagnostic and the exception.</param>
-    public RawDeflateEntryStream(Stream decompressed, IDisposable? owner, DiagnosticsReporter diagnostics, DiagnosticLocation location)
+    /// <param name="endsAtDamage">Whether the stream ends, with PS0610, where the data is damaged, instead of failing.</param>
+    public RawDeflateEntryStream(Stream decompressed, IDisposable? owner, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false)
     {
+        _endsAtDamage = endsAtDamage;
         _decompressed = decompressed;
         _owner = owner;
         _diagnostics = diagnostics;
@@ -56,10 +59,11 @@ internal sealed class RawDeflateEntryStream : Stream
     /// <param name="compressed">The compressed bytes; disposed with the result.</param>
     /// <param name="diagnostics">The reporter of the operation.</param>
     /// <param name="location">The entry that is read.</param>
+    /// <param name="endsAtDamage">Whether the stream ends, with PS0610, where the data is damaged, instead of failing.</param>
     /// <returns>The stream of the decompressed bytes.</returns>
-    public static RawDeflateEntryStream OverDeflate(Stream compressed, DiagnosticsReporter diagnostics, DiagnosticLocation location)
+    public static RawDeflateEntryStream OverDeflate(Stream compressed, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false)
     {
-        return new RawDeflateEntryStream(new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: false), null, diagnostics, location);
+        return new RawDeflateEntryStream(new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: false), null, diagnostics, location, endsAtDamage);
     }
 
     /// <inheritdoc />
@@ -93,6 +97,11 @@ internal sealed class RawDeflateEntryStream : Stream
     {
         ObjectDisposedException.ThrowIf(_closed, this);
         ThrowIfFaulted();
+        if (_ended)
+        {
+            return 0;
+        }
+
         try
         {
             return _decompressed.Read(buffer);
@@ -124,6 +133,11 @@ internal sealed class RawDeflateEntryStream : Stream
     {
         ObjectDisposedException.ThrowIf(_closed, this);
         ThrowIfFaulted();
+        if (_ended)
+        {
+            return 0;
+        }
+
         try
         {
             return await _decompressed.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
@@ -186,10 +200,16 @@ internal sealed class RawDeflateEntryStream : Stream
         }
     }
 
-    [DoesNotReturn]
     private void Fail(InvalidDataException inner)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.CorruptZipStructure;
+        if (_endsAtDamage)
+        {
+            _ended = true;
+            _diagnostics.Report(descriptor, _location);
+            return;
+        }
+
         var exception = new CorruptDocumentException(descriptor.Code, "The compressed data of a ZIP entry is corrupt.", _location, inner);
         _failure = exception;
         _diagnostics.ReportAndThrow(descriptor, exception, _location);

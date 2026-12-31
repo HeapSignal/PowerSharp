@@ -181,7 +181,7 @@ internal static class ContentTypesReader
         }
 
         int inferred = ResolveParts(parts, readHeader, checkSignatures, defaults, overrides, scope, out int mismatched);
-        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides), state, inferred, mismatched);
+        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides) { WasRepaired = inferred > 0 || state != ContentTypesStreamState.Read }, state, inferred, mismatched);
     }
 
     private static bool TryReadEntries(

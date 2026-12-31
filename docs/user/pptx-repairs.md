@@ -73,6 +73,7 @@ What PS2103 does with a part that is not well-formed:
 | PS2119 | The presentation has a relationship to a slide that its slide list (`p:sldIdLst`) does not name | Ignores the slide: it is not loaded and not written | fails |
 | PS2120 | A slide uses a layout that its master does not list | Adds the layout to that master, and the slide keeps it | fails |
 | PS2121 | A master has no layouts | Adds the blank layout of the built-in template to it | fails |
+| PS2124 | A slide uses a master, through its layout, that the master list of the presentation (`p:sldMasterIdLst`) does not name | Adds the master after the listed ones | fails |
 
 ### Settings
 

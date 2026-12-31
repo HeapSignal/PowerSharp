@@ -292,8 +292,11 @@ public sealed class ImagePartTests
         PresentationImage damaged = blips[0].Image!.Value.Resolve(load.Presentation);
         Assert.IsNull(damaged.NaturalSize);
         Assert.AreEqual(ImageFormat.Unknown, damaged.Format);
-        Assert.AreEqual(600L, damaged.ByteLength);
-        Assert.ThrowsExactly<CorruptDocumentException>(() => damaged.Id);
+
+        // The image holds what can be read of the part, which is nothing here: one that threw would keep the whole deck from being described and saved.
+        Assert.AreEqual(0L, damaged.ByteLength);
+        Assert.AreEqual(new BlobId(SHA256.HashData([])), damaged.Id);
+        _ = load.Sink.Only("PS0610");
         Assert.AreNotEqual(blips[0].Image, blips[1].Image);
         Assert.AreEqual(new BlobId(SHA256.HashData(png)), blips[1].Image!.Value.Id);
         Assert.AreEqual("image:" + Convert.ToHexStringLower(SHA256.HashData(png))[..8], blips[1].Image!.Value.Resolve(load.Presentation).Ref);

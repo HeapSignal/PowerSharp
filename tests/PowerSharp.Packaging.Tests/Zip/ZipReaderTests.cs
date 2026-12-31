@@ -642,6 +642,23 @@ public sealed class ZipReaderTests
 
     [TestMethod]
     [Requirement("FR-PKG-012")]
+    public void OpenDamagedEntry_CorruptDeflateData_EndsThereWithPs0610()
+    {
+        byte[] stored = StoredBlocks(s_text);
+        var spec = new ZipEntrySpec("bad.xml", s_text) { Method = ZipEntrySpec.MethodDeflate, CompressedData = [0x00, .. stored.AsSpan(1), 0xFF, 0xFF, 0xFF, 0xFF] };
+        using Fixture fixture = Open(new ZipBuilder().Add(spec));
+        using Stream stream = fixture.Reader.OpenDamagedEntry(fixture.Entry(0));
+        using var read = new MemoryStream();
+
+        stream.CopyTo(read);
+
+        Assert.IsTrue(s_text.AsSpan().StartsWith(read.ToArray()));
+        Assert.AreEqual(-1, stream.ReadByte());
+        AssertCodes(fixture, "PS0610", "PS0607");
+    }
+
+    [TestMethod]
+    [Requirement("FR-PKG-012")]
     public void OpenEntry_TruncatedDeflateData_NeverReturnsMoreThanTheDataAndReportsTheProblem()
     {
         byte[] content = Pattern(100_000, 1);

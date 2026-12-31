@@ -31,7 +31,7 @@ internal sealed class ChartPartResolver(
     /// <summary>Gets a value indicating whether the application properties name Office 2007, whose <c>CT_Boolean</c> without a value is false (SR-CHM-130).</summary>
     public Func<bool> IsOffice2007 { get; init; } = static () => false;
 
-    /// <summary>Finds the part of a chart by relationship type and content type.</summary>
+    /// <summary>Finds the part of a chart by relationship type and content type. A content type that says only that the part is XML does not contradict the relationship (FR-PPTX-022).</summary>
     /// <param name="id">The relationship ID of the frame, or <see langword="null"/>.</param>
     /// <param name="kind">The kind of the chart.</param>
     /// <returns>The part with its related parts, or <see langword="null"/> when it is missing or of another kind.</returns>
@@ -43,8 +43,7 @@ internal sealed class ChartPartResolver(
             && ChartPartFamilies.TryGetByRelationshipType(relationship.Type, external: false, out ChartPartFamilyRow? byRelationship)
             && byRelationship.Family == family
             && findPart(name) is { } part
-            && ChartPartFamilies.TryGetByContentType(part.ContentType, out ChartPartFamilyRow? byContent)
-            && byContent.Family == family
+            && (PartDispatcher.IsGeneric(part.ContentType) || (ChartPartFamilies.TryGetByContentType(part.ContentType, out ChartPartFamilyRow? byContent) && byContent.Family == family))
                 ? new ChartPartSet(part, kind, id, FindMembers(part))
                 : null;
     }

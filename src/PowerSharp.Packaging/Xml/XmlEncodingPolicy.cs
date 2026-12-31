@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using PowerSharp.Packaging.Diagnostics;
@@ -81,6 +82,15 @@ internal static class XmlEncodingPolicy
     {
         byte[] prefix = pooled ? ArrayPool<byte>.Shared.Rent(PrefixLength) : new byte[PrefixLength];
         int length = ReadPrefix(input, prefix);
+        if (CountBeforeDeclaration(prefix.AsSpan(0, length), out int start) is > 0 and int skipped)
+        {
+            // XML 1.0 allows nothing before the declaration; the text of the document does not depend on what stands there.
+            prefix.AsSpan(start + skipped, length - start - skipped).CopyTo(prefix.AsSpan(start));
+            length -= skipped;
+            lengthHint -= skipped;
+            ReportRepair(diagnostics, location, "white space precedes its XML declaration");
+        }
+
         XmlPrefix info = Inspect(prefix.AsSpan(0, length));
 
         if (info.IsXml11)
@@ -91,6 +101,20 @@ internal static class XmlEncodingPolicy
 
         var replay = new PrefixReplayStream(prefix, length, input, lengthHint is > 0 and < SizedBufferLimit ? lengthHint : -1, pooled);
         IDisposable? lease = pooled ? replay : null;
+        if (info.Family is XmlByteFamily.Utf16LittleEndian or XmlByteFamily.Utf16BigEndian or XmlByteFamily.Utf8Bom
+            && info.DeclaredEncoding is { } declared && Resolve(declared) is { } other && Contradicts(info.Family, other.CodePage))
+        {
+            // The bytes are what the byte order mark says: a writer that encoded a finished text left the declaration as it was.
+            Encoding actual = info.Family switch
+            {
+                XmlByteFamily.Utf16LittleEndian => Encoding.Unicode,
+                XmlByteFamily.Utf16BigEndian => Encoding.BigEndianUnicode,
+                _ => Encoding.UTF8,
+            };
+            ReportRepair(diagnostics, location, "its XML declaration names another encoding than the one that it has");
+            return new PreparedInput(null, CreateText(replay, actual), info.Family, lease);
+        }
+
         if (info.Family != XmlByteFamily.AsciiCompatible || info.DeclaredEncoding is not { } name)
         {
             return new PreparedInput(replay, null, info.Family, lease);
@@ -153,6 +177,46 @@ internal static class XmlEncodingPolicy
             // ArgumentException: no such encoding. NotSupportedException: a name that the framework knows and disables, UTF-7 (SYSLIB0001).
             return null;
         }
+    }
+
+    // Reports that a part whose bytes break a rule of XML was read all the same.
+    public static void ReportRepair(DiagnosticsReporter? diagnostics, DiagnosticLocation? location, string problem)
+    {
+        diagnostics?.Report(DiagnosticDescriptors.XmlTextRepaired, location, [new KeyValuePair<string, string>("problem", problem)]);
+    }
+
+    private static bool Contradicts(XmlByteFamily family, int codePage)
+    {
+        return family == XmlByteFamily.Utf8Bom
+            ? codePage != Utf8CodePage
+            : codePage is not (Utf16LittleEndianCodePage or Utf16BigEndianCodePage);
+    }
+
+    // The number of bytes of white space, and of further byte order marks, that stand between the byte order mark and the XML declaration of a document whose
+    // characters are single bytes; 0 when there is no declaration.
+    private static int CountBeforeDeclaration(ReadOnlySpan<byte> prefix, out int start)
+    {
+        ReadOnlySpan<byte> bom = [0xEF, 0xBB, 0xBF];
+        start = prefix.StartsWith(bom) ? bom.Length : 0;
+        ReadOnlySpan<byte> rest = prefix[start..];
+        int count = 0;
+        while (count < rest.Length)
+        {
+            if (rest[count] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n')
+            {
+                count++;
+            }
+            else if (rest[count..].StartsWith(bom))
+            {
+                count += bom.Length;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return rest[count..].StartsWith("<?xml"u8) ? count : 0;
     }
 
     private static StreamReader CreateText(Stream replay, Encoding encoding)

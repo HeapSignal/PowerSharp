@@ -1623,6 +1623,22 @@
       ]
     },
     {
+      "code": "PS0638",
+      "name": "RelationshipRepaired",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "Relationship {id} was read as what it means, because {problem}.",
+      "remediation": "Nothing to do for this deck: the next save writes the relationship correctly.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-PKG-152",
+        "FR-PKG-153"
+      ]
+    },
+    {
       "code": "PS0640",
       "name": "ForbiddenMarkupInCoreProperties",
       "kind": "diagnostic",
@@ -1906,6 +1922,21 @@
       "since": "1.0.0",
       "requirements": [
         "FR-PKG-444"
+      ]
+    },
+    {
+      "code": "PS0693",
+      "name": "XmlTextRepaired",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "The part was read although {problem}.",
+      "remediation": "Nothing to do for this deck: a save that changes the part writes it correctly.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-PKG-442"
       ]
     },
     {
@@ -5407,6 +5438,19 @@
       "category": "SourceCorruption",
       "message": "Duplicate element that the schema allows once; only the first is kept.",
       "remediation": "Remove the repeated element from the part, or save the file again with the program that wrote it.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": []
+    },
+    {
+      "code": "PS2124",
+      "name": "MasterNotListed",
+      "kind": "diagnostic",
+      "chapter": 21,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "Slide master used by a slide but not listed by the presentation.",
+      "remediation": "None needed: a save lists the master.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

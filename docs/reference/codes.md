@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1189 codes in 39 chapters.
+1192 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -12,7 +12,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 03](#chapter-03) | 3 | [spec 03](../spec/03-display-list.md) |
 | [Chapter 04](#chapter-04) | 29 | [spec 04](../spec/04-core-primitives.md) |
 | [Chapter 05](#chapter-05) | 32 | [spec 05](../spec/05-diagnostics-limits-resources.md) |
-| [Chapter 06](#chapter-06) | 54 | [spec 06](../spec/06-packaging.md) |
+| [Chapter 06](#chapter-06) | 56 | [spec 06](../spec/06-packaging.md) |
 | [Chapter 07](#chapter-07) | 61 | [spec 07](../spec/07-document-model.md) |
 | [Chapter 08](#chapter-08) | 26 | [spec 08](../spec/08-themes-styles.md) |
 | [Chapter 09](#chapter-09) | 41 | [spec 09](../spec/09-shapes-geometry.md) |
@@ -27,7 +27,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 50 | [spec 20](../spec/20-animation-transitions.md) |
-| [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
+| [Chapter 21](#chapter-21) | 33 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 52 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
@@ -1222,6 +1222,20 @@ Remediation: Copy the file again, because a part of it is missing.
 
 Requirements: FR-PKG-189
 
+<a id="ps0638"></a>
+
+### PS0638 RelationshipRepaired
+
+Diagnostic, severity warning, category Compatibility, since 1.0.0
+
+Message: `Relationship {id} was read as what it means, because {problem}.`
+
+Arguments: `id`, `problem`
+
+Remediation: Nothing to do for this deck: the next save writes the relationship correctly.
+
+Requirements: FR-PKG-152, FR-PKG-153
+
 <a id="ps0640"></a>
 
 ### PS0640 ForbiddenMarkupInCoreProperties
@@ -1453,6 +1467,20 @@ Arguments: `count`
 Remediation: Check the text that the message names and type the lost characters again.
 
 Requirements: FR-PKG-444
+
+<a id="ps0693"></a>
+
+### PS0693 XmlTextRepaired
+
+Diagnostic, severity warning, category Compatibility, since 1.0.0
+
+Message: `The part was read although {problem}.`
+
+Arguments: `problem`
+
+Remediation: Nothing to do for this deck: a save that changes the part writes it correctly.
+
+Requirements: FR-PKG-442
 
 <a id="psa0601"></a>
 
@@ -7905,6 +7933,16 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 Message: `Duplicate element that the schema allows once; only the first is kept.`
 
 Remediation: Remove the repeated element from the part, or save the file again with the program that wrote it.
+
+<a id="ps2124"></a>
+
+### PS2124 MasterNotListed
+
+Diagnostic, severity warning, category SourceCorruption, since 1.0.0
+
+Message: `Slide master used by a slide but not listed by the presentation.`
+
+Remediation: None needed: a save lists the master.
 
 <a id="psa2101"></a>
 

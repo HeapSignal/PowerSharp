@@ -72,6 +72,9 @@ internal sealed class RepairDeck
     /// <summary>Gets or sets a value indicating whether master 2 lists layout 3; otherwise its list is empty, although it still relates to layout 3.</summary>
     public bool Master2ListsLayout3 { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether the presentation lists master 1, whose layouts the slides use; it relates to it in either case.</summary>
+    public bool PresentationListsMaster1 { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether slide 1 relates to notes slide 1, which the deck then has.</summary>
     public bool Slide1HasNotes { get; set; } = true;
 
@@ -104,7 +107,7 @@ internal sealed class RepairDeck
         builder.AddPackageRelationship(Odr + "officeDocument", "ppt/presentation.xml");
 
         BuilderPart main = Part(Main, Pml + "presentation.main+xml",
-            "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\"><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/>"
+            "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\"><p:sldMasterIdLst>" + (PresentationListsMaster1 ? "<p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/>" : string.Empty)
             + "<p:sldMasterId id=\"2147483652\" r:id=\"rId2\"/></p:sldMasterIdLst><p:notesMasterIdLst><p:notesMasterId r:id=\"rId3\"/></p:notesMasterIdLst>"
             + "<p:handoutMasterIdLst><p:handoutMasterId r:id=\"rId4\"/></p:handoutMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId5\"/>"
             + "<p:sldId id=\"257\" r:id=\"rId6\"/></p:sldIdLst><p:sldSz cx=\"12192000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>");

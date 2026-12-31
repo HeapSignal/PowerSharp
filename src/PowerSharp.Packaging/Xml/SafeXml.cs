@@ -154,9 +154,12 @@ public static partial class SafeXml
         Stream opened = open();
         try
         {
-            InvalidCharacterRecovery? recovery = options.RecoverInvalidCharacters && opened.CanSeek
-                ? InvalidCharacterRecovery.ForSeekable(opened, options, scope, partName)
-                : null;
+            // A part that is compressed cannot be read again from its stream, so the part is opened again (FR-PKG-444).
+            InvalidCharacterRecovery? recovery = !options.RecoverInvalidCharacters
+                ? null
+                : opened.CanSeek
+                    ? InvalidCharacterRecovery.ForSeekable(opened, options, scope, partName)
+                    : InvalidCharacterRecovery.ForOpener(open, opened, options, scope, partName);
             XmlReader reader = Create(opened, options, scope, partName, recovery, resources, length, isCheck ? part : null);
             stream = opened;
             return reader;

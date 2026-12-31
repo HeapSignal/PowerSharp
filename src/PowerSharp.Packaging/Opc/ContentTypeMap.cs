@@ -50,6 +50,12 @@ public sealed class ContentTypeMap
     /// <summary>Gets the <c>Override</c> entries: part name to content type.</summary>
     public IReadOnlyDictionary<PartName, string> Overrides => _overrides;
 
+    /// <summary>
+    /// Gets a value indicating whether the source did not give every part a content type, so that some were inferred (PS0623, PS0626): a writer then
+    /// writes the content types instead of copying the bytes of the source.
+    /// </summary>
+    public bool WasRepaired { get; internal init; }
+
     /// <summary>Gets the content type of a part: its override if there is one, else the default of its extension (FR-PKG-131).</summary>
     /// <param name="part">The part name.</param>
     /// <returns>The content type as the stream wrote it, or <see langword="null"/> when the part has none.</returns>

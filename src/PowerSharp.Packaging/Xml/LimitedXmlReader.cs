@@ -580,6 +580,12 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
 
         if (replacement is null)
         {
+            if (_nodes == 0 && exception is { LineNumber: 1, LinePosition: 1 })
+            {
+                // The part does not even begin as XML: it is malformed, not a document with a bad character.
+                throw exception;
+            }
+
             InvalidCharacterRecovery.ThrowCorrupt(_diagnostics, _partName, exception, recoveryAttempted: diverged || (_recovery is not null && _recovered));
         }
 

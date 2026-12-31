@@ -317,6 +317,11 @@ public sealed class RepairFixtureTests
                 case "ps2121-master-without-layouts":
                     Assert.DoesNotContain("sldLayoutIdLst", Text(zip, "ppt/slideMasters/slideMaster2.xml"), id);
                     break;
+                case "ps2124-master-not-listed":
+                    StringAssert.Contains(Text(zip, "ppt/_rels/presentation.xml.rels"), "slideMasters/slideMaster1.xml", StringComparison.Ordinal, id);
+                    StringAssert.Contains(Text(zip, "ppt/slides/_rels/slide1.xml.rels"), "slideLayout1.xml", StringComparison.Ordinal, id);
+                    Assert.DoesNotContain("r:id=\"rId1\"", Text(zip, "ppt/presentation.xml"), id);
+                    break;
                 default:
                     Assert.Fail("The fixture " + id + " has no check of its damage in this test; add one.");
                     break;

@@ -18,7 +18,7 @@ namespace PowerSharp.Tests.Formats.Pptx;
 
 /// <summary>
 /// Tests of the repair catalog and the load report of spec 21 sections 6.10 and 8.1 (<see cref="RepairCatalog"/>, <see cref="RepairLog"/>,
-/// <see cref="LoadReportBuilder"/> and <see cref="LoadReport"/>, T21.01.08): that PS2101 to PS2122 are registered with the names and severities of the
+/// <see cref="LoadReportBuilder"/> and <see cref="LoadReport"/>, T21.01.08): that PS2101 to PS2124 are registered with the names and severities of the
 /// table of section 8.1, that the catalog holds the rows of section 6.10 with their "Strict fails" flags, that a repair is reported once per (code, part),
 /// that the strict policy refuses exactly the rows marked so, and that the report lists repairs, preserved counts, lazy parts and stage timings. The
 /// expected codes, names, flags and counts are written out from the two tables and from the calls of each test, not read from the code under test.
@@ -61,19 +61,21 @@ public sealed class RepairCatalogTests
         ("PS2120", "LayoutNotListed", DiagnosticSeverity.Warning),
         ("PS2121", "MasterWithoutLayouts", DiagnosticSeverity.Warning),
         ("PS2122", "ThumbnailRejected", DiagnosticSeverity.Warning),
+        ("PS2123", "DuplicateElementDropped", DiagnosticSeverity.Warning),
+        ("PS2124", "MasterNotListed", DiagnosticSeverity.Warning),
     ];
 
     // Section 6.10: the codes of the rows, and the rows marked "Strict fails: Yes".
     private static readonly string[] s_rowCodes =
-        ["PS2101", "PS2102", "PS2103", "PS2104", "PS2105", "PS2106", "PS2107", "PS2108", "PS2109", "PS2110", "PS2111", "PS2113", "PS2114", "PS2118", "PS2119", "PS2120", "PS2121"];
+        ["PS2101", "PS2102", "PS2103", "PS2104", "PS2105", "PS2106", "PS2107", "PS2108", "PS2109", "PS2110", "PS2111", "PS2113", "PS2114", "PS2118", "PS2119", "PS2120", "PS2121", "PS2124"];
 
     private static readonly string[] s_strictFailCodes =
-        ["PS2101", "PS2102", "PS2103", "PS2104", "PS2105", "PS2106", "PS2107", "PS2108", "PS2109", "PS2110", "PS2119", "PS2120", "PS2121"];
+        ["PS2101", "PS2102", "PS2103", "PS2104", "PS2105", "PS2106", "PS2107", "PS2108", "PS2109", "PS2110", "PS2119", "PS2120", "PS2121", "PS2124"];
 
-    // ---- registration of PS2101 to PS2122 -----------------------------------------------------------------------------------------------
+    // ---- registration of PS2101 to PS2124 -----------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void Descriptors_PS2101ToPS2122_AreRegisteredWithTheNamesAndSeveritiesOfSection81()
+    public void Descriptors_PS2101ToPS2124_AreRegisteredWithTheNamesAndSeveritiesOfSection81()
     {
         DiagnosticDescriptor[] registered =
         [
@@ -84,10 +86,11 @@ public sealed class RepairCatalogTests
             DiagnosticDescriptors.AlternateContentFallbackDropped, DiagnosticDescriptors.UnreachablePartDropped, DiagnosticDescriptors.SettingsPartMissing,
             DiagnosticDescriptors.MacroContentDropped, DiagnosticDescriptors.StrictIncompatibleContent, DiagnosticDescriptors.ThumbnailStale,
             DiagnosticDescriptors.VariantMismatch, DiagnosticDescriptors.SlideNotListed, DiagnosticDescriptors.LayoutNotListed,
-            DiagnosticDescriptors.MasterWithoutLayouts, DiagnosticDescriptors.ThumbnailRejected,
+            DiagnosticDescriptors.MasterWithoutLayouts, DiagnosticDescriptors.ThumbnailRejected, DiagnosticDescriptors.DuplicateElementDropped,
+            DiagnosticDescriptors.MasterNotListed,
         ];
 
-        Assert.AreEqual(22, registered.Length);
+        Assert.AreEqual(24, registered.Length);
         for (int i = 0; i < s_table.Length; i++)
         {
             Assert.AreEqual(s_table[i].Code, registered[i].Code.Value);
@@ -120,7 +123,7 @@ public sealed class RepairCatalogTests
     [TestMethod]
     public void FailsUnderStrict_AllCodesOfTheChapter_FollowTheStrictColumn()
     {
-        for (int number = 2101; number <= 2122; number++)
+        for (int number = 2101; number <= 2124; number++)
         {
             string code = "PS" + number.ToString(CultureInfo.InvariantCulture);
             var parsed = DiagnosticCode.Parse(code, CultureInfo.InvariantCulture);

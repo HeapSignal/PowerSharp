@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Packaging.Opc;
 
@@ -53,7 +54,15 @@ internal sealed partial class PackageWriter
         }
 
         using RawZipEntry raw = _package.OpenRawEntry(source.Entry);
-        zip.CopyRawEntry(raw, part.Name.ToZipItemName());
-        return true;
+        try
+        {
+            zip.CopyRawEntry(raw, part.Name.ToZipItemName());
+            return true;
+        }
+        catch (CorruptDocumentException) when (_package.ReadsDamagedEntries)
+        {
+            // The data of the entry does not agree with its CRC-32, which was reported. What can be read of it is written with a right one.
+            return false;
+        }
     }
 }

@@ -119,6 +119,9 @@ public sealed partial class OpcPackage
         ObjectDisposedException.ThrowIf(_scope.IsClosed, _scope);
     }
 
+    /// <summary>Gets a value indicating whether an entry whose data is damaged is read as far as it goes (<see cref="ZipReader.EndsAtDamage"/>).</summary>
+    internal bool ReadsDamagedEntries => _reader.EndsAtDamage;
+
     /// <summary>
     /// Opens the compressed bytes of an entry of the source package for a verbatim copy into the archive of a save (T06.09.04; FR-PKG-186).
     /// Nothing is decompressed, and the content of the part is not checked against its content type.

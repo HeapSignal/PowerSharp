@@ -175,8 +175,8 @@ internal sealed class SourcePartTracker : IDisposable
             tracker.RegisterPart(new SourcePart(part.Name, part.ContentType, []) { IsReachable = false });
         }
 
-        tracker.RegisterPackageRelationships([.. graph.Package.Relationships], zip);
-        tracker.RegisterContentTypes(zip);
+        tracker.RegisterPackageRelationships([.. graph.Package.Relationships], zip && !graph.Package.Relationships.WasRepaired);
+        tracker.RegisterContentTypes(zip && !graph.Package.ContentTypes.WasRepaired);
         foreach (PartGraphEdge edge in graph.PackageEdges)
         {
             if (string.Equals(edge.Relationship.Type, OfficeDocumentType, StringComparison.Ordinal))
@@ -382,7 +382,7 @@ internal sealed class SourcePartTracker : IDisposable
             IsReachable = reachable,
             CanCopy = zip,
             HasRelationshipsPart = hasRelationships,
-            CanCopyRelationshipsPart = zip && hasRelationships,
+            CanCopyRelationshipsPart = zip && hasRelationships && !part.Relationships.WasRepaired,
         };
     }
 

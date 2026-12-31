@@ -292,6 +292,7 @@ PowerSharp.Packaging.Zip.ZipPackageReader.CreateXmlReader(PowerSharp.Packaging.Z
 PowerSharp.Packaging.Zip.ZipPackageReader.Dispose() -> void
 PowerSharp.Packaging.Zip.ZipPackageReader.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Zip.ZipPackageEntry!>!
 PowerSharp.Packaging.Zip.ZipPackageReader.GetLocalExtraFieldLength(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> int
+PowerSharp.Packaging.Zip.ZipPackageReader.OpenDamagedEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> System.IO.Stream!
 PowerSharp.Packaging.Zip.ZipPackageReader.OpenEntry(PowerSharp.Packaging.Zip.ZipPackageEntry! entry) -> System.IO.Stream!
 PowerSharp.Packaging.Zip.ZipPackageReader.TryGetEntry(string! name, out PowerSharp.Packaging.Zip.ZipPackageEntry? entry) -> bool
 static PowerSharp.Packaging.Zip.ZipPackageReader.Open(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope) -> PowerSharp.Packaging.Zip.ZipPackageReader!
@@ -360,6 +361,10 @@ PowerSharp.Packaging.Opc.RelationshipsReadOptions
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.KnownTypes.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.KnownTypes.init -> void
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.Lenient.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.Repair.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.Repair.init -> void
+PowerSharp.Packaging.Opc.RelationshipList.WasRepaired.get -> bool
+PowerSharp.Packaging.Opc.ContentTypeMap.WasRepaired.get -> bool
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.Lenient.init -> void
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.PartExists.get -> System.Func<PowerSharp.Packaging.Opc.PartName, bool>?
 PowerSharp.Packaging.Opc.RelationshipsReadOptions.PartExists.init -> void

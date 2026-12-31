@@ -266,18 +266,24 @@ public sealed class VerbatimCopyTests
     }
 
     [TestMethod]
-    public void Copy_SourceEntryWithAWrongCrc_FailsWithPs0606AndWritesNothing()
+    public void Copy_SourceEntryWithAWrongCrc_ReportsPs0606AndWritesTheDataWithTheRightOne()
     {
         byte[] text = Text("bad", 1000);
         using var source = new SourceArchive(new ZipBuilder().Add(new ZipEntrySpec("ppt/bad.xml", text) { Method = ZipEntrySpec.MethodDeflate, Crc32 = 0x0BADC0DE }).Build());
         var entries = new ZipRawEntrySource(source.Reader);
         using var output = new MemoryStream();
-        using var zip = new DeterministicZipWriter(output, ZipWriteOptions.Default, source.Scope);
+        using (var zip = new DeterministicZipWriter(output, ZipWriteOptions.Default, source.Scope))
+        {
+            // The load accepted the part with PS0606 (FR-PKG-010), so the save must not fail over it; the wrong value is not copied.
+            VerbatimCopier.Copy(zip, entries, "ppt/bad.xml", "ppt/bad.xml");
+            zip.Finish();
+        }
 
-        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => VerbatimCopier.Copy(zip, entries, "ppt/bad.xml", "ppt/bad.xml"));
-
-        Assert.AreEqual("PS0606", exception.Code.Value);
-        Assert.AreEqual(0, zip.EntryCount);
+        Assert.AreEqual("PS0606", source.Sink.Diagnostics.Single().Code.Value);
+        using var saved = new SourceArchive(output.ToArray());
+        using Stream content = saved.Reader.OpenEntry(saved.Entry("ppt/bad.xml"));
+        CollectionAssert.AreEqual(text, ReadAll(content));
+        Assert.HasCount(0, saved.Sink.Diagnostics);
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------------------------------------
@@ -379,9 +385,11 @@ public sealed class VerbatimCopyTests
         public SourceArchive(byte[] bytes)
         {
             _stream = new MemoryStream(bytes);
-            Scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new RecordingDiagnosticsSink()));
+            Scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(Sink));
             Reader = ZipPackageReader.Open(_stream, Scope);
         }
+
+        public RecordingDiagnosticsSink Sink { get; } = new();
 
         public OperationScope Scope { get; }
 

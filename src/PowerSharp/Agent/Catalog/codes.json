@@ -891,6 +891,18 @@
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0637"
     },
     {
+      "code": "PS0638",
+      "name": "RelationshipRepaired",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "Relationship {id} was read as what it means, because {problem}.",
+      "remediation": "Nothing to do for this deck: the next save writes the relationship correctly.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0638"
+    },
+    {
       "code": "PS0640",
       "name": "ForbiddenMarkupInCoreProperties",
       "kind": "diagnostic",
@@ -1117,6 +1129,18 @@
       "remediation": "Check the text that the message names and type the lost characters again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0692"
+    },
+    {
+      "code": "PS0693",
+      "name": "XmlTextRepaired",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "The part was read although {problem}.",
+      "remediation": "Nothing to do for this deck: a save that changes the part writes it correctly.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps0693"
     },
     {
       "code": "PS0701",
@@ -3937,6 +3961,18 @@
       "remediation": "Remove the repeated element from the part, or save the file again with the program that wrote it.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2123"
+    },
+    {
+      "code": "PS2124",
+      "name": "MasterNotListed",
+      "kind": "diagnostic",
+      "chapter": 21,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "Slide master used by a slide but not listed by the presentation.",
+      "remediation": "None needed: a save lists the master.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2124"
     },
     {
       "code": "PS2201",

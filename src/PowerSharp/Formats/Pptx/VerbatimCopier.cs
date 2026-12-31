@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -21,6 +23,11 @@ internal interface IRawEntrySource
     /// <param name="itemName">The ZIP item name of the entry, without a leading slash, as the plan gives it (<see cref="EntryDecision.SourceItemName"/>).</param>
     /// <returns>The raw entry; the caller disposes it.</returns>
     RawZipEntry OpenRawEntry(string itemName);
+
+    /// <summary>Opens the decompressed bytes of an entry of the source archive as far as they can be read (<see cref="ZipPackageReader.OpenDamagedEntry"/>).</summary>
+    /// <param name="itemName">The item name of the entry.</param>
+    /// <returns>The stream; the caller disposes it.</returns>
+    Stream OpenDamagedEntry(string itemName);
 }
 
 /// <summary>
@@ -50,7 +57,6 @@ internal static class VerbatimCopier
     /// <exception cref="ArgumentNullException"><paramref name="zip"/>, <paramref name="source"/> or <paramref name="plan"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The entry is not planned (see <see cref="DirtyPartPlan.GetDecision"/>), or its name is a duplicate in the archive.</exception>
     /// <exception cref="InvalidOperationException">An entry of the archive is open, or the archive is finished or faulted.</exception>
-    /// <exception cref="Primitives.Diagnostics.CorruptDocumentException">The CRC-32 of the source entry differs from its data (PS0606) or its data cannot be read (PS0610).</exception>
     /// <exception cref="Primitives.Diagnostics.PowerSharpException">The archive would need Zip64 and the options forbid it (PS0620).</exception>
     public static bool TryCopy(DeterministicZipWriter zip, IRawEntrySource source, DirtyPartPlan plan, ZipEntryPlan entry)
     {
@@ -81,8 +87,22 @@ internal static class VerbatimCopier
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(sourceItemName);
         ArgumentNullException.ThrowIfNull(itemName);
-        using RawZipEntry raw = source.OpenRawEntry(sourceItemName);
-        zip.CopyRawEntry(raw, itemName);
+        using (RawZipEntry raw = source.OpenRawEntry(sourceItemName))
+        {
+            try
+            {
+                zip.CopyRawEntry(raw, itemName);
+                return;
+            }
+            catch (CorruptDocumentException)
+            {
+                // PS0606 or PS0610 was reported: the data does not agree with its CRC-32. The load accepted the part, so the save writes what can be read of it.
+            }
+        }
+
+        using Stream input = source.OpenDamagedEntry(sourceItemName);
+        using Stream output = zip.CreateEntry(itemName);
+        input.CopyTo(output);
     }
 }
 
@@ -121,6 +141,16 @@ internal sealed class ZipRawEntrySource : IRawEntrySource
                 _byName.TryAdd(entry.Name, entry);
             }
         }
+
+        // The planner names an entry by its part. An item whose name was not written in the form of a part name (with letters that are not ASCII)
+        // is found under that form too, after every item that is written in it.
+        foreach (ZipPackageEntry entry in reader.Entries)
+        {
+            if (entry.IsReadable && !entry.IsFolder && Packaging.Opc.PartName.TryFromZipItemName(entry.Name, out Packaging.Opc.PartName name, out _))
+            {
+                _byName.TryAdd(name.ToZipItemName(), entry);
+            }
+        }
     }
 
     /// <inheritdoc/>
@@ -129,13 +159,27 @@ internal sealed class ZipRawEntrySource : IRawEntrySource
     /// <exception cref="ObjectDisposedException">The reader or its operation scope was disposed or has ended.</exception>
     public RawZipEntry OpenRawEntry(string itemName)
     {
+        return _reader.OpenRawEntry(Find(itemName));
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException"><paramref name="itemName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The archive has no readable entry with the name.</exception>
+    /// <exception cref="ObjectDisposedException">The reader or its operation scope was disposed or has ended.</exception>
+    public Stream OpenDamagedEntry(string itemName)
+    {
+        return _reader.OpenDamagedEntry(Find(itemName));
+    }
+
+    private ZipPackageEntry Find(string itemName)
+    {
         ArgumentNullException.ThrowIfNull(itemName);
         if (!_byName.TryGetValue(itemName, out ZipPackageEntry? entry))
         {
             throw new ArgumentException("The source archive has no readable entry named " + itemName + ".", nameof(itemName));
         }
 
-        return _reader.OpenRawEntry(entry);
+        return entry;
     }
 
     /// <summary>Compares item names for equality up to the case of ASCII letters.</summary>

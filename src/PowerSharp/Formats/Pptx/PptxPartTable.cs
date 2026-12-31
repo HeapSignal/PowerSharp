@@ -275,6 +275,9 @@ internal static class PptxPartTable
     /// <summary>Gets every row of the table, in the order of spec 21 section 5.2 (the presentation part first, the row "any other part" last).</summary>
     public static ImmutableArray<PptxPartRow> Rows => s_lookups.Value.Rows;
 
+    /// <summary>Gets every relationship type of the table as the format spells it, in a set that ignores case (FR-PKG-156).</summary>
+    public static FrozenSet<string> RelationshipTypes => s_lookups.Value.RelationshipTypes;
+
     /// <summary>Gets the row of a part kind.</summary>
     /// <param name="kind">The part kind.</param>
     /// <returns>The row.</returns>
@@ -443,5 +446,7 @@ internal static class PptxPartTable
         public FrozenDictionary<string, PptxPartRow> ByRelationshipType { get; } = BuildByRelationshipType(rows, StringComparer.Ordinal);
 
         public FrozenDictionary<string, PptxPartRow> ByRelationshipTypeIgnoringCase { get; } = BuildByRelationshipType(rows, StringComparer.OrdinalIgnoreCase);
+
+        public FrozenSet<string> RelationshipTypes { get; } = BuildByRelationshipType(rows, StringComparer.Ordinal).Keys.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
     }
 }

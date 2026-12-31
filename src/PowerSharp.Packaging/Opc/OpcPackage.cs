@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -73,6 +74,7 @@ public sealed partial class OpcPackage : IDisposable
     private readonly ZipReader _reader;
     private readonly OperationScope _scope;
     private readonly PackageReadOptions _options;
+    private readonly FrozenSet<string>? _knownTypes;
     private readonly List<OpcPart> _parts = [];
     private readonly Dictionary<PartName, OpcPart> _byName = [];
     private readonly Lock _gate = new();
@@ -83,6 +85,7 @@ public sealed partial class OpcPackage : IDisposable
     {
         _reader = reader;
         _options = options;
+        _knownTypes = options.KnownRelationshipTypes is { } types ? RelationshipsReadOptions.IndexTypes(types) : null;
         _scope = scope;
         Parts = new ReadOnlyCollection<OpcPart>(_parts);
         Relationships = new RelationshipList();
@@ -189,7 +192,7 @@ public sealed partial class OpcPackage : IDisposable
         }
 
         // Every entry stream gets a view of its own, so parts can be read from several threads in parallel.
-        return Load(new ZipReader(source.OpenRead, directory, validity, scope), options, scope);
+        return Load(new ZipReader(source.OpenRead, directory, validity, scope) { EndsAtDamage = options.Recovery != ZipRecoveryMode.Off }, options, scope);
     }
 
     /// <summary>
@@ -231,7 +234,7 @@ public sealed partial class OpcPackage : IDisposable
         }
 
         var directory = ZipDirectory.Scan(seekableSource, new ZipReadOptions { Recovery = options.Recovery }, scope);
-        return Load(new ZipReader(seekableSource, directory, scope), options, scope);
+        return Load(new ZipReader(seekableSource, directory, scope) { EndsAtDamage = options.Recovery != ZipRecoveryMode.Off }, options, scope);
     }
 
     /// <summary>Gets a part by name; part names are compared without regard to the case of ASCII letters (FR-PKG-103).</summary>
@@ -301,7 +304,7 @@ public sealed partial class OpcPackage : IDisposable
     /// <summary>The read of a relationships part from its bytes, shared by the ZIP form and the flat OPC form of a package.</summary>
     internal RelationshipList ReadRelationships(PartName relationshipsPart, Stream stream, long? length = null)
     {
-        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypes = _options.KnownRelationshipTypes, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes, ContentLength = length };
+        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypesIgnoringCase = _knownTypes, Repair = true, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes, ContentLength = length };
         try
         {
             return RelationshipsReader.Read(stream, relationshipsPart, _scope, options);

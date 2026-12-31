@@ -373,7 +373,7 @@ public static class SafeXml
 | FR-PKG-008 | Spanned and split archives (disk numbers other than 0) MUST be rejected with `UnsupportedFormatException` and PS0605. | P1 | M0 | U |
 | FR-PKG-009 | Every decompressed entry stream MUST pass through `DecompressionMonitorStream` (chapter 05), so that entry-size, total-size and compression-ratio limits apply to actual output rather than declared sizes. | P0 | M0 | U |
 | FR-PKG-010 | The reader MUST compute CRC-32 (System.IO.Hashing) over each entry read to its end and compare it with the central directory value; a mismatch MUST be reported with PS0606, and with `CrcVerification.Strict` MUST fail with `CorruptDocumentException`. | P0 | M0 | U |
-| FR-PKG-011 | When the decompressed length differs from the declared uncompressed size, the reader MUST report PS0607 and end the stream at the smaller of the actual end and the entry limit. | P0 | M0 | U |
+| FR-PKG-011 | When the decompressed length differs from the declared uncompressed size, the reader MUST report PS0607 and end the stream at the smaller of the actual end and the entry limit. Unless recovery is off, a part whose compressed data is damaged MUST end where the damage begins, with PS0610, so that the reader of the part decides what a cut-off part means. | P0 | M0 | U |
 | FR-PKG-012 | The reader MUST decompress entries through `ZipArchive` in read mode over a seekable source, mapping its entries to pre-scanned entries by central-directory index; when `ZipArchive` rejects an archive that the pre-scan or recovery accepted, the reader MUST decode the raw data ranges with `DeflateStream` itself. | P0 | M0 | U |
 | FR-PKG-013 | Entries with data descriptors (bit 3; APPNOTE §4.3.9), with or without the optional signature and in 32-bit or 64-bit form, MUST be readable, taking sizes and CRC from the central directory. | P0 | M0 | U |
 | FR-PKG-014 | `OpenRawEntry` MUST expose an entry's compressed bytes together with its method, CRC and sizes, for verbatim copy. | P0 | M1 | U |
@@ -411,7 +411,7 @@ public static class SafeXml
 | FR-PKG-058 | `Zip64Policy.IfNecessary` (default) MUST add Zip64 fields only to entries whose sizes or offset need them and write the Zip64 end records only when the entry count, directory size or directory offset needs them; `Always` MUST write Zip64 fields for every entry and the Zip64 end records; `Never` MUST fail with a `PowerSharpException` carrying PS0620 when Zip64 would be needed. | P0 | M0 | U |
 | FR-PKG-059 | In `Buffered` mode (default) the writer MUST compress each entry completely before writing its local header, so that CRC and sizes are in the local header and no data descriptor is written, using blob-store temporary storage for large entries. | P0 | M0 | U |
 | FR-PKG-060 | In `Streaming` mode the writer MUST set bit 3, write a signed data descriptor after each entry (64-bit sizes when Zip64 applies), and never seek the output. | P1 | M1 | U |
-| FR-PKG-061 | `CopyRawEntry` MUST copy compressed data, method, CRC and sizes from a source entry without decompressing, after verifying the source CRC once unless the entry was already fully read and verified. | P0 | M1 | U |
+| FR-PKG-061 | `CopyRawEntry` MUST copy compressed data, method, CRC and sizes from a source entry without decompressing, after verifying the source CRC once unless the entry was already fully read and verified. The save of a package that was opened with a damaged entry MUST NOT fail over it: when the verification fails (PS0606, PS0610), the data that can be read is compressed again and written with its own CRC. | P0 | M1 | U |
 | FR-PKG-062 | The writer MUST reject an item name equivalent (ASCII case-insensitive) to one already written with `ArgumentException`. | P0 | M0 | U |
 | FR-PKG-063 | Given the same entries, content and options, the writer MUST produce byte-identical archives on every RID and run (constraint C8); a CI test MUST compare archives across Tier 1 RIDs and report any difference caused by the runtime's Deflate encoder. | P0 | M0 | U |
 | FR-PKG-064 | For ODF packages the writer MUST support a first entry named `mimetype`, stored, with no extra field and no data descriptor, as ODF 1.3 Part 2 requires. | P0 | M5 | U |
@@ -466,8 +466,8 @@ public static class SafeXml
 |---|---|---|---|---|
 | FR-PKG-150 | The reader MUST parse each relationships part with the safe XML reader into `Relationship` records with `Id`, `Type`, `Target` and `TargetMode`. | P0 | M0 | U |
 | FR-PKG-151 | `Id` MUST be a valid `xsd:ID` unique within its relationships part; a duplicate MUST keep the first and report PS0630. | P0 | M0 | U |
-| FR-PKG-152 | `TargetMode` MUST default to `Internal`; values other than `Internal` and `External` MUST be reported with PS0631 and treated as `Internal`. | P0 | M0 | U |
-| FR-PKG-153 | Internal targets MUST be resolved against the source part (FR-PKG-108); a target that does not resolve MUST be kept as written and reported with PS0632. | P0 | M0 | U |
+| FR-PKG-152 | `TargetMode` MUST default to `Internal`; values other than `Internal` and `External` MUST be reported with PS0631 and treated as `Internal`. `internal` and `external` in another case, and an absolute URI as the target of a hyperlink without `TargetMode`, which is external, MUST be accepted by the package reader and reported with PS0638. | P0 | M0 | U |
+| FR-PKG-153 | Internal targets MUST be resolved against the source part (FR-PKG-108); a target that does not resolve MUST be kept as written and reported with PS0632. A target that does not resolve MUST be tried again with '/' for '\', with unreserved characters unescaped and other characters escaped; when it resolves then, it is read and written in that form and reported with PS0638. White space around a target is not part of it. | P0 | M0 | U |
 | FR-PKG-154 | A relationship whose internal target part does not exist MUST be kept as a dangling relationship, reported with PS0633, and written back unchanged. | P0 | M1 | R |
 | FR-PKG-155 | External targets MUST be kept as written, never resolved or dereferenced by the package layer, and exposed to the resolution service of chapter 05 on request. | P0 | M0 | U |
 | FR-PKG-156 | Relationship types MUST be compared case-sensitively; in lenient mode a known type that matches only case-insensitively MUST be accepted with PS0634. | P1 | M0 | U |
@@ -618,7 +618,7 @@ public static class SafeXml
 | FR-PKG-401 | Detection MUST sniff at most the first 64 KiB of the input; for seekable inputs it MAY additionally read the ZIP central directory or the CFB directory, and at most 1 MiB of the entries needed to confirm the format. | P0 | M0 | U |
 | FR-PKG-402 | Detection MUST restore the position of a seekable stream and MUST NOT lose bytes of a non-seekable stream: the sniffed prefix MUST be returned to the caller in a replay stream. | P0 | M0 | U |
 | FR-PKG-403 | Detection MUST NOT throw for any input; unrecognized input MUST yield `Unknown` with the evidence gathered. | P0 | M0 | F |
-| FR-PKG-404 | OPC packages MUST be classified by the content type of the part that the package relationship of type officeDocument (Transitional or Strict) targets, using the table of §6.12. | P0 | M0 | U |
+| FR-PKG-404 | OPC packages MUST be classified by the content type of the part that the package relationship of type officeDocument (Transitional or Strict) targets, using the table of §6.12. A main part that has no content type of its own MUST be classified by its root element. | P0 | M0 | U |
 | FR-PKG-405 | ODF packages MUST be classified by the `mimetype` item stored as the first entry or, when it is absent, by the media type of the root `manifest:file-entry` in `META-INF/manifest.xml`. | P1 | M0 | U |
 | FR-PKG-406 | Compound files MUST be classified by their streams: `PowerPoint Document` with `Current User` as PPT (encrypted when the CurrentUserAtom header token is 0xF3D1C4DF), `EncryptionInfo` with `EncryptedPackage` as encrypted OOXML with its encryption version, and other Office streams as non-presentation formats. | P0 | M0 | U |
 | FR-PKG-407 | XML input MUST be classified after BOM and encoding detection: a `pkg:package` root or an `mso-application` instruction with progid `PowerPoint.Show` as flat OPC, and an `office:document` root whose `office:mimetype` is a presentation type as FODP. | P1 | M0 | U |
@@ -640,9 +640,9 @@ public static class SafeXml
 |---|---|---|---|---|
 | FR-PKG-440 | `SafeXml.CreateReader` MUST create readers with DTD processing prohibited (or ignored where the owning chapter allows it, such as ODF and imported HTML), no `XmlResolver`, `MaxCharactersFromEntities` 0 and `MaxCharactersInDocument` from `MaxXmlPartBytes`. | P0 | M0 | U |
 | FR-PKG-441 | The reader MUST enforce `MaxXmlDepth`, `MaxXmlAttributesPerElement`, `MaxXmlNameLength` and `MaxXmlAttributeValueLength` through a wrapping reader that fails with `ResourceLimitExceededException`. | P0 | M0 | U |
-| FR-PKG-442 | The reader MUST accept UTF-8 and UTF-16 with or without BOM (XML 1.0 Appendix F) and, leniently, other declared encodings through `System.Text.Encoding.CodePages`, reporting PS0690 for OOXML parts that use them. | P0 | M0 | U |
+| FR-PKG-442 | The reader MUST accept UTF-8 and UTF-16 with or without BOM (XML 1.0 Appendix F) and, leniently, other declared encodings through `System.Text.Encoding.CodePages`, reporting PS0690 for OOXML parts that use them. The byte order mark wins over the declaration, and white space or further byte order marks before the declaration are skipped (PS0693). | P0 | M0 | U |
 | FR-PKG-443 | A document declaring XML version 1.1 MUST be reported with PS0691 and parsed as XML 1.0 when possible. | P2 | M0 | U |
-| FR-PKG-444 | Enhancement: when a part contains characters that XML 1.0 forbids and `RecoverInvalidCharacters` is true, the reader MUST re-read the part with character checking off, replace each forbidden character in text and attribute values with U+FFFD, and report PS0692 with the count. | P1 | M1 | U |
+| FR-PKG-444 | Enhancement: when a part contains characters that XML 1.0 forbids and `RecoverInvalidCharacters` is true, the reader MUST re-read the part with character checking off, replace each forbidden character in text and attribute values with U+FFFD, and report PS0692 with the count. U+0000 after the end of the document is dropped (PS0693). | P1 | M1 | U |
 | FR-PKG-445 | Whitespace MUST be reported as read (`IgnoreWhitespace` false); format readers skip comments and processing instructions except inside preserved payloads. | P0 | M0 | U |
 | FR-PKG-446 | `SafeXml.CreateWriter` MUST write UTF-8 without BOM, the declaration `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` followed by CRLF, no indentation, carriage returns, line feeds and tabs in attribute values as character references, and MUST fail on characters XML 1.0 forbids so that unescaped text is caught in tests (writers escape text with chapter 04's `EncodeXstring` or replacement rules first). | P0 | M0 | U |
 | FR-PKG-447 | Writers MUST declare namespaces on the part's root element in a deterministic order (the owning chapter's order, then alphabetical by prefix) and MUST NOT emit duplicate declarations. | P0 | M1 | U |
@@ -954,6 +954,7 @@ Security rules: DTDs and external entities are never processed (FR-PKG-440); ent
 | PS0635 | RelationshipsOfRelationshipsPart | info | A relationships part has its own relationships part, which was ignored |
 | PS0636 | InvalidRelationshipsPart | warning | A relationships part has the wrong root element or namespace |
 | PS0637 | InvalidInterleavedPart | warning | Interleaved pieces are incomplete or inconsistent |
+| PS0638 | RelationshipRepaired | warning | A relationship was read as what it means although it breaks a rule |
 | PS0640 | ForbiddenMarkupInCoreProperties | warning | Markup compatibility or a DTD in the core properties part |
 | PS0650 | UndeclaredMcePrefix | warning | An MCE attribute names an undeclared prefix |
 | PS0651 | MustUnderstandNotUnderstood | error | `mc:MustUnderstand` names a namespace PowerSharp does not understand |
@@ -973,6 +974,7 @@ Security rules: DTDs and external entities are never processed (FR-PKG-440); ent
 | PS0690 | NonUtfXmlEncoding | warning | An OOXML part uses an encoding other than UTF-8 or UTF-16 |
 | PS0691 | Xml11Document | warning | A part declares XML 1.1 |
 | PS0692 | InvalidXmlCharactersReplaced | warning | Forbidden XML characters were replaced with U+FFFD |
+| PS0693 | XmlTextRepaired | warning | A part was read although its text breaks a rule of XML at the start or the end |
 
 ## 9. Non-functional requirements
 

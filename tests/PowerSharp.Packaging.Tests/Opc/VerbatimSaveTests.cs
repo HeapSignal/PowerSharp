@@ -417,7 +417,7 @@ public sealed class VerbatimSaveTests
     // ---- Damaged sources -------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void Save_UnchangedPartWithAWrongCrc_FailsWithPs0606InsteadOfCopyingTheWrongValue()
+    public void Save_UnchangedPartWithAWrongCrc_WritesItsDataWithTheRightValue()
     {
         byte[] source = Deck(configure: entry =>
         {
@@ -428,12 +428,15 @@ public sealed class VerbatimSaveTests
         });
         using var run = new Run(source);
         using OpcPackage package = run.Open();
-        using var output = new MemoryStream();
-        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
 
-        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => package.Save(output, new PackageWriteOptions(), null, scope));
+        // The package was opened with PS0606 as a warning (FR-PKG-010), so the save must not fail over it; the wrong value is not copied.
+        byte[] saved = Run.Save(package);
 
-        Assert.AreEqual("PS0606", exception.Code.Value);
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(saved));
+        using Stream content = zip.GetEntry("ppt/slides/slide2.xml")!.Open();
+        using var text = new StreamReader(content);
+        Assert.Contains("sld", text.ReadToEnd());
+        Assert.AreNotEqual(0xDEADBEEF, zip.GetEntry("ppt/slides/slide2.xml")!.Crc32);
     }
 
     [TestMethod]

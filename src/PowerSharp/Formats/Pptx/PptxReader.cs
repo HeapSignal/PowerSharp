@@ -130,7 +130,7 @@ internal static class PptxReader
         ArgumentNullException.ThrowIfNull(scope);
         try
         {
-            return OpcPackage.Open(source, options, scope);
+            return OpcPackage.Open(source, WithKnownTypes(options), scope);
         }
         catch (PowerSharpException exception) when (Tag(exception, format))
         {
@@ -153,12 +153,18 @@ internal static class PptxReader
         ArgumentNullException.ThrowIfNull(scope);
         try
         {
-            return source.OpenPackage(options, scope);
+            return source.OpenPackage(WithKnownTypes(options), scope);
         }
         catch (PowerSharpException exception) when (Tag(exception, format))
         {
             throw;
         }
+    }
+
+    // A relationship type that is one of the format in another case is read as it (FR-PKG-156, PS0634).
+    private static PackageReadOptions WithKnownTypes(PackageReadOptions options)
+    {
+        return options.KnownRelationshipTypes is null ? options with { KnownRelationshipTypes = PptxPartTable.RelationshipTypes } : options;
     }
 
     /// <summary>

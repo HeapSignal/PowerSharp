@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -142,6 +143,7 @@ public static class RelationshipsReader
         if (context.Collection.GetById(id) is not null)
         {
             context.Report(DiagnosticDescriptors.DuplicateRelationshipId, reader, id);
+            context.Collection.WasRepaired |= context.Repair;
             return;
         }
 
@@ -152,6 +154,10 @@ public static class RelationshipsReader
             if (string.Equals(modeText, ExternalMode, StringComparison.Ordinal))
             {
                 mode = TargetMode.External;
+            }
+            else if (context.Repair && TryReadMode(modeText, out mode))
+            {
+                context.ReportRepair(reader, id, "its target mode is written " + Quote(modeText));
             }
             else if (!string.Equals(modeText, InternalMode, StringComparison.Ordinal))
             {
@@ -171,6 +177,11 @@ public static class RelationshipsReader
         }
 
         type = context.AcceptType(type, reader, id);
+        if (mode == TargetMode.Internal && context.Repair)
+        {
+            target = RepairTarget(context, reader, id, target, modeText is null && type.EndsWith("/hyperlink", StringComparison.Ordinal), ref mode);
+        }
+
         Relationship relationship = new(id, type, target, mode) { OriginalType = originalType };
         if (mode == TargetMode.Internal)
         {
@@ -191,6 +202,67 @@ public static class RelationshipsReader
         context.Collection.AddRead(relationship);
     }
 
+    private static string Quote(string text)
+    {
+        return "'" + MessageText.Sanitize(text) + "'";
+    }
+
+    private static bool TryReadMode(string text, out TargetMode mode)
+    {
+        ReadOnlySpan<char> trimmed = text.AsSpan().Trim();
+        mode = trimmed.Equals(ExternalMode, StringComparison.OrdinalIgnoreCase) ? TargetMode.External : TargetMode.Internal;
+        return mode == TargetMode.External || trimmed.Equals(InternalMode, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // The internal target that a text can only mean, when the text does not resolve as it is written; the text itself when there is none.
+    private static string RepairTarget(ReadContext context, XmlReader reader, string id, string target, bool isLinkWithoutMode, ref TargetMode mode)
+    {
+        if (context.Collection.TryResolveTarget(target, out _, out _))
+        {
+            return target;
+        }
+
+        if (isLinkWithoutMode && IsAbsoluteUri(target))
+        {
+            mode = TargetMode.External;
+            context.ReportRepair(reader, id, "the target of its link is an absolute address and no TargetMode says so");
+            return target;
+        }
+
+        if (!PartName.TryNormalizeReference(target, out string normalized) || !context.Collection.TryResolveTarget(normalized, out _, out _))
+        {
+            return target;
+        }
+
+        // White space around a URI is not part of it (xsd:anyURI collapses it), so that alone breaks no rule.
+        if (!target.AsSpan().Trim(" \t\r\n").SequenceEqual(normalized))
+        {
+            context.ReportRepair(reader, id, "its target is written " + Quote(target));
+        }
+
+        return normalized;
+    }
+
+    // A scheme of two letters or more and a colon (RFC 3986 clause 3.1); a single letter is a drive.
+    private static bool IsAbsoluteUri(string text)
+    {
+        int colon = text.IndexOf(':', StringComparison.Ordinal);
+        if (colon < 2 || !char.IsAsciiLetter(text[0]))
+        {
+            return false;
+        }
+
+        foreach (char c in text.AsSpan(0, colon))
+        {
+            if (!char.IsAsciiLetterOrDigit(c) && c is not ('+' or '-' or '.'))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static DiagnosticLocation LocationOf(XmlReader reader, string partText)
     {
         return reader is IXmlLineInfo info && info.HasLineInfo()
@@ -203,8 +275,7 @@ public static class RelationshipsReader
     {
         private readonly OperationScope _scope;
         private readonly string _partText;
-        private readonly Dictionary<string, string>? _knownIgnoringCase;
-        private readonly HashSet<string>? _known;
+        private readonly FrozenSet<string>? _knownIgnoringCase;
 
         public ReadContext(OperationScope scope, RelationshipList collection, string partText, RelationshipsReadOptions? options)
         {
@@ -213,20 +284,10 @@ public static class RelationshipsReader
             _partText = partText;
             PartExists = options?.PartExists;
             NormalizeStrictTypes = options?.NormalizeStrictTypes ?? false;
-            if (options is { KnownTypes: { } knownTypes, Lenient: true })
+            Repair = options?.Repair ?? false;
+            if (options is { Lenient: true })
             {
-                _known = new HashSet<string>(StringComparer.Ordinal);
-                _knownIgnoringCase = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (string known in knownTypes)
-                {
-                    if (known is null)
-                    {
-                        continue;
-                    }
-
-                    _known.Add(known);
-                    _knownIgnoringCase.TryAdd(known, known);
-                }
+                _knownIgnoringCase = options.KnownTypesIgnoringCase ?? (options.KnownTypes is { } types ? RelationshipsReadOptions.IndexTypes(types) : null);
             }
         }
 
@@ -235,6 +296,8 @@ public static class RelationshipsReader
         public Func<PartName, bool>? PartExists { get; }
 
         public bool NormalizeStrictTypes { get; }
+
+        public bool Repair { get; }
 
         public void Report(DiagnosticDescriptor descriptor, XmlReader reader, string? key)
         {
@@ -245,15 +308,26 @@ public static class RelationshipsReader
             _scope.Diagnostics.Report(descriptor, location, deduplicationKey: key);
         }
 
+        public void ReportRepair(XmlReader reader, string id, string problem)
+        {
+            Collection.WasRepaired = true;
+            _scope.Diagnostics.Report(
+                DiagnosticDescriptors.RelationshipRepaired,
+                LocationOf(reader, _partText),
+                [new KeyValuePair<string, string>("id", MessageText.Sanitize(id)), new KeyValuePair<string, string>("problem", problem)],
+                deduplicationKey: id + "\n" + problem);
+        }
+
         // FR-PKG-156: types are compared case-sensitively; a known type that differs only in case is accepted in lenient mode.
         public string AcceptType(string type, XmlReader reader, string id)
         {
-            if (_known is null || _known.Contains(type) || !_knownIgnoringCase!.TryGetValue(type, out string? known))
+            if (_knownIgnoringCase is null || !_knownIgnoringCase.TryGetValue(type, out string? known) || string.Equals(known, type, StringComparison.Ordinal))
             {
                 return type;
             }
 
             Report(DiagnosticDescriptors.RelationshipTypeCaseMismatch, reader, id);
+            Collection.WasRepaired |= Repair;
             return known;
         }
     }

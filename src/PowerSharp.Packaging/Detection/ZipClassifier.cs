@@ -82,6 +82,9 @@ internal sealed partial class ZipClassifier : IContainerClassifier
     internal const string OdfPresentationMediaType = "application/vnd.oasis.opendocument.presentation";
     internal const string OdfPresentationTemplateMediaType = "application/vnd.oasis.opendocument.presentation-template";
 
+    private const string PresentationNamespace = "http://schemas.openxmlformats.org/presentationml/2006/main";
+    private const string StrictPresentationNamespace = "http://purl.oclc.org/ooxml/presentationml/main";
+
     private const string ManifestNamespace = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
     private const int MaxMimeTypeBytes = 256;
 
@@ -430,7 +433,7 @@ internal sealed partial class ZipClassifier : IContainerClassifier
             }
         }
 
-        if (contentTypes is null || relationships is null)
+        if (relationships is null)
         {
             if (contentTypes is not null)
             {
@@ -440,11 +443,19 @@ internal sealed partial class ZipClassifier : IContainerClassifier
             return null;
         }
 
-        context.AddEvidence("the archive has '[Content_Types].xml' and '_rels/.rels'");
+        context.AddEvidence(contentTypes is null
+            ? "the archive has '_rels/.rels' but no readable '[Content_Types].xml' item"
+            : "the archive has '[Content_Types].xml' and '_rels/.rels'");
         PartName? main = FindMainPart(context, scope, archive, relationships, out unreadable);
         if (main is not { } target)
         {
             return null;
+        }
+
+        if (contentTypes is null)
+        {
+            // The package opens with inferred content types (FR-PKG-136), so the main part itself has to say what it is.
+            return ClassifyMainPart(context, archive, entries, target);
         }
 
         string? declared;
@@ -470,12 +481,57 @@ internal sealed partial class ZipClassifier : IContainerClassifier
         if (declared is null)
         {
             context.AddEvidence("the main part " + target.Value + " has no content type in '[Content_Types].xml'");
-            return context.Result(DetectedFormat.OtherOoxml, ContainerKind.Zip, DetectionConfidence.High);
+            return ClassifyMainPart(context, archive, entries, target) ?? context.Result(DetectedFormat.OtherOoxml, ContainerKind.Zip, DetectionConfidence.High);
         }
 
         DetectedFormat format = FormatOfMainContentType(declared);
         context.AddEvidence("the main part " + target.Value + " has the content type " + declared);
+        if (format == DetectedFormat.OtherOoxml && ContentType.TryParse(declared, out ContentType parsed)
+            && parsed.Subtype.Equals("xml", StringComparison.OrdinalIgnoreCase)
+            && ClassifyMainPart(context, archive, entries, target) is { } byRoot)
+        {
+            // Only a Default for "xml" covers the part: the type says nothing about what it holds.
+            return byRoot;
+        }
+
         return context.Result(format, ContainerKind.Zip, DetectionConfidence.Certain, mainPartContentType: declared);
+    }
+
+    // The format that the root element of the main part tells; null when it is not the root of a presentation.
+    private static DetectionResult? ClassifyMainPart(DetectionContext context, ZipPackageReader archive, IReadOnlyList<ZipPackageEntry> entries, PartName main)
+    {
+        ZipPackageEntry? found = null;
+        foreach (ZipPackageEntry entry in entries)
+        {
+            if (entry.IsReadable && !entry.IsFolder && PartName.TryFromZipItemName(entry.Name, out PartName name, out _) && name == main)
+            {
+                found = entry;
+                break;
+            }
+        }
+
+        if (found is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using XmlReader reader = archive.CreateXmlReader(found, new SafeXmlReaderOptions { ReportNonUtfEncoding = false }, main.Value);
+            if (reader.MoveToContent() == XmlNodeType.Element
+                && reader.LocalName == "presentation"
+                && reader.NamespaceURI is PresentationNamespace or StrictPresentationNamespace)
+            {
+                context.AddEvidence("the root element of the main part " + main.Value + " is the one of a presentation");
+                return context.Result(DetectedFormat.Pptx, ContainerKind.Zip, DetectionConfidence.High);
+            }
+        }
+        catch (Exception exception) when (IsStructureFailure(exception))
+        {
+            context.AddEvidence("the main part could not be read (" + Describe(exception) + ")");
+        }
+
+        return null;
     }
 
     // The target of the first internal package relationship of the officeDocument type, Transitional or Strict.
@@ -486,7 +542,12 @@ internal sealed partial class ZipClassifier : IContainerClassifier
         try
         {
             using Stream stream = archive.OpenEntry(relationships);
-            collection = RelationshipsReader.Read(stream, PartName.PackageRelationships, scope, new RelationshipsReadOptions { ContentLength = relationships.UncompressedSize });
+            collection = RelationshipsReader.Read(stream, PartName.PackageRelationships, scope, new RelationshipsReadOptions
+            {
+                ContentLength = relationships.UncompressedSize,
+                KnownTypes = [OfficeDocumentRelationshipType, StrictOfficeDocumentRelationshipType],
+                Repair = true,
+            });
         }
         catch (Exception exception) when (IsStructureFailure(exception))
         {

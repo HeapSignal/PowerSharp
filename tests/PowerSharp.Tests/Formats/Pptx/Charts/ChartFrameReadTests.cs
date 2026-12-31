@@ -42,7 +42,7 @@ public sealed class ChartFrameReadTests
 
     [TestMethod]
     [DataRow("../charts/missing.xml", ChartDeck.ChartVariant, "/chart")]
-    [DataRow("../charts/chart1.xml", "application/xml", "/chart")]
+    [DataRow("../charts/chart1.xml", "image/png", "/chart")]
     [DataRow("../charts/chart1.xml", ChartDeck.ChartVariant, "/image")]
     public void FrameWithoutAChartPart_IsUnknown_AndIsKept(string target, string type, string relationship)
     {

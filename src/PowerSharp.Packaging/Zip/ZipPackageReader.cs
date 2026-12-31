@@ -214,6 +214,21 @@ public sealed class ZipPackageReader : IDisposable
     }
 
     /// <summary>
+    /// Opens the decompressed bytes of an entry as far as they can be read: where the compressed data is damaged the stream ends, with PS0610, and the CRC-32 is not
+    /// compared. A save uses it for an entry that <see cref="DeterministicZipWriter.CopyRawEntry"/> refuses, so that one damaged part does not keep the others from being saved.
+    /// </summary>
+    /// <param name="entry">A readable entry of this reader.</param>
+    /// <returns>The stream; dispose it when done.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an entry of this reader, or it cannot be read.</exception>
+    /// <exception cref="ObjectDisposedException">The reader or the operation scope was disposed or has ended.</exception>
+    public Stream OpenDamagedEntry(ZipPackageEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return _reader.OpenDamagedEntry(entry.Info);
+    }
+
+    /// <summary>
     /// Opens the compressed bytes of an entry with the method, the CRC-32 and the sizes that the central directory declares, for a verbatim copy into
     /// another archive (FR-PKG-014, FR-PKG-067): pass the result to <see cref="DeterministicZipWriter.CopyRawEntry"/>, which keeps the method, the
     /// CRC-32 and both sizes, verifies the CRC-32 once before it trusts them, and adds Zip64 fields only where the new offset needs them.

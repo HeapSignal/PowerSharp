@@ -19,7 +19,7 @@ namespace PowerSharp;
 /// <para>
 /// <b>Which diagnostics fail.</b> <see cref="FailsUnderStrict"/> is the list of the codes that spec 07 section 8.1 names (every warning of
 /// section 8.1 except PS0717, PS0718 and PS0721, which belong to imports and to saving, and PS0716, which is information), the codes of
-/// the repair catalog of spec 21 section 6.10 that are marked "Strict fails" (PS2101 to PS2110 and PS2119 to PS2121), the theme repairs
+/// the repair catalog of spec 21 section 6.10 that are marked "Strict fails" (PS2101 to PS2110 and PS2119 to PS2121 and PS2124), the theme repairs
 /// of spec 08 section 8.1 (PS0801 to PS0807) and the data model repairs of spec 18 section 8.2 (PS1802 to PS1804). The decision is by code and does not depend on the severity that a
 /// <see cref="DiagnosticsOptions.SeverityOverrides"/> entry gives the diagnostic.
 /// </para>
@@ -231,6 +231,7 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
             _ = codes.Add(Code(number));
         }
 
+        _ = codes.Add(Code(2124));
         for (int number = 2119; number <= 2121; number++)
         {
             _ = codes.Add(Code(number));

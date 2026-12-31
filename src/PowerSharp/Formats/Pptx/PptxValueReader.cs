@@ -777,6 +777,12 @@ internal sealed class PptxValueReader
 
     // The diagnostics of a part are de-duplicated by the attribute or element name (FR-DIA-042), so that a part with thousands of the same fault gives one.
     /// <summary>Reports PS1007 for a color component that is not a finite number; it reads as 0 (spec 10 FR-FMT-305).</summary>
+    internal void ReportNonCanonical(string attribute)
+    {
+        // For a value that the caller parses itself.
+        Report(s_nonCanonicalValue, attribute, attribute, default);
+    }
+
     internal void ReportNonFinite(PptxPartReader reader, params ReadOnlySpan<string> attributes)
     {
         foreach (string attribute in attributes)

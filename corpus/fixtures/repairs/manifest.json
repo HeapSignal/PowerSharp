@@ -164,6 +164,14 @@
       "fixtures": [
         "ps2121-master-without-layouts"
       ]
+    },
+    {
+      "code": "PS2124",
+      "trigger": "Master of a slide's layout not listed in p:sldMasterIdLst",
+      "strictFails": true,
+      "fixtures": [
+        "ps2124-master-not-listed"
+      ]
     }
   ],
   "notExercised": [
@@ -945,6 +953,36 @@
         "strict": {
           "outcome": "fails",
           "code": "PS2121"
+        }
+      }
+    },
+    {
+      "id": "ps2124-master-not-listed",
+      "file": "ps2124-master-not-listed.pptx",
+      "code": "PS2124",
+      "variant": "master of the slides without a list entry",
+      "description": "The slides use layouts 1 and 2 of slide master 1, which p:sldMasterIdLst does not list. The master is added after master 2, which is listed, with its layouts.",
+      "format": "pptx",
+      "size": 24179,
+      "sha256": "51dc93d7d46aac29598ff358182c1853e90ded2a1cd1bb718e15ee2e4a2ad455",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2124",
+              "part": "/ppt/slideMasters/slideMaster1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2124"
         }
       }
     }

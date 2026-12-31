@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1189 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1192 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -84,6 +84,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS0635](../../reference/codes.md#ps0635) | info | A relationships part has its own relationships part, which was ignored. | Nothing to do; the part has no meaning and a save leaves it out. |
 | [PS0636](../../reference/codes.md#ps0636) | warning | A relationships part has the wrong root element or namespace. | The relationships of the part were not read. Compare its content with the source. |
 | [PS0637](../../reference/codes.md#ps0637) | warning | Interleaved pieces are incomplete or inconsistent. | Copy the file again, because a part of it is missing. |
+| [PS0638](../../reference/codes.md#ps0638) | warning | Relationship {id} was read as what it means, because {problem}. | Nothing to do for this deck: the next save writes the relationship correctly. |
 | [PS0640](../../reference/codes.md#ps0640) | warning | Markup compatibility or a DTD in the core properties part. | Nothing to do; check title and author with `setProperties` if they are missing. |
 | [PS0650](../../reference/codes.md#ps0650) | warning | An MCE attribute names an undeclared prefix. | The attribute was ignored. Nothing to do unless content is missing; then correct the program that wrote the file. |
 | [PS0651](../../reference/codes.md#ps0651) | error | mc:MustUnderstand names a namespace PowerSharp does not understand. | Open the file in the program that wrote it and save it without the extension that the message names. |
@@ -103,6 +104,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS0690](../../reference/codes.md#ps0690) | warning | An OOXML part uses an encoding other than UTF-8 or UTF-16. | Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file. |
 | [PS0691](../../reference/codes.md#ps0691) | warning | A part declares XML 1.1. | Nothing to do for this deck: the next save writes it correctly. |
 | [PS0692](../../reference/codes.md#ps0692) | warning | {count} forbidden XML characters were replaced with U+FFFD. | Check the text that the message names and type the lost characters again. |
+| [PS0693](../../reference/codes.md#ps0693) | warning | The part was read although {problem}. | Nothing to do for this deck: a save that changes the part writes it correctly. |
 | [PS0701](../../reference/codes.md#ps0701) | warning | A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs. | _not written yet_ |
 | [PS0702](../../reference/codes.md#ps0702) | warning | Master or layout IDs collide or are below 2147483648. | _not written yet_ |
 | [PS0703](../../reference/codes.md#ps0703) | warning | A hyperlink lost its target slide or custom show and was reset to None. | _not written yet_ |
@@ -338,6 +340,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2121](../../reference/codes.md#ps2121) | warning | Master without layouts. | Add a layout to the master, or assign its slides to another one. |
 | [PS2122](../../reference/codes.md#ps2122) | warning | Thumbnail rejected. | Give a PNG or JPEG image within the limits of the message. |
 | [PS2123](../../reference/codes.md#ps2123) | warning | Duplicate element that the schema allows once; only the first is kept. | Remove the repeated element from the part, or save the file again with the program that wrote it. |
+| [PS2124](../../reference/codes.md#ps2124) | warning | Slide master used by a slide but not listed by the presentation. | None needed: a save lists the master. |
 | [PS2201](../../reference/codes.md#ps2201) | warning | Current User missing or invalid; user edit recovered by scanning. | Nothing to do if the deck is complete; the last edit was found by a scan. The next save repairs the file. |
 | [PS2202](../../reference/codes.md#ps2202) | warning | User-edit chain cycle or overflow; directory built from the edits read. | Check the last changes of the deck, because an older state of the file can have been read. The next save repairs the file. |
 | [PS2203](../../reference/codes.md#ps2203) | warning | Invalid persist directory entry or persist object kind mismatch; reference dropped. | Compare the slides with the source; the object that the message names was not found. |

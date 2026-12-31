@@ -70,6 +70,7 @@ internal static class RepairFixturePackages
             "ps2119-slide-not-listed" => Package(null, new RepairDeck { UnlistedSlide = true }),
             "ps2120-layout-not-listed" => Package(null, new RepairDeck { Slide2Layout = Layout4 }),
             "ps2121-master-without-layouts" => Package(null, new RepairDeck { Master2ListsLayout3 = false }),
+            "ps2124-master-not-listed" => Package(null, new RepairDeck { PresentationListsMaster1 = false }),
             _ => throw new ArgumentException("There is no repair fixture " + id + ".", nameof(id)),
         };
     }

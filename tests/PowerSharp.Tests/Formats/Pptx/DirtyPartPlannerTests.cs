@@ -620,6 +620,11 @@ public sealed class DirtyPartPlannerTests
             Opened.Add(itemName);
             throw new NotSupportedException("The test source has no raw entries.");
         }
+
+        public Stream OpenDamagedEntry(string itemName)
+        {
+            throw new NotSupportedException("The test source has no entries.");
+        }
     }
 
     private sealed class Run : IDisposable
