@@ -7,7 +7,7 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Fuzz.Targets;
 
 /// <summary>
-/// One raster format each (spec 14 TR-IMG-017, T14.27.01): PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR and AVIF decoding, with seeds and a dictionary of the
+/// One raster format each (spec 14 TR-IMG-017, T14.27.01): PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR, AVIF and HEIC decoding, with seeds and a dictionary of the
 /// format and the structure-aware image mutator (chunks, markers, blocks, directories). The run is that of <see cref="ImageDecodeTarget"/>, so the
 /// limits are those of the <c>Untrusted</c> preset.
 /// </summary>
@@ -133,6 +133,15 @@ internal sealed class RasterCodecTarget : IFuzzTarget
         "image-avif",
         static () => AvifSeeds.All(),
         "ftyp", "avif", "meta", "hdlr", "pitm", "iloc", "iinf", "infe", "av01", "iprp", "ipco", "ipma", "ispe", "pixi", "av1C", "colr", "nclx", "prof", "auxC", "auxl",
+        "iref", "dimg", "grid", "idat", "irot", "imir", "clap", "prem", "mdat");
+    }
+
+    public static RasterCodecTarget Heic()
+    {
+        return new(
+        "image-heic",
+        static () => HeicSeeds.All(),
+        "ftyp", "heic", "mif1", "meta", "hdlr", "pitm", "iloc", "iinf", "infe", "hvc1", "iprp", "ipco", "ipma", "ispe", "pixi", "hvcC", "colr", "nclx", "prof", "auxC", "auxl",
         "iref", "dimg", "grid", "idat", "irot", "imir", "clap", "prem", "mdat");
     }
 

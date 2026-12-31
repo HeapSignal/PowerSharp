@@ -853,7 +853,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.11.03 — HEIC decoder
 
-- Status: todo
+- Status: in-progress (the decoder is done, with pictures made by programs; missing: pictures from the camera of a phone)
 - Estimate: L
 - Depends on: T14.11.01
 - Spec: FR-IMG-382

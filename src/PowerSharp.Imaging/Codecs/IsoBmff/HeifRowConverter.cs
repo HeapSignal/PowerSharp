@@ -2,45 +2,13 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Avif;
-
-/// <summary>What the numbers of a picture mean (ITU-T H.273).</summary>
-/// <param name="Primaries">The code of the color primaries.</param>
-/// <param name="Transfer">The code of the transfer characteristics.</param>
-/// <param name="Matrix">The code of the matrix coefficients.</param>
-/// <param name="FullRange">Whether black and white are the least and the greatest number.</param>
-internal readonly record struct AvifColor(int Primaries, int Transfer, int Matrix, bool FullRange);
-
-/// <summary>The decoded planes of an item, which can be a grid of coded pictures.</summary>
-internal sealed class AvifPicture
-{
-    internal required int Width { get; init; }
-
-    internal required int Height { get; init; }
-
-    internal required int BitDepth { get; init; }
-
-    internal required int SubsamplingX { get; init; }
-
-    internal required int SubsamplingY { get; init; }
-
-    /// <summary>Gets the planes: Y, or Y, U and V.</summary>
-    internal required Av1Plane[] Planes { get; init; }
-
-    internal required AvifColor Color { get; init; }
-
-    /// <summary>Gets or sets what is damaged, or <see langword="null"/>.</summary>
-    internal string? Damage { get; set; }
-
-    /// <summary>Gets or sets the rows above the first damage.</summary>
-    internal required int IntactRows { get; set; }
-}
+namespace PowerSharp.Imaging.Codecs.IsoBmff;
 
 /// <summary>Turns rows of a picture into RGB or into opacity.</summary>
-/// <remarks>Chroma samples lie between the luma samples; they are interpolated with weights of 3 and 1 in each direction.</remarks>
-internal sealed class AvifRowConverter
+/// <remarks>Chroma is interpolated linearly from the places of its samples: between the luma samples the weights are 3 and 1 in each direction.</remarks>
+internal sealed class HeifRowConverter
 {
-    private readonly AvifPicture _picture;
+    private readonly HeifPicture _picture;
     private readonly int _peak;
     private readonly double _lumaScale;
     private readonly double _lumaZero;
@@ -56,7 +24,7 @@ internal sealed class AvifRowConverter
     /// <param name="picture">The picture.</param>
     /// <param name="color">What its numbers mean.</param>
     /// <param name="peak">The number that stands for white in the result.</param>
-    internal AvifRowConverter(AvifPicture picture, AvifColor color, int peak)
+    internal HeifRowConverter(HeifPicture picture, HeifColor color, int peak)
     {
         _picture = picture;
         _peak = peak;
@@ -64,7 +32,8 @@ internal sealed class AvifRowConverter
         int unit = 1 << (picture.BitDepth - 8);
         _lumaZero = color.FullRange ? 0 : 16 * unit;
         _lumaScale = (double)peak / (color.FullRange ? most : 219 * unit);
-        _chromaScale = (double)peak / (color.FullRange ? most : 224 * unit);
+        int chromaUnit = 1 << (picture.ChromaBitDepth - 8);
+        _chromaScale = (double)peak / (color.FullRange ? (1 << picture.ChromaBitDepth) - 1 : 224 * chromaUnit);
         (double red, double blue) = GetWeights(color);
         double green = 1 - red - blue;
         _redV = 2 * (1 - red);
@@ -83,11 +52,11 @@ internal sealed class AvifRowConverter
     private bool IsYcgco { get; }
 
     /// <summary>Tells whether the matrix is one that is known.</summary>
-    internal static bool IsSupported(AvifPicture picture, AvifColor color)
+    internal static bool IsSupported(HeifPicture picture, HeifColor color)
     {
         return picture.Planes.Length == 1 || color.Matrix switch
         {
-            0 => picture.SubsamplingX == 0 && picture.SubsamplingY == 0,
+            0 => picture.SubsamplingX == 0 && picture.SubsamplingY == 0 && picture.ChromaBitDepth == picture.BitDepth,
             1 or 2 or 4 or 5 or 6 or 7 or 8 or 9 => true,
             _ => false,
         };
@@ -112,7 +81,7 @@ internal sealed class AvifRowConverter
 
         Interpolate(_picture.Planes[1], y, _u);
         Interpolate(_picture.Planes[2], y, _v);
-        double middle = 16 << (_picture.BitDepth - 1);
+        double middle = 16 << (_picture.ChromaBitDepth - 1);
         double chromaScale = _chromaScale / 16;
         for (int x = 0; x < luma.Length; x++)
         {
@@ -161,7 +130,7 @@ internal sealed class AvifRowConverter
         }
     }
 
-    private static (double Red, double Blue) GetWeights(AvifColor color)
+    private static (double Red, double Blue) GetWeights(HeifColor color)
     {
         return color.Matrix switch
         {
@@ -179,30 +148,36 @@ internal sealed class AvifRowConverter
     }
 
     // Gives sixteen times the chroma of each pixel.
-    private void Interpolate(Av1Plane plane, int y, Span<int> target)
+    private void Interpolate(HeifPlane plane, int y, Span<int> target)
     {
-        int subX = _picture.SubsamplingX;
-        int subY = _picture.SubsamplingY;
-        int row = y >> subY;
-        int other = subY == 0 ? row : Math.Clamp(row + ((y & 1) != 0 ? 1 : -1), 0, plane.Height - 1);
+        (int row, int otherRow, int nearRow, int farRow) = _picture.SubsamplingY == 0 ? (y, y, 4, 0) : Weigh(y, _picture.ChromaRow, plane.Height);
         ReadOnlySpan<ushort> near = plane.GetRow(row);
-        ReadOnlySpan<ushort> far = plane.GetRow(other);
-        if (subX == 0)
+        ReadOnlySpan<ushort> far = plane.GetRow(otherRow);
+        if (_picture.SubsamplingX == 0)
         {
             for (int x = 0; x < target.Length; x++)
             {
-                target[x] = ((3 * near[x]) + far[x]) * 4;
+                target[x] = ((nearRow * near[x]) + (farRow * far[x])) * 4;
             }
 
             return;
         }
 
-        int last = near.Length - 1;
         for (int x = 0; x < target.Length; x++)
         {
-            int column = x >> 1;
-            int next = Math.Clamp(column + ((x & 1) != 0 ? 1 : -1), 0, last);
-            target[x] = (3 * ((3 * near[column]) + far[column])) + (3 * near[next]) + far[next];
+            (int column, int otherColumn, int nearColumn, int farColumn) = Weigh(x, _picture.ChromaColumn, near.Length);
+            target[x] = (nearColumn * ((nearRow * near[column]) + (farRow * far[column]))) + (farColumn * ((nearRow * near[otherColumn]) + (farRow * far[otherColumn])));
         }
+    }
+
+    // The two chroma samples next to a luma sample in one direction, and their parts of four.
+    private static (int Near, int Far, int NearWeight, int FarWeight) Weigh(int position, HeifChromaPlace place, int count)
+    {
+        int near = position >> 1;
+        bool second = (position & 1) != 0;
+        int far = Math.Clamp(second ? near + 1 : near - 1, 0, count - 1);
+        return place == HeifChromaPlace.Middle ? (near, far, 3, 1)
+            : place == HeifChromaPlace.Second == second ? (near, far, 4, 0)
+            : (near, far, 2, 2);
     }
 }

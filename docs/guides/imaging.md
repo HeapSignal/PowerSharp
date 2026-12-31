@@ -27,7 +27,7 @@ They use what your program has already: `photoPath` (`string`) and `metafilePath
 
 ## Decoding and encoding
 
-`PowerSharp.Imaging` reads PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR and AVIF still pictures with managed code. `RasterImage.Decode` finds the format from the first bytes, and `ImageSniffer` does only that. `Encode` takes the options of the output format. A JPEG has no transparency, so `Background` says what transparent pixels are flattened onto.
+`PowerSharp.Imaging` reads PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR, AVIF and HEIC still pictures with managed code. `RasterImage.Decode` finds the format from the first bytes, and `ImageSniffer` does only that. `Encode` takes the options of the output format. A JPEG has no transparency, so `Background` says what transparent pixels are flattened onto.
 
 ```csharp
 byte[] data = File.ReadAllBytes(photoPath);

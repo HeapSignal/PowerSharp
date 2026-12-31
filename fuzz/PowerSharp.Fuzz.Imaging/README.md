@@ -7,7 +7,7 @@ Every decoder, the format sniffer, the metafile interpreters, the SVG loader and
 | Target | What it reads |
 |---|---|
 | `image-decode` | Any of the formats below, by its signature |
-| `image-png`, `image-jpeg`, `image-gif`, `image-bmp`, `image-tiff`, `image-ico`, `image-webp`, `image-jpegxr`, `image-avif` | One format, with its seeds and a dictionary |
+| `image-png`, `image-jpeg`, `image-gif`, `image-bmp`, `image-tiff`, `image-ico`, `image-webp`, `image-jpegxr`, `image-avif`, `image-heic` | One format, with its seeds and a dictionary |
 | `image-sniffer` | The signatures of all formats |
 | `metafile`, `metafile-emf`, `metafile-emfplus`, `metafile-wmf` | Metafiles and their interpretation |
 | `svg` | The SVG loader and its interpretation |

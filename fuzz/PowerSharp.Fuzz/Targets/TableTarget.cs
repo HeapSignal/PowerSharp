@@ -93,7 +93,9 @@ internal abstract class TablePartTarget : IFuzzTarget
             throw new InvalidOperationException("The saved tables differ from the loaded ones: " + first + " then " + second);
         }
 
-        return new FuzzRunResult(1, TextInput.Ok, ZipFuzz.HashOf(first));
+        // Nearly every damaged table loads, so the codes of the load tell the inputs apart.
+        string codes = string.Join(' ', presentation.LoadDiagnostics.Entries.Select(static entry => entry.Code.ToString()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        return new FuzzRunResult(1, codes.Length == 0 ? TextInput.Ok : TextInput.Ok + " " + codes, ZipFuzz.HashOf(first));
     }
 
     private static string Describe(Presentation presentation)

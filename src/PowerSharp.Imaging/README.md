@@ -6,7 +6,7 @@ Raster codecs, metafile and SVG interpreters, image processing and color managem
 
 What it can do today:
 
-- Decode PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR and AVIF (still pictures).
+- Decode PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR, AVIF and HEIC (still pictures).
 - Encode PNG, JPEG, GIF, BMP, TIFF and WebP.
 - Interpret EMF, WMF and SVG as vector drawings.
 - Resize images, apply picture effects and convert colors with ICC profiles.
