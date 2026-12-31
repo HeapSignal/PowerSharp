@@ -174,7 +174,7 @@ jobs:
         if: ${{ steps.pages.outputs.ready == 'true' }}
         env:
           FILES_URL: https://powersharp-assets.balusu.dev
-          SITE_ORIGIN: https://viswanathbalusu.github.io
+          SITE_ORIGIN: https://heapsignal.github.io
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.r2-access-key-id }}
