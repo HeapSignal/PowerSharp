@@ -157,17 +157,17 @@ public sealed class SecurityLimitsTests
     {
         var time = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
         List<X509Certificate2> chain = [];
-        X509Certificate2 issuer = Issue("CN=Limit Root", null, true, 1);
-        X509Certificate2 root = issuer;
+        (X509Certificate2 Certificate, ECDsa Key) issuer = Issue("CN=Limit Root", null, true, 1);
+        X509Certificate2 root = issuer.Certificate;
         for (int i = 0; i < intermediates; i++)
         {
             issuer = Issue("CN=Limit CA " + i, issuer, true, 2 + i);
-            chain.Add(issuer);
+            chain.Add(issuer.Certificate);
         }
 
         // Root, the intermediates and the leaf: 17 certificates are never trusted. A shorter chain is; the platform may stop before 16.
         // (Windows stops at 13.)
-        X509Certificate2 leaf = Issue("CN=Limit Leaf", issuer, false, 100);
+        X509Certificate2 leaf = Issue("CN=Limit Leaf", issuer, false, 100).Certificate;
         var policy = new X509ChainPolicy { TrustMode = X509ChainTrustMode.CustomRootTrust, RevocationMode = X509RevocationMode.NoCheck };
         policy.CustomTrustStore.Add(root);
 
@@ -263,22 +263,17 @@ public sealed class SecurityLimitsTests
         return OpcSignatureLocator.Locate(package, run.Scope);
     }
 
-    private static X509Certificate2 Issue(string name, X509Certificate2? issuer, bool authority, int serial)
+    private static (X509Certificate2 Certificate, ECDsa Key) Issue(string name, (X509Certificate2 Certificate, ECDsa Key)? issuer, bool authority, int serial)
     {
-        // Of an elliptic curve: 17 RSA keys took seconds.
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        // Of an elliptic curve: 17 RSA keys took seconds. The key stays beside its certificate: macOS puts one inside a certificate into a keychain, which takes half a second.
+        var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var request = new CertificateRequest(name, key, HashAlgorithmName.SHA256);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(authority, false, 0, true));
         request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
         var from = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var to = new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        if (issuer is null)
-        {
-            return request.CreateSelfSigned(from, to);
-        }
-
-        using X509Certificate2 issued = request.Create(issuer, from, to, BitConverter.GetBytes(serial));
-        return issued.CopyWithPrivateKey(key);
+        X500DistinguishedName signer = issuer?.Certificate.SubjectName ?? request.SubjectName;
+        return (request.Create(signer, X509SignatureGenerator.CreateForECDsa(issuer?.Key ?? key), from, to, BitConverter.GetBytes(serial)), key);
     }
 
     private sealed class ForwardOnlyStream(byte[] bytes) : MemoryStream(bytes)
