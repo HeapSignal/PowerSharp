@@ -13,21 +13,21 @@
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 146 | 1 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 67 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 159 | 0 | 0 | 186 |
-| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 138 | 2 | 0 | 170 |
+| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 141 | 0 | 0 | 170 |
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 135 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 151 | 3 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
-| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 157 | 4 | 0 | 282.8 |
-| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 113 | 4 | 0 | 142.5 |
+| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 158 | 3 | 0 | 282.8 |
+| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 114 | 3 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 199 | 4 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 164 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 184 | 5 | 0 | 325 |
-| [E19](E19-math.md) | Math (OMML) | 24 | 103 | 100 | 2 | 0 | 159 |
+| [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 1 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 112 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 112 | 1 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 3 | 0 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 2 | 0 | 200.3 |
-| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 153 | 5 | 0 | 251.8 |
+| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 155 | 3 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 87 | 6 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 142 | 0 | 0 | 210.3 |
@@ -41,10 +41,10 @@
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 69 | 3 | 0 | 131.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 0 | 179 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 98 | 0 | 0 | 144.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 109 | 4 | 0 | 150.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4605 | 65 | 2 | 7162.5 |
+| **Total** | | 929 | 4885 | 4616 | 58 | 2 | 7162.5 |
 
 Requirements defined in the spec: 8867.
 
@@ -55,8 +55,8 @@ Requirements defined in the spec: 8867.
 - T35.03.03 (M2, P0, S) — Input registration
 - T25.19.03 (M2, P1, S) — XML documentation review and API baseline
 - T41.03.09 (M3, P0, S) — Determinism of runs
-- T39.21.01 (M3, P1, M) — Agent Framework sample
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T18.01.05 (M4, P0, M) — PowerPoint-open check for created files
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.11.05 (M4, P1, M) — Author the 14 quick styles
+- T18.30.05 (M4, P1, XS) — Epic exit review

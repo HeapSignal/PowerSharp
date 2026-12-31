@@ -14,7 +14,9 @@ namespace PowerSharp.Conformance.Pdf;
 
 /// <summary>
 /// The size of the PDF exports of the generated benchmark decks against PowerPoint's own exports of the same files (T27.25.02, NFR-PDF-003). <c>corpus/perf/pdf-sizes.json</c> has the hash of the
-/// unpacked content of each deck, because the deflater is not the same on every platform, and the size of PowerPoint's file, with the platform. PowerPoint takes at most 40 slides at a time here, so the deck of size M is cut and the larger ones are left out.
+/// unpacked content of each deck, because the deflater is not the same on every platform, and the size of PowerPoint's file, with the platform. PowerPoint for Windows writes smaller pictures than
+/// PowerPoint for macOS, so its files are compared with <see cref="PdfImageOptions.PowerPoint"/> and those of macOS with the default options (D-205). PowerPoint takes at most 40 slides at a time
+/// here, so the deck of size M is cut and the larger ones are left out.
 /// </summary>
 /// <remarks>With <c>POWERSHARP_PDF_SIZE_DECKS</c> the test writes the decks and their hashes into that folder, for another measurement.</remarks>
 [TestClass]
@@ -27,7 +29,7 @@ public sealed class FileSizeTests
     /// <summary>The signature and the chunk IHDR of a PNG file.</summary>
     private const int PngHeader = 33;
 
-    private const double DefaultMedian = 1.2;
+    private const double UsualMedian = 1.2;
     private const double SmallestMedian = 0.8;
 
     public TestContext TestContext { get; set; } = null!;
@@ -37,10 +39,10 @@ public sealed class FileSizeTests
     public void Exports_AreAboutAsLargeAsThoseOfPowerPoint()
     {
         using var json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(Corpus.Default.RepositoryRoot, "corpus", "perf", "pdf-sizes.json")));
-        var references = json.RootElement.GetProperty("decks").EnumerateArray().ToDictionary(static deck => deck.GetProperty("deck").GetString()!, StringComparer.Ordinal);
-        List<double> usual = [];
-        List<double> smallest = [];
-        StringBuilder report = new("| Deck | PowerPoint | Default | Ratio | Its settings | Ratio | Smallest | Ratio |\n|---|---:|---:|---:|---:|---:|---:|---:|\n");
+        ILookup<string, JsonElement> references = json.RootElement.GetProperty("decks").EnumerateArray().ToLookup(static deck => deck.GetProperty("deck").GetString()!, StringComparer.Ordinal);
+        var usual = new SortedDictionary<string, List<double>>(StringComparer.Ordinal);
+        var smallest = new SortedDictionary<string, List<double>>(StringComparer.Ordinal);
+        StringBuilder report = new("| Deck | Platform | PowerPoint | Default | Ratio | Its settings | Ratio | Smallest | Ratio |\n|---|---|---:|---:|---:|---:|---:|---:|---:|\n");
         foreach ((string name, byte[] file) in Decks())
         {
             TestContext.CancellationToken.ThrowIfCancellationRequested();
@@ -51,22 +53,27 @@ public sealed class FileSizeTests
                 continue;
             }
 
-            if (!references.TryGetValue(name, out JsonElement reference))
+            if (!references.Contains(name))
             {
                 TestContext.WriteLine($"{name}: nobody measured PowerPoint's export yet.");
                 continue;
             }
 
-            Assert.AreEqual(reference.GetProperty("sha256").GetString(), HashOf(file), $"{name} is not the deck that PowerPoint exported: measure again.");
-            long expected = reference.GetProperty("powerPointBytes").GetInt64();
             using var deck = Presentation.Load(file);
-            bool windows = reference.GetProperty("platform").GetString()!.EndsWith("Windows", StringComparison.Ordinal);
             long standard = Export(deck, new PdfExportOptions());
-            long same = windows ? Export(deck, new PdfExportOptions { Images = PdfImageOptions.PowerPoint }) : standard;
             long small = Export(deck, new PdfExportOptions { Images = new PdfImageOptions { Compression = PdfImageCompression.Smallest, SufficientResolution = 150 } });
-            usual.Add((double)same / expected);
-            smallest.Add((double)small / expected);
-            _ = report.Append(CultureInfo.InvariantCulture, $"| {name} | {expected} | {standard} | {(double)standard / expected:P0} | {same} | {usual[^1]:P0} | {small} | {smallest[^1]:P0} |\n");
+            foreach (JsonElement reference in references[name])
+            {
+                Assert.AreEqual(reference.GetProperty("sha256").GetString(), HashOf(file), $"{name} is not the deck that PowerPoint exported: measure again.");
+                long expected = reference.GetProperty("powerPointBytes").GetInt64();
+                string platform = reference.GetProperty("platform").GetString()!;
+                long same = platform.EndsWith("Windows", StringComparison.Ordinal) ? Export(deck, new PdfExportOptions { Images = PdfImageOptions.PowerPoint }) : standard;
+                double usualRatio = (double)same / expected;
+                double smallRatio = (double)small / expected;
+                Add(usual, platform, usualRatio);
+                Add(smallest, platform, smallRatio);
+                _ = report.Append(CultureInfo.InvariantCulture, $"| {name} | {platform} | {expected} | {standard} | {(double)standard / expected:P0} | {same} | {usualRatio:P0} | {small} | {smallRatio:P0} |\n");
+            }
         }
 
         if (usual.Count == 0)
@@ -74,17 +81,38 @@ public sealed class FileSizeTests
             Assert.Inconclusive("No deck was compared: corpus/perf/pdf-sizes.json has no size of PowerPoint's export, or the decks were only written.");
         }
 
-        double usualMedian = PowerSharp.Testing.Visual.Thresholds.Median(usual);
-        double smallMedian = PowerSharp.Testing.Visual.Thresholds.Median(smallest);
-        _ = report.Append(CultureInfo.InvariantCulture, $"\nMedian: {usualMedian:P0} of PowerPoint's size with the settings of its platform (limit {UsualMedian:P0}), {smallMedian:P0} with the smallest pictures (limit {SmallestMedian:P0}).\n");
+        _ = report.Append('\n');
+        foreach (string platform in usual.Keys)
+        {
+            _ = report.Append(CultureInfo.InvariantCulture, $"Median of {platform}: {Median(usual, platform):P0} of its size with the settings of its platform (limit {UsualMedian:P0}), {Median(smallest, platform):P0} with the smallest pictures (limit {SmallestMedian:P0}).\n");
+        }
+
         TestContext.WriteLine(report.ToString());
         if (TestContext.TestRunResultsDirectory is { } results)
         {
             File.WriteAllText(Path.Combine(results, "pdf-sizes.md"), report.ToString());
         }
 
-        Assert.IsLessThanOrEqualTo(UsualMedian, usualMedian, report.ToString());
-        Assert.IsLessThanOrEqualTo(SmallestMedian, smallMedian, report.ToString());
+        foreach (string platform in usual.Keys)
+        {
+            Assert.IsLessThanOrEqualTo(UsualMedian, Median(usual, platform), report.ToString());
+            Assert.IsLessThanOrEqualTo(SmallestMedian, Median(smallest, platform), report.ToString());
+        }
+    }
+
+    private static void Add(SortedDictionary<string, List<double>> ratios, string platform, double ratio)
+    {
+        if (!ratios.TryGetValue(platform, out List<double>? list))
+        {
+            ratios.Add(platform, list = []);
+        }
+
+        list.Add(ratio);
+    }
+
+    private static double Median(SortedDictionary<string, List<double>> ratios, string platform)
+    {
+        return PowerSharp.Testing.Visual.Thresholds.Median(ratios[platform]);
     }
 
     /// <summary>The hash of the names and the unpacked content of the parts, those of the workbooks in the deck included. Of a PNG picture, whose pixels are packed, it takes only the header.</summary>
