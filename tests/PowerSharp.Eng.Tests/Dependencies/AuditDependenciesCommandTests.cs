@@ -19,6 +19,7 @@ public sealed class AuditDependenciesCommandTests
         | D-012 | MCP implementation | official, in-house | official | pending | 2026-12-31 | |
         | D-016 | CBOR | allow | allow | pending | 2026-12-31 | |
         | D-108 | AG-UI and A2A | in-house | in-house | pending | 2026-12-31 | |
+        | D-167 | Agent Framework sample | allow | allow | decided | 2026-12-30 | |
         """;
 
     private sealed class Repo : IDisposable
