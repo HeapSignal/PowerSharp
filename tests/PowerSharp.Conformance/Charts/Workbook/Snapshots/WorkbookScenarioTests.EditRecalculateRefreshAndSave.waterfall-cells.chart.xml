@@ -2,14 +2,6 @@
   <cx:chartData>
     <cx:externalData cx:autoUpdate="0" r:id="rId3"/>
     <cx:data id="0">
-      <cx:numDim type="val">
-        <cx:f>Sheet1!$B$2:$B$4</cx:f>
-        <cx:lvl formatCode="General" ptCount="3">
-          <cx:pt idx="0">10</cx:pt>
-          <cx:pt idx="1">2.5</cx:pt>
-          <cx:pt idx="2">-3</cx:pt>
-        </cx:lvl>
-      </cx:numDim>
       <cx:strDim type="cat">
         <cx:f>Sheet1!$A$2:$A$4</cx:f>
         <cx:lvl ptCount="3">
@@ -18,6 +10,14 @@
           <cx:pt idx="2">end</cx:pt>
         </cx:lvl>
       </cx:strDim>
+      <cx:numDim type="val">
+        <cx:f>Sheet1!$B$2:$B$4</cx:f>
+        <cx:lvl formatCode="General" ptCount="3">
+          <cx:pt idx="0">10</cx:pt>
+          <cx:pt idx="1">2.5</cx:pt>
+          <cx:pt idx="2">-3</cx:pt>
+        </cx:lvl>
+      </cx:numDim>
     </cx:data>
   </cx:chartData>
   <cx:chart>

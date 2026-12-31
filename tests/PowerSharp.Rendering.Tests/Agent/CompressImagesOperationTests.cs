@@ -3,11 +3,15 @@
 using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Compression;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
+using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Tests.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -82,7 +86,6 @@ public sealed class CompressImagesOperationTests
 
             new() { JpegQuality = 0 },
             new() { JpegQuality = 101 },
-            new() { ContentAware = true },
         ];
         foreach (CompressImagesOperation operation in invalid)
         {
@@ -91,6 +94,48 @@ public sealed class CompressImagesOperationTests
 
         Assert.AreEqual("PSA3805", deck.Presentation.Apply([new CompressImagesOperation { TargetPpi = Ppi("\"screen\"") }], s_services).Errors[0].Code);
         Assert.AreEqual("PSA1413", deck.Presentation.Apply([new CompressImagesOperation()], ApplyOptions.Default).Errors[0].Code);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-137")]
+    public void CompressImages_ContentAware_ChoosesTheFormat()
+    {
+        using var deck = new CompressionDeck();
+        using RasterImage photo = ContentClassifierTests.Photo(400, 300);
+        using RasterImage screenshot = ContentClassifierTests.Screenshot(400, 300);
+        PictureShape photoAsPng = deck.Picture(deck.Add(CompressionDeck.Encode(photo, new PngEncoderOptions())), 4 * CompressionDeck.Inch, 3 * CompressionDeck.Inch);
+        PictureShape shotAsJpeg = deck.Picture(deck.Add(CompressionDeck.Encode(screenshot, new JpegEncoderOptions(95))), 4 * CompressionDeck.Inch, 3 * CompressionDeck.Inch);
+
+        // 100 pixels per inch are below the target, so only the content can change an image.
+        _ = deck.Presentation.Apply([new CompressImagesOperation()], s_services);
+        Assert.AreEqual((ImageFormat.Png, ImageFormat.Jpeg), (deck.ImageOf(photoAsPng).Format, deck.ImageOf(shotAsJpeg).Format));
+        Assert.AreEqual(ApplyStatus.Applied, deck.Presentation.Apply([new CompressImagesOperation { ContentAware = true }], s_services with { DryRun = true }).Status);
+        Assert.AreEqual((ImageFormat.Png, ImageFormat.Jpeg), (deck.ImageOf(photoAsPng).Format, deck.ImageOf(shotAsJpeg).Format));
+
+        ApplyResult result = deck.Presentation.Apply([new CompressImagesOperation { ContentAware = true }], s_services);
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.AreEqual((ImageFormat.Jpeg, ImageFormat.Png), (deck.ImageOf(photoAsPng).Format, deck.ImageOf(shotAsJpeg).Format));
+        Assert.HasCount(2, result.Operations[0].Diagnostics.Where(static item => item.Code == "PS1424"));
+
+        // The view names the new images and their formats.
+        string view = deck.Presentation.Describe(new DescribeOptions(DetailLevel.Full)).ToJson();
+        StringAssert.Contains(view, "\"image\":\"image:" + deck.ImageOf(photoAsPng).Id.ToShortString(), System.StringComparison.Ordinal);
+        StringAssert.Contains(view, "\"format\":\"jpeg\"", System.StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-137")]
+    public void CompressPresentation_HasTheChoiceToo()
+    {
+        using var deck = new CompressionDeck();
+        using RasterImage photo = ContentClassifierTests.Photo(400, 300);
+        PictureShape frame = deck.Picture(deck.Add(CompressionDeck.Encode(photo, new PngEncoderOptions())), 4 * CompressionDeck.Inch, 3 * CompressionDeck.Inch);
+
+        ApplyResult result = deck.Presentation.Apply([new CompressPresentationOperation { Images = new ImageCompressionJson { ContentAware = true } }], s_services);
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.AreEqual(ImageFormat.Jpeg, deck.ImageOf(frame).Format);
     }
 
     [TestMethod]

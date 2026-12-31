@@ -28333,6 +28333,8 @@ PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.DeleteCrop
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.DeleteCroppedAreas.init -> void
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.JpegQuality.get -> int?
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.JpegQuality.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ContentAware.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ContentAware.init -> void
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUncompressed.get -> bool?
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUncompressed.init -> void
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TranscodeIncompatible.get -> bool?

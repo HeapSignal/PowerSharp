@@ -21,7 +21,7 @@ namespace PowerSharp.Rendering.Tests.Images.Compression;
 public sealed class ContentClassifierTests
 {
     // Light that changes everywhere, with the grain of a sensor.
-    private static RasterImage Photo(int width, int height, PixelFormat format = PixelFormat.Rgb24)
+    internal static RasterImage Photo(int width, int height, PixelFormat format = PixelFormat.Rgb24)
     {
         using RasterImage smooth = NearDuplicateTests.Photo(width, height, 2, 0.8);
         var image = RasterImage.Create(width, height, format);
@@ -50,7 +50,7 @@ public sealed class ContentClassifierTests
     }
 
     // A window with a bar, a side panel and lines of text.
-    private static RasterImage Screenshot(int width, int height)
+    internal static RasterImage Screenshot(int width, int height)
     {
         var image = RasterImage.Create(width, height, PixelFormat.Rgb24);
         for (int y = 0; y < height; y++)

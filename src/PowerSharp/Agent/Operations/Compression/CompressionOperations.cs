@@ -57,6 +57,9 @@ public sealed record ImageCompressionJson
 
     /// <summary>Gets whether WebP, AVIF, JPEG XL, JPEG XR and HEIC images become PNG or JPEG; true when left out.</summary>
     public bool? TranscodeIncompatible { get; init; }
+
+    /// <summary>Gets whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out.</summary>
+    public bool? ContentAware { get; init; }
 }
 
 /// <summary>Validates and applies the operations that make a deck smaller. Each step is the applier of the operation that does it alone.</summary>
@@ -122,6 +125,7 @@ internal static class CompressionOperations
                     JpegQuality = operation.Images?.JpegQuality,
                     ConvertUncompressed = operation.Images?.ConvertUncompressed,
                     TranscodeIncompatible = operation.Images?.TranscodeIncompatible,
+                    ContentAware = operation.Images?.ContentAware,
                 },
                 context);
             data["images"] = new JsonObject { ["bytesBefore"] = before, ["bytesAfter"] = presentation.Images.SumUsedBytes() };

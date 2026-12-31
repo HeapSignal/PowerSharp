@@ -21,11 +21,11 @@ internal static class ChartExDataMapper
     private static readonly ChartSchema s_dimension = new("f", "nf", "lvl");
     private static readonly ChartSchema s_level = new("pt");
 
-    // The types in the order of table 5.11.1, which new dimensions are written in.
+    // The types in the order that new dimensions are written in (SR-CHM-102): the categories, then the numbers and the other texts as in table 5.11.1.
     private static readonly (string Type, bool IsNumeric, ChartDimension Dimension)[] s_types =
     [
-        ("val", true, ChartDimension.Values), ("x", true, ChartDimension.Categories), ("y", true, ChartDimension.Values), ("size", true, ChartDimension.Sizes),
-        ("colorVal", true, ChartDimension.ColorValues), ("cat", false, ChartDimension.Categories), ("colorStr", false, ChartDimension.ColorValues), ("entityId", false, ChartDimension.EntityIds),
+        ("cat", false, ChartDimension.Categories), ("val", true, ChartDimension.Values), ("x", true, ChartDimension.Categories), ("y", true, ChartDimension.Values),
+        ("size", true, ChartDimension.Sizes), ("colorVal", true, ChartDimension.ColorValues), ("colorStr", false, ChartDimension.ColorValues), ("entityId", false, ChartDimension.EntityIds),
     ];
 
     /// <summary>Reads the element that the reader is on.</summary>
@@ -285,12 +285,19 @@ internal static class ChartExDataMapper
             if (!slots.ContainsValue(slot) && Find(series, slot) is { Source: not ChartValueSource.None } values)
             {
                 (string type, bool isNumeric) = GetType(slot, values.Content);
-                result.Add(new ChartExDataDimension(type, isNumeric, values.Content, null));
+                // Dimensions that were read keep their order among each other; a new one goes before the first that comes after it.
+                int next = result.FindIndex(other => GetRank(other.Type) > GetRank(type));
+                result.Insert(next < 0 ? result.Count : next, new ChartExDataDimension(type, isNumeric, values.Content, null));
                 isChanged = true;
             }
         }
 
         return result;
+    }
+
+    private static int GetRank(string type)
+    {
+        return Array.FindIndex(s_types, known => known.Type == type);
     }
 
     private static ChartValues? Find(DataSeries series, ChartDimension slot)

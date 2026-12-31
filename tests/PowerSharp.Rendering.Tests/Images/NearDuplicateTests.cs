@@ -116,7 +116,7 @@ public sealed class NearDuplicateTests
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => FocalPoint.Choose(image, (FocalPointMode)7, null));
     }
 
-    private static RasterImage Subject()
+    internal static RasterImage Subject()
     {
         var image = RasterImage.Create(400, 200, PixelFormat.Rgb24);
         for (int y = 0; y < 200; y++)

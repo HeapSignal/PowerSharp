@@ -6,7 +6,9 @@ using System.Text.Json;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Pictures;
@@ -17,36 +19,103 @@ internal static class PictureChecks
     private const int MaxName = 255;
     private const int MaxAltText = 4_000;
 
-    /// <summary>Reads a focal point: <see langword="null"/> when none is given; reports <c>PSA1406</c> and <c>PSA1413</c>.</summary>
-    public static FocalPoint? FocalPointOf(ValidationContext context, FocalPointJson? json)
+    /// <summary>Checks a focal point: reports <c>PSA1406</c>, and for <c>auto</c> <c>PSA1413</c> without a service and <c>PSA1401</c> for a source that cannot be decoded.</summary>
+    public static void CheckFocalPoint(ValidationContext context, FocalPointJson? json, ImageSource? source)
+    {
+        if (NeedsService(context, json) && source is { Svg: null })
+        {
+            CheckDecodable(context, source.Existing, source.Bytes, "/source");
+        }
+    }
+
+    /// <summary>Checks a focal point in the image of a picture.</summary>
+    public static void CheckFocalPoint(ValidationContext context, FocalPointJson? json, PictureShape? frame)
+    {
+        if (NeedsService(context, json) && frame is not null && ImageOf(context.Presentation, frame) is { } image)
+        {
+            CheckDecodable(context, image, null, "/target");
+        }
+    }
+
+    /// <summary>Gets the focal point of an operation in an image: <see langword="null"/>, which stands for the centre, when none is given and when <c>auto</c> finds none.</summary>
+    public static FocalPoint? Focus(ApplyContext context, FocalPointJson? json, PresentationImage? image)
     {
         if (json is null)
         {
             return null;
         }
 
-        JsonElement value = json.Value;
-        if (value.ValueKind == JsonValueKind.String && value.GetString() == "auto")
+        if (!IsAuto(json))
         {
-            PictureErrors.Report(context, PictureErrors.NoService, "/focalPoint", "No service here finds the subject of an image; give x and y.");
+            return new FocalPoint(json.Value.GetProperty("x").GetDouble(), json.Value.GetProperty("y").GetDouble());
+        }
+
+        try
+        {
+            return image is null ? null : FocalPoint.Choose(image, FocalPointMode.Auto, context.Layout.Images, context.Scope.Cancellation);
+        }
+        catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
+        {
+            // A drawing that cannot be rendered; the validator refused the raster images that cannot be decoded.
             return null;
         }
-
-        if (value.ValueKind == JsonValueKind.Object
-            && value.TryGetProperty("x", out JsonElement x) && x.ValueKind == JsonValueKind.Number
-            && value.TryGetProperty("y", out JsonElement y) && y.ValueKind == JsonValueKind.Number
-            && x.GetDouble() is >= 0 and <= 1 && y.GetDouble() is >= 0 and <= 1)
-        {
-            return new FocalPoint(x.GetDouble(), y.GetDouble());
-        }
-
-        PictureErrors.Report(context, PictureErrors.FocalPointRange, "/focalPoint", "Give x and y from 0 to 1.");
-        return null;
     }
 
-    public static FocalPoint? Focus(FocalPointJson? json)
+    /// <summary>Gets the image that a picture shows.</summary>
+    public static PresentationImage? ImageOf(Presentation presentation, PictureShape frame)
     {
-        return json is null ? null : new FocalPoint(json.Value.GetProperty("x").GetDouble(), json.Value.GetProperty("y").GetDouble());
+        return frame.Image is { } reference ? presentation.Images.FindForUse(reference) : null;
+    }
+
+    public static bool IsAuto(FocalPointJson? json)
+    {
+        return json is { Value.ValueKind: JsonValueKind.String } && json.Value.GetString() == "auto";
+    }
+
+    private static bool NeedsService(ValidationContext context, FocalPointJson? json)
+    {
+        if (json is null)
+        {
+            return false;
+        }
+
+        if (IsAuto(json))
+        {
+            if (context.Layout.Images is not null)
+            {
+                return true;
+            }
+
+            PictureErrors.Report(context, PictureErrors.NoService, "/focalPoint", "Finding the part that stands out needs the image processing service of the host; give x and y.");
+            return false;
+        }
+
+        JsonElement value = json.Value;
+        if (!(value.ValueKind == JsonValueKind.Object
+            && value.TryGetProperty("x", out JsonElement x) && x.ValueKind == JsonValueKind.Number
+            && value.TryGetProperty("y", out JsonElement y) && y.ValueKind == JsonValueKind.Number
+            && x.GetDouble() is >= 0 and <= 1 && y.GetDouble() is >= 0 and <= 1))
+        {
+            PictureErrors.Report(context, PictureErrors.FocalPointRange, "/focalPoint", "Give x and y from 0 to 1.");
+        }
+
+        return false;
+    }
+
+    private static void CheckDecodable(ValidationContext context, PresentationImage? image, byte[]? bytes, string pointer)
+    {
+        try
+        {
+            ReadOnlyMemory<byte> data = image is null ? bytes : image.ReadAllBytes();
+            if (ImageSniffer.DetectFormat(data.Span) is not (ImageFormat.Svg or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict))
+            {
+                _ = context.Layout.Images!.ValidateDecodable(data, context.Scope.Cancellation);
+            }
+        }
+        catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
+        {
+            PictureErrors.Report(context, PictureErrors.Undecodable, pointer, "The pixels cannot be decoded, so focalPoint auto finds nothing.");
+        }
     }
 
     public static void Length(ValidationContext context, string? value, int max, string pointer)
@@ -70,7 +139,6 @@ internal static class AddPictureOperations
     public static void Validate(AddPictureOperation operation, ValidationContext context)
     {
         PictureChecks.Texts(context, operation);
-        _ = PictureChecks.FocalPointOf(context, operation.FocalPoint);
         if ((operation.Target is null) == (operation.Placeholder is null))
         {
             PictureErrors.Report(context, PictureErrors.Conflicting, "/target", "Give exactly one of target and placeholder.", expected: ["target", "placeholder"]);
@@ -98,6 +166,7 @@ internal static class AddPictureOperations
 
         _ = operation.Bounds?.TryResolve(context, "/bounds", context.Presentation.DeckSize, out _);
         ImageSource? source = ImageSourceResolver.Resolve(context, operation.Source, "/source", operation.SvgFallback);
+        PictureChecks.CheckFocalPoint(context, operation.FocalPoint, source);
         if (operation.Link == true && operation.Source?.Path is null)
         {
             PictureErrors.Report(context, PictureErrors.Conflicting, "/link", "Only a path source can be linked.");
@@ -123,7 +192,6 @@ internal static class AddPictureOperations
             options = options with { Orientation = ImageOrientationMode.BakeIntoFrame };
         }
 
-        FocalPoint? focus = PictureChecks.Focus(operation.FocalPoint);
         PictureShape frame;
         if (operation.Placeholder is { } holder)
         {
@@ -131,7 +199,7 @@ internal static class AddPictureOperations
             bool crops = placeholder.Placeholder?.Type == PlaceholderRole.Picture;
             ShapeList parent = ShapeTargets.SiblingsOf(placeholder);
             frame = parent.InsertPicture(placeholder, image.Reference, options);
-            if (crops && focus is { } point && frame.NaturalSize is not null)
+            if (crops && frame.NaturalSize is not null && PictureChecks.Focus(context, operation.FocalPoint, PictureChecks.ImageOf(context.Presentation, frame)) is { } point)
             {
                 frame.CropToFill(point);
             }
@@ -141,7 +209,16 @@ internal static class AddPictureOperations
             ShapeList parent = AddShapeOperations.ParentOf(context.ResolveReference<object>(operation.Target!))!;
             DeckSize slide = context.Presentation.DeckSize;
             Rect2D? bounds = operation.Bounds is { } box ? new Rect2D(box.X.Resolve(slide.Width), box.Y.Resolve(slide.Height), box.Width.Resolve(slide.Width), box.Height.Resolve(slide.Height)) : null;
-            frame = parent.AddPicture(image.Reference, bounds, operation.Fit, focus, options);
+            bool isAuto = PictureChecks.IsAuto(operation.FocalPoint);
+            frame = parent.AddPicture(image.Reference, bounds, operation.Fit, isAuto ? null : PictureChecks.Focus(context, operation.FocalPoint, image), options);
+
+            // The image of the frame is the one to look at: it may have been turned upright.
+            if (isAuto && operation.Fit == PictureFit.Cover && frame.NaturalSize is { } natural && natural.Width.Emu > 0 && natural.Height.Emu > 0
+                && PictureChecks.Focus(context, operation.FocalPoint, PictureChecks.ImageOf(context.Presentation, frame)) is { } found)
+            {
+                frame.CropToFill(found);
+            }
+
             if (operation.ZIndex is { } index && index < parent.Count - 1)
             {
                 parent.Move(parent.Count - 1, index);

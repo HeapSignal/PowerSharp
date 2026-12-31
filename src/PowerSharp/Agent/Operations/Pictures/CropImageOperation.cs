@@ -21,7 +21,6 @@ internal static class CropImageOperations
 
     public static void Validate(CropImageOperation operation, ValidationContext context)
     {
-        _ = PictureChecks.FocalPointOf(context, operation.FocalPoint);
         int forms = (operation.Crop is null ? 0 : 1) + (operation.Mode is null ? 0 : 1) + (operation.AspectRatio is null ? 0 : 1);
         if (forms != 1)
         {
@@ -43,7 +42,9 @@ internal static class CropImageOperations
             context.Report(PsaCodes.ValueOutOfRange, "/shape", "The name is not a preset geometry.", null, ["a preset geometry name such as ellipse"], token, "Give a name of ST_ShapeType.");
         }
 
-        if (context.TryResolveTarget(operation.Target, "/target", out PictureShape? frame))
+        bool isFound = context.TryResolveTarget(operation.Target, "/target", out PictureShape? frame);
+        PictureChecks.CheckFocalPoint(context, operation.FocalPoint, frame);
+        if (isFound && frame is not null)
         {
             _ = PictureLockGuard.Allows(context, frame, frame.Locks.NoCrop, "noCrop", operation.OverrideLocks);
             bool sized = operation.Mode is CropMode.Fill or CropMode.Fit || operation.AspectRatio is not null;
@@ -62,18 +63,17 @@ internal static class CropImageOperations
     public static void Apply(CropImageOperation operation, ApplyContext context)
     {
         PictureShape frame = context.ResolveTarget<PictureShape>(operation.Target);
-        FocalPoint? focus = PictureChecks.Focus(operation.FocalPoint);
         if (operation.Crop is { } crop)
         {
             frame.SetCrop(new CropInsets(Units(crop.Left), Units(crop.Top), Units(crop.Right), Units(crop.Bottom)));
         }
         else if (operation.AspectRatio is { } aspect)
         {
-            frame.CropToAspectRatio(AspectOf(aspect.Value)!.Value, focus);
+            frame.CropToAspectRatio(AspectOf(aspect.Value)!.Value, PictureChecks.Focus(context, operation.FocalPoint, PictureChecks.ImageOf(context.Presentation, frame)));
         }
         else if (operation.Mode == CropMode.Fill)
         {
-            frame.CropToFill(focus);
+            frame.CropToFill(PictureChecks.Focus(context, operation.FocalPoint, PictureChecks.ImageOf(context.Presentation, frame)));
         }
         else if (operation.Mode == CropMode.Fit)
         {

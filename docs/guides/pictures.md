@@ -73,7 +73,7 @@ covering.ResetCrop();
 natural.ResetSize(ResetSizeMode.NaturalSizeFitToSlide);
 ```
 
-`FocalPoint.Choose(image, FocalPointMode.Auto, service)` finds the part of the image that stands out, for `CropToFill` to keep in view. The service is `RenderingLayoutServices.Default.Images` of `PowerSharp.Rendering`.
+`FocalPoint.Choose(image, FocalPointMode.Auto, service)` finds the part of the image that stands out, for `CropToFill` to keep in view. The service is `RenderingLayoutServices.Default.Images` of `PowerSharp.Rendering`. An agent asks for the same with `"focalPoint": "auto"` in `addPicture`, `replaceImage` and `cropImage`, and reads the result in the field `crop` of `DeckView`; without the service the operation is refused with PSA1413.
 
 ## Corrections
 
@@ -111,7 +111,7 @@ IReadOnlyList<LinkedImageResult> embedded = presentation.Images.EmbedLinkedImage
 
 ## Compression
 
-`CompressImages` reduces images to the resolution that their frames need and deletes cropped areas. It changes the presentation; to compress only the saved file, give the compression options to the save. `RemoveUnused` drops images that nothing shows. With `ContentAware` an image may also change its format when that saves a tenth of its bytes: a photograph stored as PNG becomes a JPEG file, a screenshot stored as JPEG a PNG file.
+`CompressImages` reduces images to the resolution that their frames need and deletes cropped areas. It changes the presentation; to compress only the saved file, give the compression options to the save. `RemoveUnused` drops images that nothing shows. With `ContentAware` an image may also change its format when that saves a tenth of its bytes: a photograph stored as PNG becomes a JPEG file, a screenshot stored as JPEG a PNG file. The operation `compressImages` has the same choice as `contentAware`, and `compressPresentation` has it in `images`; the catalog `images` of `DeckView` shows the new formats.
 
 Cropped areas of a JPEG file are cut off without encoding it again, so nothing gets worse; the cut is at the next block of 8 or 16 pixels, and the rest stays cropped.
 

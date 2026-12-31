@@ -63,6 +63,8 @@ public sealed class PictureSchemaTests
             new ReplaceImageOperation { Target = "image:0123456789abcdef", Source = Source(2, 2) },
             new CropImageOperation { Target = "slide:256/shape:2", Crop = new CropJson { Left = 0.1, Top = -0.5 } },
             new CropImageOperation { Target = "slide:256/shape:2", Mode = CropMode.Fill, FocalPoint = Json.Focal("{\"x\":0,\"y\":1}") },
+            new CropImageOperation { Target = "slide:256/shape:2", Mode = CropMode.Fill, FocalPoint = Json.Focal("\"auto\"") },
+            new CompressImagesOperation { ContentAware = true },
             new CropImageOperation { Target = "slide:256/shape:2", AspectRatio = Json.Aspect("\"16:9\""), Shape = "ellipse", DeleteCroppedAreas = true },
             new CropImageOperation { Target = "slide:256/shape:2", AspectRatio = Json.Aspect("1.5"), OverrideLocks = true },
             new ScalePictureOperation { Target = "slide:256/shape:2", Scale = new PictureScaleJson { Width = 50, Height = 100 } },
@@ -90,7 +92,7 @@ public sealed class PictureSchemaTests
 
         string[] expected =
         [
-            "addPicture", "cropImage", "embedLinkedImages", "removeUnusedImages", "replaceImage", "scalePicture", "setImageLink",
+            "addPicture", "compressImages", "cropImage", "embedLinkedImages", "removeUnusedImages", "replaceImage", "scalePicture", "setImageLink",
             "setPictureCorrections", "setPictureLocks",
         ];
         CollectionAssert.AreEqual(expected, samples.Select(static sample => sample.Op).Distinct().Order(StringComparer.Ordinal).ToArray());

@@ -102,6 +102,36 @@ public sealed class ChartExDataRoundTripTests
             written);
     }
 
+    // SR-CHM-102: dimensions that were read keep their order; new ones are written with the categories first, then the numbers.
+    [TestMethod]
+    [DataRow("", "cat val size colorStr entityId")]
+    [DataRow("val", "cat val size colorStr entityId")]
+    [DataRow("size cat", "val size cat colorStr entityId")]
+    [DataRow("val cat", "val cat size colorStr entityId")]
+    public void NewDimensions_AreWrittenInTheirOrder(string read, string expected)
+    {
+        string[] types = read.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+        string data = string.Concat(types.Select(static type => type == "cat"
+            ? "<cx:strDim type=\"cat\"><cx:lvl ptCount=\"1\"><cx:pt idx=\"0\">a</cx:pt></cx:lvl></cx:strDim>"
+            : "<cx:numDim type=\"" + type + "\"><cx:lvl ptCount=\"1\" formatCode=\"General\"><cx:pt idx=\"0\">1</cx:pt></cx:lvl></cx:numDim>"));
+        Chart chart = ChartExText.Load(ChartExText.Space(ChartExText.Series("regionMap"), "<cx:data id=\"0\">" + data + "</cx:data>"));
+        DataSeries series = chart.Series.Single();
+        foreach ((string type, ChartDimension slot) in new[]
+        {
+            ("entityId", ChartDimension.EntityIds), ("colorStr", ChartDimension.ColorValues), ("size", ChartDimension.Sizes), ("val", ChartDimension.Values), ("cat", ChartDimension.Categories),
+        })
+        {
+            if (!types.Contains(type))
+            {
+                series.GetOrCreateDimension(slot).LoadContent(type is "size" or "val" ? Numbers("Sheet1!$B$2:$B$2", 7) : ChartValueContent.OfTexts("Sheet1!$A$2:$A$2", 1, ["b"]));
+            }
+        }
+
+        string written = ChartExText.Write(chart);
+
+        Assert.AreEqual(expected, string.Join(' ', System.Text.RegularExpressions.Regex.Matches(written, "Dim type=\"([a-zA-Z]+)\"").Select(static match => match.Groups[1].Value)));
+    }
+
     [TestMethod]
     public void ASharedBlock_StaysForTheOtherSeries()
     {

@@ -52,6 +52,7 @@ internal static class CompressionSchemaConstraints
             new(typeof(RemoveUnusedMediaOperation), null, """{ "examples": [ { "op": "removeUnusedMedia" } ] }"""),
             new(typeof(CompressPresentationOperation), null, """{ "examples": [ { "op": "compressPresentation", "images": { "targetPpi": 150 }, "removeUnusedMasters": false } ] }"""),
             new(typeof(CompressPresentationOperation), "compressImages", """{ "description": "Whether pictures get the resolution of images; true when left out." }"""),
+            new(typeof(ImageCompressionJson), "contentAware", """{ "description": "Whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out." }"""),
             new(typeof(CompressPresentationOperation), "subsetFonts", """{ "description": "Whether embedded fonts keep only the characters in use; true when left out." }"""),
             new(typeof(CompressPresentationOperation), "removeUnusedMasters", """{ "description": "Whether masters go that no slide uses and that are not preserved; true when left out." }"""),
             new(typeof(CompressPresentationOperation), "removeUnusedLayouts", """{ "description": "Whether layouts go that no slide uses and that are not preserved; true when left out." }"""),

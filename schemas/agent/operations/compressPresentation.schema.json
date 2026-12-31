@@ -66,6 +66,13 @@
             "boolean",
             "null"
           ]
+        },
+        "contentAware": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out."
         }
       },
       "additionalProperties": false

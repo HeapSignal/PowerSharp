@@ -199,7 +199,7 @@
       "additionalProperties": false
     },
     "focalPoint": {
-      "description": "A point of the image with x and y from 0 to 1, or auto.",
+      "description": "The point of the image that a crop keeps in view: x and y from 0 to 1, or auto for the part that stands out.",
       "anyOf": [
         {
           "type": "object",

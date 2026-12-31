@@ -749,7 +749,7 @@ PPTX mapping only; PPT and ODP mappings of the same model members are in [22](22
 | SR-TXT-098 | `a:latin`, `a:ea`, `a:cs` and `a:sym` (`CT_TextFont`) MUST map to the four font slots with `@typeface` (required), `@panose` (20 hexadecimal digits), `@pitchFamily` (default 0) and `@charset` (default 1). | P0 | M1 | R |
 | SR-TXT-099 | `@charset` and `@pitchFamily` are `xsd:byte`: readers MUST convert negative values by adding 256 (PowerPoint writes charset 134 as `-122`), and writers MUST write values above 127 as the value minus 256. | P0 | M1 | R |
 | SR-TXT-100 | A `CT_TextFont` without `@typeface` MUST read as an empty typeface with PS1103. | P2 | M1 | U |
-| SR-TXT-101 | `a:hlinkClick` and `a:hlinkMouseOver` (`CT_Hyperlink`) MUST map to `ClickHyperlink` and `HoverHyperlink`; their attributes, `a:snd` and extensions MUST use the hyperlink mapping of [07]. | P0 | M1 | R |
+| SR-TXT-101 | `a:hlinkClick` and `a:hlinkMouseOver` (`CT_Hyperlink`) MUST map to `ClickHyperlink` and `HoverHyperlink`; their attributes, `a:snd` and extensions MUST use the hyperlink mapping of [07]. The target of a link, a linked picture, a linked media file, a linked workbook and a linked object MUST be written as a URI: a path with spaces or a drive letter gets its escaped form. | P0 | M1 | R |
 | SR-TXT-102 | `a:rtl` (`CT_Boolean`, `@val` default true) MUST map to `RightToLeft`, so `<a:rtl/>` reads as true. | P1 | M1 | R |
 | SR-TXT-103 | `a:rPr/a:extLst` MUST be preserved and re-emitted last. | P0 | M1 | R |
 

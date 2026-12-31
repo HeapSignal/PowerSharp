@@ -13,7 +13,6 @@ internal static class ReplaceImageOperations
 
     public static void Validate(ReplaceImageOperation operation, ValidationContext context)
     {
-        _ = PictureChecks.FocalPointOf(context, operation.FocalPoint);
         if (operation.Target.StartsWith(ImageScope, StringComparison.Ordinal))
         {
             if (context.Presentation.Images.Find(operation.Target) is null)
@@ -33,7 +32,7 @@ internal static class ReplaceImageOperations
             }
         }
 
-        _ = ImageSourceResolver.Resolve(context, operation.Source, "/source");
+        PictureChecks.CheckFocalPoint(context, operation.FocalPoint, ImageSourceResolver.Resolve(context, operation.Source, "/source"));
     }
 
     public static void Apply(ReplaceImageOperation operation, ApplyContext context)
@@ -63,7 +62,9 @@ internal static class ReplaceImageOperations
         object target = context.ResolveTarget<object>(operation.Target);
         if (target is PictureShape frame)
         {
-            frame.ReplaceImage(image.Reference, new ReplaceImageOptions { Fit = operation.Fit ?? ReplaceImageFit.Cover, Focus = PictureChecks.Focus(operation.FocalPoint) });
+            ReplaceImageFit fit = operation.Fit ?? ReplaceImageFit.Cover;
+            FocalPoint? focus = fit == ReplaceImageFit.Cover ? PictureChecks.Focus(context, operation.FocalPoint, image) : null;
+            frame.ReplaceImage(image.Reference, new ReplaceImageOptions { Fit = fit, Focus = focus });
         }
         else
         {

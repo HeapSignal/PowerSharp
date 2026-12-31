@@ -24,11 +24,6 @@ internal static class CompressImagesOperations
     public static void Validate(CompressImagesOperation operation, ValidationContext context)
     {
         ValidateRanges(operation.TargetPpi, operation.JpegQuality, string.Empty, context);
-        if (operation.ContentAware == true)
-        {
-            OutOfRange(context, "/contentAware", "false", "true");
-        }
-
         if (context.Layout.Images is null)
         {
             PictureErrors.Report(context, PictureErrors.NoService, "");
@@ -73,7 +68,10 @@ internal static class CompressImagesOperations
             custom,
             operation.DeleteCroppedAreas ?? true,
             operation.JpegQuality ?? 90,
-            operation.ConvertUncompressed ?? true);
+            operation.ConvertUncompressed ?? true)
+        {
+            ContentAware = operation.ContentAware ?? false,
+        };
 
         if (operation.TranscodeIncompatible ?? true)
         {

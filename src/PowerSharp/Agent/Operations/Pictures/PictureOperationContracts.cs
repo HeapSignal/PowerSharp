@@ -151,7 +151,7 @@ public sealed record AddPictureOperation() : DeckOperation("addPicture")
     [JsonConverter(typeof(PictureFitConverter))]
     public PictureFit? Fit { get; init; }
 
-    /// <summary>Gets the point of the image that a crop keeps in view.</summary>
+    /// <summary>Gets the point of the image that a crop keeps in view, or <c>auto</c> for the part that stands out, which needs the image processing service.</summary>
     public FocalPointJson? FocalPoint { get; init; }
 
     /// <summary>Gets the alternative text.</summary>
@@ -196,7 +196,7 @@ public sealed record ReplaceImageOperation() : DeckOperation("replaceImage")
     [JsonConverter(typeof(ReplaceImageFitConverter))]
     public ReplaceImageFit? Fit { get; init; }
 
-    /// <summary>Gets the point of the image that <c>cover</c> keeps in view.</summary>
+    /// <summary>Gets the point of the image that <c>cover</c> keeps in view, or <c>auto</c> for the part that stands out, which needs the image processing service.</summary>
     public FocalPointJson? FocalPoint { get; init; }
 
     /// <summary>Gets whether the locks of the picture are ignored.</summary>
@@ -221,7 +221,7 @@ public sealed record CropImageOperation() : DeckOperation("cropImage")
     /// <summary>Gets the preset geometry that the picture takes, such as <c>ellipse</c>.</summary>
     public string? Shape { get; init; }
 
-    /// <summary>Gets the point of the image that a crop keeps in view.</summary>
+    /// <summary>Gets the point of the image that a crop keeps in view, or <c>auto</c> for the part that stands out, which needs the image processing service.</summary>
     public FocalPointJson? FocalPoint { get; init; }
 
     /// <summary>Gets whether the pixels outside the crop are deleted; needs the image processing service.</summary>
@@ -332,7 +332,7 @@ public sealed record CompressImagesOperation() : DeckOperation("compressImages")
     /// <summary>Gets whether WebP, AVIF, JPEG XL, JPEG XR and HEIC images become PNG or JPEG; true when left out.</summary>
     public bool? TranscodeIncompatible { get; init; }
 
-    /// <summary>Gets whether the quality follows the content; not available yet, so only false is taken.</summary>
+    /// <summary>Gets whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out.</summary>
     public bool? ContentAware { get; init; }
 }
 

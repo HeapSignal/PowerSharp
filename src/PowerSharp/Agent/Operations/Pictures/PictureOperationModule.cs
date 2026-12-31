@@ -87,7 +87,7 @@ internal static class PictureSchemaConstraints
     {
         SharedSchemaDefinition[] definitions =
         [
-            new("focalPoint", typeof(FocalPointJson), """{ "description": "A point of the image with x and y from 0 to 1, or auto.", "anyOf": [ { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "required": [ "x", "y" ], "additionalProperties": false }, { "const": "auto" } ] }"""),
+            new("focalPoint", typeof(FocalPointJson), """{ "description": "The point of the image that a crop keeps in view: x and y from 0 to 1, or auto for the part that stands out.", "anyOf": [ { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "required": [ "x", "y" ], "additionalProperties": false }, { "const": "auto" } ] }"""),
             new("targetPpi", typeof(TargetPpiJson), """{ "description": "Pixels per inch from 36 to 1200, or document.", "anyOf": [ { "type": "integer" }, { "const": "document" } ] }"""),
             new("aspectRatio", typeof(AspectRatioJson), """{ "description": "Width over height from 0.05 to 20, as a number or W:H.", "anyOf": [ { "type": "number" }, { "type": "string" } ] }"""),
         ];
@@ -105,6 +105,7 @@ internal static class PictureSchemaConstraints
             new(typeof(CompressImagesOperation), null, """{ "examples": [ { "op": "compressImages", "targetPpi": 150 } ] }"""),
             new(typeof(RefreshSvgFallbacksOperation), null, """{ "examples": [ { "op": "refreshSvgFallbacks", "scale": 2 } ] }"""),
             new(typeof(RemoveUnusedImagesOperation), null, """{ "examples": [ { "op": "removeUnusedImages" } ] }"""),
+            new(typeof(CompressImagesOperation), "contentAware", """{ "description": "Whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out." }"""),
             new(typeof(PictureScaleJson), "width", Percent),
             new(typeof(PictureScaleJson), "height", Percent),
             new(typeof(CropJson), "left", Inset),
