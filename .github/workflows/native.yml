@@ -718,12 +718,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name tests --package "$IMAGE" --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd tests -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          if ! timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
-            tail -50 "$RUNNER_TEMP/emulator.log"
-            exit 1
-          fi
+          bash eng/ci/annotate.sh bash eng/ci/start-emulator.sh tests
       # The tests look for their files at the path of the sources, which Android has to have too (native/xtask/src/android.rs).
       - name: Put the sources where Android can have them
         run: |
@@ -926,6 +921,17 @@ jobs:
         if: matrix.rid == 'win-x86'
         run: |
           "$DOTNET_ROOT/dotnet.exe" --info | grep -E 'Architecture: +x86'
+          # Windows gives a 32-bit program 2 GB, and 4 GB when its header says that it can use them (0x20, IMAGE_FILE_LARGE_ADDRESS_AWARE). The largest scene at 2x needs more than 2 GB.
+          python - "$DOTNET_ROOT/dotnet.exe" <<'PYTHON'
+          import struct, sys
+          with open(sys.argv[1], "r+b") as program:
+              header = program.read(4096)
+              at = struct.unpack_from("<I", header, 0x3C)[0] + 22
+              flags = struct.unpack_from("<H", header, at)[0]
+              program.seek(at)
+              program.write(struct.pack("<H", flags | 0x20))
+              print(f"flags {flags:#x}, now {flags | 0x20:#x}")
+          PYTHON
           echo "TEST_HOST=$DOTNET_ROOT\\dotnet.exe" >> "$GITHUB_ENV"
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -949,6 +955,13 @@ jobs:
           find "artifacts/native-assets/$RID" -maxdepth 1 -type f -exec cp {} artifacts/tested/release/ \;
       - name: Build the tests
         run: bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Rendering.Native.Tests -c Release "-p:PowerSharpNativeTargetDir=$GITHUB_WORKSPACE/artifacts/tested/"
+      # A picture of the largest scene takes up to 460 MB, and a 32-bit process has 4 GB at most: one test class after the other.
+      - name: Compare one page at a time
+        if: matrix.rid == 'win-x86' || matrix.rid == 'linux-arm'
+        run: |
+          config="$TESTS/PowerSharp.Rendering.Native.Tests.testconfig.json"
+          sed -i 's/"workers": 0/"workers": 1/' "$config"
+          grep '"workers": 1' "$config"
       - name: Compare the rasterizers
         if: matrix.image == ''
         run: |
@@ -1348,7 +1361,7 @@ jobs:
           cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
       - name: cargo deny check
         working-directory: native
-        run: bash ../eng/ci/annotate.sh cargo deny --locked check --config deny.toml
+        run: bash ../eng/ci/annotate.sh cargo deny --locked --config deny.toml check
       - name: cargo about generate
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs

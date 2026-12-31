@@ -1,18 +1,26 @@
 //! `cargo xtask repro-check --rid <rid>` (spec 26 FR-NAT-213, TR-NAT-007).
 //!
-//! It copies `native/` to two folders whose paths have different lengths, builds the library in each with a target folder and a
+//! It copies `native/` and the files outside of it that a build reads to two folders whose paths have different lengths, builds the library in each with a target folder and a
 //! `CARGO_HOME` of its own through `cargo xtask build`, and compares every file of the two outputs. `cargo xtask build` sets the rest: the
 //! path remaps, `--locked`, the time of the sources and the deterministic archives.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use crate::apple;
+use crate::pdb;
 use crate::rids::Rid;
 use crate::sha256;
 use crate::tool::{self, Failure, Outcome};
 
 /// The folders of the two builds. Paths of the same length could hide a path that got into a file only as an offset.
 const FOLDERS: [&str; 2] = ["a", "second-build-in-a-longer-path"];
+
+/// The most streams of a PDB that a report names. An annotation of GitHub holds about 4,000 characters.
+const STREAMS: usize = 12;
+
+/// The files outside of `native/` that a build reads, from `native/`.
+const OUTSIDE: [&str; 1] = [apple::TARGETS];
 
 /// Folders of `native/` that a build writes and does not read.
 const SKIPPED: [&str; 2] = ["target", ".git"];
@@ -111,9 +119,23 @@ fn compare(first: &Path, second: &Path) -> Result<Vec<String>, Failure> {
             problems.push(format!("{name}: only the {build} build wrote it"));
             continue;
         }
-        let bytes = read(first, name)?;
-        match difference(&bytes, &read(second, name)?) {
-            Some(difference) => problems.push(format!("{name}: {difference}")),
+        let (bytes, other) = (read(first, name)?, read(second, name)?);
+        match difference(&bytes, &other) {
+            Some(difference) => {
+                problems.push(format!("{name}: {difference}"));
+                // The place in the file says little about a PDB.
+                let streams = name
+                    .ends_with(".pdb")
+                    .then(|| pdb::different_streams(&bytes, &other))
+                    .flatten();
+                let streams = streams.unwrap_or_default();
+                problems.extend(
+                    streams
+                        .iter()
+                        .take(STREAMS)
+                        .map(|stream| format!("{name}: {stream}")),
+                );
+            }
             None => equal.push(format!("{}  {name}", sha256::hex(&bytes))),
         }
     }
@@ -151,6 +173,9 @@ fn build(rid: &Rid, folder: &Path) -> Result<PathBuf, Failure> {
         folder.join("out"),
     );
     copy(&tool::native_root(), &sources)?;
+    for file in OUTSIDE {
+        tool::copy(&tool::native_root().join(file), &sources.join(file))?;
+    }
     std::fs::create_dir_all(&home).map_err(|error| failed("create", &home, &error))?;
     // The packed crates, whose checksums Cargo.lock has, are taken along, so nothing is downloaded a second time.
     for part in ["registry/index", "registry/cache"] {

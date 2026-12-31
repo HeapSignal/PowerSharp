@@ -51,6 +51,29 @@ public sealed class AnnotateScriptTests
     }
 
     [TestMethod]
+    public void ATestProgramThatASignalEnded_IsShownWithTheTestsThatPassedBefore()
+    {
+        const string Script = """
+            echo '     Running tests/page.rs (target/page-1)'
+            echo 'test first ... ok'
+            echo '     Running tests/pool.rs (target/pool-1)'
+            echo 'test second ... ok'
+            echo 'test third ... ok'
+            echo 'qemu: uncaught target signal 11 (Segmentation fault) - core dumped'
+            echo 'error: test failed, to rerun pass `-p ps-compose --test pool`'
+            printf "\nCaused by:\n  process didn't exit successfully: \`qemu-riscv64 target/pool-1\` (signal: 11, SIGSEGV: invalid memory reference)\n"
+            exit 101
+            """;
+
+        (_, string output, _) = Run(Script);
+
+        Assert.EndsWith(
+            "::error title=Exit code 101::qemu: uncaught target signal 11 (Segmentation fault) - core dumped%0Aerror: test failed, to rerun pass `-p ps-compose --test pool`%0A"
+            + "  process didn't exit successfully: `qemu-riscv64 target/pool-1` (signal: 11, SIGSEGV: invalid memory reference)%0A    passed before: second third\n",
+            output);
+    }
+
+    [TestMethod]
     public void AFailedSample_IsShownWithTheLinesThatDiffer()
     {
         (_, string output, _) = Run("printf 'PASS A\\nFAIL (output differs) B\\n    --- B.expected.txt\\n    -one\\n    +two\\nPASS C\\n    of C\\n'; exit 1");

@@ -283,6 +283,10 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
     }
     let mut cargo = tool::cargo();
     cargo.args(["test", "--workspace", "--locked"]);
+    if subject.is_some_and(|row| row.system() == System::NewGlibc) {
+        // These run once a week, so one run has to show every program that fails.
+        cargo.arg("--no-fail-fast");
+    }
     if let Some(triple) = target {
         cargo.args(["--target", triple]);
     }

@@ -493,12 +493,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name smoke --package "$IMAGE" --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          if ! timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
-            tail -50 "$RUNNER_TEMP/emulator.log"
-            exit 1
-          fi
+          bash eng/ci/annotate.sh bash eng/ci/start-emulator.sh smoke
       - name: Run the smoke scenario
         timeout-minutes: 10
         run: bash eng/ci/android-smoke.sh "$APKS/org.powersharp.smoke-x86_64-Signed.apk" artifacts/android/smoke.log

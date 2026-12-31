@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.Parts;
@@ -43,7 +44,6 @@ internal static class GuideListMapper
     private const string ColorName = "clr";
     private const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
 
-    private static readonly MceOptions s_mceOptions = PptxUnderstoodNamespaces.MceOptions with { Understood = PptxUnderstoodNamespaces.Default.With(P15) };
     private static readonly PptxElementHandlerTable s_noRows = new([]);
     // What PowerPoint 16.0 build 20625 writes for a guide that was added without a color.
     private static readonly ColorSpec s_viewColor = ColorSpec.FromSrgb(new Rgb24(0xA4, 0xA3, 0xA4));
@@ -55,6 +55,9 @@ internal static class GuideListMapper
     // What a list and a guide had that the model has no member for. A list that was read has an entry even when it had nothing of the kind.
     private static readonly ConditionalWeakTable<LayoutGuideList, List<string>> s_lists = new();
     private static readonly ConditionalWeakTable<LayoutGuide, GuideExtras> s_guides = new();
+
+    // Made when the first list is read: the first use makes the namespaces of every handler (NFR-NFR-082).
+    private static MceOptions MceOptions => LazyInitializer.EnsureInitialized(ref field, static () => PptxUnderstoodNamespaces.MceOptions with { Understood = PptxUnderstoodNamespaces.Default.With(P15) });
 
     /// <summary>Reads the <c>p:ext</c> with a <c>p15:sldGuideLst</c> into the guides of its owner.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -141,7 +144,7 @@ internal static class GuideListMapper
         string raw = reader.ReadRawElement(out _);
 
         // The limits, the names and the value syntax are those of the load; only the understood namespaces differ.
-        var own = new PptxReadContext(context.Scope, context.Names, s_mceOptions, context.Conformance);
+        var own = new PptxReadContext(context.Scope, context.Names, MceOptions, context.Conformance);
         using PptxPartReader content = own.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(raw)), reader.PartName ?? string.Empty, ownsStream: true);
         content.SetOrigin(location, 1);
         if (content.MoveToContent() != XmlNodeType.Element)

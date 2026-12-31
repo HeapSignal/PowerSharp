@@ -13,6 +13,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Tests.Raster.Parity;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using PowerSharp.Testing.Reporting;
 
 namespace PowerSharp.Rendering.Native.Tests.Parity;
@@ -44,9 +45,14 @@ public sealed class NativeParityTests
         foreach (ConformanceSceneInfo info in ConformanceScenes.All)
         {
             ConformanceScene scene = ConformanceScenes.Load(info.Name);
-            using var managed = new RasterParityBackend("managed", scene);
             using var native = new RasterParityBackend("native " + RuntimeInformation.RuntimeIdentifier, scene, factory);
-            results.Add(ParityHarness.Compare(info.Name, scene.List, scale, managed, native, string.IsNullOrEmpty(output) ? null : output));
+            results.Add(Compare(info.Name, scene, scale, native));
+            if (!results[^1].Passed)
+            {
+                // Draws again for the pictures and the command.
+                using var managed = new RasterParityBackend("managed", scene);
+                results[^1] = ParityHarness.Compare(info.Name, scene.List, scale, managed, native, string.IsNullOrEmpty(output) ? null : output);
+            }
         }
 
         Report(results, $"pages-{scale}x", output);
@@ -69,6 +75,13 @@ public sealed class NativeParityTests
         }
 
         Report(results, "islands", Environment.GetEnvironmentVariable(OutputVariable));
+    }
+
+    // The largest scene has 116 million pixels at 2x, which is 460 MB for each surface. So each engine draws it once, and nothing of the drawing is held during the comparison: a 32-bit process has room for it.
+    private static ParityResult Compare(string name, ConformanceScene scene, int scale, RasterParityBackend native)
+    {
+        (RgbaImage expected, RgbaImage actual) = native.RenderBoth(scene.List, ParityScales.Dpi(scale));
+        return ParityHarness.CompareImages(name, scale, expected, actual);
     }
 
     private static void Report(List<ParityResult> results, string run, string? output)

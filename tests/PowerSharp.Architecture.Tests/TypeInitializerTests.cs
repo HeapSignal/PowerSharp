@@ -158,6 +158,10 @@ public sealed class TypeInitializerTests
         }
 
         CoverageEnvironment.Remove(start.Environment);
+        // The usage data of the test platform would be measured too: it brings a DiagnosticSource that listens to every meter, which the libraries then share, and it allocates 70 KB for the instruments of
+        // PowerSharp.Agents.
+        start.Environment["TESTINGPLATFORM_TELEMETRY_OPTOUT"] = "1";
+        start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         start.Environment[EnvRequest] = requestPath;
         start.Environment[EnvReport] = reportPath;
         using Process process = Process.Start(start) ?? throw new InvalidOperationException("The child process did not start.");

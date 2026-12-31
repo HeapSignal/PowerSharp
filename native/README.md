@@ -92,7 +92,10 @@ Two builds of one RID from different checkout paths must produce byte-identical 
   lengths, builds in each and compares the SHA-256 of the asset. When they differ it prints the first differing offset and the
   checkout paths found inside the file. A source line such as `env!("CARGO_MANIFEST_DIR")` embeds the absolute path and is the
   usual cause: `--remap-path-prefix` does not touch it.
-- Symbol files (PDB, `.dwp`, `.dSYM`) are not part of the check; only the shipped asset is compared.
+- Symbol files (PDB, `.dwp`, `.dSYM`) are not part of this check; only the shipped asset is compared. `cargo xtask repro-check`
+  compares them too. `/Brepro` does not cover the PDB: the linker writes the paths of its inputs, its command line and the random name of the
+  temporary folder of rustc into it, and no option changes that. `cargo xtask build` therefore writes the PDB anew without them
+  (`xtask/src/pdb.rs`); its GUID, functions, types and lines stay.
 
 ```bash
 dotnet run --project tools/PowerSharp.Eng -c Release -- native-double-build --rid linux-x64
@@ -106,7 +109,7 @@ Select the toolchain with `RUSTUP_TOOLCHAIN` as described below when a developer
 The `native` workflow runs, in this folder:
 
 ```bash
-cargo deny --locked check --config deny.toml
+cargo deny --locked --config deny.toml check
 cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
 git diff --exit-code -- THIRD-PARTY-NOTICES.txt
 ```
@@ -155,7 +158,7 @@ message and you install it. Exit status: 0 success, 1 a check or command failed,
 | `fuzz --target <name> --seconds <n>` | Runs a fuzz target for n seconds of the processor with the corpus of `fuzz/corpus/<name>`, which it reduces afterwards. Findings go to `target/fuzz/findings` |
 | `pack --artifacts <dir> --out <dir> [--symbols <dir>] [--partial]` | Puts the libraries of `<artifacts>/<rid>/`, the notices (cargo-about) and the SBOM of the crates together for `dotnet pack -p:PowerSharpNativeAssets=<out>`. With `--symbols` the symbol files go to `<symbols>/<rid>-<build ID>/`. A missing library of a release, a file that no build writes and symbols of another build are refused; `--partial` allows missing libraries, for a package of your own |
 | `gate --rid <rid> [--parity <file>]` | Builds the release library, times both backends with the category `render` of the benchmarks (at least 3 warm-up and 15 timed renders a page) and prints the medians, the speedup and the decision of spec 26 §6.4. Runs only on a computer with that RID. The parity result is the `parity-report.json` of the job `parity` for the same commit and RID, by default `artifacts/parity/parity-report.json`; without it the decision is `disabled` |
-| `repro-check --rid <rid>` | Copies `native/` to two folders, builds the library in each with its own `CARGO_HOME` and target folder, and compares the SHA-256 of every file; a difference names the file and its first byte |
+| `repro-check --rid <rid>` | Copies `native/` to two folders, builds the library in each with its own `CARGO_HOME` and target folder, and compares the SHA-256 of every file; a difference names the file and its first byte, and in a PDB the streams |
 
 `--rid` takes any RID of the table; for a RID other than the machine's own, the Rust target must already be installed
 (`rustup target add <triple>`), and `test` runs the tests of that target through whatever runner the cargo configuration

@@ -7,6 +7,7 @@
 # (/check-runs/{job}/annotations). Without this a failed step says no more than "Process completed with exit code 1".
 # The output and the exit code of the command stay as they are. The error lines are the ones of MSBuild and the .NET tools, of cargo and
 # clippy (with their place), of the powersharp tools and of the test platform; without any, and when only Build.cs says which step failed, the end of the output is shown.
+# A test program that a signal ended says nothing itself: its line is shown with the tests that had passed, so that the one it ended in is among the others.
 # A report of a sanitizer (address, leak, thread) gets annotations of its own, as many as it needs up to eight, and is whole in the summary.
 # Written for bash 3.2, which macOS has.
 set -u
@@ -84,8 +85,13 @@ fi
 
 errors="$(clean | awk '
   /^(##|::)/ { next }
+  /^ +Running / { passed = "" }
   # A test that passed may have `error::` in its name.
-  /^test .* \.\.\. ok$/ { next }
+  /^test .* \.\.\. ok$/ { passed = passed " " $2; next }
+  /^qemu: uncaught target signal/ || /process didn.t exit successfully: .*\(signal: / {
+    if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); if (/^ /) print "    passed before:" substr(passed == "" ? " none" : passed, 1, 1200) }
+    next
+  }
   /(^|[ :])error( [A-Z]+[0-9]+)? ?:/ || /[Oo]ut ?[Oo]f ?[Mm]emory/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^not ok / || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /is beyond the memory budget\.$/ || /^The input / || /^Build\.cs .*failed/ {
     if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); place = 3; message = /^failed / ? 5 : 0; report = /^FAIL \(/ }
     next

@@ -179,7 +179,7 @@ public sealed class NativeSupplyChainTests
             "cargo clippy --workspace --all-targets --locked -- -D warnings",
             "cargo test --workspace --locked",
             "native-double-build --rid \"${{ matrix.rid }}\"",
-            "cargo deny --locked check --config deny.toml",
+            "cargo deny --locked --config deny.toml check",
             "cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs",
             "git diff --exit-code -- native/THIRD-PARTY-NOTICES.txt",
             "--locked",

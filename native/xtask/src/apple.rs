@@ -11,7 +11,7 @@ use crate::source;
 use crate::tool::{self, Failure, Outcome};
 
 /// The targets of the package, from `native/`.
-const TARGETS: &str =
+pub const TARGETS: &str =
     "../src/PowerSharp.Rendering.Native/buildTransitive/PowerSharp.Rendering.Native.targets";
 
 /// What rustc writes before the flags.

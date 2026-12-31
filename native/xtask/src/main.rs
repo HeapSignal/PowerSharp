@@ -35,6 +35,7 @@ mod gate;
 mod json;
 mod miri;
 mod pack;
+mod pdb;
 mod repro;
 mod rids;
 mod sanitize;

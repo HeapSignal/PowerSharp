@@ -49,7 +49,14 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
     public (RgbaImage Managed, RgbaImage Native) RenderBoth(DisplayList page, float dpi)
     {
         using RasterParityResult result = RenderPage(page, dpi);
-        return (ToImage(result.ManagedSurface), ToImage(NativeSurface(result)));
+        RasterImage surface = NativeSurface(result);
+
+        // Each of the four holds all pixels of the page, and only two of them are read.
+        result.Managed.Dispose();
+        result.Native?.Dispose();
+        RgbaImage managed = ToImage(result.ManagedSurface);
+        result.ManagedSurface.Dispose();
+        return (managed, ToImage(surface));
     }
 
     /// <summary>Renders a raster island (FR-TST-263).</summary>

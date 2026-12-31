@@ -23,6 +23,7 @@ use crate::android;
 use crate::apple;
 use crate::elf;
 use crate::exports;
+use crate::pdb;
 use crate::rids::{Rid, System};
 use crate::size;
 use crate::tool::{self, Failure, Outcome};
@@ -310,8 +311,13 @@ fn symbol_file(library: &Path, extension: &str) -> PathBuf {
     name.into()
 }
 
-/// Copies the library and its symbol file to `folder` and returns the path of the library there.
-fn collect(rid: &Rid, artifact: &Path, folder: &Path) -> Result<PathBuf, Failure> {
+/// Copies the library and its symbol file, with `folders` under their other names, to `folder` and returns the path of the library there.
+fn collect(
+    rid: &Rid,
+    artifact: &Path,
+    folder: &Path,
+    folders: &pdb::Folders,
+) -> Result<PathBuf, Failure> {
     let library = folder.join(rid.artifact);
     if rid.is_elf() || rid.is_static() {
         divide(rid, artifact, &library)?;
@@ -331,9 +337,23 @@ fn collect(rid: &Rid, artifact: &Path, folder: &Path) -> Result<PathBuf, Failure
     if let Some(name) = symbols.file_name() {
         let copied = folder.join(name);
         tool::copy(&symbols, &copied)?;
+        if rid.system() == System::Windows {
+            clean_database(&copied, folders)?;
+        }
         remove_relocation_map(&copied)?;
     }
     Ok(library)
+}
+
+/// Takes the paths of this build out of a PDB. The linker of Microsoft has no option for that ([`pdb`]).
+fn clean_database(path: &Path, folders: &pdb::Folders) -> Outcome {
+    let failed = |what: &str, error: &dyn std::fmt::Display| {
+        Failure::new(format!("cannot {what} {}: {error}", path.display()))
+    };
+    let data = std::fs::read(path).map_err(|error| failed("read", &error))?;
+    let cleaned = pdb::clean(&data, folders)
+        .map_err(|error| failed("take the paths of this build out of", &error))?;
+    std::fs::write(path, cleaned).map_err(|error| failed("write", &error))
 }
 
 /// Removes the relocation map of a `.dSYM` folder. dsymutil writes it for tools that change a library after it is linked, no debugger
@@ -443,7 +463,13 @@ pub fn run(rid: Rid, out: Option<PathBuf>) -> Outcome {
     }
     std::fs::create_dir_all(&folder)
         .map_err(|error| Failure::new(format!("cannot create {}: {error}", folder.display())))?;
-    let library = collect(&rid, &artifact, &folder)?;
+    // The folder of cargo may lie elsewhere (`CARGO_TARGET_DIR`).
+    let mut folders = vec![(
+        metadata.target_directory.clone(),
+        "/powersharp/native/target",
+    )];
+    folders.extend(remaps(&tool::native_root()));
+    let library = collect(&rid, &artifact, &folder, &folders)?;
     println!("xtask: wrote {}", library.display());
 
     check_needs(&rid, &library)?;
@@ -531,8 +557,9 @@ mod tests {
         }
     }
 
-    /// The linker of the build is a program that writes its arguments, one on each line.
-    #[cfg(unix)]
+    /// The linker of the build is a program that writes its arguments, one on each line. Not in the simulator of iOS or on Android, where
+    /// the tests of every crate run too: no program of the computer starts there, and nothing is built there.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
     fn the_linker_script_leaves_out_what_zig_refuses_and_nothing_else() {
         let rid = rids::find("linux-arm64").unwrap();

@@ -1,6 +1,6 @@
 # cargo-deny policy of the native workspace (T02.07.03, spec 02 section 2.3, FR-PLT-031, FR-PLT-036, spec 26 FR-NAT-210, FR-NAT-211).
-# Format of cargo-deny 0.18 (pinned in .github/workflows/native.yml). The `native` workflow runs
-#   cargo deny --locked check --config deny.toml
+# Format of cargo-deny in the version that is pinned in .github/workflows/native.yml. The `native` workflow runs
+#   cargo deny --locked --config deny.toml check
 # in this folder and fails on any error. The workspace has no third-party dependencies (DEPENDENCIES.md), so today the
 # checks pass on an empty graph; the policy matters from the first crate that is added.
 
