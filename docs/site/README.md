@@ -28,6 +28,8 @@ The base of every page is relative, so the site works in any folder of any web s
 | `apps/docs/src/styles.css` | How the site looks. No request goes to another host |
 | `apps/docs/policy/allowlist.json` | The npm packages that are allowed |
 
+`licenses.txt` of the finished site has the licenses of PowerSharp, of the fonts and of the packages in the scripts. Every page links to it.
+
 ## The first page
 
 The visitor plays with slides there, without WebAssembly. Each part is a class in `tools/DocsSite/Slides` that builds a deck. `tools/DocsSite content` draws its slides and saves the deck beside them, and the page only shows them:

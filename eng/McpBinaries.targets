@@ -13,6 +13,7 @@
       powersharp-mcp.spdx.json    its SBOM, SPDX 2.2, reproducible like that of the packages
       powersharp-mcp.sha256       the SHA-256 checksums of the two, for "sha256sum -c" or "shasum -a 256 -c"
       LICENSE, THIRD-PARTY-NOTICES.md
+      licenses/<framework>.txt     the notices of .NET itself
 
     NativeAOT needs the C toolchain of the target system (the linker of Xcode, clang, or the build tools of Visual Studio) and cannot build
     for another operating system. Every trimming and AOT warning is an error.
@@ -132,6 +133,8 @@
     <PowerSharpEmbedSbom OutputPath="$(_McpBinaryFolder)$(ToolCommandName).spdx.json" ManifestFolder="$(_McpBinaryDrop)" Timestamp="$(_McpTimestamp)" />
 
     <Copy SourceFiles="$(_McpBinaryDrop)$(_McpBinaryName);$(PowerSharpRepoRoot)LICENSE;$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" DestinationFolder="$(_McpBinaryFolder)" />
+    <!-- .NET is in the program, and .NET has code of others in it: their notices go along. -->
+    <Copy SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(_McpBinaryFolder)licenses/%(ResolvedRuntimePack.FrameworkName).txt" />
     <GetFileHash Files="$(_McpBinaryFolder)$(_McpBinaryName);$(_McpBinaryFolder)$(ToolCommandName).spdx.json" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="_McpHashed" />
     </GetFileHash>

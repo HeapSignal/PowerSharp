@@ -43,13 +43,30 @@ internal static class Publication
             }
         });
 
-        File.Copy(Path.Combine(app, "3rdpartylicenses.txt"), Path.Combine(folder, "licenses.txt"), overwrite: true);
+        File.WriteAllText(Path.Combine(folder, "licenses.txt"), Licenses(repository, File.ReadAllText(Path.Combine(app, "3rdpartylicenses.txt"))));
         string[] listed = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(folder, "content", "pages.json")))!;
         List<string> problems = [.. listed.Where(page => !File.Exists(Path.Combine(folder, page, "index.html"))).Select(static page => $"{page}: the page was not written")];
         problems.AddRange(LinkChecker.Check(folder));
         problems.AddRange(AccessibilityChecker.Check(folder));
         Arrange(repository, output, version);
         return problems;
+    }
+
+    /// <summary>Writes one text with the licenses of everything that a visitor gets: PowerSharp and what is in it, the fonts, and the packages in the scripts. The file is linked on every page.</summary>
+    /// <param name="scripts">The licenses that the Angular build collected.</param>
+    public static string Licenses(string repository, string scripts)
+    {
+        string fonts = Path.Combine(repository, "docs", "site", "assets", "fonts");
+        IEnumerable<(string Title, string Text)> parts =
+        [
+            ("PowerSharp", File.ReadAllText(Path.Combine(repository, "LICENSE"))),
+            .. Directory.EnumerateFiles(fonts, "*-OFL.txt").Order(StringComparer.Ordinal).Select(static file => ("The font " + Path.GetFileName(file)[..^"-OFL.txt".Length], File.ReadAllText(file))),
+            ("The packages in the scripts of the pages", scripts),
+            ("What PowerSharp contains of others", File.ReadAllText(Path.Combine(repository, "THIRD-PARTY-NOTICES.md"))),
+        ];
+        string rule = new('=', 80);
+        return "The licenses of what is on this site. Those of .NET and of the C# compiler, which the playground loads, are also in playground/app/licenses.\n\n"
+            + string.Join('\n', parts.Select(part => $"{rule}\n{part.Title}\n{rule}\n\n{part.Text.ReplaceLineEndings("\n").Trim()}\n"));
     }
 
     /// <summary>Makes the base of a page relative. The site then works in every folder, so a version can be moved or copied without building it again. The script beside the base makes it absolute at once, because the address of the page changes while the app runs.</summary>

@@ -39,6 +39,7 @@ archive() { # <folder below artifacts> <program>
   rm -rf "$drop"
   mkdir -p "$drop"
   cp "artifacts/$1/$rid/$2$extension" "artifacts/$1/$rid/LICENSE" "artifacts/$1/$rid/THIRD-PARTY-NOTICES.md" "$drop/"
+  cp -R "artifacts/$1/$rid/licenses" "$drop/"
   dotnet "$eng" release-archive "$drop" --name "$2" --version "$version" --rid "$rid" --out "$out" --sbom "artifacts/$1/$rid/$2.spdx.json"
 }
 

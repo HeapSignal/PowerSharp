@@ -34,7 +34,9 @@ Start with [Get started](docs/guides/getting-started.md). [Everyday tasks](docs/
 
 ## License
 
-PowerSharp is licensed under the MIT License. See [LICENSE](LICENSE).
+PowerSharp is licensed under the MIT License. See [LICENSE](LICENSE). What it contains of others, and under which licenses, is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+PowerSharp is an independent project. It is not affiliated with, endorsed by or sponsored by Microsoft or The Document Foundation. Microsoft, Office and PowerPoint are trademarks of the Microsoft group of companies, and LibreOffice is a trademark of The Document Foundation. The names only say what PowerSharp works with.
 
 ## Build
 

@@ -6,8 +6,8 @@ Spec: [26 native core](../docs/spec/26-native-core.md) FR-NAT-210..212, [02 plat
 
 - **No third-party runtime dependencies.** The crates in `crates/` depend only on each other and on `std`
   (allocation, slices and threads; `std::fs`, `std::net`, `std::process` and `std::env` are banned by
-  `clippy.toml`). A shipped library therefore carries no third-party code and
-  [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) lists none.
+  `clippy.toml`). A shipped library therefore carries no code of third-party
+  crates, and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) names only the standard library.
 - A third-party crate may be added only when it
   1. is licensed under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC or Unicode-3.0 (`deny.toml`),
   2. does no file or network I/O, spawns no threads outside the context pool and links no system library beyond

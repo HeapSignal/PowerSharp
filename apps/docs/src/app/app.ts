@@ -19,13 +19,14 @@ import { Shell, folderOf } from './shell';
     <div (click)="shell.follow($event)" #pages><router-outlet /></div>
     <footer class="bottom" (click)="shell.follow($event)">
       <p>{{ site.title }} is free software under the MIT license. It is a pre-release: its API can still change before 1.0.</p>
+      <p>It is an independent project, not affiliated with or endorsed by Microsoft. PowerPoint and Office are trademarks of the Microsoft group of companies.</p>
       @if (shell.versions().length > 1) {
         <nav class="versions" aria-label="Versions">Versions:
           @for (version of shell.versions(); track version) { <a [href]="folderOf(version)" [attr.aria-current]="version === site.version ? 'true' : null">{{ version }}</a> }
         </nav>
       }
       <nav aria-label="More">
-        <a [href]="site.repository">Source</a><a href="llms.txt">llms.txt</a><a href="schemas/">Schemas</a><a href="performance/">Speed</a><a [href]="site.repository + '/issues'">Report a problem</a>
+        <a [href]="site.repository">Source</a><a href="licenses.txt">Licenses</a><a href="llms.txt">llms.txt</a><a href="schemas/">Schemas</a><a href="performance/">Speed</a><a [href]="site.repository + '/issues'">Report a problem</a>
       </nav>
     </footer>
     <docs-search />

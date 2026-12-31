@@ -188,6 +188,25 @@ public sealed partial class DocsSiteTests
         }
     }
 
+    [TestMethod]
+    public void TheLicensesOfTheSite_NameEveryFontAndEverythingInPowerSharp()
+    {
+        string licenses = Publication.Licenses(Repository.Root, "Package: a-package");
+
+        Assert.Contains("Permission is hereby granted", licenses);
+        Assert.Contains("Package: a-package", licenses);
+        Assert.Contains("## Data generated from third-party sources", licenses);
+        string[] fonts = [.. Directory.EnumerateFiles(Path.Combine(Repository.Root, "docs", "site", "assets", "fonts"), "*.ttf").Select(static file => Path.GetFileNameWithoutExtension(file)!)];
+        Assert.IsNotEmpty(fonts);
+        foreach (string font in fonts)
+        {
+            Assert.Contains($"\nThe font {font}\n", licenses);
+        }
+
+        Assert.Contains("Copyright 2020 The Archivo Project Authors", licenses);
+        Assert.Contains("<a href=\"licenses.txt\">", Repository.Read("apps/docs/src/app/app.ts"), "every page leads to the licenses");
+    }
+
     // The runs that are in the repository, as the site shows them.
     [TestMethod]
     [TestCategory("NFR-NFR-266")]

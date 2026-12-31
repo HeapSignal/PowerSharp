@@ -1,6 +1,32 @@
 PowerSharp native core: third-party notices
 ===========================================
 
-The PowerSharp native library contains no third-party code. The workspace has no dependencies beyond the Rust standard library (see native/DEPENDENCIES.md), so there is nothing to attribute.
+The PowerSharp native library contains no code of third-party crates (see native/DEPENDENCIES.md).
+
+--------------------------------------------------------------------------------
+The Rust standard library
+
+The library contains compiled code of the Rust standard library and of the crates that are part of it: addr2line, adler2, cfg-if, compiler_builtins, gimli, hashbrown, libc, memchr, miniz_oxide, object and rustc-demangle. They are licensed under the MIT license or, at your option, under others (most of them the Apache License 2.0). They are used here under the MIT license, compiler_builtins also with the code of libm under it. The full list for each version of Rust is in COPYRIGHT-library.html of its distribution.
+
+Copyright (c) The Rust Project Developers (see https://thanks.rust-lang.org)
+Copyright (c) 2014 Alex Crichton
+Copyright (c) 2015 Andrew Gallant
+Copyright (c) 2015 The Gimli Developers
+Copyright (c) 2016 Amanieu d'Antras
+Copyright (c) 2016-2018 The gimli Developers
+Copyright (c) 2017 Frommi
+Copyright (c) 2019 The Crossbeam Project Developers
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright (C) Jonas Schievink
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The Unicode tables of the Rust standard library are under the Unicode License v3 (Unicode-3.0), Copyright 1991-2024 Unicode, Inc. Its text is in THIRD-PARTY-NOTICES.md of the same package.
+--------------------------------------------------------------------------------
 
 End of notices.
