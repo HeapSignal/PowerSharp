@@ -333,7 +333,7 @@ internal sealed partial class PptxPresentationLoader
     {
         // The root is checked with a reader of its own; the reader of the part then starts before the root, so that it sees the attributes that markup compatibility hands out there.
         PptxReader.OpenMainPart(_context, main.Part, _requested).Dispose();
-        var mapper = new PresentationPartReader(_context, _presentation, main, _report, customerData: ReadPresentationCustomerData);
+        var mapper = new PresentationPartReader(_context, _presentation, main, _report, customerData: ReadPresentationCustomerData) { AppendedSlides = _content.Parts!.AppendedSlides };
         try
         {
             using PptxPartReader reader = _context.OpenPart(main.Part);
@@ -362,7 +362,7 @@ internal sealed partial class PptxPresentationLoader
     }
 
     // A deck whose list of masters or, with damaged relationships, whose list of slides leads nowhere at all is not an empty deck: what it holds cannot be told, and a save would
-    // write that loss over the source (FR-PPTX-240). Slides are not looked for by their part names, because nothing says that such a part belongs to the deck, or where.
+    // write that loss over the source (FR-PPTX-240). What could be found by the part names was given back before (PS2126).
     private void CheckPagesFound(PartGraphNode main, PresentationPartReadResult presentation)
     {
         bool isDamaged = main.Part.Relationships.IsIncomplete;

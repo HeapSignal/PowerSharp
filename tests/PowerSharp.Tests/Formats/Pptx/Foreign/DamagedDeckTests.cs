@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -8,6 +9,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Testing.Conformance;
@@ -27,6 +29,8 @@ public sealed class DamagedDeckTests
     private const string Slide2Part = ForeignDeck.Slide2;
 
     // A block type that Deflate does not have.
+    private const string Slide3 = "ppt/slides/slide3.xml";
+
     private static readonly byte[] s_noDeflate = [0xFF, 0xFF, 0xFF, 0xFF];
 
     [TestMethod]
@@ -127,7 +131,7 @@ public sealed class DamagedDeckTests
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public void Load_MainRelationshipsDamagedBehindTheMasterAndASlide_KeepsWhatWasReadBefore(bool isCompressedDataDamaged)
+    public void Load_MainRelationshipsDamagedBehindTheMasterAndASlide_GivesTheOtherSlidesBack(bool isCompressedDataDamaged)
     {
         // The relationships of the master and of the first slide are the first two of the part.
         var foreign = new ForeignDeck();
@@ -137,21 +141,20 @@ public sealed class DamagedDeckTests
             ? foreign.Build((name, entry) => CutDeflate(name, ForeignDeck.MainRelationships, entry, cut))
             : foreign.Edit(ForeignDeck.MainRelationships, xml => xml[..(cut - 2)] + "&broken").Build();
 
-        byte[] saved = LoadAndSave(deck, 1, out RecordingDiagnosticsSink sink);
+        byte[] saved = LoadAndSave(deck, 3, out RecordingDiagnosticsSink sink);
 
+        AssertPlaced(sink, "/ppt/slides/slide2.xml", "/ppt/slides/slide3.xml");
+        CollectionAssert.AreEqual(SlidesOf(new ForeignDeck().Build()), SlidesOf(saved));
         Assert.IsTrue(HasCode(sink, "PS0636"), string.Join('\n', sink.Diagnostics));
         Assert.AreEqual(isCompressedDataDamaged, HasCode(sink, "PS0610"), string.Join('\n', sink.Diagnostics));
-        AssertWhole(saved, 1);
+        AssertWhole(saved, 3);
     }
 
     [TestMethod]
-    [DataRow(RepairPolicy.Repair, "deflate")]
-    [DataRow(RepairPolicy.Repair, "text")]
-    [DataRow(RepairPolicy.Repair, "empty")]
-    [DataRow(RepairPolicy.Strict, "deflate")]
-    [DataRow(RepairPolicy.Strict, "text")]
-    [DataRow(RepairPolicy.Strict, "empty")]
-    public void Load_MainRelationshipsThatCannotBeRead_IsACorruptDocument(RepairPolicy repair, string kind)
+    [DataRow("deflate")]
+    [DataRow("text")]
+    [DataRow("empty")]
+    public void Load_MainRelationshipsThatCannotBeRead_AreRestoredFromThePartNamesButNotUnderStrict(string kind)
     {
         byte[] deck = kind switch
         {
@@ -160,21 +163,88 @@ public sealed class DamagedDeckTests
             _ => new ForeignDeck().EditBytes(ForeignDeck.MainRelationships, static _ => []).Build(),
         };
 
-        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(deck, repair, out _));
+        byte[] saved = LoadAndSave(deck, 3, out RecordingDiagnosticsSink sink);
 
+        Assert.HasCount(1, PlacedByName(sink, "/ppt/slideMasters/"));
+        Assert.HasCount(3, PlacedByName(sink, "/ppt/slides/"));
+        CollectionAssert.AreEqual(SlidesOf(new ForeignDeck().Build()), SlidesOf(saved));
+        AssertWhole(saved, 3);
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(deck, RepairPolicy.Strict, out _));
         Assert.Contains("presentation.xml", exception.Message);
     }
 
     [TestMethod]
-    public void Load_MainRelationshipsWithoutASlide_IsACorruptDocumentAndNoEmptyDeck()
+    public void Load_MainRelationshipsWithoutASlideInAPackageWithoutSlides_IsACorruptDocumentAndNoEmptyDeck()
     {
         var foreign = new ForeignDeck();
-        int cut = Encoding.UTF8.GetString(foreign[ForeignDeck.MainRelationships]).IndexOf("slides/slide1.xml", StringComparison.Ordinal);
-        byte[] deck = foreign.Build((name, entry) => CutDeflate(name, ForeignDeck.MainRelationships, entry, cut));
+        _ = foreign.Remove(ForeignDeck.Slide1).Remove(ForeignDeck.Slide2).Remove(Slide3);
 
-        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(deck, RepairPolicy.Repair, out _));
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(CutBefore(foreign, "slides/slide1.xml"), RepairPolicy.Repair, out _));
 
         Assert.Contains("slide parts", exception.Message);
+    }
+
+    [TestMethod]
+    public void Load_LostSlides_AreOrderedByTheNumberAndNotByTheTextOfTheName()
+    {
+        // The third slide of the list is slide10.xml: as text its name comes before slide2.xml.
+        ForeignDeck foreign = new ForeignDeck()
+            .Rename(Slide3, "ppt/slides/slide10.xml")
+            .Rename("ppt/slides/_rels/slide3.xml.rels", "ppt/slides/_rels/slide10.xml.rels")
+            .Replace(ForeignDeck.ContentTypes, "/ppt/slides/slide3.xml", "/ppt/slides/slide10.xml");
+
+        byte[] saved = LoadAndSave(CutBefore(foreign, "slides/slide1.xml"), 3, out RecordingDiagnosticsSink sink);
+
+        AssertPlaced(sink, "/ppt/slides/slide1.xml", "/ppt/slides/slide2.xml", "/ppt/slides/slide10.xml");
+        CollectionAssert.AreEqual(SlidesOf(new ForeignDeck().Build()), SlidesOf(saved));
+    }
+
+    [TestMethod]
+    public void Load_FewerListEntriesThanLostSlides_AppendsTheSlidesUnderFreeIds()
+    {
+        // One of the two entries that lose their relationship is not in the list either: two parts for one entry.
+        ForeignDeck foreign = new ForeignDeck().Edit(ForeignDeck.Main, static xml => WithoutListEntry(xml, 1));
+        string[] whole = SlidesOf(new ForeignDeck().Build());
+        uint[] listed = ListedIds(foreign);
+
+        byte[] deck = CutBefore(foreign, "slides/slide2.xml");
+        using Presentation presentation = Load(deck, RepairPolicy.Repair, out RecordingDiagnosticsSink sink);
+
+        AssertPlaced(sink, "/ppt/slides/slide2.xml", "/ppt/slides/slide3.xml");
+        Assert.HasCount(3, presentation.Slides);
+        Assert.AreEqual(listed[0], presentation.Slides[0].Id);
+        Assert.IsFalse(listed.Contains(presentation.Slides[1].Id) || listed.Contains(presentation.Slides[2].Id), "A slide took an ID of the list.");
+        Assert.AreNotEqual(presentation.Slides[1].Id, presentation.Slides[2].Id);
+        byte[] saved = LoadAndSave(deck, 3, out _);
+        CollectionAssert.AreEqual(whole, SlidesOf(saved));
+        AssertWhole(saved, 3);
+    }
+
+    [TestMethod]
+    public void Load_MoreListEntriesThanLostSlides_AppendsTheSlidesThatAreThere()
+    {
+        ForeignDeck foreign = new ForeignDeck().Remove(ForeignDeck.Slide2);
+        string[] whole = SlidesOf(new ForeignDeck().Build());
+
+        byte[] saved = LoadAndSave(CutBefore(foreign, "slides/slide2.xml"), 2, out RecordingDiagnosticsSink sink);
+
+        AssertPlaced(sink, "/ppt/slides/slide3.xml");
+        CollectionAssert.AreEqual(new[] { whole[0], whole[2] }, SlidesOf(saved));
+        AssertWhole(saved, 2);
+    }
+
+    [TestMethod]
+    public void Load_ASlideThatWholeRelationshipsDoNotName_StaysOut()
+    {
+        // Nothing is damaged here: the part is a leftover, as PS2113 says, and no lost slide.
+        byte[] deck = new ForeignDeck()
+            .Edit(ForeignDeck.MainRelationships, static xml => WithoutRelationship(xml, "slides/slide3.xml"))
+            .Build();
+
+        using Presentation presentation = Load(deck, RepairPolicy.Repair, out RecordingDiagnosticsSink sink);
+
+        Assert.HasCount(2, presentation.Slides);
+        Assert.IsFalse(HasCode(sink, "PS2126"), string.Join('\n', sink.Diagnostics));
     }
 
     [TestMethod]
@@ -259,6 +329,43 @@ public sealed class DamagedDeckTests
         Assert.HasCount(1, Directory.GetFiles(folder.Path), "No temporary file stays.");
     }
 
+    // The central directory is at the end of the archive: without it the entries are found by their local headers.
+    [TestMethod]
+    [DataRow(false, "PS0615")]
+    [DataRow(true, "PS0616")]
+    [Requirement("FR-DOM-304")]
+    public void LoadStrict_AnArchiveThatIsCutOff_IsACorruptDocumentAndRepairReportsIt(bool isLastEntryCut, string code)
+    {
+        byte[] whole = new ForeignDeck().Build();
+        int directory = whole.AsSpan().IndexOf("PK\u0001\u0002"u8);
+        byte[] deck = whole[..(isLastEntryCut ? directory - 8 : directory)];
+
+        using (Load(deck, RepairPolicy.Repair, out RecordingDiagnosticsSink sink))
+        {
+            Assert.IsTrue(HasCode(sink, code), string.Join('\n', sink.Diagnostics));
+        }
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(deck, RepairPolicy.Strict, out _));
+        Assert.AreEqual("PS0610", exception.Code.Value, "The missing directory is reported before the rebuilt one.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-DOM-304")]
+    public void LoadStrict_EntriesThatOverlap_AreACorruptDocumentAndRepairReportsThem()
+    {
+        // The directory gives the last entry the offset of the first one.
+        byte[] deck = new ForeignDeck().Build();
+        int last = deck.AsSpan().LastIndexOf("PK\u0001\u0002"u8);
+        deck.AsSpan(last + 42, 4).Clear();
+
+        using (Load(deck, RepairPolicy.Repair, out RecordingDiagnosticsSink sink))
+        {
+            Assert.IsTrue(HasCode(sink, "PS0611"), string.Join('\n', sink.Diagnostics));
+        }
+
+        Assert.AreEqual("PS0611", Assert.ThrowsExactly<CorruptDocumentException>(() => Load(deck, RepairPolicy.Strict, out _)).Code.Value);
+    }
+
     [TestMethod]
     [Requirement("FR-DOM-304")]
     public void LoadAndSaveStrict_AWholeDeck_Succeeds()
@@ -305,6 +412,49 @@ public sealed class DamagedDeckTests
         Assert.IsGreaterThanOrEqualTo(Readable - 1, (int)bytes.Length);
         CollectionAssert.AreEqual(picture[..(int)bytes.Length], bytes.ToArray());
         AssertWhole(saved, 3);
+    }
+
+    // The deck with the relationships of the main part cut off in the middle of the one with the given target.
+    private static byte[] CutBefore(ForeignDeck foreign, string target)
+    {
+        int cut = Encoding.UTF8.GetString(foreign[ForeignDeck.MainRelationships]).IndexOf(target, StringComparison.Ordinal);
+        return foreign.Build((name, entry) => CutDeflate(name, ForeignDeck.MainRelationships, entry, cut));
+    }
+
+    private static string WithoutRelationship(string xml, string target)
+    {
+        int at = xml.IndexOf(target, StringComparison.Ordinal);
+        int start = xml.LastIndexOf('<', at);
+        return xml.Remove(start, xml.IndexOf("/>", at, StringComparison.Ordinal) + 2 - start);
+    }
+
+    private static string WithoutListEntry(string xml, int index)
+    {
+        Match entry = Regex.Matches(xml, "<p:sldId [^>]*/>")[index];
+        return xml.Remove(entry.Index, entry.Length);
+    }
+
+    private static uint[] ListedIds(ForeignDeck foreign)
+    {
+        return [.. Regex.Matches(Encoding.UTF8.GetString(foreign[ForeignDeck.Main]), "<p:sldId [^>]*?\\bid=\"(\\d+)\"").Select(static match => uint.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))];
+    }
+
+    // The parts of one folder that PS2126 names, in the order of the reports.
+    private static string[] PlacedByName(RecordingDiagnosticsSink sink, string folder)
+    {
+        return [.. sink.Diagnostics.Where(diagnostic => diagnostic.Code.Value == "PS2126").Select(static diagnostic => diagnostic.Location?.PartName ?? string.Empty).Where(name => name.StartsWith(folder, StringComparison.Ordinal))];
+    }
+
+    private static void AssertPlaced(RecordingDiagnosticsSink sink, params string[] slides)
+    {
+        CollectionAssert.AreEqual(slides, PlacedByName(sink, "/ppt/slides/"), string.Join('\n', sink.Diagnostics));
+    }
+
+    // What each slide of a deck shows, as text, in the order of the deck. The slide number is left out: the file has a wrong one stored, which a save corrects.
+    private static string[] SlidesOf(byte[] deck)
+    {
+        using Presentation presentation = Load(deck, RepairPolicy.Repair, out _);
+        return [.. presentation.Slides.Select(static slide => string.Join('|', slide.Shapes.Shapes.Select(static shape => shape.Name + ":" + string.Join("/", (shape as VectorShape)?.TextBody?.Paragraphs.Select(static paragraph => paragraph.Text).Where(static text => text is not ("1" or "2" or "3")) ?? []))))];
     }
 
     private static bool HasCode(RecordingDiagnosticsSink sink, string code)
@@ -380,7 +530,7 @@ public sealed class DamagedDeckTests
         var sink = new RecordingDiagnosticsSink();
         using var again = Presentation.Load(new MemoryStream(saved, writable: false), new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
         Assert.HasCount(slides, again.Slides);
-        Assert.IsFalse(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value is "PS0606" or "PS0607" or "PS0610" or "PS2103"), string.Join('\n', sink.Diagnostics));
+        Assert.IsFalse(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value is "PS0606" or "PS0607" or "PS0610" or "PS0636" or "PS2103" or "PS2126"), string.Join('\n', sink.Diagnostics));
         SchemaAssert.Valid(saved, SchemaAssert.RequireSchemas(), "the saved deck");
     }
 }

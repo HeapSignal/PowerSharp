@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -22,6 +23,9 @@ namespace PowerSharp.Formats.Pptx.Repairs;
 internal sealed class PackageRepairResult
 {
     private readonly Dictionary<PartName, DispatchedPart> _byName;
+
+    /// <summary>Gets the slides that follow the listed ones because their list entries cannot be told any more (PS2126).</summary>
+    public ImmutableArray<AppendedSlide> AppendedSlides { get; init; } = [];
 
     internal PackageRepairResult(PartGraph graph, IReadOnlyList<DispatchedPart> parts)
     {
@@ -155,8 +159,10 @@ internal static class PackageRepairs
         RepairLog? repairs = report?.Repairs;
 
         PartGraph graph;
+        ImmutableArray<AppendedSlide> appended;
         using (Time(report, LoadStages.Graph))
         {
+            appended = LostPageRepairs.Run(package, scope, repairs);
             graph = PartGraph.Build(package, scope, repairs);
             if (observer is not null)
             {
@@ -173,7 +179,7 @@ internal static class PackageRepairs
 
         // A repair that the strict policy refuses has asked the operation to abort; stop here, before any part is parsed.
         diagnostics.ThrowIfAborted();
-        return new PackageRepairResult(graph, parts);
+        return new PackageRepairResult(graph, parts) { AppendedSlides = appended };
     }
 
     /// <summary>Tells whether an element is the root that parts of a kind must have; a kind without one fixed root accepts any element.</summary>

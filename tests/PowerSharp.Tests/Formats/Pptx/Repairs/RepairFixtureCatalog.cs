@@ -11,7 +11,7 @@ using static PowerSharp.Tests.Formats.Pptx.Repairs.RepairDeck;
 namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 
 /// <summary>One repair that a fixture is expected to produce: the code, the part that the load report names and how many times it occurred.</summary>
-/// <param name="Code">The code of the repair (PS2101 to PS2125).</param>
+/// <param name="Code">The code of the repair (PS2101 to PS2126).</param>
 /// <param name="Part">The part the repair is reported for.</param>
 /// <param name="Occurrences">The number of occurrences in the load report.</param>
 internal sealed record ExpectedRepair(string Code, string Part, int Occurrences);
@@ -97,6 +97,7 @@ internal static class RepairFixtureCatalog
         new("PS2121", "Master without layouts", true),
         new("PS2124", "Master of a slide's layout not listed in p:sldMasterIdLst", true),
         new("PS2125", "No slide master", true),
+        new("PS2126", "Page of an ID list lost its relationship in the damaged relationships of the main part", true),
     ];
 
     private static readonly NotExercised[] s_notExercised =
@@ -165,6 +166,7 @@ internal static class RepairFixtureCatalog
             Ps2121(),
             Ps2124(),
             Ps2125(),
+            Ps2126(),
         ];
         return fixtures;
     }
@@ -636,6 +638,33 @@ internal static class RepairFixtureCatalog
                 Assert.AreEqual(5, master.Shapes.Shapes.Count, "The placeholders of the default master.");
                 Assert.AreEqual(SlideLayoutKind.Blank, master.Layouts.Single().LayoutType);
                 Assert.HasCount(2, load.Presentation.Slides);
+            });
+    }
+
+    private static RepairFixture Ps2126()
+    {
+        return new RepairFixture(
+            "ps2126-main-relationships-damaged",
+            "PS2126",
+            "relationships of the main part cut off behind the first master",
+            "The relationships of the presentation part end behind the one of slide master 1. Master 2, the notes master, the handout master and both slides are found again by their part names. The package has no settings parts.",
+            [
+                new("PS2126", Master2, 1),
+                new("PS2126", NotesMaster1, 1),
+                new("PS2126", HandoutMaster1, 1),
+                new("PS2126", Slide1, 1),
+                new("PS2126", Slide2, 1),
+                new("PS2114", PresProps, 1),
+                new("PS2114", ViewProps, 1),
+                new("PS2114", TableStyles, 1),
+            ],
+            null,
+            "PS0636",
+            () => RepairFixturePackages.Build("ps2126-main-relationships-damaged"),
+            static load =>
+            {
+                AssertSequence(load.Masters.Select(static m => m.Part.Name.Value), Master1, Master2);
+                AssertSlides(load, 256, 257);
             });
     }
 

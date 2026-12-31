@@ -75,6 +75,7 @@ What PS2103 does with a part that is not well-formed:
 | PS2121 | A master has no layouts | Adds the blank layout of the built-in template to it | fails |
 | PS2124 | A slide uses a master, through its layout, that the master list of the presentation (`p:sldMasterIdLst`) does not name | Adds the master after the listed ones | fails |
 | PS2125 | The presentation has no slide master at all | Adds the built-in master with a blank layout, which the slides then use, so that the deck can be saved | fails |
+| PS2126 | The relationships of the presentation part (`presentation.xml.rels`) are damaged, so that slides or masters of its lists lost their connection | Finds the slides and masters among the parts of the file and orders them by the numbers in their names; slides that fit no entry of the list come last. Check the order of the slides | fails |
 
 ### Settings
 

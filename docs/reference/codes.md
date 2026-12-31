@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1195 codes in 39 chapters.
+1196 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -27,7 +27,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 50 | [spec 20](../spec/20-animation-transitions.md) |
-| [Chapter 21](#chapter-21) | 34 | [spec 21](../spec/21-pptx-io.md) |
+| [Chapter 21](#chapter-21) | 35 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 52 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
@@ -7977,6 +7977,18 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 Message: `The presentation has no slide master; the default one was added.`
 
 Remediation: Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master.
+
+<a id="ps2126"></a>
+
+### PS2126 PagePlacedByPartName
+
+Diagnostic, severity warning, category SourceCorruption, since 1.0.0
+
+Message: `The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name.`
+
+Remediation: Check the order of the slides, and move those that are not in their place. A save writes the relationship again.
+
+Requirements: FR-PPTX-140
 
 <a id="psa2101"></a>
 

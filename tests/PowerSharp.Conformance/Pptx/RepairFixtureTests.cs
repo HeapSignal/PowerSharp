@@ -325,6 +325,10 @@ public sealed class RepairFixtureTests
                     StringAssert.Contains(Text(zip, "ppt/slides/_rels/slide1.xml.rels"), "slideLayout1.xml", StringComparison.Ordinal, id);
                     Assert.DoesNotContain("r:id=\"rId1\"", Text(zip, "ppt/presentation.xml"), id);
                     break;
+                case "ps2125-main-relationships-damaged":
+                    Assert.DoesNotContain("slides/slide1.xml", Text(zip, "ppt/_rels/presentation.xml.rels"), id);
+                    StringAssert.Contains(Text(zip, "ppt/presentation.xml"), "p:sldId ", StringComparison.Ordinal, id);
+                    break;
                 default:
                     Assert.Fail("The fixture " + id + " has no check of its damage in this test; add one.");
                     break;

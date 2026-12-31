@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text;
 using static PowerSharp.Tests.Formats.Pptx.Repairs.RepairDeck;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 using OpcContentTypeRegistration = PowerSharp.Testing.Builders.OpcContentTypeRegistration;
+using ZipEntrySpec = PowerSharp.Testing.Builders.ZipEntrySpec;
 
 namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 
@@ -72,6 +74,7 @@ internal static class RepairFixturePackages
             "ps2121-master-without-layouts" => Package(null, new RepairDeck { Master2ListsLayout3 = false }),
             "ps2124-master-not-listed" => Package(null, new RepairDeck { PresentationListsMaster1 = false }),
             "ps2125-no-master" => Package(null, new RepairDeck { HasMasters = false }),
+            "ps2126-main-relationships-damaged" => Package(static builder => builder.ConfigureEntry = CutMainRelationships, new RepairDeck { Settings = false }),
             _ => throw new ArgumentException("There is no repair fixture " + id + ".", nameof(id)),
         };
     }
@@ -82,6 +85,16 @@ internal static class RepairFixturePackages
         OpcBuilder builder = (deck ?? new RepairDeck()).Build();
         change?.Invoke(builder);
         return builder.Build();
+    }
+
+    // The relationships of the presentation part up to the end of the first one, and the start of a tag that never ends.
+    private static void CutMainRelationships(ZipEntrySpec entry)
+    {
+        if (Encoding.UTF8.GetString(entry.NameBytes) == "ppt/_rels/presentation.xml.rels")
+        {
+            string text = Encoding.UTF8.GetString(entry.Data);
+            entry.Data = Encoding.UTF8.GetBytes(text[..(text.IndexOf("/>", StringComparison.Ordinal) + 2)] + "<Relat");
+        }
     }
 
     private static BuilderPart Part(OpcBuilder builder, string name)

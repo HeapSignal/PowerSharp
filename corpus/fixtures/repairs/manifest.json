@@ -180,6 +180,14 @@
       "fixtures": [
         "ps2125-no-master"
       ]
+    },
+    {
+      "code": "PS2126",
+      "trigger": "Page of an ID list lost its relationship in the damaged relationships of the main part",
+      "strictFails": true,
+      "fixtures": [
+        "ps2126-main-relationships-damaged"
+      ]
     }
   ],
   "notExercised": [
@@ -1021,6 +1029,71 @@
         "strict": {
           "outcome": "fails",
           "code": "PS2125"
+        }
+      }
+    },
+    {
+      "id": "ps2126-main-relationships-damaged",
+      "file": "ps2126-main-relationships-damaged.pptx",
+      "code": "PS2126",
+      "variant": "relationships of the main part cut off behind the first master",
+      "description": "The relationships of the presentation part end behind the one of slide master 1. Master 2, the notes master, the handout master and both slides are found again by their part names. The package has no settings parts.",
+      "format": "pptx",
+      "size": 22053,
+      "sha256": "bb34dcff8126aacb859d7790bec978198c4c305c844fc1f8f63f92ee70c57e69",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2126",
+              "part": "/ppt/slideMasters/slideMaster2.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2126",
+              "part": "/ppt/notesMasters/notesMaster1.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2126",
+              "part": "/ppt/handoutMasters/handoutMaster1.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2126",
+              "part": "/ppt/slides/slide1.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2126",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/presProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/viewProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/tableStyles.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS0636"
         }
       }
     }

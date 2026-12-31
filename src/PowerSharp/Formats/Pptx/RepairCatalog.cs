@@ -34,7 +34,7 @@ internal sealed record RepairRow(DiagnosticDescriptor Descriptor, string Trigger
 /// <see cref="DiagnosticDescriptors"/>.
 /// </para>
 /// <para>
-/// <b>Strict.</b> <see cref="FailsUnderStrict"/> is the "Strict fails" column: PS2101 to PS2110 and PS2119 to PS2121, PS2124 and PS2125. The failure itself is done by
+/// <b>Strict.</b> <see cref="FailsUnderStrict"/> is the "Strict fails" column: PS2101 to PS2110, PS2119 to PS2121 and PS2124 to PS2126. The failure itself is done by
 /// <see cref="RepairingDiagnosticsSink"/>, which keeps its own list of the codes of chapters 07, 08 and 21 that fail under the strict policy; the two lists
 /// say the same thing for the codes of this chapter.
 /// </para>
@@ -67,6 +67,11 @@ internal static class RepairCatalog
         new(DiagnosticDescriptors.MasterWithoutLayouts, "Master without layouts", "Add a blank layout from the default content", true),
         new(DiagnosticDescriptors.MasterNotListed, "Master of a slide's layout not listed in p:sldMasterIdLst", "Add it after the listed masters", true),
         new(DiagnosticDescriptors.MasterMissing, "No slide master", "Add the default master with a blank layout, which the slides use", true),
+        new(
+            DiagnosticDescriptors.PagePlacedByPartName,
+            "Page of an ID list lost its relationship in the damaged relationships of the main part",
+            "Give the open entries the unnamed parts of the kind in the order of the numbers in the part names when the counts agree; otherwise append the slides",
+            true),
     ];
 
     private static readonly KeyTable<DiagnosticCode, RepairRow> s_byCode = BuildIndex();

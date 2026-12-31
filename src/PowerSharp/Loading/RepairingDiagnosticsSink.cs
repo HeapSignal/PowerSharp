@@ -20,8 +20,8 @@ namespace PowerSharp;
 /// <para>
 /// <b>Which diagnostics fail.</b> <see cref="FailsUnderStrict"/> is the list of the codes that spec 07 section 8.1 names (every warning of
 /// section 8.1 except PS0717, PS0718 and PS0721, which belong to imports and to saving, and PS0716, which is information), the codes of
-/// the repair catalog of spec 21 section 6.10 that are marked "Strict fails" (PS2101 to PS2110 and PS2119 to PS2121, PS2124 and PS2125), the theme repairs
-/// of spec 08 section 8.1 (PS0801 to PS0807), the data model repairs of spec 18 section 8.2 (PS1802 to PS1804) and the damage of an entry of the package (PS0606, PS0610, PS0636). The decision is by code and does not depend on the severity that a
+/// the repair catalog of spec 21 section 6.10 that are marked "Strict fails" (PS2101 to PS2110, PS2119 to PS2121 and PS2124 to PS2126), the theme repairs
+/// of spec 08 section 8.1 (PS0801 to PS0807), the data model repairs of spec 18 section 8.2 (PS1802 to PS1804) and the damage of an entry of the package (PS0606, PS0610, PS0611, PS0615, PS0616, PS0636). The decision is by code and does not depend on the severity that a
 /// <see cref="DiagnosticsOptions.SeverityOverrides"/> entry gives the diagnostic.
 /// </para>
 /// <para>
@@ -83,7 +83,7 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
     /// <summary>
     /// Tells whether a diagnostic of a code fails the load under <see cref="RepairPolicy.Strict"/>: it is a repair of spec 07 section 8.1
     /// (every warning except PS0717, PS0718 and PS0721), of spec 21 section 6.10 (the rows marked "Strict fails"), of spec 08 section 8.1
-    /// (PS0801 to PS0807) or of spec 18 section 8.2 (PS1802 to PS1804), or it says that an entry of the package is damaged (PS0606, PS0610, PS0636).
+    /// (PS0801 to PS0807) or of spec 18 section 8.2 (PS1802 to PS1804), or it says that an entry of the package is damaged (PS0606, PS0610, PS0611, PS0615, PS0616, PS0636).
     /// </summary>
     /// <param name="code">The code.</param>
     /// <returns><see langword="true"/> when a diagnostic of the code is a repair that the strict policy refuses.</returns>
@@ -215,6 +215,11 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
         {
             // A relationships part that is none, or is not well-formed XML, or an entry of one that names nothing (spec 06 section 8.2).
             Code(636),
+
+            // Entries that overlap, a directory that had to be rebuilt and an entry that was cut off and dropped (FR-PKG-080 to FR-PKG-082).
+            Code(611),
+            Code(615),
+            Code(616),
         };
 
         // Spec 07 section 8.1: every warning except PS0717, PS0718 and PS0721 (PS0716, PS0710 and PS0713 are information).
@@ -241,8 +246,11 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
             _ = codes.Add(Code(number));
         }
 
-        _ = codes.Add(Code(2124));
-        _ = codes.Add(Code(2125));
+        for (int number = 2124; number <= 2126; number++)
+        {
+            _ = codes.Add(Code(number));
+        }
+
         for (int number = 2119; number <= 2121; number++)
         {
             _ = codes.Add(Code(number));

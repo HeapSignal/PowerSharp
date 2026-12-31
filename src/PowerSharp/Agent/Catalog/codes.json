@@ -4011,6 +4011,18 @@
       "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps2125"
     },
     {
+      "code": "PS2126",
+      "name": "PagePlacedByPartName",
+      "kind": "diagnostic",
+      "chapter": 21,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name.",
+      "remediation": "Check the order of the slides, and move those that are not in their place. A save writes the relationship again.",
+      "status": "active",
+      "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps2126"
+    },
+    {
       "code": "PS2201",
       "name": "CurrentUserMissingOrInvalid",
       "kind": "diagnostic",

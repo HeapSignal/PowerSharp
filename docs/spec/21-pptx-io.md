@@ -208,7 +208,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | FR-PPTX-137 | The presentation-properties part MUST map `p:presentationPr` with chapter 07 section 5.10, and the view-properties part MUST map `p:viewPr` with chapter 07 section 5.9. | P0 | M1 | R |
 | FR-PPTX-138 | The table-styles part (`a:tblStyleLst@def`) MUST be handed to chapter 13 when its handler is registered and preserved unchanged otherwise. | P0 | M1 | R |
 | FR-PPTX-139 | Missing presentation-properties, view-properties or table-styles parts MUST read as defaults with `PS2114` (info). | P1 | M1 | U |
-| FR-PPTX-140 | Slide parts related from the presentation part but not listed in `p:sldIdLst` MUST be ignored and not written, with `PS2119`; layouts not listed by any master but related from a slide MUST be attached to the master they relate to, with `PS2120`. | P1 | M1 | U |
+| FR-PPTX-140 | Slide parts related from the presentation part but not listed in `p:sldIdLst` MUST be ignored and not written, with `PS2119`; layouts not listed by any master but related from a slide MUST be attached to the master they relate to, with `PS2120`. When the relationships of the presentation part are damaged ([06] FR-PKG-158) and entries of `p:sldIdLst` have no relationship because of that, the slide parts (by content type) that no relationship of the presentation part names MUST be given back with `PS2126`: when there are as many as open entries, the entries take them in list order, the parts in the order of the numbers in their names; when the counts differ, the known slides stay and the unnamed ones follow at the end in the order of their numbers, with relationship and slide IDs that the list does not have. The master lists are restored in the same way, but only when the counts agree. Reason: a deck without slides that are still readable would lose them for good with the next save; producers number the parts, mostly in the order of the slides, and the diagnostic says that the order is a guess. Relationships of other parts (slide links, notes) do not count as naming a slide, because they give it no place in the deck. | P1 | M1 | U |
 
 ### 4.6 Variants and macros
 
@@ -565,6 +565,7 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
 | PS2121 | Master without layouts | Add a blank layout from the default content | Yes |
 | PS2124 | Master of a slide's layout not listed in `p:sldMasterIdLst` | Add it after the listed masters | Yes |
 | PS2125 | No slide master | Add the default master, in the size of the slides, with a blank layout, which the slides use; without it the presentation could not be saved (INV-DOM-1, INV-DOM-3) | Yes |
+| PS2126 | Page of an ID list lost its relationship in the damaged relationships of the main part | Give the open entries the unnamed parts of the kind in the order of the numbers in the part names when the counts agree; otherwise append the slides | Yes |
 
 Document-model repairs (PS07xx) and theme repairs (PS08xx) run after these.
 
@@ -622,6 +623,7 @@ PS2123 is for a second element that the schema allows once and that would stand 
 | PS2123 | DuplicateElementDropped | warning |
 | PS2124 | MasterNotListed | warning |
 | PS2125 | MasterMissing | warning |
+| PS2126 | PagePlacedByPartName | warning |
 
 ### 8.2 Limits
 

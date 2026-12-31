@@ -10,6 +10,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Repairs;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -217,6 +218,9 @@ internal sealed class PresentationPartReader
         _customerData = customerData;
         _partName = part.Name.Value;
     }
+
+    /// <summary>Gets the slides that follow those of <c>p:sldIdLst</c> although the list does not name them (PS2126).</summary>
+    public ImmutableArray<AppendedSlide> AppendedSlides { get; init; } = [];
 
     // The slot of SR-PPTX-020 of a child of p:presentation, or -1 for an element that is not a child of the schema.
     internal static int SlotOf(string localName)
@@ -1008,8 +1012,29 @@ internal sealed class PresentationPartReader
         }
     }
 
+    private void AddAppendedSlides()
+    {
+        var location = new DiagnosticLocation(PartName: _partName);
+        foreach (AppendedSlide slide in AppendedSlides)
+        {
+            if (_part.FindOutgoing(slide.RelationshipId) is not { } edge)
+            {
+                continue;
+            }
+
+            if (_context.Scope.Budget.Check(LimitIds.MaxSlides, _slideEntries.Count + 1L, location) == LimitDecision.Clamp)
+            {
+                return;
+            }
+
+            _slideEntries.Add(new ListEntry(edge.Target, slide.RelationshipId, hasId: true, slide.FileId, location, null));
+            _context.PartRepaired?.Invoke(_part.Name);
+        }
+    }
+
     private PresentationPartReadResult BuildPages()
     {
+        AddAppendedSlides();
         AddUnlistedMasters();
         var masters = new List<PresentationPagePart<SlideMaster>>(_masterEntries.Count);
         var withFileIds = new List<SlideMaster>(_masterEntries.Count);

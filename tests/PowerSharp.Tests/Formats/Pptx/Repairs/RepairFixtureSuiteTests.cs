@@ -127,7 +127,8 @@ public sealed class RepairFixtureSuiteTests
             CatalogRow row = RepairFixtureCatalog.Rows.Single(r => r.Code == fixture.Code);
             if (row.StrictFails)
             {
-                Assert.AreEqual(fixture.Code, fixture.StrictFailure, fixture.Id + ": a row marked strict fails makes the strict load fail with its code.");
+                // PS2126 repairs what a damaged part lost, and the damage (PS0636) has already failed the strict load.
+                Assert.AreEqual(fixture.Code == "PS2126" ? "PS0636" : fixture.Code, fixture.StrictFailure, fixture.Id + ": a row marked strict fails makes the strict load fail with its code.");
             }
             else
             {

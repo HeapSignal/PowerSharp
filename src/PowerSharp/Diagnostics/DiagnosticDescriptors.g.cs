@@ -2056,6 +2056,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The presentation has no slide master; the default one was added."),
         "ps2125"));
 
+    /// <summary>PS2126 warning: The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name.</summary>
+    public static DiagnosticDescriptor PagePlacedByPartName => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS2126"),
+        "PagePlacedByPartName",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.SourceCorruption,
+        CompositeFormatTemplate.Parse("The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name."),
+        "ps2126"));
+
     /// <summary>PS2201 warning: Current User missing or invalid; user edit recovered by scanning.</summary>
     public static DiagnosticDescriptor CurrentUserMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2201"),
