@@ -17,7 +17,7 @@ public enum ComparisonVerdict
     /// <summary>Only in the baseline.</summary>
     Missing,
 
-    /// <summary>Another machine or RID, another degree of parallelism, or fewer than 15 samples on a side.</summary>
+    /// <summary>Another machine, processor or RID, another degree of parallelism, or fewer than 15 samples on a side.</summary>
     NotComparable,
 }
 
@@ -99,11 +99,15 @@ public static class Comparer
         bool moreAllocation = delta > then.AllocatedBytesPerOp * allocationThreshold;
         bool lessAllocation = -delta > then.AllocatedBytesPerOp * allocationThreshold;
 
-        if (then.SampleMs.Count < MinSamples || now.SampleMs.Count < MinSamples)
+        // The hosted runners are one profile with several processors, so their times say nothing about the code; the trend store keeps them apart too.
+        string? unknown = then.Environment.Cpu != now.Environment.Cpu || then.Environment.LogicalCores != now.Environment.LogicalCores ? "another processor"
+            : then.SampleMs.Count < MinSamples || now.SampleMs.Count < MinSamples ? "fewer than 15 samples"
+            : null;
+        if (unknown is not null)
         {
             return moreAllocation
                 ? new ComparisonEntry(id, ComparisonVerdict.Regression, 0, 0, 0, delta, "allocations")
-                : new ComparisonEntry(id, ComparisonVerdict.NotComparable, 0, 0, 0, delta, "fewer than 15 samples");
+                : new ComparisonEntry(id, ComparisonVerdict.NotComparable, 0, 0, 0, delta, unknown);
         }
 
         double ratio = Statistics.Median([.. now.SampleMs]) / Statistics.Median([.. then.SampleMs]);

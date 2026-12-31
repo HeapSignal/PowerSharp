@@ -1,14 +1,14 @@
-# The `retry-lost-jobs` workflow: GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes. When a run of `ci` or `native`
-# for `main` has such a job, its failed jobs start again, up to the fifth attempt and as long as it is the newest (eng/ci/retry-lost-jobs.sh, docs/dev/ci.md).
+# The `retry-lost-jobs` workflow: GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes. When a run of `ci`, `native`
+# or `weekly` for `main` has such a job, its failed jobs start again, up to the fifth attempt and as long as it is the newest (eng/ci/retry-lost-jobs.sh, docs/dev/ci.md).
 #
 # Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): least privilege, every action pinned to a full commit SHA with the
 # release in a comment, no secrets. The job runs after another workflow with the right to start jobs, so it takes the script from the default
-# branch, looks at runs of pushes to `main` only, and uses nothing that a run made.
+# branch, looks only at runs of `main` that a push, the clock or a person with write access started, and uses nothing that a run made.
 name: retry-lost-jobs
 
 on:
   workflow_run:
-    workflows: [ci, native]
+    workflows: [ci, native, weekly]
     types: [completed]
     branches: [main]
 
@@ -22,7 +22,7 @@ defaults:
 jobs:
   retry:
     name: retry
-    if: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'success' }}
+    if: ${{ contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event.workflow_run.event) && github.event.workflow_run.conclusion != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,6 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
         run: bash eng/ci/retry-lost-jobs.sh

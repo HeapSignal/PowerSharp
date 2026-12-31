@@ -28,10 +28,10 @@ public sealed class SmokeScriptTests
     [TestMethod]
     [DataRow("SMOKE create PASS 1\nSMOKE pdf FAIL 100% wrong\nSMOKE DONE FAIL\n", "SMOKE pdf FAIL 100%25 wrong", DisplayName = "a step failed")]
     [DataRow("SMOKE DONE PASS\nSMOKE xps FAIL no page\nSMOKE DONE FAIL\n", "SMOKE xps FAIL no page", DisplayName = "a later scenario failed")]
-    [DataRow("SMOKE create PASS 1\n", NotDone, DisplayName = "the app died")]
-    [DataRow("SMOKE DONE PASSED\nNOTSMOKE DONE PASS\n", NotDone, DisplayName = "other text")]
+    [DataRow("SMOKE create PASS 1\nwasm trap: 100%\r\n", NotDone + "%0ASMOKE create PASS 1%0Awasm trap: 100%25", DisplayName = "the app died")]
+    [DataRow("SMOKE DONE PASSED\nNOTSMOKE DONE PASS\n", NotDone + "%0ASMOKE DONE PASSED%0ANOTSMOKE DONE PASS", DisplayName = "other text")]
     [DataRow("", NotDone, DisplayName = "empty log")]
-    [DataRow(null, NotDone, DisplayName = "no log")]
+    [DataRow(null, "There is no log: the app was not started.", DisplayName = "no log")]
     public void Report_ScenarioNotPassed_FailsWithTheReason(string? log, string annotation)
     {
         (ProcessResult result, _) = Report(log);

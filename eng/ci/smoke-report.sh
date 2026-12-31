@@ -4,7 +4,8 @@
 #   bash eng/ci/smoke-report.sh <title> <log>
 #
 # Ends with 0 when a line says "SMOKE DONE PASS" and none says "SMOKE ... FAIL", otherwise with 1 and an annotation that names the first failed
-# step. A log that is missing or has no such line is a failure too: the app did not start, or it died. The log of a device may put a time
+# step. A log that is missing or has no such line is a failure too: the app did not start, or it died; the annotation then has the end of the log,
+# because the log itself can be read only after signing in. The log of a device may put a time
 # and a process before a line and end it with a carriage return, so a line counts from the word SMOKE on.
 # Written for bash 3.2, which macOS has.
 set -u
@@ -16,6 +17,7 @@ title="$1"
 log="$2"
 
 lines=""
+end=""
 if [ -f "$log" ]; then
   lines="$(tr -d '\r' < "$log" | sed -n -E 's/^(.*[^A-Za-z0-9_-])?(SMOKE [A-Za-z0-9._-]+ (PASS|FAIL)( .*)?)$/\2/p')"
 fi
@@ -23,6 +25,11 @@ fi
 failure="$(printf '%s\n' "$lines" | grep -m 1 -E '^SMOKE [^ ]+ FAIL' || true)"
 if [ -z "$failure" ] && ! printf '%s\n' "$lines" | grep -q -E '^SMOKE DONE PASS$'; then
   failure="The log has no line SMOKE DONE PASS: the app did not start, or it ended early."
+  if [ -f "$log" ]; then
+    end="$(tail -n 15 "$log" | tr -d '\r' | cut -c 1-200)"
+  else
+    failure="There is no log: the app was not started."
+  fi
 fi
 
 {
@@ -40,7 +47,10 @@ fi
 } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 if [ -n "$failure" ]; then
-  message="${failure//'%'/%25}"
+  message="$failure"
+  if [ -n "$end" ]; then message="$message"$'\n'"$end"; fi
+  message="${message//'%'/%25}"
+  message="${message//$'\n'/%0A}"
   printf '::error title=%s::%s\n' "$title" "$message"
   exit 1
 fi

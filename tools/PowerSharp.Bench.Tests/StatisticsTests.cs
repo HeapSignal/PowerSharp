@@ -50,6 +50,22 @@ public sealed class StatisticsTests
         Assert.AreEqual(allocated - 1000, entry.AllocationDelta);
     }
 
+    /// <summary>Hosted runners of one profile have several processors: a slower one is no regression of the code, but what is allocated does not depend on it.</summary>
+    [TestMethod]
+    [DataRow("other", 4, 1000L, ComparisonVerdict.NotComparable, "another processor")]
+    [DataRow("cpu", 2, 1000L, ComparisonVerdict.NotComparable, "another processor")]
+    [DataRow("other", 4, 1021L, ComparisonVerdict.Regression, "allocations")]
+    public void Compare_OnAnotherProcessor_JudgesAllocationsOnly(string cpu, int cores, long allocated, ComparisonVerdict expected, string reason)
+    {
+        BenchmarkResult now = Fake.Result("a", Around(20), allocated);
+        now = now with { Environment = now.Environment with { Cpu = cpu, LogicalCores = cores } };
+
+        ComparisonEntry entry = Comparer.Compare(Fake.Run(Fake.Result("a", Around(10))), Fake.Run(now))[0];
+
+        Assert.AreEqual((expected, reason), (entry.Verdict, entry.Reason));
+        Assert.AreEqual(allocated - 1000, entry.AllocationDelta);
+    }
+
     [TestMethod]
     public void Compare_ChangedInputNewAndMissing()
     {

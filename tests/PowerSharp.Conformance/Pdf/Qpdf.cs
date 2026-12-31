@@ -33,8 +33,9 @@ internal static class PdfTool
     /// <param name="name">The name of the command.</param>
     /// <param name="arguments">The arguments before the path of the file.</param>
     /// <param name="file">The bytes of the file, or <see langword="null"/> when the tool reads none.</param>
+    /// <param name="timeoutMilliseconds">How long the tool may run.</param>
     /// <returns>The exit code and everything that the tool wrote.</returns>
-    public static (int ExitCode, string Text) Run(string name, string[] arguments, byte[]? file)
+    public static (int ExitCode, string Text) Run(string name, string[] arguments, byte[]? file, int timeoutMilliseconds = TimeoutMilliseconds)
     {
         if (Find(name) is not { } command)
         {
@@ -57,7 +58,7 @@ internal static class PdfTool
             _ = process.Start();
             Task<string> output = process.StandardOutput.ReadToEndAsync();
             Task<string> error = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(TimeoutMilliseconds))
+            if (!process.WaitForExit(timeoutMilliseconds))
             {
                 process.Kill(entireProcessTree: true);
                 Assert.Fail(name + " did not end in time.");

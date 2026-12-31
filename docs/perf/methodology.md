@@ -94,7 +94,8 @@ parallelism of N, for N = 1, 2, 4 and 8. `scaling.convert.wN` converts 200 files
 ## Comparing runs
 
 Ratio of medians with a 95% bootstrap confidence interval (2,000 resamples, fixed seed). A regression is significant when the lower bound
-exceeds 1 + threshold (10% for time), an improvement when the upper bound is below 1 - threshold. Allocations regress above 2%. A changed
+exceeds 1 + threshold (10% for time), an improvement when the upper bound is below 1 - threshold. Allocations regress above 2%. Times
+of two processors are not compared, also when both have the profile R2; allocations are. A changed
 input hash starts a new baseline (FR-NFR-052).
 
 ## Quick mode

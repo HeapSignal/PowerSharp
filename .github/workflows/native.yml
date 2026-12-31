@@ -932,6 +932,8 @@ jobs:
               program.write(struct.pack("<H", flags | 0x20))
               print(f"flags {flags:#x}, now {flags | 0x20:#x}")
           PYTHON
+          # The server collector of the test projects keeps a heap for each processor, which a 32-bit process has no room for. As in the container of linux-arm.
+          echo "DOTNET_gcServer=0" >> "$GITHUB_ENV"
           echo "TEST_HOST=$DOTNET_ROOT\\dotnet.exe" >> "$GITHUB_ENV"
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0

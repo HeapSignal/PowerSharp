@@ -35,7 +35,9 @@ internal static partial class IncrementalCheck
         string text = Path.Combine(Path.GetTempPath(), "powersharp-binlog-" + Guid.NewGuid().ToString("N") + ".txt");
         try
         {
-            ProcessStartInfo start = new("dotnet", ["msbuild", binlog, "-nologo", "-noConsoleLogger", "-fileLoggerParameters:LogFile=" + text + ";Verbosity=detailed;Encoding=UTF-8"])
+            // The dotnet that runs this one has the MSBuild that wrote the log. On Windows "dotnet" is first looked for beside the program that runs, which can be a runtime without an SDK.
+            string dotnet = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet";
+            ProcessStartInfo start = new(dotnet, ["msbuild", binlog, "-nologo", "-noConsoleLogger", "-fileLoggerParameters:LogFile=" + text + ";Verbosity=detailed;Encoding=UTF-8"])
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

@@ -18,7 +18,8 @@ public sealed class RetryLostJobsTests
           case "$1" in
             --jq) filter="$2"; shift ;;
             --method) post="$2 "; shift ;;
-            repos/*/workflows/9/runs*) file="newest.json" ;;
+            repos/*/workflows/9/runs*"event=${NEWEST_OF:-push}&"*) file="newest.json" ;;
+            repos/*/workflows/9/runs*) file="other.json" ;;
             repos/*) url="$1"; case "$1" in */check-runs/*) id="${1#*/check-runs/}"; file="notes-${id%%/*}.json" ;; esac ;;
           esac
           shift
@@ -63,6 +64,28 @@ public sealed class RetryLostJobsTests
     }
 
     [TestMethod]
+    [DataRow("push")]
+    [DataRow("schedule")]
+    [DataRow("workflow_dispatch")]
+    public void Run_IsComparedWithRunsThatBeganInTheSameWay(string started)
+    {
+        using TempFolder folder = new();
+        _ = folder.Write("jobs.json", Jobs);
+        _ = folder.Write("notes-4.json", NoRunner);
+        _ = folder.Write("other.json", """{"workflow_runs":[{"id":99}]}""");
+
+        Assert.HasCount(1, Run(folder, "77", "1", exitCode: 0, started: started));
+    }
+
+    [TestMethod]
+    public void Run_OfAPullRequest_IsRefused()
+    {
+        using TempFolder folder = new();
+
+        Assert.IsEmpty(Run(folder, "77", "1", exitCode: 2, started: "pull_request"));
+    }
+
+    [TestMethod]
     public void Run_WithoutACancelledJob_IsLeftAlone()
     {
         using TempFolder folder = new();
@@ -81,17 +104,18 @@ public sealed class RetryLostJobsTests
 
     // The workflow may start jobs, so nothing of a pull request may reach it.
     [TestMethod]
-    public void Workflow_LooksAtPushesToMainOnly()
+    public void Workflow_LooksAtRunsOfMainOnly()
     {
         string text = File.ReadAllText(RepoPaths.Combine(".github", "workflows", "retry-lost-jobs.yml"));
 
         Assert.Contains("branches: [main]", text);
-        Assert.Contains("github.event.workflow_run.event == 'push'", text);
+        Assert.Contains("contains(fromJSON('[\"push\", \"schedule\", \"workflow_dispatch\"]'), github.event.workflow_run.event)", text);
+        Assert.DoesNotContain("pull_request", text);
         Assert.DoesNotContain("ref:", text);
         Assert.DoesNotContain("download-artifact", text);
     }
 
-    private static string[] Run(TempFolder folder, string run, string attempt, int exitCode, string newest = "77")
+    private static string[] Run(TempFolder folder, string run, string attempt, int exitCode, string newest = "77", string? started = null)
     {
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
         if (!OperatingSystem.IsWindows())
@@ -109,6 +133,8 @@ public sealed class RetryLostJobsTests
             ["RUN_ID"] = run,
             ["RUN_ATTEMPT"] = attempt,
             ["WORKFLOW_ID"] = "9",
+            ["RUN_EVENT"] = started,
+            ["NEWEST_OF"] = started,
         };
         ProcessResult result = ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "retry-lost-jobs.sh")], folder.Path, environment, timeoutSeconds: 60);
         Assert.AreEqual(exitCode, result.ExitCode, result.AllOutput);

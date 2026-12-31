@@ -645,7 +645,7 @@ jobs:
           bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Smoke.Wasi -c Release
       - name: Run the smoke scenario under wasmtime
         timeout-minutes: 15
-        run: bash eng/ci/wasi-smoke.sh artifacts/wasi/smoke.log
+        run: bash eng/ci/annotate.sh bash eng/ci/wasi-smoke.sh artifacts/wasi/smoke.log
       - name: Report the SMOKE lines
         if: always()
         run: bash eng/ci/smoke-report.sh "Smoke wasi-wasm (best effort)" artifacts/wasi/smoke.log

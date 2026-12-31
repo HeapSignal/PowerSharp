@@ -36,7 +36,7 @@ public sealed class ExternalVerificationTests
     [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
     public void ZipArchive_ReadsEveryArchive()
     {
-        foreach ((string name, byte[] file, IReadOnlyDictionary<string, byte[]>? contents) in Archives())
+        foreach ((string name, byte[] file, IReadOnlyDictionary<string, byte[]>? contents) in Archives().Append(LargeArchive()))
         {
             using var archive = new ZipArchive(new MemoryStream(file, writable: false), ZipArchiveMode.Read);
             Assert.IsNotEmpty(archive.Entries, name);
@@ -65,6 +65,23 @@ public sealed class ExternalVerificationTests
     [DataRow("python3", "-I -m zipfile -t")]
     public void OtherPrograms_AcceptEveryArchive(string program, string arguments)
     {
+        Verify(program, arguments, Archives());
+    }
+
+    // A test of its own: ditto cannot check an archive without writing its files, and to write and delete so many takes minutes on the slowest computers.
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [DataRow("unzip", "-tqq")]
+    [DataRow("zipinfo", "-t")]
+    [DataRow("ditto", "-x -k")]
+    [DataRow("python3", "-I -m zipfile -t")]
+    public void OtherPrograms_AcceptMoreEntriesThanSixteenBitsCount(string program, string arguments)
+    {
+        Verify(program, arguments, [LargeArchive()]);
+    }
+
+    private void Verify(string program, string arguments, IEnumerable<(string Name, byte[] File, IReadOnlyDictionary<string, byte[]>? Contents)> archives)
+    {
         if (PdfTool.Find(program) is null)
         {
             Assert.Inconclusive(program + " is not installed.");
@@ -72,13 +89,15 @@ public sealed class ExternalVerificationTests
 
         using var folder = new TestTempDirectory();
         int count = 0;
-        foreach ((string name, byte[] file, _) in Archives())
+        foreach ((string name, byte[] file, _) in archives)
         {
             TestContext.CancellationToken.ThrowIfCancellationRequested();
             string path = Path.Combine(folder.Path, $"{count++}.zip");
             File.WriteAllBytes(path, file);
             string target = Path.Combine(folder.Path, "out");
-            (int exitCode, string text) = PdfTool.Run(program, [.. arguments.Split(' '), path, .. program == "ditto" ? new[] { target } : []], file: null);
+
+            // The limit of the test is the limit of the program too.
+            (int exitCode, string text) = PdfTool.Run(program, [.. arguments.Split(' '), path, .. program == "ditto" ? new[] { target } : []], file: null, TestTimeouts.Slow);
             Assert.AreEqual(0, exitCode, $"{program} {arguments} of {name}: {text}");
 
             // The test of Python names a damaged entry and ends with 0 all the same.
@@ -127,9 +146,6 @@ public sealed class ExternalVerificationTests
             yield return ($"entries, {compression}", Write(kinds, compression), kinds);
         }
 
-        var many = Enumerable.Range(0, ManyEntries).ToDictionary(static i => FormattableString.Invariant($"{i % 100}/{i}"), static i => new[] { (byte)i }, StringComparer.Ordinal);
-        yield return ($"{ManyEntries} entries", Write(many, EntryCompression.Default), many);
-
         using Presentation built = AccessibleDeck.Create();
         foreach (DocumentFormat format in Formats)
         {
@@ -142,6 +158,12 @@ public sealed class ExternalVerificationTests
             using var deck = Presentation.Load(files[i].ReadAllBytes(), RobustnessDecks.LoadOptionsOf(files[i]));
             yield return (files[i].Id, Save(deck, DocumentFormat.Pptx), null);
         }
+    }
+
+    private static (string Name, byte[] File, IReadOnlyDictionary<string, byte[]>? Contents) LargeArchive()
+    {
+        var many = Enumerable.Range(0, ManyEntries).ToDictionary(static i => FormattableString.Invariant($"{i % 100}/{i}"), static i => new[] { (byte)i }, StringComparer.Ordinal);
+        return ($"{ManyEntries} entries", Write(many, EntryCompression.Default), many);
     }
 
     private static byte[] Save(Presentation deck, DocumentFormat format)
