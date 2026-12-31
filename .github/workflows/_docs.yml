@@ -173,7 +173,7 @@ jobs:
       - name: Move the large files of the playground into the bucket
         if: ${{ steps.pages.outputs.ready == 'true' }}
         env:
-          FILES_URL: https://assets.powersharp.balusu.dev
+          FILES_URL: https://powersharp-assets.balusu.dev
           SITE_ORIGIN: https://viswanathbalusu.github.io
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
