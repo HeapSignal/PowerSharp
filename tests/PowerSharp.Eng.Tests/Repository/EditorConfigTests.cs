@@ -165,6 +165,7 @@ public sealed class EditorConfigTests
         foreach (string file in Directory.EnumerateFiles(RepoPaths.Root, ".editorconfig", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(RepoPaths.Root, file);
+            if (relative.Contains("node_modules", StringComparison.Ordinal))
             {
                 continue;
             }

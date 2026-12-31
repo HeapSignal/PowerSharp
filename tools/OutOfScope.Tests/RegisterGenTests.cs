@@ -217,7 +217,6 @@ public sealed class RegisterGenTests
     [DataRow("\"requestKeys\": [\"sample\"]", "\"requestKeys\": [\"Sample.\"]", "/items/0/requestKeys/0: the string does not match the pattern")]
     [DataRow("\"reason\": \"Not needed\",", "\"reason\": \"Not needed\", \"extra\": 1,", "/items/2: the property 'extra' is not allowed")]
     [DataRow("\"requirements\": []", "\"requirementz\": []", "/items/2: the required property 'requirements' is missing")]
-    [DataRow("\"inventoryEvidence\": [\"`SampleApi`\"]", "\"inventoryEvidence\": []", "/items/2/inventoryEvidence: the array has 0 items; at least 1 are required")]
     [DataRow("\"alternativeNote\": \"None needed\"", "\"alternativeNote\": \"\"", "/items/2/alternativeNote: the string is shorter than 1")]
     [DataRow("\"items\": [", "\"itemz\": [", "/: the required property 'items' is missing")]
     public void SchemaViolation_IsReportedAsOs003WithThePointer(string oldText, string newText, string expectedMessage)
@@ -371,19 +370,19 @@ public sealed class RegisterGenTests
     public void MissingSchemaFile_IsReportedAsOs001()
     {
         using var repo = TestRepository.Create();
-        File.Delete(repo.FullPath("schemas/compat/out-of-scope-register.schema.json"));
+        File.Delete(repo.FullPath("schemas/out-of-scope-register.schema.json"));
 
         CliResult result = repo.Run("check");
 
         Assert.AreEqual(Cli.FindingsReported, result.ExitCode);
-        StringAssert.StartsWith(result.Error, "schemas/compat/out-of-scope-register.schema.json: error OS001: the schema cannot be read: ");
+        StringAssert.StartsWith(result.Error, "schemas/out-of-scope-register.schema.json: error OS001: the schema cannot be read: ");
     }
 
     [TestMethod]
     public void SchemaWithAKeywordTheValidatorLacks_IsReportedAsOs001()
     {
         using var repo = TestRepository.Create();
-        repo.WriteText("schemas/compat/out-of-scope-register.schema.json", "{ \"oneOf\": [] }");
+        repo.WriteText("schemas/out-of-scope-register.schema.json", "{ \"oneOf\": [] }");
 
         CliResult result = repo.Run("check");
 
@@ -412,10 +411,10 @@ public sealed class RegisterGenTests
     public void CheckSupported_ReportsAKindOrExceptionTheTableHasNoMemberFor_Os050()
     {
         RegisterItem item = new(
-            "odd", "Odd", "gadget", ["x"], "Because", [], "None", new RegisterBehaviour("Throws `ArgumentException`", "ArgumentException", null), [], []);
+            "odd", "Odd", "gadget", "Because", [], "None", new RegisterBehaviour("Throws `ArgumentException`", "ArgumentException", null), [], []);
         List<Finding> findings = [];
 
-        RegisterCodeGen.CheckSupported(new Register("n", [item]), findings);
+        RegisterCodeGen.CheckSupported(new Register([item]), findings);
 
         Assert.AreEqual(2, findings.Count);
         StringAssert.Contains(findings[0].ToString(), "error OS050: item 'odd': the kind 'gadget' has no member in the runtime table");

@@ -144,7 +144,9 @@ public sealed class RepairFixtureTests
             if (spec.Single(r => r.Code == code).StrictFails)
             {
                 Assert.AreEqual("fails", strict.GetProperty("outcome").GetString(), id);
-                Assert.AreEqual(code, strict.GetProperty("code").GetString(), id);
+
+                // The damaged relationships fail the strict load before their pages are looked for (PS0636, FR-DOM-304).
+                Assert.AreEqual(id == "ps2126-main-relationships-damaged" ? "PS0636" : code, strict.GetProperty("code").GetString(), id);
             }
             else
             {
@@ -219,6 +221,7 @@ public sealed class RepairFixtureTests
             Assert.StartsWith(fixture.GetProperty("code").GetString()!.ToLowerInvariant(), id, "The identifier starts with the code of its row.");
         }
 
+        Assert.AreEqual("PowerSharp repair fixture catalog", provenance.GetProperty("producer").GetProperty("application").GetString(), "Only files of a known producer are in the corpus (ADR-0006, FR-TST-074).");
     }
 
     [TestMethod]
@@ -325,7 +328,7 @@ public sealed class RepairFixtureTests
                     StringAssert.Contains(Text(zip, "ppt/slides/_rels/slide1.xml.rels"), "slideLayout1.xml", StringComparison.Ordinal, id);
                     Assert.DoesNotContain("r:id=\"rId1\"", Text(zip, "ppt/presentation.xml"), id);
                     break;
-                case "ps2125-main-relationships-damaged":
+                case "ps2126-main-relationships-damaged":
                     Assert.DoesNotContain("slides/slide1.xml", Text(zip, "ppt/_rels/presentation.xml.rels"), id);
                     StringAssert.Contains(Text(zip, "ppt/presentation.xml"), "p:sldId ", StringComparison.Ordinal, id);
                     break;

@@ -451,6 +451,7 @@ public enum StreamAccess
 | FR-DIA-213 | `ProgressReporter` MUST combine nested phases by declared weights; each owning chapter MUST declare the phase weights of its operations. | P1 | M1 | U |
 | FR-DIA-214 | Progress MUST be reported synchronously on the worker thread; an exception thrown by the handler MUST propagate, abort the operation and trigger the cleanup of §6.7. | P0 | M0 | U |
 | FR-DIA-215 | `CurrentItem` MUST contain only part names, file names or slide numbers, never document text. | P0 | M0 | U |
+| FR-DIA-216 | `ProgressAdapters.FromPercent` MUST map fractions to monotonic percentages in [0, 100] for callers that show percentages. | P2 | M1 | U |
 | FR-DIA-217 | Parallel rendering MUST report through one aggregated reporter so that fractions stay monotonic across threads. | P0 | M2 | U |
 
 ### 4.12 Resource resolution
@@ -622,6 +623,19 @@ For a request with resolved URI `file:///…` or a relative path:
 3. For each allowed root (canonicalized once at construction, with a trailing separator), accept if the path starts with the root using the file system's case rules.
 4. Call `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)` on the file and each directory between root and file; if any link exists and `AllowLinksInsideRoots` is false, deny; if the final target lies outside every root, deny.
 5. Open read-only with `FileShare.Read` and `FileOptions.SequentialScan`; deny directories and devices; check the length.
+
+### 6.10 Concepts and their types
+
+| Concept | PowerSharp |
+|---|---|
+| Cancellation token and source | `CancellationToken` and `CancellationTokenSource` |
+| Cancellation check | `CancellationToken.ThrowIfCancellationRequested` |
+| Percentage progress callback | `IProgress<ProgressInfo>`, or `ProgressAdapters.FromPercent` |
+| Warning callback with continue or abort | `IDiagnosticsSink` returning `DiagnosticAction` |
+| Warning type | `DiagnosticCategory` |
+| Resource loading callback with default, skip or user-provided data | `IResourceResolver` returning `UseDefault`, `Skip` or `Provided` |
+| Blob management options | `BlobStoreOptions` (spec 01 §6.5) and `SourceAccess` |
+| Access to a stream when adding media | `StreamAccess` |
 
 ## 7. Rendering rules
 
@@ -814,6 +828,27 @@ Exit criteria for E05:
 4. The cancellation test kit passes for PPTX load and save.
 5. The file-system resolver passes the sandbox tests on Windows, Linux and macOS.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `BlobStoreOptions` on `LoadOptions.Blobs` (01 §6.5) and `LoadOptions.SourceAccess` | FR-ARC-041, FR-DIA-290..294 | P0 | `MaxInMemoryBytes`, `AllowTemporaryFiles` and `TemporaryDirectory`; source locking is `SourceAccess` |
+| `SourceAccess` | FR-DIA-290..294 | P0 | `KeepOpen`, `CopyToTemp`, `LoadIntoMemory` |
+| `StreamAccess` | FR-DIA-295, FR-DIA-296 | P0 | `CopyAndRelease`, `KeepOpen` |
+| `System.Threading.CancellationToken` | FR-DIA-190..199 | P0 | |
+| `System.Threading.CancellationTokenSource` | FR-DIA-190..192 | P0 | |
+| `IProgress<ProgressInfo>` | FR-DIA-210..217 | P0 | `ProgressAdapters.FromPercent` for percentage callbacks |
+| `IResourceResolver` | FR-DIA-230..244 | P0 | Asynchronous, deny-all default, sandboxed file resolver |
+| `ResourceRequest` with `ResourceResolution` results | FR-DIA-232, FR-DIA-233 | P0 | `Target` is the URI; a result can redirect it or provide the data |
+| `ResourceResolution` cases `UseDefault`, `Skip` and `Provided` | FR-DIA-233 | P0 | |
+| `IDiagnosticsSink` | FR-DIA-020..025 | P0 | |
+| `Diagnostic` | FR-DIA-001..009 | P0 | `Category` and `Message` |
+| `DiagnosticAction` | FR-DIA-020, FR-DIA-045 | P0 | Continue and Abort |
+| `DiagnosticCategory` | FR-DIA-004 | P0 | |
+| `Diagnostic` with category `NotImplemented`; `FeatureNotSupportedException` for requested operations | FR-DIA-004, FR-DIA-113 | P0 | |
+| Compile-time `[Obsolete]` warnings; category `Obsolete` with reserved code PS0560 | FR-DIA-004 | P3 | |
+| `Diagnostic` with category `Signature`; the code is allocated by chapter 32 | FR-DIA-004 | P1 | Raised when saving invalidates signatures |
+
 ## 12. AI surface
 
 This chapter adds no document operations and no `ElementRef` steps.
@@ -860,4 +895,3 @@ Requirements: FR-DIA-310 to FR-DIA-314.
 9. Linked resources on save, found by T05.11.01. §3.5 and FR-DIA-243 do not say which resolver `EmbedResolved` uses when saving; SaveOptions has no resolver and LoadOptions.Resources is the only one, so T05.11.02 must choose between the resolver kept from load and a new SaveOptions member. FR-DIA-243 speaks of the save options of chapters 21 to 23, but SaveOptions composes format options rather than being inherited by them; the property is on the core SaveOptions.
 10. Embedding linked resources at save, found by T05.11.02. Open question 9 is settled by a new SaveOptions.Resources (ResourceResolutionOptions, deny-all by default) as IR-DIA-002 describes, because a presentation keeps no load-time resolver; LoadOptions.Resources is still an IResourceResolver, so the two option types differ. The §8 catalogue has no code for "link embedded"; PS0538 is used with substitute text, and a dedicated info code would be clearer. With no source path remembered, relative links need SaveOptions.Resources.BaseUri. FR-DIA-243 still names "save options of chapters 21 to 23", while the option lives on SaveOptions.
 11. External resource inventory, found by T05.16.01. Hyperlinks are listed with kind Other and IsHyperlink, because section 1 and section 4.12 do not say whether ResourceKind gets a member for them. Not listed yet: the link of an SVG blip (its reader must record it or call NoteExternalResourceGap), hyperlinks in the text of table cells, picture bullets, and notes slides until a slide links to its notes. Media, OLE and charts add their own sources. The raw target of an unknown hyperlink action is listed and may be internal.
-

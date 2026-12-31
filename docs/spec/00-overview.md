@@ -4,7 +4,7 @@ Status: Draft 0.1 · Area code: GEN · Epic: [E00](../backlog/E00-program-setup.
 
 ## 1. Product definition
 
-PowerSharp is an AI-first library that lets .NET 10 applications and AI agents create, read, modify, convert and render presentations without Microsoft Office, on every platform .NET 10 supports.
+PowerSharp is an AI-first library that lets .NET 10 applications and AI agents create, read, modify, convert and render presentations without Microsoft Office, on every platform .NET 10 supports. It has its own API ([ADR-0001](adr/0001-own-api.md)) and is implemented from public standards. Its scope is the content of the presentation formats and what people and agents do with it (section 5).
 
 AI-first means three things:
 
@@ -14,27 +14,29 @@ AI-first means three things:
 
 Package identity: NuGet `PowerSharp` (document core) plus component packages listed in [01-architecture](01-architecture.md#3-module-map). Root namespace `PowerSharp`. License: MIT ([ADR-0009](adr/0009-mit-license.md)).
 
-### 1.1 Parity is the floor, not the goal
+### 1.1 What sets PowerSharp apart
 
-PowerSharp is not a re-implementation of another product. Beyond that floor PowerSharp aims to be better where today's AI and platform capabilities allow:
+PowerSharp covers the presentation formats completely and adds what today's AI and platform capabilities allow:
 
 - AI-first agent interface and AI services ([38](38-ai-agent-interface.md), [39](39-ai-services-mcp.md)), and an agent workspace: a web app in which a person builds and changes decks with an agent, with the same agent reachable over AG-UI, A2A and MCP ([41](41-agent-host-web-app.md)).
 - Current standards by policy: PDF 2.0, PDF/A-4, PDF/UA-2, Unicode 17, PNG 3rd edition, variable and color fonts, MCP 2026-07-28, A2A 1.0, AG-UI 1.0 and A2UI 1.0 ([ADR-0008](adr/0008-latest-standards-policy.md)).
-- Enhancements that no presentation library offers as a whole: deck diff and merge, deck-as-code text format, template data binding, Markdown-to-deck, document inspector and sanitization, brand kits, slide-size reflow, RTL mirroring and XLIFF localization, C2PA content provenance and AI-disclosure marking, SARIF reports, security scanning ([40](40-enhancements.md)).
-- Engineering qualities: NativeAOT, WASM, deterministic output, streaming, no 40 MB native dependency, fuzzed parsers, OpenTelemetry.
+- Enhancements: deck diff and merge, deck-as-code text format, template data binding, Markdown-to-deck, document inspector and sanitization, brand kits, slide-size reflow, RTL mirroring and XLIFF localization, C2PA content provenance and AI-disclosure marking, SARIF reports, security scanning ([40](40-enhancements.md)).
+- Engineering qualities: NativeAOT, WASM, deterministic output, streaming, no required native dependency, fuzzed parsers, OpenTelemetry.
 
 ## 2. Goals
 
 | ID | Goal | Measured by |
 |---|---|---|
 | G1 | Lossless PPTX round-trip: load and save without changing what PowerPoint shows, including parts PowerSharp does not understand | Round-trip corpus: 100% of files open in PowerPoint without repair; zero semantic XML diffs outside documented normalizations ([36](36-testing-conformance.md)) |
+| G2 | Complete coverage of the features this specification defines | ≥ 95% of P0+P1 requirements done at 1.0 |
 | G3 | High-fidelity rendering to raster, PDF, XPS and SVG | Visual corpus vs PowerPoint reference renders: median SSIM ≥ 0.97, p05 ≥ 0.92 at 1.0 ([36](36-testing-conformance.md)) |
 | G4 | Runs everywhere .NET 10 runs, with no native dependency required | CI matrix green on every RID in [02](02-platform-build-packaging.md#3-platform-matrix), managed backend only |
 | G5 | Only .NET and Microsoft-published .NET packages at runtime | Package dependency audit in CI ([02](02-platform-build-packaging.md#2-dependency-policy)) |
+| G6 | Fast enough for batch servers | Benchmark suite targets in [35](35-nfr-performance.md) |
 | G7 | NativeAOT and trimming compatible | Zero AOT/trim warnings; AOT smoke tests on every desktop/server RID |
 | G8 | Safe on hostile input | Fuzzing with no crashes or unbounded resource use; limits in [05](05-diagnostics-limits-resources.md) |
 | G9 | AI-first: agents can do everything the API can | Every area's capabilities have operations ([38](38-ai-agent-interface.md)); agent task suite (create, edit, fix-lint, translate scenarios) passes with a scripted model; MCP conformance suite green ([39](39-ai-services-mcp.md)) |
-| G10 | Better than parity | Every P0/P1 enhancement in [40](40-enhancements.md) shipped at 1.0; every chapter follows the current standards baseline ([ADR-0008](adr/0008-latest-standards-policy.md)) |
+| G10 | Enhancements and current standards | Every P0/P1 enhancement in [40](40-enhancements.md) shipped at 1.0; every chapter follows the current standards baseline ([ADR-0008](adr/0008-latest-standards-policy.md)) |
 | G11 | An agent workspace people can use: a person creates and changes a deck with an agent in a browser, and other agents can delegate deck work | The end-to-end suite of [41](41-agent-host-web-app.md) passes in three browser engines with a scripted model; the official AG-UI client and an A2A client complete their scenarios; the web app meets WCAG 2.2 level AA |
 
 ## 3. Non-goals
@@ -82,6 +84,7 @@ Each line links to the chapter that owns it.
 | C3 | No `System.Drawing.Common`, GDI/GDI+, Windows registry, COM, `Process.Start` or network I/O in library code |
 | C4 | No `System.Reflection.Emit`, no runtime code generation, no reflection-based serialization; `IsAotCompatible=true` for every library project |
 | C5 | Native code only in the optional Rust core; every feature works with the managed backend alone |
+| C6 | Implementation from public standards and own measurements only ([ADR-0006](adr/0006-public-sources.md)) |
 | C7 | Culture-invariant parsing and formatting everywhere; output never depends on the host culture or time zone unless the caller asks |
 | C8 | Deterministic output: identical input, options (including the `TimeProvider`) and fonts produce byte-identical files; IDs and timestamps come from options, the source document or content hashes, never from randomness or the wall clock |
 | C9 | Latest standards: the newest published edition of each standard is normative; older editions are supported for reading and compatibility ([ADR-0008](adr/0008-latest-standards-policy.md)) |
@@ -115,9 +118,12 @@ The native core track (E26) starts once the display list is frozen at M2 and run
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
+| FR-GEN-001 | The repository MUST ignore build outputs, test results and local caches, and MUST NOT contain third-party binaries other than licensed corpus files. | P0 | M0 | M |
+| FR-GEN-002 | The pull-request template MUST include the confirmation that ADR-0006 asks for and links to the cited backlog task and requirements. | P0 | M0 | M |
 | FR-GEN-003 | Owner decisions (license, CI host, dev-only tool exceptions, signing, legal review) MUST be recorded in `docs/decisions.md` with date and outcome. | P0 | M0 | M |
 | FR-GEN-004 | CI MUST run `SpecTool spec validate` and `SpecTool backlog validate` and fail on findings. | P0 | M0 | C |
 | FR-GEN-005 | `docs/standards/README.md` MUST list every normative reference cited by the spec with edition, source URL and SHA-256 of the copy the team uses; copies themselves are cached outside the repository unless their license allows redistribution. | P1 | M0 | M |
+| FR-GEN-006 | Counsel MUST review licenses, patents and the origin of the code before the first public package is published. | P0 | M7 | M |
 | FR-GEN-007 | `AGENTS.md` MUST stay current: rules, commands, where to start, and links to spec and backlog. | P0 | M0 | M |
 
 ## 10. Glossary

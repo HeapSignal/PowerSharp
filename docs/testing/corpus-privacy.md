@@ -13,6 +13,7 @@ Nothing in this workflow reads from or writes to the network except `fetch`, `ad
 ## Contributors
 
 1. **Check the file yourself first.** Open it in the application that made it. Remove names, e-mail addresses, phone numbers, comments, speaker notes with personal content, hidden slides and embedded images that show people or documents. A file with real personal data is not added, even when the scan would only warn.
+2. **Scan it before adding it.** `privacy-scan` accepts a file or a directory (it skips `.git` and never follows links):
 
    ```bash
    dotnet run --project tools/corpus -c Release -- privacy-scan path/to/deck.pptx
@@ -31,8 +32,7 @@ Nothing in this workflow reads from or writes to the network except `fetch`, `ad
 
 ### Files that are rejected
 
-`add` prints the error, writes nothing and uploads nothing. `privacy-review` never accepts such a file, `--accept` does not change that, and `privacy-check` fails while an active entry has such a producer. Retire the entry (`retire <id> --reason ...`) if it is already in the corpus.
-
+A file of an unknown producer is not added (FR-TST-074). The scan rejects it when the producer string of the file (`Application` in `docProps/app.xml`, `meta:generator` in ODF, the application name in a binary PPT) or the value of `--producer` is neither on the built-in list of the tool nor accepted in `corpus/producers.json`, and when a text in the file is the mark of an evaluation version. `add` prints the error, writes nothing and uploads nothing. A maintainer who knows the producer adds it to `corpus/producers.json`; `--accept` of `privacy-review` does not replace that, and `privacy-check` fails while an active entry has a producer that is not accepted. Retire the entry (`retire <id> --reason ...`) if such a file is already in the corpus.
 
 ## Maintainers: recording the review
 
@@ -70,6 +70,9 @@ dotnet run --project tools/corpus -c Release -- privacy-check
 | PRV008 | local file path or link to a local file | text and external relationships (`C:\...`, `\\server\...`, `file:///...`, `/Users/...`, `/home/...`) |
 | PRV009 | thumbnail | `docProps/thumbnail.*`, `Thumbnails/*` |
 | PRV010 | macros, embedded objects, custom XML parts | the file as a whole, `customXml/*` |
+| PRV020 | unknown producer (rejects) | the producer fields above |
+| PRV021 | evaluation mark (rejects) | text and links |
+| PRV042 | `corpus/producers.json` is not valid (rejects) | the file of accepted producers |
 | PRV050 | encrypted file; its content cannot be scanned | the file as a whole |
 | PRV090 | part that could not be read (broken XML, limits reached, DTD that is not allowed) | the part, or the file |
 | PRV099 | more than 25 findings of one code; the rest is counted, not listed | the file |

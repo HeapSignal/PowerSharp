@@ -72,7 +72,7 @@ internal static class InputFiles
         catch (Exception exception) when (exception is not (CliException or OperationCanceledException or InputException))
         {
             throw path is not null && IsEmpty(path)
-                ? new CliException(ExitCodes.Input, "The input is empty, it has 0 bytes: " + path, (exception as PowerSharpException)?.Code.ToString(), exception)
+                ? new CliException(ExitCodes.Input, "The input is empty, it has 0 bytes: " + Display(Path.GetFullPath(path), path), (exception as PowerSharpException)?.Code.ToString(), exception)
                 : new InputException(exception, path);
         }
     }

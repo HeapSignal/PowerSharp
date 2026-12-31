@@ -378,11 +378,12 @@ internal sealed partial class PptxPresentationLoader
     }
 
     // A deck whose list of masters or, with damaged relationships, whose list of slides leads nowhere at all is not an empty deck: what it holds cannot be told, and a save would
-    // write that loss over the source (FR-PPTX-240). What could be found by the part names was given back before (PS2126).
+    // write that loss over the source (FR-PPTX-240). What could be found by the part names was given back before (PS2126). Without damage, a master that is missing while the slides
+    // are there loses only the design: the default master takes its place (PS2125).
     private void CheckPagesFound(PartGraphNode main, PresentationPartReadResult presentation)
     {
         bool isDamaged = main.Part.Relationships.IsIncomplete;
-        bool noMaster = presentation.Masters.Count == 0 && (isDamaged || presentation.LostMasters > 0);
+        bool noMaster = presentation.Masters.Count == 0 && (isDamaged || (presentation.LostMasters > 0 && presentation.Slides.Count == 0));
         if (!noMaster && !(isDamaged && presentation.Slides.Count == 0 && presentation.LostSlides > 0))
         {
             return;

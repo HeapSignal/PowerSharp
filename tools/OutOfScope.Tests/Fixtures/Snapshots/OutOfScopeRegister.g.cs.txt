@@ -28,7 +28,7 @@ internal static partial class OutOfScopeRegister
             "sample-feature",
             "Sample feature",
             OutOfScopeKind.Feature,
-            "Needs a service of type List<T> that cannot be called",
+            "Needs a service of type List<T> or a | b that cannot be called",
             OutOfScopeFailure.FeatureNotSupported,
             "PSA3702",
             [

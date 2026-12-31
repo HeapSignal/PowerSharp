@@ -246,19 +246,6 @@
         }
       ]
     },
-      "layer": "build",
-      "kind": "analyzer",
-      "targetFramework": "netstandard2.0",
-      "references": [],
-      "frameworkReferences": [],
-      "packageReferences": [
-        {
-          "id": "Microsoft.CodeAnalysis.CSharp",
-          "status": "planned",
-          "scope": "build"
-        }
-      ]
-    },
     "PowerSharp.Conversion": {
       "layer": "L6",
       "kind": "library",
@@ -397,10 +384,6 @@
     }
   },
   "forbidden": [
-    {
-      "rule": "meta-package-without-the-analyzers",
-      "from": ["PowerSharp.All"],
-    },
     {
       "rule": "core-without-rendering-stack",
       "from": ["PowerSharp"],

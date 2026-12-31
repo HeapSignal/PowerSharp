@@ -9,7 +9,7 @@
 
 ## Scope
 
-The SmartArt graphic-frame kind and its five parts (data model, layout, colors and quick-style definitions, cached drawing) in PPTX; the diagram, node and definition models; repair and limits; the typed editing API; the presentation tree builder in the document core; style resolution; the layout engine, text fitting, drawing generation, save-time regeneration through `ISmartArtLayoutService` and convert-to-shapes in `PowerSharp.Rendering`; the scene-construction contribution; the built-in library of 135 layouts, 38 color styles and 14 quick styles authored from scratch by the team; the SmartArt AI surface; and SmartArt round-trip, visual, oracle, fuzz and performance tests. Generic shape, format and text machinery comes from E09, E10, E11 and E12; PPT and ODP representations of SmartArt are E22 and E23; SmartArt build animations are E20; legacy Office 2003 diagrams are E15.
+The SmartArt graphic-frame kind and its five parts (data model, layout, colors and quick-style definitions, cached drawing) in PPTX; the diagram, node and definition models; repair and limits; the typed editing API; the presentation tree builder in the document core; style resolution; the layout engine, text fitting, drawing generation, save-time regeneration through `ISmartArtLayoutService` and convert-to-shapes in `PowerSharp.Rendering`; the scene-construction contribution; the built-in library of 135 layouts, 38 color styles and 14 quick styles authored from scratch by the team; the SmartArt AI surface; and SmartArt round-trip, visual, oracle, fuzz and performance tests. Generic shape, format and text machinery comes from E09, E10, E11 and E12; PPT and ODP representations of SmartArt are E22 and E23; SmartArt build animations are E20; legacy Office 2003 diagrams are E15. The epic also carries enhancements (layout recommendation, outline and bullet conversions, accessible summaries, explainable layout trace); cross-cutting enhancements that touch SmartArt (RTL mirroring, slide-size reflow, template data binding, Markdown import, XLIFF, sanitization, diff and merge, brand kits) belong to chapter 40.
 
 ## Exit criteria
 
@@ -789,6 +789,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Depends on: none
 - Spec: FR-SMA-091
 - Files: docs/smartart/authoring.md, src/PowerSharp/SmartArt/Library/README.md
+- Done when: The guide states the procedure of ADR-0006 (observe team-created PowerPoint files, record observations as data, write definitions from scratch, never paste Microsoft XML), the provenance comment format (author, date, observation files) and the review checklist used for every library pull request.
 - Tests: Manual review by the owner recorded in docs/decisions.md; T18.11.03 tests enforce the provenance header.
 
 #### T18.11.02 — Compile the layout identity table
@@ -1064,6 +1065,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Priority: P2
 - Depends on: T18.12.01, T18.12.04
 - Spec: FR-SMA-096, FR-SMA-097, FR-SMA-080, FR-SMA-102
+- Story: As a document-generation developer, I want the rest of the list, process and cycle layouts, so that every layout of these categories in the PowerPoint gallery is available.
 - Acceptance criteria:
   1. Every layout named in the tasks below is authored from scratch, verified against team-created oracle files and marked `verified`.
   2. Callers can author definitions in code and extend the library without changing `BuiltIn`.
@@ -1155,6 +1157,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Priority: P2
 - Depends on: T18.12.01, T18.12.04
 - Spec: FR-SMA-090, FR-SMA-096, FR-SMA-097
+- Story: As a document-generation developer, I want the remaining relationship, hierarchy, matrix, pyramid and picture layouts, so that the built-in library is complete.
 - Acceptance criteria:
   1. Every layout named in the tasks below is authored from scratch, verified and marked `verified`.
   2. All 135 built-in layouts report `IsAvailable`.
@@ -1191,7 +1194,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.04 — Remaining hierarchy layouts
 
-- Status: in-progress (7 of 8 are done; PictureOrganizationChart needs PowerPoint for Windows)
+- Status: in-progress (7 of 8 are done; PictureOrganizationChart is not begun, its deck of PowerPoint for Windows is now in the corpus)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1979,7 +1982,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.01 — SmartArt corpus assembly
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (40 decks of PowerPoint for Windows are in the corpus; missing: corpus/smartart/manifest.json, third-party decks, stress files, the privacy review and a run of the round-trip tests with the new decks)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SMA-002
@@ -1999,7 +2002,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.03 — Edit scenarios compared with PowerPoint
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (all 55 edits that PowerPoint accepted give the same nodes and presentation points, the 10 refused ones are in the engine notes; not measured: a change of the layout, the reversal, and format and style as edits)
 - Estimate: M
 - Depends on: T18.27.01
 - Spec: TR-SMA-007
@@ -2051,7 +2054,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.01 — SmartArt visual set and reference renders
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (reference pictures exist for all layouts, the stored drawing meets the thresholds, the layout engine does not: fifth percentile 0.8814, limit 0.93)
 - Estimate: M
 - Depends on: T18.14.04
 - Spec: TR-SMA-006
@@ -2081,7 +2084,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.04 — Color and quick-style visual matrix
 
-- Status: review (four decks of 38 and 13 slides against PowerPoint for macOS 16.118.1: median SSIM 0.977 to 0.990, fifth percentile 0.934 to 0.987; both decks of the color styles meet all limits; the fills of four quick styles differ by 2.1 to 2.6, limit 2; missing: the pictures of Windows and Sunset Scene, T18.11.05)
+- Status: in-progress (all colors pass; the quick styles 3d6 to 3d9 differ in fill with the layout engine)
 - Estimate: S
 - Depends on: T18.28.01
 - Spec: TR-SMA-006

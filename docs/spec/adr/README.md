@@ -2,10 +2,12 @@
 
 | ADR | Title | Status |
 |---|---|---|
+| [0001](0001-own-api.md) | Own API, designed for modern .NET | Accepted (owner may revisit) |
 | [0002](0002-no-open-xml-sdk.md) | Own streaming PresentationML implementation instead of the Open XML SDK | Accepted; Amendment 1: own deterministic ZIP writer (owner confirmation D-024) |
 | [0003](0003-managed-first-rendering.md) | Managed-first rendering through a display list; Rust core as optional accelerator | Accepted (1.5× enable, 1.3× disable hysteresis) |
 | [0004](0004-test-and-benchmark-tooling.md) | MSTest and Microsoft.Testing.Platform; BenchmarkDotNet and SharpFuzz pending | Proposed |
 | [0005](0005-single-target-net10.md) | Single target framework `net10.0` | Accepted (exceptions: generators and analyzers, smoke hosts) |
+| [0006](0006-public-sources.md) | Work from public standards and own measurements | Accepted |
 | [0007](0007-ai-first.md) | AI-first through one operations engine and provider-neutral AI services | Accepted |
 | [0008](0008-latest-standards-policy.md) | Latest-standards policy (with the 2026-11 baseline) | Accepted |
 | [0009](0009-mit-license.md) | MIT license | Accepted |

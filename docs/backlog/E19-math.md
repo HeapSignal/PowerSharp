@@ -290,7 +290,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Spec: FR-MTH-070..076, FR-MTH-090..095
 - Story: As a C# developer, I want to build and edit equations fluently, so that generated slides can contain formulas without writing OMML or LaTeX.
 - Acceptance criteria:
-  1. Every structure has a builder factory and fluent extensions mirroring the inventory's capabilities.
+  1. Every structure has a builder factory and fluent extensions for the same structures.
   2. Matrix, delimiter, equation-array and zone editing keep their invariants.
 
 #### T19.05.01 — Builder factories
@@ -1148,7 +1148,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.01 — Reference renders and visual suite
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (references entered; 6 of 226 equations are below 0.95, they differ by the output size of PowerPoint and have no recorded reason yet)
 - Estimate: M
 - Depends on: none
 - Spec: TR-MTH-008
@@ -1340,4 +1340,3 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Files: eng/diagnostics/registry.json, docs/reference/codes.md
 - Done when: Every PS19xx diagnostic and PSL19xx lint code has a catalogue entry with remediation text (PSA19xx entries come from T19.18.06).
 - Tests: The FR-AIX-091 catalogue check passes for the PS19, PSA19 and PSL19 ranges.
-

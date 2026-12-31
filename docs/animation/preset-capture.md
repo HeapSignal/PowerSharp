@@ -1,6 +1,6 @@
 # Capturing effect presets
 
-The numbers of the presets that no deck shows come from the published tables of [MS-PPT] (`TimeEffectID`).
+Presets are made by looking at what PowerPoint writes, never from memory, and never from the strings or resources of a program ([ADR-0006](../spec/adr/0006-public-sources.md), FR-ANI-175). The numbers of the presets that no deck shows come from the published tables of [MS-PPT] (`TimeEffectID`).
 
 ## Procedure
 

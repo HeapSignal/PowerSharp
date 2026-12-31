@@ -122,13 +122,13 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T12.23.04` | `pictures` | The PC needs the fonts of the decks; the test names those that are missing |
 | `T12.25.04` | `autofit` | Done 2026-12-30 |
 | `T14.25.01` | `resave` | An agent enters the files into `corpus/pictures/manifest.json`; decks of LibreOffice are made on any computer |
-| `T14.26.02` | `metafiles` | An agent looks at the files below the limit |
+| `T14.26.02` | `metafiles` | Done 2026-12-31 |
 | `T14.26.05` | `pictures` | Done 2026-12-30 |
 | `T15.15.06` | `pictures` | The textures of pens need Microsoft 365 |
 | `T15.22.01` | `pictures` | Done 2026-12-30 |
 | `T16.02.01` | `resave`, `chart-corpus` | The files of 2026-12-30 are in the corpus. Files of other producers |
 | `T16.02.03` | `open`, `open-tests` |  |
-| `T16.03.01` | `chart-edits` | Nothing: the files of 2026-12-30 are in the corpus, and the differences are judged |
+| `T16.03.01` | `chart-edits` | Done 2026-12-31 |
 | `T16.03.02` | `workbooks` | By hand: "Edit Data" in PowerPoint |
 | `T16.16.06` | `axes` | By hand: region maps, which ask a map service |
 | `T16.17.08` | `chart-edits` | The files of 2026-12-30 are in the corpus, and the differences are judged. `literal-only` has no file: the script does not try it |
@@ -153,15 +153,15 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T24.06.08` | `pictures` |  |
 | `T24.23.03` | `pictures` |  |
 | `T24.24.03` | `pictures` |  |
-| `T24.26.01` | `visual-corpus` | An agent enters the archive into the corpus |
+| `T24.26.01` | `visual-corpus` | Done 2026-12-31 |
 | `T24.26.03` | `pictures` |  |
 | `T24.26.04` | `pictures` | PowerPoint has only the handouts of these pages. The other layouts are those of PowerSharp and have nothing to compare with |
 | `T24.26.05` | `pictures` | Done 2026-12-30 |
 | `T24.26.06` | `pictures` | Done 2026-12-30 |
 | `T27.25.02` | `pdf-sizes` |  |
 | `T30.24.03` | `xaml` |  |
-| `T31.26.04` | `excel` |  |
-| `T31.26.06` | `excel` | An agent looks at `cells-differ.tsv` |
+| `T31.26.04` | `excel` | Done 2026-12-31 |
+| `T31.26.06` | `excel` | Done 2026-12-31 |
 | `T31.29.06` | `excel` | By hand: look at the import once for a release |
 | `T32.06.07` | `signatures` | By hand: a deck that PowerPoint signed |
 | `T32.15.01` | `protection` | By hand: signatures and labels; standard encryption needs PowerPoint 2007 |

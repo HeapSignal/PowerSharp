@@ -60,7 +60,6 @@ internal static class Cli
     {
         List<string> positional = [];
         string? root = null;
-        bool missing = false;
         int? top = null;
         for (int i = 0; i < args.Count; i++)
         {
@@ -74,9 +73,6 @@ internal static class Cli
                     }
 
                     root = args[++i];
-                    break;
-                case "--missing":
-                    missing = true;
                     break;
                 case "--top":
                     if (i + 1 >= args.Count || !int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int count) || count < 1)
@@ -114,9 +110,9 @@ internal static class Cli
         List<string> operands = [.. positional.Skip(2)];
         bool optionsValid = command switch
         {
-            "backlog ready" => !missing && operands.Count == 0,
-            "backlog validate" => !missing && top is null,
-            "spec validate" or "backlog status" => !missing && top is null && operands.Count == 0,
+            "backlog ready" => operands.Count == 0,
+            "backlog validate" => top is null,
+            "spec validate" or "backlog status" => top is null && operands.Count == 0,
             _ => false,
         };
         if (!optionsValid)
@@ -157,33 +153,6 @@ internal static class Cli
         output.WriteLine(FormattableString.Invariant(
             $"spec validate: {spec.Chapters.Count} chapters, {spec.RequirementRowCount} requirement rows, {errors} errors{warningText}."));
         return errors == 0 ? Success : ValidationFailed;
-    }
-
-    private static int SpecCoverage(RepositoryLayout layout, bool listMissing, TextWriter output, TextWriter error)
-    {
-        if (!File.Exists(layout.InventoryPath))
-        {
-            return Fail(error, FormattableString.Invariant($"inventory not found: {layout.Relative(layout.InventoryPath)}"));
-        }
-
-        SpecDocument spec = SpecParser.Load(layout);
-        CoverageResult result = Coverage.Analyze(spec, Coverage.LoadInventory(layout.InventoryPath));
-        int errors = Report(result.Diagnostics.Sorted(), output);
-        if (listMissing)
-        {
-            foreach (string name in result.Missing)
-            {
-                output.WriteLine("missing: " + name);
-            }
-        }
-
-            ? "100"
-        output.WriteLine(FormattableString.Invariant(
-        if (result.Missing.Count > 0 && !listMissing)
-        {
-        }
-
-        return errors == 0 && result.Missing.Count == 0 ? Success : ValidationFailed;
     }
 
     private static int BacklogValidate(RepositoryLayout layout, IReadOnlyList<string> files, string currentDirectory, TextWriter output, TextWriter error)

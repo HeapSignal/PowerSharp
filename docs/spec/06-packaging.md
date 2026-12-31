@@ -1025,6 +1025,13 @@ Exit criteria for E06:
 4. Written packages pass `ZipArchive`, `unzip -t` and PowerPoint checks, and are byte-identical across Tier 1 RIDs.
 5. CFB read and write pass the independent-reader tests.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `Zip64Policy` in `PackageWriteOptions.Zip64` | FR-PKG-058, FR-PKG-480 | P0 | `Never`, `IfNecessary`, `Always` |
+| `PackageWriteOptions.CompressionLevel` (0 to 9) | FR-PKG-055, FR-PKG-480 | P1 | 0 stores entries; 1 to 9 are the zlib levels |
+
 ## 12. AI surface
 
 This chapter adds no document operations and no `ElementRef` steps; packaging is reached through save and export options and through `DeckView`.
@@ -1080,4 +1087,3 @@ Requirements: FR-PKG-500 to FR-PKG-502.
 11. Namespace table, found by T06.08.05. The `<name>` row keeps relationship-type names, but `extendedProperties` and `customProperties` are `extended-properties` and `custom-properties` in Transitional; §6.9 should state these two exceptions. The Transitional `drawingml/2006/table`, `drawingml/2006/compatibility` and `presentationml/2006/ole` URIs, used as `a:graphicData@uri` values in chapters 09, 13 and 15, have no Strict row; the consistency test exempts them by name until the table or a note settles their Strict form. Measured by T21.16.03: the Strict form of the OLE URI that PowerPoint 16.0 writes and accepts is `http://purl.oclc.org/ooxml/officeDocument/oleObject`; it refuses `http://purl.oclc.org/ooxml/presentationml/ole`. The writer uses the former and reads both.
 12. Transitional-only content and payload mapping, found by T06.08.02 and T06.08.03. Besides the v, o and pvml namespaces of §6.8, the default registry also lists the office:word and office:excel VML namespaces, the legacyDiagramText relationship type and the DrawingML compatibility namespace, not yet checked against ECMA-376 Part 4. The PS0660 template has no placeholder, so the kind travels only as an argument; adding {kind} would name it. Transitional-only content nested inside a kept preserved payload is not found, and relationship types inside payload text are not mapped. The table and OLE graphicData@uri values of open question 11 still have no Strict row.
 13. Package tests, found by T06.05.04 to T06.12.05. Relationship parts are compared by meaning and not by bytes, because the writer always writes them in one form. A package read from flat OPC can only be saved as flat OPC. Archives above 4 GiB are tested only when POWERSHARP_NIGHTLY is 1, with a sparse stream in memory. No workflow fetches the corpus yet, so the round trips of the corpus are skipped in CI until a step and a store exist.
-

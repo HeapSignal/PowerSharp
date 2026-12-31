@@ -69,8 +69,8 @@ public enum ChartCombinationRule
 }
 
 /// <summary>
-/// The exception thrown when an editing operation would combine chart types or groups against the rules of spec 16 section 6.5 (FR-CHM-240). It
-/// It carries the code PSA1603 (<c>CombinationNotAllowed</c>).
+/// The exception thrown when an editing operation would combine chart types or groups against the rules of spec 16 section 6.5 (FR-CHM-240). The
+/// chart is left unchanged. It carries the code PSA1603 (<c>CombinationNotAllowed</c>).
 /// </summary>
 public sealed class ChartCombinationException : ChartException
 {

@@ -252,7 +252,7 @@ public sealed class InlineItemTests
         ];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(LineBreak), typeof(EquationItem), typeof(PreservedInline), typeof(Run), typeof(TextField) },
+            new[] { typeof(EquationItem), typeof(LineBreak), typeof(PreservedInline), typeof(Run), typeof(TextField) },
             kinds);
         Assert.IsTrue(kinds.All(static type => type.IsSealed));
         Assert.IsTrue(typeof(InlineItem).IsAbstract);

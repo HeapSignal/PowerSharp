@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    lists ready tasks and regenerates docs/backlog/STATUS.md and docs/backlog/index.json (T00.03.01, FR-GEN-004).
+    powersharp-spec: validates docs/spec and docs/backlog, lists ready tasks and regenerates docs/backlog/STATUS.md and docs/backlog/index.json (T00.03.01, FR-GEN-004).
     Packed as a local .NET tool (see .config/dotnet-tools.json); `powersharp-spec help` explains how to
     run it through `dotnet tool run` or straight from source with `dotnet run`.
     TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
@@ -16,7 +16,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>powersharp-spec</ToolCommandName>
     <PackageId>PowerSharp.SpecTool</PackageId>
-    <Description>PowerSharp repository tool: spec and backlog validation, coverage and status reports. Never published.</Description>
+    <Description>PowerSharp repository tool: spec and backlog validation and status reports. Never published.</Description>
     <PackageTags>powersharp;spec;backlog;tool</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>

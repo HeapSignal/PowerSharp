@@ -127,7 +127,7 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_properties = new("properties", DetailLevel.Content, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_customProperties = new("customProperties", DetailLevel.Content, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_masters = new("masters", DetailLevel.Layout, DeckViewFieldKind.Nodes);
-        private static readonly DeckViewField s_commentAuthors = new("commentAuthors", DetailLevel.Full, DeckViewFieldKind.DocumentText);
+        private static readonly DeckViewField s_commentAuthors = new("commenters", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_extendedProperties = new("extendedProperties", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_viewProperties = new("viewSettings", DetailLevel.Full);
         private static readonly DeckViewField s_slideShow = new("slideShow", DetailLevel.Full);

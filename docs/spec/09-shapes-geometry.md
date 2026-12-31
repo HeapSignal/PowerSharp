@@ -356,7 +356,7 @@ public readonly record struct EvaluatedSegment(SegmentKind Kind, double X1, doub
 public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 ```
 
-`EvaluatedPath` is PowerSharp's equivalent of a "shape element": one renderable outline with its fill source (`Fill`) and stroke source (`Stroke`).
+`EvaluatedPath` is one renderable outline with its fill source (`Fill`) and stroke source (`Stroke`).
 
 ### 3.7 Invariants enforced by the model
 
@@ -457,6 +457,7 @@ public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 | FR-SHP-083 | Declared adjust values MUST override preset defaults by name; names not defined by the preset MUST be preserved and ignored in evaluation. The list that the writer makes MUST be empty when no value is declared, and MUST otherwise hold every adjust value of the preset once and in the order of the preset, with the default for one that is not declared. A name that the preset does not define MUST be left out with `PS0912`. PowerPoint repairs a file whose list has an unknown name, lacks some of the names, or has them in another order (measured in PowerPoint 16.118.1 for macOS). A list that was read for the same preset and not changed MUST be written as it was; names of such a list that the preset does not define stay also after a change of another value. | P0 | M1 | R |
 | FR-SHP-084 | Adjust values outside the range a preset pins them to MUST be kept as declared and limited only by the preset's own `pin` guides during evaluation. | P0 | M1 | U |
 | FR-SHP-085 | `DescribeAdjustments` MUST return, for each adjust value, its default, current value, minimum and maximum from the bound handle, unit and semantic role. | P1 | M1 | U |
+| FR-SHP-086 | Semantic roles (`AdjustmentRole`) for every adjust value of every preset MUST come from a team-authored table. | P2 | M2 | U |
 | FR-SHP-087 | An unknown `prst` token MUST be preserved (`PresetShape.Unknown` with `RawToken`), reported `PS0906`, and evaluated as `rect`. | P0 | M1 | R |
 | FR-SHP-088 | Changing a shape's preset MUST keep frame, formatting and text, reset adjust values to the new preset's defaults unless the caller supplies values, and keep connector attachments whose site index still exists. | P0 | M1 | U |
 | FR-SHP-089 | `ToCustomGeometry` MUST convert a preset at a given size into custom geometry with literal coordinates that evaluates to the same paths within 1 EMU, including connection sites and text rectangle. | P1 | M2 | U |
@@ -985,6 +986,35 @@ Exit criteria for E09:
 3. The shape round-trip corpus shows no semantic diffs, and PowerPoint opens every written file without repair.
 4. Every operation of section 12.3 has a published schema, and every lint rule of section 12.5 has fixtures.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `GeometryGuide` (declared adjust value) and `AdjustmentInfo` (name, value, default, limits, unit, role) | FR-SHP-083..086, SR-SHP-050..051 | P0 | Angle-valued adjustments carry `AdjustmentUnit.Angle` |
+| `PresetGeometry.Adjustments` (`IReadOnlyList<GeometryGuide>`), `WithAdjustment`, `DescribeAdjustments` | FR-SHP-083, FR-SHP-085 | P0 | Immutable list replaced through `With…` |
+| `VectorShape` (`IsTextBox`, `FillsLikeBackground`, `Geometry`, `TextBody`) | FR-SHP-002, FR-SHP-250..251, SR-SHP-003 | P0 | Text-frame members in [11](11-text-model.md) |
+| `ShapeLockFlags` on `VectorShape.Locks` (`spLocks` set) | FR-SHP-040..045, SR-SHP-030 | P0 | |
+| `ShapeLockFlags` (`None` means no locks) and `Shape.SupportedLocks` | IR-SHP-005 | P0 | One flags enum for every kind |
+| `Connector` (`Start`, `End`, `Reroute`) | FR-SHP-180..192, SR-SHP-005 | P0 | Smart routing is an Enhancement |
+| `ShapeLockFlags` (`cxnSpLocks` set) | SR-SHP-033 | P0 | |
+| `OutlinePath`, path `With…` editing and `CustomGeometryBuilder` | FR-SHP-160..168, SR-SHP-058 | P0 | Arcs use the geometric angles of `a:arcTo` |
+| Geometry-bearing kinds (`VectorShape`, `Connector`, `PictureShape`) with `Geometry`, `GetEffectiveGeometry` and `GeometryEvaluator` | FR-SHP-061, FR-SHP-080, IR-SHP-007 | P0 | The shape-style member is in [08](08-themes-styles.md) |
+| `GraphicShape` (abstract) and `UnknownGraphicShape` | FR-SHP-005, SR-SHP-006 | P0 | Concrete frames per owning chapter |
+| `ShapeLockFlags` (`graphicFrameLocks` set) | SR-SHP-032 | P0 | |
+| `ShapeGroup` (`Shapes`, `RecalculateBounds`), `ShapeTree.Group`, `ShapeTree.Ungroup` | FR-SHP-200..208, SR-SHP-004 | P0 | |
+| `ShapeLockFlags` (`grpSpLocks` set) | SR-SHP-031 | P0 | |
+| `PathCommand` records (`MoveToCommand`, `LineToCommand`, `ArcToCommand`, `QuadraticBezierToCommand`, `CubicBezierToCommand`, `CloseCommand`) | SR-SHP-059 | P0 | |
+| `PathFillMode` | FR-SHP-134, RR-SHP-005 | P0 | |
+| `Shape` | FR-SHP-001..030, FR-SHP-050..061 | P0 | Shape thumbnails and SVG output in [24](24-scene-construction.md) and [29](29-svg-emf-export.md); placeholder add and remove in [07](07-document-model.md); black-and-white rendering in [24](24-scene-construction.md) |
+| `ShapeList` and `ShapeTree` | IR-SHP-002, FR-SHP-220..224, FR-SHP-250..259 | P0 | Picture, table, chart, SmartArt, media, OLE and zoom factories are defined by chapters 13–18 on the same type |
+| `EvaluatedPath` inside `EvaluatedGeometry` | IR-SHP-007, FR-SHP-134 | P1 | |
+| `EvaluatedPath.Fill` (`PathFillMode`) | FR-SHP-134 | P1 | |
+| `EvaluatedPath.Stroke` | FR-SHP-134 | P1 | |
+| `ShapePlacement` record struct and `DeclaredTransform` | IR-SHP-006, FR-SHP-050..052 | P0 | |
+| `AdjustmentRole` | FR-SHP-086 | P2 | Team-authored role table |
+| `PresetShape` (187 members plus `Unknown`) and `CustomGeometry` | IR-SHP-004, FR-SHP-080, FR-SHP-087 | P0 | A null geometry is inherited |
+| `ShapeAlignment`, `DistributeDirection`, `ShapeTree.Align`, `ShapeTree.Distribute` | FR-SHP-230..238 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 `DeckView` fields
@@ -1148,4 +1178,3 @@ Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md
 36. Shape operations, found by T09.13.05 to T09.14.05. connectShapes has no line option until LineSpec exists. The mode smart warns with PSA0918 and reroutes as PowerPoint does. deleteElement covers shapes only; other chapters extend the same operation. setBounds takes the frame without rotation in the coordinates of the parent, snaps as section 6.13 says and warns with PSA0905 when the aspect ratio is locked. setCustomGeometry also accepts svgPath. A dry run on a deck without a theme or comments can list them as differences, because they are created on first use.
 36. Connectors, found by T09.11.01 to T09.11.07. Differences from PowerPoint that are kept: only the rotations 0 and 90 degrees are written (FR-SHP-187), where PowerPoint also writes 180 and 270 for the same picture; rerouting works with one free end, which PowerPoint refuses; an end follows a site that an adjust value moved; and a changed shape type keeps the glue (FR-SHP-088), which PowerPoint detaches. A route is exact to 1 EMU only when its adjust values are whole; otherwise the error is up to the extent divided by 200,000. Connector.Reroute changes the model directly; IR-SHP-010 asks for an operation, which T09.14.05 adds.
 35. Cloning and grouping, found by T09.08.06 to T09.09.05. MoveTo refuses to put a placeholder into a group, and a placeholder that is cloned or moved to a layout or master stops being one. Ungrouping a hidden group hides its children, and it is refused when the content would then be nested beyond the limit. The formula for the center in section 6.11 is wrong when an outer group scales its axes differently, so the pose is computed through the space of the slide. The default depth limit is 64, not the 32 of section 8.
-

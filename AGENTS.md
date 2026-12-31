@@ -2,18 +2,20 @@
 
 PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, editing, converting and rendering presentations (PPTX, PPT, ODP; PDF, XPS, SVG, images, HTML, Markdown). It depends only on .NET and Microsoft-published .NET packages, with an optional Rust rendering core. On top of the library sit an agent host with AG-UI, A2A and MCP doors, an agent server and a Svelte web app in which a person builds decks with an agent ([spec 41](docs/spec/41-agent-host-web-app.md), [ADR-0010](docs/spec/adr/0010-agent-host-and-web-app.md)).
 
-**Current state (2026-12-31):** 4,620 of 4,887 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work goes on on more than one computer: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
+**Current state (2026-12-31):** 4,617 of 4,845 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work goes on on more than one computer: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
 
 | What | Size |
 |---|---|
-| Spec | 42 chapters (00–41), 8,868 requirement rows, 14 ADRs |
-| Backlog | 42 epics, 929 stories, 4,887 tasks (about 7,000 task-days by estimate) |
-| Decisions | 213 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
+| Spec | 42 chapters (00–41), 8,817 requirement rows, 14 ADRs |
+| Backlog | 42 epics, 920 stories, 4,845 tasks (about 7,000 task-days by estimate) |
+| Decisions | 208 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
-When the docs were handed over, every requirement row, every backlog field and dependency passed the rules of [docs/backlog/README.md](docs/backlog/README.md) and [docs/spec/README.md](docs/spec/README.md). There were no cycles, readiness deadlocks or milestone inversions, so keep it that way.
+When the docs were handed over, every requirement row and every backlog field and dependency passed the rules of [docs/backlog/README.md](docs/backlog/README.md) and [docs/spec/README.md](docs/spec/README.md). There were no cycles, readiness deadlocks or milestone inversions, so keep it that way.
 
 ## Rules that are never negotiable
 
+1. **Public sources only.** Work from `docs/spec`, the public standards it cites and your own measurements. Never use the code, the programs, the documentation or the samples of other presentation libraries. Read [ADR-0006](docs/spec/adr/0006-public-sources.md).
+2. **Do not commit third-party binaries**, build outputs or caches. Check `git status` before each commit.
 3. **Dependencies:** the .NET 10 shared framework plus the allow-list in [spec 02 §2](docs/spec/02-platform-build-packaging.md#2-dependency-policy). Nothing else without an approved ADR. npm packages exist only under `apps/web` and `apps/docs`, under the policy of spec 02 §2.4.
 4. **AI-first:** a feature is done only when its operations, `DeckView` fields and lint rules exist ([spec 38](docs/spec/38-ai-agent-interface.md), AP9 in [spec 01](docs/spec/01-architecture.md)).
 5. **Latest standards:** the newest edition is normative ([ADR-0008](docs/spec/adr/0008-latest-standards-policy.md)).

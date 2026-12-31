@@ -7,6 +7,7 @@ namespace PowerSharp.Architecture.Tests;
 
 /// <summary>
 /// PowerSharp is MIT licensed and has no license-key, activation, evaluation-limit or metering code, and no library contacts a license service
+/// (FR-CMP-004, FR-CMP-005, TR-CMP-004, T37.02.03). The tests read the compiled assemblies of the projects under src/ that the test project builds (see
 /// PowerSharp.Architecture.Tests.csproj) and prove on emitted fixture assemblies that each check catches a violation.
 /// </summary>
 [TestClass]
@@ -56,11 +57,11 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
-    public void VersionConstants_ShippedAssembliesOtherThanTheFacade_AreNotExposed()
+    public void VersionConstants_ShippedAssemblies_AreNotExposed()
     {
         Assert.IsNotEmpty(ShippedAssemblies.All, "No compiled assembly was found; see layering-assemblies.txt.");
 
-        IReadOnlyList<string> violations = [.. ShippedAssemblies.All.Where(static facts => facts.AssemblyName != ComplianceScans.FacadeAssembly).SelectMany(ComplianceScans.CheckNoVersionConstants)];
+        IReadOnlyList<string> violations = [.. ShippedAssemblies.All.SelectMany(ComplianceScans.CheckNoVersionConstants)];
 
         AssertNone(violations);
     }
@@ -161,20 +162,7 @@ public sealed class NoLicensingTests
     }
 
     [TestMethod]
-    public void CheckNoLicensingTypes_TheFacade_MayCarryTheShims()
-    {
-        ComplianceFacts facts = new FixtureAssembly(ComplianceScans.FacadeAssembly)
-            .WithString("https://license.example.com/activate")
-            .WithCall(typeof(HttpClient).GetConstructor(Type.EmptyTypes)!)
-            .Build();
-
-        IReadOnlyList<string> violations = [.. ComplianceScans.CheckNoLicensingTypes(facts), .. ComplianceScans.CheckNoLicenseServiceAccess(facts)];
-
-        AssertNone(violations);
-    }
-
-    [TestMethod]
-    public void CheckNoLicensingTypes_AnotherAssemblyWithTheFacadeShims_Fails()
+    public void CheckNoLicensingTypes_NoOpShimsInAShippedAssembly_Fail()
     {
         ComplianceFacts facts = new FixtureAssembly("PowerSharp.Conversion")
             .WithType("PowerSharp.Conversion.License")

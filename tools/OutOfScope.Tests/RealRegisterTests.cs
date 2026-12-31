@@ -45,22 +45,6 @@ public sealed partial class RealRegisterTests
     }
 
     [TestMethod]
-    public void RealRegister_InventoryEvidenceNamesTheTypesOfTheSpecRow()
-    {
-        Register register = LoadRegister();
-        var specRows = SpecRegisterRows().ToDictionary(cells => cells[0], cells => cells, StringComparer.Ordinal);
-
-        foreach (RegisterItem item in register.Items)
-        {
-            string specEvidence = specRows[item.Item][1];
-            foreach (string name in item.InventoryEvidence.Where(e => e.StartsWith('`')))
-            {
-                StringAssert.Contains(specEvidence, name, "evidence of '" + item.Id + "' is not in the spec row");
-            }
-        }
-    }
-
-    [TestMethod]
     public void RealRegister_SwfExport_NamesHtml5GifAndPdfAndFailsAsSpecified()
     {
         RegisterItem swf = LoadRegister().Items.Single(i => i.Id == "swf-export");
@@ -124,7 +108,7 @@ public sealed partial class RealRegisterTests
 
         foreach (RegisterItem item in register.Items)
         {
-            string behaviour = specRows[item.Item][4];
+            string behaviour = specRows[item.Item][3];
             foreach (string name in new[] { "UnsupportedFormatException", "FeatureNotSupportedException", "PSA3701", "PSA3702" })
             {
                 bool inSpec = behaviour.Contains(name, StringComparison.Ordinal);
@@ -133,10 +117,11 @@ public sealed partial class RealRegisterTests
             }
         }
     }
+
     [TestMethod]
     public void RealSchema_IsDraft2020_12AndTitled()
     {
-        using var schema = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TestRepository.RealRoot(), "schemas", "compat", "out-of-scope-register.schema.json")));
+        using var schema = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TestRepository.RealRoot(), "schemas", "out-of-scope-register.schema.json")));
 
         Assert.AreEqual("https://json-schema.org/draft/2020-12/schema", schema.RootElement.GetProperty("$schema").GetString());
         Assert.AreEqual("PowerSharp out-of-scope register", schema.RootElement.GetProperty("title").GetString());

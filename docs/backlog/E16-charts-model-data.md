@@ -21,6 +21,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 2. The workbook writer and formula engine pass TR-CHM-011 to TR-CHM-014, and the supported and unsupported function lists of spec 16 §6.11 are published.
 3. `docs/notes/chart-observations.md` records an observation with a fixture for every provisional statement in spec 16 §5 and §6 (TR-CHM-007).
 4. Every operation of spec 16 §12.3 and every lint rule of §12.5 is implemented with its tests, and the DeckView chart snapshots are green (TR-CHM-019 to TR-CHM-021).
+5. Every P0 requirement of the chapter is done.
 6. The benchmarks of spec 16 §9 run in the performance suite within their M4 budgets, and the chart and workbook fuzz targets run clean for the nightly time box (TR-CHM-018, TR-CHM-023).
 
 ## Stories
@@ -135,7 +136,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.01 — Chart round-trip corpus and suite
 
-- Status: in-progress (33 files with 960 charts; the steps `resave` and `chart-corpus` of the Windows PC make files saved as Strict, with user shapes and with links; missing: the run, and files of further producers)
+- Status: in-progress (46 files with 1,161 charts, with Strict files, user shapes and links that PowerPoint saved and two decks that LibreOffice saved; missing: three comparisons that the decks of LibreOffice fail, and files of further producers)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHM-001, FR-CHM-410, FR-CHM-412, FR-CHM-413
@@ -219,7 +220,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.01 — End-to-end edit, recalculate, refresh and save scenarios
 
-- Status: in-progress (the ten scenarios are compared with cells, caches and XML that follow from the spec; PowerPoint's files are recorded for 0 of 10, see corpus/charts/workbooks/scenarios/manifest.json)
+- Status: done
 - Estimate: M
 - Depends on: T16.06.04, T16.07.05, T16.23.02, T16.23.03
 - Spec: FR-CHM-340, FR-CHM-341, FR-CHM-342, TR-CHM-015
@@ -274,6 +275,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Depends on: none
 - Spec: IR-CHM-003, IR-CHM-004, IR-CHM-005, FR-CHM-323
 - Files: tests/PowerSharp.Architecture.Tests/SpreadsheetBoundaryTests.cs, tests/PowerSharp.Tests/Spreadsheet/StandaloneWorkbookTests.cs
+- Done when: An architecture test proves that no type in the `PowerSharp.Spreadsheet` namespace references a `PowerSharp.Charts` type in signatures or IL; a standalone package stream opens as a `ChartWorkbook` without a chart (the chapter 31 workbook-view entry); every `ChartWorkbookException` subclass carries `CellReference` as spec 16 §8.2 says; `ChartWorkbookOptions` and `ChartSaveOptions` validate on construction.
 - Tests: The two test files.
 
 ### S16.04 — Chart part plumbing: parts, relationships, graphic frame, chartEx alternate content, cloning
@@ -1324,13 +1326,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.08 — PowerPoint-equivalence scenarios for data edits
 
-- Status: in-progress (the ten scenarios are compared with cells and caches that follow from the spec; PowerPoint's files are recorded for 0 of 10, see corpus/charts/dataapi/manifest.json)
+- Status: in-progress (PowerPoint's files are recorded for 9 of the 10 scenarios and every difference is judged; missing: literal-only, which eng/windows/office/Edit-ChartData.ps1 does not try)
 - Estimate: M
 - Depends on: T16.17.05, T16.17.06, T16.17.07
 - Spec: TR-CHM-016
 - Files: corpus/charts/dataapi/manifest.json, tests/PowerSharp.Conformance/Charts/Data/DataApiEquivalenceTests.cs
 - Done when: For each scenario (add, insert, remove and move series; category edits; switch row and column; set data range; literal-only charts) the team records the before and after files from PowerPoint; the suite applies the same edit through the data API and compares chart XML and workbook cells with the PowerPoint result, ignoring only the differences the manifest lists as accepted.
-- Tests: The suite in the conformance job.
+- Tests: The suite in the conformance job. tests/PowerSharp.Tests/Charts/Data/ChartSeriesEditingTests.cs has the order of the series after an edit.
 
 ### S16.18 — Chart creation, chart type presets, traits and combination rules
 
@@ -1976,7 +1978,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Depends on: T16.24.03
 - Spec: FR-CHM-363, FR-CHM-364
 - Files: src/PowerSharp/Spreadsheet/NumberFormats/ScientificFormatter.cs, src/PowerSharp/Spreadsheet/NumberFormats/FractionFormatter.cs
-- Done when: Scientific codes follow spec 16 §6.13.5 (exponent from the integer placeholders, engineering multiples for `#` and `?`, one recomputation after a carry, exponent digits and signs by the letter's case) and fraction codes §6.13.6 (fixed denominators; best rational approximation by convergents and semiconvergents with the smaller denominator on ties; carry into the whole part; padding with `?` and `0`; zero layouts).
+- Done when: Scientific codes follow spec 16 §6.13.5 (exponent from the integer placeholders, engineering multiples for `#` and `?`, one recomputation after a carry, exponent digits and signs by the letter's case) and fraction codes §6.13.6 (fixed denominators; the last convergent of the continued fraction whose denominator fits; carry into the whole part; padding with `?` and `0`; zero layouts).
 - Tests: tests/PowerSharp.Tests/Spreadsheet/NumberFormats/ScientificAndFractionTests.cs, plus at least 300 pairs.
 
 #### T16.24.05 — Date systems and serials

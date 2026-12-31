@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1195 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1196 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -344,6 +344,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2123](../../reference/codes.md#ps2123) | warning | Duplicate element that the schema allows once; only the first is kept. | Remove the repeated element from the part, or save the file again with the program that wrote it. |
 | [PS2124](../../reference/codes.md#ps2124) | warning | Slide master used by a slide but not listed by the presentation. | None needed: a save lists the master. |
 | [PS2125](../../reference/codes.md#ps2125) | warning | The presentation has no slide master; the default one was added. | Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master. |
+| [PS2126](../../reference/codes.md#ps2126) | warning | The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name. | Check the order of the slides, and move those that are not in their place. A save writes the relationship again. |
 | [PS2201](../../reference/codes.md#ps2201) | warning | Current User missing or invalid; user edit recovered by scanning. | Nothing to do if the deck is complete; the last edit was found by a scan. The next save repairs the file. |
 | [PS2202](../../reference/codes.md#ps2202) | warning | User-edit chain cycle or overflow; directory built from the edits read. | Check the last changes of the deck, because an older state of the file can have been read. The next save repairs the file. |
 | [PS2203](../../reference/codes.md#ps2203) | warning | Invalid persist directory entry or persist object kind mismatch; reference dropped. | Compare the slides with the source; the object that the message names was not found. |
@@ -769,7 +770,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1311](../../reference/codes.md#psa1311) | operation error | Auto-fit needs the rendering layout services. | Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create(). |
 | [PSA1312](../../reference/codes.md#psa1312) | operation error | Cells still overflow after auto-fit. | A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text. |
 | [PSA1401](../../reference/codes.md#psa1401) | operation error | The image header cannot be decoded. | _not written yet_ |
-| [PSA1402](../../reference/codes.md#psa1402) | operation error | The image source cannot be resolved. | _not written yet_ |
+| [PSA1402](../../reference/codes.md#psa1402) | operation error | The image source cannot be resolved. | Give the picture itself with dataUri, or a path that the host reads. |
 | [PSA1403](../../reference/codes.md#psa1403) | operation error | The image exceeds a resource limit. | _not written yet_ |
 | [PSA1404](../../reference/codes.md#psa1404) | operation error | The placeholder is not empty or cannot hold a picture. | _not written yet_ |
 | [PSA1405](../../reference/codes.md#psa1405) | operation error | The crop insets sum to at least 1, which would leave no visible area. | _not written yet_ |
@@ -934,7 +935,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3802](../../reference/codes.md#psa3802) | operation error | An expectText or expectValue guard does not match the actual value. | The actual value is in `found`. |
 | [PSA3803](../../reference/codes.md#psa3803) | operation error | The target ref does not exist. | _not written yet_ |
 | [PSA3804](../../reference/codes.md#psa3804) | operation error | The target ref has the wrong kind for the operation. | _not written yet_ |
-| [PSA3805](../../reference/codes.md#psa3805) | operation error | The operation does not match its schema: unknown or missing property, or wrong JSON type. | A JSON Pointer names the offending location. |
+| [PSA3805](../../reference/codes.md#psa3805) | operation error | The operation does not match its schema: unknown or missing property, or wrong JSON type. | Correct the member that the JSON Pointer names. The schema operations/&lt;name> has all members of an operation. |
 | [PSA3806](../../reference/codes.md#psa3806) | operation error | A value is out of range. | _not written yet_ |
 | [PSA3807](../../reference/codes.md#psa3807) | operation error | The op name is unknown. | The closest known names are in `expected`. |
 | [PSA3808](../../reference/codes.md#psa3808) | operation error | The batch has more operations than MaxOperations or more bytes than MaxRequestBytes. | Split the batch. |

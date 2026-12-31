@@ -16,7 +16,7 @@ namespace PowerSharp.Tests.Animation;
 public sealed class EffectPresetsTests
 {
     [TestMethod]
-    public void TheEnumerations_HaveTheNamesOfTheInventory()
+    public void TheEnumerations_HaveTheNamesOfTheChapter()
     {
         Assert.HasCount(157, Enum.GetNames<AnimationPreset>());
         Assert.HasCount(52, Enum.GetNames<AnimationVariant>());

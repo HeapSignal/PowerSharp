@@ -540,6 +540,19 @@ Security:
 | TR-SVG-012 | Epic E29 MUST NOT close until TR-SVG-001 to TR-SVG-008, TR-SVG-010 and TR-SVG-011 pass and NFR-SVG-001, NFR-SVG-002 and NFR-SVG-006 are met. | P1 | M3 | C |
 | TR-SVG-013 | Benchmarks MUST measure the times, output sizes and allocated bytes of the SVG and EMF export nightly. The nightly run MUST fail when a size or an allocation grows by more than 10% from the previous night, and MUST report a time that grows by more than 10% as a warning only, because the runners of the nights differ in speed. | P1 | M3 | B |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `SvgExportOptions` with presets `Default`, `Simple`, `Wysiwyg` | IR-SVG-001, IR-SVG-002, IR-SVG-003, FR-SVG-001..089 | P1 | `ShapeExport`, `Text`, `Fonts`, `MetafileRasterDpi`, `MetafilesAsImages`, `SplitRectGradients`, `JpegQuality`, `SufficientResolution`, `DeleteCroppedAreas`, `Callbacks`; scene options in `Rendering` ([24](24-scene-construction.md)) |
+| `SlidePictureFormat.Svg(options)`, `SlidePictureFormat.Bitmap(scale, format)` | IR-SVG-005 | P1 | Used by HTML export ([30](30-web-exports.md)) |
+| `SvgShapeContext` (Id, classes, data, ARIA label, `SetEventHandler`) | FR-SVG-015, FR-SVG-016, FR-SVG-086..089 | P1 | Event handlers written only with `AllowEventAttributes` |
+| `SvgTextSpanContext` (Id, classes, data, run, paragraph, text body) | FR-SVG-060, FR-SVG-086, FR-SVG-087 | P1 | One context per run `<tspan>` |
+| `SvgCallbacks` with `OnShape` and `OnTextSpan` | FR-SVG-086 | P1 | |
+| `SvgUnit` | FR-SVG-011 | P1 | Nine units |
+| `SvgElementEvent` | FR-SVG-088 | P2 | 19 events; opt-in only |
+| `SvgFontMode` and `SvgTextMode` | FR-SVG-062..068 | P1 | `Link`, `EmbedWoff2` and `EmbedWoff` for fonts; `Outlines` for text |
+
 ## 12. AI surface
 
 SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape groups carry `data-ref` so agents can map output back to refs. Both formats plug into the `exportPresentation` request of [27](27-pdf-export.md) §12.2.

@@ -16,6 +16,7 @@ Files are stored by SHA-256 outside git (FR-TST-040). A manifest entry describes
 
 ## Rules that are never negotiable
 
+1. **A known producer for every file.** `add` rejects a file whose producer is neither on the built-in list of the tool nor accepted in `corpus/producers.json`, where a maintainer accepts more producers, and a file whose text carries an evaluation mark. No file is taken from the samples or documentation of another presentation library (ADR-0006, FR-TST-074). If you are unsure where a file came from, do not add it.
 2. **A license for every file.** An SPDX expression, or a written permission recorded in `corpus/permissions.json` (FR-TST-070). No license, no entry.
 3. **A privacy review for every file** before it is in any subset (FR-TST-073). A file with personal data of people who have not consented is not added.
 4. **Hostile files stay private.** They go only to the private store and are never committed, attached to public issues or uploaded as public artifacts (FR-TST-500). See [Hostile files](#hostile-files-and-the-private-store).

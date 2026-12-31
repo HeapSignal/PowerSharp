@@ -7,7 +7,7 @@ namespace PowerSharp.OutOfScope;
 /// <summary>The paths the generator reads and writes.</summary>
 /// <param name="Root">Repository root; findings name files relative to it.</param>
 /// <param name="RegisterPath"><c>docs/out-of-scope/register.json</c>.</param>
-/// <param name="SchemaPath"><c>schemas/compat/out-of-scope-register.schema.json</c>.</param>
+/// <param name="SchemaPath"><c>schemas/out-of-scope-register.schema.json</c>.</param>
 /// <param name="SpecDirectory">The spec directory <c>docs/spec</c>, used to resolve chapter links.</param>
 /// <param name="PagePath"><c>docs/out-of-scope.md</c>.</param>
 /// <param name="TablePath"><c>src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs</c>, the runtime alternatives table (T37.01.02).</param>
@@ -22,7 +22,7 @@ internal sealed record RegisterGenOptions(string Root, string RegisterPath, stri
         return new RegisterGenOptions(
             full,
             Path.Combine(full, "docs", "out-of-scope", "register.json"),
-            Path.Combine(full, "schemas", "compat", "out-of-scope-register.schema.json"),
+            Path.Combine(full, "schemas", "out-of-scope-register.schema.json"),
             Path.Combine(full, "docs", "spec"),
             Path.Combine(full, "docs", "out-of-scope.md"),
             Path.Combine(full, "src", "PowerSharp", "OutOfScope", "OutOfScopeRegister.g.cs"));
@@ -118,13 +118,12 @@ internal static partial class RegisterGen
         page.Append(GeneratedLine).Append('\n');
         page.Append("# Out-of-scope register\n\n");
         page.Append("Capabilities that PowerSharp deliberately does not provide. Each row gives the reason, the alternatives and what happens when a caller or an agent asks for the capability.\n\n");
-        page.Append("The data is one file, [`docs/out-of-scope/register.json`](out-of-scope/register.json), validated by [`out-of-scope-register.schema.json`](../schemas/compat/out-of-scope-register.schema.json). This page and the alternative texts used by exceptions and operation errors are generated from it (FR-CMP-001), so the documentation and the runtime cannot disagree. The register is specified in [spec 37](spec/37-out-of-scope.md) section 3.4.\n\n");
-        page.Append("| Item | Inventory evidence | Reason | Alternative | Behaviour when requested | Requirements |\n");
-        page.Append("|---|---|---|---|---|---|\n");
+        page.Append("The data is one file, [`docs/out-of-scope/register.json`](out-of-scope/register.json), validated by [`out-of-scope-register.schema.json`](../schemas/out-of-scope-register.schema.json). This page and the alternative texts used by exceptions and operation errors are generated from it (FR-CMP-001), so the documentation and the runtime cannot disagree. The register is specified in [spec 37](spec/37-out-of-scope.md) section 3.4.\n\n");
+        page.Append("| Item | Reason | Alternative | Behaviour when requested | Requirements |\n");
+        page.Append("|---|---|---|---|---|\n");
         foreach (RegisterItem item in register.Items)
         {
             page.Append("| ").Append(Cell(item.Item))
-                .Append(" | ").Append(Cell(string.Join(", ", item.InventoryEvidence)))
                 .Append(" | ").Append(Cell(item.Reason))
                 .Append(" | ").Append(Cell(AlternativeCell(item, chapters)))
                 .Append(" | ").Append(Cell(item.Behaviour.Summary))
@@ -132,7 +131,6 @@ internal static partial class RegisterGen
                 .Append(" |\n");
         }
 
-        page.Append('\n').Append(register.Notice).Append('\n');
         return page.ToString();
     }
 
@@ -254,7 +252,6 @@ internal static partial class RegisterGen
                 item.GetProperty("id").GetString()!,
                 item.GetProperty("item").GetString()!,
                 item.GetProperty("kind").GetString()!,
-                Strings(item.GetProperty("inventoryEvidence")),
                 item.GetProperty("reason").GetString()!,
                 [.. item.GetProperty("alternatives").EnumerateArray().Select(a => new RegisterAlternative(
                     a.GetProperty("id").GetString()!,
@@ -269,7 +266,7 @@ internal static partial class RegisterGen
                 Strings(item.GetProperty("requirements"))));
         }
 
-        return new Register(root.GetProperty("notice").GetString()!, items);
+        return new Register(items);
     }
 
     private static List<string> Strings(JsonElement array)

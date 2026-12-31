@@ -10,6 +10,7 @@ In scope, all in `PowerSharp.Export.Web` unless noted:
 - Text-to-HTML conversion of text bodies and paragraph ranges, with inheritance limits, clipboard fragment headers and output encodings.
 - HTML5 export: slides with transitions and shape animations driven by the timeline engine (S20.03) through a self-contained, keyboard- and screen-reader-accessible player script.
 - The web templating pipeline, redesigned as PowerSharp extension points with a safe, logic-less template language, a typed model, outputs, storage and output sinks; the built-in HTML and HTML5 exports are implemented on it.
+- Markdown export: all 24 flavors mapped to explicit feature sets on a CommonMark 0.31.2 and GFM base, export types, image saving callbacks, new-line types, repeated-space handling, slide numbers, comments, hidden slides, and an LLM-friendly prefix-stable profile.
 - XAML export (P2): WPF XAML per slide reusing the XPS markup writer ([28](28-xps-export.md)).
 - Animated GIF export.
 - The frame generator (an `IAsyncEnumerable` of frames) and the per-slide animation player.
@@ -231,7 +232,7 @@ public sealed record Html5PlayerOptions
 ```csharp
 namespace PowerSharp.Export.Web.Templating;
 
-public sealed class WebExportPipeline                         // replaces the document/input/output/storage design
+public sealed class WebExportPipeline
 {
     public WebExportPipeline(WebPipelineOptions? options = null);
     public WebTemplateSet Templates { get; }                  // named templates (input)
@@ -262,7 +263,7 @@ public sealed class WebTemplateContext                        // typed access vi
     public WebOutput Output { get; }
     public WebStorage Local { get; }
     public WebStorage Global { get; }
-    public WebTemplateContext WithModel(WebValue subModel);   // replaces the generic sub-model method
+    public WebTemplateContext WithModel(WebValue subModel);
 }
 public abstract record WebValue                                // string, number, bool, array, object, trusted HTML, JSON, resource
 {
@@ -1009,6 +1010,47 @@ Security:
 | TR-WEB-013 | Security tests MUST put an XSS corpus into deck text, alternate text, hyperlinks, notes, comments, names and template models and verify in all three browsers that no script runs and no CSP violation is reported. | P1 | M6 | U |
 | TR-WEB-014 | AI-surface tests MUST cover each format object, `convertTextToHtml`, `renderAnimationFrames`, `PSA3001`–`PSA3006` and positive and negative fixtures for PSL3001–PSL3006. | P1 | M6 | U |
 | TR-WEB-015 | Epic E30 MUST NOT close until TR-WEB-001 to TR-WEB-011, TR-WEB-013 and TR-WEB-014 pass and NFR-WEB-001, NFR-WEB-002, NFR-WEB-004, NFR-WEB-005 and NFR-WEB-007 are met. | P1 | M6 | C |
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `HtmlExportOptions` | IR-WEB-002, FR-WEB-020..122 | P1 | `Layout`, `Css`, `ShowSlideTitles`, `Hooks`, `SlideImages`, `Images`, `Responsive`, `Notes`, `Pages.IncludeHidden`, `Rendering`, `ResourcePolicy` |
+| `Html5ExportOptions` | FR-WEB-160..183 | P1 | `AnimateTransitions`, `AnimateShapes`, `Resources`, `Images`, `Notes`, `Rendering`; written to an `IExportOutput` |
+| `HtmlLayout` (`Document`, `SlideShow`) with `Css`, `ShowSlideTitles` and `Hooks` | FR-WEB-020..022, FR-WEB-034, FR-WEB-100 | P1 | |
+| `HtmlHooks` | FR-WEB-100..105 | P1 | Document, slide and shape start and end callbacks |
+| `IHtmlBuilder` with `HtmlHookContext` | FR-WEB-101..104 | P1 | `TrustedHtml`, `Text` and `Attribute` write markup; slide indices and image size are in the context |
+| `HtmlFontOptions` (`Embedding`, `ExcludedFamilies`) and the `Font` hook | FR-WEB-070..074 | P1 | |
+| `HtmlFontEmbedding.Woff` (WOFF2 is the default) | FR-WEB-070, FR-WEB-071 | P2 | |
+| `HtmlFontEmbedding.Eot` | FR-WEB-071 | P3 | Legacy browsers only |
+| `HtmlExportOptions.Responsive` (default true) | FR-WEB-031, FR-WEB-053 | P1 | |
+| `HtmlMediaOptions` (`Mode`, `Files`, `BaseUri`, `Captions`) | FR-WEB-090..096 | P1 | Files go to the export output; `BaseUri` addresses them |
+| `HtmlResourcePolicy`, `ResourceUrl` and `IExportOutput` | FR-WEB-110..113, FR-WEB-015 | P1 | |
+| `HtmlResourceDecisionKind` | FR-WEB-110 | P1 | `Default`, `Link`, `Embed`, `Ignore` |
+| `TextToHtmlOptions` | FR-WEB-130..139 | P1 | `ClipboardFragmentHeader`, `Inheritance`, `ResourcePolicy`, `Encoding` |
+| `TextInheritanceScope` | FR-WEB-131 | P1 | `All`, `TextBody`, `ParagraphOnly` |
+| `MarkdownExportOptions` | FR-WEB-230..255 | P1 | `BaseUrl`, `ImagesFolder` and `ImageSaving` place the pictures |
+| `MarkdownImageSaving` delegate with `MarkdownImageContext` (`IsSvg`) | FR-WEB-249 | P1 | One callback for raster and SVG pictures; it returns the link |
+| `MarkdownContent` | FR-WEB-233..235 | P1 | Sequential, TextOnly, Visual |
+| `MarkdownFlavor` | FR-WEB-231, FR-WEB-236..241 | P1 | 24 values, each with a feature set (section 6.11) |
+| `MarkdownNewLine` | FR-WEB-248 | P1 | `CrLf`, `Lf`, `Cr` |
+| `RepeatedSpaceHandling` | FR-WEB-246 | P1 | `None`, `AlternateToNbsp`, `AllButFirstToNbsp` |
+| `GifExportOptions` | FR-WEB-300..308 | P1 | `FrameSize`, `IncludeHiddenSlides`, `TransitionFramesPerSecond`, `DefaultSlideDuration` |
+| `FrameGenerator` with `FrameGenerationOptions` and `CreatePlayers` | FR-WEB-320..329 | P1 | |
+| `FrameGenerator.GenerateAsync` (`IAsyncEnumerable<RenderedFrame>`) | FR-WEB-320..325 | P1 | `FramesPerSecond` sets the rate; the timing comes from chapter 20's frame enumeration |
+| `RenderedFrame` items of the enumeration | FR-WEB-322..324 | P1 | `Image` and `Index` |
+| `SlideAnimationPlayer` (over chapter 20's `SlideTimeline`) | FR-WEB-327 | P1 | `Duration`, `GetDisplayList`, `RenderFrame` |
+| `WebExportPipeline` | FR-WEB-200, FR-WEB-207 | P2 | `Templates`, `Output`, `Global` and `SaveAsync` |
+| `WebPipelineOptions` | FR-WEB-211, FR-WEB-212 | P2 | `Engine`, `EmbedImages`, `AnimateTransitions`, `AnimateShapes` |
+| `WebTemplateSet` | FR-WEB-203 | P2 | Templates come from text or embedded sources, not file paths |
+| `WebOutput` | FR-WEB-208 | P2 | |
+| `WebOutputFile` | FR-WEB-208, FR-WEB-210 | P2 | Abstract class with path and media type |
+| `IWebOutputSink` and `WebOutputSinks.To(IExportOutput)` | FR-WEB-210 | P2 | |
+| `IWebTemplateEngine` with `SafeTemplateEngine` | FR-WEB-201, FR-WEB-202, FR-WEB-211 | P2 | Models are `WebValue` trees |
+| `WebStorage` | FR-WEB-209 | P2 | Typed `WebValue` entries |
+| `WebTemplateContext` | FR-WEB-204, FR-WEB-205 | P2 | `Model`, `Output`, `Local`, `Global` and `WithModel` |
+| `XamlExportOptions` | FR-WEB-280..284 | P2 | `IncludeHiddenSlides`; written to the export output |
+| `IExportOutput` ([27](27-pdf-export.md) §3.3) | FR-WEB-284 | P2 | |
 
 ## 12. AI surface
 

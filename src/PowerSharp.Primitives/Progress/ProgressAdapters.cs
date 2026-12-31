@@ -10,7 +10,8 @@ namespace PowerSharp.Primitives.Progress;
 /// shapes of older progress APIs (spec 05 section 3.4, FR-DIA-216).
 /// </summary>
 /// <remarks>
-/// New code passes its own <see cref="IProgress{T}"/> in the operation's options (FR-DIA-210). The adapters exist for callers that
+/// New code passes its own <see cref="IProgress{T}"/> in the operation's options (FR-DIA-210). The adapters exist for callers whose
+/// own callback takes a percentage.
 /// </remarks>
 public static class ProgressAdapters
 {

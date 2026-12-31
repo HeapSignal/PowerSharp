@@ -1027,6 +1027,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Priority: P1
 - Depends on: S26.02, S26.09
 - Spec: TR-NAT-005..006, FR-NAT-032, FR-NAT-004
+- Story: As a security reviewer, I want the core fuzzed, run under sanitizers and Miri, and its unsafe code inventoried, so that untrusted display lists and API misuse cannot crash or corrupt the host process.
 - Acceptance criteria:
   1. cargo-fuzz targets for the decoder, random command streams, resampling, blur and ABI call sequences run nightly for at least one CPU hour each with no crash, panic, hang or limit violation.
   2. Unit tests and fuzz-corpus replays pass under AddressSanitizer and LeakSanitizer on linux-x64.

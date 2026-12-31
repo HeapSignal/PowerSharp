@@ -1,10 +1,10 @@
-# 40. Enhancements beyond parity
+# 40. Enhancements
 
 Status: Draft 0.1 · Area code: ENH · Epic: [E40](../backlog/E40-enhancements.md) · Depends on: [07](07-document-model.md), [21](21-pptx-io.md), [24](24-scene-construction.md), [27](27-pdf-export.md), [38](38-ai-agent-interface.md), [39](39-ai-services-mcp.md)
 
 ## 1. Scope
 
-This chapter specifies cross-cutting capabilities beyond that floor, chosen because they matter for AI-driven document work, modern compliance, or developer productivity:
+This chapter specifies cross-cutting capabilities on top of the area chapters ([00](00-overview.md#11-what-sets-powersharp-apart)), chosen because they matter for AI-driven document work, modern compliance, or developer productivity:
 
 | ID | Enhancement | Package | Pri | MS |
 |---|---|---|---|---|
@@ -158,6 +158,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
+| FR-ENH-120 | Changing slide size MUST support `Scale` (uniform), `Fit` (letterbox), `Stretch` and `Reflow` modes; the first three scale the content. | P0 | M2 | U |
 | FR-ENH-121 | `Reflow` MUST re-anchor placeholders to the matching placeholders of the resized layouts, re-flow text with autofit, keep non-placeholder shapes relative to the nearest edge, and report shapes that could not be placed. A placeholder keeps its distance m to the nearer edge and its size is multiplied by (W' − 2m) ÷ (W − 2m), the room between two such margins; one that is further than a quarter of the smaller slide from both edges is placed in proportion to the slide. The crop of a picture placeholder changes so that the image is not distorted. Pictures, media, embedded objects, groups, turned shapes, shapes as wide as high and shapes with a locked aspect ratio keep their proportions: they get as large as fits into the mapped place, at the same edges. A picture that covers the slide goes on covering it, with another crop. A connector glued at both ends follows its shapes. After a resize, text without autofit that fitted before and does not fit any more gets normal autofit, and text with autofit is fitted again; text that never fitted keeps what it has. A shape with more than 10% of its area outside the slide or over a placeholder is reported with `PSA4007`, which says so when it was like that before the resize. Masters and layouts are not changed. | P2 | M4 | V |
 | FR-ENH-122 | Reflow MUST be previewable through vision renders before applying. | P2 | M4 | V |
 
@@ -340,6 +341,10 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | TR-ENH-017 | Rehearsal estimates MUST have fixtures with known notes length, animation and media durations. | P2 | M6 | U |
 | TR-ENH-018 | Lint rules PSL4001–PSL4044 MUST each have positive and negative fixtures, and their suggested fixes MUST be verified to resolve the finding (TR-AIX-004). | P1 | M3–M6 | U |
 | TR-ENH-019 | Deployment samples MUST run in CI: the browser sample in headless Chromium and the serverless sample's cold-start measurement. | P1 | M7 | C |
+
+## 11. Public types
+
+The types of the enhancements are sketched in section 3; section 4 names those of each enhancement.
 
 ## 12. AI surface
 

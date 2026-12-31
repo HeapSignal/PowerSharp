@@ -11,6 +11,7 @@ internal enum OutOfScopeKind
     /// <summary>A feature of a supported format or of the object model.</summary>
     Feature,
 
+    /// <summary>A group of public types that PowerSharp does not have.</summary>
     Api,
 
     /// <summary>A resource such as a project template.</summary>

@@ -9,7 +9,7 @@ In scope:
 - OOXML document encryption per [MS-OFFCRYPTO]: agile encryption (read all hash and AES variants; write SHA-512 with AES-256 and spin count 100,000 by default) with data integrity (HMAC), standard encryption (read; write AES-128 for compatibility), the compound-file container (`EncryptionInfo`, `EncryptedPackage`, `\006DataSpaces`), streaming decryption into the blob store, and rejection of extensible encryption.
 - PPT RC4 CryptoAPI encryption ([MS-OFFCRYPTO] binary document encryption): `CryptSession10Container`, per-persist-object block rekeying, the `Pictures` stream, the encrypted summary information stream, reading and writing.
 - Encrypted-document detection, password and secret handling, password checks without full load, and properties-only inspection.
-- Write protection (`modifyVerifier` hashing and its binary counterpart), "read-only recommended", "mark as final", and the protection operations a protection manager offers.
+- Write protection (`modifyVerifier` hashing and its binary counterpart), "read-only recommended", "mark as final", and the operations that set and remove protection.
 - Digital signatures for OPC packages: XML-DSig with the Office signature objects, the relationship transform of ECMA-376 Part 2, XAdES signed properties, verification, signing with `X509Certificate2`, RFC 3161 timestamps, removal, and invalidation warnings when a signed deck is modified. Binary-document signatures (P2 verify, P3 sign). VBA signatures are handed to [33](33-vba.md).
 - Sensitivity labels: the `LabelInfo` part and stream and the legacy `MSIP_Label_*` custom properties; read, write, remove; no enforcement.
 - Detection and rejection of IRM-protected files; OLE package risk flags as data for agents and scanners; security limits; the security agent surface.
@@ -493,6 +493,19 @@ Not applicable: security features do not affect rendering. Content markings of l
 | TR-SEC-007 | Fuzzing MUST run nightly over the structures of FR-SEC-235 with saved regression seeds. | P0 | M5 | F |
 | TR-SEC-008 | The epic MUST NOT close until all P0 and P1 rows pass, TR-SEC-001 to TR-SEC-006 are green and NFR-SEC-001 to NFR-SEC-004 hold. | P0 | M5 | M |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `DocumentSignature` (read-only result of loading or verification) and `SignatureRequest` (new signatures) | FR-SEC-110..121, FR-SEC-140..148 | P0 | Certificate, signing time, comments, validity problems, algorithms, coverage, timestamps and XAdES level; the caller loads the certificate into `X509Certificate2` |
+| `SignatureList` on `Presentation.Security` (`IReadOnlyList<DocumentSignature>`, `Add`, `Remove`, `Clear`, `Verify`) | FR-SEC-140, FR-SEC-160..164 | P0 | Signing is applied at save over final bytes |
+| `SecuritySettings` on `Presentation.Security`: `SetPassword`/`RemovePassword` (encrypt, remove encryption), `EncryptDocumentProperties`, `Encryption` (is encrypted), `SetWriteProtection`/`RemoveWriteProtection`/`VerifyWriteProtectionPassword`, `WriteProtection` (is write protected), `ReadOnlyRecommended`; properties-only loading through `Presentation.Inspect` | FR-SEC-001..011, FR-SEC-050..059, FR-SEC-070..079, FR-SEC-090..098 | P0 | The stored encryption password is never readable (IR-SEC-002), by design |
+| `WrongPasswordException` (01 §10) | FR-SEC-004, FR-SEC-072 | P0 | Raised after password attempts are exhausted |
+| `SensitivityLabel` (ID, site ID, enabled, removed, method, content markings, legacy name, set date, action ID) | FR-SEC-180..189 | P0 | Metadata only; no enforcement |
+| `SensitivityLabelList` (`Set`, `Remove` with mark-removed or delete, `Clear`) | FR-SEC-183, FR-SEC-184 | P0 | Operations go by label ID |
+| `LabelAssignmentMethod` (`Standard`, `Privileged`) | FR-SEC-181 | P0 | |
+| `ContentMarkings` flags (`None`, `Header`, `Footer`, `Watermark`, `Encryption`) | FR-SEC-181, FR-SEC-185 | P0 | Same bit values as `contentBits` |
+
 ## 12. AI surface
 
 Security operations handle secrets and trust, so they follow three rules: secrets are never operation parameters (operations take `secretRef` names that the host's `ISecretProvider` resolves); certificates are referenced by host-registered names (`certificateRef`); and operations that weaken protection or change trust (`removePassword`, `removeWriteProtection`, `removeSensitivityLabel`, `signPresentation`, `removeSignatures`) are marked destructive and require approval through the `IApprovalHandler` of [39](39-ai-services-mcp.md).
@@ -549,7 +562,7 @@ Security operations handle secrets and trust, so they follow three rules: secret
 ## 13. Open questions
 
 1. Which parts the Office signing profile covers for presentations (FR-SEC-120, FR-SEC-142). Proposed default: all parts except signature parts and core properties, refined from PowerPoint-signed fixtures. E32 decides. T32.05.06 records this default (the excluded parts are still listed as uncovered); it is unverified, since signing with PowerPoint needs a certificate in the certificate store of the machine.
-2. The exact PowerPoint binary write-protection structure and algorithm (FR-SEC-095). Proposed default: preserve only until confirmed from [MS-OFFCRYPTO] and fixtures. E32 decides.
+2. The PowerPoint binary write-protection structure and algorithm (FR-SEC-095). Answered by files of PowerPoint 16.0 build 20729 (T32.15.01): the password to modify is plain text in a record 0x0FBA inside the `___PPT10` tag. A PPT with a password to modify and none to open is encrypted with the fixed password of [MS-OFFCRYPTO] 2.4.2.3, and PowerSharp opens it without asking. Still open: the reader does not read the record, so a deck that is loaded and saved loses the password.
 3. Whether PowerPoint honours `DocSecurity` bit 2 for "read-only recommended" or uses another marker (FR-SEC-096). E32 verifies with PowerPoint; API review keeps the model flag either way.
 4. Whether binary PPT files carry a label stream in addition to `MSIP_Label_*` properties in the current [MS-OFFCRYPTO] revision (FR-SEC-186). E32 decides from the specification and fixtures.
 5. Default `EncryptDocumentProperties` for PPT. Proposed default: true (matches PowerPoint). Owner confirms. Tracked as D-124.

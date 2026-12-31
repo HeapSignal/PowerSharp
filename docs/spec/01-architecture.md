@@ -183,7 +183,9 @@ Rules:
 ### 6.5 Blob store
 
 - Binary content (images, media, OLE data, fonts, workbooks, VBA, preserved binary parts) is addressed by `BlobId` (content SHA-256) and stored in a `BlobStore` with three backings: source package (zero copy, read on demand), memory, temporary file.
+- Policy comes from `LoadOptions.Blobs` (`MaxInMemoryBytes`, `AllowTemporaryFiles`, `TemporaryDirectory`).
 - The source file or stream stays open while the presentation needs it. `Presentation` is `IDisposable` and `IAsyncDisposable`; disposal releases the source and deletes temporary files.
+- File locking on the source follows `LoadOptions.SourceAccess` (`KeepOpen`, `CopyToTemp`, `LoadIntoMemory`).
 
 ### 6.6 Editing operations
 
@@ -194,6 +196,7 @@ Domain operations live on the owning node: `slides.InsertCopy(index, slide)`, `s
 - Options are immutable `sealed record` types with `init` properties and validation in their constructors or `Validate()`. Derived options (`PdfExportOptions`) do not inherit from unrelated bases; shared settings are composed (`FontOptions Fonts`, `DiagnosticsOptions Diagnostics`).
 - Font settings travel through options as the plain-data `FontOptions` of `PowerSharp.Primitives.Fonts` ([12](12-fonts-text-layout.md) §3.3); the `IFontProvider` built from them lives in `PowerSharp.Text` and is passed explicitly only to APIs of layers that reference it.
 - Shared services passed through options: `IFontProvider` where the options belong to a layer that references `PowerSharp.Text`, `IResourceResolver` for external links and resources ([05](05-diagnostics-limits-resources.md)), `IDiagnosticsSink`, `TimeProvider` (fields such as date/time, document timestamps), `IProgress<ProgressInfo>`, `CancellationToken`.
+- Library code reads the clock only through the `TimeProvider` in options (default `TimeProvider.System`). Saving never invents timestamps: core properties keep their loaded values unless `SaveOptions.UpdateModifiedTime` is set. Determinism (C8) holds for identical inputs including the `TimeProvider`; tests use a fixed one.
 - There is no global mutable configuration. `PowerSharpDefaults` exposes read-only defaults (for example the default font provider).
 
 ## 8. Threading model

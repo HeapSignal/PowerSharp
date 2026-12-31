@@ -127,7 +127,7 @@ public sealed record RenderOptions
     public IProgress<ProgressInfo>? Progress { get; init; }
 }
 
-public abstract record PageLayoutOptions;                               // replaces ISlidesLayoutOptions
+public abstract record PageLayoutOptions;
 public sealed record SlidePageLayout : PageLayoutOptions
 {
     public static SlidePageLayout Default { get; } = new();
@@ -880,6 +880,22 @@ Times are on the reference Tier 1 x64 CI runner after warm-up with warm font cac
 | TR-SCN-020 | Operations and lint rules of section 12 MUST have the tests chapter 38 requires. | P0 | M2 | U |
 
 Exit criteria for E24: TR-SCN-001..007, TR-SCN-010..012, TR-SCN-014..018 and TR-SCN-020 pass; TR-SCN-002 meets the M2 target; all P0 requirements are done.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `PowerSharp.Shapes.GrayscaleMode`, `Shape.GrayscaleMode` | SR-SCN-001..002, FR-SCN-340..345 | P1 | Effective value per FR-SCN-341 |
+| `BlackWhiteConversion` (used by chapter 25 1-bit outputs) | FR-SCN-346 | P1 | |
+| `CommentsPlacement` | FR-SCN-300..305 | P1 | |
+| `HandoutPageLayout` | FR-SCN-320..326 | P0 | `IncludeCommentPages`, `FrameSlides` |
+| `HandoutKind` | FR-SCN-321 | P0 | Nine kinds |
+| `InkRenderOptions` | FR-SCN-234, FR-SCN-362 | P1 | |
+| `RenderOptions` | FR-SCN-360..365 | P0 | `DisableLigatures`; default fonts are in `Fonts` |
+| `PageLayoutOptions` (`SlidePageLayout`, `NotesPageLayout`, `HandoutPageLayout`) | FR-SCN-003, FR-SCN-280..326 | P0 | |
+| `NotesPageLayout` and `SlidePageLayout.Comments` | FR-SCN-280..305 | P0 | Color, width and comments without an author are in `CommentsAreaOptions` |
+| `NotesPlacement` | FR-SCN-284..285 | P1 | `BelowFull` and `BelowTruncated` among them |
+| `ShapeImageBounds` | FR-SCN-380..383, FR-SCN-387..388 | P0 | `Frame` is for vector shape export (chapter 29 `UseFrameSize`) |
 
 ## 12. AI surface
 

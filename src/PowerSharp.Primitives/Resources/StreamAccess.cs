@@ -3,8 +3,8 @@
 namespace PowerSharp.Primitives.Resources;
 
 /// <summary>
-/// How an API that adds media from a caller's stream treats that stream (spec 05 section 3.6, FR-DIA-295, FR-DIA-296). It replaces the
-/// "keep the stream locked or read it and release it" choice of other libraries.
+/// How an API that adds media from a caller's stream treats that stream (spec 05 section 3.6, FR-DIA-295, FR-DIA-296): it is
+/// kept in use, or it is read and released.
 /// </summary>
 /// <remarks>
 /// <para>

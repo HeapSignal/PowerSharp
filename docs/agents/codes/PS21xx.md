@@ -1,4 +1,4 @@
-# Diagnostic codes PS2101 to PS2125
+# Diagnostic codes PS2101 to PS2126
 
 What loading and saving says about PPTX files (spec 21). Every code is in the code registry ([the code reference](../../reference/codes.md)).
 
@@ -226,3 +226,12 @@ Remediation: None needed: a save lists the master.
 - Raised by: reading or writing a file
 
 Remediation: Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master.
+
+## PS2126
+
+- Name: `PagePlacedByPartName`
+- Meaning: The relationship to this page was lost with damaged data; its place in the deck is taken from the number in its part name.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: Check the order of the slides, and move those that are not in their place. A save writes the relationship again.

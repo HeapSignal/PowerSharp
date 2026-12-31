@@ -84,33 +84,35 @@ public sealed class DamagedDeckTests
     }
 
     [TestMethod]
-    [DataRow(true, 3)]
-    [DataRow(false, 0)]
-    public void Load_ADeckWithoutASlideMaster_GetsTheDefaultOneAndCanBeSaved(bool hasRelationships, int slides)
+    public void Load_ADeckWithoutASlideMaster_GetsTheDefaultOneAndCanBeSaved()
     {
+        const int Slides = 3;
         var deck = new ForeignDeck();
-        if (hasRelationships)
+
+        // Nothing leads to the master any more: neither the presentation nor a slide.
+        _ = deck.Edit(ForeignDeck.MainRelationships, static text => Regex.Replace(text, "<Relationship [^>]*/slideMaster\"[^>]*>", string.Empty));
+        foreach (string name in deck.Names.Where(static name => name.StartsWith("ppt/slides/_rels/", StringComparison.Ordinal)).ToArray())
         {
-            // Nothing leads to the master any more: neither the presentation nor a slide.
-            _ = deck.Edit(ForeignDeck.MainRelationships, static text => Regex.Replace(text, "<Relationship [^>]*/slideMaster\"[^>]*>", string.Empty));
-            foreach (string name in deck.Names.Where(static name => name.StartsWith("ppt/slides/_rels/", StringComparison.Ordinal)).ToArray())
-            {
-                _ = deck.Edit(name, static text => Regex.Replace(text, "<Relationship [^>]*/slideLayout\"[^>]*>", string.Empty));
-            }
-        }
-        else
-        {
-            _ = deck.Remove(ForeignDeck.MainRelationships);
+            _ = deck.Edit(name, static text => Regex.Replace(text, "<Relationship [^>]*/slideLayout\"[^>]*>", string.Empty));
         }
 
-        byte[] saved = LoadAndSave(deck.Build(), slides, out RecordingDiagnosticsSink sink);
+        byte[] saved = LoadAndSave(deck.Build(), Slides, out RecordingDiagnosticsSink sink);
 
         Assert.AreEqual("/ppt/presentation.xml", sink.Diagnostics.Single(static diagnostic => diagnostic.Code.Value == "PS2125").Location?.PartName);
-        AssertWhole(saved, slides);
+        AssertWhole(saved, Slides);
         using var again = Presentation.Load(new MemoryStream(saved, writable: false));
         Assert.HasCount(1, again.Masters);
         Assert.HasCount(1, again.Masters[0].Layouts);
         Assert.IsTrue(again.Slides.All(slide => slide.Layout == again.Masters[0].Layouts[0]));
+    }
+
+    /// <summary>Without the relationships of the main part its slides cannot be found, and a save of an empty deck would write that loss over the file.</summary>
+    [TestMethod]
+    public void Load_WithoutTheMainRelationships_IsACorruptDocumentAndNoEmptyDeck()
+    {
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(new ForeignDeck().Remove(ForeignDeck.MainRelationships).Build(), RepairPolicy.Repair, out _));
+
+        Assert.Contains("presentation.xml", exception.Message);
     }
 
     /// <summary>A file that ends early, without its directory: the parts of the slides are there, those of the masters are not.</summary>

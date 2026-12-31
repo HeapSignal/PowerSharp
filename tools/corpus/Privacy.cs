@@ -9,6 +9,7 @@ namespace PowerSharp.CorpusTool;
 
 /// <summary>One finding of the privacy scan (FR-TST-073, FR-TST-074).</summary>
 /// <param name="Code">The rule code, <c>PRVnnn</c>.</param>
+/// <param name="Rejects">Whether the file must not enter the corpus (an unknown producer, an evaluation mark); other findings need a maintainer's review.</param>
 /// <param name="Location">Where the scanner found it: a part, stream or element of the file.</param>
 /// <param name="Message">What it found. Personal data is masked: the finding names the kind and the place, never the full value.</param>
 internal sealed record PrivacyFinding(string Code, bool Rejects, string Location, string Message)
@@ -26,6 +27,7 @@ internal sealed record PrivacyFinding(string Code, bool Rejects, string Location
 /// <param name="Findings">The findings in deterministic order: code, location, message (ordinal).</param>
 internal sealed record PrivacyScanResult(IReadOnlyList<PrivacyFinding> Findings)
 {
+    /// <summary>Gets a value that tells whether the file has a finding that keeps it out of the corpus.</summary>
     public bool Rejected => Findings.Any(static f => f.Rejects);
 
     /// <summary>Gets the findings a maintainer has to review.</summary>
@@ -33,7 +35,8 @@ internal sealed record PrivacyScanResult(IReadOnlyList<PrivacyFinding> Findings)
 }
 
 /// <summary>Collects privacy findings without duplicates, with at most <see cref="MaxPerCode"/> per rule.</summary>
-internal sealed class PrivacyCollector
+/// <param name="producers">The producers whose files may enter the corpus; <see langword="null"/> for the built-in list.</param>
+internal sealed class PrivacyCollector(ProducerList? producers = null)
 {
     /// <summary>The most findings kept per rule code; the others are counted in a PRV099 finding.</summary>
     public const int MaxPerCode = 25;
@@ -42,6 +45,20 @@ internal sealed class PrivacyCollector
     private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _omitted = new(StringComparer.Ordinal);
     private readonly List<PrivacyFinding> _findings = [];
+    private readonly ProducerList _producers = producers ?? ProducerList.BuiltIn;
+
+    /// <summary>Checks a producer string: PRV020 when the producer is unknown.</summary>
+    /// <param name="value">The producer string.</param>
+    /// <param name="location">Where it was found.</param>
+    /// <param name="source">The element or property it came from.</param>
+    public void CheckProducer(string value, string location, string source)
+    {
+        if (_producers.IsUnknown(value))
+        {
+            string text = value.Trim();
+            Add("PRV020", true, location, FormattableString.Invariant($"unknown producer in {source} ('{(text.Length <= 80 ? text : text[..80] + "...")}'); a maintainer accepts a producer in {ProducerList.RelativePath} before its files enter the corpus (FR-TST-074)"));
+        }
+    }
 
     /// <summary>Adds a finding.</summary>
     /// <param name="code">The rule code.</param>
@@ -84,6 +101,7 @@ internal sealed class PrivacyCollector
 }
 
 /// <summary>
+/// The text rules of the privacy scan: e-mail addresses, phone numbers, local file paths and evaluation marks, and the
 /// masking that keeps the values themselves out of findings and logs. The matching is a heuristic that prefers a false
 /// alarm (a reviewer dismisses it) to a miss.
 /// </summary>
@@ -117,11 +135,21 @@ internal static class PrivacyText
 
     private static readonly Regex s_scheme = new(@"^[A-Za-z][A-Za-z0-9+.\-]+:", RegexOptions.CultureInvariant);
 
+    private static readonly Regex s_evaluationMark = new(
+        @"\bevaluation only\b"
+        + @"|\b(?:created|generated|produced|converted|made)\s+(?:with|by|using)\b[^\r\n]{0,80}\b(?:evaluation|trial|unlicensed|unregistered)\b"
+        + @"|\b(?:evaluation|trial|unlicensed|unregistered)\b[^\r\n]{0,80}\b(?:created|generated|produced|converted|made)\s+(?:with|by|using)\b",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
+
+    /// <summary>Tells whether a text is the mark that a product without a license writes into its files, such as "Evaluation only. Created with ...".</summary>
     /// <param name="text">The text.</param>
-    /// <returns><see langword="true"/> when it does.</returns>
+    /// <returns><see langword="true"/> when it is.</returns>
+    public static bool HasEvaluationMark(string? text)
     {
+        return text is not null && s_evaluationMark.IsMatch(text);
     }
 
+    /// <summary>Scans a text for e-mail addresses, phone numbers, local paths and evaluation marks (PRV001, PRV002, PRV008, PRV021).</summary>
     /// <param name="collector">Receives the findings.</param>
     /// <param name="location">Where the text is.</param>
     /// <param name="text">The text; only the first 100,000 characters are scanned.</param>
@@ -134,7 +162,9 @@ internal static class PrivacyText
             return;
         }
 
+        if (HasEvaluationMark(scanned))
         {
+            collector.Add("PRV021", true, location, "the text is the evaluation mark of a product without a license; files with such a mark never enter the corpus (FR-TST-074)");
         }
 
         FindEmails(collector, location, scanned);
@@ -163,9 +193,6 @@ internal static class PrivacyText
         if (text.Length == 0 || text[0] == '#')
         {
             return;
-        }
-
-        {
         }
 
         if (text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase) || text.StartsWith("sms:", StringComparison.OrdinalIgnoreCase))
@@ -479,14 +506,6 @@ internal abstract class PrivacyXmlVisitor
     {
     }
 
-    /// <param name="value">The producer string.</param>
-    /// <param name="source">The element or property it came from.</param>
-    protected void CheckProducer(string value, string source)
-    {
-        {
-        }
-    }
-
     /// <summary>Clips a string for a message.</summary>
     /// <param name="value">The string.</param>
     /// <returns>The first 80 characters.</returns>
@@ -499,7 +518,7 @@ internal abstract class PrivacyXmlVisitor
 
 /// <summary>
 /// The privacy scan of the corpus (FR-TST-073, FR-TST-074, spec 36 section 6.6): finds what a maintainer must look at
-/// before a file may enter a subset, and the producer strings that mean the file must be rejected. It reads with
+/// before a file may enter a subset, and the producers that nobody accepted, whose files are rejected. It reads with
 /// <c>System.IO.Compression</c>, <c>System.Xml</c> and the minimal compound file reader of the scanner only, under the
 /// limits of <see cref="ScanLimits"/>, and never writes. The values are masked in the findings.
 /// </summary>
@@ -512,6 +531,7 @@ internal abstract class PrivacyXmlVisitor
 /// <item>PRV007 custom (user-defined) properties, which include sensitivity labels; PRV008 local file path in a link or text; PRV009 thumbnail image.</item>
 /// <item>PRV010 content the scanner does not read: embedded objects, macros, custom XML data, digital signatures; PRV050 the file is encrypted; PRV090 part of the file could not be read; PRV099 findings omitted from the list.</item>
 /// </list>
+/// <para>Findings that reject the file (errors): PRV020 a producer string (application, generator) of a producer that is not on the allow-list (<see cref="ProducerList"/>); PRV021 text or metadata with the evaluation mark of a product without a license.</para>
 /// </remarks>
 internal static class PrivacyScanner
 {
@@ -530,23 +550,25 @@ internal static class PrivacyScanner
     /// <summary>Scans a file on disk.</summary>
     /// <param name="path">The file.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
+    /// <param name="producers">The producers whose files may enter the corpus, or <see langword="null"/> for the built-in list.</param>
     /// <returns>The result.</returns>
-    public static PrivacyScanResult ScanFile(string path, ScanLimits? limits = null)
+    public static PrivacyScanResult ScanFile(string path, ScanLimits? limits = null, ProducerList? producers = null)
     {
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.SequentialScan);
-        return Scan(stream, limits);
+        return Scan(stream, limits, producers);
     }
 
     /// <summary>Scans a seekable stream from its start.</summary>
     /// <param name="stream">The stream; it is not closed.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
+    /// <param name="producers">The producers whose files may enter the corpus, or <see langword="null"/> for the built-in list.</param>
     /// <returns>The result.</returns>
-    public static PrivacyScanResult Scan(Stream stream, ScanLimits? limits = null)
+    public static PrivacyScanResult Scan(Stream stream, ScanLimits? limits = null, ProducerList? producers = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ScanLimits effective = limits ?? ScanLimits.Default;
         ScanResult tags = Scanner.Scan(stream, effective);
-        PrivacyCollector collector = new();
+        PrivacyCollector collector = new(producers);
         ScanContext context = new(effective);
         stream.Position = 0;
         byte[] head = new byte[1024];
@@ -572,11 +594,6 @@ internal static class PrivacyScanner
         }
 
         return new PrivacyScanResult(collector.Finish());
-    }
-
-    /// <param name="producer">The producer string.</param>
-    /// <returns><see langword="true"/> when it does.</returns>
-    {
     }
 
     private static void AddCategories(ScanResult tags, PrivacyCollector collector)
@@ -830,9 +847,7 @@ internal static class PrivacyScanner
                 AddThumbnail(collector, location);
                 break;
             case 18:
-                {
-                }
-
+                collector.CheckProducer(text, location, "the Application property");
                 break;
             default:
                 PrivacyText.ScanText(collector, location, text);
@@ -909,7 +924,7 @@ internal static class PrivacyScanner
             switch (element)
             {
                 case "Application":
-                    CheckProducer(value, "the Application property");
+                    Collector.CheckProducer(value, Location, "the Application property");
                     break;
                 case "Company" when value.Length > 0:
                     Collector.Add("PRV006", false, Location, "company name " + PrivacyText.MaskName(value));
@@ -1082,7 +1097,7 @@ internal static class PrivacyScanner
             switch (kind)
             {
                 case "producer":
-                    CheckProducer(value, "meta:generator");
+                    Collector.CheckProducer(value, Location, "meta:generator");
                     return;
                 case "custom":
                     Collector.Add("PRV007", false, Location, FormattableString.Invariant($"user-defined property '{Clip(name ?? "(unnamed)")}'"));

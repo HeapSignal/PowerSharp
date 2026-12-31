@@ -14,9 +14,10 @@ In scope:
 - Trendline and error-bar mathematics.
 - Geometry of every chart family: bar and column, line, area, pie, doughnut, pie-of-pie and bar-of-pie, radar, scatter, stock, surface and contour, bubble, markers, and 3D projection of the 3D variants (walls, floor, bar shapes, 3D pie).
 - ChartEx algorithms: treemap (squarified), sunburst, histogram binning, Pareto, box-and-whisker quartiles, waterfall subtotals, funnel, region map from cached geometry only.
+- The computed-layout API (`ChartLayout`).
 - The chart snapshot service (`IChartSnapshotService` from [01](01-architecture.md) §3.2) used for chartEx fallback pictures and for formats without native charts.
 - Display-list emission for charts, performance budgets, visual and conformance tests, and the chart rendering AI surface (DeckView layout fields, vision marks, rendering lint).
-- Enhancements beyond the parity floor (rows whose text starts with "Enhancement:"): accessible chart output that carries the `ChartSummary` of [16] into structure tags, hidden data tables and vision crops; a render-based readability score usable by lint and by the `ChartRecommender` of [16]; an explainable layout trace; a color-vision-deficiency-safe rendering mode; optional label collision resolution for exports; resolution-independent vector output for every chart family.
+- Enhancements (rows whose text starts with "Enhancement:"): accessible chart output that carries the `ChartSummary` of [16] into structure tags, hidden data tables and vision crops; a render-based readability score usable by lint and by the `ChartRecommender` of [16]; an explainable layout trace; a color-vision-deficiency-safe rendering mode; optional label collision resolution for exports; resolution-independent vector output for every chart family.
 
 Out of scope:
 
@@ -678,7 +679,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 
 ### 6.1 Provisional constants
 
-Each is a named parameter; calibration tasks in E17 compare layouts against the reference renders of the chart corpus and update the defaults here in the same change.
+Values come from observing PowerPoint renders of team-made files (ADR-0006). Each is a named parameter; calibration tasks in E17 compare layouts against the reference renders of the chart corpus and update the defaults here in the same change.
 
 | Parameter | Record | Initial value | Used by |
 |---|---|---|---|
@@ -1559,6 +1560,14 @@ Exit criteria for E17:
 2. TR-CHR-002 meets the M4 threshold for every chart family, and every provisional constant has been calibrated or confirmed against the corpus.
 3. `GetActualLayout`, the snapshot service, `chart.layout` in `DeckView`, chart vision marks and the PSL17xx rules are available and documented.
 4. Benchmarks for NFR-CHR-001 to NFR-CHR-005 are within budget.
+
+## 11. Public types
+
+Chart model, data, workbook and number-format types are listed in [16](16-charts-model-data.md). This chapter covers the computed-layout surface.
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `ChartLayout` from `ChartShape.GetActualLayout(ChartLayoutOptions?)`: `ChartBox` for chart area, plot area outer and inner, title, legend and entries, axes, tick labels, data labels, data points; `AxisLayout.Scale` for actual axis values | FR-CHR-150..154, FR-CHR-018, FR-CHR-030 | P0 | Boxes are `Length` values relative to the frame, computed by the rendering engine; also exposed to agents as `chart.layout` in `DeckView` (FR-CHR-170) |
 
 ## 12. AI surface
 

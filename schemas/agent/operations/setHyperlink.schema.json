@@ -124,7 +124,7 @@
             "null"
           ]
         },
-        "highlightClick": {
+        "flashesOnClick": {
           "type": [
             "boolean",
             "null"
@@ -164,7 +164,7 @@
         "null"
       ]
     },
-    "highlightClick": {
+    "flashesOnClick": {
       "type": [
         "boolean",
         "null"

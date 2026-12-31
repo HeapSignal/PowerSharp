@@ -36,6 +36,8 @@ internal static class Cli
                       and --source; the id is <group>/<name>, the name from --name or the file name. add also checks
                       the license (SPDX expression against the pinned list, recorded permissions, MIT or CC0-1.0 for
                       team files; copyleft files get the tag license:non-embeddable) and runs the privacy scan: files
+                      of an unknown producer or with an evaluation mark are rejected, the other findings are
+                      printed for the review. A maintainer accepts a producer in corpus/producers.json.
           tag <id> +tag -tag ...
                       Add (+) and remove (-) manual tags of an entry; scanner tags are never changed.
           retire <id> --reason <text>
@@ -51,11 +53,16 @@ internal static class Cli
           privacy-scan <file|dir>
                       Print the privacy findings of a file, or of every file below a directory (needs no corpus
                       directory): e-mail addresses, phone numbers, author, last-modified-by and comment author
+                      names, custom properties, local file paths, thumbnails; an unknown producer and an
+                      evaluation mark are errors
                       (FR-TST-073, FR-TST-074).
           privacy-review <id> --reviewer <name> [--accept]
                       Scan the cached file of the entry and record privacyReview { reviewer, date } (today, UTC).
+                      Findings to review need --accept; an unknown producer needs an entry in
+                      corpus/producers.json.
           privacy-check
                       Fail when a subset lists an entry whose privacy review is pending, or an entry whose producer
+                      is unknown (FR-TST-073, FR-TST-074).
           help        Show this text.
 
         Options:
@@ -89,6 +96,7 @@ internal static class Cli
         CAC005 entry without a valid sha256, CAC010 not in the store, CAC011 download has the wrong hash (deleted),
         CAC012 download interrupted (partial file kept), CAC013 store refused or size exceeded.
         add: ADD002 content already in the corpus, ADD003 id taken, ADD004 id of a retired entry (never reused),
+        ADD006 upload failed (manifest put back). tag: TAG001 unknown
         id, TAG002 retired entry, TAG003 not a manual tag of the entry. retire: RET001 unknown id, RET002 already
         retired, RET010 (warning) a subset still lists the id. add, tag and retire refuse to run when the manifests
         are not valid and take their change back when it would make them invalid.
@@ -100,7 +108,9 @@ internal static class Cli
         NOT002 notice markers damaged.
         privacy: PRV001 e-mail address, PRV002 phone number, PRV003 author, PRV004 last modified by, PRV005 comment
         author, PRV006 company or manager, PRV007 custom properties, PRV008 local file path, PRV009 thumbnail, PRV010
-        privacy-review, PRV040 and PRV041 privacy-check, PRV050 encrypted, PRV090 unreadable part, PRV099 more findings.
+        macros, embedded objects, custom XML, PRV020 unknown producer and PRV021 evaluation mark (errors), PRV031 to PRV036
+        privacy-review, PRV040 and PRV041 privacy-check, PRV042 corpus/producers.json invalid,
+        PRV050 encrypted, PRV090 unreadable part, PRV099 more findings.
 
         Run from source:
           dotnet run --project tools/corpus -c Release -- validate

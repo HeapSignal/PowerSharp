@@ -26,6 +26,7 @@ internal static partial class XmlDocCoverage
     private const string GuidesFolder = "docs/guides";
 
     // The Roslyn components of ADR-0005 have no public API of their own to document.
+    private static readonly string[] s_analyzerProjects = ["PowerSharp.Generators"];
 
     [GeneratedRegex(@"^\s*#pragma\s+warning\s+disable\b(?<codes>[^\r\n]*)", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
     private static partial Regex PragmaPattern();

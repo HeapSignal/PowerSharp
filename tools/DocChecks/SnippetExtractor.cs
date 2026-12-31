@@ -230,6 +230,7 @@ internal static partial class SnippetExtractor
         foreach (string project in Directory.EnumerateDirectories(Path.Combine(root, "src")).Order(StringComparer.Ordinal)
             .Select(static directory => Path.Combine(directory, Path.GetFileName(directory) + ".csproj"))
             .Where(static project => File.Exists(project) && !File.ReadAllText(project).Contains("netstandard", StringComparison.Ordinal)
+                && !project.EndsWith(".Generators.csproj", StringComparison.Ordinal)))
         {
             _ = references.Append(CultureInfo.InvariantCulture, $"    <ProjectReference Include=\"{Path.GetRelativePath(folder, project)}\" />\n");
         }

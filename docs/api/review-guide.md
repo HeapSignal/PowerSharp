@@ -71,6 +71,7 @@ If one of these is missing, the PR either adds it or names the task that will ad
 - Every public and protected member has a `<summary>`. The summary says what the member does and any unit it uses (for example "in points").
 - `<remarks>` cite the standard clause the behaviour follows, by document and clause number (for example an ECMA-376 part and clause). Do not paste standard text.
 - `<param>`, `<returns>` and `<exception>` are added where the caller needs them. A `<exception>` is listed for each documented exception type.
+- Documentation does not name or link to other presentation libraries (ADR-0006).
 
 ## 6. Naming and shapes
 

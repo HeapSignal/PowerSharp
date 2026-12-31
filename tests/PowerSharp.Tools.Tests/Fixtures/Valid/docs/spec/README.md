@@ -9,7 +9,3 @@ A minimal spec used by the spec tool tests.
 | 00 | [Overview](00-overview.md) | GEN | E00 |
 | 01 | [Architecture](01-architecture.md) | ARC | E01 |
 | 02 | [Platform](02-platform.md) | PLT | E02 |
-
-## Chapter template
-
-```markdown

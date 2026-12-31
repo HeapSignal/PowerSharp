@@ -31,13 +31,15 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The deck whose masters and layouts are used."
               },
               "theme": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The name of a built-in theme. There is one, PowerSharp, which a deck without a template has anyway. Change colors and fonts afterwards with setThemeColors and setThemeFonts."
               },
               "slides": {
                 "type": "array",
@@ -58,13 +60,15 @@
                         "blank",
                         "closing",
                         null
-                      ]
+                      ],
+                      "description": "What the slide is for. title, section, quote and closing show title and subtitle or body; bullets shows bullets or body; twoColumn and comparison show left and right; picture shows image, chart shows chart and table shows table."
                     },
                     "layout": {
                       "type": [
                         "string",
                         "null"
-                      ]
+                      ],
+                      "description": "The name of a layout; the best one by default."
                     },
                     "title": {
                       "type": [
@@ -103,13 +107,15 @@
                       "type": [
                         "string",
                         "null"
-                      ]
+                      ],
+                      "description": "Text in Markdown: paragraphs, bold, italic, code, links and lists."
                     },
                     "notes": {
                       "type": [
                         "string",
                         "null"
-                      ]
+                      ],
+                      "description": "The speaker notes."
                     },
                     "image": {
                       "type": [
@@ -118,13 +124,15 @@
                       ],
                       "properties": {
                         "source": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "The picture itself, as data:image/png;base64,... for example, or the ref of an image of the template. A path or a URL works only where the host reads them."
                         },
                         "altText": {
                           "type": [
                             "string",
                             "null"
-                          ]
+                          ],
+                          "description": "What the picture shows, for people who do not see it."
                         },
                         "fit": {
                           "enum": [
@@ -170,7 +178,8 @@
                             "items": {
                               "type": "string"
                             }
-                          }
+                          },
+                          "description": "The rows, each with the text of its cells."
                         },
                         "headerRow": {
                           "type": "boolean"
@@ -298,7 +307,8 @@
                                     "number",
                                     "null"
                                   ]
-                                }
+                                },
+                                "description": "One value for each category; null leaves a gap."
                               }
                             },
                             "required": [
@@ -344,13 +354,15 @@
                           ],
                           "properties": {
                             "source": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "The picture itself, as data:image/png;base64,... for example, or the ref of an image of the template. A path or a URL works only where the host reads them."
                             },
                             "altText": {
                               "type": [
                                 "string",
                                 "null"
-                              ]
+                              ],
+                              "description": "What the picture shows, for people who do not see it."
                             },
                             "fit": {
                               "enum": [
@@ -399,7 +411,8 @@
                     }
                   },
                   "additionalProperties": false
-                }
+                },
+                "description": "The slides in no section; they come first."
               },
               "sections": {
                 "type": "array",

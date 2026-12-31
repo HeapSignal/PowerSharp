@@ -1,12 +1,10 @@
 {
   "schemaVersion": "1.0",
-  "notice": "Fixture notice: product names identify features only.",
   "items": [
     {
       "id": "sample-format",
       "item": "Sample format",
       "kind": "format",
-      "inventoryEvidence": ["`Export.SampleOptions`", "`SaveFormat.Sample`"],
       "reason": "The format reached end of life",
       "alternatives": [
         { "id": "html5", "text": "HTML5 export", "chapter": "30" },
@@ -24,8 +22,7 @@
       "id": "sample-feature",
       "item": "Sample feature",
       "kind": "feature",
-      "inventoryEvidence": ["Chart types a | b"],
-      "reason": "Needs a service of type List<T> that cannot be called",
+      "reason": "Needs a service of type List<T> or a | b that cannot be called",
       "alternatives": [
         { "id": "cached", "text": "Use the cached data", "chapter": "16" },
         { "id": "geometry", "text": "Supply geometry yourself" }
@@ -42,7 +39,6 @@
       "id": "sample-api",
       "item": "Sample API",
       "kind": "api",
-      "inventoryEvidence": ["`SampleApi`"],
       "reason": "Not needed",
       "alternatives": [],
       "alternativeNote": "None needed",

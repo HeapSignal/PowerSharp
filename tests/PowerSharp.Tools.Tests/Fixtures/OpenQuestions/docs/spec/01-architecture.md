@@ -24,6 +24,14 @@ Status: Draft 0.1 · Area code: ARC · Epic: [E01](../backlog/E01-architecture.m
 | FR-ARC-999 | Rows inside a code fence are ignored. | P9 | M9 | Z |
 ```
 
+## 11. Public types
+
+| Type | Requirements | Notes |
+|---|---|---|
+| `Presentation` | FR-ARC-001 | |
+| `DataSeries` | FR-ARC-010..012 | |
+| `DeckView` | FR-ARC-002 | |
+
 ## 13. Open questions
 
 1. Namespace of the model. Proposed default: `PowerSharp.Model`. Decides: E01 API review.

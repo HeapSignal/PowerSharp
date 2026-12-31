@@ -83,7 +83,7 @@ public sealed class DeckViewLayoutFullTests
         deck.ViewSettings.ShowComments = false;
         DeckViewNode node = Describe(deck, DetailLevel.Full);
 
-        CollectionAssert.AreEqual((string[])["Ada", "Bob"], node["commentAuthors"].AsArray().Select(static author => author.AsObject()["name"].AsString()).ToArray());
+        CollectionAssert.AreEqual((string[])["Ada", "Bob"], node["commenters"].AsArray().Select(static author => author.AsObject()["name"].AsString()).ToArray());
         Assert.AreEqual("{\"loop\":true,\"customShow\":" + show.Id + "}", node["slideShow"].ToString());
         Assert.AreEqual("{\"id\":" + show.Id + ",\"name\":\"Short\",\"slideRefs\":[\"slide:" + deck.Slides[2].Id + "\",\"slide:" + deck.Slides[0].Id + "\"]}", node["customShows"].AsArray().Single().ToString());
         Assert.AreEqual("""{"frameSlides":true}""", node["print"].ToString());
@@ -91,7 +91,7 @@ public sealed class DeckViewLayoutFullTests
         Assert.IsFalse(node["viewSettings"].AsObject()["showComments"].AsBoolean());
         Assert.AreEqual((long)deck.Slides[0].CreationId!.Value, node["slides"].AsArray()[0].AsNode()["creationId"].AsInteger());
         Assert.AreEqual("KIND", node["slides"].AsArray()[0].AsNode()["tags"].AsArray()[0].AsObject()["name"].AsString());
-        Assert.IsFalse(Describe(deck, DetailLevel.Style).TryGetField("commentAuthors", out _));
+        Assert.IsFalse(Describe(deck, DetailLevel.Style).TryGetField("commenters", out _));
     }
 
     [TestMethod]

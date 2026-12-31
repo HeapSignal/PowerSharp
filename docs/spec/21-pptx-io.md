@@ -537,7 +537,7 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
   - `c:legacyDrawingHF` of chart print settings.
 
   Percentages of the extension vocabularies follow their published types and are percent strings in Strict.
-  The percentages of charts are an exception from the Strict schema on purpose: `c:bubbleScale`, `c:depthPercent`, `c:gapDepth`, `c:gapWidth`, `c:hPercent`, `c:holeSize`, `c:lblOffset`, `c:overlap`, `c:secondPieSize` and `c:thickness` are integers (`150`), not percent strings (`150%`). PowerPoint for macOS 16.118.1 offered to repair a Strict deck with percent strings in `c:gapWidth` and `c:lblOffset` and opened it with integers. PowerPoint for Windows (16.0 build 20729) writes integers itself when it saves a deck with a chart as Strict (D-188). The parts of extended charts (`cx:chartSpace`) keep the Transitional DrawingML namespace in Strict files: PowerPoint refuses them with the Strict one. Readers accept both forms in both classes. A part of a loaded file that nobody changed keeps the form it has.
+  The percentages of charts are an exception from the Strict schema on purpose: `c:bubbleScale`, `c:depthPercent`, `c:gapDepth`, `c:gapWidth`, `c:hPercent`, `c:holeSize`, `c:lblOffset`, `c:overlap`, `c:secondPieSize` and `c:thickness` are integers (`150`), not percent strings (`150%`). PowerPoint for macOS 16.118.1 offered to repair a Strict deck with percent strings in `c:gapWidth` and `c:lblOffset` and opened it with integers. PowerPoint for Windows (16.0 build 20729) writes integers itself when it saves a deck with a chart as Strict (D-188). The parts of extended charts (`cx:chartSpace`) keep the Transitional DrawingML namespace in Strict files, and the Transitional relationships namespace for `r:id`: PowerPoint refuses them with the Strict DrawingML namespace, and writes the `r:id` of their workbook Transitional itself (16.0 build 20729). Readers accept both forms in both classes. A part of a loaded file that nobody changed keeps the form it has.
 
   Strict requires the `p:pic` of a `p:oleObj`, which Transitional leaves optional. An object without one is written as it is and reported with `PS2116`, because there is nothing to drop; `StrictContentPolicy.Fail` refuses it too.
 - `Ecma376First`: Transitional output; omit `conformance`; percentages and measures in integer form; omit, or write in the form that Office reads, the constructs that [MS-OE376] revision 4.1 records for Part 4 chapters 4 and 5 as not supported, allowed or implemented, enumerated in `FirstEditionConstraints.cs`; keep those that PowerPoint itself writes, those whose loss would change a color, and those that the enclosing element requires; no diagnostic is reported; extensions stay in `extLst` because first-edition consumers ignore them.
@@ -677,6 +677,20 @@ Times are after warm-up on the chapter 35 reference machine.
 | TR-PPTX-013 | LibreOffice MUST open round-tripped corpus files and the cross-check report MUST show no new load errors. | P1 | M1 | M |
 | TR-PPTX-014 | Benchmarks MUST cover NFR-PPTX-001..007 in the nightly suite. | P1 | M1 | B |
 
+Epic exit: TR-PPTX-001..014 pass, and every row of the extension table is verified.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `OoxmlConformance` (`AsLoaded`, `Transitional`, `Strict`, `Ecma376First`) | FR-PPTX-180..186 | P1 | |
+| `PptxSaveOptions` | FR-PPTX-220, FR-PPTX-225 | P0 | `ThumbnailPolicy`; compression and Zip64: chapter 06 types |
+| Chapter 01 `SaveOptions` record composing `PptxSaveOptions` | FR-PPTX-221 | P0 | `DiagnosticsOptions`, `IProgress<ProgressInfo>`, `FontOptions`; JavaScript links: exporters (chapters 27, 30) |
+| `PowerSharpException` and `CorruptDocumentException` | FR-PPTX-222, FR-PPTX-224 | P0 | |
+| `CorruptDocumentException` (part, line or offset, reason, code) | FR-PPTX-222 | P0 | |
+| `CorruptDocumentException` | FR-PPTX-222 | P0 | |
+| `UnsupportedFormatException` | FR-PPTX-223 | P0 | |
+| `InvalidOperationException` at edit or save time | FR-PPTX-074 | P0 | |
 
 ## 12. AI surface
 
@@ -764,4 +778,3 @@ Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveReq
 44. Variants, found by T21.05.04: the macro-enabled decks of the corpus have no VBA project.
 45. Loading and saving, found by T21.06.04 to T21.23.03. PowerPoint cannot save first-edition files, so their test derives the form from the Transitional file. SaveOptions.Fonts has no effect yet. A subset save always computes the statistics again. Slide zoom pictures of omitted slides are not handled. Positions of guides are stored in eighths of a point (TR-DOM-012). Lazy EndProperties are open. On a generated deck of 100 slides loading takes about 0.1 s and 43 MB, within NFR-PPTX-001.
 46. Saving a deck that was opened with a password throws until T21.14.02. Rewriting a part still loses attributes on value elements and content in tags, table styles, app and custom properties that no reader models; T21.16.05 lists each case in its test. With a thumbnail service, an unedited deck gets a new thumbnail as FR-PPTX-210 asks.
-

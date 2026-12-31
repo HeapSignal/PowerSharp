@@ -6,6 +6,7 @@
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
     <PowerSharpProjectKind>library</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="'$(MSBuildProjectName)' == 'PowerSharp.Generators'">analyzer</PowerSharpProjectKind>
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />

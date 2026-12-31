@@ -63,7 +63,7 @@ public sealed class ChartDataRangeTests
     }
 
     [TestMethod]
-    public void SwitchRowColumn_Twice_RestoresTheReferences()
+    public void SwapRowsAndColumns_Twice_RestoresTheReferences()
     {
         Chart chart = DataCharts.New();
         string before = DataCharts.Refs(chart);
@@ -85,7 +85,7 @@ public sealed class ChartDataRangeTests
     }
 
     [TestMethod]
-    public void SwitchRowColumn_NeedsOneRectangle()
+    public void SwapRowsAndColumns_NeedsOneRectangle()
     {
         Chart chart = DataCharts.Small();
         chart.Series[1].Values.SetReference("Sheet1!$C$2");

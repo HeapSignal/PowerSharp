@@ -22,12 +22,7 @@ internal sealed record Chapter(string Number, string FileName, string FullPath, 
 /// <param name="Verify">Verify cell (letters such as <c>U, R</c>), or empty when the row has none.</param>
 internal sealed record Requirement(string Id, string Kind, string Area, int Number, Chapter Chapter, int Line, string Priority = "", string Milestone = "", string Verify = "");
 
-/// <param name="Chapter">Chapter holding the row.</param>
-/// <param name="Line">1-based line of the row.</param>
-/// <param name="PowerSharpOnly">Whether the first cell is <c>—</c>, <c>n/a</c> or <c>none</c>.</param>
-internal sealed record CoverageRow(Chapter Chapter, int Line, IReadOnlyList<string> Names, bool PowerSharpOnly);
-
-/// <summary>The parsed spec: chapters, requirement rows, coverage rows and the findings of <c>spec validate</c>.</summary>
+/// <summary>The parsed spec: chapters, requirement rows and the findings of <c>spec validate</c>.</summary>
 internal sealed class SpecDocument
 {
     private readonly Dictionary<string, Requirement> _byId;
@@ -41,13 +36,11 @@ internal sealed class SpecDocument
         IReadOnlyList<Chapter> chapters,
         int requirementRowCount,
         IReadOnlyList<Requirement> requirements,
-        IReadOnlyList<CoverageRow> coverageRows,
         DiagnosticBag diagnostics)
     {
         Chapters = chapters;
         RequirementRowCount = requirementRowCount;
         Requirements = requirements;
-        CoverageRows = coverageRows;
         Diagnostics = diagnostics;
         _byId = new Dictionary<string, Requirement>(StringComparer.Ordinal);
         foreach (Requirement requirement in requirements)
@@ -64,8 +57,6 @@ internal sealed class SpecDocument
 
     /// <summary>Gets the well-formed requirement rows in document order.</summary>
     public IReadOnlyList<Requirement> Requirements { get; }
-
-    public IReadOnlyList<CoverageRow> CoverageRows { get; }
 
     /// <summary>Gets the findings of the spec rules.</summary>
     public DiagnosticBag Diagnostics { get; }
@@ -128,7 +119,6 @@ internal static partial class SpecParser
         int rowCount = 0;
         List<Requirement> requirements = [];
         Dictionary<string, Requirement> firstById = new(StringComparer.Ordinal);
-        List<CoverageRow> coverage = [];
         foreach (Chapter chapter in chapters)
         {
             IReadOnlyList<MarkdownTable> tables = MarkdownText.ReadTables(MarkdownText.ReadLines(chapter.FullPath));
@@ -156,24 +146,10 @@ internal static partial class SpecParser
                         requirements.Add(requirement);
                     }
                 }
-                else if (table.Section.Contains("coverage", StringComparison.OrdinalIgnoreCase))
-                {
-                    foreach (TableRow row in table.Rows)
-                    {
-                        coverage.Add(ReadCoverageRow(chapter, row));
-                    }
-                }
             }
         }
 
-        return new SpecDocument(chapters, rowCount, requirements, coverage, diagnostics);
-    }
-
-    /// <param name="name">Raw name.</param>
-    public static string NormalizeTypeName(string name)
-    {
-        string trimmed = name.Trim().Trim('`').Trim();
-        return trimmed.StartsWith(Prefix, StringComparison.Ordinal) ? trimmed[Prefix.Length..] : trimmed;
+        return new SpecDocument(chapters, rowCount, requirements, diagnostics);
     }
 
     private static bool IsRequirementTable(MarkdownTable table)
@@ -359,23 +335,6 @@ internal static partial class SpecParser
                 diagnostics.Error("SPEC008", file, line, FormattableString.Invariant($"{id}: verify method '{letter}' is listed twice"));
             }
         }
-    }
-
-    private static CoverageRow ReadCoverageRow(Chapter chapter, TableRow row)
-    {
-        string first = row.Cells[0].Trim().Trim('`').Trim();
-        if (first is "—" or "-" || first.Equals("n/a", StringComparison.OrdinalIgnoreCase) || first.Equals("none", StringComparison.OrdinalIgnoreCase))
-        {
-            return new CoverageRow(chapter, row.Line, [], PowerSharpOnly: true);
-        }
-
-        List<string> names = [];
-        foreach (string part in row.Cells[0].Split(','))
-        {
-            names.Add(NormalizeTypeName(part));
-        }
-
-        return new CoverageRow(chapter, row.Line, names, PowerSharpOnly: false);
     }
 
     [GeneratedRegex(@"^\d{2}-.+\.md$")]

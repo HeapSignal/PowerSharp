@@ -6,9 +6,11 @@ namespace PowerSharp.CorpusTool;
 /// <summary>
 /// <c>powersharp-corpus privacy-scan &lt;file|dir&gt;</c> (FR-TST-073, FR-TST-074): prints the privacy findings of a file,
 /// or of every file below a directory, without touching the corpus. Exit code 1 when a file must be rejected
+/// (an unknown producer, an evaluation mark); findings that need a review do not change the exit code.
 /// </summary>
 internal static class PrivacyScanCommand
 {
+    private static readonly string[] s_skippedDirectories = [".git"];
 
     /// <summary>Scans a file or a directory.</summary>
     /// <param name="target">The file or directory, absolute or relative to <paramref name="currentDirectory"/>.</param>
@@ -22,10 +24,6 @@ internal static class PrivacyScanCommand
         List<(string Display, string Path)> files = [];
         if (File.Exists(full))
         {
-            {
-                return Cli.ValidationFailed;
-            }
-
             files.Add((target.Replace('\\', '/'), full));
         }
         else if (Directory.Exists(full))
@@ -38,6 +36,21 @@ internal static class PrivacyScanCommand
             return Cli.Fail(error, FormattableString.Invariant($"privacy-scan target not found: '{target}'"));
         }
 
+        ProducerList producers = ProducerList.BuiltIn;
+        if (CorpusLayout.Discover(currentDirectory) is { } layout)
+        {
+            producers = ProducerList.Load(layout, out IReadOnlyList<Finding> problems);
+            if (problems.Count > 0)
+            {
+                foreach (Finding problem in problems)
+                {
+                    output.WriteLine(problem.ToString());
+                }
+
+                return Cli.ValidationFailed;
+            }
+        }
+
         int review = 0;
         int rejected = 0;
         int unreadable = 0;
@@ -46,7 +59,7 @@ internal static class PrivacyScanCommand
             PrivacyScanResult result;
             try
             {
-                result = PrivacyScanner.ScanFile(path);
+                result = PrivacyScanner.ScanFile(path, producers: producers);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -99,6 +112,8 @@ internal static class PrivacyScanCommand
 /// <remarks>
 /// Finding codes: PRV031 unknown id; PRV032 the entry is retired; PRV033 the file is not in the cache (run
 /// <c>fetch</c>); PRV034 the cached file does not have the hash of the entry; PRV035 findings need <c>--accept</c>; PRV036
+/// the entry was already reviewed; PRV020 and PRV021 the file has an unknown producer or an evaluation mark, which
+/// <c>--accept</c> does not cover; PRV042 the file of the accepted producers is not valid.
 /// </remarks>
 internal static class PrivacyReviewCommand
 {
@@ -148,6 +163,12 @@ internal static class PrivacyReviewCommand
             return Reject(output, [new Finding("PRV033", file, 0, FormattableString.Invariant($"the file of '{id}' is not in the cache ({CorpusCache.RelativeDirectory}); run 'fetch' first so that the scan reads the verified file"))], "nothing was changed");
         }
 
+        var producers = ProducerList.Load(layout, out IReadOnlyList<Finding> producerProblems);
+        if (producerProblems.Count > 0)
+        {
+            return Reject(output, producerProblems, "nothing was changed");
+        }
+
         PrivacyScanResult result;
         try
         {
@@ -157,7 +178,7 @@ internal static class PrivacyReviewCommand
                 return Reject(output, [new Finding("PRV034", file, 0, FormattableString.Invariant($"the cached file of '{id}' has the sha256 {actual}, not {sha256}; run 'verify' and 'fetch'"))], "nothing was changed");
             }
 
-            result = PrivacyScanner.ScanFile(path);
+            result = PrivacyScanner.ScanFile(path, producers: producers);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -171,6 +192,7 @@ internal static class PrivacyReviewCommand
 
         if (result.Rejected)
         {
+            output.WriteLine(FormattableString.Invariant($"corpus privacy-review: '{id}' has an unknown producer or an evaluation mark, which --accept does not cover (FR-TST-074); accept the producer in {ProducerList.RelativePath} or retire the entry. Nothing was changed."));
             return Cli.ValidationFailed;
         }
 
@@ -213,6 +235,7 @@ internal static class PrivacyReviewCommand
 /// <summary>
 /// <c>powersharp-corpus privacy-check</c> (FR-TST-073, FR-TST-074, spec 36 section 6.6 step 3): a file stays out of every
 /// subset until a maintainer records the review. The command reads the subsets and the manifests and reports each member
+/// whose privacy review is pending (PRV040), and each active entry whose producer is unknown (PRV041). CI
 /// runs it with <c>validate</c>.
 /// </summary>
 internal static class PrivacyCheckCommand
@@ -237,7 +260,13 @@ internal static class PrivacyCheckCommand
             return Cli.ValidationFailed;
         }
 
-        int errors = 0;
+        var producers = ProducerList.Load(layout, out IReadOnlyList<Finding> producerProblems);
+        foreach (Finding problem in producerProblems)
+        {
+            output.WriteLine(problem.ToString());
+        }
+
+        int errors = producerProblems.Count;
         int members = 0;
         IReadOnlyList<(string Name, string File, IReadOnlyList<string> Ids)> subsets = CorpusSubsets.Read(layout);
         foreach ((string name, string subsetFile, IReadOnlyList<string> ids) in subsets)
@@ -256,7 +285,9 @@ internal static class PrivacyCheckCommand
         foreach ((ManifestDocument manifest, JsonObject entry) in model.Entries)
         {
             var producer = entry["producer"] as JsonObject;
+            if (!CorpusModel.IsRetired(entry) && producers.IsUnknown(CorpusModel.StringOf(producer, "application")))
             {
+                output.WriteLine(new Finding("PRV041", layout.Relative(manifest.Path), 0, FormattableString.Invariant($"{CorpusModel.IdOf(entry)}: unknown producer '{CorpusModel.StringOf(producer, "application")}'; accept it in {ProducerList.RelativePath} or retire the entry (FR-TST-074)")).ToString());
                 errors++;
             }
         }

@@ -1404,6 +1404,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Depends on: none
 - Spec: FR-RAS-320, FR-RAS-325, FR-RAS-280
 - Files: docs/guides/raster-output.md
+- Done when: The guide documents the size-resolution precedence with examples, the background modes, every pixel format and `BlackWhiteConversion` mode with sample images, format support and metadata, multi-page TIFF with page layouts, `SaveAsImages`, backend selection and the diagnostics PS2501 to PS2508.
 - Tests: The snippets compile and run, the relative links are checked and the sample pictures are compared in tests/PowerSharp.Rendering.Tests/Docs/RasterOutputGuideTests.cs.
 
 #### T25.19.02 — TIFF and pixel-format samples

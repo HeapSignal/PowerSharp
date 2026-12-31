@@ -36,3 +36,10 @@ body:
       description: Other approaches and why you did not choose them.
     validations:
       required: false
+  - type: checkboxes
+    id: provenance
+    attributes:
+      label: Provenance
+      options:
+        - label: This request describes what I need in my own words and copies nothing from another product.
+          required: true

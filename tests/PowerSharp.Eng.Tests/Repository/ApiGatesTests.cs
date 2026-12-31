@@ -16,6 +16,7 @@ namespace PowerSharp.Eng.Tests.Repository;
 public sealed partial class ApiGatesTests
 {
     // Libraries under src/ whose kind is "analyzer" (src/Directory.Build.props): Roslyn components without a public API baseline.
+    private static readonly string[] s_analyzerProjects = ["PowerSharp.Generators"];
 
     [GeneratedRegex(@"(?<file>[^\\/\r\n(]+\.cs)\((?<line>\d+),\d+\): (?<severity>warning|error) (?<id>[A-Z]+\d+): (?<message>[^\r\n]*)", RegexOptions.CultureInvariant)]
     private static partial Regex DiagnosticPattern();

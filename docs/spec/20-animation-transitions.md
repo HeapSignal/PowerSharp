@@ -8,12 +8,14 @@ In scope:
 
 - The timing tree of slides, slide layouts and slide masters (`p:timing`): time containers (`p:par`, `p:seq`, `p:excl`), common time node properties (`p:cTn` and every attribute), start and end conditions, triggers, end synchronization, iteration over text (`p:iterate`), sub-time-node lists, behaviors (`p:anim`, `p:animClr`, `p:animEffect`, `p:animMotion`, `p:animRot`, `p:animScale`, `p:set`, `p:cmd`), media nodes (`p:audio`, `p:video`), targets (`p:tgtEl`) and the build list (`p:bldLst`: `p:bldP`, `p:bldDgm`, `p:bldOleChart`, `p:bldGraphic`).
 - The effect-level API over that tree: main and interactive sequences, effects identified by preset class, preset ID and preset subtype, triggers (on click, with previous, after previous, on shape click, on media bookmark), timing (delay, duration, repeat, rewind, auto-reverse, restart, speed, acceleration, deceleration), text builds (as one object, all paragraphs at once, by paragraph level 1–5, by word, by letter, background, reverse), after-animation actions (dim, hide, hide on next click), effect sounds, chart builds (by series, by category, by element) and SmartArt builds (one by one, by level), motion paths and formulas.
+- The effect preset library: 157 effect type names (155 distinct presets plus two aliases) and 52 subtype names mapped to `presetClass`, `presetID` and `presetSubtype`, with behavior templates authored by the PowerSharp team from files it creates in PowerPoint ([ADR-0006](adr/0006-public-sources.md)).
 - Slide transitions (`p:transition`) for all 57 transition kinds: 21 ECMA-376 kinds, the PowerPoint 2010 `p14` kinds, the PowerPoint 2013 `p15:prstTrans` presets and the `p159:morph` transition; options, speed, duration, advance on click, advance after time, start and stop sounds, and the `mc:AlternateContent` choice and fallback structure PowerPoint writes.
 - The timeline evaluation engine in `PowerSharp.Rendering`: SMIL-style evaluation of the timing tree that produces the animated state of every target for a click step and time offset, click stepping, interactive trigger simulation, and frame enumeration used by [30](30-web-exports.md) (animated GIF, HTML5, frame player).
 - Transition frame algorithms: for each transition kind, a function of progress that composes the outgoing and incoming page display lists ([03](03-display-list.md)).
 - The rendering contribution: how scene construction ([24](24-scene-construction.md)) applies an animated state to a page.
 - The AI surface: `DeckView` animation and transition fields, ref steps, the `setAnimation` and `setTransition` operation families and animation lint rules ([38](38-ai-agent-interface.md)).
 - Current Microsoft 365 animation content: the 3D-model effects (Arrive, Turntable, Swing, Jump & Turn, Leave) on 3D-model graphic frames, ink replay and rewind effects, and current Morph markup, modelled and preserved losslessly and rendered with a defined fallback.
+- Enhancements (rows marked "Enhancement:"): animation intents for agents, a reduced-motion evaluation mode, explainable timeline evaluation, per-step settled states, direction mirroring for right-to-left decks (used by chapter 40's RTL mirroring), click-step filmstrips for vision models and a reading-order lint rule.
 
 Out of scope:
 
@@ -383,10 +385,11 @@ public static class EffectPresets                              // static, genera
     public static IReadOnlyList<EffectPreset> All { get; }
     public static EffectPreset? Find(EffectClass cls, int presetId);
     public static EffectPreset? FindByName(string nameOrAlias, EffectClass? cls = null);   // "fade", "flyIn", "floatUp" …
-    public static EffectPresetKey Resolve(AnimationPreset type, AnimationVariant subtype = AnimationVariant.None, EffectClass? effectClass = null); // inventory-style names; None is the default option, and without a class an entrance comes before an exit
+    public static EffectPresetKey Resolve(AnimationPreset type, AnimationVariant subtype = AnimationVariant.None, EffectClass? effectClass = null); // None is the default option, and without a class an entrance comes before an exit
 }
 ```
 
+`AnimationPreset` (157 names, including the aliases `FloatUp` = `Ascend` and `FloatDown` = `Descend`) and `AnimationVariant` (52 names) exist as PowerSharp enums for discoverability; the stable identity in the model is always `EffectPresetKey`, because the same subtype name maps to different `presetSubtype` integers in different presets.
 
 ### 3.7 Transitions (sketch)
 
@@ -676,6 +679,7 @@ public static class TransitionComposer
 | FR-ANI-172 | Every `AnimationVariant` name MUST map to the `presetSubtype` integer of each preset that supports it; resolving an unsupported (type, subtype) pair MUST fail with the list of valid subtypes. The names Center, ObjectCenter, SlideCenter, Clockwise, CounterClockwise, Down, FontAllCaps, FontShadow, FontStrikethrough, OrdinalMask, Slightly and Up are name only: no deck made in PowerPoint (16.0 build 20625) and no public specification gives them a number, and PowerPoint refuses the Instant and cycling color changes, the italic and underline options of Change Font Style and Instant of Change Font Size. | P0 | M4 | U |
 | FR-ANI-173 | Entrance preset IDs MUST follow the numbering PowerPoint writes; the team MUST confirm at least Appear 1, Fly In 2, Blinds 3, Box 4, Checkerboard 5, Circle 6, Crawl In 7, Diamond 8, Dissolve In 9, Fade 10, Flash Once 11, Peek In 12, Plus 13, Random Bars 14, Spiral In 15, Split 16, Stretch 17, Strips 18, Swivel 19, Wedge 20, Wheel 21, Wipe 22, Zoom 23 and Random Effects 24 from files it creates, and record the numbering of every other class the same way. | P0 | M4 | R |
 | FR-ANI-174 | Direction subtypes MUST be recorded per preset as observed; where PowerPoint uses the direction bit flags top 1, right 2, bottom 4, left 8 and their sums for corners, the catalog MUST say so, and the hypothesis MUST be verified per preset rather than assumed. | P0 | M4 | R |
+| FR-ANI-175 | Every template MUST be authored by the PowerSharp team from files the team creates in PowerPoint and MUST record its provenance (source deck `team-authored/<name>` in the corpus with its record in `corpus/animation/presets/provenance.json`, PowerPoint version, date, author); no template MAY be copied from another product (ADR-0006). | P0 | M4 | M |
 | FR-ANI-176 | Templates MUST be parameterized by target, duration, direction or subtype, color, angle, amount, path and text unit, and template expansion MUST be deterministic (same inputs, same XML). The nodes get their IDs when the effect joins a timing, in document order. | P0 | M4 | U |
 | FR-ANI-177 | The P0 template subset MUST cover: Appear, Fade, Fly In (8 directions), Wipe (4 directions), Zoom, Split, Float In, Wheel and Random Bars entrances; Disappear, Fade, Fly Out, Wipe and Zoom exits; Spin, Grow/Shrink, Transparency, Pulse, Teeter, Color Pulse and Change Fill Color emphasis; and the Lines, Arcs, Circle, Turns and custom motion paths. | P0 | M4 | U |
 | FR-ANI-178 | The remaining entrance and exit presets MUST be authored as P1 in batches; remaining emphasis presets, path presets, media calls (`MediaPlay`, `MediaPause`, `MediaStop`) and OLE verbs (`ObjectShow`, `ObjectEdit`, `ObjectOpen`) as P1, and legacy-only presets as P2. Measured in PowerPoint 16.0 build 20625: `ObjectShow` has no markup of its own and resolves to the preset of verb 0 (`presetID` 0, `p:cmd type="verb" cmd="0"`), which PowerPoint writes for Edit; `ObjectOpen` is `presetID` 1 with verb 1. `blink` (emphasis, `presetID` 35) is name only: no `MsoAnimEffect` value creates it. | P1 | M4 | U |
@@ -1270,6 +1274,94 @@ Static rendering (thumbnails, PDF, XPS, SVG, raster export) shows every shape in
 
 Epic exit criteria: TR-ANI-001..005 and TR-ANI-009..011 pass; TR-ANI-006..008 pass for the P0 presets and all Exact transition kinds; every type in section 11 is mapped; the AI surface of section 12 is complete (FR-ARC-091).
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `SlideTiming` (main sequence, interactive sequences, text builds) | FR-ANI-001, FR-ANI-140, FR-ANI-152 | P0 | Also on layouts and masters |
+| `AnimationSequence`, `MainSequence`, `InteractiveSequence` | FR-ANI-140..153 | P0 | Add, insert, remove, move, per-shape and per-paragraph queries |
+| `SlideTiming.InteractiveSequences`, `AddInteractiveSequence`, `AddBookmarkSequence`, `RemoveInteractiveSequence` | FR-ANI-152, FR-ANI-264 | P0 | |
+| `AnimationEffect` | FR-ANI-141..156 | P0 | Facade over the effect par |
+| `AnimationPreset` enum resolved to `EffectPresetKey` through `EffectPresets` | FR-ANI-170..181 | P0 | 157 names incl. aliases `FloatUp`, `FloatDown` |
+| `AnimationVariant` enum mapped per preset to `presetSubtype` | FR-ANI-172, FR-ANI-174 | P0 | |
+| `EffectClass` | FR-ANI-020 | P0 | Entrance, Exit, Emphasis, MotionRoute, OleVerb, MediaCall |
+| `EffectTrigger` | FR-ANI-141, FR-ANI-150 | P0 | OnClick, WithPrevious, AfterPrevious |
+| `TimeNodeRestart` | FR-ANI-025, FR-ANI-410 | P0 | |
+| `TimeNodeFill` | FR-ANI-025, FR-ANI-409 | P0 | |
+| `EffectTiming` | FR-ANI-151, FR-ANI-270..273, SR-ANI-213..215 | P0 | Repeat until next click or end of slide via `EffectRepeat` |
+| `BehaviorNode` (common behavior data) | FR-ANI-060, SR-ANI-060 | P0 | |
+| `BehaviorList` (`AnimationEffect.Behaviors`) | FR-ANI-073, FR-ANI-155 | P0 | |
+| Typed `BehaviorList.Add…` methods | FR-ANI-073 | P0 | |
+| `AnimatedAttribute` | FR-ANI-061 | P0 | Well-known names plus custom |
+| `BehaviorNode.AttributeNames` | FR-ANI-060, SR-ANI-061 | P0 | |
+| `BehaviorAccumulate` | FR-ANI-060, FR-ANI-416 | P1 | |
+| `BehaviorAdditive` | FR-ANI-060, FR-ANI-416 | P1 | |
+| `AnimateBehavior` | FR-ANI-062, SR-ANI-062 | P0 | |
+| `AnimateCalcMode` | FR-ANI-062, FR-ANI-413 | P0 | |
+| `AnimateValueType` | FR-ANI-062, FR-ANI-414 | P0 | |
+| `AnimationKeyframe` | FR-ANI-063, SR-ANI-063 | P0 | Time, value, formula |
+| `AnimateBehavior.Keyframes` | FR-ANI-062, FR-ANI-063 | P0 | |
+| `AnimateColorBehavior` | FR-ANI-065, SR-ANI-065 | P0 | |
+| `RgbOffset`, `HslOffset` | FR-ANI-065 | P1 | |
+| `ColorAnimationSpace` | FR-ANI-065, FR-ANI-414 | P1 | |
+| `ColorAnimationDirection` | FR-ANI-065, FR-ANI-414 | P1 | |
+| `CommandBehavior` | FR-ANI-072, FR-ANI-420, FR-ANI-810 | P1 | Never executed |
+| `CommandKind` | FR-ANI-072 | P1 | |
+| `AnimateEffectBehavior` with `FilterSpec` | FR-ANI-066, FR-ANI-067, FR-ANI-440 | P0 | |
+| `FilterTransition` | FR-ANI-066 | P0 | |
+| `FilterKind` | FR-ANI-067, FR-ANI-441 | P0 | |
+| `FilterParameter` | FR-ANI-067, FR-ANI-440 | P0 | |
+| `AnimateMotionBehavior` | FR-ANI-068, FR-ANI-417, SR-ANI-067 | P0 | |
+| `MotionRoute` | FR-ANI-230..234, FR-ANI-450..454 | P0 | |
+| `MotionPathSegment` | FR-ANI-230 | P0 | |
+| `MotionPathCommand` | FR-ANI-230 | P0 | MoveTo, LineTo, CurveTo, Close, End |
+| `MotionOrigin` | FR-ANI-068 | P1 | |
+| `MotionRouteOrigin` | FR-ANI-068, FR-ANI-451 | P1 | |
+| `MotionPointType` | FR-ANI-232 | P1 | |
+| `AnimateRotationBehavior` | FR-ANI-069, FR-ANI-418 | P0 | `Angle` values |
+| `AnimateScaleBehavior` | FR-ANI-070, FR-ANI-418 | P0 | `ScalePoint` of `Ratio` |
+| `SetBehavior` | FR-ANI-071 | P0 | |
+| `ShapeTextBuild` over `ParagraphBuild` | FR-ANI-190..196, SR-ANI-210 | P0 | Background effect via `AnimateBackground` |
+| `SlideTiming.TextBuilds` | FR-ANI-190 | P0 | Lookup by shape |
+| `ParagraphBuildKind` with `Level` | FR-ANI-121, FR-ANI-190 | P0 | AsOneObject, AllParagraphsAtOnce, ByLevel(1..5) |
+| `TextIteration` (`IterationUnit`) | FR-ANI-046, FR-ANI-192 | P0 | All at once, by word, by letter |
+| `AfterAnimation` | FR-ANI-210, FR-ANI-211 | P1 | |
+| `ChartBuildGrouping` | FR-ANI-145, SR-ANI-211 | P1 | By series, by category |
+| `ChartElementGrouping` | FR-ANI-145, SR-ANI-211 | P1 | By element in series or category |
+| `SlideTransition` | FR-ANI-300..312, SR-ANI-140..201 | P0 | |
+| `TransitionKind` | FR-ANI-301, SR-ANI-141..181 | P0 | 57 kinds |
+| `TransitionPace` | FR-ANI-304, FR-ANI-305 | P0 | |
+| `TransitionSound` (`StartTransitionSound`, `StopPreviousSound`) | FR-ANI-307, SR-ANI-200 | P1 | |
+| `TransitionOptions` | FR-ANI-301, FR-ANI-302 | P0 | Abstract options record |
+| `NoTransitionOptions` | FR-ANI-302 | P0 | |
+| `ThroughBlackOptions` | SR-ANI-144 | P0 | |
+| `OrientationOptions` | SR-ANI-141, SR-ANI-162 | P0 | |
+| `TransitionOrientation` | SR-ANI-141 | P0 | Horizontal, Vertical |
+| `EightDirectionOptions` | SR-ANI-142 | P0 | |
+| `EightDirection` | SR-ANI-142 | P0 | |
+| `SideDirectionOptions` | SR-ANI-143, SR-ANI-160 | P0 | |
+| `SideDirection` | SR-ANI-143 | P0 | |
+| `CornerDirectionOptions` | SR-ANI-146 | P0 | |
+| `CornerDirection` | SR-ANI-146 | P0 | |
+| `InOutOptions` | SR-ANI-146, SR-ANI-164 | P0 | |
+| `InOutDirection` | SR-ANI-145, SR-ANI-146 | P0 | |
+| `SplitOptions` | SR-ANI-145 | P0 | |
+| `WheelOptions` | FR-ANI-303, SR-ANI-146, SR-ANI-165 | P0 | |
+| `LeftRightOptions` | SR-ANI-161 | P1 | |
+| `LeftRightDirection` | SR-ANI-161 | P1 | |
+| `RevealOptions` | SR-ANI-164 | P1 | |
+| `RippleOptions` | SR-ANI-162 | P1 | |
+| `RippleOrigin` | SR-ANI-162 | P1 | |
+| `GlitterOptions` | SR-ANI-163 | P1 | |
+| `GlitterPattern` | SR-ANI-163 | P1 | |
+| `ShredOptions` | SR-ANI-163 | P1 | |
+| `ShredPattern` | SR-ANI-163 | P1 | |
+| `FlyThroughOptions` | SR-ANI-164 | P1 | |
+| `MorphOptions` | FR-ANI-311, SR-ANI-181, FR-ANI-570..576 | P1 | Frames in section 6.11 |
+| `MorphGranularity` | SR-ANI-181 | P1 | ByObject, ByWord, ByCharacter |
+
+Also public: the raw timing tree (`ParallelTimeNode`, `SequenceTimeNode`, `ExclusiveTimeNode`, `CommonTimeNode`, conditions, `MediaTimeNode`, `BuildList`), `PresetTransitionOptions` for the p15 presets, the timeline evaluation engine and the transition frame algorithms, and the enhancements marked "Enhancement:" in sections 4, 6 and 12 (intents, reduced motion, explanations, step states, mirroring, step sheets, PSL2014).
+
 ## 12. AI surface
 
 ### 12.1 DeckView fields
@@ -1418,15 +1510,3 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 14. **Triggers that are not simulated.** `SimulatedTrigger` knows clicks on shapes and media bookmarks. Double clicks, mouse-over, `onPrev` and a condition on an event outside a container that has a time of its own are read and written, but no input of the engine sets them off. Proposed default: keep it so until a player asks for them. Decides: E30 with E20.
 15. **A click for what comes after the last effect.** Whether the after effect of the last effect (dim, hide on next click) takes a click of its own before the slide goes on. Two cases of a video that PowerPoint exported without clicks show the dim halfway between the end of the last effect and the end of the slide, which looks like a step of its own; in a slide show it was not checked. Proposed default: it makes no step (FR-ANI-211), so the engine shows it only when another click follows. Decides: E20 with a look at a slide show.
 16. **Time of reading and writing a timing.** The allocation budgets of NFR-ANI-001 and NFR-ANI-002 are met (1.4 MB of 1.5 MB, and under 52 KB of 512 KB), and `TimingBudgetSmokeTests` holds them. A timing is kept as the text of the file with an index of its elements; the nodes are made from it, and a save writes that text with only the changed elements replaced. A timing that this cannot serve is merged into a tree as before. On a computer of class R3 without other load, reading takes 2.86 to 3.02 ms (budget 3 ms) and writing 2.02 to 2.06 ms (budget 2 ms), measured on 2026-12-24. Proposed default: measure on R1 before more work. Decides: E20 with E35.
-
-
-
-
-
-
-
-
-
-
-
-

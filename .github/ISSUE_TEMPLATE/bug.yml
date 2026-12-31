@@ -65,3 +65,10 @@ body:
       placeholder: ".NET 10.0.x, Windows 11, win-x64"
     validations:
       required: true
+  - type: checkboxes
+    id: provenance
+    attributes:
+      label: Provenance
+      options:
+        - label: I made the attached file or have the right to share it.
+          required: true

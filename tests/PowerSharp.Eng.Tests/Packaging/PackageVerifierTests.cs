@@ -244,9 +244,13 @@ public sealed class PackageVerifierTests
     }
 
     [TestMethod]
-    public void AnAnalyzerPackedUnderLib_IsRejected_AsItWasForPowerSharpMigrationAnalyzers()
+    public void AnAnalyzerPackedUnderLib_IsRejected()
     {
+        // The shape of a project that does not set its pack items: the assembly under lib/netstandard2.0.
         using TempFolder folder = new();
+        PackageFixture.Analyzer()
+            .Without("analyzers/dotnet/cs/PowerSharp.Generators.dll")
+            .Add("lib/netstandard2.0/PowerSharp.Generators.dll")
             .WithDevelopmentDependency(false)
             .WriteTo(folder.Path);
 
@@ -254,6 +258,8 @@ public sealed class PackageVerifierTests
 
         PackageFindingKind[] kinds = [.. findings.Select(static f => f.Kind)];
         CollectionAssert.AreEquivalent(new[] { PackageFindingKind.MissingFile, PackageFindingKind.UnexpectedFile, PackageFindingKind.Metadata }, kinds, string.Join(Environment.NewLine, findings));
+        Assert.IsTrue(findings.Any(static f => f.Message.Contains("'analyzers/dotnet/cs/PowerSharp.Generators.dll' is missing", StringComparison.Ordinal)));
+        Assert.IsTrue(findings.Any(static f => f.Message.Contains("'lib/netstandard2.0/PowerSharp.Generators.dll'", StringComparison.Ordinal)));
     }
 
     [TestMethod]

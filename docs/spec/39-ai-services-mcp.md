@@ -169,6 +169,16 @@ Hosts that support the MCP Apps extension can show an interactive view next to a
 
 `PowerSharp.Mcp` gets its sessions from a replaceable provider (FR-AIS-108). The agent server of [41](41-agent-host-web-app.md) uses this to serve the same open decks to MCP clients, to its web app over AG-UI and to remote agents over A2A, with one history and one change feed per deck.
 
+## 8. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `PresentationAssistant` | FR-AIS-020..070 | P1 | Provider-neutral, structured outputs, operations only |
+| `Microsoft.Extensions.AI.ChatMessage` history held by the caller | FR-AIS-020 | P1 | |
+| `Microsoft.Extensions.AI.IChatClient` | FR-AIS-001 | P1 | Caller supplies the client |
+| `PowerSharpAiException` | FR-AIS-071 | P1 | |
+| `ContentDensity` option of `GenerateAsync` | FR-AIS-020 | P1 | |
+
 ## 9. Requirements
 
 | ID | Requirement | Pri | MS | Verify |

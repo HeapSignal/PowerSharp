@@ -10,7 +10,7 @@ Spec chapter 32 ([Security: encryption, protection, signatures, labels](../spec/
 
 **In scope.** The managed library (L0–L6 of [01 §3](../spec/01-architecture.md#3-module-map)), the optional Rust core and its C ABI, the AI services, the MCP server and tool, the agent host with its AG-UI and A2A doors, the agent server, the Svelte web app and the MCP Apps viewer, the CLI, and the build, release and dependency pipeline.
 
-**Out of scope.** Security of the model provider and of the deployer's identity provider, the host operating system, physical access, and side channels beyond the constant-time rules of [FR-SEC-232](../spec/32-security.md#81-requirements).
+**Out of scope.** Security of the model provider and of the deployer's identity provider, the host operating system, physical access, and side channels beyond the constant-time rules of [FR-SEC-232](../spec/32-security.md#81-requirements). The legal risk of wrong sources ([00 §6](../spec/00-overview.md#6-constraints), C6) is a process risk and is not modelled here.
 
 **Method.**
 

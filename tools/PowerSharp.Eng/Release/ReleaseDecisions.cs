@@ -13,6 +13,7 @@ internal static partial class ReleaseDecisions
     private static readonly (string Id, string Subject, string Status)[] s_required =
     [
         ("D-001", "license", "decided"),
+        ("D-011", "legal review of licenses, patents and the origin of the code", "approved"),
     ];
 
     /// <summary>One line for each decision that forbids a publication; none when it is allowed.</summary>

@@ -405,6 +405,10 @@ Measured on the RID's reference runner with the chapter 35 render suite.
 
 Exit criteria for E26: TR-NAT-001..013 pass on all P0 and P1 RIDs; the gate decision is recorded for each; with the core disabled or missing, every managed test still passes.
 
+## 11. Public types
+
+The native core has no public .NET types: it is an internal accelerator that the backend selection of [25](25-raster-backend.md) uses.
+
 ## 12. AI surface
 
 The native core adds no operations, `DeckView` fields, refs or lint rules: it changes how fast pages render, not what agents can do or see.

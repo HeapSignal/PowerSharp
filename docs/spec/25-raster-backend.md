@@ -86,13 +86,13 @@ public sealed record RasterOptions
 }
 
 public enum RasterFormat { Png, Jpeg, Bmp, Gif, Tiff, WebP }
-public enum RasterPixelFormat { Indexed1, Indexed4, Indexed8, Gray8, Rgb24, Rgba32 }   // replaces ImagePixelFormat
+public enum RasterPixelFormat { Indexed1, Indexed4, Indexed8, Gray8, Rgb24, Rgba32 }
 public enum TiffOutputCompression { Default, None, PackBits, Lzw, Deflate, CcittRle, CcittGroup3, CcittGroup4 } // replaces TiffCompressionTypes; maps onto chapter 14 TiffCompression
 public enum RasterBackground { Page, Transparent, Color }
 public enum VisionSimulation { None, PowerPointGrayscale, Luminance, Protanopia, Deuteranopia, Tritanopia, Achromatopsia }
 public enum RasterBackendKind { Auto, Managed, Native }
 
-public sealed record TiffExportOptions                              // replaces ITiffOptions/TiffExportOptions
+public sealed record TiffExportOptions
 {
     public RasterOptions Raster { get; init; } = new() { Format = RasterFormat.Tiff, Dpi = 96 };
     public RenderOptions Render { get; init; } = new();       // page layout, hidden slides, ink, fonts (chapter 24)
@@ -495,6 +495,14 @@ Single-threaded on the reference Tier 1 x64 runner (AVX2) after warm-up unless s
 | TR-RAS-015 | Cross-RID determinism tests MUST hash rendered surfaces on every Tier 1 RID. | P0 | M2 | U |
 
 Exit criteria for E25: TR-RAS-001..012 and TR-RAS-015 pass; NFR-RAS-001 is met; all P0 requirements are done.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `TiffExportOptions` with `SaveAsTiff` | FR-RAS-320..327 | P0 | Image size and DPI are in `Raster`; hidden slides, page layout and ink options in `Render` (chapter 24); `BlackWhite` for 1-bit pages |
+| `RasterPixelFormat` | FR-RAS-300..303 | P0 | 1, 4 and 8 bpp indexed, `Gray8`, 24 bpp RGB and 32 bpp ARGB |
+| `TiffOutputCompression` | FR-RAS-323..324 | P0 | With `CcittRle`, `PackBits` and `Deflate` |
 
 ## 12. AI surface
 

@@ -8,6 +8,7 @@ In scope:
 
 - Tables as graphic frames (`p:graphicFrame` with `a:tbl`): table properties (`a:tblPr` flags `firstRow`, `firstCol`, `lastRow`, `lastCol`, `bandRow`, `bandCol`, `rtl`; table-level fill and effects; style reference `a:tableStyleId` or inline `a:tableStyle`), grid columns, rows, cells, horizontal and vertical merges (`gridSpan`, `rowSpan`, `hMerge`, `vMerge`), and Office row and column identifiers.
 - Cell properties (`a:tcPr`): margins, anchor, anchor centring, vertical text, horizontal overflow, the six borders including both diagonals, cell 3D, and fills. Cell text bodies are owned by [11](11-text-model.md).
+- The table styles part (`tableStyles.xml`) with its default style, custom styles, and the 74 built-in table styles of PowerPoint (definitions authored by the PowerSharp team from PowerPoint-created reference files), plus the `None` and custom cases.
 - Style-region classification, region precedence, banding, effective cell formatting (fill, borders, margins and the table-style text contribution), and border conflict rules between neighbouring cells and merged areas.
 - Editing: create tables, set cell content, insert and delete rows and columns, merge and split cells, distribute rows and columns, bulk text formatting, with formatting propagation rules.
 - Layout: column widths, row-height growth with content, frame size, right-to-left tables, and (Enhancement) auto-layout that fits columns to text and shrinks text to bounds.
@@ -236,6 +237,7 @@ public static class TableAutoFit
 | FR-TBL-005 | Office column and row identifiers (`a16:colId`, `a16:rowId`) MUST be preserved, and new columns and rows MUST receive identifiers derived deterministically from the presentation ID seed and the table's maximum identifier. | P1 | M1 | R |
 | FR-TBL-006 | Cell identifiers (`a:tc@id`) MUST be preserved. | P2 | M1 | R |
 | FR-TBL-007 | Every cell MUST own a text body; a cell read without `a:txBody` MUST get an empty body (one empty paragraph) and report `PS1307`. | P0 | M1 | U |
+| FR-TBL-008 | `TableCell` MUST expose computed bounds within the table (`GetBounds`) from the table layout. | P1 | M2 | U |
 | FR-TBL-009 | The table styles part MUST be modeled as `Presentation.TableStyles` with its default style ID and every style it contains. | P0 | M1 | R |
 | FR-TBL-010 | Unknown `a:tblPr`, `a:tc`, `a:tcPr`, `a:tr`, `a:gridCol` and table-style extensions MUST be preserved in order. | P0 | M1 | R |
 
@@ -250,6 +252,7 @@ public static class TableAutoFit
 | FR-TBL-024 | `MergeCells` MUST concatenate the non-empty text bodies of the merged cells into the origin in row-major order (PowerPoint behaviour) unless `MergeOptions.Text = KeepOrigin`. | P0 | M1 | U |
 | FR-TBL-025 | A merge range that partially overlaps an existing area MUST fail, unless `MergeOptions.AllowSplitting` is set, in which case the overlapping areas are split first. | P0 | M1 | U |
 | FR-TBL-026 | `SplitCell(row, column, columns, rows)` MUST split a cell or merge area into sub-cells of equal size, using the grid lines at their boundaries and inserting grid columns or rows where one is missing, as in section 6.7. | P0 | M1 | U |
+| FR-TBL-027 | `SplitCellAt` MUST split a cell at a horizontal or vertical offset by inserting one grid column or row. | P1 | M1 | U |
 | FR-TBL-028 | Unmerging an area (`UnmergeCells`) MUST keep the text in the origin and give continuation cells empty text bodies with the origin's paragraph and run defaults and the origin's cell formatting by section 6.7, as PowerPoint does. | P0 | M1 | U |
 | FR-TBL-029 | Cells of a merge area MUST keep their own `a:tcPr`; only the origin's fill, text and text style are used for rendering the area (section 6.4). | P0 | M1 | R |
 
@@ -264,6 +267,7 @@ public static class TableAutoFit
 | FR-TBL-044 | The six borders MUST be `LineProperties` values (or `null` to inherit from the table style); a border with no fill MUST mean "explicitly no border". | P0 | M1 | R |
 | FR-TBL-045 | `CellAppearance.Fill` MUST accept every fill kind except group fill. | P0 | M1 | U |
 | FR-TBL-046 | `Cell3D` MUST hold bevel, light rig and material. | P1 | M1 | R |
+| FR-TBL-047 | Helpers MUST set cell fill transparency as an alpha transform on the fill color. | P1 | M1 | U |
 | FR-TBL-048 | Setting formatting on a merge area through the API MUST apply it to the origin and keep continuation cells consistent for borders on the area's edges (section 6.4). | P1 | M1 | U |
 
 ### 4.5 Table styles
@@ -291,6 +295,7 @@ public static class TableAutoFit
 | FR-TBL-084 | Effective margins, anchor, anchor centring, vertical text and overflow MUST resolve from the cell, then built-in defaults (table styles do not define them). | P0 | M1 | U |
 | FR-TBL-085 | The table-style text contribution (bold, italic, font, color from `a:tcTxStyle`) MUST be provided to the text chain of [11](11-text-model.md) as one level, positioned by section 6.5. | P0 | M1 | U |
 | FR-TBL-086 | Merge areas MUST resolve style fill, borders and text from one set of regions: the bands of the origin, and every first or last row, column and corner that the area reaches. Direct fill and box properties come from the origin. | P0 | M1 | U |
+| FR-TBL-087 | `GetEffectiveRegionFormat` MUST return the resolved format of a region (for example the first row or the second column band). | P1 | M1 | U |
 | FR-TBL-088 | Effective table formatting MUST be cached with the presentation version and invalidated by any change to the table, its style or the theme. | P0 | M1 | U |
 | FR-TBL-089 | Right-to-left tables MUST classify first and last columns by logical index (column 0 is the first column and is drawn on the right). | P1 | M2 | U |
 
@@ -306,6 +311,8 @@ public static class TableAutoFit
 | FR-TBL-105 | `DeleteRows` and `DeleteColumns` MUST shrink merge areas they cross, move the origin's text to the new origin when the origin row or column is deleted, and with `DeleteOptions.WholeMergeAreas` delete every row or column of areas they touch. | P0 | M1 | U |
 | FR-TBL-106 | Deleting all rows or all columns MUST fail; removing the table is a shape deletion. | P0 | M1 | U |
 | FR-TBL-107 | `DistributeColumns` and `DistributeRows` MUST make the selected widths or minimum heights equal while keeping their sum. | P1 | M1 | U |
+| FR-TBL-108 | `ApplyTextFormat` MUST apply run, paragraph and body properties to every cell in a range. | P1 | M1 | U |
+| FR-TBL-109 | Column and row cloning (inserting copies of an existing column or row with content) MUST be supported. | P1 | M1 | U |
 | FR-TBL-110 | Every table mutation MUST increment the presentation version once and keep the grid and merge invariants. | P0 | M1 | U |
 | FR-TBL-111 | Changing `Table.Style` MUST keep direct cell formatting; `ClearDirectFormatting(range)` MUST remove it. | P1 | M1 | U |
 | FR-TBL-112 | Setting a column width or row height MUST NOT move the table frame's offset; the frame extent follows on save (section 6.9). | P0 | M1 | U |
@@ -570,6 +577,24 @@ Exit criteria for E13:
 3. The table round-trip corpus has no semantic diffs; tables created by PowerSharp open in PowerPoint without repair.
 4. Every table operation has a published schema and tests; every lint rule has fixtures.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `Table` (`Columns`, `Rows`, indexer, `Options`, `Style`, `MergeCells`, `ApplyTextFormat`) | FR-TBL-001..010, FR-TBL-023, FR-TBL-108, SR-TBL-001..010 | P0 | Flags live in `TableOptions` |
+| `Table.Background`, `Table.Effects`, `GetEffectiveTableFormat` | FR-TBL-003, FR-TBL-047, FR-TBL-082 | P0 | Transparency is an alpha transform on the fill color |
+| `BuiltInTableStyle` (74) with `NoTableStyle` and custom `TableStyleIdReference` | FR-TBL-060..068, IR-TBL-005 | P0 | Definitions authored by the team |
+| `TableRow` (`Height` as minimum height, `Cells`) | FR-TBL-001, FR-TBL-131 | P0 | |
+| `Table.Rows` with `InsertRows`, `DeleteRows`, row cloning | FR-TBL-102, FR-TBL-105, FR-TBL-109 | P0 | |
+| `Table.GetEffectiveRegionFormat` for row regions | FR-TBL-087 | P1 | |
+| `TableColumn` (`Width`, `Cells`) | FR-TBL-001 | P0 | |
+| `Table.Columns` with `InsertColumns`, `DeleteColumns`, column cloning | FR-TBL-103..105, FR-TBL-109 | P0 | |
+| `Table.GetEffectiveRegionFormat` for column regions | FR-TBL-087 | P1 | |
+| `TableCell` (spans, continuation flags, `TextBody`, `Format`, bounds), `SplitCell`, `SplitCellAt` | FR-TBL-008, FR-TBL-020..029 | P0 | |
+| `TableRow.Cells`, `TableColumn.Cells` (`IReadOnlyList<TableCell>`) | IR-TBL-002 | P0 | |
+| `CellAppearance` (margins, anchor, vertical text, overflow, six borders, fill, cell 3D) | FR-TBL-040..048, SR-TBL-020..023 | P0 | |
+| `EffectiveCellFormat` and `EffectiveRegionFormat` | FR-TBL-080..089 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 `DeckView` fields
@@ -681,4 +706,3 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 15. Table editing, found by T13.01.08, T13.04 and T13.05. The identifiers of all 74 built-in styles come from [MS-OE376]; PowerPoint 16.0 gave each one back with its name. A cell made by the Table constructor has no text body; AddTable creates it (FR-TBL-007). The limit of cells is the registered default of 100,000, while section 8 says 200,000, and MaxTableRows and MaxTableColumns are not registered (T13.14.01). FormatSource exists here and in chapter 11, so code that uses both namespaces needs an alias. A new column that copies no neighbor has the average width.
 16. Table styles, found by T13.02.01 to T13.02.04. A picture fill cannot be assigned to a style yet, and a background effect can only be an effect list; an effect graph survives while the background is unedited. EnsureBuiltIn copies the definition of a built-in style, which AddCustom then takes as its base.
 17. Table formatting, found by T13.04.02 to T13.05.06. Style values report ListStyle as their source level together with SourceRegion; there is no TableStyle level (IR-TBL-006). The background of a table is the fill of tblPr when it paints, else tblBg; StyleBackground gives the second layer. GetEffectiveRegionFormat looks at the style only and checks the range of its index. Built-in styles without a definition in the deck come from the catalog, with PS1305. All measurements were read through the object model of PowerPoint, not from pictures.
-

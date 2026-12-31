@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Formats.Odf.Flat;
 using PowerSharp.Formats.Odf.Meta;
 using PowerSharp.Formats.Odf.Writer;
@@ -23,6 +24,10 @@ internal sealed class OdfPropertyUpdater : IPropertyUpdater
 {
     private const string MetaName = "meta.xml";
     private const string ManifestName = "META-INF/manifest.xml";
+
+    private static readonly XNamespace s_office = OdfNamespaces.OfficeUri;
+    private static readonly XNamespace s_meta = OdfNamespaces.MetaUri;
+    private static readonly XNamespace s_manifest = OdfNamespaces.ManifestUri;
 
     private OdfPropertyUpdater()
     {
@@ -47,7 +52,7 @@ internal sealed class OdfPropertyUpdater : IPropertyUpdater
         context.Source.Position = 0;
         if (context.Format == DocumentFormat.Fodp)
         {
-            XmlDocument flat = Load(SafeXml.CreateReader(context.Source, FlatOdfReader.XmlOptions, context.Scope, null));
+            XDocument flat = Load(SafeXml.CreateReader(context.Source, FlatOdfReader.XmlOptions, context.Scope, null));
             ReplaceMeta(flat, properties, context);
             Save(flat, output);
             return;
@@ -59,7 +64,7 @@ internal sealed class OdfPropertyUpdater : IPropertyUpdater
         {
             if (package.TryGetEntry(MetaName, out ZipPackageEntry? entry))
             {
-                XmlDocument meta = Load(OdfXmlReaderFactory.OpenPart(package.Zip, entry, context.Scope, out _));
+                XDocument meta = Load(OdfXmlReaderFactory.OpenPart(package.Zip, entry, context.Scope, out _));
                 ReplaceMeta(meta, properties, context);
                 replaced[MetaName] = ToBytes(meta);
             }
@@ -92,27 +97,37 @@ internal sealed class OdfPropertyUpdater : IPropertyUpdater
             new FeatureNotSupportedException(FormatErrorCodes.Write, Message));
     }
 
-    private static void ReplaceMeta(XmlDocument document, PresentationMetadata properties, InspectionContext context)
+    private static void ReplaceMeta(XDocument document, PresentationMetadata properties, InspectionContext context)
     {
-        XmlElement root = document.DocumentElement!;
-        XmlElement? old = root.ChildNodes.OfType<XmlElement>().FirstOrDefault(static child => child is { LocalName: "meta", NamespaceURI: OdfNamespaces.OfficeUri });
-        string? generator = old?.ChildNodes.OfType<XmlElement>().FirstOrDefault(static child => child is { LocalName: "generator", NamespaceURI: OdfNamespaces.MetaUri })?.InnerText;
+        XElement root = document.Root!;
+        XElement? old = root.Element(s_office + "meta");
+        string? generator = old?.Element(s_meta + "generator")?.Value;
         OdfTemplateLink? template = null;
         if (old is not null)
         {
             var reader = new OdfMetaReader(context.Scope);
-            using var element = new XmlNodeReader(old);
+            using XmlReader element = old.CreateReader();
             _ = element.MoveToContent();
             reader.Read(element);
             template = reader.Template;
         }
 
-        bool isLatest = string.Equals(root.GetAttribute("version", OdfNamespaces.OfficeUri), "1.4", StringComparison.Ordinal);
+        bool isLatest = string.Equals((string?)root.Attribute(s_office + "version"), "1.4", StringComparison.Ordinal);
         var profile = OdfTargetProfile.From(new OdpSaveOptions { Version = isLatest ? OdfVersion.Odf14 : OdfVersion.Odf13, Flat = context.Format == DocumentFormat.Fodp });
         using var bytes = new MemoryStream(Create(properties, profile, generator, template, context));
-        XmlElement written = Load(OdfXmlReaderFactory.Create(bytes, context.Scope, MetaName)).DocumentElement!.ChildNodes.OfType<XmlElement>().First();
-        XmlNode imported = document.ImportNode(written, deep: true);
-        _ = old is null ? root.PrependChild(imported) : root.ReplaceChild(imported, old);
+        XElement source = Load(OdfXmlReaderFactory.Create(bytes, context.Scope, MetaName)).Root!;
+        var written = new XElement(source.Elements().First());
+
+        // The prefixes that the document does not declare itself come along with the element.
+        written.Add(source.Attributes().Where(declaration => declaration.IsNamespaceDeclaration && root.GetPrefixOfNamespace(declaration.Value) is null));
+        if (old is null)
+        {
+            root.AddFirst(written);
+        }
+        else
+        {
+            old.ReplaceWith(written);
+        }
     }
 
     private static byte[] Create(PresentationMetadata properties, OdfTargetProfile profile, string? generator, OdfTemplateLink? template, InspectionContext context)
@@ -122,36 +137,30 @@ internal sealed class OdfPropertyUpdater : IPropertyUpdater
         return part.ToArray();
     }
 
-    private static byte[] AddToManifest(XmlDocument manifest)
+    private static byte[] AddToManifest(XDocument manifest)
     {
-        XmlElement root = manifest.DocumentElement!;
-        XmlElement entry = manifest.CreateElement(root.Prefix, "file-entry", OdfNamespaces.ManifestUri);
-        _ = entry.SetAttribute("full-path", OdfNamespaces.ManifestUri, MetaName);
-        _ = entry.SetAttribute("media-type", OdfNamespaces.ManifestUri, "text/xml");
-        _ = root.AppendChild(entry);
+        manifest.Root!.Add(new XElement(s_manifest + "file-entry", new XAttribute(s_manifest + "full-path", MetaName), new XAttribute(s_manifest + "media-type", "text/xml")));
         return ToBytes(manifest);
     }
 
-    private static XmlDocument Load(XmlReader reader)
+    private static XDocument Load(XmlReader reader)
     {
         using (reader)
         {
-            var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-            document.Load(reader);
-            return document;
+            return XDocument.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
         }
     }
 
-    private static byte[] ToBytes(XmlDocument document)
+    private static byte[] ToBytes(XDocument document)
     {
         using var bytes = new MemoryStream();
         Save(document, bytes);
         return bytes.ToArray();
     }
 
-    private static void Save(XmlDocument document, Stream output)
+    private static void Save(XDocument document, Stream output)
     {
         using XmlWriter writer = SafeXml.CreateWriter(output, new SafeXmlWriterOptions(WriteDeclaration: true, Standalone: false));
-        document.DocumentElement!.WriteTo(writer);
+        document.Root!.WriteTo(writer);
     }
 }

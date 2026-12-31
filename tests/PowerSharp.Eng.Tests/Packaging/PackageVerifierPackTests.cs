@@ -7,8 +7,10 @@ namespace PowerSharp.Eng.Tests.Packaging;
 
 /// <summary>
 /// T02.06.06 (FR-PLT-048): what the real build produces passes <c>powersharp-eng verify-packages</c>. Fixture projects with the
-/// names and the project files of the real packages (the real files of PowerSharp.Generators and
+/// names and the project files of the real packages (the real file of
+/// PowerSharp.Generators, a library, a tool and the meta-package) are packed in a synthetic copy of the build
 /// infrastructure (<see cref="SharedPacks"/>) and the folder of each is verified with the real eng/package-layouts.json and eng/dependency-allowlist.json. A project
+/// with the name of the analyzer package but without its pack shape is rejected.
 /// </summary>
 [TestClass]
 public sealed class PackageVerifierPackTests
@@ -27,11 +29,9 @@ public sealed class PackageVerifierPackTests
     [TestMethod]
     [TestCategory("Slow")]
     [Timeout(PackableRepository.SlowTimeout)]
-    [DataRow(SharedPacks.Generators)]
-    [DataRow(SharedPacks.MigrationAnalyzers)]
-    public void TheRealAnalyzerProjects_PassTheVerifier(string package)
+    public void TheRealAnalyzerProject_PassesTheVerifier()
     {
-        (int exitCode, string output) = Verify(package);
+        (int exitCode, string output) = Verify(SharedPacks.Generators);
 
         Assert.AreEqual(0, exitCode, output);
         Assert.Contains("verify-packages: 1 package verified, no findings", output);
@@ -42,9 +42,12 @@ public sealed class PackageVerifierPackTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void AnAnalyzerProjectWithoutThePackShape_IsRejected()
     {
+        // The project has only a description and tags, so its assembly goes under lib/netstandard2.0.
         (int exitCode, string output) = Verify(SharedPacks.ShapelessAnalyzer);
 
         Assert.AreEqual(1, exitCode, output);
+        Assert.Contains("missing-file: required file 'analyzers/dotnet/cs/PowerSharp.Generators.dll' is missing", output);
+        Assert.Contains("unexpected-file: unexpected file 'lib/netstandard2.0/PowerSharp.Generators.dll'", output);
         Assert.Contains("metadata: a package of kind 'analyzer' must be a development dependency", output);
     }
 

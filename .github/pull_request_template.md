@@ -29,8 +29,13 @@ Evidence:
 - [ ] The task's Definition of Done in docs/backlog/README.md holds
 - [ ] Operations, `DeckView` fields and lint rules exist for any feature (AGENTS.md rule 4)
 - [ ] `powersharp-spec backlog validate` and `backlog status` run clean
+- [ ] No third-party binary is committed
 - [ ] If this PR fixes a security defect, it adds the regression test (unit test or fuzz reproducer) that reproduces it ([SECURITY.md](../SECURITY.md), NFR-NFR-184)
 
 ## API review
 
 - [ ] This PR does not change any `PublicAPI.Unshipped.txt`, or the API review is complete: each item of the checklist in [docs/api/review-guide.md](../docs/api/review-guide.md) is checked and the sign-off is recorded in docs/decisions.md
+
+## Sources
+
+- [ ] This change is based on `docs/spec`, public standards and files the team created or observed. I did not use the code, the programs, the documentation or the samples of another presentation library for it ([ADR-0006](../docs/spec/adr/0006-public-sources.md)).

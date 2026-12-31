@@ -1,6 +1,6 @@
 # Writing SmartArt definitions
 
-How the layouts, color styles and quick styles in `src/PowerSharp/SmartArt/Library` are made ([spec 18 §4.6](../spec/18-smartart.md#46-built-in-library), FR-SMA-090 to FR-SMA-102). Nothing is copied from Microsoft.
+How the layouts, color styles and quick styles in `src/PowerSharp/SmartArt/Library` are made ([spec 18 §4.6](../spec/18-smartart.md#46-built-in-library), FR-SMA-090 to FR-SMA-102). The rule comes from [ADR-0006](../spec/adr/0006-public-sources.md): every definition is written by the PowerSharp team. Nothing is copied from Microsoft.
 
 ## The rule
 

@@ -11,8 +11,9 @@ namespace PowerSharp.CorpusTool;
 /// <remarks>
 /// Finding codes: ADD002 the content is already in the corpus (an active or a retired entry has the hash);
 /// ADD003 the id is taken by an active entry; ADD004 the id belongs to a retired entry and is never reused (FR-TST-050);
-/// and the manifest was put back. A manifest that is not valid before or after the change is reported with its own
-/// the privacy scan (PRV020, PRV021, FR-TST-074) reject the file before anything is written; the other privacy
+/// ADD006 the upload failed and the manifest was put back. A manifest that is not valid before or after the change is reported with its own
+/// MAN codes and nothing is written. The license rules (LIC codes, <see cref="LicenseChecker"/>) and the
+/// producer check of the privacy scan (PRV020, PRV021, FR-TST-074) reject the file before anything is written; the other privacy
 /// findings (<see cref="PrivacyScanner"/>) are printed after the summary line for the maintainer who reviews the file.
 /// A file added to the <c>malformed</c> or <c>hostile</c> group gets the manual tag of the group (FR-TST-047).
 /// </remarks>
@@ -53,10 +54,6 @@ internal static class AddCommand
             return Cli.Fail(error, problem);
         }
 
-        {
-            return Cli.ValidationFailed;
-        }
-
         if (!File.Exists(full))
         {
             return Cli.Fail(error, FormattableString.Invariant($"file not found: '{file}'"));
@@ -86,6 +83,12 @@ internal static class AddCommand
                 return Reject(output, permissionProblems, "the permissions file is not valid");
             }
 
+            var producers = ProducerList.Load(layout, out IReadOnlyList<Finding> producerProblems);
+            if (producerProblems.Count > 0)
+            {
+                return Reject(output, producerProblems, "the file of the accepted producers is not valid");
+            }
+
             string display = file.Replace('\\', '/');
             LicenseVerdict license = LicenseChecker.Evaluate(
                 new LicenseSubject(options.License ?? string.Empty, options.Source ?? string.Empty, options.Redistributable, options.Producer ?? ProducerUnknown, options.ProducerVersion ?? ProducerUnknown, options.Attribution ?? "none", options.Notes),
@@ -102,7 +105,9 @@ internal static class AddCommand
                 return Cli.ValidationFailed;
             }
 
+            if (producers.IsUnknown(options.Producer))
             {
+                output.WriteLine(new PrivacyFinding("PRV020", true, "--producer", FormattableString.Invariant($"unknown producer '{options.Producer}'; a maintainer accepts a producer in {ProducerList.RelativePath} before its files enter the corpus (FR-TST-074)")).Format(display));
                 output.WriteLine("corpus add: nothing was added.");
                 return Cli.ValidationFailed;
             }
@@ -116,7 +121,7 @@ internal static class AddCommand
                 sha256 = Sha256Hex.OfFileAsync(full, CancellationToken.None).GetAwaiter().GetResult();
                 size = new FileInfo(full).Length;
                 scan = Scanner.ScanFile(full);
-                privacy = PrivacyScanner.ScanFile(full);
+                privacy = PrivacyScanner.ScanFile(full, producers: producers);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -139,6 +144,7 @@ internal static class AddCommand
                     output.WriteLine(finding.Format(display));
                 }
 
+                output.WriteLine("corpus add: the file has an unknown producer or an evaluation mark; nothing was added (FR-TST-074).");
                 return Cli.ValidationFailed;
             }
 
@@ -329,16 +335,5 @@ internal static class AddCommand
 
         output.WriteLine(FormattableString.Invariant($"corpus add: {reason}; nothing was added ({findings.Count} errors)."));
         return Cli.ValidationFailed;
-    }
-
-    {
-        foreach (string segment in path.Split('/', '\\'))
-        {
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

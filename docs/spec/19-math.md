@@ -242,7 +242,7 @@ public readonly struct MathSpec                                // implicit from 
     public static implicit operator MathSpec(string text);
     public static implicit operator MathSpec(EquationNode node);
 }
-// Fluent extensions mirroring the inventory: a.Then(b), a.Over(b), a.Sub(i), a.Sup(2), a.SubSup(i, 2), a.InParentheses(),
+// Fluent extensions : a.Then(b), a.Over(b), a.Sub(i), a.Sup(2), a.SubSup(i, 2), a.InParentheses(),
 // a.InDelimiters("[", "]"), a.Sqrt(), a.Root(n), a.AsArgumentOf(EquationFunctionName.Sin), a.WithLimitBelow(x), a.WithLimitAbove(x),
 // a.Accent("̂"), a.Overbar(), a.Underbar(), a.GroupBelow(), a.Boxed(), a.Box(), a.ToEquationArray().
 // EquationNaryOperator: Sum, Product, Coproduct, Intersection, Union, LogicalAnd, LogicalOr (or any character).
@@ -830,6 +830,67 @@ Exit criteria for E19:
 3. LaTeX, MathML and UnicodeMath conversions pass their suites; DeckView shows LaTeX for every equation.
 4. Visual tests meet TR-MTH-008, and decks saved by PowerSharp with new math open in PowerPoint with editable equations.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `EquationSubscript`, `EquationSuperscript`, `EquationSubSuperscript`, `EquationPreSubSuperscript` (each with `Base`) | FR-MTH-034 | P0 | |
+| `EquationNode` (closed hierarchy) and the fluent extensions | FR-MTH-003, FR-MTH-092 | P0 | Joining, dividing, enclosing, functions, scripts, radicals, limits, n-ary, integrals, accents, bars, grouping, border boxes, boxes and arrays are fluent extensions; children are the typed arguments |
+| `EquationArgument.Nodes` and `EquationZone.Nodes` with `Add`, `Insert`, `RemoveAt`, `Clear` | FR-MTH-004, FR-MTH-074 | P0 | |
+| `EquationAccent` | FR-MTH-020, SR-MTH-020 | P0 | |
+| `MathBuilder.Accent`, `.Accent(…)` | FR-MTH-090, FR-MTH-092 | P0 | |
+| `EquationRows` | FR-MTH-025, SR-MTH-025 | P0 | Base justification, maximum and object distribution, row-spacing rule and value |
+| `MathBuilder.Equations`, `.ToEquationArray()` | FR-MTH-090 | P0 | |
+| `EquationBar` | FR-MTH-021, SR-MTH-021 | P0 | |
+| `MathBuilder.Overbar`, `MathBuilder.Underbar` | FR-MTH-090 | P0 | |
+| `EquationZone` | FR-MTH-001, FR-MTH-072, FR-MTH-074 | P0 | `Delimit`, `InDelimiters` and `Join`; MathML output is `MathConverter.ToMathML` |
+| `EquationParagraph.Zones` with `AddZone`, `InsertZone`, `RemoveZoneAt` | FR-MTH-002 | P0 | |
+| `MathBuilder.Zone` | FR-MTH-090 | P0 | |
+| `EquationBorderBox` | FR-MTH-022, SR-MTH-022 | P0 | |
+| `MathBuilder.Boxed` | FR-MTH-090 | P0 | |
+| `EquationBox` | FR-MTH-023, SR-MTH-023 | P1 | `Break` is the explicit break |
+| `MathBuilder.Box` | FR-MTH-090 | P1 | |
+| `EquationDelimiter` | FR-MTH-024, SR-MTH-024 | P0 | |
+| `MathBuilder.Delimited`, `.InDelimiters(…)` | FR-MTH-090 | P0 | |
+| `EquationDelimiterShape` | SR-MTH-024 | P0 | |
+| `EquationFraction` | FR-MTH-026, SR-MTH-026 | P0 | |
+| `MathBuilder.Fraction`, `.Over(…)` | FR-MTH-090 | P0 | |
+| `EquationFractionKind` | SR-MTH-026 | P0 | |
+| `EquationFunction` | FR-MTH-027, SR-MTH-027 | P0 | |
+| `MathBuilder.Function`, `.AsArgumentOf(…)` | FR-MTH-090 | P0 | |
+| `EquationFunctionName` | FR-MTH-094 | P0 | Two-argument names take their limit or base as a script |
+| `EquationGroupCharacter` | FR-MTH-028, SR-MTH-028 | P0 | |
+| `MathBuilder.GroupBelow`, `MathBuilder.GroupAbove` | FR-MTH-090 | P0 | |
+| `EquationPreSubSuperscript` | FR-MTH-034, SR-MTH-035 | P0 | |
+| `EquationLowerLimit`, `EquationUpperLimit` | FR-MTH-029, SR-MTH-029 | P0 | |
+| `MathBuilder.Below`, `MathBuilder.Above` | FR-MTH-090 | P0 | |
+| `EquationLimitLocation` | FR-MTH-031, SR-MTH-032 | P0 | |
+| `EquationMatrix` | FR-MTH-030, FR-MTH-070..071 | P0 | Row and column insertion and deletion, column alignment for one or several columns |
+| `MathBuilder.Matrix` | FR-MTH-090 | P0 | |
+| `EquationSpacingRule` | SR-MTH-025, SR-MTH-030 | P0 | Used for rows and for columns |
+| `EquationHorizontalAlignment` | FR-MTH-071 | P0 | |
+| `EquationVerticalAlignment` | FR-MTH-025, FR-MTH-030 | P0 | |
+| `EquationNary` | FR-MTH-031, SR-MTH-032 | P0 | |
+| `MathBuilder.Nary`, `MathBuilder.Integral` | FR-MTH-090 | P0 | |
+| `EquationNaryOperator` | FR-MTH-093 | P0 | |
+| `MathIntegralKind` | FR-MTH-093 | P0 | |
+| `EquationParagraph` | FR-MTH-002, SR-MTH-002 | P0 | MathML and LaTeX output through `MathConverter` |
+| `MathBuilder.Display` | FR-MTH-090 | P0 | |
+| `EquationJustification` | SR-MTH-002 | P0 | |
+| `EquationPhantom` | FR-MTH-032, SR-MTH-033 | P1 | |
+| `EquationItem` (inline item of [11]) | FR-MTH-001, SR-MTH-001 | P0 | The math paragraph is `Content` |
+| `EquationRadical` | FR-MTH-033, SR-MTH-034 | P0 | |
+| `MathBuilder.Sqrt`, `MathBuilder.Root` | FR-MTH-090 | P0 | |
+| `EquationSubSuperscript` | FR-MTH-034, SR-MTH-036 | P0 | |
+| `MathBuilder.SubSup` | FR-MTH-090 | P0 | |
+| `EquationSubscript` | FR-MTH-034, SR-MTH-036 | P0 | |
+| `MathBuilder.Sub` | FR-MTH-090 | P0 | |
+| `EquationSuperscript` | FR-MTH-034, SR-MTH-036 | P0 | |
+| `MathBuilder.Sup` | FR-MTH-090 | P0 | |
+| `EquationVerticalPosition` | FR-MTH-021, FR-MTH-028 | P0 | |
+| `EquationRun` | FR-MTH-050..054 | P0 | `Text` and `DrawingProperties` |
+| `MathBuilder.Text` | FR-MTH-090 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 DeckView fields
@@ -916,4 +977,3 @@ How the rules decide:
 11. Math structures, found by T19.02.02 to T19.02.04. Runs no longer count as nesting levels, structures still do. The spec is silent on a missing m:val for a required character (left unset with PS1907) and on line breaks inside m:t (spaces with PS1907). Repeated property elements keep the first with PS1907, unknown children are kept with PS1901, unknown tokens stay raw, and rSp, cSp and cGp are clamped to the int range. PS1907 is reported once per element name, so duplicate m:rPr, a:rPr and w:rPr give one report.
 12. Math runs, found by T19.02.04. SR-MTH-053 keeps Word run content other than w:t, so w:t is read as run text. The model has no position inside joined text, so Word content before the first text goes before child 2 and the rest after it, and a run's w:rPr is kept before child 1, which the S19.03 writer must follow. Unknown children of property elements and runs, and the original tokens of clamped alnAt and argSz, are kept by T19.02.05 (question 13).
 13. Math preservation, found by T19.02.05. Unknown attributes of property elements and of their val children are reported with PS1901 but not kept, since those elements have no node; a decision is needed. Unknown children of property elements other than rPr keep their order but not their place among the known ones. Content that mc:Ignorable marks is dropped before the math reader sees it. An element between two matrix rows and one at the start of the next row share an anchor. Assigning an equal break over a clamped alnAt keeps the token.
-

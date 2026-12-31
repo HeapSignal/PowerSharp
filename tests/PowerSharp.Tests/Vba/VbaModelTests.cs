@@ -521,9 +521,10 @@ public sealed class VbaModelTests
     {
         string[] expected =
         [
-            "VbaClassModule", "VbaControlReference", "VbaDesignerModule", "VbaDocumentModule", "MacroModule",
-            "MacroModuleList", "VbaModuleKind", "MacroProject", "VbaProjectConstant", "VbaProjectReference", "VbaProjectSignature",
-            "VbaProjectVersion", "MacroReference", "MacroReferenceList", "VbaRegisteredReference", "VbaSignatureScheme", "VbaSignatureSet",
+            "MacroModule", "MacroModuleList", "MacroProject", "MacroReference", "MacroReferenceList",
+            "VbaClassModule", "VbaControlReference", "VbaDesignerModule", "VbaDocumentModule",
+            "VbaModuleKind", "VbaProjectConstant", "VbaProjectReference", "VbaProjectSignature",
+            "VbaProjectVersion", "VbaRegisteredReference", "VbaSignatureScheme", "VbaSignatureSet",
             "VbaStandardModule",
         ];
 

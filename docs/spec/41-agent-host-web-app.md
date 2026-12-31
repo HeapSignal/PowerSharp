@@ -835,6 +835,10 @@ Exit criteria for E41:
 3. M6: an A2A client gets a deck from a prompt with an input-required round trip; surfaces validate against the A2UI schemas; the viewer runs in the MCP Apps harness; quick edits, the lint panel and versions work in the web app.
 4. M7: budgets of section 9 are met, the manual accessibility review is done, and the release archive, SBOM and deployment guide exist.
 
+## 11. Public types
+
+The types of the agent host, the adapters and the agent server are in sections 3 to 5. The web app and the deck viewer have no .NET types.
+
 ## 12. AI surface
 
 This chapter is the AI surface turned into a product, and it adds nothing to a deck's vocabulary:

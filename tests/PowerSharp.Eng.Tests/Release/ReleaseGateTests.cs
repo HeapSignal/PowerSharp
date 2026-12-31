@@ -44,6 +44,7 @@ public sealed class ReleaseGateTests
         // The outcome changes on the day the owner records the review; until then the gate has to refuse and to name it.
         bool approved = File.ReadLines(decisions).Single(static line => line.StartsWith("| D-011 |", StringComparison.Ordinal)).Split('|')[5].Trim().StartsWith("approved", StringComparison.Ordinal);
         Assert.AreEqual(approved ? 0 : 1, code);
+        Assert.AreEqual(!approved, output.ToString().Contains("D-011 (legal review of licenses, patents and the origin of the code)", StringComparison.Ordinal));
         Assert.DoesNotContain("D-001", output.ToString());
     }
 }

@@ -15,8 +15,7 @@ namespace PowerSharp.Spreadsheet;
 /// <remarks>
 /// <para>
 /// The exception carries the registered code of the failure (<see cref="PowerSharpException.Code"/>) and, when there is one, the cell the failure
-/// is about as text in A1 notation with its worksheet, for example <c>Sheet1!B2</c> or <c>'My sheet'!B2</c>. The four subclasses replace the
-/// <c>CellCircularReferenceException</c>. Text that comes from a document (a sheet name, a formula) must be passed through
+/// is about as text in A1 notation with its worksheet, for example <c>Sheet1!B2</c> or <c>'My sheet'!B2</c>. Text that comes from a document (a sheet name, a formula) must be passed through
 /// <see cref="MessageText.Sanitize(string?)"/> by the code that builds a message; the subclasses do that for the cell reference they are given.
 /// </para>
 /// </remarks>

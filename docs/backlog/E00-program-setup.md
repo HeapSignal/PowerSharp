@@ -13,6 +13,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 ## Exit criteria
 
+1. `.gitignore`, PR template and issue templates committed.
 2. `docs/decisions.md` exists with every open owner decision listed.
 3. `SpecTool spec validate` and `backlog validate` run in CI (wired in E02's `ci` workflow).
 4. Standards index lists every normative reference cited by chapters 00–41.
@@ -26,8 +27,10 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Priority: P0
 - Depends on: none
 - Spec: FR-GEN-001, FR-GEN-002, FR-GEN-007
+- Story: As the project owner, I want a repository that keeps build outputs and third-party binaries out and that prompts contributors for task links and the confirmation of ADR-0006, so that the origin of every change is recorded from the first commit.
 - Acceptance criteria:
-  2. Opening a PR shows the template with the attestation checkbox and task/requirement fields.
+  1. `git status` after a build on a fresh clone shows no build output.
+  2. Opening a PR shows the template with the confirmation checkbox and task/requirement fields.
   3. `AGENTS.md` describes rules, commands and the first ready tasks.
 
 #### T00.01.01 — Initialize git repository and .gitignore
@@ -37,6 +40,8 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Depends on: none
 - Spec: FR-GEN-001
 - Files: .gitignore, .gitattributes
+- Done when: The repository is initialized on branch `main`; `.gitignore` covers `bin/`, `obj/`, `artifacts/`, `TestResults/`, `*.user`, `.vs/`, `.idea/`, `native/target/`, `corpus/.cache/`, `docs/standards/cache/`; `.gitattributes` sets `* text=auto eol=lf` with binary overrides for `*.pptx *.ppt *.odp *.png *.jpg *.emf *.wmf *.pdf *.ttf *.otf`.
+- Tests: Manual check recorded in the PR: `git check-ignore src/PowerSharp/bin/PowerSharp.dll` prints the path.
 
 #### T00.01.02 — Pull-request and issue templates
 
@@ -45,6 +50,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Depends on: T00.01.01
 - Spec: FR-GEN-002
 - Files: .github/pull_request_template.md, .github/ISSUE_TEMPLATE/bug.yml, .github/ISSUE_TEMPLATE/feature.yml, .github/ISSUE_TEMPLATE/spec-gap.yml
+- Done when: The PR template asks for backlog task IDs, cited requirement IDs, test evidence and the confirmation text from ADR-0006; issue forms exist for bugs (with corpus file and format), features (with requirement ID) and spec gaps.
 - Tests: Manual: create a draft PR and confirm the template renders.
 
 #### T00.01.03 — README and AGENTS.md upkeep rules
@@ -96,7 +102,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Priority: P0
 - Depends on: S00.01
 - Spec: FR-GEN-004
-- Story: As a maintainer, I want spec and backlog structure checked on every change, so that requirement IDs, dependencies and coverage stay consistent while many agents edit them.
+- Story: As a maintainer, I want spec and backlog structure checked on every change, so that requirement IDs and dependencies stay consistent while many agents edit them.
 - Acceptance criteria:
   1. A PR that introduces a duplicate requirement ID or a dangling dependency fails CI.
   2. `docs/backlog/STATUS.md` in the repository is always current (CI fails if regeneration changes it).
@@ -108,7 +114,8 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Depends on: T02.01.01
 - Spec: FR-GEN-004
 - Files: tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj, tools/PowerSharp.SpecTool/*.cs, tests/PowerSharp.Tools.Tests/SpecToolTests.cs, tests/PowerSharp.Tools.Tests/Fixtures/
-- Tests: tests/PowerSharp.Tools.Tests/SpecToolTests.cs with fixture Markdown under Fixtures/ covering each rule, range references, coverage extraction (including "—" rows), milestone/priority inheritance and overrides, readiness, cycle detection, a story-to-task deadlock loop and a milestone inversion through an epic dependency.
+- Done when: A .NET 10 console tool (packaged as local tool command `powersharp-spec`) implements: `spec validate` (requirement rows per docs/spec/README.md: ID pattern `KIND-AREA-NNN`, area code matching the chapter table, uniqueness across chapters, five columns, priority P0–P3, milestone M0–M7 or a range, verify letters, an RFC 2119 keyword); `backlog validate [files]` (format per docs/backlog/README.md: em-dash headings, required fields per level, statuses, estimates, ID nesting by epic/story, dependency IDs exist, no cycles among story and task dependencies (an epic's own Depends on line is informational and never forms a cycle), cited requirement IDs and ranges exist, a task's optional Milestone/Priority override is never earlier/higher than its story's, each epic's Milestones line lists exactly the milestones its stories and task overrides use, no readiness deadlock (simulate completing tasks with story and epic dependencies expanded to their tasks and story dependencies inherited by tasks; report tasks that can never become ready and print one dependency loop per deadlock with the line that creates each edge), and no milestone inversion (a story or task waiting on a story, task or epic that finishes in a later milestone)); `backlog ready [--top N]` (status `todo`, dependencies done, story dependencies inherited, epic-level dependencies informational; ordered by milestone, priority, ID); `backlog status` (writes STATUS.md and index.json). The spec author validated the current documents with an equivalent prototype; results must match on the committed docs.
+- Tests: tests/PowerSharp.Tools.Tests/SpecToolTests.cs with fixture Markdown under Fixtures/ covering each rule, range references, milestone/priority inheritance and overrides, readiness, cycle detection, a story-to-task deadlock loop and a milestone inversion through an epic dependency.
 
 #### T00.03.02 — Wire validation into CI
 

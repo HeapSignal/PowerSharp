@@ -56,7 +56,8 @@
 
   <!--
     The projects that may be packed (spec 02 section 7, FR-PLT-026). Directory.Build.targets fails the build
-    when any other project sets IsPackable=true. The meta-package, the two tool packages, the analyzers and
+    when any other project sets IsPackable=true. The meta-package, the two tool packages and the
+    generators are on the list; applications under /apps never are.
     PowerSharp.SpecTool (powersharp-spec) is the one repository tool packed as a local .NET tool for the
     tool manifest (AGENTS.md); it is never published. Spec 02 section 7 does not list it yet.
   -->

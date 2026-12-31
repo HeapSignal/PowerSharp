@@ -4,6 +4,7 @@
     Meta-package (spec 02 section 7, FR-PLT-045, T02.06.03): no assemblies, and a dependency on exactly the library
     packages of FR-PLT-045, at the version of the release. These are every packable library of the repository except
     PowerSharp.Mcp, PowerSharp.Agents.AgUi and PowerSharp.Agents.A2A (they need the ASP.NET Core shared framework),
+    PowerSharp.Cli and PowerSharp.Mcp.Tool (tools) and PowerSharp.Generators (analyzer). MetaPackageTests restores the package and compares the set of the
     list below with the packages of FR-PLT-045. A new library package is added to this list in the change that adds it.
   -->
   <PropertyGroup>

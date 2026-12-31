@@ -146,6 +146,7 @@ Platform rules:
 /docs/                          spec, backlog, research, ADRs, user docs
 ```
 
+Third-party binaries MUST NOT be committed (`.gitignore`).
 
 ## 5. Build configuration
 
@@ -221,6 +222,7 @@ CI results that gate merge: everything in `ci`. Nightly regressions open issues 
 |---|---|---|---|---|
 | FR-PLT-001 | Library packages MUST depend only on the shared framework and the allow-list in section 2.1. | P0 | M0 | C |
 | FR-PLT-002 | CI MUST fail if a library's resolved runtime dependency closure contains a package outside the allow-list. | P0 | M0 | C |
+| FR-PLT-003 | Third-party binaries MUST be ignored by version control. | P0 | M0 | M |
 | FR-PLT-010 | All library code MUST run on every RID in section 3 using the managed backend only. | P0 | M0–M7 | C |
 | FR-PLT-011 | Tier 1 RIDs MUST run the full test suite on every PR; Tier 2 nightly; Tier 3 weekly smoke. When only documentation and npm projects differ from the last push to `main` whose `ci` passed, linux-x64 alone runs the full suite (D-206). | P0 | M0 | C |
 | FR-PLT-012 | Library code MUST NOT assume multithreading is available (browser-wasm). | P0 | M2 | U |
@@ -271,6 +273,7 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 | FR-PLT-042 | Every package MUST set `PackageId`, `Authors`, `Description`, `PackageTags`, `PackageProjectUrl`, `RepositoryUrl`, `PackageLicenseExpression` = `MIT`, `PackageReadmeFile` and `PackageIcon`, and MUST include `LICENSE` and `THIRD-PARTY-NOTICES.md`; pack MUST fail when any is missing. | P0 | M0 | C |
 | FR-PLT-043 | Every package MUST carry SourceLink metadata and embedded untracked sources and MUST have a `.snupkg` with portable PDBs; packing the same commit twice MUST produce identical entry lists with identical per-entry SHA-256. | P0 | M0 | C |
 | FR-PLT-044 | Every release MUST include an SPDX SBOM per package and per release binary (SPDX 3.0 once the Microsoft SBOM tooling emits it, otherwise its newest supported version) and a CycloneDX 1.6 SBOM derived from it, both validated against their published JSON schemas, so at least one SBOM meets the ADR-0008 baseline. | P0 | M0 | C |
+| FR-PLT-045 | `PowerSharp.All` MUST reference every library package except `PowerSharp.Mcp`, `PowerSharp.Agents.AgUi`, `PowerSharp.Agents.A2A`, `PowerSharp.Cli` and `PowerSharp.Generators`, all at the release version, and MUST contain no assemblies. | P0 | M0 | C |
 | FR-PLT-046 | `PowerSharp.Generators` MUST pack as an analyzer (`analyzers/dotnet/cs/`) with `DevelopmentDependency=true` and no `lib/` assets, and the props that make its settings visible under `buildTransitive/`; `PowerSharp.Cli` MUST pack as a .NET tool with command `powersharp`; the MCP server MUST pack as a .NET tool with command `powersharp-mcp` in a package separate from the `PowerSharp.Mcp` library. | P0 | M0 | C |
 | FR-PLT-047 | `PowerSharp.Rendering.Native` MUST place native assets at `runtimes/<rid>/native/` for each RID with a native build and add `NativeReference` items for iOS, tvOS and MacCatalyst static libraries (and `NativeFileReference` for browser-wasm) through `buildTransitive` targets; on a RID without a native asset the managed backend MUST be used (ADR-0003). A pack without libraries MUST fail unless `AllowManagedOnlyNativePackage=true`, and the description of the package then says managed-only. | P1 | M3 | C |
 | FR-PLT-048 | After pack, a verifier MUST check each package against the expected layout for its kind (library, analyzer, tool, native, meta-package: lib, analyzers, tools, runtimes, buildTransitive, README, icon, license, notices), reject unexpected files, and compare `.nuspec` dependencies with the allow-list. | P0 | M0 | C |

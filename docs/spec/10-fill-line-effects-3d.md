@@ -9,6 +9,7 @@ In scope:
 - The fill model and its PPTX mapping: no fill, solid, gradient (linear with angle and `scaled`; path gradients `circle`, `rect` and `shape` with focus rectangle; tile rectangle, tile flip, rotate-with-shape), pattern (54 presets with team-authored hatch definitions, foreground and background colors), picture (blip with embedded or linked image, compression state, image effects, SVG and Office image-layer extensions, source rectangle, stretch with fill rectangle, tile with offsets, scales, flip and alignment, DPI, rotate-with-shape), and group fill.
 - Backgrounds of slides, layouts, masters, notes slides, notes masters and handout masters: `p:bg` with `p:bgPr` or `p:bgRef`, inheritance, and shapes that use the background fill (`useBgFill`).
 - The line model and its PPTX mapping: width, cap, compound type, pen alignment, line fills, preset and custom dashes, joins and miter limit, head and tail ends, and Microsoft 365 sketched line styles.
+- Effects: `a:effectLst` with all eight effects and the 20 preset shadows (team-authored definitions), preservation and approximate rendering of `a:effectDag`, all image (blip) effects with exact math, and preservation of Office picture corrections and artistic effects (`a14:imgProps`).
 - 3D: `a:scene3d` (camera, light rig, backdrop) and `a:sp3d` (bevels, extrusion, contour, material, z offset), with documented rendering approximations.
 - Hidden formatting extensions (`a14:hiddenFill`, `a14:hiddenLine`, `a14:hiddenEffects`, `a14:hiddenScene3d`, `a14:hiddenSp3d`).
 - Effective formatting resolution: `spPr`, then the placeholder chain, then the shape style reference (`p:style`) into the theme format scheme with `phClr` substitution, then built-in defaults.
@@ -294,6 +295,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-021 | Stops MUST keep document order and declared positions; effective stops MUST be normalized by section 6.7. | P0 | M1 | U |
 | FR-FMT-022 | `LinearShading` MUST hold the angle (0–21,599,999) and the nullable `scaled` flag. | P0 | M1 | R |
 | FR-FMT-023 | `PathShading` MUST hold the kind (`circle`, `rect`, `shape`) and the focus rectangle. | P0 | M1 | R |
+| FR-FMT-024 | `GradientFocus` MUST provide the PowerPoint direction presets (from center, from each of the four corners) as focus and tile rectangles identical to those PowerPoint writes. | P1 | M1 | U |
 | FR-FMT-025 | A declared `rotWithShape` absent from the file MUST stay null in the model and resolve to true. | P0 | M1 | U |
 | FR-FMT-026 | A declared `scaled` absent from the file MUST stay null and resolve to false (section 13). | P1 | M1 | U |
 | FR-FMT-027 | A gradient with no shading child MUST resolve to linear shading at 0° unscaled and be written back without a shading child. | P1 | M1 | R |
@@ -921,6 +923,78 @@ Exit criteria for E10:
 3. The formatting round-trip corpus has no semantic diffs and validates against the schemas.
 4. Every formatting operation has a published schema and tests; every lint rule has fixtures.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `Backdrop3D` (anchor, normal, up as typed points and vectors) | FR-FMT-183, SR-FMT-103 | P1 | |
+| `SlideBackground`, `BackgroundProperties`, `BackgroundStyleReference`, `EffectiveBackground` | FR-FMT-072..077, SR-FMT-040..042 | P0 | |
+| `EffectiveBackground.Source` | FR-FMT-072, FR-FMT-073 | P0 | Own properties, a style reference or inherited |
+| `BevelPreset` (12 + `Unknown`) | FR-FMT-184, SR-FMT-104 | P0 | |
+| `Camera3D` with `Rotation3D` | FR-FMT-181, SR-FMT-101 | P0 | |
+| `PresetCamera` (62 + `Unknown`) | FR-FMT-181, FR-FMT-185 | P0 | Team-authored preset definitions |
+| `EffectList` / `EffectDag` on `ShapeFormat.Effects`, effective via `EffectiveShapeFormat.Effects` | FR-FMT-120..135, SR-FMT-060..070 | P0 | Setting or clearing a member of the record turns an effect on or off |
+| `AlphaBiLevelEffect` | FR-FMT-151, SR-FMT-080 | P0 | |
+| `AlphaCeilingEffect` | FR-FMT-152, SR-FMT-081 | P0 | |
+| `AlphaFloorEffect` | FR-FMT-153, SR-FMT-081 | P0 | |
+| `AlphaInverseEffect` | FR-FMT-154, SR-FMT-082 | P0 | |
+| `AlphaModulateEffect` with `EffectContainer` | FR-FMT-155, SR-FMT-083 | P2 | |
+| `AlphaModulateFixedEffect` | FR-FMT-156, SR-FMT-084 | P0 | |
+| `AlphaReplaceEffect` | FR-FMT-157, SR-FMT-084 | P0 | |
+| `BiLevelEffect` | FR-FMT-158, SR-FMT-080 | P0 | |
+| `Blur` (shape effect) and `BlurImageEffect` (blip effect) | FR-FMT-127, FR-FMT-159, SR-FMT-062, SR-FMT-085 | P0 | |
+| Brightness/contrast picture correction in `ImageLayerInfo` | FR-FMT-054, FR-FMT-169, FR-FMT-170 | P1 | Office picture correction (`a14`); editing re-bakes the image (Enhancement) |
+| `ColorChangeEffect` | FR-FMT-160, SR-FMT-086 | P0 | |
+| `ColorReplaceEffect` | FR-FMT-161, SR-FMT-086 | P0 | |
+| `DuotoneEffect` | FR-FMT-162, SR-FMT-086 | P0 | |
+| Record constructors and static helpers (`Effects.Shadow…`, quick presets) | IR-FMT-005, FR-FMT-135 | P0 | |
+| `FillOverlay` (shape effect) and `FillOverlayImageEffect` | FR-FMT-128, FR-FMT-163, SR-FMT-063, SR-FMT-087 | P0 | |
+| `Glow` | FR-FMT-124, SR-FMT-064 | P0 | |
+| `GrayscaleEffect` | FR-FMT-164, SR-FMT-081 | P0 | |
+| `HslEffect` | FR-FMT-165, SR-FMT-088 | P0 | |
+| Resolved effect records inside `EffectiveValue<EffectProperties>` | FR-FMT-200, FR-FMT-207 | P0 | Effective values are the same record types with resolved colors |
+| Effective `Blip.Effects` (`IReadOnlyList<ImageEffect>` with resolved colors) | FR-FMT-052, FR-FMT-168 | P0 | |
+| `ImageEffect` (abstract record) | FR-FMT-150 | P0 | |
+| `Blip.Effects` with `Blip.WithEffects`, `WithEffect`, `WithoutEffect` | FR-FMT-052, FR-FMT-168 | P0 | Immutable list on the blip record |
+| `InnerShadow` | FR-FMT-122, SR-FMT-065 | P0 | |
+| `LuminanceEffect` | FR-FMT-166, SR-FMT-088 | P0 | |
+| `OuterShadow` | FR-FMT-121, SR-FMT-066 | P0 | |
+| `PresetShadow` | FR-FMT-123, SR-FMT-067 | P0 | |
+| `Reflection` | FR-FMT-126, SR-FMT-068 | P0 | |
+| `SoftEdge` | FR-FMT-125, SR-FMT-069 | P0 | |
+| `TintEffect` | FR-FMT-167, SR-FMT-088 | P0 | |
+| `BlendMode` | FR-FMT-128, SR-FMT-063 | P0 | |
+| `Fill` records on `ShapeFormat.Fill`; `EffectiveShapeFormat.Fill` | FR-FMT-001..005, SR-FMT-001..003 | P0 | |
+| The `Fill` record kind (`NoFill`, `SolidFill`, `GradientFill`, `PatternFill`, `PictureFill`, `GroupFill`), `null` for inherit | FR-FMT-001 | P0 | |
+| `GradientFocus.Center` and `GradientFocus.FromCorner` | FR-FMT-024 | P1 | |
+| `GradientFill` with `LinearShading` or `PathShading` | FR-FMT-020..028, SR-FMT-010..015 | P0 | |
+| `LinearShading`, `PathShading` (`Circle`, `Rectangle`, `Shape`) | FR-FMT-022, FR-FMT-023 | P0 | |
+| `GradientStop` record struct | FR-FMT-021, SR-FMT-011 | P0 | |
+| `GradientFill.Stops` (`IReadOnlyList<GradientStop>`) with `With…` helpers | FR-FMT-021 | P0 | |
+| `LightRig3D` | FR-FMT-182, SR-FMT-102 | P0 | |
+| `LightRigType` (27 + `Unknown`) | FR-FMT-182, FR-FMT-186 | P0 | |
+| `LightRigDirection` (8) | FR-FMT-182 | P0 | |
+| `LineProperties.Fill` (no fill, solid, gradient, pattern) | FR-FMT-092, SR-FMT-051 | P0 | |
+| `LineProperties` on `ShapeFormat.Line`; `EffectiveLine` | FR-FMT-090..102, SR-FMT-050..056 | P0 | Semantic comparison via `IsEquivalentTo` |
+| `PatternFill`; tiles via `PatternMasks` and `PatternTiles.Render` | FR-FMT-040..044, SR-FMT-020..021 | P0 | |
+| `PresetPattern` (54 + `Unknown`) | FR-FMT-040, FR-FMT-041 | P0 | Team-authored hatch masks |
+| `PictureFill`, `Blip`, `StretchMode`, `TileMode`; cropping helpers | FR-FMT-050..060, SR-FMT-030..038 | P0 | Compression in [14](14-pictures-imaging.md) and [34](34-convenience-apis.md) |
+| `StretchMode`, `TileMode` | FR-FMT-050 | P0 | |
+| `Bevel3D` | FR-FMT-184, SR-FMT-104 | P0 | |
+| `LineSketch` | FR-FMT-097, SR-FMT-055, RR-FMT-025 | P1 | |
+| `SketchedLineStyle` | FR-FMT-097 | P1 | |
+| `Shape3D` and `Scene3D` on `ShapeFormat`; effective via `EffectiveShapeFormat` | FR-FMT-180..189, SR-FMT-100..105 | P0 | |
+| `PenAlignment` | FR-FMT-101, SR-FMT-050 | P0 | |
+| `LineEnd` (`LineEndType`, `LineEndSize` width and length) | FR-FMT-096, SR-FMT-054, RR-FMT-024 | P0 | |
+| `LineCap` | FR-FMT-090, SR-FMT-050 | P0 | |
+| `PresetDash` (`PresetLineDash`) and `CustomDash` | FR-FMT-093, FR-FMT-094, SR-FMT-052 | P0 | |
+| `LineJoin` (`RoundJoin`, `BevelJoin`, `MiterJoin`) | FR-FMT-095, SR-FMT-053 | P0 | |
+| `CompoundLine` | FR-FMT-090, RR-FMT-021 | P0 | |
+| `PresetMaterial` (15 + `Unknown`) | FR-FMT-184, FR-FMT-186 | P0 | |
+| `PresetShadowKind` (20 + `Unknown`) | FR-FMT-123, SR-FMT-067 | P0 | |
+| `RectAlignment` | SR-FMT-036, SR-FMT-066 | P0 | |
+| `TileMirroring` | SR-FMT-010, SR-FMT-036 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 `DeckView` fields
@@ -1067,4 +1141,3 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 40. Formatting of shapes, found by T10.26.02. The chapter does not say how long unmodelled details of a file stay after an edit: those of a fill stay while the kind of fill is the same, those of line, scene and 3D until the member is cleared, and those of effects while the value is an effect list. Alternate content inside a fill, line or effect is read as its selected branch, and the block is not kept yet. The canonical writer of T21.23.01 must include the formatting. Cross-deck import must map image handles in fills and effects.
 41. Values of operations, found by T10.16.01. Fractions of color adjustments are 0 to 1 by the text, but lumMod and satMod exceed 1 in real decks: they take 0 to 1000, lumOff takes -1 to 1, the others 0 to 1. Function forms such as rgb() and lighter() are rejected with PSA0404 until T04.10.02 brings the full literal grammar; ColorLiteral is the one place to change. The definitions are named lengthValue, pointValue, boundsValue and colorValue, because T04.10.05 will define length and color for the primitive types.
 42. Answered for style references (T08.12.02, PowerPoint 16.0 build 20625): an index past the end of a fill, line, effect or background list takes its last entry, as FR-THM-143 says. `phClr` is not replaced inside effect graphs, and a group that declares no fill is skipped when a group fill is resolved.
-

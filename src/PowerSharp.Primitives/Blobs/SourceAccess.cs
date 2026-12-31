@@ -9,9 +9,8 @@ namespace PowerSharp.Primitives.Blobs;
 /// <remarks>
 /// <para>
 /// The value decides when the original is released, which matters because a blob that is a range of the source package
-/// (<see cref="BlobBackingKind.PackageRange"/>) reads its bytes from the source on demand, long after the load returned. It replaces
-/// the locking behaviour of other libraries: <see cref="KeepOpen"/> is "keep locked", <see cref="CopyToTemp"/> and
-/// <see cref="LoadIntoMemory"/> are "load and release".
+/// (<see cref="BlobBackingKind.PackageRange"/>) reads its bytes from the source on demand, long after the load returned.
+/// <see cref="KeepOpen"/> keeps the source locked; <see cref="CopyToTemp"/> and <see cref="LoadIntoMemory"/> load it and release it.
 /// </para>
 /// <list type="table">
 /// <listheader><term>Value</term><description>Path, seekable stream and non-seekable stream</description></listheader>

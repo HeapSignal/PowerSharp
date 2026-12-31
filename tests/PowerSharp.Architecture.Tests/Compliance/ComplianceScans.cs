@@ -6,12 +6,12 @@ using PowerSharp.Architecture.Tests.Security;
 namespace PowerSharp.Architecture.Tests.Compliance;
 
 /// <summary>
-/// The compliance rules of spec 37 decided on compiled assemblies (T37.02.01, T37.02.03): no licensing, activation or metering code outside the
+/// The compliance rules of spec 37 decided on compiled assemblies (T37.02.01, T37.02.03): no licensing, activation or metering code
+/// (FR-CMP-004, FR-CMP-005, TR-CMP-004), no public version constants and one SemVer 2.0.0 informational version on every
 /// assembly (FR-CMP-006). Every method is a pure function of <see cref="ComplianceFacts"/> and returns one message per violation.
 /// </summary>
 internal static partial class ComplianceScans
 {
-
     /// <summary>Words of a type or member name that say it is about licensing, activation or metering. Compared in lower case against the words of a PascalCase name.</summary>
     private static readonly HashSet<string> s_licensingWords = new(StringComparer.Ordinal)
     {
@@ -108,19 +108,15 @@ internal static partial class ComplianceScans
     /// <returns>The violations.</returns>
     public static IReadOnlyList<string> CheckNoLicensingTypes(ComplianceFacts facts)
     {
-        if (IsFacade(facts))
-        {
-            return [];
-        }
-
         List<string> violations = [];
         foreach (string type in facts.TypeNames.Where(static name => HasLicensingWord(SimpleName(name))))
         {
+            violations.Add($"{facts.AssemblyName} defines the type {type}. PowerSharp is MIT licensed and has no license key, activation or metering code (FR-CMP-004, TR-CMP-004).");
         }
 
         foreach (MemberFact member in facts.Members.Where(static member => IsLicensingMember(member)))
         {
-            violations.Add($"{facts.AssemblyName} defines the member {member.DeclaringType}.{member.Name}. PowerSharp has no license key, activation or metering code outside {FacadeAssembly} (FR-CMP-004, TR-CMP-004).");
+            violations.Add($"{facts.AssemblyName} defines the member {member.DeclaringType}.{member.Name}. PowerSharp has no license key, activation or metering code (FR-CMP-004, TR-CMP-004).");
         }
 
         return Distinct(violations);
@@ -135,11 +131,6 @@ internal static partial class ComplianceScans
     /// <returns>The violations.</returns>
     public static IReadOnlyList<string> CheckNoLicenseServiceAccess(ComplianceFacts facts)
     {
-        if (IsFacade(facts))
-        {
-            return [];
-        }
-
         List<string> violations = [];
         List<string> serviceUrls = [.. ServiceUrls(facts)];
         foreach (string url in serviceUrls)
@@ -215,11 +206,6 @@ internal static partial class ComplianceScans
         }
 
         return violations;
-    }
-
-    private static bool IsFacade(ComplianceFacts facts)
-    {
-        return string.Equals(facts.AssemblyName, FacadeAssembly, StringComparison.Ordinal);
     }
 
     private static bool IsLicensingMember(MemberFact member)

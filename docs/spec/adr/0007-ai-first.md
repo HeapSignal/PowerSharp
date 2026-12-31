@@ -23,3 +23,4 @@ Presentation work is increasingly done by AI agents: generating decks from conte
 ## Alternatives considered
 
 - AI features only as a separate add-on over the typed API: rejected; agents would get a second-class, drifting surface.
+- Built-in vendor clients: rejected; ties PowerSharp to vendors and adds network code to the library.

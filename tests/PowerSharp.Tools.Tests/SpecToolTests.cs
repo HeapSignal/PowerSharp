@@ -70,72 +70,14 @@ public sealed class SpecToolTests
     }
 
     [TestMethod]
-    public void SpecCoverage_ValidFixture_CoversEveryTypeAndSkipsPowerSharpOnlyRows()
+    public void SpecValidate_ChapterWithoutTheOptionalSection11_IsClean()
     {
         using var repo = FixtureRepository.Create();
+        Assert.IsFalse(Directory.GetFiles(Path.Combine(repo.Root, "docs", "spec"), "*.md").Any(static path => File.ReadAllText(path).Contains("## 11.", StringComparison.Ordinal)));
 
-        CliResult result = repo.Run("spec", "coverage");
+        CliResult result = repo.Run("spec", "validate");
 
         Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
-        Assert.AreEqual(
-            result.Lines[^1]);
-    }
-
-    [TestMethod]
-    public void SpecCoverage_ExtractsNamesFromFirstColumn()
-    {
-        using var repo = FixtureRepository.Create();
-        SpecDocument spec = SpecParser.Load(new RepositoryLayout(repo.Root));
-
-        CoverageRow[] rows = [.. spec.CoverageRows];
-
-        Assert.HasCount(5, rows);
-        Assert.AreEqual("Presentation|IPresentation", string.Join('|', rows[0].Names), "backticks and commas are handled");
-        Assert.IsTrue(rows[2].PowerSharpOnly, "an em dash marks a PowerSharp-only row");
-        Assert.IsTrue(rows[4].PowerSharpOnly, "n/a marks a PowerSharp-only row");
-    }
-
-    [TestMethod]
-    public void SpecCoverage_GapsAndUnknownNames_FailAndListMissing()
-    {
-        using var repo = FixtureRepository.Create("CoverageGaps");
-
-        CliResult withoutList = repo.Run("spec", "coverage");
-        CliResult withList = repo.Run("spec", "coverage", "--missing");
-
-        Assert.AreEqual(Cli.ValidationFailed, withoutList.ExitCode);
-        Assert.DoesNotContain("missing: Charts.IChartTitle", withoutList.Output);
-        Assert.Contains("Run with --missing", withoutList.Output);
-        Assert.Contains("docs/spec/02-platform.md(16): error COV001: coverage row names 'Export.NotInInventory'", withList.Output);
-        Assert.Contains("missing: Charts.IChartTitle", withList.Output);
-    }
-
-    [TestMethod]
-    public void SpecCoverage_ThreeTypeInventoryCoveringTwo_FailsListsTheThirdAndReportsPercent()
-    {
-        using var repo = FixtureRepository.Create("CoverageGate");
-
-        CliResult result = repo.Run("spec", "coverage", "--missing");
-
-        Assert.Contains("missing: Charts.IChartSeries", result.Output);
-        Assert.DoesNotContain("missing: Presentation", result.Output);
-        Assert.DoesNotContain("missing: IPresentation", result.Output);
-        Assert.AreEqual(
-            result.Lines[^1],
-            "the percentage is rounded down so that 99.99% never reads as 100.0%");
-    }
-
-    [TestMethod]
-    public void SpecCoverage_EveryTypeCoveredButOneUnknownName_StillFails()
-    {
-        using var repo = FixtureRepository.Create("CoverageGate");
-        string path = Path.Combine(repo.Root, "docs", "spec", "02-platform.md");
-        File.WriteAllText(path, File.ReadAllText(path).Replace("| n/a | `BuildInfo`", "| Charts.IChartSeries, Charts.Bogus | `BuildInfo`", StringComparison.Ordinal));
-
-        CliResult result = repo.Run("spec", "coverage");
-
-        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode);
-        Assert.Contains("docs/spec/02-platform.md(16): error COV001: coverage row names 'Charts.Bogus'", result.Output);
     }
 
     [TestMethod]

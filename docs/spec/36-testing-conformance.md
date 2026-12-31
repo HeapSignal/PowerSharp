@@ -215,6 +215,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | FR-TST-071 | Only files whose license allows redistribution MUST be marked `redistributable`; other files MUST be fetchable only by CI and authorized maintainers. | P0 | M0 | C |
 | FR-TST-072 | Copyleft-licensed files (for example MPL-2.0 LibreOffice test documents) MAY be used for testing and MUST NOT be embedded in packages or samples (ADR-0009). | P0 | M0 | C |
 | FR-TST-073 | Corpus files MUST NOT contain personal data of people who have not consented; each file MUST pass a privacy review recorded in its manifest entry, and the scanner MUST flag e-mail addresses, phone numbers, author names and comment authors for review. | P0 | M0 | M |
+| FR-TST-074 | A file enters the corpus only when its producer is known: `add` and `privacy-review` MUST reject a file whose producer is neither on the built-in list of the tool nor accepted in `corpus/producers.json` or whose text carries an evaluation mark, and files taken from the samples of another presentation library MUST NOT be added (ADR-0006). | P0 | M0 | M |
 | FR-TST-075 | Files the PowerSharp team creates with PowerPoint or LibreOffice MUST record author, tool version and purpose, and MUST be licensed MIT or CC0-1.0. | P0 | M0 | C |
 | FR-TST-076 | `THIRD-PARTY-NOTICES.md` entries MUST be generated for redistributed corpus files whose licenses require attribution. | P1 | M1 | C |
 
@@ -600,6 +601,10 @@ Exit criteria for E36 (per milestone):
 4. M3: parity, veraPDF and the agent task suite (operation, tool and MCP levels) run nightly.
 5. M7: coverage targets, 24-hour fuzzing per target, SBOM, provenance and Scorecard requirements are met.
 
+## 11. Public types
+
+This chapter defines test infrastructure only; it adds no public types to a package.
+
 ## 12. AI surface
 
 This chapter adds no operations, `ElementRef` steps or lint rules. It verifies the AI surface of every other chapter:
@@ -624,4 +629,3 @@ Requirements: FR-TST-390 to FR-TST-416.
 8. OpenSSF Scorecard threshold (7.0). Default: as written. Decides: owner. Tracked as D-097.
 9. Round-trip harness, found by T36.03.01 to T36.03.04. The speed of NFR-TST-005 is not shown yet: 1.3 s at best on a busy machine against 1 s, and the test allows 3 s. Section 6.2 is silent on relative against absolute relationship targets, unused content-type entries and prefix lists of markup compatibility, which are accepted, and on folder entries, archive comments, lost empty relationship parts and renamed parts, which are reported. Schema defaults cover only the elements of the present decks; the area epics extend them. The project PowerSharp.Conformance.Tests is not listed in this chapter or in chapter 02.
 10. Theme round trip, found by T08.01.08: writing a LibreOffice theme again adds an empty lstStyle, objectDefaults and extraClrSchemeLst, which the test accepts by name; chapter 36 has no rule for it.
-

@@ -102,6 +102,7 @@ Numbered, testable conditions for closing the epic.
 3. `dotnet build` clean with warnings as errors, analyzers, AOT and trim analysis.
 4. Public API changes recorded in `PublicAPI.Unshipped.txt` and XML-documented.
 5. No new dependency outside the allow-list ([02](../spec/02-platform-build-packaging.md#2-dependency-policy)).
+6. The change follows the rules on sources of [ADR-0006](../spec/adr/0006-public-sources.md): public standards and own measurements only.
 7. Task `Status` updated; once the spec tool exists, `backlog validate` clean and `STATUS.md`/`index.json` regenerated.
 
 ## Working agreements

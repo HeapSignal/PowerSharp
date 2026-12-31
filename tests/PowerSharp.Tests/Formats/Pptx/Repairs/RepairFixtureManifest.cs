@@ -68,7 +68,8 @@ internal static class RepairFixtureManifest
             writer.WriteEndObject();
             writer.WriteString(
                 "origin",
-                + "ADR-0006). The files are the same on every run.");
+                "Generated from literals by team-authored test code with the independent OPC builder of tests/PowerSharp.TestUtilities; no file of any other source is read or copied "
+                + "(ADR-0006). The files are the same on every run.");
             writer.WriteString("privacy", "The files hold no text beyond the literals of the generator: no names, addresses or other personal data (FR-TST-073).");
             writer.WriteBoolean("redistributable", true);
             writer.WriteEndObject();

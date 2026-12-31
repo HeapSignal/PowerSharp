@@ -978,6 +978,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Priority: P1
 - Depends on: S23.03, S06.01
 - Spec: FR-ODP-010..012, FR-ODP-023, FR-ODP-370..377, FR-ODP-392..394, FR-ODP-440..442, FR-ODP-444
+- Story: As a user who converts decks, I want PPTX decks saved as ODP with masters, layouts and placeholders that LibreOffice understands, so that recipients can edit them in LibreOffice.
 - Acceptance criteria:
   1. An empty presentation and the M1 corpus decks save as ODP that LibreOffice opens and validates against the schema.
   2. Saving twice produces identical bytes.
@@ -1059,6 +1060,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Priority: P1
 - Depends on: S23.16, S09.03
 - Spec: FR-ODP-378..381, FR-ODP-384, FR-ODP-385, FR-ODP-387..391, FR-ODP-443
+- Story: As a user who converts decks, I want shapes, text, pictures, media, notes, comments and properties written to ODP, so that converted decks are complete.
 - Acceptance criteria:
   1. PPTX → ODP → PPTX preserves all elements not reported as lossy on the PPTX corpus.
   2. LibreOffice renders written decks within RR-ODP-005.
@@ -1182,6 +1184,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Priority: P2
 - Depends on: S23.18, S23.04
 - Spec: FR-ODP-410, FR-ODP-412, TR-ODP-005
+- Story: As a user who exchanges decks through ODP, I want PowerSharp to restore sections, tags and custom XML from its own ODP files, so that PPTX → ODP → PPTX keeps structure that ODF cannot express.
 - Acceptance criteria:
   1. With round-trip extensions on, the PPTX corpus survives PPTX → ODP → PPTX with sections, tags and custom XML intact.
   2. LibreOffice opens and saves such files without errors (markers may be dropped by LibreOffice).
@@ -1460,11 +1463,11 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.03 — Conversion comparisons
 
-- Status: in-progress (PPTX to ODP is compared with LibreOffice over 20 decks, PPTX to ODP to PPTX by LosslessOdpRoundTripTests; ODP to PPTX needs the conversions of PowerPoint)
+- Status: in-progress (PPTX to ODP is compared with LibreOffice over 20 decks, PPTX to ODP to PPTX by LosslessOdpRoundTripTests, ODP to PPTX with PowerPoint over 7 decks; 4 of these still have differences to explain)
 - Estimate: M
 - Depends on: T23.25.01, T23.18.01
 - Spec: TR-ODP-004, TR-ODP-005
-- Files: tests/PowerSharp.Conformance/Odf/OdpConversionComparisonTests.cs
+- Files: tests/PowerSharp.Conformance/Odf/OdpConversionComparisonTests.cs, tests/PowerSharp.Conformance/Odf/odp-powerpoint-differences.json
 - Done when: ODP → PPTX is compared with PowerPoint's conversion, PPTX → ODP with LibreOffice's import, and PPTX → ODP → PPTX losses with the planned reports, differences allow-listed.
 - Tests: The suite itself.
 

@@ -9,12 +9,13 @@ In scope:
 - SmartArt graphic frames (`p:graphicFrame` whose `a:graphicData@uri` is `http://schemas.openxmlformats.org/drawingml/2006/diagram`) on slides, layouts, masters and notes slides, and the five parts each frame references: data model, layout definition, colors definition, quick-style definition and the cached drawing.
 - The data model: the document point, node and assistant points, transition points, presentation points, connections, point property sets, node text, node pictures and per-node formatting.
 - Definition models: layout definitions (layout nodes, algorithms and parameters, shapes, presentation-of mappings, constraints, rules, variables, `forEach`, `choose`/`if`/`else`), colors definitions and quick-style definitions.
-- The built-in definition library authored by the PowerSharp team from scratch: 135 layouts (the inventory's 136 layout members less `Custom`) with a prioritized 1.0 subset, 38 color styles and 14 quick styles, plus the identity table that maps each entry to the identifier PowerPoint uses for it.
+- The built-in definition library authored by the PowerSharp team from scratch: 135 layouts with a prioritized 1.0 subset, 38 color styles and 14 quick styles, plus the identity table that maps each entry to the identifier PowerPoint uses for it.
 - The typed editing API: add, insert, remove, move, promote, demote, assistant flag, text, per-node formatting and pictures, layout, colors, quick style, right-to-left reversal and org-chart branch styles.
 - Style resolution (effective formatting) for diagram shapes and node text.
 - The presentation tree builder (document core, no geometry) and the layout engine (`PowerSharp.Rendering`) that turn data plus definitions into drawing shapes; drawing regeneration on save through `ISmartArtLayoutService` ([01](01-architecture.md) §3.2); convert-to-shapes.
 - The SmartArt contribution to scene construction.
 - The AI surface: `DeckView` fields, node refs, operations and lint rules.
+- Enhancements: layout recommendation from the node tree, outline and bullet conversions, accessible summaries and an explainable layout trace (section 4.17). Their requirements start with "Enhancement:".
 
 Out of scope:
 
@@ -40,7 +41,7 @@ Out of scope:
 
 Editions follow ADR-0008 (latest-standards policy): the newest published edition or revision is normative, and older editions are supported for reading. For SmartArt that is ECMA-376-1:2016 with the latest revisions of [MS-ODRAWXML] (drawing part and diagram extensions) and [MS-OI29500]; files written against ECMA-376 1st edition (2006) or older [MS-ODRAWXML] revisions are read (SR-SMA-008), and the revisions in use are recorded in `docs/standards/README.md` (SR-SMA-009).
 
-No standard publishes the content of PowerPoint's built-in layout, colors or quick-style definitions.
+No standard publishes the content of PowerPoint's built-in layout, colors or quick-style definitions. The PowerSharp library entries are authored from scratch by the team ([ADR-0006](adr/0006-public-sources.md)) and ship under PowerSharp's MIT license (ADR-0009); only their identifiers and observable results are taken from files the team creates in PowerPoint.
 
 ## 3. Concepts and model
 
@@ -438,7 +439,7 @@ Quick-style definitions (`urn:microsoft.com/office/officeart/2005/8/quickstyle/<
 | `SimpleFill`, `WhiteOutline`, `SubtleEffect`, `ModerateEffect`, `IntenseEffect` | `simple1`, `simple2`, `simple3`, `simple4`, `simple5` |
 | `Polished`, `Inset`, `Cartoon`, `Powder`, `BrickScene`, `FlatScene`, `MetallicScene`, `SunsetScene`, `BirdsEyeScene` | `3d1`, `3d2`, `3d3`, `3d4`, `3d5`, `3d6`, `3d7`, `3d8`, `3d9` |
 
-Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`. The spec fixes only the entries below; E18 compiles the full 135-row table (`src/PowerSharp/SmartArt/Library/layouts.json`) by asking PowerPoint: for a candidate identifier it reports the title, the category and the identifier of the layout it uses (`tools/SmartArtIdentity`, `corpus/smartart/identity/observations.json`). PowerPoint 16.0 build 20625 has eleven more layouts than the 135 of the inventory; they have no member and are identified as `Custom`. That build does not know the quick style `3d8` (`SunsetScene`) and draws `simple1` for it, so the member has an identifier and no definition.
+Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`. The spec fixes only the entries below; E18 compiles the full 135-row table (`src/PowerSharp/SmartArt/Library/layouts.json`) by asking PowerPoint: for a candidate identifier it reports the title, the category and the identifier of the layout it uses (`tools/SmartArtIdentity`, `corpus/smartart/identity/observations.json`). PowerPoint 16.0 build 20625 has eleven more layouts than these 135; they have no member and are identified as `Custom`. That build does not know the quick style `3d8` (`SunsetScene`) and draws `simple1` for it, so the member has an identifier and no definition. PowerPoint 16.0 build 20729 uses `urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8` for it; `styles.json` still has the `2005/8` form.
 
 PowerPoint adds `#` and a number to the identifier of a definition that differs from its own text, so a deck with a library definition comes back from PowerPoint with, for example, `default#1`. Identification ignores such a suffix.
 
@@ -460,7 +461,7 @@ Identity table schema (one JSON object per layout): `member` (the `SmartArtLayou
 
 ### 3.9 Enumerations
 
-- `SmartArtLayout`: 136 members, the 135 built-in layouts plus `Custom` (any definition whose unique ID is not in the identity table). Member names follow the gallery titles in PascalCase with spelling corrected where the research inventory differs (`NameAndTitleOrganizationChart`, `PlusAndMinus`).
+- `SmartArtLayout`: 136 members, the 135 built-in layouts plus `Custom` (any definition whose unique ID is not in the identity table). Member names follow the gallery titles in PascalCase (`NameAndTitleOrganizationChart`, `PlusAndMinus`).
 - `SmartArtColorStyle` (38 members) and `SmartArtQuickStyle` (14 members) as in section 3.8 (`IntenseEffect`, not `IntenceEffect`).
 - `OrgChartBranchStyle`: `Standard` (`std`), `BothHanging` (`hang`), `LeftHanging` (`l`), `RightHanging` (`r`), `Initial` (`init`).
 - Definition enums mirror the §21.4 simple types listed in section 2, each with `Unknown`.
@@ -578,7 +579,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-040 | `AddNode`, `InsertNode`, `AddChild` and `InsertChild` MUST create a node point, a `parOf` connection with the right `srcOrd`, one `parTrans` and one `sibTrans` point, and renumber the siblings' `srcOrd` to 0…n−1. | P0 | M4 | U |
 | FR-SMA-041 | Insert positions MUST be in 0…`Children.Count`; other values MUST throw `ArgumentOutOfRangeException` stating the valid range. | P0 | M4 | U |
 | FR-SMA-042 | `Remove(DeleteSubtree)` MUST remove the node, its descendants, their `parOf` connections and transition points, and every presentation point and `presOf` or `presParOf` connection that refers only to removed points. | P0 | M4 | U |
-| FR-SMA-043 | `Remove(PromoteChildren)` MUST remove only the node and attach its children, in order, to the node's parent at the node's former position. | P1 | M4 | U |
+| FR-SMA-043 | `Remove(PromoteChildren)` MUST remove only the node and attach its children, in order, to the node's parent at the node's former position. PowerPoint's Delete command is not this operation; see the [engine notes](../smartart/engine-notes.md#edits), Edits. | P1 | M4 | U |
 | FR-SMA-044 | `MoveTo(newParent, position)` MUST move the node with its subtree and MUST throw `InvalidOperationException` when `newParent` is the node itself or one of its descendants. | P1 | M4 | U |
 | FR-SMA-045 | `MoveUp` and `MoveDown` MUST swap the node with its previous or next sibling and MUST return `false` without changing anything at the first or last position. | P1 | M4 | U |
 | FR-SMA-046 | `Promote` MUST move a node of level 2 or deeper to its grandparent directly after its former parent and MUST make its following siblings its last children in order (outline semantics, section 6.2); promoting a top-level node MUST throw `InvalidOperationException`. | P1 | M4 | U |
@@ -779,7 +780,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | IR-SMA-004 | `SmartArtCreateOptions`, `LayoutChangeOptions` and `SmartArtLayoutRequest` MUST be immutable records validated on construction (API8 of [01]). | P1 | M4 | A |
 | IR-SMA-005 | The raw data-model API, transition points and `LayoutDefinitionBuilder` MUST carry `[EditorBrowsable(EditorBrowsableState.Advanced)]`. | P2 | M4 | A |
 
-### 4.17 Enhancements beyond the inventory
+### 4.17 Enhancements
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -1264,6 +1265,20 @@ Corpus (`corpus/smartart/`, licensed per S36.02): team-created PowerPoint files 
 | TR-SMA-021 | A reviewed set of at least 40 node trees with expected top-three layouts MUST guard the recommender (FR-SMA-260) against regressions, and outline fixtures MUST cover every marker and indentation error case. | P1 | M6 | U |
 | TR-SMA-022 | A tagged PDF containing SmartArt in both tagging modes MUST pass PDF/UA validation (veraPDF), and summary and trace outputs MUST have snapshot tests. | P2 | M6 | C |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `DiagramShape` with `SmartArtDiagram` (`Nodes`, `GetAllNodes`, `Layout`/`SetLayout`, `QuickStyle`/`SetQuickStyle`, `ColorStyle`/`SetColorStyle`, `IsReversed`/`SetReversed`); `ShapeList.AddSmartArt` | FR-SMA-001..010, FR-SMA-054..057, FR-SMA-311 | P0 | Graphic-frame members (bounds, name, alt text, hyperlinks) come from [09] |
+| `SmartArtItem` (`Children`, `GetDrawingShapes`, `Text`, `IsAssistant`/`SetAssistant`, `Level`, `Position`/`MoveTo`, `IsHidden`, `BranchStyle`/`SetBranchStyle`, `Format`, `Remove`) | FR-SMA-020..031, FR-SMA-040..049, FR-SMA-060..066, FR-SMA-230..234 | P0 | Bullet fill: secondary presentation points through `Format.GetShape(presName)` |
+| `IReadOnlyList<SmartArtItem>` (`SmartArtDiagram.Nodes`, `SmartArtItem.Children`) with `AddNode`, `InsertNode`, `RemoveNode`, `AddChild`, `InsertChild` | FR-SMA-040..043 | P0 | |
+| `SmartArtDrawingShape` (cache; edits belong to the data model); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text` | FR-SMA-029, FR-SMA-062, SR-SMA-100..107 | P1 | Drawing shapes are derived; edits go to the data model |
+| `IReadOnlyList<SmartArtDrawingShape>` from `SmartArtItem.GetDrawingShapes()` and `SmartArtDrawing.Shapes` | FR-SMA-029 | P1 | |
+| `OrgChartBranchStyle` (`Standard`, `BothHanging`, `LeftHanging`, `RightHanging`, `Initial`) | FR-SMA-230..234, FR-SMA-318 | P1 | |
+| `SmartArtColorStyle` (38 members) and `ColorsDefinition` | FR-SMA-090, FR-SMA-093, FR-SMA-098, FR-SMA-110..118 | P1 | Identifier table in section 3.8 |
+| `SmartArtLayout` (135 built-in members plus `Custom`) and `LayoutDefinition` | FR-SMA-090..097, FR-SMA-130..197 | P1 | 1.0 subset in section 3.8; the rest P2 |
+| `SmartArtQuickStyle` (14 members) and `QuickStyleDefinition` | FR-SMA-090, FR-SMA-093, FR-SMA-099, FR-SMA-113..114 | P1 | |
+
 ## 12. AI surface
 
 ### 12.1 DeckView fields
@@ -1403,7 +1418,7 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 4. Does PowerPoint regenerate the drawing for every layout family when the drawing part is omitted (TR-SMA-017)? Answered for the ten P0 layouts by T18.27.06 in PowerPoint 16.118.1 for macOS: yes. PowerPoint for Windows was not tried; if a family fails there, the default save policy for it becomes `KeepStale` with PS1806. Decides: E18, then owner if the default changes.
 5. Can PowerSharp write data models without presentation points and let PowerPoint rebuild them? Proposed default: no; always rebuild them (FR-SMA-207). Decides: E18.
 6. Node addressing in [38]. Proposed: `node:` takes the node key of section 3.6, and `node#<n>` is added as an input alias. Decides: API review with the E38 owner. Resolved (lead, 2026-11-07): adopted in [38](38-ai-agent-interface.md) §4.1 (`node:` key, `node#n` alias, FR-AIX-210).
-7. Promote semantics. Proposed default: outline semantics (following siblings become children), matching the PowerPoint text pane; to be confirmed by TR-SMA-007 against PowerPoint. Decides: E18 with API review.
+7. Promote semantics. Resolved: answered by T18.27.03 (PowerPoint for Windows 16.0 build 20729): promoting a node takes the siblings after it as its children, as in an outline ([engine notes](../smartart/engine-notes.md#edits)).
 8. Composition of the 1.0 layout subset (section 3.8). Proposed default: the 32 layouts listed. Decides: owner. Tracked as D-044.
 9. Exact `dsp:cNvPr` and extension content PowerPoint writes in drawing parts (SR-SMA-107). Settled by T18.06.05: `id="0"` and an empty name everywhere, and no extension list ([engine notes](../smartart/engine-notes.md)).
 10. Whether `ConvertToShapes` lives on the core frame type with an optional service (as specified) or only in `PowerSharp.Rendering`. Proposed default: core with optional service. Decides: API review.

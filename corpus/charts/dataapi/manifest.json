@@ -202,7 +202,7 @@
     {
       "name": "switch-row-column",
       "covers": "Series from rows; the cells stay",
-      "edit": "ChartData.SwitchRowColumn()",
+      "edit": "ChartData.SwapRowsAndColumns()",
       "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "switch-row-column.before.pptx", "after": "switch-row-column.after.pptx" },
       "caches": [
         "ser 0 order 0",

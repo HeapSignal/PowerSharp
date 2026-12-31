@@ -124,7 +124,6 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/generateCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json` |
 | `operations/getMacroSource` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/getMacroSource/1.0/getMacroSource.schema.json` |
 | `operations/group` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json` |
-| `operations/markText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/markText/1.0/markText.schema.json` |
 | `operations/importHtml` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importHtml/1.0/importHtml.schema.json` |
 | `operations/importHtmlSlides` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importHtmlSlides/1.0/importHtmlSlides.schema.json` |
 | `operations/importPdfPages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importPdfPages/1.0/importPdfPages.schema.json` |
@@ -139,6 +138,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/insertRows` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json` |
 | `operations/insertText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertText/1.0/insertText.schema.json` |
 | `operations/linkExternalWorkbook` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/linkExternalWorkbook/1.0/linkExternalWorkbook.schema.json` |
+| `operations/markText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/markText/1.0/markText.schema.json` |
 | `operations/materializeFormatting` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json` |
 | `operations/mergeCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json` |
 | `operations/mergeParagraphs` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json` |
@@ -447,7 +447,6 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/generateCaptions`: The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.
 - `operations/getMacroSource`: The Vba operation getMacroSource: read-only, idempotent.
 - `operations/group`: The Shapes operation group: it changes the presentation and is not idempotent.
-- `operations/markText`: The Text operation markText: idempotent.
 - `operations/importHtml`: The Text operation importHtml: destructive.
 - `operations/importHtmlSlides`: The Slides operation importHtmlSlides: it changes the presentation and is not idempotent.
 - `operations/importPdfPages`: The Slides operation importPdfPages: it changes the presentation and is not idempotent.
@@ -462,6 +461,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/insertRows`: The Tables operation insertRows: it changes the presentation and is not idempotent.
 - `operations/insertText`: The Text operation insertText: it changes the presentation and is not idempotent.
 - `operations/linkExternalWorkbook`: The Charts operation linkExternalWorkbook: it changes the presentation and is not idempotent.
+- `operations/markText`: The Text operation markText: idempotent.
 - `operations/materializeFormatting`: The Text operation materializeFormatting: idempotent.
 - `operations/mergeCells`: The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - `operations/mergeParagraphs`: The Text operation mergeParagraphs: it changes the presentation and is not idempotent.

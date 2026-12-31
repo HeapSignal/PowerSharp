@@ -1,11 +1,11 @@
-# E40 — Enhancements beyond parity
+# E40 — Enhancements
 
 - Status: todo
 - Milestones: M2, M3, M4, M5, M6, M7
 - Priority: P1
 - Spec: [40-enhancements.md](../spec/40-enhancements.md)
 - Depends on: E38, E21, E24, E27
-- Goal: PowerSharp goes beyond the parity floor with the eighteen enhancements of chapter 40 (diff and merge, deck-as-code, template binding, Markdown to deck, inspector and sanitization, brand kits, slide-size reflow, localization, C2PA provenance and AI disclosure, SARIF, security scanning, accessibility remediation, template source generator, operation log, rehearsal estimates, agent skills, deployment profiles, render cache), each reachable through the typed API and through validated agent operations or read-only tools, with lint rules, limits, benchmarks and documentation.
+- Goal: PowerSharp has the eighteen enhancements of chapter 40 (diff and merge, deck-as-code, template binding, Markdown to deck, inspector and sanitization, brand kits, slide-size reflow, localization, C2PA provenance and AI disclosure, SARIF, security scanning, accessibility remediation, template source generator, operation log, rehearsal estimates, agent skills, deployment profiles, render cache), each reachable through the typed API and through validated agent operations or read-only tools, with lint rules, limits, benchmarks and documentation.
 
 ## Scope
 
@@ -1518,6 +1518,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Spec: FR-ENH-166, FR-ENH-403
 - Files: src/PowerSharp.Provenance/Signing/IProvenanceSigner.cs, src/PowerSharp.Provenance/Signing/CoseSign1.cs, src/PowerSharp.Provenance/Signing/X509ProvenanceSigner.cs
 - Done when: The claim is signed as COSE_Sign1 (RFC 9052) with protected headers `alg` and `x5chain`; `IProvenanceSigner` exposes the certificate chain, the algorithm (ES256, ES384, ES512, PS256, PS384, PS512) and `Sign(ReadOnlySpan<byte>)`; `X509ProvenanceSigner` wraps a caller's `X509Certificate2` with a private key without copying or exporting it; no API accepts raw key bytes.
+- Tests: tests/PowerSharp.Provenance.Tests/Signing/CoseSign1Tests.cs (signatures verify with the public key for each algorithm; an API-surface test finds no parameter of key-byte types).
 
 #### T40.22.05 — Hard binding and timestamps
 
@@ -2680,7 +2681,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Priority: P1
 - Depends on: none
 - Spec: FR-ENH-001, FR-ENH-040, FR-ENH-060, FR-ENH-080, FR-ENH-100, FR-ENH-160, FR-ENH-340
-- Story: As a developer evaluating PowerSharp, I want a guide and a runnable sample for each enhancement, so that I can adopt the features beyond parity quickly.
+- Story: As a developer evaluating PowerSharp, I want a guide and a runnable sample for each enhancement, so that I can adopt these features quickly.
 - Acceptance criteria:
   1. Each enhancement has a guide under `docs/guides/` with typed-API and operation examples.
   2. Each guide links a sample that is part of the solution and runs in a test.

@@ -25,6 +25,7 @@
     "blocks": {
         "99": {"assemblies": [], "chapter": null},
         "38": {"chapter": 38, "assemblies": ["PowerSharp.Generators", "PowerSharp"]},
+        "37": {"chapter": 37, "assemblies": ["PowerSharp.NotBuiltYet"]},
         "05": {"chapter": 5, "assemblies": ["PowerSharp.Primitives"]},
         "01": {"chapter": 1, "assemblies": ["PowerSharp.Primitives", "PowerSharp", "PowerSharp.Primitives"]}
     }

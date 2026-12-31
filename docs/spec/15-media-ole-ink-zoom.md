@@ -347,6 +347,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 |---|---|---|---|---|
 | FR-MED-040 | `MediaShape.Playback` MUST read and write start mode, volume, loop, rewind, hide-when-not-playing, play-across-slides and full screen through `IMediaTimingService`, which [20](20-animation-transitions.md) implements over the timing tree. Volume, mute, loop, rewind, hide, number of slides and full screen belong to the media node and MUST go with a copy, a group and a move. The start is an effect; media whose start did not come along start with a click on them. | P0 | M4 | U |
 | FR-MED-041 | A presentation MUST have the timing service of chapter 20 from the start; the host can replace it, and `null` turns it off. Without a timing service, and for a frame that the timing does not mention, reading `Playback` MUST return the documented defaults (in click sequence, medium volume, no loop, no rewind, shown, this slide only, windowed). Without a service, setting it MUST throw `InvalidOperationException` naming the missing service. | P0 | M4 | U |
+| FR-MED-042 | `MediaStart` MUST cover these play modes: in click sequence, automatically, when clicked, across all slides (via `PlayAcrossSlides`), and `Custom` for timing that matches no preset. | P0 | M4 | U |
 | FR-MED-043 | `MediaVolume` MUST map to `p:cMediaNode@vol` and `@mute` and expose the presets mute, low (25%), medium (50%) and loud (100%), classifying other levels to the nearest preset only for display (section 13). | P0 | M4 | U |
 | FR-MED-044 | `FullScreen` MUST apply to video frames only. | P1 | M4 | U |
 | FR-MED-045 | Playback changes through operations and the typed API MUST use the same service, so both paths produce identical timing trees (FR-ARC-090). | P0 | M4 | U |
@@ -386,6 +387,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-096 | `AddOleObject` with a link MUST create a linked object with the given ProgID and optional preview. | P1 | M4 | R |
 | FR-MED-097 | Enhancement: embedding a PowerPoint presentation MUST be able to generate its content preview by rendering its first slide when the rendering services are available. | P2 | M4 | V |
 | FR-MED-098 | The preview picture MUST render through [14](14-pictures-imaging.md) (typically EMF or WMF); a missing preview MUST render the team-authored OLE placeholder and report `PS1505`. | P0 | M4 | V |
+| FR-MED-099 | `PreviewTitle` MUST map to the preview picture's title. | P2 | M4 | R |
 
 ### 4.8 OLE embedded data
 
@@ -408,6 +410,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-131 | Property-bag controls MUST expose their `ax:ocxPr` name/value pairs (including font and picture properties) as editable properties. | P0 | M4 | R |
 | FR-MED-132 | Stream, stream-init and storage persistence MUST be preserved byte for byte; for Microsoft Forms 2.0 class IDs the persisted properties MUST be decoded read-only per [MS-OFORMS]. | P1 | M4 | U |
 | FR-MED-133 | The control frame MUST come from the fallback picture, else the VML shape referenced by `spid`; changing it MUST update both. | P0 | M4 | R |
+| FR-MED-134 | `Controls.AddWindowsMediaPlayer(bounds, url)` MUST create the Windows Media Player control with property-bag persistence and a team-authored default property set recorded from PowerPoint output. | P1 | M4 | R |
 | FR-MED-135 | Removing a control MUST remove its parts, relationships and VML shape. | P0 | M4 | R |
 | FR-MED-136 | Controls MUST render their fallback picture, else the team-authored control placeholder with the control name. | P0 | M4 | V |
 
@@ -739,6 +742,43 @@ Exit criteria for E15:
 3. Loading never reads media, OLE or model payloads (NFR-MED-001).
 4. Every operation of section 12.3 has a published schema and tests; every lint rule has fixtures.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `MediaAsset` with `Kind = Audio` | FR-MED-001..008 | P0 | Data streamed from the blob store |
+| `Presentation.Media` (`MediaAssetList`) | FR-MED-001, FR-MED-007 | P0 | One collection for audio and video |
+| `AudioShape` with `MediaShape` members (source, CD range, trim, fade, bookmarks, playback, captions) | FR-MED-020..032, FR-MED-040..045 | P0 | Playback through the chapter 20 timing service |
+| `MediaStart` and `MediaPlayback.PlayAcrossSlides` | FR-MED-042 | P0 | `Custom` for any other timing |
+| `MediaVolume` presets (mute, low, medium, loud) | FR-MED-043 | P0 | |
+| `CaptionTrack` | FR-MED-060..067 | P0 | WebVTT with plain-text extraction |
+| `CaptionTrackList` | FR-MED-060..065 | P0 | SRT import and generation are Enhancements |
+| `ActiveXControl` | FR-MED-130..136 | P1 | |
+| `Slide.Controls` | FR-MED-130, FR-MED-134, FR-MED-135 | P1 | |
+| `ActiveXControl.Properties` and `SetProperty` | FR-MED-131, FR-MED-132 | P1 | Binary persistence is read-only |
+| `ActiveXClassIds` and `Controls.AddWindowsMediaPlayer` | FR-MED-134 | P1 | |
+| `ActiveXPersistence` | FR-MED-130, SR-MED-041 | P1 | |
+| `OleEmbeddedData` (read) and `OleEmbeddingRequest` (write) | FR-MED-110..117 | P0 | |
+| `EmbeddedObjectShape` | FR-MED-090..099 | P0 | |
+| `LegacyDiagramShape` with `ConvertToGroup` and `ConvertToSmartArt` | FR-MED-150..154 | P1 | |
+| `SectionZoomShape` | FR-MED-161 | P1 | |
+| `SummaryZoomShape` | FR-MED-162, FR-MED-168 | P1 | |
+| `SummaryZoomItem` | FR-MED-162 | P1 | |
+| `SummaryZoomShape.Items`, `AddItem`, `RemoveItem`, `Find` | FR-MED-162, FR-MED-168 | P1 | |
+| `MediaAsset` with `Kind = Video` | FR-MED-001..008 | P0 | |
+| `Presentation.Media` | FR-MED-001 | P0 | |
+| `VideoShape` with `MediaShape` members | FR-MED-020..032 | P0 | |
+| `SlideZoomShape` | FR-MED-160 | P1 | |
+| `ZoomShape` (abstract base) | FR-MED-160..169 | P1 | |
+| `InkShape` | FR-MED-180..189 | P1 | |
+| `InkActionsShape` | FR-MED-180 | P2 | Preserved and rendered from its fallback |
+| `InkPen` | FR-MED-184, FR-MED-185 | P1 | |
+| `InkStroke` and `InkPoint` | FR-MED-181..183 | P1 | Pressure and time per point |
+| `InkEffect` | FR-MED-185, RR-MED-012 | P2 | |
+| `MediaStart` | FR-MED-042 | P0 | `Custom` for any other timing |
+| `ZoomImageKind` | FR-MED-160 | P1 | |
+| `SummaryZoomLayout` | FR-MED-162 | P1 | |
+
 ## 12. AI surface
 
 ### 12.1 `DeckView` fields
@@ -868,4 +908,3 @@ The generic rule PSL3810 (non-decorative graphics without alternative text) appl
 18. Models, found by T15.01.01 to T15.11.01. RemoveUnused keeps every media part of a loaded file, since kept timing, transitions or pictures can refer to it. Adding media needs a content type or a known extension until T15.01.02. The factories are AddSlideZoom, AddSectionZoom and AddSummaryZoom; the defaults of a zoom (preview image, no return, background shown, one second) are not confirmed against PowerPoint. SummaryZoomItem.Bounds is a Rect2D. EmbeddedObjectShape.ImageSize is added for FR-MED-090.
 19. OLE objects, controls and 3D models, found by T15.07.03 to T15.13.03. New OLE objects without a preview get a `p:pic` with an empty blip; PowerPoint 16.0 build 20625 opens embedded and linked ones and shows nothing for them. The decoded properties of Forms 2.0 controls have the names of [MS-OFORMS] section 2.5 and the text form of a property bag; the fields of `VariousPropertyBits` are listed one by one, defaults are listed where the stream leaves a property out, and all are read-only. Data that is damaged or over a team limit of 64 MiB decodes to no properties. The part table of [21](21-pptx-reader-writer.md) has no row for 3D models, so the model part is kept as any other part and enters the blob store on first use. A changed view keeps the fallback picture and reports PS0905 and PS1510 (T15.13.04); the stale mark is not saved. A model added by PowerSharp gets the view and lights that PowerPoint 16.0 build 20625 gives a new model (camera on the z axis at r / sin 22.5 degrees of the fitted model, 45 degree field of view, one ambient and three point lights) and a gray placeholder poster. PowerPoint does not open a model whose camera has no `am3d:lookAt`, and writes the model part as `model/gltf.binary`, PowerSharp as `model/gltf-binary`; both open (T15.13.05).
 20. Media captions, camera feeds and recordings, found by T15.04.03 to T15.17.05. (a) [MS-PPTX] section 2.22 marks a camera feed only as a placeholder of type `p232:cameo` and gives no extension URI; a camera feed outside a placeholder is not recognized, and nothing is confirmed against Microsoft 365. (b) No published markup marks a screen recording, so `Origin` never reports `ScreenRecording`. (c) Slide recordings, presenter video and recorded ink are listed only when `p15:isNarration` marks them; no file recorded in PowerPoint is in the corpus. (d) The public text search of chapter 12 does not exist yet; caption text is available to search through the internal caption text source and in the DeckView `media` field. (e) Xing and VBRI headers, MPEG-2 and 2.5 bit rates and Layer I tables need a permitted source.
-

@@ -753,6 +753,7 @@ public sealed class PresentationFileInfo
 | IR-DOM-002 | Collections MUST implement `IReadOnlyList<T>` with the mutation methods named in section 3.4 and MUST never be null (API2, API4). | P0 | M1 | A |
 | IR-DOM-003 | `DeckSize`, `Placeholder`, `Tag`, `HeadingCount`, `PropertyValue`, `RestoredRegion` and `ViewScale` MUST be readonly record structs; `Hyperlink`, `HeaderFooterFlags`, `HeaderFooterSettings`, `CloneOptions`, `LoadOptions` and `CreateOptions` MUST be sealed records (API3, API8). | P0 | M1 | A |
 | IR-DOM-004 | Lengths, positions and sizes MUST use `Length`, `Point`, `Size` and `Rect` from chapter 04, ratios MUST use `Ratio`, and timestamps MUST use `DateTimeOffset` (API5). | P0 | M1 | A |
+| IR-DOM-005 | There MUST be no factory or manager objects: header/footer, notes, theme and hyperlink members live on the owning page or value. | P0 | M1 | A |
 | IR-DOM-006 | Typed methods that mirror an operation in section 12 MUST call the shared operations engine (FR-ARC-090). | P0 | M1 | U |
 
 ## 5. Serialization mapping
@@ -1131,6 +1132,86 @@ Times are measured after warm-up on the chapter 35 reference machine.
 | TR-DOM-014 | The M1 corpus (chapter 36) MUST load and save with zero semantic diffs in every element this chapter maps. | P0 | M1 | R |
 | TR-DOM-015 | An operation-sequence fuzzer MUST apply random typed-API and operation calls and assert INV-DOM-1..8 with no exceptions other than those documented. | P1 | M1 | F |
 
+Epic exit: TR-DOM-001..015 pass; every lint rule in section 12 has positive and negative fixtures.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `Presentation` | FR-DOM-001..008, IR-DOM-001 | P0 | Save and image overloads: chapters 21, 24, 34; text search and replace: chapter 11; protection, signatures, labels: chapter 32; fonts: chapter 12; images and media: chapters 14, 15; VBA: chapter 33 |
+| `ModelNode.Presentation` and the owning page through `ModelNode` ancestry | IR-ARC-010, IR-DOM-005 | P0 | |
+| Static `Presentation.Create`, `Load`, `Inspect`; text extraction in chapter 34 | FR-DOM-300, FR-DOM-305 | P0 | No factory object (IR-DOM-005) |
+| `PresentationFileInfo` | FR-DOM-305..309 | P0 | `Presentation.UpdateProperties` writes changed properties |
+| `LoadOptions` record | FR-DOM-300..304 | P0 | Fonts: chapter 12; diagnostics: chapter 05; blobs: 01 §6.5; external resources: `IResourceResolver`; charts and workbooks: chapter 16 |
+| `LoadOptions.Format` (`DocumentFormat?`, null = detect) | FR-DOM-301 | P0 | PowerPoint 95 files are refused (chapter 22) |
+| `Presentation.SourceFormat` | FR-DOM-002 | P0 | |
+| `SlideBase` | FR-DOM-005..007, IR-DOM-001 | P0 | Run joining: chapter 11; find by alt text: chapters 09, 34; canonical content hash: section 6.7 |
+| `Slide` | FR-DOM-020..032 | P0 | Rendering methods: chapters 24, 25, 29 |
+| `SlideList`, `Importer` | FR-DOM-020..025, FR-DOM-280..289 | P0 | PDF and HTML import: chapter 31 |
+| `SlideLayout` | FR-DOM-041..052 | P0 | |
+| `LayoutList` | FR-DOM-043..049 | P0 | |
+| `SlideMaster.Layouts` | FR-DOM-043..053 | P0 | |
+| `Presentation.Layouts` (`PresentationLayouts`) | FR-DOM-050, FR-DOM-053 | P0 | |
+| `SlideMaster` | FR-DOM-040..055 | P0 | Applying an external theme: chapter 08 |
+| `MasterList` | FR-DOM-046, FR-DOM-047, FR-DOM-054 | P0 | |
+| `NotesPage` | FR-DOM-060..063 | P0 | |
+| `Slide.Notes`, `EnsureNotes`, `RemoveNotes` | FR-DOM-061, FR-DOM-063 | P0 | |
+| `NotesMaster` | FR-DOM-064..066 | P0 | |
+| `Presentation.NotesMaster`, `EnsureNotesMaster`, `RemoveNotesMaster` | FR-DOM-065, FR-DOM-066 | P0 | |
+| `HandoutMaster` | FR-DOM-064, FR-DOM-065 | P1 | |
+| `Presentation.HandoutMaster`, `EnsureHandoutMaster`, `RemoveHandoutMaster` | FR-DOM-065, FR-DOM-066 | P1 | |
+| `DeckSize`, `Presentation.SetSlideSize` | FR-DOM-080..083 | P0 | Content-aware reflow: chapter 40 |
+| `SlideSizePreset` | FR-DOM-082, SR-DOM-005 | P0 | |
+| `SlideSizeScaling` | FR-DOM-083 | P0 | |
+| `PageOrientation` (derived from width and height) | FR-DOM-080 | P0 | |
+| `Presentation.NotesSize` | FR-DOM-084 | P0 | |
+| `SlideLayoutKind` | FR-DOM-041, SR-DOM-021 | P0 | |
+| `Placeholder` on `Shape.Placeholder` | FR-DOM-100..111 | P0 | |
+| `PlaceholderRole` | FR-DOM-100, SR-DOM-031 | P0 | |
+| `PlaceholderExtent` | SR-DOM-032 | P0 | |
+| `SlideLayout.AddPlaceholder(PlaceholderKind, Rect, string?)` | FR-DOM-052 | P1 | |
+| `HeaderFooterFlags`, `SlideHeaderFooter` | FR-DOM-120..129 | P0 | No manager objects (IR-DOM-005) |
+| `SlideHeaderFooter` | FR-DOM-121..125 | P0 | |
+| Header item on `SlideHeaderFooter` (notes slides) and the notes and handout master flags | FR-DOM-126 | P0 | |
+| `Slide.HeaderFooter` | FR-DOM-121..125 | P0 | |
+| `SlideLayout.HeaderFooter`, `ApplyHeaderFooterToDependents` | FR-DOM-120, FR-DOM-127 | P1 | |
+| `SlideMaster.HeaderFooter`, `ApplyHeaderFooterToDependents` | FR-DOM-120, FR-DOM-127 | P1 | |
+| `NotesPage.HeaderFooter` | FR-DOM-121, FR-DOM-126 | P0 | |
+| `NotesMaster.HeaderFooter` and `Apply` with notes scope | FR-DOM-120, FR-DOM-128 | P1 | |
+| `HandoutMaster.HeaderFooter` and `Apply` with handout scope | FR-DOM-120, FR-DOM-128 | P1 | |
+| `Presentation.HeaderFooter.Apply(HeaderFooterSettings)` | FR-DOM-128 | P0 | `ExcludeTitleSlides` leaves title slides out |
+| `Section` | FR-DOM-140..150 | P0 | |
+| `SectionList` | FR-DOM-141..149 | P0 | |
+| `Section.Slides` | FR-DOM-140 | P0 | |
+| `Comment` | FR-DOM-163..175 | P0 | |
+| `Comment` with `Storage = Modern`, `Status`, `Anchor` | FR-DOM-166, FR-DOM-167, FR-DOM-171, FR-DOM-172 | P0 | |
+| `CommentStatus` | FR-DOM-166, SR-DOM-053 | P0 | |
+| `Commenter` | FR-DOM-160..162 | P0 | |
+| `CommenterList` | FR-DOM-161, FR-DOM-162 | P0 | |
+| `Slide.Comments` (`SlideCommentList`), `Commenter.Comments` | FR-DOM-164, FR-DOM-173 | P0 | |
+| `PresentationMetadata` (`Core`, `Extended`, `Custom`) | FR-DOM-180..190 | P0 | Sensitivity labels: chapter 32 |
+| `HeadingCount` | FR-DOM-181, SR-DOM-063 | P1 | |
+| `AppData` | FR-DOM-203 | P0 | |
+| `CustomXmlItem` | FR-DOM-200..202, FR-DOM-207 | P0 | |
+| `CustomXmlItemList` (`Presentation.CustomXmlParts`) | FR-DOM-204, FR-DOM-206 | P0 | |
+| `TagMap` | FR-DOM-205 | P0 | |
+| `Hyperlink` | FR-DOM-220..229 | P0 | |
+| `LinkAction` | FR-DOM-222 | P0 | |
+| `LinkColorSource` | FR-DOM-227 | P1 | |
+| Setting `HyperlinkClick` and `HyperlinkHover` to `Hyperlink` values | FR-DOM-221, FR-DOM-224 | P0 | |
+| `HyperlinkClick` and `HyperlinkHover` on shapes (chapter 09) and runs (chapter 11) | FR-DOM-224 | P0 | |
+| `HyperlinkQuery` on `SlideBase` and `Presentation` | FR-DOM-224 | P0 | |
+| `ViewSettings` | FR-DOM-240 | P1 | |
+| `EditorView` | FR-DOM-240, SR-DOM-090 | P1 | |
+| `NormalViewSettings` | FR-DOM-241 | P1 | |
+| `RestoredRegion` | FR-DOM-241 | P1 | |
+| `CommonSlideViewSettings` | FR-DOM-242 | P1 | |
+| `SplitterBarState` | FR-DOM-241 | P1 | |
+| `LayoutGuide` | FR-DOM-245, FR-DOM-246 | P1 | |
+| `LayoutGuideList` | FR-DOM-245 | P1 | |
+| `ShowSettings` | FR-DOM-260, FR-DOM-261 | P0 | |
+| `SlideShowMode` (`Presenter`, `Browsed`, `Kiosk`) with `ShowScrollbar` and `KioskRestart` | FR-DOM-260 | P0 | |
+| `SlideShowRange` | FR-DOM-261 | P0 | |
 
 ## 12. AI surface
 
@@ -1144,7 +1225,7 @@ Times are measured after warm-up on the chapter 35 reference machine.
 | `Style` | None (themes are chapter 08) |
 | `Full` | Tags and custom data per element (tag names and values, custom XML item IDs, root elements, sizes); comment authors; extended properties; view properties summary; slide-show settings; custom shows {id, name, slideRefs}; print and photo-album settings; creation IDs |
 
-What is at its default is left out: a horizontal `orientation`, the `size` full, a setting that the file does not state, and empty lists. `notes` is absent with `IncludeNotes` off, and `notes` and `hyperlinks` follow the scope. The members at `Full` are `commentAuthors`, `extendedProperties`, `viewSettings`, `slideShow`, `customShows`, `print`, `photoAlbum` and `creationId`; a custom property of a kind without a JSON form has its `type` only, a blob also `bytes`.
+What is at its default is left out: a horizontal `orientation`, the `size` full, a setting that the file does not state, and empty lists. `notes` is absent with `IncludeNotes` off, and `notes` and `hyperlinks` follow the scope. The members at `Full` are `commenters`, `extendedProperties`, `viewSettings`, `slideShow`, `customShows`, `print`, `photoAlbum` and `creationId`; a custom property of a kind without a JSON form has its `type` only, a blob also `bytes`.
 
 `TemplateView` (38 §5.2) takes from this chapter: every layout's name, `SlideLayoutKind`, placeholders (role, index, bounds, prompt) and the usage hint mapped from the layout type: `title` → title; `secHead` → section; `obj`, `tx`, `objOnly` → bullets; `twoObj`, `twoColTx` → twoColumn; `twoTxTwoObj` → comparison; `picTx` → picture; `chart`, `txAndChart`, `chartAndTx` → chart; `tbl` → table; `objTx` → quote; `blank` → blank; `titleOnly` → closing; other types → bullets. A layout of the type `cust` or without a type is judged by its placeholders (38 §14, question 22).
 
@@ -1250,4 +1331,3 @@ An operation warns about what it changes beyond its request (FR-DOM-407): PS0703
 25. Slide editing, found by T07.09.01 to T07.09.05. Slide.Layout can be null, for a slide whose file names no usable layout, while section 3.4 shows it without null. Where section 6.2 is silent the code follows PowerPoint 2019: a new slide keeps the order of the shapes of its layout with the footer items, names come from the placeholder type, and date fields get the date of the day. ValidateModel checks the tags of the deck and its pages, not those of shapes. A removed chart slide and comments were not checked in PowerPoint.
 26. New presentations, found by T07.12.02: only a template of the caller reports to CreateOptions.Diagnostics, and PS2118 is not reported for it, since a POTX is a valid template. Create takes about 9 ms and 7 MB; NFR-DOM-001 is not measured. The template XML was checked against ECMA-376 by hand, as no schema harness exists (FR-TST-190).
 27. Notes added below a notes master without `p:hf` get the slide number only, as PowerPoint does, while SR-SCN-005 reads the missing element as all items on for rendering. ActiveX controls that are not property bags are copied as preserved content.
-

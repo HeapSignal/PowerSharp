@@ -98,7 +98,7 @@ public enum AnimationVariant
     /// <summary>Left.</summary>
     Left = 30,
 
-    /// <summary>A name of the inventory that no preset supports.</summary>
+    /// <summary>A name that no preset supports.</summary>
     OrdinalMask = 31,
 
     /// <summary>Out.</summary>

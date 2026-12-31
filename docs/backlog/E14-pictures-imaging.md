@@ -1771,7 +1771,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.01 — Picture corpus
 
-- Status: in-progress (all 70 cases have a file, 27 only a generated one; the step `resave` of the Windows PC makes those of PowerPoint; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (67 of the 70 cases have a file of PowerPoint, 3 only a generated one; more decks of LibreOffice are missing)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-014
@@ -1844,7 +1844,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.02 — Metafile visual suite
 
-- Status: in-progress (33 of 35 files reach 0.98 against GDI and GDI+ on Windows 11, 2026-12-30; `emf-hatches` and `office-2` have a measured `differs` note; missing: the comparison with the merged library)
+- Status: done (2026-12-31; 33 of 35 files reach 0.98, `emf-hatches` and `office-2` have a measured `differs` note)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-010..011

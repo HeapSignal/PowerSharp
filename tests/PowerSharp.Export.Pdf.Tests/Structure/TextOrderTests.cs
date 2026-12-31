@@ -103,7 +103,7 @@ public sealed class TextOrderTests
 
         var open = new Stack<(bool IsContent, bool HadSpan)>();
         int spans = 0;
-        foreach (Match token in Regex.Matches(ExportedPdf.ContentStreams(file).Single(), @"/(\w+)\s*<<[^>]*>>\s*BDC|\bEMC\b|\bBT\b"))
+        foreach (Match token in Regex.Matches(ExportedPdf.ContentStreams(file).Single(), @"/(\w+)\s*(?:<<(?:[^<>]|<[^<>]*>)*>>\s*BDC|BMC)|\bEMC\b|\bBT\b"))
         {
             switch (token.Value)
             {
@@ -119,7 +119,7 @@ public sealed class TextOrderTests
 
                     break;
                 default:
-                    open.Push((token.Value.Contains("MCID", StringComparison.Ordinal), false));
+                    open.Push((token.Groups[1].Value != "Span", false));
                     break;
             }
         }

@@ -2026,7 +2026,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.04 — Hidden rows and columns, sizes and merges
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.26.03, S12.02
 - Spec: FR-IMP-418, FR-IMP-419, FR-IMP-420
@@ -2046,7 +2046,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.06 — Number format engine
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T31.26.03
 - Spec: FR-IMP-430, FR-IMP-431, FR-IMP-432, FR-IMP-434, FR-IMP-436
@@ -2302,7 +2302,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.06 — HTML snapshots and Excel fixture suites
 
-- Status: in-progress (the snapshots for HTML are there; fixtures of Excel and the open check are missing)
+- Status: in-progress (the snapshots for HTML, the Excel fixtures and their suite exist; missing: the manual open check, chart images of Excel for SSIM, and fixtures for runs in a cell, defined names, chart sheets and the other chart types)
 - Estimate: M
 - Depends on: T31.25.08
 - Spec: TR-IMP-012, TR-IMP-013, TR-IMP-014
@@ -2401,4 +2401,3 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Files: docs/agents/codes/PS31xx.md, docs/agents/codes/PSA31xx.md, docs/agents/codes/PSL31xx.md
 - Done when: Every PS31xx, PSA31xx and PSL31xx code has a catalog entry with remediation text, and the catalog completeness test passes.
 - Tests: The catalog completeness test of E38.
-

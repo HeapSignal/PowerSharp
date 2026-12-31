@@ -507,7 +507,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: in-progress (PowerPoint for macOS opened RSA and ECDSA signed decks; what it says about the signature and a deck that PowerPoint signed are missing)
+- Status: in-progress (PowerPoint 16.0 build 20729 finds the content of five signed decks valid: RSA with SHA-256, SHA-384 and SHA-512, ECDSA P-256 with SHA-256 and SHA-384; missing: the levels in that run, and a deck that PowerPoint signed)
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004
@@ -522,6 +522,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Priority: P0
 - Depends on: S32.05, S21.03
 - Spec: FR-SEC-059, FR-SEC-160..163
+- Story: As a user of signed decks, I want to be warned whenever saving breaks a signature, so that I never ship a deck that looks signed but is not.
 - Acceptance criteria:
   1. Editing a signed deck and saving removes its signatures with `PS3203` by default.
   2. An unchanged save keeps signatures valid.
@@ -965,7 +966,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.01 — Known-answer fixtures
 
-- Status: todo
+- Status: in-progress (the list and its test are there, 6 of 23 variants have a file; missing from PowerPoint: standard, SHA-1 and SHA-256 agile encryption, RC4 with 40 bits or encrypted properties, the ISO form of the password to modify, read-only recommended, signatures and labels)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SEC-001
@@ -975,11 +976,11 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.02 — Interop matrix
 
-- Status: todo
+- Status: in-progress (encryption is checked both ways with PowerPoint and, for PPTX, LibreOffice; LibreOffice opens no encrypted PPT and no agile PPTX with SHA-256 or with SHA-384 and AES-256; missing: a deck that PowerPoint signed)
 - Estimate: M
 - Depends on: T32.15.01, T32.06.07
 - Spec: TR-SEC-002, TR-SEC-004
-- Files: tests/PowerSharp.Interop/SecurityInteropTests.cs
+- Files: tests/PowerSharp.Conformance/Security/OfficeEncryptionInteropTests.cs, eng/interop/office-encryption-both-ways.sh
 - Done when: PowerSharp output opens in PowerPoint and LibreOffice (encryption) and verifies in PowerPoint (signatures), and their output loads in PowerSharp.
 - Tests: The interop job.
 
@@ -1118,4 +1119,3 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Files: corpus/security/ppt-rc4/manifest.json, tests/PowerSharp.Tests/Security/Rc4/PptRc4FixtureTests.cs
 - Done when: PPT files saved by PowerPoint 2003 with 40-bit and 128-bit keys, with and without encrypted properties, are in the corpus with their passwords and open with the same content as their plain twin.
 - Tests: PptRc4FixtureTests.cs.
-

@@ -27,7 +27,7 @@ public sealed class RefreshSvgFallbacksTests
     public void TheFallbackHasTheSizeOfTheScale(double scale, int width, int height)
     {
         using var deck = new CompressionDeck();
-        PictureShape frame = SvgPicture(deck);
+        PictureShape frame = AddSvg(deck);
 
         ApplyResult result = deck.Presentation.Apply([new RefreshSvgFallbacksOperation { Scale = scale }], s_services);
 
@@ -41,7 +41,7 @@ public sealed class RefreshSvgFallbacksTests
     public void Errors()
     {
         using var deck = new CompressionDeck();
-        _ = SvgPicture(deck);
+        _ = AddSvg(deck);
         PictureShape raster = deck.Picture(deck.Add(CompressionDeck.Png(10, 10)), CompressionDeck.Inch, CompressionDeck.Inch);
 
         string Code(RefreshSvgFallbacksOperation operation, ApplyOptions options)
@@ -56,7 +56,7 @@ public sealed class RefreshSvgFallbacksTests
     }
 
     // A picture of an SVG image of 96 by 48 pixels whose fallback is the placeholder.
-    private static PictureShape SvgPicture(CompressionDeck deck)
+    private static PictureShape AddSvg(CompressionDeck deck)
     {
         var svg = SvgPicture.FromText("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"48\"><rect width=\"96\" height=\"48\" fill=\"#C00000\"/></svg>");
         SvgImagePair pair = deck.Presentation.Images.AddSvg(svg, new AddSvgOptions(Policy: SvgFallbackPolicy.Placeholder));

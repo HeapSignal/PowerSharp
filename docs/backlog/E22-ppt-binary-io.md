@@ -756,6 +756,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P1
 - Depends on: S22.04, S22.08, S21.01, S21.04, S08.01
 - Spec: FR-PPT-068, FR-PPT-280..291
+- Story: As a user who converts decks, I want PPT files saved by PowerPoint 2007 or later to load with their themes, layouts and modern shape features, so that PPT does not lose what PowerPoint itself keeps.
 - Acceptance criteria:
   1. For corpus files saved by PowerPoint 2010 and later, themes, layouts, text styles and table styles equal those of PowerPoint's PPTX conversion.
   2. Records with mismatching checksums are ignored with `PS2211`.
@@ -1117,6 +1118,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P1
 - Depends on: S22.18, S22.07
 - Spec: FR-PPT-315..320, FR-PPT-335, FR-PPT-337, FR-PPT-400, FR-PPT-402, FR-PPT-403
+- Story: As a user who converts decks, I want PPTX decks saved as PPT with their masters, layouts, slides and text intact, so that recipients on legacy PowerPoint see the same content.
 - Acceptance criteria:
   1. Text and text formatting of the PPTX-to-PPT corpus survive PPTX → PPT → PPTX except reported losses.
   2. PowerPoint 2003 shows layouts and title slides correctly.
@@ -1208,6 +1210,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P1
 - Depends on: S22.19, S22.10, S22.11, S32.02
 - Spec: FR-PPT-321..326, FR-PPT-329..331, FR-PPT-334, FR-PPT-340, FR-PPT-401, SR-PPT-008, TR-PPT-009
+- Story: As a user who converts decks, I want shapes, pictures, links, media, embedded objects and macros written to PPT, so that the PPT file is complete and secure when a password is set.
 - Acceptance criteria:
   1. Shapes and pictures of the PPTX-to-PPT corpus survive PPTX → PPT → PPTX except reported losses.
   2. A password-protected save opens in PowerPoint with that password.
@@ -1279,6 +1282,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P1
 - Depends on: S22.20, S22.14, S22.13
 - Spec: FR-PPT-327, FR-PPT-328, FR-PPT-332, FR-PPT-333, FR-PPT-361
+- Story: As a user who converts decks, I want animations, transitions and modern features to survive a PPT round trip through PowerPoint, so that saving as PPT is not a one-way downgrade.
 - Acceptance criteria:
   1. PPTX → PPT (PowerSharp) → PPTX (PowerPoint) keeps themes, layouts, effects and timing for features covered by round-trip records.
   2. PowerPoint 2003 plays the legacy approximations.
@@ -1432,6 +1436,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P2
 - Depends on: S22.22, S22.21
 - Spec: FR-PPT-370
+- Story: As a user who must store decks as PPT, I want PowerSharp to restore downgraded features when it reads its own PPT files, so that PPT can serve as an archive format without losing PPTX features.
 - Acceptance criteria:
   1. PPTX → PPT → PPTX through PowerSharp with `PreserveDowngradedOoxml` loses nothing on the PPTX corpus.
   2. A slide edited in PowerPoint after the PowerSharp save falls back to its binary content.
@@ -1667,7 +1672,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.01 — Visual regression
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (thresholds met with 19 files; waits for T22.26.01)
 - Estimate: M
 - Depends on: T22.26.01
 - Spec: RR-PPT-001, RR-PPT-002, RR-PPT-003, RR-PPT-004, TR-PPT-008
@@ -1712,7 +1717,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P3
 - Depends on: T22.24.01, T22.24.02, T22.24.03
 - Spec: FR-PPT-382, FR-PPT-157
-- Story: As a user with archives of very old decks, I want PowerPoint 95 text and pictures recovered, so that old content can be migrated even without full fidelity.
+- Story: As a user with archives of very old decks, I want PowerPoint 95 text and pictures recovered, so that old content can be reused even without full fidelity.
 - Acceptance criteria:
   1. Text and pictures of the PowerPoint 95 samples are extracted with a report of skipped records.
   2. Office Drawing ink annotations become ink objects or pictures.
@@ -1739,13 +1744,13 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.03 — Legacy ink annotations
 
-- Status: in-progress (bit-packed strokes and second differences are read; the Huffman tables of the default compression are not published: they need the samples of the step `ink` on Windows, D-200, and a deck of PowerPoint 2003)
+- Status: in-progress (Huffman tables 2 to 7 are read, all 55 strokes of Windows decode exactly; missing: tables 0 and 1 and the groups of large numbers, for which the step `ink` saves 358 more strokes, and a deck of PowerPoint 2003)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-157
-- Files: src/PowerSharp/Formats/Ppt/Drawing/InkMapper.cs
+- Files: src/PowerSharp/Formats/Ppt/Drawing/InkMapper.cs, src/PowerSharp/Formats/Isf/IsfReader.cs, src/PowerSharp/Formats/Isf/IsfHuffmanTables.cs
 - Done when: Recognized ink shapes map to the ink model; others become pictures from their previews with the ink data preserved.
-- Tests: tests/PowerSharp.Tests/Formats/Ppt/Drawing/InkMapperTests.cs on two PowerPoint 2003 ink samples.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Drawing/InkMapperTests.cs on two PowerPoint 2003 ink samples. tests/PowerSharp.Tests/Formats/Isf/IsfReaderTests.cs reads the strokes of Windows in isf-samples.json.
 
 ### S22.29 — Documentation and samples
 
@@ -1754,6 +1759,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Priority: P1
 - Depends on: none
 - Spec: FR-PPT-350, FR-PPT-505, IR-PPT-003, TR-PPT-010
+- Story: As a user who converts decks, I want clear documentation of PPT support and its losses, so that I can predict conversion results.
 - Acceptance criteria:
   1. The docs list supported features, the loss table with codes and the options.
   2. Samples run in CI.
@@ -1787,4 +1793,3 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Files: docs/ai/formats-ppt.md
 - Done when: `llms.txt` sources describe `previewConversion`, `pptSaveOptions` and the PPT lint rules with examples.
 - Tests: The `llms.txt` generation check in CI includes the new section.
-

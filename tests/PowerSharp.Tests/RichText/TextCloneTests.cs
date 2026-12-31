@@ -36,7 +36,7 @@ public sealed class TextCloneTests
     private const string MarkerNamespace = "urn:example:clone";
     private static readonly Guid s_seed = new("5b3c2a10-7e4d-4c19-8a66-0f1e2d3c4b5a");
     private static readonly Guid s_fileId = new("A1B2C3D4-0000-4000-8000-0000000000F1");
-    private static readonly string[] s_nodeTypeNames = ["LineBreak", "ListStyle", "EquationItem", "Paragraph", "ParagraphProperties", "PreservedInline", "Run", "RunProperties", "TextBody", "TextBodyProperties", "TextField"];
+    private static readonly string[] s_nodeTypeNames = ["EquationItem", "LineBreak", "ListStyle", "Paragraph", "ParagraphProperties", "PreservedInline", "Run", "RunProperties", "TextBody", "TextBodyProperties", "TextField"];
     private static readonly string[] s_itemKinds = ["Run", "LineBreak", "TextField", "EquationItem", "PreservedInline", "Run"];
 
     // ---- Every declared member is copied ----

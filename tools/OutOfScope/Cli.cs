@@ -25,7 +25,7 @@ internal static class Cli
         Options (defaults are relative to the repository root):
           --root <dir>       repository root (default: the nearest ancestor of the working directory with docs/spec)
           --register <file>  register data (docs/out-of-scope/register.json)
-          --schema <file>    register schema (schemas/compat/out-of-scope-register.schema.json)
+          --schema <file>    register schema (schemas/out-of-scope-register.schema.json)
           --spec <dir>       spec chapters, used to link alternatives (docs/spec)
           --page <file>      generated page (docs/out-of-scope.md)
           --table <file>     generated runtime table (src/PowerSharp/OutOfScope/OutOfScopeRegister.g.cs)

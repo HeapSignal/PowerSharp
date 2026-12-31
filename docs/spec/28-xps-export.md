@@ -403,6 +403,12 @@ Security: no network access; forbidden link schemes are dropped; no script or ev
 | TR-XPS-012 | AI-surface tests MUST cover the `xps` object mapping, `PSA2801` and `PSA2802`, and PSL2801 fixtures. | P1 | M3 | U |
 | TR-XPS-013 | Epic E28 MUST NOT close until TR-XPS-001 to TR-XPS-005, TR-XPS-010 and TR-XPS-012 pass on Tier 1 RIDs and NFR-XPS-001, NFR-XPS-002 and NFR-XPS-004 are met. | P1 | M3 | C |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `XpsExportOptions` | IR-XPS-001, IR-XPS-002, FR-XPS-001..113 | P1 | `Images.MetafilesAsPng`, `SlideFrame`, `Pages.IncludeHidden`; OpenXPS variant, subsetting and obfuscation control, outline, thumbnail, resolution reduction, JPEG pass-through |
+
 ## 12. AI surface
 
 XPS adds no `DeckView` fields and no `ElementRef` steps. It plugs into the `exportPresentation` request of [27](27-pdf-export.md) §12.2 with `format: "xps"`.

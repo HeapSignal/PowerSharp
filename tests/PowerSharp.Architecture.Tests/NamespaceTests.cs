@@ -47,8 +47,6 @@ public sealed class NamespaceTests
         "Agent",
         "AgentServer",
         "Generators",
-        "Migration",
-        "Compat",
         "Extensions",
         "Testing",
     ];

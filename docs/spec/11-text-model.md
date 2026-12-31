@@ -888,7 +888,7 @@ The master is the one the slide's layout uses; for layouts and masters it is the
 
 #### 6.1.8 Default text styles for new presentations
 
-The authored values live in `src/PowerSharp/Resources/Defaults/TextStyles.xml` and are reviewed in E11.
+`Presentation.Create()` uses PowerSharp-authored styles (ADR-0006): a default text style and master text styles with a 44 pt major-font title, body levels in the minor font at 28, 24, 20, 18, 18, 18, 18, 18 and 18 pt with character bullets and 0.25-inch hanging indents stepping by 0.5 inch, and an other style at 18 pt. The authored values live in `src/PowerSharp/Resources/Defaults/TextStyles.xml` and are reviewed in E11.
 
 ### 6.2 Automatic numbering sequence
 
@@ -960,7 +960,7 @@ Patterns use .NET custom date and time format syntax with invariant digits; mont
 
 #### 6.4.3 Languages
 
-The generated table `FieldDateTimePatterns` holds 13 patterns per language for at least: `en-US`, `en-GB`, `en-AU`, `en-CA`, `de-DE`, `de-CH`, `fr-FR`, `fr-CA`, `es-ES`, `es-MX`, `it-IT`, `pt-BR`, `pt-PT`, `nl-NL`, `sv-SE`, `da-DK`, `nb-NO`, `fi-FI`, `pl-PL`, `cs-CZ`, `sk-SK`, `hu-HU`, `ro-RO`, `bg-BG`, `el-GR`, `tr-TR`, `ru-RU`, `uk-UA`, `he-IL`, `ar-SA`, `hi-IN`, `th-TH`, `vi-VN`, `id-ID`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`, `hr-HR`, `sl-SI`, `et-EE`, `lv-LV`, `lt-LT`, `ca-ES`. Lookup: exact tag, then language subtag (`de-AT` → `de-DE` entry for `de`), then `en-US`. The observations are recorded in `docs/research/field-patterns`; PowerPoint 2019 writes 03:06 as `03:06` for `datetime10` and `datetime11`, so both pad the hour. The table also uses `L` for a month name that stands alone and `TT` for the English AM or PM, and lists the formats that PowerPoint writes with English names. The padding of the day and the month and the PM designators come from CLDR, and where PowerPoint's names differ from CLDR's the CLDR name is written. Era, calendar and digit systems other than Gregorian with ASCII digits are P2 (open question 4).
+The generated table `FieldDateTimePatterns` holds 13 patterns per language for at least: `en-US`, `en-GB`, `en-AU`, `en-CA`, `de-DE`, `de-CH`, `fr-FR`, `fr-CA`, `es-ES`, `es-MX`, `it-IT`, `pt-BR`, `pt-PT`, `nl-NL`, `sv-SE`, `da-DK`, `nb-NO`, `fi-FI`, `pl-PL`, `cs-CZ`, `sk-SK`, `hu-HU`, `ro-RO`, `bg-BG`, `el-GR`, `tr-TR`, `ru-RU`, `uk-UA`, `he-IL`, `ar-SA`, `hi-IN`, `th-TH`, `vi-VN`, `id-ID`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`, `hr-HR`, `sl-SI`, `et-EE`, `lv-LV`, `lt-LT`, `ca-ES`. Patterns are authored by the team from PowerPoint output observed on team-created files (ADR-0006) and stored in `src/PowerSharp/Resources/Fields/DateTimePatterns.json`; names come from CLDR. Lookup: exact tag, then language subtag (`de-AT` → `de-DE` entry for `de`), then `en-US`. The observations are recorded in `docs/research/field-patterns`; PowerPoint 2019 writes 03:06 as `03:06` for `datetime10` and `datetime11`, so both pad the hour. The table also uses `L` for a month name that stands alone and `TT` for the English AM or PM, and lists the formats that PowerPoint writes with English names. The padding of the day and the month and the PM designators come from CLDR, and where PowerPoint's names differ from CLDR's the CLDR name is written. Era, calendar and digit systems other than Gregorian with ASCII digits are P2 (open question 4).
 
 #### 6.4.4 Cache refresh
 
@@ -1188,6 +1188,47 @@ Exit criteria for E11:
 3. The inheritance matrix and numbering fixtures match PowerPoint reference renders, and the deviation register has no row left "to verify" for P0 behaviour.
 4. Every text operation, DeckView field and lint rule of section 12 exists and passes its tests.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `RunProperties` (used for `a:rPr`, `a:defRPr`, `a:endParaRPr`) | FR-TXT-080..092, SR-TXT-080..103 | P0 | Outline, fill and effects: [10] |
+| `EffectiveRunProperties` from `Run.GetEffective()` | FR-TXT-130..147 | P0 | Every value explains its source (`Explain`) |
+| `ParagraphProperties.Bullet`, `BulletColor`, `BulletSize`, `BulletFont` | FR-TXT-060..071, SR-TXT-057..064 | P0 | Color and font are explicit or follow the text; `ApplyDefaultIndents` sets the usual indents |
+| `EffectiveBullet` from `Paragraph.GetEffectiveBullet()` | FR-TXT-065..069 | P0 | `Label` is the text that is drawn |
+| `Bullet` kinds `None`, `Character`, `AutoNumber`, `Picture` (`null` = not declared) | FR-TXT-060..063 | P0 | |
+| `AutoNumberScheme` (41 `ST_TextAutonumberScheme` values plus `Unknown`) | FR-TXT-062, FR-TXT-068..070 | P0 | Labels in section 6.3 |
+| `TextField` | FR-TXT-160..172 | P0 | |
+| `TextFieldKind` (open token set with well-known values) | FR-TXT-161..167 | P0 | `DateTimeFormat(n)` for the formats 1–13 |
+| `TextLineAlignment` | FR-TXT-048, SR-TXT-047 | P1 | |
+| `ApplyRunFormat` and `ApplyParagraphFormat` on text bodies, shapes, slides and table ranges | FR-TXT-242 | P0 | Body-format patches through `setTextBodyFormat` |
+| `TextMatch` results of `FindText`, `ReplaceText`, `MarkText` | FR-TXT-290..304 | P0 | Results are returned, not passed to callbacks |
+| `Paragraph` | FR-TXT-002, FR-TXT-230..241 | P0 | `NormalizeRuns` joins equal runs; measurement is in [12] |
+| `TextBody.Paragraphs` with `AddParagraph`, `InsertParagraph`, `RemoveParagraphAt`, `MoveParagraph` | FR-TXT-001, FR-TXT-240 | P0 | HTML import into paragraphs is in [31]; HTML export in [30] |
+| `ParagraphProperties` | FR-TXT-040..049, SR-TXT-040..056 | P0 | |
+| `EffectiveParagraphProperties` | FR-TXT-130..145 | P0 | |
+| `Run`, with `TextField` and `LineBreak` as sibling inline items | FR-TXT-002..004, FR-TXT-080 | P0 | `AppendField`, `InsertField` and `RemoveItemAt` on the paragraph; measurement is in [12] |
+| `Paragraph.Items` with `InsertItem`, `RemoveItemAt`, `AppendRun` | FR-TXT-002 | P0 | |
+| `TabStop` | FR-TXT-045..046, SR-TXT-052..054 | P0 | |
+| `ParagraphProperties.TabStops` with `SetTabStops`, `AddTabStop`, `RemoveTabStop` | FR-TXT-045 | P0 | |
+| `EffectiveParagraphProperties.TabStops` | FR-TXT-132 | P0 | |
+| `TabStopAlignment` | SR-TXT-052 | P0 | |
+| `TextBody` | FR-TXT-001, FR-TXT-009, FR-TXT-290..300 | P0 | Search and replace methods; `GetHyperlinkRanges` with [07]; `Owner` is the shape or cell; measurement is in [12] |
+| `TextBodyProperties` | FR-TXT-020..030, SR-TXT-001..028 | P0 | `Scene3D` and `Text3D` are in [10] |
+| `EffectiveTextBodyProperties` | FR-TXT-139 | P0 | |
+| `FindTextOptions` | FR-TXT-290..303 | P0 | `Scopes.Notes` includes notes |
+| `ListStyle` | FR-TXT-110..116, SR-TXT-140..143 | P0 | `GetLevel`, `GetOrCreateLevel` and `DefaultLevel` |
+| `ListStyle.Materialize(level, context)` | FR-TXT-116 | P1 | |
+| `ParagraphAlignment` | FR-TXT-043, SR-TXT-043 | P0 | With `ThaiDistributed` |
+| `TextAnchor` | FR-TXT-024, SR-TXT-013 | P0 | |
+| `Autofit` (`None`, `Normal`, `Shape`) | FR-TXT-025..026, SR-TXT-021..024 | P0 | Scale and spacing reduction are computed by [12] |
+| `TextCaps` | FR-TXT-082, SR-TXT-087 | P0 | |
+| `TextWarpPreset` (41 values plus `Unknown`) | FR-TXT-027, SR-TXT-025..026 | P0 | Warp geometry in [12] |
+| `TextStrike` | FR-TXT-082, SR-TXT-085 | P0 | |
+| `TextUnderline` (18 values plus `Unknown`) | FR-TXT-082, SR-TXT-084 | P0 | |
+| `TextVerticalOverflow` | FR-TXT-020, SR-TXT-004 | P1 | |
+| `VerticalTextKind` | FR-TXT-023, SR-TXT-006 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 DeckView fields
@@ -1342,4 +1383,3 @@ Operation error codes:
 23. Text editing, found by T11.10.01 to T11.12.01. TextRange exists in PowerSharp.RichText and in PowerSharp.AgentInterface, so code that uses both needs an alias. A declared left margin moves by 457,200 EMU for each level, as measured in PowerPoint. SetText turns a line feed into a new paragraph, and SetHyperlink with a click link and no hover link removes the hover link. The presentation-wide Text.MaxTotalLength is not enforced, only that of each body.
 24. Chapter 11 says NotesTextStyle and chapter 07 NotesStyle; the code uses NotesStyle. Links and picture bullets that a caller sets in DefaultTextStyle are not written, those of a file are kept.
 23. The done line of T11.08.03 lets a declared underline win, while section 6.10 and the measurements say always single; the code follows section 6.10.
-

@@ -475,6 +475,10 @@ A program that never meets a format can leave its code out: `PowerSharp.Formats.
 
 Epic exit criteria: every P0 and P1 budget is met on R1 for the 1.0 release candidate or carries an owner-approved exception; the soak, determinism, culture, compatibility, accessibility and supply-chain checks pass; the native gate report exists for every native RID.
 
+## 11. Public types
+
+The requirements of this chapter are cross-cutting qualities of the types of chapters 04–34 and 38–39.
+
 ## 12. AI surface
 
 Agents rely on the latency budgets of section 9.7 and on the determinism of NFR-NFR-151. This chapter adds no `DeckView` field, no ref step and no operation. It owns three performance lint rules, which run in the core package from model data only:
@@ -500,4 +504,3 @@ Agents rely on the latency budgets of section 9.7 and on the determinism of NFR-
 6. Location of the trend store (a branch of the repository, CI artifacts, or an external bucket). Default: a dedicated `perf-results` branch with JSON files. Epic decides. Decided: a folder of JSON files, one per run, kept as an artifact that each night extends, because the workflows have read access only.
 7. Milestone inversion of the AI safety controls (threat model gap G-12). The MCP server (S39.02, S39.05, S39.07) and the agent host and server (S41.01 to S41.06, S41.08) ship at M3, but SAF1 to SAF7 and their tests (S39.14, FR-AIS-200 to FR-AIS-206), the red-team suites (TR-AIS-003, S39.18, S41.16), the fuzz targets for the agent doors (FR-AGT-509, T41.16.04) are scheduled at M6, and the total-memory limit of the agent server (NFR-AGT-006, S41.17) at M7; the red-team corpus (TR-AIS-007) also does not name instructions carried by images (vision input). The M3 doors have controls of their own (FR-AGT-502, FR-AGT-108, FR-AGT-134, FR-AIS-011, FR-AGT-504), so the inversion is in verification and in the remaining controls, not a complete absence. `backlog validate` passes because no M3 task waits on M6 work, but the rule that work must not wait on a later milestone is met only by leaving the controls late. Moving a task changes a milestone, which is an owner call, and SAF1 and SAF2 depend on S39.06 (T39.06.02, T39.06.03), which would move with them. Proposed: bring SAF1 to SAF3 (T39.14.01 to T39.14.03 with the model-feature infrastructure they need), the door fuzz targets (T41.16.04) and a total-memory budget for the agent server into M3, and add vision-borne injection scenarios to the red-team corpus (T39.18.01, TR-AIS-007). Until the owner decides, the backlog keeps M6 and M7 unchanged. Owner decides. Tracked as D-144.
 8. Culture, found by T35.14.01 to T35.14.06. The rules are in eng/Culture.globalconfig and not in .editorconfig, so that the probe project of their test gets them too. The matrix leaves out date and number fields and uses a deck built in code, since no localization corpus exists. The sign-off of the message policy is pending; exceptions, operation errors and lint findings carry no named message arguments, so hosts cannot translate them fully.
-

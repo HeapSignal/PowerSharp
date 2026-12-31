@@ -1184,6 +1184,24 @@ Exit criteria for E04:
 4. The color codec round-trips the M1 corpus with zero semantic differences in color elements.
 5. The primitives JSON schema `$defs` are published and used by at least one operation of chapter 38.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `ColorSpec` (declared color) and `ColorResolver.Resolve` (effective `ColorF`) | FR-CORE-130..143, FR-CORE-190..199, SR-CORE-001..012 | P0 | Immutable, with kind-specific value members |
+| `ColorTransform` | FR-CORE-160..162 | P0 | Typed value (`Ratio` or `Angle`) |
+| `ColorSpec.Transforms` with `WithTransforms` and `AddTransform` | FR-CORE-131, FR-CORE-134 | P0 | Immutable list; editing returns a new spec |
+| `ColorTransformKind` | FR-CORE-160 | P0 | 28 kinds in schema order |
+| `ColorKind` | FR-CORE-130 | P0 | A null `ColorSpec?` means inherit (01 §6.2) |
+| `ColorTextFormat` with `ColorText.Format` | FR-CORE-213 | P2 | `Vml` plus hex and CSS forms |
+| `NamedColor` and `PresetColors` | FR-CORE-139..141, SR-CORE-006 | P0 | One member per ECMA-376 token including aliases |
+| `ThemeColorName` | FR-CORE-137, SR-CORE-005 | P0 | Slot lookup through `IColorContext` implemented by chapter 08 |
+| `WindowsColor` and `SystemColorPolicy` | FR-CORE-138, FR-CORE-194, SR-CORE-004 | P0 | Built-in table, no operating-system lookup |
+| `ModelNode` (01 §6.1) | IR-ARC-010 | P0 | |
+| `GetEffective()` methods returning `EffectiveValue<T>` snapshots (01 §6.3) | FR-ARC-030 | P0 | |
+| Typed `Clone()` methods on model nodes; `with` expressions on records | IR-CORE-001 | P1 | No `ICloneable` |
+| `IReadOnlyList<T>` plus explicit mutation methods (rule API4) | IR-ARC-003 | P0 | |
+
 ## 12. AI surface
 
 Primitives have no document state, so this chapter adds no operations, no `ElementRef` steps and no lint rules. It defines how every other chapter's operations accept and return values, and the metrics two generic lint rules use.
@@ -1236,5 +1254,3 @@ No lint rules are owned here. Chapter 38's PSL3823 (contrast) uses `ColorMetrics
 9. A percent sign on `a:hue` and `a:hueOff` ([MS-OI29500] notes 2.1.1228(a) and 2.1.1230(a), section 5.4.1 D2): both elements hold an angle and no note says what percentage an angle maps to. Default: not a transform; the element is kept as an opaque child with PS0410. Alternative: read 100% as 360 degrees. Decides: owner, when Microsoft states the mapping. Tracked as D-157.
 10. Colour writing, found by T04.08.01. SR-CORE-004 asks for `lastClr` from the table only on system colours created through the API, but ColorSpec cannot tell those from file colours that had no `lastClr`, so the writer fills every system colour without one unless told not to; the save layer must decide. SR-CORE-011 asks for the DrawingML namespace of the target conformance, while PptxXmlWriter writes Transitional names and the Strict mapping is another layer's.
 11. Color writing modes, found by T04.08.03 and T04.08.04. SR-CORE-071's first-edition mode has no text saying how the save layer selects Ecma376First; the writer takes it from PptxXmlWriter.Conformance. When several first-edition preset tokens share an RGB the spec does not say which wins; the abbreviation of the same color is chosen, then the lowest member. Opaque child XML built through the API is written unvalidated, and the round-trip tests use a local canonical form until the S36.03 semantic XML diff exists.
-
-

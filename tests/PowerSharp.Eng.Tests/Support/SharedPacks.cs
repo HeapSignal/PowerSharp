@@ -40,8 +40,6 @@ internal static class SharedPacks
     /// <summary>The real project file of PowerSharp.Generators.</summary>
     public const string Generators = "generators";
 
-    public const string MigrationAnalyzers = "migration-analyzers";
-
     /// <summary>A library and a meta-package that depends on it.</summary>
     public const string Library = "library";
 
@@ -126,10 +124,9 @@ internal static class SharedPacks
         List<string> projects =
         [
             repository.SetOutput(AddMarker(repository.AddRealProject(RepoPaths.Combine("src", PackableRepository.DefaultPackageName, PackableRepository.DefaultPackageName + ".csproj"))), Generators),
-            repository.SetOutput(AddMarker(repository.AddRealProject(RepoPaths.Combine("src", AnalyzersName, AnalyzersName + ".csproj"))), MigrationAnalyzers),
             repository.SetOutput(AddMarker(library), Library),
             repository.SetOutput(meta, Library),
-            repository.SetOutput(AddMarker(repository.AddPackage(name: AnalyzersName)), ShapelessAnalyzer),
+            repository.SetOutput(AddMarker(repository.AddPackage(name: PackableRepository.DefaultPackageName)), ShapelessAnalyzer),
             repository.SetOutput(AddTool(repository, "powersharp"), Tool),
             repository.SetOutput(AddTool(repository, "ps"), MisnamedTool),
             repository.SetOutput(repository.AddPackage(), Default),

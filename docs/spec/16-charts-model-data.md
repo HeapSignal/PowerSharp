@@ -27,6 +27,7 @@ In scope:
 - **Number-format engine.** An Excel-compatible engine used by chart labels and axes ([17]), DeckView summaries and the workbook.
 - **Chart types and combination rules.** The 82 chart type presets and their mapping to chart groups. A chart-type traits helper. Combination rules and their exceptions.
 - **Effective values.** The formatting chain, automatic series and point colors, and the chart text defaults.
+- **Enhancements:**
   - Deterministic accessible chart summaries.
   - Chart type recommendation from the shape of the data.
   - Binding chart data to CSV, JSON, data tables and row sequences.
@@ -35,7 +36,7 @@ In scope:
 
 Out of scope:
 
-- Chart layout, rendering, the computed layout (`Charts.IActualLayout`) and snapshot pictures: [17](17-charts-rendering.md). This chapter supplies effective values and calls the snapshot service at save time.
+- Chart layout, rendering, the computed layout (`ChartLayout`) and snapshot pictures: [17](17-charts-rendering.md). This chapter supplies effective values and calls the snapshot service at save time.
 - Animation of charts by series or category: [20](20-animation-transitions.md).
 - Charts in PPT (MS Graph and embedded OLE workbooks): [22](22-ppt-binary-io.md). ODF charts: [23](23-odp-io.md). Importing Excel ranges and charts: [31](31-import.md).
 - Pivot-table semantics of pivot charts. Pivot sources are preserved and the chart is treated as an ordinary chart over its caches (P3).
@@ -1042,7 +1043,7 @@ public static class BuiltInNumberFormats { public static string? GetCode(int id,
 
 ### 3.18 Chart types and traits
 
-`ChartTypes.GetTraits` returns a `ChartTypeTraits` record for each value and allocates nothing.
+`ChartVariant` lists the 81 presets of section 6.4, `Combination` (series of mixed types) and `Unknown` (a group configuration that matches no preset). PowerSharp names use `PercentStacked` spelling. `ChartTypes.GetTraits` returns a `ChartTypeTraits` record for each value and allocates nothing.
 
 ```csharp
 namespace PowerSharp.Charts;
@@ -1103,6 +1104,7 @@ public sealed record ChartSaveOptions                   // SaveOptions.Charts
 
 ### 3.20 Enhancements: summaries, recommendation, binding and specifications
 
+These requirements are enhancements.
 
 - **Accessible chart summary.** `Chart.CreateSummary` returns a deterministic structured summary built without any model call:
   - chart type phrase, title, axis titles and ranges;
@@ -1187,6 +1189,7 @@ public abstract record ChartDataBinding
 | FR-CHM-028 | Each classic group with axes MUST reference two axes, or three for 3D bar, line, area and surface groups with a series axis, and the model MUST keep these references consistent when axes, series or groups are added, moved or removed. | P0 | M4 | U |
 | FR-CHM-029 | A group's `AxisGroup` MUST be derived from the axis pair it references: the pair referenced by the first group with axes in file order is primary, the other pair secondary (section 6.5). | P0 | M4 | U |
 | FR-CHM-030 | Stock groups MUST be accepted with any series count on read, and editing MUST enforce three (high-low-close) or four (open-high-low-close) series in that order, with an optional volume bar group (section 6.5). | P1 | M4 | U |
+| FR-CHM-031 | `ChartGroup.Descriptor` MUST identify the kind, grouping, direction and shape combination of the group, which decides what can be combined. | P1 | M4 | U |
 | FR-CHM-032 | Groups MUST be created and removed only through series type changes (FR-CHM-234) so that empty groups never persist; removing a group's last series MUST remove the group and any axes no other group uses. The only group of a chart stays when its last series is removed, because a file needs one. | P0 | M4 | U |
 
 ### 4.3 Series
@@ -1199,7 +1202,7 @@ public abstract record ChartDataBinding
 | FR-CHM-043 | Series names MUST support a reference with cache, a literal (`c:v`) or no name, and the effective name of an unnamed series MUST be "SeriesN" with N = `Index` + 1 (observed: "Series1", without a space). | P0 | M4 | U |
 | FR-CHM-044 | `c16:uniqueId` MUST be preserved, and new series MUST get a deterministic GUID derived from the chart part name and the series index (constraint C8). | P1 | M4 | U, R |
 | FR-CHM-045 | Filtered series (the c15 filtered-series extensions) MUST be modeled with `IsFiltered` true, excluded from plotting, legends and summaries, preserved on write, and restorable through `DataSeries.SetFiltered(false)`. | P2 | M4 | U, R |
-| FR-CHM-046 | `AddSeries`, `InsertSeries`, `RemoveSeries` and `MoveSeries` MUST keep `Index` unique and `Order` contiguous, re-index legend-entry overrides (section 6.6) and keep workbook columns consistent (section 6.8). | P0 | M4 | U |
+| FR-CHM-046 | `AddSeries`, `InsertSeries`, `RemoveSeries` and `MoveSeries` MUST keep `Index` unique and `Order` contiguous, re-index legend-entry overrides (section 6.6) and keep workbook columns consistent (section 6.8). After an edit of the plot order the series of each group MUST be written in ascending `c:order`, as PowerPoint writes them (16.0 build 20729). | P0 | M4 | U |
 | FR-CHM-047 | `SetType` and `SetAxisGroup` on a series MUST move it into a group of the target kind and axis group, creating the group and axes when needed, subject to section 6.5. | P0 | M4 | U |
 | FR-CHM-048 | `GetAutomaticColor` MUST return the automatic fill color (line color for line-only kinds) of section 6.2 as an unresolved `ColorSpec` that resolves to sRGB through the theme and color map. | P1 | M4 | U |
 | FR-CHM-049 | Removing a series MUST remove its point formats, data labels, trendlines and error bars, and MUST NOT clear workbook cells unless `clearCells` is true. | P0 | M4 | U |
@@ -1295,6 +1298,7 @@ public abstract record ChartDataBinding
 | FR-CHM-160 | `Trendline` MUST expose `Name` (automatic name per section 6.6 when null), `Type`, `Order` (2–6), `Period` (2–255), `Forward` and `Backward` (at least 0), `Intercept`, `DisplayEquation`, `DisplayRSquared`, `Label` and `Format`. | P0 | M4 | U |
 | FR-CHM-161 | Trendlines MUST be allowed only on series whose traits support them; a series MUST accept several trendlines, each with its own legend entry. | P0 | M4 | U |
 | FR-CHM-162 | `ErrorBars` MUST expose `Direction`, `Type`, `ValueType`, `Value`, `NoEndCap`, custom `Plus` and `Minus` dimensions and `Format`; scatter and bubble series MUST accept one X and one Y error bar, and other kinds one error bar in the value direction. | P0 | M4 | U |
+| FR-CHM-163 | Custom error values MUST support a reference or literals per dimension and per-point access. | P1 | M4 | U |
 | FR-CHM-164 | Up/down bars on 2D line and stock groups MUST expose `GapWidth` (0–500, default 150) and the up and down formats. | P0 | M4 | U |
 | FR-CHM-165 | Drop lines, high-low lines and series lines MUST be exposed where the schema allows them, with their formats, and MUST be removable. | P0 | M4 | U |
 | FR-CHM-166 | Error-bar setters MUST reject negative values for Fixed, Percentage, StandardDeviation and StandardError, and a moving-average period larger than the plotted point count MUST be preserved (chapter 17 then draws no line). | P1 | M4 | U |
@@ -1315,6 +1319,7 @@ public abstract record ChartDataBinding
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHM-190 | `ChartElementFormat` MUST distinguish absent (automatic) from declared fill, line, effects and 3D properties, using the [10] types. | P0 | M4 | U |
+| FR-CHM-191 | `ChartTextAppearance` MUST expose body, paragraph and default run properties with the [11] types. | P0 | M4 | U |
 | FR-CHM-192 | Rich text bodies (`c:rich`) MUST be full [11] text bodies with multiple paragraphs, runs, fields and line breaks. | P0 | M4 | U |
 | FR-CHM-193 | `CopyFrom` and `CopyTo` MUST transfer the first paragraph's properties and the default run properties between a chart text format and a [11] text body. | P2 | M4 | U |
 | FR-CHM-194 | Effective format queries MUST return immutable resolved values together with their source level (Declared, Inherited, Automatic, Theme, Default) per section 6.1, through the explain API of [01] §6.3. | P0 | M4 | U |
@@ -1340,6 +1345,7 @@ public abstract record ChartDataBinding
 | FR-CHM-211 | Data blocks MUST map dimensions to series through `cx:dataId`: numeric dimensions val, x, y, size and colorVal, and string dimensions cat, colorStr and entityId, each with its formula (`cx:f`, `dir`) and levels. | P0 | M4 | U |
 | FR-CHM-212 | Hierarchical string dimensions MUST expose their levels (the first level being the leaf) as the categories of treemap and sunburst series. | P0 | M4 | U |
 | FR-CHM-213 | Series layout IDs (clusteredColumn, paretoLine, boxWhisker, funnel, regionMap, sunburst, treemap, waterfall) MUST map to `ExtendedSeriesLayout` and the settings classes of section 3.14; unknown layout IDs MUST be preserved verbatim and reported as PS1616. | P0 | M4 | U |
+| FR-CHM-214 | `HistogramBinning` MUST cover automatic binning, by-category aggregation, bin width, bin count, interval closure, and underflow and overflow limits (none, automatic, value). | P0 | M4 | U |
 | FR-CHM-215 | `BoxWhiskerSettings` MUST cover the quartile method, mean line, mean markers, inner points and outliers. | P0 | M4 | U |
 | FR-CHM-216 | `TreemapSettings.ParentLabelLayout` and `WaterfallSettings` (subtotal indices, connector lines) MUST be exposed. | P0 | M4 | U |
 | FR-CHM-217 | Pareto charts MUST be modeled as one logical chart made of a clustered-column series and its pareto-line series (`ownerIdx`), exposed through `ParetoSettings`. | P1 | M4 | U |
@@ -1366,6 +1372,8 @@ public abstract record ChartDataBinding
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHM-240 | Editing operations MUST enforce combination rules R1–R7 of section 6.5 and throw `ChartCombinationException` carrying the rule, the requested type and the conflicting group kind. | P0 | M4 | U |
+| FR-CHM-241 | A 3D group MUST be the only group in its plot area (rule R1, Mixed2DAnd3D). | P0 | M4 | U |
+| FR-CHM-242 | Groups whose axis compositions cannot share or split axis groups (pie family with axis-based groups, bubble, surface, radar with non-radar) MUST be rejected with AxesNotCombinable. | P0 | M4 | U |
 | FR-CHM-243 | A plot area MUST have at most two axis groups, each holding at most one group of each kind (TooManyAxisGroups). | P0 | M4 | U |
 | FR-CHM-244 | Stock groups MUST combine only with one bar group used for volume: the bar group on the primary axis group and the stock group on the secondary. | P1 | M4 | U |
 | FR-CHM-245 | Files that violate the editing rules MUST load and round-trip unchanged ([17] renders them), and the only report MUST be an informational note in DeckView Full. | P0 | M4 | R |
@@ -1379,9 +1387,11 @@ public abstract record ChartDataBinding
 | FR-CHM-251 | `AddSeries` MUST write the series name and values in the next column (or row) after the data range, extend the data range and table part, assign the next unused series index and the next order, and apply automatic formatting. | P0 | M4 | U |
 | FR-CHM-252 | `SetValues` MUST accept null for blanks, grow or shrink the series' range to the given length, and update the caches; lengths different from the category count MUST be allowed. | P0 | M4 | U |
 | FR-CHM-253 | Scatter and bubble series MUST provide `SetXValues`, `SetYValues` and `SetBubbleSizes`, and extended series `SetSizes`, `SetColorValues` and `SetEntityIds`. | P0 | M4 | U |
+| FR-CHM-254 | Appending a single point MUST be supported for every series kind (category value; x and y; x, y and size; hierarchical size). | P1 | M4 | U |
 | FR-CHM-255 | Dimensions stored as literals MUST be edited as literals, and PowerSharp MUST NOT create a workbook for a literal-only chart unless the caller requests one with `ChartData.CreateWorkbookFromCaches()`; reference dimensions without a usable workbook MUST follow the recovery rule of section 6.9. | P1 | M4 | U |
 | FR-CHM-256 | `SetDataRange` MUST rebind series names, categories and values from a rectangular range with `PlotBy` Columns (series in columns) or Rows. `GetDataRange` MUST return the minimal rectangle covering every series reference when such a rectangle exists, and null otherwise. | P1 | M4 | U |
 | FR-CHM-257 | `SwapRowsAndColumns` MUST implement section 6.10. | P1 | M4 | U |
+| FR-CHM-258 | Workbook cells MUST be reachable through `ChartData.GetWorkbook()` with A1 and zero-based row and column addressing. | P0 | M4 | U |
 | FR-CHM-259 | Data edits MUST increment `Presentation.Version`, invalidate effective-value caches and mark the chart's DeckView nodes as changed. | P0 | M4 | U |
 | FR-CHM-260 | Typed data edits MUST run on the shared operations-engine path (FR-ARC-090), so that `setChartData` and the typed API behave identically. | P0 | M4 | U |
 | FR-CHM-261 | Each data-edit call MUST be atomic: a failure such as `FormulaSyntaxException` MUST leave the workbook, references and caches unchanged. | P0 | M4 | U |
@@ -1438,6 +1448,7 @@ The engine evaluates the formula subset of section 6.11: ECMA-376-1:2016 §18.17
 | FR-CHM-320 | Recalculation MUST use a dependency graph from formula cells and defined names to their precedent cells and ranges, and MUST evaluate in topological order (section 6.12). It MUST support both full recalculation and incremental recalculation of dirty cells and their dependants. It MUST follow `ChartWorkbookOptions.Calculation`: `Manual` evaluates only in `Recalculate` and `Cell.Calculate`; `OnRefresh` (the default) also evaluates before a chart cache refresh; `OnEdit` also evaluates after every cell edit. A formula cell without a cached value MUST be evaluated when first read. The exception is `Manual` mode, where such a cell MUST read as empty. | P0 | M4 | U |
 | FR-CHM-321 | Circular references MUST be found before any value is written. A circular reference is a strongly connected group of formula cells or names, or a cell that depends on itself. With `ThrowOnCircularReference` (default true), recalculation MUST throw `FormulaCircularReferenceException` and leave every value unchanged. `Cycle` MUST hold one cycle as worksheet-qualified A1 references, chosen by the rules of section 6.12. With it false, recalculation MUST report `PS1611` once per cycle, keep the cached values of the cells in the cycle (0 when there is none, as Excel shows), and evaluate every other cell. | P0 | M4 | U |
 | FR-CHM-322 | Evaluation MUST produce and propagate the error values of section 6.12 with their file literals: `#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`, `#SPILL!` and `#CALC!`. `#GETTING_DATA` is read and kept but never produced. NaN and infinite IEEE 754 results MUST become `#NUM!`, and negative zero MUST become zero. When an operation has several error operands, the first error met in evaluation order MUST be its result. | P0 | M4 | U |
+| FR-CHM-323 | `ChartWorkbookException` subclasses MUST be thrown only for caller errors and under the circular-reference policy of FR-CHM-321. The subclasses are: `FormulaSyntaxException` (invalid formula text, with `Position`); `InvalidCellReferenceException` (malformed or out-of-grid reference text); `UnsupportedCellValueException` (a value a cell cannot hold, with `ValueType`); and `FormulaCircularReferenceException` (with `Cycle`). Each MUST carry the affected cell in `CellReference` when there is one. Every other problem in a loaded file MUST be reported as a diagnostic. | P0 | M4 | U, A |
 | FR-CHM-324 | Enhancement: Volatile functions MUST be deterministic. TODAY and NOW MUST read `RecalculationOptions.Time`, or else the `TimeProvider` of the load or create options ([01](01-architecture.md) §7), with its local time zone. RAND and RANDBETWEEN MUST use the counter-based generator of section 6.12, keyed by `RecalculationOptions.RandomSeed`, the cell address and the call's position in the formula, so that results do not depend on evaluation order. Volatile cells MUST keep their cached values unless `ChartWorkbookOptions.RecalculateVolatileFunctions` or `RecalculationOptions.IncludeVolatile` is set, so that by default no clock is read. | P1 | M4 | U |
 | FR-CHM-325 | Recalculation MUST check its `CancellationToken` at least every 1,024 cell evaluations. It MUST commit new values only when it completes: cancellation or an exception MUST leave every value as it was before the call. It MUST evaluate dependency chains iteratively, so that chain length is bounded only by `MaxCells`. It MUST bound expression nesting by `MaxEvaluationDepth` and by the `MaxFormulaDepth` limit of section 8. It MUST report progress through `RecalculationOptions.Progress`. | P0 | M4 | U |
 | FR-CHM-326 | `ChartWorkbook.Recalculate` MUST return a `RecalculationResult` (section 6.12) holding: the numbers of evaluated, changed and error cells; the changed cells as worksheet-qualified references in sheet, row and column order (at most 1,000, with a truncation flag); the cycles found; and the names of unsupported functions met. The result MUST be identical for identical workbooks and options. | P0 | M4 | U |
@@ -1465,7 +1476,7 @@ The engine evaluates the formula subset of section 6.11: ECMA-376-1:2016 §18.17
 | FR-CHM-361 | Sections MUST support: quoted literals; `\` escapes; the characters that section 6.13 lists as literal without escaping; `_x` as one space; `*x` as nothing (a fill needs a cell width, which the engine does not have); `@` as the text value; `General` inside a section; and the colors `[Black]`, `[Blue]`, `[Cyan]`, `[Green]`, `[Magenta]`, `[Red]`, `[White]`, `[Yellow]` and `[Color1]` to `[Color56]`. Tokens that section 6.13 lists as unsupported MUST be replaced by their listed equivalents: `[DBNum1]` to `[DBNum4]`, `[NatNum…]`, and calendar and era codes. | P0 | M4 | U |
 | FR-CHM-362 | Numeric sections MUST implement: the digit placeholders `0` (digit or zero), `#` (digit or nothing) and `?` (digit or space) in the integer and fraction parts; the decimal point; the thousands separator (a comma between integer placeholders); scaling (each comma after the last integer placeholder divides by 1,000); and percent (each `%` multiplies by 100). Digits MUST be distributed from the right over placeholders separated by literals, and all excess integer digits MUST be shown. The decimal and group separators MUST come from `NumberFormatCulture`. | P0 | M4 | U |
 | FR-CHM-363 | Scientific notation (`E+`, `E-`, `e+` or `e-` followed by digit placeholders) MUST show the exponent with at least as many digits as it has placeholders. A plus sign MUST appear only for `E+` and `e+`. The mantissa MUST follow the rules of section 6.13. When the integer placeholders include `#` or `?`, the exponent MUST be a multiple of their count, as in engineering codes such as `##0.0E+0`. | P1 | M4 | U |
-| FR-CHM-364 | Fraction codes MUST show an optional whole part and the fraction closest to the value whose denominator fits its placeholders, chosen by the best-rational-approximation algorithm of section 6.13. Examples are `# ?/?`, `# ??/??` and `?/???`, and fixed denominators such as `# ?/8` and `?/100`. Zero fractions and zero whole parts MUST be laid out as that section states (observed Excel behaviour, verified by a TR row in section 10). | P1 | M4 | U |
+| FR-CHM-364 | Fraction codes MUST show an optional whole part and a fraction whose denominator fits its placeholders. The fraction is kept when its denominator fits; otherwise it is the last convergent of its continued fraction, computed in binary64, whose denominator fits (section 6.13.6, measured in Excel 16.0). Examples are `# ?/?`, `# ??/??` and `?/???`, and fixed denominators such as `# ?/8` and `?/100`. Zero fractions and zero whole parts MUST be laid out as that section states (observed Excel behaviour, verified by a TR row in section 10). | P1 | M4 | U |
 | FR-CHM-365 | Date and time sections MUST support: `y`, `yy` and `yyyy`; `m` to `mmmmm`; `d` to `dddd`; `h` and `hh`; `m` and `mm` as minutes after an hour token or before a seconds token; `s` and `ss`; fractional seconds `.0` to `.000`; `AM/PM`, `am/pm`, `A/P` and `a/p` (12-hour clock); and elapsed `[h]`, `[m]` and `[s]` in any repetition. Names and designators MUST come from `NumberFormatCulture`, and serials MUST be read in `NumberFormatContext.DateSystem` (section 6.14). Values MUST be rounded to the smallest displayed unit, with carry, by section 6.13. A serial outside the date system MUST set `Overflow`. | P0 | M4 | U |
 | FR-CHM-366 | `General` MUST format numbers in the three modes of `NumberFormatContext.GeneralMode`. `Chart` (the default) and `Cell` have 11 characters, `Axis` has 9 with the minus sign. Each mode switches to scientific notation by the parameters of section 6.13; the widths are observed behaviour, verified by a TR row in section 10. Text MUST display unchanged, booleans as `TRUE` and `FALSE`, and errors as their literals. | P0 | M4 | U |
 | FR-CHM-367 | Before display, a number MUST be rounded to 15 significant digits and then, half away from zero, to the displayed precision. Rounding MUST use decimal digit arithmetic, never binary scaling. The section MUST be chosen from the unrounded value. Negative zero MUST display as zero. A negative value that rounds to zero MUST keep its minus sign, as Excel shows it (observed Excel behaviour, verified by a TR row in section 10). | P0 | M4 | U |
@@ -1480,6 +1491,7 @@ The engine evaluates the formula subset of section 6.11: ECMA-376-1:2016 §18.17
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHM-380 | `ChartTypes.GetTraits` MUST return the traits record of section 3.18 for every `ChartVariant` value (the 81 presets, Combination and Unknown), consistent with section 6.4. | P0 | M4 | U |
+| FR-CHM-381 | Traits MUST answer family membership (column, bar, line, pie, area, scatter, stock, surface, doughnut, bubble, radar, 2D, 3D, 3D bar) and per-series use of X values, Y values, values and bubble sizes, trendline support and error-bar support. | P0 | M4 | U |
 | FR-CHM-382 | Traits lookups MUST allocate nothing and MUST be thread-safe. | P1 | M4 | B |
 
 ### 4.24 Enhancements
@@ -2392,7 +2404,7 @@ cx:chartSpace
 |---|---|---|---|---|
 | SR-CHM-100 | `cx:chartSpace` MUST map `cx:chartData`, `cx:chart`, `cx:spPr`, `cx:txPr`, `cx:clrMapOvr`, `cx:fmtOvrs`, `cx:printSettings` and `cx:extLst` as table 5.11.1 states and be written in that order, and `cx:chart` its `cx:title`, `cx:plotArea`, `cx:legend` and `cx:extLst`; all series of `cx:plotAreaRegion` MUST form one `ExtendedChartGroup` whose `Layout` follows table 5.11.3, series that do not fit the row selected by the first series being kept and reported with PS1602. | P0 | M4 | R, C |
 | SR-CHM-101 | `cx:data@id` blocks MUST map to the dimensions of the series whose `cx:dataId@val` names them, by the dimension types of table 5.11.1; `cx:lvl` (`ptCount`, `formatCode`, `name`) and `cx:pt@idx` with its text MUST map with the rules of section 5.5 for `c:` caches, the first `cx:lvl` of a hierarchical `cat` dimension being the leaf level 0 (to be verified by T16.16.01 observation); a `cx:dataId` that names no block MUST be reported with PS1602 and the series read without data. | P0 | M4 | R, U |
-| SR-CHM-102 | `cx:f` with `@dir` (`col` when absent, or `row`) and `cx:nf` MUST be kept verbatim; the writer MUST write each dimension with `cx:f` when it has a reference and one `cx:lvl` per level carrying `ptCount` (and `formatCode` on numeric levels), points in ascending index and numbers as SR-CHM-133 states, and MUST write `cx:data` blocks in ascending `id` with dimensions in the order read (new dimensions in the order of table 5.11.1). | P0 | M4 | R |
+| SR-CHM-102 | `cx:f` with `@dir` (`col` when absent, or `row`) and `cx:nf` MUST be kept verbatim; the writer MUST write each dimension with `cx:f` when it has a reference and one `cx:lvl` per level carrying `ptCount` (and `formatCode` on numeric levels), points in ascending index and numbers as SR-CHM-133 states, and MUST write `cx:data` blocks in ascending `id` with dimensions in the order read. New dimensions MUST be written with `cat` first, then the numeric ones in the order of table 5.11.1, then `colorStr` and `entityId` (PowerPoint writes the categories before the values). | P0 | M4 | R |
 | SR-CHM-103 | `cx:series` MUST map as table 5.11.2 states, with `@formatIdx` giving `Index` (the zero-based position when absent), the document position giving `Order`, and the children `cx:tx`, `cx:spPr`, `cx:valueColors`, `cx:valueColorPositions`, `cx:dataPt`, `cx:dataLabels`, `cx:dataId`, `cx:layoutPr`, `cx:axisId` and `cx:extLst` written in that order; a series with an unknown `layoutId` MUST be preserved without a model series and reported with PS1616, and the chart type MUST then be derived from the remaining series (`Unknown` when none remain). | P0 | M4 | R, U |
 | SR-CHM-104 | `cx:layoutPr` MUST map as table 5.11.4 states; children that the series layout does not use MUST be preserved without being mapped, and the writer MUST write `cx:parentLabelLayout`, `cx:regionLabelLayout`, `cx:visibility`, the choice of `cx:aggregation` or `cx:binning`, `cx:geography`, `cx:statistics`, `cx:subtotals` and `cx:extLst` in that order (to be verified in T16.11.01), writing for each layout only the children it uses. | P0 | M4 | R |
 | SR-CHM-105 | `cx:axis` MUST map as table 5.11.5 states, the scaling choice deciding `Kind` (`cx:catScaling`: `Category`, `cx:valScaling`: `Value`), `auto` mapping to null, `cx:catScaling@gapWidth` converting between ratio and percent (the text read kept while the value is unchanged), and the presence of `cx:tickLabels` deciding `TickLabelPosition`; a series `cx:axisId` that names no axis MUST be reported with PS1604. | P0 | M4 | R, U |
@@ -3730,13 +3742,13 @@ Rules 2 to 4 are observed Excel behaviour, verified by a TR row in section 10.
 
 1. When the section has integer placeholders before the fraction, split v into the whole part w = ⌊v⌋ and the remainder r = v − w. Otherwise w = 0 and r = v.
 2. Fixed denominator D (digits written after `/`): the numerator n is r × D, rounded half away from zero.
-3. Variable denominator with d placeholders after `/`: find the fraction n ÷ q, with 1 ≤ q ≤ 10^d − 1, that is closest to r. Use the continued-fraction convergents and semiconvergents of r; on a tie, take the smaller q.
+3. Variable denominator with d placeholders after `/`: the denominator q fits when 1 ≤ q ≤ 10^d − 1. The fraction r is kept when its denominator fits; otherwise n ÷ q is the last convergent of its continued fraction, computed in binary64, whose denominator fits. That is not always the closest fraction: 3.14159 with `# ??/??` shows 3 1/7 and not 3 14/99.
 4. When n equals the denominator, add 1 to w and set n to 0.
 5. Show the whole part by section 6.13.4. A whole part of zero under `#` placeholders is omitted when a fraction is shown.
 6. Pad the numerator and denominator to their placeholder counts. `?` pads with spaces, the numerator on the left and the denominator on the right. `0` pads with zeros.
-7. When n is 0 and a whole part is shown, replace the fraction with spaces of the same width. When n is 0 and no whole part is shown, the result is `0` followed by those spaces.
+7. When n is 0 and a whole part is shown, replace the fraction with spaces of the same width. When n is 0 and no whole part is shown, the result is `0` followed by those spaces. Without a whole part in the section, zero with a variable denominator shows `0/1`.
 
-Rules 5 to 7 are observed Excel behaviour, verified by a TR row in section 10.
+Rules 3 and 5 to 7 are observed Excel behaviour, verified by a TR row in section 10.
 
 #### 6.13.7 General
 
@@ -4097,7 +4109,7 @@ Binding the same input twice produces identical workbook and chart parts.
 
 ## 7. Rendering rules
 
-Not applicable. This chapter's obligations toward rendering are functional requirements:
+Not applicable. Chart layout and rendering, including the computed layout of [17], are owned by [17](17-charts-rendering.md) and its RR-CHR rows. This chapter's obligations toward rendering are functional requirements:
 
 - effective values (sections 6.1–6.3);
 - the plotting data contract for blanks, errors and hidden cells (section 6.15);
@@ -4138,16 +4150,17 @@ Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
 
 ### 8.2 Exceptions
 
-|---|---|---|
-| `ChartCombinationException` (`Rule`: Mixed2DAnd3D, AxesNotCombinable, TypeNotCombinable, TooManyAxisGroups, ExtendedNotCombinable) | Series and chart type changes, adding series of another type | `Charts.CannotCombine2DAnd3DChartsException`, `Charts.AxesCompositionNotCombinableException` |
-| `FormulaCircularReferenceException` (cycle list) | `Recalculate`, `Refresh`, `Cell.Calculate` with `ThrowOnCircularReference` | `Spreadsheet.CellCircularReferenceException` |
-| `FormulaSyntaxException` (position) | `SetFormula`, `SetFormulaR1C1`, `SetReference`, `SetDataRange` | `Spreadsheet.CellInvalidFormulaException` |
-| `InvalidCellReferenceException` | `GetCell`, `GetCells`, reference setters | `Spreadsheet.CellInvalidReferenceException` |
-| `UnsupportedCellValueException` (value type) | `Cell.SetValue(object)` with an unsupported type | `Spreadsheet.CellUnsupportedDataException` |
-| `InvalidOperationException` | Kind-specific setters on unsupported kinds; switch row and column without a rectangular range | — |
-| `ArgumentOutOfRangeException` | Setters given values outside the ranges of sections 3 and 5 | — |
-| `FeatureNotSupportedException` | Data edits on pivot charts; classic and extended conversion before it is implemented | — |
-| `ResourceLimitExceededException` | Limits of section 8.3 | — |
+| Exception | Thrown by |
+|---|---|
+| `ChartCombinationException` (`Rule`: Mixed2DAnd3D, AxesNotCombinable, TypeNotCombinable, TooManyAxisGroups, ExtendedNotCombinable) | Series and chart type changes, adding series of another type |
+| `FormulaCircularReferenceException` (cycle list) | `Recalculate`, `Refresh`, `Cell.Calculate` with `ThrowOnCircularReference` |
+| `FormulaSyntaxException` (position) | `SetFormula`, `SetFormulaR1C1`, `SetReference`, `SetDataRange` |
+| `InvalidCellReferenceException` | `GetCell`, `GetCells`, reference setters |
+| `UnsupportedCellValueException` (value type) | `Cell.SetValue(object)` with an unsupported type |
+| `InvalidOperationException` | Kind-specific setters on unsupported kinds; switch row and column without a rectangular range |
+| `ArgumentOutOfRangeException` | Setters given values outside the ranges of sections 3 and 5 |
+| `FeatureNotSupportedException` | Data edits on pivot charts; classic and extended conversion before it is implemented |
+| `ResourceLimitExceededException` | Limits of section 8.3 |
 
 Every exception derives from `PowerSharpException` ([01](01-architecture.md) §10) and carries the chart or cell reference.
 
@@ -4218,6 +4231,106 @@ Exit criteria for E16:
 2. The workbook writer and formula engine pass TR-CHM-011 to TR-CHM-014, with the supported and unsupported function lists of section 6.11 published.
 3. The observed-behaviour notes (TR-CHM-007) exist for every provisional statement in sections 5.14 and 6.
 4. Every operation of §12.3 and every lint rule of §12.5 is implemented with its tests, and DeckView snapshots are green.
+5. Every P0 requirement is done.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `ChartShape` (shape) and `Chart` | FR-CHM-001..010, FR-CHM-120..124 | P0 | Theme override, user shapes, rounded corners, blanks display and data labels over maximum are on `Chart`; layout validation is in [17] |
+| `ChartElement` base class (`Chart`, `Ref`) | FR-CHM-420, IR-CHM-001 | P0 | Back-reference to the chart on every element |
+| `PlotArea` | FR-CHM-020..032, FR-CHM-125 | P0 | Actual position: `ChartLayout` of [17] |
+| `PlotArea.Axes`, `PlotArea.GetAxis(AxisRole)` | FR-CHM-020, FR-CHM-100 | P0 | Roles: section 6.5 |
+| `ChartAxis` | FR-CHM-100..112 | P0 | Actual min, max and units: `AxisScale` of [17] |
+| `ChartAxis.Format` (`ChartElementFormat`) | FR-CHM-190 | P0 | |
+| `AxisPosition` | FR-CHM-100 | P0 | |
+| `AxisKind` Category or Date, `ChartAxis.SetCategoryKind` | FR-CHM-084, FR-CHM-107 | P1 | |
+| `AxisCrosses` with `CrossesAt` | FR-CHM-103 | P0 | |
+| `BuiltInDisplayUnit`, `DisplayUnits.Custom` | FR-CHM-105 | P1 | |
+| `TickLabelPosition` | FR-CHM-100 | P0 | |
+| `TickMark` | FR-CHM-100 | P0 | |
+| `TimeUnit` | FR-CHM-107 | P1 | |
+| `HistogramBinMode` | FR-CHM-214 | P0 | Binning lives on the series layout properties, as in `cx:` |
+| `ChartData` | FR-CHM-250..262, FR-CHM-340..348 | P0 | Workbook streams, data range, external links, refresh, switch row and column |
+| `ChartDataSourceKind` | FR-CHM-344 | P0 | |
+| `WorkbookFormat` | FR-CHM-270 | P1 | Xlsb and legacy BIFF are read-only (recovery) |
+| `PowerSharp.Spreadsheet.ChartWorkbook` | FR-CHM-258, FR-CHM-270..284 | P0 | |
+| `Worksheet` | FR-CHM-271, FR-CHM-277 | P0 | |
+| `ChartWorkbook.Worksheets` | FR-CHM-271 | P0 | |
+| `Cell` | FR-CHM-272..276, FR-CHM-300..314 | P0 | Value, formula, R1C1 formula, number format, hidden state, calculate |
+| `ChartWorkbook.GetCells(range)`, `CellRange` | FR-CHM-275 | P1 | Address and concatenated text helpers |
+| `CategoryPoint`, `ChartValues` (categories) | FR-CHM-080..085 | P0 | Cell or literal source, cached value |
+| `ChartCategories` | FR-CHM-080..085 | P0 | |
+| `ChartCategories.GetGroups`, `SetGroupLabel` | FR-CHM-080, FR-CHM-083 | P1 | Multi-level categories |
+| `DataSeries` | FR-CHM-040..049 | P0 | Group-level values exposed read-only through `Group` |
+| `Chart.Series`, `ChartData.AddSeries`, `InsertSeries`, `RemoveSeries`, `MoveSeries` | FR-CHM-002, FR-CHM-046, FR-CHM-251 | P0 | |
+| `ChartGroup` and its sealed subclasses | FR-CHM-020..032 | P0 | |
+| `PlotArea.Groups` | FR-CHM-020 | P0 | |
+| `ChartGroup.Series` | FR-CHM-020 | P0 | |
+| `ChartGroupDescriptor` | FR-CHM-031 | P1 | |
+| `SeriesPoint` view and `DataPointFormat` | FR-CHM-090..095 | P0 | Actual geometry: `DataPointLayout` of [17] |
+| `DataSeries.Points`, point append methods | FR-CHM-090, FR-CHM-254 | P0 | One set of append methods for all chart types |
+| `HierarchyLevelFormat` | FR-CHM-094 | P2 | |
+| `SeriesPoint.Levels` | FR-CHM-094 | P2 | |
+| `ChartValues` (`Source`, `Formula`) | FR-CHM-060..067 | P0 | |
+| `ChartValue` read from caches | FR-CHM-061..064 | P0 | |
+| `ChartValue` (Number) | FR-CHM-060 | P0 | |
+| `ChartText` (series names) | FR-CHM-043 | P0 | |
+| `ChartValue` (Number or Text), scatter X values | FR-CHM-060 | P0 | |
+| `ChartValues.SetReference` with a one-cell range | FR-CHM-066 | P0 | |
+| `ChartText` and `ChartValues` references over several cells | FR-CHM-060 | P1 | |
+| `ChartValueSource` | FR-CHM-060 | P0 | |
+| `ErrorBars.Plus` and `ErrorBars.Minus` sources | FR-CHM-163 | P1 | |
+| `SeriesPoint.ErrorPlus`, `ErrorMinus` | FR-CHM-163 | P1 | |
+| `ErrorBars` | FR-CHM-162, FR-CHM-166 | P0 | |
+| `ErrorBarSides` | FR-CHM-162 | P0 | |
+| `ErrorAmountKind` | FR-CHM-162 | P0 | |
+| `ChartHeading` | FR-CHM-120..122 | P0 | |
+| `ChartHeading.SetText`, `PointLabel.SetText`, `TrendlineLabel.Text` | FR-CHM-120, FR-CHM-146 | P1 | Rich text overrides |
+| `TextFormat` on titles, legend, axes, data labels, data table and legend entries | FR-CHM-191 | P0 | |
+| `ChartTextAppearance` | FR-CHM-191, FR-CHM-193 | P0 | Copy to and from text bodies |
+| `ChartTextAppearance.Body` ([11] body properties) | FR-CHM-191 | P0 | |
+| `ChartTextAppearance.Paragraph` | FR-CHM-191 | P0 | |
+| `ChartTextAppearance.DefaultRun` | FR-CHM-191 | P0 | |
+| `ManualLayout` on title, legend, plot area, labels | FR-CHM-125..128 | P0 | |
+| `LayoutTarget` | FR-CHM-125 | P0 | |
+| `Legend` | FR-CHM-123, FR-CHM-124 | P0 | |
+| `Legend.Overrides`, `Legend.GetEntries` | FR-CHM-124 | P0 | Indexing: section 6.6 |
+| `LegendEntry` | FR-CHM-123 | P0 | |
+| `LegendPosition` | FR-CHM-123 | P0 | |
+| `PointLabel` | FR-CHM-140..150 | P0 | Text without rendering: `GetText`; actual box: [17] |
+| `DataLabelSettings` (series level) and `Labels` | FR-CHM-140..142, FR-CHM-150 | P0 | |
+| `DataLabelSettings` flags, separator, position, number format | FR-CHM-141, FR-CHM-144, FR-CHM-145 | P0 | |
+| `DataLabelPosition` | FR-CHM-143 | P0 | |
+| `ChartDataTable` | FR-CHM-184 | P1 | |
+| `BlanksDisplay` | FR-CHM-003 | P0 | |
+| `ChartElementFormat` | FR-CHM-190, FR-CHM-194 | P0 | |
+| `ChartLines` | FR-CHM-109, FR-CHM-165 | P0 | |
+| `Marker` | FR-CHM-180, FR-CHM-181 | P0 | |
+| `MarkerSymbol` | FR-CHM-180 | P0 | |
+| `ChartSurface` (floor, side wall, back wall) | FR-CHM-183 | P1 | |
+| `PictureFormat` | FR-CHM-185 | P1 | |
+| `View3D` | FR-CHM-182 | P0 | |
+| `BarShape` | FR-CHM-022 | P0 | |
+| `BubbleSizeRepresents` | FR-CHM-025 | P0 | |
+| `OfPieSplitType` | FR-CHM-024 | P0 | |
+| `OfPieChartGroup.CustomSplitPoints` | FR-CHM-024 | P1 | |
+| `Trendline` | FR-CHM-160, FR-CHM-161 | P0 | Fitted equation: `ChartMath` of [17] |
+| `DataSeries.Trendlines`, `AddTrendline`, `RemoveTrendline` | FR-CHM-161 | P0 | |
+| `TrendlineKind` | FR-CHM-160 | P0 | |
+| `UpDownBars` | FR-CHM-164 | P0 | |
+| `ParentLabelLayout` | FR-CHM-216 | P0 | |
+| `QuartileMethod` | FR-CHM-215 | P0 | |
+| `ChartStyle` (1–48) | FR-CHM-004, FR-CHM-202 | P1 | |
+| `ChartVariant` (81 presets, Combination, Unknown) | FR-CHM-230..237, FR-CHM-380 | P0 | |
+| `ChartTypes.GetTraits`, `ChartTypeTraits` | FR-CHM-380..382 | P0 | |
+| `ChartCombinationException` (`AxesNotCombinable`) | FR-CHM-242 | P0 | |
+| `ChartCombinationException` (`Mixed2DAnd3D`) | FR-CHM-241 | P0 | |
+| `FormulaCircularReferenceException` | FR-CHM-320..327 | P0 | |
+| `FormulaSyntaxException` | FR-CHM-300..314 | P0 | |
+| `InvalidCellReferenceException` | FR-CHM-275 | P0 | |
+| `UnsupportedCellValueException` | FR-CHM-276 | P0 | |
+| `ChartWorkbookOptions` (`LoadOptions.Charts`) | FR-CHM-343, FR-CHM-360..372 | P0 | Workbook recovery from caches; culture for formatting without ICU (`FormatCulture`) |
 
 ## 12. AI surface
 

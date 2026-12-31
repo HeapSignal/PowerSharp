@@ -5,7 +5,7 @@
 - Priority: P1
 - Spec: [20-animation-transitions.md](../spec/20-animation-transitions.md)
 - Depends on: E07, E09, E11, E12, E15, E16, E17, E18, E21, E24, E38
-- Goal: Slide timing trees and transitions, including current Microsoft 365 content, are modelled, read and written losslessly, editable through an effect-level API with a team-authored preset library, evaluated by a deterministic SMIL-style engine that produces animated states and transition frames for export, and fully reachable by agents through DeckView fields, operations (including intents) and lint, with enhancements beyond parity such as reduced motion and explainable evaluation.
+- Goal: Slide timing trees and transitions, including current Microsoft 365 content, are modelled, read and written losslessly, editable through an effect-level API with a team-authored preset library, evaluated by a deterministic SMIL-style engine that produces animated states and transition frames for export, and fully reachable by agents through DeckView fields, operations (including intents) and lint, with enhancements such as reduced motion and explainable evaluation.
 
 ## Scope
 
@@ -765,7 +765,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Done when: Lines (4 directions), Arcs (4 directions), Circle, Turns and the custom path preset are authored, and get the path that PowerPoint writes for targets of other sizes.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs plus a comparison with a second team file with a larger shape.
 
-#### T20.10.08 — Inventory name resolution tables
+#### T20.10.08 — Effect name resolution tables
 
 - Status: done
 - Estimate: S
@@ -2366,9 +2366,3 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Files: docs/agents/operations/animation.md
 - Done when: Agent-facing examples for every animation and transition operation (request, result, typical errors) are written and included in the generated `llms-full.txt`.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/Animation/AnimationOperationDocsTests.cs applies every example; the llms generation check in CI includes the new section.
-
-
-
-
-
-

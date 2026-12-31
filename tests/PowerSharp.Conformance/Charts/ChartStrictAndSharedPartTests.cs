@@ -55,7 +55,12 @@ public sealed class ChartStrictAndSharedPartTests
         Assert.IsNotEmpty(charts);
         foreach (string part in charts)
         {
-            Assert.AreEqual(StrictNamespace, package.Xml(part).Name.NamespaceName, part);
+            // Extended charts have one namespace in both classes (FR-CHM-364).
+            if (!part.Contains("chartEx", StringComparison.Ordinal))
+            {
+                Assert.AreEqual(StrictNamespace, package.Xml(part).Name.NamespaceName, part);
+            }
+
             foreach ((string type, _, _) in package.Relationships(part).Values)
             {
                 Assert.DoesNotStartWith("http://schemas.openxmlformats.org/officeDocument/", type);

@@ -34,7 +34,7 @@ namespace PowerSharp.Integration.Tests.OutOfScope;
 /// yet, so this suite registers two operations of its own, <c>exportPresentation</c> (member <c>format</c>) and <c>changeMapChart</c> (member <c>feature</c>), whose
 /// validators call <see cref="OutOfScopeErrors.TryReport"/> exactly as the real ones will. They prove the path from the register through the engine to
 /// the <see cref="OpError"/> of a result (pointer, index, <c>expected</c>, <c>hint</c>) and the rollback behaviour; the real operations add their own routes here
-/// when they land (spec 37 open question 12).
+/// when they land (spec 37 open question 5).
 /// </para>
 /// </remarks>
 [TestClass]
@@ -54,7 +54,7 @@ public sealed class RegisterBehaviourTests
     // The code of an out-of-scope request that the register gives no code (FR-CMP-090 asks for PSA3701 for every out-of-scope format).
     private const string DefaultOperationCode = "PSA3701";
 
-    // The codes the format layer keeps for a refused save and a refused load when the register names none (spec 37 open question 11).
+    // The codes the format layer keeps for a refused save and a refused load when the register names none (spec 37 open question 4).
     private const string SaveFallbackCode = "PSA2102";
 
     private const string LoadFallbackCode = "PSA3102";
@@ -313,7 +313,7 @@ public sealed class RegisterBehaviourTests
     [DynamicData(nameof(FormatKeys), DynamicDataDisplayName = nameof(CaseName))]
     public void Load_PathWithTheExtensionOfTheKey_ThrowsUnsupportedFormat(string itemId, string key)
     {
-        // FR-CMP-002 covers saving only; loading such a path keeps the generic refusal of the format layer (spec 37 open question 11), which is still an UnsupportedFormatException.
+        // FR-CMP-002 covers saving only; loading such a path keeps the generic refusal of the format layer (spec 37 open question 4), which is still an UnsupportedFormatException.
         _ = Item(itemId);
         using var directory = new TestTempDirectory();
         string path = directory.WriteAllBytes("deck." + key, [1, 2, 3]);

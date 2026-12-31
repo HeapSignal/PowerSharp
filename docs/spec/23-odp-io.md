@@ -195,7 +195,7 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 | FR-ODP-081 | `draw:master-page-name` MUST select the slide's master; an unknown name MUST use the first master page with `PS2309`. | P0 | M5 | U |
 | FR-ODP-082 | The page's drawing-page style MUST map its fill properties to the slide background; `presentation:background-visible` false without an own fill MUST map to a background with no fill. | P0 | M5 | U, V |
 | FR-ODP-083 | `presentation:background-objects-visible` false MUST map to "do not show master shapes"; `presentation:visibility` `hidden` MUST map to a hidden slide. | P0 | M5 | U |
-| FR-ODP-084 | `presentation:display-header`, `display-footer`, `display-page-number` and `display-date-time` MUST map to the slide's headers-and-footers visibility. | P1 | M5 | U |
+| FR-ODP-084 | `presentation:display-header`, `display-footer`, `display-page-number` and `display-date-time` MUST map to the slide's headers-and-footers visibility. A footer or date is shown only when the page names a declaration, and a footer only when its text is not empty. | P1 | M5 | U |
 | FR-ODP-085 | Each `style:master-page` MUST become a master: `style:display-name` (or `style:name`) as its name, the page layout's `fo:page-width` and `fo:page-height` as slide size (the first master page's size wins; a differing size reports `PS2338`), `style:first-page-number` as the first slide number, the drawing-page style as background, background objects as master shapes and placeholder frames as master placeholders. | P0 | M5 | U, R |
 | FR-ODP-086 | For each (master page, `presentation:presentation-page-layout-name`) pair used by slides, the reader MUST create a layout whose type comes from the placeholder kinds (table 5.2), whose placeholder bounds come from the `presentation:placeholder` boxes (lengths or percentages of the page) or, when absent, from the master placeholders through the AutoLayout rules shared with [22](22-ppt-binary-io.md), and report `PS2310` (info). | P0 | M5 | U, V |
 | FR-ODP-087 | Slide frames with `presentation:class` MUST become placeholders linked to the layout placeholder of the same type and ordinal; without `presentation:user-transformed` true, their bounds MUST stay inherited; `presentation:placeholder` true MUST make them empty placeholders. | P0 | M5 | U, R |
@@ -847,6 +847,13 @@ Documented normalizations of the canonical comparison (`CanonicalOdfComparer`):
 | A `draw:id` with the value of the `xml:id` of the same element | It is the old name of `xml:id`, which has to have the same value |
 | `smil:additive` with `base` or `none` | The schemas allow `replace` and `sum` only. The writer leaves it out and keeps it in a marker of its own; it is what happens without the attribute |
 | A missing `smil:attributeName` of `anim:animateMotion`, which counts as `x,y` | The schemas require the attribute, and a motion has only this value, so the writer adds it |
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `PowerSharpException` with `Format` = `DocumentFormat.Odp` (or `Otp`, `Fodp`) and the entry path, line and position | FR-ODP-453, FR-ODP-454 | P0 | One exception hierarchy for all formats (01 §10) |
+| `CorruptDocumentException` or `UnsupportedFormatException`, by cause; recoverable problems are `PS23xx` warnings | FR-ODP-453, FR-ODP-032, FR-ODP-349 | P0 | Wrong passwords raise `WrongPasswordException` (FR-ODP-343) |
 
 ## 12. AI surface
 

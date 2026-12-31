@@ -263,9 +263,6 @@
       "$ref": "#/$defs/operation-group"
     },
     {
-      "$ref": "#/$defs/operation-markText"
-    },
-    {
       "$ref": "#/$defs/operation-importHtml"
     },
     {
@@ -306,6 +303,9 @@
     },
     {
       "$ref": "#/$defs/operation-linkExternalWorkbook"
+    },
+    {
+      "$ref": "#/$defs/operation-markText"
     },
     {
       "$ref": "#/$defs/operation-materializeFormatting"
@@ -835,7 +835,7 @@
   ],
   "$defs": {
     "animationEffect": {
-      "description": "A preset name or alias, without regard to case, or a preset by class and number. Names: appear, arcUp, ascend, blast, blinds, boldFlash, boldReveal, boomerang, bounce, box, brushOnColor, brushOnUnderline, centerRevolve, changeFillColor, changeFont, changeFontColor, changeFontSize, changeFontStyle, changeLineColor, checkerboard, circle, colorBlend, colorPulse, colorReveal, colorTypewriter, colorWave, complementaryColor, complementaryColor2, compress, contrastingColor, crawl, credits, curveUpDown, custom, customPath, darken, desaturate, descend, diamond, disappear, dissolve, easeIn, easeInOut, expand, fade, fadeAndSwivel, fadeAndZoom, pulse, flashOnce, flicker, flip, float, floatDown, floatIn, floatUp, fly, flyIn, flyOut, fold, glide, growAndShrink, growAndTurn, growShrink, growWithColor, lightSpeed, lighten, magnify, mediaPause, mediaPlay, mediaStop, oleEdit, oleObjectOpen, oleShow, motion4PointStar, motion5PointStar, motion6PointStar, motion8PointStar, motionArcDown, motionArcLeft, motionArcRight, motionArcUp, motionBean, motionBounceLeft, motionBounceRight, motionBuzzsaw, motionCircle, motionCrescentMoon, motionCurvedSquare, motionCurvedX, motionCurvyLeft, motionCurvyRight, motionCurvyStar, motionDecayingWave, motionDiagonalDownRight, motionDiagonalUpRight, motionDiamond, motionDown, motionEqualTriangle, motionFigure8Four, motionFootball, motionFunnel, motionHeart, motionHeartbeat, motionHexagon, motionHorizontalFigure8, motionInvertedSquare, motionInvertedTriangle, motionLeft, motionLoopdeLoop, motionNeutron, motionOctagon, motionParallelogram, motionPeanut, motionPentagon, motionPlus, motionPointyStar, motionRight, motionRightTriangle, motionSCurve1, motionSCurve2, motionSineWave, motionSpiralLeft, motionSpiralRight, motionSpring, motionSquare, motionStairsDown, motionSwoosh, motionTeardrop, motionTrapezoid, motionTurnDown, motionTurnRight, motionTurnUp, motionTurnUpRight, motionUp, motionUser, motionVerticalFigure8, motionWave, motionZigzag, peek, pinwheel, plus, pulse, randomBars, randomEffects, riseUp, shimmer, sling, spin, spinner, spiral, split, stretch, stretchy, strips, styleEmphasis, swish, swivel, teeter, thinLine, thread, transparency, unfold, verticalGrow, wave, wedge, wheel, whip, wipe, zip, zoom.",
+      "description": "A preset name or alias, without regard to case, or a preset by class and number. Names: appear, arcUp, ascend, blast, blinds, boldFlash, boldReveal, boomerang, bounce, box, brushOnColor, brushOnUnderline, centerRevolve, changeFillColor, changeFont, changeFontColor, changeFontSize, changeFontStyle, changeLineColor, checkerboard, circle, colorBlend, colorPulse, colorReveal, colorTypewriter, colorWave, complementaryColor, complementaryColor2, compress, contrastingColor, crawl, credits, curveUpDown, custom, customPath, darken, desaturate, descend, diamond, disappear, dissolve, easeIn, easeInOut, expand, fade, fadeAndSwivel, fadeAndZoom, flashOnce, flicker, flip, float, floatDown, floatIn, floatUp, fly, flyIn, flyOut, fold, glide, growAndShrink, growAndTurn, growShrink, growWithColor, lightSpeed, lighten, magnify, mediaPause, mediaPlay, mediaStop, motion4PointStar, motion5PointStar, motion6PointStar, motion8PointStar, motionArcDown, motionArcLeft, motionArcRight, motionArcUp, motionBean, motionBounceLeft, motionBounceRight, motionBuzzsaw, motionCircle, motionCrescentMoon, motionCurvedSquare, motionCurvedX, motionCurvyLeft, motionCurvyRight, motionCurvyStar, motionDecayingWave, motionDiagonalDownRight, motionDiagonalUpRight, motionDiamond, motionDown, motionEqualTriangle, motionFigure8Four, motionFootball, motionFunnel, motionHeart, motionHeartbeat, motionHexagon, motionHorizontalFigure8, motionInvertedSquare, motionInvertedTriangle, motionLeft, motionLoopdeLoop, motionNeutron, motionOctagon, motionParallelogram, motionPeanut, motionPentagon, motionPlus, motionPointyStar, motionRight, motionRightTriangle, motionSCurve1, motionSCurve2, motionSineWave, motionSpiralLeft, motionSpiralRight, motionSpring, motionSquare, motionStairsDown, motionSwoosh, motionTeardrop, motionTrapezoid, motionTurnDown, motionTurnRight, motionTurnUp, motionTurnUpRight, motionUp, motionUser, motionVerticalFigure8, motionWave, motionZigzag, oleEdit, oleObjectOpen, oleShow, peek, pinwheel, plus, pulse, randomBars, randomEffects, riseUp, shimmer, sling, spin, spinner, spiral, split, stretch, stretchy, strips, styleEmphasis, swish, swivel, teeter, thinLine, thread, transparency, unfold, verticalGrow, wave, wedge, wheel, whip, wipe, zip, zoom.",
       "anyOf": [
         {
           "type": "string"
@@ -1721,6 +1721,47 @@
           "required": [
             "type",
             "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "deckSize": {
+      "description": "A slide size: the name of a preset in landscape orientation, or width and height, each 1 to 56 inches.",
+      "anyOf": [
+        {
+          "enum": [
+            "screen4x3",
+            "letter",
+            "a4",
+            "slide35mm",
+            "overhead",
+            "banner",
+            "ledger",
+            "a3",
+            "b4Iso",
+            "b5Iso",
+            "b4Jis",
+            "b5Jis",
+            "hagakiCard",
+            "screen16x9",
+            "screen16x10",
+            "widescreen"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "height": {
+              "$ref": "#/$defs/lengthValue"
+            }
+          },
+          "required": [
+            "width",
+            "height"
           ],
           "additionalProperties": false
         }
@@ -9013,115 +9054,6 @@
       "title": "group",
       "description": "The Shapes operation group: it changes the presentation and is not idempotent."
     },
-    "operation-markText": {
-      "type": "object",
-      "additionalProperties": false,
-      "examples": [
-        {
-          "op": "markText",
-          "find": "risk",
-          "color": "#FFFF00"
-        }
-      ],
-      "properties": {
-        "op": {
-          "type": "string",
-          "const": "markText",
-          "description": "The operation name."
-        },
-        "target": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "targets": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "maxItems": 1000,
-          "description": "Scope refs; the whole deck when both are left out."
-        },
-        "find": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 10000
-        },
-        "color": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/colorValue"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Null or left out removes the highlight."
-        },
-        "regex": {
-          "type": "boolean"
-        },
-        "matchCase": {
-          "type": "boolean"
-        },
-        "wholeWords": {
-          "type": "boolean"
-        },
-        "scopes": {
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "string"
-          }
-        },
-        "includeTables": {
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "includeSmartArt": {
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "includeCharts": {
-          "type": "boolean"
-        },
-        "includeFields": {
-          "type": "boolean"
-        },
-        "overrideLocks": {
-          "type": "boolean"
-        },
-        "id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "as": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "op",
-        "find"
-      ],
-      "title": "markText",
-      "description": "The Text operation markText: idempotent."
-    },
     "operation-importHtml": {
       "type": "object",
       "additionalProperties": false,
@@ -10756,6 +10688,115 @@
       ],
       "title": "linkExternalWorkbook",
       "description": "The Charts operation linkExternalWorkbook: it changes the presentation and is not idempotent."
+    },
+    "operation-markText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "markText",
+          "find": "risk",
+          "color": "#FFFF00"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "markText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the whole deck when both are left out."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null or left out removes the highlight."
+        },
+        "regex": {
+          "type": "boolean"
+        },
+        "matchCase": {
+          "type": "boolean"
+        },
+        "wholeWords": {
+          "type": "boolean"
+        },
+        "scopes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "includeTables": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeSmartArt": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeCharts": {
+          "type": "boolean"
+        },
+        "includeFields": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "find"
+      ],
+      "title": "markText",
+      "description": "The Text operation markText: idempotent."
     },
     "operation-materializeFormatting": {
       "type": "object",
@@ -18285,7 +18326,7 @@
                 "null"
               ]
             },
-            "highlightClick": {
+            "flashesOnClick": {
               "type": [
                 "boolean",
                 "null"
@@ -18325,7 +18366,7 @@
             "null"
           ]
         },
-        "highlightClick": {
+        "flashesOnClick": {
           "type": [
             "boolean",
             "null"
@@ -25245,47 +25286,6 @@
             "type": "string"
           },
           "minItems": 1
-        }
-      ]
-    },
-    "deckSize": {
-      "description": "A slide size: the name of a preset in landscape orientation, or width and height, each 1 to 56 inches.",
-      "anyOf": [
-        {
-          "enum": [
-            "screen4x3",
-            "letter",
-            "a4",
-            "slide35mm",
-            "overhead",
-            "banner",
-            "ledger",
-            "a3",
-            "b4Iso",
-            "b5Iso",
-            "b4Jis",
-            "b5Jis",
-            "hagakiCard",
-            "screen16x9",
-            "screen16x10",
-            "widescreen"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "width": {
-              "$ref": "#/$defs/lengthValue"
-            },
-            "height": {
-              "$ref": "#/$defs/lengthValue"
-            }
-          },
-          "required": [
-            "width",
-            "height"
-          ],
-          "additionalProperties": false
         }
       ]
     },

@@ -39,6 +39,8 @@ Projects and references, layering and banned-API enforcement, public API baselin
 - Estimate: M
 - Depends on: T02.01.02
 - Spec: IR-ARC-001
+- Files: PowerSharp.slnx, src/PowerSharp.Primitives/PowerSharp.Primitives.csproj, src/PowerSharp.Graphics/PowerSharp.Graphics.csproj, src/PowerSharp.Packaging/PowerSharp.Packaging.csproj, src/PowerSharp.Text/PowerSharp.Text.csproj, src/PowerSharp.Imaging/PowerSharp.Imaging.csproj, src/PowerSharp/PowerSharp.csproj, src/PowerSharp.Rendering/PowerSharp.Rendering.csproj, src/PowerSharp.Rendering.Native/PowerSharp.Rendering.Native.csproj, src/PowerSharp.Export.Pdf/…, src/PowerSharp.Export.Xps/…, src/PowerSharp.Export.Svg/…, src/PowerSharp.Export.Web/…, src/PowerSharp.Import.Pdf/…, src/PowerSharp.Import.Html/…, src/PowerSharp.Import.Markdown/…, src/PowerSharp.Provenance/…, src/PowerSharp.Ai/…, src/PowerSharp.Ai.Tokenizers/…, src/PowerSharp.Conversion/…, src/PowerSharp.Mcp/…, src/PowerSharp.Mcp.Tool/…, src/PowerSharp.Agents/…, src/PowerSharp.Agents.AgUi/…, src/PowerSharp.Agents.A2A/…, src/PowerSharp.Cli/…, src/PowerSharp.Generators/… (netstandard2.0) (netstandard2.0), src/PowerSharp.All/PowerSharp.All.csproj (meta-package, no code)
+- Done when: All library projects of spec 01 §3 exist (the optional `PowerSharp.Extensions.Logging` waits for D-007; the application `PowerSharp.AgentServer` is created by T41.08.01), inherit settings from `Directory.Build.props`, target `net10.0` except the two `netstandard2.0` Roslyn projects (ADR-0005), contain one `internal static class AssemblyMarker`, and build in Release with zero warnings.
 - Tests: `dotnet build -c Release` on Tier 1 CI legs; output recorded in the PR.
 
 #### T01.01.02 — Project references per layer

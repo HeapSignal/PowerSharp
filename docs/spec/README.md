@@ -9,7 +9,7 @@ Status: Draft 0.1 (2026-11-07). Every chapter is a draft until its epic's first 
 - Start with [00-overview](00-overview.md) (goals, scope, milestones), [01-architecture](01-architecture.md) (modules, data flow, cross-cutting design) and [02-platform-build-packaging](02-platform-build-packaging.md) (dependency policy, platforms, build).
 - [03-display-list](03-display-list.md) is the contract between layout and every output backend. Read it before touching rendering or export.
 - Each area chapter (04–37) stands alone and links to the chapters it depends on. Each is implemented by the epic with the same number (chapter 13 ↔ epic E13), described in [../backlog](../backlog/README.md).
-- Chapters 38–41 are what makes PowerSharp AI-first: the agent interface every area plugs into ([38](38-ai-agent-interface.md)), the tool functions, model-powered features and MCP server ([39](39-ai-services-mcp.md)), enhancements beyond parity ([40](40-enhancements.md)), and the agent host with its AG-UI and A2A adapters and the web app ([41](41-agent-host-web-app.md)).
+- Chapters 38–41 are what makes PowerSharp AI-first: the agent interface every area plugs into ([38](38-ai-agent-interface.md)), the tool functions, model-powered features and MCP server ([39](39-ai-services-mcp.md)), enhancements ([40](40-enhancements.md)), and the agent host with its AG-UI and A2A adapters and the web app ([41](41-agent-host-web-app.md)).
 
 ## Chapters
 
@@ -52,9 +52,10 @@ Status: Draft 0.1 (2026-11-07). Every chapter is a draft until its epic's first 
 | 34 | [Convenience APIs and utilities](34-convenience-apis.md) | LOW | E34 |
 | 35 | [Non-functional requirements and performance](35-nfr-performance.md) | NFR | E35 |
 | 36 | [Testing and conformance strategy](36-testing-conformance.md) | TST | E36 |
+| 37 | [Out-of-scope list](37-out-of-scope.md) | CMP | E37 |
 | 38 | [AI-first agent interface](38-ai-agent-interface.md) | AIX | E38 |
 | 39 | [AI services and MCP server](39-ai-services-mcp.md) | AIS | E39 |
-| 40 | [Enhancements beyond parity](40-enhancements.md) | ENH | E40 |
+| 40 | [Enhancements](40-enhancements.md) | ENH | E40 |
 | 41 | [Agent host, protocol adapters and web app](41-agent-host-web-app.md) | AGT | E41 |
 
 Architecture decision records live in [adr/](adr/README.md).
@@ -101,6 +102,10 @@ Cite the exact clause: `ECMA-376-1:2016 §20.1.2.3.14`, `[MS-PPT] 2.4.14`, `ISO 
 
 C# in chapters is illustrative. It fixes names, shapes and semantics, but signatures may change in API review (E01 owns the review process). Follow the Framework Design Guidelines and the rules in [01-architecture](01-architecture.md#12-public-api-rules).
 
+### Public types
+
+Every area chapter has a table of its public types in section 11: the type or member, the requirement IDs that define it, its priority and short notes. It is an index of PowerSharp's own API; the requirements stay normative.
+
 ### Chapter template
 
 ```markdown
@@ -137,6 +142,9 @@ NFR-XXX-NNN rows: performance budgets, memory, threading.
 
 ## 10. Test and acceptance
 TR-XXX-NNN rows: corpus, round-trip, visual and conformance checks, and the exit criteria for the epic.
+
+## 11. Public types
+| Type or member | Requirements | Pri | Notes |
 
 ## 12. AI surface
 How this area is exposed to agents (chapter 38): the DeckView fields it contributes per detail level, its operations

@@ -1840,7 +1840,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.01 — Scene visual corpus and PowerPoint references
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done (2026-12-31; 240 slides, PowerPoint 16.0 build 20729)
 - Estimate: M
 - Depends on: none
 - Spec: TR-SCN-002

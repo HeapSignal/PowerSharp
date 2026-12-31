@@ -2677,7 +2677,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionRightTriangle", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathRightTriangle", true),
                 ],
                 Template = new()
                 {
@@ -2695,7 +2695,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionDiamond", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathDiamond", true),
                 ],
                 Template = new()
                 {
@@ -2713,7 +2713,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionHexagon", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathHexagon", true),
                 ],
                 Template = new()
                 {
@@ -2731,7 +2731,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motion5PointStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/path5PointStar", true),
                 ],
                 Template = new()
                 {
@@ -2749,7 +2749,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCrescentMoon", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCrescentMoon", true),
                 ],
                 Template = new()
                 {
@@ -2767,7 +2767,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSquare", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSquare", true),
                 ],
                 Template = new()
                 {
@@ -2785,7 +2785,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionTrapezoid", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathTrapezoid", true),
                 ],
                 Template = new()
                 {
@@ -2803,7 +2803,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionHeart", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathHeart", true),
                 ],
                 Template = new()
                 {
@@ -2821,7 +2821,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionOctagon", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathOctagon", true),
                 ],
                 Template = new()
                 {
@@ -2839,7 +2839,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motion6PointStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/path6PointStar", true),
                 ],
                 Template = new()
                 {
@@ -2857,7 +2857,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionFootball", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathFootball", true),
                 ],
                 Template = new()
                 {
@@ -2875,7 +2875,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionEqualTriangle", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathEqualTriangle", true),
                 ],
                 Template = new()
                 {
@@ -2893,7 +2893,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionParallelogram", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathParallelogram", true),
                 ],
                 Template = new()
                 {
@@ -2911,7 +2911,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionPentagon", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathPentagon", true),
                 ],
                 Template = new()
                 {
@@ -2929,7 +2929,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motion4PointStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/path4PointStar", true),
                 ],
                 Template = new()
                 {
@@ -2947,7 +2947,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motion8PointStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/path8PointStar", true),
                 ],
                 Template = new()
                 {
@@ -2965,7 +2965,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionTeardrop", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathTeardrop", true),
                 ],
                 Template = new()
                 {
@@ -2983,7 +2983,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionPointyStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathPointyStar", true),
                 ],
                 Template = new()
                 {
@@ -3001,7 +3001,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvedSquare", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCurvedSquare", true),
                 ],
                 Template = new()
                 {
@@ -3019,7 +3019,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvedX", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCurvedX", true),
                 ],
                 Template = new()
                 {
@@ -3037,7 +3037,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionVerticalFigure8", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathVerticalFigure8", true),
                 ],
                 Template = new()
                 {
@@ -3055,7 +3055,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyStar", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCurvyStar", true),
                 ],
                 Template = new()
                 {
@@ -3073,7 +3073,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionLoopdeLoop", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathLoopdeLoop", true),
                 ],
                 Template = new()
                 {
@@ -3091,7 +3091,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionBuzzsaw", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathBuzzsaw", true),
                 ],
                 Template = new()
                 {
@@ -3109,7 +3109,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionHorizontalFigure8", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathHorizontalFigure8", true),
                 ],
                 Template = new()
                 {
@@ -3127,7 +3127,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionPeanut", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathPeanut", true),
                 ],
                 Template = new()
                 {
@@ -3145,7 +3145,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionFigure8Four", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathFigure8Four", true),
                 ],
                 Template = new()
                 {
@@ -3163,7 +3163,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionNeutron", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathNeutron", true),
                 ],
                 Template = new()
                 {
@@ -3181,7 +3181,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSwoosh", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSwoosh", true),
                 ],
                 Template = new()
                 {
@@ -3199,7 +3199,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionBean", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathBean", true),
                 ],
                 Template = new()
                 {
@@ -3217,7 +3217,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionPlus", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathPlus", true),
                 ],
                 Template = new()
                 {
@@ -3235,7 +3235,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionInvertedTriangle", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathInvertedTriangle", true),
                 ],
                 Template = new()
                 {
@@ -3253,7 +3253,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionInvertedSquare", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathInvertedSquare", true),
                 ],
                 Template = new()
                 {
@@ -3325,7 +3325,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionZigzag", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathZigzag", true),
                 ],
                 Template = new()
                 {
@@ -3343,7 +3343,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSCurve2", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSCurve2", true),
                 ],
                 Template = new()
                 {
@@ -3361,7 +3361,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSineWave", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSineWave", true),
                 ],
                 Template = new()
                 {
@@ -3379,7 +3379,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionBounceLeft", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathBounceLeft", true),
                 ],
                 Template = new()
                 {
@@ -3451,7 +3451,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionHeartbeat", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathHeartbeat", true),
                 ],
                 Template = new()
                 {
@@ -3469,7 +3469,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSpiralRight", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSpiralRight", true),
                 ],
                 Template = new()
                 {
@@ -3487,7 +3487,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionWave", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathWave", true),
                 ],
                 Template = new()
                 {
@@ -3505,7 +3505,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyLeft", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCurvyLeft", true),
                 ],
                 Template = new()
                 {
@@ -3523,7 +3523,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionDiagonalDownRight", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathDiagonalDownRight", true),
                 ],
                 Template = new()
                 {
@@ -3577,7 +3577,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionFunnel", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathFunnel", true),
                 ],
                 Template = new()
                 {
@@ -3595,7 +3595,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSpring", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSpring", true),
                 ],
                 Template = new()
                 {
@@ -3613,7 +3613,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionBounceRight", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathBounceRight", true),
                 ],
                 Template = new()
                 {
@@ -3631,7 +3631,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSpiralLeft", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSpiralLeft", true),
                 ],
                 Template = new()
                 {
@@ -3649,7 +3649,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionDiagonalUpRight", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathDiagonalUpRight", true),
                 ],
                 Template = new()
                 {
@@ -3703,7 +3703,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionSCurve1", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathSCurve1", true),
                 ],
                 Template = new()
                 {
@@ -3721,7 +3721,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionDecayingWave", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathDecayingWave", true),
                 ],
                 Template = new()
                 {
@@ -3739,7 +3739,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyRight", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathCurvyRight", true),
                 ],
                 Template = new()
                 {
@@ -3757,7 +3757,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-paths-all/motionStairsDown", true),
+                    new(0, AnimationVariant.None, "animations-paths-all/pathStairsDown", true),
                 ],
                 Template = new()
                 {

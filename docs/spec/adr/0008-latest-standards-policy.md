@@ -34,7 +34,7 @@ The "AI and agents" row was updated on 2026-12-05: MCP moved from 2025-11-25 to 
 | Media, captions and ink | ISO/IEC 14496-12 (ISO base media file format) for media probing; WebVTT (W3C) for captions; InkML (W3C) for ink | |
 | Language tags | BCP 47 (RFC 5646 with RFC 4647 matching) | |
 | Web output | WHATWG HTML Living Standard; WAI-ARIA 1.2; CSS current Recommendations; MathML Core | |
-| Markdown | CommonMark 0.31.2; GitHub Flavored Markdown | The 24 dialects in the inventory |
+| Markdown | CommonMark 0.31.2; GitHub Flavored Markdown | The 24 dialects of [30](../30-web-exports.md) |
 | Accessibility | WCAG 2.2 (W3C 2023); EN 301 549; European Accessibility Act (applies since 28 June 2025) | |
 | AI and agents | Model Context Protocol 2026-07-28 or later, with its Tasks extension and MCP Apps 2026-01-26; Agent2Agent (A2A) protocol 1.0; AG-UI protocol 1.0; A2UI 1.0; JSON Schema 2020-12; RFC 6902 JSON Patch; OpenTelemetry generative-AI semantic conventions; C2PA 2.2 or later; IPTC Digital Source Type vocabulary; EU AI Act Article 50 transparency (applies from 2 August 2026) | MCP 2025-11-25 and earlier through the legacy handshake ([39](../39-ai-services-mcp.md) FR-AIS-126) |
 | Localization | XLIFF 2.1 (OASIS) | XLIFF 2.2 when approved |
@@ -44,6 +44,6 @@ The "AI and agents" row was updated on 2026-12-05: MCP moved from 2025-11-25 to 
 
 ## Consequences
 
-- More up-front work (PDF 2.0, PDF/UA-2, PNG 3rd edition, Unicode 17) but fewer migrations later.
+- More up-front work (PDF 2.0, PDF/UA-2, PNG 3rd edition, Unicode 17) but fewer upgrades later.
 - Chapters must state which edition each requirement follows and how older editions are handled.
 - E00 owns the standards index and the quarterly review task.

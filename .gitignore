@@ -1,5 +1,3 @@
-# Proprietary reference binaries: never commit (ADR-0006, FR-GEN-001)
-
 # Build output
 bin/
 obj/

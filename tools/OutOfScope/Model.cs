@@ -16,7 +16,6 @@ internal sealed record RegisterBehaviour(string Summary, string? Exception, stri
 /// <param name="Id">Stable kebab-case identifier.</param>
 /// <param name="Item">Display name.</param>
 /// <param name="Kind">One of <c>format</c>, <c>feature</c>, <c>api</c>, <c>resource</c> or <c>nonGoal</c>.</param>
-/// <param name="InventoryEvidence">Where the inventory shows the capability (Markdown).</param>
 /// <param name="Reason">Why PowerSharp does not provide it (Markdown).</param>
 /// <param name="Alternatives">What callers use instead.</param>
 /// <param name="AlternativeNote">Prose for the Alternative column when there are no alternatives.</param>
@@ -27,7 +26,6 @@ internal sealed record RegisterItem(
     string Id,
     string Item,
     string Kind,
-    IReadOnlyList<string> InventoryEvidence,
     string Reason,
     IReadOnlyList<RegisterAlternative> Alternatives,
     string? AlternativeNote,
@@ -37,7 +35,7 @@ internal sealed record RegisterItem(
 
 /// <summary>The out-of-scope register.</summary>
 /// <param name="Items">The items in file order.</param>
-internal sealed record Register(string Notice, IReadOnlyList<RegisterItem> Items);
+internal sealed record Register(IReadOnlyList<RegisterItem> Items);
 
 /// <summary>A generated file: a path relative to the repository root and its bytes.</summary>
 /// <param name="Path">Path relative to the repository root, with forward slashes.</param>

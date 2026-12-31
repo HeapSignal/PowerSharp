@@ -926,7 +926,7 @@ The first line starts at `marL` + `indent` and later lines at `marL`, both from 
 #### 6.11.7 Bullets
 
 - Size: follows text → the first run's size; percent → percent × the first run's size; points → the value; each scaled by the autofit font scale.
-- Character bullets are shaped with the bullet face (resolved per FR-LYT-071) and coloured with the bullet colour key. Picture bullets are inline images whose height is 11/16 of the bullet size and whose width keeps the image aspect ratio, aligned per calibration `PictureBulletAlignment` (proposed: bottom on the baseline).
+- Character bullets are shaped with the bullet face (resolved per FR-LYT-071) and coloured with the bullet colour key. An automatic number is drawn in the font of the text; a bullet font that the paragraph states does not apply to it (measured in PowerPoint 16.0 build 20729). The two Wingdings circle schemes keep Wingdings. Picture bullets are inline images whose height is 11/16 of the bullet size and whose width keeps the image aspect ratio, aligned per calibration `PictureBulletAlignment` (proposed: bottom on the baseline).
 - The bullet starts at `marL` + min(`indent`, 0), at least 0. The text of the first line starts at the later of the start of the bullet + |`indent`| and the end of the bullet (calibration `BulletOverlapRule`), where the start of the bullet counts also when it is before the text area (measured in PowerPoint 16 for macOS). On a line that alignment moves, the bullet moves with the text and keeps its distance to it, also in right-to-left paragraphs (measured in PowerPoint 16.0 build 20625).
 - In RTL paragraphs the bullet is on the right; bullets never take part in justification and never wrap.
 
@@ -1331,6 +1331,25 @@ Exit criteria for E12:
 4. PPTX font embedding round-trips and new embeddings open in PowerPoint; PDF, XPS, SVG and HTML exporters use the shared subsetter.
 5. Performance budgets of section 9 are met.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `FontEmbeddingPermissions` (OS/2 `fsType` flags) | FR-LYT-362, FR-LYT-399 | P0 | Policy in section 6.18.5 |
+| `FontEmbeddingScope` (`UsedCharacters`, `AllCharacters`) | FR-LYT-393..394, SR-LYT-009 | P0 | Written to `p:presentation@saveSubsetFonts` |
+| `TextFont` of [11] and its theme resolution (`ResolvedTextFont`) | FR-TXT-085, FR-LYT-061 | P0 | The effective typeface resolves the theme font |
+| `FontFallbackRule` (code-point range and family list) | FR-LYT-067 | P0 | Immutable record; edit with `with` |
+| `FontOptions.FallbackRules` | FR-LYT-067, FR-LYT-401 | P0 | Ordered list |
+| `FontSourceSet` | FR-LYT-040..052 | P0 | Folders and memory fonts, plus files, system and document fonts |
+| `FontFaceStyle` (Regular, Bold, Italic, BoldItalic) | FR-LYT-398 | P1 | Layout draws underline and strikeout; a font file has none |
+| `FontSubstitutionCondition` (`WhenMissing`, `Always`) | FR-LYT-065 | P0 | |
+| `FontSubstitutionRule` | FR-LYT-065, FR-LYT-396 | P0 | |
+| `FontOptions.SubstitutionRules` and `PresentationFonts.ReplaceFonts(rules)` | FR-LYT-065, FR-LYT-396 | P0 | |
+| `SubstitutedFont` | FR-LYT-073, FR-LYT-397 | P0 | Slot, reason and element refs |
+| The major and minor theme font collections of [08] with their script map, resolved by section 6.4.3 | FR-LYT-061..062, SR-LYT-013 | P0 | Script-font get, set and remove live on the [08] model |
+| `FontProvider.Create(FontOptions)`, `FontProvider.GetDefaultSystemFolders()`, `ClearCaches()` | FR-LYT-040..052 | P0 | No process-wide mutable font state (01 §7); providers travel through options |
+| `Presentation.Fonts` (`PresentationFonts`) and `PresentationFontExtensions` | FR-LYT-390..401 | P0 | Used fonts, embedded fonts (add, remove, compress), font replacement, substitution report, font bytes, embedding permissions; `PreferInstalledOverDocument` |
+
 ## 12. AI surface
 
 ### 12.1 DeckView fields
@@ -1411,4 +1430,3 @@ Operation error codes:
 15. Not measured in PowerPoint: the steps of the normal autofit, which PowerPoint computes only with a window (PowerPoint for macOS does not compute them when it opens a file either), the rounding of percentage bullets, the ellipsis style of an empty hidden paragraph, character spacing in stacked text, and that a shape changes its width before its height. Columns, tabs and picture bullets were measured on macOS (T12.25.05). The calibration deck covers neither autofit, East Asian nor right-to-left text.
 16. PowerPoint 16.118.1 for macOS applies the Japanese line-breaking rules only to text whose language is Japanese: "、" and "」" start a line in text without a language or in English. Not measured on Windows. Default: not changed. Decides: E12 with reference renders of Windows (D-010).
 17. PowerPoint for macOS takes COENG RO before another subscript (17D2 179A 17D2 178F) as one syllable of Khmer. The specification of Microsoft asks for the other order, and PowerSharp shows a dotted circle. Not measured on Windows. Default: not changed. Decides: E12 with reference renders of Windows (D-010).
-

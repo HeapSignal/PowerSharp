@@ -11,7 +11,7 @@ In scope:
 - **Raster codecs** (`PowerSharp.Imaging`), following the latest-standards policy (ADR-0008): PNG 3rd edition (including APNG, `cICP`, `eXIf` and HDR metadata, tone-mapped to SDR), JPEG (T.81/JFIF, Exif 3.0), GIF89a, BMP/DIB, TIFF 6.0 and BigTIFF (including CCITT Group 3/4), ICO/CUR decode and encode as listed; WebP (RFC 9649) decode P1 and encode P2; AVIF 1.1, JPEG XL and HEIC decode P3, transcoded to PNG or JPEG when embedded for compatibility; JPEG XR (ITU-T T.832) and PICT decode P3.
 - **Metafile interpreters**: WMF, EMF and EMF+ played back into display-list sub-lists ([03](03-display-list.md)), text through the layout engine ([12](12-fonts-text-layout.md)).
 - **SVG interpreter**: SVG 1.1 Second Edition static content plus the widely implemented SVG 2 input features listed in section 6.9, into display-list sub-lists; conversion of SVG to native shapes and to EMF.
-- **Enhancements beyond parity** (marked "Enhancement:" in requirement rows): content-aware compression (photo versus graphic format choice), lossless DCT-domain JPEG cropping, saliency-based focal points for cover crops, dominant colours and perceptual hashes exposed to agents, near-duplicate image detection, HDR-aware decoding. Image metadata sanitization (Exif GPS and similar) and C2PA provenance on images belong to the document-wide features of chapter 40, which call the primitives defined here.
+- **Enhancements** (marked "Enhancement:" in requirement rows): content-aware compression (photo versus graphic format choice), lossless DCT-domain JPEG cropping, saliency-based focal points for cover crops, dominant colours and perceptual hashes exposed to agents, near-duplicate image detection, HDR-aware decoding. Image metadata sanitization (Exif GPS and similar) and C2PA provenance on images belong to the document-wide features of chapter 40, which call the primitives defined here.
 - **Image processing**: pixel formats and conversions, resampling with SIMD and `TensorPrimitives`, rotation/flip, colour quantization, dithering and thresholding kernels, and the pixel kernels for the DrawingML image effects modelled in [10](10-fill-line-effects-3d.md).
 - **Colour management**: ICC v2/v4 parsing, matrix/TRC and gray transforms to sRGB (P1), LUT-based profiles (P2).
 - **Image materialization**: the `IImageMaterializer` implementation of [03](03-display-list.md) §4.6.
@@ -1308,6 +1308,21 @@ Times are single-threaded on the reference Tier 1 x64 CI runner (AVX2) after war
 | TR-IMG-026 | ICC API tests MUST check the reported colour spaces, intents and IDs of the profile corpus, `ConvertColor` against reference CMM values, `ConvertPixels` against `ConvertColor`, and that the generated sRGB profiles parse and round-trip as identity. | P1 | M2 | U |
 
 Exit criteria for E14: TR-IMG-001..017 and TR-IMG-021..024 pass; the M2 visual corpus pictures reach the M2 SSIM target; all P0 requirements are done.
+
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `PictureCompressionOptions.Resolution` (`PictureResolution`) | FR-IMG-130..138 | P1 | 330, 220, 150, 96 and 72 PPI, document resolution, `Custom` and content-aware compression |
+| `RasterImage` with `Decode` and `Encode` | FR-IMG-190..197, FR-IMG-580..584 | P0 | Decoded pixel images; colour management and limits explicit |
+| `ImageList` (`Presentation.Images`) | FR-IMG-040..054 | P0 | Content-hash deduplication, usage tracking |
+| `PresentationImage` | FR-IMG-040..052 | P0 | Replaced through `ImageList.ReplaceEverywhere` or `PictureShape.ReplaceImage` |
+| `EffectivePicture` (image reference, link) | FR-IMG-150..153 | P0 | Image transforms are chapter 10 effective data |
+| `PictureShape` | FR-IMG-001..009, FR-IMG-110..121 | P0 | `RelativeScale`, `IsCameraFeed` |
+| `PictureLocks` | FR-IMG-020..021 | P0 | |
+| `ImageReference` inside chapter 10 `PictureFill` | FR-IMG-070..078 | P0 | `ImageReference.Link` for linked images; image transforms are chapter 10 effects |
+| `SvgPicture`, `ImageList.AddSvg`, `SvgConversion.ToShapes`, `SvgPicture.WriteAsEmf` | FR-IMG-090..096, FR-IMG-570..572 | P0 | External resources only through `IResourceResolver` |
+| `ImageFormat` (sniffed source format) and `EncoderOptions` subtypes (output encodings) | FR-IMG-170..176, FR-IMG-190..197 | P0 | |
 
 ## 12. AI surface
 

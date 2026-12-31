@@ -2,6 +2,7 @@
 
 namespace PowerSharp.Eng.Tests.Support;
 
+/// <summary>Finds the real project and MSBuild files of the repository (never the policy fixtures or build output).</summary>
 internal static class RepoProjects
 {
     private static readonly string[] s_projectFolders = ["src", "tests", "tools", "benchmarks", "fuzz", "samples", "apps"];

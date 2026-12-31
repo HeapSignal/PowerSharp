@@ -1384,7 +1384,7 @@ No members of its own.
 
 ### setHyperlink
 
-`target`* string, `event`* (click | hover), `link`* object, `tooltip` string, `highlightClick` boolean.
+`target`* string, `event`* (click | hover), `link`* object, `tooltip` string, `flashesOnClick` boolean.
 
 ```json
 {"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"url":"https://example.com"}}
@@ -1870,14 +1870,6 @@ No members of its own.
 {"op":"formatText","target":"slide:256/shape:2/text/para:0@0..7","format":{"bold":true,"color":"accent1"}}
 ```
 
-### markText
-
-`find`* string, `target` string, `targets` list of string, `color` colorValue, `regex` boolean, `matchCase` boolean, `wholeWords` boolean, `scopes` list of string, `includeTables` boolean, `includeSmartArt` boolean, `includeCharts` boolean, `includeFields` boolean.
-
-```json
-{"op":"markText","find":"risk","color":"#FFFF00"}
-```
-
 ### importHtml
 
 `target`* string, `html` string, `source` object, `insert` (append | replace | at), `paragraph` integer, `baseUri` string, `images` (ignore | altText), `inheritFormatting` boolean.
@@ -1908,6 +1900,14 @@ No members of its own.
 
 ```json
 {"op":"insertText","target":"slide:256/shape:2/text/para:0@7..7","text":" (audited)","format":{"italic":true}}
+```
+
+### markText
+
+`find`* string, `target` string, `targets` list of string, `color` colorValue, `regex` boolean, `matchCase` boolean, `wholeWords` boolean, `scopes` list of string, `includeTables` boolean, `includeSmartArt` boolean, `includeCharts` boolean, `includeFields` boolean.
+
+```json
+{"op":"markText","find":"risk","color":"#FFFF00"}
 ```
 
 ### materializeFormatting

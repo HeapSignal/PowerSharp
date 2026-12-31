@@ -314,6 +314,7 @@ public static class BuiltInThemes
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
+| IR-THM-001 | Theme types MUST be sealed classes in `PowerSharp.Themes`; there MUST be no theme manager objects: themes are properties of pages and `GetEffectiveTheme()`. | P0 | M1 | A |
 | IR-THM-002 | `ThemeFont`, `ScriptFont`, `CustomColor`, `StyleMatrixReference` and `FontReference` MUST be readonly record structs; `ThemeEffectStyle` and `ThemeFamily` MUST be sealed records. | P0 | M1 | A |
 | IR-THM-003 | Effective theme results MUST be immutable snapshots; mutating them MUST be impossible through the public API (01 §6.3). | P0 | M1 | A |
 
@@ -502,6 +503,41 @@ Theme files and template packages passed to `Theme.Load` and `ApplyDesign` are u
 
 Epic exit: TR-THM-001..009 pass and every type in section 11 is mapped.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `Theme` | FR-THM-001..005 | P0 | |
+| `Theme` owned by a master (`SlideMaster.Theme`), with `ExtraColorSchemes` and `Name` | FR-THM-003, FR-THM-100 | P0 | |
+| `ThemeOverride` | FR-THM-101..103 | P0 | `InitializeFromInherited` copies the inherited theme |
+| `EffectiveTheme` | FR-THM-104..107 | P0 | |
+| `ThemeColors` | FR-THM-020..024 | P0 | |
+| `EffectiveTheme.GetColorScheme()` (`EffectiveColorScheme`) | FR-THM-106 | P0 | |
+| `ThemeColorSlot` | FR-THM-020, SR-THM-030 | P0 | |
+| `ThemeFonts`, `ThemeFontList` | FR-THM-040..044 | P0 | |
+| `EffectiveTheme.Fonts`, `ResolveTypeface` | FR-THM-043, FR-THM-146 | P0 | |
+| `ThemeFormats` | FR-THM-060..064 | P0 | |
+| `EffectiveTheme.GetFillStyle`, `GetLineStyle`, `GetEffectStyle`, `GetBackgroundStyle` | FR-THM-141..143 | P0 | |
+| `ThemeFormats.FillStyles`, `BackgroundFillStyles` | FR-THM-060, FR-THM-061 | P0 | |
+| `EffectiveTheme.GetFillStyle`, `GetBackgroundStyle` | FR-THM-141, FR-THM-145 | P0 | |
+| `ThemeFormats.LineStyles` | FR-THM-060 | P0 | |
+| `EffectiveTheme.GetLineStyle` | FR-THM-142 | P0 | |
+| `ThemeEffectStyle` | FR-THM-062 | P0 | |
+| `ThemeFormats.EffectStyles` | FR-THM-060 | P0 | |
+| `EffectiveTheme.GetEffectStyle` | FR-THM-142 | P0 | |
+| `AlternateColors` | FR-THM-082, FR-THM-084 | P1 | |
+| `AlternateColorsList` | FR-THM-082 | P1 | |
+| `Theme` properties on masters and `GetEffectiveTheme()` on pages | IR-THM-001, FR-THM-104 | P0 | No manager objects |
+| `SlideMaster.Theme`, `NotesMaster.Theme`, `HandoutMaster.Theme`, `Presentation.ApplyTheme` | FR-THM-100, FR-THM-162 | P0 | |
+| `ThemeOverride` properties on pages | FR-THM-101 | P0 | `ApplyColorVariant` applies an extra color scheme |
+| `Slide.ThemeOverride` | FR-THM-101 | P0 | |
+| `SlideLayout.ThemeOverride` | FR-THM-101 | P1 | |
+| `NotesPage.ThemeOverride` | FR-THM-101 | P1 | |
+| Chart `ThemeOverride` (chart part mapping in chapter 16) | FR-THM-101, RR-THM-006 | P1 | |
+| `SlideBase.GetEffectiveTheme()` | FR-THM-104 | P0 | |
+| `ShapeStyleReference` (chapter 09 `Shape.Style`) | FR-THM-140..144 | P0 | |
+| `ThemeFontCollectionIndex` | FR-THM-144, SR-THM-041 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 DeckView and TemplateView fields
@@ -571,4 +607,3 @@ Color parameters use the chapter 04 color literal syntax. Targets default to all
 14. Style references, found by T08.03.01 to T08.03.05. The getters for the style matrix return StyleMatrixEntry, the kept entry with its color context, instead of typed fills, lines and effects, because the lists of the theme are untyped until S08.04, which has to change these signatures. PictureShape has a Style as well, because p:pic allows p:style. Unknown attributes of the four reference elements are not kept in place, and an idx above the largest int is clamped. Style references in DeckView and setShapeStyle (FR-THM-200, FR-THM-201) do not exist yet.
 15. Format scheme, found by T08.04.01 to T08.04.05. The placeholderColor argument of the four getters does not change the value they return; callers bind it with WithPlaceholderColor (section 6.4). A picture fill of a theme can only be set with an image of the presentation that owns the theme. A new picture renumbers the relationship identifiers of the theme part, so r:embed of other entries changes although their content does not. Entries are parsed on first use, so warnings of their readers are not among the diagnostics of the load.
 16. Themes, found by T08.05.01 to T08.06.04. A change inside the object defaults does not clear Theme.Family (FR-THM-005). ApplyExternalTheme takes no load options. NFR-THM-004 is not measured, and it is not checked what the reader loses in alternate content of theme entries. The look of the default theme and template waits for the review of the owner (docs/design/default-theme.md and default-template.md, D-027, D-028).
-

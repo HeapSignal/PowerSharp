@@ -154,6 +154,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Depends on: T36.02.05
 - Spec: FR-TST-073, FR-TST-074
 - Files: tools/corpus/Privacy.cs, docs/testing/corpus-privacy.md
+- Done when: The scanner flags e-mail addresses, phone numbers, author and last-modified-by names, comment authors and unknown producers; files stay out of subsets until a maintainer records the review; files of a producer that is not accepted are rejected.
 - Tests: tests/PowerSharp.Tools.Tests/Corpus/PrivacyScanTests.cs with fixtures containing each pattern.
 
 #### T36.02.08 — Initial groups and milestone subsets

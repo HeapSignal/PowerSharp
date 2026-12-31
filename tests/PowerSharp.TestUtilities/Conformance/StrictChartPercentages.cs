@@ -9,7 +9,8 @@ namespace PowerSharp.Testing.Conformance;
 /// <summary>
 /// The two places where Strict output differs from the Strict schema on purpose. The first are the whole percentages of charts. The schema has only the percent string (<c>150%</c>); PowerPoint offers to repair a
 /// file that has it and opens the same file with the integer (<c>150</c>), measured on 2026-12-28 (docs/testing/manual/strict-output.md).
-/// The second is the DrawingML of extended charts (<c>cx:chartSpace</c>), which stays Transitional: PowerPoint refuses it in the Strict namespace, measured on 2026-12-29.
+/// The second are the DrawingML and the relationship attributes of extended charts (<c>cx:chartSpace</c>), which stay Transitional: PowerPoint refuses the DrawingML in the Strict namespace and
+/// writes the <c>r:id</c> of the workbook Transitional too, measured on 2026-12-29 and 2026-12-31.
 /// </summary>
 public static class StrictChartPercentages
 {
@@ -23,6 +24,8 @@ public static class StrictChartPercentages
     };
 
     private static readonly XNamespace s_drawing = "http://purl.oclc.org/ooxml/drawingml/main";
+    private static readonly XNamespace s_relationships = "http://purl.oclc.org/ooxml/officeDocument/relationships";
+    private static readonly XNamespace s_transitionalRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
     /// <summary>Gets the elements whose <c>val</c> is an integer in the file and a percent string in the schema.</summary>
     public static IReadOnlySet<string> Elements { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -98,9 +101,16 @@ public static class StrictChartPercentages
         return refused;
     }
 
-    // The DrawingML of an extended chart in the Strict namespace, with the percentages of colors as percent strings.
+    // The DrawingML and the relationship attributes of an extended chart in the Strict namespaces, with the percentages of colors as percent strings.
     private static void ToStrictDrawing(XDocument document)
     {
+        foreach (XAttribute attribute in document.Descendants().Attributes().Where(static attribute => attribute.Name.Namespace == s_transitionalRelationships).ToArray())
+        {
+            XElement owner = attribute.Parent!;
+            attribute.Remove();
+            owner.SetAttributeValue(s_relationships + attribute.Name.LocalName, attribute.Value);
+        }
+
         foreach (XElement element in document.Descendants().Where(static element => element.Name.Namespace == s_transitionalDrawing).ToArray())
         {
             element.Name = s_drawing + element.Name.LocalName;

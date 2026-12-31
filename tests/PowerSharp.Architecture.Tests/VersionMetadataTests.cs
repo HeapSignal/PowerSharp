@@ -208,9 +208,11 @@ public sealed class VersionMetadataTests
     }
 
     [TestMethod]
-    public void CheckNoVersionConstants_TheFacadeIsNotExempt()
+    public void CheckNoVersionConstants_AVersionConstantOfAnyShippedAssembly_Fails()
     {
-        ComplianceFacts facts = new FixtureAssembly(ComplianceScans.FacadeAssembly)
+        ComplianceFacts facts = new FixtureAssembly("PowerSharp.Conversion")
+            .WithType("PowerSharp.Conversion.BuildVersionInfo")
+            .WithConstant("PowerSharp.Conversion.BuildVersionInfo", "Version", "1.2.3")
             .Build();
 
         IReadOnlyList<string> violations = ComplianceScans.CheckNoVersionConstants(facts);

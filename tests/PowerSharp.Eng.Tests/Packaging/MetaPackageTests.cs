@@ -22,6 +22,7 @@ public sealed class MetaPackageTests
     // FR-PLT-045: the library packages that the meta-package does not reference.
     private static readonly string[] s_excludedByRequirement =
     [
+        "PowerSharp.Mcp", "PowerSharp.Agents.AgUi", "PowerSharp.Agents.A2A", "PowerSharp.Cli", "PowerSharp.Generators",
         // The optional logging bridge (ADR-0011) is not part of the meta-package either; FR-PLT-045 names it once D-007 is reflected in spec 02.
         "PowerSharp.Extensions.Logging",
     ];
@@ -31,6 +32,7 @@ public sealed class MetaPackageTests
     // Packable projects that are not library packages: tool packages (FR-PLT-046), analyzers, the repository tool and the meta-package itself.
     private static readonly string[] s_notLibraries =
     [
+        MetaPackage, "PowerSharp.Mcp.Tool", "PowerSharp.SpecTool",
     ];
 
     [TestMethod]

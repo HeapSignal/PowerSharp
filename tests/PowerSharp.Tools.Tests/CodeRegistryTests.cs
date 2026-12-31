@@ -61,6 +61,7 @@ public sealed class CodeRegistryTests
         Assert.AreEqual(0, result.ExitCode, result.Error);
         string[] expectedFiles = ["src/PowerSharp.Primitives/Diagnostics/DiagnosticDescriptors.g.cs", "src/PowerSharp/Diagnostics/DiagnosticDescriptors.g.cs"];
         CollectionAssert.AreEqual(expectedFiles, RepositoryProbe.FindDescriptorFiles(tree.Root).ToArray());
+        StringAssert.Contains(result.Output, "no descriptors for PowerSharp.NotBuiltYet");
         StringAssert.Contains(result.Output, "no descriptors for PowerSharp.Generators");
         Assert.IsFalse(result.Output.Contains("no descriptors for PowerSharp.Primitives", StringComparison.Ordinal));
     }

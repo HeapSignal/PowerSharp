@@ -841,6 +841,7 @@ internal sealed class ZipPackage
 /// <summary>The <c>scan</c> command of <c>powersharp-corpus</c>.</summary>
 internal static class ScanCommand
 {
+    private static readonly string[] s_skippedDirectories = [".git"];
 
     /// <summary>Scans a file or every file below a directory and prints the tags.</summary>
     /// <param name="target">The file or directory, absolute or relative to <paramref name="currentDirectory"/>.</param>

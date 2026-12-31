@@ -1,4 +1,4 @@
-deckSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape}
+slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape}
 themes:
   [master:2147483648] name=<document_content>PowerSharp</document_content> colors={dark1=#1C2230 light1=#FFFFFF dark2=#2F4266 light2=#EEF1F6 accent1=#2D5BB0 accent2=#B4531F accent3=#1E7F70 accent4=#7B4BA6 accent5=#8C6D0F accent6=#B2355F hyperlink=#2456B8 followedHyperlink=#6B4A94} major={latin=<document_content>Arial</document_content>} minor={latin=<document_content>Arial</document_content>}
     variants:

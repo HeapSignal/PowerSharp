@@ -51,8 +51,8 @@ internal sealed class TestRepository : IDisposable
     {
         string root = Path.Combine(Path.GetTempPath(), "powersharp-out-of-scope-tests", Guid.NewGuid().ToString("N"));
         CopyDirectory(FixturePath("Valid"), root);
-        string schema = Path.Combine("schemas", "compat", "out-of-scope-register.schema.json");
-        Directory.CreateDirectory(Path.Combine(root, "schemas", "compat"));
+        string schema = Path.Combine("schemas", "out-of-scope-register.schema.json");
+        Directory.CreateDirectory(Path.Combine(root, "schemas"));
         File.Copy(Path.Combine(RealRoot(), schema), Path.Combine(root, schema));
         return new TestRepository(root);
     }

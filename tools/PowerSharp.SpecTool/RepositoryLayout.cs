@@ -22,7 +22,6 @@ internal sealed class RepositoryLayout
     /// <summary>Gets the backlog directory (<c>docs/backlog</c>).</summary>
     public string BacklogDirectory => Path.Combine(Root, "docs", "backlog");
 
-
     /// <summary>Gets the standards index (<c>docs/standards/README.md</c>) whose keys spec citations must match.</summary>
     public string StandardsIndexPath => Path.Combine(Root, "docs", "standards", "README.md");
 

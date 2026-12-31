@@ -44,4 +44,3 @@ The build needs the .NET 11 SDK, which targets `net10.0` (decision [D-112](docs/
 dotnet build PowerSharp.slnx -c Release
 dotnet test PowerSharp.slnx
 ```
-

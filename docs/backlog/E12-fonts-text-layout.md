@@ -1946,4 +1946,3 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Files: fuzz/Fonts/EmbeddedProgramFuzzTarget.cs
 - Done when: A fuzz target covers bare CFF and tolerant sfnt loading with seeds from subset fonts and has run one CPU-hour clean.
 - Tests: Fuzz run report attached to the PR.
-

@@ -353,6 +353,20 @@ Not applicable: VBA projects are data and never render. Code-behind never runs d
 | TR-VBA-008 | A no-execution architecture test MUST prove the VBA code references no process, automation, reflection-emit or network APIs. | P0 | M5 | U |
 | TR-VBA-009 | The epic MUST NOT close until all P0 and P1 rows pass, TR-VBA-001 to TR-VBA-006 are green and NFR-VBA-001 to NFR-VBA-003 hold. | P0 | M5 | M |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `MacroProject` (name, modules, references, `IsLocked`, `ToBinary`, `FromBinary`) | IR-VBA-001, IR-VBA-004, FR-VBA-001..091 | P0 | `IsLocked` is the `DPB` project-lock state, preserved, never cracked |
+| Static `MacroProject.FromBinary` and `Presentation.MacroProject` creation | IR-VBA-001, FR-VBA-003 | P0 | Explicit composition (AP6) |
+| `MacroModule` with `Name` and `SourceCode`, plus `Kind` and sealed subclasses | IR-VBA-001, IR-VBA-002, FR-VBA-040..045 | P0 | |
+| `MacroModuleList` (`IReadOnlyList<MacroModule>`, `AddStandardModule`, `AddClassModule`, `Remove`, `Find`) | IR-VBA-001, FR-VBA-080..082 | P0 | |
+| `MacroReference` base, `MacroReferenceList` (`IReadOnlyList<MacroReference>`, typed add methods, `Remove`) | IR-VBA-001, FR-VBA-022, FR-VBA-083 | P0 | |
+| Typed `Add*` methods on `MacroReferenceList` | FR-VBA-083 | P1 | |
+| `VbaRegisteredReference` (name, `LibId`, version, lcid) | FR-VBA-022, SR-VBA-001 | P0 | |
+| `VbaControlReference` (twiddled and extended `LibId`s, original type lib, cookie) | FR-VBA-022 | P0 | The twiddled control reference of `REFERENCECONTROL` |
+| `VbaProjectReference` (absolute and relative `LibId`) | FR-VBA-022 | P0 | |
+
 ## 12. AI surface
 
 VBA is read-mostly for agents: describing and analysing macros is safe, editing code or references is destructive and needs approval, and macro source is always untrusted data. PowerSharp never runs code and never asks a model to.
@@ -406,6 +420,7 @@ All write operations are annotated destructive, require the `IApprovalHandler` o
 ## 13. Open questions
 
 1. Whether VBA signing enters 1.0 or stays P3 (FR-VBA-126). Proposed default: P3. Owner decides. Tracked as D-084.
+2. The `_VBA_PROJECT` version stub value that makes PowerPoint and Office recompile without complaint (SR-VBA-006). E33 records it from fixtures; counsel confirms the provenance (observed from team-created files). Tracked as D-125.
 3. Whether to surface a convenience `Presentation.RemoveVbaProject()` in addition to `MacroProject = null` (FR-VBA-103). API review decides.
 4. The macro-risk rule table's exact entries and thresholds (FR-VBA-161 to FR-VBA-166). Proposed default: the lists above; E33 refines with the false-positive budget, and the table is versioned so updates are tracked (ADR-0008 review cadence).
 5. Whether the risk report should feed a deck-level security score. Proposed default: no; chapter 40 aggregates. Owner decides. Tracked as D-085.
@@ -413,4 +428,3 @@ All write operations are annotated destructive, require the `IApprovalHandler` o
 7. Lazy reading and verbatim copy, found by T33.04.03 and T33.04.05. FR-VBA-004 says module source is read on first access to a module, while the backlog reads dir and every module on first access to any part of the project; per-module lazy source stays open. Open question 6's note that the writer reads the project in full first is now outdated. FromBinary keeps a copy of its input so IR-VBA-004's round trip is verbatim, up to 256 MiB per project. An edit changed back still counts as an edit. VbaWriteOptions.PreserveSignaturesWhenUnchanged (FR-VBA-124, FR-VBA-125) is not wired; verbatim copies keep signatures unconditionally.
 8. Macro part placement, found by T33.04.04. FR-PPTX-161 says PS2115 and InvalidOperationException for a macro-free save with a project, while FR-VBA-100 says PS3306 and FeatureNotSupportedException driven by VbaRemovalPolicy; T33.05.01 settled it: FR-VBA-100 wins, so a drop reports PS3306 once and a refusal throws FeatureNotSupportedException, with PptxSaveOptions.Macros kept as a stricter PPTX-only switch that can turn a drop into a refusal but never the reverse; FR-PPTX-161 is updated, and PS2115 is no longer raised (retiring it from the registry is open). ODP, OTP and FODP saves decide the same way since T33.10.03: PS3306 is the diagnostic, `Fail` throws, and PS2358 (FR-ODP-413) stays the entry of the loss report. Earlier text: FR-ODP-413 and spec 23's table still say PS2358 for a dropped project, which should become PS3306 when the ODP writer calls MacroFreeSavePolicy; vbaData.xml has no writer yet, and whether T33.05.02 reports macro links within the one PS3306 is open. The PPT VBA record layouts (container instance, atom version, compression instances of FR-PPT-235) are not checked against [MS-PPT], the agile and V3 signature strings are unverified, and the flat-XML main content type is unspecified. PptxWriter and the PPT writer do not call these components yet.
 9. Macro link cleanup, found by T33.05.02. FR-VBA-100's once and FR-VBA-101's each are read as one delivered PS3306 with each macro link counted as an occurrence, so Decide and Plan must use the same part name; the PS3306 template could gain a count placeholder. Saves do not change the caller's model: the reset is applied to what is written, which the chapter does not state. No writer calls MacroFreeSavePolicy or the cleanup yet; the PPTX hyperlink mapping (T07.07.05) and the ODP, FODP and OTP writers must call Decide, Plan and Effective per slot.
-

@@ -318,17 +318,6 @@ public sealed class CommandTests
         Assert.AreEqual("2027-03-04", manifest.RootElement.GetProperty("entries")[0].GetProperty("added").GetString());
     }
 
-    [TestMethod]
-    [Requirement("FR-TST-049")]
-    {
-        using var repo = new Repo();
-
-        Result result = repo.Add(path, Team, "x");
-
-        Assert.AreEqual(Cli.ValidationFailed, result.ExitCode, result.Output);
-        Assert.IsFalse(File.Exists(repo.ManifestPath(Team)));
-    }
-
     // The injected fault: an attribute that p:cSld does not have.
     [TestMethod]
     [Requirement("FR-TST-194")]

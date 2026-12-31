@@ -1167,6 +1167,15 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 | TR-PDF-029 | AI-surface tests MUST cover request schema validation, every `PSA27xx` error, dry run, secret redaction, output-resolver refusal and positive and negative fixtures for every `PSL27xx` rule, including that suggested operations clear the finding. | P0 | M3 | U |
 | TR-PDF-030 | Epic E27 MUST NOT close until TR-PDF-001 to TR-PDF-025 and TR-PDF-029 are green on Tier 1 RIDs, RR-PDF-001 is met, veraPDF reports zero failures for every level in TR-PDF-020, and NFR-PDF-001, NFR-PDF-002 and NFR-PDF-008 are met. | P0 | M3 | C |
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `PdfExportOptions` and its component records | IR-PDF-001, IR-PDF-002, FR-PDF-001..493 | P0 | `Layout` ([24](24-scene-construction.md)), `Rendering`, `Pages.IncludeHidden`, `Compression.ContentStreams`, `Images`, `Fonts`, `Compliance`, `Encryption`, `SlideFrame`, `Attachments.EmbedOleData` |
+| `PdfPermissions` | FR-PDF-367, SR-PDF-110 | P0 | The bit values are the PDF `/P` bits |
+| `PdfStandard` (version, PDF/A part, PDF/UA part, WTPDF) | FR-PDF-290..305, FR-PDF-341..343, FR-PDF-440..443 | P0 | PDF 1.5 to 2.0, PDF/A-1 to PDF/A-4, PDF/UA-1 and PDF/UA-2, WTPDF, and PDF/A with PDF/UA |
+| `PdfStreamCompression` on `PdfCompressionOptions.ContentStreams` | FR-PDF-390 | P0 | `None`, `Flate` |
+
 ## 12. AI surface
 
 Exports do not change the deck, so they are not `Apply` operations. They are requests executed by `ExportOperations.ExecuteAsync` (`PowerSharp.Conversion`), validated by the operations engine's schema and semantic pipeline and answered with the same error envelope (`OpError`, [38](38-ai-agent-interface.md) §6.3). `ExportOperations` implements the interface `IPresentationExporter`, which `PowerSharp.Ai` declares (section 12.7) so that the Ai assembly never references `PowerSharp.Conversion`. The MCP tool `export_presentation`, the `PowerSharp.Ai` tool of the same name and the CLI `convert` command all reach `ExportOperations.ExecuteAsync` (FR-PDF-491): the CLI directly, the tool through the exporter that `PowerSharp.Mcp` or `PowerSharp.Agents` wires into the Ai tool set. This chapter owns the envelope shared by every format; chapters 28–30 add their format objects.

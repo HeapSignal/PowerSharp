@@ -291,7 +291,7 @@ internal sealed class ApiReference
             case EventInfo @event:
                 return $"{Access(@event.AddMethod!)}event {Name(@event.EventHandlerType!, _nullability.Create(@event))} {@event.Name}";
             case FieldInfo field:
-                string value = field is { IsLiteral: true, TextFieldKind.IsEnum: false } ? " = " + Literal(field.GetRawConstantValue()) : "";
+                string value = field is { IsLiteral: true, FieldType.IsEnum: false } ? " = " + Literal(field.GetRawConstantValue()) : "";
                 return $"{(field.IsPublic ? "public" : "protected")} {(field.IsLiteral ? "const " : field.IsStatic ? "static readonly " : "")}{Name(field.FieldType, _nullability.Create(field))} {field.Name}{value}";
             default:
                 var method = (MethodInfo)member;

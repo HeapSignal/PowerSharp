@@ -357,6 +357,12 @@ public sealed record VisionRenderOptions(
 | NFR-AIX-004 | The engine overhead for an empty batch (parse, validate, transaction, result) MUST be at most 0.2 ms. | P2 | M2 | B |
 | TR-AIX-005 | A scripted scenario suite MUST replay agent tasks (create from outline, edit text and layout, fix lint findings with suggested operations, undo) as operation scripts and assert the final decks and lint results. | P0 | M2 | U |
 
+## 13. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `ElementRef`, `DeckView`, `DeckOperation`, `DeckLinter`, `RenderForVision`, `DeckBuilder`, `DeckChunker` | FR-AIX-001..092 | P0 ||
+
 ## 14. Open questions
 
 1. Default vision budget profile (1568 px / 1.15 MP fits common multimodal models). Owner may add named profiles (D-013).

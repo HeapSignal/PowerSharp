@@ -35,6 +35,7 @@ internal static partial class OutOfScopeRegister
             [],
             "None needed",
             [],
+            ["FR-CMP-004", "FR-CMP-005"]),
         new(
             "metering-apis",
             "Metering APIs",
@@ -47,6 +48,7 @@ internal static partial class OutOfScopeRegister
             ],
             null,
             [],
+            ["FR-CMP-004", "FR-CMP-005"]),
         new(
             "build-version-constants",
             "Build-version constants",

@@ -507,6 +507,25 @@ Times are after warm-up on the chapter 35 reference machine.
 
 Epic exit: TR-LOW-001..009 pass and every type of section 11 is mapped.
 
+## 11. Public types
+
+| Type or member | Requirements | Pri | Notes |
+|---|---|---|---|
+| `ExportFormat` and `ExportFormats` | FR-LOW-001..007 | P0 | |
+| `Converter` | FR-LOW-020..033 | P0 | `Convert` takes an output extension or an `ExportFormat` |
+| `OutputNamer` and `NamePattern` | FR-LOW-024 | P0 | |
+| `PresentationMerger` | FR-LOW-040..047 | P0 | |
+| `PresentationCompressor` | FR-LOW-060..069 | P1 | |
+| `PresentationTraversal.ForEach…` | FR-LOW-080..083 | P1 | |
+| `Action<Slide, int>`, `Action<SlideMaster, int>`, `Action<SlideLayout, int>` | FR-LOW-083, IR-LOW-003 | P1 | |
+| `Action<ShapeItem>`, `Action<ParagraphItem>`, `Action<RunItem>` | FR-LOW-083, FR-LOW-084 | P1 | |
+| `PresentationTraversal.Shapes` | FR-LOW-080..082 | P1 | |
+| `PresentationQueries`, chapter 09 alignment, `ExportFormats.ToExportFormat` | FR-LOW-100..106, FR-LOW-004 | P1 | |
+| `ShapePathConversions` | FR-LOW-107 | P2 | No `System.Drawing` paths (API12) |
+| `ExtractedText` | FR-LOW-120..131 | P0 | |
+| `SlideTextParts` | FR-LOW-121 | P0 | |
+| `TextArrangement` (`DocumentOrder`, `ReadingOrder`) | FR-LOW-122, FR-LOW-123 | P0 | |
+
 ## 12. AI surface
 
 ### 12.1 CLI, tools and DeckView
@@ -552,4 +571,3 @@ The operations are in the core package and use the appliers of the single operat
 8. Fast path and prompt text, found by T34.07.06 and T34.07.07. FR-LOW-127 names reading order, chart text and the master and layout checks as needing the model, but the scanner also cannot produce alt text, SmartArt, table cells or hidden flags, so those options need the model too; with the default options (master, layout, SmartArt and tables on) the fast path never runs. §6.8 fixes only the header, the delimiters and the trailing title and count; the `[notes]`, `[comments]` and `[deck]` tags, the `slides: N` line, the `slide:{id}` ref and the escaping scheme are defaults until UntrustedText of T38.02.08 is shared. PromptTextOptions is not in the spec. The bidi escapes follow §5.4 exactly and leave U+061C, U+200E and U+200F unescaped, unlike DeckViewValue.
 9. Fast text path, found by T34.07.06. §8 note 8 says the scanner cannot report hidden flags; it now does, so hidden slides are filtered on the fast path, but it cannot give comment author names, so comments need the model. FR-LOW-127 lists only reading order, chart text and master and layout checks as needing the model; alt text, SmartArt, tables and comments also do. Spec 21 §6.12 should document the scanner's shape ordinal, table flag and paragraph count. With default options the fast path never runs.
 10. Queries, found by T34.06.01 to T34.07.02. Section 3.2 names PathGeometry and CustomGeometryPath; the code uses Path and OutlinePath, with an overload for CustomGeometry, and arcs become cubic curves. The chapter does not define TextBodyQuery: table cells and SmartArt are on and empty placeholders off by default. FindTextBodies gives the matching bodies of the layout and master after those of the page.
-
