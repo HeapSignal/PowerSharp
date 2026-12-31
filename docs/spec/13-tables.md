@@ -8,7 +8,7 @@ In scope:
 
 - Tables as graphic frames (`p:graphicFrame` with `a:tbl`): table properties (`a:tblPr` flags `firstRow`, `firstCol`, `lastRow`, `lastCol`, `bandRow`, `bandCol`, `rtl`; table-level fill and effects; style reference `a:tableStyleId` or inline `a:tableStyle`), grid columns, rows, cells, horizontal and vertical merges (`gridSpan`, `rowSpan`, `hMerge`, `vMerge`), and Office row and column identifiers.
 - Cell properties (`a:tcPr`): margins, anchor, anchor centring, vertical text, horizontal overflow, the six borders including both diagonals, cell 3D, and fills. Cell text bodies are owned by [11](11-text-model.md).
-- The table styles part (`tableStyles.xml`) with its default style, custom styles, and the 74 built-in table styles of PowerPoint (definitions authored by the PowerSharp team from PowerPoint-created reference files), plus the `None` and custom cases.
+- The table styles part (`tableStyles.xml`) with its default style, custom styles, and the 74 built-in table styles of PowerPoint (definitions made by a tool from decks that PowerPoint saved, decision D-214), plus the `None` and custom cases.
 - Style-region classification, region precedence, banding, effective cell formatting (fill, borders, margins and the table-style text contribution), and border conflict rules between neighbouring cells and merged areas.
 - Editing: create tables, set cell content, insert and delete rows and columns, merge and split cells, distribute rows and columns, bulk text formatting, with formatting propagation rules.
 - Layout: column widths, row-height growth with content, frame size, right-to-left tables, and (Enhancement) auto-layout that fits columns to text and shrinks text to bounds.
@@ -274,7 +274,7 @@ public static class TableAutoFit
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-TBL-060 | The built-in catalog MUST contain team-authored definitions of all 74 PowerPoint built-in styles (background, all 13 region parts, text styles, borders, fills, cell 3D) with their GUIDs and names, recorded from PowerPoint-created reference files. | P0 | M2 | V |
+| FR-TBL-060 | The built-in catalog MUST contain definitions of all 74 PowerPoint built-in styles (background, all 13 region parts, text styles, borders, fills, cell 3D) with their GUIDs and names, made by `tools/TableStyleCapture` from decks that PowerPoint saved (decision D-214). | P0 | M2 | V |
 | FR-TBL-061 | The catalog definitions MUST express colors as theme references (`accent1`–`accent6`, `dk1`, `lt1`, …) and style-matrix references so they follow the deck's theme. | P0 | M2 | U |
 | FR-TBL-062 | A table referencing a built-in GUID that is absent from the table styles part MUST render with the catalog definition and report `PS1305` at info level. | P0 | M2 | U |
 | FR-TBL-063 | A table referencing an unknown, non-built-in GUID MUST render with no style and report `PS1303`. | P0 | M1 | U |
