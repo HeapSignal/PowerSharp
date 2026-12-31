@@ -126,6 +126,12 @@ try {
     Assert-Equal '4 seen' "$code $([IO.File]::ReadAllText((Join-Path $work 'program.txt')).Trim())" 'exit code, output and environment of a program'
     Assert-Equal '' ([string] $env:PS_PROBE) 'the environment is as before'
     Assert-Equal '-1' (Invoke-Program $shell @('-NoProfile', '-Command', 'Start-Sleep 60') (Join-Path $work 'slow.txt') 2) 'a program that hangs is ended'
+    $open = New-Object IO.FileStream((Join-Path $work 'open.txt'), [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+    try {
+        $open.Write([Text.Encoding]::ASCII.GetBytes("total: 5`nfailed: 1"), 0, 18); $open.Flush()
+        Assert-Equal 'total: 5|failed: 1' (@(Read-LogLines $open.Name) -join '|') 'a log that a program still has open'
+    }
+    finally { $open.Dispose() }
     $outcome = Get-StepOutcome @([pscustomobject]@{ id = 'a'; outcome = 'ok' }, [pscustomobject]@{ id = 'b'; outcome = 'refused'; error = 'x' }) 'files'
     Assert-Equal 'partly 1 of 2 files' "$($outcome.status) $($outcome.note)" 'a step with one bad file'
     $out = Join-Path $work 'results'

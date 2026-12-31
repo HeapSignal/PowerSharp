@@ -260,6 +260,13 @@ function Get-Outcomes([object[]] $Results) {
 }
 
 # Runs a program, writes everything it says to a log and gives the exit code. After the time the program and those that it started are ended.
+# The lines of a log that a program which was left running, such as a build server, may still hold open for writing.
+function Read-LogLines([string] $Path) {
+    $stream = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
+    $reader = New-Object IO.StreamReader($stream)
+    try { @($reader.ReadToEnd() -split '\r?\n') } finally { $reader.Dispose() }
+}
+
 function Invoke-Program([string] $File, [string[]] $Arguments, [string] $Log, [int] $Seconds = 3600, [hashtable] $Environment = @{}) {
     $old = @{}
     foreach ($name in $Environment.Keys) { $old[$name] = [Environment]::GetEnvironmentVariable($name); [Environment]::SetEnvironmentVariable($name, [string] $Environment[$name]) }

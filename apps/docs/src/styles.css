@@ -106,8 +106,8 @@ code { font-size: .875em; }
 .stage img { display: block; width: 100%; border-radius: 1rem; }
 /* The bar of the player is 53 pixels high, below the slide. */
 .stage iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 1rem; background: #17161c; }
-.stage .button { position: absolute; inset: auto auto 1.4rem 1.4rem; border: 0; font-size: 1.1rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .45); }
-.button { background: var(--act); color: var(--on-act); padding: .7rem 1.3rem; text-decoration: none; font-weight: 640; border-radius: var(--round); }
+.stage .button { position: absolute; inset: auto auto 1.4rem 1.4rem; font-size: 1.1rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .45); }
+.button { border: 0; background: var(--act); color: var(--on-act); padding: .7rem 1.3rem; text-decoration: none; font-weight: 640; border-radius: var(--round); }
 .button:hover { background: var(--act-hover); }
 .button.quiet { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 .button.quiet:hover { background: color-mix(in srgb, var(--ink) 15%, transparent); }
@@ -329,7 +329,6 @@ td:first-child code { overflow-wrap: normal; }
 .warning { max-width: 52rem; margin: 0 0 1.6rem; padding: 1.1rem 1.4rem 1.4rem; border: 2px solid var(--marker); border-radius: var(--round); background: color-mix(in srgb, var(--marker) 14%, var(--paper)); }
 .warning h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
 .warning ul { margin-bottom: 1.1rem; }
-.warning .button { border: 0; }
 .warning .button:disabled { opacity: .6; }
 .bench { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .6rem .5rem 1rem; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--round) var(--round) 0 0; }
@@ -411,7 +410,7 @@ td:first-child code { overflow-wrap: normal; }
 @media (max-width: 50rem) {
   .top { position: static; flex-wrap: wrap; gap: .4rem; height: auto; min-height: 3.75rem; padding-block: .5rem; }
   .top nav { gap: 0; }
-  .top nav a { padding: .2rem .4rem; }
+  .top nav a { padding: .2rem clamp(.2rem, 1.3vw, .4rem); }
   html { scroll-padding-top: 1rem; }
   .brand span, .top .version, .top .source { display: none; }
   .frame { display: block; }
@@ -422,9 +421,12 @@ td:first-child code { overflow-wrap: normal; }
   .frame main { padding-top: 1.6rem; }
   .formats li a { grid-template-columns: 5.4rem minmax(0, 1fr) auto; gap: 0 .5rem; }
   .formats b { font-size: 1.25rem; }
+  /* The slide is too small to have the button on it. */
+  .stage .button { position: static; margin-top: 1rem; box-shadow: none; }
 }
 @media (max-width: 62rem) { .sorter ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sorter li:first-child { grid-row: auto; } }
 @media (max-width: 38rem) { .sorter ol { grid-template-columns: minmax(0, 1fr); } .sorter li:first-child { grid-column: auto; } }
+@media (max-width: 24rem) { .top { gap: .2rem; font-size: .88rem; } .find { padding-inline: .5rem; } }
 @media (max-width: 23rem) { .hero h1 { font-size: 2.3rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .top, .contents, .on-page, .next, .edit, .copy, .bottom { display: none; } .frame { display: block; } }

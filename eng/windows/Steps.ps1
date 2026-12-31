@@ -40,7 +40,7 @@ function Invoke-Tests($c, [string] $Project, [string] $Filter, [hashtable] $Envi
     $log = Join-Path $c.Out "$name.log.txt"
     $arguments = @('test', '--project', (Join-Path $c.Repository $Project), '-c', 'Release', '--no-build', '--results-directory', (Join-Path $c.Out 'tests'), '--filter', $Filter)
     $code = Invoke-Program 'dotnet' $arguments $log $Seconds $Environment
-    $tail = @([IO.File]::ReadAllLines($log) | Where-Object { $_ -match '^\s*(total|failed|succeeded|skipped):' } | ForEach-Object { $_.Trim() })
+    $tail = @(Read-LogLines $log | Where-Object { $_ -match '^\s*(total|failed|succeeded|skipped):' } | ForEach-Object { $_.Trim() })
     [pscustomobject]@{ project = $name; exitCode = $code; summary = ($tail -join ', ') }
 }
 
@@ -474,7 +474,7 @@ function Get-Steps {
         $code = Invoke-Program 'dotnet' @($dll, 'privacy-scan', $c.Additions) $log 1800
         # The scan prints what it found; the lines with the name of the account are the ones that matter.
         $names = @($env:USERNAME, $c.OfficeName | Where-Object { $_ -and $_.Length -ge 3 })
-        $lines = @([IO.File]::ReadAllLines($log))
+        $lines = @(Read-LogLines $log)
         $own = @($lines | Where-Object { $line = $_; @($names | Where-Object { $line.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count -gt 0 })
         New-Outcome $(if ($own.Count -eq 0 -and $code -ge 0) { 'done' } else { 'failed' }) "$($own.Count) findings name this account, $($lines.Count) lines in all; read steps/privacy/findings.txt before you give the files away"
     }
