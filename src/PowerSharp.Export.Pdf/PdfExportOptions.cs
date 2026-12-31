@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Export.Pdf.Layouts;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Pdf;
 
@@ -101,7 +102,7 @@ public sealed record PdfExportOptions
         PdfOptionChecks.NotNull(Accessibility, nameof(Accessibility));
         PdfOptionChecks.NotNull(Attachments, nameof(Attachments));
         PdfOptionChecks.NotNull(Runtime, nameof(Runtime));
-        PageLayoutChecks.RequireLayoutOfExport(Rendering, Layout, "PdfExportOptions.Layout");
+        ExportPageSource.RequireLayoutOfExport(Rendering, Layout, "PdfExportOptions.Layout");
         Fonts.Validate();
         Images.Validate();
         Compression.Validate();

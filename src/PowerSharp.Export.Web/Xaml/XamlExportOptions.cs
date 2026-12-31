@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Web;
 
@@ -55,7 +56,7 @@ public sealed record XamlExportOptions
         WebOptionsValidation.RequireRelativePath(GetFileName(1), nameof(FileNamePattern));
         WebOptionsValidation.RequireNotNull(Pages, nameof(Pages));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
-        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
+        ExportPageSource.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
         WebOptionsValidation.RequireNotNull(Runtime, nameof(Runtime));
     }
 

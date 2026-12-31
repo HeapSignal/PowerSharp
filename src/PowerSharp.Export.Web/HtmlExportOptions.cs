@@ -9,6 +9,7 @@ using PowerSharp.Export.Web.Templating;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Web;
 
@@ -117,7 +118,7 @@ public sealed record HtmlExportOptions
         }
 
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
-        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, "the option Notes");
+        ExportPageSource.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, "the option Notes");
         WebOptionsValidation.RequireNotNull(Runtime, nameof(Runtime));
         WebOptionsValidation.RequireDefined(Notes.Notes, nameof(Notes));
         WebOptionsValidation.RequireDefined(Notes.Comments, nameof(Notes));

@@ -4,6 +4,7 @@ using System;
 using System.IO.Compression;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Xps;
 
@@ -70,7 +71,7 @@ public sealed record XpsExportOptions
         Require(Images is not null, nameof(Images), "Images is not null.");
         Require(Runtime is not null, nameof(Runtime), "Runtime is not null.");
         Require(Enum.IsDefined(ZipCompression), nameof(ZipCompression), "The compression is not defined.");
-        PageLayoutChecks.RequireLayoutOfExport(Rendering!, Layout!, "XpsExportOptions.Layout");
+        ExportPageSource.RequireLayoutOfExport(Rendering!, Layout!, "XpsExportOptions.Layout");
         Fonts!.Validate();
         Images!.Validate();
         Thumbnail?.Validate();

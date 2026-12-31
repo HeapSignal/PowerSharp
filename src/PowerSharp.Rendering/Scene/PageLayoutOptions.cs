@@ -225,24 +225,6 @@ internal static class PageLayoutChecks
         return value;
     }
 
-    /// <summary>Refuses a page layout among the scene options of an export that takes it from somewhere else, or that has none: it would be ignored without a word.</summary>
-    /// <param name="rendering">The scene options.</param>
-    /// <param name="layout">The layout of the export.</param>
-    /// <param name="option">The option that sets the layout, or <see langword="null"/> for an export of slides alone.</param>
-    /// <param name="name">The name of the property.</param>
-    /// <exception cref="ArgumentException">The scene options have another layout than the export.</exception>
-    internal static void RequireLayoutOfExport(RenderOptions rendering, PageLayoutOptions layout, string? option, string name = nameof(RenderOptions.PageLayout))
-    {
-        if (rendering.PageLayout != SlidePageLayout.Default && rendering.PageLayout != layout)
-        {
-            throw new ArgumentException(
-                option is null
-                    ? "This export writes slides, not notes pages or handouts, so RenderOptions.PageLayout has to stay at its default."
-                    : "The page layout of an export is set with " + option + ", not with RenderOptions.PageLayout.",
-                name);
-        }
-    }
-
     internal static Length? PositiveOrNull(Length? value, string name)
     {
         return value is { Emu: <= 0 } ? throw new ArgumentOutOfRangeException(name, value, "The length must be positive.") : value;

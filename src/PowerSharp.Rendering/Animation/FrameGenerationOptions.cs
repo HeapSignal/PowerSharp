@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering.Animation;
 
@@ -104,7 +105,7 @@ public sealed record FrameGenerationOptions : OptionsBase
         }
 
         RequireNotNull(Rendering, nameof(Rendering));
-        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
+        ExportPageSource.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
     }
 
     private static void RequireTime(TimeSpan value, string name)

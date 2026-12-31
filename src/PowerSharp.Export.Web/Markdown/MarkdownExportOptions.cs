@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Export.Svg;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Web;
 
@@ -121,7 +122,7 @@ public sealed record MarkdownExportOptions
         WebOptionsValidation.RequireNotNull(Pages, nameof(Pages));
         WebOptionsValidation.RequireNotNull(VisualImages, nameof(VisualImages));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
-        PageLayoutChecks.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
+        ExportPageSource.RequireLayoutOfExport(Rendering, SlidePageLayout.Default, option: null);
         WebOptionsValidation.RequireSlideNumberFormat(SlideNumberFormat, nameof(SlideNumberFormat));
         if (BaseUrl is null)
         {
