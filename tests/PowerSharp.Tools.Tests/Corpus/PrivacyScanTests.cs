@@ -20,9 +20,17 @@ public sealed class PrivacyScanTests
 
     private const string AcceptedContoso = """{"accepted":[{"producer":"Contoso Slides","reviewer":"M","date":"2026-12-31","reason":"Test decks of the producer"}]}""";
 
-    private static string CallerPath([System.Runtime.CompilerServices.CallerFilePath] string path = "")
+    private static string RepositoryRoot()
     {
-        return path;
+        for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "PowerSharp.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("PowerSharp.slnx was not found above " + AppContext.BaseDirectory);
     }
 
     // ----- OOXML -----
@@ -489,7 +497,7 @@ public sealed class PrivacyScanTests
     [Requirement("FR-TST-074")]
     public void ProducerList_EveryProducerOfTheRealManifests_IsKnown()
     {
-        string root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(CallerPath())!)!)!)!;
+        string root = RepositoryRoot();
         var producers = ProducerList.Load(new CorpusLayout(root), out IReadOnlyList<Finding> problems);
         Assert.AreEqual(0, problems.Count);
         int checkedEntries = 0;
