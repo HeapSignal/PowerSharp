@@ -47,7 +47,7 @@
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
 | **Total** | | 920 | 4845 | 4622 | 54 | 1 | 7117.5 |
 
-Requirements defined in the spec: 8817.
+Requirements defined in the spec: 8819.
 
 ## Next ready tasks
 
