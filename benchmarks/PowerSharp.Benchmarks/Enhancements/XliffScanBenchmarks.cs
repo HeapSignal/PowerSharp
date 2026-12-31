@@ -44,7 +44,10 @@ internal static class XliffScanBenchmarks
             },
             static loaded => _ = loaded.Presentation!.ScanSecurity(),
             before: static loaded => loaded.Presentation = Presentation.Load(loaded.File),
-            after: static loaded => loaded.Presentation?.Dispose());
+            after: static loaded => loaded.Presentation?.Dispose())
+        {
+            Figures = _ => new Dictionary<string, double>(StringComparer.Ordinal) { ["largestObjectReadBytes"] = largest },
+        };
     }
 
     private static Presentation Deck()

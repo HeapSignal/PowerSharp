@@ -171,6 +171,7 @@ internal static class PageColorMapMapper
         layout ??= PageColorMapLayout.Plain;
         writer.StartElement("p", PptxNames.ClrMapOvr);
         _ = session.Emitter.WriteAttributes(writer.Writer, page, payload => PageColorMapLayout.Contains(layout.ElementAttributes, payload));
+        WriteOverrideGap(session, page, overrideGap, isAhead: true);
         if (OverrideOf(page) is { } own)
         {
             WriteMap(session, "a", OverrideMapping, own);
@@ -183,8 +184,28 @@ internal static class PageColorMapMapper
             writer.EndElement();
         }
 
-        _ = session.WriteGap(page, overrideGap);
+        WriteOverrideGap(session, page, overrideGap, isAhead: false);
         writer.EndElement();
+    }
+
+    // What markup compatibility left out of p:clrMapOvr is handed over before the choice and goes to its place around it; the rest follows the choice.
+    private static void WriteOverrideGap(PageWriteSession session, SlideBase page, int gap, bool isAhead)
+    {
+        if (page.PreservedOrNull is not { Count: > 0 } preserved)
+        {
+            return;
+        }
+
+        session.Emitter.IsAhead = isAhead;
+        foreach (PreservedPayload payload in preserved.GetInGap(gap))
+        {
+            if (PreservedXmlEmitter.HasPlace(payload) == isAhead)
+            {
+                _ = session.WritePayload(payload);
+            }
+        }
+
+        session.Emitter.IsAhead = false;
     }
 
     /// <summary>Gets the map of a master, or the override of another page, or <see langword="null"/>.</summary>

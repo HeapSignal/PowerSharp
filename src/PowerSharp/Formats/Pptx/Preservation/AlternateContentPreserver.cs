@@ -415,6 +415,25 @@ internal sealed class AlternateContentBlock
         _pending.Add(item);
     }
 
+    // What the node kept moved to another node while the part was read: the block, when it is one of its payloads, and the items that it holds.
+    internal void Rebind(ModelNode from, ModelNode to, PreservedPayload? payload)
+    {
+        bool isOwn = ReferenceEquals(Container, from) && (payload is null || payload.IsSameEntryAs(Payload));
+        if (isOwn)
+        {
+            Container = to;
+        }
+
+        for (int i = 0; i < _pending.Count; i++)
+        {
+            AlternateContentItem item = _pending[i];
+            if (ReferenceEquals(item.Container, from) && (isOwn || payload is null || item.Payload?.IsSameEntryAs(payload) == true || item.Block?.Payload.IsSameEntryAs(payload) == true))
+            {
+                _pending[i] = new AlternateContentItem(to, item.Node, item.Payload, item.Block);
+            }
+        }
+    }
+
     // Keeps the items that belong to the level of the block (a node whose parent is the container; a payload or a block held by the container) and hashes
     // them. A node that the reader bound but that ended up elsewhere is not content of the block.
     internal void Seal(PptxNodeContentWriter? canonical)
@@ -790,6 +809,25 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
     {
         _ = Bind(target);
         return _recorder.Enter(target, childIndexMap);
+    }
+
+    /// <summary>
+    /// Gives the blocks of a node to the node that took its preserved content over: the frame that a graphic data handler made from the staging frame, or the group for the transform that
+    /// its formatting had recorded. A block that stays with a node without its payload is not written (<see cref="AlternateContentAction.Detached"/>).
+    /// </summary>
+    /// <param name="from">The node that recorded the content.</param>
+    /// <param name="to">The node that has it now.</param>
+    /// <param name="payload">The payload that moved, or <see langword="null"/> when all of them did.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="from"/> or <paramref name="to"/> is <see langword="null"/>.</exception>
+    public void Rebind(ModelNode from, ModelNode to, PreservedPayload? payload = null)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        ThrowIfCompleted();
+        foreach (AlternateContentBlock block in _blocks)
+        {
+            block.Rebind(from, to, payload);
+        }
     }
 
     /// <summary>

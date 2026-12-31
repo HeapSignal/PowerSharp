@@ -815,10 +815,11 @@ internal static class ViewPropsPartMapper
 
             bool seen = false;
             _cursor.Bias = () => GuideBias + view.Guides.Count;
+            int before = view.PreservedOrNull?.Count ?? 0;
             using (_recorder.Enter(view, _cursor.Map))
             using (_cursor.Enter(0))
             {
-                ValueElementContent.ReadAttributes(_recorder, isNotes ? "notesViewPr" : "slideViewPr");
+                ValueElementContent.ReadEnteredAttributes(_recorder, before, isNotes ? "notesViewPr" : "slideViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,
@@ -951,6 +952,7 @@ internal static class ViewPropsPartMapper
 
             bool scaleSeen = false;
             bool originSeen = false;
+            int before = view.PreservedOrNull?.Count ?? 0;
             using (_recorder.Enter(view, _cursor.Map))
             using (_cursor.Enter(BaseCommonView))
             {
@@ -960,7 +962,7 @@ internal static class ViewPropsPartMapper
                 }
                 else
                 {
-                    ValueElementContent.ReadAttributes(_recorder, "cViewPr", "varScale");
+                    ValueElementContent.ReadEnteredAttributes(_recorder, before, "cViewPr", "varScale");
                 }
 
                 _ = s_noRows.ReadChildren(
@@ -1057,10 +1059,11 @@ internal static class ViewPropsPartMapper
             _view.Outline = outline;
             bool viewSeen = false;
             bool listSeen = false;
+            int before = outline.PreservedOrNull?.Count ?? 0;
             using (_recorder.Enter(outline, _cursor.Map))
             using (_cursor.Enter(0))
             {
-                ValueElementContent.ReadAttributes(_recorder, "outlineViewPr");
+                ValueElementContent.ReadEnteredAttributes(_recorder, before, "outlineViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,
@@ -1140,10 +1143,11 @@ internal static class ViewPropsPartMapper
             NotesTextViewSettings notesText = _view.NotesText ?? new NotesTextViewSettings();
             _view.NotesText = notesText;
             bool viewSeen = false;
+            int before = notesText.PreservedOrNull?.Count ?? 0;
             using (_recorder.Enter(notesText, _cursor.Map))
             using (_cursor.Enter(0))
             {
-                ValueElementContent.ReadAttributes(_recorder, "notesTextViewPr");
+                ValueElementContent.ReadEnteredAttributes(_recorder, before, "notesTextViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,

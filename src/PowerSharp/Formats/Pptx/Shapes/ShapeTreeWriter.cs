@@ -1115,7 +1115,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     private static bool IsAhead(ShapeWriteServices services, PreservedPayload payload)
     {
         return payload.Kind == PreservedKind.AlternateContent
-            ? services.Current is not null || !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || services.Session.Save.GetAction(block!) == AlternateContentAction.WriteInPlace
+            ? services.Current is not null || !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || !block!.IsResolved || services.Session.Save.GetAction(block) == AlternateContentAction.WriteInPlace
             : payload.Mce?.Placement is { IsIgnored: true };
     }
 

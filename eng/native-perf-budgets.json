@@ -1,9 +1,10 @@
 {
   "version": 1,
   "format": [
-    "The performance budgets of the native core, NFR-NAT-001 to 005 of spec 26 section 9 (T26.15.05), in the format of perf-budgets.json. perf-nightly.yml compares them with the results of the reference computer.",
+    "The performance budgets of the native core, NFR-NAT-001 to 006 of spec 26 section 9 (T26.15.05), in the format of perf-budgets.json. perf-nightly.yml compares them with the results of the reference computer.",
     "They are no part of the release gate: a package whose core misses one is released with the core switched off by default (spec 26 section 4.7).",
-    "maxRatio is the quotient of the times: 1 / 1.5 for one thread against the managed backend, and 1 / 2.8 for four threads against one."
+    "maxRatio is the quotient of the times: 1 / 1.5 for one thread against the managed backend, and 1 / 2.8 for four threads against one.",
+    "A copy of the surface of NFR-NAT-006 would allocate its 8,294,400 bytes; what the drawing may allocate instead has no number in the chapter."
   ],
   "budgets": [
     { "id": "NFR-NAT-001", "checks": [{"benchmark": "native.render.1080p.1thread", "over": "render.1080p", "maxRatio": 0.6666}] },
@@ -13,6 +14,7 @@
     { "id": "NFR-NAT-005", "checks": [
       {"benchmark": "native.memory.1080p", "measurement": "nativePeakBytes", "max": 0, "maxPlus": {"managedPeakBytes": 1}},
       {"benchmark": "native.memory.4k", "measurement": "nativePeakBytes", "max": 0, "maxPlus": {"managedPeakBytes": 1}}
-    ] }
+    ] },
+    { "id": "NFR-NAT-006", "checks": [{"benchmark": "native.page.copy", "measurement": "allocatedBytesPerOp", "max": 65536}], "heldBy": "ZeroCopyTests of tests/PowerSharp.Rendering.Native.Tests" }
   ]
 }

@@ -660,4 +660,64 @@ public sealed partial class PropertyAlternateContentTests
             AssertKept(part, kind);
         }
     }
+
+    [TestMethod]
+    public void BlocksThatSelectNothing_StayAroundAndInThePropertiesOfAContainer()
+    {
+        // Without a choice that is understood and without a fallback, a block shows nothing, so no shape stands for it (T21.16.05).
+        const string Nothing = "<mc:AlternateContent><mc:Choice Requires=\"x\"><x:other/></mc:Choice></mc:AlternateContent>";
+        string tree = TreeHeader.Replace("<p:grpSpPr/>", Nothing + "<p:grpSpPr/>", StringComparison.Ordinal);
+        string group = Nothing + GroupNames + Nothing + "<p:grpSpPr>" + GroupXfrm.Replace("<a:ext ", Nothing + "<a:ext ", StringComparison.Ordinal) + "</p:grpSpPr>";
+
+        AssertKept(Page("<p:spTree>" + Nothing + tree + "<p:grpSp>" + group + "</p:grpSp></p:spTree>"), "a tree and a group");
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-101")]
+    public void AttributesOfAnExtensionList_StayOnTheirElements()
+    {
+        // The model reads the second extension into a value. The first one is written as it was read and counts for the place of the attribute all the same (T21.16.05).
+        const string List = "<p:extLst x:n=\"0\"><p:ext uri=\"{AAAAAAAA-0000-0000-0000-000000000001}\" x:n=\"1\"><a16:thing v=\"1\"/></p:ext>"
+            + "<p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\" x:n=\"2\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"7\"/></p:ext></p:extLst>";
+
+        AssertKept(Page(EmptyTree + List, attributes: " mc:Ignorable=\"x\""), "p:cSld");
+    }
+
+    [TestMethod]
+    [Requirement("SR-THM-031")]
+    public void IgnorableElements_OfAColorMapOverride_StayAroundTheChoice()
+    {
+        AssertKept(Page(EmptyTree, "<p:clrMapOvr><x:note n=\"0\"/><a:masterClrMapping/><x:note n=\"1\"/></p:clrMapOvr>", attributes: " mc:Ignorable=\"x\""), "p:clrMapOvr");
+    }
+
+    [TestMethod]
+    public void ContentBehindTheEndOfAParagraph_StaysThere()
+    {
+        const string Nothing = "<mc:AlternateContent><mc:Choice Requires=\"x\"><x:other/></mc:Choice></mc:AlternateContent>";
+        foreach (string last in (string[])[Nothing, "<x:note n=\"1\"/>"])
+        {
+            string text = "<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\"/><a:t>one</a:t></a:r>" + last + "<a:endParaRPr lang=\"en-US\"/>" + last + "</a:p></p:txBody>";
+            byte[] deck = AreaDecks.BuildSlide("<p:sp xmlns:mc=\"" + Mc + "\" mc:Ignorable=\"x\">" + ShapeNames + ShapeProperties + text + "</p:sp>");
+
+            using Presentation presentation = PageRoundTrip.Load(deck);
+            var written = XDocument.Parse(Encoding.UTF8.GetString(PageRoundTrip.Write(presentation.Slides[0], out _)));
+
+            string[] children = [.. written.Descendants(XName.Get("p", A)).Single().Elements().Select(static child => child.Name.LocalName)];
+            string kept = last == Nothing ? "AlternateContent" : "note";
+            CollectionAssert.AreEqual(new[] { "r", kept, "endParaRPr", kept }, children, last);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-101")]
+    public void ContentOfAGraphicFrame_StaysOnItsElements()
+    {
+        const string Nothing = "<mc:AlternateContent><mc:Choice Requires=\"x\"><x:other/></mc:Choice></mc:AlternateContent>";
+        const string Table = "<a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"100\"/></a:tblGrid>"
+            + "<a:tr h=\"100\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl></a:graphicData>";
+        const string Frame = "<p:graphicFrame><p:nvGraphicFramePr>" + Nothing + "<p:cNvPr id=\"2\" name=\"T\"/><p:cNvGraphicFramePr>" + Nothing + "<a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>"
+            + Nothing + "<p:xfrm><a:off x=\"1\" y=\"2\"/>" + Nothing + "<a:ext cx=\"100\" cy=\"100\"/></p:xfrm><a:graphic x:n=\"1\">" + Nothing + Table + "</a:graphic></p:graphicFrame>";
+
+        AssertKept(Shapes(Frame, " mc:Ignorable=\"x\""), "p:graphicFrame");
+    }
 }

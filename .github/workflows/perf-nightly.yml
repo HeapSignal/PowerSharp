@@ -114,6 +114,14 @@ jobs:
             taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --trace chart.deck.50 --out artifacts/benchmarks/r1/trace || echo "::warning::The deck of charts could not be profiled."
           fi
           exit $result
+      # The budgets of the other chapters outside spec 35, which are no part of those of a release either.
+      - name: Compare the other chapters with their budgets
+        if: ${{ !cancelled() && hashFiles('artifacts/benchmarks/r1/results.json') != '' }}
+        run: |
+          result=0
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json --budgets eng/chapter-perf-budgets.json > artifacts/benchmarks/r1/chapter-budgets.md || result=$?
+          cat artifacts/benchmarks/r1/chapter-budgets.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
       # The core is measured only when the step above has built it. Its budgets are apart from those of a release (T26.15.05).
       - name: Compare the native core with its budgets
         if: ${{ !cancelled() && hashFiles('native/target/release/libpowersharp_render.so') != '' }}

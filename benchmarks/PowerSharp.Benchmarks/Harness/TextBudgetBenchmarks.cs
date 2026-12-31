@@ -44,7 +44,10 @@ internal static class TextBudgetBenchmarks
                 (byte[] package, bytes) = TextReaderBenchmarks.CreatePackage();
                 return package;
             },
-            TextReaderBenchmarks.Read);
+            TextReaderBenchmarks.Read)
+        {
+            Figures = _ => new Dictionary<string, double>(StringComparer.Ordinal) { ["markupBytes"] = bytes },
+        };
 
         foreach (int runs in (int[])[2_000, 20_000])
         {

@@ -24,24 +24,26 @@ internal static class WebExportBudgetBenchmarks
 
     public static IEnumerable<IBenchmark> Create()
     {
-        yield return Deck("web.html.50", static p => _ = p.SaveAsHtml(Stream.Null), "NFR-WEB-001", "NFR-WEB-008");
+        yield return new Case<Presentation>(
+            static () => Micro.Describe("web.html.50", "export", "NFR-WEB-001", "NFR-WEB-008"),
+            static () => BenchmarkDeck.Create(50, seed: 1),
+            static presentation => _ = presentation.SaveAsHtml(Stream.Null))
+        {
+            Figures = static presentation =>
+            {
+                using var page = new MemoryStream();
+                _ = presentation.SaveAsHtml(page);
+                return new Dictionary<string, double>(StringComparer.Ordinal) { ["outputBytes"] = page.Length };
+            },
+        };
         yield return Deck("web.html5.50", static p => _ = p.SaveAsHtml5(Stream.Null), "NFR-WEB-002");
         yield return Deck("web.markdown.textonly.50", static p => _ = p.ToMarkdown(new MarkdownExportOptions { ExportType = MarkdownContent.TextOnly }), "NFR-WEB-004");
 
-        yield return Micro.Of("web.frames.slide.720p", "export", static () => BenchmarkDeck.Create(1, seed: 1), static presentation =>
+        yield return new Case<Presentation>(
+            static () => Micro.Describe("web.frames.slide.720p", "export", "NFR-WEB-005"), static () => BenchmarkDeck.Create(1, seed: 1), static presentation => _ = CountFrames(presentation))
         {
-            int frames = 0;
-            foreach (RenderedFrame frame in FrameGenerator.Generate(presentation, new FrameGenerationOptions { FrameSize = new PixelSize(1280, 720) }))
-            {
-                frame.Dispose();
-                frames++;
-            }
-
-            if (frames == 0)
-            {
-                throw new InvalidOperationException("No frame was made.");
-            }
-        }, "NFR-WEB-005");
+            Figures = static presentation => new Dictionary<string, double>(StringComparer.Ordinal) { ["frames"] = CountFrames(presentation) },
+        };
 
         yield return Micro.Of("web.gif.encode300.540p", "export", static () => new Frames(), static frames =>
         {
@@ -55,6 +57,18 @@ internal static class WebExportBudgetBenchmarks
         }, "NFR-WEB-006");
 
         yield return Weight();
+    }
+
+    private static int CountFrames(Presentation presentation)
+    {
+        int frames = 0;
+        foreach (RenderedFrame frame in FrameGenerator.Generate(presentation, new FrameGenerationOptions { FrameSize = new PixelSize(1280, 720) }))
+        {
+            frame.Dispose();
+            frames++;
+        }
+
+        return frames > 0 ? frames : throw new InvalidOperationException("No frame was made.");
     }
 
     private static IBenchmark Deck(string id, Action<Presentation> export, params string[] budgets)
@@ -87,7 +101,10 @@ internal static class WebExportBudgetBenchmarks
 
                 return presentation;
             },
-            static presentation => _ = presentation.SaveAsHtml(Stream.Null));
+            static presentation => _ = presentation.SaveAsHtml(Stream.Null))
+        {
+            Figures = _ => new Dictionary<string, double>(StringComparer.Ordinal) { ["pageBytes"] = page, ["slideSvgBytes"] = svg },
+        };
     }
 
     // Thirty frames that differ in a moving bar, so that the frame differences of the encoder have something to find.

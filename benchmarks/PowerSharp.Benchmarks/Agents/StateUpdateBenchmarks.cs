@@ -48,7 +48,10 @@ internal static class StateUpdateBenchmarks
                 (Watched state, bytes) = create();
                 return bytes < budget ? state : throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"{id} has {bytes} bytes, over {budget}."));
             },
-            run);
+            run)
+        {
+            Figures = _ => new Dictionary<string, double>(StringComparer.Ordinal) { ["jsonBytes"] = bytes },
+        };
     }
 
     private sealed class Watched : IDisposable

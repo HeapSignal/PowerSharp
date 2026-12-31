@@ -66,12 +66,15 @@ internal static class PptxPartBenchmarks
             static stream => TextScannerBenchmarks.Extract(stream),
             before: static stream => stream.Position = 0);
 
-        // The throughput is the size of the slide parts, which ParseThroughputBenchmarks.Measure reports, divided by the time.
+        // The throughput is the size of the slide parts divided by the time (eng/chapter-perf-budgets.json).
         var slides = Input.Built("generated:text-heavy-100", "none", LoadBenchmarks.CreateDeck);
         yield return new Case<ParseThroughputBenchmarks.SlideParts>(
             () => slides.Describe("parse.pptx.slides", "load", "NFR-PPTX-007"),
             () => new ParseThroughputBenchmarks.SlideParts(slides.Bytes),
-            static parts => _ = parts.Parse());
+            static parts => _ = parts.Parse())
+        {
+            Figures = static parts => new Dictionary<string, double>(StringComparer.Ordinal) { ["slidePartBytes"] = parts.UncompressedBytes },
+        };
     }
 }
 

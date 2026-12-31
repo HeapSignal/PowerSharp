@@ -55,23 +55,18 @@ public sealed partial class PartKindPreservationTests
     private static readonly string[] s_withoutExtensions =
         ["ppt/tags/tag1.xml", "docProps/app.xml", "docProps/custom.xml", "ppt/theme/themeOverride1.xml", "ppt/authors.xml", ModernComments];
 
-    // The known gaps, by the element that owns the anchor: FR-PPTX-100, 101 and 106 are not met there when a part is written again. An unedited part is copied, so its content
-    // is safe. The test fails for a loss at any other element, and Gaps_AreAllReal fails for a gap that is closed and still listed.
+    // The known gaps, by the element that owns the anchor, where FR-PPTX-100, 101 and 106 are not met when a part is written again. There is none now, and the test fails for any
+    // loss. Gaps_AreAllReal fails for a gap that is closed and still listed.
     private static readonly Dictionary<string, string[]> s_lost = new(StringComparer.Ordinal)
     {
-        // Extension lists and their entries, elements that the model reads into a value, and the root of the table styles, whose attributes are read before its reader begins.
-        ["attribute"] = ["a:graphic", "a:tblStyleLst", "p:cSldViewPr", "p:cViewPr", "p:ext", "p:extLst", "lpwstr"],
+        ["attribute"] = [],
         ["element"] = [],
         ["extension"] = [],
-        ["alternateContent"] = ["a:graphic", "a:xfrm", "p:cNvGraphicFramePr", "p:graphicFrame", "p:nvGraphicFramePr", "p:xfrm"],
+        ["alternateContent"] = [],
     };
 
-    // Elements whose content keeps the payload and not its place among the known children.
-    private static readonly string[] s_moved =
-    [
-        "a:accent1", "a:accent2", "a:accent3", "a:accent4", "a:accent5", "a:accent6", "a:dk1", "a:dk2", "a:folHlink", "a:graphic", "a:hlink", "a:lt1", "a:lt2", "a:p", "p:clrMapOvr", "p:cm", "p:grpSp",
-        "p:slideViewPr", "p:spTree", "p188:cm",
-    ];
+    // Elements whose content keeps the payload and not its place among the known children: none either.
+    private static readonly string[] s_moved = [];
 
     // Parts of section 5.2 that the library does not write from a model: the source part, its relationship, the name, the content type and the root element.
     private static readonly (string Source, string Relationship, string Name, string ContentType, string Root)[] s_opaque =

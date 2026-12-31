@@ -222,7 +222,16 @@ internal static class TableStylesPartMapper
             }
 
             using PptxPartReader reader = context.OpenPart(part.Part);
+
+            // The attributes that markup compatibility takes from the root arrive while the reader moves to it, which is before the recorder of the handler exists.
+            var recorder = new PreservedXmlRecorder(reader, presentation.TableStyles.Root, context.Scope, report);
             _ = IsTableStylesRoot(reader);
+            recorder.Complete();
+            if (presentation.TableStyles.Root.HasPreserved)
+            {
+                presentation.RegisterPreservedHolder(presentation.TableStyles.Root);
+            }
+
             handler.Read!(context, reader, presentation);
         }
         catch (XmlException exception)

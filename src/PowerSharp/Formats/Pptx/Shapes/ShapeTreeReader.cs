@@ -322,7 +322,6 @@ internal sealed class ShapeTreeReader
         static (namespaceUri, name) => namespaceUri.Length == 0 && string.Equals(name, UseBgFill, StringComparison.Ordinal);
 
     // Everything inside a:graphic that is not the graphic data goes in front of the first known child of the frame.
-    private static readonly Func<int, int> s_beforeFirstChild = static _ => 0;
 
     private readonly PptxReadContext _context;
     private readonly PptxPartReader _reader;
@@ -657,17 +656,20 @@ internal sealed class ShapeTreeReader
 
         if (!ReferenceEquals(content, staging))
         {
+            _preserver?.Rebind(staging, content);
             _ = _preserver?.Bind(content);
         }
 
         return content;
     }
 
-    // a:graphic: its graphicData selects the kind; anything else in it is kept in front of the frame's first known child.
-    private GraphicShape? ReadGraphic(UnknownGraphicShape staging)
+    // a:graphic: its graphicData selects the kind; anything else in it is kept in front of the element. The level of the frame stays that of p:graphicFrame, so that what markup compatibility
+    // took from a:graphic knows its place in it (PreservedPlacement).
+    private GraphicShape? ReadGraphic(UnknownGraphicShape staging, int knownBefore)
     {
-        using (_recorder.Enter(staging, s_beforeFirstChild))
+        using (_recorder.Enter(staging, _ => knownBefore, isForParent: true))
         {
+            _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
             var walk = new GraphicWalk(this, staging);
             _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, staging, walk.OnChild);
             return walk.Content;
@@ -885,7 +887,7 @@ internal sealed class ShapeTreeReader
                 && string.Equals(child.LocalName, Graphic, StringComparison.Ordinal))
             {
                 _graphicSeen = true;
-                Content = _owner.ReadGraphic(_staging);
+                Content = _owner.ReadGraphic(_staging, _tracker.KnownBefore(child.ChildIndex));
                 _tracker.Add(true);
                 return;
             }

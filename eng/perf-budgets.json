@@ -83,15 +83,24 @@
     ] },
     { "id": "NFR-NFR-055", "checks": [{"benchmark": "font.fallback.warm.x1000", "maxMs": 0.005, "per": 1000}] },
     { "id": "NFR-NFR-056", "checks": [{"benchmark": "font.cache.outline.M", "measurement": "outlineHitsPercent", "min": 95}] },
-    { "id": "NFR-NFR-060", "checks": [{"benchmark": "imaging.png.decode.12mp", "maxMs": 70}] },
+    { "id": "NFR-NFR-060", "checks": [{"benchmark": "imaging.png.decode.rgba.12mp", "maxMs": 70}] },
     { "id": "NFR-NFR-061", "checks": [
       {"benchmark": "imaging.jpeg.decode.12mp", "maxMs": 60},
-      {"benchmark": "imaging.jpeg.encode.1080p", "maxMs": 12}
-    ], "open": "no benchmark decodes a progressive JPEG of 12 MP" },
-    { "id": "NFR-NFR-062", "open": "no benchmark decodes a GIF frame of 1 MP, or a TIFF or BMP of 12 MP" },
-    { "id": "NFR-NFR-063", "open": "no benchmark reads an EMF, EMF+ or WMF file of 1 MB" },
-    { "id": "NFR-NFR-064", "open": "no benchmark parses an SVG of 500 KB" },
-    { "id": "NFR-NFR-065", "open": "no benchmark scales 12 MP down to 2 MP" },
+      {"benchmark": "imaging.jpeg.decode.progressive.12mp", "maxMs": 120},
+      {"benchmark": "imaging.jpeg.encode.q85.1080p", "maxMs": 12}
+    ] },
+    { "id": "NFR-NFR-062", "checks": [
+      {"benchmark": "imaging.gif.decode.1mp", "maxMs": 8},
+      {"benchmark": "imaging.tiff.decode.lzw.12mp", "maxMs": 120},
+      {"benchmark": "imaging.bmp.decode.12mp", "maxMs": 15}
+    ] },
+    { "id": "NFR-NFR-063", "checks": [
+      {"benchmark": "imaging.emf.1mb", "maxMs": 25},
+      {"benchmark": "imaging.emfplus.1mb", "maxMs": 25},
+      {"benchmark": "imaging.wmf.1mb", "maxMs": 20}
+    ] },
+    { "id": "NFR-NFR-064", "checks": [{"benchmark": "imaging.svg.500kb", "maxMs": 30}] },
+    { "id": "NFR-NFR-065", "checks": [{"benchmark": "imaging.resample.12mp-to-2mp", "maxMs": 30}] },
     { "id": "NFR-NFR-070", "checks": [
       {"benchmark": "load.ppt.M", "maxMs": 110},
       {"benchmark": "save.ppt.M", "maxMs": 140}
@@ -141,11 +150,20 @@
     { "id": "NFR-NFR-090", "checks": [{"benchmark": "agent.undo.batch50.M", "maxMs": 5}] },
     { "id": "NFR-NFR-100", "checks": [{"benchmark": "memory.model.M", "measurement": "heapAfterLoadBytes", "max": 16777216, "maxPlus": {"xmlPartsBytes": 3}}] },
     { "id": "NFR-NFR-101", "checks": [{"benchmark": "memory.model.M", "measurement": "heapAfterReadingBytes", "max": 0, "maxPlus": {"shapes": 2048, "textCharacters": 4}}] },
-    { "id": "NFR-NFR-102", "open": "no benchmark has the peak heap of the PDF export of an L and an XL deck yet (T35.07)" },
-    { "id": "NFR-NFR-103", "open": "no benchmark has the peak memory of rendering a deck to image files yet (T35.07)" },
-    { "id": "NFR-NFR-104", "open": "no benchmark has saving a deck with a media part of 1 GB yet (T35.07)" },
-    { "id": "NFR-NFR-105", "open": "no benchmark has the allocation for each slide of steady rendering yet (T35.07)" },
-    { "id": "NFR-NFR-106", "open": "no benchmark has the generation 2 collections of steady conversion yet (T35.07)" },
+    { "id": "NFR-NFR-102", "checks": [
+      {"benchmark": "memory.export.pdf.L", "measurement": "peakHeapBytes", "max": 268435456},
+      {"benchmark": "memory.export.pdf.XL", "measurement": "peakHeapBytes", "max": 402653184}
+    ] },
+    { "id": "NFR-NFR-103", "checks": [{"benchmark": "memory.render.images.M", "measurement": "peakHeapBytes", "max": 83697664}] },
+    { "id": "NFR-NFR-104", "checks": [
+      {"benchmark": "memory.save.media1GB", "measurement": "largestReadBytes", "max": 1048576},
+      {"benchmark": "memory.save.media1GB", "measurement": "largestWriteBytes", "max": 1048576}
+    ] },
+    { "id": "NFR-NFR-105", "checks": [
+      {"benchmark": "memory.steady.render.M", "measurement": "allocatedPerSlideBytes", "max": 65536},
+      {"benchmark": "memory.steady.render.M", "measurement": "largeObjectsPerSlideBytes", "max": 0}
+    ] },
+    { "id": "NFR-NFR-106", "checks": [{"benchmark": "memory.steady.convert.M", "measurement": "gen2Per20Slides", "max": 1}] },
     { "id": "NFR-NFR-107", "open": "no benchmark has the memory of the blob store above its limit yet (T35.07)" },
     { "id": "NFR-NFR-120", "checks": [{"benchmark": "scaling.decks.w8", "over": "scaling.decks.w1", "measurement": "itemsPerSecond", "minRatio": 6.4}] },
     { "id": "NFR-NFR-121", "checks": [{"benchmark": "scaling.slides.w8", "over": "scaling.slides.w1", "measurement": "itemsPerSecond", "minRatio": 5}] },

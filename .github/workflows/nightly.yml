@@ -1835,6 +1835,13 @@ jobs:
           cat artifacts/benchmarks/harness/format-budgets.md >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -gt 1 ]; then exit "$code"; fi
           if [ "$code" = 1 ]; then echo "::notice::A budget of eng/format-perf-budgets.json is missed on this runner; the table is in the summary."; fi
+      - name: Show the budgets of the other chapters
+        run: |
+          code=0
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/harness/results.json --budgets eng/chapter-perf-budgets.json > artifacts/benchmarks/harness/chapter-budgets.md || code=$?
+          cat artifacts/benchmarks/harness/chapter-budgets.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          if [ "$code" = 1 ]; then echo "::notice::A budget of eng/chapter-perf-budgets.json is missed on this runner; the table is in the summary."; fi
       # The same for the budgets and the target of the native core, which fail only on R1.
       - name: Show the budgets of the native core
         run: |

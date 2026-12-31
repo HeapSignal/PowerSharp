@@ -619,6 +619,12 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     private void WriteText(string text, int weight)
     {
         _attributes.Clear();
+        if (_depth > 0 && _open[_depth - 1].Attributes is { } waiting && CountElements(text, out XName? first) > 0)
+        {
+            // The attributes that wait for a later element of this name count the one that is written as it was read.
+            _ = waiting.Enter(first!.NamespaceName, first.LocalName);
+        }
+
         WriteKept(text);
         Written(1, weight);
     }

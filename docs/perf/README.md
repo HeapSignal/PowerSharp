@@ -1,6 +1,6 @@
 # Performance
 
-The budgets are in [spec 35 section 9](../spec/35-nfr-performance.md#9-non-functional-requirements), and as numbers in [eng/perf-budgets.json](../../eng/perf-budgets.json).
+The budgets are in [spec 35 section 9](../spec/35-nfr-performance.md#9-non-functional-requirements), and as numbers in [eng/perf-budgets.json](../../eng/perf-budgets.json). The budgets of the other chapters are in the files beside it, most of them in [eng/chapter-perf-budgets.json](../../eng/chapter-perf-budgets.json).
 
 | Page | What |
 |---|---|

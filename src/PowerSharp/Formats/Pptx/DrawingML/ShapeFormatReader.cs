@@ -361,6 +361,7 @@ internal sealed class ShapeFormatReader
                 if (_format.Preserved.Remove(payload))
                 {
                     _group.Preserved.Add(payload);
+                    _services.Preserver?.Rebind(_format, _group, payload);
                 }
             }
 

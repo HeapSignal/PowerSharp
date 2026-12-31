@@ -69,12 +69,28 @@ internal static class ValueElementContent
         }
     }
 
-    // Records the unknown attributes on the current node and takes them off it again; null when there is none.
-    private static List<PreservedPayload>? RecordUnknown(PreservedXmlRecorder recorder, Func<string, string, bool> isKnown)
+    /// <summary>
+    /// Keeps the unknown attributes of an element for which the reader entered a frame of its own: entering it gave the node those that markup compatibility had taken from the element.
+    /// </summary>
+    /// <param name="recorder">The recorder, in the frame of the element, or <see langword="null"/>.</param>
+    /// <param name="before">The number of payloads of the node before the frame was entered.</param>
+    /// <param name="path">The path of the element in the node.</param>
+    /// <param name="known">The names of the known attributes, which are in no namespace.</param>
+    public static void ReadEnteredAttributes(PreservedXmlRecorder recorder, int before, string path, params string[] known)
+    {
+        ArgumentNullException.ThrowIfNull(recorder);
+        if (RecordUnknown(recorder, (namespaceUri, localName) => namespaceUri.Length == 0 && Array.IndexOf(known, localName) >= 0, before) is { } added)
+        {
+            Move(recorder, added, path);
+        }
+    }
+
+    // Records the unknown attributes on the current node and takes them off it again, with what the node got since it had the given number of payloads; null when there is none.
+    private static List<PreservedPayload>? RecordUnknown(PreservedXmlRecorder recorder, Func<string, string, bool> isKnown, int? since = null)
     {
         // What markup compatibility took from this element is held until now and arrives with the unknown attributes.
         ModelNode node = recorder.Target;
-        int before = node.PreservedOrNull?.Count ?? 0;
+        int before = since ?? node.PreservedOrNull?.Count ?? 0;
         _ = recorder.RecordUnknownAttributes(isKnown);
         if (node.PreservedOrNull is not { } content || content.Count == before)
         {

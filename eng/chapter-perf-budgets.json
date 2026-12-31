@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "format": [
+    "The budgets of the chapters outside spec 35 that no other file of this folder has, as numbers, read by powersharp-bench budgets; perf-nightly.yml compares them. The fields are those of perf-budgets.json.",
+    "The specification stays authoritative; ReleaseGateTests compares the IDs, and BudgetFileTests finds a budget ID of a benchmark that no file has. A release is judged by perf-budgets.json, not by this file.",
+    "1 KB is 1,024 bytes and 1 MB is 1,048,576 bytes. A throughput is a time where the input has a fixed size: NFR-PKG-002 64 MB at 300 MB/s, NFR-PKG-003 64 MB at 1 GB/s, NFR-VBA-002 16,000,000 bytes at 200 MB/s, NFR-IMP-006 1,000,000 characters at 50 MB/s.",
+    "allocatedBytesPerOp stands for a limit of memory where the operation can hold no more than it allocates (NFR-PKG-001, NFR-PKG-004 with the 128 MB of the blob store, NFR-IMG-007 with the 36,000,000 bytes of the picture).",
+    "NFR-TXT-006 has no number in its chapter: ten times the items may take 15 times as long, which leaves room for noise and none for a square. The 2.5 times of NFR-RAS-009 are for Vector256, which only a computer with it measures.",
+    "open: what no benchmark has; the checks beside it are compared."
+  ],
+  "budgets": [
+    { "id": "NFR-CORE-001", "checks": [
+      {"benchmark": "core.parse.integer.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.parse.coordinate.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.parse.angle.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.parse.percentage.strict.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.parse.percentage.transitional.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.parse.double.x1000", "maxMs": 0.02, "measurement": "allocatedBytesPerOp", "max": 0}
+    ] },
+    { "id": "NFR-CORE-002", "checks": [
+      {"benchmark": "core.format.integer.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.format.coordinate.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.format.angle.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.format.length.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.format.percentage.strict.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.format.percentage.transitional.x1000", "measurement": "allocatedBytesPerOp", "max": 0}
+    ] },
+    { "id": "NFR-CORE-003", "checks": [{"benchmark": "core.color.resolve4.x1000", "maxMs": 0.3, "measurement": "allocatedBytesPerOp", "max": 0}] },
+    { "id": "NFR-CORE-004", "checks": [
+      {"benchmark": "core.math.sin.deterministic.x1000", "over": "core.math.sin.system.x1000", "maxRatio": 2},
+      {"benchmark": "core.math.cos.deterministic.x1000", "over": "core.math.cos.system.x1000", "maxRatio": 2},
+      {"benchmark": "core.math.pow.deterministic.x1000", "over": "core.math.pow.system.x1000", "maxRatio": 2}
+    ] },
+    { "id": "NFR-CORE-007", "checks": [
+      {"benchmark": "core.lookup.color.preset.utf16.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.lookup.color.preset.utf8.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.lookup.color.scheme.utf8.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.lookup.color.system.utf8.x1000", "measurement": "allocatedBytesPerOp", "max": 0},
+      {"benchmark": "core.lookup.color.transform.utf8.x1000", "measurement": "allocatedBytesPerOp", "max": 0}
+    ] },
+    { "id": "NFR-CORE-009", "checks": [{"benchmark": "core.lookup.preset.utf8.x1000", "maxMs": 0.03}] },
+    { "id": "NFR-DIA-001", "checks": [
+      {"benchmark": "diag.raise.disabled.x1000", "maxMs": 0.005},
+      {"benchmark": "diag.raise.collecting.x1000", "maxMs": 1}
+    ] },
+    { "id": "NFR-DIA-002", "checks": [
+      {"benchmark": "diag.budget.check.x1000", "maxMs": 0.02},
+      {"benchmark": "diag.budget.charge.x1000", "maxMs": 0.02}
+    ] },
+    { "id": "NFR-DIA-004", "checks": [{"benchmark": "diag.progress.noop.S", "over": "diag.progress.none.S", "maxRatio": 1.01}] },
+    { "id": "NFR-DIA-005", "checks": [{"benchmark": "diag.stream.deflate.monitored", "over": "diag.stream.deflate.raw", "maxRatio": 1.02}] },
+    { "id": "NFR-DIA-006", "checks": [{"benchmark": "diag.resolution.x100", "maxMs": 0.05, "per": 100}] },
+    { "id": "NFR-PKG-001", "checks": [{"benchmark": "pkg.zip.prescan.100k", "maxMs": 100, "measurement": "allocatedBytesPerOp", "max": 67108864}] },
+    { "id": "NFR-PKG-002", "checks": [{"benchmark": "pkg.zip.deflate.read.64MB", "maxMs": 213.3}] },
+    { "id": "NFR-PKG-003", "checks": [
+      {"benchmark": "pkg.zip.rawcopy.verified.64MB", "maxMs": 62.5, "measurement": "allocatedBytesPerOp", "max": 1048576},
+      {"benchmark": "pkg.zip.rawcopy.64MB", "measurement": "allocatedBytesPerOp", "max": 1048576}
+    ] },
+    { "id": "NFR-PKG-004", "checks": [{"benchmark": "pkg.zip.write.buffered.64MB", "measurement": "allocatedBytesPerOp", "max": 136314880}] },
+    { "id": "NFR-PKG-005", "checks": [
+      {"benchmark": "pkg.xml.plain.stack", "over": "pkg.xml.plain.safe", "maxRatio": 1.1},
+      {"benchmark": "pkg.xml.mce.stack", "over": "pkg.xml.mce.safe", "maxRatio": 1.25}
+    ] },
+    { "id": "NFR-PKG-006", "checks": [{"benchmark": "pkg.cfb.open.1GB", "maxMs": 50}] },
+    { "id": "NFR-PKG-007", "checks": [
+      {"benchmark": "pkg.detect.pptx", "maxMs": 1},
+      {"benchmark": "pkg.detect.ppt", "maxMs": 1},
+      {"benchmark": "pkg.detect.odp", "maxMs": 1},
+      {"benchmark": "pkg.detect.fodp", "maxMs": 1}
+    ] },
+    { "id": "NFR-PKG-008", "checks": [{"benchmark": "pkg.partname.parse-compare.x1000", "measurement": "allocatedBytesPerOp", "max": 0}] },
+    { "id": "NFR-DOM-002", "checks": [{"benchmark": "model.chains.500", "maxMs": 20}] },
+    { "id": "NFR-DOM-003", "checks": [
+      {"benchmark": "model.clone.50shapes", "maxMs": 1},
+      {"benchmark": "model.import.100", "maxMs": 150}
+    ] },
+    { "id": "NFR-DOM-004", "checks": [
+      {"benchmark": "slides.move.10000", "maxMs": 1},
+      {"benchmark": "slides.remove.10000", "maxMs": 1}
+    ] },
+    { "id": "NFR-THM-001", "checks": [
+      {"benchmark": "theme.effective.cached.x1000", "maxMs": 1},
+      {"benchmark": "theme.effective.compose", "maxMs": 0.05}
+    ] },
+    { "id": "NFR-THM-002", "checks": [{"benchmark": "theme.colors.100000", "maxMs": 20}] },
+    { "id": "NFR-THM-003", "checks": [{"benchmark": "theme.parse.40KB", "maxMs": 2, "measurement": "allocatedBytesPerOp", "max": 262144}] },
+    { "id": "NFR-THM-004", "checks": [{"benchmark": "theme.apply.500", "maxMs": 20}] },
+    { "id": "NFR-TXT-001", "checks": [{"benchmark": "text.effective.resolve", "maxMs": 25, "measurement": "allocatedBytesPerOp", "max": 8388608}] },
+    { "id": "NFR-TXT-002", "checks": [{"benchmark": "text.effective.cached", "maxMs": 0.0001, "per": 20000}] },
+    { "id": "NFR-TXT-003", "checks": [
+      {"benchmark": "text.memory.run.x1000", "measurement": "allocatedBytesPerOp", "max": 160000},
+      {"benchmark": "text.memory.properties.x1000", "measurement": "allocatedBytesPerOp", "max": 120000}
+    ] },
+    { "id": "NFR-TXT-004", "checks": [
+      {"benchmark": "text.search.literal.100000", "maxMs": 50},
+      {"benchmark": "text.search.regex.100000", "maxMs": 200}
+    ] },
+    { "id": "NFR-TXT-005", "checks": [{"benchmark": "text.read.50slides", "measurement": "markupBytes", "minPerSecond": 52428800}] },
+    { "id": "NFR-TXT-006", "checks": [
+      {"benchmark": "text.normalize.20000-runs", "over": "text.normalize.2000-runs", "maxRatio": 15},
+      {"benchmark": "text.agent.20000-runs", "over": "text.agent.2000-runs", "maxRatio": 15},
+      {"benchmark": "text.split.20000-runs", "over": "text.split.2000-runs", "maxRatio": 15}
+    ] },
+    { "id": "NFR-TXT-007", "checks": [{"benchmark": "text.agent.50slides", "maxMs": 10}] },
+    { "id": "NFR-TBL-001", "checks": [
+      {"benchmark": "table.load.100x20", "maxMs": 3, "over": "table.load.without"},
+      {"benchmark": "table.save.100x20", "maxMs": 3, "over": "table.save.without"}
+    ] },
+    { "id": "NFR-TBL-002", "checks": [{"benchmark": "table.formats.100x20", "maxMs": 2}] },
+    { "id": "NFR-TBL-003", "checks": [{"benchmark": "table.layout.100x20", "maxMs": 15}] },
+    { "id": "NFR-TBL-004", "checks": [
+      {"benchmark": "table.edit.merge", "maxMs": 1},
+      {"benchmark": "table.edit.split", "maxMs": 1},
+      {"benchmark": "table.edit.insert", "maxMs": 1},
+      {"benchmark": "table.edit.delete", "maxMs": 1}
+    ] },
+    { "id": "NFR-TBL-005", "checks": [{"benchmark": "table.scene.20x10", "maxMs": 3, "over": "table.scene.without"}] },
+    { "id": "NFR-IMG-001", "checks": [{"benchmark": "imaging.png.decode.1080p", "maxMs": 12}] },
+    { "id": "NFR-IMG-002", "checks": [
+      {"benchmark": "imaging.jpeg.decode.1080p", "maxMs": 15},
+      {"benchmark": "imaging.jpeg.decode.12mp", "maxMs": 90},
+      {"benchmark": "imaging.jpeg.decode.progressive.1080p", "over": "imaging.jpeg.decode.1080p", "maxRatio": 2}
+    ] },
+    { "id": "NFR-IMG-003", "checks": [{"benchmark": "imaging.jpeg.encode.1080p", "maxMs": 20}] },
+    { "id": "NFR-IMG-004", "checks": [
+      {"benchmark": "imaging.png.encode.optimal.1080p", "maxMs": 80},
+      {"benchmark": "imaging.png.encode.fastest.1080p", "maxMs": 25}
+    ] },
+    { "id": "NFR-IMG-005", "checks": [{"benchmark": "imaging.resample.4k", "maxMs": 25}], "heldBy": "ResampleBenchmarkTests of tests/PowerSharp.Imaging.Tests, for the path without vectors" },
+    { "id": "NFR-IMG-006", "checks": [
+      {"benchmark": "imaging.emf.100000", "maxMs": 60},
+      {"benchmark": "imaging.svg.1mb", "maxMs": 40}
+    ] },
+    { "id": "NFR-IMG-007", "checks": [{"benchmark": "imaging.png.decode.12mp", "measurement": "allocatedBytesPerOp", "max": 38097152}], "heldBy": "the decoder tests of tests/PowerSharp.Imaging.Tests, for the other formats" },
+    { "id": "NFR-IMG-008", "checks": [{"benchmark": "imaging.identify.x1000", "maxMs": 20}], "heldBy": "SnifferRobustnessTests of tests/PowerSharp.Primitives.Tests, for the allocation" },
+    { "id": "NFR-IMG-009", "checks": [{"benchmark": "imaging.materializer.hit.x1000", "maxMs": 50}] },
+    { "id": "NFR-IMG-014", "checks": [
+      {"benchmark": "imaging.png.decode.1080p", "measurement": "allocatedBytesPerOp", "max": 32768},
+      {"benchmark": "imaging.jpeg.decode.1080p", "measurement": "allocatedBytesPerOp", "max": 32768},
+      {"benchmark": "imaging.jpeg.decode.progressive.1080p", "measurement": "allocatedBytesPerOp", "max": 32768}
+    ] },
+    { "id": "NFR-SMA-001", "checks": [
+      {"benchmark": "smartart.load.50", "over": "smartart.load.without", "maxMs": 3, "measurement": "allocatedBytesPerOp", "max": 1048576},
+      {"benchmark": "smartart.load.50.drawing", "over": "smartart.load.without", "maxMs": 3, "measurement": "allocatedBytesPerOp", "max": 1048576}
+    ] },
+    { "id": "NFR-SMA-002", "checks": [{"benchmark": "smartart.build.100", "maxMs": 2}] },
+    { "id": "NFR-SMA-003", "checks": [
+      {"benchmark": "smartart.layout.50.BasicBlockList", "maxMs": 25},
+      {"benchmark": "smartart.layout.50.BasicProcess", "maxMs": 25},
+      {"benchmark": "smartart.layout.50.BasicChevronProcess", "maxMs": 25},
+      {"benchmark": "smartart.layout.50.VerticalBulletList", "maxMs": 25},
+      {"benchmark": "smartart.layout.500.OrganizationChart", "maxMs": 150}
+    ] },
+    { "id": "NFR-SMA-004", "checks": [{"benchmark": "render.smartart.fresh.1080p", "over": "render.smartart.shapes.1080p", "maxRatio": 1.1}] },
+    { "id": "NFR-SMA-005", "checks": [{"benchmark": "smartart.definition.read", "maxMs": 1}], "heldBy": "ResourceSizeTests of tests/PowerSharp.Tests, for the sizes" },
+    { "id": "NFR-MTH-003", "checks": [
+      {"benchmark": "math.read.1000", "measurement": "milliseconds", "max": 50},
+      {"benchmark": "math.write.1000", "measurement": "milliseconds", "max": 50}
+    ] },
+    { "id": "NFR-MTH-006", "checks": [{"benchmark": "math.fallbackpicture", "measurement": "milliseconds", "max": 30}] },
+    { "id": "NFR-ANI-001", "checks": [
+      {"benchmark": "animation.read.200", "measurement": "milliseconds", "max": 3},
+      {"benchmark": "animation.read.200", "measurement": "bytes", "max": 1572864}
+    ] },
+    { "id": "NFR-ANI-002", "checks": [
+      {"benchmark": "animation.write.200", "measurement": "milliseconds", "max": 2},
+      {"benchmark": "animation.write.200", "measurement": "bytes", "max": 524288}
+    ] },
+    { "id": "NFR-MED-001", "checks": [{"benchmark": "media.load.1GB", "measurement": "bytes", "max": 1048576}] },
+    { "id": "NFR-MED-002", "checks": [{"benchmark": "media.probe", "measurement": "milliseconds", "max": 10}] },
+    { "id": "NFR-MED-003", "checks": [
+      {"benchmark": "media.ink.read.100000", "measurement": "milliseconds", "max": 50},
+      {"benchmark": "media.ink.scene.100000", "measurement": "milliseconds", "max": 20}
+    ] },
+    { "id": "NFR-MED-004", "checks": [{"benchmark": "media.webvtt.1MB", "measurement": "milliseconds", "max": 20}] },
+    { "id": "NFR-MED-005", "checks": [{"benchmark": "media.glb.20MB", "measurement": "milliseconds", "max": 30}] },
+    { "id": "NFR-MED-006", "checks": [{"benchmark": "media.oleinfo.16MB", "measurement": "milliseconds", "max": 2}] },
+    { "id": "NFR-PPTX-001", "checks": [{"benchmark": "load.pptx.text100", "maxMs": 250, "measurement": "allocatedBytesPerOp", "max": 62914560}] },
+    { "id": "NFR-PPTX-002", "checks": [{"benchmark": "save.pptx.unchanged.text100", "maxMs": 40}], "open": "no benchmark saves this deck after one slide was edited" },
+    { "id": "NFR-PPTX-005", "checks": [{"benchmark": "text.scan.500", "maxMs": 150, "measurement": "allocatedBytesPerOp", "max": 31457280}] },
+    { "id": "NFR-PPTX-007", "checks": [{"benchmark": "parse.pptx.slides", "measurement": "slidePartBytes", "minPerSecond": 62914560}] },
+    { "id": "NFR-SCN-001", "checks": [{"benchmark": "scene.build.typical", "maxMs": 3, "measurement": "allocatedBytesPerOp", "max": 524288}] },
+    { "id": "NFR-SCN-002", "checks": [
+      {"benchmark": "scaling.scene.w4", "maxMs": 300},
+      {"benchmark": "scaling.scene.w4", "over": "scaling.scene.w1", "maxRatio": 0.3333}
+    ] },
+    { "id": "NFR-SCN-003", "checks": [
+      {"benchmark": "scene.notespage", "maxMs": 4},
+      {"benchmark": "scene.handoutpage.six", "maxMs": 2}
+    ] },
+    { "id": "NFR-SCN-005", "checks": [{"benchmark": "memory.scene.100", "measurement": "displayListsBytes", "max": 67108864}] },
+    { "id": "NFR-SCN-006", "checks": [{"benchmark": "scene.thumbnail256", "maxMs": 15}] },
+    { "id": "NFR-SCN-007", "checks": [{"benchmark": "scene.build.warp100", "maxMs": 5}] },
+    { "id": "FR-SCN-263", "heldBy": "MemoryRenderCacheTests, RenderCacheKeyTests and RenderCacheInvalidationTests of tests/PowerSharp.Rendering.Tests; the requirement has no number, and scene.pages.cached and scene.pages.built show what the cache saves" },
+    { "id": "NFR-RAS-001", "checks": [{"benchmark": "raster.typical.1080p", "maxMs": 25}] },
+    { "id": "NFR-RAS-002", "checks": [{"benchmark": "raster.typical.4k", "maxMs": 90}] },
+    { "id": "NFR-RAS-003", "checks": [{"benchmark": "raster.effects.1080p", "maxMs": 60}] },
+    { "id": "NFR-RAS-004", "checks": [{"benchmark": "raster.vision.1568", "maxMs": 30}] },
+    { "id": "NFR-RAS-005", "checks": [
+      {"benchmark": "raster.encode.png.optimal.1080p", "maxMs": 110},
+      {"benchmark": "raster.encode.jpeg.90.1080p", "maxMs": 45}
+    ] },
+    { "id": "NFR-RAS-006", "checks": [
+      {"benchmark": "raster.typical.1080p", "measurement": "peakPooledBytes", "max": 41660416},
+      {"benchmark": "raster.typical.1080p", "measurement": "managedBytes", "max": 262144}
+    ] },
+    { "id": "NFR-RAS-008", "checks": [{"benchmark": "raster.island.300dpi", "maxMs": 30}] },
+    { "id": "NFR-RAS-009", "checks": [
+      {"benchmark": "raster.kernel.source-over-of-a-colour.256.x1000", "over": "raster.kernel.source-over-of-a-colour.0.x1000", "maxRatio": 0.4},
+      {"benchmark": "raster.kernel.source-over-of-a-row.256.x1000", "over": "raster.kernel.source-over-of-a-row.0.x1000", "maxRatio": 0.4},
+      {"benchmark": "raster.kernel.coverage-multiply.256.x1000", "over": "raster.kernel.coverage-multiply.0.x1000", "maxRatio": 0.4},
+      {"benchmark": "raster.kernel.mask-multiply.256.x1000", "over": "raster.kernel.mask-multiply.0.x1000", "maxRatio": 0.4},
+      {"benchmark": "raster.kernel.linear-gradient.256.x1000", "over": "raster.kernel.linear-gradient.0.x1000", "maxRatio": 0.4},
+      {"benchmark": "raster.kernel.radial-gradient.256.x1000", "over": "raster.kernel.radial-gradient.0.x1000", "maxRatio": 0.4}
+    ] },
+    { "id": "NFR-RAS-011", "checks": [{"benchmark": "raster.text.warm.1080p", "over": "raster.text.cold.1080p", "maxRatio": 0.7}] },
+    { "id": "NFR-DLS-001", "checks": [{"benchmark": "dls.build.typical", "maxMs": 2, "measurement": "allocatedBytesPerOp", "max": 524288}] },
+    { "id": "NFR-DLS-002", "checks": [
+      {"benchmark": "dls.encode.typical", "maxMs": 0.5},
+      {"benchmark": "dls.decode.typical", "maxMs": 0.5}
+    ] },
+    { "id": "NFR-WEB-001", "checks": [{"benchmark": "web.html.50", "maxMs": 2000}] },
+    { "id": "NFR-WEB-002", "checks": [{"benchmark": "web.html5.50", "maxMs": 3000}], "open": "no benchmark has the time of the timelines alone" },
+    { "id": "NFR-WEB-004", "checks": [{"benchmark": "web.markdown.textonly.50", "maxMs": 200}] },
+    { "id": "NFR-WEB-005", "checks": [{"benchmark": "web.frames.slide.720p", "measurement": "frames", "minPerSecond": 30}] },
+    { "id": "NFR-WEB-006", "checks": [{"benchmark": "web.gif.encode300.540p", "maxMs": 10000}] },
+    { "id": "NFR-WEB-008", "checks": [{"benchmark": "web.html.50", "measurement": "outputBytes", "minPerSecond": 52428800}] },
+    { "id": "NFR-WEB-009", "checks": [{"benchmark": "web.html.weight.10", "measurement": "pageBytes", "max": 0, "maxPlus": {"slideSvgBytes": 1.5}}] },
+    { "id": "NFR-IMP-001", "checks": [{"benchmark": "imp.pdf.page.editable", "maxMs": 40}] },
+    { "id": "NFR-IMP-002", "checks": [{"benchmark": "imp.pdf.page.picture", "maxMs": 120}] },
+    { "id": "NFR-IMP-003", "checks": [{"benchmark": "imp.pdf.open.1000pages", "maxMs": 150, "measurement": "allocatedBytesPerOp", "max": 52428800}] },
+    { "id": "NFR-IMP-004", "checks": [
+      {"benchmark": "imp.pdf.memory.500pages.x1", "measurement": "peakImportBytes", "max": 268435456},
+      {"benchmark": "imp.pdf.memory.500pages.x4", "measurement": "peakImportBytes", "max": 268435456}
+    ] },
+    { "id": "NFR-IMP-005", "heldBy": "ParallelImportTests of tests/PowerSharp.Import.Pdf.Tests" },
+    { "id": "NFR-IMP-006", "checks": [
+      {"benchmark": "imp.html.slides.100kb", "maxMs": 15},
+      {"benchmark": "imp.html.tokenizer.1mb", "maxMs": 19}
+    ] },
+    { "id": "NFR-IMP-007", "checks": [
+      {"benchmark": "imp.xlsx.open.10mb", "maxMs": 300},
+      {"benchmark": "imp.xlsx.table.1000cells", "maxMs": 20},
+      {"benchmark": "imp.xlsx.chart", "maxMs": 30}
+    ] },
+    { "id": "NFR-IMP-008", "checks": [{"benchmark": "imp.numfmt.x1000", "maxMs": 0.5}] },
+    { "id": "NFR-VBA-001", "checks": [{"benchmark": "vba.parse.2MB", "maxMs": 40}] },
+    { "id": "NFR-VBA-002", "checks": [{"benchmark": "vba.decompress.16MB", "maxMs": 76.2}] },
+    { "id": "NFR-VBA-003", "heldBy": "VbaProjectLoaderTests of tests/PowerSharp.Tests" },
+    { "id": "NFR-VBA-004", "checks": [{"benchmark": "vba.scan.2MB", "maxMs": 20}] },
+    { "id": "NFR-LOW-002", "checks": [
+      {"benchmark": "scaling.convert.w2", "over": "scaling.convert.w1", "maxRatio": 0.625},
+      {"benchmark": "scaling.convert.w4", "over": "scaling.convert.w1", "maxRatio": 0.3125},
+      {"benchmark": "scaling.convert.w8", "over": "scaling.convert.w1", "maxRatio": 0.15625}
+    ] },
+    { "id": "NFR-LOW-006", "checks": [{"benchmark": "conversion.compress.images.S", "measurement": "megapixelsPerCpuSecond", "min": 50}] },
+    { "id": "NFR-AIX-001", "checks": [
+      {"benchmark": "agent.describe.budget.slide-changed.M", "maxMs": 30},
+      {"benchmark": "agent.describe.budget.master-changed.M", "maxMs": 30}
+    ] },
+    { "id": "NFR-AIX-002", "checks": [{"benchmark": "agent.apply.budget.mixed50.M", "maxMs": 20}] },
+    { "id": "NFR-AIX-004", "checks": [{"benchmark": "agent.apply.budget.empty.M", "maxMs": 0.2}] },
+    { "id": "NFR-AIS-001", "checks": [{"benchmark": "mcp.describe_slide.M", "maxMs": 50}] },
+    { "id": "NFR-ENH-001", "checks": [{"benchmark": "enh.diff.50", "maxMs": 150}] },
+    { "id": "NFR-ENH-002", "checks": [{"benchmark": "enh.bind.500", "maxMs": 50}] },
+    { "id": "NFR-ENH-003", "checks": [{"benchmark": "enh.inspect.100", "maxMs": 200}] },
+    { "id": "NFR-ENH-004", "checks": [{"benchmark": "enh.rendercache.hit", "maxMs": 1}] },
+    { "id": "NFR-ENH-005", "checks": [{"benchmark": "enh.sanitize.all.100", "maxMs": 500}] },
+    { "id": "NFR-ENH-006", "checks": [{"benchmark": "enh.markdown.import.50", "maxMs": 100}] },
+    { "id": "NFR-ENH-007", "checks": [{"benchmark": "enh.xliff.export.100", "maxMs": 200}] },
+    { "id": "NFR-ENH-008", "checks": [
+      {"benchmark": "enh.scan.100", "maxMs": 300},
+      {"benchmark": "enh.scan.objects.100", "maxMs": 300, "measurement": "largestObjectReadBytes", "max": 65536}
+    ] },
+    { "id": "NFR-AGT-001", "checks": [{"benchmark": "agui.state.update.100", "maxMs": 20}] },
+    { "id": "NFR-AGT-002", "checks": [{"benchmark": "agui.run.first-events.100", "maxMs": 100}] },
+    { "id": "NFR-AGT-003", "checks": [
+      {"benchmark": "agui.stream.x1000", "maxMs": 0.5, "per": 1000},
+      {"benchmark": "a2a.stream.x1000", "maxMs": 0.5, "per": 1000}
+    ] },
+    { "id": "NFR-AGT-004", "checks": [
+      {"benchmark": "agui.state.snapshot.200", "measurement": "jsonBytes", "max": 65536},
+      {"benchmark": "agui.state.patch.200", "measurement": "jsonBytes", "max": 2048}
+    ] },
+    { "id": "NFR-AGT-005", "checks": [
+      {"benchmark": "agui.canvas.image", "maxMs": 15, "over": "agui.canvas.render-only"},
+      {"benchmark": "agui.canvas.cached", "maxMs": 10}
+    ] }
+  ]
+}

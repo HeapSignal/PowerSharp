@@ -218,12 +218,14 @@ internal sealed class PicReader
         if (preservation.Media != PictureMediaKind.None && MediaFrameFactory?.Invoke(services, reader, frame, preservation.Media) is { } media && !ReferenceEquals(media, frame))
         {
             _nonVisual.TransferPreservation(frame, media);
+            services.Preserver?.Rebind(frame, media);
             _ = services.Preserver?.Bind(media);
             result = media;
         }
         else if (preservation.Media == PictureMediaKind.None && CameraFeedFactory?.Invoke(frame) is { } camera)
         {
             _nonVisual.TransferPreservation(frame, camera);
+            services.Preserver?.Rebind(frame, camera);
             _ = services.Preserver?.Bind(camera);
             result = camera;
         }

@@ -135,6 +135,9 @@ internal sealed class ExtensionListHandler
         }
 
         var walk = new ReadWalk(_table, context, recorder, new PptxExtensionParent(parentNamespace, parentLocalName), extensionNamespace ?? reader.NamespaceURI, owner);
+
+        // Markup compatibility leaves the attributes in an extension list in view (spec 06 section 6.7), so nothing else keeps those of the list.
+        _ = recorder.RecordUnknownAttributes(static (_, _) => false);
         _ = s_noRows.ReadChildren(context, reader, PartKind.Unknown, owner, walk.OnChild);
         return walk.ToLayout();
     }
@@ -398,6 +401,7 @@ internal sealed class ExtensionListHandler
             {
                 _taken.Add(row);
                 _entries.Add(new ExtensionListEntry(uri, null, row));
+                _ = _recorder.RecordUnknownAttributes(static (namespaceUri, localName) => namespaceUri.Length == 0 && localName == "uri");
                 read(_context, reader, _owner);
                 return;
             }

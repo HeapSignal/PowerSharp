@@ -17,7 +17,7 @@ public sealed record BudgetCheck(string Benchmark)
     /// <summary>The largest median in milliseconds. The 95th percentile may be twice that (docs/perf/methodology.md), but not of a difference.</summary>
     public double? MaxMs { get; init; }
 
-    /// <summary>Another benchmark. <see cref="MaxMs"/> then limits what the median is above that one, and <see cref="MaxRatio"/> and <see cref="MinRatio"/> their quotient.</summary>
+    /// <summary>Another benchmark. <see cref="MaxMs"/> then limits what the median is above that one, <see cref="Max"/> without a quotient what the figure is above it, and <see cref="MaxRatio"/> and <see cref="MinRatio"/> their quotient.</summary>
     public string? Over { get; init; }
 
     /// <summary>The largest quotient of the figure and that of <see cref="Over"/>.</summary>
@@ -179,6 +179,9 @@ public static class BudgetJudge
         BenchmarkResult? over = check.Over is null ? null : results.GetValueOrDefault(check.Over);
         string? missing = result is null ? $"{check.Benchmark} was not measured" : check.Over is not null && over is null ? $"{check.Over} was not measured" : null;
 
+        // What the benchmark adds to another one is limited, except where the other one gives a quotient.
+        bool relative = check.Over is not null && check.MaxRatio is null && check.MinRatio is null;
+
         void Limit(string limit, Func<(bool Holds, string Value)?> judge)
         {
             limits.Add(limit);
@@ -230,7 +233,7 @@ public static class BudgetJudge
         if (check.Max is not null || check.MaxPlus is not null)
         {
             string sum = string.Join(" + ", (check.MaxPlus ?? new Dictionary<string, double>()).OrderBy(static pair => pair.Key, StringComparer.Ordinal).Select(static pair => $"{Number(pair.Value)} × {pair.Key}").Append(Number(check.Max ?? 0)));
-            Limit($"{check.Measurement} of {check.Benchmark} at most {sum}", () =>
+            Limit($"{check.Measurement} of {check.Benchmark} at most {sum}{(relative ? " above " + check.Over : string.Empty)}", () =>
             {
                 double limit = check.Max ?? 0;
                 foreach ((string name, double factor) in check.MaxPlus ?? new Dictionary<string, double>())
@@ -243,7 +246,7 @@ public static class BudgetJudge
                     limit += part * factor;
                 }
 
-                return Figure(result!, check.Measurement) is { } value ? (value <= limit, $"{Number(value)}{(check.MaxPlus is null ? string.Empty : $" of {Number(limit)}")}") : null;
+                return Added() is { } value ? (value <= limit, $"{Number(value)}{(check.MaxPlus is null ? string.Empty : $" of {Number(limit)}")}") : null;
             });
         }
 
@@ -259,6 +262,11 @@ public static class BudgetJudge
         }
 
         return (holds, outside, string.Join("; ", limits), missing ?? string.Join("; ", values));
+
+        double? Added()
+        {
+            return !relative ? Figure(result!, check.Measurement) : Figure(result!, check.Measurement) is { } value && Figure(over!, check.Measurement) is { } other ? value - other : null;
+        }
 
         double? Ratio()
         {

@@ -457,6 +457,57 @@ internal sealed class PreservedXmlEmitter
     }
 
     /// <summary>
+    /// Hands over the payloads of a gap that know their place in the element, before its children are written: what markup compatibility left out goes there when its turn comes
+    /// (<see cref="IsAhead"/>). <see cref="WriteGapRest"/> writes the others.
+    /// </summary>
+    /// <param name="writer">The writer, in the element in front of its first child.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="gap">The gap.</param>
+    /// <returns>The number of payloads.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root is not written yet.</exception>
+    public int WriteGapAhead(XmlWriter writer, ModelNode node, int gap)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(node);
+        ThrowIfRootNotWritten();
+        IsAhead = true;
+        try
+        {
+            return node.HasPreserved ? WriteElements(writer, [.. System.Linq.Enumerable.Where(node.Preserved.GetInGap(gap), HasPlace)]) : 0;
+        }
+        finally
+        {
+            IsAhead = false;
+        }
+    }
+
+    /// <summary>Writes the payloads of a gap that <see cref="WriteGapAhead"/> left.</summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="gap">The gap.</param>
+    /// <returns>The number of payloads.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root is not written yet.</exception>
+    public int WriteGapRest(XmlWriter writer, ModelNode node, int gap)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(node);
+        ThrowIfRootNotWritten();
+        return node.HasPreserved ? WriteElements(writer, [.. System.Linq.Enumerable.Where(node.Preserved.GetInGap(gap), static payload => !HasPlace(payload))]) : 0;
+    }
+
+    /// <summary>Returns whether a payload is one that markup compatibility left out of the element, and whose place in it is known.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <returns><see langword="true"/> for an ignored element or a block with a place.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="payload"/> is <see langword="null"/>.</exception>
+    public static bool HasPlace(PreservedPayload payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        return payload.Mce?.Placement is { } placement && (placement.IsIgnored || payload.Kind == PreservedKind.AlternateContent);
+    }
+
+    /// <summary>
     /// Writes the payloads of the gap in front of the known child at <paramref name="gap"/> and of every gap behind it, for a node whose collection has fewer children than when its payloads were read.
     /// </summary>
     /// <param name="writer">The writer, in the content of the node's element, behind its last known child.</param>

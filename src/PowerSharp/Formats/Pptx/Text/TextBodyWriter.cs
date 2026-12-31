@@ -384,8 +384,9 @@ internal static class TextBodyWriter
             gaps.ChildWritten();
         }
 
-        gaps.Finish();
+        gaps.FinishInFrontOfLast();
         WriteRunProperties(context, "endParaRPr", paragraph.EndProperties, gaps: null);
+        gaps.WriteBehindLast();
         writer.EndElement();
     }
 

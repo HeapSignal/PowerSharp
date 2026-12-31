@@ -44,7 +44,7 @@ internal static class PdfMemoryBenchmarks
         PdfImportBenchmarks.Import(file, Options(degree) with { Progress = peak }, Pages);
         long most = peak.Bytes - before;
         return most <= Budget
-            ? new Dictionary<string, double>(StringComparer.Ordinal) { ["peakManagedBytes"] = most }
+            ? new Dictionary<string, double>(StringComparer.Ordinal) { ["peakImportBytes"] = most }
             : throw new InvalidOperationException(FormattableString.Invariant($"The import keeps {most} bytes, more than the {Budget} of NFR-IMP-004."));
     }
 

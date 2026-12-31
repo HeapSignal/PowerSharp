@@ -289,12 +289,18 @@ internal static class ModernCommentsMapper
 
         _ = emitter.WriteAttributes(writer.Writer, comment);
 
-        // The anchor is the first child of the schema; it has no slot, and what was preserved in front of the position follows it.
+        // What markup compatibility left out of the comment waits for its place among the children, the anchor included.
+        for (int gap = 0; gap <= 4; gap++)
+        {
+            _ = emitter.WriteGapAhead(writer.Writer, comment, gap);
+        }
+
+        // The anchor is the first child of the schema; it has no slot, and what else was preserved in front of the position follows it.
         CommentMonikerMapper.Write(writer, slide, comment);
 
         // The slots of the known children in schema order: pos 0, replyLst 1, txBody 2, extLst 3. The preserved children go in the gap in front of the slot
         // they stood in front of when they were read (FR-PPTX-100), whether the child of the slot is written or not; gap 4 is behind the extension list.
-        _ = emitter.WriteGap(writer.Writer, comment, 0);
+        _ = emitter.WriteGapRest(writer.Writer, comment, 0);
         if (comment.Position is { } position)
         {
             writer.StartElement(PrefixP188, Pos, s_posOrder);
@@ -303,7 +309,7 @@ internal static class ModernCommentsMapper
             writer.EndElement();
         }
 
-        _ = emitter.WriteGap(writer.Writer, comment, 1);
+        _ = emitter.WriteGapRest(writer.Writer, comment, 1);
         if (comment.Replies.Count > 0)
         {
             writer.StartElement(PrefixP188, ReplyList);
@@ -315,15 +321,15 @@ internal static class ModernCommentsMapper
             writer.EndElement();
         }
 
-        _ = emitter.WriteGap(writer.Writer, comment, 2);
+        _ = emitter.WriteGapRest(writer.Writer, comment, 2);
         WriteBody(writer, comment);
-        _ = emitter.WriteGap(writer.Writer, comment, 3);
+        _ = emitter.WriteGapRest(writer.Writer, comment, 3);
         if (HasWrittenExtensions(comment))
         {
             WriteExtensions(writer, emitter, comment);
         }
 
-        _ = emitter.WriteGap(writer.Writer, comment, 4);
+        _ = emitter.WriteGapRest(writer.Writer, comment, 4);
 
         writer.EndElement();
     }

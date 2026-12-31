@@ -108,7 +108,7 @@ public sealed class ReleaseGateTests
         var targets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "native-perf-targets.json")));
 
         CollectionAssert.AreEqual(
-            new[] { "NFR-NAT-001", "NFR-NAT-002", "NFR-NAT-003", "NFR-NAT-004", "NFR-NAT-005" }, budgets.Budgets.Select(static budget => budget.Id).ToArray());
+            new[] { "NFR-NAT-001", "NFR-NAT-002", "NFR-NAT-003", "NFR-NAT-004", "NFR-NAT-005", "NFR-NAT-006" }, budgets.Budgets.Select(static budget => budget.Id).ToArray());
         string spec = File.ReadAllText(Repository("docs", "spec", "26-native-core.md"));
         Assert.IsTrue(budgets.Budgets.All(budget => spec.Contains($"| {budget.Id} |", StringComparison.Ordinal)));
         BudgetCheck least = budgets.Budgets[0].Checks.Single();
@@ -160,6 +160,56 @@ public sealed class ReleaseGateTests
         Assert.IsTrue(budgets.Budgets.All(budget => spec.Contains($"| {budget.Id} |", StringComparison.Ordinal)));
         Assert.IsTrue(budgets.Budgets.All(static budget => budget.Checks.Count > 0 && budget.Open is null && budget.HeldBy is null));
         Assert.Contains("eng/chart-perf-budgets.json", File.ReadAllText(Repository(".github", "workflows", "perf-nightly.yml")), StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void ChapterBudgets_AreInTheSpecificationAndComparedEveryNight()
+    {
+        var budgets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "chapter-perf-budgets.json")));
+        string[] rows = [.. Directory.EnumerateFiles(Repository("docs", "spec"), "*.md").SelectMany(File.ReadLines).Where(static line => line.StartsWith("| ", StringComparison.Ordinal))];
+
+        CollectionAssert.AllItemsAreUnique(budgets.Budgets.Select(static budget => budget.Id).ToArray());
+        foreach (PerfBudget budget in budgets.Budgets)
+        {
+            string row = rows.Single(line => line.StartsWith($"| {budget.Id} |", StringComparison.Ordinal));
+            string[] times = [.. budget.Checks.Where(static check => check.Per == 1 && !check.Benchmark.Contains(".x1", StringComparison.Ordinal)).Select(Milliseconds).OfType<double>().Select(TimeOf)];
+
+            // The sizes and throughputs that the file turns into a time are in its description.
+            Assert.IsTrue(
+                budget.Id is "NFR-PKG-002" or "NFR-PKG-003" or "NFR-VBA-002" or "NFR-IMP-006" || times.All(time => row.Contains(time, StringComparison.Ordinal)),
+                $"{budget.Id}: {string.Join(", ", times)}");
+        }
+
+        foreach (string workflow in (string[])["perf-nightly.yml", "nightly.yml"])
+        {
+            Assert.Contains("eng/chapter-perf-budgets.json", File.ReadAllText(Repository(".github", "workflows", workflow)), StringComparison.Ordinal);
+        }
+
+        static double? Milliseconds(BudgetCheck check)
+        {
+            return check.MaxMs ?? (check.Measurement == "milliseconds" ? check.Max : null);
+        }
+
+        static string TimeOf(double ms)
+        {
+            return ms >= 2000 ? string.Create(CultureInfo.InvariantCulture, $"{ms / 1000} s") : ms < 0.1 ? string.Create(CultureInfo.InvariantCulture, $"{ms * 1000:0.####} µs") : string.Create(CultureInfo.InvariantCulture, $"{ms} ms");
+        }
+    }
+
+    [TestMethod]
+    public void Judge_LimitOfAFigureAboveAnotherBenchmark_ComparesTheDifference()
+    {
+        var budgets = PerfBudgets.Parse("""{ "version": 1, "budgets": [{ "id": "NFR-SMA-001", "checks": [{ "benchmark": "with", "over": "without", "measurement": "bytes", "max": 10 }] }] }""");
+        BenchmarkResult[] results = Good();
+        BenchmarkResult without = results[0] with { Id = "without", Measurements = new Dictionary<string, double> { ["bytes"] = 90 } };
+
+        BudgetOutcome met = BudgetJudge.Judge(budgets, [without, without with { Id = "with", Measurements = new Dictionary<string, double> { ["bytes"] = 100 } }]).Single();
+        BudgetOutcome missed = BudgetJudge.Judge(budgets, [without, without with { Id = "with", Measurements = new Dictionary<string, double> { ["bytes"] = 101 } }]).Single();
+
+        Assert.AreEqual(BudgetState.Met, met.State);
+        Assert.AreEqual("bytes of with at most 10 above without", met.Limits.Single());
+        Assert.AreEqual(BudgetState.Unmet, missed.State);
+        Assert.AreEqual("11", missed.Measured.Single());
     }
 
     [TestMethod]

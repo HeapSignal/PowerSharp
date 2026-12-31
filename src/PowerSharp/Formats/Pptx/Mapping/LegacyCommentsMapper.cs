@@ -396,11 +396,14 @@ internal static class LegacyCommentsMapper
         _ = emitter.WriteAttributes(writer.Writer, comment);
 
         // Unknown children are written in front of p:pos. Their anchors count the replies of the comment, which are children of it in the model and shift the anchors when they
-        // are added, so the gaps up to the count of replies and one beyond it are all in front of the element.
+        // are added, so the gaps up to the count of replies and one beyond it are all in front of the element. What markup compatibility left out waits there for its place.
+        emitter.IsAhead = true;
         for (int gap = 0; gap <= comment.Replies.Count + 1; gap++)
         {
             _ = emitter.WriteGap(writer.Writer, comment, gap);
         }
+
+        emitter.IsAhead = false;
 
         (long x, long y) = comment.Position is { } position ? MasterUnits.FromPoint(position) : (0L, 0L);
         writer.StartElement(PrefixP, Pos, s_posOrder);

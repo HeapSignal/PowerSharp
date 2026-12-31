@@ -1208,6 +1208,9 @@ internal static class CommonSlideDataMapper
             {
                 _lastSlot = BeforeCommonSlideDataGap;
                 _ = recorder.RecordUnknownAttributes(s_isNameAttribute);
+                _ = _handlers.ReadChildren(_context, reader, _schema.Kind, _page, OnCommonSlideDataChild);
+
+                // After the children: the attributes of the extension list of p:cSld are kept on the page too, with their place from p:cSld on.
                 foreach (PreservedPayload payload in _page.Preserved.GetOfKind(PreservedAnchorKind.Attributes))
                 {
                     if (!Contains(before, payload))
@@ -1215,8 +1218,6 @@ internal static class CommonSlideDataMapper
                         _commonSlideDataAttributes.Add(payload);
                     }
                 }
-
-                _ = _handlers.ReadChildren(_context, reader, _schema.Kind, _page, OnCommonSlideDataChild);
             }
         }
 

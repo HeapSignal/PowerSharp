@@ -231,11 +231,12 @@ internal static class ThemePartWriter
                 WriteGaps(scheme, slot, slot + 1);
                 _writer.StartElement(PrefixA, s_colorSlots[slot]);
                 WriteElementContent(scheme, s_colorSlots[slot]);
-                DrawingColorWriter.WriteChoice(_writer, scheme[(ThemeColorSlot)slot], PrefixA);
 
-                // What the slot element held besides its color (further choices, PS0406) goes back inside it, after the color.
+                // What markup compatibility left out of the slot element goes to its place around the color; the rest (further choices, PS0406) follows the color.
                 int content = ThemePartReader.SlotColorContentBase + slot;
-                WriteGaps(scheme, content, content + 1);
+                WriteColorContent(scheme, content, isAhead: true);
+                DrawingColorWriter.WriteChoice(_writer, scheme[(ThemeColorSlot)slot], PrefixA);
+                WriteColorContent(scheme, content, isAhead: false);
                 _writer.EndElement();
             }
 
@@ -243,6 +244,25 @@ internal static class ThemePartWriter
             WriteExtensions(scheme, "clrScheme");
             WriteGaps(scheme, ThemePartReader.SlotColorSchemeExtensions + 1, ThemePartReader.SlotColorContentBase);
             _writer.EndElement();
+        }
+
+        private void WriteColorContent(ThemeColors scheme, int gap, bool isAhead)
+        {
+            if (scheme.PreservedOrNull is not { Count: > 0 } preserved)
+            {
+                return;
+            }
+
+            _emitter.IsAhead = isAhead;
+            foreach (PreservedPayload payload in preserved.GetInGap(gap))
+            {
+                if (PreservedXmlEmitter.HasPlace(payload) == isAhead)
+                {
+                    _ = _emitter.WritePayload(_writer.Writer, Resolve(payload));
+                }
+            }
+
+            _emitter.IsAhead = false;
         }
 
         // ---- a:fontScheme ----------------------------------------------------------------------------------------------------------------------------

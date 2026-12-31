@@ -175,40 +175,43 @@ internal static class CustomPropertiesMapper
 
             // The property exists once its value is known, so what is kept of it goes to a node of its own first.
             var kept = new KeptContent();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(kept);
-            _ = _recorder.RecordUnknownAttributes((ns, local) => ns.Length == 0 && (local is "name" or "pid" or "linkTarget" || (local == "fmtid" && HasUsualFormat())));
-
-            int depth = _reader.Depth;
             PropertyValue? value = null;
-            if (!_reader.IsEmptyElement)
+            using (_recorder.Enter(kept))
             {
-                bool onNextNode = false;
-                while (onNextNode || _reader.Read())
+                _ = _recorder.RecordUnknownAttributes((ns, local) => ns.Length == 0 && (local is "name" or "pid" or "linkTarget" || (local == "fmtid" && HasUsualFormat())));
+
+                int depth = _reader.Depth;
+                if (!_reader.IsEmptyElement)
                 {
-                    onNextNode = false;
-                    if (_reader.NodeType == XmlNodeType.EndElement && _reader.Depth == depth)
+                    bool onNextNode = false;
+                    while (onNextNode || _reader.Read())
                     {
-                        break;
-                    }
+                        onNextNode = false;
+                        if (_reader.NodeType == XmlNodeType.EndElement && _reader.Depth == depth)
+                        {
+                            break;
+                        }
 
-                    if (_reader.NodeType != XmlNodeType.Element || _reader.Depth != depth + 1)
-                    {
-                        continue;
-                    }
+                        if (_reader.NodeType != XmlNodeType.Element || _reader.Depth != depth + 1)
+                        {
+                            continue;
+                        }
 
-                    if (value is null)
-                    {
-                        value = ReadVariant(out onNextNode);
-                    }
-                    else
-                    {
-                        // A second variant is not allowed; the first one is the value. Skip moves to the node after the element.
-                        _reader.Skip();
-                        onNextNode = true;
+                        if (value is null)
+                        {
+                            value = ReadVariant(out onNextNode);
+                        }
+                        else
+                        {
+                            // A second variant is not allowed; the first one is the value. Skip moves to the node after the element.
+                            _reader.Skip();
+                            onNextNode = true;
+                        }
                     }
                 }
             }
 
+            // The end of the frame gave the node the attributes that were still held for the variant.
             if (value is null)
             {
                 // No variant: nothing to model. The property is kept as it can be rebuilt from its attributes.

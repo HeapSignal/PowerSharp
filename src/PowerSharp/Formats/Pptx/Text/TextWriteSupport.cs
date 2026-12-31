@@ -133,6 +133,9 @@ internal static class TextWriteSupport
         private bool _ahead;
         private Func<PreservedPayload, bool>? _except;
 
+        // The first gap that FinishInFrontOfLast wrote, or -1.
+        private int _lastFrom = -1;
+
         // The walk over an element that keeps nothing: it writes nothing, so all of them are one object, which never changes.
         private static readonly ChildGaps s_nothing = new();
 
@@ -232,6 +235,50 @@ internal static class TextWriteSupport
             Through(Math.Max(_children, LastGap()));
         }
 
+        /// <summary>
+        /// Does the same as <see cref="Finish"/> for an element with one more child that the walk does not count (<c>a:endParaRPr</c> of a paragraph), except for the content that markup
+        /// compatibility left out behind every child: <see cref="WriteBehindLast"/> writes it when the child is written.
+        /// </summary>
+        public void FinishInFrontOfLast()
+        {
+            if (_isNothing || _emitter is null)
+            {
+                return;
+            }
+
+            _lastFrom = _nextGap;
+            Finish();
+        }
+
+        /// <summary>Writes what <see cref="FinishInFrontOfLast"/> left.</summary>
+        public void WriteBehindLast()
+        {
+            if (_isNothing || _emitter is null || _lastFrom < 0)
+            {
+                return;
+            }
+
+            for (int gap = _lastFrom; gap < _nextGap; gap++)
+            {
+                foreach (PreservedPayload payload in _node.Preserved.GetInGap(gap))
+                {
+                    if (IsBehindLast(payload) && !(_ahead && gap == 0 && IsHandedOverAhead(payload)))
+                    {
+                        _ = _emitter.WritePayload(_writer.Writer, payload);
+                    }
+                }
+            }
+        }
+
+        // An ignored element, or a block that shows nothing, that had no element of its parent behind it. The elements of a branch that is shown count as those of the parent.
+        private bool IsBehindLast(PreservedPayload payload)
+        {
+            return (payload.Kind == PreservedKind.AlternateContent || (payload.Kind == PreservedKind.Element && payload.Mce?.Placement is { IsIgnored: true }))
+                && payload.Mce?.Placement is { } placement
+                && placement.ChildIndex == placement.Siblings.Count
+                && _except?.Invoke(payload) != true;
+        }
+
         private bool IsHandedOverAhead(PreservedPayload payload)
         {
             return (payload.Kind == PreservedKind.AlternateContent || payload.Mce?.Placement is { IsIgnored: true }) && _except?.Invoke(payload) != true;
@@ -268,7 +315,7 @@ internal static class TextWriteSupport
 
             while (_nextGap <= gap)
             {
-                if (_intercept is null && !(_ahead && _nextGap == 0))
+                if (_intercept is null && !(_ahead && _nextGap == 0) && _lastFrom < 0)
                 {
                     _ = _emitter.WriteGap(_writer.Writer, _node, _nextGap);
                 }
@@ -276,7 +323,10 @@ internal static class TextWriteSupport
                 {
                     foreach (PreservedPayload payload in _node.Preserved.GetInGap(_nextGap))
                     {
-                        if (payload.Kind != PreservedKind.Attribute && !(_ahead && _nextGap == 0 && IsHandedOverAhead(payload)) && _intercept?.Invoke(payload) != true)
+                        if (payload.Kind != PreservedKind.Attribute
+                            && !(_ahead && _nextGap == 0 && IsHandedOverAhead(payload))
+                            && !(_lastFrom >= 0 && IsBehindLast(payload))
+                            && _intercept?.Invoke(payload) != true)
                         {
                             _ = _emitter.WritePayload(_writer.Writer, payload);
                         }
