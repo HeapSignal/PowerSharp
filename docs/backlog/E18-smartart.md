@@ -824,7 +824,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.05 — Author the 14 quick styles
 
-- Status: todo
+- Status: in-progress (Claude, 2026-12-31)
 - Estimate: M
 - Depends on: T18.11.03
 - Spec: FR-SMA-099
