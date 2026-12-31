@@ -183,7 +183,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-PPTX-100 | Unknown elements inside known elements MUST be preserved at `BeforeChild`/`AfterChild` anchors with the namespace declarations they need (FR-ARC-020). | P0 | M1 | R |
-| FR-PPTX-101 | Unknown attributes on known elements, including namespaced attributes, MUST be preserved at the `Attributes` anchor. | P0 | M1 | R |
+| FR-PPTX-101 | Unknown attributes on known elements, including namespaced attributes, MUST be preserved at the `Attributes` anchor. Markup compatibility leaves the attributes in an extension list in view, so the reader of the list MUST keep those of `extLst` and, for an extension that goes to its owner, all attributes of `ext` but `uri`. | P0 | M1 | R |
 | FR-PPTX-102 | Extensions whose (parent, URI) pair is in the extension table MUST be handed to their owner; other extensions MUST be preserved at the `ExtensionList` anchor in file order. | P0 | M1 | R |
 | FR-PPTX-103 | Extension URIs MUST be compared ignoring case and surrounding braces. | P0 | M1 | U |
 | FR-PPTX-104 | On write, extensions MUST keep their original order; extensions created through the API MUST be appended in extension-table order. | P0 | M1 | R |

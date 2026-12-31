@@ -1155,7 +1155,7 @@ Benchmarks run on the reference machine of [35](35-nfr-performance.md).
 | NFR-TXT-003 | A run MUST cost under 160 bytes plus its UTF-16 text, and a run-properties object with up to four declared values under 120 bytes. | P1 | M1 | B |
 | NFR-TXT-004 | Literal search over 100,000 paragraphs MUST complete under 50 ms, and a simple regular expression search under 200 ms. | P1 | M1 | B |
 | NFR-TXT-005 | Reading DrawingML text markup MUST sustain at least 50 MB/s with the streaming reader. | P1 | M1 | B |
-| NFR-TXT-006 | `NormalizeRuns`, agent-text production and range splitting MUST be linear in the number of inline items. | P0 | M1 | B |
+| NFR-TXT-006 | `NormalizeRuns`, agent-text production and range splitting MUST be linear in the number of inline items. Measured as ten times the items in at most 15 times the time. | P0 | M1 | B |
 | NFR-TXT-007 | Agent text for every text body of a 50-slide deck MUST be produced under 10 ms after warm-up. | P1 | M1 | B |
 | NFR-TXT-008 | All text APIs MUST be NativeAOT and trimming safe, with no reflection and no runtime code generation. | P0 | M1 | C |
 
