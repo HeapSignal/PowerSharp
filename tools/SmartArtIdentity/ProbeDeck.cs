@@ -30,6 +30,12 @@ internal static class ProbeDeck
         ("colors", "diagramColors", "diagramColors", "cs"),
     ];
 
+    /// <summary>The identifier of a built-in quick style. PowerPoint knows Sunset Scene only by a later form than the others; for the form of 2005 it draws <c>simple1</c>.</summary>
+    public static string QuickStyle(string name)
+    {
+        return name == "3d8" ? "urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8" : QuickStyles + name;
+    }
+
     public static int[] StandardFrame => [1524000, 1397000, 6096000, 4064000];
 
     /// <summary>Writes a data model without presentation points. The nodes have the model IDs {00000001-…}, in pre-order.</summary>

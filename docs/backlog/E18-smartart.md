@@ -771,7 +771,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 ### S18.11 — Library infrastructure, color styles and quick styles
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Depends on: S18.03, S18.05, S18.10, S08.01
@@ -824,7 +824,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.05 — Author the 14 quick styles
 
-- Status: in-progress (Claude, 2026-12-31)
+- Status: done
 - Estimate: M
 - Depends on: T18.11.03
 - Spec: FR-SMA-099

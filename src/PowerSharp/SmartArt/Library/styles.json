@@ -1,5 +1,5 @@
 {
-  "$comment": "The color styles and quick styles of spec 18 section 3.8, with the titles and categories that PowerPoint 16.0 build 20625 reports for the identifiers. MIT license.",
+  "$comment": "The color styles and quick styles of spec 18 section 3.8, with the titles and categories that PowerPoint 16.0 build 20625 (Sunset Scene: build 20729) reports for the identifiers. MIT license.",
   "colorStyles": [
     {"member": "Dark1Outline", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/colors/accent0_1", "title": "Dark 1 Outline", "category": "mainScheme", "definition": "Colors/Dark1Outline.xml", "status": "authored"},
     {"member": "Dark2Outline", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/colors/accent0_2", "title": "Dark 2 Outline", "category": "mainScheme", "definition": "Colors/Dark2Outline.xml", "status": "authored"},
@@ -53,7 +53,7 @@
     {"member": "BrickScene", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/quickstyle/3d5", "title": "Brick Scene", "category": "3D", "definition": "QuickStyles/BrickScene.xml", "status": "authored"},
     {"member": "FlatScene", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/quickstyle/3d6", "title": "Flat Scene", "category": "3D", "definition": "QuickStyles/FlatScene.xml", "status": "authored"},
     {"member": "MetallicScene", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/quickstyle/3d7", "title": "Metallic Scene", "category": "3D", "definition": "QuickStyles/MetallicScene.xml", "status": "authored"},
-    {"member": "SunsetScene", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/quickstyle/3d8", "title": "Sunset Scene", "category": "3D", "definition": null, "status": "unconfirmed"},
+    {"member": "SunsetScene", "uniqueId": "urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8", "title": "Sunset Scene", "category": "3D", "definition": "QuickStyles/SunsetScene.xml", "status": "authored"},
     {"member": "BirdsEyeScene", "uniqueId": "urn:microsoft.com/office/officeart/2005/8/quickstyle/3d9", "title": "Bird's Eye Scene", "category": "3D", "definition": "QuickStyles/BirdsEyeScene.xml", "status": "authored"}
   ]
 }

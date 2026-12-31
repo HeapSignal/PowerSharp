@@ -14,4 +14,4 @@ The layouts, color styles and quick styles that PowerSharp creates diagrams with
 
 An entry whose `definition` is null is known by name but cannot be created (`IsAvailable` is false). To add one, follow the procedure of the authoring guide, then set `definition` to the path and `status` to `authored`.
 
-`status` is `identified` (identifier and metadata only), `authored` (our definition gives the same drawing as the original in PowerPoint) or `verified` (our engine gives it too). In `styles.json`, `unconfirmed` marks an identifier that PowerPoint 16.0 build 20625 does not know.
+`status` is `identified` (identifier and metadata only), `authored` (our definition gives the same drawing as the original in PowerPoint) or `verified` (our engine gives it too).

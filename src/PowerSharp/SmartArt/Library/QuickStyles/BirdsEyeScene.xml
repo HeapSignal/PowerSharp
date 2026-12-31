@@ -8,7 +8,7 @@
 <dgm:styleDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" uniqueId="urn:microsoft.com/office/officeart/2005/8/quickstyle/3d9">
   <dgm:title val="Bird&#39;s Eye Scene"/>
   <dgm:desc val=""/>
-  <dgm:catLst><dgm:cat type="3D" pri="13"/></dgm:catLst>
+  <dgm:catLst><dgm:cat type="3D" pri="14"/></dgm:catLst>
   <dgm:scene3d><a:camera prst="perspectiveRelaxed"><a:rot lat="19149996" lon="20104178" rev="1577324"/></a:camera><a:lightRig rig="soft" dir="t"/></dgm:scene3d>
   <dgm:styleLbl name="node0">
     <dgm:sp3d extrusionH="152250" prstMaterial="matte"><a:bevelT w="165100" prst="coolSlant"/></dgm:sp3d>

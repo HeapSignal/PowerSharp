@@ -201,5 +201,5 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | BrickScene | Brick Scene | 3D | yes | ![BrickScene](thumbnails/style-BrickScene.png) |
 | FlatScene | Flat Scene | 3D | yes | ![FlatScene](thumbnails/style-FlatScene.png) |
 | MetallicScene | Metallic Scene | 3D | yes | ![MetallicScene](thumbnails/style-MetallicScene.png) |
-| SunsetScene | Sunset Scene | 3D | no |  |
+| SunsetScene | Sunset Scene | 3D | yes | ![SunsetScene](thumbnails/style-SunsetScene.png) |
 | BirdsEyeScene | Bird's Eye Scene | 3D | yes | ![BirdsEyeScene](thumbnails/style-BirdsEyeScene.png) |

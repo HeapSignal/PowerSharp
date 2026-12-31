@@ -19,7 +19,7 @@ public sealed class QuickStyleTests
     private static readonly XNamespace s_a = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private static readonly JsonElement s_styles = Read();
 
-    public static IEnumerable<object[]> Styles => Enum.GetValues<SmartArtQuickStyle>().Where(static style => style != SmartArtQuickStyle.SunsetScene).Select(static style => new object[] { style });
+    public static IEnumerable<object[]> Styles => Enum.GetValues<SmartArtQuickStyle>().Select(static style => new object[] { style });
 
     [TestMethod]
     [DynamicData(nameof(Styles))]

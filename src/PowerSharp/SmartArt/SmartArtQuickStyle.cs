@@ -41,7 +41,7 @@ public enum SmartArtQuickStyle
     /// <summary>Metallic Scene.</summary>
     MetallicScene = 11,
 
-    /// <summary>Sunset Scene. PowerPoint 16.0 build 20625 does not have it, so PowerSharp has no definition of it.</summary>
+    /// <summary>Sunset Scene.</summary>
     SunsetScene = 12,
 
     /// <summary>Bird's Eye Scene.</summary>

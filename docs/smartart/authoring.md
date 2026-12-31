@@ -146,4 +146,4 @@ Measured with PowerPoint 16.0 build 20625, unless the row says something else. [
 | Alignment of paragraphs that `stBulletLvl` makes bullets comes from `shpTxLTRAlignCh`, not from `parTxLTRAlign`. | macOS 16.118.1: Ascending Picture Accent Process |
 | In a row with `fallback` `2D` the widths of what is in a child belong to the constraints of that child; set by the row with `for="des"` they stay unscaled. | macOS 16.118.1: Titled Picture Accent List |
 | A text in a `composite` with `l` at the `r` of another item and `r` at the edge, but without `w`, counted with the whole width, and the content was scaled. With `w` and `wOff` it is right. | macOS 16.118.1: Vertical Picture List |
-| PowerPoint 16.0 build 20625 has no quick style `3d8` (Sunset Scene) and draws `simple1` for it. | Quick-style deck |
+| PowerPoint knows the quick style Sunset Scene only as `urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8`. For `2005/8/quickstyle/3d8` it draws `simple1`. | Build 20729: quick-style deck |

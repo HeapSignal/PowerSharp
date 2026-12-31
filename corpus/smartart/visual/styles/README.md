@@ -1,12 +1,12 @@
 # Color and quick styles of SmartArt in pictures
 
-All 38 color styles and the 13 quick styles that the library has on a Basic Block List and an Organization Chart (T18.28.04, TR-SMA-006), a slide for each. `StyleMatrixVisualTests` makes four decks,
+All 38 color styles and 14 quick styles on a Basic Block List and an Organization Chart (T18.28.04, TR-SMA-006), a slide for each. `StyleMatrixVisualTests` makes four decks,
 so there is no deck in this folder:
 
 | Deck | Slides |
 |---|---|
 | `smartart-styles-colors-list`, `smartart-styles-colors-chart` | A slide for each member of `SmartArtColorStyle`, in its order |
-| `smartart-styles-quick-list`, `smartart-styles-quick-chart` | A slide for each member of `SmartArtQuickStyle`, in its order |
+| `smartart-styles-quick-list`, `smartart-styles-quick-chart` | A slide for each member of `SmartArtQuickStyle`, in its order, but Sunset Scene last. The pictures of PowerPoint for macOS are older than that slide, so slide 14 has none yet |
 
 The diagrams have no drawing part. PowerPoint therefore lays them out and colors them itself, and our picture comes from our layout engine.
 

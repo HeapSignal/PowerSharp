@@ -1,5 +1,5 @@
 {
-  "$comment": "SHA-256 of the definitions that PowerPoint 16.0 build 20625 saves, written by tools/SmartArtIdentity/DefinitionHashes.cs, the only program that opens them. MIT license.",
+  "$comment": "SHA-256 of the definitions that PowerPoint 16.0 build 20625 saves (Sunset Scene: build 20729), written by tools/SmartArtIdentity/DefinitionHashes.cs, the only program that opens them. MIT license.",
   "hashes": {
     "urn:microsoft.com/office/officeart/2005/8/colors/accent0_1": "bcf745b31e3f2fb4e49bedd37dc1eb579b4da25658982785283454fb2a68dddb",
     "urn:microsoft.com/office/officeart/2005/8/colors/accent0_2": "0e664fe661603abb80a3f24968883fa8fa126b94f334ba5789552ee76b383c28",
@@ -171,6 +171,7 @@
     "urn:microsoft.com/office/officeart/2008/layout/VerticalAccentList": "c69b87b4b469cddd7f58db8343d3f00701a7c086f88a19d68581f92f72df9997",
     "urn:microsoft.com/office/officeart/2008/layout/VerticalCircleList": "6dce2e98c93c66011e2146634ae282dbd2f63140f2827909b2e74b9abcd82548",
     "urn:microsoft.com/office/officeart/2008/layout/VerticalCurvedList": "b2eafc47393591ff3f4c57e4a25def8b0213efb04e477aaf5e27df5df1558ef2",
+    "urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8": "042e99f532c13e9a16ab673cb2b9f1e81278506f11388f2a25754132413157cb",
     "urn:microsoft.com/office/officeart/2009/3/layout/BlockDescendingList": "1295e3035d7ecbca3a7bdb17a58397636d4467134cb61e4d0a04f6100439938f",
     "urn:microsoft.com/office/officeart/2009/3/layout/CircleRelationship": "54db29bb30c55bbc0812eeaba3edec6575aa87fbe82da134f2974791d9f9e45e",
     "urn:microsoft.com/office/officeart/2009/3/layout/DescendingProcess": "1be6417403afdeb4684ff539f86f3f1d52d16f5c40537b38acf92abd879c418c",

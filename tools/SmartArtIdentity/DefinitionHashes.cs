@@ -42,7 +42,7 @@ foreach (string deck in args.Skip(2))
     }
 }
 
-File.WriteAllText(args[1], "{\n  \"$comment\": \"SHA-256 of the definitions that PowerPoint 16.0 build 20625 saves, written by tools/SmartArtIdentity/DefinitionHashes.cs, the only program that opens them. MIT license.\",\n  \"hashes\": {\n"
+File.WriteAllText(args[1], "{\n  \"$comment\": \"SHA-256 of the definitions that PowerPoint 16.0 build 20625 saves (Sunset Scene: build 20729), written by tools/SmartArtIdentity/DefinitionHashes.cs, the only program that opens them. MIT license.\",\n  \"hashes\": {\n"
     + string.Join(",\n", hashes.Select(static pair => $"    \"{pair.Key}\": \"{pair.Value}\"")) + "\n  }\n}\n");
 Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{hashes.Count} definitions"));
 return 0;

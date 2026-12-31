@@ -33,7 +33,7 @@ public sealed partial class ProvenanceTests
         }).Select(static path => "PowerSharp.SmartArt." + path.Replace('/', '.')).Order(StringComparer.Ordinal)];
 
         Assert.AreSequenceEqual(listed, Resources.Select(static row => (string)row[0]).ToArray());
-        Assert.HasCount(185, listed);
+        Assert.HasCount(186, listed);
     }
 
     [TestMethod]
@@ -51,14 +51,14 @@ public sealed partial class ProvenanceTests
 
     /// <summary>
     /// No definition is the text of one that PowerPoint saved: the normalized texts, without identifier, titles, descriptions and categories, have other hashes
-    /// than all 197 of PowerPoint, whichever entry they belong to.
+    /// than all 198 of PowerPoint, whichever entry they belong to.
     /// </summary>
     [TestMethod]
     public void Definitions_AreNoCopiesOfThoseThatPowerPointSaves()
     {
         using var document = JsonDocument.Parse(File.ReadAllBytes(RepositoryFiles.Path("corpus/smartart/observations/definition-hashes.json")));
         var saved = document.RootElement.GetProperty("hashes").EnumerateObject().ToDictionary(static pair => pair.Name, static pair => pair.Value.GetString()!, StringComparer.Ordinal);
-        Assert.HasCount(197, saved);
+        Assert.HasCount(198, saved);
 
         foreach (string resource in Resources.Select(static row => (string)row[0]))
         {

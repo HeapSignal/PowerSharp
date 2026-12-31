@@ -20,7 +20,7 @@ using PowerSharp.Themes;
 namespace PowerSharp.Rendering.Tests.Visual.SmartArt;
 
 /// <summary>
-/// All 38 color styles and the 13 quick styles that the library has on a Basic Block List and an Organization Chart (T18.28.04), a slide for each. The decks <c>smartart-styles-*</c> are made here and have no drawing, so PowerPoint
+/// All 38 color styles and 14 quick styles on a Basic Block List and an Organization Chart (T18.28.04), a slide for each. The decks <c>smartart-styles-*</c> are made here and have no drawing, so PowerPoint
 /// lays their diagrams out and colors them itself; PowerPoint for macOS drew them (<c>corpus/smartart/visual/styles/README.md</c>). The step <c>smartart</c> of
 /// <c>eng/windows/Run-WindowsTasks.ps1</c> makes decks of the same kind with PowerPoint for Windows, which <see cref="EveryStyle_LooksAsInPowerPointForWindows"/> compares.
 /// </summary>
@@ -54,7 +54,7 @@ public sealed class StyleMatrixVisualTests
     {
         VisualFixture fixture = Fixture(layout, quickStyles);
         using Presentation deck = fixture.Load();
-        Assert.HasCount(quickStyles ? 13 : 38, deck.Slides);
+        Assert.HasCount(quickStyles ? 14 : 38, deck.Slides);
 
         ExpectedPictures.AssertMatches(fixture.Folder, fixture.Name, Sheet([.. Enumerable.Range(1, deck.Slides.Count).Select(page => ReferenceRun.Render(deck.Slides[page - 1], new RenderOptions { Fonts = TestFonts.Options }, PictureWidth, PictureHeight))]));
     }
@@ -105,11 +105,11 @@ public sealed class StyleMatrixVisualTests
         return new VisualFixture(name, "SmartArt", () => CreateDeck(layout, quickStyles), 0.93) { HasExpectedPictures = false, Options = new() { Contributors = SceneContributors.Default with { Islands = new ManagedRasterBackend() } }, Width = PictureWidth };
     }
 
-    // The library has no definition of the quick style Sunset Scene, which no version of PowerPoint that was asked offers (T18.11.05).
+    // Sunset Scene comes last: it is younger than the pictures of PowerPoint for macOS, whose numbers are those of the other slides.
     private static object[] Styles(bool quickStyles)
     {
         return quickStyles
-            ? [.. Enum.GetValues<SmartArtQuickStyle>().Where(static style => SmartArtLibrary.BuiltIn.TryGetQuickStyle(style, out _))]
+            ? [.. Enum.GetValues<SmartArtQuickStyle>().OrderBy(static style => style == SmartArtQuickStyle.SunsetScene)]
             : [.. Enum.GetValues<SmartArtColorStyle>()];
     }
 

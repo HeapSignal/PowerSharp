@@ -14,6 +14,7 @@ namespace PowerSharp.Tests.SmartArt.Library;
 public sealed class LibraryTests
 {
     private const string Root = "urn:microsoft.com/office/officeart/2005/8/";
+    private const string SunsetScene = "urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8";
 
     [TestMethod]
     public void Identifiers_MapToMembersAndBack()
@@ -60,9 +61,13 @@ public sealed class LibraryTests
         Assert.AreEqual(SmartArtColorStyle.ColorfulAccentColors2To3, SmartArtLibrary.BuiltIn.IdentifyColors(Root + "colors/colorful2"));
 
         string[] styles = ["simple1", "simple2", "simple3", "simple4", "simple5", "3d1", "3d2", "3d3", "3d4", "3d5", "3d6", "3d7", "3d8", "3d9"];
-        Assert.AreSequenceEqual(styles.Select(static name => Root + "quickstyle/" + name).ToArray(), SmartArtLibrary.BuiltIn.QuickStyles.Select(static info => info.UniqueId).ToArray());
+        Assert.AreSequenceEqual(styles.Select(static name => name == "3d8" ? SunsetScene : Root + "quickstyle/" + name).ToArray(), SmartArtLibrary.BuiltIn.QuickStyles.Select(static info => info.UniqueId).ToArray());
         Assert.AreEqual(SmartArtQuickStyle.IntenseEffect, SmartArtLibrary.BuiltIn.IdentifyQuickStyle(Root + "quickstyle/simple5"));
         Assert.AreEqual(SmartArtQuickStyle.BirdsEyeScene, SmartArtLibrary.BuiltIn.IdentifyQuickStyle(Root + "quickstyle/3d9"));
+
+        // PowerPoint does not know Sunset Scene by the form of the others: it draws Simple Fill for that.
+        Assert.AreEqual(SmartArtQuickStyle.SunsetScene, SmartArtLibrary.BuiltIn.IdentifyQuickStyle(SunsetScene));
+        Assert.IsNull(SmartArtLibrary.BuiltIn.IdentifyQuickStyle(Root + "quickstyle/3d8"));
     }
 
     [TestMethod]
@@ -152,10 +157,8 @@ public sealed class LibraryTests
         Assert.IsFalse(library.TryGetLayout(SmartArtLayout.Custom, out _));
         Assert.IsFalse(library.TryGetLayout((SmartArtLayout)999, out _));
 
-        // PowerPoint 16.0 build 20625 has no Sunset Scene to observe.
         Assert.IsTrue(library.ColorStyles.All(static info => info.IsAvailable));
-        Assert.AreEqual(nameof(SmartArtQuickStyle.SunsetScene), library.QuickStyles.Single(static info => !info.IsAvailable).Name);
-        Assert.IsFalse(library.TryGetQuickStyle(SmartArtQuickStyle.SunsetScene, out _));
+        Assert.IsTrue(library.QuickStyles.All(static info => info.IsAvailable));
     }
 
     [TestMethod]

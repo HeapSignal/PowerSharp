@@ -21,7 +21,7 @@
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 114 | 3 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 200 | 3 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 164 | 0 | 0 | 233.5 |
-| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 184 | 6 | 0 | 325 |
+| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 185 | 6 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 1 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 112 | 1 | 0 | 153 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 920 | 4845 | 4617 | 58 | 1 | 7117.5 |
+| **Total** | | 920 | 4845 | 4618 | 58 | 1 | 7117.5 |
 
 Requirements defined in the spec: 8817.
 
@@ -59,5 +59,5 @@ Requirements defined in the spec: 8817.
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T18.01.05 (M4, P0, M) — PowerPoint-open check for created files
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
-- T18.11.05 (M4, P1, M) — Author the 14 quick styles
 - T18.30.05 (M4, P1, XS) — Epic exit review
+- T20.15.07 (M4, P1, L) — 3D-model effects from current PowerPoint

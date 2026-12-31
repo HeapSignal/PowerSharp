@@ -1,6 +1,6 @@
 # Observed SmartArt colors and quick styles
 
-What PowerPoint 16.0 build 20625 draws for its color styles and quick styles. The definitions in `src/PowerSharp/SmartArt/Library` are written from these files, and `ColorStyleTests` and `QuickStyleTests` compare them. `tools/SmartArtIdentity/ColorObservations.cs` writes the files; its first lines have the commands.
+What PowerPoint 16.0 draws for its color styles (build 20625) and quick styles (build 20729, which draws the 13 styles that build 20625 was asked for in the same way). The definitions in `src/PowerSharp/SmartArt/Library` are written from these files, and `ColorStyleTests` and `QuickStyleTests` compare them. `tools/SmartArtIdentity/ColorObservations.cs` writes the files; its first lines have the commands.
 
 The probe diagram has a layout of our own with one shape for each of 49 style labels and each node.
 
@@ -12,9 +12,9 @@ The probe diagram has a layout of our own with one shape for each of 49 style la
 
 ## quickstyles.json
 
-For each quick style and style label: the indexes into the theme (`line`, `fill`, `effect`), the font reference, and the 3D settings on one line. There is no `3d8` (Sunset Scene), because this build of PowerPoint does not know it.
+For each quick style and style label: the indexes into the theme (`line`, `fill`, `effect`), the font reference, and the 3D settings on one line. PowerPoint knows `3d8` (Sunset Scene) only as `urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8`; for the form of 2005, which the other styles have, it draws `simple1`.
 
-The scene that turns a whole diagram (Brick, Flat, Metallic and Bird's Eye Scene) is not in the drawing. It was found by comparing pictures: slides with four nodes that PowerPoint exports are equal, pixel for pixel, with its own definition and with ours, for all 13 styles.
+The scene that turns a whole diagram (Brick, Flat, Metallic, Sunset and Bird's Eye Scene) is not in the drawing. It was found by comparing pictures: slides with four nodes that PowerPoint exports are equal, pixel for pixel, with its own definition and with ours, for all 14 styles. In the probe, where the shapes of 49 labels stand close together, 13 are equal too; in Bird's Eye Scene PowerPoint draws the texts flat with its own definition and with depth with ours. The cause is not known; the camera and the drawing parts are the same. The camera of Sunset Scene was calculated from the places of 15 small shapes in such a picture, and its light was found by trying all rigs and then the angles in steps of a degree.
 
 ## definition-hashes.json
 
