@@ -507,7 +507,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: in-progress (PowerPoint 16.0 build 20729 finds the content of five signed decks valid: RSA with SHA-256, SHA-384 and SHA-512, ECDSA P-256 with SHA-256 and SHA-384; missing: the levels in that run, and a deck that PowerPoint signed)
+- Status: in-progress (PowerPoint 16.0 build 20729 judges intact and changed decks right for RSA and for ECDSA on P-256, P-384 and P-521 at every level; missing: a deck that PowerPoint signed, which a person makes)
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004

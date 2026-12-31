@@ -77,6 +77,7 @@ function Get-Steps {
         $runs += Invoke-Tests $c 'tests/PowerSharp.Conformance' 'FullyQualifiedName~Pdf.FileSizeTests' @{ POWERSHARP_PDF_SIZE_DECKS = (New-StepFolder (Join-Path $c.Results 'pdf-sizes')) }
         $runs += Invoke-Tests $c 'tests/PowerSharp.Integration.Tests' 'FullyQualifiedName~GenerateCheckDecks|FullyQualifiedName~Pictures.PowerPointOpenTests' $environment
         $runs += Invoke-Tests $c 'tools/PowerSharp.CorpusGen.Tests' 'FullyQualifiedName~CompatFixturesTests' $environment
+        $runs += Invoke-Tests $c 'tests/PowerSharp.Tests' 'FullyQualifiedName~SignatureDeckTests' $environment
         $runs += Invoke-Tests $c 'tests/PowerSharp.Rendering.Tests' 'FullyQualifiedName~.Visual.|FullyQualifiedName~.DocumentModel.' @{ POWERSHARP_VISUAL_OUT = $c.Pictures }
         $files = @(Get-ChildItem -LiteralPath $c.Decks, $c.Pictures -Recurse -File).Count
         $status = if ($files -eq 0) { 'failed' } elseif (@($runs | Where-Object { $_.exitCode -ne 0 }).Count) { 'partly' } else { 'done' }
@@ -386,7 +387,12 @@ function Get-Steps {
         $answers = @(Read-JsonFile $report | ForEach-Object { $_ })
         $data = @(foreach ($answer in $answers) { [ordered]@{ file = $answer.file; opened = $answer.opened; count = $answer.count; error = $answer.error; signatures = @($answer.signatures | Select-Object isSigned, isValid, detailsIsValid, contentResults, certificateResults) } })
         $outcome = Get-StepOutcome $results 'runs' $data
-        if ($outcome.status -eq 'done') { $outcome.note = "$(@($answers | Where-Object { $_.count -eq 1 }).Count) of $($answers.Count) signed decks show a signature; the status is in the log" }
+        if ($outcome.status -eq 'done') {
+            # The content of a deck is valid (3), and that of one changed after signing is modified (4).
+            $right = @($answers | Where-Object { $_.count -eq 1 -and "$($_.signatures[0].contentResults)" -eq $(if ($_.file -like '*.changed.*') { '4' } else { '3' }) })
+            if ($right.Count -ne $answers.Count) { $outcome.status = 'partly' }
+            $outcome.note = "PowerPoint judges the content of $($right.Count) of $($answers.Count) signed decks right"
+        }
         $outcome
     }
 

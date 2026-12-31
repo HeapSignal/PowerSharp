@@ -175,14 +175,14 @@
       "kind": "signature",
       "what": "Signature with ECDSA on P-384 and SHA-384",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. In the run of build 20729 the deck ecdsa-sha384 was signed with a key on P-256."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "signature-ecdsa-p521-sha512",
       "kind": "signature",
       "what": "Signature with ECDSA on P-521 and SHA-512",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. No deck of PowerSharp with it was in the run of build 20729."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "label-info-part",

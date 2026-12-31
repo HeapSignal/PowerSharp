@@ -28,6 +28,7 @@ public sealed class OfficeCheckDeckTests
     [DataRow("rsa-sha512", DocumentFormat.Pptx)]
     [DataRow("ecdsa-sha256", DocumentFormat.Pptx)]
     [DataRow("ecdsa-sha384", DocumentFormat.Pptx)]
+    [DataRow("ecdsa-sha512", DocumentFormat.Pptx)]
     [DataRow("rsa-sha256", DocumentFormat.Ppt)]
     [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
     public void SignedDeck_HasOneSignatureAfterLoading(string algorithm, DocumentFormat format)
@@ -115,7 +116,8 @@ public sealed class OfficeCheckDeckTests
     private static X509Certificate2 MakeCertificate(bool isEc, HashAlgorithmName hash)
     {
         using var rsa = RSA.Create(2048);
-        using var ec = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        // The curve that belongs to the hash.
+        using var ec = ECDsa.Create(hash == HashAlgorithmName.SHA384 ? ECCurve.NamedCurves.nistP384 : hash == HashAlgorithmName.SHA512 ? ECCurve.NamedCurves.nistP521 : ECCurve.NamedCurves.nistP256);
         CertificateRequest request = isEc ? new CertificateRequest("CN=PowerSharp Test Signer", ec, hash) : new CertificateRequest("CN=PowerSharp Test Signer", rsa, hash, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation, critical: true));
         DateTimeOffset now = DateTimeOffset.UtcNow;
