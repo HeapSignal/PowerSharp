@@ -1744,7 +1744,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.03 — Legacy ink annotations
 
-- Status: in-progress (Huffman tables 2 to 7 are read, all 55 strokes of Windows decode exactly; missing: tables 0 and 1 and the groups of large numbers, for which the step `ink` saves 358 more strokes, and a deck of PowerPoint 2003)
+- Status: in-progress (Huffman tables 2 to 7 are complete, and all 413 strokes of Windows decode exactly; no stroke uses tables 0 and 1; missing: a deck of PowerPoint 2003)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-157

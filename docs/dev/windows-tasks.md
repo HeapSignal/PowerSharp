@@ -147,7 +147,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T22.26.01` | `conversions` | Only 22 PPT files are there; 400 are asked for |
 | `T22.26.03` | `open`, `animations` |  |
 | `T22.27.01` | `visual-corpus` | Only 22 PPT files are there; 400 are asked for by the corpus task |
-| `T22.28.03` | `ink` | An agent finds the Huffman tables from the samples. A deck of PowerPoint 2003, below |
+| `T22.28.03` | `ink` | The strokes of 2026-12-31 gave the Huffman tables. A deck of PowerPoint 2003, below |
 | `T23.22.03` | `open` | The CI job |
 | `T23.25.03` | `conversions` | An agent writes the comparison |
 | `T24.06.08` | `pictures` |  |

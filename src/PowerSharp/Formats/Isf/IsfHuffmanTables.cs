@@ -14,8 +14,8 @@ namespace PowerSharp.Formats.Isf;
 /// number. Group 0 is the number 0 and has no bits. The groups follow each other without a gap, so the number of bits gives the lowest size of the next one.
 /// </para>
 /// <para>
-/// 54 strokes with 162 packed arrays have one solution in this form, and it gives every point of them. Group 6 of table 2 is in none of them; its 8 bits follow from the groups beside it, which start at 14
-/// and 142. No stroke has used tables 0 and 1, or a group behind the last one that is listed here. What they mean is not guessed.
+/// 413 strokes have one solution in this form, and it gives every point of them. The last group of each table has 32 bits, so tables 2 to 7 have a code word for every difference of 32-bit numbers. No stroke has
+/// used tables 0 and 1, not even very short ones and ones that hardly bend, which were made for that. What they mean is not guessed.
 /// </para>
 /// </remarks>
 internal static class IsfHuffmanTables
@@ -27,12 +27,12 @@ internal static class IsfHuffmanTables
     {
         return index switch
         {
-            2 => [0, 1, 1, 1, 2, 4, 8, 14],
-            3 => [0, 2, 2, 3],
-            4 => [0, 3, 4],
-            5 => [0, 4, 6],
-            6 => [0, 6],
-            7 => [0, 7, 8, 12, 16],
+            2 => [0, 1, 1, 1, 2, 4, 8, 14, 22, 32],
+            3 => [0, 2, 2, 3, 5, 8, 12, 16, 24, 32],
+            4 => [0, 3, 4, 5, 8, 12, 16, 24, 32],
+            5 => [0, 4, 6, 8, 12, 16, 24, 32],
+            6 => [0, 6, 8, 12, 16, 24, 32],
+            7 => [0, 7, 8, 12, 16, 24, 32],
             _ => [],
         };
     }

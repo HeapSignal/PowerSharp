@@ -147,17 +147,17 @@ public sealed class IsfReaderTests
             }
         }
 
-        Assert.AreEqual(2 * 55, strokes);
+        Assert.AreEqual(2 * 413, strokes);
     }
 
-    /// <summary>The first and the last number of each group of each known table, with both signs, and what stands behind an array.</summary>
+    /// <summary>The first and the last number of each group of each known table, with both signs, and what stands behind an array. The last group ends beyond the coordinates; 10^9 stands for its end.</summary>
     [TestMethod]
     [Requirement("FR-PPT-157")]
     public void HuffmanNumbers_AreThoseOfTheirCodeWords()
     {
         foreach ((int table, (int Lowest, int Highest, int Bits)[] groups) in E.HuffmanGroups)
         {
-            int[] x = [0, .. groups.SelectMany(static group => new[] { group.Lowest, -group.Lowest, group.Highest, -group.Highest }), 0];
+            int[] x = [0, .. groups.SelectMany(static group => new[] { group.Lowest, -group.Lowest, Math.Min(group.Highest, 1_000_000_000), -Math.Min(group.Highest, 1_000_000_000) }), 0];
             int[] sums = [.. x];
             for (int pass = 0; pass < 2; pass++)
             {
@@ -175,22 +175,24 @@ public sealed class IsfReaderTests
         }
     }
 
-    /// <summary>A table or a group that no stroke has shown is not guessed: tables 0, 1 and those of the stream itself, and a code word with more one bits than the last known group of its table.</summary>
+    /// <summary>A table that no stroke has shown is not guessed: tables 0, 1 and those of the stream itself. Neither is a code word with more one bits than the last group of its table.</summary>
     [TestMethod]
     [Requirement("FR-PPT-157")]
-    [DataRow((byte)0x80, (byte)0)]
-    [DataRow((byte)0x81, (byte)0)]
-    [DataRow((byte)0x82, (byte)0xFF)]
-    [DataRow((byte)0x83, (byte)0b1111_0000)]
-    [DataRow((byte)0x84, (byte)0b1110_0000)]
-    [DataRow((byte)0x85, (byte)0b1110_0000)]
-    [DataRow((byte)0x86, (byte)0b1100_0000)]
-    [DataRow((byte)0x87, (byte)0b1111_1000)]
-    [DataRow((byte)0x88, (byte)0)]
-    [DataRow((byte)0xF0, (byte)0)]
-    public void UnknownHuffmanTables_AreNotRead(byte algorithm, byte first)
+    [DataRow((byte)0x80, 0)]
+    [DataRow((byte)0x81, 0)]
+    [DataRow((byte)0x82, 10)]
+    [DataRow((byte)0x83, 10)]
+    [DataRow((byte)0x84, 9)]
+    [DataRow((byte)0x85, 8)]
+    [DataRow((byte)0x86, 7)]
+    [DataRow((byte)0x87, 7)]
+    [DataRow((byte)0x88, 0)]
+    [DataRow((byte)0xF0, 0)]
+    public void UnknownHuffmanTables_AreNotRead(byte algorithm, int ones)
     {
-        IsfResult result = IsfReader.Read(E.Stream(E.Points(2, E.Pack(8, 1, 2), E.Pack(8, 1, 2)), E.Points(2, [algorithm, first, 0, 0, 0], [algorithm, first, 0, 0, 0])));
+        ushort word = (ushort)(0xFFFF << (16 - ones));
+        byte[] array = [algorithm, (byte)(word >> 8), (byte)word, 0, 0];
+        IsfResult result = IsfReader.Read(E.Stream(E.Points(2, E.Pack(8, 1, 2), E.Pack(8, 1, 2)), E.Points(2, array, array)));
 
         Assert.AreEqual(IsfStatus.HuffmanTables, result.Status);
         Assert.IsEmpty(result.Strokes);
@@ -207,7 +209,7 @@ public sealed class IsfReaderTests
             Assert.AreEqual(IsfStatus.Damaged, IsfReader.Read(E.Stream(E.Points(4, packed[..length]))).Status);
         }
 
-        // The largest second difference n times gives n (n + 1) / 2 times as much, which leaves 32 bits with n = 350.
+        // The largest second difference of the group with 16 bits n times gives n (n + 1) / 2 times as much, which leaves 32 bits with n = 350.
         Assert.AreEqual(IsfStatus.Ok, Climb(349));
         Assert.AreEqual(IsfStatus.Damaged, Climb(350));
         static IsfStatus Climb(int count)
