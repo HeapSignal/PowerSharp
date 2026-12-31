@@ -332,6 +332,7 @@ public sealed class CommandTests
 
         using var repo = new Repo();
         repo.WriteText("tests/external-suites.json", File.ReadAllText(Path.Combine(repository, "tests", "external-suites.json")));
+        repo.WriteText("corpus/producers.json", """{"accepted": [{"producer": "PowerSharp.TestUtilities", "reviewer": "test", "date": "2026-12-31", "reason": "Makes the decks of this test"}]}""");
         foreach (string file in Directory.EnumerateFiles(Path.Combine(suites.CacheDirectory, "suites"), "*", SearchOption.AllDirectories))
         {
             string copy = Path.Combine(repo.Root, "docs", "standards", "cache", Path.GetRelativePath(suites.CacheDirectory, file));

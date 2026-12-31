@@ -70,9 +70,13 @@ public sealed class ChartStrictAndSharedPartTests
         using Presentation again = Load(saved);
         Assert.IsTrue(Frames(again).All(static frame => frame.Chart.IsReadable && frame.Chart.GetEffectiveTitle() == "Edited"));
         Assert.IsEmpty(StrictChartPercentages.FindRefused(saved));
-        SchemaValidationResult result = new SchemaValidator(PackageSchemaTests.RequireAllSchemas()).Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(saved)));
+        // Strict files as PowerPoint wrote them have attributes in Microsoft's extensions that the schemas do not declare, such as c16r3:dispNaAsBlank@val. The edit must add no other finding.
+        var validator = new SchemaValidator(PackageSchemaTests.RequireAllSchemas());
+        HashSet<SchemaFindingKey> known = [.. validator.Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(input))).Findings.Select(SchemaFindingKey.Of)];
+        SchemaValidationResult result = validator.Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(saved)));
         Assert.AreEqual(PowerSharp.Packaging.Opc.ConformanceClass.Strict, result.Conformance);
-        Assert.IsEmpty(result.Findings, string.Join('\n', result.Findings.Take(10)));
+        SchemaFinding[] errors = [.. result.Findings.Where(finding => !known.Contains(SchemaFindingKey.Of(finding)))];
+        Assert.IsEmpty(errors, string.Join('\n', errors.Take(10)));
     }
 
     [TestMethod]
