@@ -114,7 +114,7 @@ public sealed partial class CorpusEditTests
     {
         SlideMaster first = deck.Masters[0];
         SlideMaster copy = deck.Masters.AddCopy(first);
-        Slide? slide = deck.Slides.FirstOrDefault();
+        Slide? slide = deck.Slides.Count > 0 ? deck.Slides[0] : null;
         if (slide is { Layout: { } layout } && layout.Master is { } own)
         {
             slide.ApplyLayout(copy.Layouts.FirstOrDefault(other => other.LayoutType == SlideLayoutKind.Blank) ?? copy.Layouts[0]);
@@ -164,7 +164,7 @@ public sealed partial class CorpusEditTests
     private static Presentation ImportInto(Presentation deck, ImportLayoutPolicy policy)
     {
         var target = Presentation.Create();
-        _ = target.Slides.Add(target.Layouts.First()).EnsureNotes().Text = "Own notes";
+        _ = target.Slides.Add(target.Layouts[0]).EnsureNotes().Text = "Own notes";
         Slide[] slides = [.. deck.Slides.Take(25)];
         if (slides.Length > 0)
         {

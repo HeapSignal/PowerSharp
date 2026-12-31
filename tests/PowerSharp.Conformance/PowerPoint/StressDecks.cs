@@ -601,8 +601,8 @@ internal static class StressDecks
         Slide table = Blank(deck);
         Shape grid = table.Shapes.Shapes.AddTable(2, 2, BuiltInTableStyle.MediumStyle2Accent1);
         _ = table.GetOrCreateTiming().MainSequence.AddEffect(grid, fade, EffectTrigger.OnClick);
-        AnimationSequence layout = deck.Layouts.First().GetOrCreateTiming().MainSequence;
-        _ = layout.AddEffect(deck.Layouts.First().Shapes.Shapes[0], fade, EffectTrigger.OnClick);
+        AnimationSequence layout = deck.Layouts[0].GetOrCreateTiming().MainSequence;
+        _ = layout.AddEffect(deck.Layouts[0].Shapes.Shapes[0], fade, EffectTrigger.OnClick);
     }
 
     private static void OddTransitions(Presentation deck)
@@ -622,7 +622,7 @@ internal static class StressDecks
         none.AdvanceAfter = TimeSpan.FromSeconds(1);
         _ = Blank(deck).GetOrCreateTransition();
         Blank(deck).GetOrCreateTransition().Set(TransitionKind.Morph);
-        deck.Layouts.First().GetOrCreateTransition().Set(TransitionKind.Vortex);
+        deck.Layouts[0].GetOrCreateTransition().Set(TransitionKind.Vortex);
         deck.Masters[0].GetOrCreateTransition().Set(TransitionKind.Fade);
     }
 
@@ -769,12 +769,12 @@ internal static class StressDecks
 
     private static void Sized(Presentation deck, DeckSize size)
     {
-        Slide slide = deck.Slides.Add(deck.Layouts.First());
+        Slide slide = deck.Slides.Add(deck.Layouts[0]);
         _ = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(1, 1, 2, 1), "Shape");
         _ = slide.Shapes.Shapes.AddTable(2, 2, BuiltInTableStyle.MediumStyle2Accent1);
         slide.EnsureNotes().Text = "Notes";
         deck.ResizeSlides(size, SlideResizeMode.Scale);
-        _ = deck.Slides.Add(deck.Layouts.First());
+        _ = deck.Slides.Add(deck.Layouts[0]);
     }
 
     // Everything that is put in is taken back, and some of it done again.

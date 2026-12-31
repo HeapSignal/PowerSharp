@@ -115,7 +115,7 @@ public sealed class PowerPointRepairTests
     {
         using var deck = Presentation.Create();
         deck.Masters[0].Theme.Fonts.Major.Latin = new ThemeFont(Forbidden);
-        Slide slide = deck.Slides.Add(deck.Layouts.First());
+        Slide slide = deck.Slides.Add(deck.Layouts[0]);
         VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Bounds);
         byte[] wave = [.. "RIFF"u8, 38, 0, 0, 0, .. "WAVEfmt "u8, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, .. "data"u8, 2, 0, 0, 0, 128, 128];
         _ = slide.GetOrCreateTiming().MainSequence.AddEffect(shape, EffectPresets.Resolve(AnimationPreset.Fade), EffectTrigger.OnClick, new EffectOptions { Sound = new StartEffectSound(deck.Media.Add(wave, "audio/wav").Data, Forbidden) });
@@ -131,7 +131,7 @@ public sealed class PowerPointRepairTests
     public void PathCoordinates_StayInThirtyTwoBits_AndKeepTheForm()
     {
         using var deck = Presentation.Create();
-        VectorShape shape = deck.Slides.Add(deck.Layouts.First()).Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Bounds);
+        VectorShape shape = deck.Slides.Add(deck.Layouts[0]).Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Bounds);
         const long Large = 12_884_901_882; // Six times the largest number of 32 bits.
         shape.Geometry = new CustomGeometry([], [], [], [], null, [
             new OutlinePath(Large, Large / 2, PathFillMode.Normal, true, true, [new MoveToCommand(Point(0, 0)), new LineToCommand(Point(Large, 600)), new ArcToCommand(GeometryValue.Of(Large / 3), GeometryValue.Of(6), GeometryValue.Of(0), GeometryValue.Of(5_400_000)), new CloseCommand()]),
@@ -142,11 +142,11 @@ public sealed class PowerPointRepairTests
         XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
         XElement[] paths = [.. XDocument.Parse(Read(Save(deck), "ppt/slides/slide1.xml")).Descendants(a + "path")];
 
-        CollectionAssert.AreEqual(new[] { "2147483647,1073741824", "0,0", "2147483647,5" }, paths.Select(static path => ((string?)path.Attribute("w") ?? "0") + "," + ((string?)path.Attribute("h") ?? "0")).ToArray());
-        CollectionAssert.AreEqual(new[] { "0,0", "2147483647,100" }, Points(paths[0]));
+        Assert.AreEqual("2147483647,1073741824 0,0 2147483647,5", string.Join(' ', paths.Select(static path => ((string?)path.Attribute("w") ?? "0") + "," + ((string?)path.Attribute("h") ?? "0")).ToArray()));
+        Assert.AreEqual("0,0 2147483647,100", string.Join(' ', Points(paths[0])));
         Assert.AreEqual("715827882,1,0,5400000", string.Join(',', paths[0].Descendants(a + "arcTo").Single().Attributes().Select(static attribute => attribute.Value)));
-        CollectionAssert.AreEqual(new[] { "-2147483647,7", "2147483647,600" }, Points(paths[1]));
-        CollectionAssert.AreEqual(new[] { "2147483647,5" }, Points(paths[2]));
+        Assert.AreEqual("-2147483647,7 2147483647,600", string.Join(' ', Points(paths[1])));
+        Assert.AreEqual("2147483647,5", string.Join(' ', Points(paths[2])));
 
         static GeometryPoint Point(long x, long y)
         {
@@ -161,7 +161,7 @@ public sealed class PowerPointRepairTests
 
     private static Chart AddChart(Presentation deck, ChartVariant type)
     {
-        return deck.Slides.Add(deck.Layouts.First()).Shapes.Shapes.AddChart(type, Bounds).Chart;
+        return deck.Slides.Add(deck.Layouts[0]).Shapes.Shapes.AddChart(type, Bounds).Chart;
     }
 
     private static Chart GetChart(Presentation deck)

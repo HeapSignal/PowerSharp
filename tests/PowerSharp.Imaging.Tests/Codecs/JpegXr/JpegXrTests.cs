@@ -59,17 +59,17 @@ public sealed class JpegXrTests
     public void NoiseAndPlainAreas_ComeBack()
     {
         // The noise needs the longest codes and all tables, the plain areas the empty patterns; more than 16 macroblocks in a row reset the scan totals.
-        const int width = 400;
-        const int height = 96;
-        byte[] pixels = new byte[width * height * 3];
+        const int Width = 400;
+        const int Height = 96;
+        byte[] pixels = new byte[Width * Height * 3];
         Random random = TestRandom.Create();
         for (int i = 0; i < pixels.Length; i++)
         {
-            int column = i / 3 % width;
+            int column = i / 3 % Width;
             pixels[i] = (byte)(column < 130 ? random.Next(256) : column < 260 ? 90 : random.Next(3) * 127);
         }
 
-        AssertPixels(pixels, width, height, PixelFormat.Rgb24, Rgb(pixels, width, height, 1, frequency: false).ToFile(Rgb24));
+        AssertPixels(pixels, Width, Height, PixelFormat.Rgb24, Rgb(pixels, Width, Height, 1, frequency: false).ToFile(Rgb24));
     }
 
     [TestMethod]
@@ -126,20 +126,20 @@ public sealed class JpegXrTests
     public void SubsampledChroma_OfOneColour_ComesBack(int color, int overlap)
     {
         // The chroma planes are flat and the luma is not, so the enlargement of the chroma cannot change a value.
-        const int width = 70;
-        const int height = 52;
-        int columns = (width + 15) / 16 * 16;
-        int rows = (height + 15) / 16 * 16;
+        const int Width = 70;
+        const int Height = 52;
+        int columns = (Width + 15) / 16 * 16;
+        int rows = (Height + 15) / 16 * 16;
         int[] luma = [.. Enumerable.Range(0, columns * rows).Select(i => (i % columns) + (i / columns) - 80)];
         int chroma = columns / 2 * (color == 1 ? rows / 2 : rows);
         int[] u = [.. Enumerable.Repeat(-20, chroma)];
         int[] v = [.. Enumerable.Repeat(12, chroma)];
-        var encoder = new JpegXrTestEncoder { Color = (InternalColor)color, OutputColor = 7, Width = width, Height = height, Overlap = overlap, Planes = [luma, u, v] };
+        var encoder = new JpegXrTestEncoder { Color = (InternalColor)color, OutputColor = 7, Width = Width, Height = Height, Overlap = overlap, Planes = [luma, u, v] };
         using var image = RasterImage.Decode(encoder.ToFile(Rgb24));
 
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < Height; y++)
         {
-            for (int x = 0; x < width; x++)
+            for (int x = 0; x < Width; x++)
             {
                 (int r, int g, int b) = Rgb(luma[(y * columns) + x], -20, 12);
                 CollectionAssert.AreEqual(
@@ -155,17 +155,17 @@ public sealed class JpegXrTests
     [DataRow(2)]
     public void SubsampledChroma_WithDetail_DecodesInEveryOrderToTheSame(int color)
     {
-        const int width = 96;
-        const int height = 64;
+        const int Width = 96;
+        const int Height = 64;
         Random random = TestRandom.Create();
-        int[] luma = [.. Enumerable.Range(0, width * height).Select(_ => random.Next(-90, 90))];
-        int[][] chroma = [.. Enumerable.Range(0, 2).Select(_ => Enumerable.Range(0, width / 2 * (color == 1 ? height / 2 : height)).Select(_ => random.Next(-40, 40)).ToArray())];
+        int[] luma = [.. Enumerable.Range(0, Width * Height).Select(_ => random.Next(-90, 90))];
+        int[][] chroma = [.. Enumerable.Range(0, 2).Select(_ => Enumerable.Range(0, Width / 2 * (color == 1 ? Height / 2 : Height)).Select(_ => random.Next(-40, 40)).ToArray())];
         byte[]? first = null;
         for (int overlap = 0; overlap < 3; overlap++)
         {
             foreach (bool frequency in (bool[])[false, true])
             {
-                var encoder = new JpegXrTestEncoder { Color = (InternalColor)color, OutputColor = 7, Width = width, Height = height, Overlap = overlap, Frequency = frequency, Planes = [luma, .. chroma] };
+                var encoder = new JpegXrTestEncoder { Color = (InternalColor)color, OutputColor = 7, Width = Width, Height = Height, Overlap = overlap, Frequency = frequency, Planes = [luma, .. chroma] };
                 byte[] pixels = Decode(encoder.ToFile(Rgb24));
                 first ??= pixels;
                 CollectionAssert.AreEqual(first, pixels, $"overlap {overlap}, frequency {frequency}");
