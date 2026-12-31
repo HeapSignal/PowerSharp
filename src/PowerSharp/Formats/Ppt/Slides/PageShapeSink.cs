@@ -173,7 +173,7 @@ internal sealed class PageShapeSink : IPptShapeSink
             && shape.Placeholder is not null
             && (PptTextType)source.TextType is >= PptTextType.CenterBody and var type
             && _styles.Has(type)
-            && shape.ExplainPlaceholderBinding().Parent is null)
+            && shape.ExplainPlaceholderBinding().Rule is PlaceholderBindingRule.None or PlaceholderBindingRule.TypeClass)
         {
             // The layout has no placeholder that could declare the style of this type.
             _styles.Apply(type, body.ListStyle, _context.Text, _context.Defaults.Pictures);

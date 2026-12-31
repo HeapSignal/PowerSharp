@@ -154,7 +154,7 @@ public sealed class PlaceholderFixtureTests
                     _ = types.Add(type);
                     _ = kindsAndRules.Add(kind + ":" + rule + ":" + type);
                     JsonElement idx = ph.GetProperty("idx");
-                    declaredOrphan |= kind == "slide" && rule == "None" && idx.ValueKind == JsonValueKind.Number && idx.GetUInt32() == uint.MaxValue;
+                    declaredOrphan |= kind == "slide" && rule == "TypeClass" && idx.ValueKind == JsonValueKind.Number && idx.GetUInt32() == uint.MaxValue;
                     noParentWithoutIndexDeclaration |= kind == "slide" && rule == "None" && !(idx.ValueKind == JsonValueKind.Number && idx.GetUInt32() == uint.MaxValue);
                 }
             }
@@ -310,7 +310,7 @@ public sealed class PlaceholderFixtureTests
         {
             problems.Add($"{where}: the parent is shape {parentId?.ToString(CultureInfo.InvariantCulture) ?? "none"}, the golden file says {wantedParentId?.ToString(CultureInfo.InvariantCulture) ?? "none"}.");
         }
-        else if (binding.Parent is not null && !ReferenceEquals(binding.Parent.FindAncestor<SlideBase>(), counterpart))
+        else if (binding.Parent is not null && !ReferenceEquals(binding.Parent.FindAncestor<SlideBase>(), shape.Placeholder?.Index == Placeholder.NoLayoutCounterpart ? ((SlideLayout)counterpart!).Master : counterpart))
         {
             problems.Add($"{where}: the parent is on another page than {entry.GetProperty("name").GetString()}'s counterpart.");
         }

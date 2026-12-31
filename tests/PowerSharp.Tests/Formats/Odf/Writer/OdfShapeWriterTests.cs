@@ -210,6 +210,35 @@ public sealed partial class OdfShapeWriterTests
         Assert.AreEqual(!isKept, collector.Report!.Losses.Any(static loss => loss.Feature == "shape.decorative"));
     }
 
+    /// <summary>What the element of a placeholder or a group cannot say is in the report.</summary>
+    [TestMethod]
+    [Requirement("FR-ODP-415")]
+    public void WhatAPlaceholderOrGroupCannotSay_IsReported()
+    {
+        using Presentation presentation = OneSlide(out Slide slide);
+        ShapeList shapes = slide.Shapes.Shapes;
+        ShapeGroup group = slide.Shapes.Group([shapes.AddGeometry(PresetShape.Ellipse, Bounds(4, 1, 2, 2)), shapes.AddGeometry(PresetShape.Ellipse, Bounds(7, 1, 2, 2))]);
+        VectorShape title = shapes.AddGeometry(PresetShape.Rectangle, Bounds(1, 5, 4, 1));
+        title.Name = "Title";
+        title.Placeholder = new Placeholder(PlaceholderRole.Title);
+
+        Assert.IsEmpty(Lost());
+
+        group.DeclaredGroupTransform = group.DeclaredGroupTransform! with { ChildOffset = default(Point2D) };
+        title.Name = string.Empty;
+        title.IsTextBox = true;
+        title.Geometry = new PresetGeometry(PresetShape.Ellipse, []);
+
+        Assert.AreEqual("group.frame placeholder.geometry placeholder.name placeholder.textBox", string.Join(' ', Lost()));
+
+        string[] Lost()
+        {
+            var collector = new ConversionReportCollector();
+            _ = SaveFlat(presentation, new OdpSaveOptions { ReportCollector = collector });
+            return [.. collector.Report!.Losses.Select(static loss => loss.Feature).Where(static feature => feature.StartsWith("group.", StringComparison.Ordinal) || feature.StartsWith("placeholder.", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        }
+    }
+
     // PowerPoint drops a shape without a word when a formula has logwidth or logheight, and LibreOffice takes width as 0 when the view box is empty.
     [TestMethod]
     [DataRow(12.0, 5.0, "0 0 12000 5000")]

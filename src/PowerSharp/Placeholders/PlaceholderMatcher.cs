@@ -62,7 +62,7 @@ internal enum PlaceholderTypeClass
 /// <para>
 /// Matching reports <c>PS0710</c> (info) to the editing diagnostics of the presentation when a placeholder is bound by the type
 /// fallback or finds no parent although there is a page to search; the key de-duplicates repeats per placeholder. A placeholder
-/// that declares that it has no layout counterpart (index 4294967295) and a page without a counterpart page report nothing:
+/// that declares that it has no layout counterpart (index 4294967295), which binds to the master, and a page without a counterpart page report nothing:
 /// the former is deliberate, and the latter is a repair that has its own code. Explaining a binding reports nothing.
 /// </para>
 /// </remarks>
@@ -151,16 +151,20 @@ internal static class PlaceholderMatcher
             return new PlaceholderBinding(shape, PlaceholderBindingRule.None, null, []);
         }
 
+        // PowerPoint skips the layout for the index 4294967295 and takes what the master has for the type (measured in PowerPoint 16.0 build 20729).
+        bool declaresNoCounterpart = counterpart.Kind == PageKind.Layout && marker.EffectiveIndex == Placeholder.NoLayoutCounterpart;
         PlaceholderBinding binding = counterpart.Kind switch
         {
+            PageKind.Layout when declaresNoCounterpart => counterpart is SlideLayout { Master: { } master }
+                ? MatchOnMaster(shape, marker, master)
+                : new PlaceholderBinding(shape, PlaceholderBindingRule.None, counterpart, []),
             PageKind.Layout => MatchOnLayout(shape, marker, counterpart),
             PageKind.Master => MatchOnMaster(shape, marker, counterpart),
             _ => MatchOnNotesMaster(shape, marker, counterpart),
         };
 
         // A slide placeholder that declares no layout counterpart is the file's own statement; every other None and every fallback is a repair.
-        bool declaredWithoutParent = counterpart.Kind == PageKind.Layout && marker.EffectiveIndex == Placeholder.NoLayoutCounterpart;
-        if (binding.Rule == PlaceholderBindingRule.TypeFallback || (binding.Rule == PlaceholderBindingRule.None && !declaredWithoutParent))
+        if (binding.Rule == PlaceholderBindingRule.TypeFallback || (binding.Rule == PlaceholderBindingRule.None && !declaresNoCounterpart))
         {
             ReportUnmatched(shape, binding.Rule, reporter);
         }
@@ -168,15 +172,10 @@ internal static class PlaceholderMatcher
         return binding;
     }
 
-    // A slide placeholder on its layout (steps 1 to 4 of section 6.1, FR-DOM-102).
+    // A slide placeholder on its layout (steps 2 to 4 of section 6.1, FR-DOM-102).
     private static PlaceholderBinding MatchOnLayout(Shape shape, Placeholder marker, SlideBase layout)
     {
         uint index = marker.EffectiveIndex;
-        if (index == Placeholder.NoLayoutCounterpart)
-        {
-            return new PlaceholderBinding(shape, PlaceholderBindingRule.None, layout, []);
-        }
-
         List<Shape>? found = null;
         foreach (Shape candidate in layout.Shapes.Descendants())
         {
@@ -210,7 +209,7 @@ internal static class PlaceholderMatcher
             : new PlaceholderBinding(shape, PlaceholderBindingRule.TypeFallback, layout, found.ToArray());
     }
 
-    // A layout placeholder on its master, by the type class (FR-DOM-103). The master has no header and no slide image.
+    // A layout placeholder, or a slide placeholder that skips its layout, on the master, by the type class (FR-DOM-103). The master has no header and no slide image.
     private static PlaceholderBinding MatchOnMaster(Shape shape, Placeholder marker, SlideBase master)
     {
         PlaceholderRole? wanted = ClassOf(marker.Type) switch

@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
@@ -185,7 +187,35 @@ public sealed class PlaceholderMatcherTests
     // ---- Slide on layout: no counterpart (FR-DOM-101, step 1) ----
 
     [TestMethod]
-    public void Slide_IndexOf4294967295_HasNoParentEvenWhenALayoutPlaceholderHasTheIndex()
+    [DataRow(PlaceholderRole.Title, PlaceholderRole.Title)]
+    [DataRow(PlaceholderRole.CenteredTitle, PlaceholderRole.Title)]
+    [DataRow(PlaceholderRole.Body, PlaceholderRole.Body)]
+    [DataRow(PlaceholderRole.Subtitle, PlaceholderRole.Body)]
+    [DataRow(PlaceholderRole.Object, PlaceholderRole.Body)]
+    [DataRow(PlaceholderRole.Picture, PlaceholderRole.Body)]
+    [DataRow(PlaceholderRole.DateTime, PlaceholderRole.DateTime)]
+    [DataRow(PlaceholderRole.Footer, PlaceholderRole.Footer)]
+    [DataRow(PlaceholderRole.SlideNumber, PlaceholderRole.SlideNumber)]
+    public void Slide_IndexOf4294967295_InheritsFromTheMasterEvenWhenTheLayoutHasTheType(PlaceholderRole type, PlaceholderRole onMasterType)
+    {
+        var deck = new Deck();
+        _ = AddPlaceholder(deck.Layout, type);
+        VectorShape onMaster = AddPlaceholder(deck.Master, onMasterType);
+        onMaster.Transform = new DeclaredTransform(new Point2D(new Length(503999), new Length(226080)), new Size2D(new Length(9071640), new Length(946440)), null, null, null);
+        VectorShape onSlide = AddPlaceholder(deck.Slide, type, Placeholder.NoLayoutCounterpart);
+        deck.Slide.Layout = deck.Layout;
+
+        PlaceholderBinding binding = PlaceholderMatcher.Match(onSlide, deck.Layout, deck.Presentation.EditDiagnostics);
+
+        Assert.AreEqual(PlaceholderBindingRule.TypeClass, binding.Rule);
+        Assert.AreSame(onMaster, binding.Parent);
+        Assert.AreSame(deck.Master, binding.Counterpart);
+        Assert.AreEqual(onMaster.GetEffectiveFrame().Value, onSlide.GetEffectiveFrame().Value);
+        Assert.IsEmpty(deck.Sink.Diagnostics);
+    }
+
+    [TestMethod]
+    public void Slide_IndexOf4294967295_HasNoParentOnTheLayoutEvenWhenALayoutPlaceholderHasTheIndex()
     {
         var deck = new Deck();
         _ = AddPlaceholder(deck.Layout, PlaceholderRole.Title);
@@ -197,7 +227,7 @@ public sealed class PlaceholderMatcherTests
         Assert.AreEqual(PlaceholderBindingRule.None, binding.Rule);
         Assert.IsNull(binding.Parent);
         Assert.IsEmpty(binding.Candidates);
-        Assert.AreSame(deck.Layout, binding.Counterpart);
+        Assert.AreSame(deck.Master, binding.Counterpart);
         Assert.IsEmpty(deck.Sink.Diagnostics, "The index is the file's own statement, not a repair.");
     }
 

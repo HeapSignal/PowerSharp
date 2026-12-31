@@ -6,7 +6,7 @@
 # This is an independent statement of the rules, written against the text of the chapter and the XML of the files; it does not
 # use PowerSharp. It reads each package (presentation part, relationships, slide, layout, master, notes slide and notes master
 # parts), finds every placeholder (every p:nvPr/p:ph, at any depth, in document order, which is z-order) and applies:
-#   slide placeholder on its layout:  4294967295 -> None; same effective index (absent idx = 0) -> Index (first in z-order is the
+#   slide placeholder on its layout:  4294967295 -> as a layout placeholder on the master of the layout (TypeClass, else None); same effective index (absent idx = 0) -> Index (first in z-order is the
 #     parent); title class or singleton class (dt, ftr, sldNum, hdr, sldImg) -> TypeFallback (first of the class); else None.
 #   layout placeholder on its master: title class -> first master placeholder of type title, body class -> first of type body,
 #     dt, ftr and sldNum -> first of the same type, hdr and sldImg -> none (rule TypeClass, else None).
@@ -93,7 +93,13 @@ foreach ($file in (Get-ChildItem $Folder -Filter 'ph-*.pptx' | Sort-Object { $_.
         # masters and their layouts, in the order the presentation lists them
         $masters = @($pres.SelectNodes('//p:sldMasterIdLst/p:sldMasterId', $ns) | ForEach-Object { $prels[$_.GetAttribute('id', $ns.LookupNamespace('r'))].Target })
         $notesMasters = @($pres.SelectNodes('//p:notesMasterIdLst/p:notesMasterId', $ns) | ForEach-Object { $prels[$_.GetAttribute('id', $ns.LookupNamespace('r'))].Target })
-        $masterPh = @{}; $layoutPh = @{}; $layoutName = @{}
+        $masterPh = @{}; $layoutPh = @{}; $layoutName = @{}; $layoutMaster = @{}
+        # The placeholders of a master that a placeholder of a type is based on.
+        function Get-MasterCandidates([string]$type, $onMaster) {
+            $class = Get-Class $type
+            $wanted = switch ($class) { 'title' { 'title' } 'body' { 'body' } 'dt' { 'dt' } 'ftr' { 'ftr' } 'sldNum' { 'sldNum' } default { $null } }
+            if ($wanted) { $onMaster | Where-Object { $_.Type -eq $wanted } }
+        }
         foreach ($m in $masters) {
             $masterPh[$m] = Get-Placeholders $m
             $pages.Add([pscustomobject]@{ part = $m; kind = 'master'; name = $null; counterpart = $null; placeholders = @($masterPh[$m] | ForEach-Object { New-Placeholder $_ 'None' @() }) })
@@ -109,10 +115,9 @@ foreach ($file in (Get-ChildItem $Folder -Filter 'ph-*.pptx' | Sort-Object { $_.
                 $lx = Read-Part $lp
                 $layoutName[$lp] = $lx.SelectSingleNode('//p:cSld', $ns).GetAttribute('name')
                 $layoutPh[$lp] = Get-Placeholders $lp
+                $layoutMaster[$lp] = $m
                 $rows = foreach ($ph in $layoutPh[$lp]) {
-                    $class = Get-Class $ph.Type
-                    $wanted = switch ($class) { 'title' { 'title' } 'body' { 'body' } 'dt' { 'dt' } 'ftr' { 'ftr' } 'sldNum' { 'sldNum' } default { $null } }
-                    $cand = @(); if ($wanted) { $cand = @($masterPh[$m] | Where-Object { $_.Type -eq $wanted }) }
+                    $cand = @(Get-MasterCandidates $ph.Type $masterPh[$m])
                     New-Placeholder $ph $(if ($cand.Count -gt 0) { 'TypeClass' } else { 'None' }) $cand
                 }
                 $pages.Add([pscustomobject]@{ part = $lp; kind = 'layout'; name = $layoutName[$lp]; counterpart = $m; placeholders = @($rows) })
@@ -126,7 +131,11 @@ foreach ($file in (Get-ChildItem $Folder -Filter 'ph-*.pptx' | Sort-Object { $_.
             $srels = Read-Rels $sp
             $lp = @($srels.Values | Where-Object Type -eq 'slideLayout')[0].Target
             $rows = foreach ($ph in (Get-Placeholders $sp)) {
-                if ($ph.Eff -eq $NoLayoutCounterpart) { New-Placeholder $ph 'None' @(); continue }
+                if ($ph.Eff -eq $NoLayoutCounterpart) {
+                    $cand = @(Get-MasterCandidates $ph.Type $masterPh[$layoutMaster[$lp]])
+                    New-Placeholder $ph $(if ($cand.Count -gt 0) { 'TypeClass' } else { 'None' }) $cand
+                    continue
+                }
                 $cand = @($layoutPh[$lp] | Where-Object { $_.Eff -eq $ph.Eff })
                 if ($cand.Count -gt 0) { New-Placeholder $ph 'Index' $cand; continue }
                 $class = Get-Class $ph.Type

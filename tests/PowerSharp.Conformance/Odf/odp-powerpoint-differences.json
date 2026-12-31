@@ -13,14 +13,27 @@
       "id": "emptied-slide",
       "aspects": [
         "layout",
-        "shape",
-        "added shape"
+        "shape"
       ],
+      "expected": "^([0-9]+/Title Slide|VectorShape (Title|Subtitle) [0-9]+)$",
       "cause": "PowerPoint keeps nothing of a slide when it cannot read one of its shapes: it leaves an empty title slide. In odp-custom-shape-types these are exactly the slides with a shape that has a type and no draw:enhanced-path. Which shape it is in the other two decks is not known.",
       "decks": {
-        "team-authored/odp-custom-shape-types": 102,
-        "team-authored/odp-enhanced-paths": 19,
-        "team-authored/odp-extrusion": 7
+        "team-authored/odp-custom-shape-types": 12,
+        "team-authored/odp-enhanced-paths": 3,
+        "team-authored/odp-extrusion": 3
+      }
+    },
+    {
+      "id": "shapes-of-an-emptied-slide",
+      "aspects": [
+        "added shape"
+      ],
+      "actual": "^VectorShape ",
+      "cause": "The shapes of the slides that PowerPoint empties (see emptied-slide).",
+      "decks": {
+        "team-authored/odp-custom-shape-types": 90,
+        "team-authored/odp-enhanced-paths": 16,
+        "team-authored/odp-extrusion": 4
       }
     },
     {
@@ -54,47 +67,23 @@
         "kind",
         "name"
       ],
-      "actual": "/(Title and Content|Custom)$|^VectorShape$|^(Title|Text Placeholder|Content Placeholder) [0-9]+$",
-      "cause": "PowerPoint makes text boxes, or shapes without a place in the layout, on a blank layout of the title, the outline and the object. PowerSharp keeps them as placeholders of a layout.",
+      "expected": "^([0-9]+/Blank|TextBox|(Title|Text Placeholder) [0-9]+)$",
+      "cause": "PowerPoint puts every slide on a blank layout, makes text boxes of the title and the outline and gives them an index without a layout counterpart, so that they inherit from the master. PowerSharp makes a layout of the placeholders of the slide and keeps them as its placeholders.",
       "decks": {
         "team-authored/odp-notes-comments-settings": 20,
-        "team-authored/odp-pictures-objects": 2
+        "team-authored/odp-pictures-objects": 1
       }
     },
     {
-      "id": "empty-placeholder-frame",
+      "id": "name-of-a-placeholder",
       "aspects": [
-        "frame"
+        "name"
       ],
-      "path": "^/(Title|Text Placeholder) [0-9]+\\[[0-9]+\\]$",
-      "expected": "^0 0 0 0$",
-      "cause": "PowerPoint writes an empty title or outline without its place, and the shape has no layout to take one from. PowerSharp keeps the place that the file gives.",
+      "expected": "^$",
+      "actual": "^Content Placeholder [0-9]+$",
+      "cause": "The file gives the placeholder of a plugin no name. PowerPoint keeps the empty name, PowerSharp makes one of the kind of the placeholder.",
       "decks": {
-        "team-authored/odp-notes-comments-settings": 6
-      }
-    },
-    {
-      "id": "rows-fill-the-frame",
-      "aspects": [
-        "table grid"
-      ],
-      "cause": "The rows and columns of the file do not fill the frame of the table. PowerPoint takes the sizes as they are written, and least sizes for those of 0 cm. LibreOffice, which wrote the file, draws the table over the whole frame (rows of 2.2 cm where the file says 1.5 cm), and so does PowerSharp.",
-      "decks": {
-        "team-authored/odp-pictures-objects": 1,
-        "team-authored/odp-tables": 6
-      }
-    },
-    {
-      "id": "empty-chart",
-      "aspects": [
-        "shape",
-        "added shape"
-      ],
-      "expected": "^(TextBox TextBox 1|OleObject Object 2)?$",
-      "actual": "^((TextBox|OleObject) )?$",
-      "cause": "PowerPoint leaves out the third object of slide 3, a chart without a series. PowerSharp keeps it with its picture. The slides then have different numbers of shapes, and the comparison finds no pair, because the file gives no names.",
-      "decks": {
-        "team-authored/odp-pictures-objects": 5
+        "team-authored/odp-pictures-objects": 1
       }
     },
     {
@@ -131,6 +120,41 @@
         "team-authored/odp-pictures-objects": 1,
         "team-authored/odp-smil-written": 2,
         "team-authored/odp-tables": 7
+      }
+    },
+    {
+      "id": "named-object",
+      "aspects": [
+        "shape"
+      ],
+      "expected": "^(TextBox TextBox|OleObject Object) [0-9]+$",
+      "cause": "The file gives the object no name. PowerPoint makes one, so the comparison, which finds shapes by their name on slides with another number of shapes, does not find it. The same objects are in PowerSharp, without a name (see unnamed-object): a formula as text and a spreadsheet as an object.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 2
+      }
+    },
+    {
+      "id": "unnamed-object",
+      "aspects": [
+        "added shape"
+      ],
+      "actual": "^(TextBox|OleObject) $",
+      "cause": "Two are the objects of named-object. The third is a chart that is an object of the file: PowerPoint leaves it out, and PowerSharp keeps it as an object.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 3
+      }
+    },
+    {
+      "id": "table-size",
+      "aspects": [
+        "table grid"
+      ],
+      "path": "^/Table [0-9]+\\[[0-9]+\\]$",
+      "expected": "^[0-9 ]+$",
+      "cause": "PowerPoint takes the heights of the rows as the file has them, also where they do not add up to the height of the frame, and gives a row of height 0 none and a column of width 0 only its margins. PowerSharp makes the rows and columns fill the frame, as LibreOffice draws them, which wrote these files.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 1,
+        "team-authored/odp-tables": 6
       }
     }
   ]

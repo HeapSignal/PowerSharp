@@ -149,7 +149,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T22.27.01` | `visual-corpus` | Only 22 PPT files are there; 400 are asked for by the corpus task |
 | `T22.28.03` | `ink` | The strokes of 2026-12-31 gave the Huffman tables. A deck of PowerPoint 2003, below |
 | `T23.22.03` | `open` | The CI job |
-| `T23.25.03` | `conversions` | An agent writes the comparison |
+| `T23.25.03` | `conversions` | Done 2026-12-31 |
 | `T24.06.08` | `pictures` |  |
 | `T24.23.03` | `pictures` |  |
 | `T24.24.03` | `pictures` |  |

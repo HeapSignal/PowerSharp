@@ -42,7 +42,7 @@ internal static class SlideCloner
     }
 
     /// <summary>
-    /// Binds the placeholders of a copy to a layout that is not that of the original. One without a counterpart declares the frame that it had, as PowerPoint does when it changes a layout.
+    /// Binds the placeholders of a copy to a layout that is not that of the original. One without a counterpart on the layout declares the frame that it had, as PowerPoint does when it changes a layout.
     /// </summary>
     /// <param name="source">The slide.</param>
     /// <param name="copy">The copy, which has the same shapes.</param>
@@ -57,7 +57,7 @@ internal static class SlideCloner
 
         for (int i = 0; i < clones.Count; i++)
         {
-            if (clones[i] is { Placeholder: not null, DeclaredTransform: null } shape && PlaceholderMatcher.Match(shape, copy.Layout).Parent is null)
+            if (clones[i] is { Placeholder: not null, DeclaredTransform: null } shape && PlaceholderMatcher.Match(shape, copy.Layout).Rule is PlaceholderBindingRule.None or PlaceholderBindingRule.TypeClass)
             {
                 ShapePlacement frame = originals[i].GetEffectiveFrame().Value;
                 shape.DeclaredTransform = new DeclaredTransform(frame.Offset, frame.Extent, frame.Rotation, frame.FlipHorizontal, frame.FlipVertical);

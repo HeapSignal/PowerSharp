@@ -553,10 +553,10 @@
     "cause": "The reader writes the rectangle and the box of a placeholder or picture also where they are the inherited ones.",
     "decks": {
       "ppt-animation": 15,
-      "ppt-basic-legacy": 12,
+      "ppt-basic-legacy": 8,
       "ppt-links": 8,
       "ppt-round-trip": 19,
-      "ppt-text-legacy": 7
+      "ppt-text-legacy": 4
     }
   },
   {

@@ -14,8 +14,7 @@ namespace PowerSharp;
 public enum PlaceholderBindingRule
 {
     /// <summary>
-    /// No parent: the page has no counterpart page, the placeholder declares that it has no layout counterpart
-    /// (<see cref="Placeholder.NoLayoutCounterpart"/>), or no placeholder of the counterpart page fits.
+    /// No parent: the page has no counterpart page, or no placeholder of the counterpart page fits.
     /// </summary>
     None = 0,
 
@@ -30,7 +29,10 @@ public enum PlaceholderBindingRule
     /// </summary>
     TypeFallback = 2,
 
-    /// <summary>A layout placeholder found the placeholder of its master by the type class of its type.</summary>
+    /// <summary>
+    /// A layout placeholder, or a slide placeholder that declares that it has no layout counterpart
+    /// (<see cref="Placeholder.NoLayoutCounterpart"/>), found the placeholder of the master by the type class of its type.
+    /// </summary>
     TypeClass = 3,
 
     /// <summary>A notes-slide placeholder found the notes-master placeholder of the same type (<c>[MS-OI29500]</c> 2.1.1127).</summary>
@@ -47,7 +49,7 @@ public enum PlaceholderBindingRule
 /// edits, so read it again after changing the model.
 /// </para>
 /// <para>
-/// <see cref="Counterpart"/> is the page that was searched: the layout of a slide, the master of a layout or the notes master
+/// <see cref="Counterpart"/> is the page that was searched: the layout of a slide (its master for a placeholder that declares no layout counterpart), the master of a layout or the notes master
 /// of a notes slide. It is <see langword="null"/> when there is nothing to search, which is the case for the placeholders of
 /// masters, for a page that is not attached, and for a page whose counterpart is missing; the missing counterpart itself is
 /// reported where it is repaired (<c>PS0704</c>, <c>PS0711</c>), not as an unmatched placeholder.

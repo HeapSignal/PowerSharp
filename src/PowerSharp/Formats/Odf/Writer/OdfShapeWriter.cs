@@ -27,6 +27,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Effective;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -459,6 +460,11 @@ internal sealed class OdfShapeWriter
         if (shape.Name is { Length: > 0 } name && source?.HasMadeUpName(shape) != true)
         {
             Attribute(xml, OdfNamespace.Draw, "name", XmlSafe(name));
+        }
+        else if (shape is { Placeholder: not null, Name: null or "" })
+        {
+            // A reader makes a name of the kind of the placeholder.
+            _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.name");
         }
 
         if (shape.IsHidden)
@@ -896,6 +902,11 @@ internal sealed class OdfShapeWriter
                 _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.geometry");
             }
 
+            if (shape.IsTextBox)
+            {
+                _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.textBox");
+            }
+
             DropFlip(frame);
             if (presentationClass == "page")
             {
@@ -1151,6 +1162,12 @@ internal sealed class OdfShapeWriter
             _services.Losses.Report(DiagnosticDescriptors.EffectDroppedOrApproximated, "effect.group");
         }
 
+        // A group of ODF has no frame of its own: it is as large as its shapes (FR-ODP-123).
+        if (group.Shapes.Count > 0 && !IsNear(ShapeTree.GetUnion(group.Shapes), EffectiveFrameResolver.Default.GetChildSpace(group)))
+        {
+            _services.Profile.Omit(OdfTargetProfile.OmissionCode, "group.frame");
+        }
+
         Start(xml, "g");
         var properties = new List<AutomaticStyleProperty>();
         AddDecorative(properties, group);
@@ -1164,6 +1181,14 @@ internal sealed class OdfShapeWriter
 
         WriteKept(xml, group);
         xml.WriteEndElement();
+    }
+
+    // The lengths of the file have two decimals of a millimetre.
+    private static bool IsNear(Rect2D first, Rect2D second)
+    {
+        const long Tolerance = 720;
+        return Math.Abs(first.Left.Emu - second.Left.Emu) <= Tolerance && Math.Abs(first.Top.Emu - second.Top.Emu) <= Tolerance
+            && Math.Abs(first.Right.Emu - second.Right.Emu) <= Tolerance && Math.Abs(first.Bottom.Emu - second.Bottom.Emu) <= Tolerance;
     }
 
     private void WriteDiagram(XmlWriter xml, DiagramShape frame, OdfShapeTarget target)

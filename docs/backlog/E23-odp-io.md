@@ -1463,7 +1463,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.03 — Conversion comparisons
 
-- Status: in-progress (PPTX to ODP is compared with LibreOffice over 20 decks, PPTX to ODP to PPTX by LosslessOdpRoundTripTests, ODP to PPTX with PowerPoint over 7 decks, and every difference is explained; missing: a run with the original decks on the PC, and the counts of LibreOffice 26.8.4.1)
+- Status: done
 - Estimate: M
 - Depends on: T23.25.01, T23.18.01
 - Spec: TR-ODP-004, TR-ODP-005
