@@ -10,8 +10,8 @@ using PowerSharp.Charts;
 namespace PowerSharp.Formats.Pptx.Charts;
 
 /// <summary>
-/// Checks which axes the groups and the axes refer to, and repairs what cannot be drawn (SR-CHM-033, FR-CHM-101, spec 16 section 6.5): a role without an axis gets the first axis of its kind, or a new deleted axis. Every repair is
-/// reported with PS1604.
+/// Checks which axes the groups and the axes refer to, and repairs what cannot be drawn (SR-CHM-033, FR-CHM-101, spec 16 section 6.5): a second category axis of a 3D group becomes its series axis, and a role without an axis gets the
+/// first axis of its kind, or a new deleted axis. Every repair is reported with PS1604.
 /// </summary>
 /// <remarks>Office writes a third <c>c:axId</c> with the value 0 in <c>c:bar3DChart</c> and <c>c:area3DChart</c> without a series axis. It names no axis, and it is no error.</remarks>
 internal static class AxisReferenceResolver
@@ -80,6 +80,12 @@ internal static class AxisReferenceResolver
             }
         }
 
+        if (FindDepthAxis(plotArea, group, roles) is { } depth)
+        {
+            depth.LoadKind(AxisKind.Series);
+            roles[2] = depth;
+        }
+
         if (isValid && roles.Take(minimum).All(static axis => axis is not null))
         {
             return;
@@ -94,6 +100,17 @@ internal static class AxisReferenceResolver
         content.Report(
             ChartDiagnostics.DanglingAxisReference,
             string.Create(CultureInfo.InvariantCulture, $"{PlotAreaReader.Path}/c:{ChartGroupReader.GetElementName(group.Kind)}[{position + 1}]/c:axId"));
+    }
+
+    // LibreOffice 26.8 writes the third axis of a 3D line chart as c:catAx. PowerPoint draws it as the axis into the depth. With a new series axis beside it, no group would name it, and PowerPoint does not open such a file.
+    private static ChartAxis? FindDepthAxis(PlotArea plotArea, ChartGroup group, ChartAxis?[] roles)
+    {
+        if (roles.Length < 3 || roles[2] is not null || group.AxisIds.Length != 3 || plotArea.FindAxis(group.AxisIds[2]) is not { Kind: AxisKind.Category or AxisKind.Date } axis || roles.Contains(axis))
+        {
+            return null;
+        }
+
+        return plotArea.GroupList.Any(other => !ReferenceEquals(other, group) && other.AxisIds.Contains(axis.Id)) ? null : axis;
     }
 
     // The roles are the category axis, the value axis and the series axis. Both axes of scatter and bubble charts are value axes, in the order of the file.

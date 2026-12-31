@@ -1248,7 +1248,7 @@ public abstract record ChartDataBinding
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHM-100 | `ChartAxis` MUST expose `Id`, `Kind`, `Role`, `CrossAxis` and every property of section 3.8, with null meaning automatic for scaling bounds, units and skips. | P0 | M4 | U |
-| FR-CHM-101 | Axis IDs MUST be unique within a chart, and the reader MUST repair dangling `c:crossAx` and group axis references (PS1604) by pairing with the first compatible axis or creating a deleted axis. | P0 | M4 | R |
+| FR-CHM-101 | Axis IDs MUST be unique within a chart, and the reader MUST repair dangling `c:crossAx` and group axis references (PS1604) by pairing with the first compatible axis or creating a deleted axis. A category or date axis in the third place of a 3D group MUST become the series axis of the group: LibreOffice 26.8 writes the depth axis of a 3D line chart as `c:catAx`, and PowerPoint does not open a file with an axis that no group names. | P0 | M4 | R |
 | FR-CHM-102 | `Scaling` MUST validate `LogBase` (2–1000) and require `Minimum` below `Maximum` when both are set; invalid file values MUST be ignored for effective values and reported as PS1602. | P0 | M4 | U |
 | FR-CHM-103 | `Crosses` and `CrossesAt` MUST be mutually exclusive: setting `CrossesAt` sets `Crosses` to Value, and setting `Crosses` to anything else clears `CrossesAt`. | P0 | M4 | U |
 | FR-CHM-104 | `MajorUnit` and `MinorUnit` MUST be greater than zero when set, and date axes MUST pair them with `MajorTimeUnit` and `MinorTimeUnit`. | P0 | M4 | U |

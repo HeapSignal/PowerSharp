@@ -18,6 +18,7 @@ public sealed class PlotAreaReadTests
     private const string S = ChartDeck.Series;
     private const string Ids = ChartDeck.AxisIds;
     private const string Axes = ChartDeck.Axes;
+    private const string DepthAxis = "<c:catAx><c:axId val=\"5\"/><c:delete val=\"0\"/><c:crossAx val=\"2\"/></c:catAx>";
     private const string AxesDump = "Category 1 x 2 Bottom\nValue 2 x 1 Left\n";
     private const string SeriesAxis = "<c:serAx><c:axId val=\"3\"/><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"1\"/></c:serAx>";
     private const string TwoValueAxes = "<c:valAx><c:axId val=\"1\"/><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:valAx><c:valAx><c:axId val=\"2\"/><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>";
@@ -80,6 +81,9 @@ public sealed class PlotAreaReadTests
     [DataRow("<c:scatterChart>" + S + Ids + "</c:scatterChart>" + Axes, "2,3", "Category 1 x 2 Bottom\nValue 2 x 1 Left\nValue 3 x 2 Left deleted\n", "PS1604 PS1604")]
     [DataRow("<c:barChart>" + S + Ids + "</c:barChart><c:catAx><c:axId val=\"1\"/><c:delete val=\"0\"/><c:crossAx val=\"8\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:delete val=\"0\"/><c:axPos val=\"l\"/></c:valAx>", "1,2", AxesDump, "PS1604 PS1604")]
     [DataRow("<c:barChart>" + S + Ids + "</c:barChart>" + Axes + "<c:catAx><c:axId val=\"1\"/><c:delete val=\"1\"/><c:crossAx val=\"2\"/></c:catAx>", "1,2", AxesDump + "Category 3 x 2 Bottom deleted\n", "PS1604")]
+    [DataRow("<c:line3DChart>" + S + Ids + "<c:axId val=\"5\"/></c:line3DChart>" + Axes + DepthAxis, "1,2,5", AxesDump + "Series 5 x 2 Bottom\n", "PS1604")]
+    [DataRow("<c:bar3DChart>" + S + Ids + "<c:axId val=\"5\"/></c:bar3DChart>" + Axes + DepthAxis, "1,2,5", AxesDump + "Series 5 x 2 Bottom\n", "PS1604")]
+    [DataRow("<c:line3DChart>" + S + Ids + "<c:axId val=\"5\"/></c:line3DChart><c:barChart><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/></c:ser><c:axId val=\"5\"/><c:axId val=\"2\"/></c:barChart>" + Axes + DepthAxis, "1,2,6", "Bar(Column Clustered 150 0 False vary -) axes 5,2 series 1/1\n" + AxesDump + "Category 5 x 2 Bottom\nSeries 6 x 2 Bottom deleted\n", "PS1604 PS1604")]
     public void BrokenAxisReferences_AreRepaired(string plotArea, string axes, string axesDump, string codes)
     {
         (string dump, string reported) = Read(plotArea);

@@ -112,9 +112,9 @@ internal static partial class ChartEqualForms
 
         switch (finding.Path)
         {
-            case PlotArea + "/c:line3DChart/c:axId[3]@val":
-                return ReadPart().Descendants().Where(static element => element.Name.LocalName is "catAx" or "valAx" or "dateAx" or "serAx")
-                    .Single(axis => axis.Elements().Any(element => element.Name.LocalName == "axId" && element.Attribute("val")?.Value == finding.Expected)).Name.LocalName == "catAx";
+            case PlotArea + "/c:catAx[2]":
+                return ReadPart().Descendants().Single(static element => element.Name.LocalName == "line3DChart").Elements().Where(static element => element.Name.LocalName == "axId").Select(static element => element.Attribute("val")?.Value).ElementAtOrDefault(2) is { } id
+                    && ReadPart().Descendants().Where(static element => element.Name.LocalName == "catAx").ElementAt(1).Elements().Any(element => element.Name.LocalName == "axId" && element.Attribute("val")?.Value == id);
             case PlotArea + "/c:serAx":
                 return finding.Expected is null && ReadPart().Descendants().All(static element => element.Name.LocalName != "serAx");
             case { } path when finding.Kind == "MissingElement" && PointPattern().Match(path) is { Success: true } point:
