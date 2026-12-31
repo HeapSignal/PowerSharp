@@ -9,6 +9,7 @@ using PowerSharp.Tables;
 namespace PowerSharp.CorpusGen.Tests;
 
 [TestClass]
+[DoNotParallelize]
 public sealed class TypicalSlideTests
 {
     [TestMethod]

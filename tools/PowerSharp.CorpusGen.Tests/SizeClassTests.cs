@@ -8,6 +8,7 @@ namespace PowerSharp.CorpusGen.Tests;
 
 /// <summary>XS to M are generated here; L and XL take hundreds of megabytes and are checked by their description only.</summary>
 [TestClass]
+[DoNotParallelize]
 public sealed class SizeClassTests
 {
     private static readonly int[] s_slides = [1, 10, 50, 300, 2000];

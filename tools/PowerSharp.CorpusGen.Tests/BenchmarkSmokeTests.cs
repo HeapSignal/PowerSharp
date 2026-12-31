@@ -6,23 +6,79 @@ using PowerSharp.Benchmarks.Harness;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
+// The rows of Benchmark_OneIteration_Runs are nearly all of the time, and each has a benchmark of its own.
+[assembly: Parallelize(Scope = ExecutionScope.MethodLevel)]
+
 namespace PowerSharp.CorpusGen.Tests;
 
 [TestClass]
-[DoNotParallelize]
 public sealed class BenchmarkSmokeTests
 {
+    // How many benchmarks run that may share the process, or -1 while one runs that measures the whole process.
+    private static readonly Lock s_gate = new();
+    private static int s_running;
+
     private static readonly string[] s_small = ["none", "XS", "S", "M"];
 
     private static readonly IReadOnlyList<IBenchmark> s_benchmarks = HarnessCatalog.Create();
 
-    public static IEnumerable<object[]> Small => s_benchmarks.Where(benchmark => s_small.Contains(benchmark.Descriptor.SizeClass)).Select(benchmark => new object[] { benchmark.Descriptor.Id });
+    // Those that run alone come last, so that they do not wait on the threads that the others need.
+    public static IEnumerable<object[]> Small => s_benchmarks
+        .Where(static benchmark => s_small.Contains(benchmark.Descriptor.SizeClass))
+        .Select(static benchmark => benchmark.Descriptor.Id)
+        .OrderBy(MeasuresTheProcess)
+        .Select(static id => new object[] { id });
 
     [TestMethod]
     [DynamicData(nameof(Small))]
     public void Benchmark_OneIteration_Runs(string id)
     {
         IBenchmark benchmark = s_benchmarks.Single(candidate => candidate.Descriptor.Id == id);
+        bool isAlone = MeasuresTheProcess(id);
+        while (!TryEnter(isAlone))
+        {
+            Thread.Sleep(5);
+        }
+
+        try
+        {
+            RunOnce(benchmark);
+        }
+        finally
+        {
+            lock (s_gate)
+            {
+                s_running = isAlone ? 0 : s_running - 1;
+            }
+        }
+    }
+
+    private static bool TryEnter(bool isAlone)
+    {
+        lock (s_gate)
+        {
+            if (isAlone ? s_running != 0 : s_running < 0)
+            {
+                return false;
+            }
+
+            s_running = isAlone ? -1 : s_running + 1;
+            return true;
+        }
+    }
+
+    // The heap of the process, a time with a limit, or the events of the runtime: several listeners that begin and end at the same time can wait for each other for ever.
+    // What native.memory measures are processes that it starts.
+    private static bool MeasuresTheProcess(string id)
+    {
+        return (id.Contains("memory", StringComparison.Ordinal) && !id.StartsWith("native.memory.", StringComparison.Ordinal))
+            || id.EndsWith(".stream.x1000", StringComparison.Ordinal)
+            || id.StartsWith("scaling.decks.", StringComparison.Ordinal)
+            || id.StartsWith("scaling.slides.", StringComparison.Ordinal);
+    }
+
+    private static void RunOnce(IBenchmark benchmark)
+    {
         benchmark.Setup(1);
         try
         {
@@ -46,7 +102,9 @@ public sealed class BenchmarkSmokeTests
         _ = new BenchmarkCatalog(s_benchmarks);
     }
 
+    /// <summary>It runs alone, because the listener hears what every presentation of the process reads.</summary>
     [TestMethod]
+    [DoNotParallelize]
     public void Load_MDeck_ReadsNoMediaPayloadBytes()
     {
         byte[] deck = CorpusGenerator.Generate(SizeClass.M);

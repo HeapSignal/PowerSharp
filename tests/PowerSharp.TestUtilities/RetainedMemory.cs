@@ -28,6 +28,8 @@ public static class RetainedMemory
     /// <returns>The bytes of all objects in use, in every generation and in the large and pinned object heaps.</returns>
     public static long Read()
     {
+        // What the finalizers of the first collection let go of is freed by the next one, with which every reading begins.
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
         long bytes = ReadOnce();
         for (int round = 1; round < MaxRounds; round++)
         {
@@ -80,7 +82,6 @@ public static class RetainedMemory
 
     private static long ReadOnce()
     {
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
         GC.WaitForPendingFinalizers();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
         GCMemoryInfo info = GC.GetGCMemoryInfo(GCKind.FullBlocking);

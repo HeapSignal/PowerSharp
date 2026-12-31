@@ -17,7 +17,8 @@ internal sealed class PaletteLookup
     private const int CacheBits = 16;
 
     private readonly byte[] _palette;
-    private readonly bool _alphaBreaksTies;
+    private readonly Candidates _opaque;
+    private readonly Candidates _transparent;
 
     // A direct-mapped cache from colour to index; an empty slot has index -1.
     private readonly uint[] _keys = new uint[1 << CacheBits];
@@ -29,7 +30,8 @@ internal sealed class PaletteLookup
     internal PaletteLookup(byte[] palette, bool alphaBreaksTies)
     {
         _palette = palette;
-        _alphaBreaksTies = alphaBreaksTies;
+        _opaque = new Candidates(palette, isTransparent: false, alphaBreaksTies);
+        _transparent = new Candidates(palette, isTransparent: true, alphaBreaksTies);
         Array.Fill(_values, (short)-1);
     }
 
@@ -97,33 +99,132 @@ internal sealed class PaletteLookup
 
     private int Nearest(uint colour)
     {
-        int r = (int)(colour >> 24);
-        int g = (int)((colour >> 16) & 255);
-        int b = (int)((colour >> 8) & 255);
-        int a = (int)(colour & 255);
-        int best = -1;
-        int any = 0;
-        long bestDistance = long.MaxValue;
-        long anyDistance = long.MaxValue;
-        for (int i = 0; i * 4 < _palette.Length; i++)
+        bool isTransparent = (colour & 255) == 0;
+        Candidates own = isTransparent ? _transparent : _opaque;
+        return (own.Count > 0 ? own : isTransparent ? _opaque : _transparent).Nearest(colour);
+    }
+
+    /// <summary>
+    /// The entries of one kind, sorted by green. A search begins at the green of the colour and goes both ways; it ends when green alone is farther than the best entry, which leaves
+    /// out most of a large palette.
+    /// </summary>
+    private sealed class Candidates
+    {
+        // Green of the entry before the first and after the last one, farther than any colour.
+        private const int Outside = 1 << 14;
+
+        private readonly bool _alphaBreaksTies;
+        private readonly int[] _green;
+        private readonly byte[] _rgba;
+        private readonly int[] _indices;
+
+        // For each green, the first entry that has at least as much.
+        private readonly int[] _start = new int[256];
+
+        internal Candidates(byte[] palette, bool isTransparent, bool alphaBreaksTies)
         {
-            int entry = i * 4;
-            int dr = r - _palette[entry];
-            int dg = g - _palette[entry + 1];
-            int db = b - _palette[entry + 2];
-            int da = _alphaBreaksTies ? a - _palette[entry + 3] : 0;
-            long distance = (((long)(dr * dr) + (dg * dg) + (db * db)) << 17) + (da * da);
-            if (distance < anyDistance)
+            _alphaBreaksTies = alphaBreaksTies;
+            int[] indices = new int[palette.Length / 4];
+            int[] order = new int[indices.Length];
+            int count = 0;
+            for (int i = 0; i < indices.Length; i++)
             {
-                (any, anyDistance) = (i, distance);
+                if ((palette[(i * 4) + 3] == 0) == isTransparent)
+                {
+                    indices[count] = i;
+                    order[count++] = (palette[(i * 4) + 1] << 16) | i;
+                }
             }
 
-            if ((_palette[entry + 3] == 0) == (a == 0) && distance < bestDistance)
+            Array.Sort(order, indices, 0, count);
+            Count = count;
+            _green = new int[count + 2];
+            _green[0] = -Outside;
+            _green[count + 1] = Outside;
+            _indices = new int[count + 2];
+            _rgba = new byte[(count + 2) * 4];
+            for (int i = 1; i <= count; i++)
             {
-                (best, bestDistance) = (i, distance);
+                int index = indices[i - 1];
+                _indices[i] = index;
+                _green[i] = palette[(index * 4) + 1];
+                palette.AsSpan(index * 4, 4).CopyTo(_rgba.AsSpan(i * 4));
+            }
+
+            int position = 1;
+            for (int green = 0; green < _start.Length; green++)
+            {
+                while (_green[position] < green)
+                {
+                    position++;
+                }
+
+                _start[green] = position;
             }
         }
 
-        return best < 0 ? any : best;
+        internal int Count { get; }
+
+        internal int Nearest(uint colour)
+        {
+            int r = (int)(colour >> 24);
+            int g = (int)((colour >> 16) & 255);
+            int b = (int)((colour >> 8) & 255);
+            int a = (int)(colour & 255);
+            int up = _start[g];
+            int down = up - 1;
+            int above = _green[up] - g;
+            int below = g - _green[down];
+            int best = 0;
+            int bestDistance = int.MaxValue;
+            int bestAlpha = int.MaxValue;
+            if (Count == 0)
+            {
+                return best;
+            }
+
+            while (true)
+            {
+                int position;
+                int dg;
+                if (above <= below)
+                {
+                    (position, dg) = (up++, above);
+                    if (dg * dg > bestDistance)
+                    {
+                        return best;
+                    }
+
+                    above = _green[up] - g;
+                }
+                else
+                {
+                    (position, dg) = (down--, below);
+                    if (dg * dg > bestDistance)
+                    {
+                        return best;
+                    }
+
+                    below = g - _green[down];
+                }
+
+                ReadOnlySpan<byte> entry = _rgba.AsSpan(position * 4, 4);
+                int dr = r - entry[0];
+                int db = b - entry[2];
+                int distance = (dr * dr) + (dg * dg) + (db * db);
+                if (distance > bestDistance)
+                {
+                    continue;
+                }
+
+                int da = _alphaBreaksTies ? a - entry[3] : 0;
+                int alpha = da * da;
+                int index = _indices[position];
+                if (distance < bestDistance || alpha < bestAlpha || (alpha == bestAlpha && index < best))
+                {
+                    (best, bestDistance, bestAlpha) = (index, distance, alpha);
+                }
+            }
+        }
     }
 }

@@ -183,12 +183,13 @@ internal static class Soak
     /// for something that never comes.
     /// </summary>
     /// <param name="time">How long to look; the pool lets its workers go one after another.</param>
+    /// <param name="enough">The number at which it stops looking, because the caller needs no smaller one.</param>
     /// <returns>The smallest number in that time.</returns>
-    internal static int FewestPoolThreads(TimeSpan time)
+    internal static int FewestPoolThreads(TimeSpan time, int enough = 0)
     {
         long started = Stopwatch.GetTimestamp();
         int fewest = ThreadPool.ThreadCount;
-        while (Stopwatch.GetElapsedTime(started) < time)
+        while (fewest > enough && Stopwatch.GetElapsedTime(started) < time)
         {
             Thread.Sleep(100);
             fewest = Math.Min(fewest, ThreadPool.ThreadCount);

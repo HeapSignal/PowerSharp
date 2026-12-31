@@ -311,6 +311,22 @@ public sealed class BuildPlanTests
         Assert.AreEqual("build the test projects of the part core with warnings as errors", plan.Steps[1].Title);
     }
 
+    /// <summary>The job <c>build</c> has the analyzers of the whole solution; a leg of the job <c>test</c> would only repeat them.</summary>
+    [TestMethod]
+    public void Build_OnCi_LeavesTheAnalyzersOutOfAPartOnly()
+    {
+        var part = BuildCommandLine.Parse(["test", "--ci", "--part", "core"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
+        BuildStep build = Assert.ContainsSingle(BuildPlan.Create(part.Command!, part.Options!).Steps.Where(static step => step.Id == "build"));
+        Assert.EndsWith(" -p:RunAnalyzers=false", build.CommandLine);
+        Assert.AreEqual("build the test projects of the part core with warnings as errors, without the analyzers", build.Title);
+
+        foreach (string command in (string[])["build", "test", "layering", "package"])
+        {
+            var whole = BuildCommandLine.Parse([command, "--ci"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
+            Assert.DoesNotContain("RunAnalyzers", BuildPlan.Create(whole.Command!, whole.Options!).Render(), command);
+        }
+    }
+
     [TestMethod]
     public void Parse_OfAnUnknownPart_IsAnError()
     {

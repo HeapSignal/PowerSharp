@@ -33,7 +33,7 @@ One runner needs too long for all test projects, so the `test` jobs run them in 
 dotnet run tools/Build/Build.cs -- test --part core
 ```
 
-A leg builds only its part and what that refers to; the job `build` builds the whole solution. A test that starts another program of the repository therefore needs a `ProjectReference` to it, with `ReferenceOutputAssembly="false"` when it does not use its types. Without one the program is not there.
+A leg builds only its part and what that refers to, without the analyzers; the job `build` builds the whole solution with them. A test that starts another program of the repository therefore needs a `ProjectReference` to it, with `ReferenceOutputAssembly="false"` when it does not use its types. Without one the program is not there.
 
 No part should need more than about 20 minutes on Windows, the slowest system. The artifact `test-summary-<rid>-<part>` lists the slowest tests. Split a part that has grown: add the filter, its name in `BuildPlan.TestParts` and in the `part` list of `ci.yml` and `nightly.yml`; tests compare all of them.
 
@@ -53,12 +53,13 @@ It compares with the last push to `main` whose run passed, not with the commit b
 
 ## The time of a build
 
-More than half of the work of a clean build are analyzers. Four things keep it short:
+More than half of the work of a clean build are analyzers. Five things keep it short:
 
 - `DOTNET_TieredPGO=0` in `ci.yml` and in the job `clean build`. The runtime then does not count the calls inside the compiler to optimize it a second time. Set it on your computer too when you often build everything; it has to be set before the compiler server starts.
 - `-graph` in `Build.cs build`. MSBuild then starts a project when those that it refers to are built, instead of letting it wait inside a process that compiles another one.
 - Programs and tests have no XML documentation of the libraries beside them (`Directory.Build.props`). A program that reads it sets `AllowedReferenceRelatedFileExtensions`, as `tools/DocsSite` does.
 - Jobs that need the whole solution share one build.
+- Only the job `build` runs the analyzers. The legs of `test` (`Build.cs test --ci --part`), `aot-smoke`, `web` and `docs` build the same projects with `RunAnalyzers=false`.
 
 To see where the time goes, build with `-bl -p:ReportAnalyzer=true` and open the log.
 

@@ -218,7 +218,7 @@ jobs:
   # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
   # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64). One runner needs more than 40 minutes
   # for all test projects, so each RID has a leg for each part of them (osx-arm64 one for three parts): the solution filters eng/test-parts/<part>.slnf, which hold every test
-  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests). A leg builds only its part; the job `build` builds all of it.
+  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests). A leg builds only its part, without the analyzers; the job `build` builds all of it with them.
   test:
     name: test (${{ matrix.rid }}, ${{ matrix.part }})
     needs: changes
@@ -600,6 +600,9 @@ jobs:
     name: aot-smoke (${{ matrix.rid }}, ${{ matrix.part }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    env:
+      # MSBuild takes it from the environment. The job `build` runs every analyzer over the same projects; the warnings of the linker and of NativeAOT do not come from them.
+      RunAnalyzers: "false"
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 100 || 45 }}
     strategy:

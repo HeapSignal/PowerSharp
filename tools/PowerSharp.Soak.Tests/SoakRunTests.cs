@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using PowerSharp.CorpusGen;
 
 namespace PowerSharp.Soak.Tests;
@@ -125,10 +126,13 @@ public sealed class SoakRunTests
             });
         }
 
+        // The project file sets it. The workers without work have ended after one and a half times as long.
+        var idle = TimeSpan.FromMilliseconds(Convert.ToInt32(AppContext.GetData("System.Threading.ThreadPool.ThreadTimeoutMs"), CultureInfo.InvariantCulture));
+        Assert.AreEqual(TimeSpan.FromSeconds(4), idle);
         begun.Wait();
-        int blocked = Soak.FewestPoolThreads(TimeSpan.FromSeconds(30));
+        int blocked = Soak.FewestPoolThreads(1.5 * idle);
         end.Set();
-        int free = Soak.FewestPoolThreads(TimeSpan.FromSeconds(60));
+        int free = Soak.FewestPoolThreads(TimeSpan.FromSeconds(60), Lost - 1);
 
         Assert.IsGreaterThanOrEqualTo(Lost, blocked);
         Assert.IsLessThan(Lost, free);

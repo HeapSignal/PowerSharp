@@ -38,6 +38,10 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
   DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # The job `build` of ci.yml runs the analyzers over every project; here they would take half of the time of each build.
+  RunAnalyzers: "false"
+  # As in ci.yml: less work for a build.
+  DOTNET_TieredPGO: "0"
 
 defaults:
   run:

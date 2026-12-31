@@ -282,8 +282,8 @@ public sealed class BuildPlan
         // On CI the test step is the retry wrapper powersharp-flaky (T36.12.01, FR-TST-460, FR-TST-463): it runs the same
         // `dotnet test` arguments (flaky adds the `test` word) into artifacts/test-results/attempt1, retries the failed tests once into attempt2, writes
         // outcomes.json and flaky.md, and fails only for a test that failed on both attempts. Locally the plain command runs.
-        // A part builds only its test projects and what they refer to: the other half of the solution took minutes of every leg. The jobs `build` and
-        // `layering` build all of it.
+        // A part builds only its test projects and what they refer to: the other half of the solution took minutes of every leg. The job `build` builds
+        // all of it, with every analyzer. They are more than half of the work of a build and find the same in every leg, so on CI a part does without.
         string testSolution = options.Part is null ? Solution : TestPartsFolder + "/" + options.Part + ".slnf";
         List<string> test = ["test", "--solution", testSolution, "-c", configuration, "--no-build"];
         if (options.Ci)
@@ -304,7 +304,14 @@ public sealed class BuildPlan
         }
 
         string projects = options.Part is null ? "every test project" : "the test projects of the part " + options.Part;
-        string buildTitle = "build " + (options.Part is null ? "the solution" : projects) + " with warnings as errors";
+        bool skipAnalyzers = options.Ci && options.Part is not null;
+        string buildTitle = "build " + (options.Part is null ? "the solution" : projects) + " with warnings as errors" + (skipAnalyzers ? ", without the analyzers" : string.Empty);
+        List<string> build = ["build", testSolution, "-c", configuration, "--no-restore", "-graph", "-bl:artifacts/logs/build.binlog"];
+        if (skipAnalyzers)
+        {
+            build.Add("-p:RunAnalyzers=false");
+        }
+
         string testTitle = "run " + projects + " (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
         if (options.Ci)
         {
@@ -337,7 +344,7 @@ public sealed class BuildPlan
             Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
             // "-graph" starts a project when those that it refers to are built. Without it a project waits inside the process that began it, and while that one compiled
             // PowerSharp, nothing else did for a minute and a half (NFR-PLT-001).
-            Step(options, "build", buildTitle, "dotnet", ["build", testSolution, "-c", configuration, "--no-restore", "-graph", "-bl:artifacts/logs/build.binlog"]),
+            Step(options, "build", buildTitle, "dotnet", build),
             // They live for ten minutes and more after the last build, the one of the compiler with gigabytes of what it compiled. A Mac runner has 7 GB, and one that has none left is lost with its results.
             Step(options, StopServers, "stop the build servers, whose memory the tests need", "dotnet", ["build-server", "shutdown"]) with { MayFail = true },
             Step(options, "test", testTitle, "dotnet", test),

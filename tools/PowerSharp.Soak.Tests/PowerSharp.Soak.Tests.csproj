@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- A worker of the pool without work ends after 4 seconds instead of 20: FewestPoolThreads_SeesTheWorkersThatDoNotComeBack waits for that twice. -->
+    <RuntimeHostConfigurationOption Include="System.Threading.ThreadPool.ThreadTimeoutMs" Value="4000" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Soak\PowerSharp.Soak.csproj" />
   </ItemGroup>
 

@@ -11,6 +11,7 @@ namespace PowerSharp.CorpusGen.Tests;
 
 /// <summary>corpus/compat/manifest.json and the fixtures of T35.15.01 (NFR-NFR-247) agree, and each fixture opens in its format without a repair.</summary>
 [TestClass]
+[DoNotParallelize]
 public sealed class CompatFixturesTests
 {
     public static IEnumerable<(string Family, DocumentFormat Format)> Fixtures()
