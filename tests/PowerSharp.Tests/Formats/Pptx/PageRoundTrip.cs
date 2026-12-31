@@ -136,6 +136,7 @@ internal static class PageRoundTrip
             XElement actual = Parse(new MemoryStream(written, writable: false));
             RemoveSummaryZoomFallbacks(expected);
             RemoveSummaryZoomFallbacks(actual);
+            UseTransitionalGraphicUris(actual);
             foreach (string difference in Compare(expected, source.Part.Part.Relationships, actual, relationships))
             {
                 differences.Add(source.Part.Name.Value + " " + difference);
@@ -143,6 +144,15 @@ internal static class PageRoundTrip
         }
 
         return differences;
+    }
+
+    // A frame keeps the URI of its content as it was read. The writer of the saver gives it the form of the file, as it does with the namespaces (PayloadMappingTests), and Write has none.
+    private static void UseTransitionalGraphicUris(XElement page)
+    {
+        foreach (XAttribute uri in page.Descendants().Where(static element => element.Name.LocalName == "graphicData").Attributes("uri"))
+        {
+            uri.Value = ToTransitional(uri.Value);
+        }
     }
 
     // Write has no edit check of the saver, so it generates the fallback of a summary zoom anew (SR-MED-063). The saver keeps the fallback of an unchanged zoom as it was read.
