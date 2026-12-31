@@ -236,6 +236,20 @@ public sealed class DamagedDeckTests
     }
 
     [TestMethod]
+    [DataRow("p:sldId")]
+    [DataRow("p:sldMasterId")]
+    public void Load_AListEntryThatCannotBeMatched_KeepsTheSlides(string entry)
+    {
+        ForeignDeck foreign = new ForeignDeck().Edit(ForeignDeck.Main, xml => Regex.Replace(xml, $"(<{entry} [^>]*r:id=\")[^\"]*", "${1}1"));
+
+        byte[] saved = LoadAndSave(CutBefore(foreign, "slideMasters/slideMaster1.xml"), 3, out RecordingDiagnosticsSink sink);
+
+        AssertPlaced(sink, "/ppt/slides/slide1.xml", "/ppt/slides/slide2.xml", "/ppt/slides/slide3.xml");
+        CollectionAssert.AreEqual(SlidesOf(new ForeignDeck().Build()), SlidesOf(saved));
+        AssertWhole(saved, 3);
+    }
+
+    [TestMethod]
     public void Load_ASlideThatWholeRelationshipsDoNotName_StaysOut()
     {
         // Nothing is damaged here: the part is a leftover, as PS2113 says, and no lost slide.

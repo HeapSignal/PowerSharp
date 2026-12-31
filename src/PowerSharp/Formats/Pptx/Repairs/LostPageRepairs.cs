@@ -29,7 +29,7 @@ internal readonly record struct AppendedSlide(string RelationshipId, uint FileId
 /// <para>
 /// The ID lists of the main part still say how many pages there are and which identifiers they had, and the parts of the pages are still in the package. When a list has as many
 /// entries without a relationship as the package has parts of the kind that the main part does not name, the entries get the parts in the order of the numbers in the part names. When
-/// the counts differ, no entry can be told its slide: the slides follow the known ones then, under identifiers that the list does not have, and masters are left to PS2124.
+/// the counts differ, or an entry has an identifier that no relationship can have, no entry can be told its slide: the slides follow the known ones then, under identifiers that the list does not have, and masters are left to PS2124.
 /// </para>
 /// <para>Relationships of other parts do not count: a link from slide to slide and the notes of a slide name the slide without giving it a place in the deck.</para>
 /// </remarks>
@@ -62,7 +62,7 @@ internal static class LostPageRepairs
 
             PartName[] parts = [.. package.Parts.Where(part => IsKind(part, kind) && !named.Contains(part.Name)).Select(static part => part.Name).OrderBy(NumberOf).ThenBy(static name => name.Value, StringComparer.Ordinal)];
             string type = PptxPartTable.Get(kind).RelationshipTypes[0];
-            if (parts.Length == open.Length)
+            if (parts.Length == open.Length && open.All(CanName))
             {
                 for (int i = 0; i < parts.Length; i++)
                 {
@@ -77,6 +77,12 @@ internal static class LostPageRepairs
         }
 
         return appended;
+    }
+
+    // Whether a relationship can have the identifier: an XML name without a colon (FR-PKG-151).
+    private static bool CanName(string id)
+    {
+        return id.Length > 0 && XmlConvert.IsStartNCNameChar(id[0]) && id.All(XmlConvert.IsNCNameChar);
     }
 
     private static ImmutableArray<AppendedSlide> Append(OpcPart main, string type, PartName[] parts, MainPartLists lists, OperationScope scope, RepairLog? repairs)
