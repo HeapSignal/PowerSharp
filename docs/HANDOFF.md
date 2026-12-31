@@ -51,6 +51,9 @@ Everything builds. Two tests fail now and then, and the rest pass:
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
 - The benchmark gate compares only with the previous night and needs a fixed baseline; numbers from the PC do not apply to the Mac.
 - Decisions D-012 and D-154 to D-163 are pending; code follows the defaults they state.
+- PowerPoint for macOS repairs a deck with a shape 2^31 EMU wide or more: `PptxXmlWriter.WriteCoordinate` limits sizes and positions to 64 bits, and chapter 04 (D9) asks for 32. The test deck of odd shapes (`StressDecks`) is still repaired for another cause, which is not known; its parts open alone.
+- In a tagged PDF file, words on both sides of a line end have a space between them only in left-to-right lines (FR-PDF-333). With it, the PDF import read a Hebrew paragraph in another way.
+- The schema checks of `StressDeckTests` leave out the extension list of a series that a filter hides (`c15:ser`); PowerPoint has not judged it.
 
 ## Stories that were stopped for the move
 
