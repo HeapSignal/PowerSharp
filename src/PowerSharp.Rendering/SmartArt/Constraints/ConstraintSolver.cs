@@ -465,8 +465,8 @@ internal sealed class ConstraintSolver
             ConstraintType.Top when IsSet(item, ConstraintType.Height) => GetStart(item, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height),
             ConstraintType.Width when IsSet(item, ConstraintType.Left) && IsSet(item, ConstraintType.Right) => Get(item, ConstraintType.Right) - Get(item, ConstraintType.Left),
             ConstraintType.Height when IsSet(item, ConstraintType.Top) && IsSet(item, ConstraintType.Bottom) => Get(item, ConstraintType.Bottom) - Get(item, ConstraintType.Top),
-            ConstraintType.Width or ConstraintType.Height => item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0
-                : item.Parent is { Algorithm: AlgorithmType.Composite or AlgorithmType.Unknown } parent ? Get(parent, type) : DefaultSize,
+            ConstraintType.Width or ConstraintType.Height => item.Algorithm != AlgorithmType.Connector && item.Parent is { Algorithm: AlgorithmType.Composite or AlgorithmType.Unknown } parent ? Get(parent, type)
+                : item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0 : DefaultSize,
             ConstraintType.Right => Get(item, ConstraintType.Left) + Get(item, ConstraintType.Width),
             ConstraintType.Bottom => Get(item, ConstraintType.Top) + Get(item, ConstraintType.Height),
             ConstraintType.CenterX => Get(item, ConstraintType.Left) + (Get(item, ConstraintType.Width) / 2),

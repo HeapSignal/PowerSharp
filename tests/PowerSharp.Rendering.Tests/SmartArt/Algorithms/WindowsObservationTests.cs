@@ -33,6 +33,21 @@ public sealed class WindowsObservationTests
         Assert.AreEqual("a 70 0.1 20 39.9|b 70 40 20 59.9", string.Join('|', shapes));
     }
 
+    /// <summary>Arrow Ribbon and Balance: an <c>sp</c> item without a size in a <c>composite</c> is as large as the box, also for a length that refers to it.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-153")]
+    public void SpaceInAComposite_HasTheSizeOfTheBox()
+    {
+        string[] shapes = TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" forName="a" refType="h" refFor="ch" refForName="a" fact="0.5"/></constrLst>
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            1);
+
+        Assert.AreEqual("a 55 0 50 100", string.Join('|', shapes));
+    }
+
     /// <summary>Bending Picture Accent List and Segmented Process: a hidden text goes into the shape after it when none before it shows its node.</summary>
     [TestMethod]
     [Requirement("FR-SMA-181")]

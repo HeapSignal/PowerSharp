@@ -85,6 +85,20 @@ The uniqueness rule explains two things that look like faults of an axis. `ch pr
 
 **Check.** `tests/PowerSharp.Tests/SmartArt/Presentation/PowerPointTreeTests.cs` builds the points of every diagram, once with the points of the file kept and once without them, and compares names, order, links, style numbers, variables and IDs.
 
+## Edits
+
+**Rule (TR-SMA-007, FR-SMA-041 to FR-SMA-043).** Measured with PowerPoint for Windows 16.0.20729: 13 edits in each of the layouts Basic Block List, Basic Process, Basic Cycle, Organization Chart and Horizontal Hierarchy. PowerPoint refused 10 of the 65. The typed edits of PowerSharp give the same nodes, types of points, order of siblings and presentation points in the other 55, after a save and a reload.
+
+- **Promote** takes the siblings after the node as its children, as in an outline.
+- **Delete** in PowerPoint deletes a line of the outline: the first child takes the place of the node, and the other children go below it (Root with A and B, where A has A1, gives A with A1 and B when Root goes). With the typed edits this is `Promote` of the first child and then `Remove` of the node. It is not what `Remove` alone does, with either of its options.
+- **Add before and after** add a shape. For a node that is only a line of text in the shape of another node (Basic Block List, Basic Process, Basic Cycle) PowerPoint adds the new node beside that other one; in Organization Chart and Horizontal Hierarchy, where each node has a shape, beside the node itself.
+- **Add above and below** are refused by PowerPoint in Basic Block List, Basic Process and Basic Cycle, and **add assistant** everywhere but in Organization Chart. PowerSharp makes these edits; they are commands of the user interface there, not rules of the format.
+- Not measured: a change of the layout, the colors or the quick style, the reversal, and the format of a node, as edits.
+
+**Evidence.** The decks `team-authored/smartart-edits-*` of the corpus and the list `docs/research/windows/smartart-edits.json`.
+
+**Check.** `tests/PowerSharp.Conformance/SmartArt/EditScenarioTests.cs`.
+
 ## Facts from the library definitions
 
 Found while the first layouts and styles of the library were written ([authoring.md](authoring.md)), with PowerPoint 16.0 build 20625. The observations are in [corpus/smartart/oracle](../../corpus/smartart/oracle/README.md) and [corpus/smartart/observations](../../corpus/smartart/observations/README.md).
@@ -206,6 +220,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
   - `w` `lte` `h` together with `h` `lte` `w` makes both as long as the shorter one (Horizontal Picture List).
   - A `composite` in a `lin` that has to shrink counts with the size of its content when that does not fill its box (Vertical Picture List).
   - `pyraLvlNode` in a container gets its trapezoid also when the pyramid has no accents (Basic Pyramid).
+  - An `sp` item without a size in a `composite` is as large as the box, as other items are, also for a length that refers to it (Arrow Ribbon and Balance; before, their shapes had a width or height of 0).
   - A connector with `dim` `1D` and no `styleLbl` has the labels `parChTrans1D` and `sibTrans1D`; a text in a connector has the label of the connector.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
