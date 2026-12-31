@@ -211,8 +211,8 @@ public sealed class VersionMetadataTests
     public void CheckNoVersionConstants_AVersionConstantOfAnyShippedAssembly_Fails()
     {
         ComplianceFacts facts = new FixtureAssembly("PowerSharp.Conversion")
-            .WithType("PowerSharp.Conversion.BuildVersionInfo")
-            .WithConstant("PowerSharp.Conversion.BuildVersionInfo", "Version", "1.2.3")
+            .WithType("PowerSharp.Conversion.VersionInfo")
+            .WithConstant("PowerSharp.Conversion.VersionInfo", "Version", "1.2.3")
             .Build();
 
         IReadOnlyList<string> violations = ComplianceScans.CheckNoVersionConstants(facts);

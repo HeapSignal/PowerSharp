@@ -19,7 +19,7 @@ public sealed class EffectPresetsTests
     public void TheEnumerations_HaveTheNamesOfTheChapter()
     {
         Assert.HasCount(157, Enum.GetNames<AnimationPreset>());
-        Assert.HasCount(52, Enum.GetNames<AnimationVariant>());
+        Assert.HasCount(40, Enum.GetNames<AnimationVariant>());
         Assert.AreEqual(AnimationPreset.Ascend, Enum.Parse<AnimationPreset>("FloatUp"));
         Assert.AreEqual(AnimationPreset.Descend, Enum.Parse<AnimationPreset>("FloatDown"));
     }

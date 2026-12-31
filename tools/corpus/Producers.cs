@@ -9,7 +9,7 @@ namespace PowerSharp.CorpusTool;
 /// </summary>
 /// <remarks>
 /// <para>The built-in list holds the office applications (Microsoft Office in all its forms, LibreOffice and OpenOffice, Google, Apple
-/// Keynote), PowerSharp, python-pptx, and the tools and projects whose files the manifests already have. A producer string matches a
+/// Keynote), PowerSharp, and the tools and projects whose files the manifests already have. A producer string matches a
 /// name when it is the name, alone or followed by a version, a build, a platform or a remark in parentheses; other words after the
 /// name make it a different producer.</para>
 /// <para><c>corpus/producers.json</c> is optional: an object with an <c>accepted</c> array of objects with the strings
@@ -32,8 +32,7 @@ internal sealed class ProducerList
         + @"|(?:apache\s)?openoffice(?:\.org)?(?:\simpress)?"
         + @"|google(?:\sslides)?"
         + @"|(?:apple\s)?keynote"
-        + @"|powersharp(?:\sgenerator)?"
-        + @"|python-pptx"
+        + @"|powersharp(?:\sgenerator|\.testutilities)?"
         + @"|script|qpdf|pngsuite"
         + @"|adobe|bungee\sproject|fira\smath|libertinus\sproject|noto\sproject|stix\sfonts\sproject|googlefonts\scolor-fonts";
 

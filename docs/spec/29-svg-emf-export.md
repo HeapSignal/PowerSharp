@@ -443,7 +443,7 @@ Each graph uses `filterUnits` and `primitiveUnits` `userSpaceOnUse` and `color-i
 | Soft edge (radius r) | the same opaque alpha → `feMorphology operator="erode"` with 0.885·r → `feGaussianBlur stdDeviation="r/3"` → `feComposite in="SourceGraphic" operator="in"` |
 | Fill overlay (solid paint of alpha a, blend) | opaque `feFlood` → `feBlend mode` with the content → `feComposite operator="in"` with the content → for a below 1 `feComposite operator="arithmetic" k2="a" k3="1-a"` with the content |
 
-The factors are those of the raster backend ([25](25-raster-rendering.md) §6.7). `feMorphology` works with a rectangle where the raster backend works with a disc, so four rectangles inscribed in the disc are used, merged for a dilation and intersected for an erosion. Every primitive names its inputs and its result. Lengths are measured on the page and converted to the space of the layer; a layer in a skewed or unevenly scaled space, a blur with `growBounds` off and an overlay whose paint is not solid are raster islands.
+The factors are those of the raster backend ([25](25-raster-backend.md) §6.7). `feMorphology` works with a rectangle where the raster backend works with a disc, so four rectangles inscribed in the disc are used, merged for a dilation and intersected for an erosion. Every primitive names its inputs and its result. Lengths are measured on the page and converted to the space of the layer; a layer in a skewed or unevenly scaled space, a blur with `growBounds` off and an overlay whose paint is not solid are raster islands.
 
 ### 6.6 Resources and naming
 

@@ -173,7 +173,7 @@ public sealed class ImageList : IReadOnlyList<PresentationImage>   // Presentati
 
 public sealed record AddImageOptions(
     bool ValidateHeader = true,                             // reject data the sniffer cannot identify
-    SourceAccess Access = SourceAccess.LoadIntoMemory,      // chapter 05 (replaces LoadingStreamBehavior)
+    SourceAccess Access = SourceAccess.LoadIntoMemory,      // chapter 05
     string? FileNameHint = null,                            // used for format hints only, never trusted over bytes
     bool TranscodeForCompatibility = true)                  // WebP, AVIF, JPEG XL, HEIC become PNG or JPEG (section 6.2.7)
 {

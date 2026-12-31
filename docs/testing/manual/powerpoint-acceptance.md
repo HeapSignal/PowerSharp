@@ -71,7 +71,7 @@ damaged. With `?ContentType=` in the `URI` of each reference it calls it changed
 
 ### 2026-12-28 and 2026-12-29, PowerPoint for macOS 16.118.1 (build 16.118.26121929)
 
-Commit 260afd2e3 plus the changes that this run led to. The scripts of the procedure need Windows, so each deck was opened by a script that saves it again as PPTX or PDF, and what came back was compared with what went in: slides, shapes,
+The main branch of those days plus the changes that this run led to. The scripts of the procedure need Windows, so each deck was opened by a script that saves it again as PPTX or PDF, and what came back was compared with what went in: slides, shapes,
 text, animations, transitions, charts, comments and the number of parts of each kind. There was no damaged control. `POWERSHARP_POWERPOINT_DECKS=<folder>` makes `FeatureDeckTests` and the acceptance tests write their decks.
 
 | Decks | Number | Result |
@@ -107,7 +107,7 @@ objects, which need a person.
 ### 2026-12-29, PPT files and inserted pictures, PowerPoint for macOS 16.118.1 (build 16.118.26121929) and LibreOffice 26.8.4.1
 
 **PPT (T22.26.03, TR-PPT-003).** With `POWERSHARP_POWERPOINT_DECKS=<folder>` the conformance suites write each PPT file into `<folder>/ppt`. `eng/interop/open-in-libreoffice.sh <folder>/ppt` opens all of them in LibreOffice; a step of the nightly job `libreoffice`
-does the same and has not run yet. The files were made at commit 067452e34.
+does the same and has not run yet. The files were made from the main branch of 2026-12-29.
 
 | Files | Written | Opened by LibreOffice | Given to PowerPoint, all opened without a question |
 |---|---|---|---|

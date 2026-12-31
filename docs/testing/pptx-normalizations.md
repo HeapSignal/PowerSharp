@@ -1,7 +1,7 @@
 # PPTX normalizations of the round-trip diff
 
 TR-PPTX-002 asks for zero semantic differences on a PPTX round trip outside documented normalizations. These are the rules of the semantic diff of
-[chapter 36](../spec/36-testing-quality-corpus.md) section 6.2 that a PPTX round trip may rely on. They are configured in
+[chapter 36](../spec/36-testing-conformance.md) section 6.2 that a PPTX round trip may rely on. They are configured in
 `tests/PowerSharp.Conformance/Pptx/PptxNormalizations.cs` and tested on paired snippets in `PptxNormalizationTests.cs`. The rules of PPTX itself (`NR-21-nn`) are in
 `tests/PowerSharp.Conformance/Normalizations/pptx.json`; each accepts only what a requirement makes writers add.
 

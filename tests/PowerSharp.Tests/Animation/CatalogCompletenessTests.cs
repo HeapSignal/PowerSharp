@@ -21,11 +21,10 @@ public sealed class CatalogCompletenessTests
     }
 
     [TestMethod]
-    public void EveryOptionName_IsUsedByAPreset_ButThoseWithoutAKnownNumber()
+    public void EveryOptionName_IsUsedByAPreset()
     {
         var used = EffectPresets.All.SelectMany(static preset => preset.Subtypes).Select(static subtype => subtype.Name).ToHashSet();
-        // Neither a deck of PowerPoint 2019 nor a specification gives these a number (docs/animation/preset-coverage.md).
-        Assert.AreEqual("Center, ObjectCenter, SlideCenter, Clockwise, CounterClockwise, Down, FontAllCaps, FontShadow, FontStrikethrough, OrdinalMask, Slightly, Up", string.Join(", ", Enum.GetValues<AnimationVariant>().Where(subtype => !used.Contains(subtype))));
+        Assert.AreEqual(string.Empty, string.Join(", ", Enum.GetValues<AnimationVariant>().Where(subtype => !used.Contains(subtype))));
     }
 
     [TestMethod]

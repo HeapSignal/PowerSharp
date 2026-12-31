@@ -4,7 +4,7 @@ The goal is WCAG 2.2, level AA, for every page that `tools/DocsSite` writes (NFR
 
 | Date | Site | Pages | Result | Not checked |
 |---|---|---|---|---|
-| 2026-12-29 | 0.1, built from commit 1bba482e6 with the repairs below | 3,863 | 14 defects found and repaired. No open defect in what was checked | Screen readers; Safari and Firefox; touch; the zoom of the browser (narrow windows were used instead); high contrast modes; the spoken message after "Copy"; the pictures and files that can be downloaded |
+| 2026-12-29 | 0.1, built from the main branch of that day with the repairs below | 3,863 | 14 defects found and repaired. No open defect in what was checked | Screen readers; Safari and Firefox; touch; the zoom of the browser (narrow windows were used instead); high contrast modes; the spoken message after "Copy"; the pictures and files that can be downloaded |
 
 So far no person has used the site with a screen reader. Until that is done, the site must not be called conforming to WCAG 2.2 AA.
 

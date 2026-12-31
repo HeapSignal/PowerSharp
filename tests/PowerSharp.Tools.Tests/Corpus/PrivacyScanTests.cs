@@ -469,7 +469,7 @@ public sealed class PrivacyScanTests
     [DataRow("Apple Keynote")]
     [DataRow("PowerSharp/0.1.0")]
     [DataRow("PowerSharp generator")]
-    [DataRow("python-pptx 1.0.2")]
+    [DataRow("PowerSharp.TestUtilities")]
     [DataRow("unknown")]
     [DataRow("")]
     [DataRow(null)]

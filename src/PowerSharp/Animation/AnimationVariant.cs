@@ -20,144 +20,108 @@ public enum AnimationVariant
     /// <summary>Bottom right.</summary>
     BottomRight = 4,
 
-    /// <summary>Center.</summary>
-    Center = 5,
-
-    /// <summary>Object center.</summary>
-    ObjectCenter = 6,
-
-    /// <summary>Slide center.</summary>
-    SlideCenter = 7,
-
-    /// <summary>Clockwise.</summary>
-    Clockwise = 8,
-
-    /// <summary>Counter clockwise.</summary>
-    CounterClockwise = 9,
-
     /// <summary>Gradual change of the color through the hues, clockwise.</summary>
-    GradualAndCycleClockwise = 10,
+    GradualAndCycleClockwise = 5,
 
     /// <summary>Gradual change of the color through the hues, counterclockwise.</summary>
-    GradualAndCycleCounterClockwise = 11,
-
-    /// <summary>Down.</summary>
-    Down = 12,
+    GradualAndCycleCounterClockwise = 6,
 
     /// <summary>Down left.</summary>
-    DownLeft = 13,
+    DownLeft = 7,
 
     /// <summary>Down right.</summary>
-    DownRight = 14,
-
-    /// <summary>All caps text.</summary>
-    FontAllCaps = 15,
+    DownRight = 8,
 
     /// <summary>Bold text.</summary>
-    FontBold = 16,
+    FontBold = 9,
 
     /// <summary>Italic text.</summary>
-    FontItalic = 17,
-
-    /// <summary>Shadow text.</summary>
-    FontShadow = 18,
-
-    /// <summary>Strikethrough text.</summary>
-    FontStrikethrough = 19,
+    FontItalic = 10,
 
     /// <summary>Underline text.</summary>
-    FontUnderline = 20,
+    FontUnderline = 11,
 
     /// <summary>Gradual change of the value.</summary>
-    Gradual = 21,
+    Gradual = 12,
 
     /// <summary>Horizontal.</summary>
-    Horizontal = 22,
+    Horizontal = 13,
 
     /// <summary>Horizontal in.</summary>
-    HorizontalIn = 23,
+    HorizontalIn = 14,
 
     /// <summary>Horizontal out.</summary>
-    HorizontalOut = 24,
+    HorizontalOut = 15,
 
     /// <summary>In.</summary>
-    In = 25,
+    In = 16,
 
     /// <summary>In bottom.</summary>
-    InBottom = 26,
+    InBottom = 17,
 
     /// <summary>In center.</summary>
-    InCenter = 27,
+    InCenter = 18,
 
     /// <summary>In slightly.</summary>
-    InSlightly = 28,
+    InSlightly = 19,
 
     /// <summary>Instant change of the value.</summary>
-    Instant = 29,
+    Instant = 20,
 
     /// <summary>Left.</summary>
-    Left = 30,
-
-    /// <summary>A name that no preset supports.</summary>
-    OrdinalMask = 31,
+    Left = 21,
 
     /// <summary>Out.</summary>
-    Out = 32,
+    Out = 22,
 
     /// <summary>Out bottom.</summary>
-    OutBottom = 33,
+    OutBottom = 23,
 
     /// <summary>Out center.</summary>
-    OutCenter = 34,
+    OutCenter = 24,
 
     /// <summary>Out slightly.</summary>
-    OutSlightly = 35,
+    OutSlightly = 25,
 
     /// <summary>Right.</summary>
-    Right = 36,
-
-    /// <summary>Slightly.</summary>
-    Slightly = 37,
+    Right = 26,
 
     /// <summary>Top.</summary>
-    Top = 38,
+    Top = 27,
 
     /// <summary>Top left.</summary>
-    TopLeft = 39,
+    TopLeft = 28,
 
     /// <summary>Top right.</summary>
-    TopRight = 40,
-
-    /// <summary>Up.</summary>
-    Up = 41,
+    TopRight = 29,
 
     /// <summary>Up left.</summary>
-    UpLeft = 42,
+    UpLeft = 30,
 
     /// <summary>Up right.</summary>
-    UpRight = 43,
+    UpRight = 31,
 
     /// <summary>Vertical.</summary>
-    Vertical = 44,
+    Vertical = 32,
 
     /// <summary>Vertical in.</summary>
-    VerticalIn = 45,
+    VerticalIn = 33,
 
     /// <summary>Vertical out.</summary>
-    VerticalOut = 46,
+    VerticalOut = 34,
 
     /// <summary>A wheel with 1 spoke.</summary>
-    Wheel1 = 47,
+    Wheel1 = 35,
 
     /// <summary>A wheel with 2 spokes.</summary>
-    Wheel2 = 48,
+    Wheel2 = 36,
 
     /// <summary>A wheel with 3 spokes.</summary>
-    Wheel3 = 49,
+    Wheel3 = 37,
 
     /// <summary>A wheel with 4 spokes.</summary>
-    Wheel4 = 50,
+    Wheel4 = 38,
 
     /// <summary>A wheel with 8 spokes.</summary>
-    Wheel8 = 51,
+    Wheel8 = 39,
 }

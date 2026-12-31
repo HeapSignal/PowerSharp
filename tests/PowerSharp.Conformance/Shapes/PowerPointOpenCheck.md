@@ -18,7 +18,7 @@ Checks that PowerPoint opens the decks of the corpus without a repair after Powe
 
 ## Run of 2026-12-29
 
-PowerPoint for macOS 16.118.1 (build 16.118.26121929) on macOS 27.3.1. Decks of commit 067452e34. A script opened them. 120 of 120 opened without a question, and no deck was refused. PowerPoint for Windows was not used: on 2026-12-29 the owner decided that this task counts with macOS.
+PowerPoint for macOS 16.118.1 (build 16.118.26121929) on macOS 27.3.1. Decks of the main branch of 2026-12-29. A script opened them. 120 of 120 opened without a question, and no deck was refused. PowerPoint for Windows was not used: on 2026-12-29 the owner decided that this task counts with macOS.
 There was no damaged control file, because a repair question stops PowerPoint for macOS until a person answers it.
 The first deck, `animations-chart-builds`, took more than a minute to open, on a busy computer; it was opened a second time and took 9 seconds.
 

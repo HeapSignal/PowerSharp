@@ -9,7 +9,6 @@ A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 
 - `custom` of each class stands for an effect of a file that has no preset.
 - `blink` (emphasis 35): no value of `MsoAnimEffect` creates it in PowerPoint 2019.
 - Instant and cycling color changes, italic and underline of Change Font Style, and Instant of Change Font Size: the object model refuses these options.
-- No preset has the option names Center, ObjectCenter, SlideCenter, Clockwise, CounterClockwise, Down, FontAllCaps, FontShadow, FontStrikethrough, OrdinalMask, Slightly and Up: no deck and no specification gives them a number.
 - The OLE verb Show has no markup of its own; `ObjectShow` stands for the preset of the first verb, which PowerPoint writes for Edit.
 
 | Class | ID | Preset | Options | Source |

@@ -6,7 +6,7 @@ This record states how `PowerSharp.Provenance` handles the private keys that sig
 
 ## 1. Scope
 
-The review covers the public API and the code of `src/PowerSharp.Provenance` as of 2026-12-11, built on commit `99151eb` plus the work in progress of that day:
+The review covers the public API and the code of `src/PowerSharp.Provenance` as of 2026-12-11, with the work in progress of that day:
 
 | Area | Types | Task |
 |---|---|---|
