@@ -45,7 +45,7 @@ public sealed class SmartArtCorpusManifestTests
     public void Files_AreThoseOfTheCorpus_WithALicenseAndAProducer()
     {
         string[] stored = [.. CorpusApi.Query("format:pptx and part:/ppt/diagrams/data#.xml and not hostile and not malformed")
-            .Where(static file => file.Id.StartsWith("team-authored/smartart-", StringComparison.Ordinal) || file.HasTag("feature:smartart"))
+            .Where(static file => file.Id.StartsWith("team-authored/smartart-", StringComparison.Ordinal) || file.HasTag("feature:smartart-libreoffice"))
             .Select(static file => file.Id)
             .Order(StringComparer.Ordinal)];
         JsonElement[] files = [.. s_manifest.GetProperty("files").EnumerateArray()];

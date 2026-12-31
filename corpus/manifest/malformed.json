@@ -967,7 +967,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties",
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"
       ],
-      "manualTags": ["feature:smartart", "license:non-embeddable", "malformed"],
+      "manualTags": ["feature:smartart-libreoffice", "license:non-embeddable", "malformed"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
@@ -1310,7 +1310,7 @@
         "rel:http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps",
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
-      "manualTags": ["feature:smartart", "license:non-embeddable", "malformed"],
+      "manualTags": ["feature:smartart-libreoffice", "license:non-embeddable", "malformed"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
