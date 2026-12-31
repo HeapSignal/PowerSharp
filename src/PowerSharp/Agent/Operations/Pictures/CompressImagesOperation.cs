@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading;
@@ -145,9 +146,13 @@ internal static class CompressImagesOperations
         Presentation presentation = context.Presentation;
         var sources = new List<PresentationImage>();
         var owners = new List<ElementRef>();
-        foreach ((PresentationImage image, ImageUsage usage) in presentation.Images.ListUses())
+        List<(PresentationImage Image, ImageUsage Usage)> uses = [.. presentation.Images.ListUses()];
+
+        // The original of an image layer is a JPEG XR file by definition and is never shown, so it stays as it is.
+        var originals = new HashSet<PresentationImage>(uses.Where(static use => use.Usage.Role == ImageUsageRole.LayerOriginal).Select(static use => use.Image));
+        foreach ((PresentationImage image, ImageUsage usage) in uses)
         {
-            if (image.Format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.JpegXl or ImageFormat.Heic
+            if ((image.Format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.JpegXl or ImageFormat.Heic || (image.Format == ImageFormat.JpegXr && !originals.Contains(image)))
                 && (scope is null || IsUnder(usage.Node, scope)))
             {
                 if (!sources.Contains(image))

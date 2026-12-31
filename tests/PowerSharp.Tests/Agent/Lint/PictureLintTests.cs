@@ -120,13 +120,16 @@ public sealed class PictureLintTests
     }
 
     [TestMethod]
-    public void Psl1407_AFormatOfLimitedSupport_IsTranscoded()
+    [DataRow(ImageFormat.WebP)]
+    [DataRow(ImageFormat.JpegXr)]
+    public void Psl1407_AFormatOfLimitedSupport_IsTranscoded(ImageFormat format)
     {
         using Presentation presentation = PictureOps.Deck();
         Assert.IsEmpty(Findings(presentation, "PSL1407"));
         PictureShape photo = PictureOps.Photo(presentation);
-        PresentationImage webp = presentation.Images.Add(WebP(400, 200), new AddImageOptions(TranscodeForCompatibility: false));
-        photo.Fill = photo.Fill with { Blip = photo.Fill.Blip with { Image = webp.Reference } };
+        byte[] data = format == ImageFormat.WebP ? WebP(400, 200) : [0x49, 0x49, 0xBC, 0x01, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+        PresentationImage limited = presentation.Images.Add(data, new AddImageOptions(TranscodeForCompatibility: false));
+        photo.Fill = photo.Fill with { Blip = photo.Fill.Blip with { Image = limited.Reference } };
 
         LintFinding finding = Findings(presentation, "PSL1407").Single();
         Apply(presentation, finding, s_services);

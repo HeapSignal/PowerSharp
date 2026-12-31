@@ -12,7 +12,7 @@ public sealed record SchemaDocument(string Name, byte[] Content);
 
 /// <summary>
 /// The published schemas in the standards cache (FR-TST-190, FR-TST-195). Every read checks the hash that <c>tests/external-suites.json</c> records; nothing
-/// is downloaded here. The schemas come from Ecma International and the W3C.
+/// is downloaded here. The schemas come from Ecma International, the W3C and Microsoft.
 /// </summary>
 public sealed class SchemaCache
 {
@@ -30,6 +30,9 @@ public sealed class SchemaCache
 
     /// <summary>The suite of the OpenXPS schemas (ECMA-388).</summary>
     public const string OpenXpsSuite = "ecma-388-openxps-schemas";
+
+    /// <summary>The suite of the schemas of XPS 1.0, from the repository of WPF.</summary>
+    public const string Xps10Suite = "microsoft-xps-1.0-schemas";
 
     /// <summary>The suite of [MS-ODRAWXML], whose appendix holds the extension schemas of DrawingML.</summary>
     public const string DrawingExtensionSuite = "ms-odrawxml-extension-schemas";

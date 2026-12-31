@@ -69,6 +69,53 @@
       "knownFailures": []
     },
     {
+      "name": "libtiff-pics-3.8.0",
+      "version": "3.8.0; only the files of depth/ are used, which its README.txt places in the public domain",
+      "source": "https://libtiff.gitlab.io/libtiff/images.html",
+      "license": "LicenseRef-Public-Domain",
+      "archives": [
+        {
+          "url": "https://download.osgeo.org/libtiff/pics-3.8.0.tar.gz",
+          "sha256": "e0e34732b61e1ce49eff2c7a079994c856d2a5f772f5228c84678272bc6829a9",
+          "cachePath": "suites/libtiff-pics-3.8.0/pics-3.8.0.tar.gz"
+        }
+      ],
+      "expectedPass": [
+        { "name": "files of depth/ that show the picture of their kind", "cases": 15 }
+      ],
+      "knownFailures": ["flower-minisblack-06.tif", "flower-minisblack-10.tif", "flower-minisblack-12.tif", "flower-minisblack-14.tif", "flower-minisblack-24.tif", "flower-minisblack-32.tif", "flower-palette-16.tif", "flower-rgb-contig-02.tif", "flower-rgb-contig-04.tif", "flower-rgb-contig-10.tif", "flower-rgb-contig-12.tif", "flower-rgb-contig-14.tif", "flower-rgb-contig-24.tif", "flower-rgb-contig-32.tif", "flower-rgb-planar-02.tif", "flower-rgb-planar-04.tif", "flower-rgb-planar-10.tif", "flower-rgb-planar-12.tif", "flower-rgb-planar-14.tif", "flower-rgb-planar-24.tif", "flower-rgb-planar-32.tif"]
+    },
+    {
+      "name": "microsoft-xps-1.0-schemas",
+      "version": "XML Paper Specification 1.0, dotnet/wpf commit 5c1c1245ad6941262363d6e90171b3a964295910",
+      "source": "https://github.com/dotnet/wpf/tree/5c1c1245ad6941262363d6e90171b3a964295910/src/Microsoft.DotNet.Wpf/src/ReachFramework/Resources/schemas/Master",
+      "license": "MIT",
+      "archives": [
+        {
+          "url": "https://raw.githubusercontent.com/dotnet/wpf/5c1c1245ad6941262363d6e90171b3a964295910/src/Microsoft.DotNet.Wpf/src/ReachFramework/Resources/schemas/Master/s0schema.xsd",
+          "sha256": "adba351e340fbd47af41330e3b252befdbd99f4178ef2ecbfa1ca6c3e221c2e9",
+          "cachePath": "suites/microsoft-xps-1.0/s0schema.xsd"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dotnet/wpf/5c1c1245ad6941262363d6e90171b3a964295910/src/Microsoft.DotNet.Wpf/src/ReachFramework/Resources/schemas/Master/docstructure.xsd",
+          "sha256": "1f2548d29c3323c84fe8f3c9b4677c062710af0a1c3525f5c35c8f55637b1b5a",
+          "cachePath": "suites/microsoft-xps-1.0/docstructure.xsd"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dotnet/wpf/5c1c1245ad6941262363d6e90171b3a964295910/src/Microsoft.DotNet.Wpf/src/ReachFramework/Resources/schemas/Master/rdkey.xsd",
+          "sha256": "d9dcbe6b91b2f43e9977aa01b743b9505ebb9201981d814420eed0ea03e8795f",
+          "cachePath": "suites/microsoft-xps-1.0/rdkey.xsd"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dotnet/wpf/5c1c1245ad6941262363d6e90171b3a964295910/src/Microsoft.DotNet.Wpf/src/ReachFramework/Resources/schemas/Master/discardcontrol.xsd",
+          "sha256": "108c0d00807e7d187605df9365c76c23a4a009b2f10275829c56c17fa7c25970",
+          "cachePath": "suites/microsoft-xps-1.0/discardcontrol.xsd"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
       "name": "ms-odrawxml-extension-schemas",
       "version": "[MS-ODRAWXML] revision 35.0 (2026-10-06)",
       "source": "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-odrawxml/",
@@ -281,6 +328,193 @@
         { "name": "valid images", "cases": 162 },
         { "name": "images with a wrong CRC of a critical chunk", "cases": 2 },
         { "name": "corrupt images, which are rejected", "cases": 12 }
+      ],
+      "knownFailures": []
+    },
+    {
+      "name": "itu-t-t.834-jpeg-xr",
+      "version": "ITU-T T.834 (10/2014) conformance suite",
+      "source": "https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/T834/",
+      "license": "LicenseRef-ITU-T-Test-Signals",
+      "archives": [
+        {
+          "url": "https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/T834/v2014_10/ITU-T_T.834(2014-10)_ConformanceSuite.zip",
+          "sha256": "c066c5e24a212f3bb09eaf235cf21359754ffbb747d9fedc620e09629ca2a55d",
+          "cachePath": "suites/itu-t-t.834/ITU-T_T.834(2014-10)_ConformanceSuite.zip"
+        }
+      ],
+      "expectedPass": [
+        { "name": "files of the tag-based format", "cases": 537 }
+      ],
+      "knownFailures": []
+    },
+    {
+      "name": "itu-t-t.83-jpeg",
+      "version": "ITU-T T.83 (11/1994) data files",
+      "source": "https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/",
+      "license": "LicenseRef-ITU-T-Test-Signals",
+      "archives": [
+        {
+          "url": "https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/T83/v1994_11/T83_data_files.zip",
+          "sha256": "9f5ed0a74a3087c6c93f4cbb0bd5128c2a87b128e4f59f5b6649e32941da7069",
+          "cachePath": "suites/itu-t-t.83/T83_data_files.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "bmpsuite-2.8",
+      "version": "2.8",
+      "source": "https://entropymine.com/jason/bmpsuite/",
+      "license": "LicenseRef-Public-Domain",
+      "archives": [
+        {
+          "url": "https://entropymine.com/jason/bmpsuite/releases/bmpsuite-2.8.zip",
+          "sha256": "f1b1f18c4f310b76bf317378e64f25b84f875a3d0976fab33ff10befdb35d13f",
+          "cachePath": "suites/bmpsuite-2.8/bmpsuite-2.8.zip"
+        }
+      ],
+      "expectedPass": [
+        { "name": "files with a reference picture", "cases": 65 }
+      ],
+      "knownFailures": ["q/pal1huffmsb.bmp", "q/rgb24prof2.bmp", "q/rgb24rle24.bmp", "q/rgba32abf.bmp", "q/rgba64.bmp", "x/ba-bm.bmp"]
+    },
+    {
+      "name": "web-platform-tests-images",
+      "version": "commit 70b4854e7f37705a169be05bd59b816d4fc5aeaa, the files of png/ for PNG 3rd edition and of css/css-images/image-orientation/ for the Exif orientation",
+      "source": "https://github.com/web-platform-tests/wpt/tree/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png",
+      "license": "BSD-3-Clause",
+      "archives": [
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/support/cICP-and-iCCP.png",
+          "sha256": "fe5226d93c22156a497c6d814696621d82eb3f1e06ec6d1254533e4ba080c90d",
+          "cachePath": "suites/web-platform-tests-images/cICP-and-iCCP.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/support/cicp-display-p3.png",
+          "sha256": "49a7ec0f74fc88cd89e8c7ea90a331bba1c061f70678608a373eb1eef91429c6",
+          "cachePath": "suites/web-platform-tests-images/cicp-display-p3.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/support/exif-orientation-bottom-right.png",
+          "sha256": "7ca61584435756de2ca72d846f29b28f292d1bec34fa5d23c872fd982a9bd7ff",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-bottom-right.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/support/srgb_green.png",
+          "sha256": "2d08d3023fcbe9141ff17a7d0c94a8daa7d6bf813dc7e51d074a187824e8e580",
+          "cachePath": "suites/web-platform-tests-images/srgb_green.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/support/trns-high-bits-set.png",
+          "sha256": "a5e866a28f4a19504981a8e839799ab1511b4bfa182e84068a657797cb52e315",
+          "cachePath": "suites/web-platform-tests-images/trns-high-bits-set.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/errors/support/bad-idat-crc.png",
+          "sha256": "e2743050ecdb935adb697025498867e966fd97e59ba1622d97185ff7810fbda1",
+          "cachePath": "suites/web-platform-tests-images/bad-idat-crc.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/errors/support/invalid-unknown-ancillary-after-IDAT.png",
+          "sha256": "5b7c843449332842134d1202c505c11ec638bf5eac035617d7b50dfd8d0b63dc",
+          "cachePath": "suites/web-platform-tests-images/invalid-unknown-ancillary-after-IDAT.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/errors/support/invalid-unknown-ancillary.png",
+          "sha256": "5dd97ab5760fb68a5c06e383cee38ba7c8477329a5d8168cebf1977c066d3dfd",
+          "cachePath": "suites/web-platform-tests-images/invalid-unknown-ancillary.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png/errors/support/no-invalid-chunks.png",
+          "sha256": "f8fe53a164c3eab4e0c421f52365d131d038fc8279be7db27c541babbd611e97",
+          "cachePath": "suites/web-platform-tests-images/no-invalid-chunks.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-1-ul.jpg",
+          "sha256": "9d1c5c82d31d7468c4a573f2954d6b3044d275e9dcf98a49b2213d585870438a",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-1-ul.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-1-ul-pre-rotated.jpg",
+          "sha256": "8d107d807d6ea0d3b89b918728f24d7b06e4dd02de922258f39978d5dea2cef7",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-1-ul-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-2-ur.jpg",
+          "sha256": "8a642db562ef15e766412527f963e565a13e0b837771f0a6e06d6661c2de110a",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-2-ur.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-2-ur-pre-rotated.jpg",
+          "sha256": "5def1289bc3e84296a663d9ff0a6e67e4b1c45c5043b29a3db6aea7b42b50498",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-2-ur-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-3-lr.jpg",
+          "sha256": "6a468e44ed784b0c1b201960e1cd4f0d2be9a7aefeeae72b41e0a8ccf3764971",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-3-lr.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-3-lr-pre-rotated.jpg",
+          "sha256": "344ace3b5cd46816c34c3850ad7ba90256af06ccfd78142bdb86c5f89c539f78",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-3-lr-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-4-lol.jpg",
+          "sha256": "645e191b35dc3481ec77fc52065f7c1c86b75627fcd7dff80755c478b2d24718",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-4-lol.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-4-lol-pre-rotated.jpg",
+          "sha256": "c609e180c46f4cb302e22399a9ffb9a8d903e50052294eeed1b885d0077b1966",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-4-lol-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-5-lu.jpg",
+          "sha256": "24f91f2762eb1629bb83e636bce10b97a350fcb4d5e007e1ebc25b213439859c",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-5-lu.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-5-lu-pre-rotated.jpg",
+          "sha256": "794163103a89fed510115d86caa8be84cbe6344d412de90e932ef08cd4ce2d50",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-5-lu-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-6-ru.jpg",
+          "sha256": "f28b2be684a08d716d846f1f9fbc932f030436acbd5b80c8028d107c25886275",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-6-ru.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-6-ru-pre-rotated.jpg",
+          "sha256": "1e9f5f13b6192ac28fe068ae76e74211022e40c3ecf02feef3f02c415601f81e",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-6-ru-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-7-rl.jpg",
+          "sha256": "58ef22d7395931904668e7582b98ad4ce7e00d0600c422ad951c0bc679e1dae3",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-7-rl.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-7-rl-pre-rotated.jpg",
+          "sha256": "52adc09f3c75e68ebbf4dcebef08e008d9db18dd7859a1671a90ae94c0cc9566",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-7-rl-pre-rotated.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-8-llo.jpg",
+          "sha256": "b9903836b6f3a3f6ab1fb04d97d309077d3b8d3871540cfbdc2a400596b327e6",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-8-llo.jpg"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/web-platform-tests/wpt/70b4854e7f37705a169be05bd59b816d4fc5aeaa/css/css-images/image-orientation/support/exif-orientation-8-llo-pre-rotated.jpg",
+          "sha256": "e588ab81c28a270a1eca4f5c9322fac976c8c200b8ba0d37291296e962c309de",
+          "cachePath": "suites/web-platform-tests-images/exif-orientation-8-llo-pre-rotated.jpg"
+        }
+      ],
+      "expectedPass": [
+        { "name": "PNG files with a stated result", "cases": 8 },
+        { "name": "JPEG files with an Exif orientation", "cases": 8 }
       ],
       "knownFailures": []
     },

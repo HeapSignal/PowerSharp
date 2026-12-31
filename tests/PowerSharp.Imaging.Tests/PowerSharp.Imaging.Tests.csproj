@@ -22,6 +22,7 @@
 
   <!-- T14.02.05: the golden hashes of the PngSuite images (Codecs/Png/pngsuite-golden.json), read by PngSuiteTests without any file access. -->
   <ItemGroup>
+    <EmbeddedResource Include="Codecs\JpegXr\jpeg-xr-golden.json" LogicalName="jpeg-xr-golden.json" />
     <EmbeddedResource Include="Codecs\Png\pngsuite-golden.json" LogicalName="pngsuite-golden.json" />
   </ItemGroup>
 

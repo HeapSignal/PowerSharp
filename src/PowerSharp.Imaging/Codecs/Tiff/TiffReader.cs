@@ -21,11 +21,16 @@ internal readonly record struct TiffField(int Type, int Count, int Offset);
 /// </summary>
 internal readonly ref struct TiffReader
 {
-    private readonly ReadOnlySpan<byte> _data;
+    // IMAGE_TYPE of ITU-T T.832 table A.4; like NewSubfileType of TIFF, its lowest bit marks a preview.
+    private const int JpegXrImageType = 0xBC04;
 
-    private TiffReader(ReadOnlySpan<byte> data, bool bigEndian, bool big)
+    private readonly ReadOnlySpan<byte> _data;
+    private readonly ImageFormat _format;
+
+    private TiffReader(ReadOnlySpan<byte> data, bool bigEndian, bool big, ImageFormat format = ImageFormat.Tiff)
     {
         _data = data;
+        _format = format;
         BigEndian = bigEndian;
         Big = big;
     }
@@ -34,7 +39,20 @@ internal readonly ref struct TiffReader
 
     internal bool Big { get; }
 
-    private static DiagnosticLocation Location { get; } = new(PartName: nameof(ImageFormat.Tiff));
+    private DiagnosticLocation Location => new(PartName: _format.ToString());
+
+    /// <summary>Reads the header of a JPEG XR file, whose directories have the form of those of TIFF (ITU-T T.832 annex A).</summary>
+    internal static TiffReader OpenJpegXr(ReadOnlySpan<byte> data, DecodeRequest request, out long firstDirectory)
+    {
+        if (data.Length < 8 || data[0] != 'I' || data[1] != 'I' || data[2] != 0xBC || data[3] != 1)
+        {
+            request.Fail(ImageFormat.JpegXr, "The data is not a JPEG XR file or ends inside its header.", data.Length);
+        }
+
+        var reader = new TiffReader(data, bigEndian: false, big: false, ImageFormat.JpegXr);
+        firstDirectory = reader.U32(4);
+        return reader;
+    }
 
     /// <summary>Reads the header; returns the offset of the first IFD.</summary>
     internal static TiffReader Open(ReadOnlySpan<byte> data, DecodeRequest request, out long firstDirectory)
@@ -105,7 +123,7 @@ internal readonly ref struct TiffReader
                 ReadEntry(at + (i * entryBytes), entries, request);
             }
 
-            bool isReduced = entries.TryGetValue(TiffTags.NewSubfileType, out TiffField kind) && (Value(kind, 0) & 1) != 0;
+            bool isReduced = entries.TryGetValue(_format == ImageFormat.JpegXr ? JpegXrImageType : TiffTags.NewSubfileType, out TiffField kind) && (Value(kind, 0) & 1) != 0;
             (isReduced ? reduced : pages).Add(entries);
 
             long nextAt = at + (declared > (_data.Length - at) / entryBytes ? _data.Length : declared * entryBytes);

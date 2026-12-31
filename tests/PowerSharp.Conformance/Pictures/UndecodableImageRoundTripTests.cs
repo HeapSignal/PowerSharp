@@ -28,7 +28,7 @@ public sealed class UndecodableImageRoundTripTests
         ["an unknown format that says PNG"] = ("image2.png", "image/png", static () => Encoding.ASCII.GetBytes("this is no picture")),
         ["a truncated PNG"] = ("image2.png", "image/png", static () => Png()[..60]),
         ["a JPEG with a corrupt scan"] = ("image2.jpg", "image/jpeg", CorruptJpeg),
-        ["a codec that is not built in"] = ("image2.wdp", "image/vnd.ms-photo", static () => [0x49, 0x49, 0xBC, 0x01, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]),
+        ["a truncated JPEG XR"] = ("image2.wdp", "image/vnd.ms-photo", static () => [0x49, 0x49, 0xBC, 0x01, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]),
         ["an empty part"] = ("image2.png", "image/png", static () => []),
     };
 

@@ -513,7 +513,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.03 — Schema validation suite
 
-- Status: review (every deck validates; the schemas of XPS 1.0 themselves are missing, the ones of ECMA-388 moved to its namespaces are used)
+- Status: done
 - Estimate: M
 - Depends on: T28.10.01
 - Spec: TR-XPS-002

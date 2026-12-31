@@ -11,6 +11,7 @@ using PowerSharp.Imaging;
 using PowerSharp.Imaging.Effects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Tests.Images.Compression;
 using PowerSharp.Shapes;
@@ -24,6 +25,19 @@ namespace PowerSharp.Rendering.Tests.Images;
 [Requirement("FR-FMT-170")]
 public sealed class PictureCorrectionEditorTests
 {
+    // 20 by 16 pixels with an alpha channel, made by the encoder of the tests of PowerSharp.Imaging.
+    private const string JpegXr =
+        "SUm8AQgAAAAFAAG8AQAQAAAASgAAAIC8BAABAAAAFAAAAIG8BAABAAAAEAAAAMC8BAABAAAAWgAAAMG8BAABAAAAwQMAAAAAAAAkw91vA07+S7GFPXd2jckPV01QSE9UTwARAcFxABMAD2AAgCgCgC"
+        + "AAgKAoCAAEb/8AAQAAAQCMzJEv4EwhABoZDjyTlyMoSU5Q/q4S8BgcQC2AAGfxu4SABAMRDIUQvADBC4yjIP0ZR6jEPZfnEiONyNHoPHggwZeewfNjxqfjKB88EY3o09Hj2TzwRB2nTY4dIfDLy5v8"
+        + "Zfkn7iowQtB89lHdj8Mveb/GKOEYfGIIokZB8TI2JGcVOjRImd+GU3OF/DKNk4I7NGcVDcGiRMC88GcqajhOjYcDbfHU0DiDcQXRliPRFnkvNz8jxF+RWPmN8QbiC7joR4jEuebnRHgiy3dhgQ7IzT"
+        + "vYYEO0y1jjwkYoij40fEQSVHTd7RmIgpgRyZiz04EcmUurFGjRiEaS80xB1GUtz1cCOHD1Gj/jc48Y08vQzUQgjXYJkGu42iORgbzjcQ+Ice8vcdRHImX7hsNojkVvcMDP4Zv8IYCO8yiUxx8SI4xR"
+        + "8aJHhRMbTFtFxmz90wM6ZhNMBHDTKWcmOOoimJwFiDqLjLivseIYsLvx3AcEiEFCAPrBhAPHDrpsqiIMY0jsOnIdKYI8EcaSLKi4nyNIvCmIgxu019iLDF/xsC2RFykR4I045IL3YR4iywQQMrM0Jw"
+        + "gcsRmZTQhTJGajOLChEh2biEWP+YmCNBtghA018ZuCCBdyM2dO5E0/GeETBtNy+j1GaESJNjHfrI5cDCEQhiKHQkhYoggYxgyAMQlKBAEGylCzCGAx6cqTCAyFGF/K9ZsaGoM+zPtfG+TEusFILHo4"
+        + "+oJv5R1YX0lZ1JG+0oxs81TzHhwgEyzX5PCd4LptwbBm/RxwCb6ePQZYGf0er0wOxA9HHGALNr8QdNV7fT3d8F2iV5aV2mmk6rvoLA8nA4gA/wMIAJNigalCHPigb1XWmTgYGAZa7dRzD6k2LAy6FT"
+        + "NxYsTvXAqN54RCFgjeGMOBbxR/HQE9XiQy9gKMbDo8KfFNnVYIFGxR5aAL1josMgkSNGiRqr5Fk4GlC2/v0ZcgS3IuBUcWGdFgZZgX8P3QU8p4l5QLU+LA2aiVpVTTILRT3GqzwiQ1B8Zsekym6Niw"
+        + "fGxXqNiQ2fqrIrY7Qui4p06iAlKqTDu8JlrFoyChokaJGqgMSSkMWFgRGAUFDMFgAQ/cAN3AwCSEwa8UZaKbJI+knMLZ1ErQySXfCADH15Mm14bEn7pJTCy5JG0piyH0ZCCNIejNQxjenhQE4LzKvx"
+        + "PIK+UnmRrK79DFIgIsh1c1DoxDwxlU1GsfPIO8SdVzVifkzQLdPw==";
+
     private static readonly ApplyOptions s_services = new() { Layout = RenderingLayoutServices.Default };
 
     [TestMethod]
@@ -65,6 +79,29 @@ public sealed class PictureCorrectionEditorTests
         again.SetPictureCorrections(new PictureCorrectionValues());
         Assert.IsNull(again.Fill.Blip.ImageLayer);
         CollectionAssert.AreEqual(original.ReadAllBytes().ToArray(), again.Image!.Value.Resolve(loaded).ReadAllBytes().ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-384")]
+    public void AnOriginalInJpegXr_IsCorrected_AndStaysInTheLayerOnly()
+    {
+        using var deck = new CompressionDeck();
+        PresentationImage original = deck.Add(Convert.FromBase64String(JpegXr));
+        PictureShape frame = Picture(deck, deck.Add(CompressionDeck.Png(20, 16)));
+        SetLayer(frame, new ImageLayerInfo(original.Reference, [new SaturationCorrection(Percent(200))]));
+        using var source = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions());
+
+        ApplyResult result = deck.Presentation.Apply([new SetPictureCorrectionsOperation { Target = ElementRef.Of(frame).ToString(), Saturation = 150 }], s_services);
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        using RasterImage expected = PictureCorrections.AdjustSaturation(source, 1.5);
+        AssertPixels(expected, deck.ImageOf(frame));
+        Assert.AreEqual(original.Reference, frame.Fill.Blip.ImageLayer!.Original);
+
+        // Without corrections the picture has the pixels of the original, but not its format, which few viewers show.
+        frame.SetPictureCorrections(new PictureCorrectionValues());
+        Assert.IsNull(frame.Fill.Blip.ImageLayer);
+        Assert.AreEqual(ImageFormat.Png, deck.ImageOf(frame).Format);
+        AssertPixels(source, deck.ImageOf(frame));
     }
 
     [TestMethod]

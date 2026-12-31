@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
-using System.Text;
 using System.Xml;
+using System.Xml.Linq;
 using System.Xml.Schema;
 using PowerSharp.Testing.Suites;
 
@@ -10,12 +10,11 @@ namespace PowerSharp.Testing.Conformance;
 
 /// <summary>
 /// The schema gate of XPS packages (FR-TST-347, spec 36): the FixedDocumentSequence, FixedDocument and FixedPage parts, and the document structure and resource
-/// dictionaries, are validated against the schemas of ECMA-388 from the standards cache. The package is read with code of the harness, not of the library.
+/// dictionaries, are validated against the published schemas from the standards cache. The package is read with code of the harness, not of the library.
 /// </summary>
 /// <remarks>
-/// The ECMA-388 schemas are those of OpenXPS. Nobody publishes the schemas of XPS 1.0 (the MS XPS variant) any more. An MS XPS package is validated against the <c>.xsd</c> files of the folder
-/// that the variable <see cref="Xps10SchemasVariable"/> names. Without it the schemas of ECMA-388 are used in the namespaces of XPS 1.0: both variants have the same model (spec 28 section 1), so
-/// they find a wrong element, attribute or value, but not a difference of the two standards.
+/// An OpenXPS package is validated against the schemas of ECMA-388, an MS XPS package against those of XPS 1.0, which Microsoft publishes with the source of WPF. The variable
+/// <see cref="Xps10SchemasVariable"/> can name a folder with other <c>.xsd</c> files for XPS 1.0.
 /// </remarks>
 public static class XpsValidation
 {
@@ -30,14 +29,9 @@ public static class XpsValidation
 
     private const int ShownErrors = 20;
 
-    private static readonly Lazy<CompiledSchemas> s_openXps = new(static () => Compile(static schema => schema), LazyThreadSafetyMode.PublicationOnly);
+    private static readonly Lazy<CompiledSchemas> s_openXps = new(static () => Compile(SchemaCache.OpenXpsSuite), LazyThreadSafetyMode.PublicationOnly);
 
-    private static readonly Lazy<CompiledSchemas> s_xps10 = new(
-        static () => Compile(static schema => schema with
-        {
-            Content = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(schema.Content).Replace(OpenXpsNamespace, Xps10Namespace, StringComparison.Ordinal)),
-        }),
-        LazyThreadSafetyMode.PublicationOnly);
+    private static readonly Lazy<CompiledSchemas> s_xps10 = new(static () => Compile(SchemaCache.Xps10Suite), LazyThreadSafetyMode.PublicationOnly);
 
     /// <summary>Fails the test when a markup part of the package is not valid. The test is inconclusive when the schemas of its variant are not there.</summary>
     /// <param name="package">The package, a seekable stream; it is read from its start and stays open.</param>
@@ -117,10 +111,23 @@ public static class XpsValidation
         return errors;
     }
 
-    private static CompiledSchemas Compile(Func<SchemaDocument, SchemaDocument> change)
+    private static CompiledSchemas Compile(string suite)
     {
         var cache = new SchemaCache(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)));
-        return CompiledSchemas.Compile([.. cache.Read(SchemaCache.OpenXpsSuite).Select(change), .. cache.Read(SchemaCache.XmlNamespaceSuite)]);
+        IEnumerable<SchemaDocument> documents = cache.Read(suite);
+        return CompiledSchemas.Compile([.. suite == SchemaCache.Xps10Suite ? documents.Select(WithoutAnnotations) : documents, .. cache.Read(SchemaCache.XmlNamespaceSuite)]);
+    }
+
+    // The schema of XPS 1.0 has an annotation after the type of an attribute, where XML Schema does not permit one. Annotations are notes for people, so the rules stay the same without them.
+    private static SchemaDocument WithoutAnnotations(SchemaDocument document)
+    {
+        using var input = new MemoryStream(document.Content, writable: false);
+        var schema = XDocument.Load(input);
+        XNamespace xs = XmlSchema.Namespace;
+        schema.Descendants(xs + "annotation").Remove();
+        using var output = new MemoryStream();
+        schema.Save(output);
+        return new SchemaDocument(document.Name, output.ToArray());
     }
 
     // The namespace of the root of the document sequence says which variant a package is.

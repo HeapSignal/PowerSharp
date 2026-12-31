@@ -139,6 +139,7 @@ public sealed class TargetRegistry
             .Register(RasterCodecTarget.Tiff())
             .Register(RasterCodecTarget.Ico())
             .Register(RasterCodecTarget.WebP())
+            .Register(RasterCodecTarget.JpegXr())
             .Register(MetafileFormatTarget.Emf())
             .Register(MetafileFormatTarget.EmfPlus())
             .Register(MetafileFormatTarget.Wmf())

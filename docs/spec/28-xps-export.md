@@ -394,7 +394,7 @@ Security: no network access; forbidden link schemes are dropped; no script or ev
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | TR-XPS-001 | Unit tests MUST cover part naming, relationships, content types, deterministic ZIP output, abbreviated geometry, brush markup, `Indices` generation and font obfuscation against a reference test vector. | P1 | M3 | U |
-| TR-XPS-002 | Every corpus export MUST validate against the ECMA-388 schemas (OpenXPS) and the XPS 1.0 schemas (MS XPS). | P1 | M3 | C |
+| TR-XPS-002 | Every corpus export MUST validate against the ECMA-388 schemas (OpenXPS) and the XPS 1.0 schemas (MS XPS; those that Microsoft publishes under MIT in dotnet/wpf, suite `microsoft-xps-1.0-schemas`). | P1 | M3 | C |
 | TR-XPS-003 | Markup snapshot tests MUST export each display-list conformance scene (S03.12) and compare FixedPage markup with golden files. | P1 | M3 | U |
 | TR-XPS-004 | Determinism tests MUST compare package bytes across two runs, the Tier 1 legs and parallelism settings. | P1 | M3 | U |
 | TR-XPS-005 | Text tests MUST verify glyph placement (including Arabic and Hebrew bidi runs and vertical text) and text extraction of the multilingual corpus through MuPDF with at least 99.5% character accuracy. | P1 | M3 | U |

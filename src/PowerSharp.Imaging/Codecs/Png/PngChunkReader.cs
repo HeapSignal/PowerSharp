@@ -354,6 +354,14 @@ internal ref struct PngChunkReader
 
             if (!PngChunkType.IsWellFormed(type))
             {
+                // A whole chunk that says it is ancillary can be ignored like any other that is not known (PNG section 13.1); its CRC tells it from damage.
+                if (!PngChunkType.IsCritical(type) && char.IsAsciiLetter((char)(type >> 24)) && _data.Length - (long)start - ChunkHeaderLength >= (long)length + CrcLength && CrcMatches(start, (int)length))
+                {
+                    _imageData = _imageData == ImageDataRunning ? ImageDataOver : _imageData;
+                    _position = start + ChunkHeaderLength + (int)length + CrcLength;
+                    continue;
+                }
+
                 Stop(PngReadEnd.Corrupt, "A chunk type is not four ASCII letters.", start + 4);
                 break;
             }

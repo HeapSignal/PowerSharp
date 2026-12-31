@@ -8,6 +8,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Formatting;
 
@@ -139,7 +140,10 @@ public static class PictureCorrectionEditor
         PresentationImage original = presentation.Images.FindForUse(reference) ?? throw new InvalidOperationException("The image of the picture is not an image of the presentation.");
         List<ImageLayerEffect> applied = corrections.ToEffects();
         List<ImageLayerEffect> effects = Replace(blip.ImageLayer?.Effects ?? [], applied);
-        if (applied.Count == 0)
+
+        // Office keeps the original of a layer as JPEG XR, which few viewers show as the main image. Then the result without a correction is made like any other.
+        bool isLayerFormat = original.Format == ImageFormat.JpegXr && blip.Image != reference;
+        if (applied.Count == 0 && !isLayerFormat)
         {
             return blip with { Image = reference, Link = null, ImageLayer = effects.Count == 0 ? null : new ImageLayerInfo(reference, effects) };
         }
@@ -151,7 +155,7 @@ public static class PictureCorrectionEditor
         }
 
         Blip created = presentation.Images.CreateBlip(presentation.Images.Add(corrected.Value));
-        return blip with { Image = created.Image, Link = null, ImageLayer = new ImageLayerInfo(reference, effects) };
+        return blip with { Image = created.Image, Link = null, ImageLayer = effects.Count == 0 ? null : new ImageLayerInfo(reference, effects) };
     }
 
     /// <summary>Gets why the corrections of a picture cannot be edited, or <see langword="null"/> when they can.</summary>

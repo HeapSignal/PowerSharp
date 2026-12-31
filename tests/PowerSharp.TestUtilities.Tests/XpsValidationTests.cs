@@ -54,7 +54,7 @@ public sealed class XpsValidationTests
         Assert.Contains(".fpage", failure.Message);
     }
 
-    // The markup of XPS 1.0, with the schemas that POWERSHARP_XPS_SCHEMAS names or those of ECMA-388 in its namespaces.
+    // The markup of XPS 1.0, with the schemas that Microsoft publishes for it.
     [TestMethod]
     public void AssertValid_Xps10Package_IsReadInItsOwnNamespace()
     {

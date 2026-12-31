@@ -10482,6 +10482,7 @@ static DescribeTemplate(this PowerSharp.Presentation presentation, IPlaceholderC
 Dispose() -> void
 LayoutMeasurement(PowerSharp.Rendering.RenderOptions? options = null) -> void
 MeasureSlide(PowerSharp.Slide slide, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.SlideMeasurement
+static Create(PowerSharp.Formats.LayoutServices layout, PowerSharp.Rendering.RenderOptions? options = null) -> LayoutMeasurement
 ```
 
 #### RenderingLintModule

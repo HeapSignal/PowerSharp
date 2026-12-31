@@ -863,7 +863,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.11.04 — JPEG XR decoder
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-384
@@ -1834,7 +1834,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.01 — Codec golden suites
 
-- Status: in-progress (127 files made by code; 25 open, all of them the rounding of the colour of JPEG, D-185; the public suites are missing)
+- Status: in-progress (127 files made by code, 25 open, all of them the rounding of the color of JPEG, D-185; public suites of PNG, Exif, JPEG, BMP and TIFF are registered; missing: a public suite of GIF files and the reference coefficients of T.83)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-001..008
@@ -1854,7 +1854,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.03 — SVG visual and security suites
 
-- Status: review (patterns 0.997; image elements become pictures in the conversion into shapes; the W3C suite runs with 74 known failures of 374; missing: the other public suites)
+- Status: review (patterns 0.997; image elements become pictures in the conversion into shapes; the W3C suite, the only public one that the spec names, runs with 74 known failures of 374)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-012..013

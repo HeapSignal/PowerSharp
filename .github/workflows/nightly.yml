@@ -666,6 +666,7 @@ jobs:
           - image-gif
           - image-ico
           - image-jpeg
+          - image-jpegxr
           - image-png
           - image-sniffer
           - image-tiff

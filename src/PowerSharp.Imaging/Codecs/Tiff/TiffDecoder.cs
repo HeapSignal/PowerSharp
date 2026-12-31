@@ -60,7 +60,7 @@ internal sealed class TiffDecoder : IImageDecoder
         {
             if (layout.Associated)
             {
-                Unpremultiply(image, request);
+                CodecSupport.Unpremultiply(image, request);
             }
 
             Attach(image, reader, entries, layout, request);
@@ -543,39 +543,6 @@ internal sealed class TiffDecoder : IImageDecoder
             }
 
             return height >= Math.Min(rows, layout.Height - y0) && columns >= Math.Min(layout.SegmentWidth, layout.Width - x0);
-        }
-    }
-
-    private static void Unpremultiply(RasterImage image, DecodeRequest request)
-    {
-        bool wide = image.PixelFormat == PixelFormat.Rgba64;
-        int channels = image.PixelFormat == PixelFormat.GrayAlpha16 ? 2 : 4;
-        int max = wide ? ushort.MaxValue : 255;
-        for (int y = 0; y < image.Height; y++)
-        {
-            request.CancellationToken.ThrowIfCancellationRequested();
-            Span<byte> row = image.GetRowSpan(y);
-            for (int x = 0; x < image.Width * channels; x += channels)
-            {
-                long alpha = Read(row, x + channels - 1, wide);
-                for (int c = 0; c < channels - 1; c++)
-                {
-                    long value = alpha == 0 ? 0 : Math.Min(max, ((Read(row, x + c, wide) * max) + (alpha / 2)) / alpha);
-                    if (wide)
-                    {
-                        BinaryPrimitives.WriteUInt16LittleEndian(row[((x + c) * 2)..], (ushort)value);
-                    }
-                    else
-                    {
-                        row[x + c] = (byte)value;
-                    }
-                }
-            }
-        }
-
-        static long Read(ReadOnlySpan<byte> row, int index, bool wide)
-        {
-            return wide ? BinaryPrimitives.ReadUInt16LittleEndian(row[(index * 2)..]) : row[index];
         }
     }
 

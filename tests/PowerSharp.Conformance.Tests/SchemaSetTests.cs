@@ -73,7 +73,7 @@ public sealed class SchemaSetTests
     {
         var suites = ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory));
 
-        foreach (string name in (string[])[SchemaCache.TransitionalSuite, SchemaCache.StrictSuite, SchemaCache.PackagingSuite, SchemaCache.XmlNamespaceSuite, SchemaCache.OpenXpsSuite])
+        foreach (string name in (string[])[SchemaCache.TransitionalSuite, SchemaCache.StrictSuite, SchemaCache.PackagingSuite, SchemaCache.XmlNamespaceSuite, SchemaCache.OpenXpsSuite, SchemaCache.Xps10Suite])
         {
             ExternalSuite suite = suites.Get(name);
             Assert.AreNotEqual(string.Empty, suite.License);

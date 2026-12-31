@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using PowerSharp.Imaging;
@@ -25,6 +26,7 @@ internal static class SlowInputs
             "image-bmp" => [Encode(new BmpEncoderOptions())],
             "image-tiff" => [Encode(new TiffEncoderOptions()), Encode(new TiffEncoderOptions(TiffCompression.Deflate))],
             "image-webp" => [Encode(new WebPEncoderOptions())],
+            "image-jpegxr" => [JpegXr()],
             "image-decode" => [Encode(new PngEncoderOptions()), Encode(new WebPEncoderOptions())],
             "metafile" or "metafile-emf" => [MetafileTarget.CreateEmf([.. Enumerable.Repeat(MetafileTarget.CreateDrawing(), 2000).SelectMany(static records => records)])],
             "metafile-emfplus" => [MetafileTarget.CreateEmf([.. Enumerable.Repeat(MetafileTarget.CreatePlus(), 2000).SelectMany(static records => records)])],
@@ -51,6 +53,21 @@ internal static class SlowInputs
         using var output = new MemoryStream();
         image.Encode(output, options);
         return output.ToArray();
+    }
+
+    // There is no encoder. Nearly every sequence of bits is a coefficient, so the gray seed becomes a large picture with noise for its data.
+    private static ReadOnlyMemory<byte> JpegXr()
+    {
+        byte[] seed = RasterCodecTarget.JpegXr().Seeds[2].ToArray();
+        int size = seed.AsSpan().IndexOf("WMPHOTO"u8) + 12;
+        BinaryPrimitives.WriteUInt16BigEndian(seed.AsSpan(size), 4095);
+        BinaryPrimitives.WriteUInt16BigEndian(seed.AsSpan(size + 2), 4095);
+
+        // The entry with the number of bytes of the image: 0 stands for the rest of the file.
+        BinaryPrimitives.WriteInt32LittleEndian(seed.AsSpan(seed.AsSpan().IndexOf((ReadOnlySpan<byte>)[0xC1, 0xBC]) + 8), 0);
+        byte[] noise = new byte[32 << 20];
+        new Random(1).NextBytes(noise);
+        return (byte[])[.. seed, .. noise];
     }
 
     private static ReadOnlyMemory<byte> Svg()

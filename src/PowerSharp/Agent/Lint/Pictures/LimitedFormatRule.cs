@@ -21,10 +21,10 @@ internal sealed class LimitedFormatRule : ILintRule
             }
 
             ImageFormat format = image.Format;
-            bool convertible = format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.Heic or ImageFormat.JpegXl;
-            if (convertible || format is ImageFormat.JpegXr or ImageFormat.Pict)
+            bool convertible = format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.Heic or ImageFormat.JpegXl or ImageFormat.JpegXr;
+            if (convertible || format == ImageFormat.Pict)
             {
-                // JPEG XR has no decoder, and PICT is a vector format that is drawn but not converted.
+                // PICT is a vector format that is drawn but not converted.
                 context.Report(
                     target,
                     "The format is {format}.",
