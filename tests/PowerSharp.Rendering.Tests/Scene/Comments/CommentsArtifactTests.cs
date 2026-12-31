@@ -28,7 +28,7 @@ public sealed class CommentsArtifactTests
 
         string structure = StructureDump.Of(page.DisplayList, text: true);
         string[] lines = structure.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        Assert.Contains("[On the] [slide]", structure);
+        Assert.Contains("[On the ] [slide]", structure, "The space of the wrap is in the text (FR-PDF-333).");
         Assert.AreEqual(2, lines.Count(static line => line.TrimStart().StartsWith("Artifact Layout", StringComparison.Ordinal)));
 
         // Behind the last element of the structure there are only the artifacts, which hold the comment.

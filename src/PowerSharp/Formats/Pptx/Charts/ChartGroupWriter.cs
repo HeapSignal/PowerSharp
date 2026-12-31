@@ -42,8 +42,8 @@ internal static class ChartGroupWriter
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(group);
 
-        // A stock chart has three or four series (CT_StockChart). With another number the group is the line chart with high-low lines that it looks like.
-        ChartGroupKind kind = group is StockChartGroup && group.SeriesList.Count(static series => !series.IsFiltered) is not (3 or 4) ? ChartGroupKind.Line : group.Kind;
+        // A stock chart has three or four series (CT_StockChart). With another number the group is the line chart with high-low lines that it looks like. One with hidden series stays, as PowerPoint writes it.
+        ChartGroupKind kind = group is StockChartGroup && group.SeriesList.Count is not (3 or 4) && !group.SeriesList.Any(static series => series.IsFiltered) ? ChartGroupKind.Line : group.Kind;
         children.Element(ChartGroupReader.GetElementName(kind), group, GetSchema(kind), own => AddContent(own, group, kind));
     }
 

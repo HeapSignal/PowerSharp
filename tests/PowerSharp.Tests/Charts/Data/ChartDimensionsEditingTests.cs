@@ -227,8 +227,10 @@ public sealed class ChartDimensionsEditingTests
         Assert.AreEqual("Second 3,4", DataCharts.Values(DataCharts.Reload(chart)));
         _ = Assert.ThrowsExactly<ChartCombinationException>(() => chart.Data.AddSeries("Three", [1], ChartVariant.Funnel));
         chart.Data.RemoveSeries(chart.Series[0]);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => chart.Data.AddSeries("Three", [1]));
-        Assert.AreEqual(ChartVariant.BoxAndWhisker, chart.Data.AddSeries("Three", [1], ChartVariant.BoxAndWhisker).Type);
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => chart.Data.AddSeries("Three", [1], ChartVariant.ClusteredColumn));
+
+        // The group that lost its last series keeps the type of the chart (FR-CHM-032).
+        Assert.AreEqual(ChartVariant.BoxAndWhisker, chart.Data.AddSeries("Three", [1]).Type);
     }
 
     [TestMethod]

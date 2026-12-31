@@ -4,7 +4,7 @@ using PowerSharp.Charts;
 
 namespace PowerSharp.Tests.Formats.Pptx.Charts;
 
-/// <summary>Charts with one group of one series, for the tests of what a series has.</summary>
+/// <summary>Charts with one group of one series, or three for a stock chart, for the tests of what a series has.</summary>
 internal static class ChartDetails
 {
     public const string Fill = "<c:spPr><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill></c:spPr>";
@@ -23,9 +23,11 @@ internal static class ChartDetails
     {
         bool hasAxes = name is not ("pieChart" or "pie3DChart" or "doughnutChart" or "ofPieChart");
         string axes = name is "scatterChart" or "bubbleChart" ? ChartDeck.Axes.Replace("catAx", "valAx", System.StringComparison.Ordinal) : ChartDeck.Axes;
+        // A stock chart has three or four series; with fewer it is written as a line chart (SR-CHM-025).
+        string more = name == "stockChart" ? "<c:ser><c:idx val=\"1\"/><c:order val=\"1\"/></c:ser><c:ser><c:idx val=\"2\"/><c:order val=\"2\"/></c:ser>" : string.Empty;
         return new ChartDeck
         {
-            PlotArea = "<c:" + name + ">" + own + "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" + series + "</c:ser>" + after + (hasAxes ? ChartDeck.AxisIds + "</c:" + name + ">" + axes : "</c:" + name + ">"),
+            PlotArea = "<c:" + name + ">" + own + "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" + series + "</c:ser>" + more + after + (hasAxes ? ChartDeck.AxisIds + "</c:" + name + ">" + axes : "</c:" + name + ">"),
         };
     }
 

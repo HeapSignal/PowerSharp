@@ -34,7 +34,7 @@ public sealed partial class CorpusEditTests
     public static IEnumerable<(string Edit, string Id)> Cases =>
         from edit in s_edits.Keys
         from file in CorpusApi.Query("not hostile and not malformed")
-        where file.Format == "pptx" && file.IsCached
+        where file.Format == "pptx"
         select (edit, file.Id);
 
     [TestMethod]
@@ -43,6 +43,11 @@ public sealed partial class CorpusEditTests
     public void EditedDeck_HasNoNewFault(string edit, string id)
     {
         CorpusFile file = CorpusApi.Default.Get(id);
+        if (!file.IsCached)
+        {
+            Assert.Inconclusive($"The file {id} is not in the cache of the corpus.");
+        }
+
         byte[] input = file.ReadAllBytes();
         byte[] written;
         using (var deck = Presentation.Load(input))

@@ -47,6 +47,6 @@ public sealed partial class GuideCodeTests
     }
 
     /// <summary>The import of a namespace: a guide shows those that a sample has as global ones, and the snippet project compiles them.</summary>
-    [GeneratedRegex(@"^using (static )?[A-Z][\w.]*;$")]
+    [GeneratedRegex(@"^using (static |\w+ = )?[A-Z][\w.]*;$")]
     private static partial Regex Import();
 }

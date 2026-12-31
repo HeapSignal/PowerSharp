@@ -181,7 +181,6 @@ public sealed partial class ChartData
             chart.Data.Reporter.ThrowLimitExceeded(LimitIds.MaxChartSeries, limits.MaxChartSeries, count + 1L);
         }
 
-
         // The group that lost its last series has the type of the chart.
         ChartGroup? empty = type is null && neighbor is null && chart.PlotArea.GroupList.Count == 1 && count == 0 ? chart.PlotArea.GroupList[0] : null;
         ChartVariant look = type ?? neighbor?.Type ?? (empty is null ? ChartVariant.ClusteredColumn : chart.Type);

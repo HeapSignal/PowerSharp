@@ -49,6 +49,6 @@ internal static partial class GuideDocument
     private static partial Regex Link();
 
     /// <summary>The import of a namespace: the test file can have it as a global one, and the snippet project compiles it.</summary>
-    [GeneratedRegex(@"^using (static )?[A-Z][\w.]*;$")]
+    [GeneratedRegex(@"^using (static |\w+ = )?[A-Z][\w.]*;$")]
     private static partial Regex Import();
 }

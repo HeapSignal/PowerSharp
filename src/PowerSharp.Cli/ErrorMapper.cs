@@ -83,7 +83,14 @@ internal static class ErrorMapper
             ResourceLimitExceededException limit when limit.LimitId == LimitIds.MaxDuration => " A greater --timeout allows more.",
             _ => string.Empty,
         };
-        return new Failure(exitCode, exception.Message + hint, exception.Code.ToString());
+        return new Failure(exitCode, WithoutAdviceForCode(exception) + hint, exception.Code.ToString());
+    }
+
+    // The library names the property of the options that takes the password, which a user of the program does not have.
+    private static string WithoutAdviceForCode(PowerSharpException exception)
+    {
+        int end = exception is EncryptedDocumentException ? exception.Message.IndexOf(" Set Password ", StringComparison.Ordinal) : -1;
+        return end < 0 ? exception.Message : exception.Message[..end];
     }
 
     // The runtime adds the name of the parameter of a method, which is nothing that a user knows.
