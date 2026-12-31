@@ -18,6 +18,7 @@
   <!-- The fuzz target of fuzz/PowerSharp.Fuzz feeds the command-line parser of this assembly (NFR-NFR-170, FR-TST-211). -->
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+    <InternalsVisibleTo Include="PowerSharp.Cli.Tests" />
   </ItemGroup>
 
   <!-- The schemas that the files of the options "options" and "config" are checked against (FR-LOW-158). -->

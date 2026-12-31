@@ -30,6 +30,7 @@ public sealed class PicturesAtOnceTests
     [TestMethod]
     [DataRow(RasterBackendKind.Managed)]
     [DataRow(RasterBackendKind.Native)]
+    [Timeout(TestTimeouts.Slow)] // 21 pages with six pictures each: 1.5 s on a fast computer, more than 10 s on a slow runner.
     public void Threads_ChangeNothing(RasterBackendKind backend)
     {
         Outcome one = Draw(backend, threads: 1, damaged: false);

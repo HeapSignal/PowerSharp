@@ -26,17 +26,23 @@ internal sealed record DocumentOutput(string Path, ExportFormat Format)
         return new DocumentOutput(path, format);
     }
 
-    /// <summary>Loads the input. When it is the output too, the file is read completely first, because it is replaced while the presentation is open.</summary>
+    /// <summary>Loads the input of a command that writes this output.</summary>
     public Presentation Load(CommandContext context, string input)
     {
-        return File.Exists(Path)
-            ? InputFiles.Read(() =>
-            {
-                context.Token.ThrowIfCancellationRequested();
-                LoadOptions options = context.Options.ToLoadOptions(context.Password, context.Output) with { SourceAccess = Primitives.Blobs.SourceAccess.LoadIntoMemory };
-                return Presentation.Load(input, options);
-            })
-            : context.Load(input);
+        return InputFiles.Read(() =>
+        {
+            context.Token.ThrowIfCancellationRequested();
+            return Presentation.Load(input, BeforeReplacing(context.Options.ToLoadOptions(context.Password, context.Output), Path));
+        });
+    }
+
+    /// <summary>
+    /// The options to load an input with when the command writes <paramref name="output"/>: a file that exists can be the input, which is then replaced while the presentation is
+    /// open. It is read completely and closed first, because Windows does not replace an open file.
+    /// </summary>
+    internal static LoadOptions BeforeReplacing(LoadOptions options, string output)
+    {
+        return File.Exists(output) ? options with { SourceAccess = Primitives.Blobs.SourceAccess.LoadIntoMemory } : options;
     }
 
     /// <summary>Writes the presentation.</summary>

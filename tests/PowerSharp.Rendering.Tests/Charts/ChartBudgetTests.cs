@@ -75,7 +75,7 @@ public sealed class ChartBudgetTests
     [TestMethod]
     [Requirement("NFR-CHM-008")]
     [DoNotParallelize]
-    [Timeout(120_000)]
+    [Timeout(TestTimeouts.Slow)] // Loads six decks, three of them with a million numbers: 22 s on a fast computer.
     public void Load_KeepsAMillionNumbersInLessThan12Megabytes()
     {
         long bytes = ChartLoadBenchmarks.CountRetainedBytes(10_000);

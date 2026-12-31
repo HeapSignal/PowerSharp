@@ -92,6 +92,19 @@ public sealed class FilesOfOneCommandTests
         StringAssert.Contains(cli.Run("describe", deck).Output, "Slide text 3", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Windows does not replace an open file: a command that writes onto its input has closed it. An exclusive open fails on every platform while somebody holds the file.
+    /// </summary>
+    [TestMethod]
+    public void AnInputThatIsReplaced_IsNotHeldOpen()
+    {
+        using var cli = new CliRunner();
+        string deck = cli.Deck(slides: 3);
+        using var presentation = Presentation.Load(deck, DocumentOutput.BeforeReplacing(new LoadOptions(), deck));
+        using var alone = new FileStream(deck, FileMode.Open, FileAccess.Read, FileShare.None);
+        Assert.HasCount(3, presentation.Slides);
+    }
+
     /// <summary>Names of the greatest length, in letters that take three bytes each, and with spaces and signs.</summary>
     [TestMethod]
     [DataRow("a deck with spaces & signs #1 (50%) 'x'.pptx")]

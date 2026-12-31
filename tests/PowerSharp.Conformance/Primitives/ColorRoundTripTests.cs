@@ -47,6 +47,7 @@ public sealed class ColorRoundTripTests
     [DataRow("tokens", MinimalPptxVariant.Transitional)]
     [DataRow("opaque", MinimalPptxVariant.Transitional)]
     [DataRow("strict", MinimalPptxVariant.Strict)]
+    [Timeout(TestTimeouts.Slow)] // 0.2 s alone; on a busy runner with four cores it has run into the 10 s.
     public void ColorsOfTheFixture_WrittenFromTheModel_HaveNoSemanticDifference(string name, MinimalPptxVariant variant)
     {
         byte[] package = Package(name, variant);

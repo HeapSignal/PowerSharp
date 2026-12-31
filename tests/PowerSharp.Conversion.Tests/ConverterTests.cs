@@ -17,6 +17,7 @@ public sealed class ConverterTests
     [Requirement("FR-LOW-020")]
     [Requirement("FR-LOW-021")]
     [Requirement("FR-LOW-030")]
+    [Timeout(TestTimeouts.Slow)] // Six formats, four conversions each: 5.5 s here, more than 10 s on a slow runner.
     public void EveryOverload_WritesTheSameBytes()
     {
         string folder = NewFolder();
@@ -51,6 +52,21 @@ public sealed class ConverterTests
             _ = Converter.Convert(presentation, again);
             CollectionAssert.AreEqual(expected, File.ReadAllBytes(again), extension);
         }
+    }
+
+    // Windows does not replace an open file. An exclusive open fails on every platform while somebody holds the file, so this shows it everywhere.
+    [TestMethod]
+    [Requirement("FR-LOW-020")]
+    public async Task AConversionOntoItsInput_ClosesTheInputBeforeItWrites()
+    {
+        string input = Input(NewFolder(), slides: 2);
+        var progress = new ExclusiveOpen(input);
+
+        _ = await Converter.ConvertAsync(input, input, new ConvertOptions { Overwrite = true }, progress, TestContext.CancellationToken);
+
+        Assert.IsGreaterThan(0, progress.Opened);
+        using var presentation = Presentation.Load(input);
+        Assert.HasCount(2, presentation.Slides);
     }
 
     [TestMethod]
@@ -294,6 +310,18 @@ public sealed class ConverterTests
         {
             into.Add(value);
             then?.Invoke(value);
+        }
+    }
+
+    // Opens the file alone at every report, on the thread of the conversion.
+    private sealed class ExclusiveOpen(string path) : IProgress<ProgressInfo>
+    {
+        public int Opened { get; private set; }
+
+        public void Report(ProgressInfo value)
+        {
+            using var alone = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+            Opened++;
         }
     }
 }

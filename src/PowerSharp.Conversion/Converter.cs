@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using PowerSharp.Conversion.Export;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Export;
@@ -50,7 +51,7 @@ public static partial class Converter
         ArgumentException.ThrowIfNullOrEmpty(inputPath);
         ArgumentException.ThrowIfNullOrEmpty(outputPath);
         options ??= new ConvertOptions();
-        return ToFiles(() => Presentation.Load(inputPath, options.Load), owns: true, outputPath, Path.GetFileNameWithoutExtension(inputPath), options, progress: null, ct);
+        return ToFiles(() => Presentation.Load(inputPath, LoadBeforeReplacing(options.Load, outputPath)), owns: true, outputPath, Path.GetFileNameWithoutExtension(inputPath), options, progress: null, ct);
     }
 
     /// <summary>Converts a stream.</summary>
@@ -124,6 +125,12 @@ public static partial class Converter
     }
 
 #pragma warning restore RS0026
+
+    // An output that exists can be the input, which is then replaced while the presentation is open: it is read completely and closed first, because Windows does not replace an open file.
+    private static LoadOptions? LoadBeforeReplacing(LoadOptions? load, string outputPath)
+    {
+        return File.Exists(outputPath) ? (load ?? new LoadOptions()) with { SourceAccess = SourceAccess.LoadIntoMemory } : load;
+    }
 
     internal static ConversionResult ToFiles(
         Func<Presentation> load, bool owns, string outputPath, string baseName, ConvertOptions options, IProgress<ProgressInfo>? progress, CancellationToken ct, OutputNamer? namer = null)

@@ -289,7 +289,7 @@ internal static class ConvertCommand
     private static Presentation Load(CommandContext context, Job job, CollectingDiagnosticsSink sink)
     {
         context.Token.ThrowIfCancellationRequested();
-        return InputFiles.Read(() => Presentation.Load(InputFiles.Single(job.Input), context.Options.ToLoadOptions(context.Password, sink)));
+        return InputFiles.Read(() => Presentation.Load(InputFiles.Single(job.Input), DocumentOutput.BeforeReplacing(context.Options.ToLoadOptions(context.Password, sink), job.Output)));
     }
 
     private sealed record Job(string Input, string Output, ExportFormat Format, bool IsZip, string Like, bool IsTaken)

@@ -55,7 +55,7 @@ public static partial class Converter
         ArgumentException.ThrowIfNullOrEmpty(outputPath);
         ConvertOptions used = options ?? new ConvertOptions();
         return await RunAsync(
-            () => ToFiles(() => Presentation.Load(inputPath, used.Load), owns: true, outputPath, Path.GetFileNameWithoutExtension(inputPath), used, progress, ct), ct).ConfigureAwait(false);
+            () => ToFiles(() => Presentation.Load(inputPath, LoadBeforeReplacing(used.Load, outputPath)), owns: true, outputPath, Path.GetFileNameWithoutExtension(inputPath), used, progress, ct), ct).ConfigureAwait(false);
     }
 
 #pragma warning restore RS0026

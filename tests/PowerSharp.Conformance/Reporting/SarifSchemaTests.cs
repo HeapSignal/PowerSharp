@@ -64,6 +64,7 @@ public sealed class SarifSchemaTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // Scans the deck and reads the large schema twice: 0.4 s alone, much more on a busy runner.
     public void ALogThatIsWrong_FailsTheSchema()
     {
         using Presentation deck = Load();

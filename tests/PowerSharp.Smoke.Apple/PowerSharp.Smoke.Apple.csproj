@@ -32,6 +32,14 @@
     <MtouchUseLlvm>false</MtouchUseLlvm>
     <UseInterpreter Condition="'$(SmokeRid)' == 'iossimulator-arm64' or '$(SmokeRid)' == 'maccatalyst-arm64'">true</UseInterpreter>
     <DynamicCodeSupport>false</DynamicCodeSupport>
+    <!--
+      The same trimming as the browser, WASI and NativeAOT smoke apps: only what the program reaches, and every warning on its own. The default of this platform
+      keeps an assembly that is not marked as trimmable whole and analyzes all of it: Microsoft.ML.Tokenizers then fails the build with IL2104 for code that
+      nothing of ours calls.
+    -->
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
     <!-- The target framework depends on SmokeRid, so the lock file is kept up to date by the restore and not enforced. -->
     <RestoreLockedMode>false</RestoreLockedMode>
   </PropertyGroup>

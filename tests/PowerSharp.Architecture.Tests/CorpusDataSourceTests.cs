@@ -33,7 +33,11 @@ public sealed partial class CorpusDataSourceTests
 
                 string source = File.ReadAllText(file);
                 sources += Attributes().Count(source);
-                violations.AddRange(Find(source).Select(name => $"{relative}: {name} is empty without the corpus; leave out IsCached."));
+                // Only such a file can have one, and the search for the declarations is most of the work.
+                if (source.Contains("IsCached", StringComparison.Ordinal))
+                {
+                    violations.AddRange(Find(source).Select(name => $"{relative}: {name} is empty without the corpus; leave out IsCached."));
+                }
             }
         }
 

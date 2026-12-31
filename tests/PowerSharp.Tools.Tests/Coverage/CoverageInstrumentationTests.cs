@@ -244,7 +244,9 @@ public sealed class CoverageInstrumentationTests
 
     private static Result Dotnet(IEnumerable<string> arguments, string workingDirectory)
     {
-        ProcessStartInfo startInfo = new("dotnet")
+        // The dotnet that built the repository has its SDK; the one on the path need not (the win-x86 leg has that of the 32-bit runtime first).
+        string? host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+        ProcessStartInfo startInfo = new(string.IsNullOrEmpty(host) ? "dotnet" : host)
         {
             WorkingDirectory = workingDirectory,
             RedirectStandardOutput = true,
@@ -263,6 +265,15 @@ public sealed class CoverageInstrumentationTests
         foreach (string variable in new[] { "CI", "GITHUB_ACTIONS", "TF_BUILD", "MSBUILD_EXE_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath" })
         {
             startInfo.Environment.Remove(variable);
+        }
+
+        // The programs that the SDK starts look for their runtime where these say, which can be where the 32-bit one is.
+        if (!string.IsNullOrEmpty(host))
+        {
+            startInfo.Environment.Remove("DOTNET_ROOT(x86)");
+            startInfo.Environment.Remove("DOTNET_ROOT_X86");
+            startInfo.Environment.Remove("DOTNET_ROOT_X64");
+            startInfo.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(host);
         }
 
         // Nor must an outer coverage run measure the build; the test application gets the variables of its own coverage run.

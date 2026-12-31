@@ -1566,6 +1566,9 @@ jobs:
           dotnet run --project tools/corpus -c Release -- fetch --exclude-group hostile
       - name: Build the reference tool
         run: dotnet build tools/reference-render/ReferenceRender.csproj -c Release
+      # T36.05.01, FR-TST-195: the published schemas are never in git. Without them the tests that write ODP are inconclusive and write no file.
+      - name: Fetch the published schemas
+        run: dotnet run tools/suites/FetchSuites.cs
       - name: Open the outputs in PowerPoint
         run: |
           $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
@@ -1581,7 +1584,8 @@ jobs:
           $failed = 0
           dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Ppt.|FullyQualifiedName~ConversionMatrixTests.EveryInput|FullyQualifiedName~VbaRoundTripTests|FullyQualifiedName~CrossFormatRoundTripTests|FullyQualifiedName~OdfSchemaValidationTests"
           if ($LASTEXITCODE -ne 0) { $failed++ }
-          $folders = @(Get-ChildItem -LiteralPath $env:POWERSHARP_POWERPOINT_DECKS, $env:POWERSHARP_ODP_OUTPUT -Recurse -File | Where-Object Extension -In '.ppt', '.odp' | ForEach-Object DirectoryName | Sort-Object -Unique)
+          # A folder that no test wrote to is not there; asking for it would end the step before the message below.
+          $folders = @($env:POWERSHARP_POWERPOINT_DECKS, $env:POWERSHARP_ODP_OUTPUT | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File } | Where-Object Extension -In '.ppt', '.odp' | ForEach-Object DirectoryName | Sort-Object -Unique)
           if ($folders.Count -eq 0) { Write-Output "::error::The tests wrote no PPT and no ODP file."; exit 1 }
           foreach ($folder in $folders) {
             try { ./eng/reference-runner/Invoke-PowerPoint.ps1 -ScriptPath eng/interop/open-in-powerpoint.ps1 -ArgumentList $folder, 'legend-order=12;table-layout-and-borders=5' -TimeoutSeconds 1800 }
@@ -1602,9 +1606,12 @@ jobs:
       # The dashboard does not wait for this job, because the runner can be off; the summary of the run has the result.
       - name: Write the summary
         if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
           $file = Get-ChildItem artifacts/powerpoint -Recurse -Filter open-check-results.json -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $file) { Write-Output "PowerPoint was not asked."; exit 1 }
+          # After a step that failed this is its consequence and not a second error.
+          if (-not $file) { Write-Output "PowerPoint was not asked."; if ($env:JOB_STATUS -eq 'success') { exit 1 }; exit 0 }
           $report = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
           $lines = @("PowerPoint $($report.version) ($($report.build)): $(@($report.results | Where-Object outcome -eq 'Opened').Count) of $(@($report.results).Count) files opened without a repair.", "")
           $lines += $report.results | Where-Object outcome -ne 'Opened' | ForEach-Object { "- $($_.item.corpus) ($($_.item.name)): $($_.outcome)" }
