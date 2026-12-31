@@ -93,7 +93,7 @@ internal sealed class SvgSlideWriter
     {
         using var document = new MemoryStream();
         string prefix = FormattableString.Invariant($"s{slide.Entry.Position}-");
-        _ = _session.Svg.WritePage(slide.Scene, document, slide.Entry.Title, slide.Entry.Slide.Number, declaration: false, ct, _session.Fonts.Faces, prefix, layers: _session.Player?.GetLayers(slide));
+        _ = _session.Svg.WritePage(slide.Scene, document, slide.Entry.Title, slide.Entry.Slide.Number, declaration: false, ct, _session.Fonts.Faces, prefix, layers: _session.Player?.GetLayers(slide), pageImages: _session.PageImages);
         _session.Fonts.CollectSlide();
         _session.Policy.RequireEmbeddable(null, document.Length);
         string text = Encoding.UTF8.GetString(document.GetBuffer(), 0, (int)document.Length);

@@ -82,6 +82,9 @@
 
     <!-- The line metrics (spec 12 section 6.11.2) that place the text boxes made of SVG text. -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />
+
+    <!-- The Unicode characters of symbol fonts, for formats without fonts. -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Web" />
   </ItemGroup>
 
 </Project>

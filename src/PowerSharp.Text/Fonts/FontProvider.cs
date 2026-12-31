@@ -216,8 +216,8 @@ public sealed class FontProvider : IFontProvider, IDisposable
     /// family in ordinal order of the family name, and in it the face whose flags differ least from the request, then the one whose
     /// weight is nearest to 400, or to 700 for bold text (the last row of the table in chapter 12 section 6.7). The characters that have no glyph of their own (the joiners, the variation selectors and the
     /// tag characters) need no mapping. Symbol fonts take part only for clusters in the private-use range U+F000 to U+F0FF, because
-    /// their mapping puts ordinary letters on symbol glyphs. A face that has the characters in colors only comes last, unless the
-    /// cluster is an emoji.
+    /// their mapping puts ordinary letters on symbol glyphs. A face that has the characters in colors only comes after the others, unless
+    /// the cluster is an emoji, and a font of placeholders, whose glyphs stand for whole blocks of characters, comes last.
     /// </summary>
     /// <param name="request">The request.</param>
     /// <returns>The face, or <see langword="null"/> when no face maps the whole cluster.</returns>
@@ -252,6 +252,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
         int[] codePoints = [.. needed];
         FontIndexEntry[] sorted = _byFamilyName.Value;
         FontFace? colored = null;
+        FontFace? placeholder = null;
         bool isEmoji = FontFallback.DetectEmoji(request.Cluster) == EmojiPresentation.Emoji;
         int start = 0;
         while (start < sorted.Length)
@@ -275,6 +276,12 @@ public sealed class FontProvider : IFontProvider, IDisposable
                     continue;
                 }
 
+                if (Array.Exists(codePoints, face.Cmap.IsPlaceholder))
+                {
+                    placeholder ??= face;
+                    continue;
+                }
+
                 if (isEmoji || FontFallback.HasOutlines(face, codePoints))
                 {
                     return face;
@@ -286,7 +293,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
             start = end;
         }
 
-        return colored;
+        return colored ?? placeholder;
     }
 
     /// <inheritdoc/>

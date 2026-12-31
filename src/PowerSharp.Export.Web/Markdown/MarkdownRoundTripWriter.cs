@@ -370,7 +370,7 @@ internal sealed class MarkdownRoundTripWriter
         }
 
         // The name of the shape is no description.
-        _blocks.WritePicture(picture with { AltText = HtmlExportSession.OneLine(frame.AltText), Title = null, Width = null, Height = null });
+        _blocks.WritePicture(picture with { AltText = HtmlExportSession.OneLine(frame.AltText), Title = null, Target = null, Width = null, Height = null });
         _page.HasPicture = true;
     }
 

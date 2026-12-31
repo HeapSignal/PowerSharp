@@ -37,6 +37,9 @@ internal sealed class TextFlow : IDisposable
     /// <summary>Gets the markers when a line is drawn run by run or in finer parts, or <see langword="null"/>.</summary>
     internal TextElementMarkers? UnitMarkers => _markers is { Units: not null } ? _markers : null;
 
+    /// <summary>Gets a value indicating whether the text is a part of the structure of the document.</summary>
+    internal bool IsTagged => _tags is not null;
+
     private bool AwaitsLabel => _tags is { AwaitsLabel: true };
 
     /// <summary>Goes to the paragraph of a line.</summary>

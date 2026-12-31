@@ -44,6 +44,8 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
         return new MarkdownPicture(alt, IsUsed ? GetLink(frame, alt) : null)
         {
             Title = HtmlExportSession.OneLine(frame.AltTextTitle),
+            Target = frame.ClickAction?.Url is { Length: > 0 } url ? Html.UrlPolicy.Filter(url, Html.UrlUse.Link, reporter) : null,
+            TargetTitle = frame.ClickAction?.Tooltip,
             Width = Pixels(bounds.Width.ToPoints()),
             Height = Pixels(bounds.Height.ToPoints()),
         };
@@ -80,9 +82,22 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
 
     /// <summary>
     /// Writes a picture: <c>![alt](link "title")</c>, with its size in the syntax of the flavor, or its alternate text as a paragraph when it has no link.
+    /// A picture that opens an address when it is clicked is the text of a link to it.
     /// </summary>
     /// <returns>The block; empty when there is neither a link nor an alternate text.</returns>
     public static string Write(MarkdownPicture picture, MarkdownWriter writer, MarkdownFeatureSet features)
+    {
+        string image = WriteImage(picture, writer, features);
+        if (image.Length == 0 || string.IsNullOrEmpty(picture.Target))
+        {
+            return image;
+        }
+
+        string title = string.IsNullOrWhiteSpace(picture.TargetTitle) ? string.Empty : " " + writer.Escaper.QuoteTitle(HtmlExportSession.OneLine(picture.TargetTitle), isCell: false);
+        return "[" + image + "](" + MarkdownInlineWriter.EncodeDestination(picture.Target) + title + ")";
+    }
+
+    private static string WriteImage(MarkdownPicture picture, MarkdownWriter writer, MarkdownFeatureSet features)
     {
         MarkdownEscaper escaper = writer.Escaper;
         string alt = writer.FormatText(picture.AltText ?? string.Empty);

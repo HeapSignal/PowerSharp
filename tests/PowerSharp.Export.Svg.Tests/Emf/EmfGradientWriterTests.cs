@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using PowerSharp.Export.Svg.Emf;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Svg.Tests.Emf;
@@ -61,6 +62,73 @@ public sealed class EmfGradientWriterTests
                 Assert.AreEqual(t, Blue(brush, point), 0.006, $"{point}");
             }
         }
+    }
+
+    [TestMethod]
+    [DataRow(0xFFFF0000u, 0x800000FFu, 0x000000FFu, AlphaInterpolation.Premultiplied, false)]
+    [DataRow(0xFFFF0000u, 0x800000FFu, 0x000000FFu, AlphaInterpolation.Premultiplied, true)]
+    [DataRow(0xFFFF0000u, 0x800000FFu, 0x000000FFu, AlphaInterpolation.Straight, false)]
+    [DataRow(0xFFFF0000u, 0x800000FFu, 0x000000FFu, AlphaInterpolation.Straight, true)]
+    [DataRow(0x00FF0000u, 0xFF0000FFu, 0x4000FF00u, AlphaInterpolation.Premultiplied, false)]
+    [DataRow(0x00FF0000u, 0xFF0000FFu, 0x4000FF00u, AlphaInterpolation.Premultiplied, true)]
+    [DataRow(0x00FF0000u, 0xFF0000FFu, 0x4000FF00u, AlphaInterpolation.Straight, false)]
+    [DataRow(0x00FF0000u, 0xFF0000FFu, 0x4000FF00u, AlphaInterpolation.Straight, true)]
+    [DataRow(0xFFFF0000u, 0x0000FF00u, 0xFF0000FFu, AlphaInterpolation.Premultiplied, false)]
+    [DataRow(0xFFFF0000u, 0x0000FF00u, 0xFF0000FFu, AlphaInterpolation.Premultiplied, true)]
+    [DataRow(0xFFFF0000u, 0x0000FF00u, 0xFF0000FFu, AlphaInterpolation.Straight, false)]
+    [DataRow(0xFFFF0000u, 0x0000FF00u, 0xFF0000FFu, AlphaInterpolation.Straight, true)]
+    [DataRow(0xFF0000FFu, 0x00FF0000u, 0xC0FF0000u, AlphaInterpolation.Premultiplied, false)]
+    [DataRow(0xFF0000FFu, 0x00FF0000u, 0xC0FF0000u, AlphaInterpolation.Premultiplied, true)]
+    [DataRow(0xFF0000FFu, 0x00FF0000u, 0xC0FF0000u, AlphaInterpolation.Straight, false)]
+    [DataRow(0xFF0000FFu, 0x00FF0000u, 0xC0FF0000u, AlphaInterpolation.Straight, true)]
+    public void Linear_LooksTheSame_HoweverAPlayerInterpolatesColorsWithAlpha(uint first, uint second, uint third, AlphaInterpolation alpha, bool premultipliedPlayer)
+    {
+        static ColorF Color(uint argb)
+        {
+            return new(((argb >> 16) & 255) / 255f, ((argb >> 8) & 255) / 255f, (argb & 255) / 255f, (argb >> 24) / 255f);
+        }
+
+        var stops = GradientStops.Create([new GradientStop(0f, Color(first)), new GradientStop(0.4f, Color(second)), new GradientStop(1f, Color(third))]);
+        var paint = new LinearGradientPaint(new PointF(0f, 0f), new PointF(100f, 0f), stops, alphaInterpolation: alpha);
+        byte[] brush = EmfGradientWriter.Linear(paint, new RectangleF(0f, 0f, 100f, 10f), 1f)!;
+        float Single(int at)
+        {
+            return BinaryPrimitives.ReadSingleLittleEndian(brush.AsSpan(at));
+        }
+
+        int count = BinaryPrimitives.ReadInt32LittleEndian(brush.AsSpan(72));
+        GradientStop[] written = [.. Enumerable.Range(0, count).Select(i => new GradientStop(
+            (Single(16) + (Single(76 + (4 * i)) * Single(24))) / 100f, Color(BinaryPrimitives.ReadUInt32LittleEndian(brush.AsSpan(76 + (4 * count) + (4 * i))))))];
+        for (int i = 0; i <= 200; i++)
+        {
+            double[] expected = OverWhite(stops.AsSpan(), i / 200.0, alpha == AlphaInterpolation.Premultiplied);
+            double[] actual = OverWhite(written, i / 200.0, premultipliedPlayer);
+            for (int c = 0; c < 3; c++)
+            {
+                Assert.AreEqual(expected[c], actual[c], 3, $"Channel {c} at {i / 200.0}");
+            }
+        }
+    }
+
+    // A gradient whose colors are premultiplied before they are interpolated, over white at t.
+    private static double[] OverWhite(ReadOnlySpan<GradientStop> stops, double t, bool premultiplied)
+    {
+        int i = 1;
+        while (i < stops.Length - 1 && stops[i].Offset < t)
+        {
+            i++;
+        }
+
+        (GradientStop a, GradientStop b) = (stops[i - 1], stops[i]);
+        double f = b.Offset > a.Offset ? Math.Clamp((t - a.Offset) / (b.Offset - a.Offset), 0, 1) : 1;
+        double alpha = ((1 - f) * a.Color.A) + (f * b.Color.A);
+        double Channel(double from, double to)
+        {
+            double seen = premultiplied ? ((1 - f) * from * a.Color.A) + (f * to * b.Color.A) : (((1 - f) * from) + (f * to)) * alpha;
+            return 255 * (seen + 1 - alpha);
+        }
+
+        return [Channel(a.Color.R, b.Color.R), Channel(a.Color.G, b.Color.G), Channel(a.Color.B, b.Color.B)];
     }
 
     [TestMethod]

@@ -81,13 +81,23 @@ internal static class ChartHiddenDataTable
         };
     }
 
+    // Only the fonts: a color, an outline, a highlight or an effect of the text of the chart would make the table visible, and a size of its own would not fit the rows.
+    private static ChartTextAppearance GetFonts(ChartTextAppearance text)
+    {
+        var fonts = new ChartTextAppearance();
+        fonts.DefaultRun.Latin = text.DefaultRun.Latin;
+        fonts.DefaultRun.EastAsian = text.DefaultRun.EastAsian;
+        fonts.DefaultRun.ComplexScript = text.DefaultRun.ComplexScript;
+        return fonts;
+    }
+
     private static void Draw(ElementContext element, ChartSummaryTable table, long omitted, ChartShape frame)
     {
         DisplayListBuilder builder = element.Builder;
         int lines = table.Rows.Count + 1 + (omitted > 0 ? 1 : 0);
         double height = element.Size.Height / (double)lines;
         double width = element.Size.Width / (double)table.Header.Count;
-        var style = new ChartTextStyle(Math.Clamp(height / LineHeight, MinTextSize, MaxTextSize), false, new NoFill(), frame.Chart.TextFormat);
+        var style = new ChartTextStyle(Math.Clamp(height / LineHeight, MinTextSize, MaxTextSize), false, new NoFill(), GetFonts(frame.Chart.TextFormat));
         var text = ChartTextMeasurer.Create(element.Page, frame);
         var texts = new ChartTextEmitter(element, Matrix3x2.CreateTranslation(ChartRenderer.GetCorner(element)));
         Begin(new StructureTag(StructureRole.Table, readingOrder: element.ReadingIndex + 1));

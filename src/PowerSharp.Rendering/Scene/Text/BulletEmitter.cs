@@ -30,12 +30,12 @@ internal static class BulletEmitter
         }
     }
 
-    // The whole picture fills the box, which has its aspect ratio.
+    // The whole picture fills the box, which has its aspect ratio. A picture of the shape, over which the text is invisible, has it already.
     private static void EmitPicture(PositionedBullet bullet, in TextLineFrame line)
     {
         PageBuildState page = line.Element.Page;
         RectangleF box = bullet.Bounds;
-        if (!(box.Width > 0 && box.Height > 0))
+        if (line.Element.IsTextInvisible || !(box.Width > 0 && box.Height > 0))
         {
             return;
         }

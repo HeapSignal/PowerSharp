@@ -96,6 +96,36 @@ public sealed class MarkdownTableWriterTests
     }
 
     [TestMethod]
+    [Requirement("FR-WEB-251")]
+    public void TheCategoriesOfAChart_ReadAsTheyDoOnItsAxis()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        Chart dates = shapes.AddChart(ChartVariant.Line, HtmlDeck.Box(0, 0, 300, 200), new NewChartData(["a", "b"], [new NewChartSeries("S", [1, 2])])).Chart;
+        dates.Data.Categories.SetDates([new DateOnly(2026, 1, 5), new DateOnly(2026, 1, 6)], "yyyy-mm-dd");
+        Chart levels = shapes.AddChart(ChartVariant.ClusteredColumn, HtmlDeck.Box(0, 200, 300, 200), new NewChartData(["a", "b"], [new NewChartSeries("S", [1, 2])])).Chart;
+        levels.Data.Categories.Set([["Q1", "Q2"], ["2025", null]]);
+
+        Assert.AreEqual(
+            "|  | S |\n| :--- | ---: |\n| 2026-01-05 | 1 |\n| 2026-01-06 | 2 |\n\n|  | S |\n| :--- | ---: |\n| 2025 / Q1 | 1 |\n| 2025 / Q2 | 2 |\n", Write(deck));
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-251")]
+    public void ThePointsOfAChart_HaveTheirOwnXValuesAndSizes()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        _ = shapes.AddChart(ChartVariant.Bubble, HtmlDeck.Box(0, 0, 300, 200), new NewChartData([new NewChartSeries("S", [3, 4], [5, 6])]) { XValues = [1.5, 2] });
+        Chart scatter = shapes.AddChart(
+            ChartVariant.ScatterWithMarkers, HtmlDeck.Box(0, 200, 300, 200), new NewChartData([new NewChartSeries("A", [1]), new NewChartSeries("B", [2])]) { XValues = [7] }).Chart;
+        scatter.Series[1].XValues.SetLiterals([ChartValue.FromNumber(8)], null);
+
+        Assert.AreEqual(
+            "| Series | X | Y | Size |\n| :--- | ---: | ---: | ---: |\n| S | 1.5 | 3 | 5 |\n| S | 2 | 4 | 6 |\n\n| Series | X | Y |\n| :--- | ---: | ---: |\n| A | 7 | 1 |\n| B | 8 | 2 |\n", Write(deck));
+    }
+
+    [TestMethod]
     public void SmartArt_IsANestedList()
     {
         using Presentation deck = HtmlDeck.Create([[]]);

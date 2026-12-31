@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics.Images;
@@ -41,6 +42,34 @@ internal sealed class SvgSharedImages
 }
 
 /// <summary>
+/// The pictures of a document that holds many pages, such as an HTML page with all slides (spec 30 FR-WEB-014): the first page that draws a picture defines it, and
+/// the others refer to that definition, so that a picture of the master is in the document once.
+/// </summary>
+internal sealed class SvgPageImages
+{
+    /// <summary>The length from which an address is worth a definition.</summary>
+    public const int MinLength = 1024;
+
+    private readonly Dictionary<BlobId, string> _ids = [];
+
+    /// <summary>Gets the ID of the element with a picture, which the caller must add when there is none.</summary>
+    /// <param name="href">The address of the picture, with its data.</param>
+    /// <param name="define">Defines the picture and returns the ID, for the first use in the document.</param>
+    /// <returns>The ID.</returns>
+    public string GetOrAdd(string href, Func<string> define)
+    {
+        var key = BlobId.Compute(MemoryMarshal.AsBytes(href.AsSpan()));
+        if (!_ids.TryGetValue(key, out string? id))
+        {
+            id = define();
+            _ids.Add(key, id);
+        }
+
+        return id;
+    }
+}
+
+/// <summary>
 /// Writes the raster images of a document (spec 29 FR-SVG-050 to FR-SVG-055, FR-SVG-057): <c>&lt;image&gt;</c> elements over the unit square under the matrix of the draw, with the picture as a data
 /// URI or a file. An image that the document draws more than once is defined once and drawn with <c>&lt;use&gt;</c>.
 /// </summary>
@@ -53,6 +82,7 @@ internal sealed class SvgImageWriter
     private readonly bool _deleteCroppedAreas;
     private readonly SvgResourceWriter? _resources;
     private readonly SvgSharedImages? _shared;
+    private readonly SvgPageImages? _page;
     private readonly Dictionary<ImageResource, string?> _hrefs = [];
     private readonly HashSet<string> _written = new(StringComparer.Ordinal);
 
@@ -64,6 +94,7 @@ internal sealed class SvgImageWriter
     /// <param name="deleteCroppedAreas">The option <see cref="SvgExportOptions.DeleteCroppedAreas"/>.</param>
     /// <param name="resources">Writes the files of external images; <see langword="null"/> for data URIs.</param>
     /// <param name="shared">The images of the pages before, when a deck shares its files.</param>
+    /// <param name="page">The pictures of the document around the page, when it holds many pages.</param>
     public SvgImageWriter(
         SvgDefinitions definitions,
         SvgProfile profile,
@@ -71,7 +102,8 @@ internal sealed class SvgImageWriter
         SvgImageUsage usage,
         bool deleteCroppedAreas = true,
         SvgResourceWriter? resources = null,
-        SvgSharedImages? shared = null)
+        SvgSharedImages? shared = null,
+        SvgPageImages? page = null)
     {
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(encoder);
@@ -83,6 +115,7 @@ internal sealed class SvgImageWriter
         _deleteCroppedAreas = deleteCroppedAreas;
         _resources = resources;
         _shared = shared;
+        _page = page;
     }
 
     /// <summary>Gets the option <see cref="SvgExportOptions.DeleteCroppedAreas"/>.</summary>
@@ -195,11 +228,10 @@ internal sealed class SvgImageWriter
     private void WriteElement(SvgPageBuffer body, string href, Matrix3x2 transform, bool define, ImageInterpolation interpolation, float opacity)
     {
         string reference = _profile == SvgProfile.Svg11 ? "xlink:href" : "href";
-        if (define)
+        bool isShared = _page is not null && href.Length >= SvgPageImages.MinLength;
+        if (define || isShared)
         {
-            var definition = new SvgPageBuffer(body.CoordinateDecimals);
-            _ = StartImage(definition).Attribute(reference, href).EndElement();
-            string id = _definitions.GetOrAdd(SvgDefinitionKind.Image, definition);
+            string id = isShared ? _page!.GetOrAdd(href, Define) : Define();
             WritePlacement(body.StartElement("use"), transform);
             _ = body.Attribute(reference, "#" + id);
         }
@@ -221,6 +253,13 @@ internal sealed class SvgImageWriter
         }
 
         _ = body.EndElement();
+
+        string Define()
+        {
+            var definition = new SvgPageBuffer(body.CoordinateDecimals);
+            _ = StartImage(definition).Attribute(reference, href).EndElement();
+            return _definitions.GetOrAdd(SvgDefinitionKind.Image, definition);
+        }
     }
 
     private static SvgPageBuffer StartImage(SvgPageBuffer buffer)

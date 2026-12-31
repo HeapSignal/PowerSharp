@@ -599,6 +599,18 @@ public sealed class FontProviderTests
 
     [TestMethod]
     [Requirement("FR-LYT-047")]
+    public void FindFallback_FontOfPlaceholdersComesLast()
+    {
+        // As the font of macOS that shows a box with the name of the block for every character there is.
+        byte[] placeholders = TableBytes.Cmap((0, 4, TableBytes.CmapFormat12(13, [(0x20, 0x10FFFF, 1)])));
+        using FontProvider provider = ProviderOf(Font("Aaa Boxes", cmap: placeholders), Font("Latin", cmap: Cmap(65, 67)));
+
+        Assert.AreEqual("Latin", provider.FindFallback(new FallbackRequest("A"))!.FamilyName, "A font with the character comes before one with a box for it.");
+        Assert.AreEqual("Aaa Boxes", provider.FindFallback(new FallbackRequest("Z"))!.FamilyName, "A box is more than nothing.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-047")]
     public void FindFallback_SymbolFontServesOnlyTheSymbolRange()
     {
         byte[] symbolCmap = TableBytes.Cmap((3, 0, TableBytes.CmapFormat4([new TableBytes.Segment(0xF041, 0xF043, 4032), new TableBytes.Segment(0xFFFF, 0xFFFF, 1)])));

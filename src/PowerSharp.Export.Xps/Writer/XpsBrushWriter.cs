@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Xml;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Export.Xps.Writer;
@@ -68,8 +69,8 @@ internal readonly record struct XpsBrushPlan(XpsBrushOutcome Outcome, ColorF Col
 /// </para>
 /// <para>
 /// <b>Interpolation.</b> <see cref="GradientSpace.Srgb"/> is <c>SRgbLinearInterpolation</c> and <see cref="GradientSpace.LinearSrgb"/> is <c>ScRgbLinearInterpolation</c> (SR-XPS-021), which a consumer
-/// evaluates in linear light, so no stops are inserted (unlike the SVG writer). XPS has no switch for premultiplied alpha, so <see cref="AlphaInterpolation"/> is not written: stops that differ in both color and alpha
-/// are blended slightly differently by a consumer, which RR-XPS-002 allows (4/255).
+/// evaluates in linear light, so no stops are inserted (unlike the SVG writer). XPS has no switch for premultiplied alpha, so a gradient with <see cref="AlphaInterpolation.Premultiplied"/> gets more stops where both
+/// color and alpha change (<see cref="AlphaStops"/>).
 /// </para>
 /// <para>
 /// <b>Failure.</b> <see cref="Prepare"/> formats every value before the page writer starts an element, so that a value that cannot be written (a coordinate above 1e9) leaves the page as it was.
@@ -161,7 +162,7 @@ internal static class XpsBrushWriter
                     new("EndPoint", Point(linear.End.X, linear.End.Y)),
                     .. TransformAttribute(linear.Transform),
                 ],
-                FormatStops(linear.Stops));
+                FormatStops(AlphaStops.ToStraight(linear.Stops, linear.Space, linear.AlphaInterpolation)));
         }
 
         var radial = (RadialGradientPaint)paint;
@@ -178,7 +179,7 @@ internal static class XpsBrushWriter
                 new("RadiusY", radius),
                 .. TransformAttribute(radial.Transform),
             ],
-            FormatStops(radial.Stops));
+            FormatStops(AlphaStops.ToStraight(radial.Stops, radial.Space, radial.AlphaInterpolation)));
     }
 
     /// <summary>Gets the value of <c>SpreadMethod</c> for an extend mode (SR-XPS-021).</summary>

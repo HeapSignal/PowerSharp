@@ -94,7 +94,7 @@ internal static partial class HtmlDeck
     }
 
     /// <summary>Makes a PNG file with one color.</summary>
-    public static byte[] Png(int width, int height, byte red = 200)
+    public static byte[] Png(int width, int height, byte red = 200, bool isNoise = false)
     {
         using var image = RasterImage.Create(width, height, PixelFormat.Rgba32);
         for (int y = 0; y < height; y++)
@@ -102,7 +102,7 @@ internal static partial class HtmlDeck
             Span<byte> row = image.GetRowSpan(y);
             for (int x = 0; x < width; x++)
             {
-                row[4 * x] = red;
+                row[4 * x] = isNoise ? (byte)(((x * 7919) ^ (y * 104729) ^ (x * y * 31)) >> 3) : red;
                 row[(4 * x) + 3] = 255;
             }
         }

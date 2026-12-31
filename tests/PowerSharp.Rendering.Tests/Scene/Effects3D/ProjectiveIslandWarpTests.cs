@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Rendering.Tests.Scene.Pictures;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Rendering.Tests.Scene.ThreeD;
 using PowerSharp.RichText;
@@ -101,6 +102,20 @@ public sealed class ProjectiveIslandWarpTests
             // Black letters on the red box.
             Assert.IsTrue(Enumerable.Range(0, picture.Height).Any(row => HasBlack(picture.GetRowSpan(row))));
         }
+    }
+
+    [TestMethod]
+    public void APictureBullet_IsInThePictureOnly()
+    {
+        using TestSceneEnvironment scene = New(out VectorShape shape);
+        Paragraph paragraph = shape.TextBody!.Paragraphs[0];
+        _ = paragraph.AppendRun("ABC", TextFixtures.Format());
+        paragraph.Properties.Bullet = new Bullet.Picture(PictureScene.AddImage(scene, 8, 4));
+
+        ScenePage page = scene.BuildSlide(0, s_exact);
+
+        Assert.HasCount(1, page.Commands(Opcode.DrawImage));
+        Assert.HasCount(1, page.Commands(Opcode.DrawGlyphRun));
     }
 
     [TestMethod]

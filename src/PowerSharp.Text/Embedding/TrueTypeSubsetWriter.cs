@@ -148,7 +148,7 @@ internal static class TrueTypeSubsetWriter
         tables.Add(Entry(SfntTag.Cmap, characters.WriteCmap(map)));
         tables.Add(Entry(SfntTag.Post, Post(face, map, request.KeepGlyphNames)));
         AddIfPresent(tables, SfntTag.Name, request.Names == SubsetNameTable.Minimal ? MinimalNames(Table(directory, SfntTag.Name)) : Table(directory, SfntTag.Name));
-        AddIfPresent(tables, SfntTag.Os2, Os2(Table(directory, SfntTag.Os2), characters));
+        AddIfPresent(tables, SfntTag.Os2, Os2(Table(directory, SfntTag.Os2) is { IsEmpty: false } os2 ? os2 : DefaultOs2(face, horizontal.Advances), characters));
         AddIfPresent(tables, GaspTag, Table(directory, GaspTag));
         if (request.KeepLayoutTables)
         {
@@ -548,6 +548,12 @@ internal static class TrueTypeSubsetWriter
         if (source.Length >= Length)
         {
             source.Span[..Length].CopyTo(table);
+
+            // The versions 1.0 and 1.1 have the same fields. Fonts of macOS write 1.1 as 0x00010001, and browsers refuse a web font with it.
+            if (BinaryPrimitives.ReadUInt32BigEndian(table) != 0x00011000)
+            {
+                BinaryPrimitives.WriteUInt32BigEndian(table, 0x00010000);
+            }
         }
         else
         {
@@ -637,6 +643,46 @@ internal static class TrueTypeSubsetWriter
         byte[] table = source.ToArray();
         Put16(table, LastCharIndex - 2, Math.Min(characters.LowestCode, ushort.MaxValue));
         Put16(table, LastCharIndex, Math.Min(characters.HighestCode, ushort.MaxValue));
+        return table;
+    }
+
+    // The table of a font without one, such as Courier and AppleGothic of macOS: browsers refuse a web font that has none. It says what
+    // the face says already, so the lines of the subset are as high as those of the font.
+    private static byte[] DefaultOs2(FontFace face, int[] advances)
+    {
+        FontMetrics metrics = face.Metrics;
+        byte[] table = new byte[Os2Table.Version2Length];
+        long sum = 0;
+        int count = 0;
+        foreach (int advance in advances)
+        {
+            sum += advance;
+            count += advance > 0 ? 1 : 0;
+        }
+
+        Put16(table, 0, 2);
+        Put16(table, 2, ClampToInt16(count > 0 ? sum / count : 0));
+        Put16(table, 4, face.Weight);
+        Put16(table, 6, (int)face.Stretch);
+        ReadOnlySpan<int> scripts =
+        [
+            metrics.SubscriptXSize, metrics.SubscriptYSize, metrics.SubscriptXOffset, metrics.SubscriptYOffset,
+            metrics.SuperscriptXSize, metrics.SuperscriptYSize, metrics.SuperscriptXOffset, metrics.SuperscriptYOffset,
+            metrics.StrikeoutSize, metrics.StrikeoutPosition,
+        ];
+        for (int i = 0; i < scripts.Length; i++)
+        {
+            Put16(table, 10 + (2 * i), ClampToInt16(scripts[i]));
+        }
+
+        Put16(table, 62, (face.IsItalic ? Os2Table.SelectionItalic : 0) | (face.IsBold ? Os2Table.SelectionBold : 0) | (face.IsItalic || face.IsBold ? 0 : Os2Table.SelectionRegular));
+        Put16(table, 68, ClampToInt16(metrics.TypoAscender));
+        Put16(table, 70, ClampToInt16(metrics.TypoDescender));
+        Put16(table, 72, ClampToInt16(metrics.TypoLineGap));
+        Put16(table, 74, Math.Clamp(metrics.WinAscent, 0, ushort.MaxValue));
+        Put16(table, 76, Math.Clamp(metrics.WinDescent, 0, ushort.MaxValue));
+        Put16(table, 86, ClampToInt16(metrics.XHeight));
+        Put16(table, 88, ClampToInt16(metrics.CapHeight));
         return table;
     }
 

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using PowerSharp.Export.Svg.Writer;
@@ -138,7 +139,7 @@ public sealed class SvgGradientWriterTests
             (1f / 3f, s_blue),
             (1f, new ColorF(0f, 1f, 0f, 0.25f)));
 
-        string markup = Markup(Linear(stops));
+        string markup = Markup(new LinearGradientPaint(new PointF(0f, 0f), new PointF(100f, 0f), stops, alphaInterpolation: AlphaInterpolation.Straight));
 
         Assert.Contains(
             "<stop offset=\"0\" stop-color=\"#336699\" stop-opacity=\"0.5\" />"
@@ -352,6 +353,58 @@ public sealed class SvgGradientWriterTests
 
             Assert.IsLessThanOrEqualTo(1.0, worst, $"The error against linear light is {worst:F3} of 1/255 for {from} to {to}.");
         }
+    }
+
+    [TestMethod]
+    [DataRow(0xFFFF0000u, 0x800000FFu, 0x000000FFu)]
+    [DataRow(0x00FF0000u, 0xFF0000FFu, 0x4000FF00u)]
+    [DataRow(0xFFFF0000u, 0x0000FF00u, 0xFF0000FFu)]
+    [DataRow(0xFF0000FFu, 0x00FF0000u, 0xC0FF0000u)]
+    public void PremultipliedColors_LookTheSame_AlthoughSvgInterpolatesStraightOnes(uint first, uint second, uint third)
+    {
+        static ColorF Color(uint argb)
+        {
+            return new(((argb >> 16) & 255) / 255f, ((argb >> 8) & 255) / 255f, (argb & 255) / 255f, (argb >> 24) / 255f);
+        }
+
+        var stops = GradientStops.Create([new GradientStop(0f, Color(first)), new GradientStop(0.4f, Color(second)), new GradientStop(1f, Color(third))]);
+        static float Number(XElement stop, string name)
+        {
+            return float.Parse(stop.Attribute(name)?.Value ?? "1", CultureInfo.InvariantCulture);
+        }
+
+        GradientStop[] written = [.. XElement.Parse(Markup(Linear(stops))).Elements().Select(static s => new GradientStop(
+            Number(s, "offset"), Color(Convert.ToUInt32(s.Attribute("stop-color")!.Value[1..], 16)) with { A = Number(s, "stop-opacity") }))];
+        for (int i = 0; i <= 200; i++)
+        {
+            double[] expected = OverWhite(stops.AsSpan(), i / 200.0, premultiplied: true);
+            double[] actual = OverWhite(written, i / 200.0, premultiplied: false);
+            for (int c = 0; c < 3; c++)
+            {
+                Assert.AreEqual(expected[c], actual[c], 2.5, $"Channel {c} at {i / 200.0}");
+            }
+        }
+    }
+
+    // A gradient whose colors are premultiplied before they are interpolated, over white at t.
+    private static double[] OverWhite(ReadOnlySpan<GradientStop> stops, double t, bool premultiplied)
+    {
+        int i = 1;
+        while (i < stops.Length - 1 && stops[i].Offset < t)
+        {
+            i++;
+        }
+
+        (GradientStop a, GradientStop b) = (stops[i - 1], stops[i]);
+        double f = b.Offset > a.Offset ? Math.Clamp((t - a.Offset) / (b.Offset - a.Offset), 0, 1) : 1;
+        double alpha = ((1 - f) * a.Color.A) + (f * b.Color.A);
+        double Channel(double from, double to)
+        {
+            double seen = premultiplied ? ((1 - f) * from * a.Color.A) + (f * to * b.Color.A) : (((1 - f) * from) + (f * to)) * alpha;
+            return 255 * (seen + 1 - alpha);
+        }
+
+        return [Channel(a.Color.R, b.Color.R), Channel(a.Color.G, b.Color.G), Channel(a.Color.B, b.Color.B)];
     }
 
     [TestMethod]

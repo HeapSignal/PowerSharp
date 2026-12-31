@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
@@ -45,7 +46,7 @@ internal static class EmfGradientWriter
 
         double cos = dx / length;
         double sin = dy / length;
-        IReadOnlyList<GradientStop> stops = SvgGradientWriter.ExpandStops(paint.Stops, paint.Space);
+        IReadOnlyList<GradientStop> stops = SvgGradientWriter.ExpandStops(AlphaStops.ToEither(paint.Stops, paint.Space, paint.AlphaInterpolation), paint.Space);
         double from = 0;
         double to = 1;
         if (paint.Extend == ExtendMode.Pad)
@@ -131,7 +132,7 @@ internal static class EmfGradientWriter
         var boundary = new PathBuilder();
         float radius = (float)(paint.Radius * extent);
         _ = boundary.MoveTo(center + new Vector2(radius, 0f)).ArcTo(center, new Vector2(radius), 0f, 0f, MathF.Tau).Close();
-        return PathGradient(boundary.ToPath(), new Vector2(paint.FocalCenter.X, paint.FocalCenter.Y), Vector2.Zero, SvgGradientWriter.ExpandStops(paint.Stops, paint.Space), extent, opacity, paint.Transform);
+        return PathGradient(boundary.ToPath(), new Vector2(paint.FocalCenter.X, paint.FocalCenter.Y), Vector2.Zero, SvgGradientWriter.ExpandStops(AlphaStops.ToEither(paint.Stops, paint.Space, paint.AlphaInterpolation), paint.Space), extent, opacity, paint.Transform);
     }
 
     /// <summary>
@@ -171,7 +172,7 @@ internal static class EmfGradientWriter
         float bottom = (float)(centerY + (growY * (paint.Bounds.Bottom - centerY)));
         var boundary = new PathBuilder().MoveTo(new Vector2(left, top)).LineTo(new Vector2(right, top)).LineTo(new Vector2(right, bottom)).LineTo(new Vector2(left, bottom)).Close().ToPath();
         var focus = new Vector2((float)(scaleX / growX), (float)(scaleY / growY));
-        return PathGradient(boundary, new Vector2((float)centerX, (float)centerY), focus, SvgGradientWriter.ExpandStops(paint.Stops, paint.Space), extent, opacity, paint.Transform);
+        return PathGradient(boundary, new Vector2((float)centerX, (float)centerY), focus, SvgGradientWriter.ExpandStops(AlphaStops.ToEither(paint.Stops, paint.Space, paint.AlphaInterpolation), paint.Space), extent, opacity, paint.Transform);
     }
 
     /// <summary>

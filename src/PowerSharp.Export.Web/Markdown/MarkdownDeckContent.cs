@@ -11,6 +11,7 @@ using PowerSharp.Charts;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Web.Diagnostics;
+using PowerSharp.Export.Web.Semantic;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
@@ -18,7 +19,9 @@ using PowerSharp.Rendering.Raster;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
+using PowerSharp.Spreadsheet;
 using PowerSharp.Tables;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Web;
 
@@ -90,7 +93,7 @@ internal sealed class MarkdownDeckContent
             return [];
         }
 
-        MarkdownParagraph[] paragraphs = [.. notes.Paragraphs.Select(ToParagraph)];
+        MarkdownParagraph[] paragraphs = [.. notes.Paragraphs.Select(paragraph => ToParagraph(paragraph, null))];
         return paragraphs.Any(static paragraph => paragraph.Lines.Count > 0) ? paragraphs : [];
     }
 
@@ -161,7 +164,7 @@ internal sealed class MarkdownDeckContent
                     AddChart(chart.Chart, shapes);
                     break;
                 case VectorShape { TextBody: { } text }:
-                    MarkdownParagraph[] paragraphs = [.. text.Paragraphs.Select(ToParagraph)];
+                    MarkdownParagraph[] paragraphs = [.. text.Paragraphs.Select(paragraph => ToParagraph(paragraph, shape.ClickAction))];
                     if (paragraphs.Any(static paragraph => paragraph.Lines.Count > 0))
                     {
                         shapes.Add(new MarkdownTextShape(paragraphs, placeholder == PlaceholderRole.Subtitle));
@@ -255,19 +258,68 @@ internal sealed class MarkdownDeckContent
             return;
         }
 
+        if (HasOwnPoints(chart))
+        {
+            AddPoints(chart, shapes);
+            return;
+        }
+
         int count = Math.Max(categories.Count, chart.Series.Max(static series => series.Values.PointCount));
+        ChartValues? labels = categories.FindValues();
+        int[][] groups = SemanticChartTableWriter.GetGroups(labels);
+        NumberFormatContext context = LegendEntryTexts.ContextOf(chart);
         var rows = new List<IReadOnlyList<string>>
         {
             new[] { string.Empty }.Concat(chart.Series.Select(series => Cell(series.Name.PlainText))).ToArray(),
         };
         for (int i = 0; i < count; i++)
         {
-            var row = new List<string> { i < categories.Count ? Cell(Text(categories[i].Value)) : string.Empty };
+            var row = new List<string> { i < categories.Count ? Cell(SemanticChartTableWriter.GetCategory(labels, groups, i, context)) : string.Empty };
             row.AddRange(chart.Series.Select(series => i < series.Values.PointCount ? Cell(Text(series.Values[i])) : string.Empty));
             rows.Add(row);
         }
 
         shapes.Add(new MarkdownTableShape(rows, [.. rows[0].Select(static (_, column) => column == 0 ? "left" : "right")]));
+    }
+
+    // The points of a series may have X values that no other series has, and sizes: they do not fit in a table with a column for each series.
+    private static bool HasOwnPoints(Chart chart)
+    {
+        if (!chart.Series.All(static series => series.Group.Kind is ChartGroupKind.Scatter or ChartGroupKind.Bubble))
+        {
+            return false;
+        }
+
+        ChartValues first = chart.Series[0].Categories;
+        return chart.Series.Any(series => series.BubbleSizes is { PointCount: > 0 }
+            || !Enumerable.Range(0, Math.Max(first.PointCount, series.Categories.PointCount)).All(i => i < first.PointCount && i < series.Categories.PointCount && first[i].Equals(series.Categories[i])));
+    }
+
+    private void AddPoints(Chart chart, List<MarkdownShape> shapes)
+    {
+        bool hasSizes = chart.Series.Any(static series => series.BubbleSizes is { PointCount: > 0 });
+        var rows = new List<IReadOnlyList<string>> { (string[])[Cell("Series"), "X", "Y", .. hasSizes ? ["Size"] : (string[])[]] };
+        foreach (DataSeries series in chart.Series)
+        {
+            string name = Cell(series.GetEffectiveName());
+            for (int i = 0; i < Math.Max(series.Values.PointCount, series.Categories.PointCount); i++)
+            {
+                var row = new List<string> { name, series.Categories.PointCount == 0 ? (i + 1).ToString(CultureInfo.InvariantCulture) : Value(series.Categories, i), Value(series.Values, i) };
+                if (hasSizes)
+                {
+                    row.Add(Value(series.BubbleSizes, i));
+                }
+
+                rows.Add(row);
+            }
+        }
+
+        shapes.Add(new MarkdownTableShape(rows, [.. rows[0].Select(static (_, column) => column == 0 ? "left" : "right")]));
+
+        string Value(ChartValues? values, int index)
+        {
+            return values is not null && index < values.PointCount ? Cell(Text(values[index])) : string.Empty;
+        }
     }
 
     private static string Text(ChartValue value)
@@ -288,14 +340,27 @@ internal sealed class MarkdownDeckContent
         return MarkdownTableWriter.HasHtmlCells(_inline.Features) ? _inline.WriteHtml(segments) : _inline.Write(segments, isCell: true);
     }
 
-    private MarkdownParagraph ToParagraph(Paragraph paragraph)
+    // A click on the text goes where a click on its shape goes, unless a run has a link of its own.
+    private MarkdownParagraph ToParagraph(Paragraph paragraph, Hyperlink? shapeLink)
     {
         EffectiveParagraphProperties effective = paragraph.GetEffective();
         EffectiveBullet bullet = effective.Bullet;
         MarkdownListKind kind = !bullet.IsVisible ? MarkdownListKind.None
             : bullet.Kind == BulletKind.AutoNumber ? MarkdownListKind.Numbered
             : MarkdownListKind.Bulleted;
-        IReadOnlyList<string> lines = _inline.Write(Segments(paragraph), canHoldBlocks: kind == MarkdownListKind.None);
+        List<MarkdownSegment> segments = Segments(paragraph);
+        if (shapeLink?.Url is { Length: > 0 } url)
+        {
+            for (int i = 0; i < segments.Count; i++)
+            {
+                if (segments[i] is { Url: null, Math: null } segment && segment.Text != "\n")
+                {
+                    segments[i] = segment with { Url = url, Title = shapeLink.Tooltip };
+                }
+            }
+        }
+
+        IReadOnlyList<string> lines = _inline.Write(segments, canHoldBlocks: kind == MarkdownListKind.None);
         return new MarkdownParagraph(lines, kind, effective.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty) { IsMarkdown = true };
     }
 
@@ -307,10 +372,10 @@ internal sealed class MarkdownDeckContent
             switch (item)
             {
                 case Run run:
-                    segments.Add(Segment(run.Text, run.GetEffective()));
+                    segments.Add(ReadableSegment(run.Text, run.GetEffective()));
                     break;
                 case TextField field:
-                    segments.Add(Segment(field.CachedText, field.GetEffective()));
+                    segments.Add(ReadableSegment(field.CachedText, field.GetEffective()));
                     break;
                 case LineBreak:
                     segments.Add(new MarkdownSegment("\n"));
@@ -324,6 +389,19 @@ internal sealed class MarkdownDeckContent
         }
 
         return segments;
+    }
+
+    // Markdown has no fonts: a check mark of Wingdings is written as the character that looks like it.
+    private static MarkdownSegment ReadableSegment(string text, EffectiveRunProperties values)
+    {
+        string latin = values.Latin.Typeface;
+        string? readable = null;
+        if (text.AsSpan().ContainsAnyInRange('\uF020', '\uF0FF') && values.Symbol is { } symbol)
+        {
+            readable = string.Concat(text.Select(c => c is >= '\uF020' and <= '\uF0FF' && SymbolFontRemapping.TryMap(symbol.Typeface, c, out int mapped) ? char.ConvertFromUtf32(mapped) : c.ToString()));
+        }
+
+        return Segment(SymbolFontRemapping.IsRemapped(latin) ? SymbolFontRemapping.Map(latin, readable ?? text) ?? readable ?? text : readable ?? text, values);
     }
 
     public static MarkdownSegment Segment(string text, EffectiveRunProperties values)

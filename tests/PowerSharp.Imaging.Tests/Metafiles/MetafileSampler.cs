@@ -224,6 +224,15 @@ internal sealed class MetafileSampler : IDisposable
                     _ => Math.Clamp(t, 0, 1),
                 };
                 return StopAt(linear.Stops, t);
+            case RadialGradientPaint radial:
+                // The circle through the point: |p - t d| = t r, with p from the focal point and d from there to the center.
+                Assert.AreEqual(0f, radial.FocalRadius);
+                var focal = new Vector2(radial.FocalCenter.X, radial.FocalCenter.Y);
+                Vector2 p = Inverse(point, radial.Transform) - focal;
+                Vector2 d = new Vector2(radial.Center.X, radial.Center.Y) - focal;
+                float inside = (radial.Radius * radial.Radius) - d.LengthSquared();
+                float along = Vector2.Dot(p, d);
+                return StopAt(radial.Stops, Math.Clamp((MathF.Sqrt((along * along) + (inside * p.LengthSquared())) - along) / inside, 0, 1));
             case PatternPaint pattern:
                 Vector2 tile = Inverse(point, pattern.Transform);
                 RectangleF box = pattern.TileRect;

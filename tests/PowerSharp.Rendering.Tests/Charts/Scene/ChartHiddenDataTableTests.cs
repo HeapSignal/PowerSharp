@@ -4,11 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.RichText;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts.Scene;
@@ -59,6 +63,43 @@ public sealed class ChartHiddenDataTableTests
 
         Assert.AreEqual(Depth(tree[0]), Depth(tree[1]));
         Assert.AreEqual(Depth(tree[1]) + 4, Depth(tree[3]));
+    }
+
+    [TestMethod]
+    public void FormattedTextOfTheChart_DoesNotMakeTheTableVisible()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.AddColumns(series: 2, points: 3);
+        RunProperties text = chart.TextFormat.DefaultRun;
+        text.Fill = new SolidFill(ColorSpec.FromSrgb(0x1C, 0x22, 0x30));
+        text.Size = Length.FromPoints(40);
+        text.Underline = TextUnderline.Single;
+        text.Highlight = ColorSpec.FromSrgb(0xFF, 0xFF, 0);
+        text.Effects = new EffectList(Glow: new Glow(ColorSpec.FromSrgb(0xFF, 0, 0), Length.FromPoints(10)));
+        text.Outline = new LineProperties { Width = Length.FromPoints(1), Fill = new SolidFill(ColorSpec.FromSrgb(0xFF, 0, 0)) };
+
+        DisplayList without = deck.Build(Options(HiddenDataTableMode.Off)).DisplayList;
+        DisplayList with = deck.Build(Options(HiddenDataTableMode.Auto)).DisplayList;
+
+        Assert.IsGreaterThan(Runs(without).Count(), Runs(with).Count());
+        foreach ((string run, bool isInvisible) in Runs(with).Skip(Runs(without).Count()))
+        {
+            Assert.IsTrue(isInvisible, run);
+        }
+
+        // Neither lines nor boxes come with it.
+        Assert.AreEqual(Count(without), Count(with));
+
+        static int Count(DisplayList list)
+        {
+            int count = 0;
+            foreach (Command command in list.Commands)
+            {
+                count += command.Opcode is Opcode.FillPath or Opcode.StrokePath or Opcode.DrawImage or Opcode.PushLayer ? 1 : 0;
+            }
+
+            return count;
+        }
     }
 
     [TestMethod]

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Pictures;
 using PowerSharp.Rendering.Export;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
@@ -45,6 +46,40 @@ public sealed class MarkdownImageWriterTests
     private static string NameOf(byte[] file, string extension)
     {
         return Convert.ToHexStringLower(SHA256.HashData(file))[..12] + extension;
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-237")]
+    public void AClickOnAShapeOrAPicture_IsALink()
+    {
+        byte[] png = HtmlDeck.Png(4, 2);
+        using Presentation deck = Deck(png);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        shapes[^1].ClickAction = Hyperlink.ToUrl("https://example.com/a b");
+        VectorShape text = shapes.AddTextBox(HtmlDeck.Box(10, 200, 200, 40), "Read more");
+        text.ClickAction = Hyperlink.ToUrl("https://example.com/more");
+        shapes.AddTextBox(HtmlDeck.Box(10, 300, 200, 40), "Next").ClickAction = Hyperlink.NextSlide;
+
+        string saved = Save(deck, Options(), out _, out _);
+        string inline = deck.ToMarkdown(Options());
+
+        StringAssert.Contains(saved, "\n[<img src=\"images/" + NameOf(png, ".png") + "\" alt=\"Alt\" width=\"96\" height=\"48\">](https://example.com/a%20b)\n");
+        StringAssert.Contains(inline, "\n[Alt](https://example.com/a%20b)\n");
+        StringAssert.Contains(saved, "\n[Read more](https://example.com/more)\n");
+        StringAssert.Contains(saved, "\nNext\n");
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-237")]
+    public void CharactersOfSymbolFonts_AreWrittenAsTheUnicodeCharactersThatLookLikeThem()
+    {
+        using Presentation deck = Deck(HtmlDeck.Png(4, 2));
+        VectorShape shape = deck.Slides[0].Shapes.Shapes.AddTextBox(HtmlDeck.Box(10, 200, 200, 40), "\uF0FC");
+        Paragraph paragraph = shape.TextBody!.Paragraphs[0];
+        paragraph.Runs.First().Properties.Latin = new TextFont("Wingdings");
+        paragraph.AppendRun(" done \uF0FC").Properties.Symbol = new TextFont("Wingdings");
+
+        StringAssert.Contains(deck.ToMarkdown(Options()), "\n\u2713 done \u2713\n");
     }
 
     [TestMethod]

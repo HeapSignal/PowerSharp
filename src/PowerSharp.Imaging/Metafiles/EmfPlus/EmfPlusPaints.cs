@@ -195,7 +195,51 @@ internal sealed class EmfPlusPaints
             return new RectGradientPaint(focus, rectangle, CreateStops(brush, true), Space(brush), transform: transform);
         }
 
+        // In an ellipse the curves of equal color are smaller copies of it about the center point, wherever that is.
+        if (x == 0f && y == 0f && TryGetEllipse(brush.Boundary, out Matrix3x2 ellipse) && Matrix3x2.Invert(ellipse, out Matrix3x2 inverse))
+        {
+            var focal = Vector2.Transform(brush.Center, inverse);
+            if (focal.LengthSquared() < 1f)
+            {
+                return new RadialGradientPaint(new PointF(focal.X, focal.Y), 0f, new PointF(0f, 0f), 1f, CreateStops(brush, true), space: Space(brush), transform: ellipse * transform);
+            }
+        }
+
         return new ShapeGradientPaint(_canvas.Builder.AddPath(brush.Boundary), focus, CreateStops(brush, true), Space(brush), transform: transform);
+    }
+
+    // Finds the map from the unit circle to an ellipse of four curves, as GDI+ writes one.
+    private static bool TryGetEllipse(Path path, out Matrix3x2 ellipse)
+    {
+        ellipse = default;
+        ReadOnlySpan<PathVerb> verbs = path.Verbs;
+        ReadOnlySpan<Vector2> p = path.Points;
+        if (p.Length != 13 || verbs.Length is not (5 or 6) || verbs[0] != PathVerb.MoveTo || (verbs.Length == 6 && verbs[5] != PathVerb.Close) || verbs[1..5].IndexOfAnyExcept(PathVerb.CubicTo) >= 0)
+        {
+            return false;
+        }
+
+        const float Handle = 0.5522848f;
+        Vector2 center = (p[0] + p[6]) / 2f;
+        Vector2 u = p[0] - center;
+        Vector2 v = p[3] - center;
+        float tolerance = 0.005f * Math.Max(u.Length(), v.Length());
+        ReadOnlySpan<Vector2> ends = [u, v, -u, -v, u];
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 a = ends[i];
+            Vector2 b = ends[i + 1];
+            if (!((p[3 * i] - center - a).Length() <= tolerance
+                && (p[(3 * i) + 1] - center - a - (b * Handle)).Length() <= tolerance
+                && (p[(3 * i) + 2] - center - b - (a * Handle)).Length() <= tolerance
+                && (p[(3 * i) + 3] - center - b).Length() <= tolerance))
+            {
+                return false;
+            }
+        }
+
+        ellipse = new Matrix3x2(u.X, u.Y, v.X, v.Y, center.X, center.Y);
+        return true;
     }
 
     // A pattern paint rounds its tiles to whole pixels of the picture, but GDI+ repeats a texture at exactly the size that its matrix gives. An image paint does so too. Its first tile is at the

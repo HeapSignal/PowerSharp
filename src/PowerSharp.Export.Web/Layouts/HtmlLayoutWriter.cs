@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using PowerSharp.Export.Svg.Images;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.Export.Web.Templating;
 
@@ -39,6 +40,7 @@ internal sealed class HtmlLayoutWriter
     public void WritePage(Stream output, CancellationToken ct)
     {
         bool isShow = _session.Options.Layout == HtmlLayout.SlideShow;
+        _session.PageImages = ReferenceEquals(_session.Options.Templates, HtmlTemplateSet.Default) ? new SvgPageImages() : null;
         List<KeyValuePair<string, WebValue>> model = Begin(IndexPath, _session.Title, isShow ? "ps-slideshow" : "ps-document", null);
         model.Add(new("groups", Groups(_session.BuildSlides(ct), isShow, ct)));
         End(model, IndexPath, null);

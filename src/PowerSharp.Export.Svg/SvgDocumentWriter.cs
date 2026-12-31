@@ -163,9 +163,10 @@ internal sealed class SvgDocumentWriter : IDisposable
         string? roleDescription = null,
         SvgDeckLinkResolver? links = null,
         int pageIndex = 0,
-        SvgLayerPlan? layers = null)
+        SvgLayerPlan? layers = null,
+        SvgPageImages? pageImages = null)
     {
-        return WriteList(page.DisplayList, document, title, number, declaration, ct, hostFonts, idPrefix, roleDescription, links, pageIndex, layers);
+        return WriteList(page.DisplayList, document, title, number, declaration, ct, hostFonts, idPrefix, roleDescription, links, pageIndex, layers, pageImages);
     }
 
     // The page of a display list that no scene made: the snapshots and the fuzz target of this assembly (spec 29 TR-SVG-002, TR-SVG-009).
@@ -181,7 +182,8 @@ internal sealed class SvgDocumentWriter : IDisposable
         string? roleDescription = null,
         SvgDeckLinkResolver? links = null,
         int pageIndex = 0,
-        SvgLayerPlan? layers = null)
+        SvgLayerPlan? layers = null,
+        SvgPageImages? pageImages = null)
     {
         idPrefix ??= _options.IdPrefix;
         var definitions = new SvgDefinitions(idPrefix);
@@ -211,7 +213,8 @@ internal sealed class SvgDocumentWriter : IDisposable
             SvgImageUsage.Count(list, _options.DeleteCroppedAreas, ct),
             _options.DeleteCroppedAreas,
             _options.Images == SvgResourceMode.External ? _resources : null,
-            _sharedImages);
+            _sharedImages,
+            pageImages);
         var islands = new SvgRasterIslandWriter(
             new ManagedRasterBackend(new RasterBackendOptions
             {

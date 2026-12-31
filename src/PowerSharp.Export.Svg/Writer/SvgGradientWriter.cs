@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Colors.Spaces;
 
@@ -55,8 +56,7 @@ internal readonly record struct SvgGradientPlan(SvgGradientOutcome Outcome, Colo
 /// <para>
 /// <b>Stops.</b> <c>&lt;stop offset stop-color stop-opacity&gt;</c>: the offset with five fractional digits (equal offsets stay equal, so hard stops survive), the color as <c>#rrggbb</c>, and <c>stop-opacity</c>
 /// with three, left out at full opacity as the solid paints leave out their opacity. <c>spreadMethod</c> is written for <c>reflect</c> and <c>repeat</c> and left out for <c>pad</c>, the default. Colors
-/// are straight; SVG interpolates them without premultiplying, so a gradient between stops that differ in both color and alpha differs slightly from <see cref="AlphaInterpolation.Premultiplied"/>
-/// (the spec is silent; stops are not inserted for it).
+/// are straight; SVG interpolates them without premultiplying, so a gradient with <see cref="AlphaInterpolation.Premultiplied"/> gets more stops where both color and alpha change (<see cref="AlphaStops"/>).
 /// </para>
 /// <para>
 /// <b>Linear light.</b> SVG gradients interpolate gamma-encoded colors (the <c>color-interpolation</c> property is not honored consistently), so a <see cref="GradientSpace.LinearSrgb"/>
@@ -142,7 +142,7 @@ internal static class SvgGradientWriter
                 .Attribute("x2", linear.End.X)
                 .Attribute("y2", linear.End.Y);
             WriteTail(buffer, linear.Transform, linear.Extend);
-            WriteStops(buffer, linear.Stops, linear.Space);
+            WriteStops(buffer, AlphaStops.ToStraight(linear.Stops, linear.Space, linear.AlphaInterpolation), linear.Space);
         }
         else
         {
@@ -160,7 +160,7 @@ internal static class SvgGradientWriter
             }
 
             WriteTail(buffer, radial.Transform, radial.Extend);
-            WriteStops(buffer, radial.Stops, radial.Space);
+            WriteStops(buffer, AlphaStops.ToStraight(radial.Stops, radial.Space, radial.AlphaInterpolation), radial.Space);
         }
 
         return buffer.EndElement();

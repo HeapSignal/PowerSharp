@@ -176,6 +176,50 @@ public sealed class TrueTypeSubsetterTests
 
     [TestMethod]
     [Requirement("FR-LYT-358")]
+    [DataRow(0x00010001u, 0x00010000u)]
+    [DataRow(0x00010000u, 0x00010000u)]
+    [DataRow(0x00011000u, 0x00011000u)]
+    public void Subset_WritesAVersionOfTheVerticalHeaderThatBrowsersAccept(uint version, uint expected)
+    {
+        var vmtx = new FontTableWriter();
+        for (int i = 0; i < s_advances.Length; i++)
+        {
+            _ = vmtx.U16(1000).S16(0);
+        }
+
+        byte[] vhea = new byte[36];
+        BinaryPrimitives.WriteUInt32BigEndian(vhea, version);
+        BinaryPrimitives.WriteInt16BigEndian(vhea.AsSpan(4), 500);
+        BinaryPrimitives.WriteInt16BigEndian(vhea.AsSpan(6), -500);
+        BinaryPrimitives.WriteUInt16BigEndian(vhea.AsSpan(34), (ushort)s_advances.Length);
+        FontFace face = FontFace.Load(SfntTestFonts.Font(SfntTestFonts.TrueType, [.. TestTables(), ("vhea", vhea), ("vmtx", vmtx.ToArray())]), new FontLoadOptions())[0];
+
+        Assert.AreEqual(expected, BinaryPrimitives.ReadUInt32BigEndian(Table(FontSubsetter.Subset(face, Request("AC")), "vhea")));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-358")]
+    public void Subset_OfAFontWithoutOs2_GetsOne_BecauseBrowsersRefuseAWebFontWithoutIt()
+    {
+        FontFace face = FontFace.Load(SfntTestFonts.Font(SfntTestFonts.TrueType, [.. TestTables().Where(static table => table.Tag != "OS/2")]), new FontLoadOptions())[0];
+
+        FontSubset subset = FontSubsetter.Subset(face, Request("AC"));
+
+        byte[] os2 = Table(subset, "OS/2");
+        Assert.HasCount(96, os2);
+        Assert.AreEqual("2 625 400 5 0", string.Join(" ", Enumerable.Range(0, 5).Select(i => U16(os2, 2 * i))), "The version, the average width, the weight, the stretch and the permissions.");
+        Assert.AreEqual(0x40, U16(os2, 62), "A regular face.");
+        Assert.AreEqual('A', U16(os2, 64), "usFirstCharIndex");
+        Assert.AreEqual('C', U16(os2, 66), "usLastCharIndex");
+        FontMetrics before = face.Metrics;
+        FontMetrics after = subset.Face.Metrics;
+        Assert.AreEqual((before.Ascender, before.Descender, before.LineGap, before.WinAscent, before.WinDescent), (after.Ascender, after.Descender, after.LineGap, after.WinAscent, after.WinDescent));
+        Assert.AreEqual((before.XHeight, before.CapHeight, before.StrikeoutPosition, before.StrikeoutSize, before.SubscriptYSize), (after.XHeight, after.CapHeight, after.StrikeoutPosition, after.StrikeoutSize, after.SubscriptYSize));
+        Assert.AreEqual((face.Weight, face.IsBold, face.IsItalic, face.EmbeddingPermissions), (subset.Face.Weight, subset.Face.IsBold, subset.Face.IsItalic, subset.Face.EmbeddingPermissions));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-358")]
     public void Subset_WithoutHinting_InstructionsAndHintingTablesAreRemoved()
     {
         (FontFace face, _) = LoadTestFont();

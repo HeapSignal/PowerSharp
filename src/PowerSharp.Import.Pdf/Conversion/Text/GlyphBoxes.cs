@@ -239,7 +239,8 @@ internal static class GlyphBoxes
             }
         }
 
-        return result.ToString();
+        // A space behind a letter in the same text is that of a word or line end, which the places of the glyphs give.
+        return result.Length > 1 && result[^1] == ' ' ? result.ToString(0, result.Length - 1) : result.ToString();
     }
 
     private static PlacedMark? Place(NormalizedText text, int order, in PdfMatrix toSlide, LimitGuard guard)

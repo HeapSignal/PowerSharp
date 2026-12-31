@@ -7,6 +7,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
 using PowerSharp.Rendering.Text;
@@ -202,7 +203,7 @@ internal sealed class TextBodyEmitter : IElementPart
 
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                nextRun = EmitRuns(layout, nextRun, frame);
+                nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged);
             }
 
             for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
@@ -265,16 +266,53 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
-    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line)
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, bool isTagged)
     {
         RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
         using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
         for (int i = start; i < group.End; i++)
         {
-            GlyphRunEmitter.Emit(layout.GlyphRuns[i], line);
+            PositionedGlyphRun run = layout.GlyphRuns[i];
+            GlyphRunEmitter.Emit(isTagged && IsBeforeWrap(layout, i) ? run with { Run = WithSpace(run.Run) } : run, line);
         }
 
         return group.End;
+    }
+
+    // Whether white space or a line break follows the run and then another line of the paragraph.
+    private static bool IsBeforeWrap(TextLayout layout, int index)
+    {
+        PositionedGlyphRun run = layout.GlyphRuns[index];
+        LayoutLine line = layout.Lines[run.LineIndex];
+        int end = run.Start + run.Length;
+        if (line.EndReason == LineEndReason.ParagraphEnd || end >= line.Start + line.Length)
+        {
+            return false;
+        }
+
+        // The runs of a line are in visual order.
+        int first = index;
+        while (first > 0 && layout.GlyphRuns[first - 1].LineIndex == run.LineIndex)
+        {
+            first--;
+        }
+
+        for (int i = first; i < layout.GlyphRuns.Count && layout.GlyphRuns[i].LineIndex == run.LineIndex; i++)
+        {
+            if (layout.GlyphRuns[i].Start >= end)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The words of a tagged file must have white space between them, also where a line ends (ISO 32000-2 section 14.8.2.6.2). It has no glyph.
+    private static GlyphRun WithSpace(GlyphRun run)
+    {
+        return GlyphRun.Create(
+            run.Face, run.EmSize, run.GlyphIds, run.Positions, run.Origin, run.Orientation, run.BidiLevel, run.Language, run.SourceText + " ", run.Clusters, run.GlyphForms, run.SyntheticStyle);
     }
 
     internal static EffectiveRunProperties? GetRun(PositionedBullet bullet, in TextLineFrame line)

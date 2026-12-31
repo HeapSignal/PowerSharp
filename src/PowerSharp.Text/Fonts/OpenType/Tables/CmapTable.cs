@@ -233,6 +233,16 @@ internal sealed class CmapTable
         return false;
     }
 
+    /// <summary>Tells whether only a format 13 subtable maps a code point: its glyph stands for a whole block of characters, not for this one.</summary>
+    /// <param name="codePoint">The Unicode code point.</param>
+    /// <returns><see langword="true"/> when the glyph is a placeholder.</returns>
+    public bool IsPlaceholder(int codePoint)
+    {
+        return _manyToOne.Length > 0
+            && !(_primaryRecord is { } selected && (selected.PlatformId == 1 ? TryGetMacGlyph(_primary!, codePoint, out _) : _primary!.TryGetGlyph((uint)codePoint, out _)))
+            && TryGetGlyph(codePoint, out _);
+    }
+
     /// <summary>
     /// Adds every code point that <see cref="TryGetGlyph(int, out ushort)"/> maps to a glyph to a set (FR-LYT-044): the codes of the
     /// chosen subtable (for a symbol subtable also the codes U+0020 to U+00FF that its U+F020 to U+F0FF codes answer, for a Mac OS Roman

@@ -81,7 +81,15 @@ internal static class OutlineTextWriter
             }
         }
 
-        return start >= end ? string.Empty : run.SourceText[start..end];
+        return start >= end ? string.Empty : run.SourceText[start..(EndsWithSpace(run, end) ? end + 1 : end)];
+    }
+
+    /// <summary>Tells whether a run says the space where its line ends, for which it has no glyph.</summary>
+    /// <param name="run">The run.</param>
+    /// <param name="end">The end of the text that has glyphs.</param>
+    public static bool EndsWithSpace(GlyphRun run, int end)
+    {
+        return end == run.SourceText.Length - 1 && run.SourceText[end] == ' ';
     }
 
     /// <summary>Opens a marked-content sequence with an ActualText property list: <c>/tag &lt;&lt;/ActualText (text)&gt;&gt; BDC</c>.</summary>

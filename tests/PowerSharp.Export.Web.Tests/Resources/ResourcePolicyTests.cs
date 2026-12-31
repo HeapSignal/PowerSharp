@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Export.Web.Templating;
 using PowerSharp.Media;
 using PowerSharp.Pictures;
 using PowerSharp.RichText;
@@ -72,6 +73,33 @@ public sealed partial class ResourcePolicyTests
         string hidden = HtmlDeck.Text(HtmlDeck.Export(deck));
         Assert.HasCount(1, Regex.Matches(hidden, "role=\"img\""));
         Assert.DoesNotContain("data:", hidden);
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-014")]
+    public void APictureOfTheMaster_IsInThePageOnce_HoweverManySlidesDrawIt()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"], ["C"]);
+        _ = deck.Slides[0].Layout!.Master!.Shapes.Shapes.AddPicture(HtmlDeck.AddImage(deck, HtmlDeck.Png(64, 64, isNoise: true)), HtmlDeck.Box(0, 0, 72, 72));
+
+        string page = HtmlDeck.Export(deck);
+
+        string id = Regex.Match(page, "<image id=\"([^\"]+)\"").Groups[1].Value;
+        Assert.HasCount(1, Regex.Matches(page, "data:image/png;base64,"));
+        Assert.HasCount(3, Regex.Matches(page, "<use [^>]*href=\"#" + id + "\""));
+
+        // Pages in files of their own cannot refer to each other, and a template of the caller can leave slides out.
+        (Dictionary<string, string> files, _) = HtmlDeck.ExportFiles(deck, new HtmlExportOptions { Layout = HtmlLayout.SlidePerFile });
+        HtmlTemplateSet own = HtmlTemplateSet.Default.With(HtmlTemplateSet.Document, "{{#each groups}}{{#each slides}}{{#if @last}}{{{html}}}{{/if}}{{/each}}{{/each}}");
+        string last = HtmlDeck.Export(deck, new HtmlExportOptions { Templates = own });
+        Assert.HasCount(1, Regex.Matches(last, "data:image/png;base64,"));
+        foreach (string file in files.Values.Append(last).Where(static file => file.Contains("<svg", StringComparison.Ordinal)))
+        {
+            foreach (Match use in Regex.Matches(file, "<use [^>]*href=\"#([^\"]+)\""))
+            {
+                Assert.Contains("id=\"" + use.Groups[1].Value + "\"", file);
+            }
+        }
     }
 
     [TestMethod]

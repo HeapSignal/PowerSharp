@@ -8,6 +8,7 @@ using System.Threading;
 using System.Xml;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Svg;
+using PowerSharp.Export.Svg.Images;
 using PowerSharp.Export.Web.Diagnostics;
 using PowerSharp.Export.Web.Fonts;
 using PowerSharp.Export.Web.Html;
@@ -119,6 +120,12 @@ internal sealed class HtmlExportSession : IDisposable
     public int TrustedHtmlFragments { get; set; }
 
     public PageFontCollector Fonts { get; }
+
+    /// <summary>
+    /// Gets or sets the pictures that the slides share, or <see langword="null"/> when a slide can be without the others: in files of their own, and in templates of the
+    /// caller, which can leave slides out.
+    /// </summary>
+    public SvgPageImages? PageImages { get; set; }
 
     public PageLinks Links { get; }
 

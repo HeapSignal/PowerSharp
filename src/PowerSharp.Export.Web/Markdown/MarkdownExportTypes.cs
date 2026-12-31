@@ -49,6 +49,12 @@ internal sealed record MarkdownPicture(string AltText, string? Link)
     /// <summary>Gets the title of the alternate text, or <see langword="null"/> or the empty string for none.</summary>
     public string? Title { get; init; }
 
+    /// <summary>Gets the checked address that a click on the picture opens, or <see langword="null"/> for none.</summary>
+    public string? Target { get; init; }
+
+    /// <summary>Gets the screen tip of <see cref="Target"/>.</summary>
+    public string? TargetTitle { get; init; }
+
     /// <summary>Gets the width in CSS pixels, or <see langword="null"/> when the flavor is not asked to set one.</summary>
     public int? Width { get; init; }
 

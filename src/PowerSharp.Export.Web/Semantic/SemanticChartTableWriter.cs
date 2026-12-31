@@ -71,7 +71,7 @@ internal sealed class SemanticChartTableWriter
 
         BeginBody(writer);
         NumberFormatContext context = LegendEntryTexts.ContextOf(chart);
-        int[][] groups = categories is null ? [] : [.. Enumerable.Range(1, Math.Max(categories.LevelCount - 1, 0)).Select(categories.Content.GetGroupStarts)];
+        int[][] groups = GetGroups(categories);
         for (int row = 0; row < Math.Min(count, MaxRows); row++)
         {
             _ = writer.StartElement("tr");
@@ -210,7 +210,7 @@ internal sealed class SemanticChartTableWriter
     }
 
     // The labels of the groups that hold the category come first, the outer one before the inner ones.
-    private static string GetCategory(ChartValues? categories, int[][] groups, int index, NumberFormatContext context)
+    internal static string GetCategory(ChartValues? categories, int[][] groups, int index, NumberFormatContext context)
     {
         if (categories is null || categories.PointCount == 0)
         {
@@ -226,7 +226,7 @@ internal sealed class SemanticChartTableWriter
         return string.Join(" / ", labels.Where(static label => label.Length != 0));
     }
 
-    private static string Format(ChartValues? values, int index, int level, NumberFormatContext context)
+    internal static string Format(ChartValues? values, int index, int level, NumberFormatContext context)
     {
         if (values is null || index >= values.PointCount)
         {
@@ -237,6 +237,12 @@ internal sealed class SemanticChartTableWriter
         return value.Kind == ChartValueKind.Number
             ? NumberFormatter.Format(value.Number, NumberFormatCode.Parse(value.FormatCode ?? values.FormatCode ?? "General"), context).Text
             : value.Text ?? string.Empty;
+    }
+
+    // For each level of groups, the first category of the group that every category is in.
+    internal static int[][] GetGroups(ChartValues? categories)
+    {
+        return categories is null ? [] : [.. Enumerable.Range(1, Math.Max(categories.LevelCount - 1, 0)).Select(categories.Content.GetGroupStarts)];
     }
 
     private static string Number(int index)

@@ -230,6 +230,21 @@ public sealed class EmfPlusTests
         Assert.AreEqual(1f, paint.Stops[1].Color.B);
     }
 
+    [TestMethod]
+    public void PathGradient_OfAnEllipse_KeepsItsColorsWhenTheCenterIsNearTheEdge()
+    {
+        // The circle of radius 40 about (50, 50) and a center point close to its left end: halfway from there to the right end is halfway through the colors.
+        const float K = 40f * 0.5522848f;
+        Builder builder = Start().Object(
+            BrushType, 3, 1, 4, Red, 12f, 50f, 1, Blue, 132, Version, 13, 0, 90f, 50f, 90f, 50f + K, 50f + K, 90f, 50f, 90f, 50f - K, 90f, 10f, 50f + K, 10f, 50f, 10f, 50f - K, 50f - K, 10f, 50f, 10f,
+            50f + K, 10f, 90f, 50f - K, 90f, 50f, 0x03030300, 0x03030303, 0x03030303, 0x83)
+            .Record(0x400A, 0, 0, 1, 0f, 0f, 100f, 100f);
+        using MetafileSampler image = Play(builder);
+        Assert.AreEqual(248, Convert.ToInt32(image.At(14, 50)[..2], 16), 2);
+        Assert.AreEqual(128, Convert.ToInt32(image.At(51, 50)[..2], 16), 2);
+        Assert.AreEqual(230, Convert.ToInt32(image.At(82, 50)[4..], 16), 2);
+    }
+
     private static T FirstPaint<T>(MetafileSampler image)
         where T : Paint
     {

@@ -51,6 +51,12 @@ internal sealed class ActualTextPlanner(ToUnicodeBuilder unicode, UnmappedGlyphP
             string text = UnmappedGlyphPolicy.Clean(run.SourceText.AsSpan(cluster.Start, cluster.Length));
             bool needsSpan = Map(shown, start, end, text);
             missing |= text.Length == 0;
+            if (end == count && !run.IsRightToLeft && text.Length > 0 && OutlineTextWriter.EndsWithSpace(run, cluster.Start + cluster.Length))
+            {
+                text += ' ';
+                needsSpan = true;
+            }
+
             bool outline = outlinesNotdef && end == start + 1 && shown.Codes[start] == 0 && shown.CodeBytes == 2;
             Add(segments, new TextSegment(start, end, needsSpan || outline ? text : null, outline), run.IsRightToLeft);
             start = end;

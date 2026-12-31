@@ -6,6 +6,14 @@
         <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="48,0" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="12,0">
           <ns1:LinearGradientBrush.GradientStops>
             <ns1:GradientStop Color="#1A4DCC" Offset="0"/>
+            <ns1:GradientStop Color="#EC1B54C6" Offset="0.125"/>
+            <ns1:GradientStop Color="#D91D5CC0" Offset="0.25"/>
+            <ns1:GradientStop Color="#C61F66B8" Offset="0.375"/>
+            <ns1:GradientStop Color="#B22171AF" Offset="0.5"/>
+            <ns1:GradientStop Color="#9F2480A3" Offset="0.625"/>
+            <ns1:GradientStop Color="#8C289294" Offset="0.75"/>
+            <ns1:GradientStop Color="#792CAB81" Offset="0.875"/>
+            <ns1:GradientStop Color="#702FBA75" Offset="0.9375"/>
             <ns1:GradientStop Color="#6633CC66" Offset="1"/>
           </ns1:LinearGradientBrush.GradientStops>
         </ns1:LinearGradientBrush>
@@ -21,6 +29,14 @@
         <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="114,0" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="78,0">
           <ns1:LinearGradientBrush.GradientStops>
             <ns1:GradientStop Color="#1A4DCC" Offset="0"/>
+            <ns1:GradientStop Color="#EC1B54C6" Offset="0.125"/>
+            <ns1:GradientStop Color="#D91D5CC0" Offset="0.25"/>
+            <ns1:GradientStop Color="#C61F66B8" Offset="0.375"/>
+            <ns1:GradientStop Color="#B22171AF" Offset="0.5"/>
+            <ns1:GradientStop Color="#9F2480A3" Offset="0.625"/>
+            <ns1:GradientStop Color="#8C289294" Offset="0.75"/>
+            <ns1:GradientStop Color="#792CAB81" Offset="0.875"/>
+            <ns1:GradientStop Color="#702FBA75" Offset="0.9375"/>
             <ns1:GradientStop Color="#6633CC66" Offset="1"/>
           </ns1:LinearGradientBrush.GradientStops>
         </ns1:LinearGradientBrush>
