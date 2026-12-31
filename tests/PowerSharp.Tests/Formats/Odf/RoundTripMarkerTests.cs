@@ -147,6 +147,41 @@ public sealed class RoundTripMarkerTests
         }
     }
 
+    // PowerPoint makes such placeholders, and a sound without a name, of an OpenDocument file.
+    [TestMethod]
+    public void PlaceholdersThatAreTextBoxes_AndShapesWithoutAName_ComeBack()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts.First(static layout => layout.Shapes.Descendants().Any(static shape => shape.Placeholder?.Type == PlaceholderRole.Title)));
+        SlideBase[] pages = [presentation.Masters[0], slide];
+        foreach (SlideBase page in pages)
+        {
+            VectorShape[] placeholders = PlaceholdersOf(page);
+            placeholders[0].IsTextBox = true;
+            placeholders[^1].Name = string.Empty;
+        }
+
+        byte[] file = Save(presentation);
+        using Presentation loaded = Load(file);
+        using Presentation again = Load(Save(loaded));
+
+        foreach (Presentation read in (Presentation[])[loaded, again])
+        {
+            CollectionAssert.AreEqual(PlaceholdersOf(pages[0]).Select(Show).ToArray(), PlaceholdersOf(read.Masters[0]).Select(Show).ToArray());
+            CollectionAssert.AreEqual(PlaceholdersOf(pages[1]).Select(Show).ToArray(), PlaceholdersOf(read.Slides[0]).Select(Show).ToArray());
+        }
+
+        static VectorShape[] PlaceholdersOf(SlideBase page)
+        {
+            return [.. page.Shapes.Descendants().OfType<VectorShape>().Where(static shape => shape.Placeholder is not null)];
+        }
+
+        static string Show(VectorShape shape)
+        {
+            return shape.Placeholder!.Value.Type + " " + shape.Kind + " '" + shape.Name + "'";
+        }
+    }
+
     [TestMethod]
     public void WithoutMarkers_NothingOfThemIsWritten()
     {

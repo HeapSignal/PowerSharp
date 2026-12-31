@@ -190,7 +190,7 @@ internal sealed class FrameReader
             _content.InsertRange(0, _unreadElement.Preserved.Select(ReadElement));
         }
 
-        Shape shape = _shape ?? Begin(new VectorShape { IsTextBox = _attributes.Placeholder is null });
+        Shape shape = _shape ?? Begin(new VectorShape { IsTextBox = _attributes.Placeholder is null || _attributes.IsTextBox });
         if (_unread is not null && shape is not EmbeddedObjectShape)
         {
             // The frame shows a picture instead of the object.
@@ -377,7 +377,7 @@ internal sealed class FrameReader
             part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.textbox.chain");
         }
 
-        var shape = new VectorShape { IsTextBox = _attributes.Placeholder is null };
+        var shape = new VectorShape { IsTextBox = _attributes.Placeholder is null || _attributes.IsTextBox };
         _ = Begin(shape);
         if (shape.DeclaredTransform is null)
         {

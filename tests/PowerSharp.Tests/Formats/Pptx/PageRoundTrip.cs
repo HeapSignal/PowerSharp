@@ -269,6 +269,12 @@ internal static class PageRoundTrip
                 value = string.Join(' ', value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(prefix => element.GetNamespaceOfPrefix(prefix)?.NamespaceName ?? "?" + prefix).Order(StringComparer.Ordinal));
             }
 
+            else if (attribute.Name.LocalName == "uri" && element.Name.LocalName == "graphicData")
+            {
+                // A chart of a Strict file keeps its element as read; the saver writes the name of the class of the file (AreaMapperRegistrationTests).
+                value = ToTransitional(value);
+            }
+
             result[Short(attribute.Name)] = FromPercent(value);
         }
 

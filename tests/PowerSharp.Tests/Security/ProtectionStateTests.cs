@@ -133,12 +133,14 @@ public sealed class ProtectionStateTests
     [Requirement("FR-ARC-021")]
     public void ALossWithoutACodeOfItsOwn_IsNamedInTheMessage()
     {
-        using var presentation = Presentation.Create();
+        using var original = Presentation.Create();
         using (var password = SecretValue.FromChars(First))
         {
-            presentation.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 1000 });
+            original.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 1000 });
         }
 
+        // A PPTX file has only the hash of the password to modify, which a PPT file cannot hold.
+        using var presentation = Presentation.Load(Save(original));
         var sink = new RecordingDiagnosticsSink();
         using var output = new MemoryStream();
         presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });

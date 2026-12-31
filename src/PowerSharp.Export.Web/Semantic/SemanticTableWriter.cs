@@ -28,7 +28,7 @@ internal sealed class SemanticTableWriter
     /// <summary>Writes a table.</summary>
     public void Write(HtmlWriter writer, Table table, string reference, int pageIndex)
     {
-        string caption = SemanticFigureWriter.GetLabel(table);
+        string caption = SemanticFigureWriter.FindLabel(table);
         _ = writer.StartElement("div").Attribute("class", "ps-table");
         if (_session.Options.SemanticLayer == HtmlSemanticLayer.Visible)
         {

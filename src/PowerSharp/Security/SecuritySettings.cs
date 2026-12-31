@@ -46,7 +46,7 @@ public sealed class SecuritySettings : ModelNode
     private Action _held = static () => { };
 
     private bool _encryptDocumentProperties = true;
-    private ModifyVerifier? _writeProtection;
+    private WriteProtectionState? _writeProtection;
     private string? _statusBeforeFinal;
 
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
@@ -100,8 +100,8 @@ public sealed class SecuritySettings : ModelNode
 
     /// <summary>
     /// Gets what the presentation states about its write protection ("password to modify"): the hash, the spin count and the form of the verifier it has,
-    /// or <see langword="null"/> when it has none (FR-SEC-094). The value carries no salt, hash or password. A PPT file keeps its write protection as
-    /// preserved data that is not interpreted yet (FR-SEC-095), so it reports none.
+    /// or <see langword="null"/> when it has none (FR-SEC-094). The value carries no salt, hash or password. A PPT file holds the password
+    /// itself and no hash (FR-SEC-095): its <see cref="WriteProtection.AlgorithmName"/> is <c>none</c>.
     /// </summary>
     public WriteProtection? WriteProtection => _writeProtection?.Describe();
 
@@ -157,7 +157,17 @@ public sealed class SecuritySettings : ModelNode
     /// Gets the verifier of the write protection as the file stores it or <see cref="SetWriteProtection"/> made it, or <see langword="null"/> when there is none.
     /// The part writer of the presentation writes it back.
     /// </summary>
-    internal ModifyVerifier? WriteProtectionVerifier => _writeProtection;
+    internal ModifyVerifier? WriteProtectionVerifier => _writeProtection?.GetVerifier(static password =>
+    {
+        using OperationScope scope = NewScope();
+        return WriteProtectionWriter.Create(password, new WriteProtectionSettings(), RandomSource.System, scope);
+    });
+
+    /// <summary>
+    /// Gets the password to modify itself, which only a PPT file holds and <see cref="SetWriteProtection"/> gives, or <see langword="null"/>. The value is owned by these
+    /// settings; the PPT writer reads it and never disposes it.
+    /// </summary>
+    internal SecretValue? WritePassword => _writeProtection?.Password;
 
     /// <summary>
     /// Gets the settings that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The writers read
@@ -225,8 +235,12 @@ public sealed class SecuritySettings : ModelNode
     /// <summary>
     /// Makes the next save write a "password to modify" (FR-SEC-093, SR-SEC-007): the ISO form of <c>p:modifyVerifier</c> with a hash of the password, a new 16-byte random
     /// salt and the spin count of <paramref name="settings"/>, SHA-512 and 100,000 by default. A protection that was there is replaced, whatever its form. The protection is
-    /// information for consumers of the file: PowerSharp's own editing is never restricted by it (FR-SEC-094), and the password is not kept.
+    /// information for consumers of the file: PowerSharp's own editing is never restricted by it (FR-SEC-094).
     /// </summary>
+    /// <remarks>
+    /// A PPT file has no place for a hash and holds the password itself, encrypted with a key that is public (FR-SEC-095). The settings keep a copy of the password for that
+    /// case until the protection is removed or the presentation is disposed, so use no password that protects something else.
+    /// </remarks>
     /// <param name="password">The password: 1 to 255 UTF-16 code units, used without normalization (FR-SEC-005). The caller disposes its value as soon as the call returns.</param>
     /// <param name="settings">The hash and the spin count, or <see langword="null"/> for the defaults.</param>
     /// <exception cref="ArgumentNullException"><paramref name="password"/> is <see langword="null"/>.</exception>
@@ -242,13 +256,11 @@ public sealed class SecuritySettings : ModelNode
 
         using OperationScope scope = NewScope();
         ModifyVerifier verifier = WriteProtectionWriter.Create(password, settings ?? new WriteProtectionSettings(), RandomSource.System, scope);
-        ModelProperty.WillSet(this, ref _writeProtection);
-        _writeProtection = verifier;
-        OnChanged(ChangeKind.Property);
+        ChangeWriteProtection(new WriteProtectionState(verifier, PptWriteProtection.CanHold(password.AsSpan()) ? SecretValue.FromChars(password.AsSpan()) : null));
     }
 
     /// <summary>
-    /// Makes the next save write no <c>p:modifyVerifier</c>, whatever its form was (FR-SEC-093). Does nothing when the presentation has no write protection.
+    /// Makes the next save write no write protection, whatever its form was (FR-SEC-093). Does nothing when the presentation has no write protection.
     /// </summary>
     public void RemoveWriteProtection()
     {
@@ -257,14 +269,12 @@ public sealed class SecuritySettings : ModelNode
             return;
         }
 
-        ModelProperty.WillSet(this, ref _writeProtection);
-        _writeProtection = null;
-        OnChanged(ChangeKind.Property);
+        ChangeWriteProtection(null);
     }
 
     /// <summary>
     /// Checks whether <paramref name="password"/> is the write-protection password of the presentation (FR-SEC-091, FR-SEC-092): the ISO form of the verifier is
-    /// checked as H0 = H(salt ‖ UTF-16LE password), Hn = H(Hn-1 ‖ iterator) for the spin count, and the legacy form of ECMA-376 1st edition by the algorithm of that edition with the hash that <c>cryptAlgorithmSid</c> names.
+    /// checked as H0 = H(salt ‖ UTF-16LE password), Hn = H(Hn-1 ‖ iterator) for the spin count, and the legacy form of ECMA-376 1st edition by the algorithm of that edition with the hash that <c>cryptAlgorithmSid</c> names. The password of a PPT file is compared as it is.
     /// </summary>
     /// <param name="password">The password; it is not kept.</param>
     /// <returns>
@@ -278,14 +288,18 @@ public sealed class SecuritySettings : ModelNode
     public bool VerifyWriteProtectionPassword(SecretValue password)
     {
         ArgumentNullException.ThrowIfNull(password);
-        ModifyVerifier? verifier = _writeProtection;
-        if (verifier is null)
+        if (_writeProtection is null)
         {
             return false;
         }
 
+        if (_writeProtection.Matches(password) is { } matches)
+        {
+            return matches;
+        }
+
         using OperationScope scope = NewScope();
-        return verifier.Verify(password, scope) == WriteProtectionCheck.Accepted;
+        return WriteProtectionVerifier!.Verify(password, scope) == WriteProtectionCheck.Accepted;
     }
 
     /// <summary>
@@ -296,7 +310,17 @@ public sealed class SecuritySettings : ModelNode
     internal void LoadWriteProtection(ModifyVerifier verifier)
     {
         ArgumentNullException.ThrowIfNull(verifier);
-        _writeProtection = verifier;
+        _writeProtection = new WriteProtectionState(verifier, password: null);
+    }
+
+    /// <summary>Records the password to modify of a PPT file that a reader has just read, without a change: the next save writes it back (FR-SEC-095).</summary>
+    /// <param name="password">The password; the settings own it from now on.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="password"/> is <see langword="null"/>.</exception>
+    internal void LoadWritePassword(SecretValue password)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        _writeProtection?.Password?.Dispose();
+        _writeProtection = new WriteProtectionState(verifier: null, password);
     }
 
     /// <summary>
@@ -334,7 +358,7 @@ public sealed class SecuritySettings : ModelNode
     }
 
     /// <summary>
-    /// Gives a presentation that the library loaded from a copy in memory the protection of the original: its password with the encryption that it is saved with, and the record that
+    /// Gives a presentation that the library loaded from a copy in memory the protection of the original: its password with the encryption that it is saved with, its password to modify, and the record that
     /// it was encrypted to OpenPGP recipients. It changes no version and records no mutation.
     /// </summary>
     /// <param name="original">The settings of the original, or <see langword="null"/> when they were never created.</param>
@@ -346,7 +370,10 @@ public sealed class SecuritySettings : ModelNode
         }
 
         SecretValue? password = original.Password is { } value ? SecretValue.FromChars(value.AsSpan()) : null;
+        WriteProtectionState? writeProtection = original.WritePassword is not null ? original._writeProtection!.Copy()
+            : WritePassword is null ? _writeProtection : null;
         Release();
+        _writeProtection = writeProtection;
         _protectionEdits.Load(original._protectionEdits.State with { Password = password });
         _encryptDocumentProperties = original._encryptDocumentProperties;
     }
@@ -357,6 +384,7 @@ public sealed class SecuritySettings : ModelNode
         SecretValue? password = _protectionEdits.State.Password;
         _protectionEdits.Load(_protectionEdits.State with { Password = null });
         password?.Dispose();
+        _writeProtection?.Password?.Dispose();
         Action held = _held;
         _held = static () => { };
         held();
@@ -414,13 +442,33 @@ public sealed class SecuritySettings : ModelNode
         }
 
         _protectionEdits.Report();
+    }
 
-        void Keep(SecretValue? password)
+    // As Change, for the password to modify.
+    private void ChangeWriteProtection(WriteProtectionState? next)
+    {
+        SecretValue? previous = WritePassword;
+        if (ModelJournal.Find(this, out _) is not null)
         {
-            if (password is not null)
-            {
-                Hold(password);
-            }
+            Keep(previous);
+            Keep(next?.Password);
+        }
+
+        ModelProperty.WillSet(this, ref _writeProtection);
+        _writeProtection = next;
+        if (previous is not null && !IsHeld(previous))
+        {
+            previous.Dispose();
+        }
+
+        OnChanged(ChangeKind.Property);
+    }
+
+    private void Keep(SecretValue? password)
+    {
+        if (password is not null)
+        {
+            Hold(password);
         }
     }
 }

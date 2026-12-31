@@ -482,6 +482,16 @@ internal sealed class OdfShapeWriter
 
         if (_services.Profile.WritesRoundTripMarkers)
         {
+            if (shape.Name.Length == 0 && origin is null)
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "unnamed", "true");
+            }
+
+            if (shape is VectorShape { IsTextBox: true, Placeholder: not null })
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "text-box", "true");
+            }
+
             if (shape.Placeholder is { } placeholder)
             {
                 Attribute(xml, OdfNamespace.PowerSharp, "placeholder", XmlSafe(PlaceholderMarker.Format(placeholder)));
@@ -958,7 +968,7 @@ internal sealed class OdfShapeWriter
 
         Start(xml, isBasic ? source!.LocalName : "custom-shape");
         WriteCommon(xml, shape, target, NameOf(properties));
-        if (shape.IsTextBox && _services.Profile.WritesRoundTripMarkers)
+        if (shape is { IsTextBox: true, Placeholder: null } && _services.Profile.WritesRoundTripMarkers)
         {
             Attribute(xml, OdfNamespace.PowerSharp, "text-box", "true");
         }

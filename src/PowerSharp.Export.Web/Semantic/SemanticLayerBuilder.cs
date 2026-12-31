@@ -179,7 +179,7 @@ internal sealed class SemanticLayerBuilder
         {
             Paragraph paragraph => paragraph.Text,
             Table table => string.Join(' ', table.Rows.SelectMany(static row => row.Cells).SelectMany(static cell => cell.TextBody?.Paragraphs ?? []).Select(static paragraph => paragraph.Text)),
-            Shape shape => SemanticFigureWriter.GetLabel(shape),
+            Shape shape => SemanticFigureWriter.FindLabel(shape),
             _ => string.Empty,
         })));
     }

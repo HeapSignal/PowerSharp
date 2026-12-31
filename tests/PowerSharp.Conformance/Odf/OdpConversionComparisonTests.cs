@@ -167,7 +167,7 @@ public sealed class OdpConversionComparisonTests
         var others = new List<RoundTripFinding>();
         foreach (RoundTripFinding finding in findings)
         {
-            if (list.Rules.FirstOrDefault(rule => rule.Matches(finding, IsOfSource(finding))) is { } rule)
+            if (list.Rules.FirstOrDefault(rule => rule.Decks.ContainsKey(id) && rule.Matches(finding, IsOfSource(finding))) is { } rule)
             {
                 counts[rule] = counts.GetValueOrDefault(rule) + 1;
             }
@@ -204,7 +204,7 @@ public sealed class OdpConversionComparisonTests
     /// <summary>The decks and what is documented about them.</summary>
     /// <param name="LibreOffice">The version that the numbers are of; <see langword="null"/> in the list for PowerPoint, whose files do not change.</param>
     /// <param name="Decks">The manifest IDs.</param>
-    /// <param name="Rules">The rules; the first one that matches counts.</param>
+    /// <param name="Rules">The rules; the first one that has the deck and matches counts.</param>
     private sealed record DifferenceList(string? LibreOffice, string[] Decks, Rule[] Rules);
 
     /// <summary>One documented difference.</summary>

@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Protection;
 using Rc4Cipher = PowerSharp.Security.Ciphers.Rc4;
 
 namespace PowerSharp.Security.Rc4;
@@ -90,9 +91,6 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
     private const int MetafileHeaderBytes = 34;
     private const int TagBytes = 1;
 
-    // [MS-OFFCRYPTO] 2.4.2.3: with this password, which is in the standard and protects nothing, a program encrypts a file that has a password to modify and none to open. PowerPoint 16.0 does so.
-    private const string FixedPassword = "/01Hannes Ruescher/01";
-
     // The sizes of the fixed fields of OfficeArtFBSE after its header: btWin32, btMacOS, rgbUid, tag, size, cRef, foDelay, unused1, cbName, unused2, unused3.
     private static readonly int[] s_fbseFieldSizes = [1, 1, 16, 2, 4, 4, 4, 1, 1, 1, 1];
 
@@ -134,7 +132,7 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         _key = new byte[Rc4CryptoApiKeys.KeyLength(info.KeyBits)];
 
         _keyBits = info.KeyBits;
-        using (var fixedPassword = SecretValue.FromChars(FixedPassword))
+        using (var fixedPassword = SecretValue.FromChars(PptWriteProtection.OpenPassword))
         {
             // Nobody chose a password to open: the file is only protected against changes, and needs none.
             if (_verifier.Verify(fixedPassword))

@@ -171,11 +171,13 @@ internal sealed class OdfSourceShapes
     /// <param name="layer">The layer, or <see langword="null"/>.</param>
     /// <param name="hasPageNumber">Whether the element names the page that it shows by its number.</param>
     /// <param name="isTransformed">Whether the element says that its place is not that of the layout.</param>
-    internal void Add(Shape shape, bool hasName, string? layer, bool hasPageNumber, bool isTransformed)
+    /// <param name="isUnnamed">Whether the element says that the shape has no name.</param>
+    internal void Add(Shape shape, bool hasName, string? layer, bool hasPageNumber, bool isTransformed, bool isUnnamed)
     {
         ArgumentNullException.ThrowIfNull(shape);
         Entry entry = Get(shape);
         entry.HasName = hasName;
+        entry.IsUnnamed = isUnnamed;
         entry.Layer = layer;
         entry.HasPageNumber = hasPageNumber;
         entry.IsTransformed = isTransformed;
@@ -239,6 +241,11 @@ internal sealed class OdfSourceShapes
 
         foreach ((Shape shape, Entry entry) in _entries)
         {
+            if (entry.IsUnnamed)
+            {
+                shape.Name = string.Empty;
+            }
+
             entry.Name = shape.Name;
             entry.State = entry.Element is null ? default : ShapeState.Of(shape);
         }
@@ -388,6 +395,8 @@ internal sealed class OdfSourceShapes
     private sealed class Entry
     {
         internal bool HasName { get; set; }
+
+        internal bool IsUnnamed { get; set; }
 
         internal string? Name { get; set; }
 

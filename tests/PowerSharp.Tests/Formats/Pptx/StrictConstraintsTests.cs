@@ -7,6 +7,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
@@ -65,6 +66,50 @@ public sealed class StrictConstraintsTests
         dropped.Clear();
         Assert.AreEqual(string.Empty, Body("<p:modifyVerifier" + legacy + "/>", dropped));
         Assert.HasCount(1, dropped);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-184")]
+    [DataRow("4", "SHA-1")]
+    [DataRow("12", "SHA-256")]
+    [DataRow("13", "SHA-384")]
+    [DataRow("14", "SHA-512")]
+    [DataRow("3", null, DisplayName = "MD5 has no ISO form")]
+    public void Strict_ModifyVerifierOfTheFirstEdition_IsWrittenInTheIsoForm(string sid, string? algorithm)
+    {
+        // The attributes that PowerPoint 16.0 writes into a Transitional file.
+        string legacy = "<p:modifyVerifier cryptProviderType=\"rsaAES\" cryptAlgorithmClass=\"hash\" cryptAlgorithmType=\"typeAny\" cryptAlgorithmSid=\"" + sid
+            + "\" spinCount=\"100000\" saltData=\"c2FsdA==\" hashData=\"aGFzaA==\"/>";
+        var dropped = new List<string>();
+
+        string result = Body(legacy, dropped);
+
+        Assert.AreEqual(algorithm is null ? string.Empty : "<p:modifyVerifier algorithmName=\"" + algorithm + "\" hashValue=\"aGFzaA==\" saltValue=\"c2FsdA==\" spinValue=\"100000\"/>", result);
+        Assert.HasCount(algorithm is null ? 1 : 0, dropped);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-184")]
+    [Requirement("FR-SEC-092")]
+    public void Strict_PasswordToModifyOfAFirstEditionFile_StaysTheSame()
+    {
+        using var password = SecretValue.FromChars("edit");
+        using var created = Presentation.Create();
+        created.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 1000 });
+        using Presentation first = Resave(created, OoxmlConformance.Ecma376First);
+        Assert.IsTrue(first.Security.WriteProtection!.IsLegacyForm);
+
+        using Presentation strict = Resave(first, OoxmlConformance.Strict);
+
+        Assert.IsFalse(strict.Security.WriteProtection!.IsLegacyForm);
+        Assert.IsTrue(strict.Security.VerifyWriteProtectionPassword(password));
+    }
+
+    private static Presentation Resave(Presentation presentation, OoxmlConformance conformance)
+    {
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance } });
+        return Presentation.Load(output.ToArray());
     }
 
     [TestMethod]

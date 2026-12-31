@@ -10,6 +10,7 @@ using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -234,8 +235,9 @@ internal static class DocumentWriter
         {
             context.Fonts.Write10(data);
             DocumentSettingsWriter.WriteDocumentFlags(data, context);
-            WritePreserved(data, preserved, RecordType.PhotoAlbumInfo10Atom);
             WritePreserved(data, preserved, RecordType.DocToolbarStates10Atom);
+            PptWriteProtection.Write(data, presentation.ExistingSecurity);
+            WritePreserved(data, preserved, RecordType.PhotoAlbumInfo10Atom);
         });
         byte[] tag9 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {

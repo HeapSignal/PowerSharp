@@ -31,6 +31,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Security.Protection;
 using PowerSharp.Security.Rc4;
 using PowerSharp.Security.Signatures;
 
@@ -207,6 +208,11 @@ internal sealed class PptPresentationLoader
         ReadMasters(context, lists, progress);
         ReadNotesAndHandoutMasters(context, info.Atom);
         ReadSlides(context, lists, slides, progress);
+        if (payloads is not null)
+        {
+            DowngradedDocumentTag.ApplyTextBoxes(payloads, document.Reader, info.DocInfo, [.. lists.Slides.Select(static slide => slide.SlideId)], _presentation);
+        }
+
         foreach (SlideMaster master in _presentation.Masters)
         {
             context.Layouts.EnsureLayout(master);
@@ -230,6 +236,7 @@ internal sealed class PptPresentationLoader
         ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
         Writer.DocumentSettingsWriter.KeepSettings(sourceRecords, document.Reader, document.Record, info.DocInfo, _presentation);
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
+        PptWriteProtection.Read(document.Reader, info.DocInfo, _presentation);
         PreservedHolders.Register(_presentation);
 
         _ = properties is null

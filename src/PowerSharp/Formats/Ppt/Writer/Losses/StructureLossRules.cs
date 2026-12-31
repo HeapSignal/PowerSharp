@@ -228,7 +228,7 @@ internal sealed class StructureLossRules : IPptLossRule
         }
     }
 
-    // A save writes other bytes than those that were signed, and the format has no form for the hash of the password to modify.
+    // A save writes other bytes than those that were signed, and the format has a place for the password to modify but none for its hash.
     private static void PlanProtection(Presentation presentation, PptLossRecorder recorder)
     {
         if (BinarySignaturePolicy.LosesSignatures(presentation))
@@ -236,7 +236,7 @@ internal sealed class StructureLossRules : IPptLossRule
             recorder.Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Major, "signature", "omitted, because the content of the file is new");
         }
 
-        if (presentation.ExistingSecurity?.WriteProtection is not null)
+        if (presentation.ExistingSecurity is { WriteProtection: not null, WritePassword: null })
         {
             recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Minor, "security.writeProtection", "omitted");
         }

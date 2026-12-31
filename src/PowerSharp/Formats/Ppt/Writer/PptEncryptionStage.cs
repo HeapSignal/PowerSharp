@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Protection;
 using PowerSharp.Security.Rc4;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -43,14 +44,22 @@ internal sealed class PptEncryptionStage : IRc4BlockKeys, IDisposable
     /// <param name="security">The security settings of the presentation, or <see langword="null"/>.</param>
     /// <param name="scope">The operation.</param>
     /// <param name="random">Gives the salt and the verifier, or <see langword="null"/> for the random numbers of the system.</param>
-    /// <returns>The stage; <see langword="null"/> when the presentation has no password.</returns>
+    /// <returns>The stage; <see langword="null"/> when the presentation has no password, neither to open nor to modify.</returns>
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The stage owns the encryptor.")]
     internal static PptEncryptionStage? Create(SecuritySettings? security, OperationScope scope, IRandomSource? random = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         if (security?.Password is not { } password)
         {
-            return null;
+            if (security?.WritePassword is null)
+            {
+                return null;
+            }
+
+            // As PowerPoint does: the password to modify is text in the file, so a file that anyone may open is encrypted with a password that every reader knows.
+            using var open = SecretValue.FromChars(PptWriteProtection.OpenPassword);
+            return new PptEncryptionStage(
+                PptPersistEncryptor.Create(open, new EncryptionSettings(), random ?? RandomSource.System, scope, encryptDocumentProperties: false), encryptProperties: false, scope);
         }
 
         bool encryptProperties = security.EncryptDocumentProperties;

@@ -139,21 +139,48 @@ public sealed class SecurityFixtureTests
         Assert.AreEqual(file.GetProperty("markedAsFinal").GetBoolean(), isFinal);
 
         JsonElement expected = file.GetProperty("writeProtection");
-        if (expected.ValueKind == JsonValueKind.Null || Text(expected, "form") == "ppt")
+        if (expected.ValueKind == JsonValueKind.Null)
         {
-            // The password to modify of a PPT is not read yet (FR-SEC-095, T32.04.05).
             Assert.IsNull(deck.Security.WriteProtection);
             return;
         }
 
         WriteProtection protection = deck.Security.WriteProtection!;
-        Assert.AreEqual(Text(expected, "form") == "legacy", protection.IsLegacyForm);
-        Assert.AreEqual(Text(expected, "hash"), protection.AlgorithmName);
-        Assert.AreEqual(expected.GetProperty("spinCount").GetInt32(), protection.SpinCount);
+        if (Text(expected, "form") == "ppt")
+        {
+            // The file holds the password itself (FR-SEC-095).
+            Assert.AreEqual(new WriteProtection("none", 0, IsLegacyForm: false), protection);
+        }
+        else
+        {
+            Assert.AreEqual(Text(expected, "form") == "legacy", protection.IsLegacyForm);
+            Assert.AreEqual(Text(expected, "hash"), protection.AlgorithmName);
+            Assert.AreEqual(expected.GetProperty("spinCount").GetInt32(), protection.SpinCount);
+        }
+
         using var right = SecretValue.FromChars(Text(file, "passwordToModify"));
         using var wrong = SecretValue.FromChars(Text(file, "passwordToModify") + " ");
         Assert.IsTrue(deck.Security.VerifyWriteProtectionPassword(right));
         Assert.IsFalse(deck.Security.VerifyWriteProtectionPassword(wrong));
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DataRow("team-authored/protection-write-password-ppt")]
+    [DataRow("team-authored/protection-both-passwords-ppt")]
+    [Requirement("FR-SEC-095")]
+    public void PptOfPowerPoint_KeepsThePasswordToModifyThroughASave(string id)
+    {
+        (JsonElement file, byte[] content) = Read(id);
+        using var right = SecretValue.FromChars(Text(file, "passwordToModify"));
+        using Presentation deck = Load(content, Text(file, "password"));
+        foreach (DocumentFormat format in (ReadOnlySpan<DocumentFormat>)[DocumentFormat.Ppt, DocumentFormat.Pptx])
+        {
+            using var saved = new MemoryStream();
+            deck.Save(saved, format);
+            using Presentation again = Load(saved.ToArray(), Text(file, "password"));
+            Assert.IsTrue(again.Security.VerifyWriteProtectionPassword(right), format.ToString());
+        }
     }
 
     private static (JsonElement File, byte[] Content) Read(string id)

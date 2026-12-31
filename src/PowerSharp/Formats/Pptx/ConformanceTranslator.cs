@@ -270,7 +270,7 @@ internal sealed class ConformanceTranslator
             }
         }
 
-        return StrictConstraints.IsModifyVerifier(namespaceUri, localName) && reader.GetAttribute("hashValue") is null ? reader.Name : null;
+        return StrictConstraints.IsModifyVerifier(namespaceUri, localName) && reader.GetAttribute("hashValue") is null && !StrictConstraints.CanRewriteVerifier(reader) ? reader.Name : null;
     }
 
     // The namespaces that the part of an extended chart has in their Transitional form in a Strict package.
@@ -293,6 +293,7 @@ internal sealed class ConformanceTranslator
         bool isFirstEdition = _target == OoxmlConformance.Ecma376First;
         var tag = new StartTag(reader.Prefix, isFirstEdition ? FirstEditionConstraints.NameOf(namespaceUri, localName, ancestors) : localName, isKept ? namespaceUri : Map(namespaceUri), []);
         bool isRoot = reader.Depth == 0 && string.Equals(localName, "presentation", StringComparison.Ordinal) && string.Equals(namespaceUri, PptxNames.PresentationMl, StringComparison.Ordinal);
+        bool rewritesVerifier = IsStrict && StrictConstraints.IsModifyVerifier(namespaceUri, localName) && StrictConstraints.CanRewriteVerifier(reader);
         while (reader.MoveToNextAttribute())
         {
             string value = reader.Value;
@@ -313,7 +314,7 @@ internal sealed class ConformanceTranslator
 
                 attributeUri = (keepsNames && IsKeptInExtendedCharts(attributeUri)) || IsKeptMath(attributeUri, partName) ? attributeUri : Map(attributeUri);
             }
-            else if (IsStrict && !isKept && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
+            else if (IsStrict && !isKept && !rewritesVerifier && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
             {
                 _reportDropped(partName, tag.Prefix + ":" + localName + "/@" + reader.LocalName);
                 continue;
@@ -334,6 +335,11 @@ internal sealed class ConformanceTranslator
         if (isFirstEdition)
         {
             FirstEditionConstraints.Apply(namespaceUri, localName, tag.Attributes, ancestors);
+        }
+
+        if (rewritesVerifier)
+        {
+            StrictConstraints.RewriteVerifier(tag.Attributes);
         }
 
         if (isRoot && IsStrict)

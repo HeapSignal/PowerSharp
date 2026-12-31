@@ -104,7 +104,7 @@ internal sealed class PageLinks
                     continue;
                 }
 
-                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, name ?? tip ?? href, tip, ReferenceEquals(previous, target)) { Shape = GetShape(region.ElementRef), Action = GetAction(target) });
+                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, string.IsNullOrWhiteSpace(name) ? tip ?? href : name, tip, ReferenceEquals(previous, target)) { Shape = GetShape(region.ElementRef), Action = GetAction(target) });
                 previous = target;
             }
         }

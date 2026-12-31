@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Xml.Linq;
+using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formatting;
@@ -224,6 +225,35 @@ public sealed class AreaMapperRegistrationTests
         }
 
         Assert.IsGreaterThan(0, shapes);
+    }
+
+    [TestMethod]
+    public void AChartOfAStrictFile_IsUnchanged_AndIsOneInATransitionalFile()
+    {
+        using var created = Presentation.Create();
+        _ = created.Slides.Add(created.Masters[0].Layouts[0]).Shapes.Shapes.AddChart(
+            ChartVariant.Pie, new Rect2D(Length.FromPoints(10), Length.FromPoints(10), Length.FromPoints(200), Length.FromPoints(200)), new NewChartData(["Q1"], [new NewChartSeries("S", [1])]));
+        using Presentation strict = PageRoundTrip.Load(Save(created, OoxmlConformance.Strict));
+
+        AssertUnchanged(strict, "strict");
+        using Presentation transitional = PageRoundTrip.Load(Save(strict, OoxmlConformance.Transitional));
+        using Presentation again = PageRoundTrip.Load(Save(strict, OoxmlConformance.Strict));
+        Assert.AreEqual(1, transitional.Slides[0].Shapes.Shapes.OfType<ChartShape>().Count());
+        Assert.DoesNotContain("purl.oclc.org", ReadSlide(transitional));
+        Assert.Contains("uri=\"http://purl.oclc.org/ooxml/drawingml/chart\"", ReadSlide(again));
+
+        static string ReadSlide(Presentation presentation)
+        {
+            using var text = new StreamReader(presentation.SourcePackage!.Pages[presentation.Slides[0]].Part.Part.OpenRead());
+            return text.ReadToEnd();
+        }
+
+        static byte[] Save(Presentation presentation, OoxmlConformance conformance)
+        {
+            using var output = new MemoryStream();
+            presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance } });
+            return output.ToArray();
+        }
     }
 
     [TestMethod]

@@ -54,9 +54,47 @@
         "kind",
         "name"
       ],
-      "cause": "PowerPoint makes text boxes on a blank layout of the title and the outline. PowerSharp keeps them as placeholders of a layout.",
+      "actual": "/(Title and Content|Custom)$|^VectorShape$|^(Title|Text Placeholder|Content Placeholder) [0-9]+$",
+      "cause": "PowerPoint makes text boxes, or shapes without a place in the layout, on a blank layout of the title, the outline and the object. PowerSharp keeps them as placeholders of a layout.",
       "decks": {
-        "team-authored/odp-notes-comments-settings": 20
+        "team-authored/odp-notes-comments-settings": 20,
+        "team-authored/odp-pictures-objects": 2
+      }
+    },
+    {
+      "id": "empty-placeholder-frame",
+      "aspects": [
+        "frame"
+      ],
+      "path": "^/(Title|Text Placeholder) [0-9]+\\[[0-9]+\\]$",
+      "expected": "^0 0 0 0$",
+      "cause": "PowerPoint writes an empty title or outline without its place, and the shape has no layout to take one from. PowerSharp keeps the place that the file gives.",
+      "decks": {
+        "team-authored/odp-notes-comments-settings": 6
+      }
+    },
+    {
+      "id": "rows-fill-the-frame",
+      "aspects": [
+        "table grid"
+      ],
+      "cause": "The rows and columns of the file do not fill the frame of the table. PowerPoint takes the sizes as they are written, and least sizes for those of 0 cm. LibreOffice, which wrote the file, draws the table over the whole frame (rows of 2.2 cm where the file says 1.5 cm), and so does PowerSharp.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 1,
+        "team-authored/odp-tables": 6
+      }
+    },
+    {
+      "id": "empty-chart",
+      "aspects": [
+        "shape",
+        "added shape"
+      ],
+      "expected": "^(TextBox TextBox 1|OleObject Object 2)?$",
+      "actual": "^((TextBox|OleObject) )?$",
+      "cause": "PowerPoint leaves out the third object of slide 3, a chart without a series. PowerSharp keeps it with its picture. The slides then have different numbers of shapes, and the comparison finds no pair, because the file gives no names.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 5
       }
     },
     {

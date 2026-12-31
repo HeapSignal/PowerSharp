@@ -62,6 +62,12 @@ internal sealed record OdfShapeAttributes
 
     /// <summary>Gets the place of the shape among those of its master or layout (<c>ps:order</c>, FR-ODP-089), or <see langword="null"/>.</summary>
     public int? Order { get; init; }
+
+    /// <summary>Gets whether PowerSharp wrote the element for a text box that the element alone does not show (<c>ps:text-box</c>): a placeholder that is one, or a custom shape.</summary>
+    public bool IsTextBox { get; init; }
+
+    /// <summary>Gets whether PowerSharp wrote the element for a shape without a name (<c>ps:unnamed</c>), so that the reader makes none up.</summary>
+    public bool IsUnnamed { get; init; }
 }
 
 /// <summary>Reads what the drawing elements have in common and applies it to a shape (FR-ODP-110 to FR-ODP-113).</summary>
@@ -103,6 +109,8 @@ internal static class ShapeCommonReader
         bool layoutShape = false;
         int? order = null;
         Placeholder? marker = null;
+        bool isTextBox = false;
+        bool isUnnamed = false;
         if (part.Document.Options.UseRoundTripMarkers)
         {
             if (OdfNumber.TryParseInt64(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "shape-id"), out long id) && id is > 0 and <= uint.MaxValue)
@@ -113,6 +121,8 @@ internal static class ShapeCommonReader
             layoutShape = OdfBoolean.TryParse(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "layout-shape"), out bool marked) && marked;
             order = OdfNumber.TryParseInt64(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "order"), out long place) && place is >= 0 and <= int.MaxValue ? (int)place : null;
             marker = PlaceholderMarker.Parse(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "placeholder"));
+            isTextBox = OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text-box") == "true";
+            isUnnamed = OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "unnamed") == "true";
         }
 
         // A turned frame has a position of its own, whatever the flag says.
@@ -131,6 +141,8 @@ internal static class ShapeCommonReader
             IsLayoutShape = layoutShape,
             Order = order,
             Marker = marker,
+            IsTextBox = isTextBox,
+            IsUnnamed = isUnnamed,
             Box = box,
             Transform = transform,
             Placeholder = placeholder is not null && transform is not null ? placeholder with { UserTransformed = true } : placeholder,
@@ -196,7 +208,7 @@ internal static class ShapeCommonReader
             shape.SetIdFromFile(id);
         }
 
-        page.Part.Document.SourceShapes.Add(shape, attributes.Name is { Length: > 0 }, attributes.Layer, attributes.HasPageNumber, attributes.IsTransformed);
+        page.Part.Document.SourceShapes.Add(shape, attributes.Name is { Length: > 0 }, attributes.Layer, attributes.HasPageNumber, attributes.IsTransformed, attributes.IsUnnamed);
         page.Layers.Apply(shape, attributes.Layer, page.Part.Names);
         OdfDrawingReader.Format(shape, attributes, page);
     }
@@ -352,7 +364,7 @@ internal static class ShapeCommonReader
             case OdfNamespace.Presentation:
                 return reader.LocalName == "class-names";
             case OdfNamespace.PowerSharp:
-                return reader.LocalName is "shape-id" or "layout-shape" or "placeholder" or "order";
+                return reader.LocalName is "shape-id" or "layout-shape" or "placeholder" or "order" or "text-box" or "unnamed";
             case OdfNamespace.Xml:
                 return reader.LocalName == "id";
             default:

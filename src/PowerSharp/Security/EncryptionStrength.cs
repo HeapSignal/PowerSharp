@@ -20,13 +20,13 @@ internal static class EncryptionStrength
         return encryption.Kind != EncryptionKind.Agile || IsSha1(encryption.Hash) || encryption.SpinCount < minSpinCount;
     }
 
-    /// <summary>Gets whether a write protection is weak: the short form of older versions, or SHA-1.</summary>
+    /// <summary>Gets whether a write protection is weak: the short form of older versions, SHA-1, or the password itself as in a PPT file.</summary>
     /// <param name="protection">The write protection.</param>
     /// <returns>Whether it is weak.</returns>
     internal static bool IsWeak(WriteProtection protection)
     {
         ArgumentNullException.ThrowIfNull(protection);
-        return protection.IsLegacyForm || IsSha1(protection.AlgorithmName);
+        return protection.IsLegacyForm || protection.AlgorithmName == WriteProtection.NoHash || IsSha1(protection.AlgorithmName);
     }
 
     private static bool IsSha1(string hash)

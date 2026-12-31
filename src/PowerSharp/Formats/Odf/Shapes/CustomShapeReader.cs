@@ -42,7 +42,7 @@ internal static class CustomShapeReader
         var shape = new VectorShape
         {
             Geometry = PresetGeometry.Create(PresetShape.Rectangle),
-            IsTextBox = page.Part.Document.Options.UseRoundTripMarkers && OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text-box") == "true",
+            IsTextBox = attributes.IsTextBox,
         };
         ShapeCommonReader.Apply(reader, shape, attributes, page, static r => r.LocalName == "engine" && OdfNamespaces.Identify(r.NamespaceURI) == OdfNamespace.Draw);
         EnhancedGeometry? source = null;

@@ -197,6 +197,24 @@ public sealed class SemanticFigureWriterTests
         Assert.Contains("</table></div><figcaption>By quarter</figcaption></figure>", text);
     }
 
+    // PowerPoint leaves the name of a sound empty that it reads from an OpenDocument file.
+    [TestMethod]
+    [Requirement("FR-WEB-026")]
+    [Requirement("FR-WEB-090")]
+    public void WhatHasNeitherANameNorADescription_IsCalledWhatItIs()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        shapes.AddPicture(HtmlDeck.AddImage(deck, HtmlDeck.Png(4, 4)), HtmlDeck.Box(10, 10, 50, 50), PictureFit.Stretch).Name = string.Empty;
+        shapes.AddAudio(new byte[] { 1 }, HtmlDeck.Box(100, 10, 20, 20), "audio/mpeg").Name = " ";
+
+        string page = HtmlDeck.ExportFiles(deck, new HtmlExportOptions()).Files["index.html"];
+
+        Assert.Contains("\"Picture\"", page);
+        Assert.Contains("aria-label=\"Audio\"", page);
+        Assert.DoesNotContain("aria-label=\"\"", page);
+    }
+
     [TestMethod]
     public void ALinkedShapeWithoutText_IsALinkedImage()
     {

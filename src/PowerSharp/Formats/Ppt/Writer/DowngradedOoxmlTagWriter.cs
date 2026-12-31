@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Animation;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
@@ -153,11 +154,13 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     }
 
     // What the binary format leaves out without a loss that a person sees, so that no report names it: a date that the file has as text, which PowerPoint replaces by the one of today, the
-    // rotation of a table, which PowerPoint does not show, and a placeholder of another type than the one of the layout that it fills, whose type the reader takes.
+    // rotation of a table, which PowerPoint does not show, a sound or movie without the action that plays it, which each one has in the file, and a placeholder of another type than the one of
+    // the layout that it fills, whose type the reader takes.
     private static bool IsReduced(Shape shape)
     {
         return (shape.Placeholder is { } own && PlaceholderChain.FindLayoutPlaceholder(shape)?.Placeholder is { } filled && filled.Type != own.Type) || shape switch
         {
+            MediaShape media => media.ClickAction is null,
             Table table => table.DeclaredTransform is { } transform && (transform.Rotation is { } angle && angle != Angle.Zero || transform.FlipHorizontal == true || transform.FlipVertical == true),
             ITextBodyOwner { TextBody: { } body } => body.Paragraphs.Any(static paragraph => paragraph.Items.OfType<TextField>().Any(static field => field.Type.Kind == FieldKind.DateTime)),
             _ => false,

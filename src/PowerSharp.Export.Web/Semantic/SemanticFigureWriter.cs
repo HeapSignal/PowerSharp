@@ -6,6 +6,8 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Media;
+using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
@@ -32,11 +34,32 @@ internal sealed class SemanticFigureWriter
         _charts = new SemanticChartTableWriter(session);
     }
 
-    /// <summary>Gets the alternate text of a shape, else its title, else its name.</summary>
+    /// <summary>Gets the label of a shape (<see cref="FindLabel"/>), else what it is: a picture or player without a name says nothing to a screen reader.</summary>
     public static string GetLabel(Shape shape)
     {
+        string label = FindLabel(shape);
+        return label.Length == 0 ? GetKindName(shape) : label;
+    }
+
+    /// <summary>Gets the alternate text of a shape, else its title, else its name; empty when it has none of them.</summary>
+    public static string FindLabel(Shape shape)
+    {
         string? text = string.IsNullOrWhiteSpace(shape.AltText) ? shape.AltTextTitle : shape.AltText;
-        return HtmlExportSession.OneLine(string.IsNullOrWhiteSpace(text) ? shape.GetAccessibleName() : text);
+        string label = HtmlExportSession.OneLine(string.IsNullOrWhiteSpace(text) ? shape.GetAccessibleName() : text);
+        return string.IsNullOrWhiteSpace(label) ? string.Empty : label;
+    }
+
+    private static string GetKindName(Shape shape)
+    {
+        return shape switch
+        {
+            MediaShape media => media.MediaKind == MediaKind.Video ? "Video" : "Audio",
+            PictureShape => "Picture",
+            ChartShape => "Chart",
+            DiagramShape => "Diagram",
+            _ when shape.Kind == ShapeKind.OleObject => "Object",
+            _ => "Shape",
+        };
     }
 
     /// <summary>Tells whether a shape without text is worth a figure: it is described, it does something, or it is more than a drawn form.</summary>

@@ -316,6 +316,50 @@ public sealed class DowngradedOoxmlTagReaderTests
         Assert.Contains("PS2211", codes);
     }
 
+    // PowerPoint makes such placeholders of an OpenDocument file.
+    [TestMethod]
+    public void PlaceholdersThatAreTextBoxes_ComeBack_AndGoWithTheOption()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts.First(static layout => layout.Shapes.Descendants().Any(static shape => shape.Placeholder?.Type == PlaceholderRole.Title)));
+        PlaceholdersOf(slide)[0].IsTextBox = true;
+        PlaceholdersOf(presentation.Masters[0])[1].IsTextBox = true;
+
+        byte[] file = SaveFile(presentation);
+        using Presentation read = Load(file, out string[] codes);
+
+        CollectionAssert.AreEqual(KindsOf(slide), KindsOf(read.Slides[0]));
+        CollectionAssert.AreEqual(KindsOf(presentation.Masters[0]), KindsOf(read.Masters[0]));
+        Assert.DoesNotContain("PS2211", codes);
+        using Presentation again = Load(SaveFile(read), out _);
+        CollectionAssert.AreEqual(KindsOf(slide), KindsOf(again.Slides[0]));
+
+        using Presentation later = Load(SaveFile(read, isOn: false), out _);
+        Assert.DoesNotContain(ShapeKind.TextBox, KindsOf(later.Slides[0]));
+
+        static VectorShape[] PlaceholdersOf(SlideBase page)
+        {
+            return [.. page.Shapes.Descendants().OfType<VectorShape>().Where(static shape => shape.Placeholder is not null)];
+        }
+
+        static ShapeKind[] KindsOf(SlideBase page)
+        {
+            return [.. PlaceholdersOf(page).Select(static shape => shape.Kind)];
+        }
+    }
+
+    [TestMethod]
+    public void SoundWithoutAnAction_HasNoneAfterTheRoundTrip()
+    {
+        using var presentation = Presentation.Create();
+        AudioShape sound = AddSlide(presentation).Shapes.Shapes.AddAudio(new byte[] { 1, 2, 3 }, PictureDeck.Box(0, 0, 914_400, 914_400), "audio/mpeg");
+        sound.ClickAction = null;
+
+        using Presentation read = Load(SaveFile(presentation), out _);
+
+        Assert.IsNull(((AudioShape)read.Slides[0].Shapes.Shapes[0]).ClickAction);
+    }
+
     // What is read on the first use, and what has a part of its own: both have to outlive the package of the tag.
     [TestMethod]
     public void ModelsAndInk_ComeBack_AndAreWrittenToOtherFiles()

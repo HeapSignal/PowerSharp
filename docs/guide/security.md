@@ -57,6 +57,8 @@ presentation.Security.RemoveWriteProtection();
 
 The defaults are SHA-512 and 100,000 iterations. SHA-1 is accepted for programs that need it, and `PSL3206` reports it. A loaded hash algorithm that is not supported is kept and cannot be verified (`PS3211`).
 
+A PPT, PPS or POT file has no place for a hash: it holds the password itself, encrypted with a key that is public, and everybody can read it. `WriteProtection.AlgorithmName` is then `none`. Loading and saving keeps the password, and saving as PPTX writes its hash. The other way, only a password set with `SetWriteProtection` can go into a PPT; a hash that was loaded is left out and reported (`PS0102`). Use no password that protects something else.
+
 Two more notices need no password. `SecuritySettings.ReadOnlyRecommended` asks programs to offer opening the deck read-only, and `SecuritySettings.MarkedAsFinal` says that it is finished and sets the content status to "Final"; taking the mark away brings the former status back.
 
 ## Signatures

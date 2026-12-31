@@ -8,6 +8,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Testing.Corpus;
@@ -16,7 +17,8 @@ namespace PowerSharp.Conformance.Charts;
 
 /// <summary>
 /// The differences between a chart part and the same part written from the model that change nothing: an element that SR-CHM-131 makes a writer always write, with the value that table 5.14.1 of spec 16 gives an
-/// absent one, an empty list of styles, the style parts that an extended chart cannot be drawn without, and another notation of the same number. Everything else stays a difference.
+/// absent one, an empty list of styles, the style parts that an extended chart cannot be drawn without, another notation of the same number, and what the reader repairs in the files of LibreOffice.
+/// Everything else stays a difference.
 /// </summary>
 internal static partial class ChartEqualForms
 {
@@ -39,8 +41,37 @@ internal static partial class ChartEqualForms
             return result;
         }
 
-        RoundTripFinding[] failures = [.. result.Failures.Where(static finding => !IsEqual(finding))];
+        RoundTripFinding[] failures = [.. result.Failures.Where(finding => !IsEqual(finding) && !IsRepaired(input, finding))];
         return result with { Outcome = failures.Length == 0 ? RoundTripOutcome.Passed : RoundTripOutcome.Failed, Failures = failures };
+    }
+
+    // What the reader leaves out or repairs in the files of LibreOffice 26.8: the third axis of a 3D line chart, which it writes as a second category axis
+    // instead of a series axis (PS1604, SR-CHM-033), and points that say nothing but their index (SR-CHM-050).
+    private static bool IsRepaired(byte[] input, RoundTripFinding finding)
+    {
+        const string PlotArea = "/c:chartSpace/c:chart/c:plotArea";
+        switch (finding.Path)
+        {
+            case PlotArea + "/c:line3DChart/c:axId[3]@val":
+                return ReadPart().Descendants().Where(static element => element.Name.LocalName is "catAx" or "valAx" or "dateAx" or "serAx")
+                    .Single(axis => axis.Elements().Any(element => element.Name.LocalName == "axId" && element.Attribute("val")?.Value == finding.Expected)).Name.LocalName == "catAx";
+            case PlotArea + "/c:serAx":
+                return finding.Expected is null && ReadPart().Descendants().All(static element => element.Name.LocalName != "serAx");
+            case { } path when finding.Kind == "MissingElement" && PointPattern().Match(path) is { Success: true } point:
+                XElement series = ReadPart().Descendants().Where(element => element.Name.LocalName == point.Groups[1].Value).Single().Elements().Where(static element => element.Name.LocalName == "ser")
+                    .ElementAt(point.Groups[2].Success ? int.Parse(point.Groups[2].Value, CultureInfo.InvariantCulture) - 1 : 0);
+                return series.Elements().Where(static element => element.Name.LocalName == "dPt").ElementAt(point.Groups[3].Success ? int.Parse(point.Groups[3].Value, CultureInfo.InvariantCulture) - 1 : 0)
+                    .Elements().All(static element => element.Name.LocalName == "idx");
+            default:
+                return false;
+        }
+
+        XElement ReadPart()
+        {
+            using var archive = new ZipArchive(new MemoryStream(input, writable: false));
+            using Stream part = archive.GetEntry(finding.Part[1..])!.Open();
+            return XElement.Load(part);
+        }
     }
 
     /// <summary>
@@ -149,6 +180,9 @@ internal static partial class ChartEqualForms
     {
         return double.TryParse(text?.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? number : null;
     }
+
+    [GeneratedRegex(@"^/c:chartSpace/c:chart/c:plotArea/c:(\w+)/c:ser(?:\[(\d+)\])?/c:dPt(?:\[(\d+)\])?$", RegexOptions.CultureInvariant)]
+    private static partial Regex PointPattern();
 
     [GeneratedRegex("""^<(c:\w+) val="([^"]*)"/>$""", RegexOptions.CultureInvariant)]
     private static partial Regex ElementPattern();

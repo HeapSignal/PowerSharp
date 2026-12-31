@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml;
 using PowerSharp.Packaging.Namespaces;
 
 namespace PowerSharp.Formats.Pptx;
@@ -18,7 +21,7 @@ namespace PowerSharp.Formats.Pptx;
 /// <list type="bullet">
 /// <item>the attribute <c>spid</c> of <c>p:oleObj</c> and <c>p:control</c>, which names a VML shape;</item>
 /// <item>the first-edition form of <c>p:modifyVerifier</c>: its twelve <c>crypt*</c>, <c>algIdExt*</c>, <c>spinCount</c>, <c>saltData</c> and <c>hashData</c> attributes. An element with no other
-/// form is dropped as a whole, because an empty one asks for a password that nobody knows;</item>
+/// form is written in the ISO form when its hash is one of SHA-1 and SHA-2, and otherwise dropped as a whole, because an empty one asks for a password that nobody knows;</item>
 /// <item><c>p:webPr</c> and <c>p:htmlPubPr</c> of the presentation properties;</item>
 /// <item><c>c:legacyDrawingHF</c> of the print settings of a chart;</item>
 /// <item>VML and the DrawingML compatibility vocabulary (<see cref="TransitionalOnlyContent.Default"/>): parts, relationships, elements, and the <c>mc:Choice</c> branches that require them. The
@@ -106,5 +109,52 @@ internal static class StrictConstraints
     public static bool IsModifyVerifier(string namespaceUri, string localName)
     {
         return string.Equals(localName, ModifyVerifier, StringComparison.Ordinal) && string.Equals(namespaceUri, PptxNames.PresentationMl, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Tells whether a <c>p:modifyVerifier</c> of the first edition can be written in the ISO form. Both forms hash the same way ([MS-OI29500] 2.1.1104), so the password stays the same.
+    /// PowerPoint 16.0 writes only the first-edition form, with SHA-512, into Transitional files.
+    /// </summary>
+    /// <param name="reader">The reader, on the element.</param>
+    /// <returns><see langword="true"/> when the element has no ISO form yet, everything that the ISO form needs, and a hash that ISO/IEC 29500 names.</returns>
+    public static bool CanRewriteVerifier(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return reader.GetAttribute("hashValue") is null
+            && reader.GetAttribute("algorithmName") is null
+            && reader.GetAttribute("hashData") is not null
+            && reader.GetAttribute("saltData") is not null
+            && reader.GetAttribute("spinCount") is not null
+            && reader.GetAttribute("algIdExt") is null
+            && reader.GetAttribute("cryptAlgorithmClass") is null or "hash"
+            && reader.GetAttribute("cryptAlgorithmType") is null or "typeAny"
+            && HashOf(reader.GetAttribute("cryptAlgorithmSid")) is not null;
+    }
+
+    /// <summary>Writes the first-edition form in the ISO form, after <see cref="CanRewriteVerifier"/>.</summary>
+    /// <param name="attributes">The attributes of the element.</param>
+    public static void RewriteVerifier(List<(string Prefix, string LocalName, string NamespaceUri, string Value)> attributes)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+        var old = attributes.Where(static attribute => attribute.NamespaceUri.Length == 0 && s_firstEditionVerifier.Contains(attribute.LocalName))
+            .ToDictionary(static attribute => attribute.LocalName, static attribute => attribute.Value, StringComparer.Ordinal);
+        _ = attributes.RemoveAll(attribute => attribute.NamespaceUri.Length == 0 && old.ContainsKey(attribute.LocalName));
+        attributes.Add((string.Empty, "algorithmName", string.Empty, HashOf(old["cryptAlgorithmSid"])!));
+        attributes.Add((string.Empty, "hashValue", string.Empty, old["hashData"]));
+        attributes.Add((string.Empty, "saltValue", string.Empty, old["saltData"]));
+        attributes.Add((string.Empty, "spinValue", string.Empty, old["spinCount"]));
+    }
+
+    // The CryptoAPI identifiers of the hashes. MD5 (3) has no place in FR-SEC-091.
+    private static string? HashOf(string? identifier)
+    {
+        return identifier switch
+        {
+            "4" => "SHA-1",
+            "12" => "SHA-256",
+            "13" => "SHA-384",
+            "14" => "SHA-512",
+            _ => null,
+        };
     }
 }
