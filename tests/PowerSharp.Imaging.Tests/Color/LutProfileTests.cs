@@ -126,6 +126,8 @@ public sealed class LutProfileTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(2)]

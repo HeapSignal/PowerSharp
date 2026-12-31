@@ -13,7 +13,7 @@ namespace PowerSharp.Imaging.Svg.Css;
 /// <remarks>
 /// <para>
 /// <see cref="TryParse(string, out CssColor)"/> accepts the syntax that FR-IMG-510 lists: the 148 named colours and <c>transparent</c>
-/// (ASCII case-insensitive), <c>currentColor</c>, hexadecimal notation with 3, 4, 6 or 8 digits, and <c>rgb()</c>, <c>rgba()</c>,
+/// (ASCII case-insensitive), the system colours (section 10 and appendix A), <c>currentColor</c>, hexadecimal notation with 3, 4, 6 or 8 digits, and <c>rgb()</c>, <c>rgba()</c>,
 /// <c>hsl()</c> and <c>hsla()</c> in both the legacy comma-separated syntax and the modern space-separated syntax with <c>/ alpha</c>
 /// and <c>none</c> (section 5.1, section 7.1). <c>rgba</c> and <c>hsla</c> are aliases of <c>rgb</c> and <c>hsl</c>. Channels and alpha
 /// outside their range are clamped; percentages and numbers may not be mixed in the legacy <c>rgb()</c> syntax. Other colour functions
@@ -62,7 +62,7 @@ internal readonly record struct CssColor
         return reader.TryReadColor(out color, allowIcc: true) && reader.AtEnd();
     }
 
-    /// <summary>Looks up a named colour (CSS Color 4 section 6.1) or <c>transparent</c>, ignoring ASCII case.</summary>
+    /// <summary>Looks up a named colour (CSS Color 4 section 6.1), <c>transparent</c> or a system colour (section 10, appendix A), ignoring ASCII case.</summary>
     /// <param name="name">The name.</param>
     /// <param name="color">The colour when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="true"/> for a known name.</returns>
@@ -80,8 +80,31 @@ internal readonly record struct CssColor
             return true;
         }
 
-        color = default;
-        return false;
+        int system = GetSystemColor(name);
+        color = system < 0 ? default : new ColorF((system >> 16) / 255f, ((system >> 8) & 0xFF) / 255f, (system & 0xFF) / 255f, 1f);
+        return system >= 0;
+    }
+
+    // The system colours of section 10, and the older names of CSS 2 with the colours that appendix A gives them; -1 for another name. CSS leaves the values to the program. These are the
+    // links and the mark of the HTML Standard (section 15.3) and, for the rest, the desktop of SystemColorTable (spec 04 section 6.11), never that of the computer: a picture is the same
+    // everywhere.
+    private static int GetSystemColor(string name)
+    {
+        return name.ToLowerInvariant() switch
+        {
+            "canvas" or "field" or "activecaption" or "appworkspace" or "background" or "inactivecaption" or "infobackground" or "menu" or "scrollbar" or "window" => 0xFFFFFF,
+            "canvastext" or "buttontext" or "fieldtext" or "marktext" or "captiontext" or "infotext" or "menutext" or "windowtext" => 0x000000,
+            "buttonface" or "buttonhighlight" or "buttonshadow" or "threedface" => 0xF0F0F0,
+            "buttonborder" or "activeborder" or "inactiveborder" or "threeddarkshadow" or "threedhighlight" or "threedlightshadow" or "threedshadow" or "windowframe" => 0xA0A0A0,
+            "graytext" or "inactivecaptiontext" => 0x6D6D6D,
+            "accentcolor" or "highlight" or "selecteditem" => 0x0078D7,
+            "accentcolortext" or "highlighttext" or "selecteditemtext" => 0xFFFFFF,
+            "linktext" => 0x0000EE,
+            "visitedtext" => 0x551A8B,
+            "activetext" => 0xFF0000,
+            "mark" => 0xFFFF00,
+            _ => -1,
+        };
     }
 
     /// <summary>Gets the number of named colours, <c>transparent</c> not included.</summary>

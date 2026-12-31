@@ -53,13 +53,41 @@ internal enum CssAttributeOperator : byte
 /// <param name="IgnoreCase">Whether the <c>i</c> flag asks for an ASCII case-insensitive comparison.</param>
 internal sealed record CssAttributeSelector(string Name, CssAttributeOperator Operator, string Value, bool IgnoreCase);
 
+/// <summary>The pseudo-classes that a picture can answer (Selectors Level 4 sections 6, 9 and 13).</summary>
+internal enum CssPseudoClassKind : byte
+{
+    /// <summary><c>:first-child</c>.</summary>
+    FirstChild,
+
+    /// <summary><c>:last-child</c>.</summary>
+    LastChild,
+
+    /// <summary><c>:only-child</c>.</summary>
+    OnlyChild,
+
+    /// <summary><c>:root</c>.</summary>
+    Root,
+
+    /// <summary><c>:link</c> and <c>:any-link</c>: an <c>a</c> element with a target. Nobody has visited it.</summary>
+    Link,
+
+    /// <summary><c>:lang(…)</c>.</summary>
+    Language,
+}
+
+/// <summary>A pseudo-class of a compound selector.</summary>
+/// <param name="Kind">The pseudo-class.</param>
+/// <param name="Languages">The language ranges of <see cref="CssPseudoClassKind.Language"/>, otherwise empty.</param>
+internal readonly record struct CssPseudoClass(CssPseudoClassKind Kind, string[] Languages);
+
 /// <summary>A compound selector: a type or universal selector and the simple selectors that follow it without a combinator.</summary>
 /// <param name="Type">The element name, or <see langword="null"/> for the universal selector or none.</param>
 /// <param name="Ids">The ID selectors.</param>
 /// <param name="Classes">The class selectors.</param>
 /// <param name="Attributes">The attribute selectors.</param>
-/// <param name="FirstChild">Whether <c>:first-child</c> is part of the compound.</param>
-internal sealed record CssCompoundSelector(string? Type, string[] Ids, string[] Classes, CssAttributeSelector[] Attributes, bool FirstChild);
+/// <param name="PseudoClasses">The pseudo-classes.</param>
+/// <param name="MatchesNothing">Whether the compound has a valid part that is outside the subset, or that no element of a picture matches.</param>
+internal sealed record CssCompoundSelector(string? Type, string[] Ids, string[] Classes, CssAttributeSelector[] Attributes, CssPseudoClass[] PseudoClasses, bool MatchesNothing);
 
 /// <summary>
 /// A complex selector: compound selectors joined by combinators, read left to right, with its specificity (CSS 2.1 section 6.4.3).
@@ -81,7 +109,7 @@ internal sealed class CssSelector
         foreach (CssCompoundSelector compound in compounds)
         {
             ids += compound.Ids.Length;
-            classes += compound.Classes.Length + compound.Attributes.Length + (compound.FirstChild ? 1 : 0);
+            classes += compound.Classes.Length + compound.Attributes.Length + compound.PseudoClasses.Length;
             types += compound.Type is null ? 0 : 1;
         }
 
@@ -110,11 +138,12 @@ internal sealed class CssSelector
 /// <summary>
 /// Reads selector lists of the subset of spec 14 section 6.9.2 (Selectors Level 4 syntax): type, universal, class, ID, attribute
 /// presence and <c>=</c>, <c>~=</c>, <c>|=</c>, <c>^=</c>, <c>$=</c>, <c>*=</c> (with the <c>i</c> and <c>s</c> flags), the descendant,
-/// child, next-sibling and subsequent-sibling combinators, <c>:first-child</c>, and grouping.
+/// child, next-sibling and subsequent-sibling combinators, the pseudo-classes of <see cref="CssPseudoClassKind"/>, and grouping.
 /// </summary>
 /// <remarks>
-/// A selector list with anything else (another pseudo-class, a pseudo-element, a namespace prefix, a syntax error) is invalid as a
-/// whole, so its rule is skipped, as CSS requires for an invalid selector in a group. A selector of more than
+/// A selector list with a syntax error, an unknown pseudo-class or a namespace prefix is invalid as a whole, so its rule is skipped, as CSS requires for an invalid
+/// selector in a group. A selector that is valid and only outside the subset (<c>:not()</c>, <c>:nth-child()</c>), or that no element of a picture matches (<c>:hover</c>,
+/// <c>:visited</c>, <c>::before</c>), is left out alone: in <c>.a, .a:hover</c> the first selector applies. A selector of more than
 /// <see cref="MaxCompounds"/> compounds is invalid too; that bounds the recursion of <see cref="SelectorMatcher"/>.
 /// </remarks>
 internal static class CssSelectorReader
@@ -124,10 +153,12 @@ internal static class CssSelectorReader
 
     /// <summary>Reads a selector list from the prelude of a qualified rule.</summary>
     /// <param name="tokens">The tokens of the prelude.</param>
-    /// <returns>The selectors, or <see langword="null"/> when the list is invalid or uses a feature outside the subset.</returns>
-    internal static CssSelector[]? ReadSelectorList(List<CssToken> tokens)
+    /// <param name="leftOut">Whether a valid selector was left out, because it is outside the subset or matches nothing in a picture.</param>
+    /// <returns>The selectors, or <see langword="null"/> when the list is invalid or no selector of it is left.</returns>
+    internal static CssSelector[]? ReadSelectorList(List<CssToken> tokens, out bool leftOut)
     {
         ArgumentNullException.ThrowIfNull(tokens);
+        leftOut = false;
         List<CssSelector> selectors = [];
         int start = 0;
         int depth = 0;
@@ -157,11 +188,19 @@ internal static class CssSelectorReader
                 return null;
             }
 
-            selectors.Add(selector);
+            if (Array.Exists(selector.Compounds, static compound => compound.MatchesNothing))
+            {
+                leftOut = true;
+            }
+            else
+            {
+                selectors.Add(selector);
+            }
+
             start = i + 1;
         }
 
-        return [.. selectors];
+        return selectors.Count == 0 ? null : [.. selectors];
     }
 
     private static int SkipWhitespace(List<CssToken> tokens, int index, int end)
@@ -241,7 +280,8 @@ internal static class CssSelectorReader
         List<string>? ids = null;
         List<string>? classes = null;
         List<CssAttributeSelector>? attributes = null;
-        bool firstChild = false;
+        List<CssPseudoClass>? pseudoClasses = null;
+        bool matchesNothing = false;
         while (i < end)
         {
             CssToken token = tokens[i];
@@ -277,14 +317,10 @@ internal static class CssSelectorReader
             }
             else if (token.Type == CssTokenType.Colon)
             {
-                // Only :first-child is in the subset; other pseudo-classes and pseudo-elements make the rule skipped.
-                if (i + 1 >= end || !tokens[i + 1].IsIdent("first-child"))
+                if (!ReadPseudo(tokens, ref i, end, ref pseudoClasses, ref matchesNothing))
                 {
                     return null;
                 }
-
-                firstChild = true;
-                i += 2;
             }
             else
             {
@@ -294,7 +330,82 @@ internal static class CssSelectorReader
             any = true;
         }
 
-        return any ? new CssCompoundSelector(type, ids?.ToArray() ?? [], classes?.ToArray() ?? [], attributes?.ToArray() ?? [], firstChild) : null;
+        return any ? new CssCompoundSelector(type, ids?.ToArray() ?? [], classes?.ToArray() ?? [], attributes?.ToArray() ?? [], pseudoClasses?.ToArray() ?? [], matchesNothing) : null;
+    }
+
+    // Reads a pseudo-class or a pseudo-element; false for one that CSS does not know, which makes the whole list invalid.
+    private static bool ReadPseudo(List<CssToken> tokens, ref int i, int end, ref List<CssPseudoClass>? pseudoClasses, ref bool matchesNothing)
+    {
+        bool isElement = i + 1 < end && tokens[i + 1].Type == CssTokenType.Colon;
+        int at = isElement ? i + 2 : i + 1;
+        if (at >= end || tokens[at].Type is not (CssTokenType.Ident or CssTokenType.Function))
+        {
+            return false;
+        }
+
+        string name = tokens[at].Value.ToLowerInvariant();
+        bool isFunction = tokens[at].Type == CssTokenType.Function;
+        int next = at + 1;
+        for (int depth = isFunction ? 1 : 0; depth > 0; next++)
+        {
+            if (next >= end)
+            {
+                return false;
+            }
+
+            depth += tokens[next].Type switch { CssTokenType.Function or CssTokenType.LeftParen => 1, CssTokenType.RightParen => -1, _ => 0 };
+        }
+
+        i = next;
+        CssPseudoClassKind? kind = (name, isElement, isFunction) switch
+        {
+            ("first-child", false, false) => CssPseudoClassKind.FirstChild,
+            ("last-child", false, false) => CssPseudoClassKind.LastChild,
+            ("only-child", false, false) => CssPseudoClassKind.OnlyChild,
+            ("root", false, false) => CssPseudoClassKind.Root,
+            ("link" or "any-link", false, false) => CssPseudoClassKind.Link,
+            ("lang", false, true) => CssPseudoClassKind.Language,
+            _ => null,
+        };
+        if (kind is { } known)
+        {
+            string[] languages = known == CssPseudoClassKind.Language ? ReadLanguages(tokens, at + 1, next - 1) : [];
+            (pseudoClasses ??= []).Add(new CssPseudoClass(known, languages));
+            return known != CssPseudoClassKind.Language || languages.Length > 0;
+        }
+
+        // SVG has no generated content, a picture has no pointer, focus or form, and the structure beyond the first and the last child is outside the subset.
+        matchesNothing = true;
+        return (isElement, isFunction) switch
+        {
+            (true, false) => name is "before" or "after" or "first-line" or "first-letter" or "marker" or "placeholder" or "selection" or "backdrop" || name.StartsWith('-'),
+            (true, true) => name is "part" or "slotted" or "highlight",
+            (false, true) => name is "not" or "is" or "where" or "has" or "dir" or "nth-child" or "nth-last-child" or "nth-of-type" or "nth-last-of-type",
+            _ => name is "hover" or "active" or "focus" or "focus-visible" or "focus-within" or "visited" or "target" or "enabled" or "disabled" or "checked"
+                or "empty" or "first-of-type" or "last-of-type" or "only-of-type" or "before" or "after" or "first-line" or "first-letter",
+        };
+    }
+
+    // The comma-separated language ranges of :lang(), empty when something else stands between the parentheses.
+    private static string[] ReadLanguages(List<CssToken> tokens, int start, int end)
+    {
+        List<string> languages = [];
+        for (int i = SkipWhitespace(tokens, start, end); i < end; i = SkipWhitespace(tokens, i + 1, end))
+        {
+            if (tokens[i].Type is not (CssTokenType.Ident or CssTokenType.String))
+            {
+                return [];
+            }
+
+            languages.Add(tokens[i].Value);
+            i = SkipWhitespace(tokens, i + 1, end);
+            if (i < end && tokens[i].Type != CssTokenType.Comma)
+            {
+                return [];
+            }
+        }
+
+        return [.. languages];
     }
 
     private static CssAttributeSelector? ReadAttribute(List<CssToken> tokens, ref int i, int end)
@@ -560,7 +671,44 @@ internal sealed class SelectorMatcher
             }
         }
 
-        return !compound.FirstChild || element.Parent is null || ReferenceEquals(Siblings(element.Parent)[0], element);
+        foreach (CssPseudoClass pseudoClass in compound.PseudoClasses)
+        {
+            if (!MatchesPseudoClass(element, pseudoClass))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool MatchesPseudoClass(SvgElement element, CssPseudoClass pseudoClass)
+    {
+        return pseudoClass.Kind switch
+        {
+            CssPseudoClassKind.FirstChild => element.Parent is null || ReferenceEquals(Siblings(element.Parent)[0], element),
+            CssPseudoClassKind.LastChild => element.Parent is null || ReferenceEquals(Siblings(element.Parent)[^1], element),
+            CssPseudoClassKind.OnlyChild => element.Parent is null || Siblings(element.Parent).Length == 1,
+            CssPseudoClassKind.Root => element.Parent is null,
+            CssPseudoClassKind.Link => element.Name == "a" && element.GetAttribute(SvgNames.Href) is not null,
+            _ => MatchesLanguage(element, pseudoClass.Languages),
+        };
+    }
+
+    // The language of an element is that of the nearest attribute; a range matches it and everything below it (RFC 4647 section 3.3.1).
+    private static bool MatchesLanguage(SvgElement element, string[] ranges)
+    {
+        for (SvgElement? current = element; current is not null; current = current.Parent)
+        {
+            if ((current.GetAttribute(SvgNames.XmlLang) ?? current.GetAttribute("lang")) is { } language)
+            {
+                return Array.Exists(ranges, range => range.Length > 0
+                    && language.StartsWith(range, StringComparison.OrdinalIgnoreCase)
+                    && (language.Length == range.Length || language[range.Length] == '-'));
+            }
+        }
+
+        return false;
     }
 
     private SvgElement? PreviousSibling(SvgElement element)

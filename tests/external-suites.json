@@ -811,6 +811,31 @@
       "knownFailures": ["q/pal1huffmsb.bmp", "q/rgb24prof2.bmp", "q/rgb24rle24.bmp", "q/rgba32abf.bmp", "q/rgba64.bmp", "x/ba-bm.bmp"]
     },
     {
+      "name": "pygif-test-suite",
+      "version": "pygif, commit 741b282047e0dde112e5ac2df0c7f8f923cb5df6; only the files of test-suite/ are used, which its README.md places under CC-BY-SA-4.0",
+      "source": "https://github.com/robert-ancell/pygif/tree/main/test-suite",
+      "license": "CC-BY-SA-4.0",
+      "archives": [
+        {
+          "url": "https://codeload.github.com/robert-ancell/pygif/zip/741b282047e0dde112e5ac2df0c7f8f923cb5df6",
+          "sha256": "540cf266e25cb2708a9a338dd36a9dbbdf25a9ad50d0b882d0702f1265cba50c",
+          "cachePath": "suites/pygif-test-suite/pygif.zip"
+        }
+      ],
+      "expectedPass": [
+        {
+          "name": "files with stated frames",
+          "cases": 71
+        }
+      ],
+      "knownFailures": [
+        "image-zero-height.gif",
+        "image-zero-size.gif",
+        "max-codes.gif",
+        "no-data.gif"
+      ]
+    },
+    {
       "name": "web-platform-tests-images",
       "version": "commit 70b4854e7f37705a169be05bd59b816d4fc5aeaa, the files of png/ for PNG 3rd edition and of css/css-images/image-orientation/ for the Exif orientation",
       "source": "https://github.com/web-platform-tests/wpt/tree/70b4854e7f37705a169be05bd59b816d4fc5aeaa/png",

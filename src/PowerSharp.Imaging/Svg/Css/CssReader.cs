@@ -533,12 +533,16 @@ internal sealed class CssReader
             token = tokenizer.Next();
         }
 
-        CssSelector[]? selectors = CssSelectorReader.ReadSelectorList(_prelude);
+        CssSelector[]? selectors = CssSelectorReader.ReadSelectorList(_prelude, out bool leftOut);
         _declarations.Clear();
         ReadDeclarations(tokenizer, inBlock: true, _declarations, ref checkpoint);
-        if (selectors is null)
+        if (selectors is null || leftOut)
         {
             Ignore("selector");
+        }
+
+        if (selectors is null)
+        {
             return;
         }
 

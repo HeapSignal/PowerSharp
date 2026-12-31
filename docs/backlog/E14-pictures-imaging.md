@@ -1834,7 +1834,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.01 — Codec golden suites
 
-- Status: in-progress (127 files made by code, 25 open, all of them the rounding of the color of JPEG, D-185; public suites of PNG, Exif, JPEG, BMP and TIFF are registered; missing: a public suite of GIF files and the reference coefficients of T.83)
+- Status: done (public suites of PNG, Exif, JPEG, BMP, TIFF and GIF, coefficients of T.83; 25 JPEG files made by code stay open under D-185)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-001..008

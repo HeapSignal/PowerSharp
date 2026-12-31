@@ -302,6 +302,8 @@ public sealed class JpegXrTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ChangedBytes_NeverEscapeAsAnotherException()
     {
         byte[] file = Rgb(Picture(48, 48), 48, 48, 2, frequency: true, tiles: false).ToFile(Rgb24);

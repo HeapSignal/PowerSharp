@@ -63,7 +63,7 @@ public sealed class CssCascadeTests
             tokens.Add(token);
         }
 
-        CssSelector[]? selectors = CssSelectorReader.ReadSelectorList(tokens);
+        CssSelector[]? selectors = CssSelectorReader.ReadSelectorList(tokens, out _);
         Assert.IsNotNull(selectors, text);
         Assert.HasCount(1, selectors);
         return selectors[0];
@@ -78,7 +78,7 @@ public sealed class CssCascadeTests
             tokens.Add(token);
         }
 
-        return CssSelectorReader.ReadSelectorList(tokens);
+        return CssSelectorReader.ReadSelectorList(tokens, out _);
     }
 
     private static void AssertColor(float r, float g, float b, float a, ColorF actual, string message)
@@ -128,7 +128,10 @@ public sealed class CssCascadeTests
     [DataRow(". a")]
     [DataRow("[fill=]")]
     [DataRow("[fill=red x]")]
-    [DataRow("rect, a::before")]
+    [DataRow("rect:lang()")]
+    [DataRow("rect:unknown, rect")]
+    [DataRow("rect, a::unknown")]
+    [DataRow("rect, svg|a")]
     public void ReadSelectorList_OutsideTheSubsetOrInvalid_IsRejectedAsAWhole(string text)
     {
         Assert.IsNull(Selectors(text), text);
@@ -159,6 +162,16 @@ public sealed class CssCascadeTests
     [DataRow("line:first-child ~ rect", true)]
     [DataRow("g:first-child rect", true)]
     [DataRow("svg:first-child", false)]
+    [DataRow("rect:last-child", false)]
+    [DataRow("svg:last-child > g rect", true)]
+    [DataRow("g:only-child > rect", true)]
+    [DataRow("rect:only-child", false)]
+    [DataRow(":root rect", true)]
+    [DataRow("rect:root", false)]
+    [DataRow("rect:hover, rect", true)]
+    [DataRow("rect, a::before", true)]
+    [DataRow("rect:not(.a, .b), :nth-child(2n+1), .b", true)]
+    [DataRow("rect:visited, rect:link, path", false)]
     [DataRow("[data-k]", true)]
     [DataRow("[data-k=one-two]", true)]
     [DataRow("[data-k='one-two']", true)]
@@ -189,6 +202,26 @@ public sealed class CssCascadeTests
         bool matched = selectors.Any(selector => matcher.Matches(selector, rect));
 
         Assert.AreEqual(expected, matched, selectorText);
+    }
+
+    [TestMethod]
+    [DataRow(":link", "a b", DisplayName = "links with a target, which nobody has visited")]
+    [DataRow(":any-link", "a b", DisplayName = "the same")]
+    [DataRow("a:visited", "", DisplayName = "a visited link")]
+    [DataRow(":lang(fr)", "g c", DisplayName = "the language of an ancestor, and a region below the language")]
+    [DataRow(":lang(FR-ca)", "c", DisplayName = "a range with a region")]
+    [DataRow(":lang(f)", "", DisplayName = "a part of a tag is no language")]
+    [DataRow(":lang(de, \"en\")", "b", DisplayName = "several ranges")]
+    public void Matches_LinksAndLanguages(string selectorText, string expected)
+    {
+        SvgDocument document = Load(
+            """<g id="g" xml:lang="fr"><text id="c" xml:lang="fr-CA"/></g><a id="a" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#g"/><a id="b" href="#g" lang="en-GB"/><a id="d"/>""");
+        var matcher = new SelectorMatcher();
+        CssSelector[] selectors = Selectors(selectorText) ?? [];
+
+        string matched = string.Join(' ', from id in (string[])["g", "c", "a", "b", "d"] where selectors.Any(selector => matcher.Matches(selector, document.GetElementById(id)!)) orderby id == "g" ? 0 : 1, id select id);
+
+        Assert.AreEqual(expected, matched);
     }
 
     [TestMethod]
@@ -239,7 +272,9 @@ public sealed class CssCascadeTests
     [DataRow("rect { fill: red; fill: blue }", "", "", "blue", "the later declaration of a rule wins")]
     [DataRow("", "fill=\"red\"", "fill: blue; fill: lime", "lime", "the later declaration of the style attribute wins")]
     [DataRow("rect:hover { fill: red }", "fill=\"green\"", "", "green", "a rule with another pseudo-class is skipped")]
-    [DataRow("rect, a::before { fill: red }", "fill=\"green\"", "", "green", "an invalid selector skips the whole group")]
+    [DataRow("rect, a::unknown { fill: red }", "fill=\"green\"", "", "green", "an invalid selector skips the whole group")]
+    [DataRow("rect, rect:hover { fill: red }", "fill=\"green\"", "", "red", "a selector for a state that a picture is not in leaves the rest of its group")]
+    [DataRow("rect, a::before { fill: red }", "fill=\"green\"", "", "red", "a pseudo-element is a valid selector")]
     [DataRow("@media screen { rect { fill: blue } }", "fill=\"green\"", "", "blue", "@media screen applies")]
     [DataRow("@media only screen, print { rect { fill: blue } }", "fill=\"green\"", "", "blue", "a list with 'only screen' applies")]
     [DataRow("@media ALL { rect { fill: blue } }", "fill=\"green\"", "", "blue", "media types ignore case")]
@@ -631,6 +666,24 @@ public sealed class CssCascadeTests
         Assert.IsTrue(CssColor.TryParse(text, out CssColor color));
 
         Assert.IsTrue(color.IsCurrentColor);
+    }
+
+    [TestMethod]
+    [DataRow("Canvas", 0xFFFFFF)]
+    [DataRow("windowText", 0x000000)]
+    [DataRow("WINDOW", 0xFFFFFF)]
+    [DataRow("ButtonFace", 0xF0F0F0)]
+    [DataRow("ThreeDShadow", 0xA0A0A0)]
+    [DataRow("GrayText", 0x6D6D6D)]
+    [DataRow("Highlight", 0x0078D7)]
+    [DataRow("highlighttext", 0xFFFFFF)]
+    [DataRow("LinkText", 0x0000EE)]
+    [DataRow("Mark", 0xFFFF00)]
+    public void Color_SystemColors_HaveTheValuesOfTheBuiltInDesktop(string text, int rgb)
+    {
+        Assert.IsTrue(CssColor.TryParse(text, out CssColor color));
+
+        AssertColor((rgb >> 16) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f, color.Value, text);
     }
 
     [TestMethod]

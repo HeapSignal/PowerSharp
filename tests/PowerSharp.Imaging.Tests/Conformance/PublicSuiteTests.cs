@@ -15,13 +15,14 @@ namespace PowerSharp.Imaging.Tests.Conformance;
 /// <summary>
 /// The public suites of raster files that are in <c>tests/external-suites.json</c> and have no test of their own (T14.26.01): the BMP Suite with the
 /// reference pictures of its author, the data files of ITU-T T.83 for JPEG, and the files of the web platform tests of the W3C for PNG 3rd edition and for the
-/// orientation of Exif, and the files of libtiff for the depths of TIFF. Without the cache the tests are inconclusive.
+/// orientation of Exif, the files of libtiff for the depths of TIFF, and the test suite of pygif. Without the cache the tests are inconclusive.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 public sealed partial class PublicSuiteTests
 {
     private const string BmpSuite = "bmpsuite-2.8";
+    private const string GifSuite = "pygif-test-suite";
     private const string JpegSuite = "itu-t-t.83-jpeg";
     private const string TiffSuite = "libtiff-pics-3.8.0";
     private const string WebSuite = "web-platform-tests-images";
@@ -79,6 +80,36 @@ public sealed partial class PublicSuiteTests
                 // The file has no picture that can be read.
             }
         }
+    }
+
+    /// <summary>
+    /// Every GIF file of the suite against the frames, the delays and the number of plays that its description states. The suite puts images without a delay into the frame that follows them;
+    /// here each of them is a frame of its own, as in PowerPoint and in browsers, so the frames of the suite are those of ours that have a delay, or the last one. A file for which the suite
+    /// states no frame has to be read or refused, and nothing else. The known failures are three files without the data of an image, which are refused where the suite wants an empty picture,
+    /// and codes that begin with 12 bits: the smallest code size of 11 names more colours than a palette of GIF has, and FR-IMG-291 ends at 8.
+    /// </summary>
+    [TestMethod]
+    [Requirement("TR-IMG-005")]
+    public void GifSuite_HasTheStatedFrames()
+    {
+        ExternalSuites suites = Open(GifSuite);
+        Dictionary<string, byte[]> files = Read(suites, GifSuite);
+        var faults = new Dictionary<string, string>(StringComparer.Ordinal);
+        string[] tests = Encoding.UTF8.GetString(files["TESTS"]).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        int withFrames = 0;
+        foreach (string test in tests)
+        {
+            Dictionary<string, string> description = Describe(Encoding.UTF8.GetString(files[test + ".conf"]));
+            withFrames += description["config.frames"].Length > 0 ? 1 : 0;
+            if (CompareGif(files, description) is { } fault)
+            {
+                faults.Add(test + ".gif", fault);
+            }
+        }
+
+        ExternalSuite suite = suites.Get(GifSuite);
+        CollectionAssert.AreEquivalent(suite.KnownFailures.ToArray(), faults.Keys, string.Join(Environment.NewLine, faults.Select(static f => f.Key + ": " + f.Value)));
+        Assert.AreEqual(suite.ExpectedPass.Single().Cases, withFrames - faults.Count);
     }
 
     /// <summary>The streams of T.83 hold one picture through every process: other entropy coders, scans and orders have to give the same pixels.</summary>
@@ -260,9 +291,100 @@ public sealed partial class PublicSuiteTests
         }
     }
 
-    private static byte[] Decode(byte[] data, out int width, out int height)
+    // The values of an INI file by "section.name".
+    private static Dictionary<string, string> Describe(string text)
     {
-        using var image = RasterImage.Decode(data, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        string section = string.Empty;
+        foreach (string line in text.Split('\n', StringSplitOptions.TrimEntries))
+        {
+            int equals = line.IndexOf('=', StringComparison.Ordinal);
+            if (line.StartsWith('['))
+            {
+                section = line.Trim('[', ']') + ".";
+            }
+            else if (equals > 0)
+            {
+                values[section + line[..equals].Trim()] = line[(equals + 1)..].Trim();
+            }
+        }
+
+        return values;
+    }
+
+    private static string? CompareGif(Dictionary<string, byte[]> files, Dictionary<string, string> description)
+    {
+        byte[] data = files[description["config.input"]];
+        string[] frames = description["config.frames"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        try
+        {
+            TimeSpan[] delays;
+            using (var image = RasterImage.Decode(data, new DecodeOptions { Limits = new ImageLimits(MaxPixels: 10_000_000, MaxDimension: 65_535) }))
+            {
+                if (frames.Length == 0)
+                {
+                    return null;
+                }
+
+                // One file is called endless although it does not say so; without an extension a picture plays once.
+                bool isStated = data.AsSpan().IndexOf("NETSCAPE2.0"u8) >= 0 || data.AsSpan().IndexOf("ANIMEXTS1.0"u8) >= 0;
+                int plays = (isStated ? description["config.loop-count"] : "0") switch { "infinite" => 0, string count => int.Parse(count, CultureInfo.InvariantCulture) + 1 };
+                if (image.Metadata.LoopCount != plays)
+                {
+                    return $"{image.Metadata.LoopCount} plays, not {plays}";
+                }
+
+                delays = [.. image.Metadata.FrameDelays];
+            }
+
+            // A delay of 0 is reported as 100 ms, and no file states that one.
+            int[] shown = [.. Enumerable.Range(0, delays.Length)];
+            if (shown.Length != frames.Length)
+            {
+                shown = frames.Length == 1 ? shown[^1..] : [.. shown.Where(index => delays[index] != TimeSpan.FromMilliseconds(100))];
+            }
+
+            if (shown.Length != frames.Length)
+            {
+                return $"{delays.Length} images for {frames.Length} frames";
+            }
+
+            for (int i = 0; i < frames.Length; i++)
+            {
+                if (description.TryGetValue(frames[i] + ".delay", out string? delay)
+                    && delays[shown[i]] != TimeSpan.FromMilliseconds(10 * int.Parse(delay, CultureInfo.InvariantCulture)))
+                {
+                    return $"frame {i} has the delay {delays[shown[i]].TotalMilliseconds} ms";
+                }
+
+                byte[] actual = Decode(data, out int width, out int height, shown[i]);
+                if (description["config.width"] != width.ToString(CultureInfo.InvariantCulture) || description["config.height"] != height.ToString(CultureInfo.InvariantCulture))
+                {
+                    return $"{width} x {height}";
+                }
+
+                // The color of a pixel that nobody sees does not matter.
+                byte[] expected = files[description[frames[i] + ".pixels"]];
+                for (int at = 0; at < expected.Length; at += 4)
+                {
+                    if ((expected[at + 3] | actual[at + 3]) != 0 && !expected.AsSpan(at, 4).SequenceEqual(actual.AsSpan(at, 4)))
+                    {
+                        return $"frame {i}, pixel {at / 4 % width}, {at / 4 / width}: {string.Join(' ', actual[at..(at + 4)])}, not {string.Join(' ', expected[at..(at + 4)])}";
+                    }
+                }
+            }
+
+            return null;
+        }
+        catch (PowerSharpException exception) when (exception is ImageDecodeException or ResourceLimitExceededException)
+        {
+            return frames.Length == 0 ? null : exception.Message;
+        }
+    }
+
+    private static byte[] Decode(byte[] data, out int width, out int height, int frame = 0)
+    {
+        using var image = RasterImage.Decode(data, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32, FrameIndex = frame, Limits = new ImageLimits(MaxDimension: 65_535) });
         (width, height) = (image.Width, image.Height);
         int bytes = width * 4;
         return [.. Enumerable.Range(0, height).SelectMany(y => image.GetRowSpan(y)[..bytes].ToArray())];
@@ -290,6 +412,18 @@ public sealed partial class PublicSuiteTests
             using var content = new MemoryStream();
             stream.CopyTo(content);
             string name = entry.FullName.Replace('\\', '/');
+            if (suite == GifSuite)
+            {
+                // Only the test suite of the repository.
+                int folder = name.IndexOf("/test-suite/", StringComparison.Ordinal);
+                if (folder < 0)
+                {
+                    continue;
+                }
+
+                name = name[(folder + "/test-suite/".Length)..];
+            }
+
             files[suite == BmpSuite ? name[(name.IndexOf('/', StringComparison.Ordinal) + 1)..] : name] = content.ToArray();
         }
 
