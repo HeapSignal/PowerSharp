@@ -285,6 +285,7 @@ internal sealed partial class PptxPresentationLoader
         {
             RegisterContentParts(parts);
             PresentationPartReadResult presentation = ReadMainPart(main.Node);
+            CheckPagesFound(main.Node, presentation);
             StructureFindings findings = StructureRepairs.FindParts(_context, main.Node, presentation, _report);
             _content.Settings = findings.Settings;
             ReadPages(main.Node, presentation);
@@ -358,6 +359,26 @@ internal sealed partial class PptxPresentationLoader
             PptxReader.ThrowMalformedMainPart(_scope.Diagnostics, _requested, main.Name.Value, exception);
             throw; // Not reached.
         }
+    }
+
+    // A deck whose list of masters or, with damaged relationships, whose list of slides leads nowhere at all is not an empty deck: what it holds cannot be told, and a save would
+    // write that loss over the source (FR-PPTX-240). Slides are not looked for by their part names, because nothing says that such a part belongs to the deck, or where.
+    private void CheckPagesFound(PartGraphNode main, PresentationPartReadResult presentation)
+    {
+        bool isDamaged = main.Part.Relationships.IsIncomplete;
+        bool noMaster = presentation.Masters.Count == 0 && (isDamaged || presentation.LostMasters > 0);
+        if (!noMaster && !(isDamaged && presentation.Slides.Count == 0 && presentation.LostSlides > 0))
+        {
+            return;
+        }
+
+        PptxReader.ThrowCorrupt(
+            _scope.Diagnostics,
+            _requested,
+            PptxReader.NoMainPartCode,
+            "The relationships of the main part " + MessageText.Sanitize(main.Name.Value) + (isDamaged ? " are damaged" : " are incomplete")
+                + ", so that none of its slide " + (noMaster ? "masters" : "parts") + " can be found.",
+            new DiagnosticLocation(PartName: main.Name.GetRelationshipsPartName().Value));
     }
 
     private void ReadPresentationCustomerData(PptxReadContext context, PptxPartReader reader, object owner)

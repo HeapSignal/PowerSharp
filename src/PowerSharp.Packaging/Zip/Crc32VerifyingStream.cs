@@ -65,6 +65,7 @@ internal sealed class Crc32VerifyingStream : Stream
     private readonly DiagnosticsReporter _diagnostics;
     private readonly DiagnosticLocation _location;
     private readonly Action? _onVerified;
+    private readonly Action? _onMismatch;
     private readonly Action<Stream>? _onDisposed;
     private CancellationCheckpoint _checkpoint;
     private uint _register = ZipChecksum.Start;
@@ -84,6 +85,7 @@ internal sealed class Crc32VerifyingStream : Stream
     /// <param name="checkpoint">The checkpoint that every read looks at; create it with an interval of 1.</param>
     /// <param name="onVerified">Called once when the CRC-32 was computed and matched, or <see langword="null"/>.</param>
     /// <param name="onDisposed">Called once, with this stream, when the stream is disposed, or <see langword="null"/>.</param>
+    /// <param name="onMismatch">Called once when the CRC-32 was computed and did not match, or <see langword="null"/>.</param>
     public Crc32VerifyingStream(
         Stream inner,
         uint expectedCrc,
@@ -93,7 +95,8 @@ internal sealed class Crc32VerifyingStream : Stream
         DiagnosticLocation location,
         CancellationCheckpoint checkpoint,
         Action? onVerified = null,
-        Action<Stream>? onDisposed = null)
+        Action<Stream>? onDisposed = null,
+        Action? onMismatch = null)
     {
         _inner = inner;
         _expectedCrc = expectedCrc;
@@ -103,6 +106,7 @@ internal sealed class Crc32VerifyingStream : Stream
         _location = location;
         _checkpoint = checkpoint;
         _onVerified = onVerified;
+        _onMismatch = onMismatch;
         _onDisposed = onDisposed;
     }
 
@@ -298,6 +302,7 @@ internal sealed class Crc32VerifyingStream : Stream
             return;
         }
 
+        _onMismatch?.Invoke();
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.CrcMismatch;
         if (_mode == CrcVerification.Report)
         {

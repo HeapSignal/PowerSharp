@@ -122,6 +122,12 @@ public sealed partial class OpcPackage
     /// <summary>Gets a value indicating whether an entry whose data is damaged is read as far as it goes (<see cref="ZipReader.EndsAtDamage"/>).</summary>
     internal bool ReadsDamagedEntries => _reader.EndsAtDamage;
 
+    /// <summary>Tells whether what the package reads is reported to the diagnostics of an operation.</summary>
+    internal bool ReportsTo(OperationScope scope)
+    {
+        return ReferenceEquals(_scope.Diagnostics, scope.Diagnostics);
+    }
+
     /// <summary>
     /// Opens the compressed bytes of an entry of the source package for a verbatim copy into the archive of a save (T06.09.04; FR-PKG-186).
     /// Nothing is decompressed, and the content of the part is not checked against its content type.

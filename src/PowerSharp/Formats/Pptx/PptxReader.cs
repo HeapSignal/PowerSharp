@@ -196,7 +196,9 @@ internal static class PptxReader
         var packageRelationships = new DiagnosticLocation(PartName: PartName.PackageRelationships.Value);
         if (found is null)
         {
-            ThrowCorrupt(diagnostics, format, NoMainPartCode, "The package has no officeDocument relationship, so it has no main part.", packageRelationships);
+            ThrowCorrupt(diagnostics, format, NoMainPartCode, package.Relationships.IsIncomplete
+                ? "The package relationships are damaged and what can be read of them has no officeDocument relationship, so the main part cannot be found."
+                : "The package has no officeDocument relationship, so it has no main part.", packageRelationships);
         }
 
         if (found.TargetMode == TargetMode.External)

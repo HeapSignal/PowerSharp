@@ -1050,3 +1050,9 @@ PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Base64Element.get -> string?
 PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Base64Element.init -> void
 static PowerSharp.Packaging.Xml.SafeXml.ReadBase64(System.Xml.XmlReader! reader, ref PowerSharp.Primitives.Values.Base64Decoder decoder, System.Span<byte> destination, out bool isValid) -> int?
 PowerSharp.Packaging.Opc.OpcPackage.HasHiddenItems.get -> bool
+PowerSharp.Packaging.Opc.OpcPart.IsKnownDamaged.get -> bool
+PowerSharp.Packaging.Opc.PackageReadOptions.RefuseDamagedEntries.get -> bool
+PowerSharp.Packaging.Opc.PackageReadOptions.RefuseDamagedEntries.init -> void
+PowerSharp.Packaging.Opc.RelationshipList.IsIncomplete.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.KeepsReadBeforeDamage.get -> bool
+PowerSharp.Packaging.Opc.RelationshipsReadOptions.KeepsReadBeforeDamage.init -> void

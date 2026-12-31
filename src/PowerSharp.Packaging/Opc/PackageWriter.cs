@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PowerSharp.Packaging.Diagnostics;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -214,6 +215,12 @@ internal sealed partial class PackageWriter
         while ((read = input.Read(span)) > 0)
         {
             entry.Write(span[..read]);
+        }
+
+        // The read reported the damage to the operation that the package was opened in; the caller of the save hears of it too (FR-PKG-061).
+        if (part.IsKnownDamaged && !_package.ReportsTo(_scope))
+        {
+            _scope.Diagnostics.Report(DiagnosticDescriptors.CrcMismatch, new DiagnosticLocation(PartName: MessageText.Sanitize(part.Name.Value)));
         }
     }
 }

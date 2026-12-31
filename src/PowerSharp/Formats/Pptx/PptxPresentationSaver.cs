@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -94,6 +95,7 @@ internal sealed class PptxPresentationSaver
     private const long MaxKeptBytes = 16 * 1024 * 1024;
 
     private static readonly LoadedParts s_nothing = new(null);
+    private static readonly DiagnosticCode s_damagedEntryCode = DiagnosticCode.Parse("PS0606", CultureInfo.InvariantCulture);
 
     private readonly Presentation _presentation;
     private readonly DocumentFormat _format;
@@ -1899,7 +1901,31 @@ internal sealed class PptxPresentationSaver
 
         using Stream raw = source.Document.OpenRead();
         using var zip = ZipPackageReader.Open(raw, _scope, ZipRecoveryMode.OnFailure);
-        WriteTo(output, plan, content, new ZipRawEntrySource(zip));
+        WriteTo(output, plan, content, new ZipRawEntrySource(zip, source.RefusesDamage));
+        ReportDamagedSources(source, plan);
+    }
+
+    // The archive copy of an entry reports its damage here. What was read through the package instead (a part under another name, a picture that somebody looked at before) was reported
+    // to the diagnostics of the load, so that the caller of the save hears of the loss from this (FR-PKG-061).
+    private void ReportDamagedSources(PptxSourcePackage source, PartPlan plan)
+    {
+        foreach (PartPlanEntry entry in plan.Entries)
+        {
+            if (_drafts.TryGetValue(entry.Name, out PartDraft? draft) && source.Package.GetPart(draft.Source ?? draft.Name) is { IsKnownDamaged: true } part)
+            {
+                string name = MessageText.Sanitize(part.Name.Value);
+                _scope.Diagnostics.Report(
+                    new Diagnostic
+                    {
+                        Code = s_damagedEntryCode,
+                        Severity = DiagnosticSeverity.Warning,
+                        Category = DiagnosticCategory.SourceCorruption,
+                        Message = "The data of the part " + name + " was damaged in the source; what could be read of it was saved.",
+                        Location = new DiagnosticLocation(PartName: name),
+                    },
+                    name);
+            }
+        }
     }
 
     private PartPlan BuildPlan()
@@ -1991,9 +2017,10 @@ internal sealed class PptxPresentationSaver
             return;
         }
 
-        if (_format != DocumentFormat.PptxFlatXml && _conformance == OoxmlConformance.Strict && _options.Pptx.StrictContent == StrictContentPolicy.Fail)
+        if (_format != DocumentFormat.PptxFlatXml
+            && ((_conformance == OoxmlConformance.Strict && _options.Pptx.StrictContent == StrictContentPolicy.Fail) || _loaded.Source is { RefusesDamage: true }))
         {
-            // Content that Strict cannot hold is found while the parts are written, and then nothing may have reached the output.
+            // Content that Strict cannot hold, and damage that a strict load did not come to, is found while the parts are written, and then nothing may have reached the output.
             using var complete = new PackageSpool(_blobs);
             _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope);
             using Stream finished = complete.OpenRead();

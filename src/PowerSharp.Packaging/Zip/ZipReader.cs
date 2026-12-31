@@ -72,6 +72,7 @@ internal sealed class ZipReader : IDisposable
     private readonly OperationScope _scope;
     private readonly CrcVerification _verification;
     private readonly int[] _verified;
+    private readonly int[] _damaged;
     private int _disposed;
 
     /// <summary>
@@ -159,6 +160,7 @@ internal sealed class ZipReader : IDisposable
         _scope = scope;
         _verification = verification;
         _verified = new int[directory.Entries.Length];
+        _damaged = new int[directory.Entries.Length];
     }
 
     /// <summary>
@@ -223,6 +225,14 @@ internal sealed class ZipReader : IDisposable
         return OpenEntry(entry, _verification, scope);
     }
 
+    /// <summary>Tells whether an entry was read to its end and its data was found damaged (PS0606).</summary>
+    /// <param name="entry">An entry of the directory of this reader.</param>
+    /// <returns><see langword="true"/> when its CRC-32 did not agree.</returns>
+    public bool IsKnownDamaged(ZipEntryInfo entry)
+    {
+        return Volatile.Read(ref _damaged[entry.Index]) != 0;
+    }
+
     private Crc32VerifyingStream OpenEntry(ZipEntryInfo entry, CrcVerification verification, OperationScope scope, bool endsAtDamage = false)
     {
         ZipEntryState state = Require(entry);
@@ -233,7 +243,8 @@ internal sealed class ZipReader : IDisposable
         try
         {
             counting = new CountingStream(range);
-            decompressed = CreateDecompressor(entry, counting, location, scope, endsAtDamage || (EndsAtDamage && verification != CrcVerification.Strict));
+            bool ends = endsAtDamage || (EndsAtDamage && verification != CrcVerification.Strict);
+            decompressed = CreateDecompressor(entry, counting, location, scope, ends, ends ? () => OpenRange(state.DataOffset, entry.CompressedSize, scope) : null);
         }
         catch
         {
@@ -252,6 +263,7 @@ internal sealed class ZipReader : IDisposable
             location,
             scope.CreateCheckpoint(1),
             onVerified: () => Volatile.Write(ref _verified[index], 1),
+            onMismatch: () => Volatile.Write(ref _damaged[index], 1),
             onDisposed: finished => scope.Unregister(finished));
         return scope.Register(stream);
     }
@@ -348,7 +360,7 @@ internal sealed class ZipReader : IDisposable
     }
 
     /// <summary>Makes the decompressor of an entry over its counted compressed bytes; the result owns <paramref name="compressed"/>.</summary>
-    private static Stream CreateDecompressor(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope, bool endsAtDamage)
+    private static Stream CreateDecompressor(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope, bool endsAtDamage, Func<Stream>? reopen)
     {
         // An entry without compressed bytes has no data to decompress, whatever its method says: its end is the end of the range.
         if (entry.Method == 0 || entry.CompressedSize == 0)
@@ -358,14 +370,28 @@ internal sealed class ZipReader : IDisposable
 
         if (entry.Method == 8)
         {
-            return RawDeflateEntryStream.OverDeflate(compressed, scope.Diagnostics, location, endsAtDamage);
+            return RawDeflateEntryStream.OverDeflate(compressed, scope.Diagnostics, location, endsAtDamage, reopen);
         }
 
-        return OpenDeflate64(entry, compressed, location, scope, endsAtDamage);
+        return OpenDeflate64(entry, compressed, location, scope, endsAtDamage, reopen);
     }
 
     // Deflate64 is decoded by ZipArchive only. The archive is made around this one entry, so its index is 0.
-    private static RawDeflateEntryStream OpenDeflate64(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope, bool endsAtDamage)
+    private static RawDeflateEntryStream OpenDeflate64(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope, bool endsAtDamage, Func<Stream>? reopen)
+    {
+        try
+        {
+            (Stream data, IDisposable owner) = OpenDeflate64Data(entry, compressed);
+            return new RawDeflateEntryStream(data, owner, scope.Diagnostics, location, endsAtDamage, reopen is null ? null : () => OpenDeflate64Data(entry, reopen()));
+        }
+        catch (InvalidDataException exception)
+        {
+            ThrowCorrupt(exception, location, scope);
+            throw;
+        }
+    }
+
+    private static (Stream Data, IDisposable Owner) OpenDeflate64Data(ZipEntryInfo entry, Stream compressed)
     {
         var archiveStream = ZipSingleEntryArchiveStream.Create(entry, compressed);
         ZipArchive? archive = null;
@@ -378,15 +404,7 @@ internal sealed class ZipReader : IDisposable
                 throw new InvalidDataException("The single-entry archive has no entry.");
             }
 
-            Stream data = archive.Entries[0].Open();
-            return new RawDeflateEntryStream(data, archive, scope.Diagnostics, location, endsAtDamage);
-        }
-        catch (InvalidDataException exception)
-        {
-            archive?.Dispose();
-            archiveStream.Dispose();
-            ThrowCorrupt(exception, location, scope);
-            throw;
+            return (archive.Entries[0].Open(), archive);
         }
         catch
         {

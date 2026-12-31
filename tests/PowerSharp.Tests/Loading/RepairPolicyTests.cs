@@ -124,6 +124,16 @@ public sealed class RepairPolicyTests
 
     [TestMethod]
     [Requirement("FR-DOM-304")]
+    [DataRow("PS0606")]
+    [DataRow("PS0610")]
+    [DataRow("PS0636")]
+    public void FailsUnderStrict_DamagedEntries_Fail(string code)
+    {
+        Assert.IsTrue(RepairingDiagnosticsSink.FailsUnderStrict(DiagnosticCode.Parse(code, CultureInfo.InvariantCulture)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-DOM-304")]
     public void FailsUnderStrict_OtherCodesAndTheDefaultCode_DoNotFail()
     {
         Assert.IsFalse(RepairingDiagnosticsSink.FailsUnderStrict(default));

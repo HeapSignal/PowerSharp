@@ -134,6 +134,18 @@ public sealed partial class OpcPart
     /// </summary>
     public bool IsModified => _modified || Volatile.Read(ref _relationships) is { Version: not 0 };
 
+    /// <summary>
+    /// Gets a value indicating whether the content was read from the source package and its data was found damaged (PS0606), so that what was read
+    /// is not what the producer wrote and may be only the part of it before the damage. It is <see langword="false"/> as long as nothing has read the content to its
+    /// end, and for content that was written (<see cref="OpenWrite"/>). A format writer that saves such content tells its caller so (FR-PKG-061).
+    /// </summary>
+    public bool IsKnownDamaged => _content switch
+    {
+        SourceEntryContent source => _package.IsKnownDamaged(source.Entry),
+        InterleavedContent interleaved => interleaved.IsKnownDamaged,
+        _ => false,
+    };
+
     /// <summary>Gets a value indicating whether <see cref="Relationships"/> has been read (or created) already.</summary>
     internal bool RelationshipsLoaded => Volatile.Read(ref _relationships) is not null;
 

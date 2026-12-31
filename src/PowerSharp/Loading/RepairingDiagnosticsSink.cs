@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -20,7 +21,7 @@ namespace PowerSharp;
 /// <b>Which diagnostics fail.</b> <see cref="FailsUnderStrict"/> is the list of the codes that spec 07 section 8.1 names (every warning of
 /// section 8.1 except PS0717, PS0718 and PS0721, which belong to imports and to saving, and PS0716, which is information), the codes of
 /// the repair catalog of spec 21 section 6.10 that are marked "Strict fails" (PS2101 to PS2110 and PS2119 to PS2121, PS2124 and PS2125), the theme repairs
-/// of spec 08 section 8.1 (PS0801 to PS0807) and the data model repairs of spec 18 section 8.2 (PS1802 to PS1804). The decision is by code and does not depend on the severity that a
+/// of spec 08 section 8.1 (PS0801 to PS0807), the data model repairs of spec 18 section 8.2 (PS1802 to PS1804) and the damage of an entry of the package (PS0606, PS0610, PS0636). The decision is by code and does not depend on the severity that a
 /// <see cref="DiagnosticsOptions.SeverityOverrides"/> entry gives the diagnostic.
 /// </para>
 /// <para>
@@ -41,6 +42,8 @@ namespace PowerSharp;
 /// </remarks>
 internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
 {
+    // Damaged data of an entry: a wrong CRC-32 and data that cannot be decompressed (FR-PKG-061).
+    private static readonly DiagnosticCode[] s_damageCodes = [Code(606), Code(610)];
     private static readonly HashSet<DiagnosticCode> s_strictCodes = BuildStrictCodes();
 
     private readonly IDiagnosticsSink _inner;
@@ -49,6 +52,7 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
     private readonly IReadOnlySet<DiagnosticCode> _innerSuppressed;
     private readonly Lock _gate = new();
     private Diagnostic? _violation;
+    private volatile bool _finished;
 
     private RepairingDiagnosticsSink(IDiagnosticsSink inner, bool strict, DiagnosticSeverity innerMinimum, IReadOnlySet<DiagnosticCode> innerSuppressed)
     {
@@ -79,7 +83,7 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
     /// <summary>
     /// Tells whether a diagnostic of a code fails the load under <see cref="RepairPolicy.Strict"/>: it is a repair of spec 07 section 8.1
     /// (every warning except PS0717, PS0718 and PS0721), of spec 21 section 6.10 (the rows marked "Strict fails"), of spec 08 section 8.1
-    /// (PS0801 to PS0807) or of spec 18 section 8.2 (PS1802 to PS1804).
+    /// (PS0801 to PS0807) or of spec 18 section 8.2 (PS1802 to PS1804), or it says that an entry of the package is damaged (PS0606, PS0610, PS0636).
     /// </summary>
     /// <param name="code">The code.</param>
     /// <returns><see langword="true"/> when a diagnostic of the code is a repair that the strict policy refuses.</returns>
@@ -127,7 +131,8 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
             action = _inner.Report(diagnostic);
         }
 
-        if (_strict && FailsUnderStrict(diagnostic.Code))
+        // After the load the package itself fails each read of damaged data, and an abort would end every later read of the other parts too.
+        if (_strict && FailsUnderStrict(diagnostic.Code) && !(_finished && s_damageCodes.Contains(diagnostic.Code)))
         {
             lock (_gate)
             {
@@ -171,6 +176,7 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
         }
 
         ThrowIfViolated();
+        _finished = true;
         return result;
     }
 
@@ -205,7 +211,11 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
 
     private static HashSet<DiagnosticCode> BuildStrictCodes()
     {
-        var codes = new HashSet<DiagnosticCode>();
+        var codes = new HashSet<DiagnosticCode>(s_damageCodes)
+        {
+            // A relationships part that is none, or is not well-formed XML, or an entry of one that names nothing (spec 06 section 8.2).
+            Code(636),
+        };
 
         // Spec 07 section 8.1: every warning except PS0717, PS0718 and PS0721 (PS0716, PS0710 and PS0713 are information).
         foreach (int number in (ReadOnlySpan<int>)[701, 702, 703, 704, 705, 706, 707, 708, 709, 711, 712, 714, 715, 719, 720, 722, 723])

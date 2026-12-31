@@ -264,6 +264,12 @@ public sealed class RelationshipList : IReadOnlyList<Relationship>
     public bool WasRepaired { get; internal set; }
 
     /// <summary>
+    /// Gets a value indicating whether the source holds more than was read, because it is damaged: it is no relationships part, or it is not
+    /// well-formed XML from some place on (PS0636). The collection then has the relationships before that place, and <see cref="WasRepaired"/> is set.
+    /// </summary>
+    public bool IsIncomplete { get; internal set; }
+
+    /// <summary>
     /// Resolves an internal target against <see cref="Source"/> and separates its fragment (FR-PKG-108, FR-PKG-153, FR-PKG-162). The package
     /// relationships resolve against the package root, where an empty path has no part to denote.
     /// </summary>

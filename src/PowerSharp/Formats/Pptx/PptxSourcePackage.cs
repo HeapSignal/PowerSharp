@@ -99,6 +99,9 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <summary>Gets the stream of the caller while the document is still read from it, or <see langword="null"/> when the document was copied.</summary>
     public Stream? OriginalStream { get; private init; }
 
+    /// <summary>Gets a value indicating whether a damaged entry fails the read or the save that meets it, because the load was strict (FR-DOM-304).</summary>
+    public bool RefusesDamage { get; private init; }
+
     /// <summary>Gets or sets what finds the content that the presentation gave a part in the place of its bytes in the package (<see cref="Presentation.ReplacePreservedPart"/>), or <see langword="null"/>.</summary>
     public Func<PartName, IBlobSource?>? FindReplacedPart { get; set; }
 
@@ -167,9 +170,10 @@ internal sealed class PptxSourcePackage : IDisposable
                 temporaryDirectory: options.Blobs.TemporaryDirectory,
                 cancellation: cancellation.Token);
             using CancellationTokenRegistration link = load.Cancellation.Register(static state => ((CancellationTokenSource)state!).Cancel(), cancellation);
-            OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs }, scope, format);
+            OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs, RefuseDamagedEntries = options.Repair == RepairPolicy.Strict }, scope, format);
             return new PptxSourcePackage(document, package, scope, cancellation)
             {
+                RefusesDamage = options.Repair == RepairPolicy.Strict,
                 OriginalStream = plain is null && document.Access == SourceAccess.KeepOpen ? stream : null,
                 Encryption = decrypted,
                 Plain = plain,

@@ -21,7 +21,8 @@ public enum RepairPolicy
 
     /// <summary>
     /// A repairable defect fails the load with <c>CorruptDocumentException</c> instead of being repaired, except for the
-    /// diagnostics that spec 07 section 8.1 exempts (PS0716, PS0717, PS0718 and PS0721).
+    /// diagnostics that spec 07 section 8.1 exempts (PS0716, PS0717, PS0718 and PS0721). A damaged part of the package is an error too. Pictures and
+    /// media are read only when they are needed, so damage in one of them fails that read or the save, which then leaves its target as it was.
     /// </summary>
     Strict = 1,
 }

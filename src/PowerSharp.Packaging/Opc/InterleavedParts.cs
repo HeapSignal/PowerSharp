@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using PowerSharp.Packaging.Diagnostics;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
@@ -292,6 +293,9 @@ internal sealed class InterleavedContent : PartContent
 
     /// <summary>Gets the interleaved part, whose pieces tell the stored size and the methods without opening the content (FR-PKG-460).</summary>
     public InterleavedPart Part => _part;
+
+    /// <summary>Gets a value indicating whether a piece was read and found damaged.</summary>
+    public bool IsKnownDamaged => _part.Pieces.Any(piece => _package.IsKnownDamaged(piece));
 
     /// <inheritdoc/>
     public override long? Length => _part.Length;

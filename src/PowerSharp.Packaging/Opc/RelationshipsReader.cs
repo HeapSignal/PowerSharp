@@ -24,8 +24,8 @@ namespace PowerSharp.Packaging.Opc;
 /// The part is read with the safe XML reader (<see cref="SafeXml"/>), so DTDs, resolvers and the XML limits are handled there. The root must be
 /// <c>Relationships</c> in <c>http://schemas.openxmlformats.org/package/2006/relationships</c>; any other root gives an empty collection and
 /// PS0636. Children that are not <c>Relationship</c> in that namespace are ignored, and so are attributes other than <c>Id</c>, <c>Type</c>,
-/// <c>Target</c> and <c>TargetMode</c>. A malformed document is an <see cref="XmlException"/>, as for every XML part; the package model decides
-/// how to treat it.
+/// <c>Target</c> and <c>TargetMode</c>. A malformed document is an <see cref="XmlException"/>, as for every XML part, unless
+/// <see cref="RelationshipsReadOptions.KeepsReadBeforeDamage"/> asks for the relationships before the fault, as the package model does.
 /// </para>
 /// <para>
 /// A <c>Relationship</c> without <c>Id</c>, <c>Type</c> or <c>Target</c>, or whose <c>Id</c> is not an <c>xsd:ID</c>, is ignored and reported with
@@ -82,13 +82,43 @@ public static class RelationshipsReader
             return collection;
         }
 
+        try
+        {
+            ReadInto(collection, input, partText, scope, options);
+        }
+        catch (XmlException exception) when (options is { KeepsReadBeforeDamage: true })
+        {
+            DiagnosticLocation location = exception.LineNumber > 0
+                ? new DiagnosticLocation(PartName: partText, Line: exception.LineNumber, Column: exception.LinePosition > 0 ? exception.LinePosition : null)
+                : new DiagnosticLocation(PartName: partText);
+            diagnostics.Report(DiagnosticDescriptors.InvalidRelationshipsPart, location, deduplicationKey: "xml");
+            MarkIncomplete(collection);
+        }
+
+        return collection;
+    }
+
+    private static void MarkIncomplete(RelationshipList collection)
+    {
+        collection.IsIncomplete = true;
+        collection.WasRepaired = true;
+    }
+
+    private static void ReadInto(RelationshipList collection, Stream input, string partText, OperationScope scope, RelationshipsReadOptions? options)
+    {
+        DiagnosticsReporter diagnostics = scope.Diagnostics;
         using XmlReader reader = SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, partText, null, options?.ContentLength);
         if (reader.MoveToContent() != XmlNodeType.Element
             || !string.Equals(reader.NamespaceURI, Namespace, StringComparison.Ordinal)
             || !string.Equals(reader.LocalName, RootName, StringComparison.Ordinal))
         {
             diagnostics.Report(DiagnosticDescriptors.InvalidRelationshipsPart, LocationOf(reader, partText));
-            return collection;
+            if (options is { Repair: true })
+            {
+                MarkIncomplete(collection);
+            }
+
+            return;
         }
 
         long maxRelationships = scope.Limits.MaxRelationshipsPerPart;
@@ -124,8 +154,6 @@ public static class RelationshipsReader
                     break;
             }
         }
-
-        return collection;
     }
 
     private static void ReadRelationship(XmlReader reader, ReadContext context)

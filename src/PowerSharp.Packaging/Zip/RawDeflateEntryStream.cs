@@ -31,13 +31,17 @@ namespace PowerSharp.Packaging.Zip;
 /// </remarks>
 internal sealed class RawDeflateEntryStream : Stream
 {
+    private const int SkipLength = 64 * 1024;
+
     private readonly Stream _decompressed;
     private readonly IDisposable? _owner;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly DiagnosticLocation _location;
     private bool _closed;
     private readonly bool _endsAtDamage;
+    private readonly Func<(Stream Data, IDisposable? Owner)>? _reopen;
     private CorruptDocumentException? _failure;
+    private long _delivered;
     private bool _ended;
 
     /// <summary>Initializes a wrapper.</summary>
@@ -46,9 +50,11 @@ internal sealed class RawDeflateEntryStream : Stream
     /// <param name="diagnostics">The reporter of the operation.</param>
     /// <param name="location">The entry that is read, for the diagnostic and the exception.</param>
     /// <param name="endsAtDamage">Whether the stream ends, with PS0610, where the data is damaged, instead of failing.</param>
-    public RawDeflateEntryStream(Stream decompressed, IDisposable? owner, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false)
+    /// <param name="reopen">Opens the same data from its start, for the bytes before the damage that the decompressor does not hand out; it is used only when the stream ends at the damage.</param>
+    public RawDeflateEntryStream(Stream decompressed, IDisposable? owner, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false, Func<(Stream Data, IDisposable? Owner)>? reopen = null)
     {
         _endsAtDamage = endsAtDamage;
+        _reopen = reopen;
         _decompressed = decompressed;
         _owner = owner;
         _diagnostics = diagnostics;
@@ -60,10 +66,17 @@ internal sealed class RawDeflateEntryStream : Stream
     /// <param name="diagnostics">The reporter of the operation.</param>
     /// <param name="location">The entry that is read.</param>
     /// <param name="endsAtDamage">Whether the stream ends, with PS0610, where the data is damaged, instead of failing.</param>
+    /// <param name="reopen">Opens the same data from its start, for the bytes before the damage that the decompressor does not hand out; it is used only when the stream ends at the damage.</param>
     /// <returns>The stream of the decompressed bytes.</returns>
-    public static RawDeflateEntryStream OverDeflate(Stream compressed, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false)
+    public static RawDeflateEntryStream OverDeflate(Stream compressed, DiagnosticsReporter diagnostics, DiagnosticLocation location, bool endsAtDamage = false, Func<Stream>? reopen = null)
     {
-        return new RawDeflateEntryStream(new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: false), null, diagnostics, location, endsAtDamage);
+        return new RawDeflateEntryStream(
+            new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: false),
+            null,
+            diagnostics,
+            location,
+            endsAtDamage,
+            reopen is null ? null : () => (new DeflateStream(reopen(), CompressionMode.Decompress, leaveOpen: false), null));
     }
 
     /// <inheritdoc />
@@ -104,12 +117,14 @@ internal sealed class RawDeflateEntryStream : Stream
 
         try
         {
-            return _decompressed.Read(buffer);
+            int read = _decompressed.Read(buffer);
+            _delivered += read;
+            return read;
         }
         catch (InvalidDataException exception)
         {
             Fail(exception);
-            return 0;
+            return ReadUpToDamage(buffer);
         }
     }
 
@@ -140,12 +155,14 @@ internal sealed class RawDeflateEntryStream : Stream
 
         try
         {
-            return await _decompressed.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+            int read = await _decompressed.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+            _delivered += read;
+            return read;
         }
         catch (InvalidDataException exception)
         {
             Fail(exception);
-            return 0;
+            return ReadUpToDamage(buffer.Span);
         }
     }
 #pragma warning restore RS0027
@@ -198,6 +215,48 @@ internal sealed class RawDeflateEntryStream : Stream
         {
             ExceptionDispatchInfo.Throw(_failure);
         }
+    }
+
+    // The decompressor throws away what it decoded in the call that met the damage, which is all of an entry that fits one buffer. The data is
+    // decompressed again up to that call and then byte by byte, so that only the byte at the damage itself can be missing.
+    private int ReadUpToDamage(Span<byte> buffer)
+    {
+        if (_reopen is null)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        try
+        {
+            (Stream data, IDisposable? owner) = _reopen();
+            using (owner)
+            using (data)
+            {
+                byte[] skipped = new byte[(int)Math.Min(_delivered, SkipLength)];
+                for (long left = _delivered; left > 0;)
+                {
+                    int read = data.Read(skipped, 0, (int)Math.Min(left, skipped.Length));
+                    if (read == 0)
+                    {
+                        return 0;
+                    }
+
+                    left -= read;
+                }
+
+                while (count < buffer.Length && data.Read(buffer.Slice(count, 1)) != 0)
+                {
+                    count++;
+                }
+            }
+        }
+        catch (InvalidDataException)
+        {
+            // The damage, which was reported.
+        }
+
+        return count;
     }
 
     private void Fail(InvalidDataException inner)

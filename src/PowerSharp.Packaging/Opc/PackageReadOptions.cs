@@ -29,6 +29,15 @@ public sealed record PackageReadOptions
     public ZipRecoveryMode Recovery { get; init; } = ZipRecoveryMode.OnFailure;
 
     /// <summary>
+    /// Gets a value indicating whether an entry whose data is damaged fails the read that meets it with
+    /// <see cref="PowerSharp.Primitives.Diagnostics.CorruptDocumentException"/> (PS0606 for a wrong CRC-32, PS0610 for data that cannot be
+    /// decompressed), whenever that is. The default is <see langword="false"/>: a wrong CRC-32 is reported and the data is delivered, and, unless
+    /// <see cref="Recovery"/> is <see cref="ZipRecoveryMode.Off"/>, data that cannot be decompressed is delivered up to the damage. Entries are read
+    /// only when they are needed, so opening the package does not find all damage.
+    /// </summary>
+    public bool RefuseDamagedEntries { get; init; }
+
+    /// <summary>
     /// Gets the relationship types that the format reader knows, spelled as the format spells them (FR-PKG-156). A type in a relationships part
     /// that matches one of them only when the case of letters is ignored is read as the known type and reported with PS0634. The default is
     /// <see langword="null"/>: no type is known and every type is kept as written.

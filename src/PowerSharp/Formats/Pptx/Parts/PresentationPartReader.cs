@@ -54,6 +54,12 @@ internal sealed class PresentationPartReadResult
         ExtensionLists = extensionLists;
     }
 
+    /// <summary>Gets the number of entries of <c>p:sldMasterIdLst</c> that lead to no master.</summary>
+    public int LostMasters { get; init; }
+
+    /// <summary>Gets the number of entries of <c>p:sldIdLst</c> that lead to no slide.</summary>
+    public int LostSlides { get; init; }
+
     /// <summary>Gets the slide masters of <c>p:sldMasterIdLst</c> in list order, attached to <see cref="Presentation.Masters"/>.</summary>
     public IReadOnlyList<PresentationPagePart<SlideMaster>> Masters { get; }
 
@@ -168,6 +174,8 @@ internal sealed class PresentationPartReader
     private readonly Dictionary<ModelNode, ExtensionListLayout> _extensionLists = new(ReferenceEqualityComparer.Instance);
 
     private PreservedXmlRecorder? _recorder;
+    private int _lostMasters;
+    private int _lostSlides;
     private PptxPartReader? _reader;
     private CancellationCheckpoint _checkpoint;
     private int _lastSlot = -1;
@@ -540,6 +548,8 @@ internal sealed class PresentationPartReader
             DiagnosticLocation location = reader.CurrentLocation();
             if (!TryResolve(reader, kind, location, out PartGraphEdge? edge))
             {
+                _lostMasters += kind == PartKind.SlideMaster ? 1 : 0;
+                _lostSlides += kind == PartKind.Slide ? 1 : 0;
                 continue;
             }
 
@@ -1062,7 +1072,7 @@ internal sealed class PresentationPartReader
             handoutMaster = new PresentationPagePart<HandoutMaster>(page, handoutEntry.Part, handoutEntry.RelationshipId);
         }
 
-        return new PresentationPartReadResult(masters, notesMaster, handoutMaster, _slidePages, extras, _extensionLists);
+        return new PresentationPartReadResult(masters, notesMaster, handoutMaster, _slidePages, extras, _extensionLists) { LostMasters = _lostMasters, LostSlides = _lostSlides };
     }
 
     // The first entry of a notes or handout master list; the others are reported (PS0723) and their parts returned for preservation.

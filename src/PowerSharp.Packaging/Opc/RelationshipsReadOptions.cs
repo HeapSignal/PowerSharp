@@ -54,6 +54,13 @@ public sealed class RelationshipsReadOptions
     /// </summary>
     public bool Repair { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether a part that is not well-formed XML is reported with PS0636 and gives the relationships before the fault, with
+    /// <see cref="RelationshipList.IsIncomplete"/> set, instead of failing with <see cref="System.Xml.XmlException"/>. The default is
+    /// <see langword="false"/>; <see cref="OpcPackage"/> sets it.
+    /// </summary>
+    public bool KeepsReadBeforeDamage { get; init; }
+
     /// <summary>Gets the known types in a set that ignores case, made once for a package; it stands in for <see cref="KnownTypes"/>.</summary>
     internal FrozenSet<string>? KnownTypesIgnoringCase { get; init; }
 

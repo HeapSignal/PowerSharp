@@ -28,6 +28,9 @@ internal interface IRawEntrySource
     /// <param name="itemName">The item name of the entry.</param>
     /// <returns>The stream; the caller disposes it.</returns>
     Stream OpenDamagedEntry(string itemName);
+
+    /// <summary>Gets a value indicating whether a damaged entry fails the save (a load with <see cref="RepairPolicy.Strict"/>, FR-DOM-304) instead of being written as far as it can be read.</summary>
+    bool RefusesDamage => false;
 }
 
 /// <summary>
@@ -37,7 +40,8 @@ internal interface IRawEntrySource
 /// <remarks>
 /// <para>
 /// The copy is <see cref="DeterministicZipWriter.CopyRawEntry"/>: nothing is decompressed or compressed again, the CRC-32 of the source entry is verified
-/// once before it is trusted (a mismatch fails the save with PS0606 before a byte of the entry is written), Zip64 fields are added only where the new
+/// once before it is trusted (a mismatch is reported before a byte of the entry is written; then the data that can be read is compressed again, or the save
+/// fails when the source refuses damage), Zip64 fields are added only where the new
 /// offset needs them, and the entry carries the timestamp of the writer's options (<c>ZipTimestamp</c>, FR-PPTX-066). The item name is the one of the
 /// saved package, so a part that was renamed but not changed is copied under its new name.
 /// </para>
@@ -81,6 +85,7 @@ internal static class VerbatimCopier
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="itemName"/> is empty, not well-formed or a duplicate in the archive.</exception>
     /// <exception cref="InvalidOperationException">An entry of the archive is open, or the archive is finished or faulted.</exception>
+    /// <exception cref="CorruptDocumentException">The data of the entry is damaged (PS0606, PS0610) and the source refuses damage.</exception>
     public static void Copy(DeterministicZipWriter zip, IRawEntrySource source, string sourceItemName, string itemName)
     {
         ArgumentNullException.ThrowIfNull(zip);
@@ -94,7 +99,7 @@ internal static class VerbatimCopier
                 zip.CopyRawEntry(raw, itemName);
                 return;
             }
-            catch (CorruptDocumentException)
+            catch (CorruptDocumentException) when (!source.RefusesDamage)
             {
                 // PS0606 or PS0610 was reported: the data does not agree with its CRC-32. The load accepted the part, so the save writes what can be read of it.
             }
@@ -129,10 +134,12 @@ internal sealed class ZipRawEntrySource : IRawEntrySource
 
     /// <summary>Initializes a source over an opened archive.</summary>
     /// <param name="reader">The reader of the source archive; it stays owned by the caller.</param>
+    /// <param name="refusesDamage">Whether a damaged entry fails the save.</param>
     /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
-    public ZipRawEntrySource(ZipPackageReader reader)
+    public ZipRawEntrySource(ZipPackageReader reader, bool refusesDamage = false)
     {
         ArgumentNullException.ThrowIfNull(reader);
+        RefusesDamage = refusesDamage;
         _reader = reader;
         foreach (ZipPackageEntry entry in reader.Entries)
         {
@@ -170,6 +177,9 @@ internal sealed class ZipRawEntrySource : IRawEntrySource
     {
         return _reader.OpenDamagedEntry(Find(itemName));
     }
+
+    /// <inheritdoc/>
+    public bool RefusesDamage { get; }
 
     private ZipPackageEntry Find(string itemName)
     {

@@ -195,7 +195,7 @@ public sealed partial class OpcPackage : IDisposable
         }
 
         // Every entry stream gets a view of its own, so parts can be read from several threads in parallel.
-        return Load(new ZipReader(source.OpenRead, directory, validity, scope) { EndsAtDamage = options.Recovery != ZipRecoveryMode.Off }, options, scope);
+        return Load(new ZipReader(source.OpenRead, directory, validity, scope, VerificationOf(options)) { EndsAtDamage = EndsAtDamage(options) }, options, scope);
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public sealed partial class OpcPackage : IDisposable
         }
 
         var directory = ZipDirectory.Scan(seekableSource, new ZipReadOptions { Recovery = options.Recovery }, scope);
-        return Load(new ZipReader(seekableSource, directory, scope) { EndsAtDamage = options.Recovery != ZipRecoveryMode.Off }, options, scope);
+        return Load(new ZipReader(seekableSource, directory, scope, VerificationOf(options)) { EndsAtDamage = EndsAtDamage(options) }, options, scope);
     }
 
     /// <summary>Gets a part by name; part names are compared without regard to the case of ASCII letters (FR-PKG-103).</summary>
@@ -269,6 +269,12 @@ public sealed partial class OpcPackage : IDisposable
         return _reader.OpenEntry(entry);
     }
 
+    /// <summary>Tells whether an entry of the source package was read and found damaged.</summary>
+    internal bool IsKnownDamaged(ZipEntryInfo entry)
+    {
+        return _reader.IsKnownDamaged(entry);
+    }
+
     /// <summary>Opens the decompressed bytes of an entry of the source package in another operation than the one of the package.</summary>
     internal Stream OpenEntry(ZipEntryInfo entry, OperationScope scope)
     {
@@ -294,8 +300,8 @@ public sealed partial class OpcPackage : IDisposable
     }
 
     /// <summary>
-    /// Reads a relationships part (FR-PKG-150 to FR-PKG-163). A part that is not well-formed XML is reported with PS0636 and gives an empty
-    /// collection, so that one damaged relationships part does not make the package unusable.
+    /// Reads a relationships part (FR-PKG-150 to FR-PKG-163). A part that is not well-formed XML is reported with PS0636 and gives the relationships
+    /// before the fault (<see cref="RelationshipList.IsIncomplete"/>), so that one damaged relationships part does not make the package unusable.
     /// </summary>
     internal RelationshipList ReadRelationships(PartName relationshipsPart, ZipEntryInfo entry)
     {
@@ -307,20 +313,26 @@ public sealed partial class OpcPackage : IDisposable
     /// <summary>The read of a relationships part from its bytes, shared by the ZIP form and the flat OPC form of a package.</summary>
     internal RelationshipList ReadRelationships(PartName relationshipsPart, Stream stream, long? length = null)
     {
-        var options = new RelationshipsReadOptions { PartExists = PartExists, KnownTypesIgnoringCase = _knownTypes, Repair = true, NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes, ContentLength = length };
-        try
+        var options = new RelationshipsReadOptions
         {
-            return RelationshipsReader.Read(stream, relationshipsPart, _scope, options);
-        }
-        catch (XmlException exception)
-        {
-            string name = MessageText.Sanitize(relationshipsPart.Value);
-            DiagnosticLocation location = exception.LineNumber > 0
-                ? new DiagnosticLocation(PartName: name, Line: exception.LineNumber, Column: exception.LinePosition > 0 ? exception.LinePosition : null)
-                : new DiagnosticLocation(PartName: name);
-            _scope.Diagnostics.Report(DiagnosticDescriptors.InvalidRelationshipsPart, location, deduplicationKey: "xml");
-            return new RelationshipList(relationshipsPart.GetSourcePartName());
-        }
+            PartExists = PartExists,
+            KnownTypesIgnoringCase = _knownTypes,
+            Repair = true,
+            KeepsReadBeforeDamage = true,
+            NormalizeStrictTypes = _options.NormalizeStrictRelationshipTypes,
+            ContentLength = length,
+        };
+        return RelationshipsReader.Read(stream, relationshipsPart, _scope, options);
+    }
+
+    private static bool EndsAtDamage(PackageReadOptions options)
+    {
+        return options.Recovery != ZipRecoveryMode.Off && !options.RefuseDamagedEntries;
+    }
+
+    private static CrcVerification VerificationOf(PackageReadOptions options)
+    {
+        return options.RefuseDamagedEntries ? CrcVerification.Strict : CrcVerification.Report;
     }
 
     private static OpcPackage Load(ZipReader reader, PackageReadOptions options, OperationScope scope)
