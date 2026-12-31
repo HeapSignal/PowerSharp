@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Rendering.SmartArt.Algorithms;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt;
 
@@ -224,5 +225,48 @@ internal readonly record struct BlockBounds(double Left, double Top, double Righ
     internal static BlockBounds Of(PlacedBlock block)
     {
         return new BlockBounds(block.ContentLeft, block.ContentTop, Math.Max(block.ContentLeft, block.ContentRight), Math.Max(block.ContentTop, block.ContentBottom));
+    }
+
+    /// <summary>Gets the bounds that count for the alignment: a container without anything in it has no part in them (Windows 16.0.20729, Accented Picture with one node and Phased Process).</summary>
+    /// <param name="placed">The placed blocks.</param>
+    internal static BlockBounds OfContent(List<PlacedBlock> placed)
+    {
+        BlockBounds? counted = null;
+        bool hasEmpty = false;
+        foreach (PlacedBlock block in placed)
+        {
+            if (!HasExtent(block.Block.Item))
+            {
+                hasEmpty = true;
+                continue;
+            }
+
+            BlockBounds own = Of(block);
+            counted = counted is { } others
+                ? new BlockBounds(Math.Min(others.Left, own.Left), Math.Min(others.Top, own.Top), Math.Max(others.Right, own.Right), Math.Max(others.Bottom, own.Bottom))
+                : own;
+        }
+
+        return hasEmpty && counted is { } bounds ? bounds : Of(placed);
+    }
+
+    // Space and text take room also without a shape, but space in a line, a grid or a ring only parts what is in it.
+    private static bool HasExtent(LayoutItem item)
+    {
+        if (item.Algorithm is AlgorithmType.Space or AlgorithmType.Text or AlgorithmType.Connector
+            || (item.Instance is { HasShape: true } instance && (!instance.Shape!.HideGeometry || instance.PresentationOf.Count > 0)))
+        {
+            return true;
+        }
+
+        foreach (LayoutItem child in item.Children)
+        {
+            if (HasExtent(child) && (item.Algorithm == AlgorithmType.Composite || !SpaceAlgorithm.IsGap(child)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -7,7 +7,7 @@ namespace PowerSharp.Rendering.Tests.SmartArt.Algorithms;
 
 /// <summary>
 /// Small definitions of our own whose drawings were recorded from PowerPoint for Windows (16.0.20729): connectors on a circle, sizes that a line shrinks, containers without a
-/// size and rows in rows.
+/// size, rows in rows, the order in which shapes are drawn, space with a negative length, and text that more than one shape shows.
 /// </summary>
 [TestClass]
 [Requirement("FR-SMA-152")]

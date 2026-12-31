@@ -126,7 +126,7 @@ internal static class CycleAlgorithm
 
         // Shapes with a negative distance overlap by at most that much.
         fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
-        BlockBounds bounds = AddConnectors(BlockBounds.Of(placed), placed, center is null ? 0 : 1, connectors);
+        BlockBounds bounds = AddConnectors(BlockBounds.OfContent(placed), placed, center is null ? 0 : 1, connectors);
         double moveX = Alignment.Horizontal(item, slot.Width, bounds.Width) - bounds.Left;
         double moveY = Alignment.Vertical(item, slot.Height, bounds.Height) - bounds.Top;
         for (int i = 0; i < placed.Count; i++)

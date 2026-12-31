@@ -126,13 +126,17 @@ internal static class LinearAlgorithm
             counted += lengths.Given[i] > 0 ? lengths.Given[i] * scale : blocks[i].Width;
         }
 
+        // What the line covers has to fit; the sum of the lengths tells how much room is left for text that grows (Windows 16.0.20729, hList9 and hProcess3).
+        double covered = GetExtent(blocks, isRow, 0, isReversed: false, lengths.Given, scale).Extent;
+
         // Shrinking the length alone cannot make the row thinner.
-        bool fits = ((isFree && isRow) || counted <= boxLength + LayoutPass.FitTolerance) && ((isFree && !isRow) || bound <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
+        bool fits = ((isFree && isRow) || covered <= boxLength + LayoutPass.FitTolerance) && ((isFree && !isRow) || bound <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
 
         // A row that shrinks in both directions does so until what is in it needs no scale of its own.
         fits &= !isUniform || AreWhole(pass, blocks);
-        double left = isRow ? Alignment.Horizontal(item, slot.Width, length) : Alignment.Horizontal(item, slot.Width, thickness);
-        double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, length);
+        (double first, double extent) = GetExtent(blocks, isRow, direction.IsReversed ? length : 0, direction.IsReversed, given: null, scale);
+        double left = isRow ? Alignment.Horizontal(item, slot.Width, extent) - first : Alignment.Horizontal(item, slot.Width, thickness);
+        double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, extent) - first;
         List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
         double position = direction.IsReversed ? (isRow ? left : top) + length : isRow ? left : top;
         foreach (LayoutBlock block in blocks)
@@ -148,6 +152,26 @@ internal static class LinearAlgorithm
         LayoutBlock whole = pass.Pool.Block(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed);
         (whole.Fits, whole.Slack) = (fits, boxLength - counted);
         return whole;
+    }
+
+    // The start and the size of all that is in the line. Space with a negative length takes the shapes after it back, so that they can end before others or start in front of the first
+    // one: the line is aligned with what it covers and has to fit with it, and not with the sum of the lengths (Windows 16.0.20729, Circle Accent Timeline).
+    private static (double First, double Extent) GetExtent(List<LayoutBlock> blocks, bool isRow, double position, bool isReversed, List<double>? given, double scale)
+    {
+        (double first, double last) = (double.PositiveInfinity, double.NegativeInfinity);
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            double size = given is { Count: > 0 } && given[i] > 0 ? given[i] * scale : isRow ? blocks[i].Width : blocks[i].Height;
+            double next = position + (isReversed ? -size : size);
+            if (size >= 0)
+            {
+                (first, last) = (Math.Min(first, Math.Min(position, next)), Math.Max(last, Math.Max(position, next)));
+            }
+
+            position = next;
+        }
+
+        return last >= first ? (first, last - first) : (0, 0);
     }
 
     // The width of a child of a free container is the one that it had at first, as small as the row around the container made it.

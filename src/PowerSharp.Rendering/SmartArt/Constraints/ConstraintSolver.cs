@@ -278,7 +278,8 @@ internal sealed class ConstraintSolver
                 : -1;
             if (found < 0)
             {
-                groups.Add(binding);
+                // The text that the others refer to shares the size too: it gets smaller with the smallest of them (Windows 16.0.20729, Nested Target and Interconnected Block Process).
+                groups.Add(reference is null || constraint.Factor != 1 || binding.Targets.Contains(reference) ? binding : binding with { Targets = [reference, .. binding.Targets] });
             }
             else
             {

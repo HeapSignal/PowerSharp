@@ -263,7 +263,7 @@ internal readonly record struct SnakeLine(int First, int Last, int Count, double
 /// </summary>
 internal sealed class SnakeTile(LayoutItem item)
 {
-    private readonly List<(LayoutItem Item, ConstraintType Type, double Value)> _sizes = [];
+    private readonly List<(LayoutItem Item, ConstraintType Type, double Value, bool IsFixed)> _sizes = [];
     private (double Width, double Height)? _whole;
     private double _squeeze = 1;
 
@@ -271,7 +271,7 @@ internal sealed class SnakeTile(LayoutItem item)
     {
         solver.Store.Replace(item, ConstraintType.Width, null);
         solver.Store.Replace(item, ConstraintType.Height, null);
-        foreach ((LayoutItem child, ConstraintType type, _) in _sizes)
+        foreach ((LayoutItem child, ConstraintType type, _, _) in _sizes)
         {
             solver.Store.Fix(child, type, null);
         }
@@ -307,7 +307,7 @@ internal sealed class SnakeTile(LayoutItem item)
             {
                 if (pass.Solver.IsSet(child, type))
                 {
-                    _sizes.Add((child, type, pass.Solver.Get(child, type)));
+                    _sizes.Add((child, type, pass.Solver.Get(child, type), child.Algorithm == AlgorithmType.Text && pass.Solver.Store.FindAssignment(child, type)?.Constraint.ReferenceType == ConstraintType.None));
                 }
             }
         }
@@ -324,9 +324,10 @@ internal sealed class SnakeTile(LayoutItem item)
 
         solver.Store.Replace(item, ConstraintType.Width, whole.Width);
         solver.Store.Replace(item, ConstraintType.Height, whole.Height);
-        foreach ((LayoutItem child, ConstraintType type, double value) in _sizes)
+        foreach ((LayoutItem child, ConstraintType type, double value, bool isFixed) in _sizes)
         {
-            solver.Store.Fix(child, type, value * scale * _squeeze);
+            // A length of a text in millimeters stays as it is (Windows 16.0.20729, Icon Circle Label List and Meet the Team).
+            solver.Store.Fix(child, type, isFixed ? value : value * scale * _squeeze);
         }
     }
 }

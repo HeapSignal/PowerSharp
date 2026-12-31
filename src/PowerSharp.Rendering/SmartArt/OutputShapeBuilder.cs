@@ -68,35 +68,27 @@ internal static class OutputShapeBuilder
     internal static List<OutputShape> Build(PlacedBlock root, double frameWidth, double frameHeight, TextMeasurer text)
     {
         var shapes = new List<OutputShape>();
-        Add(root, 0, 0, 0, topFirst: false);
+        Add(root, 0, 0, 0);
         MergeHiddenTexts(shapes);
-        return Order(shapes);
+        return Order(root, shapes);
 
         // The depth is that of the presentation tree, which LayoutPass bounds.
-        void Add(PlacedBlock placed, double originX, double originY, double turn, bool topFirst)
+        void Add(PlacedBlock placed, double originX, double originY, double turn)
         {
             LayoutBlock block = placed.Block;
             (double shiftX, double shiftY) = CustomPlacementApplier.GetShift(placed, originX + placed.ContentLeft, originY + placed.ContentTop, frameWidth, frameHeight);
             double x = originX + placed.X + shiftX;
             double y = originY + placed.Y + shiftY;
             turn += placed.Rotation;
-
-            // chOrder="t" draws what is in the item before it, the last first, and holds for the items in it too.
-            topFirst |= block.Item.Instance.LayoutNode.ChildOrder == ChildOrder.Top;
-            if (!topFirst && Create(block, x + block.X, y + block.Y, turn, text) is { } below)
+            if (Create(block, x + block.X, y + block.Y, turn, text) is { } shape)
             {
-                shapes.Add(below);
+                shapes.Add(shape);
             }
 
-            for (int i = 0; i < block.Children.Count; i++)
+            foreach (PlacedBlock child in block.Children)
             {
                 bool isConnected = block.Item.Algorithm is AlgorithmType.Connector or AlgorithmType.Text;
-                Add(block.Children[topFirst ? block.Children.Count - 1 - i : i], x, y, isConnected ? turn : 0, topFirst);
-            }
-
-            if (topFirst && Create(block, x + block.X, y + block.Y, turn, text) is { } above)
-            {
-                shapes.Add(above);
+                Add(child, x, y, isConnected ? turn : 0);
             }
         }
     }
@@ -156,7 +148,7 @@ internal static class OutputShapeBuilder
                 OutputShape shape = shapes[i];
                 if (!shape.HidesGeometry && shape.TextItem is null && shape.Item.Algorithm == AlgorithmType.Space
                     && (best < 0 || IsNearer(shape.Item.Index, shapes[best].Item.Index, hidden.Item.Index))
-                    && shape.Item.Instance.PresentationOf.SequenceEqual(hidden.Item.Instance.PresentationOf))
+                    && ShowsSame(shape, hidden))
                 {
                     best = i;
                 }
@@ -167,23 +159,66 @@ internal static class OutputShapeBuilder
                 continue;
             }
 
-            OutputShape visible = shapes[best];
-            double turn = (hidden.TextFrame?.Rotation.Degrees ?? 0) + hidden.Rotation.Degrees - visible.Rotation.Degrees;
-            shapes[best] = visible with
-            {
-                Text = hidden.Text,
-                TextItem = hidden.Item,
-                PrimaryPt = hidden.PrimaryPt,
-                SecondaryPt = hidden.SecondaryPt,
-                TextFrame = hidden.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
-            };
+            shapes[best] = TakeText(shapes[best], hidden);
             _ = shapes.RemoveAll(shape => ReferenceEquals(shape, hidden));
         }
 
-        static bool IsNearer(int index, int other, int hidden)
+        RepeatTexts(shapes);
+    }
+
+    // A shape or connector without the text algorithm that shows a node repeats the text of the shape that has it, with its box and its size (Windows 16.0.20729, Numbered Dots and Vertical
+    // Action List).
+    private static void RepeatTexts(List<OutputShape> shapes)
+    {
+        for (int i = 0; i < shapes.Count; i++)
         {
-            return index < hidden ? other > hidden || index > other : other > hidden && index < other;
+            OutputShape shape = shapes[i];
+            if (shape.HidesGeometry || shape.TextItem is not null || shape.Item is not { Algorithm: AlgorithmType.Space or AlgorithmType.Connector, Instance.PresentationOf.Count: > 0 })
+            {
+                continue;
+            }
+
+            OutputShape? source = null;
+            foreach (OutputShape other in shapes)
+            {
+                if (!other.HidesGeometry && other.Item.Algorithm == AlgorithmType.Text && (source is null || IsNearer(other.Item.Index, source.Item.Index, shape.Item.Index)) && ShowsSame(shape, other))
+                {
+                    source = other;
+                }
+            }
+
+            if (source is not null)
+            {
+                shapes[i] = TakeText(shape, source);
+            }
         }
+    }
+
+    // The first node decides: a title in front of a text with the nodes below it too shows all of them (Windows 16.0.20729, Numbered Title Card List).
+    private static bool ShowsSame(OutputShape shape, OutputShape text)
+    {
+        IReadOnlyList<SmartArtPoint> shown = shape.Item.Instance.PresentationOf;
+        IReadOnlyList<SmartArtPoint> all = text.Item.Instance.PresentationOf;
+        return shown.Count == 0 || all.Count == 0 ? shown.Count == all.Count : shown[0] == all[0];
+    }
+
+    private static OutputShape TakeText(OutputShape shape, OutputShape source)
+    {
+        double turn = (source.TextFrame?.Rotation.Degrees ?? 0) + source.Rotation.Degrees - shape.Rotation.Degrees;
+        return shape with
+        {
+            Text = source.Text,
+            TextItem = source.Item,
+            PrimaryPt = source.PrimaryPt,
+            SecondaryPt = source.SecondaryPt,
+            TextFrame = source.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
+        };
+    }
+
+    // Whether an item is nearer to another one than the best so far: the last one before it, else the first after it.
+    private static bool IsNearer(int index, int best, int item)
+    {
+        return index < item ? best > item || index > best : best > item && index < best;
     }
 
     // A hidden shape is there for the text of a node, also while the node has none.
@@ -200,44 +235,76 @@ internal static class OutputShapeBuilder
         return false;
     }
 
-    // As PowerPoint 16.0 build 20625 orders them: every shape has two places, one for itself and one for its text. The shapes move one after the other, each with
-    // both of its places past zOrderOff places of the others, and the first place of a shape counts. A shape that shows no node has no text
-    // and one place, unless it has the algorithm tx and a presOf with an axis that found nothing (macOS 16.118.1).
-    private static List<OutputShape> Order(List<OutputShape> shapes)
+    // The order in which PowerPoint draws them (16.0.20729): the shapes of the tree come one after the other, and what is in an item with chOrder="t" goes in front of the whole
+    // list instead, so that it lies below. When all that is in an item is there and a child of it has a zOrderOff, the shapes that have not moved yet do so. They pass only what is
+    // there already, and a shape without a text that is at the end of the list already waits for the next time. A hidden text that is drawn in another shape has no place.
+    private static List<OutputShape> Order(PlacedBlock root, List<OutputShape> shapes)
     {
-        if (shapes.TrueForAll(static shape => shape.Item.Instance.Shape!.ZOrderOffset == 0))
-        {
-            return shapes;
-        }
-
+        var byItem = shapes.ToDictionary(static shape => shape.Item);
         var places = new List<OutputShape>(shapes.Count * 2);
-        foreach (OutputShape shape in shapes)
-        {
-            places.Add(shape);
-            if (HasText(shape))
-            {
-                places.Add(shape);
-            }
-        }
-
-        foreach (OutputShape shape in shapes)
-        {
-            int offset = shape.Item.Instance.Shape!.ZOrderOffset;
-            if (offset != 0)
-            {
-                int from = places.IndexOf(shape);
-                int count = places.RemoveAll(place => ReferenceEquals(place, shape));
-                int to = (int)Math.Clamp((long)from + offset, 0, places.Count);
-                places.InsertRange(to, Enumerable.Repeat(shape, count));
-            }
-        }
-
+        var waiting = new List<(OutputShape Shape, bool IsBelow)>();
+        Add(root.Block, isBelow: false);
         return [.. places.Distinct(ReferenceEqualityComparer.Instance).Cast<OutputShape>()];
 
+        // The depth is that of the presentation tree, which LayoutPass bounds.
+        void Add(LayoutBlock block, bool isBelow)
+        {
+            if (byItem.TryGetValue(block.Item, out OutputShape? shape))
+            {
+                places.InsertRange(isBelow ? 0 : places.Count, Enumerable.Repeat(shape, HasText(shape) ? 2 : 1));
+                if (GetOffset(block.Item) != 0)
+                {
+                    waiting.Add((shape, isBelow));
+                }
+            }
+
+            isBelow |= block.Item.Instance.LayoutNode.ChildOrder == ChildOrder.Top;
+            foreach (PlacedBlock child in block.Children)
+            {
+                Add(child.Block, isBelow);
+            }
+
+            if (block.Children.Any(static child => GetOffset(child.Block.Item) != 0))
+            {
+                _ = waiting.RemoveAll(move => Move(places, move.Shape, move.IsBelow));
+            }
+        }
+
+        static int GetOffset(LayoutItem item)
+        {
+            return item.Instance.Shape?.ZOrderOffset ?? 0;
+        }
+
+        // A shape that shows no node has no text and one place, unless it has the algorithm tx and a presOf with an axis that found nothing (macOS 16.118.1).
         static bool HasText(OutputShape shape)
         {
             return shape.Item.Instance.PresentationOf.Count > 0
                 || (shape.Item.Algorithm == AlgorithmType.Text && shape.Item.Instance.Selection is { Iteration.DeclaredAxis: not null });
         }
+    }
+
+    // Moves a shape with both of its places past zOrderOff places of the others, and tells whether it could.
+    private static bool Move(List<OutputShape> places, OutputShape shape, bool isBelow)
+    {
+        int offset = shape.Item.Instance.Shape!.ZOrderOffset;
+        if (isBelow)
+        {
+            places.Reverse();
+        }
+
+        int from = places.IndexOf(shape);
+        bool canMove = offset < 0 ? places.LastIndexOf(shape) != 0 : from != places.Count - 1;
+        if (canMove)
+        {
+            int count = places.RemoveAll(place => ReferenceEquals(place, shape));
+            places.InsertRange((int)Math.Clamp((long)from + offset, 0, places.Count), Enumerable.Repeat(shape, count));
+        }
+
+        if (isBelow)
+        {
+            places.Reverse();
+        }
+
+        return canMove;
     }
 }

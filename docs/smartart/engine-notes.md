@@ -232,27 +232,36 @@ The later processes and the cycles of the catalog added these, measured with Pow
   - The gaps of a `snake` shrink from their declared width, and connectors on a circle with a size take room on it like the shape before them.
   - `diam` with `op="equ"` that refers to the circle of a `cycle` follows the circle that was drawn; without `op` it has the declared one (`ringCurveDiam`).
   - A size that an `equ` refers to is followed only for items without children.
+  - A line is as long as everything in it, spaces at its ends included. A negative space takes the position back, so what follows overlaps what stands before it, and a negative space at the end does not make the line shorter. This length decides whether the line fits and how it is aligned; the room for growth follows from the sum of all lengths (`rowBack`, `rowFront`, `rowOverEnd`, `rowSpaceEnd`, `rowOfBackspacedColumn`).
+  - An `sp` item counts for the size of a `composite`, with or without `shape` and `presOf` (`spaceInCompPlain`, `spaceInFirstNoshape`). A container without anything in it has no part in the alignment, and neither has a container in which only lines, grids or circles with spaces stand (`emptyLinSp`, `incycleSp`).
+  - Content of a `composite` that is too large is cut at the edge of the box after it was scaled.
+  - A length in millimeters of a text in a `snake` keeps its size when the tiles shrink (`tileText4`, `tileText5`).
+  - A text whose font size another one refers to belongs to the group of texts with one size (`fontOfReference`, `fontOfReferenceSmall`).
 - A reference by the kind of a relationship without a name (`refFor="ch"`) leaves out `sp` items. This rests on the reference drawings of Equation alone: PowerPoint refuses our definitions with such a reference when an `sp` item stands beside the shapes.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
-**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 573 are within the tolerances of TR-SMA-005, 131 in 54 layouts are not. In the pictures 75 slides of 33 layouts have an SSIM below 0.93, and 31 have a fill that differs. The causes are not known unless the table says so.
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 620 are within the tolerances of TR-SMA-005, 84 in 39 layouts are not. In the pictures 63 slides of 29 layouts have an SSIM below 0.93, and 23 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
 
-| Layouts | PowerPoint | PowerSharp |
-|---|---|---|
-| `hierarchy4`, `architecture`, 7 and 12 nodes | all leaves have the same width, and a unit is as wide as its leaves | leaves alone in a unit are wider. Our own definitions of this form have unequal leaves in PowerPoint too (`desRow`, `nestAll`), so a part of the form is not known |
-| `hierarchy5`, `hierarchy6` | | shifts up to 15 % |
-| `hProcess7`, 3 nodes | columns of 260.5 pt, gaps of 9.2 pt | 229.9 and 55 pt. The result is closer without the bounds of the definition (11.3 % to 8.4 %) |
-| `hList2`, 3 nodes | text column 38.5, content 191.8, picture 77.0, gap 49.9 pt | 47.1, 178.6, 94.3 and 61 pt |
-| `hList9`, 3 nodes | a period of 274 pt | 333 pt, wider than the frame |
-| `arrow1`, `arrow5`, 3 nodes | the turned arrows just touch | they are larger and overlap |
-| Step Up Process, Step Down Process, Increasing Arrows Process | steps that overlap over the whole frame | steps above each other |
-| Picture Accent Blocks | the last row, when it is not full, is at the right | at the left |
-| Icon Circle Label List, 12 nodes | one row of 4 | another grid |
-| Horizontal Action List | the text part has a height | its height is 0 |
-| Circle Accent Timeline, Accented Picture | | the content is 30 pt too far right, and 14 pt too far left |
-| Bending Picture Blocks | tiles of 195.1 by 164.1 pt | 215.5 by 181.3 pt |
-| `pyramid1`, `pyramid3`, `target3`, Vertical Action List | | the shapes agree, the boxes of the texts do not |
-| Bullet Timeline, Bullet Timeline Inverted, Snapshot Picture List | | the shapes agree, their order does not |
+| Layouts | Nodes | Shift | What differs |
+|---|---|---|---|
+| `hierarchy4`, `architecture` | 7, 12 | 17.2 | In PowerPoint all leaves have the same width, and a unit is as wide as its leaves; ours are wider when they are alone in a unit. Our own definitions of this form have unequal leaves in PowerPoint too (`desRow`, `nestAll`), so a part of the form is not known |
+| `hierarchy5`, `hierarchy6` | 3, 7, 12 | 12.9 | |
+| `hProcess7` | 3, 7, 12 | 15.4 | Columns of 260.5 pt and gaps of 9.2 pt in PowerPoint, 229.9 and 55 pt here (3 nodes) |
+| `hList2` | 3, 7, 12 | 3.3 | |
+| `arrow1`, `arrow5` | 3, 7 | 5.1 | The turned arrows just touch in PowerPoint and overlap here: the distance to the size of a shape is 1.156 there, 0.804 here |
+| `cycle1` | 3, 7, 12 | 26.3 | |
+| Step Up Process, Step Down Process, Sub-Step Process | 1, 3, 7, 12 | 48.0 | Steps that overlap over the whole frame |
+| Picture Accent Blocks | 3, 7, 12 | 28.4 | The last row, when it is not full, is at the right in PowerPoint |
+| Snapshot Picture List | 3 | 51.1 | |
+| Meet the Team, Meet the Team Card, Meet the Team Oval, Icon Circle Label List | 12 | 46.7 | The grid agrees except in the Card, but PowerPoint takes a slightly smaller scale (0.5725 instead of 0.6236) |
+| Meet the Team Card Vertical | 1, 3, 7, 12 | 4.8 | |
+| Horizontal Action List | 1, 3, 7, 12 | 23.8 | The text part has a height in PowerPoint |
+| `hProcess3` | 1 | 46.6 | One shape |
+| Spiral Picture | 7, 12 | 11.5 | |
+| Ascending Picture Accent Process | 3, 7, 12 | 7.5 | |
+| Bracket List, Bending Picture Blocks, Circle Picture Hierarchy, Circular Picture Callout, Numbered Linear Arrow Process, Titled Picture Blocks, Vertical Circle List, `radial2`, `target3` | | up to 4.5 | |
+| `pyramid1`, `pyramid3` | 7, 12 | 0 | Only the boxes of the texts. An accent has its box without the part under the slanted side |
+| Alternating Hexagons, Captioned Pictures, Vertical Accent List, `hProcess4` | 7 | 0.05 | Nearly equal |
 
 Of our own definitions, PowerSharp differs in 24 of the 108 that were given to PowerPoint:
 
@@ -299,8 +308,9 @@ Of our own definitions, PowerSharp differs in 24 of the 108 that were given to P
 - A turned shape gets the largest rectangle that fits its box after the turn. So the constraints of a slanted text give the box around it, not its own sides (Circle Accent Timeline).
 - A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
 - A hidden text goes into the last visible `sp` shape before it that shows the same nodes, also when that stands in another container: one shape with the geometry of the visible item and the text box of the hidden one (macOS 16.118.1).
-- `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
-- `zOrderOff` counts two places for each shape, one for the shape and one for its text. A shape that shows no node has one place, unless its algorithm is `tx` and its `presOf` has an axis that found nothing (macOS 16.118.1, Detailed Process and Snapshot Picture List). The shapes move one after the other.
+- An `sp` shape and a connector that show a node repeat the text of the nearest visible `tx` shape that shows the same node first (`repeatText`, `repeatTextFirst`). A hidden text goes by the first node that it shows (`hiddenTextOfFirst`).
+- `chOrder` `t` puts the items below their container, the last first, and holds for everything inside. Each shape goes to the front of the list of the whole diagram, and `zOrderOff` counts the other way round there (`orderZComp2` and the other cases that begin with `order`).
+- `zOrderOff` counts two places for each shape, one for the shape and one for its text. A shape that shows no node has one place, unless its algorithm is `tx` and its `presOf` has an axis that found nothing (macOS 16.118.1, Detailed Process and Snapshot Picture List). The shapes move one after the other, when the container is complete whose direct child has the `zOrderOff`; then every shape in it that still waits moves. A shape with one place that stands at the end in its direction already waits for the next container. Of 180 definitions that were measured 177 agree; the other three have a text without `presOf` whose place is not explained (Windows 16.0.20729).
 
 **Known differences.** The engine gives other shapes than PowerPoint in these cases. Those with names from the corpus decks are in the list of `CorpusLayoutTests`.
 
@@ -319,7 +329,9 @@ Of our own definitions, PowerSharp differs in 24 of the 108 that were given to P
 | `equ` for widths of different size | gives all the first width once the row is scaled | open |
 | `sp` items of different size in a `cycle` | share the circle by their sizes | open |
 | `cycle` with a small span | does not let the radius grow without end | open |
-| `chOrder` `t` or a negative `zOrderOff` on containers inside each other | another order | open |
+| `zOrderOff` on a text without `presOf` | another order | open |
+| A column in a row with `fallback` `2D` whose rows are a fraction of its width | makes the column as wide as its rows, takes the fraction of that width again, and centers the result | open; a definition of ours must give the column its own width instead (Sub-Step Process) |
+| A row in a row with a negative space at its end | the outer row takes the length of the inner one with its spaces | the spaces at the ends count only in the row that they stand in |
 | Font rules of the root for two groups of shapes | another size in some of them | open |
 | Accents of `pyra` | did not accept a definition of ours that names its accent items, on Windows and on macOS | the background begins at the narrow corner of its level and the text at the wide one, as in PowerPoint's own Basic Pyramid (macOS 16.118.1); `pyraAcctPos` `bef` is the mirror image, not measured |
 

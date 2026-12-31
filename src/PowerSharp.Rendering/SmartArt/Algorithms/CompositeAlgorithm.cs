@@ -86,8 +86,8 @@ internal static class CompositeAlgorithm
                 PlacedBlock old = placed[i];
                 double x = (old.ContentLeft - bounds.Left) * scaleX;
                 double y = (old.ContentTop - bounds.Top) * scaleY;
-                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, roomWidth - keepX - x));
-                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, roomHeight - keepY - y));
+                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, roomWidth - (Math.Max(0, bounds.Left) * scaleX) - x));
+                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, roomHeight - (Math.Max(0, bounds.Top) * scaleY) - y));
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
@@ -102,6 +102,7 @@ internal static class CompositeAlgorithm
             fits = true;
         }
 
+        bounds = BlockBounds.OfContent(placed);
         double moveX = Alignment.Horizontal(item, box.Width, bounds.Width, keepX) - bounds.Left;
         double moveY = Alignment.Vertical(item, box.Height, bounds.Height, keepY) - bounds.Top;
         for (int i = 0; i < placed.Count; i++)
