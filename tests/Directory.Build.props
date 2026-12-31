@@ -63,6 +63,12 @@
       collects on all processors.
     -->
     <ServerGarbageCollection>true</ServerGarbageCollection>
+    <!--
+      MSTest runs a test that has a time limit on a thread of the pool, and its time runs from the moment it is queued. The pool begins with a thread per processor
+      and adds one or two in a second, so on a machine with few processors a loop of Parallel.ForEach in one class kept every thread, and tests of milliseconds in
+      the other classes used up their ten seconds in the queue. Projects that need more threads set more.
+    -->
+    <ThreadPoolMinThreads>32</ThreadPoolMinThreads>
     <TestingPlatformCommandLineArguments>--report-trx --crashdump --hangdump --hangdump-timeout $(PowerSharpHangDumpTimeout)</TestingPlatformCommandLineArguments>
     <PowerSharpCoverageSettings Condition="'$(PowerSharpCoverageSettings)' == ''">$(MSBuildThisFileDirectory)coverage.runsettings</PowerSharpCoverageSettings>
     <TestingPlatformCommandLineArguments Condition="'$(PowerSharpCoverage)' == 'true'">$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura --coverage-output $(MSBuildProjectName).cobertura.xml --coverage-settings "$(PowerSharpCoverageSettings)"</TestingPlatformCommandLineArguments>

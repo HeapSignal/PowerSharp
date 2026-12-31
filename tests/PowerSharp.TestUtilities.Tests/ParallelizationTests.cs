@@ -74,6 +74,21 @@ public sealed class ParallelClassTwoTests
     }
 }
 
+/// <summary>A test with a time limit waits for a thread of the pool, and the wait counts, so the pool begins with more threads than a loop of another class takes.</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+[Requirement("FR-TST-009")]
+public sealed class ThreadPoolTests
+{
+    [TestMethod]
+    public void Pool_OnAnyMachine_BeginsWithThreadsForTestsAndTheirLoops()
+    {
+        ThreadPool.GetMinThreads(out int workers, out _);
+
+        Assert.IsGreaterThanOrEqualTo(32, workers);
+    }
+}
+
 /// <summary>The methods of one class never overlap at class-level scope.</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]

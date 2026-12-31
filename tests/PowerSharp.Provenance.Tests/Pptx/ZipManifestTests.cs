@@ -120,6 +120,8 @@ public sealed class ZipManifestTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It signs 39 packages, seconds on an idle machine.
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(7)]
@@ -138,6 +140,8 @@ public sealed class ZipManifestTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It signs a store for each of 22 sizes, seconds on an idle machine.
     public void EveryReservedSize_IsMet()
     {
         ZipCollectionEntry[] entries = [.. Enumerable.Range(0, 40).Select(static i => new ZipCollectionEntry("ppt/slides/slide" + i + ".xml", new DataHashRange(i * 100, 100), 70))];

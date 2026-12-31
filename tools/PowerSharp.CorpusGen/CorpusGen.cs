@@ -92,10 +92,20 @@ public static class CorpusGenerator
     /// <param name="layout">The services that draw charts and diagrams for formats that have no such objects; without them these are left out.</param>
     public static byte[] Save(Presentation presentation, DocumentFormat format, LayoutServices? layout = null)
     {
-        ArgumentNullException.ThrowIfNull(presentation);
         using var stream = new MemoryStream();
-        presentation.Save(stream, format, new SaveOptions { TimeProvider = s_time, Layout = layout ?? LayoutServices.None });
+        Save(presentation, stream, format, layout);
         return stream.ToArray();
+    }
+
+    /// <summary>Saves a generated deck into a stream: the 250 MB of an L deck do not fit twice into a 32-bit process.</summary>
+    /// <param name="presentation">The deck.</param>
+    /// <param name="stream">The stream, for example a file.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="layout">As for <see cref="Save(Presentation, DocumentFormat, LayoutServices)"/>.</param>
+    public static void Save(Presentation presentation, Stream stream, DocumentFormat format = DocumentFormat.Pptx, LayoutServices? layout = null)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        presentation.Save(stream, format, new SaveOptions { TimeProvider = s_time, Layout = layout ?? LayoutServices.None });
     }
 
     /// <summary>A JPEG picture: smooth gradients with noise, which compresses like a photograph.</summary>

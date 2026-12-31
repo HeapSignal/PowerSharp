@@ -271,6 +271,8 @@ public sealed class RasterEmbeddingTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It makes RSA keys, seconds on an idle machine.
     public void TheReserve_FitsRsaKeysAndTimestamps()
     {
         using var key = RSA.Create(4096);

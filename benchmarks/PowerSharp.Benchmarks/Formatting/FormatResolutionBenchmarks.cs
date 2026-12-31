@@ -100,16 +100,18 @@ public static class FormatResolutionBenchmarks
 
     private static long Retained(byte[] deck)
     {
-        long before = RetainedMemory.Read();
-        using var presentation = Presentation.Load(new MemoryStream(deck, writable: false));
-        foreach (Shape shape in presentation.Slides[0].Shapes.Shapes)
-        {
-            _ = shape is VectorShape auto ? auto.Format.Fill : null;
-        }
+        return RetainedMemory.Of(
+            () =>
+            {
+                var presentation = Presentation.Load(new MemoryStream(deck, writable: false));
+                foreach (Shape shape in presentation.Slides[0].Shapes.Shapes)
+                {
+                    _ = shape is VectorShape auto ? auto.Format.Fill : null;
+                }
 
-        long held = RetainedMemory.Read() - before;
-        GC.KeepAlive(presentation);
-        return held;
+                return presentation;
+            },
+            tolerance: 1_000);
     }
 
     private static Presentation Deck(int shapes, bool formatted)

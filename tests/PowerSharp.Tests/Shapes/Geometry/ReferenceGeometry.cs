@@ -232,14 +232,14 @@ internal sealed class ReferenceGeometry
             case "?:": return x > 0 ? y : z;
             case "abs": return Math.Abs(x);
             case "at2": return x == 0 && y == 0 ? 0 : Math.Atan2(y, x) * 10_800_000.0 / Math.PI;
-            case "cat2": return y == 0 && z == 0 ? x : x * Math.Cos(Math.Atan2(z, y));
-            case "cos": return x * Math.Cos(y * Math.PI / 10_800_000.0);
+            case "cat2": return y == 0 && z == 0 ? x : y == 0 ? 0 : x * Math.Cos(Math.Atan2(z, y));
+            case "cos": return x * Cosine(y);
             case "max": return Math.Max(x, y);
             case "min": return Math.Min(x, y);
             case "mod": return Math.Sqrt((x * x) + (y * y) + (z * z));
             case "pin": return y < x ? x : (y > z ? z : y);
-            case "sat2": return y == 0 && z == 0 ? 0 : x * Math.Sin(Math.Atan2(z, y));
-            case "sin": return x * Math.Sin(y * Math.PI / 10_800_000.0);
+            case "sat2": return z == 0 ? 0 : x * Math.Sin(Math.Atan2(z, y));
+            case "sin": return x * Sine(y);
             case "sqrt": return x < 0 ? 0 : Math.Sqrt(x);
             case "tan":
                 {
@@ -251,6 +251,19 @@ internal sealed class ReferenceGeometry
             case "val": return x;
             default: throw new InvalidOperationException("Unknown operator " + parts[0]);
         }
+    }
+
+    // The sine and cosine of an angle in 60,000ths of a degree. A zero is decided from the units: the double next to 2 pi has a sine of
+    // -2.4e-16, a sign that a chain of guides keeps or loses with the last digit of a platform's functions (circularArrow: sdyO is the
+    // sign of a height that is 0, and was -1 in 32-bit processes only).
+    private static double Sine(double units)
+    {
+        return units % 10_800_000.0 == 0 ? 0 : Math.Sin(units * Math.PI / 10_800_000.0);
+    }
+
+    private static double Cosine(double units)
+    {
+        return units % 10_800_000.0 is 5_400_000.0 or -5_400_000.0 ? 0 : Math.Cos(units * Math.PI / 10_800_000.0);
     }
 
     // The built-in guides of spec 09 section 6.6, with wd12 and hd10 the attachment uses.

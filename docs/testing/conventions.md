@@ -107,6 +107,7 @@ Consequences for test code:
 
 - Share nothing mutable between classes. Static fields are for immutable data and for `Lazy<T>` caches that are safe to build twice.
 - A class that needs exclusive access to a process-wide resource carries `[DoNotParallelize]` with a comment that names the resource.
+- A test with a time limit runs on a thread of the pool, and the wait for the thread counts. A loop of `Parallel.ForEach` in one class can hold every thread of a small machine, so the pool of a test process begins with 32 threads (`ThreadPoolMinThreads` in `tests/Directory.Build.props`); a loop that takes every processor for seconds or much memory still makes its test `[DoNotParallelize]`.
 - A project that has a good reason for another scope writes an assembly-level `[assembly: Parallelize(...)]` (it takes precedence over the config file) and says why in a comment; a project with its own `testconfig.json` sets `PowerSharpTestConfig=false` and repeats the parallelism block.
 
 ## Access to internals

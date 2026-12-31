@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.Testing;
 
@@ -38,6 +39,42 @@ public static class RetainedMemory
             }
         }
 
+        return bytes;
+    }
+
+    /// <summary>Reads how many bytes an object keeps in use: the process with it, less the process without it.</summary>
+    /// <remarks>
+    /// A pool that gives buffers of earlier work back meanwhile makes the object look smaller or larger than it is. Then the process has another size after the object than before it,
+    /// and the measurement is repeated.
+    /// </remarks>
+    /// <param name="create">Makes the object. The caller holds it nowhere else.</param>
+    /// <param name="tolerance">The bytes by which the process may differ before and after.</param>
+    /// <returns>The bytes; those of the fifth measurement when the process never comes to rest.</returns>
+    public static long Of(Func<IDisposable> create, long tolerance)
+    {
+        ArgumentNullException.ThrowIfNull(create);
+        const int Attempts = 5;
+        long before = Read();
+        for (int attempt = 1; ; attempt++)
+        {
+            long held = ReadWith(create);
+            long after = Read();
+            if (Math.Abs(after - before) <= tolerance || attempt == Attempts)
+            {
+                return held - after;
+            }
+
+            before = after;
+        }
+    }
+
+    // Not inlined, so that nothing holds the object after it.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long ReadWith(Func<IDisposable> create)
+    {
+        using IDisposable held = create();
+        long bytes = Read();
+        GC.KeepAlive(held);
         return bytes;
     }
 

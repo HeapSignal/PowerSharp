@@ -414,6 +414,45 @@ public sealed class BufferPoolTests
     }
 
     [TestMethod]
+    public void Rent_WhenTheProcessHasNoRoom_IsTheLimitWithTheBytesThatItHeld()
+    {
+        (ResourceBudget budget, CollectingDiagnosticsSink sink) = Create(16 * MiB);
+        using RentedBuffer<byte> held = budget.Buffers.Rent<byte>(4096);
+        budget.Buffers.Allocating = AllocateMoreThanAnyProcessHas;
+
+        ResourceLimitExceededException thrown = Assert.ThrowsExactly<ResourceLimitExceededException>(() => budget.Buffers.Rent<byte>(8192));
+
+        Assert.AreEqual("PS0511", thrown.Code.Value);
+        Assert.AreEqual(LimitIds.MemoryBudgetBytes, thrown.LimitId);
+        Assert.AreEqual(4096, thrown.ConfiguredValue);
+        Assert.AreEqual(4096 + 8192, thrown.ObservedValue);
+        Assert.AreEqual(1, sink.Count);
+        Assert.AreEqual(4096, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+        Assert.AreEqual(1, budget.Buffers.OutstandingCount);
+    }
+
+    [TestMethod]
+    public void Rent_WhenTheProcessHasRoomAfterACollection_GivesTheArray()
+    {
+        (ResourceBudget budget, CollectingDiagnosticsSink sink) = Create(16 * MiB);
+        int attempts = 0;
+        budget.Buffers.Allocating = () =>
+        {
+            if (attempts++ == 0)
+            {
+                AllocateMoreThanAnyProcessHas();
+            }
+        };
+
+        using RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(8192);
+
+        Assert.AreEqual(8192, buffer.Length);
+        Assert.AreEqual(2, attempts);
+        Assert.AreEqual(0, sink.Count);
+        Assert.AreEqual(8192, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+    }
+
+    [TestMethod]
     public void Rent_RequestFitsButTheRoundedUpArrayDoesNot_ReleasesEverything()
     {
         // 100 bytes fit into a 100-byte budget, but the pool hands out a 128-byte array.
@@ -650,5 +689,11 @@ public sealed class BufferPoolTests
         Assert.IsGreaterThan(0, successes);
         Assert.AreEqual(0, budget.GetCharged(LimitIds.MemoryBudgetBytes));
         Assert.AreEqual(0, budget.Buffers.OutstandingCount);
+    }
+
+    // One element more than an array can have: the runtime refuses it with the exception of a process without room.
+    private static void AllocateMoreThanAnyProcessHas()
+    {
+        _ = GC.AllocateUninitializedArray<long>(int.MaxValue);
     }
 }

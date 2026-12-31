@@ -335,6 +335,7 @@ public sealed class SimdEquivalenceTests
     [DataRow(256)]
     [DataRow(512)]
     [Timeout(TestTimeouts.Slow)]
+    [DoNotParallelize] // Four pages at a time take every processor of a small machine, and two copies of a page of 56 inches 230 MB: other tests ran into their time, and a 32-bit process out of memory.
     public void EverySurface_WithAForcedWidth_IsThatOfTheScalarKernels(int width)
     {
         (string Name, int Dpi)[] pages =

@@ -111,6 +111,15 @@ internal abstract class ChangeRecord
         return ArrayHeaderBytes + (count * elementBytes);
     }
 
+    /// <summary>
+    /// The estimated size of a field or an element. A reference counts as the 8 bytes of a 64-bit process in every process, as the other constants do: with 4 bytes in a 32-bit one, the same edits would
+    /// have another size there and the history would keep other sets.
+    /// </summary>
+    private protected static long ValueBytes<T>()
+    {
+        return typeof(T).IsValueType ? Unsafe.SizeOf<T>() : ReferenceBytes;
+    }
+
     /// <summary>Undoes the change. Called by the transaction, in reverse order, with its journal suspended.</summary>
     internal abstract void Undo();
 
@@ -152,7 +161,7 @@ internal sealed class FieldChangeRecord<T> : ChangeRecord
     public T OldValue => _oldValue;
 
     /// <inheritdoc/>
-    internal override long EstimatedBytes => RecordBytes + sizeof(long) + Unsafe.SizeOf<T>() + (_oldValue is string text ? StringBytes(text) : 0);
+    internal override long EstimatedBytes => RecordBytes + sizeof(long) + ValueBytes<T>() + (_oldValue is string text ? StringBytes(text) : 0);
 
     /// <inheritdoc/>
     internal override void Undo()
@@ -439,7 +448,7 @@ internal sealed class ListChangeRecord<T> : ChangeRecord
     }
 
     /// <inheritdoc/>
-    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, Unsafe.SizeOf<T>());
+    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, ValueBytes<T>());
 
     /// <inheritdoc/>
     internal override void Undo()
@@ -472,7 +481,7 @@ internal sealed class SetChangeRecord<T> : ChangeRecord
     }
 
     /// <inheritdoc/>
-    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, Unsafe.SizeOf<T>());
+    internal override long EstimatedBytes => RecordBytes + (2 * ReferenceBytes) + ArrayBytes(_before.Length, ValueBytes<T>());
 
     /// <inheritdoc/>
     internal override void Undo()

@@ -105,6 +105,7 @@ jobs:
           architecture: x86
       # A 32-bit process has 4 GB of addresses, and the collector counts them as its memory: from half of them (hexadecimal 32) on it gives memory back. The
       # tests need less than 2 GB, but it lets them grow to 3 GB, where no room for a large array is left. The programs for x64 have the memory of the runner as measure.
+      # The server collector of the test projects keeps a heap per processor: 2.0 GB for a run that needs 0.3 GB with the workstation collector, which takes 15 % longer.
       - name: Run the tests with the x86 runtime
         if: matrix.rid == 'win-x86'
         run: |
@@ -112,6 +113,7 @@ jobs:
           "$DOTNET_ROOT/dotnet.exe" --info | grep -E 'Architecture: +x86'
           echo "PowerSharpTestHost=$DOTNET_ROOT\\dotnet.exe" >> "$GITHUB_ENV"
           echo "DOTNET_GCHighMemPercent=32" >> "$GITHUB_ENV"
+          echo "DOTNET_gcServer=0" >> "$GITHUB_ENV"
       - name: Install the .NET SDK
         # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime is needed to run the tests and tools.
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0

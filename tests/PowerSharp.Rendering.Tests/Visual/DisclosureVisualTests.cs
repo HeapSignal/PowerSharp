@@ -26,6 +26,8 @@ public sealed class DisclosureVisualTests
     private static readonly VisualPage s_byPerson = s_generated with { PageIndex = 2 };
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It draws five pages, one to three seconds in software on an idle machine.
     [DataRow(RectAlignment.BottomRight, DisplayName = "default place")]
     [DataRow(RectAlignment.TopLeft)]
     [DataRow(RectAlignment.Bottom)]

@@ -173,7 +173,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | FR-TST-006 | Random inputs MUST come from `TestRandom`, whose seed is printed on failure and can be fixed with the `POWERSHARP_TEST_SEED` environment variable. | P0 | M0 | U |
 | FR-TST-007 | Tests outside the `Slow` category MUST finish in under 10 seconds each. | P0 | M0 | C |
 | FR-TST-008 | Test projects MUST run with `InvariantGlobalization` on (spec 02 §5); the culture-matrix tests of chapter 04 MUST also run in a configuration with it off. | P0 | M0 | C |
-| FR-TST-009 | Tests MUST run in parallel at class level by default; tests needing exclusivity MUST use `DoNotParallelize`. | P1 | M0 | C |
+| FR-TST-009 | Tests MUST run in parallel at class level by default; tests needing exclusivity MUST use `DoNotParallelize`. The thread pool of a test process MUST start with at least 32 threads (`ThreadPoolMinThreads` in `tests/Directory.Build.props`), because a test with a time limit waits for a thread of the pool and the wait counts. | P1 | M0 | C |
 | FR-TST-010 | Tests MUST reach library internals only through `InternalsVisibleTo` granted to the library's own test project. | P1 | M0 | A |
 | FR-TST-011 | Microsoft.Testing.Platform extensions MUST be enabled for TRX reports, code coverage, crash dumps and hang dumps with a 5-minute hang timeout per test. | P0 | M0 | C |
 | FR-TST-012 | Tests that verify a requirement MUST carry `[Requirement("FR-…")]` attributes naming the requirement IDs they verify. | P0 | M0 | C |

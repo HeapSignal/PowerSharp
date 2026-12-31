@@ -61,12 +61,14 @@ public static class ChartLoadBenchmarks
 
     internal static long Retained(byte[] package)
     {
-        long before = RetainedMemory.Read();
-        using var presentation = Presentation.Load(new MemoryStream(package));
-        _ = ChartBenchmarkDecks.ChartOf(presentation).Series.Count;
-        long bytes = RetainedMemory.Read() - before;
-        GC.KeepAlive(presentation);
-        return bytes;
+        return RetainedMemory.Of(
+            () =>
+            {
+                var presentation = Presentation.Load(new MemoryStream(package));
+                _ = ChartBenchmarkDecks.ChartOf(presentation).Series.Count;
+                return presentation;
+            },
+            tolerance: 100_000);
     }
 
     /// <summary>Builds the saved deck.</summary>

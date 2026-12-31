@@ -559,19 +559,30 @@ internal sealed class RasterIslandWriter
             ReadOnlySpan<byte> row = pixels.Slice(y * stride, 4 * width);
             for (int x = 0; x < width; x++)
             {
-                int a = row[(4 * x) + 3];
+                ReadOnlySpan<byte> pixel = row.Slice(4 * x, 4);
+                Span<byte> straight = color.Slice(target, 3);
+                target += 3;
+                int a = pixel[3];
                 alpha[(y * width) + x] = (byte)a;
                 minimum = Math.Min(minimum, (byte)a);
                 maximum = Math.Max(maximum, (byte)a);
+
+                // Most pixels of an island are empty or opaque.
+                if (a == 0)
+                {
+                    straight.Clear();
+                    continue;
+                }
+
+                if (a == byte.MaxValue)
+                {
+                    pixel[..3].CopyTo(straight);
+                    continue;
+                }
+
                 for (int channel = 0; channel < 3; channel++)
                 {
-                    int c = row[(4 * x) + channel];
-                    color[target++] = a switch
-                    {
-                        0 => 0,
-                        255 => (byte)c,
-                        _ => (byte)Math.Min(255, ((c * 255) + (a / 2)) / a),
-                    };
+                    straight[channel] = (byte)Math.Min(255, ((pixel[channel] * 255) + (a / 2)) / a);
                 }
             }
         }
@@ -688,7 +699,17 @@ internal sealed class RasterIslandWriter
         {
             for (int y = 0; y < Height; y += BlockRows)
             {
-                Read(y, out _, out ReadOnlySpan<byte> alpha);
+                Span<byte> alpha = _alpha[..(Width * Math.Min(BlockRows, Height - y))];
+                for (int row = 0; row < alpha.Length / Width; row++)
+                {
+                    ReadOnlySpan<byte> source = _pixels.Slice((y + row) * _stride, 4 * Width);
+                    Span<byte> target = alpha.Slice(row * Width, Width);
+                    for (int x = 0; x < target.Length; x++)
+                    {
+                        target[x] = source[(4 * x) + 3];
+                    }
+                }
+
                 stream.Write(alpha);
             }
         }

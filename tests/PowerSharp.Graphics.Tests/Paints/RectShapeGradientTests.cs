@@ -422,6 +422,8 @@ public sealed class RectShapeGradientTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The exact distance to 500 edges at every sample: a second in software on an idle machine.
     [DataRow(1.0f)]
     [DataRow(0.37f)]
     [DataRow(2.5f)]

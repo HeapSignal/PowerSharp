@@ -5,8 +5,10 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
@@ -78,6 +80,9 @@ public sealed class BudgetedBufferPool
     /// <summary>Gets a value that tells whether rentals record the stack of their caller.</summary>
     public bool CapturesAllocationStacks => _captureStacks;
 
+    /// <summary>Gets or sets what runs before an array is taken; a test lets it throw as a process without room would.</summary>
+    internal Action? Allocating { get; set; }
+
     /// <summary>Rents an array of at least the requested length and charges its bytes against <see cref="ResourceLimits.MemoryBudgetBytes"/>.</summary>
     /// <typeparam name="T">The element type.</typeparam>
     /// <param name="minimumLength">The number of elements that are needed; zero or more.</param>
@@ -86,7 +91,8 @@ public sealed class BudgetedBufferPool
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="minimumLength"/> is negative.</exception>
     /// <exception cref="ResourceLimitExceededException">
     /// The bytes that are rented at the same time would exceed <see cref="ResourceLimits.MemoryBudgetBytes"/>, after PS0511 was
-    /// delivered. Nothing stays charged and nothing stays rented.
+    /// delivered. Nothing stays charged and nothing stays rented. The same happens when the process has no room for the array, as a
+    /// 32-bit process long before a budget of 512 MiB is used up; the limit that is named is then the number of bytes that it did hold.
     /// </exception>
     public RentedBuffer<T> Rent<T>(int minimumLength, bool clearOnReturn = false)
     {
@@ -101,9 +107,7 @@ public sealed class BudgetedBufferPool
         bool rented = false;
         try
         {
-            array = !IsShared<T>(minimumLength) ? DroppedArrays<T>.Take(minimumLength) ?? GC.AllocateUninitializedArray<T>(minimumLength)
-                : IsLarge<T>(minimumLength) ? LargeArrayStore.Rent<T>(minimumLength)
-                : ArrayPool<T>.Shared.Rent(minimumLength);
+            array = Take<T>(minimumLength) ?? ThrowOutOfMemory<T>(requestedBytes);
             long actualBytes = array.Length * elementSize;
             if (actualBytes > requestedBytes)
             {
@@ -205,6 +209,47 @@ public sealed class BudgetedBufferPool
             _ = Interlocked.Add(ref _outstandingBytes, -bytes);
             _budget.Release(LimitIds.MemoryBudgetBytes, bytes);
         }
+    }
+
+    // An array from the place for its length, or null when the process has no room for it, also after the holes between the large arrays were closed: they are not moved otherwise, and the 2 GB of a 32-bit
+    // process have no free range of 100 MB long before they are full.
+    private T[]? Take<T>(int minimumLength)
+    {
+        try
+        {
+            return Create();
+        }
+        catch (OutOfMemoryException)
+        {
+            GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect();
+        }
+
+        try
+        {
+            return Create();
+        }
+        catch (OutOfMemoryException)
+        {
+            return null;
+        }
+
+        T[] Create()
+        {
+            Allocating?.Invoke();
+            return !IsShared<T>(minimumLength) ? DroppedArrays<T>.Take(minimumLength) ?? GC.AllocateUninitializedArray<T>(minimumLength)
+                : IsLarge<T>(minimumLength) ? LargeArrayStore.Rent<T>(minimumLength)
+                : ArrayPool<T>.Shared.Rent(minimumLength);
+        }
+    }
+
+    // What the process holds is the budget that it has. The caller releases the charge of the request.
+    [DoesNotReturn]
+    private T[] ThrowOutOfMemory<T>(long requestedBytes)
+    {
+        long charged = _budget.GetCharged(LimitIds.MemoryBudgetBytes);
+        _budget.Diagnostics.ThrowLimitExceeded(LimitIds.MemoryBudgetBytes, Math.Max(0, charged - requestedBytes), charged);
+        return null!;
     }
 
     // Both places round up to a power of two, and an array comes back with that length. The rounded length has to decide for a request too, or an array that is large only after the rounding comes from the

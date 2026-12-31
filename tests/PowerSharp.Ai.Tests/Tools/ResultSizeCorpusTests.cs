@@ -25,7 +25,17 @@ public sealed class ResultSizeCorpusTests
     {
         // The size of the results is measured, not the time: checking the L deck takes most of the default minute when the computer is busy.
         using var session = new PresentationSession(new PresentationSessionOptions { Limits = ResourceLimits.Untrusted with { MaxDuration = TimeSpan.FromMinutes(5) } });
-        using var file = new MemoryStream(CorpusGenerator.Generate(size));
+
+        // The deck is a file, not an array: the 250 MB of the L deck, which a stream in memory needs twice while it grows, are too much for a 32-bit process.
+        using var folder = new TestTempDirectory();
+        string path = Path.Combine(folder.Path, "deck.pptx");
+        using (Presentation deck = CorpusGenerator.Create(size))
+        using (FileStream output = File.Create(path))
+        {
+            CorpusGenerator.Save(deck, output);
+        }
+
+        using FileStream file = File.OpenRead(path);
         _ = await session.OpenAsync(file);
         var options = new ToolsetOptions { Session = session };
         PowerSharpToolFunction[] tools = [.. PowerSharpTools.Create(options).Cast<PowerSharpToolFunction>()];

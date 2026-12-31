@@ -298,6 +298,8 @@ public sealed class PatternTilePartsTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // As above: 12 parts of a tile of 1500 x 1200 pixels, a second in software on an idle machine.
     [DataRow(true)]
     [DataRow(false)]
     public void ThePartsOfAnImageTile_HaveThePixelsOfTheWholeTile(bool exact)

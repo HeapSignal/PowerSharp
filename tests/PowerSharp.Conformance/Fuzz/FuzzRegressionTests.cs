@@ -25,6 +25,8 @@ public sealed class FuzzRegressionTests
     public static IEnumerable<string> Inputs => OpenCorpus().Scan().Inputs.Select(static input => input.Id);
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The oracle has the limit of ten seconds for a run; the test runs its input more than once, and the first time compiles the target.
     [DynamicData(nameof(Inputs))]
     [Requirement("FR-TST-215")]
     public void RegressionInputs_EveryInputPassesTheOracleForItsTarget(string id)

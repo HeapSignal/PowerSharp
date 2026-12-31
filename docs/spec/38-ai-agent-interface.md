@@ -324,7 +324,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-144 | Every typed convenience API that mirrors an operation MUST have an equivalence test proving it runs the same engine path (FR-ARC-090). | P0 | M1 | U |
 | FR-AIX-150 | History MUST record each operation batch and each public mutating API call, or each explicit change-set scope, as one change set. | P1 | M2 | U |
 | FR-AIX-151 | `Checkpoint(name)` MUST mark the current change set, and `UndoTo(name)` MUST undo back to that mark. | P1 | M2 | U |
-| FR-AIX-152 | When `HistoryOptions.MaxBytes` is exceeded, the oldest change sets MUST be discarded with a diagnostic. | P1 | M2 | U |
+| FR-AIX-152 | When `HistoryOptions.MaxBytes` is exceeded, the oldest change sets MUST be discarded with a diagnostic. The estimate of a change set MUST count a reference as 8 bytes in every process, so that a history keeps the same changes in a 32-bit process. | P1 | M2 | U |
 | FR-AIX-153 | A new change after an undo MUST clear the redo stack, and undo and redo MUST increment `Presentation.Version`. | P1 | M2 | U |
 | FR-AIX-160 | `DeckLinter` MUST compose rules from explicitly registered rule modules: core rules in `PowerSharp`, layout rules in `PowerSharp.Rendering`, area rules in their own packages. | P0 | M1 | U |
 | FR-AIX-161 | `LintOptions` MUST enable or disable rules, override severities and thresholds per rule, and restrict linting to given refs. | P0 | M1 | U |

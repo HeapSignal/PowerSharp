@@ -168,6 +168,8 @@ public sealed class TiffExtendedTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // It writes more than 4 GiB, seconds in software on an idle machine.
     [Requirement("FR-IMG-343")]
     public void Writer_PastFourGibibytes_WritesOffsetsOfEightBytes()
     {
