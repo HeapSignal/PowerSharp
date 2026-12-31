@@ -223,7 +223,7 @@ public sealed class RunPropertiesReadTests
     }
 
     [TestMethod]
-    public void UnknownTokens_AreKeptWithTheirTokenAndReportedWithPs1103()
+    public void UnknownTokens_AreKeptWithTheirTokenAndReportedWithPs1109()
     {
         using TextReadHarness harness = new("<a:rPr u=\"squiggle\" strike=\"tripleStrike\" cap=\"ALL\"/>");
         var target = new RunProperties();
@@ -236,7 +236,7 @@ public sealed class RunPropertiesReadTests
         Assert.AreEqual("tripleStrike", target.StrikeRawToken);
         Assert.AreEqual(TextCaps.Unknown, target.Caps);
         Assert.AreEqual("ALL", target.CapsRawToken);
-        Assert.AreEqual(3, harness.Sink.With("PS1103").Count);
+        Assert.AreEqual(3, harness.Sink.With("PS1109").Count);
     }
 
     [TestMethod]
@@ -255,8 +255,6 @@ public sealed class RunPropertiesReadTests
     [DataRow("en-US")]
     [DataRow("EN-us")]
     [DataRow("zh-Hans-CN")]
-    [DataRow("en_US")]
-    [DataRow("0409")]
     [DataRow("")]
     public void Languages_AreKeptVerbatim(string text)
     {
@@ -264,6 +262,21 @@ public sealed class RunPropertiesReadTests
 
         Assert.AreEqual(text, target.Language);
         Assert.AreEqual(text, target.AlternateLanguage);
+    }
+
+    [TestMethod]
+    [DataRow("en_US")]
+    [DataRow("0409")]
+    public void Languages_NotWellFormed_AreKeptVerbatimAndReportedOnce(string text)
+    {
+        using TextReadHarness harness = new("<a:rPr lang=\"" + text + "\" altLang=\"" + text + "\"/>");
+        var target = new RunProperties();
+
+        _ = RunPropertiesReader.Read(harness.Context, harness.Reader, target, NewHost(), harness.Recorder);
+
+        Assert.AreEqual(text, target.Language);
+        Assert.AreEqual(text, target.AlternateLanguage);
+        _ = harness.Sink.Only("PS1108");
     }
 
     [TestMethod]

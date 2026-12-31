@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Defaults;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp;
@@ -40,6 +41,7 @@ public sealed class LayoutList : ModelList<SlideLayout>
     /// <returns>The new layout.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is <see cref="SlideLayoutKind.Unknown"/> or not a member.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The master has <c>MaxLayoutsPerMaster</c> layouts.</exception>
     public SlideLayout Add(SlideLayoutKind type, string name)
     {
         return Insert(Count, type, name);
@@ -52,6 +54,7 @@ public sealed class LayoutList : ModelList<SlideLayout>
     /// <returns>The new layout.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range, or <paramref name="type"/> is <see cref="SlideLayoutKind.Unknown"/> or not a member.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The master has <c>MaxLayoutsPerMaster</c> layouts.</exception>
     public SlideLayout Insert(int index, SlideLayoutKind type, string name)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -63,6 +66,7 @@ public sealed class LayoutList : ModelList<SlideLayout>
         }
 
         Presentation presentation = _master.HomePresentation;
+        ThrowIfFull();
         var layout = new SlideLayout(presentation) { CreationId = presentation.Ids.NewCreationId(), LayoutType = type };
         LayoutTemplates.ApplyTo(layout, type);
         layout.Name = name;
@@ -79,6 +83,7 @@ public sealed class LayoutList : ModelList<SlideLayout>
     /// <returns>The copy.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The master has <c>MaxLayoutsPerMaster</c> layouts.</exception>
     public SlideLayout AddCopy(SlideLayout source)
     {
         return InsertCopy(Count, source);
@@ -91,6 +96,7 @@ public sealed class LayoutList : ModelList<SlideLayout>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The master has <c>MaxLayoutsPerMaster</c> layouts.</exception>
     public SlideLayout InsertCopy(int index, SlideLayout source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -101,10 +107,17 @@ public sealed class LayoutList : ModelList<SlideLayout>
             return _master.HomePresentation.Importer.ImportLayout(source, _master, index);
         }
 
+        ThrowIfFull();
         SlideLayout copy = PageCloner.Clone(source);
         AttachAt(index, copy);
         SmartArtThemeFonts.OnCopied(source, copy);
         return copy;
+    }
+
+    private void ThrowIfFull()
+    {
+        SlideList slides = _master.HomePresentation.Slides;
+        slides.RequireRoom(LimitIds.MaxLayoutsPerMaster, slides.Limits.MaxLayoutsPerMaster, Count + 1L);
     }
 
     /// <summary>Moves a layout of the master to another position among its layouts; the call is one change.</summary>

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp;
 
@@ -46,6 +47,7 @@ public sealed class SlideCommentList : ModelList<Comment>
     /// <exception cref="ArgumentNullException"><paramref name="author"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="author"/> is not an author of the presentation of this slide, for example because it was removed.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><see cref="CommentOptions.Storage"/> is not a defined <see cref="CommentStorage"/>.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The slide has <c>MaxCommentsPerSlide</c> comments and replies.</exception>
 #pragma warning disable RS0026 // A single new overload; the options parameter is optional by the specification of FR-DOM-164.
     public Comment Add(Commenter author, string text, CommentOptions? options = null)
 #pragma warning restore RS0026
@@ -62,7 +64,22 @@ public sealed class SlideCommentList : ModelList<Comment>
 
         CommentStorage storage = presentation.ResolveCommentStorage(requested);
         DateTimeOffset created = options?.Created ?? presentation.TimeProvider.GetUtcNow();
+        ThrowIfFull();
         return AddCore(author, text, storage, created, options?.Position);
+    }
+
+    /// <summary>Requires that the slide takes one more comment or reply (<c>MaxCommentsPerSlide</c>, spec 07 section 8.2).</summary>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">It has as many as it may have.</exception>
+    internal void ThrowIfFull()
+    {
+        long wanted = Count + 1L;
+        for (int i = 0; i < Count; i++)
+        {
+            wanted += this[i].Replies.Count;
+        }
+
+        SlideList slides = _slide.HomePresentation.Slides;
+        slides.RequireRoom(LimitIds.MaxCommentsPerSlide, slides.Limits.MaxCommentsPerSlide, wanted);
     }
 
     /// <summary>

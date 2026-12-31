@@ -38,6 +38,7 @@ public sealed class CustomPropertyList : ModelList<CustomProperty>
     private static readonly long s_defaultMaxCount = new ResourceLimits().MaxCustomProperties;
 
     private readonly PresentationMetadata _properties;
+    private long? _maxCount;
     private readonly Dictionary<string, CustomProperty> _byName = new(StringComparer.OrdinalIgnoreCase);
     private int _maxPid;
     private bool _maxPidIsStale;
@@ -48,11 +49,14 @@ public sealed class CustomPropertyList : ModelList<CustomProperty>
         : base(properties)
     {
         _properties = properties;
-        MaxCount = s_defaultMaxCount;
     }
 
-    /// <summary>Gets or sets the most properties the collection may hold (<c>MaxCustomProperties</c>); the readers set it from the limits of the load.</summary>
-    internal long MaxCount { get; set; }
+    /// <summary>Gets or sets the most properties the collection may hold (<c>MaxCustomProperties</c>); the readers set it from the limits of the load, which also apply to a list that no file had.</summary>
+    internal long MaxCount
+    {
+        get => _maxCount ?? _properties.Presentation?.Slides.Limits.MaxCustomProperties ?? s_defaultMaxCount;
+        set => _maxCount = value;
+    }
 
     /// <summary>Gets the property that has <paramref name="name"/>, compared ordinally and ignoring case.</summary>
     /// <param name="name">The name.</param>
@@ -179,7 +183,7 @@ public sealed class CustomPropertyList : ModelList<CustomProperty>
     /// <param name="source">The collection to copy.</param>
     internal void CopyFrom(CustomPropertyList source)
     {
-        MaxCount = source.MaxCount;
+        _maxCount = source._maxCount;
         foreach (CustomProperty property in source)
         {
             AttachLast(property.Clone());

@@ -13,6 +13,16 @@ public sealed partial class TextBody
     private const char PictureBullet = '\u2022';
 
     /// <summary>
+    /// Gets the agent text of the body (FR-TXT-320, spec 11 section 6.5): the paragraphs joined by <c>\n</c>. It is the coordinate space of
+    /// <see cref="GetRange"/> and of the ranges in refs; <see cref="AgentText"/> converts between its offsets and the paragraphs and items.
+    /// </summary>
+    /// <returns>The agent text.</returns>
+    public string GetAgentText()
+    {
+        return AgentText.GetText(this);
+    }
+
+    /// <summary>
     /// Gets the text of the body for people to read (FR-TXT-321, FR-TXT-322): the paragraphs joined by
     /// <see cref="PlainTextOptions.ParagraphSeparator"/>. Preserved inline content has no text and is left out. The result does not
     /// depend on the host culture, time zone or platform; it is not the coordinate space of ranges, which is the agent text.

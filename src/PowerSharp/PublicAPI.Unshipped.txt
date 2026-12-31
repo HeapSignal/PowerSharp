@@ -13043,7 +13043,7 @@ PowerSharp.Presentation.Media.get -> PowerSharp.Media.MediaAssetList!
 PowerSharp.Shapes.ShapeList.AddSectionZoom(PowerSharp.Section! target, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SectionZoomShape!
 PowerSharp.Shapes.ShapeList.AddSlideZoom(PowerSharp.Slide! target, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SlideZoomShape!
 PowerSharp.Shapes.ShapeList.AddSummaryZoom(System.Collections.Generic.IReadOnlyList<PowerSharp.Section!>! sections, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SummaryZoomShape!
-PowerSharp.Slide.Controls.get -> PowerSharp.Objects.ActiveXControlList!
+PowerSharp.SlideBase.Controls.get -> PowerSharp.Objects.ActiveXControlList!
 PowerSharp.SmartArt.SmartArtDiagram
 PowerSharp.SmartArt.SmartArtDiagram.DrawingState.get -> PowerSharp.SmartArt.SmartArtDrawingState
 PowerSharp.SmartArt.SmartArtDrawingState
@@ -13720,6 +13720,10 @@ PowerSharp.RichText.RunFormatPatch.Symbol.get -> PowerSharp.RichText.TextFont?
 PowerSharp.RichText.RunFormatPatch.Symbol.init -> void
 PowerSharp.RichText.RunFormatPatch.Highlight.get -> PowerSharp.Primitives.Colors.ColorSpec?
 PowerSharp.RichText.RunFormatPatch.Highlight.init -> void
+PowerSharp.RichText.RunFormatPatch.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.RichText.RunFormatPatch.Fill.init -> void
+PowerSharp.RichText.RunFormatPatch.Outline.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.RichText.RunFormatPatch.Outline.init -> void
 PowerSharp.RichText.RunFormatPatch.Language.get -> string?
 PowerSharp.RichText.RunFormatPatch.Language.init -> void
 PowerSharp.RichText.RunFormatPatch.Clear.get -> System.Collections.Generic.IReadOnlySet<PowerSharp.RichText.RunProperty>!
@@ -13732,6 +13736,9 @@ override PowerSharp.RichText.RunFormatPatch.ToString() -> string!
 static PowerSharp.RichText.RunFormatPatch.operator !=(PowerSharp.RichText.RunFormatPatch? left, PowerSharp.RichText.RunFormatPatch? right) -> bool
 static PowerSharp.RichText.RunFormatPatch.operator ==(PowerSharp.RichText.RunFormatPatch? left, PowerSharp.RichText.RunFormatPatch? right) -> bool
 PowerSharp.RichText.RunFormatPatch.<Clone>$() -> PowerSharp.RichText.RunFormatPatch!
+PowerSharp.RichText.TextRange.SetHighlight(PowerSharp.Primitives.Colors.ColorSpec? color) -> void
+PowerSharp.RichText.TextBody.GetAgentText() -> string!
+PowerSharp.SlideLayout.Remove(PowerSharp.SlideLayout? reassignTo = null) -> void
 PowerSharp.RichText.TextRange.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
 PowerSharp.RichText.TextRange.ClearRunFormat(System.Collections.Generic.IReadOnlySet<PowerSharp.RichText.RunProperty>! properties) -> void
 PowerSharp.RichText.TextRange.InsertField(PowerSharp.RichText.TextFieldKind type) -> PowerSharp.RichText.TextField!

@@ -147,7 +147,7 @@ internal sealed class TableGrid
                 }
 
                 cells.Add(new GridCell(cell, row, rowCount, first, rowSpan, column - first));
-                if (cells.Count > TableLimits.MaxCells || first > MaxColumnSpan * 10)
+                if (cells.Count > TableLimits.Defaults.MaxTableCells || first > MaxColumnSpan * 10)
                 {
                     return false;
                 }

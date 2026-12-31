@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Values;
@@ -55,6 +56,14 @@ public sealed record RunFormatPatch
 
     /// <summary>Gets the highlight color.</summary>
     public ColorSpec? Highlight { get; init; }
+
+    /// <summary>Gets the fill of the letters; the text color is a <see cref="SolidFill"/>.</summary>
+    /// <remarks>Maps to the fill choice of <c>a:rPr</c> (ECMA-376 Part 1, DrawingML).</remarks>
+    public Fill? Fill { get; init; }
+
+    /// <summary>Gets the outline of the letters.</summary>
+    /// <remarks>Maps to <c>a:ln</c> in <c>a:rPr</c> (ECMA-376 Part 1, DrawingML).</remarks>
+    public LineProperties? Outline { get; init; }
 
     /// <summary>Gets the language tag (BCP 47).</summary>
     public string? Language { get; init; }

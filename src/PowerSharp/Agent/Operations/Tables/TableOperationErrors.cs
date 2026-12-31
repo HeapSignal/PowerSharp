@@ -142,7 +142,7 @@ internal static class TableOperationErrors
 
     public static bool CheckSize(ValidationContext context, string pointer, long rows, long columns)
     {
-        if (TableLimits.Exceeded(rows, columns) is not var (id, limit))
+        if (TableLimits.Exceeded(rows, columns, context.Presentation.Slides.Limits) is not var (id, limit))
         {
             return true;
         }

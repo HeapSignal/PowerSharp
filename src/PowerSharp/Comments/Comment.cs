@@ -343,6 +343,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     /// <exception cref="ArgumentNullException"><paramref name="author"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="author"/> is not an author of the presentation of this comment.</exception>
     /// <exception cref="InvalidOperationException">This comment, or the comment it replies to, was removed from its slide.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The slide has <c>MaxCommentsPerSlide</c> comments and replies.</exception>
 #pragma warning disable RS0026 // A single new overload; the creation time is optional by the specification of FR-DOM-165.
     public Comment AddReply(Commenter author, string text, DateTimeOffset? created = null)
 #pragma warning restore RS0026
@@ -350,6 +351,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
         ArgumentNullException.ThrowIfNull(author);
         ArgumentNullException.ThrowIfNull(text);
         Comment target = Parent ?? this;
+        target.Slide?.Comments.ThrowIfFull();
         DateTimeOffset? when = created ?? target.Slide?.HomePresentation.TimeProvider.GetUtcNow();
         return target.AddReplyCore(author, text, when, null);
     }

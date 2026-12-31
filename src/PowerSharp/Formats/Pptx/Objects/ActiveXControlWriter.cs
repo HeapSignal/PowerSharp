@@ -40,7 +40,7 @@ internal static class ActiveXControlWriter
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(page);
-        if (page is not Slide { ControlsOrNull: { Count: > 0 } controls })
+        if (page.ControlsOrNull is not { Count: > 0 } controls)
         {
             return;
         }

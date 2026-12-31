@@ -33,7 +33,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// type is reported by the value reader (PS0410, PS0414, PS0418) and left undeclared. A value outside the range of its type is clamped with PS1103: <c>numCol</c> into 1 to 16, <c>spcCol</c> to zero or
 /// more, <c>fontScale</c> into 1 % to 100 % and <c>lnSpcReduction</c> into 0 % to 13200 % (SR-TXT-009, SR-TXT-162); the lexical value of the file is kept for the writer
 /// (<see cref="TextValueForms"/>). A negative inset is kept (FR-TXT-021). A token that is not in the
-/// schema is kept as an unknown member with its token and reported with PS1103 (SR-TXT-167). The percentages <c>fontScale</c> and <c>lnSpcReduction</c> are read as integers of 1/1,000
+/// schema is kept as an unknown member with its token and reported with PS1109 (SR-TXT-167). The percentages <c>fontScale</c> and <c>lnSpcReduction</c> are read as integers of 1/1,000
 /// percent or as percent strings in either conformance class (SR-TXT-160).
 /// </para>
 /// <para>

@@ -67,10 +67,12 @@ internal static class ThemeRules
 
     private sealed class ContrastRule : ILintRule
     {
-        public LintRuleDescriptor Descriptor { get; } = new("PSL0801", LintRuleTarget.Deck);
+        public LintRuleDescriptor Descriptor { get; } = new(
+            "PSL0801", LintRuleTarget.Deck, [new LintThreshold("minRatio", 4.5, 1, 21, "The smallest contrast ratio of a text color of the theme to its background color.")]);
 
         public void Check(LintContext context)
         {
+            double minimum = context.GetThreshold("minRatio");
             foreach (SlideMaster master in context.Presentation.Masters)
             {
                 EffectiveTheme theme = master.GetEffectiveTheme();
@@ -84,14 +86,14 @@ internal static class ThemeRules
                     ColorF text = theme.Resolve(theme.Colors[textSlot]);
                     ColorF background = theme.Resolve(theme.Colors[backgroundSlot]);
                     double ratio = ColorMetrics.ContrastRatio(text, background);
-                    if (ratio >= 4.5)
+                    if (ratio >= minimum)
                     {
                         return;
                     }
 
                     // A little above the limit, so that the rounding to whole color steps does not fall below it.
-                    ColorF adjusted = ColorMetrics.AdjustForContrast(text, background, 4.6);
-                    DeckOperation[] fix = ColorMetrics.ContrastRatio(adjusted, background) >= 4.5
+                    ColorF adjusted = ColorMetrics.AdjustForContrast(text, background, Math.Min(minimum + 0.1, 21));
+                    DeckOperation[] fix = ColorMetrics.ContrastRatio(adjusted, background) >= minimum
                         ? [new SetThemeColorsOperation { Master = RefOf(master), Colors = ColorsJson([(textSlot, Hex(adjusted))]) }]
                         : [];
                     context.Report(
@@ -228,7 +230,9 @@ internal static class ThemeRules
 
     private sealed class LiteralColorRule : ILintRule
     {
-        public LintRuleDescriptor Descriptor { get; } = new("PSL0804", LintRuleTarget.Slide);
+        public LintRuleDescriptor Descriptor { get; } = new(
+            "PSL0804", LintRuleTarget.Slide,
+            [new LintThreshold("maxDeltaE", ConvertColorsOps.DefaultMaxDeltaE, 0, 10, "The largest CIEDE2000 distance at which a literal color counts as a color of the theme.")]);
 
         public void Check(LintContext context)
         {
@@ -238,7 +242,8 @@ internal static class ThemeRules
                 return;
             }
 
-            var converter = new ThemeColorConverter(slide.GetEffectiveTheme(), ConvertColorsOps.DefaultMaxDeltaE);
+            double limit = context.GetThreshold("maxDeltaE");
+            var converter = new ThemeColorConverter(slide.GetEffectiveTheme(), limit);
             foreach (Shape shape in BrandContent.Shapes(slide))
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
@@ -247,7 +252,13 @@ internal static class ThemeRules
                     ElementRef reference = slideRef.Append(RefStep.Shape(shape.Id));
                     context.Report(
                         reference, "The shape has literal colors that are theme colors.", null,
-                        [new ConvertColorsToThemeOperation { Scope = new PreservedContentScopeJson { Refs = [reference.ToString()] } }]);
+                        [
+                            new ConvertColorsToThemeOperation
+                            {
+                                Scope = new PreservedContentScopeJson { Refs = [reference.ToString()] },
+                                MaxDeltaE = limit == ConvertColorsOps.DefaultMaxDeltaE ? null : limit,
+                            },
+                        ]);
                 }
             }
         }

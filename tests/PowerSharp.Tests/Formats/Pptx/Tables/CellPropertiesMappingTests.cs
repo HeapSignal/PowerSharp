@@ -201,7 +201,7 @@ public sealed class CellPropertiesMappingTests
         const string Xml = "<a:tcPr vert=\"diagonal\" anchor=\"middle\" horzOverflow=\"wrap\"/>";
         CellAppearance format = Read(Xml, out string[] codes);
 
-        AssertCodes(codes, "PS1103", "PS1103", "PS1103");
+        AssertCodes(codes, "PS1109", "PS1109", "PS1109");
         Assert.AreEqual(Xml, Write(format));
     }
 

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -44,7 +45,7 @@ internal readonly record struct RunPropertiesReadResult(ImmutableArray<string> C
 /// undeclared. <c>lang</c>, <c>altLang</c> and <c>bmk</c> keep the text of the file as it is (SR-TXT-081, FR-TXT-210). A value outside the range of its type is clamped with PS1103
 /// (SR-TXT-162), and its lexical value is kept for the writer (<see cref="TextValueForms"/>): <c>sz</c> into 100 to 400000, <c>kern</c> into 0 to 400000, <c>spc</c> into -400000 to 400000 (1/100 point; <c>spc</c> also reads a universal measure such as <c>2pt</c>, as
 /// the value reader does) and <c>smtId</c> into 0 to 4294967295. <c>baseline</c> keeps any <c>ST_Percentage</c> (FR-TXT-084), as an integer of 1/1,000 percent or a percent string. A
-/// token of <c>u</c>, <c>strike</c> or <c>cap</c> that is not in the schema is kept as the unknown member with its token and reported with PS1103 (SR-TXT-167).
+/// token of <c>u</c>, <c>strike</c> or <c>cap</c> that is not in the schema is kept as the unknown member with its token and reported with PS1109 (SR-TXT-167).
 /// </para>
 /// <para>
 /// <b>Children.</b> <c>a:highlight</c> (one colour choice, read with the colour reader of chapter 04), the four fonts <c>a:latin</c>, <c>a:ea</c>, <c>a:cs</c> and <c>a:sym</c>
@@ -199,15 +200,17 @@ internal static class RunPropertiesReader
             target.Kumimoji = kumimoji;
         }
 
-        // lang, altLang and bmk are xsd:string: what the file holds is kept as it is, with no check and no case normalization (SR-TXT-081, FR-TXT-210).
+        // lang, altLang and bmk are xsd:string: what the file holds is kept as it is, with no case normalization; a tag that is not one is told (SR-TXT-081, FR-TXT-210).
         if ((present & RunAttributes.Language) != 0 && reader.GetAttribute("lang") is { } language)
         {
             target.SetLanguageFromFile(language);
+            TellLanguage(context, language);
         }
 
         if ((present & RunAttributes.AlternateLanguage) != 0 && reader.GetAttribute("altLang") is { } alternateLanguage)
         {
             target.SetAlternateLanguageFromFile(alternateLanguage);
+            TellLanguage(context, alternateLanguage);
         }
 
         if ((present & RunAttributes.Size) != 0 && TextValueForms.TryReadInteger(context, reader, values, "sz", MinSizeCentipoints, MaxSizeCentipoints, out long size, new(target, "sz")))
@@ -292,6 +295,15 @@ internal static class RunPropertiesReader
     }
 
     // Most elements have two or three of the nineteen attributes, so that finding those that are there is cheaper than asking for each one.
+    // Once per tag and load: without a part in the location, the tag is the whole de-duplication key. An empty attribute names no language.
+    private static void TellLanguage(PptxReadContext context, string tag)
+    {
+        if (tag.Length > 0 && !LanguageTag.IsWellFormed(tag))
+        {
+            context.Scope.Diagnostics.Report(DiagnosticDescriptors.LanguageTagNotWellFormed, null, default, tag);
+        }
+    }
+
     private static RunAttributes FindAttributes(PptxPartReader reader)
     {
         RunAttributes present = RunAttributes.None;
@@ -346,7 +358,7 @@ internal static class RunPropertiesReader
         }
         else
         {
-            TextReadSupport.ReportInvalidValue(context, reader, "u");
+            TextReadSupport.ReportUnknownToken(context, reader, "u", token);
             target.SetUnknownUnderline(token);
         }
     }
@@ -365,7 +377,7 @@ internal static class RunPropertiesReader
         }
         else
         {
-            TextReadSupport.ReportInvalidValue(context, reader, "strike");
+            TextReadSupport.ReportUnknownToken(context, reader, "strike", token);
             target.SetUnknownStrike(token);
         }
     }
@@ -384,7 +396,7 @@ internal static class RunPropertiesReader
         }
         else
         {
-            TextReadSupport.ReportInvalidValue(context, reader, "cap");
+            TextReadSupport.ReportUnknownToken(context, reader, "cap", token);
             target.SetUnknownCaps(token);
         }
     }

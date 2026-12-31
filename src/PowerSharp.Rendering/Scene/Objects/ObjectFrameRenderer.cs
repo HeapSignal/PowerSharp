@@ -78,10 +78,10 @@ internal sealed class ObjectFrameRenderer : IElementPart
         return true;
     }
 
-    // The controls of a slide are not in its shape tree; PowerPoint keeps their pictures beside it.
+    // The controls of a page are not in its shape tree; PowerPoint keeps their pictures beside it.
     internal static void EmitControls(PageBuildState page)
     {
-        if (page.Request.Source is not Slide { ControlsOrNull: { } controls } slide || page.Request.Page.Kind == ScenePageKind.ShapeImage)
+        if (page.Request.Source is not SlideBase { ControlsOrNull: { } controls } source || page.Request.Page.Kind == ScenePageKind.ShapeImage)
         {
             return;
         }
@@ -94,7 +94,7 @@ internal sealed class ObjectFrameRenderer : IElementPart
             {
                 DeclaredTransform = new DeclaredTransform(frame.Offset, frame.Extent, frame.Rotation, frame.FlipHorizontal, frame.FlipVertical),
             };
-            shape.AttachTo(slide);
+            shape.AttachTo(source);
             Matrix3x2 transform = page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
             var element = new ElementContext(page, shape, page.PageElement, transform, size);
             using var scope = EmissionScope.Open(page.Builder);

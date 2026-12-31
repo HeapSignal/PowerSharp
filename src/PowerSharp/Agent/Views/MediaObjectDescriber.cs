@@ -20,7 +20,7 @@ namespace PowerSharp.AgentInterface.Views;
 /// </summary>
 internal static class MediaObjectDescriber
 {
-    internal static IDeckViewContributor[] All { get; } = [new ShapeContributor(), new SlideControlsContributor()];
+    internal static IDeckViewContributor[] All { get; } = [new ShapeContributor(), new PageControlsContributor()];
 
     private static KeyValuePair<string, DeckViewValue> Member(string name, DeckViewValue value)
     {
@@ -433,15 +433,15 @@ internal static class MediaObjectDescriber
         }
     }
 
-    // The controls of a slide are not shapes of its tree.
-    private sealed class SlideControlsContributor : DeckViewContributor<Slide>
+    // The controls of a page are not shapes of its tree.
+    private sealed class PageControlsContributor : DeckViewContributor<SlideBase>
     {
         private static readonly DeckViewField s_controls = new("controls", DetailLevel.Content, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_properties = new("controlProperties", DetailLevel.Full, DeckViewFieldKind.DocumentText);
 
         public override IReadOnlyList<DeckViewField> Fields { get; } = [s_controls, s_properties];
 
-        protected override void ContributeCore(Slide node, DeckViewNodeBuilder builder)
+        protected override void ContributeCore(SlideBase node, DeckViewNodeBuilder builder)
         {
             if (node.ControlsOrNull is not { Count: > 0 } controls)
             {

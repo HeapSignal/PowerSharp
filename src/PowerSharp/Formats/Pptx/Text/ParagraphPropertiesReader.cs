@@ -39,7 +39,7 @@ internal delegate void RunPropertiesElementReader(PptxReadContext context, PptxP
 /// reader and left undeclared. A value outside the range of its type is clamped with PS1103 (SR-TXT-162): <c>marL</c> and <c>marR</c> into 0 to 51206400 EMU and <c>indent</c> into
 /// -51206400 to 51206400 EMU; the lexical value of the file of every clamped value, <c>lvl</c> included, is kept for the writer (<see cref="TextValueForms"/>). A <c>lvl</c> above 8
 /// is clamped to 8 with PS1102 (SR-TXT-041); a <c>lvl</c> below 0 is clamped to 0 with PS1103. <c>lvl</c> is read on every element name, and has no effect on the inheritance inside a list style. A negative <c>defTabSz</c> is kept and reported with PS1103 (FR-TXT-047). A token that is not in the schema is kept as an
-/// unknown member with its token and reported with PS1103 (SR-TXT-167).
+/// unknown member with its token and reported with PS1109 (SR-TXT-167).
 /// </para>
 /// <para>
 /// <b>Spacing.</b> <c>a:lnSpc</c>, <c>a:spcBef</c> and <c>a:spcAft</c> hold one <c>a:spcPct</c> (integer thousandths or a percent string, 0 % to 13200 %) or one <c>a:spcPts</c> (1/100 point,
@@ -656,8 +656,7 @@ internal static class ParagraphPropertiesReader
                 return new Bullet.AutoNumber(scheme, startAt);
             }
 
-            // Once per token and load (FR-TXT-070): without a part in the location, the token is the whole de-duplication key.
-            _context.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownEnumerationTokenKeptAsUnknown, null, default, token);
+            TextReadSupport.ReportUnknownToken(_context, _reader, "type", token);
             return new Bullet.AutoNumber(AutoNumberScheme.Unknown, startAt, token);
         }
 
@@ -724,7 +723,7 @@ internal static class ParagraphPropertiesReader
                 return new TabStop(position, alignment);
             }
 
-            TextReadSupport.ReportInvalidValue(_context, _reader, "algn");
+            TextReadSupport.ReportUnknownToken(_context, _reader, "algn", token);
             return new TabStop(position, TabStopAlignment.Unknown, token);
         }
 

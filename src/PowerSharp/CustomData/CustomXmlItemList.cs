@@ -33,9 +33,8 @@ namespace PowerSharp;
 /// </remarks>
 public sealed class CustomXmlItemList : ModelList<CustomXmlItem>
 {
-    private static readonly ResourceLimits s_defaultLimits = new();
-
     private readonly Presentation _presentation;
+    private ResourceLimits? _limits;
     private readonly Dictionary<Guid, CustomXmlItem> _byId = [];
 
     // Whether the item ID of a part was ever changed. Undoing such a change (a rollback, or undo and redo) writes the ID of the part back
@@ -48,14 +47,17 @@ public sealed class CustomXmlItemList : ModelList<CustomXmlItem>
         : base(presentation)
     {
         _presentation = presentation;
-        Limits = s_defaultLimits;
     }
 
     /// <summary>
     /// Gets or sets the limits that apply to the parts: <c>MaxCustomXmlParts</c>, <c>MaxCustomXmlPartBytes</c> and the XML limits of the
-    /// reader that checks the content. The readers of a file set them from the limits of the load; the defaults apply otherwise.
+    /// reader that checks the content. The readers of a file set them from the limits of the load; those of the load of the presentation, or the defaults, apply otherwise.
     /// </summary>
-    internal ResourceLimits Limits { get; set; }
+    internal ResourceLimits Limits
+    {
+        get => _limits ?? _presentation.Slides.Limits;
+        set => _limits = value;
+    }
 
     /// <summary>
     /// Adds a part with the next deterministic item ID, after checking that <paramref name="xml"/> is well-formed (FR-DOM-201,

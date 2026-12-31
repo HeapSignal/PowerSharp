@@ -478,7 +478,7 @@ internal sealed class ImageUsageTracker
                 }
             }
 
-            if (page is Slide { ControlsOrNull: { } controls })
+            if (page.ControlsOrNull is { } controls)
             {
                 foreach (ActiveXControl control in controls)
                 {

@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Operations.Themes;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
@@ -20,6 +22,22 @@ public sealed class LiteralThemeColorRuleTests
     public void ALiteralThemeColor_IsReportedAndTheFixConvertsIt()
     {
         Verify("PSL0804", static () => Filled("3A7D44"), static () => Filled("FF00AA"), fixes: true);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void MaxDeltaE_MovesTheDistanceThatCounts()
+    {
+        // The accent with every channel 1.1 times as light, which lumMod reproduces.
+        using Presentation near = Filled("408A4B");
+
+        Assert.IsEmpty(Run(near, "PSL0804"));
+        LintFinding finding = Run(near, "PSL0804", ("maxDeltaE", 10)).Single();
+        Assert.AreEqual(10, ((ConvertColorsToThemeOperation)finding.SuggestedOps.Single()).MaxDeltaE);
+
+        using Presentation nearer = Filled("3A7D45");
+        Assert.IsNotEmpty(Run(nearer, "PSL0804"));
+        Assert.IsEmpty(Run(nearer, "PSL0804", ("maxDeltaE", 0)));
     }
 
     private static Presentation Filled(string hex)

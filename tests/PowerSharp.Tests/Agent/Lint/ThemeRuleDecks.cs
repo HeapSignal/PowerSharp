@@ -33,9 +33,10 @@ internal static class ThemeRuleDecks
         return new TextRunHolder(run);
     }
 
-    internal static LintFinding[] Run(Presentation deck, string rule)
+    internal static LintFinding[] Run(Presentation deck, string rule, params (string Name, double Value)[] thresholds)
     {
-        LintOptions options = new LintOptions { OnlyEnabledRules = true }.WithRule(rule, new LintRuleSettings { Enabled = true });
+        var settings = new LintRuleSettings { Enabled = true, Thresholds = thresholds.ToDictionary(static item => item.Name, static item => item.Value) };
+        LintOptions options = new LintOptions { OnlyEnabledRules = true }.WithRule(rule, settings);
         return [.. new DeckLinter().Lint(deck, options).Findings];
     }
 

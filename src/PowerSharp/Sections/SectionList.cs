@@ -44,9 +44,8 @@ public sealed class SectionList : ModelList<Section>
     /// <summary>The name of the section that holds the slides of a presentation that had slides but no sections (FR-DOM-142).</summary>
     internal const string DefaultSectionName = "Default Section";
 
-    private static readonly ResourceLimits s_defaultLimits = new();
-
     private readonly Presentation _presentation;
+    private ResourceLimits? _limits;
     private readonly SectionIndex _index;
     private int _lastRefNumber;
 
@@ -57,7 +56,6 @@ public sealed class SectionList : ModelList<Section>
     {
         _presentation = presentation;
         _index = new SectionIndex(this, presentation);
-        Limits = s_defaultLimits;
     }
 
     /// <summary>Gets the index of the runs of the sections.</summary>
@@ -65,9 +63,13 @@ public sealed class SectionList : ModelList<Section>
 
     /// <summary>
     /// Gets or sets the limits that apply to the sections (<c>MaxSections</c>). The readers of a file set them from the limits of the
-    /// load; the defaults apply otherwise.
+    /// load; those of the load of the presentation, or the defaults, apply otherwise.
     /// </summary>
-    internal ResourceLimits Limits { get; set; }
+    internal ResourceLimits Limits
+    {
+        get => _limits ?? _presentation.Slides.Limits;
+        set => _limits = value;
+    }
 
     /// <summary>
     /// Starts a new section at <paramref name="firstSlide"/> by splitting the section that contains it (FR-DOM-142): the new section

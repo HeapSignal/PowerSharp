@@ -25,7 +25,7 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Objects;
 
 /// <summary>
-/// Maps <c>p:controls</c>, the control parts (<c>ax:ocx</c>, [MS-OFFMACRO]) and their binary parts to <see cref="Slide.Controls"/> and back (spec 15 section 5.3, SR-MED-040 to SR-MED-042).
+/// Maps <c>p:controls</c>, the control parts (<c>ax:ocx</c>, [MS-OFFMACRO]) and their binary parts to <see cref="SlideBase.Controls"/> and back (spec 15 section 5.3, SR-MED-040 to SR-MED-042).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -84,7 +84,7 @@ internal sealed class ActiveXControlMapping
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(page);
-        if (_blips is null || _bindings is null || page is not Slide slide || !page.HasPreserved)
+        if (_blips is null || _bindings is null || !page.HasPreserved)
         {
             return;
         }
@@ -109,7 +109,7 @@ internal sealed class ActiveXControlMapping
                 }
 
                 (ActiveXControl control, ReadControl state) = ReadElement(context, reader, images, element);
-                slide.Controls.Add(control);
+                page.Controls.Add(control);
                 _read.Add(control, state);
                 return true;
             });
@@ -293,7 +293,7 @@ internal sealed class ActiveXControlMapping
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(images);
-        if (_payload is null || page is not Slide { ControlsOrNull: { } controls })
+        if (_payload is null || page.ControlsOrNull is not { } controls)
         {
             return;
         }

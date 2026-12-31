@@ -31,6 +31,5 @@ public sealed partial class Slide
         _timing = null;
         _transition = null;
         _colorMapOverride = null;
-        _controls = null;
     }
 }

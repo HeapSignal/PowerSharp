@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp;
 
@@ -35,6 +36,7 @@ public sealed class MasterList : ModelList<SlideMaster>
     /// <returns>The copy.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The presentation has <c>MaxMasters</c> masters.</exception>
     public SlideMaster AddCopy(SlideMaster source)
     {
         return InsertCopy(Count, source);
@@ -47,6 +49,7 @@ public sealed class MasterList : ModelList<SlideMaster>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The presentation has <c>MaxMasters</c> masters.</exception>
     public SlideMaster InsertCopy(int index, SlideMaster source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -57,6 +60,7 @@ public sealed class MasterList : ModelList<SlideMaster>
             return _presentation.Importer.ImportMaster(source, index);
         }
 
+        _presentation.Slides.RequireRoom(LimitIds.MaxMasters, _presentation.Slides.Limits.MaxMasters, Count + 1L);
         SlideMaster copy = PageCloner.Clone(source);
         AttachAt(index, copy);
         return copy;

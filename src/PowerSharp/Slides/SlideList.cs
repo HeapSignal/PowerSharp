@@ -184,9 +184,22 @@ public sealed class SlideList : ModelList<Slide>, ISlidePositions
     /// <exception cref="ResourceLimitExceededException">There is no room for them.</exception>
     internal void ThrowIfNoRoom(int count)
     {
-        if (Count + (long)count > Limits.MaxSlides)
+        RequireRoom(LimitIds.MaxSlides, Limits.MaxSlides, Count + (long)count);
+    }
+
+    /// <summary>
+    /// Requires that a change of the presentation stays within a limit of <see cref="Limits"/> (spec 07 section 8.2); the masters, layouts, custom shows and comments
+    /// ask here before they change anything.
+    /// </summary>
+    /// <param name="id">The limit.</param>
+    /// <param name="limit">Its value.</param>
+    /// <param name="wanted">How many there would be after the change.</param>
+    /// <exception cref="ResourceLimitExceededException"><paramref name="wanted"/> is more than <paramref name="limit"/>.</exception>
+    internal void RequireRoom(LimitId id, long limit, long wanted)
+    {
+        if (wanted > limit)
         {
-            (_presentation.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null)).ThrowLimitExceeded(LimitIds.MaxSlides, Limits.MaxSlides, Count + (long)count);
+            (_presentation.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null)).ThrowLimitExceeded(id, limit, wanted);
         }
     }
 

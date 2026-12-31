@@ -24,9 +24,9 @@ internal static class DeleteObjectApplier
         var shapes = nodes.OfType<Shape>().ToList();
         foreach (ActiveXControl control in nodes.OfType<ActiveXControl>().ToList())
         {
-            var slide = (Slide)control.FindAncestor<SlideBase>()!;
-            context.ReportChanging(ElementRef.Of(slide));
-            _ = slide.Controls.Remove(control);
+            SlideBase page = control.FindAncestor<SlideBase>()!;
+            context.ReportChanging(ElementRef.Of(page));
+            _ = page.Controls.Remove(control);
             context.ReportDeleted(refs[control]);
         }
 

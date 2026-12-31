@@ -17,20 +17,20 @@ internal static class ObjectRefSteps
 
         public RefStepResult Resolve(object parent, RefStep refStep)
         {
-            if (parent is not Slide slide)
+            if (parent is not SlideBase page)
             {
                 return RefStepResult.NotApplicable;
             }
 
-            int count = slide.ControlsOrNull?.Count ?? 0;
+            int count = page.ControlsOrNull?.Count ?? 0;
             return refStep.Id >= 1 && refStep.Id <= (uint)count
-                ? RefStepResult.Found(slide.ControlsOrNull![(int)refStep.Id - 1])
-                : RefStepResult.Failed(RefErrorReason.NotFound, "The slide has " + count.ToString(CultureInfo.InvariantCulture) + " controls; they are numbered from 1.");
+                ? RefStepResult.Found(page.ControlsOrNull![(int)refStep.Id - 1])
+                : RefStepResult.Failed(RefErrorReason.NotFound, "The page has " + count.ToString(CultureInfo.InvariantCulture) + " controls; they are numbered from 1.");
         }
 
         public bool TryGetStep(object parent, object node, out RefStep refStep)
         {
-            if (parent is Slide { ControlsOrNull: { } controls } && node is ActiveXControl control)
+            if (parent is SlideBase { ControlsOrNull: { } controls } && node is ActiveXControl control)
             {
                 for (int i = 0; i < controls.Count; i++)
                 {

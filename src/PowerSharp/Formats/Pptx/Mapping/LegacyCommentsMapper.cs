@@ -12,6 +12,7 @@ using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Formats.Pptx.Mapping;
@@ -750,6 +751,12 @@ internal static class LegacyCommentsMapper
             }
 
             var holder = new Comment(0, author, string.Empty, CommentStorage.Legacy, null, null);
+            long limit = _context.Scope.Limits.MaxCommentsPerSlide;
+            if (_pending.Count >= limit)
+            {
+                _context.Scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxCommentsPerSlide, limit, _pending.Count + 1L, _reader.CurrentLocation());
+            }
+
             var staged = new StagedComment(holder, author, hasAuthor ? (uint)authorId : null, finalIdx, hasIdx ? (uint)idx : null)
             {
                 HasDt = hasDt,

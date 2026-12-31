@@ -39,7 +39,7 @@ public sealed partial class Table
         ArgumentOutOfRangeException.ThrowIfGreaterThan(columns, columns == 1 ? 1 : width / (2 * SplitTolerance + 1), nameof(columns));
         long height = SumHeights(area);
         bool low = rows > 1 && height / rows <= 2 * SplitTolerance;
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(rows, TableLimits.MaxRows, nameof(rows));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rows, (Presentation?.Slides.Limits ?? TableLimits.Defaults).MaxTableRows, nameof(rows));
 
         // Rows of almost no height, which some files declare, get the height of a new row.
         long split = low ? rows * DefaultRowHeightEmu : height;

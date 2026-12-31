@@ -7,6 +7,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 
@@ -15,7 +16,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <summary>
 /// What the readers of the DrawingML text properties share (spec 11 section 5, SR-TXT-001 to SR-TXT-064, SR-TXT-162): the walk over the children of an
 /// element with the bookkeeping of the preservation anchors, and the helpers that read a value of a text property, clamp it into the range of its schema type and
-/// report PS1103 for what had to be clamped, ignored or kept as an unknown token.
+/// report PS1103 for what had to be clamped or ignored and PS1109 for what is kept as an unknown token.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -88,7 +89,7 @@ internal static class TextReadSupport
         recorder.OnUnhandledChild(in child, reader);
     }
 
-    /// <summary>Reports PS1103 for an attribute of the element that the reader is on: the value was clamped, ignored or kept as an unknown token.</summary>
+    /// <summary>Reports PS1103 for an attribute of the element that the reader is on: the value was clamped or ignored.</summary>
     /// <param name="context">The read context.</param>
     /// <param name="reader">The reader, on the element.</param>
     /// <param name="attribute">The attribute name.</param>
@@ -185,7 +186,7 @@ internal static class TextReadSupport
         return token;
     }
 
-    /// <summary>Reports PS1103 when a token is not one of the schema tokens of its enumeration, which is then kept as an unknown member with its token (SR-TXT-167).</summary>
+    /// <summary>Reports PS1109 when a token is not one of the schema tokens of its enumeration, which is then kept as an unknown member with its token (SR-TXT-167).</summary>
     /// <typeparam name="TEnum">The enumeration.</typeparam>
     /// <param name="context">The read context.</param>
     /// <param name="reader">The reader, on the element.</param>
@@ -197,8 +198,19 @@ internal static class TextReadSupport
     {
         if (!tokens.IsKnown(tokens.Parse(token)))
         {
-            ReportInvalidValue(context, reader, attribute);
+            ReportUnknownToken(context, reader, attribute, token);
         }
+    }
+
+    /// <summary>Reports PS1109 for an enumeration token that the schema does not have and that is kept, once per token and load.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the element.</param>
+    /// <param name="attribute">The attribute name.</param>
+    /// <param name="token">The token; without a part in the location it is the whole de-duplication key.</param>
+    internal static void ReportUnknownToken(PptxReadContext context, PptxPartReader reader, string attribute, string token)
+    {
+        DiagnosticLocation location = reader.CurrentLocation(attribute) with { PartName = null };
+        context.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownEnumerationTokenKeptAsUnknown, location, default, token);
     }
 
     /// <summary>

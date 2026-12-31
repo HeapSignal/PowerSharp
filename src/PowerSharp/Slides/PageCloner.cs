@@ -92,7 +92,6 @@ internal static class PageCloner
         copy.ColorMapOverride = source.ColorMapOverride?.Clone();
         copy.ThemeOverride = Clone(source.ThemeOverride);
         CopyPage(source, copy, importer);
-        CopyControls(source, copy, importer);
     }
 
     /// <summary>Copies a notes slide. The copy has no slide yet.</summary>
@@ -168,6 +167,7 @@ internal static class PageCloner
         // The payloads of a page are anchored among its shapes, so they come after them.
         TextCloneMap map = CreateMap(source, copy, importer);
         TextCloning.CopyPreserved(source, copy, map);
+        CopyControls(source, copy, importer);
         PageAnimationMapper.Copy(source, copy);
         if (source.BackgroundOrNull is { } sourceBackground)
         {
@@ -238,7 +238,7 @@ internal static class PageCloner
     }
 
     // A control that keeps its state in properties is written from its model; the element of any other control is kept as it was read, with its parts.
-    private static void CopyControls(Slide source, Slide copy, ShapeImporter? importer)
+    private static void CopyControls(SlideBase source, SlideBase copy, ShapeImporter? importer)
     {
         if (source.ControlsOrNull is not { Count: > 0 } controls || controls.Any(static control => control.Persistence != ActiveXPersistence.PropertyBag))
         {

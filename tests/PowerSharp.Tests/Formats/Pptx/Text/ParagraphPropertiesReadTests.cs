@@ -131,7 +131,7 @@ public sealed class ParagraphPropertiesReadTests
     }
 
     [TestMethod]
-    public void UnknownAlignmentTokens_AreKeptWithTheirTokenAndReportedWithPs1103()
+    public void UnknownAlignmentTokens_AreKeptWithTheirTokenAndReportedWithPs1109()
     {
         using TextReadHarness harness = new("<a:pPr algn=\"middle\" fontAlgn=\"mid\"/>");
         var target = new ParagraphProperties();
@@ -142,7 +142,7 @@ public sealed class ParagraphPropertiesReadTests
         Assert.AreEqual("middle", target.AlignmentRawToken);
         Assert.AreEqual(TextLineAlignment.Unknown, target.TextLineAlignment);
         Assert.AreEqual("mid", target.FontAlignmentRawToken);
-        Assert.AreEqual(2, harness.Sink.With("PS1103").Count);
+        Assert.AreEqual(2, harness.Sink.With("PS1109").Count);
     }
 
     [TestMethod]
@@ -787,7 +787,7 @@ public sealed class ParagraphPropertiesReadTests
         TabStop tab = target.TabStops!.Single();
         Assert.AreEqual(TabStopAlignment.Unknown, tab.Alignment);
         Assert.AreEqual("bar", tab.RawToken);
-        _ = harness.Sink.Only("PS1103");
+        _ = harness.Sink.Only("PS1109");
     }
 
     [TestMethod]

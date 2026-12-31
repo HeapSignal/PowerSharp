@@ -227,4 +227,20 @@ public sealed partial class SlideLayout : SlideBase
         _unknownLayoutTypeToken = raw;
         OnChanged(ChangeKind.Property);
     }
+
+    /// <summary>Removes the layout from its master (FR-DOM-044); see <see cref="LayoutList.Remove"/>.</summary>
+    /// <param name="reassignTo">The layout for the slides that use this one; another layout of the presentation.</param>
+    /// <exception cref="ArgumentException"><paramref name="reassignTo"/> is this layout or belongs to no master of the presentation.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The layout belongs to no master, slides use it and <paramref name="reassignTo"/> is <see langword="null"/>, or it is the only layout of its master.
+    /// </exception>
+    public void Remove(SlideLayout? reassignTo = null)
+    {
+        if (Master is not { } master)
+        {
+            throw new InvalidOperationException("Cannot remove " + DiagnosticName + ": it belongs to no slide master.");
+        }
+
+        master.Layouts.Remove(this, reassignTo);
+    }
 }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.RichText;
 
@@ -40,6 +41,16 @@ public readonly partial struct TextRange
     {
         ArgumentNullException.ThrowIfNull(properties);
         Format(target => Clear(target, properties));
+    }
+
+    /// <summary>Marks the text of the range with a highlight color, or removes the declared one (spec 11 section 3.4). The change is one version change.</summary>
+    /// <param name="color">The color, or <see langword="null"/> to inherit again.</param>
+    /// <exception cref="InvalidOperationException">The body changed after the range was made, or the range is the default value.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Splitting would exceed <c>Text.MaxItemsPerParagraph</c>; PS1111 is reported and nothing changes.</exception>
+    /// <remarks>Maps to <c>a:highlight</c> (ECMA-376 Part 1, DrawingML).</remarks>
+    public void SetHighlight(ColorSpec? color)
+    {
+        Format(properties => properties.Highlight = color);
     }
 
     // Changes the run properties of the range, for operations that set more than a patch holds.
@@ -82,6 +93,8 @@ public readonly partial struct TextRange
         target.ComplexScript = patch.ComplexScript ?? target.ComplexScript;
         target.Symbol = patch.Symbol ?? target.Symbol;
         target.Highlight = patch.Highlight ?? target.Highlight;
+        target.Fill = patch.Fill ?? target.Fill;
+        target.Outline = patch.Outline ?? target.Outline;
         if (patch.Language is { } language)
         {
             target.Language = language;

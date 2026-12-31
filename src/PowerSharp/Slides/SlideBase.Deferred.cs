@@ -41,6 +41,7 @@ public abstract partial class SlideBase
     /// <summary>Takes away what an unfinished read left, so that the page is as empty as a new one.</summary>
     private protected void ClearPageContent()
     {
+        _controls = null;
         _shapes.Detach();
         _shapes = Adopt(new ShapeTree());
         _name = null;

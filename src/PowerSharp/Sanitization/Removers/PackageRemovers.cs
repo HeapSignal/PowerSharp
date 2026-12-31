@@ -144,9 +144,9 @@ internal static class PackageRemovers
 
     private static void RemoveControls(SanitizeContext context)
     {
-        foreach (Slide slide in context.Presentation.Slides)
+        foreach (SlideBase page in ImageUsageTracker.EnumeratePages(context.Presentation))
         {
-            if (slide.ControlsOrNull is not { Count: > 0 } controls)
+            if (page.ControlsOrNull is not { Count: > 0 } controls)
             {
                 continue;
             }
@@ -158,11 +158,11 @@ internal static class PackageRemovers
                 _ = controls.Remove(control);
                 if (HasImage(picture))
                 {
-                    slide.Shapes.Shapes.Add(new PictureShape { Fill = picture!, Name = control.Name, DeclaredTransform = TransformOf(place) });
+                    page.Shapes.Shapes.Add(new PictureShape { Fill = picture!, Name = control.Name, DeclaredTransform = TransformOf(place) });
                 }
             }
 
-            context.Removed(SanitizeCategory.EmbeddedObjects, [SanitizeContext.RefOf(slide)]);
+            context.Removed(SanitizeCategory.EmbeddedObjects, [SanitizeContext.RefOf(page)]);
         }
     }
 

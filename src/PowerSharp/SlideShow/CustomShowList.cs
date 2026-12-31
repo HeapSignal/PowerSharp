@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp;
 
@@ -52,11 +53,13 @@ public sealed class CustomShowList : ModelList<CustomShow>
     /// <paramref name="name"/> is empty or used by another show, or <paramref name="slides"/> contains <see langword="null"/> or a
     /// slide that is not a slide of this presentation. Nothing changes.
     /// </exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The presentation has <c>MaxCustomShows</c> custom shows.</exception>
     public CustomShow Add(string name, IReadOnlyList<Slide> slides)
     {
         ThrowIfInvalidName(name, nameof(name));
         ThrowIfNameInUse(name, null, nameof(name));
         Slide[] checkedSlides = CustomShow.CopyChecked(slides, _presentation);
+        _presentation.Slides.RequireRoom(LimitIds.MaxCustomShows, _presentation.Slides.Limits.MaxCustomShows, Count + 1L);
         return Attach(name, _ids.Allocate(Journal), checkedSlides);
     }
 

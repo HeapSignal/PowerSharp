@@ -234,7 +234,7 @@ public sealed partial class SlideBackground : ModelNode
     /// The value is not a member of <see cref="GrayscaleMode"/>, or it is <see cref="GrayscaleMode.Unknown"/> while the background does not hold an unknown token: an unknown mode only
     /// comes from a file token. Nothing changes.
     /// </exception>
-    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1). A page that declares neither <see cref="Properties"/> nor <see cref="StyleReference"/> has no <c>p:bg</c>, so that its mode is not written.</remarks>
     public GrayscaleMode? GrayscaleMode
     {
         get => _blackWhiteMode;

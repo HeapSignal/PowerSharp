@@ -29,6 +29,19 @@ public sealed class ThemeContrastRulesTests
 
     [TestMethod]
     [Timeout(TestTimeouts.Slow)]
+    public void MinRatio_MovesTheLimitOfTheContrast()
+    {
+        // #767676 on white has 4.54, #BBBBBB has 1.92.
+        using Presentation gray = Deck(static deck => SetSlot(deck, ThemeColorSlot.Dark1, "767676"));
+        using Presentation pale = Deck(static deck => SetSlot(deck, ThemeColorSlot.Dark1, "BBBBBB"));
+
+        Assert.DoesNotContain(static finding => finding.Message.Contains("tx1/bg1", StringComparison.Ordinal), Run(gray, "PSL0801"));
+        Assert.Contains(static finding => finding.Message.Contains("tx1/bg1", StringComparison.Ordinal), Run(gray, "PSL0801", ("minRatio", 7)));
+        Assert.DoesNotContain(static finding => finding.Message.Contains("tx1/bg1", StringComparison.Ordinal), Run(pale, "PSL0801", ("minRatio", 1.5)));
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void AccentsThatLookAlike_AreReportedWithoutAFix()
     {
         Verify(

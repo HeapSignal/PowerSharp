@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Objects;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Sanitization;
 using PowerSharp.Security;
@@ -24,9 +25,9 @@ internal static class ActiveContentChecks
     internal static void FindControls(ScanContext context)
     {
         const string Rule = ScanContext.RulePrefix + "activeXControl";
-        foreach (Slide slide in context.Presentation.Slides)
+        foreach (SlideBase page in ImageUsageTracker.EnumeratePages(context.Presentation))
         {
-            foreach (ActiveXControl control in slide.ControlsOrNull ?? Enumerable.Empty<ActiveXControl>())
+            foreach (ActiveXControl control in page.ControlsOrNull ?? Enumerable.Empty<ActiveXControl>())
             {
                 string classId = control.ClassId.ToString("B", CultureInfo.InvariantCulture).ToUpperInvariant();
                 context.Findings.Add(new SecurityFinding(
@@ -34,7 +35,7 @@ internal static class ActiveContentChecks
                     Rule,
                     DiagnosticSeverity.Warning,
                     "An ActiveX control of the class " + classId + " can run code when the slide is shown.",
-                    [ElementRef.TryOf(control, out ElementRef? reference) ? reference : ElementRef.Of(slide)],
+                    [ElementRef.TryOf(control, out ElementRef? reference) ? reference : ElementRef.Of(page)],
                     null,
                     SanitizeCategory.EmbeddedObjects,
                     null,
@@ -42,7 +43,7 @@ internal static class ActiveContentChecks
             }
         }
 
-        // Controls that the model does not hold, for example those of a layout.
+        // Controls that the model does not hold, for example those of a part that is preserved whole.
         string[] parts =
         [
             .. context.Presentation.PreservedContent.Parts

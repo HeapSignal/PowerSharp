@@ -45,17 +45,24 @@ public sealed class TagMap : ModelNode, IReadOnlyList<Tag>
     // The names of the tags, so that a duplicate is found without scanning the list: files with very many tags stay linear.
     private readonly HashSet<string> _names = new(StringComparer.OrdinalIgnoreCase);
 
+    private long? _maxCount;
+
     /// <summary>Initializes an empty collection.</summary>
     internal TagMap()
     {
-        MaxCount = s_defaultMaxCount;
     }
 
     /// <summary>Gets the number of tags.</summary>
     public int Count => _items.Count;
 
-    /// <summary>Gets or sets the most tags the collection may hold (<c>MaxTagsPerOwner</c>); the readers set it from the limits of the load.</summary>
-    internal long MaxCount { get; set; }
+    /// <summary>Gets or sets the most tags the collection may hold (<c>MaxTagsPerOwner</c>); the readers set it from the limits of the load, which also apply to a list that no file had.</summary>
+    internal long MaxCount
+    {
+        get => _maxCount ?? OwningPresentation?.Slides.Limits.MaxTagsPerOwner ?? s_defaultMaxCount;
+        set => _maxCount = value;
+    }
+
+    private Presentation? OwningPresentation => (Parent as AppData)?.HomePresentation ?? Presentation;
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "the tags of " + (Parent is AppData data ? data.OwnerName : "an owner");
@@ -310,8 +317,7 @@ public sealed class TagMap : ModelNode, IReadOnlyList<Tag>
             return;
         }
 
-        Presentation? presentation = (Parent as AppData)?.HomePresentation ?? Presentation;
-        DiagnosticsReporter reporter = presentation?.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
+        DiagnosticsReporter reporter = OwningPresentation?.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
         reporter.ThrowLimitExceeded(LimitIds.MaxTagsPerOwner, MaxCount, (long)_items.Count + 1);
     }
 }

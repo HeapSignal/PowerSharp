@@ -18,8 +18,8 @@ public sealed partial class EffectiveTheme
 
     /// <summary>Gets the fill that an <c>a:fillRef</c> selects: none for 0 and 1000, a fill style for 1 to 999, a background fill style from 1001.</summary>
     /// <param name="index">The index of the reference.</param>
-    /// <param name="placeholderColor">The color of the reference. The style is not copied: resolve its colors through <see cref="WithPlaceholderColor"/> with this color.</param>
-    /// <returns>The entry, with <c>phClr</c> unresolved, or <see langword="null"/> for no fill. An index past the end of its list gives the last entry and reports <c>PS0804</c>.</returns>
+    /// <param name="placeholderColor">The color of the reference, which takes the place of <c>phClr</c> and keeps the transforms of both, or <see langword="null"/> to keep <c>phClr</c>.</param>
+    /// <returns>The entry, or <see langword="null"/> for no fill. An index past the end of its list gives the last entry and reports <c>PS0804</c>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>
     public Fill? GetFillStyle(int index, ColorSpec? placeholderColor)
     {
@@ -32,10 +32,15 @@ public sealed partial class EffectiveTheme
 
         if (index > NoFillIndex)
         {
-            return Entry(_formats.BackgroundFillStyles, index - NoFillIndex - 1, "fill", index);
+            return Bound(Entry(_formats.BackgroundFillStyles, index - NoFillIndex - 1, "fill", index));
         }
 
-        return index == 0 ? null : Entry(_formats.FillStyles, index - 1, "fill", index);
+        return index == 0 ? null : Bound(Entry(_formats.FillStyles, index - 1, "fill", index));
+
+        Fill? Bound(Fill? entry)
+        {
+            return entry is null ? null : PlaceholderColorBinding.Bind(entry, placeholderColor);
+        }
     }
 
     /// <summary>Gets the background that a <c>p:bgRef</c> selects, by the rule of <see cref="GetFillStyle"/> (FR-THM-145).</summary>
@@ -50,24 +55,24 @@ public sealed partial class EffectiveTheme
 
     /// <summary>Gets the line that an <c>a:lnRef</c> selects: none for 0, else the entry <paramref name="index"/> - 1 of the line styles.</summary>
     /// <param name="index">The index of the reference.</param>
-    /// <param name="placeholderColor">The color of the reference. The style is not copied: resolve its colors through <see cref="WithPlaceholderColor"/> with this color.</param>
+    /// <param name="placeholderColor">The color of the reference, which takes the place of <c>phClr</c> and keeps the transforms of both, or <see langword="null"/> to keep <c>phClr</c>.</param>
     /// <returns>The entry, or <see langword="null"/> for no line. An index past the end of its list gives the last entry and reports <c>PS0804</c>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>
     public LineProperties? GetLineStyle(int index, ColorSpec? placeholderColor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        return index == 0 ? null : Entry(_formats.LineStyles, index - 1, "line", index);
+        return index != 0 && Entry(_formats.LineStyles, index - 1, "line", index) is { } entry ? PlaceholderColorBinding.Bind(entry, placeholderColor) : null;
     }
 
     /// <summary>Gets the effects that an <c>a:effectRef</c> selects: none for 0, else the entry <paramref name="index"/> - 1 of the effect styles.</summary>
     /// <param name="index">The index of the reference.</param>
-    /// <param name="placeholderColor">The color of the reference. The style is not copied: resolve its colors through <see cref="WithPlaceholderColor"/> with this color.</param>
+    /// <param name="placeholderColor">The color of the reference, which takes the place of <c>phClr</c> and keeps the transforms of both, or <see langword="null"/> to keep <c>phClr</c>.</param>
     /// <returns>The entry, or <see langword="null"/> for no effect. An index past the end of its list gives the last entry and reports <c>PS0804</c>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>
     public ThemeEffectStyle? GetEffectStyle(int index, ColorSpec? placeholderColor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        return index == 0 ? null : Entry(_formats.EffectStyles, index - 1, "effect", index);
+        return index != 0 && Entry(_formats.EffectStyles, index - 1, "effect", index) is { } entry ? PlaceholderColorBinding.Bind(entry, placeholderColor) : null;
     }
 
     // The shape-style level of the text chain of a shape (FR-THM-144, FR-TXT-136): null for a shape without a style.

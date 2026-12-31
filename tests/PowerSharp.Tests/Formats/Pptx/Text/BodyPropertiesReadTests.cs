@@ -235,7 +235,7 @@ public sealed class BodyPropertiesReadTests
     }
 
     [TestMethod]
-    public void UnknownTokens_AreKeptWithTheirTokenAndReportedWithPs1103()
+    public void UnknownTokens_AreKeptWithTheirTokenAndReportedWithPs1109()
     {
         using TextReadHarness harness = new("<a:bodyPr vert=\"sideways\" anchor=\"CTR\" wrap=\"balanced\"/>");
         var target = new TextBodyProperties();
@@ -248,8 +248,8 @@ public sealed class BodyPropertiesReadTests
         Assert.AreEqual("CTR", target.AnchorRawToken);
         Assert.AreEqual(TextWrapping.Unknown, target.Wrap);
         Assert.AreEqual("balanced", target.WrapRawToken);
-        Assert.AreEqual(3, harness.Sink.With("PS1103").Count);
-        Assert.AreEqual("a:txBody/a:bodyPr/@vert", harness.Sink.With("PS1103")[0].Location!.XmlPath);
+        Assert.AreEqual(3, harness.Sink.With("PS1109").Count);
+        Assert.AreEqual("a:txBody/a:bodyPr/@vert", harness.Sink.With("PS1109")[0].Location!.XmlPath);
     }
 
     [TestMethod]
@@ -464,7 +464,7 @@ public sealed class BodyPropertiesReadTests
 
         Assert.AreEqual(TextWarpPreset.Unknown, target.Warp!.Preset);
         Assert.AreEqual("textSpiral", target.Warp.RawToken);
-        _ = harness.Sink.Only("PS1103");
+        _ = harness.Sink.Only("PS1109");
     }
 
     [TestMethod]

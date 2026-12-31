@@ -142,7 +142,7 @@ internal sealed partial class TextSourceEnumerator
             }
         }
 
-        if (page is Slide { ControlsOrNull: { Count: > 0 } controls })
+        if (page.ControlsOrNull is { Count: > 0 } controls)
         {
             foreach (ActiveXControl control in controls)
             {

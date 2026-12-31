@@ -57,6 +57,21 @@ public sealed class StyleMatrixTests
     }
 
     [TestMethod]
+    [Requirement("FR-THM-142")]
+    public void TheColorOfTheReference_TakesThePlaceOfThePlaceholderColor()
+    {
+        var presentation = Presentation.Create();
+        ThemeFormats formats = presentation.Masters[0].Theme.Formats;
+        formats.SetFillStyle(0, Fill.Solid(ColorSpec.FromScheme(ThemeColorName.PlaceholderColor)));
+        formats.SetLineStyle(0, LineProperties.Solid(ColorSpec.FromScheme(ThemeColorName.PlaceholderColor), Length.FromPoints(2)));
+        EffectiveTheme theme = presentation.Slides.Add(presentation.Layouts[0]).GetEffectiveTheme();
+        var red = ColorSpec.FromHex("#FF0000");
+
+        Assert.AreEqual(Fill.Solid(red), theme.GetFillStyle(1, red));
+        Assert.AreEqual(LineProperties.Solid(red, Length.FromPoints(2)), theme.GetLineStyle(1, red));
+    }
+
+    [TestMethod]
     public void ANegativeIndex_IsRefused()
     {
         EffectiveTheme theme = Deck().Deck.Slide.GetEffectiveTheme();

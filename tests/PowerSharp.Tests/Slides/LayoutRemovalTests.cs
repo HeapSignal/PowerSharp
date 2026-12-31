@@ -29,6 +29,23 @@ public sealed class LayoutRemovalTests
     }
 
     [TestMethod]
+    public void Remove_OfTheLayoutItself_IsTheRemovalFromItsMaster()
+    {
+        using var presentation = Presentation.Create();
+        SlideLayout used = presentation.Layouts[0];
+        SlideLayout other = presentation.Layouts[1];
+        Slide slide = presentation.Slides.Add(used);
+        int count = presentation.Layouts.Count;
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => used.Remove());
+        used.Remove(other);
+
+        Assert.AreEqual(count - 1, presentation.Layouts.Count);
+        Assert.AreSame(other, slide.Layout);
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => used.Remove());
+    }
+
+    [TestMethod]
     public void Remove_WithReassignTo_BindsTheSlidesToIt()
     {
         using var presentation = Presentation.Create();

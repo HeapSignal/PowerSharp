@@ -10,7 +10,7 @@ using PowerSharp.Shapes;
 
 namespace PowerSharp.Objects
 {
-    /// <summary>The controls of a slide in file order (<c>p:controls</c>).</summary>
+    /// <summary>The controls of a page in file order (<c>p:controls</c>).</summary>
     public sealed partial class ActiveXControlList : ModelList<ActiveXControl>
     {
         internal ActiveXControlList(ModelNode owner)
@@ -40,7 +40,7 @@ namespace PowerSharp.Objects
             ArgumentNullException.ThrowIfNull(url);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Width.Emu, nameof(bounds));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Height.Emu, nameof(bounds));
-            Presentation presentation = ((Slide)Owner).Presentation ?? throw new InvalidOperationException("A control is added to a slide of a presentation.");
+            Presentation presentation = ((SlideBase)Owner).HomePresentation;
             int number = 1;
             while (NameIsUsed("WindowsMediaPlayer" + number))
             {
@@ -88,11 +88,11 @@ namespace PowerSharp.Objects
 namespace PowerSharp
 {
     /// <content>The controls (spec 15 section 4.9).</content>
-    public sealed partial class Slide
+    public abstract partial class SlideBase
     {
         private ActiveXControlList? _controls;
 
-        /// <summary>Gets the ActiveX controls of the slide (FR-MED-130).</summary>
+        /// <summary>Gets the ActiveX controls of the page (FR-DOM-005, FR-MED-130).</summary>
         /// <remarks>Maps to <c>p:controls</c> (ECMA-376 Part 1, PresentationML).</remarks>
         public ActiveXControlList Controls
         {
