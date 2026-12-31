@@ -27,7 +27,7 @@
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 112 | 1 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 132 | 4 | 0 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 1 | 0 | 200.3 |
-| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 154 | 4 | 0 | 251.8 |
+| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 155 | 3 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 87 | 3 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 141 | 1 | 0 | 210.3 |
@@ -44,7 +44,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 106 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 215 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4599 | 62 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4600 | 61 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8867.
 

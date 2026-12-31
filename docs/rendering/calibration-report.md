@@ -12,7 +12,7 @@ The study reads the same column of pixels in both pictures and writes the height
 
 | Question | Chosen value | Evidence |
 |---|---|---|
-| 1. Empty placeholders | The fill and the outline are drawn, the prompt text is not | Both placeholders have the same bands in both pictures |
+| 1. Empty placeholders | The fill and the outline are drawn, the prompt text is not | Both placeholders have the same bands in both pictures. A slide show in a window, on the same day, shows the empty one in the same way: filled, outlined, without the prompt |
 | 2. Path shades | `darken` 102/255 and `darkenLess` 50/255 toward black, `lighten` and `lightenLess` the same toward white, on sRGB values | All 30 colors are equal to the last digit |
 | 3. Compound lines | `dbl` 1 : 1 : 1, `thickThin` 3 : 1 : 1, `thinThick` 1 : 1 : 3, `tri` 1 : 1 : 2 : 1 : 1 | Every band is within one pixel (0.24 pt) at three widths |
 | 4. Underlines and strikethrough | Position and thickness from the font, patterns of spec 12 section 6.15.1 | Every band is within two pixels |
