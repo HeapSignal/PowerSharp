@@ -65,6 +65,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `decks` | Let the tests write the decks that Office opens | Sdk Build Corpus | 20 |
 | `open` | Open every written file in PowerPoint without a repair | PowerPoint Decks | 60 |
 | `open-tests` | The open checks of the test suites, as the nightly job runs them | PowerPoint Build Corpus | 60 |
+| `compat` | Open the compatibility corpus in PowerPoint | Sdk PowerPoint Build | 3 |
 | `animations` | Compare the animation pane with what the decks hold | PowerPoint Decks | 10 |
 | `pictures` | Reference pictures of the decks of the visual tests, and the comparison | PowerPoint Decks | 30 |
 | `visual-corpus` | Pictures of the slides that stand for a chapter: scenes, equations and old files | PowerPoint Build Corpus Decks | 60 |
@@ -127,14 +128,14 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T15.15.06` | `pictures` | The textures of pens need Microsoft 365 |
 | `T15.22.01` | `pictures` | Done 2026-12-30 |
 | `T16.02.01` | `resave`, `chart-corpus` | Done 2026-12-31 |
-| `T16.02.03` | `open`, `open-tests` |  |
+| `T16.02.03` | `open`, `open-tests` | Done 2026-12-31 |
 | `T16.03.01` | `chart-edits` | Done 2026-12-31 |
 | `T16.03.02` | `workbooks` | By hand: "Edit Data" in PowerPoint |
 | `T16.16.06` | `axes` | By hand: region maps, which ask a map service |
 | `T16.17.08` | `chart-edits` | Done 2026-12-31 |
 | `T17.07.01` | `axes` |  |
 | `T17.09.04` | `pictures` | Done 2026-12-30 |
-| `T18.01.05` | `open`, `open-tests` |  |
+| `T18.01.05` | `open`, `open-tests` | Done 2026-12-31 |
 | `T18.16.03` | `smartart` |  |
 | `T18.16.04` | `smartart` | Done 2026-12-31 |
 | `T18.27.01` | `smartart`, `smartart-corpus` | Done 2026-12-31 |
@@ -170,10 +171,10 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T32.17.03` | `escrow` | Needs the preparation "Encryption for a certificate" |
 | `T33.10.03` | `macros` | By hand: a locked project and the signatures |
 | `T33.10.04` | `macros` |  |
-| `T35.15.02` | `open` | One run for each version of PowerPoint; an agent writes the matrix |
+| `T35.15.02` | `compat` | Done for 16.0 build 20729 on 2026-12-31. Each other version: a run on a PC that has it, and its row in the [matrix](../compat/powerpoint-matrix.md) |
 | `T36.15.01` | `open-tests`, `corpus-pictures` |  |
 | `T36.15.02` | `runner` | By hand: the account |
-| `T36.15.05` | `open`, `open-tests` |  |
+| `T36.15.05` | `open`, `open-tests` | Done 2026-12-31 |
 | `T36.19.04` | `conversions` | An agent takes the files into the corpus |
 
 ## By hand

@@ -25,7 +25,8 @@ public sealed partial class SmartArtSchemaTests
 {
     private const string Dsp = "http://schemas.microsoft.com/office/drawing/2008/diagram";
 
-    private static readonly Dictionary<string, Action<SmartArtDiagram>> s_edits = new(StringComparer.Ordinal)
+    /// <summary>One edit of each kind that the API has for a diagram, by name.</summary>
+    internal static readonly Dictionary<string, Action<SmartArtDiagram>> Edits = new(StringComparer.Ordinal)
     {
         ["none"] = static _ => { },
         ["layout"] = static diagram =>
@@ -58,7 +59,7 @@ public sealed partial class SmartArtSchemaTests
     /// <summary>Each layout of the library that can be created, with each kind of edit.</summary>
     public static IEnumerable<(SmartArtLayout Layout, string Edit)> Built()
     {
-        return SmartArtLibrary.BuiltIn.Layouts.Where(static info => info.IsAvailable).SelectMany(static info => s_edits.Keys.Select(edit => (info.Layout, edit)));
+        return SmartArtLibrary.BuiltIn.Layouts.Where(static info => info.IsAvailable).SelectMany(static info => Edits.Keys.Select(edit => (info.Layout, edit)));
     }
 
     [TestMethod]
@@ -81,7 +82,7 @@ public sealed partial class SmartArtSchemaTests
     [Timeout(120_000, CooperativeCancellation = true)]
     public void NewDiagram_AfterAnEdit_IsValid(SmartArtLayout layout, string edit)
     {
-        IsValid(layout + ", " + edit, SmartArtDecks.Build(layout, frame => s_edits[edit](frame.Diagram)), diagrams: 1);
+        IsValid(layout + ", " + edit, SmartArtDecks.Build(layout, frame => Edits[edit](frame.Diagram)), diagrams: 1);
     }
 
     [TestMethod]
@@ -90,7 +91,7 @@ public sealed partial class SmartArtSchemaTests
     public void LoadedDiagram_AfterAnEdit_IsValid(SmartArtLayout layout, string edit)
     {
         using Presentation presentation = FixtureRoundTrip.Load(SmartArtDecks.Build(layout));
-        s_edits[edit](SmartArtDecks.Frames(presentation).Single().Diagram);
+        Edits[edit](SmartArtDecks.Frames(presentation).Single().Diagram);
 
         IsValid(layout + ", " + edit, FixtureRoundTrip.Save(presentation, new SaveOptions { Layout = Rendering.RenderingLayoutServices.Default }), diagrams: 1);
     }

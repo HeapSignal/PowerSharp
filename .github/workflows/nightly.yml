@@ -1584,7 +1584,11 @@ jobs:
       - name: Open the outputs in PowerPoint
         run: |
           $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
-          ./eng/ci/annotate.ps1 { dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint" }
+          ./eng/ci/annotate.ps1 { dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint|FullyQualifiedName~SmartArt.PowerPointOpenTests" }
+      # T35.15.02, NFR-NFR-240, NFR-NFR-243: the compatibility corpus, in the PowerPoint that this computer has.
+      - name: Open the compatibility corpus in PowerPoint
+        if: ${{ !cancelled() }}
+        run: ./eng/ci/annotate.ps1 { dotnet run tools/CompatRunner/PowerPointOpenCheck.cs -- --out "$env:RUNNER_TEMP\compat" }
       # T22.26.03, TR-PPT-003 and T23.22.03, TR-ODP-003: the same files as in the libreoffice job. The shapes that PowerPoint drops from ODP files are known: PowerPoint has no moving
       # average and no table in ODF (docs/dev/odf-validation.md).
       - name: Open the written PPT and ODP files in PowerPoint

@@ -156,7 +156,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.03 — PowerPoint-open check for chart output
 
-- Status: review (the round trip tests pass; the open check in PowerPoint runs with the nightly job, which has not run yet)
+- Status: review (PowerPoint 16.0 build 20729 opened all 133 outputs on 2026-12-31 and refused the broken file; the nightly job has not run, because no runner is registered)
 - Estimate: M
 - Depends on: T16.02.02, T16.18.04
 - Spec: TR-CHM-003, FR-CHM-236

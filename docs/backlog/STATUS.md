@@ -57,7 +57,7 @@ Requirements defined in the spec: 8817.
 - T25.19.03 (M2, P1, S) — XML documentation review and API baseline
 - T41.03.09 (M3, P0, S) — Determinism of runs
 - T15.21.01 (M4, P0, M) — Media and objects corpus
-- T18.01.05 (M4, P0, M) — PowerPoint-open check for created files
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.30.05 (M4, P1, XS) — Epic exit review
 - T20.15.07 (M4, P1, L) — 3D-model effects from current PowerPoint
+- T32.04.02 (M5, P0, S) — Legacy modifyVerifier verification

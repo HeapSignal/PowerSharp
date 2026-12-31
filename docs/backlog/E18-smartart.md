@@ -77,13 +77,13 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.01.05 — PowerPoint-open check for created files
 
-- Status: todo
+- Status: review (PowerPoint 16.0 build 20729 opened all 202 diagrams on 2026-12-31 and refused the broken file; the nightly job has not run, because no runner is registered)
 - Estimate: M
 - Depends on: T18.01.03, T18.11.06
 - Spec: TR-SMA-003, FR-SMA-007
 - Files: tests/PowerSharp.Conformance/SmartArt/PowerPointOpenTests.cs, tests/PowerSharp.Conformance/SmartArt/Generated/
 - Done when: A nightly job on the PowerPoint runner of the S36.04 pipeline opens every generated SmartArt file (one per available layout and each style) and fails on a repair prompt or a load error, attaching the file to the report.
-- Tests: The nightly job; a deliberately broken file (missing `parTrans`) proves the job detects repairs.
+- Tests: The nightly job; a deliberately broken file (no `doc` point) proves the job detects repairs. PowerPoint 16.0.20729 opens a file whose `parTrans` point is missing and says nothing.
 
 #### T18.01.06 — Extension payloads, including newer Microsoft 365 extensions
 

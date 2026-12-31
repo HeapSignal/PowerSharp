@@ -84,7 +84,7 @@ function Get-Steps {
         New-Outcome $status "$files files written" $runs
     }
 
-    $steps += Step 'open' 'Open every written file in PowerPoint without a repair' 'T16.02.03 T18.01.05 T22.26.03 T23.22.03 T32.17.02 T35.15.02 T36.15.05' 'Windows PowerPoint Decks' 60 {
+    $steps += Step 'open' 'Open every written file in PowerPoint without a repair' 'T16.02.03 T18.01.05 T22.26.03 T23.22.03 T32.17.02 T36.15.05' 'Windows PowerPoint Decks' 60 {
         param($c)
         $jobs = @(); $left = @()
         foreach ($file in Get-ChildItem -LiteralPath $c.Decks -Recurse -File | Sort-Object FullName) {
@@ -114,9 +114,17 @@ function Get-Steps {
     $steps += Step 'open-tests' 'The open checks of the test suites, as the nightly job runs them' 'T16.02.03 T18.01.05 T36.15.05 T36.15.01' 'Windows PowerPoint Build Corpus' 60 {
         param($c)
         $tool = Join-Path $c.Repository 'tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll'
-        $filter = 'FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint'
+        $filter = 'FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint|FullyQualifiedName~SmartArt.PowerPointOpenTests'
         $run = Invoke-Tests $c 'tests/PowerSharp.Conformance' $filter @{ POWERSHARP_REFERENCE_RENDER = $tool } 14400
         New-Outcome $(if ($run.exitCode -eq 0) { 'done' } else { 'failed' }) $run.summary $run
+    }
+
+    $steps += Step 'compat' 'Open the compatibility corpus in PowerPoint' 'T35.15.02' 'Windows Sdk PowerPoint Build' 3 {
+        param($c)
+        $log = Join-Path $c.Out 'compat.log.txt'
+        $tool = Join-Path $c.Repository 'tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll'
+        $code = Invoke-Program 'dotnet' @('run', (Join-Path $c.Repository 'tools/CompatRunner/PowerPointOpenCheck.cs'), '--', '--out', (Join-Path $c.Out 'decks'), '--tool', $tool) $log 1800
+        New-Outcome $(if ($code -eq 0) { 'done' } else { 'failed' }) "$(@(Read-LogLines $log | Where-Object { $_ -like '| *' }) -join ' ')"
     }
 
     $steps += Step 'animations' 'Compare the animation pane with what the decks hold' 'T22.26.03' 'Windows PowerPoint Decks' 10 {
