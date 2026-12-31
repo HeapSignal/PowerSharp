@@ -375,6 +375,24 @@ public sealed class TextLayoutInputBuilderTests
         Assert.AreEqual("Wingdings", bullet.Style.Fonts.Symbol!.Value.Typeface);
     }
 
+    // Measured in PowerPoint 16.0 build 20729: the numbers of paragraphs with the bullet font Arial or +mj-lt have the font of the text.
+    [TestMethod]
+    [DataRow("Arial")]
+    [DataRow("+mj-lt")]
+    public void Build_NumberWithABulletFont_HasTheFontOfTheText(string bulletFont)
+    {
+        var deck = new Deck();
+        Paragraph paragraph = deck.Body.Paragraphs[0];
+        paragraph.AppendRun("abc").Properties.Latin = new TextFont("Georgia");
+        paragraph.Properties.Bullet = new Bullet.AutoNumber(AutoNumberScheme.ArabicPeriod);
+        paragraph.Properties.BulletFont = new BulletTypeface.Explicit(new TextFont(bulletFont));
+
+        LayoutBullet bullet = Build(deck.Body).Paragraphs[0].Bullet!;
+
+        Assert.AreEqual("1.", bullet.Text);
+        Assert.AreEqual("Georgia", bullet.Style.Fonts.Latin.Typeface);
+    }
+
     [TestMethod]
     public void Build_NumberedParagraphs_HaveTheirLabelsAndShareOneStyle()
     {

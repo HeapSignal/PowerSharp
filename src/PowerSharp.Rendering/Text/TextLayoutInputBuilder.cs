@@ -366,8 +366,9 @@ internal sealed class TextLayoutInputBuilder
 
         string logical = bullet.Character ?? bullet.Label ?? string.Empty;
         string? circled = CircledNumber(bullet);
+        // PowerPoint draws numbers in the font of the text, also when the paragraph states a bullet font (spec 12 section 6.11.7).
         FontSlotRequest? font = circled is not null ? new FontSlotRequest(Wingdings)
-            : bullet is { FontFollowsText: false, Font: { } own } ? RequestOf(own)
+            : bullet is { Kind: not BulletKind.AutoNumber, FontFollowsText: false, Font: { } own } ? RequestOf(own)
             : null;
         return new LayoutBullet
         {
