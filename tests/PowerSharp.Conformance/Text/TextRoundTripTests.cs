@@ -2,6 +2,7 @@
 
 using System.IO.Compression;
 using System.Xml.Linq;
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Pptx;
@@ -48,7 +49,7 @@ public sealed class TextRoundTripTests
             Assert.Inconclusive(id + " is not in corpus/.cache; run: " + CorpusApi.FetchCommand);
         }
 
-        byte[] input = file.ReadAllBytes();
+        byte[] input = ChartEqualForms.WithStrictFallbacks(file.ReadAllBytes());
         AssertTextUnchanged(id, input);
     }
 

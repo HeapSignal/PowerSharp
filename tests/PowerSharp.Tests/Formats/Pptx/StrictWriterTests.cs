@@ -132,9 +132,9 @@ public sealed class StrictWriterTests
         Assert.Contains("x=\"1in\"", Translate(source, OoxmlConformance.Transitional));
     }
 
-    /// <summary>PowerPoint 16.0 build 20729 refuses a Strict deck whose extended charts have text in the Strict DrawingML namespace, and writes their DrawingML Transitional itself.</summary>
+    /// <summary>PowerPoint 16.0 build 20729 refuses a Strict deck whose extended charts have text in the Strict DrawingML namespace, and writes their DrawingML and the r:id of their workbook Transitional itself.</summary>
     [TestMethod]
-    public void Strict_ExtendedChart_KeepsItsDrawingMlTransitional()
+    public void Strict_ExtendedChart_KeepsItsDrawingMlAndItsRelationshipsTransitional()
     {
         const string Transitional = "http://schemas.openxmlformats.org/drawingml/2006/main";
         const string Cx = "http://schemas.microsoft.com/office/drawing/2014/chartex";
@@ -145,8 +145,8 @@ public sealed class StrictWriterTests
 
         Assert.Contains($"xmlns:a=\"{Transitional}\"", strict);
         Assert.Contains("<a:alpha val=\"50000\"/>", strict);
-        Assert.Contains("xmlns:r=\"http://purl.oclc.org/ooxml/officeDocument/relationships\"", strict);
-        Assert.DoesNotContain("purl.oclc.org/ooxml/drawingml", strict);
+        Assert.Contains("<cx:externalData r:id=\"rId1\"/>", strict);
+        Assert.DoesNotContain("purl.oclc.org", strict);
         Assert.AreEqual(xml, Translate(strict, OoxmlConformance.Transitional)[strict.IndexOf("<cx:chartSpace", StringComparison.Ordinal)..]);
     }
 

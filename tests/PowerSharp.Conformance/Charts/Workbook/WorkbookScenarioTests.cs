@@ -143,7 +143,7 @@ public sealed class WorkbookScenarioTests
     {
         chart.Series[0].SetName("Up");
         chart.Series[0].SetValues([5, null, 7]);
-        chart.Series[1].SetValues([1, 2, 3]);
+        chart.Series[1].SetValues([3, 4, null]);
         chart.Data.Categories.Set(["x", "y", "z"]);
         _ = chart.Data.AddSeries("New", [0.1, 0.2, 0.3]);
         chart.Data.Categories.RemoveAt(0);

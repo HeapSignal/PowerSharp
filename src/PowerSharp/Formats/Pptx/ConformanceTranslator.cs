@@ -100,7 +100,7 @@ internal sealed class ConformanceTranslator
 
         // The open elements of first-edition output, one for each frame.
         var ancestors = new List<FirstEditionElement>();
-        bool keepsDrawingMl = false;
+        bool keepsNames = false;
         bool more = reader.Read();
         while (more)
         {
@@ -110,11 +110,12 @@ internal sealed class ConformanceTranslator
                 case XmlNodeType.Element:
                     if (reader.Depth == 0)
                     {
-                        // PowerPoint refuses a deck whose extended charts have text in the Strict DrawingML namespace, and writes all their DrawingML Transitional itself.
-                        keepsDrawingMl = IsStrict && string.Equals(reader.NamespaceURI, ChartExNamespaces.Cx, StringComparison.Ordinal);
+                        // PowerPoint refuses a deck whose extended charts have text in the Strict DrawingML namespace, and writes all their DrawingML Transitional itself. It writes the r:id of their workbook
+                        // Transitional too (16.0 build 20729, all seven kinds).
+                        keepsNames = IsStrict && string.Equals(reader.NamespaceURI, ChartExNamespaces.Cx, StringComparison.Ordinal);
                     }
 
-                    skipped = !StartElement(reader, writer, frames, ancestors, partName, keepsDrawingMl);
+                    skipped = !StartElement(reader, writer, frames, ancestors, partName, keepsNames);
                     break;
 
                 case XmlNodeType.EndElement:
@@ -154,7 +155,7 @@ internal sealed class ConformanceTranslator
     }
 
     // Returns whether the element was entered; false when it was skipped with its content.
-    private bool StartElement(XmlReader reader, XmlWriter writer, Stack<Frame> frames, List<FirstEditionElement> ancestors, string partName, bool keepsDrawingMl)
+    private bool StartElement(XmlReader reader, XmlWriter writer, Stack<Frame> frames, List<FirstEditionElement> ancestors, string partName, bool keepsNames)
     {
         string namespaceUri = OoxmlNamespaces.ToTransitional(reader.NamespaceURI);
         string localName = reader.LocalName;
@@ -177,7 +178,7 @@ internal sealed class ConformanceTranslator
         {
             if (!isEmpty)
             {
-                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, ancestors, partName, keepsDrawingMl)));
+                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames)));
             }
 
             return true;
@@ -214,7 +215,7 @@ internal sealed class ConformanceTranslator
             }
         }
 
-        Write(writer, ReadStart(reader, namespaceUri, ancestors, partName, keepsDrawingMl));
+        Write(writer, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames));
         if (isEmpty)
         {
             ReportMissingPicture(isObject, partName);
@@ -265,11 +266,17 @@ internal sealed class ConformanceTranslator
         return StrictConstraints.IsModifyVerifier(namespaceUri, localName) && reader.GetAttribute("hashValue") is null ? reader.Name : null;
     }
 
+    // The namespaces that the part of an extended chart has in their Transitional form in a Strict package.
+    private static bool IsKeptInExtendedCharts(string namespaceUri)
+    {
+        return string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal) || string.Equals(namespaceUri, PptxNames.Relationships, StringComparison.Ordinal);
+    }
+
     // The start tag in the form of the target. The reader ends on the element.
-    private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName, bool keepsDrawingMl)
+    private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName, bool keepsNames)
     {
         string localName = reader.LocalName;
-        bool isKept = keepsDrawingMl && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal);
+        bool isKept = keepsNames && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal);
         OoxmlConformance target = isKept ? OoxmlConformance.Transitional : _target;
         bool isFirstEdition = _target == OoxmlConformance.Ecma376First;
         var tag = new StartTag(reader.Prefix, isFirstEdition ? FirstEditionConstraints.NameOf(namespaceUri, localName, ancestors) : localName, isKept ? namespaceUri : Map(namespaceUri), []);
@@ -280,7 +287,7 @@ internal sealed class ConformanceTranslator
             string attributeUri = reader.NamespaceURI;
             if (string.Equals(attributeUri, XmlnsUri, StringComparison.Ordinal))
             {
-                value = keepsDrawingMl && string.Equals(OoxmlNamespaces.ToTransitional(value), PptxNames.DrawingMl, StringComparison.Ordinal) ? PptxNames.DrawingMl : Map(value);
+                value = keepsNames && IsKeptInExtendedCharts(OoxmlNamespaces.ToTransitional(value)) ? OoxmlNamespaces.ToTransitional(value) : Map(value);
             }
             else if (attributeUri.Length != 0)
             {
@@ -291,7 +298,7 @@ internal sealed class ConformanceTranslator
                     value = ConformanceValues.Translate(namespaceUri, localName, reader.LocalName, value, target);
                 }
 
-                attributeUri = Map(attributeUri);
+                attributeUri = keepsNames && IsKeptInExtendedCharts(attributeUri) ? attributeUri : Map(attributeUri);
             }
             else if (IsStrict && !isKept && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
             {

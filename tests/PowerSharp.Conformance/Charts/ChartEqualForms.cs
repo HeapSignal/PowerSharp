@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
@@ -30,7 +33,7 @@ internal static partial class ChartEqualForms
     /// </summary>
     public static RoundTripFileResult Run(IRoundTripSubject subject, string id, byte[] input)
     {
-        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile) { MaxDifferences = int.MaxValue }.RunFile(id, input);
+        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile) { MaxDifferences = int.MaxValue }.RunFile(id, WithStrictFallbacks(input));
         if (result.Outcome != RoundTripOutcome.Failed)
         {
             return result;
@@ -38,6 +41,34 @@ internal static partial class ChartEqualForms
 
         RoundTripFinding[] failures = [.. result.Failures.Where(static finding => !IsEqual(finding))];
         return result with { Outcome = failures.Length == 0 ? RoundTripOutcome.Passed : RoundTripOutcome.Failed, Failures = failures };
+    }
+
+    /// <summary>
+    /// Gives the file with the fallbacks of its extended charts in the Strict namespaces when the slide is Strict. PowerPoint 16.0 build 20729 writes the text box for programs without these charts Transitional in a
+    /// Strict file. PowerSharp writes the same box in the class of the file. A save that copies the slide keeps it as it is.
+    /// </summary>
+    internal static byte[] WithStrictFallbacks(byte[] input)
+    {
+        using var output = new MemoryStream();
+        output.Write(input);
+        using (var archive = new ZipArchive(output, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            foreach (ZipArchiveEntry entry in archive.Entries.Where(static entry => entry.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal)).ToArray())
+            {
+                using Stream stream = entry.Open();
+                using var reader = new StreamReader(stream, leaveOpen: true);
+                string xml = reader.ReadToEnd();
+                if (!xml.Contains("=\"http://purl.oclc.org/ooxml/presentationml/main\"", StringComparison.Ordinal) || !xml.Contains("<mc:Fallback", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                stream.SetLength(0);
+                stream.Write(Encoding.UTF8.GetBytes(FallbackPattern().Replace(xml, static tag => TransitionalPattern().Replace(tag.Value, "http://purl.oclc.org/ooxml/$1/"))));
+            }
+        }
+
+        return output.ToArray();
     }
 
     /// <summary>Tells whether a difference changes nothing.</summary>
@@ -121,6 +152,12 @@ internal static partial class ChartEqualForms
 
     [GeneratedRegex("""^<(c:\w+) val="([^"]*)"/>$""", RegexOptions.CultureInvariant)]
     private static partial Regex ElementPattern();
+
+    [GeneratedRegex("<mc:Fallback[^>]*>", RegexOptions.CultureInvariant)]
+    private static partial Regex FallbackPattern();
+
+    [GeneratedRegex("http://schemas\\.openxmlformats\\.org/(drawingml|presentationml|officeDocument)/2006/", RegexOptions.CultureInvariant)]
+    private static partial Regex TransitionalPattern();
 
     [GeneratedRegex(@"^/ppt/charts/(style|colors)\d+\.xml$", RegexOptions.CultureInvariant)]
     private static partial Regex StylePartPattern();

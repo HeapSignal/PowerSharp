@@ -52,6 +52,8 @@ public sealed class PowerPointEditsTests
     [DataRow("""[{"scenario": "edit", "path": "/c:chartSpace/c:lang*", "reason": "PowerPoint writes the language of its user"}]""", 0)]
     [DataRow("""[{"scenario": "other", "path": "/c:chartSpace/c:lang*", "reason": "PowerPoint writes the language of its user"}]""", 1)]
     [DataRow("""[{"path": "/c:chartSpace/c:lang*", "reason": "a"}, {"path": "/c:chartSpace/c:style*", "reason": "It is not needed"}]""", 1)]
+    [DataRow("""[{"path": "/c:chartSpace/c:lang*", "difference": "MissingElement, expected \"<c:lang val=\"nb-NO\"/>\", actual nothing", "reason": "PowerPoint writes the language of its user"}]""", 0)]
+    [DataRow("""[{"path": "/c:chartSpace/c:lang*", "difference": "MissingElement, expected \"<c:lang val=\"en-US\"/>\", actual nothing", "reason": "Another language"}]""", 2)]
     [DataRow("[]", 1)]
     public void OnlyWhatTheManifestAccepts_IsIgnored(string accepted, int count)
     {

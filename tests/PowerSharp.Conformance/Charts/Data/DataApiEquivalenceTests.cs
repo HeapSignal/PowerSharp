@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
+using PowerSharp.Spreadsheet;
 using PowerSharp.Testing;
 using static PowerSharp.Conformance.Charts.ChartScenarios;
 
@@ -14,7 +15,7 @@ namespace PowerSharp.Conformance.Charts.Data;
 
 /// <summary>
 /// T16.17.08: one edit through the data API for each scenario of <c>corpus/charts/dataapi/manifest.json</c>, and what the chart and its workbook then hold. The expected texts are worked out by
-/// hand from spec 16 section 4.7; a scenario whose <c>reference</c> is empty was not compared with a file that PowerPoint wrote after the same edit.
+/// hand from spec 16 section 6.8, and <see cref="PowerPointEdits"/> compares the charts with those of PowerPoint for the same edits. A scenario whose <c>reference</c> is empty has no file of PowerPoint.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -29,6 +30,15 @@ public sealed class DataApiEquivalenceTests
     {
         ["add-series"] = static chart => chart.Data.AddSeries("East", [5, 6]),
         ["insert-series"] = static chart => chart.Data.InsertSeries(1, "East", [5, 6]),
+        ["insert-series-by-range"] = static chart =>
+        {
+            ChartWorkbook workbook = chart.Data.GetWorkbook();
+            workbook.Worksheets[0].InsertColumns(2, 1);
+            Cell(workbook, "C1").SetValue("East");
+            Cell(workbook, "C2").SetValue(5d);
+            Cell(workbook, "C3").SetValue(6d);
+            chart.Data.SetDataRange("Sheet1!$A$1:$D$3");
+        },
         ["remove-series"] = static chart => chart.Data.RemoveSeries(chart.Series[0]),
         ["move-series"] = static chart => chart.Data.MoveSeries(chart.Series[1], 0),
         ["set-categories"] = static chart => chart.Data.Categories.Set(["x", "y"]),

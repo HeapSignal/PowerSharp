@@ -126,12 +126,12 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T14.26.05` | `pictures` | Done 2026-12-30 |
 | `T15.15.06` | `pictures` | The textures of pens need Microsoft 365 |
 | `T15.22.01` | `pictures` | Done 2026-12-30 |
-| `T16.02.01` | `resave`, `chart-corpus` | An agent enters the files into the manifest; files of other producers |
+| `T16.02.01` | `resave`, `chart-corpus` | The files of 2026-12-30 are in the corpus. Files of other producers |
 | `T16.02.03` | `open`, `open-tests` |  |
-| `T16.03.01` | `chart-edits` | An agent enters the archives into the manifest and judges the differences |
+| `T16.03.01` | `chart-edits` | Nothing: the files of 2026-12-30 are in the corpus, and the differences are judged |
 | `T16.03.02` | `workbooks` | By hand: "Edit Data" in PowerPoint |
 | `T16.16.06` | `axes` | By hand: region maps, which ask a map service |
-| `T16.17.08` | `chart-edits` | `literal-only` cannot be done: PowerPoint does not edit a chart without a workbook |
+| `T16.17.08` | `chart-edits` | The files of 2026-12-30 are in the corpus, and the differences are judged. `literal-only` has no file: the script does not try it |
 | `T17.07.01` | `axes` |  |
 | `T17.09.04` | `pictures` | Done 2026-12-30 |
 | `T18.01.05` | `open`, `open-tests` |  |

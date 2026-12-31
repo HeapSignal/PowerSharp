@@ -176,6 +176,26 @@ public sealed class ChartSeriesEditingTests
         Assert.StartsWith("D1:A2:A5:D2:D5", DataCharts.Refs(chart));
     }
 
+    // PowerPoint writes the series of a group in the plot order after a move (T16.17.08), and a reader that takes them as they come shows the same.
+    [TestMethod]
+    public void TheSeriesOfAGroup_AreInThePlotOrder()
+    {
+        Chart chart = DataCharts.New();
+        ChartGroup group = chart.PlotArea.GroupList.Single();
+
+        chart.Data.MoveSeries(chart.Series[2], 0);
+        Assert.AreEqual("Series 3 Series 1 Series 2", Names());
+        _ = chart.Data.InsertSeries(1, "New", [1]);
+        Assert.AreEqual("Series 3 New Series 1 Series 2", Names());
+        chart.Data.MoveSeries(chart.Series[0], 3);
+        Assert.AreEqual("New Series 1 Series 2 Series 3", Names());
+
+        string Names()
+        {
+            return string.Join(' ', group.SeriesList.Select(static series => series.Name.PlainText));
+        }
+    }
+
     [TestMethod]
     [Requirement("FR-CHM-151")]
     public void LegendOverrides_StayWithTheirSeries()

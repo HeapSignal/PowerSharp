@@ -25,6 +25,18 @@ POWERSHARP_UPDATE_SNAPSHOTS=1 dotnet test tests/PowerSharp.Conformance --filter 
 
 ## Files of another producer
 
-[tests/PowerSharp.Conformance/Charts/LibreOffice](../../../tests/PowerSharp.Conformance/Charts/LibreOffice) has the chart parts, the style and the colors as LibreOffice 26.8.4.1 wrote them: five decks of the corpus store (`charts-default`, `charts-bar-line-area`, `charts-pie-xy-stock-surface`, `chart-extensions` and `chartex-regionmap`) were loaded and saved with `soffice --headless --convert-to pptx`, and one chart part of each kind was taken from the results. The workbooks and slides are not kept. No file of a further producer is here, and none of Strict packages, user shapes or linked workbooks that PowerPoint saved: `ChartDecks.cs` has those as markup written from the standards.
+[tests/PowerSharp.Conformance/Charts/LibreOffice](../../../tests/PowerSharp.Conformance/Charts/LibreOffice) has the chart parts, the style and the colors as LibreOffice 26.8.4.1 wrote them: five decks of the corpus store (`charts-default`, `charts-bar-line-area`, `charts-pie-xy-stock-surface`, `chart-extensions` and `chartex-regionmap`) were loaded and saved with `soffice --headless --convert-to pptx`, and one chart part of each kind was taken from the results. The workbooks and slides are not kept. No file of a further producer is here.
+
+## Strict files, user shapes and links of PowerPoint
+
+PowerPoint 16.0 build 20729 for Windows saved three decks twice, as a presentation and as a Strict one (`-strict`), with [eng/windows](../../../docs/dev/windows-tasks.md):
+
+| Deck | Charts |
+|---|---|
+| `powerpoint-chart-user-shapes` | six, each with a rectangle with text, a line and an oval that were drawn into the chart |
+| `powerpoint-chart-links` | three of Excel, pasted with a link to the workbook. The link names a folder of the public account, and the workbook is gone |
+| `powerpoint-chart-calibration-extended` | seven extended charts of PowerSharp that PowerPoint opened and saved |
+
+`ChartDecks.cs` has what PowerPoint did not write there, such as groups, pictures and absolute anchors among the user shapes and links of the kind `package`, as markup written from the standards.
 
 Author: PowerSharp team. License: CC0-1.0.

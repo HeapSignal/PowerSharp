@@ -61,7 +61,7 @@ internal static class PowerPointEdits
             byte[] actual = edit(name, read(reference.GetProperty("corpus").GetString()!, reference.GetProperty("before").GetString()!));
             foreach ((string path, string text) in FindDifferences(expected, actual, isWholeChart))
             {
-                AcceptedDifference[] rules = [.. accepted.Where(rule => rule.IsFor(name, path))];
+                AcceptedDifference[] rules = [.. accepted.Where(rule => rule.IsFor(name, path, text))];
                 used.UnionWith(rules);
                 if (rules.Length == 0)
                 {
@@ -154,17 +154,23 @@ internal static class PowerPointEdits
     /// <summary>A difference that the manifest accepts.</summary>
     /// <param name="Scenario">The scenario, or null for all.</param>
     /// <param name="Path">The place in the chart part, <c>caches/n</c> or <c>cells/n</c>; an asterisk stands for any characters.</param>
-    private sealed record AcceptedDifference(string? Scenario, string Path)
+    /// <param name="Difference">What the comparison says after the place, or null for any difference there.</param>
+    private sealed record AcceptedDifference(string? Scenario, string Path, string? Difference)
     {
         public static AcceptedDifference Read(JsonElement rule)
         {
             Assert.IsFalse(string.IsNullOrWhiteSpace(rule.GetProperty("reason").GetString()), "An accepted difference has a reason.");
-            return new AcceptedDifference(rule.TryGetProperty("scenario", out JsonElement scenario) ? scenario.GetString() : null, rule.GetProperty("path").GetString()!);
+            return new AcceptedDifference(Text("scenario"), rule.GetProperty("path").GetString()!, Text("difference"));
+
+            string? Text(string name)
+            {
+                return rule.TryGetProperty(name, out JsonElement value) ? value.GetString() : null;
+            }
         }
 
-        public bool IsFor(string scenario, string path)
+        public bool IsFor(string scenario, string path, string text)
         {
-            return (Scenario is null || Scenario == scenario) && Regex.IsMatch(path, "^" + Regex.Escape(Path).Replace("\\*", ".*", StringComparison.Ordinal) + "$", RegexOptions.CultureInvariant);
+            return (Scenario is null || Scenario == scenario) && (Difference is null || text == path + ": " + Difference) && Regex.IsMatch(path, "^" + Regex.Escape(Path).Replace("\\*", ".*", StringComparison.Ordinal) + "$", RegexOptions.CultureInvariant);
         }
     }
 }

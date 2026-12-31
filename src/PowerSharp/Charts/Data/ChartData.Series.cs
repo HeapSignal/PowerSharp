@@ -216,7 +216,10 @@ public sealed partial class ChartData
         ChartGroupMover.RemoveIfEmpty(chart.PlotArea, group);
     }
 
-    /// <summary>Numbers the plot order without gaps. The filtered series keep their places between the others.</summary>
+    /// <summary>
+    /// Numbers the plot order without gaps and puts the series of each group in that order, as PowerPoint does after a series was moved: a reader that takes them as they are in the file shows the same order. The filtered
+    /// series keep their places between the others.
+    /// </summary>
     /// <param name="chart">The chart.</param>
     /// <param name="plotted">The plotted series in their order.</param>
     internal static void Renumber(Chart chart, IReadOnlyList<DataSeries> plotted)
@@ -230,6 +233,18 @@ public sealed partial class ChartData
         for (int order = 0; order < all.Count; order++)
         {
             all[order].Order = order;
+        }
+
+        foreach (ChartGroup group in chart.PlotArea.GroupList)
+        {
+            DataSeries[] sorted = [.. group.SeriesList.OrderBy(static series => series.Order)];
+            for (int index = 0; index < sorted.Length; index++)
+            {
+                if (!ReferenceEquals(group.SeriesList[index], sorted[index]))
+                {
+                    _ = group.SeriesList.MoveItem(group.SeriesList.IndexOf(sorted[index]), index);
+                }
+            }
         }
     }
 

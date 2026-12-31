@@ -30,7 +30,7 @@ try {
     try {
         switch ($scenario) {
             'add-series' { Set-Cells $sheet ([ordered]@{ D1 = 'East'; D2 = 5; D3 = 6 }); Set-Source $chart $sheet 'A1:D3' }
-            'insert-series' { $null = $sheet.Columns.Item(3).Insert(); Set-Cells $sheet ([ordered]@{ C1 = 'East'; C2 = 5; C3 = 6 }); Set-Source $chart $sheet 'A1:D3' }
+            { $_ -in 'insert-series', 'insert-series-by-range' } { $null = $sheet.Columns.Item(3).Insert(); Set-Cells $sheet ([ordered]@{ C1 = 'East'; C2 = 5; C3 = 6 }); Set-Source $chart $sheet 'A1:D3' }
             'remove-series' { $null = $chart.SeriesCollection(1).Delete() }
             'move-series' { $chart.SeriesCollection(2).PlotOrder = 1 }
             'set-categories' { Set-Cells $sheet ([ordered]@{ A2 = 'x'; A3 = 'y' }) }
@@ -49,8 +49,8 @@ try {
             'multi-level-categories' { Set-Cells $sheet ([ordered]@{ A4 = 'later'; B3 = 'rest' }) }
             'waterfall-cells' { Set-Cells $sheet ([ordered]@{ B3 = '=B2/4'; A4 = 'end' }) }
             'treemap-sizes' { Set-Cells $sheet ([ordered]@{ C2 = 4; C3 = 5; C4 = 6 }); Set-Cells $sheet ([ordered]@{ C4 = 7.25 }) }
-            'dates-1900' { Set-Cells $sheet ([ordered]@{ A2 = 45322; A3 = 45351 }); Set-Cells $sheet ([ordered]@{ A2 = 45306 }) }
-            'dates-1904' { Set-Cells $sheet ([ordered]@{ A2 = 43860; A3 = 43889 }); Set-Cells $sheet ([ordered]@{ A2 = 43844 }) }
+            'dates-1900' { $sheet.Range('A2:A3').NumberFormat = 'yyyy-mm-dd'; Set-Cells $sheet ([ordered]@{ A2 = 45322; A3 = 45351 }); Set-Cells $sheet ([ordered]@{ A2 = 45306 }) }
+            'dates-1904' { $sheet.Range('A2:A3').NumberFormat = 'yyyy-mm-dd'; Set-Cells $sheet ([ordered]@{ A2 = 43860; A3 = 43889 }); Set-Cells $sheet ([ordered]@{ A2 = 43844 }) }
             'unsupported-function' { Set-Cells $sheet ([ordered]@{ B2 = 8 }) }
             default { throw "Unknown scenario $scenario." }
         }

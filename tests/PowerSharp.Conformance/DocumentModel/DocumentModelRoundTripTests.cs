@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Testing;
@@ -47,13 +48,19 @@ public sealed class DocumentModelRoundTripTests
     [Timeout(60_000, CooperativeCancellation = true)]
     public void LoadTouchAndSave_FileOfTheCorpus_KeepsTheDocumentModel(string id)
     {
-        RoundTripReport report = new RoundTripHarness(s_touched, PptxNormalizations.Profile).RunIds([id]);
-        var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);
-        if (known.Suppresses("roundtrip-pptx", report.Results[0]))
+        PowerSharp.Testing.Corpus.CorpusFile file = CorpusApi.Default.Get(id);
+        if (!file.IsCached)
         {
-            Assert.Inconclusive("A known issue. " + report);
+            Assert.Inconclusive(id + " is not in the cache; run: " + CorpusApi.FetchCommand);
         }
 
-        report.AssertSucceeded();
+        RoundTripFileResult result = new RoundTripHarness(s_touched, PptxNormalizations.Profile).RunFile(id, ChartEqualForms.WithStrictFallbacks(file.ReadAllBytes()));
+        var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);
+        if (known.Suppresses("roundtrip-pptx", result))
+        {
+            Assert.Inconclusive("A known issue: " + id);
+        }
+
+        Assert.AreEqual(RoundTripOutcome.Passed, result.Outcome, id + " " + result.SkipReason + "\n" + string.Join('\n', result.Failures.Take(20)));
     }
 }

@@ -24,7 +24,7 @@
         <ns1:v>7</ns1:v>
       </ns1:c>
       <ns1:c r="C2">
-        <ns1:v>2</ns1:v>
+        <ns1:v>4</ns1:v>
       </ns1:c>
       <ns1:c r="D2">
         <ns1:v>0.2</ns1:v>
@@ -36,9 +36,6 @@
       </ns1:c>
       <ns1:c r="B3">
         <ns1:v>7</ns1:v>
-      </ns1:c>
-      <ns1:c r="C3">
-        <ns1:v>3</ns1:v>
       </ns1:c>
       <ns1:c r="D3">
         <ns1:v>0.3</ns1:v>

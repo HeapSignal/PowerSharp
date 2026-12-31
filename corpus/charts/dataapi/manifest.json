@@ -2,14 +2,32 @@
   "schemaVersion": 1,
   "license": "MIT",
   "author": "PowerSharp team",
-  "purpose": "Edits of chart data through the data API (T16.17.08). Every scenario starts from a clustered column chart with the categories a and b and the series North (1, 2) and South (3, 4). caches: index and order of the series, then each reference with its number of points, format code and points. cells: the rows of the worksheet, _ for an empty cell. The empty corner of the table is named Column1, as Excel names a column without a header. All are worked out by hand from spec 16 section 4.7. reference: null while it is not recorded, else corpus, the ID of a ZIP archive of the corpus store, and before and after, the names of the decks in it: the test with POWERSHARP_POWERPOINT_DECKS=<folder> writes the decks before the edits, a person makes the edits in PowerPoint and saves. The suite applies the edit to the deck before it and compares the result with the one after it. acceptedDifferences: what may differ, each with a path (a place in the chart part, caches/n or cells/n; * stands for anything), a reason and, unless it is meant for all, the scenario.",
-  "acceptedDifferences": [],
+  "purpose": "Edits of chart data through the data API (T16.17.08). Every scenario starts from a clustered column chart with the categories a and b and the series North (1, 2) and South (3, 4). caches: index and order of the series, then each reference with its number of points, format code and points. cells: the rows of the worksheet, _ for an empty cell. The empty corner of the table is named Column1, as Excel names a column without a header. All are worked out by hand from spec 16 section 6.8. The series are in the plot order, as PowerPoint writes them. reference: null while it is not recorded, else corpus, the ID of a ZIP archive of the corpus store, and before and after, the names of the decks in it: the test with POWERSHARP_POWERPOINT_DECKS=<folder> writes the decks before the edits, eng/windows/office/Edit-ChartData.ps1 makes the edits in PowerPoint and saves. The suite applies the edit to the deck before it and compares the result with the one after it. acceptedDifferences: what may differ, each with a path (a place in the chart part, caches/n or cells/n; * stands for anything), a reason and, unless it is meant for all, the scenario; difference: what the comparison says there, when only that is accepted.",
+  "acceptedDifferences": [
+    { "path": "/c:chartSpace/c:lang", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the language of the user. PowerSharp has none to write." },
+    { "path": "/c:chartSpace/c:txPr/a:p/a:endParaRPr", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the language of the user, for a paragraph without text." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:layout", "difference": "MissingElement, expected \"<c:layout/>\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: an empty layout is the automatic one, as an absent one is." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:dLbls", "difference": "MissingElement, expected \"<c:dLbls>...\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: labels of the group with all six c:show elements 0, so nothing is shown, as without the element." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:catAx/c:numFmt", "difference": "MissingElement, expected \"<c:numFmt formatCode=\"General\" sourceLinked=\"0\"/>\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the format of the categories, which an absent element stands for; date axes of the corpus without one got m/d/yyyy the same way. The categories here are texts." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:*Ax/c:tickLblPos", "difference": "MissingElement, expected \"<c:tickLblPos val=\"nextTo\"/>\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the default of the schema. PowerSharp writes what is declared (SR-CHM-132)." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:catAx/c:lblAlgn", "difference": "MissingElement, expected \"<c:lblAlgn val=\"ctr\"/>\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the value of an absent element. PowerSharp writes what is declared (SR-CHM-132)." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:catAx/c:lblOffset", "difference": "MissingElement, expected \"<c:lblOffset val=\"100\"/>\", actual nothing", "reason": "PowerPoint 16.0 build 20729 wrote it in all 9 decks after an edit, whatever the edit was: the default of the schema. PowerSharp writes what is declared (SR-CHM-132)." },
+    { "path": "/c:chartSpace/c:chart/c:plotArea/c:valAx/c:majorGridlines/c:spPr/a:noFill", "difference": "UnexpectedElement, expected nothing, actual \"<a:noFill/>\"", "reason": "PowerPoint dropped it from the deck before the edit in all 9 decks: gridlines are lines and have nothing to fill." },
+    { "path": "/c:chartSpace/c:externalData@r:id", "difference": "AttributeValue, expected \"rId1\", actual \"rId3\"", "reason": "The name of the relationship to the workbook, which is the only one in the 9 parts of PowerPoint: it left out the parts for the style and the colors." },
+    { "scenario": "add-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint draws the ID of a series that it adds at random; PowerSharp derives it from the part and the index (SR-CHM-137)." },
+    { "scenario": "insert-series-by-range", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint draws the ID of a series that it adds at random; PowerSharp derives it from the part and the index (SR-CHM-137)." },
+    { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[2]/c:idx@val", "difference": "AttributeValue, expected \"1\", actual \"2\"", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
+    { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:idx@val", "difference": "AttributeValue, expected \"2\", actual \"1\"", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
+    { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[2]/c:spPr", "difference": "MissingElement, expected \"<c:spPr>...\", actual nothing", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
+    { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[3]/c:spPr", "difference": "UnexpectedElement, expected nothing, actual \"<c:spPr>...\"", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." },
+    { "scenario": "insert-series", "path": "/c:chartSpace/c:chart/c:plotArea/c:barChart/c:ser[*]/c:extLst/c:ext/c16:uniqueId@val", "reason": "PowerPoint gave the chart the wider range, and series keep their formats, index and ID by position then: East got those of South, and South is the new one. InsertSeries keeps South as it was and East is the new one. insert-series-by-range is the edit of PowerPoint and has none of these differences." }
+  ],
   "scenarios": [
     {
       "name": "add-series",
       "covers": "A series at the end",
       "edit": "ChartData.AddSeries(\"East\", [5, 6])",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "add-series.before.pptx", "after": "add-series.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",
@@ -34,20 +52,45 @@
       "name": "insert-series",
       "covers": "A series between two others: a new column moves the ones behind it",
       "edit": "ChartData.InsertSeries(1, \"East\", [5, 6])",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "insert-series.before.pptx", "after": "insert-series.after.pptx" },
       "caches": [
         "ser 0 order 0",
-        "ser 1 order 2",
         "ser 2 order 1",
+        "ser 1 order 2",
         "tx Sheet1!$B$1 1 -: 0=North",
         "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
         "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
-        "tx Sheet1!$D$1 1 -: 0=South",
-        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
-        "val Sheet1!$D$2:$D$3 2 General: 0=3 1=4",
         "tx Sheet1!$C$1 1 -: 0=East",
         "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
-        "val Sheet1!$C$2:$C$3 2 General: 0=5 1=6"
+        "val Sheet1!$C$2:$C$3 2 General: 0=5 1=6",
+        "tx Sheet1!$D$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$D$2:$D$3 2 General: 0=3 1=4"
+      ],
+      "cells": [
+        "Column1 | North | East | South",
+        "a | 1 | 5 | 3",
+        "b | 2 | 6 | 4"
+      ]
+    },
+    {
+      "name": "insert-series-by-range",
+      "covers": "The same new column, but the chart gets its series from the wider range: the series keep their positions and not their columns",
+      "edit": "Worksheet.InsertColumns(2, 1), C1 = East, C2 = 5, C3 = 6, ChartData.SetDataRange(\"Sheet1!$A$1:$D$3\")",
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "insert-series.before.pptx", "after": "insert-series.after.pptx" },
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "ser 2 order 2",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "tx Sheet1!$C$1 1 -: 0=East",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$C$2:$C$3 2 General: 0=5 1=6",
+        "tx Sheet1!$D$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$D$2:$D$3 2 General: 0=3 1=4"
       ],
       "cells": [
         "Column1 | North | East | South",
@@ -59,7 +102,7 @@
       "name": "remove-series",
       "covers": "The first series; its cells stay",
       "edit": "ChartData.RemoveSeries(the first series)",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "remove-series.before.pptx", "after": "remove-series.after.pptx" },
       "caches": [
         "ser 1 order 0",
         "tx Sheet1!$C$1 1 -: 0=South",
@@ -76,16 +119,16 @@
       "name": "move-series",
       "covers": "The plot order; the cells stay where they are",
       "edit": "ChartData.MoveSeries(the second series, 0)",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "move-series.before.pptx", "after": "move-series.after.pptx" },
       "caches": [
-        "ser 0 order 1",
         "ser 1 order 0",
-        "tx Sheet1!$B$1 1 -: 0=North",
-        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
-        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "ser 0 order 1",
         "tx Sheet1!$C$1 1 -: 0=South",
         "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
-        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4"
+        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2"
       ],
       "cells": [
         "Column1 | North | South",
@@ -97,7 +140,7 @@
       "name": "set-categories",
       "covers": "New labels for all categories",
       "edit": "ChartData.Categories.Set([\"x\", \"y\"])",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "set-categories.before.pptx", "after": "set-categories.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",
@@ -118,7 +161,7 @@
       "name": "insert-category",
       "covers": "A row in the middle, without values",
       "edit": "ChartData.Categories.Insert(1, \"new\")",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "insert-category.before.pptx", "after": "insert-category.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",
@@ -140,7 +183,7 @@
       "name": "remove-category",
       "covers": "The first row",
       "edit": "ChartData.Categories.RemoveAt(0)",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "remove-category.before.pptx", "after": "remove-category.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",
@@ -160,7 +203,7 @@
       "name": "switch-row-column",
       "covers": "Series from rows; the cells stay",
       "edit": "ChartData.SwitchRowColumn()",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "switch-row-column.before.pptx", "after": "switch-row-column.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "ser 1 order 1",
@@ -181,7 +224,7 @@
       "name": "set-data-range",
       "covers": "A smaller range",
       "edit": "ChartData.SetDataRange(\"Sheet1!$A$1:$B$3\")",
-      "reference": null,
+      "reference": { "corpus": "team-authored/chart-data-edits-powerpoint", "before": "set-data-range.before.pptx", "after": "set-data-range.after.pptx" },
       "caches": [
         "ser 0 order 0",
         "tx Sheet1!$B$1 1 -: 0=North",

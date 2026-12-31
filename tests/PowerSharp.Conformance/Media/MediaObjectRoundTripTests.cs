@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Pptx;
@@ -53,7 +54,7 @@ public sealed class MediaObjectRoundTripTests
             file.Format,
             static input => Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Pptx }),
             (presentation, output) => presentation.Save(output, presentation.SourceFormat ?? DocumentFormat.Pptx, options));
-        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, file.ReadAllBytes());
+        RoundTripFileResult result = ChartEqualForms.Run(subject, id, file.ReadAllBytes());
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {result.Outcome}, {result.Failures.Count} differences"));
         if (KnownIssueList.Load(CorpusApi.Default.RepositoryRoot).Suppresses("roundtrip-pptx", result))
