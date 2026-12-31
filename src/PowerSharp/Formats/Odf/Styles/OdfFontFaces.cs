@@ -123,7 +123,9 @@ internal readonly record struct OdfFontReferences(OdfTypeface? Latin, OdfTypefac
 /// <param name="Href">The <c>xlink:href</c> of <c>svg:font-face-uri</c>: a path in the package (<c>Fonts/...</c>), or <see langword="null"/>.</param>
 /// <param name="Format">The <c>svg:string</c> of the <c>svg:font-face-format</c> child (<c>truetype</c>, <c>opentype</c>, ...), or <see langword="null"/>.</param>
 /// <param name="LocalName">The <c>svg:name</c> of <c>svg:font-face-name</c>: an installed font by name, or <see langword="null"/>.</param>
-internal readonly record struct OdfFontFaceSource(string? Href, string? Format, string? LocalName);
+/// <param name="FontStyle">The <c>loext:font-style</c> of <c>svg:font-face-uri</c>, with which LibreOffice names the style of a file, or <see langword="null"/>.</param>
+/// <param name="Weight">The <c>loext:font-weight</c> of <c>svg:font-face-uri</c>, or <see langword="null"/>.</param>
+internal readonly record struct OdfFontFaceSource(string? Href, string? Format, string? LocalName, string? FontStyle = null, string? Weight = null);
 
 /// <summary>The Windows character set numbers of the character set names that <c>style:font-charset</c> holds.</summary>
 internal static class OdfFontCharsets
@@ -500,7 +502,7 @@ internal sealed class OdfFontFace
                 if (child.Is(OdfNamespace.Svg, "font-face-uri"))
                 {
                     string? format = NonEmpty(child.FindChild(OdfNamespace.Svg, "font-face-format")?.GetAttribute(OdfNamespace.Svg, "string"));
-                    (sources ??= []).Add(new OdfFontFaceSource(NonEmpty(child.GetAttribute(OdfNamespace.Xlink, "href")), format, null));
+                    (sources ??= []).Add(new OdfFontFaceSource(NonEmpty(child.GetAttribute(OdfNamespace.Xlink, "href")), format, null, NonEmpty(child.GetAttribute(OdfNamespace.Loext, "font-style")), NonEmpty(child.GetAttribute(OdfNamespace.Loext, "font-weight"))));
                 }
                 else if (child.Is(OdfNamespace.Svg, "font-face-name"))
                 {

@@ -161,6 +161,7 @@ public sealed class OleEmbeddedData
         CompObjStream? compObj = null;
         OlePackageInfo? package = null;
         long offset = 0;
+        bool isDocument = false;
         try
         {
             if (file.Root.GetStream(CompObjStream.Name) is { } compObjEntry)
@@ -175,6 +176,13 @@ public sealed class OleEmbeddedData
                 using Stream stream = native.OpenRead();
                 package = Ole10NativeStream.Read(stream, out offset);
             }
+
+            if (package is null && file.Root.GetStream(NativeDataExtractor.DocumentStream) is { } document)
+            {
+                Span<byte> start = stackalloc byte[4];
+                using Stream stream = document.OpenRead();
+                isDocument = stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) == start.Length && start.SequenceEqual("PK\u0003\u0004"u8);
+            }
         }
         catch (PowerSharpException)
         {
@@ -182,7 +190,7 @@ public sealed class OleEmbeddedData
             Home.EditDiagnostics?.Report(DiagnosticDescriptors.InvalidOLECompoundFilePreserved);
         }
 
-        return new OleObjectInfo(IsValid: true, classId, compObj, package, offset);
+        return new OleObjectInfo(IsValid: true, classId, compObj, package, offset) { IsDocument = isDocument };
     }
 }
 
@@ -195,4 +203,8 @@ public sealed class OleEmbeddedData
 public sealed record OlePackageInfo(string Label, string? SourcePath, string? TempPath, long DataLength);
 
 /// <summary>What was read from a compound file.</summary>
-internal sealed record OleObjectInfo(bool IsValid, Guid? ClassId, CompObjStream? CompObj, OlePackageInfo? Package, long PackageDataOffset);
+internal sealed record OleObjectInfo(bool IsValid, Guid? ClassId, CompObjStream? CompObj, OlePackageInfo? Package, long PackageDataOffset)
+{
+    /// <summary>Gets whether the compound file holds an Office Open XML package, as PPT and OpenDocument files need it.</summary>
+    internal bool IsDocument { get; init; }
+}

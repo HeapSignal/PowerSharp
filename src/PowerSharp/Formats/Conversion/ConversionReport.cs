@@ -166,9 +166,15 @@ public sealed class ConversionReport
                 new("kind", KindToken(loss.Kind)),
                 new("action", MessageText.Sanitize(loss.Action)),
             ];
+
+            // The text of this code is made for preserved content: it names the kind of the content and its name.
+            ImmutableArray<KeyValuePair<string, string>> values = code == DiagnosticDescriptors.ContentNotConvertible.Code
+                ? [new("kind", "feature"), new("name", MessageText.Sanitize(loss.Feature))]
+                : arguments;
+
             string message = template is null
                 ? MessageText.Sanitize(loss.Feature) + ": " + MessageText.Sanitize(loss.Action)
-                : template.Format(arguments);
+                : template.Format(values);
             reporter.Report(
                 new Diagnostic
                 {

@@ -48,6 +48,18 @@ internal static class PptFontEmbedding
             return null;
         }
 
+        return WithData(font, data);
+    }
+
+    /// <summary>Gives a font with other data.</summary>
+    /// <param name="font">The embedded font.</param>
+    /// <param name="data">The data in the order regular, bold, italic and bold italic, <see langword="null"/> for a style that is not there.</param>
+    /// <returns>A font that belongs to no presentation.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal static EmbeddedFont WithData(EmbeddedFont font, byte[]?[] data)
+    {
+        ArgumentNullException.ThrowIfNull(font);
+        ArgumentNullException.ThrowIfNull(data);
         var styles = new IBlobSource?[StyleCount];
         for (int style = 0; style < StyleCount; style++)
         {

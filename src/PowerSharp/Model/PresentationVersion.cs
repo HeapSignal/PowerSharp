@@ -326,7 +326,7 @@ internal sealed class PresentationVersion
         }
     }
 
-    /// <summary>Gets a value indicating whether more than the signatures changed since <see cref="ForgetContentChanges"/>, also in a batch that is still open.</summary>
+    /// <summary>Gets a value indicating whether more than the signatures and the encryption of a package changed since <see cref="ForgetContentChanges"/>, also in a batch that is still open.</summary>
     internal bool HasContentChanged => _contentChange != 0 || _batchContentChanged;
 
     /// <summary>Makes the content as it is now the one that <see cref="HasContentChanged"/> compares with; the last step of a load.</summary>
@@ -378,12 +378,12 @@ internal sealed class PresentationVersion
     /// </summary>
     /// <param name="scope">The node or presentation whose content the batch changed.</param>
     /// <param name="changed"><see langword="true"/> to record the change even when no mutation inside the batch was recorded.</param>
-    /// <param name="onlySignatures"><see langword="true"/> when <paramref name="changed"/> is about nothing but the signatures.</param>
-    internal void EndBatch(object scope, bool changed, bool onlySignatures = false)
+    /// <param name="leavesContent"><see langword="true"/> when <paramref name="changed"/> is about nothing but the signatures and the encryption of a package.</param>
+    internal void EndBatch(object scope, bool changed, bool leavesContent = false)
     {
         UpdateConnectors();
         _batchChanged |= changed;
-        _batchContentChanged |= changed && !onlySignatures;
+        _batchContentChanged |= changed && !leavesContent;
         if (--_batchDepth > 0 || !_batchChanged)
         {
             return;
@@ -457,7 +457,7 @@ internal sealed class PresentationVersion
         {
             // Inside a change batch the mutation is part of the one change that the batch records when it ends.
             _batchChanged = true;
-            _batchContentChanged |= scope is not Security.Signatures.SignatureEdits;
+            _batchContentChanged |= !Security.ProtectionEdits.LeavesContent(scope);
             return Current;
         }
 
@@ -468,7 +468,7 @@ internal sealed class PresentationVersion
         }
 
         long version = Interlocked.Increment(ref _current);
-        bool isContent = endsBatch ? _batchContentChanged : scope is not Security.Signatures.SignatureEdits;
+        bool isContent = endsBatch ? _batchContentChanged : !Security.ProtectionEdits.LeavesContent(scope);
         _batchContentChanged = false;
         if (isContent && _contentChange == 0)
         {

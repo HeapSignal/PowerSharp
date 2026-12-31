@@ -46,6 +46,11 @@ internal interface IFontEmbedder
     /// Gives <see langword="null"/> for a font whose permission forbids embedding, and for one without a style that can be read.
     /// </summary>
     byte[]?[]? EncodeAsEot(Presentation presentation, EmbeddedFont font);
+
+    /// <summary>
+    /// Gives an embedded font as TrueType or OpenType files, in the order and with the <see langword="null"/> values of <see cref="EncodeAsEot"/>.
+    /// </summary>
+    byte[]?[]? DecodeToFiles(Presentation presentation, EmbeddedFont font);
 }
 
 /// <summary>How a text was fitted.</summary>

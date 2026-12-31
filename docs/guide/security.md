@@ -57,6 +57,8 @@ presentation.Security.RemoveWriteProtection();
 
 The defaults are SHA-512 and 100,000 iterations. SHA-1 is accepted for programs that need it, and `PSL3206` reports it. A loaded hash algorithm that is not supported is kept and cannot be verified (`PS3211`).
 
+Two more notices need no password. `SecuritySettings.ReadOnlyRecommended` asks programs to offer opening the deck read-only, and `SecuritySettings.MarkedAsFinal` says that it is finished and sets the content status to "Final"; taking the mark away brings the former status back.
+
 ## Signatures
 
 A signature is computed when the deck is saved, so it covers the edits made before the save.

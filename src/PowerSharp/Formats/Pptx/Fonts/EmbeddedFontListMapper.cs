@@ -22,14 +22,28 @@ namespace PowerSharp.Formats.Pptx.Fonts;
 internal sealed class EmbeddedFontListPlan
 {
     private readonly Dictionary<(EmbeddedFont Font, int Style), PartName> _names = [];
+    private readonly HashSet<(EmbeddedFont Font, int Style)> _unreadable = [];
 
     /// <summary>Gets the parts in the order of their first reference (SR-LYT-006, SR-LYT-016).</summary>
     public List<(PartName Name, IBlobSource Data)> Parts { get; } = [];
+
+    /// <summary>Gets the fonts that no form of this format can hold; no entry is written for them.</summary>
+    internal HashSet<EmbeddedFont> Dropped { get; } = new(ReferenceEqualityComparer.Instance);
 
     internal void Add(EmbeddedFont font, int style, PartName name, IBlobSource data)
     {
         _names.Add((font, style), name);
         Parts.Add((name, data));
+    }
+
+    internal void AddUnreadable(EmbeddedFont font, int style)
+    {
+        _ = _unreadable.Add((font, style));
+    }
+
+    internal bool IsUnreadable(EmbeddedFont font, int style)
+    {
+        return _unreadable.Contains((font, style));
     }
 
     internal PartName? Find(EmbeddedFont font, int style)
@@ -91,21 +105,39 @@ internal static class EmbeddedFontListMapper
     /// <summary>Plans the parts of the fonts that have data but no relationship yet.</summary>
     /// <param name="fonts">The fonts of the presentation.</param>
     /// <param name="names">The part names of the save.</param>
+    /// <param name="convert">Gives a font without parts in a form that this format knows, or <see langword="null"/> when there is none.</param>
     /// <returns>The plan.</returns>
-    public static EmbeddedFontListPlan Plan(PresentationFonts fonts, PartNameAllocator names)
+    public static EmbeddedFontListPlan Plan(PresentationFonts fonts, PartNameAllocator names, Func<EmbeddedFont, EmbeddedFont?>? convert = null)
     {
         ArgumentNullException.ThrowIfNull(fonts);
         ArgumentNullException.ThrowIfNull(names);
         var plan = new EmbeddedFontListPlan();
-        if (!fonts.IsAsRead)
+        if (fonts.IsAsRead)
         {
-            foreach (EmbeddedFont font in fonts.EmbeddedFonts)
+            return plan;
+        }
+
+        foreach (EmbeddedFont font in fonts.EmbeddedFonts)
+        {
+            // A font of a binary or OpenDocument file has no part yet, and its data can have a form that this format does not know.
+            EmbeddedFont? source = font.RelationshipIds.Length > 0 || convert is null ? font : convert(font);
+            if (source is null)
             {
-                for (int style = 0; style < s_styles.Length; style++)
+                _ = plan.Dropped.Add(font);
+                continue;
+            }
+
+            for (int style = 0; style < s_styles.Length; style++)
+            {
+                if (font.GetRelationshipId(style) is null && font.GetData(style) is not null)
                 {
-                    if (font.GetRelationshipId(style) is null && font.GetData(style) is { } data)
+                    if (source.GetData(style) is { } data)
                     {
                         plan.Add(font, style, names.Allocate(PartKind.EmbeddedFont), data);
+                    }
+                    else
+                    {
+                        plan.AddUnreadable(font, style);
                     }
                 }
             }
@@ -130,14 +162,25 @@ internal static class EmbeddedFontListMapper
             return;
         }
 
+        EmbeddedFont[] written = [.. fonts.EmbeddedFonts.Where(font => plan?.Dropped.Contains(font) != true)];
+        if (written.Length == 0)
+        {
+            return;
+        }
+
         writer.StartElement("p", PptxNames.EmbeddedFontLst);
-        foreach (EmbeddedFont font in fonts.EmbeddedFonts)
+        foreach (EmbeddedFont font in written)
         {
             writer.StartElement("p", EntryName);
             TextWriteSupport.WriteFont(writer, "p", "font", font.Font);
             for (int style = 0; style < s_styles.Length; style++)
             {
                 string? id = font.GetRelationshipId(style);
+                if (plan?.IsUnreadable(font, style) == true)
+                {
+                    continue;
+                }
+
                 if (id is null && font.GetData(style) is not null
                     && (plan?.Find(font, style) is not { } part || !relationships.TryGetId(part, out id)))
                 {

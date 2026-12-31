@@ -4,6 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Security;
+using PowerSharp.Security.Protection;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp;
 
@@ -42,6 +45,12 @@ internal static class PropertyUpdatePolicy
         ArgumentNullException.ThrowIfNull(options);
         PresentationMetadata copy = presentation.ExistingProperties?.Clone() ?? new PresentationMetadata();
         Apply(copy, options, RemovesPersonalInfo(presentation));
+        if (presentation.ExistingSecurity is { IsProtectionChanged: true } security && !KeepsSignatures(presentation, security))
+        {
+            // The document says whether it has a password (FR-SEC-098). One whose encryption stays as it was read keeps what it says, and so does a signed one: its signatures cover the property.
+            copy.Extended.DocSecurity = DocSecurityMapper.ForSave(copy.Extended.DocSecurity, security.HasPassword);
+        }
+
         if (options.Slides is { } selected && selected.Count != presentation.Slides.Count)
         {
             // The titles of the omitted slides must not stay in the file (FR-PPTX-009), whatever the policy says.
@@ -99,6 +108,14 @@ internal static class PropertyUpdatePolicy
     {
         ArgumentNullException.ThrowIfNull(presentation);
         return presentation.Settings.EffectiveRemovePersonalInfoOnSave;
+    }
+
+    private static bool KeepsSignatures(Presentation presentation, SecuritySettings security)
+    {
+        return presentation.IsContentAsLoaded
+            && security.Signatures.KeepsFileSignatures
+            && presentation.SourcePackage is { } source
+            && SignatureSaveStage.IsSigned(source.Package);
     }
 
     // One more than the revision when it is a number; the schema types it as a string, so a missing or non-numeric one counts as 0.

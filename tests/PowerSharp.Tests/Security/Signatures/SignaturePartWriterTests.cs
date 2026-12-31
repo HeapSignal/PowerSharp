@@ -173,4 +173,26 @@ public sealed class SignaturePartWriterTests
 
         AssertBothValid(second.ToArray());
     }
+
+    [TestMethod]
+    [Requirement("FR-SEC-120")]
+    [DataRow("ppt/slides/slide1.xml")]
+    [DataRow("ppt/slides/SLIDE1.xml")]
+    public void TwoItemsOfOneName_AreNotCovered(string name)
+    {
+        byte[] signed = SigningTestPackage.Sign(SigningTestPackage.Unsigned(), new SignatureRequest(TestSignatureBuilder.RsaCertificate));
+        using var stream = new MemoryStream();
+        stream.Write(signed);
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Update, leaveOpen: true))
+        {
+            Assert.IsNotNull(zip.GetEntry("ppt/slides/slide1.xml"));
+            using Stream item = zip.CreateEntry(name).Open();
+            item.Write("<a/>"u8);
+        }
+
+        DocumentSignature signature = Assert.ContainsSingle(SigningTestPackage.Verify(stream.ToArray(), TestSignatureBuilder.RsaCertificate));
+
+        Assert.AreEqual(SignatureValidity.Valid, signature.Validity);
+        Assert.IsFalse(signature.CoversDocument);
+    }
 }

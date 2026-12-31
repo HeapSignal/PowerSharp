@@ -12,6 +12,9 @@ namespace PowerSharp.Objects;
 /// <summary>Finds the original file of embedded data (spec 15 section 6.7, FR-MED-113) and gives it a name that is safe to offer. The data is only copied, never run.</summary>
 internal static partial class NativeDataExtractor
 {
+    /// <summary>The stream of a compound file that holds an Office Open XML package ([MS-OLEDS] storages of embedded documents).</summary>
+    internal const string DocumentStream = "Package";
+
     private const int MaxNameLength = 255;
 
     internal static Stream Open(OleEmbeddedData data, OleObjectInfo info, Presentation home)
@@ -85,6 +88,11 @@ internal static partial class NativeDataExtractor
 
     private static (string Stream, string Extension)? FindNativeStream(OleEmbeddedData data, OleObjectInfo info)
     {
+        if (info.IsDocument)
+        {
+            return (DocumentStream, OoxmlEmbedding.FindExtension(info.ClassId, data.ProgId, info.CompObj?.ProgId, info.CompObj?.UserType) ?? "bin");
+        }
+
         if (ProgIdOf(data, info) is { } progId)
         {
             foreach ((string known, string stream, string extension) in s_nativeStreams)

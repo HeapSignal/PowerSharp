@@ -63,7 +63,7 @@ public sealed partial class PresentationFonts
     }
 
     /// <summary>Gets whether the embedded fonts are those that were read, so that a save writes the list of the source as it is.</summary>
-    internal bool IsAsRead => !_attached && _presentation.EmbeddedFontList.SequenceEqual(_read);
+    internal bool IsAsRead => !_attached && _presentation.EmbeddedFontList.SequenceEqual(_read) && _read.TrueForAll(static font => font.RelationshipIds.Length > 0);
 
     /// <summary>Gets the relationship IDs that only removed entries used; a save drops these relationships, and with them the font parts.</summary>
     internal HashSet<string> RemovedRelationshipIds

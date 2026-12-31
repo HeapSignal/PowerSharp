@@ -24,6 +24,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Security;
+using PowerSharp.Security.Protection;
 using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -50,6 +51,7 @@ internal sealed class OdfDocumentComposer
     private readonly Presentation _presentation;
     private readonly PresentationMetadata _properties;
     private readonly OdpSaveOptions _options;
+    private readonly LayoutServices _layout;
     private readonly OdfSaveLosses _losses;
     private readonly OperationScope _scope;
     private readonly IReadOnlyList<Slide> _slides;
@@ -96,6 +98,7 @@ internal sealed class OdfDocumentComposer
         _presentation = presentation;
         _properties = PropertyUpdatePolicy.Prepare(presentation, save);
         _options = options;
+        _layout = save.Layout;
         _slides = slides;
         _losses = losses;
         _scope = scope;
@@ -259,13 +262,8 @@ internal sealed class OdfDocumentComposer
     }
 
     // Bits 1 to 3 of fsType say what the license permits; an outline may be embedded unless it is restricted or only its bitmaps may be.
-    private static bool PermitsEmbedding(IBlobSource? font)
+    private static bool PermitsEmbedding(IBlobSource font)
     {
-        if (font is null)
-        {
-            return false;
-        }
-
         using Stream stream = font.OpenRead();
         Span<byte> head = stackalloc byte[12];
         if (stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false) < head.Length)
@@ -419,11 +417,20 @@ internal sealed class OdfDocumentComposer
 
         foreach (EmbeddedFont font in _presentation.FontsForReading.EmbeddedFonts)
         {
-            _fonts.Add(new OdfFontSource(font.Typeface, font.PitchFamily, font.Panose, font.Charset, font.Regular ?? font.Bold ?? font.Italic ?? font.BoldItalic, PermitsEmbedding(font.Regular)));
-            if (_options.EmbedFonts && (font.Bold ?? font.Italic ?? font.BoldItalic) is not null)
+            EmbeddedFont files = font;
+            bool permitted = false;
+            if (_options.EmbedFonts && font.Format == EmbeddedFontFormat.Sfnt)
             {
-                _losses.Report(DiagnosticDescriptors.EmbeddedFontDropped2, "font.embeddedStyles");
+                permitted = new[] { font.Regular, font.Bold, font.Italic, font.BoldItalic }.OfType<IBlobSource>().All(PermitsEmbedding);
             }
+            else if (_options.EmbedFonts && (_layout.FontEmbedding as IFontEmbedder)?.DecodeToFiles(_presentation, font) is { } data)
+            {
+                // ODF has names for font files only; the parts of the other formats hold Embedded OpenType.
+                files = Ppt.Writer.PptFontEmbedding.WithData(font, data);
+                permitted = true;
+            }
+
+            _fonts.Add(new OdfFontSource(font.Typeface, font.PitchFamily, font.Panose, font.Charset, files.Regular, permitted) { OtherStyles = [files.Bold, files.Italic, files.BoldItalic] });
         }
 
         if (_presentation.ExistingSecurity is { } security)
@@ -1250,7 +1257,7 @@ internal sealed class OdfDocumentComposer
             gridSpacing: view.GridSpacing,
             guides: guides.Count > 0 ? guides : null);
         _ = new OdfSettingsWriter(_profile, _scope) { Losses = _losses }.WriteSettings(
-            xml, settings, _presentation.PrintForReading, null, OdfSettingsReader.Preserved(_presentation, _scope));
+            xml, settings, _presentation.PrintForReading, DocSecurityMapper.GetReadOnlyRecommended(_presentation.Properties) ? true : null, OdfSettingsReader.Preserved(_presentation, _scope));
     }
 
     // The macros and the settings have their own writers; anything else of the document has no place that is known.

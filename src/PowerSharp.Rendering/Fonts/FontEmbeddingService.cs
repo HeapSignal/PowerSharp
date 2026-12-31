@@ -62,6 +62,17 @@ internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFo
     /// <inheritdoc />
     public byte[]?[]? EncodeAsEot(Presentation presentation, EmbeddedFont font)
     {
+        return Convert(presentation, font, static program => EotCodec.Encode(program.Span));
+    }
+
+    /// <inheritdoc/>
+    public byte[]?[]? DecodeToFiles(Presentation presentation, EmbeddedFont font)
+    {
+        return Convert(presentation, font, static program => program.ToArray());
+    }
+
+    private static byte[]?[]? Convert(Presentation presentation, EmbeddedFont font, Func<ReadOnlyMemory<byte>, byte[]> encode)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(font);
         byte[]?[]? result = null;
@@ -78,7 +89,7 @@ internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFo
             }
 
             result ??= new byte[]?[DocumentFontLoader.StyleCount];
-            result[embedded.Style] = EotCodec.Encode(face.GetFontProgram().Span);
+            result[embedded.Style] = encode(face.GetFontProgram());
         }
 
         return result;

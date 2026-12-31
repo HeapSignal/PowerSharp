@@ -222,6 +222,11 @@ public sealed class DocumentWriterTests
         {
             return [data, null, null, null];
         }
+
+        public byte[]?[]? DecodeToFiles(Presentation presentation, EmbeddedFont font)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     [TestMethod]

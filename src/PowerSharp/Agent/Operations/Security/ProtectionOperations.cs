@@ -80,14 +80,7 @@ internal static class ProtectionOperations
 
     internal static void ApplyFinal(SetMarkedAsFinalOperation operation, ApplyContext context)
     {
-        PresentationMetadata properties = context.Presentation.Properties;
-        bool changes = operation.Value ? !DocSecurityMapper.GetMarkedAsFinal(properties) : DocSecurityMapper.ClearMarkedAsFinal(properties, null);
-        if (operation.Value)
-        {
-            _ = DocSecurityMapper.SetMarkedAsFinal(properties);
-        }
-
-        if (changes)
+        if (context.Presentation.Security.ChangeMarkedAsFinal(operation.Value))
         {
             context.ReportChanged(ElementRef.Deck);
         }

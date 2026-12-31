@@ -56,7 +56,16 @@ internal static class OleObjectWriter
     public static Relationship LinkTo(LinkedOle link)
     {
         ArgumentNullException.ThrowIfNull(link);
-        return new Relationship(string.Empty, OleObjectRelationshipType, link.Target.OriginalString, TargetMode.External);
+        return new Relationship(string.Empty, OleObjectRelationshipType, ToAddress(link.Target.OriginalString), TargetMode.External);
+    }
+
+    // PowerPoint writes the path of a file, which a PPT file has, as an address; only then is a space in it a valid character of a target.
+    private static string ToAddress(string target)
+    {
+        bool isDrive = target.Length > 2 && char.IsAsciiLetter(target[0]) && target[1] == ':' && (target[2] is '\\' or '/');
+        return isDrive || target.StartsWith(@"\\", StringComparison.Ordinal)
+            ? "file:///" + target.Replace("%", "%25", StringComparison.Ordinal).Replace(" ", "%20", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal)
+            : target;
     }
 
     /// <summary>Creates the graphic data of an object that was not read. Its values are patched into it like changes into one that was.</summary>

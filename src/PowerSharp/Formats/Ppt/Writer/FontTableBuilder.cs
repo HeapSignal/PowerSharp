@@ -113,6 +113,12 @@ internal sealed class FontTableBuilder
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(embedded);
+        foreach (EmbeddedFont font in embedded)
+        {
+            // An embedded font has an entry too when no text uses it, and what it says about itself fills what the text left open.
+            _ = Get(_fonts, font.Typeface, font.Font);
+        }
+
         Write(writer, RecordType.FontCollection, _fonts, embedded);
     }
 

@@ -528,13 +528,14 @@ internal sealed class PptxPresentationSaver
         PartName? source = _loaded.FindRelated(main, PartKind.MacroProject);
         bool untouched = _presentation.IsVbaProjectUntouched;
         VbaSignatureRequest? signing = _isCopy || !_variant.IsMacroEnabled ? null : _options.Vba.Signature;
-        if (untouched && _variant.IsMacroEnabled && signing is null)
+        if (untouched && _variant.IsMacroEnabled && signing is null && source is not null)
         {
+            // The part of the source is copied as it is. The project of a PPT file has none, so it is written like one that was opened.
             return;
         }
 
         // A project that is dropped is not parsed for it: a damaged one must not stop a save that leaves it out.
-        MacroProject? project = untouched && signing is null ? new MacroProject() : _presentation.MacroProject;
+        MacroProject? project = untouched && signing is null && !_variant.IsMacroEnabled ? new MacroProject() : _presentation.MacroProject;
         if (project is null && source is null)
         {
             return;
@@ -1320,7 +1321,7 @@ internal sealed class PptxPresentationSaver
             PlanSettings(kind, added);
         }
 
-        EmbeddedFontListPlan fonts = EmbeddedFontListMapper.Plan(_presentation.FontsForReading, _names);
+        EmbeddedFontListPlan fonts = EmbeddedFontListMapper.Plan(_presentation.FontsForReading, _names, ConvertFont);
         foreach ((PartName font, IBlobSource data) in fonts.Parts)
         {
             _drafts.Add(font, new PartDraft(font, PartKind.EmbeddedFont, PptxPartTable.Get(PartKind.EmbeddedFont).WriteContentType!, []) { Blob = data });
@@ -1351,6 +1352,23 @@ internal sealed class PptxPresentationSaver
         AddWritten(name, PartKind.Presentation, !IsNew, RestorePreserved(name, _customXml.RelateAll(name, planned.Relationships), null), content);
         SetMain(name, _drafts[name].Relationships);
         return name;
+    }
+
+    // A part of an embedded font holds Embedded OpenType or obfuscated data; font files, as an OpenDocument file has them, are converted.
+    private EmbeddedFont? ConvertFont(EmbeddedFont font)
+    {
+        if (font.Format is not (EmbeddedFontFormat.Sfnt or EmbeddedFontFormat.Woff or EmbeddedFontFormat.Woff2))
+        {
+            return font;
+        }
+
+        EmbeddedFont? converted = Ppt.Writer.PptFontEmbedding.Convert(_presentation, font, _options.Layout);
+        if (converted is null)
+        {
+            _scope.Diagnostics.Report(DiagnosticDescriptors.EmbeddedFontDropped, deduplicationKey: "PS2258:" + font.Typeface);
+        }
+
+        return converted;
     }
 
     // The content type of the variant and the relationship to the project are the last word on the main part.

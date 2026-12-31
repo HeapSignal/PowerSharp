@@ -33,27 +33,28 @@ namespace PowerSharp.Security;
 /// <see cref="RemovePassword"/> and when the presentation is disposed.
 /// </para>
 /// <para>
-/// This type holds the encryption settings, the write protection ("password to modify") and the sensitivity labels. Read-only recommended, mark as final,
-/// signatures and IRM detection of spec 32 section 3.3 are added to it by the tasks of the stories that implement them.
+/// <see cref="ReadOnlyRecommended"/> and <see cref="MarkedAsFinal"/> are views of the document properties, which the files keep them in. A document that is protected by rights
+/// management does not load; <see cref="Presentation.Inspect(string, InspectOptions?)"/> reports it.
 /// </para>
 /// </remarks>
 public sealed class SecuritySettings : ModelNode
 {
     private readonly SignatureEdits _signatureEdits = new();
+    private readonly ProtectionEdits _protectionEdits = new();
 
     // What an open transaction saw or a rollback can bring back; disposed with the presentation.
     private Action _held = static () => { };
 
-    // One value, so that a rollback restores the password together with its settings.
-    private Protection _protection = Protection.None;
     private bool _encryptDocumentProperties = true;
     private ModifyVerifier? _writeProtection;
+    private string? _statusBeforeFinal;
 
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
     internal SecuritySettings()
     {
         SensitivityLabels = new SensitivityLabelList(this);
         _ = Adopt(_signatureEdits);
+        _ = Adopt(_protectionEdits);
         Signatures = new SignatureList(_signatureEdits);
     }
 
@@ -62,10 +63,10 @@ public sealed class SecuritySettings : ModelNode
     /// <see cref="SetPassword"/> set. <see langword="null"/> when the presentation is not encrypted, and when it was opened with an OpenPGP key and has no password. The value
     /// describes the scheme only and carries no salt, key or password.
     /// </summary>
-    public EncryptionInfo? Encryption => _protection.Encryption;
+    public EncryptionInfo? Encryption => _protectionEdits.State.Encryption;
 
     /// <summary>Gets a value indicating whether the next save encrypts the presentation, which needs a password.</summary>
-    public bool HasPassword => _protection.Password is not null;
+    public bool HasPassword => _protectionEdits.State.Password is not null;
 
     /// <summary>
     /// Gets the sensitivity labels of the presentation (spec 32 section 3.3, FR-SEC-184). The collection exists for the whole life of the
@@ -105,6 +106,54 @@ public sealed class SecuritySettings : ModelNode
     public WriteProtection? WriteProtection => _writeProtection?.Describe();
 
     /// <summary>
+    /// Gets or sets whether the presentation recommends that it is opened read-only (FR-SEC-096): bit 2 of <c>DocSecurity</c> in a PPTX or PPT file, whose other bits stay, and
+    /// <c>LoadReadonly</c> in an ODF file. It is information for the application that opens the file and restricts nothing here.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The settings do not belong to a presentation.</exception>
+    public bool ReadOnlyRecommended
+    {
+        get => DocSecurityMapper.GetReadOnlyRecommended(Properties);
+        set => _ = DocSecurityMapper.SetReadOnlyRecommended(Properties, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether the presentation is marked as final (FR-SEC-097): the custom property <c>_MarkAsFinal</c> together with the content status <c>Final</c>. Clearing the
+    /// mark brings the content status back that it replaced; a file that was final when it was loaded has none afterwards. The mark is a hint for people, no protection.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The settings do not belong to a presentation.</exception>
+    public bool MarkedAsFinal
+    {
+        get => DocSecurityMapper.GetMarkedAsFinal(Properties);
+        set => _ = ChangeMarkedAsFinal(value);
+    }
+
+    private PresentationMetadata Properties => (Presentation ?? throw new InvalidOperationException("The security settings do not belong to a presentation.")).Properties;
+
+    /// <summary>Sets or clears the mark of <see cref="MarkedAsFinal"/>.</summary>
+    /// <param name="value">Whether the presentation is final.</param>
+    /// <returns><see langword="true"/> when the document properties changed.</returns>
+    internal bool ChangeMarkedAsFinal(bool value)
+    {
+        PresentationMetadata properties = Properties;
+        if (!value)
+        {
+            return DocSecurityMapper.ClearMarkedAsFinal(properties, _statusBeforeFinal);
+        }
+
+        string? status = properties.Core.ContentStatus;
+        bool changes = !DocSecurityMapper.GetMarkedAsFinal(properties);
+        string? replaced = DocSecurityMapper.SetMarkedAsFinal(properties);
+        if (changes || replaced is not null)
+        {
+            // A status that was Final before the mark is not known to be of someone else, so clearing the mark removes it.
+            ModelProperty.WillSet(this, ref _statusBeforeFinal);
+            _statusBeforeFinal = replaced;
+        }
+
+        return changes || properties.Core.ContentStatus != status;
+    }
+
+    /// <summary>
     /// Gets the verifier of the write protection as the file stores it or <see cref="SetWriteProtection"/> made it, or <see langword="null"/> when there is none.
     /// The part writer of the presentation writes it back.
     /// </summary>
@@ -114,19 +163,19 @@ public sealed class SecuritySettings : ModelNode
     /// Gets the settings that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The writers read
     /// them together with <see cref="Password"/> and draw all random values anew.
     /// </summary>
-    internal EncryptionSettings? CurrentSettings => _protection.Settings;
+    internal EncryptionSettings? CurrentSettings => _protectionEdits.State.Settings;
 
     /// <summary>
     /// Gets a value indicating whether the presentation comes from a document that was encrypted to OpenPGP recipients, and <see cref="RemovePassword"/> was not called since. The
     /// guard of every save then refuses to write a plain document. For whom it was encrypted is not recorded.
     /// </summary>
-    internal bool WasEncryptedToOpenPgp => _protection.WasEncryptedToOpenPgp;
+    internal bool WasEncryptedToOpenPgp => _protectionEdits.State.WasEncryptedToOpenPgp;
 
     /// <summary>
     /// Gets the password that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The value is
     /// owned by these settings; a writer reads it and never disposes it.
     /// </summary>
-    internal SecretValue? Password => _protection.Password;
+    internal SecretValue? Password => _protectionEdits.State.Password;
 
     /// <summary>
     /// Makes the next save encrypt the presentation with a password (FR-SEC-050, FR-SEC-077). A password that was set before is replaced.
@@ -151,8 +200,8 @@ public sealed class SecuritySettings : ModelNode
         settings?.Validate();
 
         var copy = SecretValue.FromChars(password.AsSpan());
-        Protection next = _protection with { Password = copy };
-        if (settings is not null || _protection.Settings is null)
+        ProtectionState next = _protectionEdits.State with { Password = copy };
+        if (settings is not null || _protectionEdits.State.Settings is null)
         {
             settings ??= new EncryptionSettings();
             next = next with { Settings = settings, Encryption = settings.ToInfo() };
@@ -167,9 +216,9 @@ public sealed class SecuritySettings : ModelNode
     /// </summary>
     public void RemovePassword()
     {
-        if (_protection != Protection.None)
+        if (_protectionEdits.State != ProtectionState.None)
         {
-            Change(Protection.None);
+            Change(ProtectionState.None);
         }
     }
 
@@ -267,18 +316,21 @@ public sealed class SecuritySettings : ModelNode
 
         var settings = EncryptionSettings.FromInfo(encryption);
         var copy = SecretValue.FromChars(password.AsSpan());
-        SecretValue? previous = _protection.Password;
-        _protection = _protection with { Password = copy, Settings = settings, Encryption = encryption };
+        SecretValue? previous = _protectionEdits.State.Password;
+        _protectionEdits.Load(_protectionEdits.State with { Password = copy, Settings = settings, Encryption = encryption });
         _encryptDocumentProperties = encryptDocumentProperties;
         previous?.Dispose();
     }
+
+    /// <summary>Gets whether a caller set or removed the password since the load.</summary>
+    internal bool IsProtectionChanged => _protectionEdits.IsChanged;
 
     /// <summary>
     /// Records that the document was encrypted to OpenPGP recipients (FR-ODP-349). The reader calls it while it fills the model: it changes no version and records no mutation.
     /// </summary>
     internal void RecordOpenPgp()
     {
-        _protection = _protection with { WasEncryptedToOpenPgp = true };
+        _protectionEdits.Load(_protectionEdits.State with { WasEncryptedToOpenPgp = true });
     }
 
     /// <summary>
@@ -295,15 +347,15 @@ public sealed class SecuritySettings : ModelNode
 
         SecretValue? password = original.Password is { } value ? SecretValue.FromChars(value.AsSpan()) : null;
         Release();
-        _protection = original._protection with { Password = password };
+        _protectionEdits.Load(original._protectionEdits.State with { Password = password });
         _encryptDocumentProperties = original._encryptDocumentProperties;
     }
 
     /// <summary>Clears the password; the presentation calls it when it is disposed. The encryption stays reported.</summary>
     internal void Release()
     {
-        SecretValue? password = _protection.Password;
-        _protection = _protection with { Password = null };
+        SecretValue? password = _protectionEdits.State.Password;
+        _protectionEdits.Load(_protectionEdits.State with { Password = null });
         password?.Dispose();
         Action held = _held;
         _held = static () => { };
@@ -346,23 +398,22 @@ public sealed class SecuritySettings : ModelNode
     }
 
     // A password that a transaction replaces is needed again when it is undone, so it lives as long as the presentation. Any other one is cleared at once.
-    private void Change(Protection next)
+    private void Change(ProtectionState next)
     {
-        SecretValue? previous = _protection.Password;
+        SecretValue? previous = _protectionEdits.State.Password;
         if (ModelJournal.Find(this, out _) is not null)
         {
             Keep(previous);
             Keep(next.Password);
         }
 
-        ModelProperty.WillSet(this, ref _protection);
-        _protection = next;
+        _protectionEdits.Change(next);
         if (previous is not null && !IsHeld(previous))
         {
             previous.Dispose();
         }
 
-        OnChanged(ChangeKind.Property);
+        _protectionEdits.Report();
 
         void Keep(SecretValue? password)
         {
@@ -371,10 +422,5 @@ public sealed class SecuritySettings : ModelNode
                 Hold(password);
             }
         }
-    }
-
-    private sealed record Protection(SecretValue? Password, EncryptionSettings? Settings, EncryptionInfo? Encryption, bool WasEncryptedToOpenPgp)
-    {
-        public static Protection None { get; } = new(null, null, null, false);
     }
 }

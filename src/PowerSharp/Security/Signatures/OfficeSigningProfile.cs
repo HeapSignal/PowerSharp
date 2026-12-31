@@ -32,6 +32,12 @@ internal static class OfficeSigningProfile
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(structure);
         ArgumentNullException.ThrowIfNull(manifest);
+        if (package.HasHiddenItems)
+        {
+            // No reference tells which of two items with one name it is about.
+            return false;
+        }
+
         var verified = new Dictionary<string, RelationshipSelection?>(StringComparer.OrdinalIgnoreCase);
         foreach (ManifestReferenceResult reference in manifest.References)
         {

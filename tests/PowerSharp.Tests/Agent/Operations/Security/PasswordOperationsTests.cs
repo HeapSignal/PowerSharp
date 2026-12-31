@@ -164,6 +164,12 @@ public sealed class PasswordOperationsTests
         Assert.IsFalse(DocSecurityMapper.GetReadOnlyRecommended(deck.Properties));
         Assert.IsFalse(DocSecurityMapper.GetMarkedAsFinal(deck.Properties));
         Assert.IsNull(deck.Properties.Core.ContentStatus);
+
+        deck.Properties.Core.ContentStatus = "Draft";
+        _ = s_kit.Apply(deck, new SetMarkedAsFinalOperation { Value = true }).Applied();
+        Assert.AreEqual("Final", deck.Properties.Core.ContentStatus);
+        _ = s_kit.Apply(deck, new SetMarkedAsFinalOperation { Value = false }).Applied().Changed(0, "deck");
+        Assert.AreEqual("Draft", deck.Properties.Core.ContentStatus);
     }
 
     [TestMethod]

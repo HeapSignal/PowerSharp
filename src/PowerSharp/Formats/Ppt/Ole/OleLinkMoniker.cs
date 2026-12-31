@@ -97,6 +97,11 @@ internal static class OleLinkMoniker
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         string path = Writer.ActionWriter.ToPath(target);
+        if (path.Length != target.Length)
+        {
+            // An address has a space of a file name as %20; the path of a file is what the file system has.
+            path = Uri.UnescapeDataString(path);
+        }
 
         // An item stands behind the first exclamation mark of the file name.
         int name = path.AsSpan().LastIndexOfAny('/', '\\') + 1;

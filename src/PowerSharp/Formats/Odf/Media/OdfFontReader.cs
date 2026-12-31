@@ -57,8 +57,12 @@ internal static class OdfFontReader
                     families.Add((face, new IBlobSource?[4]));
                 }
 
-                families[index].Styles[StyleOf(face)] ??= document.Presentation.Blobs.Get(id);
-                break;
+                families[index].Styles[StyleOf(source.Weight ?? face.Weight, source.FontStyle ?? face.FontStyle)] ??= document.Presentation.Blobs.Get(id);
+                if (source is { Weight: null, FontStyle: null })
+                {
+                    // The files of one source list are alternatives, unless LibreOffice says for each which style it has.
+                    break;
+                }
             }
         }
 
@@ -69,10 +73,10 @@ internal static class OdfFontReader
     }
 
     // 0 regular, 1 bold, 2 italic, 3 bold italic.
-    private static int StyleOf(OdfFontFace face)
+    private static int StyleOf(string? fontWeight, string? fontStyle)
     {
-        bool bold = face.Weight is { } weight && (weight is "bold" or "bolder" || (OdfNumber.TryParseInt32(weight, out int value) && value >= BoldWeight));
-        bool italic = face.FontStyle is "italic" or "oblique";
+        bool bold = fontWeight is { } weight && (weight is "bold" or "bolder" || (OdfNumber.TryParseInt32(weight, out int value) && value >= BoldWeight));
+        bool italic = fontStyle is "italic" or "oblique";
         return (bold ? 1 : 0) + (italic ? 2 : 0);
     }
 }

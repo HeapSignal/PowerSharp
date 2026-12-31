@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Packaging.Opc;
-using PowerSharp.Security.Signatures;
+using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -397,9 +397,9 @@ internal sealed class SourcePartTracker : IDisposable
     // Observers must not throw (PresentationVersion): nothing here can, apart from running out of memory.
     private void OnMutated(ChangeKind kind, object scope, ModelNode? node, ModelNode? previous, IReadOnlyList<ModelNode>? removed)
     {
-        if (scope is SignatureEdits)
+        if (ProtectionEdits.LeavesContent(scope))
         {
-            // The signatures of the next save are no part of the document.
+            // The signatures and the encryption of the next save are no part of the document.
             return;
         }
 

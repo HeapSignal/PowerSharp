@@ -42,6 +42,9 @@ internal sealed class OdfFontSource(
     public IBlobSource? EmbeddedData { get; } = embeddedData;
 
     public bool EmbeddingPermitted { get; } = embeddingPermitted;
+
+    /// <summary>Gets the files of the bold, italic and bold italic styles, <see langword="null"/> for a style that is not there.</summary>
+    public IReadOnlyList<IBlobSource?> OtherStyles { get; init; } = [];
 }
 
 /// <summary>
@@ -65,17 +68,20 @@ internal sealed class OdfFontSource(
 /// complete before the parts are written; <see cref="Write"/> writes the declarations only, and may be called for each part that has declarations.
 /// </para>
 /// <para>
-/// Only one file is embedded for a typeface: the model keeps the regular, bold, italic and bold italic files of an embedded font apart and ODF has no
-/// way to say which style a <c>svg:font-face-uri</c> is for, so the caller gives the one that it wants to embed. The writer is for one save and is not
-/// thread-safe.
+/// ODF has no way to say which style a <c>svg:font-face-uri</c> is for. LibreOffice says it with <c>loext:font-style</c> and <c>loext:font-weight</c>, so the
+/// bold, italic and bold italic files of a typeface are embedded when its extensions are written; without them only the first file is, and the others are
+/// reported as PS2362. The writer is for one save and is not thread-safe.
 /// </para>
 /// </remarks>
 internal sealed class FontFaceWriter
 {
     private const int PrefixLength = 16;
     private const byte SymbolCharset = 2;
+    private const int BoldStyle = 1;
+    private const int ItalicStyle = 2;
 
     private readonly bool _embedFonts;
+    private readonly bool _namesStyles;
     private readonly Action<string, string, IBlobSource> _addFile;
     private readonly OperationScope _scope;
     private readonly SortedDictionary<string, Face> _faces = new(StringComparer.Ordinal);
@@ -92,6 +98,7 @@ internal sealed class FontFaceWriter
         ArgumentNullException.ThrowIfNull(addFile);
         ArgumentNullException.ThrowIfNull(scope);
         _embedFonts = options.EmbedFonts;
+        _namesStyles = (options.Extensions & OdfExtensions.LibreOffice) != 0;
         _addFile = addFile;
         _scope = scope;
         Losses = new OdfSaveLosses(scope);
@@ -171,10 +178,29 @@ internal sealed class FontFaceWriter
         face.PitchFamily ??= source.PitchFamily;
         face.Panose ??= source.Panose;
         face.Charset ??= source.Charset;
-        if (source.EmbeddedData is { } data && face.FontPath is null)
+        if (face.Files.Count > 0)
         {
-            face.FontPath = Embed(name, data, source.EmbeddingPermitted, out string? format);
-            face.FontFormat = format;
+            return;
+        }
+
+        IBlobSource?[] styles = [source.EmbeddedData, .. source.OtherStyles];
+        for (int style = 0; style < styles.Length; style++)
+        {
+            if (styles[style] is not { } data)
+            {
+                continue;
+            }
+
+            if (face.Files.Count > 0 && !_namesStyles)
+            {
+                Losses.Report(DiagnosticDescriptors.EmbeddedFontDropped2, "font.embeddedStyles");
+                break;
+            }
+
+            if (Embed(name, data, source.EmbeddingPermitted, out string? format) is { } path)
+            {
+                face.Files.Add(new FaceFile(style, path, format!));
+            }
         }
     }
 
@@ -186,7 +212,7 @@ internal sealed class FontFaceWriter
         ArgumentNullException.ThrowIfNull(writer);
         foreach (Face face in _faces.Values)
         {
-            if (face is { Source: { } source, FontPath: null })
+            if (face is { Source: { } source, Files.Count: 0 })
             {
                 OdfResourcePreservation.Write(writer, source);
                 continue;
@@ -207,17 +233,27 @@ internal sealed class FontFaceWriter
                 MasterPageWriter.Attribute(writer, OdfNamespace.Svg, "panose-1", panose);
             }
 
-            if (face.FontPath is not null)
+            if (face.Files.Count > 0)
             {
                 MasterPageWriter.Start(writer, OdfNamespace.Svg, "font-face-src");
-                MasterPageWriter.Start(writer, OdfNamespace.Svg, "font-face-uri");
-                MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "href", face.FontPath);
-                MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "type", "simple");
-                MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "actuate", "onRequest");
-                MasterPageWriter.Start(writer, OdfNamespace.Svg, "font-face-format");
-                MasterPageWriter.Attribute(writer, OdfNamespace.Svg, "string", face.FontFormat!);
-                writer.WriteEndElement();
-                writer.WriteEndElement();
+                foreach (FaceFile file in face.Files)
+                {
+                    MasterPageWriter.Start(writer, OdfNamespace.Svg, "font-face-uri");
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "href", file.Path);
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "type", "simple");
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "actuate", "onRequest");
+                    if (_namesStyles && (face.Files.Count > 1 || file.Style > 0))
+                    {
+                        MasterPageWriter.Attribute(writer, OdfNamespace.Loext, "font-style", (file.Style & ItalicStyle) != 0 ? "italic" : "normal");
+                        MasterPageWriter.Attribute(writer, OdfNamespace.Loext, "font-weight", (file.Style & BoldStyle) != 0 ? "bold" : "normal");
+                    }
+
+                    MasterPageWriter.Start(writer, OdfNamespace.Svg, "font-face-format");
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Svg, "string", file.Format);
+                    writer.WriteEndElement();
+                    writer.WriteEndElement();
+                }
+
                 writer.WriteEndElement();
             }
 
@@ -407,10 +443,11 @@ internal sealed class FontFaceWriter
 
         public byte? Charset { get; set; }
 
-        public string? FontPath { get; set; }
+        public List<FaceFile> Files { get; } = [];
 
         public OdfStyleElement? Source { get; set; }
-
-        public string? FontFormat { get; set; }
     }
+
+    // The styles are 0 regular, 1 bold, 2 italic and 3 bold italic.
+    private readonly record struct FaceFile(int Style, string Path, string Format);
 }

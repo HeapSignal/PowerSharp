@@ -95,6 +95,9 @@ public sealed partial class OpcPackage : IDisposable
     /// <summary>Gets the container that the package was read from.</summary>
     public PackageFormat Format { get; private set; } = PackageFormat.Zip;
 
+    /// <summary>Gets whether the archive has items that no part shows, because their name is there already or their data cannot be read. Another program may show them.</summary>
+    public bool HasHiddenItems { get; private set; }
+
     /// <summary>
     /// Gets the parts in package order, which is the order of the central directory, with added parts last and renamed parts in their place;
     /// relationships parts are not among them.
@@ -341,6 +344,8 @@ public sealed partial class OpcPackage : IDisposable
     {
         ImmutableArray<ZipEntryInfo> entries = _reader.Directory.Entries;
         ZipPartMapping mapped = ZipPartMapper.MapAll(entries, _reader.Validity, _scope);
+        HasHiddenItems = mapped.Items.Any(static item => item.Kind == ZipItemKind.DuplicateName)
+            || _reader.Validity.Entries.Any(static entry => entry.Disposition is not (ZipEntryDisposition.Readable or ZipEntryDisposition.Folder or ZipEntryDisposition.InvalidName));
         ImmutableArray<ZipItemMapping> mappings = mapped.Items;
         var relationshipsParts = new Dictionary<PartName, ZipEntryInfo>();
         var candidates = new List<(PartName Name, ZipEntryInfo Entry)>();
