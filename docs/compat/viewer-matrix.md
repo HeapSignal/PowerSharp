@@ -9,6 +9,7 @@ Which program shows which output, and how that is checked (spec 35 section 9.15,
 | PPTX, ODP, PPT | LibreOffice, current and previous release | Every fixture of `corpus/compat` is converted to PDF; pages of the cross-check decks are compared | nightly, `libreoffice`: `tools/CompatRunner/LibreOfficeOpenCheck.cs`, `LibreOfficeCrossCheckTests` |
 | PPTX | LibreOffice | The round-tripped corpus opens with the same slides and shapes | nightly, `libreoffice`: `tools/LibreOfficeCheck` |
 | PPTX | PowerPoint for Windows, Microsoft 365 | The round-tripped corpus opens without a repair | nightly, `powerpoint`, on the reference runner; skipped until it exists |
+| PPTX, PPT | PowerPoint for Windows, the installed version | Every fixture of `corpus/compat` opens without a repair; results in the [PowerPoint matrix](powerpoint-matrix.md) | nightly, `powerpoint`: `tools/CompatRunner/PowerPointOpenCheck.cs`; also by hand on any PC with PowerPoint |
 | PPTX, PPT | PowerPoint 2007 to 2024, PowerPoint for Mac | Fixtures of `corpus/compat` | manual, list A |
 | PDF | Poppler, MuPDF | Each page is compared with the managed rasterizer | nightly, `export-viewers`: `PdfVisualTests` |
 | PDF | PDFium | Every family of the compatibility corpus as PDF 1.7 and PDF 2.0 opens in the viewer of Chromium with all its pages | nightly, `svg-browsers` (Chromium): `tools/CompatRunner/BrowserChecks.cs` |

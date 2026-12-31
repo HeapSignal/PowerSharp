@@ -987,7 +987,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.02 — PowerPoint open checks
 
-- Status: todo
+- Status: review (PowerPoint 16.0 build 20729 opened the 24 families as PPTX and PPT on 2026-12-31; the other versions need a computer that has them, or list A of the viewer matrix)
 - Estimate: M
 - Depends on: T35.15.01
 - Spec: NFR-NFR-240, NFR-NFR-243, TR-NFR-006
