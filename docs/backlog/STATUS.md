@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 920 | 4845 | 4625 | 51 | 1 | 7117.5 |
+| **Total** | | 920 | 4845 | 4626 | 50 | 1 | 7117.5 |
 
 Requirements defined in the spec: 8816.
 

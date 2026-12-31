@@ -229,12 +229,14 @@ public sealed partial class OdfShapeWriterTests
         title.IsTextBox = true;
         title.Geometry = new PresetGeometry(PresetShape.Ellipse, []);
 
-        Assert.AreEqual("group.frame placeholder.geometry placeholder.name placeholder.textBox", string.Join(' ', Lost()));
+        // The markers bring the name and the text box back.
+        Assert.AreEqual("group.frame placeholder.geometry", string.Join(' ', Lost()));
+        Assert.AreEqual("group.frame placeholder.geometry placeholder.name placeholder.textBox", string.Join(' ', Lost(OdfExtensions.LibreOffice)));
 
-        string[] Lost()
+        string[] Lost(OdfExtensions extensions = OdfExtensions.LibreOffice | OdfExtensions.PowerSharpRoundTrip)
         {
             var collector = new ConversionReportCollector();
-            _ = SaveFlat(presentation, new OdpSaveOptions { ReportCollector = collector });
+            _ = SaveFlat(presentation, new OdpSaveOptions { ReportCollector = collector, Extensions = extensions });
             return [.. collector.Report!.Losses.Select(static loss => loss.Feature).Where(static feature => feature.StartsWith("group.", StringComparison.Ordinal) || feature.StartsWith("placeholder.", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         }
     }

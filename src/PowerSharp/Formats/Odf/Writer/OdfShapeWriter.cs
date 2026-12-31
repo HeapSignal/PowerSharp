@@ -461,9 +461,9 @@ internal sealed class OdfShapeWriter
         {
             Attribute(xml, OdfNamespace.Draw, "name", XmlSafe(name));
         }
-        else if (shape is { Placeholder: not null, Name: null or "" })
+        else if (shape is { Placeholder: not null, Name.Length: 0 } && !_services.Profile.WritesRoundTripMarkers)
         {
-            // A reader makes a name of the kind of the placeholder.
+            // A reader makes a name of the kind of the placeholder, unless a marker says that it has none.
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.name");
         }
 
@@ -902,7 +902,7 @@ internal sealed class OdfShapeWriter
                 _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.geometry");
             }
 
-            if (shape.IsTextBox)
+            if (shape.IsTextBox && !_services.Profile.WritesRoundTripMarkers)
             {
                 _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.textBox");
             }
