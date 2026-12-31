@@ -52,8 +52,12 @@ await using (McpClient client = await McpClient.CreateAsync(new StreamClientTran
 await requests.Writer.CompleteAsync();
 await serving;
 
-using var result = Presentation.Load(Path.Combine(folder, "result.pptx"));
-Console.WriteLine("saved: " + string.Join(", ", result.Slides.Select(static slide => slide.GetTitle())));
+// The deck keeps its file open, and Windows deletes no open file.
+using (var result = Presentation.Load(Path.Combine(folder, "result.pptx")))
+{
+    Console.WriteLine("saved: " + string.Join(", ", result.Slides.Select(static slide => slide.GetTitle())));
+}
+
 if (args.Length == 0)
 {
     Directory.Delete(folder, recursive: true);
