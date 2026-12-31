@@ -30,14 +30,15 @@ internal static class DecodeShareBenchmarks
 
     public static IEnumerable<IBenchmark> Create()
     {
-        foreach ((string format, Func<Input> deck) in new (string, Func<Input>)[] { ("jpeg", static () => Input.Deck(SizeClass.XS)), ("png", static () => Input.Built("built/png-slide.pptx", "XS", PngDeck)) })
+        // One input for all pages: it knows its hash only after it was built.
+        foreach ((string format, Input deck) in new[] { ("jpeg", Input.Deck(SizeClass.XS)), ("png", Input.Built("built/png-slide.pptx", "XS", PngDeck)) })
         {
             foreach ((string page, int width, int height) in new[] { ("thumbnail", 320, 180), ("1080p", 1920, 1080), ("4k", 3840, 2160) })
             {
                 RasterBackendKind backend = NativeRenderCore.IsAvailable ? RasterBackendKind.Native : RasterBackendKind.Managed;
                 yield return new Case<Page>(
-                    () => deck().Describe($"native.decodeshare.{format}.{page}", "render") with { Backend = backend == RasterBackendKind.Native ? "native" : "managed" },
-                    () => new Page(deck().Bytes, width, height),
+                    () => deck.Describe($"native.decodeshare.{format}.{page}", "render") with { Backend = backend == RasterBackendKind.Native ? "native" : "managed" },
+                    () => new Page(deck.Bytes, width, height),
                     state => state.Render(backend),
                     after: null)
                 {

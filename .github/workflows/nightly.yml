@@ -208,7 +208,7 @@ jobs:
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Upload the harness logs
         if: always() && matrix.rid == 'win-x86' && matrix.part == 'conformance'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -224,7 +224,7 @@ jobs:
           name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - name: Upload the HTML test summary
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -363,7 +363,7 @@ jobs:
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Upload the code coverage (Cobertura)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -371,7 +371,7 @@ jobs:
           name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - name: Upload the HTML test summary
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

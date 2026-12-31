@@ -87,9 +87,9 @@ public sealed partial class Presentation
         }
     }
 
-    // Called by a save to a path when the new content is complete, before it replaces the target: when the target is the file that is still read from, its content
+    // Called by a save or a conversion to a path when the new content is complete, before it replaces the target: when the target is the file that is still read from, its content
     // is moved to the blob store and the file is closed, because Windows does not replace an open file.
-    private void ReleaseSourceFile(string target)
+    internal void ReleaseSourceFile(string target)
     {
         if (_ownedSourceStream is SourceFileStream file && file.Holds(target))
         {

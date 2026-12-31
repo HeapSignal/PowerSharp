@@ -74,8 +74,8 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 
 ## Artifacts and retention
 
-- `ci` publishes test results (TRX), Cobertura coverage (not from arm64, where the coverage engine sees nothing) and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`, and the packages and their SBOMs for 7 days. The `aot-smoke` job uploads the sizes of its programs on each RID.
-- `retention-days` of each upload step says how long an artifact is kept.
+- `ci` publishes test results (TRX), Cobertura coverage (not from arm64, where the coverage engine sees nothing) and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`, and the packages and their SBOMs for 3 days. The `aot-smoke` job uploads the sizes of its programs on each RID.
+- `retention-days` of each upload step says how long an artifact is kept: 3 days for what only the run itself reads, 7 for test results. The coverage of linux-x64 is kept for 14 days, because the coverage gate of a pull request compares with the last run of `main` that passed.
 
 ## NativeAOT programs
 

@@ -161,6 +161,11 @@ public static partial class Converter
             };
             DispatchResult result = FormatDispatch.Write(presentation, format, positions, target, options, ct);
             ct.ThrowIfCancellationRequested();
+            foreach (string path in files.Targets)
+            {
+                presentation.ReleaseSourceFile(path);
+            }
+
             files.Commit();
             return new ConversionResult(files.Targets, result.PageCount, Stopwatch.GetElapsedTime(started), sink.Summarize());
         }

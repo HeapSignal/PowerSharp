@@ -177,7 +177,7 @@ jobs:
           name: test-results-layering
           path: "**/TestResults/**/*.trx"
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Pack, compare, verify and install the tools
         id: pack
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -213,7 +213,7 @@ jobs:
             artifacts/packages
             artifacts/sbom
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3
 
   # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
   # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64). One runner needs more than 40 minutes
@@ -406,7 +406,7 @@ jobs:
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Upload the code coverage (Cobertura)
         if: always() && !endsWith(matrix.rid, '-arm64')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -414,7 +414,8 @@ jobs:
           name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
-          retention-days: 14
+          # The coverage gate of a pull request compares with the linux-x64 reports of the last run that passed. Nothing reads the others later.
+          retention-days: ${{ matrix.rid == 'linux-x64' && 14 || 3 }}
       - name: Upload the HTML test summary
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -12,6 +12,8 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Conformance;
+using PowerSharp.Testing.Suites;
 
 namespace PowerSharp.Agent.Scenarios;
 
@@ -29,9 +31,10 @@ public sealed class OperationSequenceTests
     {
         var findings = new List<string>();
         int applied = 0;
+        bool hasSchemas = HasSchemas();
         for (int seed = 0; seed < 6; seed++)
         {
-            OperationSequence sequence = Run(seed, 12, only: null, checksSchema: true);
+            OperationSequence sequence = Run(seed, 12, only: null, checksSchema: hasSchemas);
             applied += sequence.AppliedCount;
             findings.AddRange(sequence.Findings.Select(finding => seed.ToString(CultureInfo.InvariantCulture) + " " + finding));
         }
@@ -152,6 +155,19 @@ public sealed class OperationSequenceTests
         }
 
         Assert.IsEmpty(failures, failures.Count + "\n" + string.Join('\n', failures));
+    }
+
+    // The schemas of the standard are not in the repository. Where nobody fetched them, the rest is tested without them.
+    private static bool HasSchemas()
+    {
+        try
+        {
+            return SchemaSets.Default is not null;
+        }
+        catch (SuiteNotCachedException)
+        {
+            return false;
+        }
     }
 
     private static OperationSequence Run(int seed, int steps, HashSet<string>? only, bool checksSchema)
