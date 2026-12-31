@@ -161,6 +161,12 @@ internal sealed class ConstraintSolver
         return Store.TryGetReplaced(item, type, out _) || (Store.FindAssignment(item, type) is { } assignment && !IsOpen(assignment.Constraint));
     }
 
+    /// <summary>Whether an item has a length of its own: one that comes from a container without a length is none (Windows 16.0.20729).</summary>
+    internal bool HasOwn(LayoutItem item, ConstraintType type)
+    {
+        return IsSet(item, type) && Get(item, type) > 0;
+    }
+
     // A length that follows a font size keeps to it: a bound that refers to an item further down or to a value of the definition does not hold for it, one that refers
     // to another length of the item itself does (Windows 16.0.20729, Vertical Box List, Accent Process and Continuous Arrow Process).
     private static bool IsLeftOut(ConstraintBinding bound, ConstraintBinding? assignment)
@@ -308,6 +314,12 @@ internal sealed class ConstraintSolver
         return parts;
     }
 
+    // A bound does not hold for an item in a line that is in a line (Windows 16.0.20729).
+    private static bool IsNested(LayoutItem item)
+    {
+        return item.Parent is { Algorithm: AlgorithmType.Linear, Parent.Algorithm: AlgorithmType.Linear };
+    }
+
     private double Compute(LayoutItem item, ConstraintType type)
     {
         ConstraintBinding? assignment = Store.FindAssignment(item, type);
@@ -317,7 +329,7 @@ internal sealed class ConstraintSolver
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
             // PowerPoint leaves out a bound that refers to a name that no item has.
-            if (!HasReference(bound) || IsLeftOut(bound, assignment) || IsMutual(bound))
+            if ((IsLength(type) && IsNested(item)) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsMutual(bound))
             {
                 continue;
             }
@@ -353,6 +365,12 @@ internal sealed class ConstraintSolver
             double before = Evaluate(earlier, own);
             _open--;
             return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * before);
+        }
+
+        if (constraint is { Operator: BoolOperator.Equal, ReferenceType: ConstraintType.Diameter } && Ring is { } ring && FindReference(binding) == ring.Item)
+        {
+            // With op="equ" the circle that was drawn counts, not the diameter that its constraint gives (Windows 16.0.20729).
+            return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * ring.Diameter);
         }
 
         return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)
@@ -414,7 +432,8 @@ internal sealed class ConstraintSolver
         {
             Constraint constraint = binding.Constraint;
             IReadOnlyList<LayoutItem> items = ConstraintCollector.Select(binding.Declarer, constraint.ReferenceFor, constraint.ReferenceForName, constraint.ReferencePointType, Count);
-            _references.Add(binding, found = items.Count > 0 ? items[0] : null);
+            // Space counts only when the constraint names it (Windows 16.0.20729, Equation).
+            _references.Add(binding, found = (string.IsNullOrEmpty(constraint.ReferenceForName) ? items.FirstOrDefault(static item => item.Algorithm != AlgorithmType.Space) : null) ?? (items.Count > 0 ? items[0] : null));
         }
 
         return found;
@@ -459,10 +478,10 @@ internal sealed class ConstraintSolver
                 return DefaultPrimaryFontSize;
             case ConstraintType.PyramidAccentRatio:
                 return DefaultPyramidRatio;
-            case ConstraintType.ConnectorDistance:
-                return Connection is { } connection && connection.Item == item ? connection.Distance : 0;
             case ConstraintType.Diameter when Ring is { } ring && ring.Item == item:
                 return ring.Diameter;
+            case ConstraintType.ConnectorDistance:
+                return Connection is { } connection && connection.Item == item ? connection.Distance : 0;
         }
 
         // The other defaults come from another value of the item, which a cycle can run through.
@@ -482,7 +501,10 @@ internal sealed class ConstraintSolver
             ConstraintType.Width when IsSet(item, ConstraintType.Left) && IsSet(item, ConstraintType.Right) => Get(item, ConstraintType.Right) - Get(item, ConstraintType.Left),
             ConstraintType.Height when IsSet(item, ConstraintType.Top) && IsSet(item, ConstraintType.Bottom) => Get(item, ConstraintType.Bottom) - Get(item, ConstraintType.Top),
             ConstraintType.Width or ConstraintType.Height => item.Algorithm != AlgorithmType.Connector && item.Parent is { Algorithm: AlgorithmType.Composite or AlgorithmType.Unknown } parent ? Get(parent, type)
-                : item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0 : DefaultSize,
+                : item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0
+                // val="INF" leaves a text without a width.
+                : type == ConstraintType.Width && item.Algorithm == AlgorithmType.Text && Store.FindAssignment(item, type) is { } open && IsOpen(open.Constraint) ? 0
+                : DefaultSize,
             ConstraintType.Right => Get(item, ConstraintType.Left) + Get(item, ConstraintType.Width),
             ConstraintType.Bottom => Get(item, ConstraintType.Top) + Get(item, ConstraintType.Height),
             ConstraintType.CenterX => Get(item, ConstraintType.Left) + (Get(item, ConstraintType.Width) / 2),

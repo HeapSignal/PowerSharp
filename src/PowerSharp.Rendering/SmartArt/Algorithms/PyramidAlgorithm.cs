@@ -29,8 +29,9 @@ internal static class PyramidAlgorithm
         double sum = 0;
         for (int i = 0; i < levels.Length; i++)
         {
-            heights[i] = levels[i].Algorithm == AlgorithmType.Space && !pass.Solver.IsSet(levels[i], ConstraintType.Height)
-                ? ConstraintSolver.DefaultSize
+            // A container without a height has that of the pyramid (Windows 16.0.20729, Basic Pyramid with one level).
+            heights[i] = levels[i].Algorithm == AlgorithmType.Space && !pass.Solver.IsSet(levels[i], ConstraintType.Height) ? ConstraintSolver.DefaultSize
+                : levels[i].Children.Count > 0 && !pass.Solver.IsSet(levels[i], ConstraintType.Height) ? slot.Height
                 : Math.Max(0, pass.Solver.Get(levels[i], ConstraintType.Height));
             sum += heights[i];
         }

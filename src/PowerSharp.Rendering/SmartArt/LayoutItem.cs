@@ -74,6 +74,9 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets how much the containers around the item shrank heights in it.</summary>
     internal double ScaleY { get; set; } = 1;
 
+    /// <summary>Gets or sets the width that the item had before a row around its container shrank them, or NaN.</summary>
+    internal double FullWidth { get; set; } = double.NaN;
+
     /// <summary>Gets or sets the font size that rules found before a container around the item shrank it.</summary>
     internal double WholePt { get; set; } = double.PositiveInfinity;
 

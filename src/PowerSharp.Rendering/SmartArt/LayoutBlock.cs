@@ -15,7 +15,10 @@ namespace PowerSharp.Rendering.SmartArt;
 /// <param name="Probe">Whether only the sizes matter; text whose size changes nothing is not fitted then.</param>
 /// <param name="Unscaled">Whether content that is too large keeps its size, because a container farther up shrinks it.</param>
 /// <param name="WidthsAreFree">Whether text can ask for more width than its container has, because the container shrinks everything in it together.</param>
-internal readonly record struct LayoutSlot(double Width, double Height, double MaxWidth, double MaxHeight, bool Probe = false, bool Unscaled = false, bool WidthsAreFree = false);
+/// <param name="HasNoWidth">Whether the item has all the room but no width of its own: a constraint in it that refers to the width sees 0.</param>
+/// <param name="HasNoHeight">Whether the item has no height of its own.</param>
+/// <param name="IsInRow">Whether a row around the item can shrink it: a row or column in it without a width is measured at its full size then.</param>
+internal readonly record struct LayoutSlot(double Width, double Height, double MaxWidth, double MaxHeight, bool Probe = false, bool Unscaled = false, bool WidthsAreFree = false, bool HasNoWidth = false, bool HasNoHeight = false, bool IsInRow = false);
 
 /// <summary>An item after its layout: the place of its content in its box, and the items in it.</summary>
 /// <remarks>The content of a leaf is its box. The content of a container is the rectangle around its children, which is also where its own shape is drawn.</remarks>

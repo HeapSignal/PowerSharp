@@ -222,21 +222,43 @@ The later processes and the cycles of the catalog added these, measured with Pow
   - `pyraLvlNode` in a container gets its trapezoid also when the pyramid has no accents (Basic Pyramid).
   - An `sp` item without a size in a `composite` is as large as the box, as other items are, also for a length that refers to it (Arrow Ribbon and Balance; before, their shapes had a width or height of 0).
   - A connector with `dim` `1D` and no `styleLbl` has the labels `parChTrans1D` and `sibTrans1D`; a text in a connector has the label of the connector.
+- Measured in the same version with definitions of our own (`windows.json`; `Algorithms/WindowsProbeTests.cs`):
+  - A line cuts a child only across its direction: in a row a width counts in full and shrinks with the row, and a height is at most that of the box; in a column the other way round (`wideInRow`, `tallInRow`, `flatInColumn`).
+  - A `composite` without a size in a `lin` or on a circle has the room of its container, but a length in it that refers to that size is 0.
+  - A column in a row is as wide as its content, also when it has a width of its own that is smaller, and so is a row in it that has no width. Their content does not shrink into them; the row around all of it shrinks once (`unitsRootLeaf`, `textUnitGiven`). A row with a width of its own shrinks its content into it (`unitsWide`, `desRow`). A width that comes from a container without one counts as none (`selfWidth`).
+  - `lte` and `gte` have no effect on a length of an item in a line that is in a line (`gteUnit`, `gteRow`, `lteRow`). In a line that is alone they hold.
+  - A line with `fallback` `2D` shrinks until the lines in it need no scale of their own, but only for lines without a length of their own in their direction: a row without a width (Chevron List), a column without a height (`stackedOne`). A line that has one, and a hierarchy, shrinks by itself (`nest2D`).
+  - `w` with the value `INF` for a text in a row, without a rule, gives the width 0 (`textInf`).
+  - The gaps of a `snake` shrink from their declared width, and connectors on a circle with a size take room on it like the shape before them.
+  - `diam` with `op="equ"` that refers to the circle of a `cycle` follows the circle that was drawn; without `op` it has the declared one (`ringCurveDiam`).
+  - A size that an `equ` refers to is followed only for items without children.
+- A reference by the kind of a relationship without a name (`refFor="ch"`) leaves out `sp` items. This rests on the reference drawings of Equation alone: PowerPoint refuses our definitions with such a reference when an `sp` item stands beside the shapes.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
-**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 550 are within the tolerances of TR-SMA-005, 154 in 59 layouts are not. The causes are not known unless the table says so.
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 573 are within the tolerances of TR-SMA-005, 131 in 54 layouts are not. In the pictures 75 slides of 33 layouts have an SSIM below 0.93, and 31 have a fill that differs. The causes are not known unless the table says so.
 
 | Layouts | PowerPoint | PowerSharp |
 |---|---|---|
-| Equation, 3 nodes | circles of 178.3 pt with gaps of 14.5 pt | were circles of 192.2 pt without gaps, because the width of the space refers to itself and the engine took the value 0. Repaired with a definition of our own that gives both sizes of PowerPoint (`LengthThatRefersToItsOwnItems_TakesTheValueOfTheConstraintBefore`); not yet compared with the deck itself |
-| `hProcess7`, 3 nodes | columns of 260.5 pt, gaps of 9.2 pt | 229.9 and 55 pt |
-| Captioned Pictures, 3 nodes | pictures of 231.8 pt, gaps of 52.0 pt | 250 and 25 pt |
-| `cycle1`, 3 nodes | texts of 158.2 pt | 1.4 pt; the sizes are right at first and are lost when the circle is scaled |
-| `bProcess4`, 3 nodes | connectors 28.0 pt thick | 72.0 pt |
-| `radial6`, `cycle3` | arcs around the ring | arcs of another circle; the shapes agree |
-| `arrow1`, `arrow5`, 3 nodes | turned arrows of 209.8 pt | 247.5 pt |
-| Step Up Process, Step Down Process | three steps over the whole frame | steps above each other |
-| `hierarchy4`, `architecture`, `hierarchy5`, `hierarchy6` | | shifts up to 23 % |
+| `hierarchy4`, `architecture`, 7 and 12 nodes | all leaves have the same width, and a unit is as wide as its leaves | leaves alone in a unit are wider. Our own definitions of this form have unequal leaves in PowerPoint too (`desRow`, `nestAll`), so a part of the form is not known |
+| `hierarchy5`, `hierarchy6` | | shifts up to 15 % |
+| `hProcess7`, 3 nodes | columns of 260.5 pt, gaps of 9.2 pt | 229.9 and 55 pt. The result is closer without the bounds of the definition (11.3 % to 8.4 %) |
+| `hList2`, 3 nodes | text column 38.5, content 191.8, picture 77.0, gap 49.9 pt | 47.1, 178.6, 94.3 and 61 pt |
+| `hList9`, 3 nodes | a period of 274 pt | 333 pt, wider than the frame |
+| `arrow1`, `arrow5`, 3 nodes | the turned arrows just touch | they are larger and overlap |
+| Step Up Process, Step Down Process, Increasing Arrows Process | steps that overlap over the whole frame | steps above each other |
+| Picture Accent Blocks | the last row, when it is not full, is at the right | at the left |
+| Icon Circle Label List, 12 nodes | one row of 4 | another grid |
+| Horizontal Action List | the text part has a height | its height is 0 |
+| Circle Accent Timeline, Accented Picture | | the content is 30 pt too far right, and 14 pt too far left |
+| Bending Picture Blocks | tiles of 195.1 by 164.1 pt | 215.5 by 181.3 pt |
+| `pyramid1`, `pyramid3`, `target3`, Vertical Action List | | the shapes agree, the boxes of the texts do not |
+| Bullet Timeline, Bullet Timeline Inverted, Snapshot Picture List | | the shapes agree, their order does not |
+
+Of our own definitions, PowerSharp differs in 24 of the 108 that were given to PowerPoint:
+
+- Arcs of connectors between wide shapes in a flow or on a circle, when `diam` is missing, negative or has a value without `op="equ"` (6 cases). Without a diameter PowerPoint draws the smallest arc that is possible. An arrow between boxes that overlap on a circle takes other sides (1 case).
+- `op="equ"` without a reference for texts in different rows of a row: PowerPoint gives all of them the width of the smallest after its row shrank (4 cases). With a reference it also places the second level left of the frame or above it, which looks like a fault (9 cases).
+- Lines in lines with `fallback` `2D` (3 cases), and a text that refers to a row that refers to a column without a width (1 case).
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 

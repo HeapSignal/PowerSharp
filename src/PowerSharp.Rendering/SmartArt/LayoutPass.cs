@@ -42,6 +42,9 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
     private int _relayouts;
 
+    // Whether the layout belongs to a search for a scale, which only needs to know how much room it takes.
+    private bool _isSearching;
+
     internal ConstraintSolver Solver => solver;
 
     internal TextMeasurer Text => text;
@@ -85,7 +88,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         }
 
         (double width, double height) = (item.GivenWidth, item.GivenHeight);
-        solver.Give(item, slot.Width, slot.Height);
+        solver.Give(item, slot.HasNoWidth ? 0 : slot.Width, slot.HasNoHeight ? 0 : slot.Height);
         try
         {
             if (item.Algorithm is AlgorithmType.Text or AlgorithmType.Space or AlgorithmType.Connector)
@@ -118,7 +121,16 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal LayoutBlock ArrangeChild(LayoutItem child, double width, double height, LayoutSlot parent, bool probe)
     {
         bool grows = child.Parent is { GrowsHigher: true };
-        return Arrange(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText, parent.Unscaled));
+
+        // A composite without a size, or a line without a width in a row, has the room of its container, but what is in it sees no size (Windows 16.0.20729).
+        bool isLine = parent.IsInRow && child is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 };
+        bool isOpen = child is { Algorithm: AlgorithmType.Composite, Children.Count: > 0, Parent.Algorithm: AlgorithmType.Linear or AlgorithmType.Cycle } && child.Parameters.GetDouble(ParameterId.AspectRatio, 0) <= 0;
+        return Arrange(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText, parent.Unscaled)
+        {
+            IsInRow = parent.IsInRow && child.Algorithm == AlgorithmType.Linear,
+            HasNoWidth = (isOpen || isLine) && !solver.HasOwn(child, ConstraintType.Width),
+            HasNoHeight = isOpen && !solver.IsSet(child, ConstraintType.Height),
+        });
     }
 
     /// <summary>Gets the size of a child in a container that lets its children flow, from the constraints and the scale of the container.</summary>
@@ -127,19 +139,26 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     /// <param name="scaleX">The scale of widths.</param>
     /// <param name="scaleY">The scale of heights.</param>
     /// <param name="cuts">Whether a child is at most as large as the container; a container that scales both directions scales the full size instead.</param>
-    internal (double Width, double Height) SizeOf(LayoutItem child, LayoutSlot slot, double scaleX, double scaleY, bool cuts = true)
+    /// <param name="isRow">Whether the children stand in a row, or below each other; a line cuts them only across its direction.</param>
+    internal (double Width, double Height) SizeOf(LayoutItem child, LayoutSlot slot, double scaleX, double scaleY, bool cuts = true, bool? isRow = null)
     {
         // Members of a group with equal sizes get the size of the first when the container has to scale.
         bool isScaled = scaleX != 1 || scaleY != 1;
         LayoutItem container = child.Parent!;
-        (double width, double height) = GetSize(isScaled ? solver.GetLeader(child, ConstraintType.Width) : child, container, slot, scaleX, scaleY, cuts);
-        if (isScaled && solver.GetLeader(child, ConstraintType.Height) is var leader && leader != solver.GetLeader(child, ConstraintType.Width))
+        (double width, double height) = GetSize(isScaled ? Lead(child, ConstraintType.Width) : child, container, slot, scaleX, scaleY, cuts, isRow);
+        if (isScaled && Lead(child, ConstraintType.Height) is var leader && leader != Lead(child, ConstraintType.Width))
         {
-            height = GetSize(leader, container, slot, scaleX, scaleY, cuts).Height;
+            height = GetSize(leader, container, slot, scaleX, scaleY, cuts, isRow).Height;
         }
 
         (child.ScaleX, child.ScaleY) = (container.ScaleX * scaleX, container.ScaleY * scaleY);
         return CustomPlacementApplier.Resize(child, width, height, scaleX, scaleY);
+    }
+
+    // Space keeps its own part of the flow when it shares a length with the shapes beside it.
+    private LayoutItem Lead(LayoutItem child, ConstraintType type)
+    {
+        return SpaceAlgorithm.IsGap(child) ? child : solver.GetLeader(child, type);
     }
 
     /// <summary>
@@ -154,10 +173,13 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             && (isWidth ? declarer.ScaleX : declarer.ScaleY) is > 0 and var known ? scale / known : 1;
     }
 
-    private (double Width, double Height) GetSize(LayoutItem child, LayoutItem container, LayoutSlot slot, double scaleX, double scaleY, bool cuts)
+    private (double Width, double Height) GetSize(LayoutItem child, LayoutItem container, LayoutSlot slot, double scaleX, double scaleY, bool cuts, bool? isRow)
     {
+        // A row is too long, not its children: they shrink from their full widths (Windows 16.0.20729).
+        bool cutsWidth = cuts && isRow != true;
+        bool cutsHeight = cuts && isRow != false;
         double full = solver.Get(child, ConstraintType.Width) * GetInheritedScale(child, container, ConstraintType.Width, isWidth: true);
-        full = cuts ? Cut(full, slot.Width) : full;
+        full = cutsWidth ? Cut(full, slot.Width) : full;
         scaleY *= GetInheritedScale(child, container, ConstraintType.Height, isWidth: false);
         double width = full * scaleX;
         double height = HeightFor(child, full);
@@ -172,11 +194,11 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             // So is a width that follows the height, where only heights are scaled.
             if (scaleX == 1 && !followsWidth && WidthFor(child, whole) is var own && WidthFor(child, height) is var following && Math.Abs(following - own) > Tolerance)
             {
-                width = cuts ? Cut(following, slot.Width) : following;
+                width = cutsWidth ? Cut(following, slot.Width) : following;
             }
         }
 
-        return (width, cuts ? Cut(height, slot.Height) : height);
+        return (width, cutsHeight ? Cut(height, slot.Height) : height);
     }
 
     /// <summary>Lays children out so that they fit: first as they are, then after the rules of the container, and then at the largest scale.</summary>
@@ -204,12 +226,27 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         // At least one half, so that nothing disappears when even the smallest scale does not fit.
         (double low, double high) = (0, 1);
         int steps = item.Algorithm is AlgorithmType.HierarchyRoot or AlgorithmType.HierarchyChild ? HierarchyScaleSteps : ScaleSteps;
+        bool isInner = _isSearching;
+        _isSearching = true;
+        bool isMeasured = isInner && item.Algorithm == AlgorithmType.Linear;
+        (double scale, double slack) known = (1, block.Slack);
+        double room = Reversal.OfLinear(item, DiagramLinearDirection.FromLeft).IsRow ? slot.Width : slot.Height;
+        double guess = isMeasured ? (room - (EnoughSlack / 2)) / (room - known.slack) : 0;
         for (int i = 0; i < steps && !solver.IsExhausted; i++)
         {
-            double middle = (low + high) / 2;
+            double middle = guess > low && guess < high ? guess : (low + high) / 2;
+            guess = 0;
             Pool.Release(mark);
             Searching?.Invoke(item, i);
             block = SharedSizeGroups.Arrange(this, item, place, middle, probe: true);
+            if (isMeasured)
+            {
+                // The length of a line follows its scale, so two layouts say where it fits. Lines in lines would each search in full otherwise.
+                double slope = (known.slack - block.Slack) / (known.scale - middle);
+                guess = middle + (((EnoughSlack / 2) - block.Slack) / slope);
+                known = (middle, block.Slack);
+            }
+
             if (!block.Fits)
             {
                 high = middle;
@@ -223,8 +260,9 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             }
         }
 
+        _isSearching = isInner;
         double scale = low > 0 ? low : high;
-        if (!slot.Probe || scale != low || !block.Fits)
+        if ((!slot.Probe && !isMeasured) || scale != low || !block.Fits)
         {
             Pool.Release(mark);
             block = SharedSizeGroups.Arrange(this, item, place, scale, slot.Probe);

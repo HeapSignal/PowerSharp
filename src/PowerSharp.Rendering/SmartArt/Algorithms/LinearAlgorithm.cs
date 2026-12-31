@@ -24,26 +24,43 @@ internal static class LinearAlgorithm
         return pass.Flow(item, slot, new Placer(pass, item, slot, direction, isUniform, lengths));
     }
 
+    // A row or column without a width that is in a row: its content counts with its full width and shrinks with that row (Windows 16.0.20729, Hierarchy List).
+    private static bool IsFree(LayoutPass pass, LayoutItem item, bool isInRow)
+    {
+        return isInRow && item is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 }
+            && (!IsRow(item) || !pass.Solver.HasOwn(item, ConstraintType.Width));
+    }
+
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, double scale, bool probe, Lengths lengths)
     {
         bool isRow = direction.IsRow;
+        bool isFree = IsFree(pass, item, slot.IsInRow);
+        LayoutSlot room = slot with { IsInRow = slot.IsInRow || (isRow && !isUniform) };
         double scaleX = isRow || isUniform ? scale : 1;
         double scaleY = !isRow || isUniform ? scale : 1;
         List<LayoutBlock> blocks = pass.Pool.Blocks(item.Children.Count);
+
         double length = 0;
         double thickness = 0;
+        double bound = 0;
 
         List<double> grown = lengths.Grown;
         for (int i = 0; i < item.Children.Count; i++)
         {
             LayoutItem child = item.Children[i];
-            (double width, double height) = pass.SizeOf(child, slot, scaleX, scaleY, cuts: !isUniform);
+            (double width, double height) = pass.SizeOf(child, slot, scaleX, scaleY, cuts: !isUniform, isRow);
             bool isContainer = child.Children.Count > 0 && !SpaceAlgorithm.IsGap(child) && child.Algorithm != AlgorithmType.Text;
             if (isContainer)
             {
                 // A container without a size of its own has all the room.
                 width = pass.Solver.IsSet(child, ConstraintType.Width) ? width : slot.Width;
                 height = pass.Solver.IsSet(child, ConstraintType.Height) ? height : slot.Height;
+            }
+
+            bool isFreeChild = isContainer && IsFree(pass, child, room.IsInRow);
+            if (isFree && !isFreeChild)
+            {
+                (width, height) = Follow(pass, item, child, width, height);
             }
 
             LayoutBlock block;
@@ -63,11 +80,11 @@ internal static class LinearAlgorithm
             else if (scale < 1 && grown[i] > 0)
             {
                 (width, height) = isRow ? (grown[i] * scale, height) : (width, grown[i] * scale);
-                block = pass.Arrange(child, isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe));
+                block = pass.Arrange(child, (isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe)) with { IsInRow = room.IsInRow && child.Algorithm == AlgorithmType.Linear });
             }
             else
             {
-                block = pass.ArrangeChild(child, width, height, slot, probe);
+                block = pass.ArrangeChild(child, width, height, room, probe);
             }
 
             if (scale == 1 && !hugs)
@@ -90,6 +107,7 @@ internal static class LinearAlgorithm
             if (!SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })
             {
                 thickness = Math.Max(thickness, isRow ? block.Height : block.Width);
+                bound = Math.Max(bound, isRow ? block.Height : isFreeChild ? 0 : block.Width);
             }
         }
 
@@ -109,10 +127,10 @@ internal static class LinearAlgorithm
         }
 
         // Shrinking the length alone cannot make the row thinner.
-        bool fits = counted <= boxLength + LayoutPass.FitTolerance && (thickness <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
+        bool fits = ((isFree && isRow) || counted <= boxLength + LayoutPass.FitTolerance) && ((isFree && !isRow) || bound <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
 
         // A row that shrinks in both directions does so until what is in it needs no scale of its own.
-        fits &= !isUniform || AreWhole(blocks);
+        fits &= !isUniform || AreWhole(pass, blocks);
         double left = isRow ? Alignment.Horizontal(item, slot.Width, length) : Alignment.Horizontal(item, slot.Width, thickness);
         double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, length);
         List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
@@ -132,11 +150,53 @@ internal static class LinearAlgorithm
         return whole;
     }
 
-    private static bool AreWhole(List<LayoutBlock> blocks)
+    // The width of a child of a free container is the one that it had at first, as small as the row around the container made it.
+    private static (double Width, double Height) Follow(LayoutPass pass, LayoutItem item, LayoutItem child, double width, double height)
+    {
+        if (item.ScaleX == 1 || double.IsNaN(child.FullWidth))
+        {
+            child.FullWidth = width;
+            return (width, height);
+        }
+
+        double followed = child.FullWidth * item.ScaleX;
+        return (followed, pass.HeightAt(child, followed, height));
+    }
+
+    // A line in it that has a length of its own shrinks alone, and so does a hierarchy; one without has to be whole (Windows 16.0.20729).
+    private static bool IsWhole(LayoutPass pass, LayoutBlock block)
+    {
+        if (block.IsWhole || block.Item.Algorithm is AlgorithmType.HierarchyRoot or AlgorithmType.HierarchyChild)
+        {
+            return true;
+        }
+
+        if (block.Item.Algorithm != AlgorithmType.Linear || ((block.IsScaled || !block.Fits) && !pass.Solver.HasOwn(block.Item, IsRow(block.Item) ? ConstraintType.Width : ConstraintType.Height)))
+        {
+            return false;
+        }
+
+        foreach (PlacedBlock child in block.Children)
+        {
+            if (!IsWhole(pass, child.Block))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsRow(LayoutItem item)
+    {
+        return Reversal.OfLinear(item, DiagramLinearDirection.FromLeft).IsRow;
+    }
+
+    private static bool AreWhole(LayoutPass pass, List<LayoutBlock> blocks)
     {
         foreach (LayoutBlock block in blocks)
         {
-            if (!block.IsWhole)
+            if (!IsWhole(pass, block))
             {
                 return false;
             }
@@ -167,7 +227,7 @@ internal static class LinearAlgorithm
 
     private static bool IsRowWithoutWidth(LayoutPass pass, LayoutItem item)
     {
-        return item is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 } && !pass.Solver.IsSet(item, ConstraintType.Width) && Reversal.OfLinear(item, DiagramLinearDirection.FromLeft).IsRow;
+        return item is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 } && !pass.Solver.IsSet(item, ConstraintType.Width) && IsRow(item);
     }
 
     private static LayoutBlock Hug(LayoutPass pass, LayoutItem child, double height, LayoutSlot slot, bool probe)

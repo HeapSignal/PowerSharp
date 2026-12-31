@@ -28,10 +28,10 @@ internal static class SnakeAlgorithm
             tile.Reset(pass.Solver);
         }
 
-        return pass.Flow(item, slot, new Placer(pass, item, slot, item.Tiles, pass.Pool.Numbers(1)));
+        return pass.Flow(item, slot, new Placer(pass, item, slot, item.Tiles, pass.Pool.Numbers(item.Children.Count + 1)));
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> between, double scale, bool probe)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> distances, double scale, bool probe)
     {
         List<LayoutBlock> blocks = pass.Pool.Blocks(item.Children.Count);
         foreach (SnakeTile tile in tiles)
@@ -48,11 +48,16 @@ internal static class SnakeAlgorithm
 
         if (scale < 1)
         {
-            return Place(pass, item, slot, scale, probe, between[0], blocks);
+            return Place(pass, item, slot, scale, probe, distances, blocks);
         }
 
-        between[0] = pass.Solver.Get(item, ConstraintType.Spacing);
-        LayoutBlock whole = Place(pass, item, slot, scale, probe, between[0], blocks);
+        distances[0] = pass.Solver.Get(item, ConstraintType.Spacing);
+        for (int i = 0; i < item.Children.Count; i++)
+        {
+            distances[i + 1] = SpaceAlgorithm.IsGap(item.Children[i]) ? pass.Solver.Get(item.Children[i], ConstraintType.Width) : 0;
+        }
+
+        LayoutBlock whole = Place(pass, item, slot, scale, probe, distances, blocks);
         foreach (SnakeTile tile in tiles)
         {
             tile.Measure(pass, slot, blocks);
@@ -61,8 +66,9 @@ internal static class SnakeAlgorithm
         return whole;
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, double declared, List<LayoutBlock> blocks)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, List<double> distances, List<LayoutBlock> blocks)
     {
+        double declared = distances[0];
         bool isRow = item.Parameters.GetEnum(ParameterId.FlowDirection, DiagramFlowDirection.Row) == DiagramFlowDirection.Row;
         double boxLength = isRow ? slot.Width : slot.Height;
         double boxThickness = isRow ? slot.Height : slot.Width;
@@ -71,6 +77,12 @@ internal static class SnakeAlgorithm
         foreach (LayoutItem child in item.Children)
         {
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
+            if (scale < 1 && SpaceAlgorithm.IsGap(child))
+            {
+                // The space in a line shrinks from its full width, whatever became of the shapes that it follows (Windows 16.0.20729, Captioned Pictures).
+                width = distances[blocks.Count + 1] * scale;
+            }
+
             LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
             blocks.Add(block);
             bool countsBox = scale < 1 && child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0;
@@ -187,7 +199,7 @@ internal static class SnakeAlgorithm
         foreach (LayoutBlock block in blocks)
         {
             // Space shows only through the distance of its neighbors.
-            placed.Add(SpaceAlgorithm.IsGap(block.Item) ? new PlacedBlock(pass.Pool.Block(block.Item, 0, 0, 0, isRow ? block.Height : block.Width), 0, 0) : new PlacedBlock(block, 0, 0));
+            placed.Add(SpaceAlgorithm.IsGap(block.Item) ? new PlacedBlock(pass.Pool.Block(block.Item, 0, 0, 0, block.Height), 0, 0) : new PlacedBlock(block, 0, 0));
         }
 
         double start = 0;
@@ -228,11 +240,11 @@ internal static class SnakeAlgorithm
         return placed;
     }
 
-    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> between) : IPlacer
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> distances) : IPlacer
     {
         public LayoutBlock Place(double scale, bool probe)
         {
-            return SnakeAlgorithm.Place(pass, item, slot, tiles, between, scale, probe);
+            return SnakeAlgorithm.Place(pass, item, slot, tiles, distances, scale, probe);
         }
     }
 }

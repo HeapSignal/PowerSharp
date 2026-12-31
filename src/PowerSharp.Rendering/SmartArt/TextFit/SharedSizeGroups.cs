@@ -151,7 +151,8 @@ internal static class SharedSizeGroups
     // own container made it smaller (macOS 16.118.1, the bands of Labeled Hierarchy).
     private static bool Follow(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
     {
-        if (solver.FindReference(group) is not { } reference || !IsBeforeAll(reference, group.Targets) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        // A container is not followed: what is in it got smaller, not its own size (Windows 16.0.20729).
+        if (solver.FindReference(group) is not { } reference || reference.Children.Count > 0 || !IsBeforeAll(reference, group.Targets) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
         {
             return false;
         }

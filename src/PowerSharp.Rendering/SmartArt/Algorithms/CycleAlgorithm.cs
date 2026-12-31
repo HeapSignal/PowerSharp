@@ -64,6 +64,13 @@ internal static class CycleAlgorithm
             }
 
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
+            if (child is { Algorithm: AlgorithmType.Composite, Children.Count: > 0 })
+            {
+                // A composite without a size of its own has all the room, and its content keeps its size (Windows 16.0.20729, Radial List).
+                width = pass.Solver.IsSet(child, ConstraintType.Width) ? width : slot.Width;
+                height = pass.Solver.IsSet(child, ConstraintType.Height) ? height : slot.Height;
+            }
+
             child.PathTurn = turns && (!hasCenter || center is not null) ? GetAngle(ring.Count, around, start, span) : 0;
             LayoutBlock block = ArrangeChild(pass, child, width, height, slot, scale, probe, CollectionsMarshal.AsSpan(widths).Slice(index * 2, 2));
             if (hasCenter && center is null)
@@ -82,7 +89,8 @@ internal static class CycleAlgorithm
             points.Add(PointAt(GetAngle(i, ring.Count, start, span)));
         }
 
-        double radius = FindRadius(pass, slot, ring, points, center, Math.Abs(span) >= 360);
+        List<(double Width, double Height)> connectors = SizeConnectors(pass, item, ring, slot, scale);
+        double radius = FindRadius(pass, slot, ring, points, center, Math.Abs(span) >= 360, connectors);
         if (pass.Solver.IsSet(item, ConstraintType.Diameter))
         {
             radius = Math.Min(radius, Math.Max(0, pass.Solver.Get(item, ConstraintType.Diameter)) / 2);
@@ -118,7 +126,7 @@ internal static class CycleAlgorithm
 
         // Shapes with a negative distance overlap by at most that much.
         fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
-        var bounds = BlockBounds.Of(placed);
+        BlockBounds bounds = AddConnectors(BlockBounds.Of(placed), placed, center is null ? 0 : 1, connectors);
         double moveX = Alignment.Horizontal(item, slot.Width, bounds.Width) - bounds.Left;
         double moveY = Alignment.Vertical(item, slot.Height, bounds.Height) - bounds.Top;
         for (int i = 0; i < placed.Count; i++)
@@ -163,7 +171,7 @@ internal static class CycleAlgorithm
     }
 
     // The largest radius at which the children fit the box, or a negative number when they do not fit at all.
-    private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, List<(double X, double Y)> points, LayoutBlock? center, bool isWhole)
+    private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, List<(double X, double Y)> points, LayoutBlock? center, bool isWhole, List<(double Width, double Height)> connectors)
     {
         double radius = isWhole && ring.Count > 1 && center is null ? Math.Min(slot.Width, slot.Height) / 2 : double.PositiveInfinity;
         if (center is not null)
@@ -176,8 +184,9 @@ internal static class CycleAlgorithm
         {
             for (int j = 0; j < ring.Count && pass.Solver.Count(); j++)
             {
-                Limit(points[i].X - points[j].X, slot.Width - ((ring[i].Width + ring[j].Width) / 2));
-                Limit(points[i].Y - points[j].Y, slot.Height - ((ring[i].Height + ring[j].Height) / 2));
+                // From the left edge of one to the right edge of the other, where the connector after it may reach farther.
+                Limit(points[i].X - points[j].X, slot.Width - (Math.Max(ring[i].Width, connectors[i].Width) + ((ring[j].Width - ring[i].Width) / 2)));
+                Limit(points[i].Y - points[j].Y, slot.Height - (Math.Max(ring[i].Height, connectors[i].Height) + ((ring[j].Height - ring[i].Height) / 2)));
             }
 
             if (center is not null)
@@ -275,6 +284,40 @@ internal static class CycleAlgorithm
         double down = block.Height > 0 ? Math.Abs(y) * 2 / block.Height : double.PositiveInfinity;
         double size = IsEllipse(block) ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down);
         return size > 0 ? 1 / size : 0;
+    }
+
+    // A connector with a size takes room on the circle as if it stood at the corner of the shape before it, wherever it is drawn (Windows 16.0.20729).
+    private static List<(double Width, double Height)> SizeConnectors(LayoutPass pass, LayoutItem item, List<LayoutBlock> ring, LayoutSlot slot, double scale)
+    {
+        List<(double Width, double Height)> sizes = pass.Pool.Points(ring.Count);
+        int next = 0;
+        for (int i = 0; i < item.Children.Count; i++)
+        {
+            LayoutItem child = item.Children[i];
+            if (next < ring.Count && child == ring[next].Item)
+            {
+                sizes.Add((0, 0));
+                next++;
+            }
+            else if (next > 0 && child.Algorithm == AlgorithmType.Connector)
+            {
+                (double width, double height) = SizeOfConnector(pass, child, slot, scale);
+                sizes[next - 1] = (Math.Max(sizes[next - 1].Width, width), Math.Max(sizes[next - 1].Height, height));
+            }
+        }
+
+        return sizes;
+    }
+
+    private static BlockBounds AddConnectors(BlockBounds bounds, List<PlacedBlock> placed, int first, List<(double Width, double Height)> connectors)
+    {
+        for (int i = 0; i < connectors.Count; i++)
+        {
+            var box = BlockBounds.Of(placed[first + i]);
+            bounds = new BlockBounds(bounds.Left, bounds.Top, Math.Max(bounds.Right, box.Left + connectors[i].Width), Math.Max(bounds.Bottom, box.Top + connectors[i].Height));
+        }
+
+        return bounds;
     }
 
     // A connector shrinks with the shapes.

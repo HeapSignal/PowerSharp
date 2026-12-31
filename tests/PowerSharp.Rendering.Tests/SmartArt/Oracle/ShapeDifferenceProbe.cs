@@ -59,7 +59,8 @@ public sealed class ShapeDifferenceProbe
                 SmartArtDrawingShape[] actual = ok ? [.. frame.Diagram.Drawing!.Shapes] : [];
                 OracleShape[] b = [.. actual.Select(Read)];
                 OracleReport report = LayoutOracle.Compare(a, b, 800 * 12700);
-                lines.Add($"{(report.Passes ? "ok " : "BAD")} {id} {layout[(layout.LastIndexOf('/') + 1)..]} {kind} shift {report.LargestShift:P2} font {report.LargestFontDifference} diffs {report.Differences.Count}{(ok ? "" : " NO DRAWING")}");
+                bool onlyOrder = !report.Passes && a.Length == b.Length && LayoutOracle.Compare(a, Match(a, b), 800 * 12700).Passes;
+                lines.Add($"{(report.Passes ? "ok " : "BAD")} {id} {layout[(layout.LastIndexOf('/') + 1)..]} {kind} shift {report.LargestShift:P2} font {report.LargestFontDifference} diffs {report.Differences.Count}{(onlyOrder ? " ORDER" : "")}{(ok ? "" : " NO DRAWING")}");
                 if (ids.Length > 0)
                 {
                     var text = new StringBuilder();
@@ -79,6 +80,18 @@ public sealed class ShapeDifferenceProbe
             }
         });
         File.WriteAllLines(Path.Combine(outFolder, "summary.txt"), lines.Order(StringComparer.Ordinal));
+    }
+
+    // The shapes of ours in the order of the nearest ones of PowerPoint, to tell a wrong place from a wrong order.
+    private static OracleShape[] Match(OracleShape[] expected, OracleShape[] actual)
+    {
+        List<OracleShape> left = [.. actual];
+        return [.. expected.Select(shape =>
+        {
+            OracleShape nearest = left.MinBy(other => (other.Geometry == shape.Geometry ? 0 : 1e9) + ((other.FirstSize is null) == (shape.FirstSize is null) ? 0 : 1e8) + Math.Abs(shape.X - other.X) + Math.Abs(shape.Y - other.Y) + Math.Abs(shape.Width - other.Width) + Math.Abs(shape.Height - other.Height))!;
+            left.Remove(nearest);
+            return nearest;
+        })];
     }
 
     private static string Line(SmartArtDrawingShape s)
