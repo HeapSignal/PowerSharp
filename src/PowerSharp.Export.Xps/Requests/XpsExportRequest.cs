@@ -70,7 +70,7 @@ internal sealed record XpsImagesRequest
     public bool? PassThroughJpeg { get; init; }
 
     /// <summary>Gets the resolution above which pictures are reduced, from 36 to 2400 dots per inch. An explicit <c>null</c> in the JSON means no reduction.</summary>
-    public float? SufficientResolution { get; init; }
+    public float? MaxPictureDpi { get; init; }
 
     /// <summary>Gets a value indicating whether metafiles become PNG images.</summary>
     public bool? MetafilesAsPng { get; init; }

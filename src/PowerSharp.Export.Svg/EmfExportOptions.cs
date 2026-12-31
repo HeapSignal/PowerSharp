@@ -68,7 +68,7 @@ public sealed record EmfExportOptions
     public int JpegQuality { get; init; } = 95;
 
     /// <summary>Gets the resolution in DPI at placed size that images are reduced to, 36 to 2400; <see langword="null"/> keeps them.</summary>
-    public float? SufficientResolution { get; init; } = 220f;
+    public float? MaxPictureDpi { get; init; } = 220f;
 
     /// <summary>Gets the title in the header, up to 1024 characters; <see langword="null"/> for the title of the slide or the name of the shape.</summary>
     public string? Description { get; init; }
@@ -92,7 +92,7 @@ public sealed record EmfExportOptions
         Require(RasterIslandDpi is >= 72f and <= 1200f, nameof(RasterIslandDpi), "The resolution is 72 to 1200 DPI.");
         Require(Enum.IsDefined(Images), nameof(Images), "The compression is not defined.");
         Require(JpegQuality is >= 1 and <= 100, nameof(JpegQuality), "The JPEG quality is 1 to 100.");
-        Require(SufficientResolution is null or (>= 36f and <= 2400f), nameof(SufficientResolution), "The resolution is 36 to 2400 DPI.");
+        Require(MaxPictureDpi is null or (>= 36f and <= 2400f), nameof(MaxPictureDpi), "The resolution is 36 to 2400 DPI.");
         Require(Description is null || Description.Length <= MaxDescriptionLength, nameof(Description), "The description has up to 1024 characters.");
         Require(ShapeExport is not null, nameof(ShapeExport), "ShapeExport is not null.");
         Require(Rendering is not null, nameof(Rendering), "Rendering is not null.");

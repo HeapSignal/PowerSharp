@@ -416,7 +416,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Depends on: T30.09.01
 - Spec: FR-WEB-120..122
 - Files: src/PowerSharp.Export.Web/Resources/WebPictureWriter.cs
-- Done when: Pictures are cropped, downsampled to `SufficientResolution`, re-encoded at `JpegQuality` or passed through, SVG pictures re-serialized through E29, and semantic-layer images get dimensions, `decoding="async"` and lazy loading after the first slide.
+- Done when: Pictures are cropped, downsampled to `MaxPictureDpi`, re-encoded at `JpegQuality` or passed through, SVG pictures re-serialized through E29, and semantic-layer images get dimensions, `decoding="async"` and lazy loading after the first slide.
 - Tests: tests/PowerSharp.Export.Web.Tests/Resources/ResourcePolicyTests.cs (picture elements, lazy loading).
 
 ### S30.10 — Text-to-HTML conversion

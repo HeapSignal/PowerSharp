@@ -25,7 +25,7 @@ internal readonly record struct SvgEncodedImage(ReadOnlyMemory<byte> Bytes, bool
 
 /// <summary>
 /// Encodes pictures (spec 29 FR-SVG-053, FR-SVG-057): JPEG and PNG sources that need no change are copied; everything else is decoded to sRGB, cropped, given its effects, scaled down to the
-/// sufficient resolution and written as PNG, or as JPEG when the source is an opaque JPEG.
+/// highest picture resolution and written as PNG, or as JPEG when the source is an opaque JPEG.
 /// </summary>
 internal sealed class SvgImageEncoder
 {
@@ -36,21 +36,21 @@ internal sealed class SvgImageEncoder
 
     private readonly IImageMaterializer _materializer;
     private readonly Func<BlobId, ReadOnlyMemory<byte>?> _source;
-    private readonly float? _sufficientResolution;
+    private readonly float? _maxPictureDpi;
     private readonly int _jpegQuality;
 
     /// <summary>Creates an encoder.</summary>
     /// <param name="materializer">Decodes, crops and applies effects.</param>
     /// <param name="source">Gives the encoded bytes of a picture, or <see langword="null"/>.</param>
-    /// <param name="sufficientResolution">The resolution at the placed size, or <see langword="null"/> to keep the pixels.</param>
+    /// <param name="maxPictureDpi">The resolution at the placed size, or <see langword="null"/> to keep the pixels.</param>
     /// <param name="jpegQuality">The quality of JPEG files that are written.</param>
-    public SvgImageEncoder(IImageMaterializer materializer, Func<BlobId, ReadOnlyMemory<byte>?> source, float? sufficientResolution, int jpegQuality)
+    public SvgImageEncoder(IImageMaterializer materializer, Func<BlobId, ReadOnlyMemory<byte>?> source, float? maxPictureDpi, int jpegQuality)
     {
         ArgumentNullException.ThrowIfNull(materializer);
         ArgumentNullException.ThrowIfNull(source);
         _materializer = materializer;
         _source = source;
-        _sufficientResolution = sufficientResolution;
+        _maxPictureDpi = maxPictureDpi;
         _jpegQuality = jpegQuality;
     }
 
@@ -63,7 +63,7 @@ internal sealed class SvgImageEncoder
     {
         ArgumentNullException.ThrowIfNull(image);
         Size2I cropped = CroppedSize(image);
-        Size2I size = TargetSize(image, cropped, use, _sufficientResolution);
+        Size2I size = TargetSize(image, cropped, use, _maxPictureDpi);
         if (size == cropped && image.IsPassThroughEligibleFor(s_copied) && _source(image.Source) is { } source)
         {
             bool jpeg = image.Format == Graphics.Images.ImageFormat.Jpeg;
@@ -96,7 +96,7 @@ internal sealed class SvgImageEncoder
     {
         ArgumentNullException.ThrowIfNull(image);
         Size2I cropped = CroppedSize(image);
-        Size2I size = TargetSize(image, cropped, use, _sufficientResolution);
+        Size2I size = TargetSize(image, cropped, use, _maxPictureDpi);
         try
         {
             using MaterializedImage pixels = _materializer.Materialize(image, size, ct);
@@ -125,7 +125,7 @@ internal sealed class SvgImageEncoder
     /// <param name="image">The image.</param>
     /// <param name="cropped">The size of its cropped part.</param>
     /// <param name="use">The placed size in points.</param>
-    /// <param name="resolution">The sufficient resolution in dots per inch, or <see langword="null"/>.</param>
+    /// <param name="resolution">The highest picture resolution in dots per inch, or <see langword="null"/>.</param>
     /// <returns>The size, which keeps the ratio of the sides: the side with the lower resolution gets the sufficient one.</returns>
     public static Size2I TargetSize(ImageResource image, Size2I cropped, SvgImageUse use, float? resolution)
     {

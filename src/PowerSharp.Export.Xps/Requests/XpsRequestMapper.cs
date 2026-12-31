@@ -52,7 +52,7 @@ internal static class XpsRequestMapper
         XpsExportOptions options = new()
         {
             Fonts = Fonts(request.Fonts),
-            Images = Images(request.Images, ExportRequestJson.IsNull(element, "images", "sufficientResolution"), check),
+            Images = Images(request.Images, ExportRequestJson.IsNull(element, "images", "maxPictureDpi"), check),
             DocumentOutline = request.DocumentOutline ?? defaults.DocumentOutline,
             Thumbnail = thumbnail,
             CoreProperties = request.CoreProperties ?? defaults.CoreProperties,
@@ -80,14 +80,14 @@ internal static class XpsRequestMapper
     {
         var defaults = new XpsImageOptions();
         check.Range(request?.JpegQuality, 1, 100, "/xps/images/jpegQuality");
-        check.Range(request?.SufficientResolution, 36, 2400, "/xps/images/sufficientResolution");
+        check.Range(request?.MaxPictureDpi, 36, 2400, "/xps/images/maxPictureDpi");
         check.Range(request?.MetafileRasterDpi, 72, 1200, "/xps/images/metafileRasterDpi");
         check.Range(request?.RasterIslandDpi, 72, 1200, "/xps/images/rasterIslandDpi");
         return new XpsImageOptions
         {
             JpegQuality = request?.JpegQuality ?? defaults.JpegQuality,
             PassThroughJpeg = request?.PassThroughJpeg ?? defaults.PassThroughJpeg,
-            SufficientResolution = keepsResolution ? null : request?.SufficientResolution ?? defaults.SufficientResolution,
+            MaxPictureDpi = keepsResolution ? null : request?.MaxPictureDpi ?? defaults.MaxPictureDpi,
             MetafilesAsPng = request?.MetafilesAsPng ?? defaults.MetafilesAsPng,
             MetafileRasterDpi = request?.MetafileRasterDpi ?? defaults.MetafileRasterDpi,
             RasterIslandDpi = request?.RasterIslandDpi ?? defaults.RasterIslandDpi,

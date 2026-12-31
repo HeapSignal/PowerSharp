@@ -68,7 +68,7 @@ internal static class WebExportRequestSchema
             Describe<WebMediaRequest>("baseUri", "The start of the URLs of media, an address without a query or a fragment."),
             Describe<WebMediaRequest>("captions", "Whether captions are written; the default is true."),
             new(typeof(WebImagesRequest), "jpegQuality", """{ "minimum": 1, "maximum": 100, "description": "The quality of new JPEG data; the default is 90." }"""),
-            new(typeof(WebImagesRequest), "sufficientResolution", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 150. null keeps every pixel." }"""),
+            new(typeof(WebImagesRequest), "maxPictureDpi", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 150. null keeps every pixel." }"""),
             Describe<WebImagesRequest>("deleteCroppedAreas", "Whether what is cropped from pictures is removed from the file; the default is true."),
             Describe<MarkdownExportRequest>("flavor", "The dialect; the default is CommonMark with tables and strikethrough."),
             Describe<MarkdownExportRequest>("profile", "For people (standard, the default), for language models (llmFriendly), or for the Markdown import of PowerSharp (powerSharpRoundTrip)."),

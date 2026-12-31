@@ -25,7 +25,7 @@ internal static class ReliabilityDecks
     private static readonly Lazy<FontOptions> s_fonts = new(static () => new FontOptions
     {
         Sources = new FontSourceSet { MemoryFonts = [BuildFont()], IncludeSystemFonts = false },
-        DefaultRegularFont = Family,
+        DefaultLatinFont = Family,
         DefaultEastAsianFont = Family,
         DefaultSymbolFont = Family,
     });

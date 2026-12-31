@@ -46,10 +46,10 @@ public sealed class XpsImageRegistryTests
     }
 
     [TestMethod]
-    public void Image_AboveTheSufficientResolutionIsReduced()
+    public void Image_AboveTheMaxPictureDpiIsReduced()
     {
         // 400 pixels across 100 points are 288 DPI; at 72 DPI 100 pixels suffice.
-        var options = new XpsExportOptions { Thumbnail = null, Images = new XpsImageOptions { SufficientResolution = 72f } };
+        var options = new XpsExportOptions { Thumbnail = null, Images = new XpsImageOptions { MaxPictureDpi = 72f } };
 
         XpsExported result = XpsTestExport.Run(
             (builder, presentation) => builder.DrawImage(

@@ -99,7 +99,7 @@ static ApplyResult Apply(Presentation deck, params string[] operations) =>
 // A browser has no fonts for programs, so the playground puts two into the folder "fonts".
 static byte[] Photo(Presentation deck)
 {
-    var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultRegularFont = "Archivo" };
+    var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultLatinFont = "Archivo" };
     using RenderedImage image = deck.Slides[0].RenderToImage(new RasterOptions { Width = 960 }, new RenderOptions { Fonts = fonts });
     return image.Encode(RasterFormat.Png).ToArray();
 }

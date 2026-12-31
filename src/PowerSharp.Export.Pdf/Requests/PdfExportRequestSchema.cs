@@ -35,7 +35,7 @@ internal static class PdfExportRequestSchema
             Describe<PdfFontsRequest>("colorGlyphs", "Whether colored characters keep their colors; the default is true."),
             Describe<PdfImagesRequest>("preset", "Settings that the other members change: powerPoint makes files about as small as those of PowerPoint for Windows (220 pixels per inch, JPEG quality 75), and photos lose some detail; the default is standard."),
             new(typeof(PdfImagesRequest), "jpegQuality", """{ "minimum": 1, "maximum": 100, "description": "The quality of new JPEG data; the default is 95." }"""),
-            new(typeof(PdfImagesRequest), "sufficientResolution", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel." }"""),
+            new(typeof(PdfImagesRequest), "maxPictureDpi", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel." }"""),
             Describe<PdfImagesRequest>("compression", "How pictures are compressed; the default is auto."),
             Describe<PdfImagesRequest>("passThroughJpeg", "Whether JPEG data is copied as it is when it can be; the default is true."),
             Describe<PdfImagesRequest>("transparentColor", "A color of pictures that becomes transparent."),

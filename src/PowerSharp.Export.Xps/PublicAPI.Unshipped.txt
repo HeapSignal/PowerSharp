@@ -120,8 +120,8 @@ PowerSharp.Export.Xps.XpsImageOptions.PassThroughJpeg.get -> bool
 PowerSharp.Export.Xps.XpsImageOptions.PassThroughJpeg.init -> void
 PowerSharp.Export.Xps.XpsImageOptions.RasterIslandDpi.get -> float
 PowerSharp.Export.Xps.XpsImageOptions.RasterIslandDpi.init -> void
-PowerSharp.Export.Xps.XpsImageOptions.SufficientResolution.get -> float?
-PowerSharp.Export.Xps.XpsImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.MaxPictureDpi.get -> float?
+PowerSharp.Export.Xps.XpsImageOptions.MaxPictureDpi.init -> void
 PowerSharp.Export.Xps.XpsImageOptions.Validate() -> void
 PowerSharp.Export.Xps.XpsImageOptions.XpsImageOptions() -> void
 PowerSharp.Export.Xps.XpsPageExporter

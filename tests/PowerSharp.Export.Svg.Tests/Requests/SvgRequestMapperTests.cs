@@ -25,14 +25,14 @@ public sealed class SvgRequestMapperTests
           "preset":"default","profile":"svg2","text":"outlines","fonts":"link","effects":"drop","images":"external",
           "size":{"unit":"mm","emSizePoints":10,"pixelsPerInch":72},
           "responsive":true,"accessibility":false,"deleteCroppedAreas":false,"splitRectGradients":false,"metafilesAsImages":true,
-          "jpegQuality":60,"sufficientResolution":150,"metafileRasterDpi":200,"rasterIslandDpi":150,"idPrefix":"a_","coordinateDecimals":1,
+          "jpegQuality":60,"maxPictureDpi":150,"metafileRasterDpi":200,"rasterIslandDpi":150,"idPrefix":"a_","coordinateDecimals":1,
           "fileNamePattern":"page{0}.svg","sharedResources":false,"shapeExport":{"useFrameSize":true,"useFrameRotation":false}
         }
         """;
 
     private const string EverythingOfEmf = """
         {
-          "mode":"gdiOnly","text":"glyphs","referenceDpi":300,"rasterIslandDpi":150,"images":"jpeg","jpegQuality":60,"sufficientResolution":150,"description":"D",
+          "mode":"gdiOnly","text":"glyphs","referenceDpi":300,"rasterIslandDpi":150,"images":"jpeg","jpegQuality":60,"maxPictureDpi":150,"description":"D",
           "fileNamePattern":"page{0}.emf","shapeExport":{"useFrameSize":true,"useFrameRotation":false}
         }
         """;
@@ -104,15 +104,15 @@ public sealed class SvgRequestMapperTests
     [TestMethod]
     public void NullResolution_KeepsEveryPixel()
     {
-        Assert.IsNull(Map("""{"sufficientResolution":null}""", out _).Svg.SufficientResolution);
-        Assert.IsNull(MapEmf("""{"sufficientResolution":null}""", out _).Emf.SufficientResolution);
+        Assert.IsNull(Map("""{"maxPictureDpi":null}""", out _).Svg.MaxPictureDpi);
+        Assert.IsNull(MapEmf("""{"maxPictureDpi":null}""", out _).Emf.MaxPictureDpi);
     }
 
     [TestMethod]
     [DataRow("""{"size":{"emSizePoints":0}}""", "/svg/size/emSizePoints")]
     [DataRow("""{"size":{"pixelsPerInch":1201}}""", "/svg/size/pixelsPerInch")]
     [DataRow("""{"jpegQuality":0}""", "/svg/jpegQuality")]
-    [DataRow("""{"sufficientResolution":35}""", "/svg/sufficientResolution")]
+    [DataRow("""{"maxPictureDpi":35}""", "/svg/maxPictureDpi")]
     [DataRow("""{"metafileRasterDpi":71}""", "/svg/metafileRasterDpi")]
     [DataRow("""{"rasterIslandDpi":1201}""", "/svg/rasterIslandDpi")]
     [DataRow("""{"coordinateDecimals":7}""", "/svg/coordinateDecimals")]
@@ -127,7 +127,7 @@ public sealed class SvgRequestMapperTests
     [DataRow("""{"referenceDpi":601}""", "/emf/referenceDpi")]
     [DataRow("""{"rasterIslandDpi":71}""", "/emf/rasterIslandDpi")]
     [DataRow("""{"jpegQuality":101}""", "/emf/jpegQuality")]
-    [DataRow("""{"sufficientResolution":2401}""", "/emf/sufficientResolution")]
+    [DataRow("""{"maxPictureDpi":2401}""", "/emf/maxPictureDpi")]
     public void ValueOfEmfOutsideItsRange_IsRefusedWithItsPlace(string json, string place)
     {
         _ = MapEmf(json, out List<OpError> errors);

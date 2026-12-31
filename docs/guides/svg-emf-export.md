@@ -56,7 +56,7 @@ _ = presentation.Slides[0].SaveAsSvg(output, options);
 
 ## Pictures and external resources
 
-`DeleteCroppedAreas` (on by default) removes the hidden parts of cropped pictures from the file; with `false` they can be recovered. `SufficientResolution` reduces large pictures (220 DPI by default). `MetafilesAsImages` writes EMF and WMF pictures as PNG. `ResourceUrl` gives the address of each external file, for example that of a content delivery network. PowerSharp opens no network connection.
+`DeleteCroppedAreas` (on by default) removes the hidden parts of cropped pictures from the file; with `false` they can be recovered. `MaxPictureDpi` reduces large pictures (220 DPI by default). `MetafilesAsImages` writes EMF and WMF pictures as PNG. `ResourceUrl` gives the address of each external file, for example that of a content delivery network. PowerSharp opens no network connection.
 
 ## Accessibility
 

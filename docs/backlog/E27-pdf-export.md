@@ -571,7 +571,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Depends on: T27.08.01
 - Spec: FR-PDF-149, FR-PDF-150, FR-PDF-158
 - Files: src/PowerSharp.Export.Pdf/Images/ResolutionPolicy.cs
-- Done when: Effective resolution per axis is computed from the destination parallelogram; images above 1.1 × `SufficientResolution` at their largest use are downsampled to exactly that resolution with the high-quality resampler; sub-pixel images are skipped (`PS2715`); oversized images are capped (`PS2716`).
+- Done when: Effective resolution per axis is computed from the destination parallelogram; images above 1.1 × `MaxPictureDpi` at their largest use are downsampled to exactly that resolution with the high-quality resampler; sub-pixel images are skipped (`PS2715`); oversized images are capped (`PS2716`).
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Images/ResolutionPolicyTests.cs (rotated and skewed placements, threshold hysteresis, multi-use maximum, limits).
 
 #### T27.08.06 — Color keys, interpolation and PDF/A image rules

@@ -16,7 +16,7 @@ internal static class OpenDeck
     private static readonly FontOptions s_fonts = new()
     {
         Sources = new FontSourceSet { MemoryFonts = [ReadResource("NotoSans-Regular.ttf")], IncludeSystemFonts = false },
-        DefaultRegularFont = Family,
+        DefaultLatinFont = Family,
         DefaultEastAsianFont = Family,
         DefaultSymbolFont = Family,
     };

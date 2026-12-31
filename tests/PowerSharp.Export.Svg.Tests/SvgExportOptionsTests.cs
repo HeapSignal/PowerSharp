@@ -12,8 +12,8 @@ public sealed class SvgExportOptionsTests
     [TestMethod]
     [DataRow("JpegQuality", 0)]
     [DataRow("JpegQuality", 101)]
-    [DataRow("SufficientResolution", 35)]
-    [DataRow("SufficientResolution", 2401)]
+    [DataRow("MaxPictureDpi", 35)]
+    [DataRow("MaxPictureDpi", 2401)]
     [DataRow("MetafileRasterDpi", 71)]
     [DataRow("RasterIslandDpi", 1201)]
     [DataRow("CoordinateDecimals", -1)]
@@ -28,7 +28,7 @@ public sealed class SvgExportOptionsTests
         options = property switch
         {
             "JpegQuality" => options with { JpegQuality = value },
-            "SufficientResolution" => options with { SufficientResolution = value },
+            "MaxPictureDpi" => options with { MaxPictureDpi = value },
             "MetafileRasterDpi" => options with { MetafileRasterDpi = value },
             "RasterIslandDpi" => options with { RasterIslandDpi = value },
             "CoordinateDecimals" => options with { CoordinateDecimals = value },
@@ -44,8 +44,8 @@ public sealed class SvgExportOptionsTests
     [TestMethod]
     public void Validate_EdgesOfTheRanges_Pass()
     {
-        new SvgExportOptions { JpegQuality = 1, SufficientResolution = 36, MetafileRasterDpi = 72, RasterIslandDpi = 1200, CoordinateDecimals = 6, IdPrefix = "a-_9" }.Validate();
-        new SvgExportOptions { JpegQuality = 100, SufficientResolution = null, CoordinateDecimals = 0, Size = new SvgSizing(SvgUnit.Em, 144, 24) }.Validate();
+        new SvgExportOptions { JpegQuality = 1, MaxPictureDpi = 36, MetafileRasterDpi = 72, RasterIslandDpi = 1200, CoordinateDecimals = 6, IdPrefix = "a-_9" }.Validate();
+        new SvgExportOptions { JpegQuality = 100, MaxPictureDpi = null, CoordinateDecimals = 0, Size = new SvgSizing(SvgUnit.Em, 144, 24) }.Validate();
     }
 
     [TestMethod]

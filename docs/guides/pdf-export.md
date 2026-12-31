@@ -84,7 +84,7 @@ Fonts are embedded as subsets of the glyphs that are used (`PdfFontOptions.Embed
 
 ## Images
 
-Pictures are reduced to `Images.SufficientResolution` (300 DPI at their placed size) and JPEG files are embedded unchanged when nothing has to be done to them. `Images.Compression`, `JpegQuality` and `MetafilesAsPng` change that. Parts that PDF cannot express are drawn as pictures at `Images.RasterIslandDpi`, with invisible text over them.
+Pictures are reduced to `Images.MaxPictureDpi` (300 DPI at their placed size) and JPEG files are embedded unchanged when nothing has to be done to them. `Images.Compression`, `JpegQuality` and `MetafilesAsPng` change that. Parts that PDF cannot express are drawn as pictures at `Images.RasterIslandDpi`, with invisible text over them.
 
 The defaults favor quality: with photos the files can be several times as large as those of PowerPoint for Windows, which writes 220 DPI at a JPEG quality of about 75. `PdfImageOptions.PowerPoint` takes these settings:
 

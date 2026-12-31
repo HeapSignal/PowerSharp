@@ -58,9 +58,9 @@ public sealed class WebOptionsValidationTests
     [DataRow(36f)]
     [DataRow(150f)]
     [DataRow(2400f)]
-    public void SufficientResolution_NullOrInside_IsAccepted(float? value)
+    public void MaxPictureDpi_NullOrInside_IsAccepted(float? value)
     {
-        WebOptionsValidation.RequireSufficientResolution(value, Property);
+        WebOptionsValidation.RequireMaxPictureDpi(value, Property);
     }
 
     [TestMethod]
@@ -71,9 +71,9 @@ public sealed class WebOptionsValidationTests
     [DataRow(float.PositiveInfinity)]
     [DataRow(float.NegativeInfinity)]
     [DataRow(float.NaN)]
-    public void SufficientResolution_Outside_IsRefused(float value)
+    public void MaxPictureDpi_Outside_IsRefused(float value)
     {
-        _ = Refused(() => WebOptionsValidation.RequireSufficientResolution(value, Property));
+        _ = Refused(() => WebOptionsValidation.RequireMaxPictureDpi(value, Property));
     }
 
     [TestMethod]

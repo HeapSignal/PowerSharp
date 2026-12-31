@@ -19,7 +19,7 @@ const string Family = "Sample Sans";
 using var fonts = FontProvider.Create(new FontOptions
 {
     Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create(Family)], IncludeSystemFonts = false },
-    DefaultRegularFont = Family,
+    DefaultLatinFont = Family,
 });
 using var presentation = Presentation.Create();
 Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);

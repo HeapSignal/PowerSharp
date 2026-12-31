@@ -436,15 +436,15 @@ PowerSharp.Export.Web.HtmlHooks.Font.get -> System.Func<PowerSharp.Export.Web.Ht
 PowerSharp.Export.Web.HtmlHooks.Font.init -> void
 PowerSharp.Export.Web.HtmlImageOptions
 PowerSharp.Export.Web.HtmlImageOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlImageOptions!
-PowerSharp.Export.Web.HtmlImageOptions.Deconstruct(out int JpegQuality, out float? SufficientResolution, out bool DeleteCroppedAreas) -> void
+PowerSharp.Export.Web.HtmlImageOptions.Deconstruct(out int JpegQuality, out float? MaxPictureDpi, out bool DeleteCroppedAreas) -> void
 PowerSharp.Export.Web.HtmlImageOptions.DeleteCroppedAreas.get -> bool
 PowerSharp.Export.Web.HtmlImageOptions.DeleteCroppedAreas.init -> void
 PowerSharp.Export.Web.HtmlImageOptions.Equals(PowerSharp.Export.Web.HtmlImageOptions? other) -> bool
-PowerSharp.Export.Web.HtmlImageOptions.HtmlImageOptions(int JpegQuality = 90, float? SufficientResolution = 150, bool DeleteCroppedAreas = true) -> void
+PowerSharp.Export.Web.HtmlImageOptions.HtmlImageOptions(int JpegQuality = 90, float? MaxPictureDpi = 150, bool DeleteCroppedAreas = true) -> void
 PowerSharp.Export.Web.HtmlImageOptions.JpegQuality.get -> int
 PowerSharp.Export.Web.HtmlImageOptions.JpegQuality.init -> void
-PowerSharp.Export.Web.HtmlImageOptions.SufficientResolution.get -> float?
-PowerSharp.Export.Web.HtmlImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Web.HtmlImageOptions.MaxPictureDpi.get -> float?
+PowerSharp.Export.Web.HtmlImageOptions.MaxPictureDpi.init -> void
 PowerSharp.Export.Web.HtmlLayout
 PowerSharp.Export.Web.HtmlLayout.Document = 0 -> PowerSharp.Export.Web.HtmlLayout
 PowerSharp.Export.Web.HtmlLayout.SlidePerFile = 2 -> PowerSharp.Export.Web.HtmlLayout

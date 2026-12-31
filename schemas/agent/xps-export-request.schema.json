@@ -80,7 +80,7 @@
           ],
           "description": "Whether JPEG data is copied as it is when it can be; the default is true."
         },
-        "sufficientResolution": {
+        "maxPictureDpi": {
           "type": [
             "number",
             "null"

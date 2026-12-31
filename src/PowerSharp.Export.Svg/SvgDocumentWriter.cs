@@ -209,7 +209,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         var images = new SvgImageWriter(
             definitions,
             _options.Profile,
-            new SvgImageEncoder(Session.ImageMaterializer, id => _presentation.Images.Find(id)?.ReadAllBytes(), _options.SufficientResolution, _options.JpegQuality),
+            new SvgImageEncoder(Session.ImageMaterializer, id => _presentation.Images.Find(id)?.ReadAllBytes(), _options.MaxPictureDpi, _options.JpegQuality),
             SvgImageUsage.Count(list, _options.DeleteCroppedAreas, ct),
             _options.DeleteCroppedAreas,
             _options.Images == SvgResourceMode.External ? _resources : null,

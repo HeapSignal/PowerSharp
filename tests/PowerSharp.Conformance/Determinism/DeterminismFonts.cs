@@ -18,7 +18,7 @@ internal static class DeterminismFonts
     private static readonly Lazy<FontOptions> s_built = new(static () => new FontOptions
     {
         Sources = new FontSourceSet { MemoryFonts = [Build()], IncludeSystemFonts = false },
-        DefaultRegularFont = BuiltFamily,
+        DefaultLatinFont = BuiltFamily,
         DefaultEastAsianFont = BuiltFamily,
         DefaultSymbolFont = BuiltFamily,
     });

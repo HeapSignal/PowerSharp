@@ -12,7 +12,7 @@ Turn system fonts off and name every source. The result then does not depend on 
 var fonts = new FontOptions
 {
     Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false },
-    DefaultRegularFont = "Noto Sans",
+    DefaultLatinFont = "Noto Sans",
 };
 using var stream = new MemoryStream(deck);
 using var presentation = Presentation.Load(stream, new LoadOptions { Fonts = fonts });
@@ -22,7 +22,7 @@ LayoutServices layout = RenderingLayoutServices.Create(provider);
 
 Pass the `FontOptions` in `LoadOptions.Fonts`: layout, rendering and export of that presentation use them, unless the render or export options name fonts of their own. When saving has to lay text out, give `SaveOptions.Layout` the services that `RenderingLayoutServices.Create` makes from your provider.
 
-- Set `DefaultRegularFont` to a family that you supply, because the default, Calibri, is not on Linux images.
+- Set `DefaultLatinFont` to a family that you supply, because the default, Calibri, is not on Linux images.
 - Supply the metric-compatible families (for example Carlito for Calibri) to keep the line breaks of decks made with the Microsoft fonts.
 - Embedded fonts are part of the document and stay on by default; set `IncludeDocumentFonts = false` to ignore them.
 

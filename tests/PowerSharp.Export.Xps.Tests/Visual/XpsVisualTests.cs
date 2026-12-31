@@ -181,7 +181,7 @@ public sealed class XpsVisualTests
 
         using var output = new MemoryStream();
         // Enlarged pictures have far more pixels than the limit of the export; reduced again, they would be compared with ones that are not.
-        XpsImageOptions images = enlarge == 1 ? new XpsImageOptions() : new XpsImageOptions { SufficientResolution = null };
+        XpsImageOptions images = enlarge == 1 ? new XpsImageOptions() : new XpsImageOptions { MaxPictureDpi = null };
         var options = new XpsExportOptions { Thumbnail = null, Variant = variant, Images = images };
         _ = XpsExportPipeline.Export(presentation, output, options, variant, extensionMismatch: false, default, _ => scene);
         return output.ToArray();

@@ -304,7 +304,7 @@ internal sealed class PdfExportJob : IDisposable
                 FallbackFaces = _options.Fonts.Restricted == RestrictedFontHandling.Raster ? GetFallbackFaces() : [],
             },
             ImageMaterializer = _session.ImageMaterializer,
-            ImageResolution = images.SufficientResolution,
+            ImageResolution = images.MaxPictureDpi,
             ImageSettings = new PdfImageSettings
             {
                 Compression = images.Compression,

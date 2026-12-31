@@ -230,8 +230,8 @@ PowerSharp.Export.Pdf.PdfImageOptions.PassThroughJpeg.init -> void
 PowerSharp.Export.Pdf.PdfImageOptions.PdfImageOptions() -> void
 PowerSharp.Export.Pdf.PdfImageOptions.RasterIslandDpi.get -> float
 PowerSharp.Export.Pdf.PdfImageOptions.RasterIslandDpi.init -> void
-PowerSharp.Export.Pdf.PdfImageOptions.SufficientResolution.get -> float?
-PowerSharp.Export.Pdf.PdfImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.MaxPictureDpi.get -> float?
+PowerSharp.Export.Pdf.PdfImageOptions.MaxPictureDpi.init -> void
 PowerSharp.Export.Pdf.PdfImageOptions.TransparentColor.get -> PowerSharp.Export.Pdf.ColorKeyMask?
 PowerSharp.Export.Pdf.PdfImageOptions.TransparentColor.init -> void
 PowerSharp.Export.Pdf.PdfMetadataOptions
@@ -577,8 +577,8 @@ PowerSharp.Export.Pdf.Requests.PdfImagesRequest.PassThroughJpeg.init -> void
 PowerSharp.Export.Pdf.Requests.PdfImagesRequest.PdfImagesRequest() -> void
 PowerSharp.Export.Pdf.Requests.PdfImagesRequest.RasterIslandDpi.get -> float?
 PowerSharp.Export.Pdf.Requests.PdfImagesRequest.RasterIslandDpi.init -> void
-PowerSharp.Export.Pdf.Requests.PdfImagesRequest.SufficientResolution.get -> float?
-PowerSharp.Export.Pdf.Requests.PdfImagesRequest.SufficientResolution.init -> void
+PowerSharp.Export.Pdf.Requests.PdfImagesRequest.MaxPictureDpi.get -> float?
+PowerSharp.Export.Pdf.Requests.PdfImagesRequest.MaxPictureDpi.init -> void
 PowerSharp.Export.Pdf.Requests.PdfImagesRequest.TransparentColor.get -> PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest?
 PowerSharp.Export.Pdf.Requests.PdfImagesRequest.TransparentColor.init -> void
 PowerSharp.Export.Pdf.Requests.PdfMetadataRequest

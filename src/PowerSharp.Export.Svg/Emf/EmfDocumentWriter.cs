@@ -179,7 +179,7 @@ internal sealed class EmfDocumentWriter : IDisposable
             _options.RasterIslandDpi,
             _budget.Limits.MaxRasterIslandPixels,
             _reporter);
-        var images = new SvgImageEncoder(materializer, ReadFile, _options.SufficientResolution, _options.JpegQuality);
+        var images = new SvgImageEncoder(materializer, ReadFile, _options.MaxPictureDpi, _options.JpegQuality);
         var emitter = new EmfPageEmitter(canvas, islands, images, _text, jpegQuality, _reporter, CheckSize);
         emitter.EmitPage(list, (int)MathF.Round(_options.ReferenceDpi), _options.Description ?? title ?? string.Empty, ct);
         CheckSize(canvas.Records.Data.Length);

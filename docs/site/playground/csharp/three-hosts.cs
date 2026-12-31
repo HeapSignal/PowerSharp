@@ -69,7 +69,7 @@ for (int i = 0; i < 32; i++)
 }
 
 // The last slide shows pictures of the three.
-var drawing = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultRegularFont = "Archivo" } };
+var drawing = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultLatinFont = "Archivo" } };
 Slide last = Blank(deck, "FFC93C");
 for (int i = 0; i < 3; i++)
 {

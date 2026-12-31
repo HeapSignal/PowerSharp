@@ -29,7 +29,7 @@ internal sealed class DeckViewer : IDisposable
         var fonts = new FontOptions
         {
             Sources = new FontSourceSet { MemoryFonts = [font], IncludeSystemFonts = false },
-            DefaultRegularFont = Family,
+            DefaultLatinFont = Family,
             DefaultEastAsianFont = Family,
             DefaultSymbolFont = Family,
         };

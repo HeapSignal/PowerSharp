@@ -104,12 +104,12 @@ public sealed class FontProviderTests
     [Requirement("FR-LYT-047")]
     public void Create_CopiesTheOptionsItWasGiven()
     {
-        var options = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [Font("One")], IncludeSystemFonts = false }, DefaultRegularFont = "Fixture Sans" };
+        var options = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [Font("One")], IncludeSystemFonts = false }, DefaultLatinFont = "Fixture Sans" };
 
         using var provider = FontProvider.Create(options);
 
         Assert.AreSame(options, provider.Options);
-        Assert.AreEqual("Fixture Sans", provider.Options.DefaultRegularFont);
+        Assert.AreEqual("Fixture Sans", provider.Options.DefaultLatinFont);
     }
 
     [TestMethod]

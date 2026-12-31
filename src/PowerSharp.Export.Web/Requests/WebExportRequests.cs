@@ -237,7 +237,7 @@ internal sealed record WebImagesRequest
     public int? JpegQuality { get; init; }
 
     /// <summary>Gets the resolution above which pictures are reduced, from 36 to 2400 dots per inch. An explicit <c>null</c> in the JSON means no reduction.</summary>
-    public float? SufficientResolution { get; init; }
+    public float? MaxPictureDpi { get; init; }
 
     /// <summary>Gets a value indicating whether the hidden parts of cropped pictures are left out.</summary>
     public bool? DeleteCroppedAreas { get; init; }

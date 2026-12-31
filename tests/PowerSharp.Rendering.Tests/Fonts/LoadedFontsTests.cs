@@ -182,7 +182,7 @@ public sealed class LoadedFontsTests
 
     private static FontOptions Fonts(ushort advance)
     {
-        return new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [EmbeddingTestFont.Create(Family, advance)] }, DefaultRegularFont = Family };
+        return new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [EmbeddingTestFont.Create(Family, advance)] }, DefaultLatinFont = Family };
     }
 
     private static Shape Shape(Presentation presentation)

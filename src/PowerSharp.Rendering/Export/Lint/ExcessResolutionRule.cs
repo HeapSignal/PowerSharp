@@ -16,12 +16,12 @@ internal sealed class ExcessResolutionRule : ILintRule
     private const double Tolerance = 1.1;
 
     public LintRuleDescriptor Descriptor { get; } = new(
-        "PSL2705", LintRuleTarget.Slide, [new("sufficientResolution", 300, 36, 2400, "The pixels per inch that the exported file keeps.")]);
+        "PSL2705", LintRuleTarget.Slide, [new("maxPictureDpi", 300, 36, 2400, "The pixels per inch that the exported file keeps.")]);
 
     public void Check(LintContext context)
     {
         var settings = ExportLintSettings.Of(context);
-        double enough = settings.SufficientResolution ?? context.GetThreshold("sufficientResolution");
+        double enough = settings.MaxPictureDpi ?? context.GetThreshold("maxPictureDpi");
         if (enough <= 0 || !settings.Exports(context.Slide))
         {
             return;
@@ -42,10 +42,10 @@ internal sealed class ExcessResolutionRule : ILintRule
             double kept = enough / ppi;
             context.Report(
                 target,
-                "The picture has {ppi} pixels per inch and the file keeps {sufficientResolution}, which saves about {kilobytes} KB.",
+                "The picture has {ppi} pixels per inch and the file keeps {maxPictureDpi}, which saves about {kilobytes} KB.",
                 [
                     new LintValue("ppi", Math.Round(ppi)),
-                    new LintValue("sufficientResolution", Math.Round(enough)),
+                    new LintValue("maxPictureDpi", Math.Round(enough)),
                     new LintValue("kilobytes", Math.Round(image.ByteLength * (1 - (kept * kept)) / 1024)),
                 ]);
         }

@@ -35,7 +35,7 @@ internal sealed record ResolvedTypeface(
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Steps.</b> An empty typeface becomes the default font of the slot (<c>DefaultRegularFont</c> for the Latin and the
+/// <b>Steps.</b> An empty typeface becomes the default font of the slot (<c>DefaultLatinFont</c> for the Latin and the
 /// complex-script slot, <c>DefaultEastAsianFont</c>, <c>DefaultSymbolFont</c>). The first caller rule with the condition
 /// <see cref="FontSubstitutionCondition.Always"/> whose source is the typeface replaces it, whether the family is installed or not; a
 /// rule applies once, so a chain of rules is not followed. The provider is asked for the family. When it has none, the rules with
@@ -291,7 +291,7 @@ internal sealed class FontResolver
         {
             FontSlot.EastAsian => options.DefaultEastAsianFont,
             FontSlot.Symbol => options.DefaultSymbolFont,
-            _ => options.DefaultRegularFont,
+            _ => options.DefaultLatinFont,
         };
     }
 

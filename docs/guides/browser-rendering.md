@@ -59,7 +59,7 @@ A browser gives a program no fonts, not even those of the computer. Your applica
 var fonts = new FontOptions
 {
     Sources = new FontSourceSet { MemoryFonts = [font], IncludeSystemFonts = false },
-    DefaultRegularFont = "Noto Sans",
+    DefaultLatinFont = "Noto Sans",
     DefaultEastAsianFont = "Noto Sans",
     DefaultSymbolFont = "Noto Sans",
 };

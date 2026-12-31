@@ -144,7 +144,7 @@ public sealed class RenderingGuideSnippets
         string fontFolder = AppContext.BaseDirectory;
 
         // Only the fonts of a folder and of the deck: the same result on every computer.
-        var fonts = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, Folders = [fontFolder] }, DefaultRegularFont = "Example Sans" } };
+        var fonts = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, Folders = [fontFolder] }, DefaultLatinFont = "Example Sans" } };
 
         // Hidden slides, hidden shapes and the prompts of empty placeholders.
         var everything = new RenderOptions { IncludeHiddenSlides = true, RenderHiddenShapes = true, RenderEmptyPlaceholders = true };

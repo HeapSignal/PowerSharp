@@ -173,7 +173,7 @@ internal static class ThemeRules
                         {
                             Scripts = new Dictionary<string, string>(StringComparer.Ordinal)
                             {
-                                [script.Code] = script.EastAsian ? FontOptions.Default.DefaultEastAsianFont : FontOptions.Default.DefaultRegularFont,
+                                [script.Code] = script.EastAsian ? FontOptions.Default.DefaultEastAsianFont : FontOptions.Default.DefaultLatinFont,
                             },
                         };
                         // An override of the fonts on the way to the slide would hide a change of the master.

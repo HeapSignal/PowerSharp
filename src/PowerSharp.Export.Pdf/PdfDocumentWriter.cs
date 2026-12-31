@@ -134,7 +134,7 @@ internal sealed record PdfDocumentWriterSettings
     /// <summary>Gets the source of the pixels of pictures, or <see langword="null"/> when the pages have none.</summary>
     public IImageMaterializer? ImageMaterializer { get; init; }
 
-    /// <summary>Gets <c>SufficientResolution</c>: the dots per inch above which pictures are reduced (FR-PDF-149), or <see langword="null"/> to keep the pixels of the source.</summary>
+    /// <summary>Gets <c>MaxPictureDpi</c>: the dots per inch above which pictures are reduced (FR-PDF-149), or <see langword="null"/> to keep the pixels of the source.</summary>
     public float? ImageResolution { get; init; }
 
     /// <summary>Gets the other image options (S27.08): compression, JPEG files, color keys, limits and the blobs of the pictures.</summary>

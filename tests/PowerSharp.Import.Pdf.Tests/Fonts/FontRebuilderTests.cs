@@ -53,7 +53,7 @@ public sealed class FontRebuilderTests
             Fonts = new FontOptions
             {
                 Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [new TrueTypeFontWriter { Family = "Other" }.Map(3, 1, ('A', 1), ('B', 2)).Write(), .. fonts.Select(static font => (ReadOnlyMemory<byte>)font)] },
-                DefaultRegularFont = "Other",
+                DefaultLatinFont = "Other",
             },
         };
     }

@@ -404,7 +404,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Depends on: T28.01.03
 - Spec: FR-XPS-081..084, FR-XPS-087
 - Files: src/PowerSharp.Export.Xps/Images/XpsImageRegistry.cs
-- Done when: Images are interned per rendition and deferred; eligible JPEGs pass through; others are PNG (96 DPI `pHYs`) or re-encoded JPEG; CMYK JPEGs are converted to sRGB; resolution reduction follows `SufficientResolution`.
+- Done when: Images are interned per rendition and deferred; eligible JPEGs pass through; others are PNG (96 DPI `pHYs`) or re-encoded JPEG; CMYK JPEGs are converted to sRGB; resolution reduction follows `MaxPictureDpi`.
 - Tests: tests/PowerSharp.Export.Xps.Tests/Images/XpsImageRegistryTests.cs (pass-through identity, natural-size computation from JFIF and pHYs, downsampling).
 
 #### T28.08.02 — Image placement

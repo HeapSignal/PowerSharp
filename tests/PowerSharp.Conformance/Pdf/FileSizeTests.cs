@@ -63,7 +63,7 @@ public sealed class FileSizeTests
 
             using var deck = Presentation.Load(file);
             long standard = Export(deck, new PdfExportOptions());
-            long small = Export(deck, new PdfExportOptions { Images = new PdfImageOptions { Compression = PdfImageCompression.Smallest, SufficientResolution = 150 } });
+            long small = Export(deck, new PdfExportOptions { Images = new PdfImageOptions { Compression = PdfImageCompression.Smallest, MaxPictureDpi = 150 } });
             foreach (JsonElement reference in references[name])
             {
                 Assert.AreEqual(reference.GetProperty("sha256").GetString(), HashOf(file), $"{name} is not the deck that PowerPoint exported: measure again.");

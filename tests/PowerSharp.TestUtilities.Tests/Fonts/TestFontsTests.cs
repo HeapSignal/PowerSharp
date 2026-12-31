@@ -149,7 +149,7 @@ public sealed class TestFontsTests
         Assert.IsEmpty(options.Sources.Folders);
         Assert.IsEmpty(options.Sources.MemoryFonts);
         CollectionAssert.AreEqual(TestFontFiles.Paths.ToArray(), options.Sources.Files.ToArray());
-        foreach (string defaultFont in new[] { options.DefaultRegularFont, options.DefaultEastAsianFont, options.DefaultSymbolFont })
+        foreach (string defaultFont in new[] { options.DefaultLatinFont, options.DefaultEastAsianFont, options.DefaultSymbolFont })
         {
             Assert.Contains(defaultFont, SetFamilies, "the default font " + defaultFont + " is not a family of the set");
             Assert.IsTrue(TestFonts.Provider.Resolve(new FontRequest(defaultFont)).IsResolved, defaultFont);

@@ -180,7 +180,7 @@ public sealed class TextExtractionTests
             Pages = ExportPageSelection.All with { IncludeHidden = true },
             Rendering = rendering,
             Compression = new PdfCompressionOptions { ObjectStreams = false },
-            Images = new PdfImageOptions { SufficientResolution = 96, RasterIslandDpi = 96 },
+            Images = new PdfImageOptions { MaxPictureDpi = 96, RasterIslandDpi = 96 },
         });
 
         // For a look at the files: the directory is not part of a normal run.

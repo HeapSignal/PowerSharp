@@ -27,12 +27,12 @@ public sealed class FontsCompositionTests
         LoadOptions original = new();
 
         LoadOptions changed = original with { Fonts = fonts };
-        LoadOptions nested = changed with { Fonts = changed.Fonts with { DefaultRegularFont = "Arial" } };
+        LoadOptions nested = changed with { Fonts = changed.Fonts with { DefaultLatinFont = "Arial" } };
 
         Assert.AreSame(fonts, changed.Fonts);
         Assert.AreSame(FontOptions.Default, original.Fonts);
-        Assert.AreEqual("Calibri", changed.Fonts.DefaultRegularFont);
-        Assert.AreEqual("Arial", nested.Fonts.DefaultRegularFont);
+        Assert.AreEqual("Calibri", changed.Fonts.DefaultLatinFont);
+        Assert.AreEqual("Arial", nested.Fonts.DefaultLatinFont);
         Assert.AreNotEqual(original, changed);
     }
 

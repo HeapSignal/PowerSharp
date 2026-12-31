@@ -179,7 +179,7 @@ internal sealed class PersistentCacheKey(SessionSnapshot snapshot, string? versi
     {
         writer.Write(fonts.UseBuiltInFallbacks);
         writer.Write(fonts.UseBuiltInSubstitutions);
-        writer.Write(fonts.DefaultRegularFont ?? string.Empty);
+        writer.Write(fonts.DefaultLatinFont ?? string.Empty);
         writer.Write(fonts.DefaultEastAsianFont ?? string.Empty);
         writer.Write(fonts.SubstitutionRules.Count);
         foreach (FontSubstitutionRule rule in fonts.SubstitutionRules)

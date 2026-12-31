@@ -25,7 +25,7 @@ public sealed class WebRequestMapperTests
 
     // One value for every member that differs from the default.
     private const string Fonts = """ "fonts":{"embedding":"woff","excludedFamilies":["Arial"],"subset":false} """;
-    private const string Images = """ "images":{"jpegQuality":60,"sufficientResolution":300,"deleteCroppedAreas":false} """;
+    private const string Images = """ "images":{"jpegQuality":60,"maxPictureDpi":300,"deleteCroppedAreas":false} """;
     private const string Html = """
         {
           "layout":"slideShow","slideImages":{"bitmap":{"scale":2,"format":"jpeg"}},"slideEmbedding":"external","semanticLayer":"visible","responsive":false,"showSlideTitles":false,
@@ -120,10 +120,10 @@ public sealed class WebRequestMapperTests
     [DataRow("html", """{"slideImages":{"bitmap":{"scale":10.5}}}""", "/slideImages/bitmap/scale")]
     [DataRow("html", """{"images":{"jpegQuality":0}}""", "/images/jpegQuality")]
     [DataRow("html", """{"images":{"jpegQuality":101}}""", "/images/jpegQuality")]
-    [DataRow("html", """{"images":{"sufficientResolution":35}}""", "/images/sufficientResolution")]
+    [DataRow("html", """{"images":{"maxPictureDpi":35}}""", "/images/maxPictureDpi")]
     [DataRow("html", """{"media":{"maxEmbeddedBytes":-1}}""", "/media/maxEmbeddedBytes")]
     [DataRow("html", """{"media":{"maxEmbeddedBytes":2147483649}}""", "/media/maxEmbeddedBytes")]
-    [DataRow("html5", """{"images":{"sufficientResolution":2401}}""", "/images/sufficientResolution")]
+    [DataRow("html5", """{"images":{"maxPictureDpi":2401}}""", "/images/maxPictureDpi")]
     [DataRow("html5", """{"media":{"maxEmbeddedBytes":-1}}""", "/media/maxEmbeddedBytes")]
     [DataRow("markdown", """{"slideNumberFormat":"01234567890123456789012345678901234567890123456789012345678901234"}""", "/slideNumberFormat")]
     [DataRow("markdown", """{"visualImages":{"bitmap":{"scale":0}}}""", "/visualImages/bitmap/scale")]
@@ -195,8 +195,8 @@ public sealed class WebRequestMapperTests
     [TestMethod]
     public void NullResolution_KeepsEveryPixel()
     {
-        Assert.IsNull(((HtmlExportOptions)Map("html", """{"images":{"sufficientResolution":null}}""", out _)).Images.SufficientResolution);
-        Assert.IsNull(((Html5ExportOptions)Map("html5", """{"images":{"sufficientResolution":null}}""", out _)).Images.SufficientResolution);
+        Assert.IsNull(((HtmlExportOptions)Map("html", """{"images":{"maxPictureDpi":null}}""", out _)).Images.MaxPictureDpi);
+        Assert.IsNull(((Html5ExportOptions)Map("html5", """{"images":{"maxPictureDpi":null}}""", out _)).Images.MaxPictureDpi);
     }
 
     [TestMethod]

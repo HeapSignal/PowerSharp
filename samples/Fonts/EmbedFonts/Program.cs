@@ -57,7 +57,7 @@ static bool IsSubstituted(byte[] deck)
         isSubstituted |= diagnostic.Code.ToString() == "PS1203" && diagnostic.Arguments.Any(static argument => argument is { Key: "requested", Value: Family });
         return DiagnosticAction.Continue;
     });
-    var fonts = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create("Other Sans")], IncludeSystemFonts = false }, DefaultRegularFont = "Other Sans" };
+    var fonts = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create("Other Sans")], IncludeSystemFonts = false }, DefaultLatinFont = "Other Sans" };
     using var presentation = Presentation.Load(new MemoryStream(deck), new LoadOptions { Fonts = fonts });
     using RenderedImage image = presentation.Slides[0].RenderToImage(render: new RenderOptions { Fonts = fonts, Diagnostics = sink });
     return isSubstituted;

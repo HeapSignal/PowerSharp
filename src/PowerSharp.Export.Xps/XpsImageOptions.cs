@@ -12,7 +12,7 @@ public sealed record XpsImageOptions
     public bool PassThroughJpeg { get; init; } = true;
 
     /// <summary>Gets the resolution in DPI that images are reduced to, 36 to 2400; <see langword="null"/> keeps them.</summary>
-    public float? SufficientResolution { get; init; } = 300f;
+    public float? MaxPictureDpi { get; init; } = 300f;
 
     /// <summary>Gets a value indicating whether metafiles are written as PNG.</summary>
     public bool MetafilesAsPng { get; init; }
@@ -28,7 +28,7 @@ public sealed record XpsImageOptions
     public void Validate()
     {
         XpsExportOptions.Require(JpegQuality is >= 1 and <= 100, nameof(JpegQuality), "The JPEG quality is 1 to 100.");
-        XpsExportOptions.Require(SufficientResolution is null or (>= 36f and <= 2400f), nameof(SufficientResolution), "The resolution is 36 to 2400 DPI.");
+        XpsExportOptions.Require(MaxPictureDpi is null or (>= 36f and <= 2400f), nameof(MaxPictureDpi), "The resolution is 36 to 2400 DPI.");
         XpsExportOptions.Require(MetafileRasterDpi is >= 72f and <= 1200f, nameof(MetafileRasterDpi), "The resolution is 72 to 1200 DPI.");
         XpsExportOptions.Require(RasterIslandDpi is >= 72f and <= 1200f, nameof(RasterIslandDpi), "The resolution is 72 to 1200 DPI.");
     }

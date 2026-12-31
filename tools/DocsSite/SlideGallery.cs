@@ -24,7 +24,7 @@ internal static class SlideGallery
         return new()
         {
             Sources = new FontSourceSet { Folders = [Path.Combine(assets, "fonts")], IncludeSystemFonts = false },
-            DefaultRegularFont = Font,
+            DefaultLatinFont = Font,
         };
     }
 

@@ -35,7 +35,7 @@ internal static partial class HtmlDeck
             Fonts = new FontOptions
             {
                 Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [SyntheticTrueTypeFont.Build(family: Family, fsType: fsType)] },
-                DefaultRegularFont = Family,
+                DefaultLatinFont = Family,
             },
         };
     }

@@ -43,11 +43,11 @@ Remediation: Apply the suggested setHyperlink, which removes the link, or give i
 ## PSL2705
 
 - Name: `PictureResolutionAtPlacedSizeExceeds`
-- Meaning: Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.
+- Meaning: Picture resolution at placed size exceeds 1.1 × maxPictureDpi; reports the estimated saving.
 - Severity: info
 - Cause: A picture is much finer than the file keeps at its size on the slide.
 
-Remediation: Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.
+Remediation: Nothing is needed: the export makes the picture smaller. Set images.maxPictureDpi higher when the file is for large prints.
 
 ## PSL2706
 

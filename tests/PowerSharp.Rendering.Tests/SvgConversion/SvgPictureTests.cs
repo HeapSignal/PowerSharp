@@ -102,7 +102,7 @@ public sealed class SvgPictureTests
     public void ToShapes_WithoutBoldAndItalicFaces_LooksLikeThePicture(string name)
     {
         byte[] regular = File.ReadAllBytes(TestFontFiles.Get("Noto Sans").Path);
-        Compare(name, new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [regular] }, DefaultRegularFont = "Noto Sans" });
+        Compare(name, new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [regular] }, DefaultLatinFont = "Noto Sans" });
     }
 
     private void Compare(string name, FontOptions fonts)

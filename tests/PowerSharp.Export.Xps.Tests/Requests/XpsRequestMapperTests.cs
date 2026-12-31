@@ -23,7 +23,7 @@ public sealed class XpsRequestMapperTests
         {
           "variant":"oxps",
           "fonts":{"embedding":"full","obfuscate":false,"restricted":"error","syntheticBold":"styleSimulation"},
-          "images":{"jpegQuality":60,"passThroughJpeg":false,"sufficientResolution":150,"metafilesAsPng":true,"metafileRasterDpi":200,"rasterIslandDpi":150},
+          "images":{"jpegQuality":60,"passThroughJpeg":false,"maxPictureDpi":150,"metafilesAsPng":true,"metafileRasterDpi":200,"rasterIslandDpi":150},
           "documentOutline":false,"thumbnail":{"maxLongEdge":128,"format":"jpeg"},"coreProperties":false,"reuseSharedContent":true,"zipCompression":"smallest"
         }
         """;
@@ -68,17 +68,17 @@ public sealed class XpsRequestMapperTests
     [TestMethod]
     public void ExplicitNull_IsNotAMissingMember()
     {
-        XpsExportOptions options = Map("""{"thumbnail":null,"images":{"sufficientResolution":null}}""", out List<OpError> errors);
+        XpsExportOptions options = Map("""{"thumbnail":null,"images":{"maxPictureDpi":null}}""", out List<OpError> errors);
         Assert.IsEmpty(errors);
         Assert.IsNull(options.Thumbnail);
-        Assert.IsNull(options.Images.SufficientResolution);
+        Assert.IsNull(options.Images.MaxPictureDpi);
     }
 
     [TestMethod]
     [DataRow("""{"images":{"jpegQuality":0}}""", "/xps/images/jpegQuality")]
     [DataRow("""{"images":{"jpegQuality":101}}""", "/xps/images/jpegQuality")]
-    [DataRow("""{"images":{"sufficientResolution":35}}""", "/xps/images/sufficientResolution")]
-    [DataRow("""{"images":{"sufficientResolution":2401}}""", "/xps/images/sufficientResolution")]
+    [DataRow("""{"images":{"maxPictureDpi":35}}""", "/xps/images/maxPictureDpi")]
+    [DataRow("""{"images":{"maxPictureDpi":2401}}""", "/xps/images/maxPictureDpi")]
     [DataRow("""{"images":{"metafileRasterDpi":71}}""", "/xps/images/metafileRasterDpi")]
     [DataRow("""{"images":{"rasterIslandDpi":1201}}""", "/xps/images/rasterIslandDpi")]
     [DataRow("""{"thumbnail":{"maxLongEdge":31}}""", "/xps/thumbnail/maxLongEdge")]

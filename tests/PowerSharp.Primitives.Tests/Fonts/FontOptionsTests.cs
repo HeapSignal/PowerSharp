@@ -286,7 +286,7 @@ public sealed class FontOptionsTests
     {
         FontOptions options = new();
 
-        Assert.AreEqual("Calibri", options.DefaultRegularFont);
+        Assert.AreEqual("Calibri", options.DefaultLatinFont);
         Assert.AreEqual("Yu Gothic", options.DefaultEastAsianFont);
         Assert.AreEqual("Segoe UI Symbol", options.DefaultSymbolFont);
         Assert.AreEqual("Hans", options.DefaultHanScript);
@@ -341,7 +341,7 @@ public sealed class FontOptionsTests
             FallbackRules = [fallback],
             UseBuiltInSubstitutions = false,
             UseBuiltInFallbacks = false,
-            DefaultRegularFont = "Arial",
+            DefaultLatinFont = "Arial",
             DefaultEastAsianFont = "SimSun",
             DefaultSymbolFont = "Symbol",
             DefaultHanScript = "Hant",
@@ -354,7 +354,7 @@ public sealed class FontOptionsTests
         AssertSequence(copy.FallbackRules, fallback);
         Assert.IsFalse(copy.UseBuiltInSubstitutions);
         Assert.IsFalse(copy.UseBuiltInFallbacks);
-        Assert.AreEqual("Arial", copy.DefaultRegularFont);
+        Assert.AreEqual("Arial", copy.DefaultLatinFont);
         Assert.AreEqual("SimSun", copy.DefaultEastAsianFont);
         Assert.AreEqual("Symbol", copy.DefaultSymbolFont);
         Assert.AreEqual("Hant", copy.DefaultHanScript);
@@ -399,8 +399,8 @@ public sealed class FontOptionsTests
         Assert.AreEqual("SubstitutionRules", Assert.Throws<ArgumentException>(() => new FontOptions { SubstitutionRules = [null!] }).ParamName);
         Assert.AreEqual("FallbackRules", Assert.Throws<ArgumentNullException>(() => new FontOptions { FallbackRules = null! }).ParamName);
         Assert.AreEqual("FallbackRules", Assert.Throws<ArgumentException>(() => new FontOptions { FallbackRules = [null!] }).ParamName);
-        Assert.AreEqual("DefaultRegularFont", Assert.Throws<ArgumentNullException>(() => new FontOptions { DefaultRegularFont = null! }).ParamName);
-        Assert.AreEqual("DefaultRegularFont", Assert.Throws<ArgumentException>(() => new FontOptions { DefaultRegularFont = "" }).ParamName);
+        Assert.AreEqual("DefaultLatinFont", Assert.Throws<ArgumentNullException>(() => new FontOptions { DefaultLatinFont = null! }).ParamName);
+        Assert.AreEqual("DefaultLatinFont", Assert.Throws<ArgumentException>(() => new FontOptions { DefaultLatinFont = "" }).ParamName);
         Assert.AreEqual("DefaultEastAsianFont", Assert.Throws<ArgumentException>(() => new FontOptions { DefaultEastAsianFont = "   " }).ParamName);
         Assert.AreEqual("DefaultSymbolFont", Assert.Throws<ArgumentException>(() => new FontOptions { DefaultSymbolFont = "\t" }).ParamName);
         Assert.AreEqual("MathFallbackFonts", Assert.Throws<ArgumentException>(() => new FontOptions { MathFallbackFonts = ["STIX", ""] }).ParamName);

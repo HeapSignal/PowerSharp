@@ -29,7 +29,7 @@ internal static class SmokeFont
         return new FontOptions
         {
             Sources = new FontSourceSet { MemoryFonts = [bytes.ToArray()], IncludeSystemFonts = false },
-            DefaultRegularFont = Family,
+            DefaultLatinFont = Family,
             DefaultEastAsianFont = Family,
             DefaultSymbolFont = Family,
         };

@@ -30,7 +30,7 @@ internal static class XpsExportRequestSchema
             Describe<XpsFontsRequest>("syntheticBold", "How bold is made for fonts that do not have it."),
             new(typeof(XpsImagesRequest), "jpegQuality", """{ "minimum": 1, "maximum": 100, "description": "The quality of new JPEG data; the default is 95." }"""),
             Describe<XpsImagesRequest>("passThroughJpeg", "Whether JPEG data is copied as it is when it can be; the default is true."),
-            new(typeof(XpsImagesRequest), "sufficientResolution", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel." }"""),
+            new(typeof(XpsImagesRequest), "maxPictureDpi", """{ "minimum": 36, "maximum": 2400, "description": "Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel." }"""),
             Describe<XpsImagesRequest>("metafilesAsPng", "Whether metafiles become pictures instead of drawings."),
             new(typeof(XpsImagesRequest), "metafileRasterDpi", """{ "minimum": 72, "maximum": 1200, "description": "The resolution of such pictures; the default is 300." }"""),
             new(typeof(XpsImagesRequest), "rasterIslandDpi", """{ "minimum": 72, "maximum": 1200, "description": "The resolution of what cannot be drawn in XPS; the default is 300." }"""),

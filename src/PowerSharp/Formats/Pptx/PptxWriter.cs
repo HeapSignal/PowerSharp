@@ -105,7 +105,7 @@ internal readonly record struct PptxWriteResult(int Entries, int CopiedEntries, 
 /// the operation into its scope: <c>Diagnostics</c> (the reporter and its sink), <c>Progress</c>, <c>TimeProvider</c> (the progress throttle and
 /// the time budget) and <c>Limits</c>. <see cref="PptxSaveSettings"/> carries the rest, resolved once for the presentation that is saved: the
 /// properties with <c>UpdateModifiedTime</c>, <c>IncrementRevision</c> and <c>Statistics</c> applied, the comment storage of the presentation, the
-/// selected <c>Slides</c>, the <c>Layout</c> services and the <c>Fonts</c> (whose default regular font is the one the layout services use), and the
+/// selected <c>Slides</c>, the <c>Layout</c> services and the <c>Fonts</c> (whose default Latin font is the one the layout services use), and the
 /// options of the ZIP container that <c>Pptx</c> maps (<see cref="CreateZipOptions"/>).
 /// </para>
 /// <para>
@@ -602,8 +602,8 @@ internal sealed class PptxSaveSettings
     /// <summary>Gets the font settings of the save (<see cref="SaveOptions.Fonts"/>).</summary>
     public FontOptions Fonts => Options.Fonts;
 
-    /// <summary>Gets the regular font that the layout services use for text that names none: <see cref="FontOptions.DefaultRegularFont"/> of <see cref="Fonts"/>.</summary>
-    public string DefaultRegularFont => Options.Fonts.DefaultRegularFont;
+    /// <summary>Gets the regular font that the layout services use for text that names none: <see cref="FontOptions.DefaultLatinFont"/> of <see cref="Fonts"/>.</summary>
+    public string DefaultLatinFont => Options.Fonts.DefaultLatinFont;
 
     /// <summary>Gets the clock of the save (<see cref="SaveOptions.TimeProvider"/>).</summary>
     public TimeProvider TimeProvider => Options.TimeProvider;

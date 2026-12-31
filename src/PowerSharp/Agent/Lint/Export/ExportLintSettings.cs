@@ -32,7 +32,7 @@ internal sealed class ExportLintSettings
     public object? Options { get; init; }
 
     /// <summary>Gets the pixels per inch above which the export makes pictures smaller: 0 when it never does, or <see langword="null"/> for the threshold of the rule.</summary>
-    public double? SufficientResolution { get; init; }
+    public double? MaxPictureDpi { get; init; }
 
     /// <summary>Gets the greatest size of a media file that a page embeds, or <see langword="null"/> for the threshold of the rule.</summary>
     public long? MaxEmbeddedMediaBytes { get; init; }

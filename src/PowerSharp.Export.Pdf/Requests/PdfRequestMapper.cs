@@ -45,7 +45,7 @@ internal static class PdfRequestMapper
             return new PdfExportOptions();
         }
 
-        bool keepsResolution = ExportRequestJson.IsNull(element, "images", "sufficientResolution");
+        bool keepsResolution = ExportRequestJson.IsNull(element, "images", "maxPictureDpi");
         var check = new ExportRequestChecks(errors);
         CheckSignature(request.Signature, check);
         var defaults = new PdfExportOptions();
@@ -125,7 +125,7 @@ internal static class PdfRequestMapper
         }
 
         check.Range(request.JpegQuality, 1, 100, "/pdf/images/jpegQuality");
-        check.Range(request.SufficientResolution, 36, 2400, "/pdf/images/sufficientResolution");
+        check.Range(request.MaxPictureDpi, 36, 2400, "/pdf/images/maxPictureDpi");
         check.Range(request.MetafileRasterDpi, 72, 1200, "/pdf/images/metafileRasterDpi");
         check.Range(request.RasterIslandDpi, 72, 1200, "/pdf/images/rasterIslandDpi");
         ColorKeyMask? mask = null;
@@ -145,7 +145,7 @@ internal static class PdfRequestMapper
         return new PdfImageOptions
         {
             JpegQuality = request.JpegQuality ?? defaults.JpegQuality,
-            SufficientResolution = keepsResolution ? null : request.SufficientResolution ?? defaults.SufficientResolution,
+            MaxPictureDpi = keepsResolution ? null : request.MaxPictureDpi ?? defaults.MaxPictureDpi,
             Compression = request.Compression ?? defaults.Compression,
             PassThroughJpeg = request.PassThroughJpeg ?? defaults.PassThroughJpeg,
             TransparentColor = mask,

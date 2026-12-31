@@ -97,7 +97,7 @@ public sealed record XpsImageOptions
 {
     public int JpegQuality { get; init; } = 95;                                  // 1..100
     public bool PassThroughJpeg { get; init; } = true;
-    public float? SufficientResolution { get; init; } = 300f;                    // 36..2400 DPI; null = keep
+    public float? MaxPictureDpi { get; init; } = 300f;                    // 36..2400 DPI; null = keep
     public bool MetafilesAsPng { get; init; }
     public float MetafileRasterDpi { get; init; } = 300f;                        // 72..1200
     public float RasterIslandDpi { get; init; } = 300f;                          // 72..1200
@@ -120,7 +120,7 @@ Internal types (`src/PowerSharp.Export.Xps/Writer/`): `XpsPackageWriter` (parts,
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | IR-XPS-001 | `PowerSharp.Export.Xps` MUST provide the `SaveAsXps` extension methods of section 3.3 (stream, path, async stream), each with at most one options parameter and a `CancellationToken`. | P1 | M3 | A |
-| IR-XPS-002 | `XpsExportOptions.Validate()` MUST reject `JpegQuality` outside 1–100, `SufficientResolution` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200 and `MaxLongEdge` outside 32–1024 with an `ArgumentException` naming the property. | P1 | M3 | U |
+| IR-XPS-002 | `XpsExportOptions.Validate()` MUST reject `JpegQuality` outside 1–100, `MaxPictureDpi` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200 and `MaxLongEdge` outside 32–1024 with an `ArgumentException` naming the property. | P1 | M3 | U |
 | IR-XPS-003 | `XpsExportResult` MUST report the export summary, the variant and the statistics of section 3.3. | P1 | M3 | U |
 | IR-XPS-004 | The XPS exporter MUST implement `IPageExporter` and be reachable from `PowerSharp.Conversion` without reflection; writer types MUST be internal. | P1 | M3 | U |
 | FR-XPS-001 | Default options MUST produce an MS XPS 1.0 package that opens without error in the conformance consumer set (TR-XPS-010) and validates against the XPS schemas. | P1 | M3 | C, V |
@@ -223,7 +223,7 @@ Internal types (`src/PowerSharp.Export.Xps/Writer/`): `XpsPackageWriter` (parts,
 | FR-XPS-081 | Images MUST be written once per distinct rendition (blob ID, crop, effects, target size) as image parts deferred until after the last page. | P1 | M3 | U |
 | FR-XPS-082 | Eligible JPEG sources MUST pass through unchanged (same eligibility as [27](27-pdf-export.md) FR-PDF-142); other images MUST be PNG with alpha when needed, or JPEG at `JpegQuality` when the source is JPEG and needs processing. | P1 | M3 | U |
 | FR-XPS-083 | Natural size MUST be computed from the image's DPI metadata (PNG `pHYs`, JFIF or EXIF density; 96 DPI when absent or aspect-only); PNG images written by the exporter MUST carry `pHYs` of 96 DPI so their natural size equals their pixel size. | P1 | M3 | U |
-| FR-XPS-084 | Resolution reduction MUST follow `SufficientResolution` with the same rule and resampler as [27](27-pdf-export.md) FR-PDF-149. | P1 | M3 | U |
+| FR-XPS-084 | Resolution reduction MUST follow `MaxPictureDpi` with the same rule and resampler as [27](27-pdf-export.md) FR-PDF-149. | P1 | M3 | U |
 | FR-XPS-085 | Vector images MUST be written as inline canvases of their sub-list; with `MetafilesAsPng`, EMF and WMF sources MUST be rasterized at `MetafileRasterDpi` and embedded as PNG. | P1 | M3 | V |
 | FR-XPS-086 | Image opacity MUST be written as `ImageBrush@Opacity`; interpolation hints MUST be ignored, because XPS markup has no interpolation control. | P2 | M3 | U |
 | FR-XPS-087 | CMYK JPEG sources MUST be converted to sRGB, because XPS consumers handle CMYK JPEG inconsistently. | P2 | M3 | V |
@@ -424,7 +424,7 @@ XPS adds no `DeckView` fields and no `ElementRef` steps. It plugs into the `expo
 | `fonts.syntheticBold` | string | `glyphsWithOutlineStroke`, `styleSimulation` | `glyphsWithOutlineStroke` |
 | `images.jpegQuality` | integer | 1–100 | 95 |
 | `images.passThroughJpeg` | boolean | | true |
-| `images.sufficientResolution` | number or null | 36–2400 | 300 |
+| `images.maxPictureDpi` | number or null | 36–2400 | 300 |
 | `images.metafilesAsPng`, `images.metafileRasterDpi`, `images.rasterIslandDpi` | boolean, number 72–1200, number 72–1200 | | false, 300, 300 |
 | `documentOutline` | boolean | | true |
 | `thumbnail` | object or null | `{ maxLongEdge: 32–1024, format: "png" or "jpeg" }` | `{ maxLongEdge: 256, format: "png" }` |

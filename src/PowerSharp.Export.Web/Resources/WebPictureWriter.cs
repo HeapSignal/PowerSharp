@@ -38,7 +38,7 @@ internal sealed class WebPictureWriter
         _encoder = new SvgImageEncoder(
             session.Svg.Session.ImageMaterializer,
             id => session.Presentation.Images.Find(id)?.ReadAllBytes(),
-            session.Options.Images.SufficientResolution,
+            session.Options.Images.MaxPictureDpi,
             session.Options.Images.JpegQuality);
     }
 

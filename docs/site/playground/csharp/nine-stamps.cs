@@ -33,7 +33,7 @@ Wave(500, "3D5A80", -80, 2.6);
 Wave(590, "2B4263", 100, 3.6);
 
 // The files go into the current folder. Download them below.
-var drawing = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultRegularFont = "Archivo" } };
+var drawing = new RenderOptions { Fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultLatinFont = "Archivo" } };
 _ = deck.SaveAsPdf("boat.pdf", new PdfExportOptions { Rendering = drawing });
 _ = deck.SaveAsXps("boat.xps", new XpsExportOptions { Rendering = drawing });
 Write("boat.svg", file => sea.SaveAsSvg(file, new SvgExportOptions { Rendering = drawing }));

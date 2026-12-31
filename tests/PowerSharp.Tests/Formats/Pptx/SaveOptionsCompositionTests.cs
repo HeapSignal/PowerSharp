@@ -100,7 +100,7 @@ public sealed class SaveOptionsCompositionTests
     public void Validate_DefaultsAndEveryNewMember_Pass()
     {
         new SaveOptions().Validate();
-        new SaveOptions { Fonts = FontOptions.Default with { DefaultRegularFont = "Georgia" }, Limits = ResourceLimits.Untrusted, Progress = new Progress<ProgressInfo>() }.Validate();
+        new SaveOptions { Fonts = FontOptions.Default with { DefaultLatinFont = "Georgia" }, Limits = ResourceLimits.Untrusted, Progress = new Progress<ProgressInfo>() }.Validate();
     }
 
     [TestMethod]
@@ -466,17 +466,17 @@ public sealed class SaveOptionsCompositionTests
     }
 
     [TestMethod]
-    public void Settings_Fonts_GiveTheDefaultRegularFontForTheLayoutServices()
+    public void Settings_Fonts_GiveTheDefaultLatinFontForTheLayoutServices()
     {
         using Presentation presentation = NewPresentation();
-        FontOptions fonts = FontOptions.Default with { DefaultRegularFont = "Georgia" };
+        FontOptions fonts = FontOptions.Default with { DefaultLatinFont = "Georgia" };
 
         var custom = PptxSaveSettings.Create(presentation, new SaveOptions { Fonts = fonts });
         var defaults = PptxSaveSettings.Create(presentation, null);
 
         Assert.AreSame(fonts, custom.Fonts);
-        Assert.AreEqual("Georgia", custom.DefaultRegularFont);
-        Assert.AreEqual("Calibri", defaults.DefaultRegularFont, "The default of FontOptions is Calibri (spec 12 section 3.3).");
+        Assert.AreEqual("Georgia", custom.DefaultLatinFont);
+        Assert.AreEqual("Calibri", defaults.DefaultLatinFont, "The default of FontOptions is Calibri (spec 12 section 3.3).");
     }
 
     // ---- arguments ---------------------------------------------------------------------------------------------------------------------------

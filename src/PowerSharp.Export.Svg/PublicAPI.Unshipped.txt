@@ -203,8 +203,8 @@ PowerSharp.Export.Svg.SvgExportOptions.Size.get -> PowerSharp.Export.Svg.SvgSizi
 PowerSharp.Export.Svg.SvgExportOptions.Size.init -> void
 PowerSharp.Export.Svg.SvgExportOptions.SplitRectGradients.get -> bool
 PowerSharp.Export.Svg.SvgExportOptions.SplitRectGradients.init -> void
-PowerSharp.Export.Svg.SvgExportOptions.SufficientResolution.get -> float?
-PowerSharp.Export.Svg.SvgExportOptions.SufficientResolution.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.MaxPictureDpi.get -> float?
+PowerSharp.Export.Svg.SvgExportOptions.MaxPictureDpi.init -> void
 PowerSharp.Export.Svg.SvgExportOptions.SvgExportOptions() -> void
 PowerSharp.Export.Svg.SvgExportOptions.Text.get -> PowerSharp.Export.Svg.SvgTextMode
 PowerSharp.Export.Svg.SvgExportOptions.Text.init -> void
@@ -373,8 +373,8 @@ PowerSharp.Export.Svg.EmfExportOptions.Runtime.get -> PowerSharp.Rendering.Expor
 PowerSharp.Export.Svg.EmfExportOptions.Runtime.init -> void
 PowerSharp.Export.Svg.EmfExportOptions.ShapeExport.get -> PowerSharp.Export.Svg.SvgShapeExportOptions!
 PowerSharp.Export.Svg.EmfExportOptions.ShapeExport.init -> void
-PowerSharp.Export.Svg.EmfExportOptions.SufficientResolution.get -> float?
-PowerSharp.Export.Svg.EmfExportOptions.SufficientResolution.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.MaxPictureDpi.get -> float?
+PowerSharp.Export.Svg.EmfExportOptions.MaxPictureDpi.init -> void
 PowerSharp.Export.Svg.EmfExportOptions.Text.get -> PowerSharp.Export.Svg.EmfTextMode
 PowerSharp.Export.Svg.EmfExportOptions.Text.init -> void
 PowerSharp.Export.Svg.EmfExportOptions.Validate() -> void

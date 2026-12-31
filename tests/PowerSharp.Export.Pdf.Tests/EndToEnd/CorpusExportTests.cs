@@ -67,7 +67,7 @@ public sealed class CorpusExportTests
             {
                 Pages = ExportPageSelection.All with { IncludeHidden = true },
                 Compression = new PdfCompressionOptions { ObjectStreams = false },
-                Images = new PdfImageOptions { SufficientResolution = 96, RasterIslandDpi = 96 },
+                Images = new PdfImageOptions { MaxPictureDpi = 96, RasterIslandDpi = 96 },
                 Runtime = new ExportRuntimeOptions { MaxDegreeOfParallelism = 4 },
             };
             using var output = new MemoryStream();

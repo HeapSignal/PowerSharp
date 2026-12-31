@@ -25,7 +25,7 @@ const string Family = "Sample Sans";
 var fonts = new FontOptions
 {
     Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create(Family)], IncludeSystemFonts = false },
-    DefaultRegularFont = Family,
+    DefaultLatinFont = Family,
 };
 
 byte[] deck = CreateDeck();

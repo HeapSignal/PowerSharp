@@ -125,7 +125,7 @@ public sealed class RenderingPreflightRuleTests
         // 600 pixels over 72 points are 600 pixels per inch, and over 144 points 300.
         using var deck = new FontLintDeck
         {
-            Options = new LintOptions { Profile = "export:pdf", Export = new ExportLintSettings { SufficientResolution = sufficient } },
+            Options = new LintOptions { Profile = "export:pdf", Export = new ExportLintSettings { MaxPictureDpi = sufficient } },
         };
         byte[] file = Noise(600);
         ImageReference image = deck.Presentation.Images.Add(file).Reference;

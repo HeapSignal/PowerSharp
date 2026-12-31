@@ -36,7 +36,7 @@ internal sealed class Workbench(IReadOnlyList<ReadOnlyMemory<byte>> fonts) : IDi
     private readonly FontOptions _fonts = new()
     {
         Sources = new FontSourceSet { MemoryFonts = [.. fonts], IncludeSystemFonts = false },
-        DefaultRegularFont = "Archivo",
+        DefaultLatinFont = "Archivo",
         DefaultEastAsianFont = "Archivo",
         DefaultSymbolFont = "Archivo",
     };

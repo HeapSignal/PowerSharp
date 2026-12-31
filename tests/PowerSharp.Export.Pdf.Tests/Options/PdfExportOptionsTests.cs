@@ -36,7 +36,7 @@ public sealed class PdfExportOptionsTests
         Assert.IsTrue(options.Fonts.ColorGlyphs);
 
         Assert.AreEqual(95, options.Images.JpegQuality);
-        Assert.AreEqual(300f, options.Images.SufficientResolution);
+        Assert.AreEqual(300f, options.Images.MaxPictureDpi);
         Assert.AreEqual(PdfImageCompression.Auto, options.Images.Compression);
         Assert.IsTrue(options.Images.PassThroughJpeg);
         Assert.IsNull(options.Images.TransparentColor);
@@ -94,15 +94,15 @@ public sealed class PdfExportOptionsTests
     [DataRow(2400f, true)]
     [DataRow(2400.5f, false)]
     [DataRow(float.NaN, false)]
-    public void SufficientResolution_Is36To2400(float value, bool valid)
+    public void MaxPictureDpi_Is36To2400(float value, bool valid)
     {
-        Check(new PdfExportOptions { Images = new PdfImageOptions { SufficientResolution = value } }, valid, "SufficientResolution");
+        Check(new PdfExportOptions { Images = new PdfImageOptions { MaxPictureDpi = value } }, valid, "MaxPictureDpi");
     }
 
     [TestMethod]
-    public void SufficientResolution_CanBeNull()
+    public void MaxPictureDpi_CanBeNull()
     {
-        Check(new PdfExportOptions { Images = new PdfImageOptions { SufficientResolution = null } }, true, "SufficientResolution");
+        Check(new PdfExportOptions { Images = new PdfImageOptions { MaxPictureDpi = null } }, true, "MaxPictureDpi");
     }
 
     [TestMethod]

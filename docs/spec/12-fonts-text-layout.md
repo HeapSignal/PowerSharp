@@ -99,7 +99,7 @@ public sealed record FontOptions
     public IReadOnlyList<FontFallbackRule> FallbackRules { get; init; } = [];
     public bool UseBuiltInSubstitutions { get; init; } = true;            // section 6.6
     public bool UseBuiltInFallbacks { get; init; } = true;                // section 6.7
-    public string DefaultRegularFont { get; init; } = "Calibri";          // Latin and complex-script slots
+    public string DefaultLatinFont { get; init; } = "Calibri";          // Latin and complex-script slots
     public string DefaultEastAsianFont { get; init; } = "Yu Gothic";
     public string DefaultSymbolFont { get; init; } = "Segoe UI Symbol";
     public string DefaultHanScript { get; init; } = "Hans";               // section 6.4.3
@@ -425,7 +425,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-063 | Typeface names MUST match faces by name IDs 1, 16, 4, 6 and 21 in any language, ignoring case and leading or trailing spaces; a leading `@` MUST select the same family with vertical-font semantics. | P0 | M2 | U |
 | FR-LYT-064 | Style selection within a family MUST follow section 6.5. | P0 | M2 | U |
 | FR-LYT-065 | Substitution MUST apply caller rules in order (`Always` rules even when the font exists, `WhenMissing` rules only when it is missing), then the built-in table of section 6.6 when enabled, then the default font of the slot. | P0 | M2 | U |
-| FR-LYT-066 | `DefaultRegularFont`, `DefaultEastAsianFont` and `DefaultSymbolFont` MUST be used when a slot has no typeface and when every substitution fails. | P0 | M2 | U |
+| FR-LYT-066 | `DefaultLatinFont`, `DefaultEastAsianFont` and `DefaultSymbolFont` MUST be used when a slot has no typeface and when every substitution fails. | P0 | M2 | U |
 | FR-LYT-067 | Per-cluster fallback MUST send a grapheme cluster that the resolved face cannot render completely (ignoring default-ignorable code points and variation selectors whose base is covered) through: caller fallback rules by code-point range, the built-in script chains of section 6.7, any indexed face covering the cluster in family-name order, then the primary face's `.notdef`. | P0 | M2 | U |
 | FR-LYT-068 | A fallback face MUST be the style of the fallback family closest to the requested weight and slope (section 6.5). | P0 | M2 | U |
 | FR-LYT-069 | Emoji sequences with emoji presentation (UTS #51) MUST prefer colour emoji families unless the sequence ends with U+FE0E. For text presentation, a face that has the characters in colours only (no outlines) MUST come after every other face that covers them, so symbols such as bullets keep the colour of the text. | P0 | M2 | U |

@@ -197,7 +197,7 @@ public sealed class FontResolverTests
     [Requirement("FR-LYT-065")]
     public void BuiltIn_TheTableIsSkippedWhenTheOptionsSwitchItOff()
     {
-        FontOptions options = Options([]) with { UseBuiltInSubstitutions = false, DefaultRegularFont = "Regular Default" };
+        FontOptions options = Options([]) with { UseBuiltInSubstitutions = false, DefaultLatinFont = "Regular Default" };
         using FontProvider provider = ProviderOf(options, Font("Carlito"), Font("Regular Default"));
 
         ResolvedTypeface result = new FontResolver().Resolve(provider, new FontRequest("Calibri"));
@@ -276,7 +276,7 @@ public sealed class FontResolverTests
     [Requirement("FR-LYT-066")]
     public void Default_ATypefaceThatTheRunDoesNotName_IsTheDefaultFontOfItsSlot()
     {
-        FontOptions options = Options([]) with { DefaultRegularFont = "Regular Default", DefaultEastAsianFont = "East Asian Default", DefaultSymbolFont = "Symbol Default" };
+        FontOptions options = Options([]) with { DefaultLatinFont = "Regular Default", DefaultEastAsianFont = "East Asian Default", DefaultSymbolFont = "Symbol Default" };
         using FontProvider provider = ProviderOf(options, Font("Regular Default"), Font("East Asian Default"), Font("Symbol Default"));
         var resolver = new FontResolver();
 
@@ -299,7 +299,7 @@ public sealed class FontResolverTests
     [Requirement("FR-LYT-066")]
     public void Default_AWhitespaceTypeface_IsEmptyToo()
     {
-        using FontProvider provider = ProviderOf(Options([]) with { DefaultRegularFont = "Regular Default" }, Font("Regular Default"));
+        using FontProvider provider = ProviderOf(Options([]) with { DefaultLatinFont = "Regular Default" }, Font("Regular Default"));
 
         Assert.AreEqual(">Regular Default:Default", Describe(new FontResolver().Resolve(provider, new FontRequest("   "))));
         Assert.AreEqual(">Regular Default:Default", Describe(new FontResolver().Resolve(provider, default(FontRequest))));

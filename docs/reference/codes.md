@@ -10668,9 +10668,9 @@ Requirements: FR-SVG-155, FR-WEB-347, FR-XPS-112
 
 Lint rule, severity info, since 1.0.0
 
-Message: `Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.`
+Message: `Picture resolution at placed size exceeds 1.1 × maxPictureDpi; reports the estimated saving.`
 
-Remediation: Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.
+Remediation: Nothing is needed: the export makes the picture smaller. Set images.maxPictureDpi higher when the file is for large prints.
 
 <a id="psl2706"></a>
 

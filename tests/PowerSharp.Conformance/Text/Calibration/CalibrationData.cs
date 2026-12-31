@@ -33,7 +33,7 @@ internal static class CalibrationData
         return FontProvider.Create(new FontOptions
         {
             Sources = new FontSourceSet { MemoryFonts = [.. files.Select(static file => (ReadOnlyMemory<byte>)file)], IncludeSystemFonts = false },
-            DefaultRegularFont = first,
+            DefaultLatinFont = first,
             DefaultEastAsianFont = first,
             DefaultSymbolFont = first,
         });

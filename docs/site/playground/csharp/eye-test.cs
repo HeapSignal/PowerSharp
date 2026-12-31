@@ -30,7 +30,7 @@ using PowerSharp.Transitions;
 ];
 
 // A browser has no fonts for programs, so the playground puts two into the folder "fonts". The check needs them to measure the text.
-var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultRegularFont = "Archivo" };
+var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultLatinFont = "Archivo" };
 using var measurement = new LayoutMeasurement(new RenderOptions { Fonts = fonts });
 var linter = new DeckLinter(new LintRuleRegistryBuilder().AddCore().Add(new RenderingLintModule(measurement)).Build());
 

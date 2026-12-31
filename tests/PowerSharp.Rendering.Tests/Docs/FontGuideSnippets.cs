@@ -58,7 +58,7 @@ public sealed class FontGuideSnippets
     public void TheCodeOfTheLayoutGuide_Runs()
     {
         byte[] regular = File.ReadAllBytes(TestFontFiles.Get("Noto Sans").Path);
-        using var fonts = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultRegularFont = "Noto Sans" });
+        using var fonts = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultLatinFont = "Noto Sans" });
         using var presentation = Presentation.Create();
         TextBody body = TextShape(presentation).TextBody!;
 
@@ -101,7 +101,7 @@ public sealed class FontGuideSnippets
             Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false },
             SubstitutionRules = [new FontSubstitutionRule("Contoso Sans", "Noto Sans")],
             FallbackRules = [new FontFallbackRule(0x0370, 0x03FF, ["Noto Sans"])],
-            DefaultRegularFont = "Noto Sans",
+            DefaultLatinFont = "Noto Sans",
         };
         using var provider = FontProvider.Create(options);
 
@@ -116,7 +116,7 @@ public sealed class FontGuideSnippets
         var fonts = new FontOptions
         {
             Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false },
-            DefaultRegularFont = "Noto Sans",
+            DefaultLatinFont = "Noto Sans",
         };
         using var stream = new MemoryStream(deck);
         using var presentation = Presentation.Load(stream, new LoadOptions { Fonts = fonts });
@@ -129,7 +129,7 @@ public sealed class FontGuideSnippets
 
     private static void Missing(Presentation presentation, byte[] regular)
     {
-        using var provider = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultRegularFont = "Noto Sans" });
+        using var provider = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultLatinFont = "Noto Sans" });
         IReadOnlyList<FontSubstitutionUse> substitutions = presentation.GetSubstitutions(provider);
         GlyphCoverageReport coverage = presentation.AnalyzeGlyphCoverage(provider);
 

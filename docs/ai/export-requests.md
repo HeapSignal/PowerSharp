@@ -68,7 +68,7 @@ From the schema `pdf-export-request 1.0`. A member that is left out keeps its de
 | `images` | object | How pictures are written. |
 | `images.preset` | `standard`, `powerPoint` | Settings that the other members change: powerPoint makes files about as small as those of PowerPoint for Windows (220 pixels per inch, JPEG quality 75), and photos lose some detail; the default is standard. |
 | `images.jpegQuality` | integer, 1 to 100 | The quality of new JPEG data; the default is 95. |
-| `images.sufficientResolution` | number, 36 to 2400 | Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel. |
+| `images.maxPictureDpi` | number, 36 to 2400 | Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel. |
 | `images.compression` | `auto`, `lossless`, `jpeg`, `smallest` | How pictures are compressed; the default is auto. |
 | `images.passThroughJpeg` | boolean | Whether JPEG data is copied as it is when it can be; the default is true. |
 | `images.transparentColor` | object | A color of pictures that becomes transparent. |
@@ -158,7 +158,7 @@ A request with `dryRun` checks the request and counts the pages without writing,
 | `PSL2702` (info) | PDF/A-1 target: transparent content will be flattened into images. | Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill. |
 | `PSL2703` (warning) | Hyperlink targets a slide that is hidden or not selected, so the link will be dropped. | Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it. |
 | `PSL2704` (warning) | Hyperlink uses javascript:, vbscript: or data: and will be dropped. | Apply the suggested setHyperlink, which removes the link, or give it an https address. |
-| `PSL2705` (info) | Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving. | Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints. |
+| `PSL2705` (info) | Picture resolution at placed size exceeds 1.1 × maxPictureDpi; reports the estimated saving. | Nothing is needed: the export makes the picture smaller. Set images.maxPictureDpi higher when the file is for large prints. |
 | `PSL2706` (error) | Accessibility profile without a document language. | Apply the suggested setProperties, or set pdf.metadata.language in the request. |
 | `PSL2707` (error) | Accessibility profile without a document title property. | Apply the suggested setProperties, or set pdf.metadata.title in the request. |
 | `PSL2708` (info) | OLE objects present, embedding requested, and the profile forbids embedded files. | Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData. |

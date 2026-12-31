@@ -2846,8 +2846,8 @@ PowerSharp.Primitives.Fonts.FontOptions.DefaultEastAsianFont.get -> string!
 PowerSharp.Primitives.Fonts.FontOptions.DefaultEastAsianFont.init -> void
 PowerSharp.Primitives.Fonts.FontOptions.DefaultHanScript.get -> string!
 PowerSharp.Primitives.Fonts.FontOptions.DefaultHanScript.init -> void
-PowerSharp.Primitives.Fonts.FontOptions.DefaultRegularFont.get -> string!
-PowerSharp.Primitives.Fonts.FontOptions.DefaultRegularFont.init -> void
+PowerSharp.Primitives.Fonts.FontOptions.DefaultLatinFont.get -> string!
+PowerSharp.Primitives.Fonts.FontOptions.DefaultLatinFont.init -> void
 PowerSharp.Primitives.Fonts.FontOptions.DefaultSymbolFont.get -> string!
 PowerSharp.Primitives.Fonts.FontOptions.DefaultSymbolFont.init -> void
 PowerSharp.Primitives.Fonts.FontOptions.Equals(PowerSharp.Primitives.Fonts.FontOptions? other) -> bool

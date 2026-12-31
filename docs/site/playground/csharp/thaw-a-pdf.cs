@@ -21,7 +21,7 @@ const string Soup = "4";
 string[] menu = ["Soup|9", "Dumplings|12", "Cheese on bread|7", "Apple cake|5", "One more apple cake|5"];
 
 // First the menu of the hut becomes a PDF, as somebody once sent it to you.
-var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultRegularFont = "Archivo" };
+var fonts = new FontOptions { Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false }, DefaultLatinFont = "Archivo" };
 using (var hut = Presentation.Create())
 {
     Slide paper = Blank(hut, "FFF3E0");

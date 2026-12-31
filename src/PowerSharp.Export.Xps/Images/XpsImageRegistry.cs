@@ -279,7 +279,7 @@ internal sealed class XpsImageRegistry(
     // FR-PDF-149: 1 unless the effective resolution at the largest placed size exceeds 1.1 times the limit on an axis.
     private double Reduction(XpsImageRendition rendition, double pixelsAcross, double pixelsDown)
     {
-        if (options.SufficientResolution is not { } limit || !(rendition.PlacedWidth > 0d && rendition.PlacedHeight > 0d))
+        if (options.MaxPictureDpi is not { } limit || !(rendition.PlacedWidth > 0d && rendition.PlacedHeight > 0d))
         {
             return 1d;
         }

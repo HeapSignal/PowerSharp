@@ -447,7 +447,7 @@ public enum GrayscaleMode { Color, Automatic, Gray, LightGray, InverseGray, Gray
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SCN-360 | `RenderOptions` MUST be an immutable record validated on construction (title heading level 1–6, limits positive, parallelism ≥ 1 when set). | P0 | M2 | U |
-| FR-SCN-361 | `Fonts` MUST supply the chapter 12 font provider, the default regular font used when a run's font and its fallbacks are unavailable, the default East Asian font and the substitution table. | P0 | M2 | U |
+| FR-SCN-361 | `Fonts` MUST supply the chapter 12 font provider, the default Latin font used when a run's font and its fallbacks are unavailable, the default East Asian font and the substitution table. | P0 | M2 | U |
 | FR-SCN-362 | `Ink.HideInk` MUST suppress ink content parts and ink annotations on every page. | P1 | M4 | U |
 | FR-SCN-363 | Every option MUST have the same effect for every backend; backend-specific settings belong to backend options (chapters 25–30). | P0 | M2 | A |
 | FR-SCN-364 | `PreferSvg` and `ApplyImageOrientation` MUST be passed to the image materializer and SVG selection (chapter 14). | P0 | M2 | U |

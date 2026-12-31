@@ -44,7 +44,7 @@ var options = new FontOptions
     Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false },
     SubstitutionRules = [new FontSubstitutionRule("Contoso Sans", "Noto Sans")],
     FallbackRules = [new FontFallbackRule(0x0370, 0x03FF, ["Noto Sans"])],
-    DefaultRegularFont = "Noto Sans",
+    DefaultLatinFont = "Noto Sans",
 };
 using var provider = FontProvider.Create(options);
 
@@ -54,7 +54,7 @@ IReadOnlyList<FontSubstitutionUse> used = presentation.GetSubstitutions(provider
 
 - `SubstitutionRules` name the family that stands for another, by default only when the requested family is missing (`FontSubstitutionCondition.WhenMissing`).
 - `FallbackRules` name the families that are tried for characters of a code point range that the chosen font lacks.
-- `DefaultRegularFont` is used when a run has no typeface and when substitution fails. The default is Calibri.
+- `DefaultLatinFont` is used when a run has no typeface and when substitution fails. The default is Calibri.
 
 ## Metric-compatible substitutes
 
@@ -82,7 +82,7 @@ PowerSharp does not ship these fonts: install them or supply them as sources. Th
 ## What is missing
 
 ```csharp
-using var provider = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultRegularFont = "Noto Sans" });
+using var provider = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { MemoryFonts = [regular], IncludeSystemFonts = false }, DefaultLatinFont = "Noto Sans" });
 IReadOnlyList<FontSubstitutionUse> substitutions = presentation.GetSubstitutions(provider);
 GlyphCoverageReport coverage = presentation.AnalyzeGlyphCoverage(provider);
 ```

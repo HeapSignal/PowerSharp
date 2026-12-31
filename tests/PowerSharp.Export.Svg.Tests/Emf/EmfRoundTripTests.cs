@@ -37,7 +37,7 @@ public sealed class EmfRoundTripTests
     };
 
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.
-    private static readonly EmfExportOptions s_options = EmfExportOptions.Default with { SufficientResolution = null };
+    private static readonly EmfExportOptions s_options = EmfExportOptions.Default with { MaxPictureDpi = null };
 
     public required TestContext TestContext { get; set; }
 

@@ -94,7 +94,7 @@ public sealed class SvgImageWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-053")]
-    public void AnImageWithTooManyPixels_IsScaledDownToTheSufficientResolution()
+    public void AnImageWithTooManyPixels_IsScaledDownToTheMaxPictureDpi()
     {
         // 40 pixels over 20 points are 144 dpi, 20 pixels over 10 points as well; 72 dpi is enough.
         var scene = new SvgPictureScene { Resolution = 72f };

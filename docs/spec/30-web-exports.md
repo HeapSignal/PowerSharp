@@ -130,7 +130,7 @@ public sealed record HtmlMediaOptions
 public enum HtmlMediaMode { Players, Posters, Omit }
 public enum HtmlResourceMode { Link, Embed }
 
-public sealed record HtmlImageOptions(int JpegQuality = 90, float? SufficientResolution = 150f, bool DeleteCroppedAreas = true);
+public sealed record HtmlImageOptions(int JpegQuality = 90, float? MaxPictureDpi = 150f, bool DeleteCroppedAreas = true);
 
 // Link-or-embed decision per resource (replaces controller interfaces).
 public delegate HtmlResourceDecision HtmlResourcePolicy(WebResource resource);
@@ -455,7 +455,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | IR-WEB-001 | `PowerSharp.Export.Web` MUST provide the HTML, text-to-HTML, HTML5, Markdown, XAML and GIF entry points of section 3, and `PowerSharp.Rendering` the frame generator, each with at most one options parameter and a `CancellationToken` where the operation is long-running. | P1 | M6 | A |
-| IR-WEB-002 | Options MUST validate their ranges with an `ArgumentException` naming the property: JPEG quality 1–100, sufficient resolution 36–2400 or null, `MaxEmbeddedBytes` 0–2 GiB, GIF transition rate 1–50, frame rate 1–120, `MaxFrames` 1–1,000,000, file names as relative export paths, `SlideNumberFormat` with at most one `{0}` and one `{1}`, `Css` at most 1 MiB, languages as BCP 47 tags. | P1 | M6 | U |
+| IR-WEB-002 | Options MUST validate their ranges with an `ArgumentException` naming the property: JPEG quality 1–100, highest picture resolution 36–2400 or null, `MaxEmbeddedBytes` 0–2 GiB, GIF transition rate 1–50, frame rate 1–120, `MaxFrames` 1–1,000,000, file names as relative export paths, `SlideNumberFormat` with at most one `{0}` and one `{1}`, `Css` at most 1 MiB, languages as BCP 47 tags. | P1 | M6 | U |
 | IR-WEB-003 | Every web exporter MUST implement `IPageExporter` (or the multi-file equivalent) and be reachable from `PowerSharp.Conversion` without reflection. | P1 | M6 | U |
 | IR-WEB-004 | The only public interfaces MUST be the extension points `IHtmlBuilder`, `IWebTemplateEngine`, `IWebTemplate` and `IWebOutputSink`; all other public types MUST be sealed classes or records (ADR-0001). | P1 | M6 | A |
 | IR-WEB-005 | `WebExportResult` MUST list the files written in write order and a content-security-policy string with hash sources for every inline script and style. | P1 | M6 | U |
@@ -568,7 +568,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-120 | Pictures in slide visuals and the semantic layer MUST follow `HtmlImageOptions`: downsampling to `SufficientResolution` (default 150 DPI for screens), JPEG re-encoding at `JpegQuality`, and removal of cropped areas by default. | P1 | M6 | U |
+| FR-WEB-120 | Pictures in slide visuals and the semantic layer MUST follow `HtmlImageOptions`: downsampling to `MaxPictureDpi` (default 150 DPI for screens), JPEG re-encoding at `JpegQuality`, and removal of cropped areas by default. | P1 | M6 | U |
 | FR-WEB-121 | Semantic-layer pictures MUST be `<img src alt width height decoding="async">` from the cropped, downsampled picture, with `loading="lazy"` for pictures after the first slide; decorative pictures MUST be omitted. | P1 | M6 | U |
 | FR-WEB-122 | Raster pictures MUST be PNG (graphics, transparency) or JPEG (photographs, passed through when eligible); SVG pictures MUST be re-serialized through the SVG writer of [29](29-svg-emf-export.md), never copied. | P1 | M6 | U |
 
@@ -1060,7 +1060,7 @@ Web exports add no `DeckView` fields and no `ElementRef` steps; HTML elements ca
 
 | Object | Fields (types and ranges) |
 |---|---|
-| `html` | `layout` (`document`, `slideShow`, `slidePerFile`); `slideImages` (`svg` or `{ bitmap: { scale: 0.1–10, format: "png" or "jpeg" } }`); `slideEmbedding` (`inline`, `external`); `semanticLayer` (`visuallyHidden`, `visible`, `none`); `responsive`, `showSlideTitles`, `openExternalLinksInNewTab` (boolean); `language` (BCP 47); `notes` and `comments` (`none`, `below`, `aside`); `commentsWithoutAuthor` (boolean); `fonts` (`{ embedding: "none", "woff2", "woff", "eot" or "link", excludedFamilies: string[] (at most 64), subset }`); `media` (`{ mode: "players", "posters" or "omit", files: "link" or "embed", maxEmbeddedBytes: 0–2147483648, baseUri, captions }`); `images` (`{ jpegQuality: 1–100, sufficientResolution: 36–2400 or null, deleteCroppedAreas }`); `css` (string, at most 1 MiB, sanitized); `templates` (object of up to 64 template strings, at most 256 KiB each); `shapeAttributes` (`{ ref, classes?, data? }`, at most 1,000) |
+| `html` | `layout` (`document`, `slideShow`, `slidePerFile`); `slideImages` (`svg` or `{ bitmap: { scale: 0.1–10, format: "png" or "jpeg" } }`); `slideEmbedding` (`inline`, `external`); `semanticLayer` (`visuallyHidden`, `visible`, `none`); `responsive`, `showSlideTitles`, `openExternalLinksInNewTab` (boolean); `language` (BCP 47); `notes` and `comments` (`none`, `below`, `aside`); `commentsWithoutAuthor` (boolean); `fonts` (`{ embedding: "none", "woff2", "woff", "eot" or "link", excludedFamilies: string[] (at most 64), subset }`); `media` (`{ mode: "players", "posters" or "omit", files: "link" or "embed", maxEmbeddedBytes: 0–2147483648, baseUri, captions }`); `images` (`{ jpegQuality: 1–100, maxPictureDpi: 36–2400 or null, deleteCroppedAreas }`); `css` (string, at most 1 MiB, sanitized); `templates` (object of up to 64 template strings, at most 256 KiB each); `shapeAttributes` (`{ ref, classes?, data? }`, at most 1,000) |
 | `html5` | `comments`, `commentsWithoutAuthor`, `templates` (as `html`); `animateTransitions`, `animateShapes` (boolean); `resources` (`embed`, `link`); `player` (`{ controls, keyboard, hashNavigation, autoPlay, loop, respectReducedMotion, externalScript }`); `semanticLayer`, `notes`, `fonts`, `media`, `images` as for `html` |
 | `markdown` | `flavor` (the 24 names in lower camel case); `profile` (`standard`, `llmFriendly`, `powerSharpRoundTrip`); `exportType` (`sequential`, `textOnly`, `visual`); `fileName`, `imagesFolder`, `baseUrl` (strings, validated paths); `newLine` (`crlf`, `lf`, `cr`); `repeatedSpaces` (`none`, `alternateToNbsp`, `allButFirstToNbsp`); `removeEmptyLines`, `includeHiddenSlides`, `includeNotes`, `includeComments`, `showSlideNumbers`, `includeRefs` (boolean); `slideNumberFormat` (at most 64 characters); `visualImages` (as `html.slideImages`) |
 | `xaml` | `includeHiddenSlides` (boolean); `text` (`glyphs`, `outlines`); `fileNamePattern` |

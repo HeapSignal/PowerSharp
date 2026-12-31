@@ -69,7 +69,7 @@ internal static class SvgRequestMapper
         check.Range(read.Size?.EmSizePoints, 1, 144, "/svg/size/emSizePoints");
         check.Range(read.Size?.PixelsPerInch, 24, 1200, "/svg/size/pixelsPerInch");
         check.Range(read.JpegQuality, 1, 100, "/svg/jpegQuality");
-        check.Range(read.SufficientResolution, 36, 2400, "/svg/sufficientResolution");
+        check.Range(read.MaxPictureDpi, 36, 2400, "/svg/maxPictureDpi");
         check.Range(read.MetafileRasterDpi, 72, 1200, "/svg/metafileRasterDpi");
         check.Range(read.RasterIslandDpi, 72, 1200, "/svg/rasterIslandDpi");
         check.Range(read.CoordinateDecimals, 0, 6, "/svg/coordinateDecimals");
@@ -100,7 +100,7 @@ internal static class SvgRequestMapper
                 SplitRectGradients = read.SplitRectGradients ?? preset.SplitRectGradients,
                 MetafilesAsImages = read.MetafilesAsImages ?? preset.MetafilesAsImages,
                 JpegQuality = read.JpegQuality ?? preset.JpegQuality,
-                SufficientResolution = ExportRequestJson.IsNull(element, "sufficientResolution") ? null : read.SufficientResolution ?? preset.SufficientResolution,
+                MaxPictureDpi = ExportRequestJson.IsNull(element, "maxPictureDpi") ? null : read.MaxPictureDpi ?? preset.MaxPictureDpi,
                 MetafileRasterDpi = read.MetafileRasterDpi ?? preset.MetafileRasterDpi,
                 RasterIslandDpi = read.RasterIslandDpi ?? preset.RasterIslandDpi,
                 IdPrefix = read.IdPrefix ?? preset.IdPrefix,
@@ -135,7 +135,7 @@ internal static class SvgRequestMapper
         check.Range(read.ReferenceDpi, 72, 600, "/emf/referenceDpi");
         check.Range(read.RasterIslandDpi, 72, 1200, "/emf/rasterIslandDpi");
         check.Range(read.JpegQuality, 1, 100, "/emf/jpegQuality");
-        check.Range(read.SufficientResolution, 36, 2400, "/emf/sufficientResolution");
+        check.Range(read.MaxPictureDpi, 36, 2400, "/emf/maxPictureDpi");
         check.Text(read.Description, MaxDescriptionLength, "/emf/description");
         check.Count(read.Shapes?.Count ?? 0, MaxShapes, "/emf/shapes");
         EmfExportOptions defaults = deck.Emf;
@@ -150,7 +150,7 @@ internal static class SvgRequestMapper
                 RasterIslandDpi = read.RasterIslandDpi ?? defaults.RasterIslandDpi,
                 Images = read.Images ?? defaults.Images,
                 JpegQuality = read.JpegQuality ?? defaults.JpegQuality,
-                SufficientResolution = ExportRequestJson.IsNull(element, "sufficientResolution") ? null : read.SufficientResolution ?? defaults.SufficientResolution,
+                MaxPictureDpi = ExportRequestJson.IsNull(element, "maxPictureDpi") ? null : read.MaxPictureDpi ?? defaults.MaxPictureDpi,
                 Description = read.Description,
                 ShapeExport = Shape(read.ShapeExport, defaults.ShapeExport),
             },

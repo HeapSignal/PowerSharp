@@ -57,7 +57,7 @@ internal static class ExportPreflight
                     EmbedsObjects = pdf?.Attachments.EmbedOleData == true,
                     Language = pdf is null ? null : DocumentMetadata.GetLanguage(presentation, pdf.Metadata),
                     Title = pdf is null ? null : DocumentMetadata.GetInformation(presentation, pdf.Metadata).Title,
-                    SufficientResolution = pdf is null ? null : pdf.Images.SufficientResolution ?? 0,
+                    MaxPictureDpi = pdf is null ? null : pdf.Images.MaxPictureDpi ?? 0,
                     // Without options of its own a rule that needs fonts takes those of the host.
                     Options = options ?? rendering,
                     SkipsTrials = !isTrial,

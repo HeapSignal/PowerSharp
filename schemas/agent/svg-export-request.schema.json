@@ -165,7 +165,7 @@
       "maximum": 100,
       "description": "The quality of new JPEG data; the default is 95."
     },
-    "sufficientResolution": {
+    "maxPictureDpi": {
       "type": [
         "number",
         "null"

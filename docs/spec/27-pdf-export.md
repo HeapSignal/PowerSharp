@@ -199,7 +199,7 @@ public enum SyntheticStyleRendering { TextOperators, Outlines, Raster }
 public sealed record PdfImageOptions
 {
     public int JpegQuality { get; init; } = 95;                                  // 1..100, used whenever an image is (re)encoded as JPEG
-    public float? SufficientResolution { get; init; } = 300f;                    // DPI cap at placed size; null = keep source resolution
+    public float? MaxPictureDpi { get; init; } = 300f;                    // DPI cap at placed size; null = keep source resolution
     public PdfImageCompression Compression { get; init; } = PdfImageCompression.Auto; // Auto, Lossless, Jpeg, Smallest
     public bool PassThroughJpeg { get; init; } = true;
     public ColorKeyMask? TransparentColor { get; init; }                         // null = no color-key masking
@@ -207,7 +207,7 @@ public sealed record PdfImageOptions
     public float MetafileRasterDpi { get; init; } = 300f;                        // 72..1200
     public float RasterIslandDpi { get; init; } = 300f;                          // 72..1200, capped by limits (chapter 05)
     public bool InvisibleTextOverIslands { get; init; } = true;                  // keep rasterized text searchable
-    public static PdfImageOptions PowerPoint { get; }                            // JpegQuality 75, SufficientResolution 220
+    public static PdfImageOptions PowerPoint { get; }                            // JpegQuality 75, MaxPictureDpi 220
 }
 public enum PdfImagePreset { Standard, PowerPoint }
 public enum PdfImageCompression { Auto, Lossless, Jpeg, Smallest }
@@ -340,7 +340,7 @@ public sealed record PdfExportStatistics(
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | IR-PDF-001 | `PowerSharp.Export.Pdf` MUST provide the `SaveAsPdf` extension methods of section 3.4 for `Presentation` (stream, path, async stream) and `Slide` (stream), each with at most one options parameter and a `CancellationToken`. | P0 | M3 | A |
-| IR-PDF-002 | `PdfExportOptions` and its component records MUST be sealed records with `init` properties, and `Validate()` MUST reject `JpegQuality` outside 1–100, `SufficientResolution` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200, `ColorKeyMask.Tolerance` outside 0–64, `MaxObjectsPerObjectStream` outside 1–1000 and `ReservedContentsBytes` outside 4096–262144 with an `ArgumentException` naming the property. | P0 | M3 | U |
+| IR-PDF-002 | `PdfExportOptions` and its component records MUST be sealed records with `init` properties, and `Validate()` MUST reject `JpegQuality` outside 1–100, `MaxPictureDpi` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200, `ColorKeyMask.Tolerance` outside 0–64, `MaxObjectsPerObjectStream` outside 1–1000 and `ReservedContentsBytes` outside 4096–262144 with an `ArgumentException` naming the property. | P0 | M3 | U |
 | IR-PDF-003 | `PdfStandard.Parse` and `ToString` MUST round-trip every preset token and every valid combination; an unknown token MUST throw `FormatException` listing the valid tokens. | P0 | M3 | U |
 | IR-PDF-004 | `PdfExport.ResolveProfile` MUST return the effective profile (version, PDF/A part, PDF/UA part, WTPDF level, forced settings and disabled features with the reason for each) without writing output. | P0 | M3 | U |
 | IR-PDF-005 | `PdfExportResult` MUST report the export summary, the effective compliance, the file identifier and every statistic listed in section 3.4. | P0 | M3 | U |
@@ -498,7 +498,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-146 | Compression mode `Auto` MUST pass eligible JPEG through, re-encode JPEG sources that need processing (effects, crop, downsampling, conversion) as JPEG at `JpegQuality`, and encode every other image losslessly. | P0 | M3 | U |
 | FR-PDF-147 | Mode `Lossless` MUST Flate-encode every image that is not passed through; mode `Jpeg` MUST JPEG-encode every opaque color or gray image that is not passed through; alpha data MUST always be lossless. | P0 | M3 | U |
 | FR-PDF-148 | Mode `Smallest` MUST produce the Flate, JPEG (at `JpegQuality`, but at most at 75, the quality of PowerPoint for Windows) and, when eligible, pass-through encodings of each image and keep the smallest, choosing Flate on ties. | P1 | M3 | U |
-| FR-PDF-149 | With `SufficientResolution` set, an image whose effective resolution at its largest placed size exceeds 1.1 × `SufficientResolution` on either axis MUST be downsampled to exactly `SufficientResolution` with the high-quality resampler of [25](25-raster-backend.md), keeping the aspect ratio; images MUST NOT be upsampled. | P0 | M3 | U |
+| FR-PDF-149 | With `MaxPictureDpi` set, an image whose effective resolution at its largest placed size exceeds 1.1 × `MaxPictureDpi` on either axis MUST be downsampled to exactly `MaxPictureDpi` with the high-quality resampler of [25](25-raster-backend.md), keeping the aspect ratio; images MUST NOT be upsampled. | P0 | M3 | U |
 | FR-PDF-150 | Effective resolution MUST be computed per image axis as source pixels divided by the destination side length in inches, using the side lengths of the destination parallelogram in page space. | P0 | M3 | U |
 | FR-PDF-151 | `TransparentColor` MUST be applied as a color-key `/Mask [min max …]` of the key color ± `Tolerance` per channel on opaque RGB and gray images, and MUST be ignored with `PS2714` (info) for images that already have alpha. | P1 | M3 | U |
 | FR-PDF-152 | Interpolation `Nearest` MUST omit `/Interpolate`; other modes MUST write `/Interpolate true`, except under PDF/A where `/Interpolate true` MUST NOT be written and an image enlarged more than four times SHOULD instead be pre-resampled with the requested filter. | P1 | M3 | U, C |
@@ -511,7 +511,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-159 | Enhancement: JPEG re-encoding SHOULD use optimized Huffman tables, and 4:2:0 chroma subsampling below quality 90 and 4:4:4 at 90 and above, to cut size without visible loss; the encoder MUST stay deterministic. | P2 | M3 | B |
 | FR-PDF-160 | Enhancement: images that differ in encoded bytes but decode to identical pixels SHOULD be deduplicated by decoded-pixel hash when they are not passed through. | P2 | M3 | U |
 | FR-PDF-161 | JPEG and PNG-predictor encoding MUST use the managed encoders of [14](14-pictures-imaging.md) and [25](25-raster-backend.md); the PDF package MUST NOT contain its own image codecs. | P0 | M3 | A |
-| FR-PDF-162 | `PdfImageOptions.PowerPoint` MUST give the picture settings of PowerPoint for Windows (16.0 build 20729): `JpegQuality` 75 and `SufficientResolution` 220, everything else as by default. In an export request `images.preset` chooses it (`standard`, `powerPoint`), and the other members of `images` change the settings that it gives (D-205). | P1 | M3 | U |
+| FR-PDF-162 | `PdfImageOptions.PowerPoint` MUST give the picture settings of PowerPoint for Windows (16.0 build 20729): `JpegQuality` 75 and `MaxPictureDpi` 220, everything else as by default. In an export request `images.preset` chooses it (`standard`, `powerPoint`), and the other members of `images` change the settings that it gives (D-205). | P1 | M3 | U |
 
 ### 4.10 Fonts and text
 
@@ -1138,7 +1138,7 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 |---|---|---|---|---|
 | NFR-PDF-001 | Exporting the 50-slide reference deck of the benchmark corpus with default options MUST take under 1.5 s single-threaded on the reference CI machine after warm-up, excluding first font loading. | P1 | M3 | B |
 | NFR-PDF-002 | Peak managed memory while exporting a 500-slide deck MUST stay under 64 MB plus the largest single decoded image, and MUST NOT grow with slide count beyond per-page bookkeeping (under 2 KB per page). | P0 | M3 | B |
-| NFR-PDF-003 | Over the benchmark corpus, output size MUST be at most 120% of PowerPoint's own PDF export (median): of PowerPoint for macOS with the default options and of PowerPoint for Windows, which writes smaller pictures, with `PdfImageOptions.PowerPoint` (D-205). With `Compression = Smallest` and `SufficientResolution = 150` at most 80%. | P1 | M3 | B |
+| NFR-PDF-003 | Over the benchmark corpus, output size MUST be at most 120% of PowerPoint's own PDF export (median): of PowerPoint for macOS with the default options and of PowerPoint for Windows, which writes smaller pictures, with `PdfImageOptions.PowerPoint` (D-205). With `Compression = Smallest` and `MaxPictureDpi = 150` at most 80%. | P1 | M3 | B |
 | NFR-PDF-004 | With `MaxDegreeOfParallelism = 4` on a 4-core machine, a 100-slide export MUST be at least 2.5 times faster than sequential export. | P1 | M3 | B |
 | NFR-PDF-005 | Subsetting a 20 MB CJK font to 3,000 glyphs and writing it MUST take under 150 ms. | P1 | M3 | B |
 | NFR-PDF-006 | Writer allocations per typical slide (40 shapes, 500 glyphs, images excluded) MUST be under 256 KB. | P2 | M3 | B |
@@ -1160,7 +1160,7 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 | TR-PDF-022 | Encryption tests MUST open every algorithm's output with both passwords through an independent implementation (qpdf `--decrypt`) and the parser of [31](31-import.md), and MUST check each permission bit. The qpdf half runs from M3; the parser half runs once the [31] standard security handler exists (M6, T31.05.07). | P0 | M3 | C |
 | TR-PDF-023 | Determinism tests MUST export each corpus deck twice per run and on the Windows, Linux and macOS legs, and MUST find byte-identical unencrypted output, also with `MaxDegreeOfParallelism = 4`. | P0 | M3 | U |
 | TR-PDF-024 | Text-extraction tests MUST extract text from exports of the multilingual text corpus (Latin, Greek, Cyrillic, CJK, Arabic, Hebrew, Devanagari, Thai, emoji) and match the source text after normalization with at least 99.5% character accuracy. | P0 | M3 | U |
-| TR-PDF-025 | Image tests MUST verify byte-identical JPEG pass-through, downsampled resolution within 1% of `SufficientResolution`, the `Smallest` choice, alpha SMasks, color-key masks and CMYK handling. | P0 | M3 | U |
+| TR-PDF-025 | Image tests MUST verify byte-identical JPEG pass-through, downsampled resolution within 1% of `MaxPictureDpi`, the `Smallest` choice, alpha SMasks, color-key masks and CMYK handling. | P0 | M3 | U |
 | TR-PDF-026 | Fuzz tests MUST export randomly generated display lists (S36.06) and require structurally valid output or a documented error code, never an unhandled exception. | P1 | M3 | F |
 | TR-PDF-027 | Signature tests MUST verify each PAdES level with `SignedCms.CheckSignature`, `/ByteRange` coverage and an independent PAdES validator run as a CI tool (owner decision). | P2 | M3 | C |
 | TR-PDF-028 | Benchmarks MUST measure every NFR-PDF row on the benchmark corpus and fail the nightly run on a regression of more than 10%. The gate fails on sizes and allocations; times only warn, as in TR-SVG-013, because they vary from machine to machine. | P1 | M3 | B |
@@ -1218,7 +1218,7 @@ PDF parameters (`pdf` object):
 | `fonts.colorGlyphs` | boolean | | true |
 | `images.preset` | string | `standard`, `powerPoint` | `standard` |
 | `images.jpegQuality` | integer | 1–100 | 95 |
-| `images.sufficientResolution` | number or null | 36–2400 | 300 |
+| `images.maxPictureDpi` | number or null | 36–2400 | 300 |
 | `images.compression` | string | `auto`, `lossless`, `jpeg`, `smallest` | `auto` |
 | `images.passThroughJpeg` | boolean | | true |
 | `images.transparentColor` | object or null | `{ color: "#RRGGBB", tolerance: 0–64 }` | null |
@@ -1275,7 +1275,7 @@ Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for e
 | PSL2702 | info | rendering | PDF/A-1 target: transparent content will be flattened into images | at least one region; reports count and page-area percentage | none; hint suggests `pdfa-2b` |
 | PSL2703 | warning | core | Hyperlink targets a slide that is hidden or not selected, so the link will be dropped | any | `setSlideHidden` with `hidden: false` on the target, or `setHyperlink` with no target |
 | PSL2704 | warning | core | Hyperlink uses `javascript:`, `vbscript:` or `data:` and will be dropped | any | `setHyperlink` with no target |
-| PSL2705 | info | rendering | Picture resolution at placed size exceeds 1.1 × `sufficientResolution`; reports the estimated saving | above threshold | none |
+| PSL2705 | info | rendering | Picture resolution at placed size exceeds 1.1 × `maxPictureDpi`; reports the estimated saving | above threshold | none |
 | PSL2706 | error | core | Accessibility profile without a document language | missing | `setProperties` with `language` set to the dominant text language |
 | PSL2707 | error | core | Accessibility profile without a document title property | empty | `setProperties` with `title` set to the first slide's title text |
 | PSL2708 | info | core | OLE objects present, embedding requested, and the profile forbids embedded files | count | none; hint suggests `pdfa-3b` or `pdfa-4f` |

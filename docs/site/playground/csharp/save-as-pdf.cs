@@ -21,7 +21,7 @@ var drawing = new RenderOptions
     Fonts = new FontOptions
     {
         Sources = new FontSourceSet { Folders = ["fonts"], IncludeSystemFonts = false },
-        DefaultRegularFont = "Archivo",
+        DefaultLatinFont = "Archivo",
     },
 };
 

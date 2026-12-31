@@ -15982,8 +15982,8 @@
       "kind": "lintRule",
       "chapter": 27,
       "severity": "info",
-      "message": "Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.",
-      "remediation": "Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.",
+      "message": "Picture resolution at placed size exceeds 1.1 × maxPictureDpi; reports the estimated saving.",
+      "remediation": "Nothing is needed: the export makes the picture smaller. Set images.maxPictureDpi higher when the file is for large prints.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

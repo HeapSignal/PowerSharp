@@ -917,8 +917,8 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Depends on: T24.12.01, T24.03.02
 - Spec: FR-SCN-361, FR-SCN-001
 - Files: src/PowerSharp.Rendering/Scene/Options/SessionFonts.cs
-- Done when: The session creates or reuses the chapter 12 font provider from `RenderOptions.Fonts` (provider, `DefaultRegularFont`, `DefaultEastAsianFont`, substitution rules) at creation time and overlays the presentation's embedded fonts; a run whose font and fallbacks are unavailable uses the default regular font for the Latin and complex-script slots and the default East Asian font for the East Asian slot.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Options/FontWiringTests.cs (a missing Latin font gives glyph runs in `DefaultRegularFont`; a missing East Asian font gives `DefaultEastAsianFont`; an `Always` substitution rule applies; an embedded font wins over a same-named system font).
+- Done when: The session creates or reuses the chapter 12 font provider from `RenderOptions.Fonts` (provider, `DefaultLatinFont`, `DefaultEastAsianFont`, substitution rules) at creation time and overlays the presentation's embedded fonts; a run whose font and fallbacks are unavailable uses the default Latin font for the Latin and complex-script slots and the default East Asian font for the East Asian slot.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Options/FontWiringTests.cs (a missing Latin font gives glyph runs in `DefaultLatinFont`; a missing East Asian font gives `DefaultEastAsianFont`; an `Always` substitution rule applies; an embedded font wins over a same-named system font).
 
 #### T24.12.03 — Ligature switch
 

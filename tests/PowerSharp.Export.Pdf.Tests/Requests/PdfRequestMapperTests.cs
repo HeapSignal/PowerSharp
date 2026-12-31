@@ -25,7 +25,7 @@ public sealed class PdfRequestMapperTests
         {
           "compliance":"pdf-2.0","pagePerBuildStep":true,
           "fonts":{"embedding":"full","embedCommonFontsForAscii":false,"additionalCommonFamilies":["Example Sans"],"restricted":"error","syntheticStyles":"outlines","colorGlyphs":false},
-          "images":{"jpegQuality":60,"sufficientResolution":150,"compression":"jpeg","passThroughJpeg":false,"transparentColor":{"color":"#FFFFFF","tolerance":4},"metafilesAsPng":true,"metafileRasterDpi":200,"rasterIslandDpi":150,"invisibleTextOverIslands":false},
+          "images":{"jpegQuality":60,"maxPictureDpi":150,"compression":"jpeg","passThroughJpeg":false,"transparentColor":{"color":"#FFFFFF","tolerance":4},"metafilesAsPng":true,"metafileRasterDpi":200,"rasterIslandDpi":150,"invisibleTextOverIslands":false},
           "compression":{"contentStreams":"none","level":"smallest","objectStreams":false,"maxObjectsPerObjectStream":50},
           "navigation":{"outlines":"none","outlineFallbackTitle":"Page {0}","outlineOpen":false,"pageLabels":false,"links":false,"namedDestinations":true,"displayDocTitle":false,"pageTransitions":true,"commentsAsAnnotations":true,"pageMode":"useNone"},
           "metadata":{"title":"T","author":"A","subject":"S","keywords":"K","creator":"C","producer":"P","created":"2026-01-02T03:04:05Z","modified":"2026-01-03T03:04:05Z","language":"en-US","writeXmp":false,"includeCustomProperties":true,"documentId":"0f8fad5b-d9cb-469f-a165-70867728950e"},
@@ -62,26 +62,26 @@ public sealed class PdfRequestMapperTests
     [TestMethod]
     [DataRow("""{"images":{"preset":"powerPoint"}}""", 75, 220f)]
     [DataRow("""{"images":{"preset":"powerPoint","jpegQuality":85}}""", 85, 220f)]
-    [DataRow("""{"images":{"preset":"powerPoint","sufficientResolution":null}}""", 75, null)]
+    [DataRow("""{"images":{"preset":"powerPoint","maxPictureDpi":null}}""", 75, null)]
     [DataRow("""{"images":{"preset":"standard"}}""", 95, 300f)]
     public void Preset_GivesTheMembersThatAreMissing(string json, int quality, float? resolution)
     {
         PdfExportOptions options = Map(json, out List<OpError> errors);
         Assert.IsEmpty(errors, string.Join('\n', errors));
         Assert.AreEqual(quality, options.Images.JpegQuality);
-        Assert.AreEqual(resolution, options.Images.SufficientResolution);
+        Assert.AreEqual(resolution, options.Images.MaxPictureDpi);
     }
 
     [TestMethod]
     public void NullResolution_KeepsEveryPixel()
     {
-        Assert.IsNull(Map("""{"images":{"sufficientResolution":null}}""", out _).Images.SufficientResolution);
-        Assert.IsNotNull(Map("""{"images":{"jpegQuality":80}}""", out _).Images.SufficientResolution);
+        Assert.IsNull(Map("""{"images":{"maxPictureDpi":null}}""", out _).Images.MaxPictureDpi);
+        Assert.IsNotNull(Map("""{"images":{"jpegQuality":80}}""", out _).Images.MaxPictureDpi);
     }
 
     [TestMethod]
     [DataRow("""{"images":{"jpegQuality":0}}""", "/pdf/images/jpegQuality")]
-    [DataRow("""{"images":{"sufficientResolution":1}}""", "/pdf/images/sufficientResolution")]
+    [DataRow("""{"images":{"maxPictureDpi":1}}""", "/pdf/images/maxPictureDpi")]
     [DataRow("""{"images":{"metafileRasterDpi":10}}""", "/pdf/images/metafileRasterDpi")]
     [DataRow("""{"images":{"rasterIslandDpi":5000}}""", "/pdf/images/rasterIslandDpi")]
     [DataRow("""{"images":{"transparentColor":{"color":"#000000","tolerance":65}}}""", "/pdf/images/transparentColor/tolerance")]

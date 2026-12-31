@@ -80,7 +80,7 @@ public sealed record SvgExportOptions
     public IExportOutput? Resources { get; init; }                              // required for External images and Link fonts
     public Func<SvgResource, string>? ResourceUrl { get; init; }                // href for a saved resource; default: relative path
     public int JpegQuality { get; init; } = 95;                                 // 1..100
-    public float? SufficientResolution { get; init; } = 220f;                   // DPI at placed size, 36..2400; null = keep
+    public float? MaxPictureDpi { get; init; } = 220f;                   // DPI at placed size, 36..2400; null = keep
     public bool DeleteCroppedAreas { get; init; } = true;                       // materialize crops instead of clipping
     public bool MetafilesAsImages { get; init; }                                // EMF/WMF as PNG instead of vector groups
     public float MetafileRasterDpi { get; init; } = 220f;                       // 72..1200
@@ -179,7 +179,7 @@ public sealed record EmfExportOptions
     public float RasterIslandDpi { get; init; } = 220f;                         // 72..1200
     public EmfImageCompression Images { get; init; } = EmfImageCompression.Png; // Png, Jpeg (EMF+ bitmaps; GDI records are always DIBs)
     public int JpegQuality { get; init; } = 95;
-    public float? SufficientResolution { get; init; } = 220f;
+    public float? MaxPictureDpi { get; init; } = 220f;
     public string? Description { get; init; }                                   // null = "PowerSharp" + slide title
     public SvgShapeExportOptions ShapeExport { get; init; } = new();
     public RenderOptions Rendering { get; init; } = RenderOptions.Default;
@@ -205,7 +205,7 @@ public static class SvgImageEmfExtensions                                   // F
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | IR-SVG-001 | `PowerSharp.Export.Svg` MUST provide the SVG methods of section 3.3 (slide, shape, deck to an `IExportOutput`, `ToSvgString`) and the EMF methods of section 3.4, each with at most one options parameter and a `CancellationToken`. | P1 | M3 | A |
-| IR-SVG-002 | `SvgExportOptions.Validate()` MUST reject `JpegQuality` outside 1–100, `SufficientResolution` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200, `CoordinateDecimals` outside 0–6, an `IdPrefix` not matching `^[A-Za-z][A-Za-z0-9_-]{0,31}$`, `EmSizePoints` outside 1–144, `PixelsPerInch` outside 24–1200, and `Images = External` or `Fonts = Link` without `Resources`, each with an `ArgumentException` naming the property. | P1 | M3 | U |
+| IR-SVG-002 | `SvgExportOptions.Validate()` MUST reject `JpegQuality` outside 1–100, `MaxPictureDpi` outside 36–2400, `MetafileRasterDpi` and `RasterIslandDpi` outside 72–1200, `CoordinateDecimals` outside 0–6, an `IdPrefix` not matching `^[A-Za-z][A-Za-z0-9_-]{0,31}$`, `EmSizePoints` outside 1–144, `PixelsPerInch` outside 24–1200, and `Images = External` or `Fonts = Link` without `Resources`, each with an `ArgumentException` naming the property. | P1 | M3 | U |
 | IR-SVG-003 | The presets `Default`, `Simple` and `Wysiwyg` MUST have exactly the settings of section 6.1. | P1 | M3 | U |
 | IR-SVG-004 | `SvgExportResult`, `SvgDeckExportResult`, `EmfExportResult` and `EmfDeckExportResult` MUST report the summary, file list and statistics of sections 3.3 and 3.4. | P1 | M3 | U |
 | IR-SVG-005 | `SlidePictureFormat.Svg(options)` and `SlidePictureFormat.Bitmap(scale, format)` MUST exist for HTML export, with `scale` in 0.1–10 and `format` one of the raster formats of [25](25-raster-backend.md). | P1 | M3 | U |
@@ -272,8 +272,8 @@ public static class SvgImageEmfExtensions                                   // F
 |---|---|---|---|---|
 | FR-SVG-050 | `DrawImage` MUST become `<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(…)">` with `xlink:href` (Svg11) or `href` (Svg2), `opacity` when below 1, and `image-rendering="optimizeSpeed"` (Svg11) or `pixelated` (Svg2) for nearest-neighbour interpolation. | P1 | M3 | U, V |
 | FR-SVG-051 | Data-URI images MUST be `data:image/png;base64,…` or `data:image/jpeg;base64,…` with RFC 4648 base64 and no line breaks. | P1 | M3 | U |
-| FR-SVG-052 | External images MUST be written through `Resources` as `images/<sha256-12>.png` or `.jpg` and referenced by the `ResourceUrl` result (default: the percent-encoded relative path); deck exports with `SharedResources` MUST write each image once for all pages, and once more only for a page that needs more pixels than the file has (`SufficientResolution`). | P1 | M3 | U |
-| FR-SVG-053 | JPEG pass-through MUST follow the eligibility of [27](27-pdf-export.md) FR-PDF-142; other images MUST be PNG, or JPEG at `JpegQuality` for JPEG sources that need processing; `SufficientResolution` MUST apply as in FR-PDF-149, keeping the ratio of the sides. A JPEG that an EXIF orientation turns, and a PNG with chunks other than IHDR, PLTE, tRNS, IDAT, IEND, pHYs and sRGB, MUST be decoded instead of copied, because browsers show them differently. | P1 | M3 | U |
+| FR-SVG-052 | External images MUST be written through `Resources` as `images/<sha256-12>.png` or `.jpg` and referenced by the `ResourceUrl` result (default: the percent-encoded relative path); deck exports with `SharedResources` MUST write each image once for all pages, and once more only for a page that needs more pixels than the file has (`MaxPictureDpi`). | P1 | M3 | U |
+| FR-SVG-053 | JPEG pass-through MUST follow the eligibility of [27](27-pdf-export.md) FR-PDF-142; other images MUST be PNG, or JPEG at `JpegQuality` for JPEG sources that need processing; `MaxPictureDpi` MUST apply as in FR-PDF-149, keeping the ratio of the sides. A JPEG that an EXIF orientation turns, and a PNG with chunks other than IHDR, PLTE, tRNS, IDAT, IEND, pHYs and sRGB, MUST be decoded instead of copied, because browsers show them differently. | P1 | M3 | U |
 | FR-SVG-054 | Enhancement: `DeleteCroppedAreas` MUST default to true so cropped-away picture areas are never present in the output; for a vector picture whose crop hides content this means a raster picture of the visible part, without invisible text; when false, the full image is written with a clip and the API documentation warns that hidden areas remain recoverable. | P1 | M3 | U |
 | FR-SVG-055 | An image drawn more than once in a document MUST be defined once in `<defs>` and drawn with `<use>`. | P2 | M3 | U |
 | FR-SVG-056 | Vector images MUST be inlined as groups of their sub-list (never by copying source SVG markup, so scripts in source SVG cannot reach the output); with `MetafilesAsImages`, EMF and WMF sources MUST be PNG at `MetafileRasterDpi`. | P1 | M3 | U, V |
@@ -544,7 +544,7 @@ Security:
 
 | Type or member | Requirements | Pri | Notes |
 |---|---|---|---|
-| `SvgExportOptions` with presets `Default`, `Simple`, `Wysiwyg` | IR-SVG-001, IR-SVG-002, IR-SVG-003, FR-SVG-001..089 | P1 | `ShapeExport`, `Text`, `Fonts`, `MetafileRasterDpi`, `MetafilesAsImages`, `SplitRectGradients`, `JpegQuality`, `SufficientResolution`, `DeleteCroppedAreas`, `Callbacks`; scene options in `Rendering` ([24](24-scene-construction.md)) |
+| `SvgExportOptions` with presets `Default`, `Simple`, `Wysiwyg` | IR-SVG-001, IR-SVG-002, IR-SVG-003, FR-SVG-001..089 | P1 | `ShapeExport`, `Text`, `Fonts`, `MetafileRasterDpi`, `MetafilesAsImages`, `SplitRectGradients`, `JpegQuality`, `MaxPictureDpi`, `DeleteCroppedAreas`, `Callbacks`; scene options in `Rendering` ([24](24-scene-construction.md)) |
 | `SlidePictureFormat.Svg(options)`, `SlidePictureFormat.Bitmap(scale, format)` | IR-SVG-005 | P1 | Used by HTML export ([30](30-web-exports.md)) |
 | `SvgShapeContext` (Id, classes, data, ARIA label, `SetEventHandler`) | FR-SVG-015, FR-SVG-016, FR-SVG-086..089 | P1 | Event handlers written only with `AllowEventAttributes` |
 | `SvgTextSpanContext` (Id, classes, data, run, paragraph, text body) | FR-SVG-060, FR-SVG-086, FR-SVG-087 | P1 | One context per run `<tspan>` |
@@ -572,7 +572,7 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 | `size` | object | `{ unit: "in", "cm", "mm", "pt", "pc", "em", "ex", "px" or "%", emSizePoints: 1–144, pixelsPerInch: 24–1200 }` | `{ unit: "px", emSizePoints: 12, pixelsPerInch: 96 }` |
 | `responsive`, `accessibility`, `deleteCroppedAreas`, `splitRectGradients`, `metafilesAsImages` | boolean | | false, true, true, true, false |
 | `jpegQuality` | integer | 1–100 | 95 |
-| `sufficientResolution` | number or null | 36–2400 | 220 |
+| `maxPictureDpi` | number or null | 36–2400 | 220 |
 | `metafileRasterDpi`, `rasterIslandDpi` | number | 72–1200 | 220, 220 |
 | `idPrefix` | string | `^[A-Za-z][A-Za-z0-9_-]{0,31}$` or empty | empty |
 | `coordinateDecimals` | integer | 0–6 | 3 |
@@ -591,7 +591,7 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 | `referenceDpi` | number | 72–600 | 600 |
 | `rasterIslandDpi` | number | 72–1200 | 220 |
 | `images` | string | `png`, `jpeg` | `png` |
-| `jpegQuality`, `sufficientResolution` | integer 1–100, number 36–2400 or null | | 95, 220 |
+| `jpegQuality`, `maxPictureDpi` | integer 1–100, number 36–2400 or null | | 95, 220 |
 | `description` | string | at most 256 characters | slide title |
 | `fileNamePattern`, `shapeExport`, `shapes` | as for `svg` (pattern ends in `.emf`) | | `slide-{0}.emf` |
 

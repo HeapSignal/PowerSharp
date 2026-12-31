@@ -18,7 +18,7 @@ public sealed record PdfImageOptions
     /// <example>
     /// <code>presentation.SaveAsPdf("deck.pdf", new PdfExportOptions { Images = PdfImageOptions.PowerPoint });</code>
     /// </example>
-    public static PdfImageOptions PowerPoint { get; } = new() { JpegQuality = SmallestJpegQuality, SufficientResolution = 220f };
+    public static PdfImageOptions PowerPoint { get; } = new() { JpegQuality = SmallestJpegQuality, MaxPictureDpi = 220f };
 
     /// <summary>
     /// Gets the quality of images that are encoded as JPEG, 1 to 100. The default is 95. With <see cref="PdfImageCompression.Smallest"/> it is
@@ -30,7 +30,7 @@ public sealed record PdfImageOptions
     /// Gets the resolution in dots per inch above which images are reduced at the size they are shown in, 36 to 2,400, or
     /// <see langword="null"/> to keep the resolution of the source. The default is 300.
     /// </summary>
-    public float? SufficientResolution { get; init; } = 300f;
+    public float? MaxPictureDpi { get; init; } = 300f;
 
     /// <summary>Gets how images are encoded. The default is <see cref="PdfImageCompression.Auto"/>.</summary>
     public PdfImageCompression Compression { get; init; } = PdfImageCompression.Auto;
@@ -62,9 +62,9 @@ public sealed record PdfImageOptions
     internal void Validate()
     {
         PdfOptionChecks.Range(JpegQuality, 1, 100, nameof(JpegQuality));
-        if (SufficientResolution is { } resolution)
+        if (MaxPictureDpi is { } resolution)
         {
-            PdfOptionChecks.Range(resolution, 36f, 2400f, nameof(SufficientResolution));
+            PdfOptionChecks.Range(resolution, 36f, 2400f, nameof(MaxPictureDpi));
         }
 
         PdfOptionChecks.Defined(Compression, nameof(Compression));

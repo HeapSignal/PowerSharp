@@ -172,7 +172,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL2702` PDF1Target (info): Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill.
 - `PSL2703` HyperlinkTargetsSlideThatIsHidden (warning): Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it.
 - `PSL2704` HyperlinkUsesJavascriptVbscript (warning): Apply the suggested setHyperlink, which removes the link, or give it an https address.
-- `PSL2705` PictureResolutionAtPlacedSizeExceeds (info): Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.
+- `PSL2705` PictureResolutionAtPlacedSizeExceeds (info): Nothing is needed: the export makes the picture smaller. Set images.maxPictureDpi higher when the file is for large prints.
 - `PSL2706` AccessibilityProfileWithoutDocumentLanguage (error): Apply the suggested setProperties, or set pdf.metadata.language in the request.
 - `PSL2707` AccessibilityProfileWithoutDocumentTitleProperty (error): Apply the suggested setProperties, or set pdf.metadata.title in the request.
 - `PSL2708` OLEObjectsPresentEmbeddingRequested (info): Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData.

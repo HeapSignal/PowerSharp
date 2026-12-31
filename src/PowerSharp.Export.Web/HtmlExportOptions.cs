@@ -138,7 +138,7 @@ public sealed record HtmlExportOptions
         }
 
         WebOptionsValidation.RequireJpegQuality(Images.JpegQuality, nameof(Images));
-        WebOptionsValidation.RequireSufficientResolution(Images.SufficientResolution, nameof(Images));
+        WebOptionsValidation.RequireMaxPictureDpi(Images.MaxPictureDpi, nameof(Images));
         if (SlideImages is SlidePictureFormat.BitmapImage { Format: not (RasterFormat.Png or RasterFormat.Jpeg) })
         {
             throw new ArgumentException("A web page shows slides as SVG, PNG or JPEG.", nameof(SlideImages));
@@ -307,9 +307,9 @@ public enum HtmlResourceMode
 
 /// <summary>How pictures are written.</summary>
 /// <param name="JpegQuality">The quality of JPEG pictures, 1 to 100.</param>
-/// <param name="SufficientResolution">The dots per inch above which pictures are reduced, or <see langword="null"/> to keep them.</param>
+/// <param name="MaxPictureDpi">The dots per inch above which pictures are reduced, or <see langword="null"/> to keep them.</param>
 /// <param name="DeleteCroppedAreas">Whether the hidden parts of cropped pictures are left out.</param>
-public sealed record HtmlImageOptions(int JpegQuality = 90, float? SufficientResolution = 150f, bool DeleteCroppedAreas = true);
+public sealed record HtmlImageOptions(int JpegQuality = 90, float? MaxPictureDpi = 150f, bool DeleteCroppedAreas = true);
 
 /// <summary>Decides what is done with a resource.</summary>
 /// <param name="resource">The resource.</param>

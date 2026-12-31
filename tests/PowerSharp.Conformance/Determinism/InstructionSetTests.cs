@@ -46,7 +46,7 @@ public sealed class InstructionSetTests
     public void TheBuiltFont_HasTheLettersOfTheDecks()
     {
         using var provider = FontProvider.Create(DeterminismFonts.Built);
-        FontFace face = provider.Resolve(new FontRequest(DeterminismFonts.Built.DefaultRegularFont)).Face!;
+        FontFace face = provider.Resolve(new FontRequest(DeterminismFonts.Built.DefaultLatinFont)).Face!;
 
         foreach (int letter in "Office\u00C5\u0428\u4E2D\u65E5\u0627\u05E9")
         {

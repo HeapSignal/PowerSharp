@@ -122,7 +122,7 @@ public static class TestFonts
                 IncludeSystemFonts = false,
                 IncludeDocumentFonts = true,
             },
-            DefaultRegularFont = DefaultRegularFamily,
+            DefaultLatinFont = DefaultRegularFamily,
             DefaultEastAsianFont = DefaultEastAsianFamily,
             DefaultSymbolFont = DefaultSymbolFamily,
         };

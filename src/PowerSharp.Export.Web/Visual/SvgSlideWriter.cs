@@ -45,7 +45,7 @@ internal sealed class SvgSlideWriter
             ResourceUrl = null,
             IdPrefix = string.Empty,
             JpegQuality = options.Images.JpegQuality,
-            SufficientResolution = options.Images.SufficientResolution,
+            MaxPictureDpi = options.Images.MaxPictureDpi,
             DeleteCroppedAreas = isSvg && options.Images.DeleteCroppedAreas,
             Accessibility = options.SemanticLayer == HtmlSemanticLayer.None,
             Responsive = options.Responsive && options.SlideEmbedding == HtmlSlideEmbedding.Inline,

@@ -16,7 +16,7 @@ using PowerSharp.Rendering.Charts;
 using PowerSharp.Samples.Fonts;
 
 const string Family = "Sample Sans";
-var fonts = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create(Family)], IncludeSystemFonts = false }, DefaultRegularFont = Family };
+var fonts = new FontOptions { Sources = new FontSourceSet { MemoryFonts = [SampleFont.Create(Family)], IncludeSystemFonts = false }, DefaultLatinFont = Family };
 using var presentation = Presentation.Create();
 Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
 ChartShape frame = slide.Shapes.Shapes.AddChart(ChartVariant.ClusteredColumn, new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(8), Length.FromInches(5)));

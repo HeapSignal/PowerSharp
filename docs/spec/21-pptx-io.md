@@ -253,7 +253,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-PPTX-220 | `PptxSaveOptions` MUST be an immutable record with the members and defaults of section 3.4, composed into `SaveOptions.Pptx`, with `Validate()` naming invalid members. | P0 | M1 | U |
-| FR-PPTX-221 | The PPTX writer MUST honour the shared `SaveOptions` members: diagnostics, progress, layout services, fonts (default regular font for layout services), `TimeProvider`, `UpdateModifiedTime`, `IncrementRevision`, `Statistics` and `Slides`, and the presentation's `CommentStorage` (chapter 07). | P0 | M1 | U |
+| FR-PPTX-221 | The PPTX writer MUST honour the shared `SaveOptions` members: diagnostics, progress, layout services, fonts (default Latin font for layout services), `TimeProvider`, `UpdateModifiedTime`, `IncrementRevision`, `Statistics` and `Slides`, and the presentation's `CommentStorage` (chapter 07). | P0 | M1 | U |
 | FR-PPTX-222 | Unrecoverable packages (no content types and no way to infer them, no main part, a main part that is not a presentation, malformed XML in the main part, broken ZIP structure) MUST throw `CorruptDocumentException` with part, line or offset, reason and diagnostic code. | P0 | M1 | U |
 | FR-PPTX-223 | Packages whose main part is another document type (for example a word-processing or spreadsheet document) MUST throw `UnsupportedFormatException` naming the content type. | P0 | M1 | U |
 | FR-PPTX-224 | Writer failures (I/O, limits, invariant violations) MUST surface as the chapter 01 exception types and MUST leave an existing target file unchanged (FR-PPTX-005). | P0 | M1 | U |

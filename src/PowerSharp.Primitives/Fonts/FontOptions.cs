@@ -24,7 +24,7 @@ namespace PowerSharp.Primitives.Fonts;
 /// </remarks>
 public sealed record FontOptions
 {
-    private const string DefaultRegularFontName = "Calibri";
+    private const string DefaultLatinFontName = "Calibri";
 
     private const string DefaultEastAsianFontName = "Yu Gothic";
 
@@ -85,11 +85,11 @@ public sealed record FontOptions
     /// Gets the family used for the Latin and complex-script slots when a run has no typeface and when every substitution fails
     /// (FR-LYT-066). The default is Calibri. It must not be empty or white space.
     /// </summary>
-    public string DefaultRegularFont
+    public string DefaultLatinFont
     {
         get;
-        init => field = FontValidation.RequireFamily(value, nameof(DefaultRegularFont));
-    } = DefaultRegularFontName;
+        init => field = FontValidation.RequireFamily(value, nameof(DefaultLatinFont));
+    } = DefaultLatinFontName;
 
     /// <summary>
     /// Gets the family used for the East Asian slot when a run has no typeface and when every substitution fails (FR-LYT-066). The
@@ -157,7 +157,7 @@ public sealed record FontOptions
         return other is not null
             && UseBuiltInSubstitutions == other.UseBuiltInSubstitutions
             && UseBuiltInFallbacks == other.UseBuiltInFallbacks
-            && string.Equals(DefaultRegularFont, other.DefaultRegularFont, StringComparison.Ordinal)
+            && string.Equals(DefaultLatinFont, other.DefaultLatinFont, StringComparison.Ordinal)
             && string.Equals(DefaultEastAsianFont, other.DefaultEastAsianFont, StringComparison.Ordinal)
             && string.Equals(DefaultSymbolFont, other.DefaultSymbolFont, StringComparison.Ordinal)
             && string.Equals(DefaultHanScript, other.DefaultHanScript, StringComparison.Ordinal)
@@ -173,7 +173,7 @@ public sealed record FontOptions
         HashCode hash = default;
         hash.Add(UseBuiltInSubstitutions);
         hash.Add(UseBuiltInFallbacks);
-        hash.Add(DefaultRegularFont, StringComparer.Ordinal);
+        hash.Add(DefaultLatinFont, StringComparer.Ordinal);
         hash.Add(DefaultEastAsianFont, StringComparer.Ordinal);
         hash.Add(DefaultSymbolFont, StringComparer.Ordinal);
         hash.Add(DefaultHanScript, StringComparer.Ordinal);

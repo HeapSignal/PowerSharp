@@ -128,7 +128,7 @@ public sealed class StructuralCheckTests
             {
                 Pages = ExportPageSelection.All with { IncludeHidden = true },
                 Metadata = new PdfMetadataOptions { Title = "Structure", Language = "en-US" },
-                Images = new PdfImageOptions { SufficientResolution = 96, RasterIslandDpi = 96 },
+                Images = new PdfImageOptions { MaxPictureDpi = 96, RasterIslandDpi = 96 },
             },
             TestContext.CancellationToken);
         pages = result.Summary.PageCount;

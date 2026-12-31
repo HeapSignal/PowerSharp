@@ -27,7 +27,7 @@ public sealed class SvgPreflightRuleTests
         Fonts = new FontOptions
         {
             Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [SyntheticTrueTypeFont.Build()] },
-            DefaultRegularFont = "Synth",
+            DefaultLatinFont = "Synth",
         },
     };
 

@@ -70,7 +70,7 @@ public sealed class PdfExportTests
         return new FontOptions
         {
             Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [Fonts.SyntheticTrueTypeFont.Build(postScriptName: family, family: family)] },
-            DefaultRegularFont = family,
+            DefaultLatinFont = family,
         };
     }
 

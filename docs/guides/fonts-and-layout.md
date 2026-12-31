@@ -31,7 +31,7 @@ A `FontProvider` gives the fonts to the layout. Dispose it when you are done.
 using var fonts = FontProvider.Create(new FontOptions
 {
     Sources = new FontSourceSet { MemoryFonts = [fontBytes], IncludeSystemFonts = false },
-    DefaultRegularFont = "Example Sans",
+    DefaultLatinFont = "Example Sans",
 });
 ```
 

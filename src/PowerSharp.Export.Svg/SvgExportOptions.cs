@@ -133,7 +133,7 @@ public sealed record SvgExportOptions
     public int JpegQuality { get; init; } = 95;
 
     /// <summary>Gets the resolution in DPI at placed size that images are reduced to, 36 to 2400; <see langword="null"/> keeps them.</summary>
-    public float? SufficientResolution { get; init; } = 220f;
+    public float? MaxPictureDpi { get; init; } = 220f;
 
     /// <summary>
     /// Gets a value indicating whether cropped-away picture areas are removed: they are cut from the pixels of a raster picture, and a cropped vector picture (SVG, EMF, WMF) is written as a picture
@@ -198,7 +198,7 @@ public sealed record SvgExportOptions
         Require(Enum.IsDefined(Effects), nameof(Effects), "The effects mode is not defined.");
         Require(Enum.IsDefined(Images), nameof(Images), "The image mode is not defined.");
         Require(JpegQuality is >= 1 and <= 100, nameof(JpegQuality), "The JPEG quality is 1 to 100.");
-        Require(SufficientResolution is null or (>= 36f and <= 2400f), nameof(SufficientResolution), "The resolution is 36 to 2400 DPI.");
+        Require(MaxPictureDpi is null or (>= 36f and <= 2400f), nameof(MaxPictureDpi), "The resolution is 36 to 2400 DPI.");
         Require(MetafileRasterDpi is >= 72f and <= 1200f, nameof(MetafileRasterDpi), "The resolution is 72 to 1200 DPI.");
         Require(RasterIslandDpi is >= 72f and <= 1200f, nameof(RasterIslandDpi), "The resolution is 72 to 1200 DPI.");
         Require(IdPrefix is not null && SvgDefinitions.IsValidPrefix(IdPrefix), nameof(IdPrefix), "The prefix is empty or a letter followed by up to 31 letters, digits, '_' or '-'.");

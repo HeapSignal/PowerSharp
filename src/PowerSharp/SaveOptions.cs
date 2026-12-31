@@ -139,7 +139,7 @@ public sealed record SaveOptions : OptionsBase
     public IProgress<ProgressInfo>? Progress { get; init; }
 
     /// <summary>
-    /// Gets the font settings of the save: the default regular font and the other defaults that the save-time layout services use for
+    /// Gets the font settings of the save: the default Latin font and the other defaults that the save-time layout services use for
     /// text that names no font (spec 12 section 3.3, IR-LYT-005, spec 21 FR-PPTX-221). The default is <see cref="FontOptions.Default"/>.
     /// </summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;

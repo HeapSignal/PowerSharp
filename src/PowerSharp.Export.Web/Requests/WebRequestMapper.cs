@@ -371,10 +371,10 @@ internal static class WebRequestMapper
     {
         var defaults = new HtmlImageOptions();
         check.Range(read?.JpegQuality, WebOptionsValidation.MinJpegQuality, WebOptionsValidation.MaxJpegQuality, pointer + "/jpegQuality");
-        check.Range(read?.SufficientResolution, WebOptionsValidation.MinSufficientResolution, WebOptionsValidation.MaxSufficientResolution, pointer + "/sufficientResolution");
+        check.Range(read?.MaxPictureDpi, WebOptionsValidation.MinMaxPictureDpi, WebOptionsValidation.MaxMaxPictureDpi, pointer + "/maxPictureDpi");
         return new HtmlImageOptions(
             read?.JpegQuality ?? defaults.JpegQuality,
-            json is { } element && ExportRequestJson.IsNull(element, "images", "sufficientResolution") ? null : read?.SufficientResolution ?? defaults.SufficientResolution,
+            json is { } element && ExportRequestJson.IsNull(element, "images", "maxPictureDpi") ? null : read?.MaxPictureDpi ?? defaults.MaxPictureDpi,
             read?.DeleteCroppedAreas ?? defaults.DeleteCroppedAreas);
     }
 

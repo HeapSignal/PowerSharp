@@ -20,7 +20,7 @@ namespace PowerSharp.Export.Web;
 /// value found. A message never repeats document or user text beyond a number, so it is safe to show. None of the checks changes a value.
 /// </para>
 /// <para>
-/// The ranges are those of IR-WEB-002: JPEG quality 1 to 100; sufficient resolution 36 to 2400 or none; <c>MaxEmbeddedBytes</c> 0 to 2 GiB; GIF
+/// The ranges are those of IR-WEB-002: JPEG quality 1 to 100; highest picture resolution 36 to 2400 or none; <c>MaxEmbeddedBytes</c> 0 to 2 GiB; GIF
 /// transition rate 1 to 50; frame rate 1 to 120; <c>MaxFrames</c> 1 to 1,000,000; file names as relative export paths (the rules of
 /// <see cref="ExportPathValidator"/>); a slide number format with at most one <c>{0}</c> and one <c>{1}</c>; a stylesheet of at most 1 MiB; and
 /// language tags that are well-formed BCP 47 (RFC 5646).
@@ -34,11 +34,11 @@ internal static class WebOptionsValidation
     /// <summary>The highest JPEG quality.</summary>
     public const int MaxJpegQuality = 100;
 
-    /// <summary>The lowest sufficient resolution, in dots per inch.</summary>
-    public const float MinSufficientResolution = 36f;
+    /// <summary>The lowest limit for the resolution of pictures, in dots per inch.</summary>
+    public const float MinMaxPictureDpi = 36f;
 
-    /// <summary>The highest sufficient resolution, in dots per inch.</summary>
-    public const float MaxSufficientResolution = 2400f;
+    /// <summary>The highest limit for the resolution of pictures, in dots per inch.</summary>
+    public const float MaxMaxPictureDpi = 2400f;
 
     /// <summary>The largest <c>MaxEmbeddedBytes</c>: 2 GiB.</summary>
     public const long MaxEmbeddedBytesLimit = 2L * 1024 * 1024 * 1024;
@@ -76,11 +76,11 @@ internal static class WebOptionsValidation
         RequireRange(value, MinJpegQuality, MaxJpegQuality, "The JPEG quality", property);
     }
 
-    /// <summary>Checks a sufficient resolution: none, or 36 to 2400 dots per inch.</summary>
+    /// <summary>Checks the highest resolution of pictures: none, or 36 to 2400 dots per inch.</summary>
     /// <param name="value">The resolution, or <see langword="null"/> for none.</param>
     /// <param name="property">The name of the property that holds it.</param>
     /// <exception cref="ArgumentException">The value is not a number or is outside the range.</exception>
-    public static void RequireSufficientResolution(float? value, string property)
+    public static void RequireMaxPictureDpi(float? value, string property)
     {
         if (value is not { } resolution)
         {
@@ -88,9 +88,9 @@ internal static class WebOptionsValidation
         }
 
         // NaN fails both comparisons of the range test, so it is refused with the rest.
-        if (!(resolution >= MinSufficientResolution && resolution <= MaxSufficientResolution))
+        if (!(resolution >= MinMaxPictureDpi && resolution <= MaxMaxPictureDpi))
         {
-            throw Invalid(property, "The sufficient resolution must be 36 to 2400 dpi or null, but is " + Describe(resolution) + ".");
+            throw Invalid(property, "The highest picture resolution must be 36 to 2400 dpi or null, but is " + Describe(resolution) + ".");
         }
     }
 
