@@ -18,8 +18,9 @@ namespace PowerSharp.Formats.Isf;
 /// </para>
 /// <para>
 /// <b>What the description leaves open.</b> It names Huffman coding with eight default tables that are "hard coded in the compression module" and prints neither the tables nor the form of the
-/// code words; ink that uses it gives <see cref="IsfStatus.HuffmanTables"/>. Read from the description without an example: packed numbers start with the highest bit; with the bit for
-/// second differences, the first value and the first difference stand in front as multi-byte encoded signed numbers; a translation keeps the scale 1, though the table says 0.
+/// code words. <see cref="IsfHuffmanTables"/> has what strokes of Windows show; ink that uses another table or group gives <see cref="IsfStatus.HuffmanTables"/>. The same strokes show that packed
+/// numbers start with the highest bit. Read from the description without an example: with the bit for second differences of packed numbers, the first value and the first difference stand in front
+/// as multi-byte encoded signed numbers; a translation keeps the scale 1, though the table says 0.
 /// </para>
 /// </remarks>
 internal static class IsfReader
@@ -53,6 +54,9 @@ internal static class IsfReader
     private const uint TagPersistentFormat = 28;
     private const uint TagHimetricSize = 29;
     private const uint TagStrokeIds = 30;
+
+    // Not in the description. Windows writes it behind the transform of its strokes: a size, the tag of the transform and its scale again, in eight bytes.
+    private const uint TagPreciseTransform = 31;
 
     // Properties with a known GUID: 50 and the index of the GUID.
     private const uint KnownGuid = 50;
@@ -188,7 +192,7 @@ internal static class IsfReader
                     return Check(body.TryReadSigned(out _) && body.TryReadSigned(out _) && body.TryReadSigned(out _) && body.TryReadSigned(out _));
                 case TagGuidTable:
                     return Check(body.TryTakeSized(out IsfBuffer guids) && guids.Length % GuidSize == 0);
-                case TagCompressionHeader or TagPersistentFormat or TagHimetricSize or TagStrokeIds:
+                case TagCompressionHeader or TagPersistentFormat or TagHimetricSize or TagStrokeIds or TagPreciseTransform:
                     // The tables of Huffman coding, and items that are named only. Each has the size that every item has unless the description says otherwise.
                     return Check(body.TryTakeSized(out _));
                 case TagDrawingAttributesTable or TagStrokeDescriptorTable or TagMetricTable:
@@ -512,6 +516,10 @@ internal static class IsfReader
                     break;
                 case 1:
                     return IsfStatus.Damaged;
+                case 2:
+                    // The other bits are the number of the table. The strokes of Windows have 2 to 7.
+                    IsfStatus status = stroke.Decode(IsfHuffmanTables.GetGroups(algorithm & 0x3F), values);
+                    return status == IsfStatus.Ok ? AddDifferences(values, isFirstDifferencePlain: false) : status;
                 default:
                     return IsfStatus.HuffmanTables;
             }
@@ -538,13 +546,19 @@ internal static class IsfReader
                 return IsfStatus.Damaged;
             }
 
-            // The first value, the first difference, then the differences of the differences. A coordinate has 32 bits.
-            long difference = 0;
+            return AddDifferences(values, isFirstDifferencePlain: true);
+        }
+
+        // The first value, then the differences of the differences. The number behind the first value is the first difference where the description says so; with Huffman coding the point in front of
+        // the first one is 0, so it is the first difference less the first value. A coordinate has 32 bits.
+        private static IsfStatus AddDifferences(Span<long> values, bool isFirstDifferencePlain)
+        {
+            long difference = isFirstDifferencePlain || values.IsEmpty ? 0 : values[0];
             for (int i = 0; i < values.Length; i++)
             {
                 if (i > 0)
                 {
-                    difference = i == 1 ? values[1] : difference + values[i];
+                    difference += values[i];
                     values[i] = values[i - 1] + difference;
                 }
 

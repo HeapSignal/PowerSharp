@@ -148,10 +148,30 @@ public sealed class InkMapperTests
         }
     }
 
+    /// <summary>A stroke that Windows 11 saved with its default compression, in the shape of PowerPoint 2003: ink with its 200 points and the pen of the stroke, 53 ink units wide.</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-157")]
+    public void CompressedStrokeOfWindows_IsInk()
+    {
+        using Stream stream = typeof(InkMapperTests).Assembly.GetManifestResourceStream("isf-samples.json")!;
+        using var samples = JsonDocument.Parse(stream);
+        JsonElement sample = samples.RootElement.EnumerateArray().Single(static item => item.GetProperty("name").GetString() == "walk-pressure-150");
+        DrawingFixture fixture = LoadPicture(Ink(sample.GetProperty("packed").GetBytesFromBase64()));
+
+        var ink = (InkShape)fixture.Shapes.Single();
+
+        InkStroke trace = ink.Traces.Single();
+        CollectionAssert.AreEqual(
+            sample.GetProperty("points").EnumerateArray().Select(static point => (new Length(point[0].GetInt64() * 360), new Length(point[1].GetInt64() * 360), point[2].GetInt32())).ToArray(),
+            trace.Points.Select(static point => (point.X, point.Y, (int)Math.Round(point.Pressure!.Value * 1023))).ToArray());
+        Assert.AreEqual((new Length(53 * 360), new Length(53 * 360), InkTip.Ellipse), (trace.Brush.Width, trace.Brush.Height, trace.Brush.Tip));
+        Assert.IsEmpty(fixture.Report.Losses);
+    }
+
     /// <summary>What can not be read stays what it looks like, keeps its data and is reported with the reason.</summary>
     [TestMethod]
     [Requirement("FR-PPT-157")]
-    [DataRow("huffman", "tables")]
+    [DataRow("huffman", "table that is not known")]
     [DataRow("class", "class")]
     [DataRow("short", "damaged")]
     [DataRow("empty", "no strokes")]

@@ -166,4 +166,63 @@ internal ref struct IsfBuffer(ReadOnlySpan<byte> data)
         _rest = _rest[(int)size..];
         return true;
     }
+
+    /// <summary>Unpacks numbers with a table of <see cref="IsfHuffmanTables"/>, the highest bit first; what is left of the last byte is skipped.</summary>
+    /// <param name="groups">The bits of each known group of the table.</param>
+    /// <param name="values">Gets the numbers.</param>
+    /// <returns><see cref="IsfStatus.HuffmanTables"/> for a group that is not known, <see cref="IsfStatus.Damaged"/> when the bytes end too early.</returns>
+    internal IsfStatus Decode(ReadOnlySpan<byte> groups, Span<long> values)
+    {
+        long position = 0;
+        for (int i = 0; i < values.Length; i++)
+        {
+            int group = 0;
+            long lowest = 0;
+            while (true)
+            {
+                if (!TryGetBit(position++, out int bit))
+                {
+                    return IsfStatus.Damaged;
+                }
+
+                if (group >= groups.Length)
+                {
+                    return IsfStatus.HuffmanTables;
+                }
+
+                if (bit == 0)
+                {
+                    break;
+                }
+
+                // Group 0 has one number, another group two for each size: one of each sign.
+                lowest += group == 0 ? 1 : 1L << (groups[group] - 1);
+                group++;
+            }
+
+            long word = 0;
+            for (int j = 0; j < groups[group]; j++)
+            {
+                if (!TryGetBit(position++, out int bit))
+                {
+                    return IsfStatus.Damaged;
+                }
+
+                word = (word << 1) | (long)bit;
+            }
+
+            long size = lowest + (word >> 1);
+            values[i] = (word & 1) == 0 ? size : -size;
+        }
+
+        _rest = _rest[(int)((position + 7) / 8)..];
+        return IsfStatus.Ok;
+    }
+
+    private readonly bool TryGetBit(long position, out int bit)
+    {
+        bool isInside = position < _rest.Length * 8L;
+        bit = isInside ? (_rest[(int)(position / 8)] >> (int)(7 - (position % 8))) & 1 : 0;
+        return isInside;
+    }
 }

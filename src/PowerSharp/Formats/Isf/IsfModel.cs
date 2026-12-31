@@ -19,7 +19,7 @@ internal enum IsfStatus
     /// <summary>The stream is shorter than it says, or a number in it can not be right.</summary>
     Damaged,
 
-    /// <summary>The points are compressed with the Huffman tables of the original program, which the format description names and does not print.</summary>
+    /// <summary>The points are compressed with a Huffman table, or a part of one, that is not known: the format description names the tables and does not print them (<see cref="IsfHuffmanTables"/>).</summary>
     HuffmanTables,
 
     /// <summary>The stream has an item whose layout the format description does not give.</summary>

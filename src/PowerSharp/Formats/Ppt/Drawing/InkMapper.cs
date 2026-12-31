@@ -101,7 +101,7 @@ internal sealed class InkMapper
             IsfStatus.Ok => null,
             IsfStatus.Empty => "it has no strokes",
             IsfStatus.UnknownVersion => "it has an unknown version",
-            IsfStatus.HuffmanTables => "it is compressed with tables that the format description does not give",
+            IsfStatus.HuffmanTables => "it is compressed with a table that is not known",
             IsfStatus.UnknownItem => "it has an item that the format description does not explain",
             IsfStatus.OverLimit => "it has too many strokes or points",
             _ => "it is damaged",

@@ -5,6 +5,17 @@ namespace PowerSharp.Tests.Formats.Isf;
 /// <summary>Writes streams of the Ink Serialized Format 1.0 after its description, apart from the reader under test. The numbers of the tags are literals from its Appendix A.</summary>
 internal static class IsfEncoder
 {
+    /// <summary>The known groups of the default Huffman tables: the lowest and the highest size, and the bits with the sign. The numbers were read from the strokes in <c>isf-samples.json</c>.</summary>
+    internal static readonly IReadOnlyDictionary<int, (int Lowest, int Highest, int Bits)[]> HuffmanGroups = new Dictionary<int, (int, int, int)[]>
+    {
+        [2] = [(1, 1, 1), (2, 2, 1), (3, 3, 1), (4, 5, 2), (6, 13, 4), (14, 141, 8), (142, 8333, 14)],
+        [3] = [(1, 2, 2), (3, 4, 2), (5, 8, 3)],
+        [4] = [(1, 4, 3), (5, 12, 4)],
+        [5] = [(1, 8, 4), (9, 40, 6)],
+        [6] = [(1, 32, 6)],
+        [7] = [(1, 64, 7), (65, 192, 8), (193, 2240, 12), (2241, 35_008, 16)],
+    };
+
     internal const byte InkSpaceRectangle = 0;
     internal const byte GuidTable = 1;
     internal const byte AttributesTable = 2;
@@ -107,10 +118,40 @@ internal static class IsfEncoder
         return [(byte)(0x20 | (bits & 31)), .. plain, .. Bits(bits, second)];
     }
 
+    /// <summary>The differences of the differences, with two points at 0 in front, in the code words of a default Huffman table.</summary>
+    internal static byte[] PackHuffman(int table, params int[] values)
+    {
+        int[] padded = [0, 0, .. values];
+        return PackHuffmanDifferences(table, values.Select((_, i) => padded[i + 2] - (2 * padded[i + 1]) + padded[i]));
+    }
+
+    /// <summary>Numbers in the code words of a default Huffman table.</summary>
+    internal static byte[] PackHuffmanDifferences(int table, IEnumerable<int> second)
+    {
+        return [(byte)(0x80 | table), .. Bytes(string.Concat(second.Select(value => CodeWord(table, value))))];
+    }
+
+    private static string CodeWord(int table, int value)
+    {
+        if (value == 0)
+        {
+            return "0";
+        }
+
+        int size = Math.Abs(value);
+        (int Lowest, int Highest, int Bits)[] groups = HuffmanGroups[table];
+        int group = Array.FindIndex(groups, item => size <= item.Highest);
+        return new string('1', group + 1) + "0" + Convert.ToString(size - groups[group].Lowest, 2).PadLeft(groups[group].Bits - 1, '0')[^(groups[group].Bits - 1)..] + (value < 0 ? "1" : "0");
+    }
+
     // A character for each bit, which is slow and plain.
     private static byte[] Bits(int bits, IEnumerable<long> values)
     {
-        string text = string.Concat(values.Select(value => Convert.ToString(value, 2).PadLeft(64, '0')[^bits..]));
+        return Bytes(string.Concat(values.Select(value => Convert.ToString(value, 2).PadLeft(64, '0')[^bits..])));
+    }
+
+    private static byte[] Bytes(string text)
+    {
         text = text.PadRight((text.Length + 7) / 8 * 8, '0');
         return [.. Enumerable.Range(0, text.Length / 8).Select(i => Convert.ToByte(text.Substring(i * 8, 8), 2))];
     }

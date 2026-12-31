@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.Json;
 using PowerSharp.Formats.Isf;
 using PowerSharp.Testing;
 using E = PowerSharp.Tests.Formats.Isf.IsfEncoder;
@@ -7,8 +8,8 @@ using E = PowerSharp.Tests.Formats.Isf.IsfEncoder;
 namespace PowerSharp.Tests.Formats.Isf;
 
 /// <summary>
-/// The reader of the Ink Serialized Format (FR-PPT-157): the example streams of its description with numbers filled in, each way to pack points, and damaged streams. The description prints no
-/// stream as bytes, and no file of PowerPoint 2003 was at hand.
+/// The reader of the Ink Serialized Format (FR-PPT-157): strokes with known points that Windows 11 saved (<c>isf-samples.json</c>, made by <c>eng/windows/office/New-InkSamples.ps1</c>), the example
+/// streams of its description with numbers filled in, each way to pack points, and damaged streams. The description prints no stream as bytes, and no file of PowerPoint 2003 was at hand.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -124,18 +125,111 @@ public sealed class IsfReaderTests
         Assert.AreEqual(IsfStatus.Damaged, IsfReader.Read(E.Stream(E.Points(2, beyond, E.Pack(1, 0, 0)))).Status);
     }
 
-    /// <summary>The tables of Huffman coding are not in the description, so such ink is not guessed.</summary>
+    /// <summary>The points of every stroke that Windows saved, without and with compression, come back as they went in.</summary>
     [TestMethod]
     [Requirement("FR-PPT-157")]
-    [DataRow((byte)0x80)]
-    [DataRow((byte)0x87)]
-    [DataRow((byte)0xF0)]
-    public void HuffmanPoints_AreNotRead(byte algorithm)
+    public void StrokesOfWindows_HaveTheirPoints()
     {
-        IsfResult result = IsfReader.Read(E.Stream(E.Points(2, E.Pack(8, 1, 2), E.Pack(8, 1, 2)), E.Points(2, [algorithm, 0, 0], [algorithm, 0, 0])));
+        using JsonDocument samples = Samples();
+        int strokes = 0;
+        foreach (JsonElement sample in samples.RootElement.EnumerateArray())
+        {
+            string name = sample.GetProperty("name").GetString()!;
+            string expected = string.Join(' ', sample.GetProperty("points").EnumerateArray().Select(static point => $"{point[0].GetInt32()},{point[1].GetInt32()},{point[2].GetInt32()}"));
+            foreach (string form in new[] { "plain", "packed" })
+            {
+                IsfResult result = IsfReader.Read(sample.GetProperty(form).GetBytesFromBase64());
+
+                Assert.AreEqual(IsfStatus.Ok, result.Status, $"{name}, {form}");
+                IsfPoint[] points = result.Strokes.Single().Points;
+                Assert.AreEqual(expected, string.Join(' ', points.Select(static point => $"{point.X},{point.Y},{Math.Round(point.Pressure!.Value * 1023)}")), $"{name}, {form}");
+                strokes++;
+            }
+        }
+
+        Assert.AreEqual(2 * 55, strokes);
+    }
+
+    /// <summary>The first and the last number of each group of each known table, with both signs, and what stands behind an array.</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-157")]
+    public void HuffmanNumbers_AreThoseOfTheirCodeWords()
+    {
+        foreach ((int table, (int Lowest, int Highest, int Bits)[] groups) in E.HuffmanGroups)
+        {
+            int[] x = [0, .. groups.SelectMany(static group => new[] { group.Lowest, -group.Lowest, group.Highest, -group.Highest }), 0];
+            int[] sums = [.. x];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 1; i < sums.Length; i++)
+                {
+                    sums[i] += sums[i - 1];
+                }
+            }
+
+            int[] y = [.. sums.Select(static value => value / 2)];
+            IsfResult result = IsfReader.Read(E.Stream(E.Points(sums.Length, E.PackHuffmanDifferences(table, x), E.Pack(32, y))));
+
+            Assert.AreEqual(IsfStatus.Ok, result.Status, $"table {table}");
+            CollectionAssert.AreEqual(sums.Zip(y, static (left, top) => new IsfPoint(left, top, null)).ToArray(), result.Strokes.Single().Points, $"table {table}");
+        }
+    }
+
+    /// <summary>A table or a group that no stroke has shown is not guessed: tables 0, 1 and those of the stream itself, and a code word with more one bits than the last known group of its table.</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-157")]
+    [DataRow((byte)0x80, (byte)0)]
+    [DataRow((byte)0x81, (byte)0)]
+    [DataRow((byte)0x82, (byte)0xFF)]
+    [DataRow((byte)0x83, (byte)0b1111_0000)]
+    [DataRow((byte)0x84, (byte)0b1110_0000)]
+    [DataRow((byte)0x85, (byte)0b1110_0000)]
+    [DataRow((byte)0x86, (byte)0b1100_0000)]
+    [DataRow((byte)0x87, (byte)0b1111_1000)]
+    [DataRow((byte)0x88, (byte)0)]
+    [DataRow((byte)0xF0, (byte)0)]
+    public void UnknownHuffmanTables_AreNotRead(byte algorithm, byte first)
+    {
+        IsfResult result = IsfReader.Read(E.Stream(E.Points(2, E.Pack(8, 1, 2), E.Pack(8, 1, 2)), E.Points(2, [algorithm, first, 0, 0, 0], [algorithm, first, 0, 0, 0])));
 
         Assert.AreEqual(IsfStatus.HuffmanTables, result.Status);
         Assert.IsEmpty(result.Strokes);
+    }
+
+    /// <summary>An array that ends inside a code word, numbers that leave the range of a coordinate, and any other byte in a stroke of Windows.</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-157")]
+    public void DamagedHuffmanPoints_NeverThrow()
+    {
+        byte[] packed = E.PackHuffman(7, 0, 40, 3000, 30_000);
+        for (int length = 0; length < packed.Length; length++)
+        {
+            Assert.AreEqual(IsfStatus.Damaged, IsfReader.Read(E.Stream(E.Points(4, packed[..length]))).Status);
+        }
+
+        // The largest second difference n times gives n (n + 1) / 2 times as much, which leaves 32 bits with n = 350.
+        Assert.AreEqual(IsfStatus.Ok, Climb(349));
+        Assert.AreEqual(IsfStatus.Damaged, Climb(350));
+        static IsfStatus Climb(int count)
+        {
+            return IsfReader.Read(E.Stream(E.Points(count, E.PackHuffmanDifferences(7, Enumerable.Repeat(35_008, count)), E.Pack(1, new int[count])))).Status;
+        }
+
+        using JsonDocument samples = Samples();
+        foreach (JsonElement sample in samples.RootElement.EnumerateArray().Where(static item => item.GetProperty("name").GetString() is "zigzag-2" or "zigzag-2048" or "walk-1"))
+        {
+            byte[] stream = sample.GetProperty("packed").GetBytesFromBase64();
+            for (int i = 0; i < stream.Length; i++)
+            {
+                for (int value = 0; value < 256; value++)
+                {
+                    byte[] damaged = [.. stream];
+                    damaged[i] = (byte)value;
+                    IsfResult result = IsfReader.Read(damaged);
+                    Assert.IsTrue(result.Status == IsfStatus.Ok || result.Strokes.Count == 0);
+                }
+            }
+        }
     }
 
     [TestMethod]
@@ -252,5 +346,11 @@ public sealed class IsfReaderTests
                 Assert.IsTrue(result.Status == IsfStatus.Ok || result.Strokes.Count == 0);
             }
         }
+    }
+
+    private static JsonDocument Samples()
+    {
+        using Stream stream = typeof(IsfReaderTests).Assembly.GetManifestResourceStream("isf-samples.json")!;
+        return JsonDocument.Parse(stream);
     }
 }
