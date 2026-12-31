@@ -60,6 +60,20 @@ public sealed class PictureMaintenanceOperationTests
     }
 
     [TestMethod]
+    [DataRow("my images/photo 1.png", "my%20images/photo%201.png")]
+    [DataRow("C:\\my images\\a#1.png", "file:///C:/my%20images/a%231.png")]
+    [DataRow("images/a%20b.png", "images/a%20b.png")]
+    public void SetImageLink_WritesAUri(string link, string expected)
+    {
+        using Presentation presentation = Deck();
+        PictureShape photo = Photo(presentation);
+
+        _ = Kit.Apply(presentation, new SetImageLinkOperation { Target = Ref(photo), Link = link }).Applied();
+
+        Assert.AreEqual(expected, photo.Fill.Blip.Link!.OriginalString);
+    }
+
+    [TestMethod]
     public void UnknownLockName_IsASchemaViolation()
     {
         using Presentation presentation = Deck();

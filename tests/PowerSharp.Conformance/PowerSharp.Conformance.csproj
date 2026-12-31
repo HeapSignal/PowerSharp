@@ -187,7 +187,10 @@
 
   <!-- T09.18.04, T35.15.02: the media of the feature decks for the open check in PowerPoint, made with ffmpeg from its generators testsrc and sine. -->
   <ItemGroup>
-    <EmbeddedResource Include="PowerPoint\Media\*" LogicalName="PowerPoint/%(Filename)%(Extension)" />
+    <Compile Include="..\PowerSharp.Tests\Spreadsheets\DrawingPackages.cs" Link="PowerPoint\Fixtures\DrawingPackages.cs" />
+    <Compile Include="..\PowerSharp.Tests\Spreadsheets\SheetPackages.cs" Link="PowerPoint\Fixtures\SheetPackages.cs" />
+    <Compile Include="..\PowerSharp.Tests\Spreadsheet\Package\WorkbookTestPackages.cs" Link="PowerPoint\Fixtures\WorkbookTestPackages.cs" />
+    <EmbeddedResource Include="PowerPoint\Media\*;PowerPoint\OperationDecks.json" LogicalName="PowerPoint/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

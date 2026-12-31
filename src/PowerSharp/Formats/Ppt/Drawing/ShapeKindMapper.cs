@@ -60,8 +60,9 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
             return ShapeKind.OleObject;
         }
 
+        // PowerPoint repairs a PPTX file in which a connector has another geometry than those of its kind, so such a shape is no connector here.
         // Without the flag PowerPoint makes connectors of plain lines only, and not of a line with text, because a connector has no text.
-        if (source.Is(OfficeArtShapeFlags.Connector) || (source.ShapeType == Line && source.ClientTextbox is null))
+        if ((source.Is(OfficeArtShapeFlags.Connector) && MsosptMap.Get(source.ShapeType).Kind == MsosptKind.Connector) || (source.ShapeType == Line && source.ClientTextbox is null))
         {
             return ShapeKind.Connector;
         }

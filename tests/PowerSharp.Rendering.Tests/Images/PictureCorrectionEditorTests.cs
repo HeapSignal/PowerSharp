@@ -68,6 +68,11 @@ public sealed class PictureCorrectionEditorTests
 
             // The result of the first edit is not in the file.
             Assert.AreEqual(2, package.Entries.Count(static entry => entry.FullName.StartsWith("ppt/media/", StringComparison.Ordinal)));
+
+            // PowerPoint takes the original of a layer as HD Photo only, with the relationship type of that.
+            using var links = new StreamReader(package.Entries.Single(static entry => entry.Name == "slide1.xml.rels").Open());
+            Assert.Contains("office/2007/relationships/hdphoto\" Target=\"../media/", links.ReadToEnd());
+            Assert.AreEqual(1, package.Entries.Count(static entry => entry.Name.EndsWith(".wdp", StringComparison.Ordinal)));
         }
 
         using var loaded = Presentation.Load(file.ToArray());
@@ -75,10 +80,12 @@ public sealed class PictureCorrectionEditorTests
         Assert.AreEqual(new PictureCorrectionValues(Percent(20), default, Percent(150)), again.Fill.Blip.GetPictureCorrections());
         AssertPixels(expected, again.Image!.Value.Resolve(loaded));
 
-        // Without corrections the picture is the original again, and nothing is left of the layer.
+        // Without corrections the picture has the pixels of the original again, and nothing is left of the layer.
         again.SetPictureCorrections(new PictureCorrectionValues());
         Assert.IsNull(again.Fill.Blip.ImageLayer);
-        CollectionAssert.AreEqual(original.ReadAllBytes().ToArray(), again.Image!.Value.Resolve(loaded).ReadAllBytes().ToArray());
+        Assert.AreEqual(ImageFormat.Png, again.Image!.Value.Resolve(loaded).Format);
+        using var pixels = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        AssertPixels(pixels, again.Image!.Value.Resolve(loaded));
     }
 
     [TestMethod]
@@ -124,7 +131,48 @@ public sealed class PictureCorrectionEditorTests
         CollectionAssert.AreEqual(new ImageLayerEffect[] { hidden, new BrightnessContrastCorrection(Percent(10)) }, frame.Fill.Blip.ImageLayer!.Effects.ToArray());
         frame.SetPictureCorrections(new PictureCorrectionValues());
         CollectionAssert.AreEqual(new ImageLayerEffect[] { hidden }, frame.Fill.Blip.ImageLayer!.Effects.ToArray());
-        Assert.AreEqual(original.Reference, frame.Fill.Blip.Image);
+        using var source = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        AssertPixels(source, deck.ImageOf(frame));
+    }
+
+    [TestMethod]
+    [Requirement("FR-FMT-054")]
+    public void TheOriginal_IsStoredAsHdPhoto_AndAPhotographStaysAJpegImage()
+    {
+        using var deck = new CompressionDeck();
+        PresentationImage png = deck.Add(CompressionDeck.Png(40, 20));
+        using var pixels = RasterImage.Decode(png.ReadAllBytes().Span, new DecodeOptions());
+        using var jpeg = new MemoryStream();
+        pixels.Encode(jpeg, new JpegEncoderOptions(90));
+        PresentationImage original = deck.Add(jpeg.ToArray());
+        PictureShape frame = Picture(deck, original);
+
+        foreach (int brightness in (int[])[10, 20, 0])
+        {
+            frame.SetPictureCorrections(new PictureCorrectionValues(Percent(brightness)));
+            Assert.AreEqual(ImageFormat.Jpeg, deck.ImageOf(frame).Format);
+            if (brightness != 0)
+            {
+                PresentationImage layer = frame.Fill.Blip.ImageLayer!.Original!.Value.Resolve(deck.Presentation);
+                Assert.AreEqual(ImageFormat.JpegXr, layer.Format);
+                using var expected = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+                AssertPixels(expected, layer);
+            }
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-FMT-054")]
+    public void AnOriginalReplacedByAnotherFormat_LeavesNoLayer()
+    {
+        using var deck = new CompressionDeck();
+        PresentationImage original = deck.Add(Convert.FromBase64String(JpegXr));
+        PictureShape frame = Picture(deck, deck.Add(CompressionDeck.Png(20, 16)));
+        SetLayer(frame, new ImageLayerInfo(original.Reference, [new SaturationCorrection(Percent(200))]));
+
+        deck.Presentation.Images.ReplaceEverywhere(original, deck.Add(CompressionDeck.Png(21, 16)));
+
+        Assert.IsNull(frame.Fill.Blip.ImageLayer, "PowerPoint removes a layer whose original is not HD Photo.");
     }
 
     [TestMethod]
@@ -158,7 +206,10 @@ public sealed class PictureCorrectionEditorTests
 
         Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
         Assert.AreEqual(new PictureCorrectionValues(Temperature: 5000, Sharpness: Percent(-25)), frame.Fill.Blip.GetPictureCorrections());
-        Assert.AreEqual(original.Reference, frame.Fill.Blip.ImageLayer!.Original);
+        PresentationImage layer = frame.Fill.Blip.ImageLayer!.Original!.Value.Resolve(deck.Presentation);
+        using var source = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        Assert.AreEqual(ImageFormat.JpegXr, layer.Format);
+        AssertPixels(source, layer);
 
         Assert.AreEqual("PSA3806", Error(new SetPictureCorrectionsOperation { Target = target, Saturation = 401 }));
         SetLayer(frame, new ImageLayerInfo(original.Reference, [new ArtisticEffect(ArtisticEffectKind.Cutout)]));

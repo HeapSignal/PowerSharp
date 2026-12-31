@@ -126,7 +126,7 @@ internal static class AddOleObjectOperations
         Rect2D bounds = ObjectOperationSupport.Bounds(context, operation.Bounds);
         PictureFill? preview = ObjectOperationSupport.Picture(context, operation.Preview ?? operation.Icon);
         EmbeddedObjectShape frame = operation.Source.Link is { } link
-            ? shapes.AddOleObject(new Uri(link, UriKind.RelativeOrAbsolute), operation.Source.ProgId!, bounds, false, preview)
+            ? shapes.AddOleObject(HyperlinkUrl.ToLinkTarget(link), operation.Source.ProgId!, bounds, false, preview)
             : shapes.AddOleObject(OleSources.Request(operation.Source, context), bounds, preview);
         if (operation.DisplayAsIcon is { } icon)
         {
@@ -171,7 +171,7 @@ internal static class ReplaceOleDataOperations
         OlePreviewChoice choice = operation.Preview ?? (operation.Image is null ? OlePreviewChoice.Keep : OlePreviewChoice.Image);
         if (operation.Source.Link is { } link)
         {
-            frame.ChangeToLink(new Uri(link, UriKind.RelativeOrAbsolute), false);
+            frame.ChangeToLink(HyperlinkUrl.ToLinkTarget(link), false);
             frame.ProgId = operation.Source.ProgId ?? frame.ProgId;
             if (choice == OlePreviewChoice.Icon)
             {

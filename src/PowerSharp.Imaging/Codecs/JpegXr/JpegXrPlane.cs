@@ -948,7 +948,7 @@ internal readonly record struct JpegXrMacroblock(int Column, int Row, int Index,
 
 /// <summary>The codes for the runs and levels of the blocks of one band (ITU-T T.832 clauses 8.7.13 and 8.7.18.5 to 8.7.18.8).</summary>
 /// <param name="codes">The code tables.</param>
-internal sealed class JpegXrBlockCodes(JpegXrCodes codes)
+internal sealed partial class JpegXrBlockCodes(JpegXrCodes codes)
 {
     internal const int MaxCoefficients = 16;
 

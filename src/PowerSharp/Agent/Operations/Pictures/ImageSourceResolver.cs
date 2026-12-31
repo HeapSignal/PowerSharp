@@ -44,7 +44,9 @@ internal static class ImageSourceResolver
 
         if (source.Svg is { } svg)
         {
-            return images.AddSvg(svg, new AddSvgOptions(Fallback: source.Fallback, Service: context.IsDryRun ? null : context.Layout.Images)).Svg;
+            // A null array becomes empty memory here, which would be a fallback that is no image.
+            ReadOnlyMemory<byte>? fallback = source.Fallback is { } raster ? raster : default(ReadOnlyMemory<byte>?);
+            return images.AddSvg(svg, new AddSvgOptions(Fallback: fallback, Service: context.IsDryRun ? null : context.Layout.Images)).Svg;
         }
 
         return images.Add(source.Bytes!, new AddImageOptions { Transcoder = context.IsDryRun ? null : context.Layout.ImageTranscoder });

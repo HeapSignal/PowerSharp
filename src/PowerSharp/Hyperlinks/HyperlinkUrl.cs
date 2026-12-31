@@ -324,6 +324,17 @@ internal static class HyperlinkUrl
         return FromFilePath(plain) is { } address && string.Equals(Uri.UnescapeDataString(address.AsSpan("file:///".Length).ToString()), plain, StringComparison.Ordinal) ? plain : path;
     }
 
+    /// <summary>
+    /// Makes the target of a link to a picture, a workbook, an object or media from the address that a caller gives. The target of a relationship is a URI (ECMA-376 part 2,
+    /// 6.5.3.4), so an address such as <c>my files/a b.xlsx</c> is escaped as <see cref="ToTarget"/> does it; one that is a URI stays as it is.
+    /// </summary>
+    /// <param name="address">The address. The caller has checked that <see cref="Uri"/> takes it.</param>
+    /// <returns>The target.</returns>
+    internal static Uri ToLinkTarget(string address)
+    {
+        return new Uri(IsValidUri(address) ? address : ToTarget(address) ?? address, UriKind.RelativeOrAbsolute);
+    }
+
     private static bool IsDrivePath(ReadOnlySpan<char> text)
     {
         return text.Length > 2 && char.IsAsciiLetter(text[0]) && text[1] == ':' && (text[2] is '\\' or '/');

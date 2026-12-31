@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
@@ -70,6 +71,9 @@ public sealed class ShapeGeometryMemberTests
 
         connector.Geometry = PresetGeometry.Create(PresetShape.BentConnector3);
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => connector.Geometry = null!);
+        CustomGeometry path = new CustomGeometryBuilder().BeginPath().MoveTo(Length.Zero, Length.Zero).LineTo(new Length(10), new Length(10)).Build();
+        _ = Assert.ThrowsExactly<ArgumentException>(() => connector.Geometry = path);
+        _ = Assert.ThrowsExactly<ArgumentException>(() => connector.Geometry = PresetGeometry.Create(PresetShape.Heart));
         Assert.AreEqual(PresetGeometry.Create(PresetShape.BentConnector3), connector.Geometry);
     }
 
@@ -139,9 +143,9 @@ public sealed class ShapeGeometryMemberTests
         Assert.AreEqual(Xfrm + Triangle, Written(unchanged, "cxnSp"));
 
         // The model is the only store: what is set there is written, whatever was read.
-        (shape.Geometry, connector.Geometry) = (connector.Geometry, Rounded(5));
+        (shape.Geometry, connector.Geometry) = (connector.Geometry, PresetGeometry.Create(PresetShape.BentConnector3).WithAdjustment("adj1", 5));
         XElement changed = GeometryTreeHarness.Write(reading, out _);
-        Assert.AreEqual(Xfrm + RoundRect.Replace("12000", "5", StringComparison.Ordinal), Written(changed, "cxnSp"));
+        Assert.AreEqual(Xfrm + "<a:prstGeom prst=\"bentConnector3\"><a:avLst><a:gd name=\"adj1\" fmla=\"val 5\"/></a:avLst></a:prstGeom>", Written(changed, "cxnSp"));
         Assert.AreEqual("custGeom", GeometryTreeHarness.ShapePropertiesOf(changed, "sp").Single().Elements().Last().Name.LocalName);
         Assert.AreSame(shape.Geometry, reading.Geometries.Get(shape));
     }

@@ -173,7 +173,7 @@ public sealed class SketchedGeometryTests
     }
 
     [TestMethod]
-    public void AConnectorWithoutHeight_IsBentAcrossItsLine_AndStaysAConnector()
+    public void ANewSketchOfAConnector_StoresThePresetOnly()
     {
         using var deck = Presentation.Create();
         Slide slide = EmptySlide(deck);
@@ -181,11 +181,13 @@ public sealed class SketchedGeometryTests
         connector.Format.Line = new LineProperties(Length.FromPoints(1), sketch: new LineSketch(SketchedLineStyle.Curved, 3u));
         byte[] file = Save(deck);
 
-        XElement path = ShapeProperties(file).Element(s_a + "custGeom")!.Descendants(s_a + "path").First();
-        Assert.AreEqual("0", path.Attribute("h")?.Value ?? "0");
-        Assert.IsTrue(path.Descendants(s_a + "pt").Any(static point => point.Attribute("y")!.Value != "0"));
+        XElement properties = ShapeProperties(file);
+        Assert.IsNull(properties.Element(s_a + "custGeom"), "PowerPoint repairs a slide with a connector of custom geometry and removes its shapes.");
+        Assert.AreEqual("line", properties.Element(s_a + "prstGeom")!.Attribute("prst")!.Value);
+        Assert.HasCount(1, properties.Descendants(s_ask + "lineSketchStyleProps"));
         using var loaded = Presentation.Load(file);
         Assert.AreEqual(PresetShape.Line, ((PresetGeometry)loaded.Slides[0].Shapes.Shapes.OfType<Connector>().Single().Geometry!).Preset);
+        AssertSame(properties, ShapeProperties(Save(loaded)));
     }
 
     /// <summary>The bends grow with the shape when somebody resizes it, and so do the places of connectors and the box of the text.</summary>

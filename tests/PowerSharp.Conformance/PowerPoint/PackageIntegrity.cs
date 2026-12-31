@@ -200,6 +200,12 @@ internal static partial class PackageIntegrity
             }
 
             _ = used.Add(attribute.Value);
+
+            // PowerPoint removes an image layer whose original has another relationship type or format.
+            if (attribute.Parent!.Name.LocalName == "imgLayer" && links?.GetValueOrDefault(attribute.Value) is { } original && (original.Type != "hdphoto" || !original.Target.EndsWith(".wdp", StringComparison.OrdinalIgnoreCase)))
+            {
+                faults.Add($"{name}: the original of an image layer is not HD Photo ({original.Type}, {original.Target})");
+            }
         }
 
         // These are found by their type and need no reference in the markup.
@@ -288,6 +294,17 @@ internal static partial class PackageIntegrity
         faults.AddRange(ids.GroupBy(static id => id, StringComparer.Ordinal).Where(static group => group.Count() > 1).Select(group => $"{name}: {group.Count()} shapes have the ID {group.Key}"));
         faults.AddRange(ids.Where(static id => !uint.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out uint value) || value is 0 or > int.MaxValue).Select(id => $"{name}: the shape ID {id} is out of range"));
         HashSet<string> known = ids.ToHashSet(StringComparer.Ordinal);
+
+        // PowerPoint repairs a slide with any other connector and removes its shapes.
+        foreach (XElement connector in tree.Descendants().Where(static element => element.Name.LocalName == "cxnSp"))
+        {
+            string? preset = (string?)connector.Descendants().FirstOrDefault(static element => element.Name.LocalName == "prstGeom")?.Attribute("prst");
+            if (preset is not ("line" or "straightConnector1" or "bentConnector2" or "bentConnector3" or "bentConnector4" or "bentConnector5" or "curvedConnector2" or "curvedConnector3" or "curvedConnector4" or "curvedConnector5"))
+            {
+                faults.Add($"{name}: a connector with the geometry {preset ?? "of no preset"}");
+            }
+        }
+
         foreach (XElement element in root.Descendants())
         {
             string? target = element.Name.LocalName switch
@@ -332,6 +349,11 @@ internal static partial class PackageIntegrity
         if (root.Name.LocalName != "chartSpace")
         {
             return;
+        }
+
+        if (root.Descendants().Any(static element => element.Name.LocalName == "scatterStyle" && (string?)element.Attribute("val") == "none"))
+        {
+            faults.Add($"{name}: PowerPoint repairs a chart with the scatter style none");
         }
 
         foreach (XElement cache in root.Descendants().Where(static element => element.Name.LocalName is "numCache" or "strCache" or "numLit" or "strLit" or "lvl"))

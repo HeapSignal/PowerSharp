@@ -103,7 +103,7 @@ public sealed record SetChartOptionsOperation() : DeckOperation("setChartOptions
     [JsonConverter(typeof(ChartRadarStyleConverter))]
     public RadarStyle? RadarStyle { get; init; }
 
-    /// <summary>Gets the style of a scatter chart.</summary>
+    /// <summary>Gets the style of a scatter chart. It draws nothing by itself: the line and the marker of each series decide.</summary>
     [JsonConverter(typeof(ChartScatterStyleConverter))]
     public ScatterStyle? ScatterStyle { get; init; }
 

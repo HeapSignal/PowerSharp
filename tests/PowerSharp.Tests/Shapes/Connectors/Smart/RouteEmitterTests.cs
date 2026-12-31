@@ -25,7 +25,7 @@ public sealed class RouteEmitterTests
     [DataRow(6, PresetShape.BentConnector5)]
     public void UpToFourBends_AreABentConnector(int count, PresetShape preset)
     {
-        (ShapeGeometry geometry, _) = RouteEmitter.Emit([.. s_stairs.Take(count)], RouteSide.Right);
+        ShapeGeometry geometry = RouteEmitter.Emit([.. s_stairs.Take(count)], RouteSide.Right)!.Value.Geometry;
 
         Assert.AreEqual(preset, ((PresetGeometry)geometry).Preset);
     }
@@ -33,21 +33,14 @@ public sealed class RouteEmitterTests
     [TestMethod]
     public void OneBend_IsPlacedByItsEnds()
     {
-        (_, ShapePose pose) = RouteEmitter.Emit([(0, 0), (100_000, 0), (100_000, 50_000)], RouteSide.Right);
+        ShapePose pose = RouteEmitter.Emit([(0, 0), (100_000, 0), (100_000, 50_000)], RouteSide.Right)!.Value.Pose;
 
         Assert.AreEqual(new ShapePose(50_000, 25_000, 100_000, 50_000, Angle.Zero, false, false), pose);
     }
 
     [TestMethod]
-    public void MoreBends_AreOneOpenPathOfACustomGeometry()
+    public void MoreBends_GiveNoConnector()
     {
-        (ShapeGeometry geometry, ShapePose pose) = RouteEmitter.Emit(s_stairs, RouteSide.Right);
-
-        OutlinePath path = ((CustomGeometry)geometry).Paths.Single();
-        Assert.AreEqual((PathFillMode.None, true, 300_000L, 300_000L), (path.Fill, path.Stroke, path.Width, path.Height));
-        Assert.HasCount(7, path.Commands);
-        Assert.AreEqual(new LineToCommand(new GeometryPoint(GeometryValue.Of(100_000), GeometryValue.Of(100_000))), path.Commands[2]);
-        Assert.AreEqual(new ShapePose(150_000, 150_000, 300_000, 300_000, Angle.Zero, false, false), pose);
-        Assert.IsTrue(SmartRouter.IsOrthogonalPath(geometry));
+        Assert.IsNull(RouteEmitter.Emit(s_stairs, RouteSide.Right), "PowerPoint repairs a slide with a connector of custom geometry.");
     }
 }

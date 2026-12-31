@@ -142,20 +142,34 @@ public static class PictureCorrectionEditor
         List<ImageLayerEffect> effects = Replace(blip.ImageLayer?.Effects ?? [], applied);
 
         // Office keeps the original of a layer as JPEG XR, which few viewers show as the main image. Then the result without a correction is made like any other.
+        PresentationImage? shown = blip.Image is { } main && main != reference ? presentation.Images.FindForUse(main) : null;
         bool isLayerFormat = original.Format == ImageFormat.JpegXr && blip.Image != reference;
-        if (applied.Count == 0 && !isLayerFormat)
+        Blip result = blip with { Image = reference, Link = null, ImageLayer = null };
+        if (applied.Count > 0 || isLayerFormat)
         {
-            return blip with { Image = reference, Link = null, ImageLayer = effects.Count == 0 ? null : new ImageLayerInfo(reference, effects) };
+            // The image that is shown tells whether the picture is a photograph.
+            ImageFormat format = original.Format == ImageFormat.JpegXr ? shown?.Format ?? ImageFormat.Png : original.Format;
+            result = result with { Image = Add(presentation, service.ApplyCorrections(original, applied, format, cancellationToken)) };
         }
 
-        ReadOnlyMemory<byte>? corrected = service.ApplyCorrections(original, applied, cancellationToken);
-        if (corrected is null)
+        if (effects.Count == 0)
+        {
+            return result;
+        }
+
+        // PowerPoint removes a layer whose original is not HD Photo.
+        ImageReference layer = original.Format == ImageFormat.JpegXr ? reference : Add(presentation, service.CreateLayerImage(original, cancellationToken));
+        return result with { ImageLayer = new ImageLayerInfo(layer, effects) };
+    }
+
+    private static ImageReference Add(Presentation presentation, ReadOnlyMemory<byte>? image)
+    {
+        if (image is null)
         {
             ThrowNoService();
         }
 
-        Blip created = presentation.Images.CreateBlip(presentation.Images.Add(corrected.Value));
-        return blip with { Image = created.Image, Link = null, ImageLayer = effects.Count == 0 ? null : new ImageLayerInfo(reference, effects) };
+        return presentation.Images.CreateBlip(presentation.Images.Add(image.Value)).Image!.Value;
     }
 
     /// <summary>Gets why the corrections of a picture cannot be edited, or <see langword="null"/> when they can.</summary>

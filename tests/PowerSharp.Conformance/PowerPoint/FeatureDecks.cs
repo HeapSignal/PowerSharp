@@ -153,14 +153,14 @@ internal static class FeatureDecks
         return deck.Slides.Add(deck.Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Blank));
     }
 
-    internal static byte[] Png(int width = 80, int height = 60)
+    internal static byte[] Png(int width = 80, int height = 60, bool isGlass = false)
     {
         var image = new RgbaImage(width, height);
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                image[x, y] = ((byte)(x * 255 / width), (byte)(y * 255 / height), 120, 255);
+                image[x, y] = ((byte)(x * 255 / width), (byte)(y * 255 / height), 120, isGlass ? (byte)(255 - x) : (byte)255);
             }
         }
 
@@ -806,7 +806,12 @@ internal static class FeatureDecks
 
     private static void OleWorkbook(Presentation deck)
     {
-        // The workbook of a chart is a file of its own.
+        _ = Blank(deck).Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(Workbook(), "budget.xlsx"), Box(1, 1, 6, 3), new PictureFill(new Blip(deck.Images.Add(Png()).Reference)));
+    }
+
+    /// <summary>The workbook of a chart, which is a file of its own.</summary>
+    internal static byte[] Workbook()
+    {
         using var other = Presentation.Create();
         Chart chart = Blank(other).Shapes.Shapes.AddChart(ChartVariant.ClusteredColumn, Box(1, 1, 5, 4)).Chart;
         _ = chart.SetTitle("Budget");
@@ -817,7 +822,7 @@ internal static class FeatureDecks
             content.CopyTo(workbook);
         }
 
-        _ = Blank(deck).Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(workbook.ToArray(), "budget.xlsx"), Box(1, 1, 6, 3), new PictureFill(new Blip(deck.Images.Add(Png()).Reference)));
+        return workbook.ToArray();
     }
 
     /// <summary>A sound of a quarter of a second: 8 kHz, 8 bits, one channel.</summary>

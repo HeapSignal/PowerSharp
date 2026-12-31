@@ -175,7 +175,8 @@ internal static class ChartGroupWriter
                 children.Token("radarStyle", radar.Style, ChartSimpleTypes.RadarStyles);
                 break;
             case ScatterChartGroup scatter:
-                children.Token("scatterStyle", scatter.Style, ChartSimpleTypes.ScatterStyles);
+                // PowerPoint repairs a chart with "none" and writes "lineMarker" instead; the series decide what is drawn.
+                children.Token("scatterStyle", scatter.Style == ScatterStyle.None ? ScatterStyle.LineMarker : scatter.Style, ChartSimpleTypes.ScatterStyles);
                 break;
             case SurfaceChartGroup surface:
                 AddSurface(children, surface);

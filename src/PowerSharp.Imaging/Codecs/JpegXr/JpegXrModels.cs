@@ -130,6 +130,14 @@ internal sealed class JpegXrScan(bool vertical)
         }
     }
 
+    /// <summary>The place in the block of the coefficient at a place of the order, without counting its use.</summary>
+    /// <param name="index">The place in the order, 1 to 15.</param>
+    /// <returns>The place in raster order, 1 to 15.</returns>
+    internal int At(int index)
+    {
+        return _order[index];
+    }
+
     /// <summary>The place in the block of the coefficient at a place of the order; counts its use.</summary>
     /// <param name="index">The place in the order, 1 to 15.</param>
     /// <returns>The place in raster order, 1 to 15.</returns>

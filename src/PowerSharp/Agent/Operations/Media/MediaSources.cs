@@ -105,7 +105,7 @@ internal static class MediaSources
             return null;
         }
 
-        return new ResolvedSource(default, null, target);
+        return new ResolvedSource(default, null, HyperlinkUrl.ToLinkTarget(link));
     }
 
     private static ResolvedSource? FromBlob(ValidationContext context, string reference, string pointer, SourceUse use)

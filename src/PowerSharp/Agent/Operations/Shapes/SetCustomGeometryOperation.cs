@@ -111,6 +111,15 @@ internal static class SetCustomGeometryOperations
                 return;
             }
 
+            if (shape is Connector)
+            {
+                // PowerPoint removes every shape of a slide that has one.
+                context.Report(
+                    PsaCodes.WrongTargetKind, "/target", "A connector cannot have custom geometry.", ElementRef.Of(shape).ToString(), ["an auto shape, text box or picture"], shape.Kind.ToString(),
+                    "Add an auto shape with the path, and delete the connector if it is to go.");
+                return;
+            }
+
             _ = ShapeTargets.CheckLock(context, shape, ShapeLockFlags.EditPoints, "editPoints", operation.OverrideLocks, "/target");
         }
 

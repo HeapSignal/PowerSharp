@@ -9,6 +9,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Codecs.Jpeg;
+using PowerSharp.Imaging.Codecs.JpegXr;
 using PowerSharp.Imaging.Effects;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
@@ -129,8 +130,17 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         return AutoFocalPoint.Estimate(image, cancellationToken);
     }
 
+    public ReadOnlyMemory<byte>? CreateLayerImage(PresentationImage original, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        using var image = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions(), cancellationToken);
+        using var output = new MemoryStream();
+        JpegXrEncoder.Encode(image, output, cancellationToken);
+        return output.ToArray();
+    }
+
     // The corrections are defined on sRGB. A JPEG image stays one, with little loss; everything else becomes PNG.
-    public ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<ImageLayerEffect> corrections, CancellationToken cancellationToken)
+    public ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<ImageLayerEffect> corrections, ImageFormat format, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(original);
         ArgumentNullException.ThrowIfNull(corrections);
@@ -148,7 +158,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
             }
 
             using var output = new MemoryStream();
-            image.Encode(output, ImageSniffer.DetectFormat(data.Span) == ImageFormat.Jpeg ? new JpegEncoderOptions(Quality) : new PngEncoderOptions(), cancellationToken);
+            image.Encode(output, format == ImageFormat.Jpeg ? new JpegEncoderOptions(Quality) : new PngEncoderOptions(), cancellationToken);
             return output.ToArray();
         }
         finally

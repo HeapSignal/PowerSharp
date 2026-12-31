@@ -160,7 +160,7 @@ public enum RadarStyle
 /// <summary>The style of a scatter group (<c>c:scatterStyle</c>). The line, marker and smoothing of each series decide what is drawn.</summary>
 public enum ScatterStyle
 {
-    /// <summary>None.</summary>
+    /// <summary>None. PowerPoint does not accept it, so a chart that is written gets <see cref="LineMarker"/>.</summary>
     None = 0,
 
     /// <summary>Straight lines.</summary>

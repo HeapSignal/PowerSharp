@@ -157,7 +157,7 @@ internal static class WorkbookLinkOperations
     private static void Link(LinkExternalWorkbookOperation operation, Chart chart)
     {
         chart.Data.LinkExternalWorkbook(
-            new Uri(operation.Uri, UriKind.RelativeOrAbsolute),
+            HyperlinkUrl.ToLinkTarget(operation.Uri),
             new ExternalWorkbookLinkOptions { AutoUpdate = operation.AutoUpdate, UpdateChartData = operation.Refresh ?? true });
     }
 }

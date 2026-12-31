@@ -60,6 +60,11 @@ internal static class SetTextBuildOperations
             context.Report(PsaCodes.SchemaViolation, "/build", "build is whole, allParagraphs or byLevel.", null, ["whole", "allParagraphs", "byLevel"], operation.Build);
         }
 
+        if (operation.AnimateBackground == true && effect.TextBuild is { CanAnimateBackground: false })
+        {
+            Report(context, TargetCannotTake, "/animateBackground", "The shape has no fill and no line, or the effect changes the text only.", null, operation.Effect);
+        }
+
         if (operation.Unit is { } unit && !TryEnum(unit, out IterationUnit _))
         {
             context.Report(PsaCodes.SchemaViolation, "/unit", "unit is element, word or letter.", null, ["element", "word", "letter"], unit);

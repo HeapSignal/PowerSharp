@@ -70,6 +70,15 @@ internal static class SetGeometryOperations
                 return;
             }
 
+            if (shape is Connector && current?.Preset != preset && !Connector.Allows(preset))
+            {
+                context.Report(
+                    PsaCodes.WrongTargetKind, "/target", "A connector cannot have the preset " + operation.Preset + ".", target,
+                    ["line", "straightConnector1", "bentConnector2", "bentConnector3", "bentConnector4", "bentConnector5", "curvedConnector2", "curvedConnector3", "curvedConnector4", "curvedConnector5"],
+                    operation.Preset, "Add an auto shape with the preset, and delete the connector if it is to go.");
+                return;
+            }
+
             if (current?.Preset != preset)
             {
                 _ = ShapeTargets.CheckLock(context, shape, ShapeLockFlags.ChangeShapeType, "changeShapeType", operation.OverrideLocks, "/preset");

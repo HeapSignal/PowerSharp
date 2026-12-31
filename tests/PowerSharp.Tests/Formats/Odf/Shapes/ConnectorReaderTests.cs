@@ -73,6 +73,18 @@ public sealed class ConnectorReaderTests
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     [Requirement("FR-ODP-120")]
+    [DataRow("M4000 10750h500v500h500v500h500v500h500v500h500v500h500v500h2500", DisplayName = "stairs")]
+    [DataRow("M4000 10750l1000 300l4500 1950z", DisplayName = "slanting")]
+    public void ARouteThatNoPresetHolds_GetsAPresetOfConnectors(string route)
+    {
+        using var run = new OdfReadRun();
+        Connector connector = Read(run, "svg:x1=\"4cm\" svg:y1=\"10.75cm\" svg:x2=\"9.5cm\" svg:y2=\"13cm\" svg:d=\"" + route + "\"");
+        Assert.IsTrue(Connector.Allows(connector.Geometry), "PowerPoint repairs a slide with a connector of another geometry.");
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-ODP-120")]
     public void Curve_LeavingDownward_IsAQuarterTurn()
     {
         using var run = new OdfReadRun();

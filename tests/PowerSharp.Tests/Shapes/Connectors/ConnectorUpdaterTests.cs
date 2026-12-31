@@ -163,7 +163,7 @@ public sealed class ConnectorUpdaterTests
         scene.B.Transform = new DeclaredTransform(At(Length.MaxCoordinate.Emu, Length.MinCoordinate.Emu), null, null, null, null);
         Assert.AreEqual(before, scene.Connector.Transform, "No frame reaches from a to b.");
 
-        scene.Connector.Geometry = new CustomGeometryBuilder().BeginPath().MoveTo(Length.Zero, Length.Zero).LineTo(new Length(10), new Length(10)).Build();
+        scene.Connector.DeclaredGeometry = new CustomGeometryBuilder().BeginPath().MoveTo(Length.Zero, Length.Zero).LineTo(new Length(10), new Length(10)).Build();
         scene.B.Transform = Moved(10, 10);
         Assert.AreEqual(before, scene.Connector.Transform);
     }

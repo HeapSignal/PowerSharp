@@ -21,6 +21,8 @@ public sealed class ShapeKindMapperTests
     [DataRow((ushort)202, 0u, ShapeKind.TextBox)]
     [DataRow((ushort)32, 0x100u, ShapeKind.Connector)]
     [DataRow((ushort)34, 0x100u, ShapeKind.Connector)]
+    [DataRow((ushort)0, 0x100u, ShapeKind.VectorShape)]
+    [DataRow((ushort)1, 0x100u, ShapeKind.VectorShape)]
     [DataRow((ushort)20, 0u, ShapeKind.Connector)]
     [DataRow((ushort)34, 0u, ShapeKind.VectorShape)]
     [DataRow((ushort)75, 0x010u, ShapeKind.OleObject)]

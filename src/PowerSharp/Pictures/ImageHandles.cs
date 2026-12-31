@@ -249,6 +249,11 @@ internal static class ImageHandles
         return fill is PictureFill picture ? Replace(picture, old, replacement) : fill;
     }
 
+    private static bool IsHdPhoto(ImageReference image)
+    {
+        return string.Equals(image.ContentType, "image/vnd.ms-photo", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Replaces an image in a picture fill, keeping the crop, the fill mode, the effects and every other member.</summary>
     /// <param name="fill">The fill.</param>
     /// <param name="old">A handle of the image to replace.</param>
@@ -269,7 +274,9 @@ internal static class ImageHandles
 
         if (blip.ImageLayer is { } layer && layer.Original == old)
         {
-            blip = blip with { ImageLayer = layer with { Original = replacement } };
+            // PowerPoint removes a layer whose original is not HD Photo, so an original of another format leaves no layer behind.
+            bool isLost = IsHdPhoto(old) && !IsHdPhoto(replacement);
+            blip = blip with { ImageLayer = isLost ? null : layer with { Original = replacement } };
         }
 
         ImageEffect[]? effects = null;

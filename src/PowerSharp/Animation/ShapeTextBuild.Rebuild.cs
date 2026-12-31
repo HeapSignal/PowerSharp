@@ -135,6 +135,9 @@ public sealed partial class ShapeTextBuild
         }
     }
 
+    /// <summary>Gets a value indicating whether the background can be animated: the shape has a fill or a line, and the effect does not change the text only.</summary>
+    internal bool CanAnimateBackground => Nodes() is not [{ } first, ..] || (Shape is { } shape && TimingMaintenance.HasBackground(shape) && !TimingMaintenance.IsForText(first));
+
     private void SetBackground(bool isAnimated)
     {
         ThrowIfCustom();

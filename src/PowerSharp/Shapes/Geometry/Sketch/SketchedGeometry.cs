@@ -104,7 +104,8 @@ internal sealed record SketchedGeometry(ShapeGeometry? Drawn, ShapeGeometry? Out
             return sketched.IsBent ? sketched.Drawn as CustomGeometry : null;
         }
 
-        return Bend(shape.CurrentGeometry, shape.GetEffectiveFrame().Value.Extent, sketch, shape.Id);
+        // A connector has no custom geometry; PowerPoint bends the line itself when it draws the shape again.
+        return shape is Connector ? null : Bend(shape.CurrentGeometry, shape.GetEffectiveFrame().Value.Extent, sketch, shape.Id);
     }
 
     /// <summary>Bends a geometry as its sketched line is drawn.</summary>

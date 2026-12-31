@@ -175,7 +175,7 @@ internal static class AddPictureOperations
 
         if (operation.Link == true)
         {
-            frame.SetLink(new Uri(operation.Source.Path!, UriKind.RelativeOrAbsolute));
+            frame.SetLink(HyperlinkUrl.ToLinkTarget(operation.Source.Path!));
         }
 
         context.ReportCreated(ElementRef.Of(frame));

@@ -44,6 +44,20 @@ public sealed class SetCustomGeometryTests
     }
 
     [TestMethod]
+    public void Apply_ToAConnector_IsRefused()
+    {
+        (ShapeDeck deck, _, _, _) = Three();
+        Connector connector = ShapeDeck.Add(deck.Slide, new Connector());
+
+        ApplyResult result = Kit.Engine.ApplyJson(deck.Presentation, Request(connector, Star));
+
+        Assert.AreEqual(ApplyStatus.Rejected, result.Status);
+        result = Kit.Engine.ApplyJson(deck.Presentation, $$"""{ "ops": [ { "op": "setGeometry", "target": "{{Ref(connector)}}", "preset": "heart" } ] }""");
+        Assert.AreEqual(ApplyStatus.Rejected, result.Status);
+        Assert.IsNull(connector.DeclaredGeometry);
+    }
+
+    [TestMethod]
     [DataRow("""[["L",1,1]]""", 0)]
     [DataRow("""[["M",0,0],["L",1]]""", 1)]
     [DataRow("""[["M",0,0],["X",1,1]]""", 1)]

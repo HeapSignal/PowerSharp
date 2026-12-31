@@ -161,10 +161,7 @@ internal static class LinkOperations
         }
 
         bool allowed = !link.IsAbsoluteUri || link.Scheme == Uri.UriSchemeFile || link.Scheme == Uri.UriSchemeHttp || link.Scheme == Uri.UriSchemeHttps;
-        if (!allowed)
-        {
-            link = null;
-        }
+        link = allowed ? HyperlinkUrl.ToLinkTarget(text) : null;
 
         return allowed;
     }

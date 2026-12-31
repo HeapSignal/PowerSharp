@@ -68,6 +68,19 @@ public sealed class PlotAreaRoundTripTests
         Assert.AreEqual("<c:plotArea>" + plotArea + "</c:plotArea>", RoundTrip(plotArea));
     }
 
+    // PowerPoint repairs a chart with the value "none" of the schema and writes "lineMarker" in its place (docs/spec/16-charts-model-data.md, c:scatterStyle).
+    [TestMethod]
+    public void ScatterStyleNone_IsWrittenAsLineMarker_AndStaysInAChartThatNobodyChanged()
+    {
+        const string Rest = Vary + Line + Ids + "</c:scatterChart>" + TwoValueAxes;
+        Assert.AreEqual("<c:plotArea><c:scatterChart><c:scatterStyle val=\"lineMarker\"/>" + Rest + "</c:plotArea>", RoundTrip("<c:scatterChart><c:scatterStyle val=\"none\"/>" + Rest));
+
+        Presentation presentation = new ChartDeck { PlotArea = "<c:scatterChart><c:scatterStyle val=\"none\"/>" + Rest }.Load();
+        Assert.AreEqual(ScatterStyle.None, ((ScatterChartGroup)ChartDeck.FrameOf(presentation).Chart.PlotArea.Groups[0]).Style);
+        presentation.Slides[0].Name = "Changed";
+        Assert.Contains("<c:scatterStyle val=\"none\"", ChartDeck.Text(ChartDeck.Save(presentation), "ppt/charts/chart1.xml"));
+    }
+
     [TestMethod]
     public void AbsentElements_GetTheValuesThatOfficeShows()
     {

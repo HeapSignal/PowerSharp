@@ -10,7 +10,8 @@ namespace PowerSharp.Shapes;
 internal static class SmartRouter
 {
     /// <summary>
-    /// Routes the connector between its sites and free ends as they are; <see langword="false"/> when there is no route around the obstacles, and the connector is then left as it is (FR-SHP-190).
+    /// Routes the connector between its sites and free ends as they are; <see langword="false"/> when there is no route around the obstacles with at most four bends, which is what the presets of
+    /// a connector can have, and the connector is then left as it is (FR-SHP-190).
     /// </summary>
     public static bool TryRoute(Connector connector, CancellationToken cancellationToken = default)
     {
@@ -27,14 +28,18 @@ internal static class SmartRouter
             return false;
         }
 
-        (ShapeGeometry geometry, ShapePose pose) = RouteEmitter.Emit(points, map.Start.Side);
+        if (RouteEmitter.Emit(points, map.Start.Side) is not var (geometry, pose))
+        {
+            return false;
+        }
+
         ShapePlacement frame = pose.ToFrameIn(connector.ContainingGroup, EffectiveFrameResolver.Default.Uncached);
         connector.DeclaredGeometry = geometry;
         connector.DeclareFrame(frame);
         return true;
     }
 
-    /// <summary>Gets whether the geometry is an open line of horizontal and vertical pieces, as smart routing writes a route that no preset holds.</summary>
+    /// <summary>Gets whether the geometry is an open line of horizontal and vertical pieces, as earlier versions wrote a smart route that no preset holds.</summary>
     public static bool IsOrthogonalPath(ShapeGeometry geometry)
     {
         if (geometry is not CustomGeometry { Paths: [{ Fill: PathFillMode.None } path] } || path.Commands.Count < 2 || path.Commands[0] is not MoveToCommand first)

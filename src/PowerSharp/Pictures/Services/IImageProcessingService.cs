@@ -98,13 +98,26 @@ public interface IImageProcessingService
         return null;
     }
 
+    /// <summary>
+    /// Makes the original of an image layer from an image: the same pixels as HD Photo (JPEG XR, <c>image/vnd.ms-photo</c>), without loss at eight bits a channel. PowerPoint removes a layer whose
+    /// original has another format (spec 10 FR-FMT-170).
+    /// </summary>
+    /// <param name="original">The image without corrections.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The encoded image, or <see langword="null"/> when the service does not make one.</returns>
+    ReadOnlyMemory<byte>? CreateLayerImage(PresentationImage original, CancellationToken cancellationToken)
+    {
+        return null;
+    }
+
     /// <summary>Applies picture corrections to an image and encodes it (spec 10 FR-FMT-170). The size stays.</summary>
     /// <param name="original">The image without corrections.</param>
     /// <param name="corrections">The corrections in the order in which they are applied: <see cref="Formatting.BrightnessContrastCorrection"/>, <see cref="Formatting.SaturationCorrection"/>,
     /// <see cref="Formatting.ColorTemperatureCorrection"/> and <see cref="Formatting.SharpenSoftenCorrection"/>.</param>
+    /// <param name="format">The format of the image that the picture shows now: the result is a JPEG image for <see cref="ImageFormat.Jpeg"/> and a PNG image for every other one.</param>
     /// <param name="cancellationToken">The token that cancels the work.</param>
     /// <returns>The encoded image, or <see langword="null"/> when the service does not correct pictures.</returns>
-    ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<Formatting.ImageLayerEffect> corrections, CancellationToken cancellationToken)
+    ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<Formatting.ImageLayerEffect> corrections, ImageFormat format, CancellationToken cancellationToken)
     {
         return null;
     }

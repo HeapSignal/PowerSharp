@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Animation;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Tests.Agent.Views;
 
@@ -50,5 +51,18 @@ public sealed class AnimationTimingOperationTests
         ShapeTextBuild build = deck.Slide.Timing!.MainSequence.Effects[4].TextBuild!;
         Assert.AreEqual(TextBuildKind.ByLevel, build.Kind);
         Assert.IsTrue(build.Reverse);
+    }
+
+    [TestMethod]
+    public void SetTextBuild_OfABackgroundThatIsNotThere_IsRefused()
+    {
+        using var deck = new AnimationViewDeck();
+        deck.Button.Format.Fill = Fill.None;
+        deck.Button.Format.Line = new LineProperties { Fill = Fill.None };
+        _ = AnimationOps.Applied(deck, """{ "op": "setAnimation", "target": "@3", "effect": "wipe", "class": "entrance" }""");
+
+        List<string> codes = AnimationOps.Refused(deck, """{ "op": "setTextBuild", "effect": "@S/timing/main/effect:4", "build": "byLevel", "animateBackground": true }""");
+
+        Assert.AreEqual("PSA2003", string.Join(",", codes));
     }
 }

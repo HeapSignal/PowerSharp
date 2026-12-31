@@ -29755,7 +29755,8 @@ PowerSharp.Formatting.PictureCorrectionValues.Sharpness.init -> void
 PowerSharp.Formatting.PictureCorrectionEditor
 static PowerSharp.Formatting.PictureCorrectionEditor.GetPictureCorrections(this PowerSharp.Formatting.Blip! blip) -> PowerSharp.Formatting.PictureCorrectionValues!
 static PowerSharp.Formatting.PictureCorrectionEditor.WithPictureCorrections(this PowerSharp.Formatting.Blip! blip, PowerSharp.Formatting.PictureCorrectionValues! corrections, PowerSharp.Presentation! presentation, PowerSharp.Pictures.IImageProcessingService! service, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formatting.Blip!
-PowerSharp.Pictures.IImageProcessingService.ApplyCorrections(PowerSharp.Pictures.PresentationImage! original, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageLayerEffect!>! corrections, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Pictures.IImageProcessingService.ApplyCorrections(PowerSharp.Pictures.PresentationImage! original, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageLayerEffect!>! corrections, PowerSharp.Primitives.Imaging.ImageFormat format, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Pictures.IImageProcessingService.CreateLayerImage(PowerSharp.Pictures.PresentationImage! original, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
 PowerSharp.Formatting.PictureCorrectionValues.<Clone>$() -> PowerSharp.Formatting.PictureCorrectionValues!
 PowerSharp.Security.SecuritySettings.MarkedAsFinal.get -> bool
 PowerSharp.Security.SecuritySettings.MarkedAsFinal.set -> void

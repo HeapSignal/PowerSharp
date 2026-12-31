@@ -54,6 +54,20 @@ public sealed class ImageSourceTests
     }
 
     [TestMethod]
+    public void AnSvg_WithoutAFallback_IsAdded()
+    {
+        using Presentation presentation = Deck();
+
+        _ = Kit.Apply(presentation, new AddPictureOperation
+        {
+            Target = SlideRef(presentation),
+            Source = new ImageSourceSpecJson { Svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>" },
+        }).Applied();
+
+        Assert.IsNotNull(presentation.Slides[0].Shapes.Shapes.OfType<PictureShape>().Last().Fill.Blip.SvgPicture);
+    }
+
+    [TestMethod]
     [DataRow("data:text/plain;base64,AAAA", "PSA1411")]
     [DataRow("data:image/png,abc", "PSA1411")]
     [DataRow("data:image/png;base64,@@@@", "PSA1411")]

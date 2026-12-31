@@ -12,6 +12,9 @@ internal sealed class JpegXrCodeTable
     // The value in the high four bits and the length of the code in the low four.
     private readonly byte[] _lookup = new byte[1 << LookupBits];
 
+    // The code word of each value and its length.
+    private readonly (byte Word, byte Length)[] _words = new (byte Word, byte Length)[LookupBits * 2];
+
     /// <summary>Makes a table.</summary>
     /// <param name="codes">The code words, separated by commas; the place of a word is its value.</param>
     internal JpegXrCodeTable(string codes)
@@ -30,6 +33,7 @@ internal sealed class JpegXrCodeTable
 
             int free = LookupBits - length;
             _lookup.AsSpan(word << free, 1 << free).Fill((byte)((value << 4) | length));
+            _words[value] = ((byte)word, (byte)length);
             value++;
             word = 0;
             length = 0;
@@ -41,6 +45,12 @@ internal sealed class JpegXrCodeTable
         byte entry = _lookup[reader.Peek(LookupBits)];
         reader.Skip(entry & 15);
         return entry >> 4;
+    }
+
+    internal void Write(JpegXrBitWriter writer, int value)
+    {
+        (byte word, byte length) = _words[value];
+        writer.Write(word, length);
     }
 }
 
@@ -149,9 +159,14 @@ internal sealed class JpegXrAdaptiveCode(JpegXrCodeTable[] tables, sbyte[][] del
     internal int Read(JpegXrBitReader reader)
     {
         int value = tables[_table].Read(reader);
-        _lower += deltas[_lowerDelta][value];
-        _upper += deltas[_upperDelta][value];
+        Count(value);
         return value;
+    }
+
+    internal void Write(JpegXrBitWriter writer, int value)
+    {
+        tables[_table].Write(writer, value);
+        Count(value);
     }
 
     internal void Adapt()
@@ -171,6 +186,12 @@ internal sealed class JpegXrAdaptiveCode(JpegXrCodeTable[] tables, sbyte[][] del
             _lower = Math.Clamp(_lower, -Limit, Limit);
             _upper = Math.Clamp(_upper, -Limit, Limit);
         }
+    }
+
+    private void Count(int value)
+    {
+        _lower += deltas[_lowerDelta][value];
+        _upper += deltas[_upperDelta][value];
     }
 
     // With two tables both discriminants follow the one set of weights, which gives AdaptVLCTable1( ).
