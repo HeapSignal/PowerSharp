@@ -38,7 +38,7 @@ public sealed class TimingSourceTests
 
     // Every deck is loaded and saved three times.
     [TestMethod]
-    [Timeout(120_000)]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus with an animation, so it grows with it.
     public void Corpus_IsTheSameFromEverySource()
     {
         int decks = 0;

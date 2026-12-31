@@ -338,6 +338,18 @@ public sealed class RoundTripHarnessTests
     }
 
     [TestMethod]
+    public void Compare_FolderEntriesThatAreLeftOut_AreAccepted()
+    {
+        byte[] withFolder = Rezip(Deck, static entries => entries.Add(("ppt/", [])));
+        IRoundTripSubject subject = RoundTripSubject.Create("pptx", static _ => new object(), static (_, output) => output.Write(Deck));
+
+        RoundTripFileResult result = new RoundTripHarness(subject).RunFile("folders", withFolder);
+
+        Assert.IsEmpty(result.Failures);
+        Assert.IsTrue(result.AcceptedCounts.ContainsKey("NR-36-10"));
+    }
+
+    [TestMethod]
     [Requirement("FR-TST-091")]
     public void Compare_AmbiguousOrUnreadablePackage_IsAFailureAndNoException()
     {

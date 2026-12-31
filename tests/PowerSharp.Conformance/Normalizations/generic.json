@@ -123,7 +123,7 @@
       "chapter": 36,
       "normalization": "zipContainer",
       "scope": { "contentTypes": ["*"] },
-      "description": "ZIP entry order, compression method, compression level and timestamps (package level)",
+      "description": "ZIP entry order, compression method, compression level and timestamps, and folder entries that the output leaves out (package level)",
       "justification": "ECMA-376-2 maps a part to a ZIP entry by its name and its data alone. The names and the data of the entries and the comment of the archive stay reported."
     },
     {

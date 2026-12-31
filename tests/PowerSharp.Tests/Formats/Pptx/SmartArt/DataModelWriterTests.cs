@@ -143,12 +143,17 @@ public sealed class DataModelWriterTests
         return XElement.Parse("<dgm:dataModel xmlns:dgm=\"" + SmartArtDeck.Dgm + "\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:dsp=\"" + SmartArtDeck.Dsp + "\" xmlns:x=\"urn:test:x\">" + data + "</dgm:dataModel>");
     }
 
-    // Names with their namespaces, attributes in the order of their names, no declarations.
+    // Names with their namespaces, attributes in the order of their names, no declarations and no comments, which a part written from the model does not have.
     internal static string Normalize(XElement element)
+    {
+        return Plain(element).ToString();
+    }
+
+    private static XElement Plain(XElement element)
     {
         return new XElement(
             element.Name.LocalName + "." + element.Name.NamespaceName.Split('/', ':')[^1],
             element.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal),
-            element.Nodes().Select(static node => node is XElement child ? XElement.Parse(Normalize(child)) : node)).ToString();
+            element.Nodes().Where(static node => node is not XComment).Select(static node => node is XElement child ? Plain(child) : node));
     }
 }

@@ -158,7 +158,7 @@ The structure exists; the corpus has no files yet. This is what each piece holds
 | `corpus/manifest/*.json` for the ten groups | empty `entries` | `add` the first files of every group; an entry needs a file in the store, and the store location is open (D-093, default: object storage with SHA-256 keys and signed read URLs for CI) |
 | `team-authored` | empty | blank and simple decks made with PowerPoint or LibreOffice (tool version and purpose recorded), licensed MIT or CC0-1.0 |
 | `powersharp-generated` | empty | decks the library saves, once it can save |
-| `malformed` | empty | the damaged archives of T06.07.04 (truncated at 10 offsets, central directory removed, garbage prefix, corrupted local header) |
+| `malformed` | the damaged archives, and two SmartArt decks of LibreOffice that name a part or an image they do not have | the damaged archives of T06.07.04 (truncated at 10 offsets, central directory removed, garbage prefix, corrupted local header) |
 | `hostile` | empty | the bomb corpus of T05.13.01 (high-ratio ZIP entry, overlapping entries, Zip64 with absurd counts, deep XML nesting, many attributes, huge image header, CFB chain loop and directory cycle, recursive SVG, big timing tree, agile encryption with a huge spin count), private store only |
 | `m365`, `ppt2016-2021`, `libreoffice`, `google-slides`, `keynote-export`, `public-web` | empty | M1: the content of FR-TST-045 and FR-TST-046, with licenses and privacy reviews |
 | `corpus/subsets/m0-smoke.txt` | no members | the smallest reviewed `team-authored` and `powersharp-generated` decks, one per format |

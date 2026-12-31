@@ -161,7 +161,8 @@ public sealed class VerbatimAndDeterminismTests
         using var scope = new OperationScope(ResourceLimits.TrustedDesktop, new DiagnosticsReporter(DiagnosticsSinks.Null));
         using var reader = ZipPackageReader.Open(new MemoryStream(package, writable: false), scope);
         var entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
-        foreach (ZipPackageEntry entry in reader.Entries)
+        // Entries of folders, which other programs write, are no parts (NR-36-10).
+        foreach (ZipPackageEntry entry in reader.Entries.Where(static entry => !entry.IsFolder))
         {
             using RawZipEntry raw = reader.OpenRawEntry(entry);
             entries.Add(raw.Name, new Entry(raw.Method, raw.Crc32, Convert.ToHexString(SHA256.HashData(raw.Data))));

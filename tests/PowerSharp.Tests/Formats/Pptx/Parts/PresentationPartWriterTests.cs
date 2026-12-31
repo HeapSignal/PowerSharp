@@ -465,9 +465,9 @@ public sealed class PresentationPartWriterTests
 
         AssertSequence(
             ChildNames(trip.Xml),
-            "first", "sldMasterIdLst", "sldIdLst", "sldSz", "second", "notesSz", "unknownChild", "last");
+            "first", "sldMasterIdLst", "sldIdLst", "sldSz", "second", "notesSz", "unknownChild", "extLst", "last");
 
-        // The empty extension list is not written, so x:last now follows p:unknownChild directly; a second save writes the same part.
+        // The empty extension list is written as it was (SR-PPTX-043); a second save writes the same part.
         string again = WriteAgain(trip);
         Assert.AreEqual(trip.Xml, again);
     }

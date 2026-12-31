@@ -20,6 +20,8 @@ internal static class RelationshipUse
     private const string TransitionalNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private const string StrictNamespace = "http://purl.oclc.org/ooxml/officeDocument/relationships";
 
+    private const string DataModelExtension = "dataModelExt";
+
     private const int MaxQuotedLength = 128;
 
     // More identifiers than these are looked up at each quote, in one pass over the text.
@@ -54,7 +56,8 @@ internal static class RelationshipUse
             using XmlReader reader = context.OpenUninterpreted(content, partName, length: length);
             while (found.Count < ids.Count && reader.Read())
             {
-                if (reader.NodeType != XmlNodeType.Element || !reader.MoveToFirstAttribute())
+                // The relId of a dataModelExt is an identifier of the part that shows the SmartArt, not of this one.
+                if (reader.NodeType != XmlNodeType.Element || reader.LocalName == DataModelExtension || !reader.MoveToFirstAttribute())
                 {
                     continue;
                 }
@@ -91,7 +94,7 @@ internal static class RelationshipUse
             using XmlReader reader = context.OpenUninterpreted(content, data.Name.Value);
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element && string.Equals(reader.LocalName, "dataModelExt", StringComparison.Ordinal))
+                if (reader.NodeType == XmlNodeType.Element && string.Equals(reader.LocalName, DataModelExtension, StringComparison.Ordinal))
                 {
                     return reader.GetAttribute("relId");
                 }
@@ -183,8 +186,8 @@ internal static class RelationshipUse
             return true;
         }
 
-        // A comment, a CDATA section and a processing instruction can have what looks like a tag. The XML declaration is at the start.
-        if (ids.Count > MaxSearched || xml.Length < 8 || xml[0] != (byte)'<' || xml[..4].Contains((byte)0) || xml.IndexOf("<!"u8) >= 0 || xml[2..].IndexOf("<?"u8) >= 0)
+        // A comment, a CDATA section and a processing instruction can have what looks like a tag. The XML declaration is at the start. Find leaves out the attributes of a dataModelExt.
+        if (ids.Count > MaxSearched || xml.IndexOf("dataModelExt"u8) >= 0 || xml.Length < 8 || xml[0] != (byte)'<' || xml[..4].Contains((byte)0) || xml.IndexOf("<!"u8) >= 0 || xml[2..].IndexOf("<?"u8) >= 0)
         {
             return false;
         }

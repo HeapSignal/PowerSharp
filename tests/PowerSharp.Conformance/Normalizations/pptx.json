@@ -14,7 +14,7 @@
       "id": "NR-21-02",
       "chapter": 21,
       "normalization": "addedEmptyElement",
-      "scope": { "elements": ["p:txBody", "a:txBody"], "children": ["a:lstStyle"] },
+      "scope": { "elements": ["p:txBody", "a:txBody", "dsp:txBody", "dgm:t"], "children": ["a:lstStyle"] },
       "description": "An empty a:lstStyle added to a text body",
       "justification": "SR-TXT-120: writers must write <a:lstStyle/> when the list style declares nothing, as PowerPoint does; an empty list style declares nothing. A list style with content, and a list style that is lost, stay reported."
     },

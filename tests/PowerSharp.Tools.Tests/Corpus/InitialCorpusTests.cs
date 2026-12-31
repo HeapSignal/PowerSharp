@@ -184,7 +184,8 @@ public sealed class InitialCorpusTests
                 .Order(StringComparer.Ordinal),
         ];
 
-        string[] members = [.. CorpusApi.Open(RepositoryRoot()).Files.Where(f => f.Group == group).Select(static f => f.Sha256).Order(StringComparer.Ordinal)];
+        // A published file, which is for tests only, may be damaged as well.
+        string[] members = [.. CorpusApi.Open(RepositoryRoot()).Files.Where(f => f.Group == group && !f.HasTag("license:non-embeddable")).Select(static f => f.Sha256).Order(StringComparer.Ordinal)];
 
         CollectionAssert.AreEqual(expected, members);
     }

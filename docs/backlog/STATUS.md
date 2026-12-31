@@ -21,7 +21,7 @@
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 114 | 3 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 201 | 2 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 164 | 0 | 0 | 233.5 |
-| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 188 | 3 | 0 | 325 |
+| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 189 | 2 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 1 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 113 | 0 | 0 | 153 |

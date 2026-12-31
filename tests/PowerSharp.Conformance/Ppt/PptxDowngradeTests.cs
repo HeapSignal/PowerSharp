@@ -129,7 +129,7 @@ public sealed class PptxDowngradeTests
             ["sections"] = presentation.Sections.Count,
             ["comments"] = presentation.Slides.Sum(static slide => slide.Comments.Count),
             ["transitions"] = presentation.Slides.Count(static slide => slide.Transition is not null),
-            ["animations"] = presentation.Slides.Count(static slide => slide.Timing is not null),
+            ["animations"] = presentation.Slides.Count(static slide => slide.Timing is { } timing && timing.Root.Children.Count > 0),
             ["hyperlinks"] = presentation.Slides.Sum(static slide => slide.Hyperlinks.Count()),
             ["charts"] = shapes.OfType<ChartShape>().Count(),
             ["diagrams"] = shapes.OfType<DiagramShape>().Count(),

@@ -776,7 +776,7 @@ PPTX part names, content types, relationship types, element order and writing ru
 | SR-DOM-010 | `AppData` on the presentation, on `p:cSld` and on shapes' `p:nvPr` MUST map to `p:custDataLst` with `p:custData@r:id` (custom XML relationship) entries followed by at most one `p:tags@r:id` (tags part). | P0 | M1 | R |
 | SR-DOM-011 | `DefaultTextStyle` MUST map to `p:defaultTextStyle` through the list-style mapping of chapter 11. | P0 | M1 | R |
 | SR-DOM-012 | `Sections` MUST map to `p:presentation/p:extLst/p:ext[@uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}"]/p14:sectionLst/p14:section@name@id` with `p14:sldIdLst/p14:sldId@id` listing slide IDs ([MS-PPTX] 2.2.5); section GUIDs MUST be written in braces, upper case. | P0 | M1 | R |
-| SR-DOM-013 | Presentation-level slide-view and notes-view guides MUST map to `p15:sldGuideLst` (`{EFAFB233-063F-42B5-8137-9DF3F51BA10A}`) and `p15:notesGuideLst` (`{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}`) in the presentation extension list ([MS-PPTX] 2.2.11). | P1 | M1 | R |
+| SR-DOM-013 | Presentation-level slide-view and notes-view guides MUST map to `p15:sldGuideLst` (`{EFAFB233-063F-42B5-8137-9DF3F51BA10A}`) and `p15:notesGuideLst` (`{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}`) in the presentation extension list ([MS-PPTX] 2.2.11). Guides that a file has only in `p:guideLst` of the view properties, as PowerPoint 2007 and 2010 write it, MUST stay there alone while they are unchanged. | P1 | M1 | R |
 
 ### 5.2 Page parts
 

@@ -463,7 +463,7 @@ Generic rules owned by this chapter (`NR-36-nn`); area chapters add rules with t
 | NR-36-07 | `mc:Ignorable` prefix order and prefix names for the same namespaces |
 | NR-36-08 | Whitespace-only text in element-only content |
 | NR-36-09 | XML declaration attributes, comments and processing instructions |
-| NR-36-10 | ZIP entry order, compression method, compression level and timestamps (package level) |
+| NR-36-10 | ZIP entry order, compression method, compression level and timestamps, and folder entries that the output leaves out (package level) |
 | NR-36-11 | `Default` versus `Override` content-type entries that resolve to the same content type per part |
 | NR-36-12 | Relationship order within a relationships part |
 | NR-36-13 | Values rounded to model precision (chapter 04), for example Strict percentages with more than three decimals |

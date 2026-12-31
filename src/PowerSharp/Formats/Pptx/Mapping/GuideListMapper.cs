@@ -31,7 +31,8 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <b>Writing.</b> <c>id</c> is required, so a guide without one gets the lowest ID that no guide of the list has; <c>pos</c> is in master units of 1/576 inch. What the model of a guide does
 /// not hold goes back with the guide: a color that is no RGB color while the guide declares no other, attributes and child elements that the schema does not have, and the extension list.
 /// <c>p15:clr</c> is required too, and PowerPoint rejects a file without it: a guide that declares no color gets the one that PowerPoint 16.0 gives to a new guide of the same owner.
-/// A list that was read is written even when it has no guides left, so that an older <c>p:guideLst</c> does not take its place.
+/// A list that was read is written even when it has no guides left, so that an older <c>p:guideLst</c> does not take its place. Guides that only <c>p:guideLst</c> had, as PowerPoint 2007
+/// and 2010 write them, stay there while nobody changes them.
 /// </para>
 /// </remarks>
 internal static class GuideListMapper
@@ -116,7 +117,8 @@ internal static class GuideListMapper
     private static bool HasList(object owner, string listName)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        return FindGuides(owner, listName) is { } guides && (guides.Count > 0 || s_lists.TryGetValue(guides, out _));
+        return FindGuides(owner, listName) is { } guides
+            && (s_lists.TryGetValue(guides, out _) || (guides.Count > 0 && !(FindView(owner, listName) is { } view && ViewPropsPartMapper.AreGuidesOfPart(view))));
     }
 
     private static LayoutGuideList? FindGuides(object owner, string listName)
@@ -128,7 +130,18 @@ internal static class GuideListMapper
             NotesMaster master => master.Guides,
             HandoutMaster master => master.Guides,
             SlideSubsetPlan plan => FindGuides(plan.Presentation, listName),
-            Presentation presentation => (listName == NotesList ? presentation.ViewSettings.Notes : presentation.ViewSettings.Slide)?.Guides,
+            Presentation => FindView(owner, listName)?.Guides,
+            _ => null,
+        };
+    }
+
+    // The view whose guides are those of a list of the presentation.
+    private static CommonSlideViewSettings? FindView(object owner, string listName)
+    {
+        return owner switch
+        {
+            SlideSubsetPlan plan => FindView(plan.Presentation, listName),
+            Presentation presentation => listName == NotesList ? presentation.ViewSettings.Notes : presentation.ViewSettings.Slide,
             _ => null,
         };
     }

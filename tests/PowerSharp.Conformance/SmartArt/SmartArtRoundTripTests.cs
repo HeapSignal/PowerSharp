@@ -65,7 +65,7 @@ public sealed partial class SmartArtRoundTripTests
         }
     }
 
-    /// <summary>What the corpus covers. The count grows with it; TR-SMA-002 asks for 300 diagrams over 60 layouts at the end of S18.27.</summary>
+    /// <summary>TR-SMA-002: at least 300 diagrams over 60 layouts.</summary>
     [TestMethod]
     public void Corpus_HasDiagramsWithADrawingAndAllDefinitions()
     {
@@ -90,6 +90,11 @@ public sealed partial class SmartArtRoundTripTests
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{diagrams} diagrams with {layouts.Count} layouts in {decks.Length} decks"));
         Assert.IsGreaterThan(0, diagrams);
+        if (decks.Length == Files().Count())
+        {
+            Assert.IsGreaterThanOrEqualTo(300, diagrams);
+            Assert.IsGreaterThanOrEqualTo(60, layouts.Count);
+        }
     }
 
     /// <summary>The harness sees a single point that a save changes.</summary>

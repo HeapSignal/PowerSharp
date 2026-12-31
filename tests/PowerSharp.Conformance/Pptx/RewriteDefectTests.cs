@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Text;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 
@@ -37,6 +38,46 @@ public sealed class RewriteDefectTests
 
         StringAssert.Contains(kept, "Type=\"" + Misplaced + "\"");
         StringAssert.Contains(transitional, "Type=\"" + Opc + "\"");
+    }
+
+    // PowerPoint 2007 and 2010 write no p15 list.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    [Requirement("SR-DOM-013")]
+    public void GuidesThatOnlyTheViewPropertiesHave_GetAListOfThePresentationWhenOneChanges(bool isChanged)
+    {
+        byte[] deck = Change(Save(Deck(), new PptxSaveOptions()), "ppt/viewProps.xml", static _ => "<p:viewPr xmlns:p=\"" + RepairDeck.P + "\"><p:slideViewPr><p:cSldViewPr><p:cViewPr><p:scale><a:sx xmlns:a=\""
+            + RepairDeck.A + "\" n=\"1\" d=\"1\"/><a:sy xmlns:a=\"" + RepairDeck.A + "\" n=\"1\" d=\"1\"/></p:scale><p:origin x=\"0\" y=\"0\"/></p:cViewPr><p:guideLst><p:guide orient=\"horz\" pos=\"2160\"/></p:guideLst></p:cSldViewPr></p:slideViewPr></p:viewPr>");
+        Assert.IsFalse(Read(deck, "ppt/presentation.xml").Contains("sldGuideLst", StringComparison.Ordinal));
+
+        using var presentation = Presentation.Load(deck);
+        if (isChanged)
+        {
+            presentation.ViewSettings.Slide!.Guides[0].Color = new Rgb24(0xFF, 0, 0);
+        }
+
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { ForceRewrite = true } });
+
+        Assert.AreEqual(isChanged, Read(output.ToArray(), "ppt/presentation.xml").Contains("sldGuideLst", StringComparison.Ordinal));
+        StringAssert.Contains(Read(output.ToArray(), "ppt/viewProps.xml").Replace(" />", "/>", StringComparison.Ordinal), "<p:guide orient=\"horz\" pos=\"2160\"/>");
+    }
+
+    [TestMethod]
+    [DataRow("<p:extLst/>")]
+    [DataRow("<p:extLst mod=\"1\"><p:ext uri=\"{00000000-0000-0000-0000-000000000001}\"/></p:extLst>")]
+    [Requirement("SR-PPTX-043")]
+    public void ExtensionListWithoutEntriesOrWithModify_IsWrittenAsItWas(string list)
+    {
+        const string Master = "ppt/slideMasters/slideMaster1.xml";
+        byte[] deck = Change(Save(Deck(), new PptxSaveOptions()), Master, text => text.Replace("</p:sldMaster>", list + "</p:sldMaster>", StringComparison.Ordinal));
+        Assert.AreEqual(1, Read(deck, Master).Split("<p:extLst").Length - 1);
+
+        string written = Read(Save(deck, new PptxSaveOptions { ForceRewrite = true }), Master).Replace(" />", "/>", StringComparison.Ordinal);
+
+        // The entry may declare its namespace again.
+        StringAssert.Contains(written, list.Replace("\"/></p:extLst>", "\"", StringComparison.Ordinal));
     }
 
     [TestMethod]

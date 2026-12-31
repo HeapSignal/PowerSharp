@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Opc;
@@ -19,7 +20,7 @@ namespace PowerSharp.Conformance.Pptx;
 [TestClass]
 [TestCategory(TestCategories.Schema)]
 [Requirement("FR-PPTX-186")]
-public sealed class StrictAcceptanceTests
+public sealed partial class StrictAcceptanceTests
 {
     /// <summary>The built decks and the files of the PPTX family.</summary>
     public static IEnumerable<string> Files()
@@ -76,6 +77,9 @@ public sealed class StrictAcceptanceTests
         return presentation;
     }
 
+    [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline | RegexOptions.CultureInvariant)]
+    private static partial Regex Comments();
+
     // The parts that declare a namespace of Transitional; a part of the package layer has none.
     private static string[] TransitionalNames(byte[] package)
     {
@@ -84,7 +88,7 @@ public sealed class StrictAcceptanceTests
         foreach (ZipArchiveEntry entry in zip.Entries.Where(static e => e.FullName.StartsWith("ppt/", StringComparison.Ordinal) && e.FullName.EndsWith(".xml", StringComparison.Ordinal)))
         {
             using var reader = new StreamReader(entry.Open());
-            string xml = reader.ReadToEnd();
+            string xml = Comments().Replace(reader.ReadToEnd(), string.Empty);
             foreach (string name in new[] { "presentationml/2006/main", "drawingml/2006/main", "officeDocument/2006/relationships\"" })
             {
                 // PowerPoint refuses an extended chart with the Strict DrawingML namespace, and writes its r:id Transitional too.

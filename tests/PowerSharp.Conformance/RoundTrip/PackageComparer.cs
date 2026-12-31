@@ -155,9 +155,14 @@ public static class PackageComparer
                 Fail("PSH-RT-010", PackagePlace, "ArchiveComment", expected.Comment, actual.Comment);
             }
 
-            if (!expected.Directories.Order(StringComparer.Ordinal).SequenceEqual(actual.Directories.Order(StringComparer.Ordinal), StringComparer.Ordinal))
+            // A folder entry is no part, so a save leaves out those of other ZIP tools. It must not write one of its own.
+            if (actual.Directories.Except(expected.Directories, StringComparer.Ordinal).Any())
             {
                 Fail("PSH-RT-010", PackagePlace, "FolderEntries", List(expected.Directories), List(actual.Directories));
+            }
+            else if (expected.Directories.Except(actual.Directories, StringComparer.Ordinal).Any())
+            {
+                Judge(NormalizationKind.ZipContainer, "PSH-RT-010", PackagePlace, null, "FolderEntries", List(expected.Directories), List(actual.Directories));
             }
 
             // Only entries that both have: a missing one is reported as such and must not look like another order too.

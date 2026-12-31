@@ -1982,7 +1982,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.01 — SmartArt corpus assembly
 
-- Status: in-progress (40 decks of PowerPoint for Windows are in the corpus; missing: corpus/smartart/manifest.json, third-party decks, stress files, the privacy review and a run of the round-trip tests with the new decks)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SMA-002

@@ -757,7 +757,7 @@ PPTX mapping only; PPT and ODP mappings of the same model members are in [22](22
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-TXT-120 | `p:txBody` and `a:txBody` (`CT_TextBody`: `a:bodyPr`, `a:lstStyle`?, `a:p`+) MUST map to `TextBody`; writers MUST write `<a:lstStyle/>` when the list style declares nothing, as PowerPoint does. | P0 | M1 | R |
+| SR-TXT-120 | `p:txBody` and `a:txBody` (`CT_TextBody`: `a:bodyPr`, `a:lstStyle`?, `a:p`+) MUST map to `TextBody`; writers MUST write `<a:lstStyle/>` when the list style declares nothing, as PowerPoint does. The same holds for `dgm:t` and `dsp:txBody` of a diagram, which have the same type. | P0 | M1 | R |
 | SR-TXT-121 | A text body without `a:p` MUST be repaired with one empty paragraph and PS1101; writers MUST always write at least one `a:p`. | P0 | M1 | R |
 | SR-TXT-122 | `a:p` (`CT_TextParagraph`: `a:pPr`?, `EG_TextRun`*, `a:endParaRPr`?) MUST map to `Paragraph`; writers MUST write `a:pPr` and `a:endParaRPr` when they declare anything or were present in the source. | P0 | M1 | R |
 | SR-TXT-123 | `a:r` (`CT_RegularTextRun`: `a:rPr`?, `a:t`) MUST map to `Run`; a missing `a:t` MUST read as empty text with PS1103. | P0 | M1 | R |

@@ -3,6 +3,9 @@
 using System.Globalization;
 using System.Text;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Pptx;
@@ -40,10 +43,26 @@ public sealed class RelationshipUseTests
     [DataRow("<a><!-- <b c=\"r1\"/> --></a>", false)]
     [DataRow("<a><![CDATA[<b c=\"r1\"/>]]></a>", false)]
     [DataRow("<a><?p <b c=\"r1\"/>?></a>", false)]
+    [DataRow("<a c=\"r1\"><dsp:dataModelExt relId=\"r1\"/></a>", false, DisplayName = "Only a parser can tell what a data part names")]
     [DataRow("", false)]
     public void AreAllNamed_IsTrue_OnlyForValuesOfAttributes(string xml, bool expected)
     {
         Assert.AreEqual(expected, RelationshipUse.AreAllNamed(System.Text.Encoding.UTF8.GetBytes(xml), new HashSet<string>(StringComparer.Ordinal) { "r1" }));
+    }
+
+    // The data part of a SmartArt names the drawing by the identifier that the slide has for it.
+    [TestMethod]
+    [DataRow("rId1", "rId1")]
+    [DataRow("rId2", "")]
+    public void Find_LeavesOutTheDrawingThatADataPartNames(string id, string expected)
+    {
+        const string Data = "<d xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:dsp=\"http://schemas.microsoft.com/office/drawing/2008/diagram\"><blip r:embed=\"rId1\"/><dsp:dataModelExt relId=\"rId2\"/></d>";
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Data));
+
+        using var scope = new OperationScope(ResourceLimits.TrustedDesktop, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        HashSet<string> found = RelationshipUse.Find(new PptxReadContext(scope), stream, "/ppt/diagrams/data1.xml", new HashSet<string>(StringComparer.Ordinal) { id }, anyAttribute: true);
+
+        Assert.AreEqual(expected, string.Join(',', found));
     }
 
     [TestMethod]

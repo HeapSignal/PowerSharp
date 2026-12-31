@@ -35,7 +35,8 @@ namespace PowerSharp.Formats.Pptx.Parts;
 /// <see cref="LayoutGuide"/>. The presentation-level lists <c>p15:sldGuideLst</c> and <c>p15:notesGuideLst</c> of <c>p:presentation</c> (extensions {EFAFB233-…} and {2D200454-…} of [MS-PPTX]
 /// 2.2.11) carry the same guides with an ID, a name, a color and the user-drawn flag. When a presentation has such a list it takes precedence over <c>p:guideLst</c>, whatever the order in which the parts
 /// are read: <see cref="Mapping.GuideListMapper"/> replaces the guides and marks the view (<see cref="MarkGuidesFromList"/>), and a later read of <c>p:guideLst</c> leaves them alone. The writer
-/// writes both forms, <c>p:guideLst</c> here and the <c>p15</c> lists through that mapper.
+/// writes both forms, <c>p:guideLst</c> here and the <c>p15</c> lists through that mapper; a file that has only <c>p:guideLst</c>, as PowerPoint 2007 and 2010 write it, gets no second form while
+/// its guides are unchanged (<see cref="AreGuidesOfPart"/>).
 /// </para>
 /// <para>
 /// <b>Preserved content.</b> Elements, attributes and extension lists of the schema that the model has no member for are kept on the node of the element: unknown children of every container
@@ -116,6 +117,9 @@ internal static class ViewPropsPartMapper
 
     // The p:guideLst of the view properties part where a p15 list took precedence over it: PowerPoint lets the two differ, so it is written back while the guides are those of the load.
     private static readonly ConditionalWeakTable<CommonSlideViewSettings, FiledGuides> s_filedGuides = new();
+
+    // The views whose guides came from the p:guideLst of the part, which an older PowerPoint writes without a p15 list.
+    private static readonly ConditionalWeakTable<CommonSlideViewSettings, List<(DrawingGuideOrientation, Length)>> s_partGuides = [];
 
     // Views whose part has a p:guideLst without guides, which is written back.
     private static readonly ConditionalWeakTable<CommonSlideViewSettings, object> s_emptyGuideLists = [];
@@ -269,6 +273,16 @@ internal static class ViewPropsPartMapper
     {
         List<(DrawingGuideOrientation, Length)> model = GuidesOf(view);
         return s_filedGuides.TryGetValue(view, out FiledGuides? filed) && filed.Loaded.SequenceEqual(model) ? filed.Filed : model;
+    }
+
+    /// <summary>Tells whether <c>p:guideLst</c> says everything about the guides of a view: they are those that the load found there, and none has a name, a color or another property since.</summary>
+    /// <param name="view">The slide or notes view.</param>
+    /// <returns><see langword="true"/> when the presentation needs no <c>p15</c> list for them.</returns>
+    internal static bool AreGuidesOfPart(CommonSlideViewSettings view)
+    {
+        return s_partGuides.TryGetValue(view, out List<(DrawingGuideOrientation, Length)>? loaded)
+            && view.Guides.All(static guide => guide is { Id: null, Name: null, Color: null, UserDrawn: false })
+            && loaded.SequenceEqual(GuidesOf(view));
     }
 
     /// <summary>
@@ -931,6 +945,11 @@ internal static class ViewPropsPartMapper
             if (count == 0)
             {
                 _ = s_emptyGuideLists.GetValue(view, static _ => s_marker);
+            }
+
+            if (!fromList && count > 0)
+            {
+                s_partGuides.AddOrUpdate(view, filed);
             }
 
             // PowerPoint writes there what the list has and the guides that only the part has; another kind of disagreement is resolved by the list, in both places.

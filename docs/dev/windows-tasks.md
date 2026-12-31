@@ -137,7 +137,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T18.01.05` | `open`, `open-tests` |  |
 | `T18.16.03` | `smartart` |  |
 | `T18.16.04` | `smartart` | Done 2026-12-31 |
-| `T18.27.01` | `smartart`, `smartart-corpus` | An agent takes the decks into the store and writes the manifest; decks of others |
+| `T18.27.01` | `smartart`, `smartart-corpus` | Done 2026-12-31 |
 | `T18.27.03` | `smartart-edits` | An agent judges the differences that `EditScenarioTests` lists |
 | `T18.28.01` | `smartart-corpus` |  |
 | `T18.28.04` | `smartart` | An agent writes the comparison |

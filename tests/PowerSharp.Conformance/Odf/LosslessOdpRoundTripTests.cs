@@ -49,6 +49,7 @@ public sealed class LosslessOdpRoundTripTests
         ["effects"] = ["PS2354"],
         ["placeholder"] = ["PS2360"],
         ["click action"] = ["PS2361"],
+        ["geometry"] = ["PS2305:placeholder.geometry"],
         ["rotation"] = ["PS2366", "PS2305:table.rotation"],
         ["text"] = ["PS2325", "PS2326", "PS2346"],
         ["table text"] = ["PS2325", "PS2326", "PS2346"],

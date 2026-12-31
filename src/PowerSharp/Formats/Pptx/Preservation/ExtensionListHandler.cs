@@ -45,7 +45,9 @@ internal sealed class ExtensionListLayout
     /// <summary>Initializes a layout.</summary>
     /// <param name="entries">The entries in the order of the file.</param>
     /// <exception cref="ArgumentException">An entry that went to its owner has no row.</exception>
-    public ExtensionListLayout(ImmutableArray<ExtensionListEntry> entries)
+    /// <param name="isDeclared">Whether a file had the list, so that one without extensions is written back.</param>
+    /// <param name="modify">The <c>mod</c> attribute of the list as written, or <see langword="null"/>.</param>
+    public ExtensionListLayout(ImmutableArray<ExtensionListEntry> entries, bool isDeclared = false, string? modify = null)
     {
         entries = entries.IsDefault ? [] : entries;
         foreach (ExtensionListEntry entry in entries)
@@ -57,10 +59,18 @@ internal sealed class ExtensionListLayout
         }
 
         Entries = entries;
+        IsDeclaredEmpty = isDeclared && entries.IsEmpty;
+        Modify = modify;
     }
 
     /// <summary>Gets the entries in the order of the file.</summary>
     public ImmutableArray<ExtensionListEntry> Entries { get; }
+
+    /// <summary>Gets a value indicating whether the file had the list with no extension in it.</summary>
+    public bool IsDeclaredEmpty { get; }
+
+    /// <summary>Gets the <c>mod</c> attribute of the list (<c>CT_ExtensionListModify</c>) as written, or <see langword="null"/>.</summary>
+    public string? Modify { get; }
 }
 
 /// <summary>
@@ -80,7 +90,7 @@ internal sealed class ExtensionListLayout
 /// <b>Writing.</b> <see cref="Write"/> walks the layout of the read: an extension that went to its owner is written, with the URI as it was read, when its owner has it
 /// still; a preserved extension is written when its payload is still on the node; one that the owner dropped or the node lost is left out. Preserved extensions that the
 /// layout does not know follow, in the order of the node, and the extensions that the owner has and the file did not hold come last, in the order of the extension table, with
-/// the URI in upper case with braces (FR-PPTX-104, SR-PPTX-043). A list without extensions is not written.
+/// the URI in upper case with braces (FR-PPTX-104, SR-PPTX-043). A list without extensions is written only when the file had it so, and the <c>mod</c> attribute goes back with its list.
 /// </para>
 /// <para>The handler holds no state besides its table and may be shared by threads.</para>
 /// </remarks>
@@ -88,6 +98,8 @@ internal sealed class ExtensionListHandler
 {
     // The element hand-off table without rows, which the walk over the children of an extension list borrows for its bookkeeping of the reader position.
     private static readonly PptxElementHandlerTable s_noRows = new([]);
+
+    private const string ModifyAttribute = "mod";
 
     private readonly PptxExtensionTable _table;
 
@@ -134,12 +146,13 @@ internal sealed class ExtensionListHandler
             throw new ArgumentException("The reader must be on the start tag of the extension list.", nameof(reader));
         }
 
+        string? modify = reader.GetAttribute(ModifyAttribute);
         var walk = new ReadWalk(_table, context, recorder, new PptxExtensionParent(parentNamespace, parentLocalName), extensionNamespace ?? reader.NamespaceURI, owner);
 
         // Markup compatibility leaves the attributes in an extension list in view (spec 06 section 6.7), so nothing else keeps those of the list.
         _ = recorder.RecordUnknownAttributes(static (_, _) => false);
         _ = s_noRows.ReadChildren(context, reader, PartKind.Unknown, owner, walk.OnChild);
-        return walk.ToLayout();
+        return walk.ToLayout(modify);
     }
 
     /// <summary>Writes the extension list of an element (FR-PPTX-104, SR-PPTX-043).</summary>
@@ -152,7 +165,7 @@ internal sealed class ExtensionListHandler
     /// <param name="layout">The layout that <see cref="Read"/> returned for the node, or <see langword="null"/> when the node was not read from a file.</param>
     /// <param name="writePayload">Writes a preserved extension.</param>
     /// <param name="extensionPrefix">The prefix of the <c>ext</c> elements, or <see langword="null"/> for that of the list.</param>
-    /// <returns><see langword="true"/> when the <c>extLst</c> element was written; <see langword="false"/> when the list has no extension and nothing was written.</returns>
+    /// <returns><see langword="true"/> when the <c>extLst</c> element was written; <see langword="false"/> when the list has no extension, the file had none like it and nothing was written.</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="layout"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="prefix"/> is empty.</exception>
     public bool Write(
@@ -181,12 +194,17 @@ internal sealed class ExtensionListHandler
         }
 
         List<PlannedExtension> plan = Plan(parentNamespace, parentLocalName, owner, preserved, layout);
-        if (plan.Count == 0)
+        if (plan.Count == 0 && layout is not { IsDeclaredEmpty: true })
         {
             return false;
         }
 
         writer.StartElement(prefix, PptxNames.ExtLst);
+        if (layout?.Modify is { } modify)
+        {
+            writer.WriteAttribute(ModifyAttribute, modify);
+        }
+
         foreach (PlannedExtension item in plan)
         {
             if (item.Payload is { } payload)
@@ -380,9 +398,9 @@ internal sealed class ExtensionListHandler
             _owner = owner;
         }
 
-        public ExtensionListLayout ToLayout()
+        public ExtensionListLayout ToLayout(string? modify)
         {
-            return new ExtensionListLayout([.. _entries]);
+            return new ExtensionListLayout([.. _entries], isDeclared: true, modify);
         }
 
         // The callback for the children of the list: the reader is on the start tag of the child, and the walk leaves it where the child ends.
