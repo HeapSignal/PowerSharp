@@ -245,6 +245,11 @@ internal sealed class Cli(TextWriter output, TextWriter error, string currentDir
             output.WriteLine($"{result.Item.Name}: {result.Problem}");
         }
 
+        if (report.Crashes > 0)
+        {
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"PowerPoint ended by itself and was started again: {report.Crashes} times."));
+        }
+
         int problems = report.Results.Count(static result => result.Problem is not null);
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"PowerPoint {report.Version} ({report.Build}) on {report.Platform}: {report.Results.Count(static result => result.WasChecked)} of {report.Results.Count} files checked, {problems} problems."));
         return Stopped(report.Stopped) ?? (problems == 0 ? Success : Failed);

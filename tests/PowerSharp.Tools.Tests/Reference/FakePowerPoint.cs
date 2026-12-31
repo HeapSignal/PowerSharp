@@ -13,12 +13,13 @@ using PowerSharp.Testing.Visual;
 namespace PowerSharp.Tools.Tests.Reference;
 
 /// <summary>
-/// A session without PowerPoint. The text of a "deck" says how it behaves: <c>slides=2</c>, <c>refuse</c>, <c>hang</c>, <c>hang-export</c>, <c>foreign</c>, <c>wide</c> (another
+/// A session without PowerPoint. The text of a "deck" says how it behaves: <c>slides=2</c>, <c>refuse</c>, <c>hang</c>, <c>hang-export</c>, <c>foreign</c>, <c>crash</c> (each time), <c>crash-once</c>, <c>crash-close</c> (once), <c>wide</c> (another
 /// width) or <c>lost</c> (a page less than slides).
 /// </summary>
 internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windows) : IPowerPointSession
 {
     private string? _open;
+    private bool _crashed;
 
     public string Build { get; init; } = "100";
 
@@ -56,6 +57,8 @@ internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windo
         {
             "refuse" => throw new PowerPointException(PowerPointFailure.Refused, "PowerPoint cannot read " + path),
             "hang" => throw new PowerPointException(PowerPointFailure.NoAnswer, "PowerPoint did not answer."),
+            "crash" => throw new PowerPointException(PowerPointFailure.Ended, "PowerPoint is gone."),
+            "crash-once slides=2" when !_crashed => throw Crash(),
             "foreign" => throw new PowerPointException(PowerPointFailure.ForeignPresentation, "Another presentation is open."),
             _ => new OpenedFile(Slides(text), 960, true),
         };
@@ -90,6 +93,11 @@ internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windo
     public void Close(TimeSpan timeout)
     {
         Calls.Add("close");
+        if (_open == "crash-close slides=2" && !_crashed)
+        {
+            throw Crash();
+        }
+
         _open = null;
     }
 
@@ -103,6 +111,12 @@ internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windo
     public void Dispose()
     {
         Calls.Add("end");
+    }
+
+    private PowerPointException Crash()
+    {
+        _crashed = true;
+        return new PowerPointException(PowerPointFailure.Ended, "PowerPoint is gone.");
     }
 
     private static int Slides(string text)

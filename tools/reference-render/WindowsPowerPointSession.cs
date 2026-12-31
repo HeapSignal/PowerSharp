@@ -136,6 +136,7 @@ internal sealed class WindowsPowerPointSession(Func<ILineHost> connect, Action<i
                     "refused" => PowerPointFailure.Refused,
                     "unsupported" => PowerPointFailure.Unsupported,
                     "foreign" => PowerPointFailure.ForeignPresentation,
+                    "ended" => PowerPointFailure.Ended,
                     _ => PowerPointFailure.Unavailable,
                 },
                 answer.Message ?? answer.Error);

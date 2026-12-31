@@ -172,6 +172,7 @@ public sealed class PowerPointSessionTests
     [DataRow("""{"error":"refused","message":"PowerPoint found a problem with content."}""", PowerPointFailure.Refused)]
     [DataRow("""{"error":"foreign","message":"x"}""", PowerPointFailure.ForeignPresentation)]
     [DataRow("""{"error":"unsupported","message":"x"}""", PowerPointFailure.Unsupported)]
+    [DataRow("""{"error":"ended","message":"x"}""", PowerPointFailure.Ended)]
     [DataRow("""{"error":"unavailable","message":"x"}""", PowerPointFailure.Unavailable)]
     [DataRow("no json", PowerPointFailure.Unavailable)]
     [DataRow(null, PowerPointFailure.NoAnswer)]

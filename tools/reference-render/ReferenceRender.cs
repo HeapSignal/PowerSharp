@@ -52,7 +52,7 @@ internal sealed record ReferenceFileResult(string Corpus, OpenOutcome Outcome, s
 {
     /// <summary>Gets a value that tells whether PowerPoint was asked and no pictures came of it: a reference failure.</summary>
     [JsonIgnore]
-    public bool Failed => Outcome is OpenOutcome.Refused or OpenOutcome.NoAnswer || (Outcome == OpenOutcome.Opened && Message is not null);
+    public bool Failed => Outcome is OpenOutcome.Refused or OpenOutcome.NoAnswer or OpenOutcome.Crashed || (Outcome == OpenOutcome.Opened && Message is not null);
 }
 
 /// <summary>The results of a reference run: <c>reference-results.json</c>.</summary>
@@ -187,6 +187,9 @@ internal sealed class ReferenceRender(CorpusCatalog catalog, BaselineStore basel
         List<(VisualPage Page, ExportedPicture Picture)> pictures = [];
         FileRun run = runner.Run(content, file.Format, (opened, folder, left) =>
         {
+            // PowerPoint can end by itself, and then gets the file again.
+            notes.Clear();
+            pictures.Clear();
             if (!opened.IsReadOnly)
             {
                 notes.Add("PowerPoint did not hold the copy read-only; it was closed without saving.");

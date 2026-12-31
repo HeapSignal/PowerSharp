@@ -520,7 +520,7 @@ The reference tool (`tools/reference-render`) drives a licensed PowerPoint throu
 1. The settings profile of the runner is fixed (no add-ins, no start screen, no graphics acceleration, fixed locale); `eng/reference-runner/Provision.ps1` writes and verifies it. On macOS the tool changes no setting.
 2. The tool stops when a presentation is open that it did not open.
 3. For each corpus file of the requested subset whose license allows it, in one PowerPoint: open a write-protected copy read-only; record the number of slides and whether PowerPoint refused the file; export every slide to PNG at 1920 pixels width; optionally export notes pages (Windows only; no version exports a handout as a picture).
-4. Close without saving. A file that takes more than 120 seconds is recorded as a reference failure. On Windows the tool then ends the PowerPoint that it started and starts another; on macOS the run ends, because PowerPoint may wait for a person.
+4. Close without saving. A file that takes more than 120 seconds is recorded as a reference failure. On Windows the tool then ends the PowerPoint that it started and starts another; on macOS the run ends, because PowerPoint may wait for a person. When PowerPoint for Windows ends by itself, the tool starts another and gives it the file once more; the second time the file is recorded as a failure.
 5. Hash each picture, write the baseline manifest entries with versions, settings and provenance, and copy the pictures to the store when the call names one. A file is recorded with all its pages or not at all.
 
 ### 6.10 Agent scenario execution

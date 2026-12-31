@@ -35,6 +35,7 @@ A picture is stored with its pixels only. The files that PowerPoint writes can n
 | Handouts | only as PDF, so not available | not available |
 | Formats | PPTX, PPTM, POTX, POTM, PPSX, PPSM, PPT | PPTX and PPT |
 | After a hang | ends its own PowerPoint and starts another | the run ends (exit code 3) |
+| PowerPoint ends by itself | starts another and gives it the file again; the second time the file fails. After 10 times the run ends. Build 20729 did it five times on 2026-12-31, always at the same place in `MSVCP140.dll`, about once in three runs over the 323 files of the round trip, with the files of the corpus as they are as well as with those of PowerSharp. It opened the file when it got it again | the run ends (exit code 3) |
 
 The two draw the same slide differently. Every entry therefore names the platform, a page can have a baseline of each, and the visual harness compares with one platform only: Windows, unless `VisualHarnessOptions.TruthPlatform` says otherwise. The thresholds of FR-TST-144 are for Windows.
 

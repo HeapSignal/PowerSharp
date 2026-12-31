@@ -19,6 +19,9 @@ public enum OpenOutcome
     /// </summary>
     NoAnswer,
 
+    /// <summary>PowerPoint ended by itself while it had the file, and a second time after a new start.</summary>
+    Crashed,
+
     /// <summary>The file was not given to PowerPoint, and the message says why. This is no success.</summary>
     Skipped,
 
@@ -76,9 +79,11 @@ public sealed record OpenCheckResult(OpenCheckItem Item, OpenOutcome Outcome, in
     public string? Problem => (Item.IsControl, Outcome) switch
     {
         (true, OpenOutcome.Opened) => "PowerPoint opened the damaged control file, so the run cannot find a repair.",
+        (true, OpenOutcome.Crashed) => "PowerPoint ended twice with the damaged control file instead of refusing it: " + Message,
         (true, _) => null,
         (false, OpenOutcome.Refused) => "PowerPoint did not open the file without a repair: " + Message,
         (false, OpenOutcome.NoAnswer) => "PowerPoint did not open the file in time: " + Message,
+        (false, OpenOutcome.Crashed) => "PowerPoint ended twice with the file: " + Message,
         (false, OpenOutcome.Opened) when Slides != Item.Slides => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"PowerPoint found {Slides} slides instead of {Item.Slides}."),
         _ => null,
     };
@@ -92,6 +97,9 @@ public sealed record OpenCheckResult(OpenCheckItem Item, OpenOutcome Outcome, in
 /// <param name="Stopped">Why the run ended before the last file, or <see langword="null"/>.</param>
 public sealed record OpenCheckReport(string Platform, string Version, string Build, IReadOnlyList<OpenCheckResult> Results, string? Stopped)
 {
+    /// <summary>Gets how often PowerPoint ended by itself and was started again.</summary>
+    public int Crashes { get; init; }
+
     /// <summary>The name of the file.</summary>
     public const string FileName = "open-check-results.json";
 

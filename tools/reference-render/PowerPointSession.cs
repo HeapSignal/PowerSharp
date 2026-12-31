@@ -30,13 +30,16 @@ internal enum PowerPointFailure
     /// <summary>PowerPoint did not answer in time. <see cref="IPowerPointSession.Restart"/> says whether the session goes on.</summary>
     NoAnswer,
 
+    /// <summary>PowerPoint ended by itself. <see cref="IPowerPointSession.Restart"/> starts another.</summary>
+    Ended,
+
     /// <summary>The operating system does not let the tool control PowerPoint. The run ends: only a person may change that.</summary>
     NotPermitted,
 
     /// <summary>A presentation is open that the tool did not open. The run ends, and the tool does not touch it.</summary>
     ForeignPresentation,
 
-    /// <summary>PowerPoint cannot be started or went away. The run ends.</summary>
+    /// <summary>PowerPoint cannot be started or controlled. The run ends.</summary>
     Unavailable,
 }
 
@@ -87,7 +90,7 @@ internal interface IPowerPointSession : IDisposable
     /// <param name="timeout">The time it may take.</param>
     void Close(TimeSpan timeout);
 
-    /// <summary>Tries to go on after <see cref="PowerPointFailure.NoAnswer"/>.</summary>
+    /// <summary>Tries to go on after <see cref="PowerPointFailure.NoAnswer"/> or <see cref="PowerPointFailure.Ended"/>.</summary>
     /// <param name="timeout">The time it may take.</param>
     /// <returns><see langword="false"/> when a person has to look at PowerPoint first.</returns>
     bool Restart(TimeSpan timeout);

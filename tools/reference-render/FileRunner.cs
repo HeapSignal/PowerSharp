@@ -22,10 +22,18 @@ internal sealed record FileRun(OpenOutcome Outcome, OpenedFile? Opened, string? 
 /// <param name="time">The clock.</param>
 internal sealed class FileRunner(IPowerPointSession session, string workFolder, TimeSpan timeout, TimeProvider time)
 {
+    // A PowerPoint that ends more often than this has a fault of its own, and the files say nothing.
+    private const int MaxCrashes = 10;
+
     private static readonly TimeSpan s_closeTimeout = TimeSpan.FromSeconds(15);
+
+    private bool _ended;
 
     /// <summary>Gets why the run ended, or <see langword="null"/> while it goes on.</summary>
     public string? Stopped { get; private set; }
+
+    /// <summary>Gets how often PowerPoint ended by itself.</summary>
+    public int Crashes { get; private set; }
 
     /// <summary>Starts PowerPoint.</summary>
     /// <returns>The version, or <see langword="null"/> when <see cref="Stopped"/> says why there is none.</returns>
@@ -42,14 +50,26 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         }
     }
 
-    /// <summary>Opens a file, works with it and closes it.</summary>
+    /// <summary>Opens a file, works with it and closes it. When PowerPoint ends by itself, it is started again and gets the file once more: the fault can be that of an earlier file.</summary>
     /// <param name="content">The bytes.</param>
     /// <param name="format">The format, which gives the extension.</param>
-    /// <param name="work">The work, which gets the open file, an empty folder and a function for the time that is left, or <see langword="null"/>.</param>
+    /// <param name="work">The work, which gets the open file, an empty folder and a function for the time that is left, or <see langword="null"/>. It can be called twice.</param>
     /// <returns>How it ended.</returns>
     public FileRun Run(byte[] content, string format, Action<OpenedFile, string, Func<TimeSpan>>? work = null)
     {
         ArgumentNullException.ThrowIfNull(content);
+        FileRun run = RunOnce(content, format, work);
+        if (_ended && Stopped is null)
+        {
+            run = RunOnce(content, format, work);
+        }
+
+        return run;
+    }
+
+    private FileRun RunOnce(byte[] content, string format, Action<OpenedFile, string, Func<TimeSpan>>? work)
+    {
+        _ended = false;
         if (Stopped is not null)
         {
             return new FileRun(OpenOutcome.NotRun, null, null);
@@ -89,6 +109,12 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
             // Otherwise PowerPoint still has the copy open, perhaps with a question to a person, so it stays.
             return new FileRun(OpenOutcome.NoAnswer, opened, Clean(exception.Message));
         }
+        catch (PowerPointException exception) when (exception.Failure == PowerPointFailure.Ended)
+        {
+            StartAgain(exception);
+            Delete(stem);
+            return new FileRun(OpenOutcome.Crashed, null, Clean(exception.Message));
+        }
         catch (PowerPointException exception)
         {
             bool goesOn = exception.Failure is PowerPointFailure.Refused or PowerPointFailure.Unsupported;
@@ -108,6 +134,11 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         catch (PowerPointException exception) when (exception.Failure == PowerPointFailure.NoAnswer)
         {
             GoOn(exception);
+        }
+        catch (PowerPointException exception) when (exception.Failure == PowerPointFailure.Ended)
+        {
+            StartAgain(exception);
+            result = new FileRun(OpenOutcome.Crashed, null, Clean(exception.Message));
         }
         catch (PowerPointException exception)
         {
@@ -156,6 +187,18 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         {
             // Something still has a file open. The folder is outside of Git, and the file is only a copy.
         }
+    }
+
+    private void StartAgain(PowerPointException cause)
+    {
+        _ended = true;
+        if (++Crashes > MaxCrashes)
+        {
+            Stopped = string.Create(CultureInfo.InvariantCulture, $"PowerPoint ended by itself {Crashes} times. {Clean(cause.Message)}");
+            return;
+        }
+
+        GoOn(cause);
     }
 
     private void GoOn(PowerPointException cause)

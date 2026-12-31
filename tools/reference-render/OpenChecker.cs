@@ -39,7 +39,7 @@ internal static class OpenChecker
             results.Add(new OpenCheckResult(item, run.Outcome, run.Opened?.Slides, run.Message));
         }
 
-        return new OpenCheckReport(session.Platform, info?.Version ?? "unknown", info?.Build ?? "unknown", results, runner.Stopped);
+        return new OpenCheckReport(session.Platform, info?.Version ?? "unknown", info?.Build ?? "unknown", results, runner.Stopped) { Crashes = runner.Crashes };
     }
 
     private static string? Exclusion(OpenCheckItem item, Dictionary<string, CorpusFile> corpus, IPowerPointSession session)

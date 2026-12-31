@@ -9,13 +9,19 @@
 #   {"op":"close"}                                        {}
 #   {"op":"end"}                                          {}
 #
-# An error is {"error":"refused|unsupported|foreign|unavailable","message":"..."}. The script starts its own PowerPoint and refuses to work beside a running one, because COM
+# An error is {"error":"refused|unsupported|foreign|ended|unavailable","message":"..."}. The script starts its own PowerPoint and refuses to work beside a running one, because COM
 # would attach to that. It sets nothing that PowerPoint keeps: AutomationSecurity holds for the process only, so that no macro of a file runs.
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $app = $null
 $deck = $null
+$process = $null
+
+# PowerPoint sometimes ends by itself between two files. Any call then fails, also one that has nothing to do with a file.
+function Test-PowerPoint {
+    try { $null -ne $app.Presentations.Count } catch { $false }
+}
 
 function Stop-With([string] $kind, [string] $message) {
     $exception = New-Object System.InvalidOperationException (($message -replace '\s+', ' ').Trim())
@@ -61,7 +67,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
             }
             'close' {
                 if ($null -ne $deck) {
-                    $deck.Saved = -1
+                    try { $deck.Saved = -1 } catch { }   # a deck that is marked as final or may only be read refuses it, and is closed all the same
                     $deck.Close()
                     [void] [Runtime.InteropServices.Marshal]::ReleaseComObject($deck)
                     $deck = $null
@@ -88,6 +94,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
         $kind = 'unavailable'
         for ($exception = $_.Exception; $null -ne $exception; $exception = $exception.InnerException) { if ($exception.Data.Contains('kind')) { $kind = $exception.Data['kind'] } }
         if ($kind -eq 'unavailable' -and $null -ne $deck) { $kind = 'refused' }
+        if ($null -ne $process -and $null -ne $app -and -not (Test-PowerPoint)) { $kind = 'ended'; $deck = $null }
         $answer = @{ error = $kind; message = (($_.Exception.Message -replace '\s+', ' ').Trim()) }
     }
 

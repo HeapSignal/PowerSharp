@@ -923,7 +923,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.05 — Opens-without-repair check for round-trip output
 
-- Status: todo
+- Status: review (PowerPoint 16.0 build 20729 opened all 323 outputs on 2026-12-31 and refused the damaged one; the nightly job has not run, because no runner is registered)
 - Estimate: S
 - Depends on: T36.15.01, T36.03.04
 - Spec: FR-TST-097, FR-TST-176

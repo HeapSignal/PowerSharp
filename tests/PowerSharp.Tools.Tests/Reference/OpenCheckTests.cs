@@ -45,6 +45,35 @@ public sealed class OpenCheckTests
         StringAssert.Contains(output, problem);
     }
 
+    // PowerPoint ended by itself between two files, and all that came after them was left out.
+    [TestMethod]
+    [DataRow("crash-once slides=2", "Opened", 1, Cli.Success)]
+    [DataRow("crash-close slides=2", "Opened", 1, Cli.Success)]
+    [DataRow("crash", "Crashed", 2, Cli.Failed)]
+    public void FileAfterACrash_IsOpenedAgain_AndTheRunGoesOn(string text, string outcome, int crashes, int code)
+    {
+        using ReferenceFixture fixture = new ReferenceFixture().With("a", "source");
+        string folder = Write(fixture, ("1.pptx", text, 2, false), ("2.pptx", "slides=2", 2, false), ("control.pptx", "refuse", 2, true));
+        FakePowerPoint session = new();
+
+        Assert.AreEqual(code, fixture.Tool(session, "open-check", "--folder", folder).Code);
+
+        OpenCheckReport report = Read(folder);
+        Assert.AreEqual(outcome + " Opened Refused", string.Join(' ', report.Results.Select(static result => result.Outcome)));
+        Assert.AreEqual((crashes, crashes, null), (report.Crashes, session.Calls.Count(static call => call == "restart"), report.Stopped));
+    }
+
+    [TestMethod]
+    public void PowerPointThatEndsWithEveryFile_EndsTheRun()
+    {
+        using ReferenceFixture fixture = new ReferenceFixture().With("a", "source");
+        string folder = Write(fixture, [.. Enumerable.Range(1, 8).Select(static i => ($"{i}.pptx", "crash", 2, false))]);
+
+        Assert.AreEqual(Cli.NeedsPerson, fixture.Tool(new FakePowerPoint(), "open-check", "--folder", folder).Code);
+
+        Assert.AreEqual("Crashed Crashed Crashed Crashed Crashed Crashed NotRun NotRun", string.Join(' ', Read(folder).Results.Select(static result => result.Outcome)));
+    }
+
     // PowerPoint for macOS would show a dialog for the damaged file.
     [TestMethod]
     public void Mac_IsNotGivenTheControl()
