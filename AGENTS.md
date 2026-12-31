@@ -6,7 +6,7 @@ PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, e
 
 | What | Size |
 |---|---|
-| Spec | 42 chapters (00–41), 8,819 requirement rows, 14 ADRs |
+| Spec | 42 chapters (00–41), 8,816 requirement rows, 14 ADRs |
 | Backlog | 42 epics, 920 stories, 4,845 tasks (about 7,000 task-days by estimate) |
 | Decisions | 209 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
