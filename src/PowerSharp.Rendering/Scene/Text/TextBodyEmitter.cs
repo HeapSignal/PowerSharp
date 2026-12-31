@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -446,7 +447,7 @@ internal sealed class TextBodyEmitter : IElementPart
             {
                 _paragraph = run.ParagraphIndex;
                 Paragraph paragraph = body.Paragraphs[_paragraph];
-                _text = paragraph.Items.Any(static item => item is Run { Text: { } text } && text.Contains('\t')) ? AgentText.GetText(paragraph) : null;
+                _text = paragraph.Items.Any(static item => item is Run { Text: { } text } && text.Contains('\t', StringComparison.Ordinal)) ? AgentText.GetText(paragraph) : null;
             }
 
             int end = run.Start + run.Length;
