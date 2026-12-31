@@ -489,7 +489,7 @@ public sealed class SourcePolicyTests
         var policy = SourcePolicySettings.Load(RepoPaths.Combine("eng", "source-policy.json"));
 
         Assert.AreEqual(Path.GetFullPath(RepoPaths.Root), policy.RootDirectory);
-        Assert.HasCount(7, policy.OsBranchAllowedFiles);
+        Assert.HasCount(8, policy.OsBranchAllowedFiles);
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Mcp/Sandbox/OpenedFile.cs"), "final path of an opened file in the sandbox");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering.Native/Loading/ProbePlan.cs"), "native library probing");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp/Loading/SourceFileStream.cs"), "path of the open source file");
@@ -497,6 +497,7 @@ public sealed class SourcePolicyTests
         Assert.IsTrue(policy.OsBranchAllowedFiles.Any(static path => path.Contains("Fonts/Discovery", StringComparison.Ordinal)), "font-discovery defaults");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Any(static path => path.Contains("TemporaryDirectory", StringComparison.Ordinal)), "temporary-directory defaults");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Primitives/Threading/ParallelismPolicy.cs"), "parallelism policy");
+        Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Text/Embedding/Woff2Encoder.cs"), "WOFF 2.0 without the Brotli encoder that a browser lacks");
         foreach (string path in policy.OsBranchAllowedFiles)
         {
             Assert.IsTrue(path.StartsWith("src/", StringComparison.Ordinal) && path.EndsWith(".cs", StringComparison.Ordinal), path + " must be a library source file");
