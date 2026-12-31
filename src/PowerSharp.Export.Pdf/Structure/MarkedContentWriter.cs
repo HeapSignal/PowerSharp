@@ -211,11 +211,12 @@ internal sealed class MarkedContentWriter
 
     /// <summary>
     /// Closes the open sequence of a tag, so that what follows in the same tag gets one of its own (FR-PDF-333). Poppler gives up a sequence at the end of the
-    /// first Span in it and loses the rest of its text.
+    /// first Span in it and loses the rest of its text. A figure and a formula keep theirs: they are read by their description, and PDFKit shows one more object for
+    /// each sequence of a figure.
     /// </summary>
     public void EndSequence()
     {
-        if (_isOpen && !IsInArtifact && _structure.IsInTag)
+        if (_isOpen && !IsInArtifact && _structure.IsInTag && _structure.Current.Role is not (StructureRole.Figure or StructureRole.Formula))
         {
             _isOpen = false;
             _content.WriteOperator("EMC"u8);
@@ -256,12 +257,20 @@ internal sealed class MarkedContentWriter
         }
 
         CloseLink();
-        if (link is not null)
+        if (link is null || Links.IsInAnotherElement(link))
         {
-            EndContent();
-            Links.Open(link, run);
-            _link = link;
+            // The annotation has its one element already: that of the paragraph in which the link begins.
+            if (link is not null)
+            {
+                Links.Continue(link, run);
+            }
+
+            return;
         }
+
+        EndContent();
+        Links.Open(link, run);
+        _link = link;
     }
 
     /// <summary>

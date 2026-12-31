@@ -30,7 +30,7 @@ public sealed class TextStructureTests
         title.Placeholder = new Placeholder(PlaceholderRole.Title);
         AddParagraph(title, "of two lines");
 
-        Assert.AreEqual($"Sect title=\"Plan of two lines\"\n  {role} lang=\"en-US\" [Plan] [of two lines]\n", Dump(scene, s_tagged with { TitleHeadingLevel = level }));
+        Assert.AreEqual($"Sect title=\"Plan of two lines\"\n  {role} lang=\"en-US\" [Plan ] [of two lines]\n", Dump(scene, s_tagged with { TitleHeadingLevel = level }));
     }
 
     [TestMethod]

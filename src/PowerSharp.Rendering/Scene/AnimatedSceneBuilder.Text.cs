@@ -58,6 +58,8 @@ internal sealed partial class AnimatedSceneBuilder
         ILookup<int, PositionedBullet> bullets = text.Layout.Bullets.ToLookup(static bullet => bullet.LineIndex);
         var links = TextLinkEmitter.Of(element.Page, text);
         using var flow = TextFlow.Of(element, text);
+        TextBodyEmitter.TabbedText? tabs = flow.IsTagged && flow.UnitMarkers is null ? new TextBodyEmitter.TabbedText(text.Body) : null;
+        int rank = 0;
         for (int i = 0; i < paragraphs.Length; i++)
         {
             if (lines[i].Count == 0)
@@ -82,6 +84,17 @@ internal sealed partial class AnimatedSceneBuilder
             }
 
             flow.BeginText();
+            var tagged = new Dictionary<AnimatedLine, TaggedLine>(ReferenceEqualityComparer.Instance);
+            if (tabs is not null && flow.HasElement)
+            {
+                foreach (AnimatedLine line in lines[i])
+                {
+                    var part = new TaggedLine(_page.TextInputs, text.Layout, line.Segments, tabs, flow.JoinsParagraphs, rank);
+                    tagged.Add(line, part);
+                    rank += part.Count;
+                }
+            }
+
             foreach (TextPiece piece in paragraphs[i].Where(static piece => !IsHidden(piece.State)))
             {
                 (List<AnimatedLine> own, int paragraph) = (lines[i], i);
@@ -92,7 +105,7 @@ internal sealed partial class AnimatedSceneBuilder
                         TextSegment[] segments = [.. line.Segments.Where(segment => segment.Unit.Start >= piece.Start && (segment.Unit.Start < piece.End || piece.IsLast))];
                         if (segments.Length > 0)
                         {
-                            TextUnitEmitter.Emit(segments, line.Frame, flow.UnitMarkers, paragraph, links);
+                            TextUnitEmitter.Emit(segments, line.Frame, flow.UnitMarkers, paragraph, links, tagged.GetValueOrDefault(line));
                         }
                     }
                 });

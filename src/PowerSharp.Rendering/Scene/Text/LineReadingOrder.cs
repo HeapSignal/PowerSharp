@@ -70,6 +70,15 @@ internal sealed class LineReadingOrder
             starts[i] = isRun ? layout.GlyphRuns[firstRun + i].Start : GetStart(inputs, layout.InlineObjects[firstObject + i - runCount]);
         }
 
+        return Rank(levels, starts) is { } ranks ? new LineReadingOrder(firstRun, firstObject, runCount, ranks) : null;
+    }
+
+    /// <summary>Gets the place of each part of a line in the reading order, or <see langword="null"/> when that is the order of the parts.</summary>
+    /// <param name="levels">The bidirectional levels of the parts, which are in visual order.</param>
+    /// <param name="starts">Where the parts start in the text.</param>
+    internal static int[]? Rank(byte[] levels, int[] starts)
+    {
+        int count = levels.Length;
         int[] byLevel = new int[count];
         LineReordering.Reorder(levels, new BidiLineKind[count], 0, byLevel);
         int[] read = [.. byLevel.OrderBy(part => starts[part])];
@@ -81,7 +90,7 @@ internal sealed class LineReadingOrder
             differs |= read[i] != i;
         }
 
-        return differs ? new LineReadingOrder(firstRun, firstObject, runCount, ranks) : null;
+        return differs ? ranks : null;
     }
 
     /// <summary>Gets the reading-order index of a run. The indices of a text rise from line to line.</summary>
@@ -102,8 +111,8 @@ internal sealed class LineReadingOrder
         return _ranks[run - _firstRun] == _ranks[run - _firstRun - 1] + 1;
     }
 
-    // An object counts in its paragraph as its item does.
-    private static int GetStart(TextLayoutInputBuilder inputs, PositionedInlineObject placed)
+    /// <summary>Gets where an object starts in its paragraph: where its item does.</summary>
+    internal static int GetStart(TextLayoutInputBuilder inputs, PositionedInlineObject placed)
     {
         InlineItem item = inputs.ObjectSources[placed.ObjectId].Item;
         if (item.Paragraph is not { } paragraph)

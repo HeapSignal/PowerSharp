@@ -14,7 +14,7 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 internal static class TextUnitEmitter
 {
-    internal static void Emit(IReadOnlyList<TextSegment> segments, in TextLineFrame line, TextElementMarkers? markers, int paragraph, TextLinkEmitter links)
+    internal static void Emit(IReadOnlyList<TextSegment> segments, in TextLineFrame line, TextElementMarkers? markers, int paragraph, TextLinkEmitter links, TaggedLine? tagged = null)
     {
         PageBuildState page = line.Element.Page;
         DisplayListBuilder builder = page.Builder;
@@ -43,13 +43,20 @@ internal static class TextUnitEmitter
                 using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
                 for (; next < group.End; next++)
                 {
-                    GlyphRunEmitter.Emit(segment.Glyphs[next], line);
+                    if (tagged is null)
+                    {
+                        GlyphRunEmitter.Emit(segment.Glyphs[next], line);
+                    }
+                    else
+                    {
+                        tagged.Emit(segment.Glyphs[next], line);
+                    }
                 }
             }
 
             foreach (PositionedInlineObject placed in segment.Objects)
             {
-                InlineMathEmitter.Emit(placed, line);
+                InlineMathEmitter.Emit(placed, line, tagged?.OfObject(placed));
             }
 
             foreach (TextDecoration decoration in segment.Decorations)

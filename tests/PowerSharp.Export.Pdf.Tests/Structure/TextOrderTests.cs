@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.RegularExpressions;
+using PowerSharp.Animation;
+using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
 using PowerSharp.Export.Pdf.Tests.Text;
@@ -126,6 +128,54 @@ public sealed class TextOrderTests
 
         Assert.IsGreaterThan(2, spans);
         Assert.IsEmpty(open);
+    }
+
+    [TestMethod]
+    [DataRow("Two lines\nof a title", false)]
+    [DataRow("כותרת אחת\nשורה שנייה", true)]
+    public void ATitleOfTwoParagraphs_KeepsTheirWordsApart(string words, bool rightToLeft)
+    {
+        using var deck = Presentation.Create();
+        VectorShape title = deck.Slides.Add(deck.Layouts[^1]).Shapes.Shapes.AddTextBox(TestDeck.Box(10, 20, 700, 90), words);
+        title.Placeholder = new Placeholder(PlaceholderRole.Title);
+        foreach (Paragraph paragraph in title.TextBody!.Paragraphs)
+        {
+            paragraph.Properties.RightToLeft = rightToLeft;
+        }
+
+        Assert.AreEqual("H1[" + words.Replace('\n', ' ') + "]", Body(TestDeck.Export(deck).File));
+    }
+
+    [TestMethod]
+    public void AFigure_IsOneSequence()
+    {
+        using var deck = Presentation.Create();
+        ChartShape chart = deck.Slides.Add(deck.Layouts[^1]).Shapes.Shapes.AddChart(ChartVariant.ClusteredColumn, TestDeck.Box(10, 20, 400, 300));
+        chart.AltText = "Sales by quarter";
+
+        // Each label of the chart is a run with a language, whose Span ends the sequence of a paragraph.
+        Assert.StartsWith("Document(Sect(Figure[0] Table(", TaggedPdf.Tree(TestDeck.Export(deck).File));
+    }
+
+    [TestMethod]
+    public void TheParagraphsOfABuildStep_AreReadInTheOrderOfTheirText()
+    {
+        // The last page of the slide, the only one with a structure, draws the text range by range when a paragraph is gone or changed.
+        const string Mixed = "אחת ABC שתיים שלוש four five ארבע";
+        using var deck = Presentation.Create();
+        Slide slide = deck.Slides.Add(deck.Layouts[^1]);
+        VectorShape box = slide.Shapes.Shapes.AddTextBox(TestDeck.Box(10, 20, 150, 300), "Words that take more than one line of text\none\ttwo\n" + Mixed + "\nLet  be positive\nlast");
+        IReadOnlyList<Paragraph> paragraphs = box.TextBody!.Paragraphs;
+        paragraphs[2].Properties.RightToLeft = true;
+        paragraphs[3].InsertMath(4, EquationItem.FromLatex("x"));
+        AnimationSequence main = slide.GetOrCreateTiming().MainSequence;
+        _ = main.AddEffect(paragraphs[4], EffectPresets.Resolve(AnimationPreset.Appear, effectClass: EffectClass.Exit), EffectTrigger.OnClick);
+
+        byte[] file = TestDeck.Export(deck, TestDeck.Plain with { PagePerBuildStep = true }).File;
+
+        const string Read = "P[Words that take more than one line of text]P[one two]P[" + Mixed + "]P[Let Formula=x[] be positive]";
+        string text = Regex.Replace(PdfTextExtractor.ExtractStructure(file), @"(Formula=\w)\[.*?\]", "$1[]");
+        Assert.AreEqual("Document[Sect[" + Read + "]]", text);
     }
 
     private static string Read(bool rightToLeft, double width, Action<Paragraph> write)

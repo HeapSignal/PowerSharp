@@ -39,8 +39,8 @@ public sealed class LayoutPageTaggingTests
     }
 
     [TestMethod]
-    [DataRow(true, "Document(Sect(Figure[0 1] Sect(P[2]) Link[{OBJR/Obj}]))")]
-    [DataRow(false, "Document(Sect(Figure[0 1] Link[{OBJR/Obj}]))")]
+    [DataRow(true, "Document(Sect(Figure[0] Sect(P[1]) Link[{OBJR/Obj}]))")]
+    [DataRow(false, "Document(Sect(Figure[0] Link[{OBJR/Obj}]))")]
     public void SaveAsPdf_NotesPages_DoNotPutTheLinksOfTheSlideIntoTheNotes(bool hasNotes, string tree)
     {
         using var deck = Presentation.Create();
@@ -53,8 +53,11 @@ public sealed class LayoutPageTaggingTests
 
         byte[] file = TestDeck.Export(deck, TestDeck.Plain with { Layout = new NotesPageLayout() }).File;
 
-        // The text of the slide has a Span for its language, and what follows a Span gets a sequence of its own (FR-PDF-333).
+        // The text of the slide has a Span for its language; the figure stays one sequence all the same, because its description is read (FR-PDF-333).
         Assert.AreEqual(tree, System.Text.RegularExpressions.Regex.Replace(TaggedPdf.Tree(file), "OBJR/?Obj[^}]*", "OBJR/Obj"));
+
+        // The words of the link are in the picture of the slide; the address alone would say little.
+        Assert.Contains("/Contents(Go)", TestDeck.ExportedPdfText(file));
     }
 
     [TestMethod]

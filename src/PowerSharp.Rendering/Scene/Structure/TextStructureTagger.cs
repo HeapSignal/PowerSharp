@@ -54,6 +54,7 @@ internal sealed class TextStructureTagger
         _body = text.Body;
         _defaultLanguage = _builder.Info.Language ?? string.Empty;
         _hasBlocks = element.Structure == ElementStructure.Blocks;
+        JoinsParagraphs = !_hasBlocks && ReferenceEquals(text.Body, element.TextBody);
 
         // The paragraphs in cells are ordered in their cell.
         _readingIndex = element.Shape is Table ? null : element.ReadingIndex;
@@ -80,6 +81,9 @@ internal sealed class TextStructureTagger
             _ = _labeled.Add(bullet.ParagraphIndex);
         }
     }
+
+    /// <summary>Gets a value indicating whether all paragraphs of a shape are one element. The labels of a chart are not: their figure is read by its description.</summary>
+    internal bool JoinsParagraphs { get; }
 
     /// <summary>Gets a value indicating whether an item is open whose text has not begun.</summary>
     internal bool AwaitsLabel { get; private set; }

@@ -43,6 +43,9 @@ internal sealed class TextFlow : IDisposable
     /// <summary>Gets a value indicating whether the paragraph of the line is a part of the structure: it shows more than white space.</summary>
     internal bool HasElement => _tags is { IsInArtifact: false };
 
+    /// <summary>Gets a value indicating whether the paragraphs of the text share one element, so that a space has to stand between them.</summary>
+    internal bool JoinsParagraphs => _tags is { JoinsParagraphs: true };
+
     private bool AwaitsLabel => _tags is { AwaitsLabel: true };
 
     /// <summary>Goes to the paragraph of a line.</summary>

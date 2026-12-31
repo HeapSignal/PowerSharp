@@ -209,10 +209,10 @@ internal sealed class TextBodyEmitter : IElementPart
             LineReadingOrder? order = flow.HasElement ? LineReadingOrder.Find(element.Page.TextInputs, layout, firstRun, nextObject) : null;
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged ? tabs ??= new TabbedText(text.Body) : null, order);
+                nextRun = EmitRuns(layout, nextRun, frame, flow.IsTagged ? tabs ??= new TabbedText(text.Body) : null, order, flow.JoinsParagraphs);
             }
 
-            if (flow.IsTagged && CreateSpace(layout, firstRun, nextRun) is { } space)
+            if (flow.IsTagged && CreateSpace(layout, firstRun, nextRun, flow.JoinsParagraphs) is { } space)
             {
                 element.Builder.DrawGlyphRun(element.Builder.AddGlyphRun(space));
             }
@@ -277,7 +277,7 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
-    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, TabbedText? tagged, LineReadingOrder? order)
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, TabbedText? tagged, LineReadingOrder? order, bool joinsParagraphs)
     {
         DisplayListBuilder builder = line.Element.Builder;
         RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
@@ -293,7 +293,7 @@ internal sealed class TextBodyEmitter : IElementPart
 
             PositionedGlyphRun run = layout.GlyphRuns[i];
             bool isBeforeTab = tagged?.HasTabAfter(run) == true;
-            GlyphRunEmitter.Emit((isBeforeTab && run.Run.BidiLevel == 0) || (tagged is not null && IsBeforeWrap(layout, i)) ? run with { Run = WithSpace(run.Run) } : run, line);
+            GlyphRunEmitter.Emit((isBeforeTab && run.Run.BidiLevel == 0) || (tagged is not null && IsBeforeWrap(layout, i, joinsParagraphs)) ? run with { Run = WithSpace(run.Run) } : run, line);
             if (isBeforeTab && run.Run.BidiLevel != 0 && CreateSpace(run, GetTabEdge(layout, i)) is { } space)
             {
                 builder.DrawGlyphRun(builder.AddGlyphRun(space));
@@ -307,10 +307,10 @@ internal sealed class TextBodyEmitter : IElementPart
 
     // Whether white space or a line break follows the run and then another line of the paragraph. A line with right-to-left text gets a space of its own instead:
     // readers order the replacement text of a run like glyphs, so it would stand at the wrong side of the word.
-    private static bool IsBeforeWrap(TextLayout layout, int index)
+    private static bool IsBeforeWrap(TextLayout layout, int index, bool joinsParagraphs)
     {
         PositionedGlyphRun run = layout.GlyphRuns[index];
-        if (!IsBeforeWrap(layout, run))
+        if (!IsBeforeWrap(layout, run, joinsParagraphs))
         {
             return false;
         }
@@ -333,27 +333,48 @@ internal sealed class TextBodyEmitter : IElementPart
         return true;
     }
 
-    private static bool IsBeforeWrap(TextLayout layout, PositionedGlyphRun run)
+    /// <summary>Tells whether more text follows the end of the line of a run, whose words must not run into those of the next line.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <param name="run">The run.</param>
+    /// <param name="joinsParagraphs">Whether the next paragraph belongs to the same element.</param>
+    internal static bool IsBeforeWrap(TextLayout layout, PositionedGlyphRun run, bool joinsParagraphs)
     {
         LayoutLine line = layout.Lines[run.LineIndex];
-        return line.EndReason != LineEndReason.ParagraphEnd && run.Start + run.Length < line.Start + line.Length;
+        return line.EndReason != LineEndReason.ParagraphEnd ? run.Start + run.Length < line.Start + line.Length
+            : joinsParagraphs && layout.GlyphRuns[^1].LineIndex > run.LineIndex;
     }
 
     // Makes the space at the end of a line with right-to-left text, beyond its last word. It is drawn without a paint, as invisible text.
-    private static GlyphRun? CreateSpace(TextLayout layout, int first, int end)
+    private static GlyphRun? CreateSpace(TextLayout layout, int first, int end, bool joinsParagraphs)
+    {
+        for (int i = first; i < end; i++)
+        {
+            if (layout.GlyphRuns[i].Run.IsRightToLeft)
+            {
+                return CreateSpace(layout, [.. layout.GlyphRuns.Skip(first).Take(end - first)], joinsParagraphs);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Makes the space at the end of a line with right-to-left text, or gets <see langword="null"/> when it needs none.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <param name="line">The runs of the line, or parts of them.</param>
+    /// <param name="joinsParagraphs">Whether the next paragraph belongs to the same element.</param>
+    internal static GlyphRun? CreateSpace(TextLayout layout, IReadOnlyList<PositionedGlyphRun> line, bool joinsParagraphs)
     {
         PositionedGlyphRun? last = null;
         bool isRightToLeft = false;
         bool isLeft = true;
-        for (int i = first; i < end; i++)
+        foreach (PositionedGlyphRun next in line)
         {
-            PositionedGlyphRun next = layout.GlyphRuns[i];
             isRightToLeft |= next.Run.IsRightToLeft;
             isLeft &= next.Run.BidiLevel != 0;
             last = last is null || next.Start > last.Start ? next : last;
         }
 
-        if (!isRightToLeft || last is null || !IsBeforeWrap(layout, last))
+        if (!isRightToLeft || last is null || !IsBeforeWrap(layout, last, joinsParagraphs))
         {
             return null;
         }
@@ -367,7 +388,12 @@ internal sealed class TextBodyEmitter : IElementPart
     private static (float X, bool IsLeft) GetTabEdge(TextLayout layout, int index)
     {
         PositionedGlyphRun run = layout.GlyphRuns[index];
-        bool isLeft = index > 0 && layout.GlyphRuns[index - 1] is { } before && before.LineIndex == run.LineIndex && before.Start > run.Start;
+        return GetTabEdge(run, index > 0 && layout.GlyphRuns[index - 1] is { } before && before.LineIndex == run.LineIndex ? before : null);
+    }
+
+    internal static (float X, bool IsLeft) GetTabEdge(PositionedGlyphRun run, PositionedGlyphRun? before)
+    {
+        bool isLeft = before is not null && before.Start > run.Start;
         float right = run.Run.Origin.X;
         foreach (float advance in run.Run.Positions.Advances)
         {
@@ -377,8 +403,8 @@ internal sealed class TextBodyEmitter : IElementPart
         return (isLeft ? run.Run.Origin.X : right, isLeft);
     }
 
-    // Makes a space beside a place of a line.
-    private static GlyphRun? CreateSpace(PositionedGlyphRun beside, (float X, bool IsLeft) edge)
+    /// <summary>Makes a space beside a place of a line.</summary>
+    internal static GlyphRun? CreateSpace(PositionedGlyphRun beside, (float X, bool IsLeft) edge)
     {
         GlyphRun run = beside.Run;
         if (beside.IsUpright || run.Orientation != GlyphOrientation.Horizontal || run.Face is not FontFace face || !face.TryGetGlyph(' ', out ushort glyph))
@@ -392,8 +418,11 @@ internal sealed class TextBodyEmitter : IElementPart
             run.Face, run.EmSize, [glyph], GlyphPositions.FromAdvances([advance]), origin, run.Orientation, bidiLevel: 0, run.Language, " ", [new GlyphCluster(0, 1)]);
     }
 
-    // The words of a tagged file must have white space between them, also where a line ends (ISO 32000-2 section 14.8.2.6.2). It has no glyph.
-    private static GlyphRun WithSpace(GlyphRun run)
+    /// <summary>
+    /// Adds a space to the text of a run: the words of a tagged file must have white space between them, also where a line ends (ISO 32000-2 section 14.8.2.6.2).
+    /// It has no glyph.
+    /// </summary>
+    internal static GlyphRun WithSpace(GlyphRun run)
     {
         return GlyphRun.Create(
             run.Face, run.EmSize, run.GlyphIds, run.Positions, run.Origin, run.Orientation, run.BidiLevel, run.Language, run.SourceText + " ", run.Clusters, run.GlyphForms, run.SyntheticStyle);
@@ -435,7 +464,7 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Finds the tabs of a text. A tab has no glyph, so the words on both sides of it would be one word for readers that follow the structure.</summary>
-    private sealed class TabbedText(TextBody body)
+    internal sealed class TabbedText(TextBody body)
     {
         private int _paragraph = -1;
         private string? _text;

@@ -62,6 +62,21 @@ public sealed partial class AnnotationStructureWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-237")]
+    public void TheLinkOfAShapeWithParagraphs_IsOneElementThatNamesThemAll()
+    {
+        using Presentation deck = Deck(out VectorShape box);
+        box.TextBody!.SetText("First\nSecond");
+        box.ClickAction = Hyperlink.ToUrl("https://example.com/a");
+
+        byte[] file = Export(deck);
+
+        // Every Link element has an annotation, and an annotation has one element.
+        Assert.AreEqual("Document(Sect(P(Link[{OBJR/Obj} 0]) P[1]))", Normalize(TaggedPdf.Tree(file)));
+        Assert.Contains("/Contents(First Second)", Annotations(file).Single());
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-237")]
     public void AScreenTip_IsTheDescription()
     {
         using Presentation deck = Deck(out VectorShape box);

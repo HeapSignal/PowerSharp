@@ -65,10 +65,23 @@ internal sealed class AnnotationStructureWriter
     public Region? Find(GlyphRun run, in PdfMatrix toPage)
     {
         ArgumentNullException.ThrowIfNull(run);
-        if (_regions.Count == 0 || run.GlyphCount == 0 || _structure.Current.Role is StructureRole.Lbl or StructureRole.Figure or StructureRole.Formula)
+        if (_regions.Count == 0 || run.GlyphCount == 0 || _structure.Current.Role is StructureRole.Lbl or StructureRole.Formula)
         {
             return null;
         }
+
+        if (_structure.Current.Role == StructureRole.Figure)
+        {
+            // The run stays in the figure, but a link without a better name takes it: the one of a slide that is a picture on its notes page.
+            FindAt(run, toPage)?.Covered.Add(run);
+            return null;
+        }
+
+        return FindAt(run, toPage);
+    }
+
+    private Region? FindAt(GlyphRun run, in PdfMatrix toPage)
+    {
 
         PointF first = run.GetGlyphOrigin(0);
         PointF last = run.GetGlyphOrigin(run.GlyphCount - 1);
@@ -77,6 +90,17 @@ internal sealed class AnnotationStructureWriter
         double y = ((first.Y + (double)last.Y) / 2) + (isVertical ? 0.3 : -0.3) * run.EmSize;
         var point = new Vector2((float)((x * toPage.A) + (y * toPage.C) + toPage.E), (float)(_pageHeight - ((x * toPage.B) + (y * toPage.D) + toPage.F)));
         return _regions.Find(region => Contains(region.Link.Quad, point));
+    }
+
+    /// <summary>
+    /// Tells whether the annotation of a region belongs to an element outside of the open one: the link of a shape goes on in its next paragraph. An annotation has one
+    /// parent, and a Link element without an annotation leads nowhere, so the text there gets none.
+    /// </summary>
+    /// <param name="region">The region.</param>
+    public bool IsInAnotherElement(Region region)
+    {
+        ArgumentNullException.ThrowIfNull(region);
+        return region.Text is { } link && link.Element.Parent != _structure.Current;
     }
 
     /// <summary>Opens the element of a link for a run, a new one when the link has none in the open element.</summary>
@@ -100,14 +124,14 @@ internal sealed class AnnotationStructureWriter
         Add(region, link, run);
     }
 
-    /// <summary>Adds a run of the open link, which may be in another of its regions.</summary>
+    /// <summary>Adds a run of the open link, which may be in another of its regions, or of a link whose element is in a paragraph before.</summary>
     /// <param name="region">The region of the run.</param>
     /// <param name="run">The run.</param>
     public void Continue(Region region, GlyphRun run)
     {
         ArgumentNullException.ThrowIfNull(region);
         ArgumentNullException.ThrowIfNull(run);
-        Add(region, _links[region.Link.Source], run);
+        Add(region, region.Text ?? _links[region.Link.Source], run);
     }
 
     /// <summary>Makes elements for the links that have no text and writes all annotations.</summary>
@@ -138,7 +162,7 @@ internal sealed class AnnotationStructureWriter
                     _structure.OpenAround(figure, new StructureTag(StructureRole.Link, readingOrder: figure.Tag.ReadingOrder));
                 }
 
-                var text = new LinkText(_structure.Current) { Description = figure?.Tag.AlternateText };
+                var text = new LinkText(_structure.Current) { Description = figure?.Tag.AlternateText ?? GetCoveredText(link) };
                 foreach (Region region in link)
                 {
                     AddAnnotation(region, text);
@@ -163,6 +187,13 @@ internal sealed class AnnotationStructureWriter
         }
 
         return GetNumbers();
+    }
+
+    // Runs of both directions stand in the order in which they are drawn, which nobody could read.
+    private static string? GetCoveredText(IEnumerable<Region> link)
+    {
+        GlyphRun[] runs = [.. link.SelectMany(static region => region.Covered)];
+        return runs.Length == 0 || Array.Exists(runs, static run => run.IsRightToLeft) ? null : string.Concat(runs.Select(static run => run.SourceText));
     }
 
     // FR-PDF-238: the order of the structure, which is not always that in which the runs were drawn.
@@ -231,7 +262,15 @@ internal sealed class AnnotationStructureWriter
 
     private void Add(Region region, LinkText link, GlyphRun run)
     {
-        link.Parts.Add((region, run.SourceText, _structure.Order));
+        PdfStructureElement current = _structure.Current;
+        PdfStructureElement? block = current == link.Element ? current.Parent : current;
+        if (link.Block != block)
+        {
+            link.Block = block;
+            link.Blocks.Add([]);
+        }
+
+        link.Blocks[^1].Add((region, run.SourceText, _structure.Order));
         if (region.Text is null)
         {
             AddAnnotation(region, link);
@@ -259,6 +298,9 @@ internal sealed class AnnotationStructureWriter
         /// <summary>Gets the link.</summary>
         public PdfPageLink Link { get; } = link;
 
+        /// <summary>Gets the runs of a figure in the region.</summary>
+        public List<GlyphRun> Covered { get; } = [];
+
         /// <summary>Gets or sets the element that has the annotation and its text.</summary>
         public LinkText? Text { get; set; }
 
@@ -279,18 +321,21 @@ internal sealed class AnnotationStructureWriter
         /// <summary>Gets or sets the text of a link without runs.</summary>
         public string? Description { get; set; }
 
-        /// <summary>Gets the runs in the order in which they are drawn, each with its region and its reading-order index.</summary>
-        public List<(Region Region, string Text, int? Order)> Parts { get; } = [];
+        /// <summary>Gets or sets the element that holds the last run or its link.</summary>
+        public PdfStructureElement? Block { get; set; }
+
+        /// <summary>Gets the runs of each paragraph in the order in which they are drawn, each with its region and its reading-order index.</summary>
+        public List<List<(Region Region, string Text, int? Order)>> Blocks { get; } = [];
 
         /// <summary>Gets the text in reading order.</summary>
         public string GetText()
         {
-            if (Parts.Count == 0)
-            {
-                return Description ?? string.Empty;
-            }
+            return Blocks.Count == 0 ? Description ?? string.Empty : string.Join(' ', Blocks.Select(GetText));
+        }
 
-            List<(Region Region, string Text, int? Order)> parts = [.. Parts];
+        private static string GetText(List<(Region Region, string Text, int? Order)> block)
+        {
+            List<(Region Region, string Text, int? Order)> parts = [.. block];
             PdfStructureElement.Order(parts, static part => part.Order);
             var text = new StringBuilder();
             Region? last = null;
