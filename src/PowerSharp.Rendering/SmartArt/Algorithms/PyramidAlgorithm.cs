@@ -173,6 +173,12 @@ internal sealed record PyramidParts(LayoutItem[] Levels, PyramidAccents Accents)
 
 internal sealed record PyramidAccents(string? Level, string? Background, string? Text, bool IsBefore, bool IsStacked, bool IsUsed)
 {
+    /// <summary>Tells whether a part is the shape of a level.</summary>
+    internal bool IsLevel(LayoutItem part)
+    {
+        return !string.IsNullOrEmpty(Level) && string.Equals(part.Name, Level, StringComparison.Ordinal);
+    }
+
     internal static PyramidAccents Of(LayoutItem item)
     {
         string? level = Name(ParameterId.PyramidLevelNode);

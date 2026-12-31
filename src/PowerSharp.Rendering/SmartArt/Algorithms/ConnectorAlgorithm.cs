@@ -256,9 +256,9 @@ internal static class ConnectorAlgorithm
 
     // The nearest child of the same container with a name, on one side of the connector. A composite can have both ends before or after the connector (Windows
     // 16.0.20729, Gear and Segmented Cycle).
-    private static ConnectorTarget? FindSibling(PlacedBlock[] placed, string name, int index, int step)
+    private static ConnectorTarget? FindSibling(IReadOnlyList<PlacedBlock> placed, string name, int index, int step)
     {
-        for (int i = index + step; i >= 0 && i < placed.Length; i += step)
+        for (int i = index + step; i >= 0 && i < placed.Count; i += step)
         {
             if (string.Equals(placed[i].Block.Item.Name, name, StringComparison.Ordinal))
             {

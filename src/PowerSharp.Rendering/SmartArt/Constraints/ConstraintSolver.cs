@@ -209,7 +209,7 @@ internal sealed class ConstraintSolver
             return 0;
         }
 
-        if (_open >= MaxChain || !Store.TryOpen(item, type))
+        if (_open >= MaxChain || !Store.TryOpen(item, type, _open))
         {
             HadCycle = true;
             return GetDefault(item, type, inCycle: true);
@@ -227,7 +227,7 @@ internal sealed class ConstraintSolver
             Store.Close(item, type);
         }
 
-        if (_provisional >= _open.Count)
+        if (_provisional >= _open)
         {
             _provisional = int.MaxValue;
             Store.Remember(item, type, value);
@@ -351,7 +351,7 @@ internal sealed class ConstraintSolver
     // Two lengths that bound each other are both the smaller one: each sees the other without the bound by itself (Windows 16.0.20729, Horizontal Picture List).
     private bool IsMutual(ConstraintBinding bound)
     {
-        if (bound.Constraint.ReferenceType == ConstraintType.None || FindReference(bound) is not { } reference || !_open.TryGetValue((reference.Index, bound.Constraint.ReferenceType), out int depth))
+        if (bound.Constraint.ReferenceType == ConstraintType.None || FindReference(bound) is not { } reference || !Store.TryGetOpen(reference, bound.Constraint.ReferenceType, out int depth))
         {
             return false;
         }

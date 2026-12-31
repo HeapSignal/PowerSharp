@@ -59,9 +59,10 @@ public sealed class SmartArtVisualTests
                 int number = entry.GetProperty("slide").GetInt32();
                 SmartArtDiagram diagram = deck.Slides[number - 1].Shapes.Shapes.OfType<DiagramShape>().Single().Diagram;
                 string layout = entry.GetProperty("layout").GetString()!;
-                if (engine && !TryRefresh(diagram, $"{deckName}#{number} {layout}", faults))
+                if (engine && !TryRefresh(diagram, $"{deckName}#{number} {layout}", faults, context))
                 {
-                    diagram.RefreshDrawing(new SmartArtLayoutService(), context.CancellationToken);
+                    // Without shapes the slide shows nothing, and that is what its score says.
+                    diagram.Load(new SmartArtDrawing([]));
                 }
 
                 string shown = entry.GetProperty(tag).GetString()!;
@@ -113,9 +114,9 @@ public sealed class SmartArtVisualTests
     }
 
     // Lays the diagram out anew. A layout that the engine cannot evaluate is a fault of its own, so that the others are still compared.
-    private bool TryRefresh(SmartArtDiagram diagram, string name, List<string> faults)
+    private static bool TryRefresh(SmartArtDiagram diagram, string name, List<string> faults, TestContext context)
     {
-        if (diagram.TryRefreshDrawing(new SmartArtLayoutService(), out IReadOnlyList<Diagnostic> diagnostics, TestContext.CancellationToken))
+        if (diagram.TryRefreshDrawing(new SmartArtLayoutService(), out IReadOnlyList<Diagnostic> diagnostics, context.CancellationToken))
         {
             return true;
         }

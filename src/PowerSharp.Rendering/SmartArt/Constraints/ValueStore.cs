@@ -148,11 +148,29 @@ internal sealed class ValueStore
     }
 
     /// <summary>Begins to compute a value.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="type">The type of the value.</param>
+    /// <param name="depth">How many other values are being computed.</param>
     /// <returns><see langword="false"/> when it is being computed already.</returns>
-    internal bool TryOpen(LayoutItem item, ConstraintType type)
+    internal bool TryOpen(LayoutItem item, ConstraintType type, int depth)
     {
         Entry entry = GetEntry(item, type);
-        return !entry.IsOpen && (entry.IsOpen = true);
+        if (entry.IsOpen)
+        {
+            return false;
+        }
+
+        (entry.IsOpen, entry.OpenDepth) = (true, depth);
+        return true;
+    }
+
+    /// <summary>Gets how many others were being computed when the computation of a value began.</summary>
+    /// <returns><see langword="false"/> when it is not being computed.</returns>
+    internal bool TryGetOpen(LayoutItem item, ConstraintType type, out int depth)
+    {
+        Entry? entry = Find(item, type);
+        depth = entry?.OpenDepth ?? 0;
+        return entry is { IsOpen: true };
     }
 
     /// <summary>Ends what <see cref="TryOpen"/> began.</summary>
@@ -222,5 +240,7 @@ internal sealed class ValueStore
 
         // Whether the value is being computed, so that a reference to it closes a circle.
         internal bool IsOpen { get; set; }
+
+        internal int OpenDepth { get; set; }
     }
 }

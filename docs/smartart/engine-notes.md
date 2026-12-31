@@ -196,6 +196,17 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - A text in a `cycle` whose `w` rule has a value grows in 32 equal steps to it. What it got stays at every scale of the circle, and `sibSp` and `sp` shrink by the part that `lte` cut off. With a shape in the center the circle may be larger than the narrower side of the box (macOS 16.118.1, Diverging Radial).
 - `w` or `h` with `op="equ"` and a reference to the `w` or `h` of an item before it in the tree follows the size that was drawn (macOS 16.118.1, Labeled Hierarchy). PowerPoint also makes the first item smaller when the second does not fit; the engine does not.
 - A `composite` container on a circle whose own constraints place content beyond its right edge keeps the full size of that content, and its own height does not limit it. But when the text of such a container needs a smaller font, the layout begins again, and every other container of that kind laid out before it shrinks its content, once and in both directions, until the content ends at the edge. That happens at the sizes of the constraints, before the circle is scaled to its box, so it does not depend on the frame. Radial List has containers 1.5 large circles wide with content of 1.56 (to the right), so its circles are drawn at 0.933 of their size there; mirrored the content ends at the edge and nothing shrinks (macOS 16.118.1, `WideContent`).
+- Measured in PowerPoint for Windows 16.0.20729 with all 176 layouts at 1, 3, 7 and 12 nodes:
+  - An `equ` length shrinks once with the containers that both items are in, not once more with the reference (Segmented Process).
+  - A hidden text goes into the first visible shape after it that shows the same nodes when none before it does (Bending Picture Accent List).
+  - A connector that names both of its ends is drawn also without a transition of its own (Vertical Curved List).
+  - `h` with the value `INF` makes a container as high as its content (Vertical Box List).
+  - A length that refers to a font size keeps to it: `lte` and `gte` with a reference to a descendant or to a `user` value do not hold for it (Vertical Box List, Accent Process, Continuous Arrow Process). A bound that refers to a length of the item itself does.
+  - `h` `equ` `w` of the same item, or the other way round, stays equal when the box of a `composite` cuts one of the two (Target List, Vertical Picture List).
+  - `w` `lte` `h` together with `h` `lte` `w` makes both as long as the shorter one (Horizontal Picture List).
+  - A `composite` in a `lin` that has to shrink counts with the size of its content when that does not fill its box (Vertical Picture List).
+  - `pyraLvlNode` in a container gets its trapezoid also when the pyramid has no accents (Basic Pyramid).
+  - A connector with `dim` `1D` and no `styleLbl` has the labels `parChTrans1D` and `sibTrans1D`; a text in a connector has the label of the connector.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.

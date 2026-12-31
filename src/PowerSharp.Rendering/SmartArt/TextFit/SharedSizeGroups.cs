@@ -198,6 +198,35 @@ internal static class SharedSizeGroups
         return true;
     }
 
+    // How much the containers around both of two items scaled them, below the item whose constraint connects the two.
+    private static double GetSharedScale(LayoutItem declarer, LayoutItem one, LayoutItem other, bool isHeight)
+    {
+        LayoutItem first = one;
+        LayoutItem second = other;
+
+        // The container of the other item right below the first one that both are in.
+        LayoutItem? below = null;
+        while (first.Depth > second.Depth)
+        {
+            first = first.Parent!;
+        }
+
+        while (second.Depth > first.Depth)
+        {
+            below = second;
+            second = second.Parent!;
+        }
+
+        while (first != second)
+        {
+            first = first.Parent!;
+            below = second;
+            second = second.Parent!;
+        }
+
+        return below is null ? 1 : isHeight ? below.ScaleY / declarer.ScaleY : below.ScaleX / declarer.ScaleX;
+    }
+
     // Whether an item comes earlier in the presentation tree than another one.
     private static bool IsBefore(LayoutItem one, LayoutItem other)
     {
