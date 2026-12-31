@@ -360,7 +360,7 @@ internal static class ZipFuzz
     }
 
     /// <summary>
-    /// Tells whether an item name can map to a part (FR-PKG-035): it is not empty, has no control character and no backslash, does not start with a
+    /// Tells whether an item name can map to a part (FR-PKG-035): it is not empty, has no control character and no backslash (those of a file are read as slashes), does not start with a
     /// drive letter, and none of its slash-separated segments is empty, <c>.</c> or <c>..</c>. Written from the rule, not from the code that applies it.
     /// </summary>
     /// <param name="name">The item name.</param>

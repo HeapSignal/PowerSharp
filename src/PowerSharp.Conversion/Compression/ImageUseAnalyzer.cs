@@ -21,7 +21,7 @@ internal sealed record ImageUse(ImageUsage Usage, PictureFill? Fill, Size2D? Ext
     public bool HasCompanion => Usage.Role != ImageUsageRole.Image || Fill?.Blip is { SvgPicture: not null } or { ImageLayer: not null };
 
     /// <summary>Gets a value indicating whether <see cref="ImageUseAnalyzer.SetSourceRect"/> can change the crop.</summary>
-    public bool CanCrop => Fill is { Mode: not TileMode } && Usage.Kind is ImageUsageKind.Picture or ImageUsageKind.ShapeFill or ImageUsageKind.Background && !HasCompanion
+    public bool CanCrop => Fill is { DrawnMode: not TileMode } && Usage.Kind is ImageUsageKind.Picture or ImageUsageKind.ShapeFill or ImageUsageKind.Background && !HasCompanion
         && Usage.Node is not PictureShape { Locks.NoCrop: true };
 }
 

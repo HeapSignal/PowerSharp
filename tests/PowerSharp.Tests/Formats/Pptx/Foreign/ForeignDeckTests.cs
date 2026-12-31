@@ -72,6 +72,8 @@ public sealed class ForeignDeckTests
         ["name: a target with a space for an escaped name"] = (static deck => deck.Rename(ForeignDeck.Picture, "ppt/media/my%20image.png").Replace(ForeignDeck.Slide1Relationships, "media/image1", "media/my image")
             .Replace(Slide3Relationships, "media/image1", "media/my%20image"), "PS0638"),
 
+        ["name: backslashes"] = (static deck => { foreach (string name in deck.Names) { _ = deck.Rename(name, name.Replace('/', '\\')); } }, "PS0614"),
+
         // The structure.
         ["structure: no list of masters"] = (static deck => deck.Edit("ppt/presentation.xml", static text => Regex.Replace(text, "<p:sldMasterIdLst>.*?</p:sldMasterIdLst>", string.Empty)), "PS2124"),
 

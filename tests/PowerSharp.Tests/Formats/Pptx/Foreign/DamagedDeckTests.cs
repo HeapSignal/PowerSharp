@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.RegularExpressions;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
@@ -73,6 +74,49 @@ public sealed class DamagedDeckTests
 
         Assert.IsTrue(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value == "PS2103"), string.Join('\n', sink.Diagnostics));
         AssertWhole(saved, 2);
+    }
+
+    [TestMethod]
+    [DataRow(true, 3)]
+    [DataRow(false, 0)]
+    public void Load_ADeckWithoutASlideMaster_GetsTheDefaultOneAndCanBeSaved(bool hasRelationships, int slides)
+    {
+        var deck = new ForeignDeck();
+        if (hasRelationships)
+        {
+            // Nothing leads to the master any more: neither the presentation nor a slide.
+            _ = deck.Edit(ForeignDeck.MainRelationships, static text => Regex.Replace(text, "<Relationship [^>]*/slideMaster\"[^>]*>", string.Empty));
+            foreach (string name in deck.Names.Where(static name => name.StartsWith("ppt/slides/_rels/", StringComparison.Ordinal)).ToArray())
+            {
+                _ = deck.Edit(name, static text => Regex.Replace(text, "<Relationship [^>]*/slideLayout\"[^>]*>", string.Empty));
+            }
+        }
+        else
+        {
+            _ = deck.Remove(ForeignDeck.MainRelationships);
+        }
+
+        byte[] saved = LoadAndSave(deck.Build(), slides, out RecordingDiagnosticsSink sink);
+
+        Assert.AreEqual("/ppt/presentation.xml", sink.Diagnostics.Single(static diagnostic => diagnostic.Code.Value == "PS2125").Location?.PartName);
+        AssertWhole(saved, slides);
+        using var again = Presentation.Load(new MemoryStream(saved, writable: false));
+        Assert.HasCount(1, again.Masters);
+        Assert.HasCount(1, again.Masters[0].Layouts);
+        Assert.IsTrue(again.Slides.All(slide => slide.Layout == again.Masters[0].Layouts[0]));
+    }
+
+    /// <summary>A file that ends early, without its directory: the parts of the slides are there, those of the masters are not.</summary>
+    [TestMethod]
+    public void Load_ADeckCutOffBeforeItsMaster_CanBeSaved()
+    {
+        byte[] deck = new ForeignDeck().Build();
+        int cut = deck.AsSpan().IndexOf("ppt/slideMasters/slideMaster1.xml"u8) - 30;
+
+        byte[] saved = LoadAndSave(deck[..cut], 3, out RecordingDiagnosticsSink sink);
+
+        Assert.IsTrue(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value == "PS2125"), string.Join('\n', sink.Diagnostics));
+        AssertWhole(saved, 3);
     }
 
     private static byte[] Damage(string item)

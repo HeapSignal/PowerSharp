@@ -75,6 +75,9 @@ internal sealed class RepairDeck
     /// <summary>Gets or sets a value indicating whether the presentation lists master 1, whose layouts the slides use; it relates to it in either case.</summary>
     public bool PresentationListsMaster1 { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether the deck has slide masters. Without them it keeps layouts 1 and 2, which the slides use and which relate to no master.</summary>
+    public bool HasMasters { get; set; } = true;
+
     /// <summary>Gets or sets a value indicating whether slide 1 relates to notes slide 1, which the deck then has.</summary>
     public bool Slide1HasNotes { get; set; } = true;
 
@@ -107,12 +110,16 @@ internal sealed class RepairDeck
         builder.AddPackageRelationship(Odr + "officeDocument", "ppt/presentation.xml");
 
         BuilderPart main = Part(Main, Pml + "presentation.main+xml",
-            "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\"><p:sldMasterIdLst>" + (PresentationListsMaster1 ? "<p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/>" : string.Empty)
-            + "<p:sldMasterId id=\"2147483652\" r:id=\"rId2\"/></p:sldMasterIdLst><p:notesMasterIdLst><p:notesMasterId r:id=\"rId3\"/></p:notesMasterIdLst>"
+            "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\">" + (HasMasters ? "<p:sldMasterIdLst>" + (PresentationListsMaster1 ? "<p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/>" : string.Empty)
+            + "<p:sldMasterId id=\"2147483652\" r:id=\"rId2\"/></p:sldMasterIdLst>" : string.Empty) + "<p:notesMasterIdLst><p:notesMasterId r:id=\"rId3\"/></p:notesMasterIdLst>"
             + "<p:handoutMasterIdLst><p:handoutMasterId r:id=\"rId4\"/></p:handoutMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId5\"/>"
             + "<p:sldId id=\"257\" r:id=\"rId6\"/></p:sldIdLst><p:sldSz cx=\"12192000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>");
-        main.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster1.xml", id: "rId1");
-        main.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster2.xml", id: "rId2");
+        if (HasMasters)
+        {
+            main.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster1.xml", id: "rId1");
+            main.AddRelationship(Odr + "slideMaster", "slideMasters/slideMaster2.xml", id: "rId2");
+        }
+
         main.AddRelationship(Odr + "notesMaster", "notesMasters/notesMaster1.xml", id: "rId3");
         main.AddRelationship(Odr + "handoutMaster", "handoutMasters/handoutMaster1.xml", id: "rId4");
         main.AddRelationship(Odr + "slide", "slides/slide1.xml", id: "rId5");
@@ -135,6 +142,45 @@ internal sealed class RepairDeck
 
         builder.AddPart(main);
 
+        if (HasMasters)
+        {
+            AddMasters(builder);
+        }
+        else
+        {
+            builder.AddPart(Page(Layout1, "slideLayout+xml", "sldLayout", string.Empty));
+            builder.AddPart(Page(Layout2, "slideLayout+xml", "sldLayout", string.Empty));
+        }
+
+        var slide1Relationships = new List<(string, string)> { ("slideLayout", "../slideLayouts/slideLayout1.xml") };
+        if (Slide1HasNotes)
+        {
+            slide1Relationships.Add(("notesSlide", "../notesSlides/notesSlide1.xml"));
+        }
+
+        slide1Relationships.Add(("comments", "../comments/comment1.xml"));
+        builder.AddPart(Page(Slide1, "slide+xml", "sld", string.Empty, [.. slide1Relationships]));
+        builder.AddPart(Page(Slide2, "slide+xml", "sld", string.Empty, ("slideLayout", "../slideLayouts/" + Slide2Layout[(Slide2Layout.LastIndexOf('/') + 1)..]), ("tags", "../tags/tag1.xml")));
+        if (Slide1HasNotes)
+        {
+            builder.AddPart(Page(Notes1, "notesSlide+xml", "notes", string.Empty, ("slide", "../slides/slide1.xml"), ("notesMaster", "../notesMasters/notesMaster1.xml")));
+        }
+
+        builder.AddPart(Page(NotesMaster1, "notesMaster+xml", "notesMaster", ClrMap, ("theme", "../theme/theme3.xml")));
+        builder.AddPart(Page(HandoutMaster1, "handoutMaster+xml", "handoutMaster", ClrMap, ("theme", "../theme/theme4.xml")));
+        builder.AddPart(Part(Comments1, Pml + "comments+xml", "<p:cmLst xmlns:p=\"" + P + "\"/>"));
+        builder.AddPart(Part(Tags1, Pml + "tags+xml", "<p:tagLst xmlns:p=\"" + P + "\"/>"));
+        (string, string)[] themes = [(Theme1, "One"), (Theme2, "Two"), (Theme3, "Three"), (Theme4, "Four")];
+        foreach ((string name, string themeName) in HasMasters ? themes : themes[2..])
+        {
+            builder.AddPart(Part(name, ThemeType, "<a:theme xmlns:a=\"" + A + "\" name=\"" + themeName + "\">" + s_themeElements + "</a:theme>"));
+        }
+
+        return builder;
+    }
+
+    private void AddMasters(OpcBuilder builder)
+    {
         builder.AddPart(Page(
             Master1,
             "slideMaster+xml",
@@ -158,31 +204,6 @@ internal sealed class RepairDeck
             // Only slide 2 reaches layout 4; in a deck where it does not, the part would be unreachable (PS2113).
             builder.AddPart(Page(Layout4, "slideLayout+xml", "sldLayout", string.Empty, ("slideMaster", "../slideMasters/slideMaster1.xml")));
         }
-
-        var slide1Relationships = new List<(string, string)> { ("slideLayout", "../slideLayouts/slideLayout1.xml") };
-        if (Slide1HasNotes)
-        {
-            slide1Relationships.Add(("notesSlide", "../notesSlides/notesSlide1.xml"));
-        }
-
-        slide1Relationships.Add(("comments", "../comments/comment1.xml"));
-        builder.AddPart(Page(Slide1, "slide+xml", "sld", string.Empty, [.. slide1Relationships]));
-        builder.AddPart(Page(Slide2, "slide+xml", "sld", string.Empty, ("slideLayout", "../slideLayouts/" + Slide2Layout[(Slide2Layout.LastIndexOf('/') + 1)..]), ("tags", "../tags/tag1.xml")));
-        if (Slide1HasNotes)
-        {
-            builder.AddPart(Page(Notes1, "notesSlide+xml", "notes", string.Empty, ("slide", "../slides/slide1.xml"), ("notesMaster", "../notesMasters/notesMaster1.xml")));
-        }
-
-        builder.AddPart(Page(NotesMaster1, "notesMaster+xml", "notesMaster", ClrMap, ("theme", "../theme/theme3.xml")));
-        builder.AddPart(Page(HandoutMaster1, "handoutMaster+xml", "handoutMaster", ClrMap, ("theme", "../theme/theme4.xml")));
-        builder.AddPart(Part(Comments1, Pml + "comments+xml", "<p:cmLst xmlns:p=\"" + P + "\"/>"));
-        builder.AddPart(Part(Tags1, Pml + "tags+xml", "<p:tagLst xmlns:p=\"" + P + "\"/>"));
-        foreach ((string name, string themeName) in new[] { (Theme1, "One"), (Theme2, "Two"), (Theme3, "Three"), (Theme4, "Four") })
-        {
-            builder.AddPart(Part(name, ThemeType, "<a:theme xmlns:a=\"" + A + "\" name=\"" + themeName + "\">" + s_themeElements + "</a:theme>"));
-        }
-
-        return builder;
     }
 
     private BuilderPart Part(string name, string contentType, string xml)

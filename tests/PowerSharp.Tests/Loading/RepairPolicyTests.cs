@@ -113,10 +113,10 @@ public sealed class RepairPolicyTests
     [Requirement("FR-DOM-304")]
     public void FailsUnderStrict_RepairCatalogOfChapterTwentyOne_FailsWhereTheTableSaysStrictFails()
     {
-        // Spec 21 section 6.10: PS2101 to PS2110 and PS2119 to PS2121 and PS2124 fail under Strict; PS2111, PS2113, PS2114 and PS2118 do not.
+        // Spec 21 section 6.10: PS2101 to PS2110 and PS2119 to PS2121, PS2124 and PS2125 fail under Strict; PS2111, PS2113, PS2114 and PS2118 do not.
         // PS2112, PS2115, PS2116, PS2117, PS2122 and PS2123 are not repairs of the catalog.
-        int[] failing = [2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109, 2110, 2119, 2120, 2121, 2124];
-        for (int number = 2101; number <= 2124; number++)
+        int[] failing = [2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109, 2110, 2119, 2120, 2121, 2124, 2125];
+        for (int number = 2101; number <= 2125; number++)
         {
             Assert.AreEqual(failing.Contains(number), RepairingDiagnosticsSink.FailsUnderStrict(DiagnosticCode.Parse(Code(number), CultureInfo.InvariantCulture)), Code(number));
         }

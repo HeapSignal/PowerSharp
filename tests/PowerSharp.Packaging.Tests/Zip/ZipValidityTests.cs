@@ -968,7 +968,9 @@ public sealed class ZipValidityTests
     [DataRow("../x")]
     [DataRow("/abs.xml")]
     [DataRow("C:/x.xml")]
-    [DataRow("a\\b.xml")]
+    [DataRow("a\\..\\b.xml")]
+    [DataRow("..\\x")]
+    [DataRow("\\abs.xml")]
     [DataRow("a\0b.xml")]
     [DataRow("a/../b.xml")]
     [DataRow("a//b.xml")]
@@ -1020,13 +1022,30 @@ public sealed class ZipValidityTests
     {
         var builder = new ZipBuilder();
         builder.Add(new ZipEntrySpec([(byte)'c', (byte)'a', (byte)'f', 0x82, (byte)'.', (byte)'x'], s_payload));
-        builder.Add(new ZipEntrySpec([(byte)'a', 0x5C, (byte)'b'], s_payload));
+        builder.Add(new ZipEntrySpec([0x5C, (byte)'b'], s_payload));
 
         Evaluated result = Run(builder);
 
         Assert.IsTrue(result[0].IsReadable);
         Assert.AreEqual(ZipEntryDisposition.InvalidName, result[1].Disposition);
         Assert.AreEqual("PS0602,PS0613", string.Join(",", result.Codes));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PKG-035")]
+    public void Evaluate_NamesWithBackslashes_AreReadWithSlashesAndReportedOnce()
+    {
+        var builder = new ZipBuilder();
+        builder.Add("ppt\\slides\\slide1.xml", s_payload);
+        builder.Add("ppt\\media\\", []);
+        builder.Add("ppt\\..\\x.xml", s_payload);
+
+        Evaluated result = Run(builder);
+
+        Assert.IsTrue(result[0].IsReadable);
+        Assert.AreEqual(ZipEntryDisposition.Folder, result[1].Disposition);
+        Assert.AreEqual(ZipEntryDisposition.InvalidName, result[2].Disposition);
+        Assert.AreEqual("PS0614,PS0613", string.Join(",", result.Codes));
     }
 
     // ---- FR-PKG-034: duplicates ----

@@ -172,6 +172,14 @@
       "fixtures": [
         "ps2124-master-not-listed"
       ]
+    },
+    {
+      "code": "PS2125",
+      "trigger": "No slide master",
+      "strictFails": true,
+      "fixtures": [
+        "ps2125-no-master"
+      ]
     }
   ],
   "notExercised": [
@@ -983,6 +991,36 @@
         "strict": {
           "outcome": "fails",
           "code": "PS2124"
+        }
+      }
+    },
+    {
+      "id": "ps2125-no-master",
+      "file": "ps2125-no-master.pptx",
+      "code": "PS2125",
+      "variant": "slides without a slide master",
+      "description": "The presentation has two slides and no slide master; the layouts of the slides relate to none. The default master with a blank layout is added.",
+      "format": "pptx",
+      "size": 15327,
+      "sha256": "e7835c94e7f9ba4e93c8e5ad7ae6835f2c1060e2491d4107bf127d53202c5126",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2125",
+              "part": "/ppt/presentation.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2125"
         }
       }
     }

@@ -51,6 +51,8 @@ internal static class DefaultTemplate
     private const string RelationshipTypePrefix = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
     private const string PresentationMlType = "application/vnd.openxmlformats-officedocument.presentationml.";
     private const string DrawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    private const long DefaultSlideWidth = 12_192_000;
+    private const long DefaultSlideHeight = 6_858_000;
     private const long DefaultNotesWidth = 6_858_000;
     private const long DefaultNotesHeight = 9_144_000;
 
@@ -207,6 +209,20 @@ internal static class DefaultTemplate
         return master;
     }
 
+    /// <summary>Gives a presentation without a slide master the default one, with the default theme and no layouts yet (PS2125, spec 21 section 6.10).</summary>
+    /// <param name="presentation">The presentation, whose slide size the master fits.</param>
+    /// <returns>The master.</returns>
+    internal static SlideMaster AddSlideMaster(Presentation presentation)
+    {
+        var master = new SlideMaster(presentation);
+        ReadScaledPage(master, PageSchema.Master, "slideMaster1.xml", new Size2D(presentation.DeckSize.Width, presentation.DeckSize.Height), DefaultSlideWidth, DefaultSlideHeight);
+        DefaultTextStyles.ApplyTo(master);
+        master.Theme = BuiltInThemes.Default;
+        _ = presentation.PageIds.AssignNewId(master);
+        presentation.Masters.AttachRangeAt(presentation.Masters.Count, [master]);
+        return master;
+    }
+
     /// <summary>
     /// Gets the handout master of a presentation, giving it the default one when it has none (FR-DOM-065, spec 07 section 6.12): the header, date, footer and slide-number
     /// placeholders and a theme of its own. Creating a presentation does not call this.
@@ -231,6 +247,11 @@ internal static class DefaultTemplate
     // The parts are laid out on the default notes page; another notes size of the presentation stretches the frames with it.
     private static void ReadNotesPage(Presentation presentation, SlideBase page, PageSchema schema, string part)
     {
+        ReadScaledPage(page, schema, part, presentation.NotesSize, DefaultNotesWidth, DefaultNotesHeight);
+    }
+
+    private static void ReadScaledPage(SlideBase page, PageSchema schema, string part, Size2D size, long designedWidth, long designedHeight)
+    {
         XDocument document;
         using (Stream resource = OpenResource(part))
         using (var reader = XmlReader.Create(resource, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
@@ -238,8 +259,9 @@ internal static class DefaultTemplate
             document = XDocument.Load(reader);
         }
 
-        Size2D size = presentation.NotesSize;
-        ScaleFrames(document, size.Width.Emu, DefaultNotesWidth, size.Height.Emu, DefaultNotesHeight);
+        // The layouts of the file belong to the built-in template; a page that is read alone has none, and the writer writes the list anew.
+        document.Root!.Elements().Where(static element => element.Name.LocalName == SlideMasterPartMapper.LayoutIdList).Remove();
+        ScaleFrames(document, size.Width.Emu, designedWidth, size.Height.Emu, designedHeight);
 
         using var content = new MemoryStream();
         document.Save(content);

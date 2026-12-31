@@ -29,7 +29,7 @@ internal sealed class LowResolutionFillRule : ILintRule
         foreach ((ElementRef target, Formatting.PictureFill fill, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
         {
             // A tiled picture keeps its own resolution, and a picture frame is another rule's.
-            if (frame is not null || fill.Mode is Formatting.TileMode || fill.Blip.Image is not { } shown
+            if (frame is not null || fill.DrawnMode is Formatting.TileMode || fill.Blip.Image is not { } shown
                 || context.Presentation.Images.FindForUse(shown) is not { } image || image.Info.Format is ImageFormat.Svg or ImageFormat.Emf or ImageFormat.Wmf || image.Info.PixelWidth <= 0)
             {
                 continue;

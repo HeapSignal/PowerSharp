@@ -675,6 +675,18 @@
       "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps0613"
     },
     {
+      "code": "PS0614",
+      "name": "ItemNameWithBackslashes",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "The names of items in the package have backslashes; they were read as slashes.",
+      "remediation": "None needed: a save writes the names with slashes. Tell the maker of the program that wrote the file, because other readers may find nothing in it.",
+      "status": "active",
+      "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps0614"
+    },
+    {
       "code": "PS0615",
       "name": "ZipRecovered",
       "kind": "diagnostic",
@@ -973,6 +985,18 @@
       "remediation": "Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit.",
       "status": "active",
       "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps0654"
+    },
+    {
+      "code": "PS0655",
+      "name": "ProcessContentWrapperDropped",
+      "kind": "diagnostic",
+      "chapter": 6,
+      "severity": "info",
+      "category": "DataLoss",
+      "message": "An element that is listed in mc:ProcessContent was dropped; what it held was kept.",
+      "remediation": "Nothing to do: programs that do not know the element read the file as before. Only the program that wrote the element misses it.",
+      "status": "active",
+      "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps0655"
     },
     {
       "code": "PS0660",
@@ -3973,6 +3997,18 @@
       "remediation": "None needed: a save lists the master.",
       "status": "active",
       "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps2124"
+    },
+    {
+      "code": "PS2125",
+      "name": "MasterMissing",
+      "kind": "diagnostic",
+      "chapter": 21,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "The presentation has no slide master; the default one was added.",
+      "remediation": "Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master.",
+      "status": "active",
+      "helpUrl": "https://github.com/ViswanathBalusu/PowerSharp/blob/main/docs/reference/codes.md#ps2125"
     },
     {
       "code": "PS2201",

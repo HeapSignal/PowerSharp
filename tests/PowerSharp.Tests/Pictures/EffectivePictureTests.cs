@@ -104,7 +104,7 @@ public sealed class EffectivePictureTests
         AssertValue(null, SourceLevel.BuiltInDefault, null, effective.Image);
         AssertValue(null, SourceLevel.BuiltInDefault, null, effective.Link);
         AssertValue(RelativeRect.None, SourceLevel.BuiltInDefault, null, effective.Crop);
-        AssertValue(new StretchMode(RelativeRect.None), SourceLevel.BuiltInDefault, null, effective.FillMode);
+        AssertValue(TileMode.Default, SourceLevel.BuiltInDefault, null, effective.FillMode);
         AssertValue(Frame(10, 20, 300, 400), SourceLevel.Layout, layout, effective.Transform);
 
         // The same through the model: a picture on the layout under one on the master.

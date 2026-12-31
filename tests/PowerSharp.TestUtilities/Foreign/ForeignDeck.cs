@@ -98,6 +98,16 @@ public sealed class ForeignDeck
         return this;
     }
 
+    /// <summary>Adds an item with an XML declaration.</summary>
+    /// <param name="name">The name of the item.</param>
+    /// <param name="text">The text after the declaration.</param>
+    /// <returns>This deck.</returns>
+    public ForeignDeck Add(string name, string text)
+    {
+        _items.Add((name, Encoding.UTF8.GetBytes(Declaration + text)));
+        return this;
+    }
+
     /// <summary>Gives an item another name in the archive. What refers to it stays as it is.</summary>
     /// <param name="name">The name of the item.</param>
     /// <param name="newName">The new name.</param>

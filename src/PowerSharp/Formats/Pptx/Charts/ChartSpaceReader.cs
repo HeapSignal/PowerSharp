@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Spreadsheet;
@@ -182,6 +183,8 @@ internal static class ChartSpaceReader
             (namespaceUri, name) => (name == "id" && namespaceUri == PptxNames.Relationships) || (isExtended && name == "autoUpdate" && (namespaceUri.Length == 0 || namespaceUri == ChartExNamespaces.Cx)));
         (ChartDataSourceKind kind, WorkbookFormat? format) = member switch
         {
+            // What a save writes for a workbook that the package does not have; PowerPoint writes it for lost files too.
+            { Relationship: { TargetMode: TargetMode.External, Target: MediaElementReader.PlaceholderTarget } } => (ChartDataSourceKind.None, null),
             { Relationship.TargetMode: TargetMode.External } => (ChartDataSourceKind.ExternalWorkbook, (WorkbookFormat?)null),
             { Family: ChartPartFamily.WorkbookXlsx } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.Xlsx),
             { Family: ChartPartFamily.WorkbookXlsm } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.Xlsm),

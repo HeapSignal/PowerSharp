@@ -324,15 +324,24 @@ internal static class SlideMasterPartMapper
                 context.Scope.Diagnostics.Report(DiagnosticDescriptors.MasterWithoutLayouts, new DiagnosticLocation(PartName: name), default, name);
             }
 
-            var layout = new SlideLayout(master.HomePresentation) { LayoutType = SlideLayoutKind.Blank };
-            LayoutTemplates.ApplyTo(layout, SlideLayoutKind.Blank);
-            layout.Name = BlankLayoutName;
-            _ = master.HomePresentation.PageIds.AssignNewId(layout);
-            master.Layouts.AttachRangeAt(0, [layout]);
-            added.Add(layout);
+            added.Add(AddBlankLayout(master));
         }
 
         return added;
+    }
+
+    /// <summary>Gives a master without layouts a blank one, without a diagnostic.</summary>
+    /// <param name="master">The master.</param>
+    /// <returns>The layout.</returns>
+    /// <exception cref="ResourceLimitExceededException">The master-and-layout ID space is exhausted.</exception>
+    internal static SlideLayout AddBlankLayout(SlideMaster master)
+    {
+        var layout = new SlideLayout(master.HomePresentation) { LayoutType = SlideLayoutKind.Blank };
+        LayoutTemplates.ApplyTo(layout, SlideLayoutKind.Blank);
+        layout.Name = BlankLayoutName;
+        _ = master.HomePresentation.PageIds.AssignNewId(layout);
+        master.Layouts.AttachRangeAt(0, [layout]);
+        return layout;
     }
 
     /// <summary>Writes a slide-master part.</summary>

@@ -103,6 +103,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("An item name is not a valid part name and was ignored."),
         "ps0613"));
 
+    /// <summary>PS0614 warning: The names of items in the package have backslashes; they were read as slashes.</summary>
+    public static DiagnosticDescriptor ItemNameWithBackslashes => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS0614"),
+        "ItemNameWithBackslashes",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.SourceCorruption,
+        CompositeFormatTemplate.Parse("The names of items in the package have backslashes; they were read as slashes."),
+        "ps0614"));
+
     /// <summary>PS0615 warning: The entry list was rebuilt from local headers.</summary>
     public static DiagnosticDescriptor ZipRecovered => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0615"),
@@ -327,6 +336,15 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("A branch of mc:AlternateContent was dropped after an edit."),
         "ps0654"));
+
+    /// <summary>PS0655 info: An element that is listed in mc:ProcessContent was dropped; what it held was kept.</summary>
+    public static DiagnosticDescriptor ProcessContentWrapperDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS0655"),
+        "ProcessContentWrapperDropped",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("An element that is listed in mc:ProcessContent was dropped; what it held was kept."),
+        "ps0655"));
 
     /// <summary>PS0660 warning: Content not allowed in Strict was omitted.</summary>
     public static DiagnosticDescriptor TransitionalOnlyContentDropped => field ?? Publish(ref field, new DiagnosticDescriptor(

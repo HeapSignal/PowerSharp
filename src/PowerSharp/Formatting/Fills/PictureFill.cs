@@ -64,6 +64,9 @@ public sealed partial record PictureFill : Fill
     /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public PictureFillLayout? Mode { get; init; }
 
+    /// <summary>Gets the mode that PowerPoint draws the fill with: a fill that declares neither is tiled in the natural size, in a picture as well.</summary>
+    internal PictureFillLayout DrawnMode => Mode ?? TileMode.Default;
+
     /// <summary>Gets the <c>dpi</c> attribute used to size tiles; <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is negative.</exception>
     /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>

@@ -583,7 +583,7 @@ public sealed class PresentationFileInfo
 | FR-DOM-108 | Text in layout and master placeholders MUST be exposed as prompt text (`Shape.PromptText`) for `DeckView` and `TemplateView` and MUST NOT be drawn on slides (RR-DOM-003). | P0 | M1 | U |
 | FR-DOM-109 | Clearing `Shape.Placeholder` MUST first copy the shape's effective inheritable values into declared values so its appearance does not change; setting it MUST bind the shape into the chain. | P2 | M1 | U |
 | FR-DOM-110 | Enhancement: `ExplainPlaceholderBinding()` MUST report which matching rule bound a placeholder (index, type fallback, none) and the candidates considered, for diagnostics, the CLI and agents. | P1 | M1 | U |
-| FR-DOM-111 | The placeholder type extension of [MS-PPTX] 2.22 (for example `cameo`) MUST be preserved and reported as `PlaceholderRole.Unknown` with the raw token, binding by index only. | P1 | M1 | R |
+| FR-DOM-111 | The placeholder type extension of [MS-PPTX] 2.22 (for example `cameo`) MUST be preserved and reported as `PlaceholderRole.Unknown` with the raw token, binding by index only. A type that neither the standard nor [MS-PPTX] has is read the same way and reported with PS0410. | P1 | M1 | R |
 
 ### 4.7 Headers and footers
 

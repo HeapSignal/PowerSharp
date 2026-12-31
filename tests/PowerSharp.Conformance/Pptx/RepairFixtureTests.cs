@@ -317,6 +317,9 @@ public sealed class RepairFixtureTests
                 case "ps2121-master-without-layouts":
                     Assert.DoesNotContain("sldLayoutIdLst", Text(zip, "ppt/slideMasters/slideMaster2.xml"), id);
                     break;
+                case "ps2125-no-master":
+                    Assert.DoesNotContain("slideMaster", string.Concat(zip.Entries.Select(static e => e.FullName)), id);
+                    break;
                 case "ps2124-master-not-listed":
                     StringAssert.Contains(Text(zip, "ppt/_rels/presentation.xml.rels"), "slideMasters/slideMaster1.xml", StringComparison.Ordinal, id);
                     StringAssert.Contains(Text(zip, "ppt/slides/_rels/slide1.xml.rels"), "slideLayout1.xml", StringComparison.Ordinal, id);

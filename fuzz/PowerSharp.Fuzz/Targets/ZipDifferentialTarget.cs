@@ -119,7 +119,12 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
     private static void CompareEntry(byte[] data, ZipPackageReader reader, ZipPackageEntry ours, ZipArchiveEntry theirs, SortedSet<string> rules)
     {
         string where = ZipFuzz.Invariant($"entry {ours.Index}: ");
-        if (!string.Equals(ours.Name, theirs.FullName, StringComparison.Ordinal))
+        if (theirs.FullName.Contains('\\', StringComparison.Ordinal) && string.Equals(ours.Name, theirs.FullName.Replace('\\', '/'), StringComparison.Ordinal))
+        {
+            // FR-PKG-035: the reader reads backslashes as slashes, ZipArchive does so on Windows only.
+            _ = rules.Add("name-backslashes");
+        }
+        else if (!string.Equals(ours.Name, theirs.FullName, StringComparison.Ordinal))
         {
             // A name without the UTF-8 flag that is not ASCII is decoded by the rules of the reader (CP437 or the Unicode path extra field), not by ZipArchive.
             if (Ascii.IsValid(ours.Name) && Ascii.IsValid(theirs.FullName))

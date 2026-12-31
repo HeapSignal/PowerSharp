@@ -239,7 +239,7 @@ internal static partial class ZipRecovery
         ZipHeaderFields fields = ZipHeaderFields.None;
         ReadOnlySpan<byte> nameBytes = bytes.Slice(ZipSignatures.LocalFileHeaderLength, header.NameLength);
         ReadOnlySpan<byte> extra = bytes[(ZipSignatures.LocalFileHeaderLength + header.NameLength)..];
-        string name = ZipNameDecoder.Decode(nameBytes, header.Flags, extra, out _);
+        string name = ZipNameDecoder.WithSlashes(ZipNameDecoder.Decode(nameBytes, header.Flags, extra, out _), scope: null, entry.LocalHeaderOffset);
         if (!string.Equals(name, entry.Name, StringComparison.Ordinal))
         {
             fields |= ZipHeaderFields.Name;

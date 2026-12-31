@@ -51,8 +51,8 @@ public sealed record EffectivePicture
     public EffectiveValue<RelativeRect> Crop { get; internal init; }
 
     /// <summary>
-    /// Gets how the cropped image fills the frame (<c>a:stretch</c> or <c>a:tile</c>). A picture that declares neither stretches the image over the whole
-    /// frame: a <see cref="StretchMode"/> with <see cref="RelativeRect.None"/>, at <see cref="SourceLevel.BuiltInDefault"/>.
+    /// Gets how the cropped image fills the frame (<c>a:stretch</c> or <c>a:tile</c>). A picture that declares neither is tiled in the
+    /// natural size, as PowerPoint draws it: <see cref="TileMode.Default"/>, at <see cref="SourceLevel.BuiltInDefault"/>.
     /// </summary>
     public EffectiveValue<PictureFillLayout> FillMode { get; internal init; }
 

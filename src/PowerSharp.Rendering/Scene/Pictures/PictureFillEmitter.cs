@@ -20,12 +20,6 @@ namespace PowerSharp.Rendering.Scene;
 /// <summary>Draws the picture fills of shapes and backgrounds, and the pictures themselves (FR-SCN-074, FR-SCN-097, FR-SCN-210).</summary>
 internal sealed class PictureFillEmitter : IPictureFillEmitter
 {
-    /// <summary>
-    /// What a fill with neither <c>a:stretch</c> nor <c>a:tile</c> is. The standard does not say; PowerPoint draws tiles of the natural size, for
-    /// pictures as well.
-    /// </summary>
-    private static readonly PictureFillLayout s_undeclaredMode = TileMode.Default;
-
     private static readonly RectangleF s_unitSquare = new(0, 0, 1, 1);
 
     public void Fill(PageBuildState page, PictureFill fill, FillArea area)
@@ -39,7 +33,7 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
     /// <summary>Draws a picture inside of an outline; <see langword="false"/> when there is no picture that can be drawn.</summary>
     internal static bool TryDraw(PageBuildState page, PictureFill fill, FillArea area)
     {
-        PictureFillLayout mode = fill.Mode ?? s_undeclaredMode;
+        PictureFillLayout mode = fill.DrawnMode;
         RelativeRect crop = fill.SourceRect ?? RelativeRect.None;
         PaintFrame frame = new FillRotation(area.Box, area.BoxToPage ?? area.ToPage, area.ToPage).GetFrame(fill.RotateWithShape ?? true);
         RelativeRect insets = (mode as StretchMode)?.FillRect ?? RelativeRect.None;

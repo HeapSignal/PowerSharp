@@ -547,7 +547,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-150 | `PictureShape.GetEffective()` MUST return the effective image reference, crop, fill mode, geometry, transform, outline and effects, resolving the chapter 07 placeholder chain for each property group independently. | P0 | M1 | U |
 | FR-IMG-151 | A slide picture with a placeholder reference and no `a:xfrm` MUST take position and size from the layout placeholder, then the master placeholder; with no `a:prstGeom` or `a:custGeom` it MUST take the geometry from the same chain. | P0 | M1 | U |
 | FR-IMG-152 | `Fill`, `Locks`, `PreferRelativeResize` and `IsPhoto` MUST NOT inherit from placeholders; only common shape properties do. | P0 | M1 | U |
-| FR-IMG-153 | `EffectivePicture` MUST report the source level of each value (01 §6.3). | P1 | M1 | U |
+| FR-IMG-153 | `EffectivePicture` MUST report the source level of each value (01 §6.3). A picture with neither `a:stretch` nor `a:tile` is tiled in the natural size (chapter 24 section 6.9; measured in PowerPoint for macOS 16 too), so its `FillMode` is the default tile, and compression, lint rules and writers of other formats treat it as tiled. | P1 | M1 | U |
 | FR-IMG-154 | Empty picture placeholders (`p:sp` with `ph type="pic"`) on slides, layouts and masters MUST be valid targets for FR-IMG-119 and expose their prompt text and bounds through chapter 07. | P0 | M1 | U |
 
 ### 4.9 Header sniffing

@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1192 codes in 39 chapters.
+1195 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -12,7 +12,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 03](#chapter-03) | 3 | [spec 03](../spec/03-display-list.md) |
 | [Chapter 04](#chapter-04) | 29 | [spec 04](../spec/04-core-primitives.md) |
 | [Chapter 05](#chapter-05) | 32 | [spec 05](../spec/05-diagnostics-limits-resources.md) |
-| [Chapter 06](#chapter-06) | 56 | [spec 06](../spec/06-packaging.md) |
+| [Chapter 06](#chapter-06) | 58 | [spec 06](../spec/06-packaging.md) |
 | [Chapter 07](#chapter-07) | 61 | [spec 07](../spec/07-document-model.md) |
 | [Chapter 08](#chapter-08) | 26 | [spec 08](../spec/08-themes-styles.md) |
 | [Chapter 09](#chapter-09) | 41 | [spec 09](../spec/09-shapes-geometry.md) |
@@ -27,7 +27,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 50 | [spec 20](../spec/20-animation-transitions.md) |
-| [Chapter 21](#chapter-21) | 33 | [spec 21](../spec/21-pptx-io.md) |
+| [Chapter 21](#chapter-21) | 34 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 52 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
@@ -1006,6 +1006,18 @@ Remediation: The item is ignored and a save leaves it out. Nothing to do unless 
 
 Requirements: FR-PKG-035, FR-PKG-110
 
+<a id="ps0614"></a>
+
+### PS0614 ItemNameWithBackslashes
+
+Diagnostic, severity warning, category SourceCorruption, since 1.0.0
+
+Message: `The names of items in the package have backslashes; they were read as slashes.`
+
+Remediation: None needed: a save writes the names with slashes. Tell the maker of the program that wrote the file, because other readers may find nothing in it.
+
+Requirements: FR-PKG-035
+
 <a id="ps0615"></a>
 
 ### PS0615 ZipRecovered
@@ -1307,6 +1319,18 @@ Message: `A branch of mc:AlternateContent was dropped after an edit.`
 Remediation: Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit.
 
 Requirements: FR-PKG-282, FR-PKG-283
+
+<a id="ps0655"></a>
+
+### PS0655 ProcessContentWrapperDropped
+
+Diagnostic, severity info, category DataLoss, since 1.0.0
+
+Message: `An element that is listed in mc:ProcessContent was dropped; what it held was kept.`
+
+Remediation: Nothing to do: programs that do not know the element read the file as before. Only the program that wrote the element misses it.
+
+Requirements: FR-PKG-233
 
 <a id="ps0660"></a>
 
@@ -7943,6 +7967,16 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 Message: `Slide master used by a slide but not listed by the presentation.`
 
 Remediation: None needed: a save lists the master.
+
+<a id="ps2125"></a>
+
+### PS2125 MasterMissing
+
+Diagnostic, severity warning, category SourceCorruption, since 1.0.0
+
+Message: `The presentation has no slide master; the default one was added.`
+
+Remediation: Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master.
 
 <a id="psa2101"></a>
 

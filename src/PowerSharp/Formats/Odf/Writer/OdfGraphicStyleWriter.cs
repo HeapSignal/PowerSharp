@@ -205,7 +205,7 @@ internal sealed class OdfGraphicStyleWriter
 
         void AddTiling(PictureFill picture, Size2D? size)
         {
-            if (picture.Mode is not TileMode tile)
+            if (picture.DrawnMode is not TileMode tile)
             {
                 properties.Add(new AutomaticStyleProperty(group, OdfNamespace.Style, "repeat", "stretch"));
                 return;

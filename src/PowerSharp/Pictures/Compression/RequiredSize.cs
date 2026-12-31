@@ -23,7 +23,7 @@ internal static class RequiredSize
     {
         if (frame.FrameExtent is not { } extent
             || frame.ContainingGroup is not null
-            || frame.Fill.Mode is TileMode
+            || frame.Fill.DrawnMode is TileMode
             || (frame.Fill.Mode is StretchMode { FillRect: { } fillRect } && fillRect != RelativeRect.None))
         {
             return null;

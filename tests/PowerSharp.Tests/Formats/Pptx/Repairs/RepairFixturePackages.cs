@@ -71,6 +71,7 @@ internal static class RepairFixturePackages
             "ps2120-layout-not-listed" => Package(null, new RepairDeck { Slide2Layout = Layout4 }),
             "ps2121-master-without-layouts" => Package(null, new RepairDeck { Master2ListsLayout3 = false }),
             "ps2124-master-not-listed" => Package(null, new RepairDeck { PresentationListsMaster1 = false }),
+            "ps2125-no-master" => Package(null, new RepairDeck { HasMasters = false }),
             _ => throw new ArgumentException("There is no repair fixture " + id + ".", nameof(id)),
         };
     }

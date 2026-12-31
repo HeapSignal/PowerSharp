@@ -174,7 +174,7 @@ internal sealed class SceneLintContext(RenderOptions? options, IFontProvider? fo
         ImageReference? reference = blip.Image is { IsDefault: false } raster ? raster : blip.SvgPicture;
 
         // A tile has the size of its image and not that of the frame.
-        if (frame.Fill.Mode is TileMode || reference is not { IsDefault: false } used || frame.Presentation?.Images.FindForUse(used) is not { Info: { PixelWidth: > 0, PixelHeight: > 0 } info })
+        if (frame.Fill.DrawnMode is TileMode || reference is not { IsDefault: false } used || frame.Presentation?.Images.FindForUse(used) is not { Info: { PixelWidth: > 0, PixelHeight: > 0 } info })
         {
             return null;
         }

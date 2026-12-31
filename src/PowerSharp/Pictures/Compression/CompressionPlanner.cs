@@ -233,7 +233,7 @@ internal static class CompressionPlanner
                     && (included is null || IsIncluded(frame, included))
                     && !frame.Locks.NoCrop
                     && frame.Fill.Blip is { SvgPicture: null, ImageLayer: null }
-                    && frame.Fill.Mode is not TileMode
+                    && frame.Fill.DrawnMode is not TileMode
                     && CroppedAreas.TryPlan(frame, image.Info.PixelWidth, image.Info.PixelHeight, out ImagePixelRect visible, out RelativeRect? remaining))
                 {
                     if (!groups.TryGetValue(visible, out List<(PictureShape Frame, RelativeRect? Remaining)>? group))

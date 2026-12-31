@@ -564,6 +564,7 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
 | PS2120 | Layout related from a slide but not listed by its master | Attach it to that master | Yes |
 | PS2121 | Master without layouts | Add a blank layout from the default content | Yes |
 | PS2124 | Master of a slide's layout not listed in `p:sldMasterIdLst` | Add it after the listed masters | Yes |
+| PS2125 | No slide master | Add the default master, in the size of the slides, with a blank layout, which the slides use; without it the presentation could not be saved (INV-DOM-1, INV-DOM-3) | Yes |
 
 Document-model repairs (PS07xx) and theme repairs (PS08xx) run after these.
 
@@ -620,6 +621,7 @@ PS2123 is for a second element that the schema allows once and that would stand 
 | PS2122 | ThumbnailRejected | warning |
 | PS2123 | DuplicateElementDropped | warning |
 | PS2124 | MasterNotListed | warning |
+| PS2125 | MasterMissing | warning |
 
 ### 8.2 Limits
 

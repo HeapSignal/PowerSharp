@@ -266,6 +266,7 @@ internal sealed class RepairLoad : IDisposable
             ReadLayout(entry, options);
         }
 
+        _ = StructureRepairs.AddMissingMaster(Context, Presentation, RepairDeck.Main, Report);
         BlankLayouts = StructureRepairs.AddBlankLayouts(Context, Presentation, Masters, Report);
         foreach ((Slide slide, SlidePartReadResult read) in Slides)
         {

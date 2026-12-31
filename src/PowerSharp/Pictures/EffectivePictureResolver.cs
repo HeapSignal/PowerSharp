@@ -54,7 +54,7 @@ internal sealed class EffectivePictureResolver
         "fillMode",
         s_pictureOnly,
         ResolutionChain.Reference(static (PictureShape frame) => frame.Fill.Mode),
-        new StretchMode(RelativeRect.None));
+        TileMode.Default);
 
     private readonly EffectiveFrameResolver _frames;
     private readonly EffectiveGeometryResolver _geometries;

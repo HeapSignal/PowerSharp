@@ -11,7 +11,7 @@ using static PowerSharp.Tests.Formats.Pptx.Repairs.RepairDeck;
 namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 
 /// <summary>One repair that a fixture is expected to produce: the code, the part that the load report names and how many times it occurred.</summary>
-/// <param name="Code">The code of the repair (PS2101 to PS2124).</param>
+/// <param name="Code">The code of the repair (PS2101 to PS2125).</param>
 /// <param name="Part">The part the repair is reported for.</param>
 /// <param name="Occurrences">The number of occurrences in the load report.</param>
 internal sealed record ExpectedRepair(string Code, string Part, int Occurrences);
@@ -96,6 +96,7 @@ internal static class RepairFixtureCatalog
         new("PS2120", "Layout related from a slide but not listed by its master", true),
         new("PS2121", "Master without layouts", true),
         new("PS2124", "Master of a slide's layout not listed in p:sldMasterIdLst", true),
+        new("PS2125", "No slide master", true),
     ];
 
     private static readonly NotExercised[] s_notExercised =
@@ -163,6 +164,7 @@ internal static class RepairFixtureCatalog
             Ps2120(),
             Ps2121(),
             Ps2124(),
+            Ps2125(),
         ];
         return fixtures;
     }
@@ -614,6 +616,26 @@ internal static class RepairFixtureCatalog
                 Assert.AreSame(load.Presentation.Masters[1], load.Layouts[load.Presentation.Slides[1]]!.Master);
                 uint[] ids = [.. load.Presentation.Masters.Select(static m => m.Id), .. load.Presentation.Masters.SelectMany(static m => m.Layouts).Select(static l => l.Id)];
                 Assert.AreEqual(ids.Length, ids.Distinct().Count(), "The added master takes a free ID.");
+            });
+    }
+
+    private static RepairFixture Ps2125()
+    {
+        return new RepairFixture(
+            "ps2125-no-master",
+            "PS2125",
+            "slides without a slide master",
+            "The presentation has two slides and no slide master; the layouts of the slides relate to none. The default master with a blank layout is added.",
+            [new("PS2125", RepairDeck.Main, 1)],
+            null,
+            "PS2125",
+            () => RepairFixturePackages.Build("ps2125-no-master"),
+            static load =>
+            {
+                SlideMaster master = load.Presentation.Masters.Single();
+                Assert.AreEqual(5, master.Shapes.Shapes.Count, "The placeholders of the default master.");
+                Assert.AreEqual(SlideLayoutKind.Blank, master.Layouts.Single().LayoutType);
+                Assert.HasCount(2, load.Presentation.Slides);
             });
     }
 

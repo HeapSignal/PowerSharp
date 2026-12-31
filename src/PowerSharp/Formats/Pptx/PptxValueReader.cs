@@ -50,6 +50,10 @@ namespace PowerSharp.Formats.Pptx;
 /// </remarks>
 internal sealed class PptxValueReader
 {
+    private static readonly DiagnosticDescriptor s_unknownColor = Describe(
+        "PS0402", "UnknownColorToken", DiagnosticSeverity.Warning, DiagnosticCategory.MinorFormattingLoss,
+        "Unknown color model, preset, scheme or system token; black used, token kept.", "ps0402");
+
     private static readonly DiagnosticDescriptor s_invalidValue = Describe(
         "PS0410", "InvalidValue", DiagnosticSeverity.Warning, DiagnosticCategory.SourceCorruption,
         "A value could not be parsed for its type, or a required value is missing; the default is used.", "ps0410");
@@ -781,6 +785,13 @@ internal sealed class PptxValueReader
     {
         // For a value that the caller parses itself.
         Report(s_nonCanonicalValue, attribute, attribute, default);
+    }
+
+    /// <summary>Reports PS0402 for a scheme, preset or system color with a name that the standard does not have.</summary>
+    /// <param name="attribute">The attribute with the name.</param>
+    internal void ReportUnknownColor(string attribute)
+    {
+        Report(s_unknownColor, _reader.LocalName + "@" + attribute, attribute, default);
     }
 
     internal void ReportNonFinite(PptxPartReader reader, params ReadOnlySpan<string> attributes)

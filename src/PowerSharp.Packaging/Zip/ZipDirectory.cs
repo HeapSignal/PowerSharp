@@ -303,6 +303,8 @@ internal sealed class ZipDirectory
                 new DiagnosticLocation(PartName: MessageText.Sanitize(name), ByteOffset: headerOffset));
         }
 
+        name = ZipNameDecoder.WithSlashes(name, scope, headerOffset);
+
         // The comment is not read (FR-PKG-016); the next header starts after it.
         reader.Skip(commentLength);
         return new ZipEntryInfo(

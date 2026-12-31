@@ -134,7 +134,7 @@ internal static class FormattingDescriber
             summary.Add(new("image", Token(found.Ref)));
         }
 
-        summary.Add(new("mode", Token(picture.Mode is TileMode ? "tile" : "stretch")));
+        summary.Add(new("mode", Token(picture.DrawnMode is TileMode ? "tile" : "stretch")));
         if (picture.SourceRect is { } crop && (crop.Left != Ratio.Zero || crop.Top != Ratio.Zero || crop.Right != Ratio.Zero || crop.Bottom != Ratio.Zero))
         {
             summary.Add(new("crop", ValueRendering.RelativeRectOf(crop)));

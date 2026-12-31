@@ -409,6 +409,7 @@ internal sealed partial class PptxPresentationLoader
             }
         }
 
+        bool hasNewMaster;
         using (_report.Time(LoadStages.Repair))
         {
             foreach (MasterLayoutPart entry in StructureRepairs.AttachUnlistedLayouts(_context, slides.Select(static slide => slide.Read), masters, _report, _unreadable))
@@ -416,10 +417,11 @@ internal sealed partial class PptxPresentationLoader
                 ReadLayout(entry);
             }
 
+            hasNewMaster = StructureRepairs.AddMissingMaster(_context, _presentation, main.Name.Value, _report);
             _ = StructureRepairs.AddBlankLayouts(_context, _presentation, masters, _report);
         }
 
-        Bind(slides);
+        Bind(slides, hasNewMaster);
     }
 
     private List<SlideMasterPartReadResult> ReadMasters(PresentationPartReadResult presentation, PartGraphNode[] slideParts)
@@ -526,7 +528,7 @@ internal sealed partial class PptxPresentationLoader
     }
 
     // Links each slide to its layout, or to the first layout of the master when the layout could not be read, and to its notes slide, and gives the notes slides a master.
-    private void Bind(List<(Slide Slide, SlidePartReadResult Read)> slides)
+    private void Bind(List<(Slide Slide, SlidePartReadResult Read)> slides, bool hasNewMaster)
     {
         string? firstNotes = null;
         foreach ((Slide slide, SlidePartReadResult read) in slides)
@@ -539,8 +541,13 @@ internal sealed partial class PptxPresentationLoader
             if (slide.Layout is null && _presentation.Masters.SelectMany(static master => master.Layouts).FirstOrDefault() is { } first)
             {
                 // The relationship leads to a part that is no layout of a master that was read.
-                string name = _source.Pages[slide].Part.Name.Value;
-                _scope.Diagnostics.Report(DiagnosticDescriptors.SlideLayoutMissing, new DiagnosticLocation(PartName: name), default, name);
+                // PS2125 has told about the slides of a deck without masters.
+                if (!hasNewMaster)
+                {
+                    string name = _source.Pages[slide].Part.Name.Value;
+                    _scope.Diagnostics.Report(DiagnosticDescriptors.SlideLayoutMissing, new DiagnosticLocation(PartName: name), default, name);
+                }
+
                 slide.Layout = first;
             }
 

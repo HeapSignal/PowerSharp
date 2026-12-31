@@ -92,6 +92,15 @@ Remediation: Nothing to do for this deck: the next save writes it correctly. Com
 
 Remediation: The item is ignored and a save leaves it out. Nothing to do unless content is missing.
 
+## PS0614
+
+- Name: `ItemNameWithBackslashes`
+- Meaning: The names of items in the package have backslashes; they were read as slashes.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: None needed: a save writes the names with slashes. Tell the maker of the program that wrote the file, because other readers may find nothing in it.
+
 ## PS0615
 
 - Name: `ZipRecovered`
@@ -316,6 +325,15 @@ Remediation: Nothing to do; the content is kept and written again.
 - Raised by: reading or writing a file
 
 Remediation: Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit.
+
+## PS0655
+
+- Name: `ProcessContentWrapperDropped`
+- Meaning: An element that is listed in mc:ProcessContent was dropped; what it held was kept.
+- Severity: info
+- Raised by: reading or writing a file
+
+Remediation: Nothing to do: programs that do not know the element read the file as before. Only the program that wrote the element misses it.
 
 ## PS0660
 

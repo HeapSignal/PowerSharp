@@ -25,7 +25,7 @@ internal readonly record struct EffectiveResolution(double? Ppi, double? Distort
     {
         ArgumentNullException.ThrowIfNull(frame);
         return FindImage(frame) is { } image
-            ? Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.Mode, frame.FrameExtent)
+            ? Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.DrawnMode, frame.FrameExtent)
             : default;
     }
 

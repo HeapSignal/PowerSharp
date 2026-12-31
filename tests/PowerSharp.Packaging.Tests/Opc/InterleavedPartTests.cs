@@ -427,7 +427,7 @@ public sealed class InterleavedPartTests
     [DataRow("[0].piece")]
     [DataRow("ppt/slides/slide1.xml/[0].piece/")]
     [DataRow("ppt//[0].piece")]
-    [DataRow("ppt\\slides/[0].piece")]
+    [DataRow("ppt\\..\\slides/[0].piece")]
     [DataRow("a/../[0].piece")]
     public void Open_ItemsThatLookLikePiecesButAreNot_AreInvalidNamesWithPS0613(string itemName)
     {

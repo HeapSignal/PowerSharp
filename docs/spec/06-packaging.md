@@ -390,7 +390,7 @@ public static class SafeXml
 | FR-PKG-032 | The pre-scan MUST detect entries whose local header and data range overlaps another entry or the central directory, and MUST make such entries unreadable with PS0611, which defeats overlapping-entry bombs. | P0 | M0 | U |
 | FR-PKG-033 | An entry whose compressed range extends beyond the start of the central directory or the end of the source MUST be unreadable with PS0610. | P0 | M0 | U |
 | FR-PKG-034 | When several entries map to equivalent part names (ASCII case-insensitive), the first in central-directory order MUST be used and later ones ignored with PS0612. | P0 | M0 | U |
-| FR-PKG-035 | Entry names containing NUL or other control characters, backslashes, a drive letter, '..' or '.' segments or empty segments MUST NOT be mapped to parts; they MUST be ignored with PS0613 and not written on save. | P0 | M0 | U |
+| FR-PKG-035 | Backslashes in entry names MUST be read as slashes, with PS0614 once for each package: PowerPoint for macOS 16 opens a package whose names all have backslashes without a question and with everything in it (measured on 2026-12-30). A name that the rules below refuse with slashes too MUST stay as it is and be refused. Entry names containing NUL or other control characters, a drive letter, '..' or '.' segments or empty segments MUST NOT be mapped to parts; they MUST be ignored with PS0613 and not written on save. | P0 | M0 | U |
 | FR-PKG-036 | No PowerSharp API MAY create files from entry names; any future extraction helper MUST map names through `PartName` and reject results outside the target directory. | P0 | M0 | A |
 | FR-PKG-037 | Packages nested inside parts (embedded documents, OLE packages) MUST NOT be opened during load, only on request and within `MaxEmbeddedPackageDepth`. | P0 | M1 | U |
 | FR-PKG-038 | The pre-scan MUST do work proportional to the central directory size and read at most one local header per entry. | P0 | M0 | F |
@@ -437,7 +437,7 @@ public static class SafeXml
 | FR-PKG-101 | Part names MUST NOT contain percent-encoded '/' or '\' (%2F, %5C) or percent-encoded unreserved characters; such names MUST be invalid. | P0 | M0 | U |
 | FR-PKG-102 | The canonical form MUST percent-encode non-ASCII characters as UTF-8 with uppercase hex digits and keep other characters as written; it MUST be the ZIP item name (without the leading '/') and the basis of equivalence. | P0 | M0 | U |
 | FR-PKG-103 | Part-name equivalence MUST be an ASCII case-insensitive comparison of canonical forms. | P0 | M0 | U |
-| FR-PKG-104 | Mapping a ZIP item name to a part name MUST prefix '/', percent-encode non-ASCII characters of the decoded name, and reject names that FR-PKG-035 or FR-PKG-100 forbid. | P0 | M0 | U |
+| FR-PKG-104 | Mapping a ZIP item name to a part name MUST prefix '/', percent-encode non-ASCII characters of the decoded name, and reject names that FR-PKG-035 or FR-PKG-100 forbid, a space or a bracket that is not encoded among them: PowerPoint for macOS 16 offers to repair such a package (measured on 2026-12-30). | P0 | M0 | U |
 | FR-PKG-105 | The item `[Content_Types].xml` MUST be treated as the content-types stream and not as a part, and items whose names end in '/' (folder entries) MUST be ignored without a diagnostic. | P0 | M0 | U |
 | FR-PKG-106 | A part name that equals another part name followed by '/' and more segments (a part that is also a folder of parts) MUST be reported with PS0621, and the later part in package order ignored. | P1 | M0 | U |
 | FR-PKG-107 | `PartName` MUST compute the relationships part name `<folder>/_rels/<file>.rels` of a source part and the source part of a relationships part, and `/_rels/.rels` for the package. | P0 | M0 | U |
@@ -465,7 +465,7 @@ public static class SafeXml
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-PKG-150 | The reader MUST parse each relationships part with the safe XML reader into `Relationship` records with `Id`, `Type`, `Target` and `TargetMode`. | P0 | M0 | U |
-| FR-PKG-151 | `Id` MUST be a valid `xsd:ID` unique within its relationships part; a duplicate MUST keep the first and report PS0630. | P0 | M0 | U |
+| FR-PKG-151 | `Id` MUST be a valid `xsd:ID` (PowerPoint for macOS 16 offers to repair a deck with the identifier "2", measured on 2026-12-30) unique within its relationships part; a duplicate MUST keep the first and report PS0630. | P0 | M0 | U |
 | FR-PKG-152 | `TargetMode` MUST default to `Internal`; values other than `Internal` and `External` MUST be reported with PS0631 and treated as `Internal`. `internal` and `external` in another case, and an absolute URI as the target of a hyperlink without `TargetMode`, which is external, MUST be accepted by the package reader and reported with PS0638. | P0 | M0 | U |
 | FR-PKG-153 | Internal targets MUST be resolved against the source part (FR-PKG-108); a target that does not resolve MUST be kept as written and reported with PS0632. A target that does not resolve MUST be tried again with '/' for '\', with unreserved characters unescaped and other characters escaped; when it resolves then, it is read and written in that form and reported with PS0638. White space around a target is not part of it. | P0 | M0 | U |
 | FR-PKG-154 | A relationship whose internal target part does not exist MUST be kept as a dangling relationship, reported with PS0633, and written back unchanged. | P0 | M1 | R |
@@ -936,6 +936,7 @@ Security rules: DTDs and external entities are never processed (FR-PKG-440); ent
 | PS0611 | OverlappingZipEntries | warning | Entries share or overlap data ranges and were made unreadable |
 | PS0612 | DuplicatePartName | warning | Several items map to one part name; the first is used |
 | PS0613 | InvalidPartName | warning | An item name is not a valid part name and was ignored |
+| PS0614 | ItemNameWithBackslashes | warning | Item names have backslashes, which were read as slashes |
 | PS0615 | ZipRecovered | warning | The entry list was rebuilt from local headers |
 | PS0616 | TruncatedZipEntry | warning | The final entry is truncated and was dropped |
 | PS0617 | LocalHeaderMismatch | warning | Local and central headers disagree |
@@ -961,6 +962,7 @@ Security rules: DTDs and external entities are never processed (FR-PKG-440); ent
 | PS0652 | InvalidAlternateContent | warning | Malformed `mc:AlternateContent` |
 | PS0653 | NonIgnorableUnknownNamespace | warning | Content in an unknown, non-ignorable namespace was preserved |
 | PS0654 | AlternateContentBranchDropped | info | A branch of `mc:AlternateContent` was dropped after an edit |
+| PS0655 | ProcessContentWrapperDropped | info | An element listed in `mc:ProcessContent` was dropped when its part was written again; what it held was kept |
 | PS0660 | TransitionalOnlyContentDropped | warning | Content not allowed in Strict was omitted |
 | PS0670 | CfbHeaderDeviation | info | A CFB header field deviates without preventing reading |
 | PS0671 | CfbChainCorrupt | error | A CFB sector chain loops or leaves the file |

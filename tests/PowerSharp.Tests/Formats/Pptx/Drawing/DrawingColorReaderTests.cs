@@ -292,7 +292,7 @@ public sealed class DrawingColorReaderTests
     }
 
     [TestMethod]
-    public void System_UnknownTokenKeepsTheRawTextAndTheLastColor()
+    public void System_UnknownTokenKeepsTheRawTextAndTheLastColorWithPs0402()
     {
         using Harness h = Fill("<a:sysClr val=\"WindowText\" lastClr=\"112233\"/>");
         ColorSpec? spec = h.Read();
@@ -301,7 +301,7 @@ public sealed class DrawingColorReaderTests
         Assert.AreEqual(WindowsColor.Unknown, spec.System);
         Assert.AreEqual("WindowText", spec.UnknownToken);
         Assert.AreEqual(new Rgb24(0x11, 0x22, 0x33), spec.LastColor);
-        h.Sink.AssertNone();
+        _ = h.Sink.Only("PS0402");
     }
 
     [TestMethod]
@@ -353,7 +353,7 @@ public sealed class DrawingColorReaderTests
     [DataRow("Accent1")]
     [DataRow("accent7")]
     [DataRow("")]
-    public void Scheme_UnknownTokenKeepsTheRawTextWithoutADiagnosticOfItsOwn(string token)
+    public void Scheme_UnknownTokenKeepsTheRawTextWithPs0402(string token)
     {
         using Harness h = Fill("<a:schemeClr val=\"" + token + "\"/>");
         ColorSpec? spec = h.Read();
@@ -361,7 +361,14 @@ public sealed class DrawingColorReaderTests
         Assert.AreEqual(ColorKind.Scheme, spec.Kind);
         Assert.AreEqual(ThemeColorName.Unknown, spec.Scheme);
         Assert.AreEqual(token, spec.UnknownToken);
-        h.Sink.AssertNone();
+        if (token.Length > 0)
+        {
+            _ = h.Sink.Only("PS0402");
+        }
+        else
+        {
+            h.Sink.AssertNone();
+        }
     }
 
     [TestMethod]
@@ -394,7 +401,7 @@ public sealed class DrawingColorReaderTests
     }
 
     [TestMethod]
-    public void Preset_UnknownTokenKeepsTheRawText()
+    public void Preset_UnknownTokenKeepsTheRawTextWithPs0402()
     {
         using Harness h = Fill("<a:prstClr val=\"Black\"/>");
         ColorSpec? spec = h.Read();
@@ -402,7 +409,7 @@ public sealed class DrawingColorReaderTests
         Assert.AreEqual(ColorKind.Preset, spec.Kind);
         Assert.AreEqual(NamedColor.Unknown, spec.Preset);
         Assert.AreEqual("Black", spec.UnknownToken);
-        h.Sink.AssertNone();
+        _ = h.Sink.Only("PS0402");
     }
 
     [TestMethod]

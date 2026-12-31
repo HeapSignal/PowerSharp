@@ -54,7 +54,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// element. <c>mc:ProcessContent</c> stays in the text that has it; the one in scope of a payload's content goes on the root, because the reader does
 /// not tell which known element carried it. The start tag of a <c>mc:ProcessContent</c> wrapper
 /// (<see cref="PreservedKind.ProcessContentWrapper"/>) is not written: its end is not recorded, and its children, which the processed view lifted out,
-/// are written by their mappers where they now stand, as a consumer that ignores the wrapper reads them.
+/// are written by their mappers where they now stand, as a consumer that ignores the wrapper reads them. PS0655 tells about it, once for each part.
 /// </para>
 /// <para>
 /// <b>Payloads.</b> An element, an extension and an <c>mc:AlternateContent</c> block are written as their text, unchanged, so the output holds the text
@@ -106,6 +106,15 @@ internal sealed class PreservedXmlEmitter
     private readonly List<PlannedPayload> _order = [];
     private readonly Dictionary<(string Prefix, string NamespaceUri), string> _renamed = [];
     private readonly HashSet<string> _renamedPrefixes = new(StringComparer.Ordinal);
+    // PS0655 belongs to chapter 06, whose descriptors are those of the packaging assembly.
+    private static readonly DiagnosticDescriptor s_wrapperDropped = new(
+        DiagnosticCode.Parse("PS0655", CultureInfo.InvariantCulture),
+        "ProcessContentWrapperDropped",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("An element that is listed in mc:ProcessContent was dropped; what it held was kept."),
+        "ps0655");
+
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private bool _needsMce;
@@ -227,6 +236,11 @@ internal sealed class PreservedXmlEmitter
         ThrowIfRootWritten();
         if (!IsWritten(payload))
         {
+            if (payload.Kind == PreservedKind.ProcessContentWrapper && !IsCanonical)
+            {
+                _diagnostics.Report(s_wrapperDropped, new DiagnosticLocation(PartName: _partName), deduplicationKey: "PS0655:" + _partName);
+            }
+
             return false;
         }
 

@@ -179,12 +179,20 @@ public sealed class PlaceholderMapperTests
         return part[start..end];
     }
 
-    // Reads a marker that has nothing preserved and writes it back with the defaults left out.
-    private static string RoundTrip(string phXml, out Placeholder marker)
+    // Reads a marker that has nothing preserved and writes it back with the defaults left out. A type that no standard and no PowerPoint has is reported.
+    private static string RoundTrip(string phXml, out Placeholder marker, bool isReported = false)
     {
         using var h = new Harness(phXml);
         marker = h.Read(out PlaceholderPreservation preservation);
-        h.Sink.AssertNone();
+        if (isReported)
+        {
+            _ = h.Sink.Only("PS0410");
+        }
+        else
+        {
+            h.Sink.AssertNone();
+        }
+
         Assert.IsTrue(preservation.IsEmpty, "Nothing is preserved of " + phXml);
         return WritePlain(marker);
     }
@@ -225,7 +233,7 @@ public sealed class PlaceholderMapperTests
     [DataRow("a b")]
     public void Read_TokenThatIsNotInTheSchema_IsUnknown_KeepsTheTokenAndWritesItBackUnchanged(string token)
     {
-        string written = RoundTrip("<p:ph type=\"" + token + "\" sz=\"quarter\" idx=\"13\"/>", out Placeholder marker);
+        string written = RoundTrip("<p:ph type=\"" + token + "\" sz=\"quarter\" idx=\"13\"/>", out Placeholder marker, isReported: token != "cameo");
 
         Assert.AreEqual(PlaceholderRole.Unknown, marker.Type);
         Assert.AreEqual(token, marker.TypeToken);
@@ -505,7 +513,14 @@ public sealed class PlaceholderMapperTests
 
             Assert.AreEqual(marker, back, written);
             Assert.IsTrue(preservation.IsEmpty, written);
-            h.Sink.AssertNone();
+            if (marker.TypeToken == "Title")
+            {
+                _ = h.Sink.Only("PS0410");
+            }
+            else
+            {
+                h.Sink.AssertNone();
+            }
         }
     }
 

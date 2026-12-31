@@ -1,4 +1,4 @@
-# Diagnostic codes PS2101 to PS2124
+# Diagnostic codes PS2101 to PS2125
 
 What loading and saving says about PPTX files (spec 21). Every code is in the code registry ([the code reference](../../reference/codes.md)).
 
@@ -217,3 +217,12 @@ Remediation: Remove the repeated element from the part, or save the file again w
 - Raised by: reading or writing a file
 
 Remediation: None needed: a save lists the master.
+
+## PS2125
+
+- Name: `MasterMissing`
+- Meaning: The presentation has no slide master; the default one was added.
+- Severity: warning
+- Raised by: reading or writing a file
+
+Remediation: Give the slides a layout of a design that fits, or build the deck again from its template. A save writes the default master.

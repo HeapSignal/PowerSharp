@@ -226,7 +226,7 @@ internal static partial class DrawingColorReader
         Rgb24? lastColor = values.TryReadHexColor("lastClr", out Rgb24 last) ? last : null;
         WindowsColor color = ColorTokens.GetSystemColor(token);
         return color == WindowsColor.Unknown
-            ? ColorSpec.FromUnknownToken(ColorKind.System, token, lastColor)
+            ? Unknown(values, ColorKind.System, token, lastColor)
             : ColorSpec.FromSystem(color, lastColor);
     }
 
@@ -235,7 +235,7 @@ internal static partial class DrawingColorReader
         string token = ReadToken(reader, values);
         ThemeColorName color = ColorTokens.GetSchemeColor(token);
         return color == ThemeColorName.Unknown
-            ? ColorSpec.FromUnknownToken(ColorKind.Scheme, token)
+            ? Unknown(values, ColorKind.Scheme, token)
             : ColorSpec.FromScheme(color);
     }
 
@@ -244,8 +244,20 @@ internal static partial class DrawingColorReader
         string token = ReadToken(reader, values);
         NamedColor color = PresetColors.FromToken(token);
         return color == NamedColor.Unknown
-            ? ColorSpec.FromUnknownToken(ColorKind.Preset, token)
+            ? Unknown(values, ColorKind.Preset, token)
             : ColorSpec.FromPreset(color);
+    }
+
+    // PS0402: the token is kept, and the color is drawn black. A missing or empty token was reported as such, or is no name at all.
+    // "transparent" is no value of the schema, but Office reads and writes it ([MS-OI29500] 2.1.1333).
+    private static ColorSpec Unknown(PptxValueReader values, ColorKind kind, string token, Rgb24? lastColor = null)
+    {
+        if (token.Length > 0 && !(kind == ColorKind.Preset && token == "transparent"))
+        {
+            values.ReportUnknownColor(ValAttribute);
+        }
+
+        return ColorSpec.FromUnknownToken(kind, token, lastColor);
     }
 
     // The val token of an enumeration attribute as written: it is not an ST_Xstring, so its _xHHHH_ escapes stay as they are. The value reader reports a missing

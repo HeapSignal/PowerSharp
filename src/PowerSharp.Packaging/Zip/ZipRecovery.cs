@@ -368,6 +368,7 @@ internal static partial class ZipRecovery
                     new DiagnosticLocation(PartName: MessageText.Sanitize(name), ByteOffset: position));
             }
 
+            name = ZipNameDecoder.WithSlashes(name, _scope, position);
             bool hasDescriptor = header.HasDataDescriptor;
             long available = _length - dataOffset;
             long dataEnd;

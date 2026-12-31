@@ -70,6 +70,9 @@ internal static class PlaceholderMapper
 {
     private const string PlaceholderElement = "ph";
     private const string TypeAttribute = "type";
+
+    // The type that [MS-PPTX] adds to those of the standard (FR-DOM-111); it is unknown to the model, but no fault of the file.
+    private const string CameoType = "cameo";
     private const string OrientAttribute = "orient";
     private const string SizeAttribute = "sz";
     private const string IndexAttribute = "idx";
@@ -312,7 +315,13 @@ internal static class PlaceholderMapper
             return new Placeholder(PlaceholderRole.Object, index, orientation, size, hasCustomPrompt);
         }
 
-        return Placeholder.FromTypeToken(typeToken, index, orientation, size, hasCustomPrompt);
+        var placeholder = Placeholder.FromTypeToken(typeToken, index, orientation, size, hasCustomPrompt);
+        if (placeholder.Type == PlaceholderRole.Unknown && typeToken != CameoType)
+        {
+            ReportInvalid(reader, TypeAttribute);
+        }
+
+        return placeholder;
     }
 
     private static void ReportInvalid(PptxPartReader reader, string attribute)

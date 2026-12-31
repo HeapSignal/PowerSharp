@@ -5,6 +5,9 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Unicode;
+using PowerSharp.Packaging.Diagnostics;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Packaging.Zip;
 
@@ -55,6 +58,33 @@ internal static class ZipNameDecoder
     // The table of the reflected CRC-32 (polynomial 0xEDB88320) that the ZIP format and the Unicode Path field use. It is a few lines
     // here so that the pre-scan has no dependency for one checksum of a few dozen bytes.
     private static readonly uint[] s_crcTable = BuildCrcTable();
+
+    /// <summary>
+    /// Gives a decoded name forward slashes. APPNOTE 4.4.17.1 asks for them, but some programs for Windows write backslashes, and PowerPoint reads their packages as if the names had slashes
+    /// (measured, FR-PKG-035). A name that would break the rules with slashes too, such as a path that leaves the package, stays as it is and is refused with PS0613.
+    /// </summary>
+    /// <param name="name">The decoded name.</param>
+    /// <param name="scope">The operation, which gets PS0614 once, or <see langword="null"/> to report nothing.</param>
+    /// <param name="offset">The offset of the header, for the diagnostic.</param>
+    /// <returns>The name of the item.</returns>
+    public static string WithSlashes(string name, OperationScope? scope, long offset)
+    {
+        if (!name.Contains('\\', StringComparison.Ordinal))
+        {
+            return name;
+        }
+
+        string result = name.Replace('\\', '/');
+        ReadOnlySpan<char> checkedName = result.EndsWith('/') ? result.AsSpan(0, result.Length - 1) : result;
+        if (!ZipEntryValidity.IsValidItemName(checkedName))
+        {
+            return name;
+        }
+
+        scope?.Diagnostics.Report(
+            DiagnosticDescriptors.ItemNameWithBackslashes, new DiagnosticLocation(ByteOffset: offset), deduplicationKey: "PS0614");
+        return result;
+    }
 
     /// <summary>
     /// Decodes the name of a header.

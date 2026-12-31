@@ -74,6 +74,7 @@ What PS2103 does with a part that is not well-formed:
 | PS2120 | A slide uses a layout that its master does not list | Adds the layout to that master, and the slide keeps it | fails |
 | PS2121 | A master has no layouts | Adds the blank layout of the built-in template to it | fails |
 | PS2124 | A slide uses a master, through its layout, that the master list of the presentation (`p:sldMasterIdLst`) does not name | Adds the master after the listed ones | fails |
+| PS2125 | The presentation has no slide master at all | Adds the built-in master with a blank layout, which the slides then use, so that the deck can be saved | fails |
 
 ### Settings
 

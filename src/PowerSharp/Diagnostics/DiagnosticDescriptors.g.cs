@@ -2047,6 +2047,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Slide master used by a slide but not listed by the presentation."),
         "ps2124"));
 
+    /// <summary>PS2125 warning: The presentation has no slide master; the default one was added.</summary>
+    public static DiagnosticDescriptor MasterMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS2125"),
+        "MasterMissing",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.SourceCorruption,
+        CompositeFormatTemplate.Parse("The presentation has no slide master; the default one was added."),
+        "ps2125"));
+
     /// <summary>PS2201 warning: Current User missing or invalid; user edit recovered by scanning.</summary>
     public static DiagnosticDescriptor CurrentUserMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2201"),

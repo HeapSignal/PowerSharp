@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Defaults;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -100,6 +102,41 @@ internal static class StructureRepairs
         IReadOnlyList<MasterLayoutPart> attached = SlideLayoutPartMapper.AttachUnlistedLayouts(context, layoutParts, masters, report);
         context.Scope.Diagnostics.ThrowIfAborted();
         return attached;
+    }
+
+    /// <summary>
+    /// Gives a presentation that has no slide master the default one, with PS2125 (spec 21 section 6.10): without it the presentation could not be saved (INV-DOM-1,
+    /// INV-DOM-3). It gets a blank layout.
+    /// </summary>
+    /// <param name="context">The read context of the load.</param>
+    /// <param name="presentation">The presentation; its masters are the ones that are left after the repairs.</param>
+    /// <param name="partName">The name of the presentation part, which the diagnostic names.</param>
+    /// <param name="report">The report of the load, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when a master was added.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="presentation"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="DiagnosticAbortedException">The repair aborted the operation, as <see cref="RepairPolicy.Strict"/> makes PS2125 do.</exception>
+    public static bool AddMissingMaster(PptxReadContext context, Presentation presentation, string partName, LoadReportBuilder? report = null)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(partName);
+        if (presentation.Masters.Count > 0)
+        {
+            return false;
+        }
+
+        if (report is not null)
+        {
+            _ = report.Repairs.Report(DiagnosticDescriptors.MasterMissing, partName);
+        }
+        else
+        {
+            context.Scope.Diagnostics.Report(DiagnosticDescriptors.MasterMissing, new DiagnosticLocation(PartName: partName), default, partName);
+        }
+
+        context.Scope.Diagnostics.ThrowIfAborted();
+        _ = SlideMasterPartMapper.AddBlankLayout(DefaultTemplate.AddSlideMaster(presentation));
+        return true;
     }
 
     /// <summary>

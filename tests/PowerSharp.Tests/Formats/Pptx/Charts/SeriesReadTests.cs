@@ -55,8 +55,8 @@ public sealed class SeriesReadTests
     [DataRow("0/0 0/1 2/2", "0/0 1/1 2/2", 1)]
     [DataRow("0/0 0/0 1/1", "0/0 1/1 2/2", 2)]
     [DataRow("5/7 5/7 5/7", "5/7 0/8 1/9", 4)]
-    [DataRow("-/- 0/0", "0/0 1/1", 2)]
-    [DataRow("x/x 0/0", "0/0 1/1", 2)]
+    [DataRow("-/- 0/0", "1/0 0/1", 3)]
+    [DataRow("x/x 0/0", "1/0 0/1", 3)]
     public void DuplicateAndMissingNumbers_GetNewOnes(string file, string expected, int repairs)
     {
         string series = string.Concat(file.Split(' ').Select(static item => item.Split('/')).Select(static item => "<c:ser>"

@@ -424,7 +424,7 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
             return false;
         }
 
-        target.Set(PropertyIds.FillType, picture.Mode is TileMode ? 2u : 3u);
+        target.Set(PropertyIds.FillType, picture.DrawnMode is TileMode ? 2u : 3u);
         foreach (ImageEffect effect in picture.Blip.Effects)
         {
             if (effect is AlphaModulateFixedEffect alpha)
