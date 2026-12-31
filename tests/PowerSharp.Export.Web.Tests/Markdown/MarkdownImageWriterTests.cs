@@ -1,8 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Export;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -96,6 +100,87 @@ public sealed class MarkdownImageWriterTests
         Assert.AreEqual((long)output.Files["presentation.md"].Length + png.Length, result.Summary.BytesWritten);
         string image = "<img src=\"" + path + "\" alt=\"Alt\" width=\"96\" height=\"48\">";
         Assert.AreEqual("# Presentation\n\n## Slide 1\n\n" + image + "\n\n" + image + "\n", markdown);
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-234")]
+    public void ACroppedOrRecoloredPicture_IsWhatTheSlideShows_AndTheRestIsNotInTheOutput()
+    {
+        byte[] png = HtmlDeck.Png(4, 2);
+        using Presentation deck = Deck(png, count: 2);
+        var cropped = (PictureShape)deck.Slides[0].Shapes.Shapes[0];
+        cropped.Fill = cropped.Fill with { SourceRect = new RelativeRect(Ratio.FromFraction(0.5), Ratio.Zero, Ratio.Zero, Ratio.Zero) };
+        cropped.Transform = cropped.Transform! with { Rotation = Angle.FromDegrees(90) };
+        var recolored = (PictureShape)deck.Slides[0].Shapes.Shapes[1];
+        recolored.Fill = recolored.Fill with { Blip = recolored.Fill.Blip.WithEffect(new GrayscaleEffect()) };
+
+        string markdown = Save(deck, Options(), out MemoryExportOutput output, out _);
+
+        string[] files = [.. output.Files.Keys.Where(static name => name.EndsWith(".png", StringComparison.Ordinal))];
+        Assert.HasCount(2, files);
+        Assert.IsFalse(files.Any(name => output.Files[name].Span.SequenceEqual(png)));
+        (int Width, int Height)[] sizes = [.. files.Select(name => ReadPngSize(output.Files[name].Span)).Order()];
+        CollectionAssert.AreEqual(new[] { (2, 2), (4, 2) }, sizes);
+        Assert.AreEqual(2, markdown.Split("width=\"96\" height=\"48\"").Length - 1, markdown);
+
+        static (int Width, int Height) ReadPngSize(ReadOnlySpan<byte> file)
+        {
+            return (BinaryPrimitives.ReadInt32BigEndian(file[16..]), BinaryPrimitives.ReadInt32BigEndian(file[20..]));
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-234")]
+    public void ACroppedPictureWithABlur_IsNeverWrittenWhole()
+    {
+        byte[] png = HtmlDeck.Png(4, 2);
+        using Presentation deck = Deck(png);
+        var picture = (PictureShape)deck.Slides[0].Shapes.Shapes[0];
+        picture.Fill = picture.Fill with
+        {
+            SourceRect = new RelativeRect(Ratio.FromFraction(0.5), Ratio.Zero, Ratio.Zero, Ratio.Zero),
+            Blip = picture.Fill.Blip.WithEffect(new BlurImageEffect { Radius = Length.FromPoints(2) }),
+        };
+
+        _ = Save(deck, Options(), out MemoryExportOutput output, out _);
+
+        string file = output.Files.Keys.Single(static name => name.EndsWith(".png", StringComparison.Ordinal));
+        Assert.IsFalse(output.Files[file].Span.SequenceEqual(png));
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-241")]
+    public void ATurnedPicture_KeepsTheRatioOfItsSides()
+    {
+        using Presentation deck = Deck(HtmlDeck.Png(4, 2));
+        Shape picture = deck.Slides[0].Shapes.Shapes[0];
+        picture.Transform = picture.Transform! with { Rotation = Angle.FromDegrees(45) };
+
+        Assert.Contains("width=\"96\" height=\"48\"", Save(deck, Options(), out _, out _));
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-236")]
+    public void ANumberThatJumps_IsKept()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        VectorShape shape = deck.Slides[0].Shapes.Shapes.AddTextBox(HtmlDeck.Box(10, 10, 200, 100), "one\ntwo\nfive\nsix");
+        for (int i = 0; i < 4; i++)
+        {
+            shape.TextBody!.Paragraphs[i].Properties.Bullet = new Bullet.AutoNumber(AutoNumberScheme.ArabicPeriod, i < 2 ? 1 : 5);
+        }
+
+        StringAssert.Contains(deck.ToMarkdown(Options()), "\n1. one\n2. two\n\n<!-- -->\n\n5. five\n6. six\n");
+    }
+
+    [TestMethod]
+    public void ASlideNumber_IsThatOfTheSlide_NotThatOfTheLastSave()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        VectorShape shape = deck.Slides[0].Shapes.Shapes.AddTextBox(HtmlDeck.Box(10, 10, 200, 100), "page ");
+        shape.TextBody!.Paragraphs[0].AppendField(TextFieldKind.SlideNumber).CachedText = "99";
+
+        StringAssert.Contains(deck.ToMarkdown(Options()), "page 1\n");
     }
 
     [TestMethod]

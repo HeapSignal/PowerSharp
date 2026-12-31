@@ -16,9 +16,13 @@ internal sealed class TextPosition
     /// <summary>Gets the matrix of the start of the line.</summary>
     public PdfMatrix Line { get; private set; } = PdfMatrix.Identity;
 
-    /// <summary>Resets both matrices, <c>BT</c> and <c>ET</c>.</summary>
+    /// <summary>Gets or sets the clip that the text since <c>BT</c> makes, or <see langword="null"/>.</summary>
+    public TextClip? Clip { get; set; }
+
+    /// <summary>Resets both matrices and the clip, <c>BT</c> and <c>ET</c>.</summary>
     public void Reset()
     {
+        Clip = null;
         Set(PdfMatrix.Identity);
     }
 

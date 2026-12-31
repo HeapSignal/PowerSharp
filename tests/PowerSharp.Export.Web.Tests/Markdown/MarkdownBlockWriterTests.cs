@@ -308,7 +308,36 @@ public sealed class MarkdownBlockWriterTests
             Number(0, "c", scheme: "alphaLcPeriod"),
             Number(0, "d", scheme: "alphaLcPeriod")));
 
-        Assert.AreEqual("1. a\n2. b\n\n1. c\n2. d\n", markdown);
+        // A blank line does not end a list: without the comment the items would be 1, 2, 3 and 4 (CommonMark 0.31.2 section 5.3).
+        Assert.AreEqual("1. a\n2. b\n\n<!-- -->\n\n1. c\n2. d\n", markdown);
+    }
+
+    [TestMethod]
+    public void NumberedList_WhoseNumberJumps_StartsANewListWithTheNumberShown()
+    {
+        MarkdownParagraph[] items =
+        [
+            Number(0, "one") with { Number = 1 },
+            Number(0, "five", start: 5) with { Number = 5 },
+            Bullet(1, "x"),
+            Number(1, "n1") with { Number = 1 },
+            Number(1, "n4", start: 4) with { Number = 4 },
+            Number(0, "six", start: 5) with { Number = 6 },
+        ];
+
+        Assert.AreEqual("1. one\n\n<!-- -->\n\n5. five\n    - x\n    1. n1\n    <!-- -->\n    4. n4\n6. six\n", Write(Shape(items)));
+
+        // Without inline HTML there is no comment; the numbers are right in the text at least.
+        Assert.AreEqual("1. one\n\n5. five\n    - x\n    1. n1\n    4. n4\n6. six\n", Write(s_default with { InlineHtml = false }, Shape(items)));
+    }
+
+    [TestMethod]
+    public void NumberedLists_OfTwoShapes_StayTwoLists_UnlessTheSecondGoesOnCounting()
+    {
+        Assert.AreEqual("1. a\n2. b\n\n<!-- -->\n\n1. c\n", Write(Shape(Number(0, "a"), Number(0, "b")), Shape(Number(0, "c"))));
+        Assert.AreEqual("1. a\n\n2. b\n", Write(Shape(Number(0, "a")), Shape(Number(0, "b", start: 2))));
+        Assert.AreEqual("1. a\n\ntext\n\n1. b\n", Write(Shape(Number(0, "a")), Shape(Text("text")), Shape(Number(0, "b"))));
+        Assert.AreEqual("1. a\n\n<!-- ref -->\n\n1. b\n", Write(Shape(Number(0, "a")), Shape(Number(0, "b")) with { Ref = "<!-- ref -->" }));
     }
 
     [TestMethod]
@@ -334,7 +363,8 @@ public sealed class MarkdownBlockWriterTests
     {
         string markdown = Write(Shape(Number(0, "a"), Number(0, "b")), Shape(Number(0, "c")));
 
-        Assert.AreEqual("1. a\n2. b\n\n1. c\n", markdown);
+        // Without the comment the third item would be number 3 of the first list (CommonMark 0.31.2 section 5.3).
+        Assert.AreEqual("1. a\n2. b\n\n<!-- -->\n\n1. c\n", markdown);
     }
 
     [TestMethod]

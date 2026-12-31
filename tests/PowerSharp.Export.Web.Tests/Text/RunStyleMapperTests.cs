@@ -4,6 +4,7 @@ using System.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Web.Tests.Text;
 
@@ -52,6 +53,26 @@ public sealed class RunStyleMapperTests
             Assert.Contains("lang=\"de-DE\"", html);
             Assert.Contains("font-size:12.5pt;text-decoration-line:underline;text-decoration-style:wavy;text-decoration-thickness:0.15em;font-variant-caps:small-caps;letter-spacing:2pt\"", html);
             Assert.Contains("<span style=\"text-decoration-line:line-through;text-decoration-style:double;vertical-align:super;font-size:65%\">A</span></span>", html);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-133")]
+    public void PercentagesOfLinesAndSpaces_AreOfTheTextInTheSpans()
+    {
+        (Presentation deck, TextBody text) = Create("A");
+        using (deck)
+        {
+            ParagraphProperties paragraph = text.Paragraphs[0].Properties;
+            paragraph.LineSpacing = TextSpacing.FromPercent(Primitives.Ratio.FromPercent(90));
+            paragraph.SpaceBefore = TextSpacing.FromPercent(Primitives.Ratio.FromPercent(50));
+
+            Assert.Contains("margin-top:0.6em;line-height:1.08\"", text.ToHtml(s_declared));
+
+            text.Paragraphs[0].Runs.First().Properties.Size = Primitives.Length.FromPoints(40);
+
+            Assert.Contains("margin-top:24pt;line-height:1.08\"", text.ToHtml(s_declared));
+            Assert.Contains("line-height:1.08\"", text.ToHtml());
         }
     }
 

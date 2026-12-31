@@ -12,6 +12,7 @@ using PowerSharp.Export.Svg;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Web.Diagnostics;
 using PowerSharp.Export.Web.Semantic;
+using PowerSharp.Export.Web.Text;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
@@ -39,6 +40,7 @@ internal sealed class MarkdownDeckContent
     private readonly CancellationToken _ct;
     private readonly bool _writesRefs;
     private bool _reportedMergedCells;
+    private int? _slideNumber;
 
     public MarkdownDeckContent(Presentation presentation, MarkdownExportOptions options, MarkdownEscaper escaper, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
     {
@@ -66,6 +68,7 @@ internal sealed class MarkdownDeckContent
 
     public IReadOnlyList<MarkdownShape> BodyOf(Slide slide)
     {
+        _slideNumber = slide.Number;
         var shapes = new List<MarkdownShape>();
         Read(slide.Shapes.Shapes, slide, shapes, 0);
         return shapes;
@@ -93,6 +96,7 @@ internal sealed class MarkdownDeckContent
             return [];
         }
 
+        _slideNumber = slide.Number;
         MarkdownParagraph[] paragraphs = [.. notes.Paragraphs.Select(paragraph => ToParagraph(paragraph, null))];
         return paragraphs.Any(static paragraph => paragraph.Lines.Count > 0) ? paragraphs : [];
     }
@@ -361,10 +365,10 @@ internal sealed class MarkdownDeckContent
         }
 
         IReadOnlyList<string> lines = _inline.Write(segments, canHoldBlocks: kind == MarkdownListKind.None);
-        return new MarkdownParagraph(lines, kind, effective.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty) { IsMarkdown = true };
+        return new MarkdownParagraph(lines, kind, effective.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty) { IsMarkdown = true, Number = bullet.Number };
     }
 
-    private static List<MarkdownSegment> Segments(Paragraph paragraph)
+    private List<MarkdownSegment> Segments(Paragraph paragraph)
     {
         var segments = new List<MarkdownSegment>();
         foreach (InlineItem item in paragraph.Items)
@@ -375,7 +379,7 @@ internal sealed class MarkdownDeckContent
                     segments.Add(ReadableSegment(run.Text, run.GetEffective()));
                     break;
                 case TextField field:
-                    segments.Add(ReadableSegment(field.CachedText, field.GetEffective()));
+                    segments.Add(ReadableSegment(InlineContentMapper.GetText(field, _slideNumber), field.GetEffective()));
                     break;
                 case LineBreak:
                     segments.Add(new MarkdownSegment("\n"));

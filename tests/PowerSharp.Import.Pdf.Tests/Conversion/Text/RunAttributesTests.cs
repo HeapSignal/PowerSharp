@@ -104,6 +104,19 @@ public sealed class RunAttributesTests
     }
 
     [TestMethod]
+    [Requirement("SR-IMP-014")]
+    [DataRow(0.0)]
+    [DataRow(30.0)]
+    [DataRow(-47.3)]
+    [DataRow(90.0)]
+    public void Spacing_IsMeasuredAtEveryAngle(double angle)
+    {
+        using TextPage page = new TextPage().Raw("3 Tc").Text(100, 300, 10, "turned", angle: angle);
+
+        Assert.AreEqual(3, Runs(page).Single().Style.Spacing, 0.01);
+    }
+
+    [TestMethod]
     public void OneSpacedWord_IsARunOfItsOwn()
     {
         using TextPage page = new TextPage().Adjusted(50, 100, 10, "very w[-90]i[-90]d[-90]e text");

@@ -5,12 +5,16 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Svg;
+using PowerSharp.Export.Svg.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Raster;
@@ -21,7 +25,7 @@ namespace PowerSharp.Export.Web;
 /// <summary>Decides the link of each picture and keeps the files that the document links to (FR-WEB-249, FR-WEB-250, SR-WEB-023).</summary>
 /// <remarks>
 /// The name of a file is made from its content only. A raster picture that every browser shows is saved as it is; its type is what its bytes are, not what the deck says.
-/// Any other raster picture is saved as PNG. A vector picture is drawn again by the SVG writer and never copied, because an SVG file can hold scripts (FR-WEB-122).
+/// Any other raster picture is saved as PNG. Of a picture that is cropped or recolored only what the slide shows is saved, so what was cut off is not in the output. A vector picture is drawn again by the SVG writer and never copied, because an SVG file can hold scripts (FR-WEB-122).
 /// </remarks>
 internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExportOptions options, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
 {
@@ -40,14 +44,14 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
     public MarkdownPicture GetPicture(PictureShape frame)
     {
         string alt = HtmlExportSession.OneLine(string.IsNullOrWhiteSpace(frame.AltText) ? frame.Name : frame.AltText);
-        Primitives.Geometry.Rect2D bounds = frame.GetSlideBounds();
-        return new MarkdownPicture(alt, IsUsed ? GetLink(frame, alt) : null)
+        LinkedPicture linked = IsUsed ? GetLink(frame, alt) : default;
+        return new MarkdownPicture(alt, linked.Link)
         {
             Title = HtmlExportSession.OneLine(frame.AltTextTitle),
             Target = frame.ClickAction?.Url is { Length: > 0 } url ? Html.UrlPolicy.Filter(url, Html.UrlUse.Link, reporter) : null,
             TargetTitle = frame.ClickAction?.Tooltip,
-            Width = Pixels(bounds.Width.ToPoints()),
-            Height = Pixels(bounds.Height.ToPoints()),
+            Width = Pixels(linked.Width),
+            Height = Pixels(linked.Height),
         };
     }
 
@@ -130,18 +134,27 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
 
     private bool IsRoundTrip => options.Profile == MarkdownProfile.PowerSharpRoundTrip;
 
-    private string? GetLink(PictureShape frame, string alt)
+    private LinkedPicture GetLink(PictureShape frame, string alt)
     {
         PresentationImage? vector = Find(frame.Fill.Blip.SvgPicture);
         PresentationImage? image = vector ?? Find(frame.Image);
         if (image is null)
         {
-            return null;
+            return default;
         }
 
+        Rect2D bounds = frame.GetSlideBounds();
+        double width = bounds.Width.ToPoints();
+        double height = bounds.Height.ToPoints();
         switch (image.Format)
         {
             case ImageFormat.Png or ImageFormat.Jpeg or ImageFormat.Gif or ImageFormat.Bmp or ImageFormat.WebP:
+                if (frame.Fill.SourceRect is { IsNone: false } || frame.Fill.Blip.Effects.Count > 0)
+                {
+                    // The file itself has what was cut off, so it is never the way out here.
+                    return GetVisiblePart(frame, alt) ?? Draw();
+                }
+
                 if (!_read.TryGetValue(image.Reference, out (string MediaType, ReadOnlyMemory<byte> Data, string Hash) read))
                 {
                     ReadOnlyMemory<byte> bytes = image.ReadAllBytes();
@@ -149,24 +162,57 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
                     _read.Add(image.Reference, read);
                 }
 
-                return Link(ElementRef.Of(frame), read.MediaType, read.Data, read.Hash, alt);
+                // The file is upright, so its size is that of the frame before it is turned.
+                ShapeTransform turned = frame.GetLocalToSlideTransform();
+                return new LinkedPicture(
+                    Link(ElementRef.Of(frame), read.MediaType, read.Data, read.Hash, alt),
+                    turned.LocalSize.Width.ToPoints() * Length(turned.M11, turned.M12),
+                    turned.LocalSize.Height.ToPoints() * Length(turned.M21, turned.M22));
             case ImageFormat.Svg or ImageFormat.Emf or ImageFormat.Wmf:
                 using (var output = new MemoryStream())
                 {
                     _ = frame.SaveAsSvg(output, SvgExportOptions.Default with { Rendering = options.Rendering }, ct);
                     byte[] drawn = output.ToArray();
-                    return Link(ElementRef.Of(frame), SvgType, drawn, Hash(drawn), alt);
+                    return new LinkedPicture(Link(ElementRef.Of(frame), SvgType, drawn, Hash(drawn), alt), width, height);
                 }
 
             case ImageFormat.Unknown:
-                return null;
+                return default;
             default:
-                using (RenderedImage rendered = frame.RenderToImage(render: options.Rendering, cancellationToken: ct))
-                {
-                    ReadOnlyMemory<byte> pixels = rendered.Encode();
-                    return Link(ElementRef.Of(frame), "image/png", pixels, Hash(pixels), alt);
-                }
+                return Draw();
         }
+
+        LinkedPicture Draw()
+        {
+            using RenderedImage rendered = frame.RenderToImage(render: options.Rendering, cancellationToken: ct);
+            ReadOnlyMemory<byte> pixels = rendered.Encode();
+            return new LinkedPicture(Link(ElementRef.Of(frame), "image/png", pixels, Hash(pixels), alt), width, height);
+        }
+    }
+
+    // What the slide shows of a raster picture that is cropped or recolored, in all its pixels, or nothing when it cannot be drawn as one picture.
+    private LinkedPicture? GetVisiblePart(PictureShape frame, string alt)
+    {
+        var source = ElementRef.Of(frame);
+        using var session = RenderSession.Create(presentation, options.Rendering);
+        ScenePage page = session.BuildShapePage(source, new ShapePageOptions(ApplyRotation: false), ct);
+        if (new SlidePictures(page.DisplayList).Find(source.ToString()) is not { Image.IsVector: false } drawn
+            || drawn.Image.Effects.Any(static effect => effect is BlurImageEffect or FillOverlayImageEffect))
+        {
+            return null;
+        }
+
+        Matrix3x2 m = drawn.Transform;
+        Graphics.Images.ImageResource visible = SvgCropPolicy.Resolve(drawn.Image, drawn.SourceRect, m, deleteCroppedAreas: true).Image;
+        var encoder = new SvgImageEncoder(session.ImageMaterializer, id => presentation.Images.Find(id)?.ReadAllBytes(), maxPictureDpi: null, new HtmlImageOptions().JpegQuality);
+        return encoder.Encode(visible, default, ct) is { } encoded
+            ? new LinkedPicture(Link(source, encoded.MediaType, encoded.Bytes, Hash(encoded.Bytes), alt), Length(m.M11, m.M12), Length(m.M21, m.M22))
+            : null;
+    }
+
+    private static double Length(double x, double y)
+    {
+        return Math.Sqrt((x * x) + (y * y));
     }
 
     private PresentationImage? Find(ImageReference? reference)
@@ -230,4 +276,7 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
         double pixels = Math.Round(points * 96d / 72d, MidpointRounding.AwayFromZero);
         return pixels is >= 1d and <= int.MaxValue ? (int)pixels : null;
     }
+
+    // A picture and its size on the slide in points.
+    private readonly record struct LinkedPicture(string? Link, double Width, double Height);
 }

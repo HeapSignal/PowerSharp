@@ -525,6 +525,11 @@ internal sealed class ContentInterpreter
 
     private bool ApplyText(PdfOperator operation, ReadOnlySpan<ContentOperand> operands, PdfDictionary resources)
     {
+        if (operation == PdfOperator.EndText && _text.Position.Clip?.Build() is { } clip)
+        {
+            State.Clip = ClipChain.Intersect(State.Clip, clip, PdfFillRule.NonZero);
+        }
+
         if (!_text.TryApply(operation, operands, State, resources, out PdfObject? shown))
         {
             return false;

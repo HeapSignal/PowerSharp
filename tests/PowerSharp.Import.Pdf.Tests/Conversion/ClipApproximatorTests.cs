@@ -47,6 +47,17 @@ public sealed class ClipApproximatorTests
     }
 
     [TestMethod]
+    [Requirement("FR-IMP-223")]
+    public void WhatIsPaintedThroughText_DoesNotCoverThePage()
+    {
+        using PdfContentRun page = TextRun.Open("BT /F 10 Tf 7 Tr 20 30 Td (A) Tj ET 1 0 0 rg 0 0 1000 1000 re f");
+        using var run = new EditableRun(page);
+
+        // One em is 10 pt, an A is half as wide, and the box of the glyph stands for its outline.
+        StringAssert.Contains(run.Xml().Single(), "<ext cx=\"63500\" cy=\"127000\" />");
+    }
+
+    [TestMethod]
     [Requirement("FR-IMP-299")]
     public void AMarkBesideThePage_IsDropped()
     {

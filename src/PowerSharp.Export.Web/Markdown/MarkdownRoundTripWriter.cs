@@ -11,6 +11,7 @@ using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Export.Web.Diagnostics;
+using PowerSharp.Export.Web.Text;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Export;
@@ -63,6 +64,7 @@ internal sealed class MarkdownRoundTripWriter
     private readonly HashSet<SlideLayout> _namedLayouts = [];
     private bool _hasLoss;
     private PageState _page = new();
+    private int _slideNumber;
 
     public MarkdownRoundTripWriter(Presentation presentation, MarkdownExportOptions options, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
     {
@@ -72,7 +74,7 @@ internal sealed class MarkdownRoundTripWriter
         _ct = ct;
         var escaper = new MarkdownEscaper(Features);
         _writer = new MarkdownWriter(Features, escaper, removesEmptyLines: false, options.NewLine);
-        _blocks = new MarkdownBlockWriter(_writer, Features);
+        _blocks = new MarkdownBlockWriter(_writer, Features, separatesLists: false);
         _inline = new MarkdownInlineWriter(escaper, reporter, () => _hasLoss = true);
         _images = new MarkdownImageWriter(presentation, options, reporter, savesFiles, ct);
         _content = new MarkdownDeckContent(presentation, options with { IncludeRefs = false }, escaper, reporter, savesFiles, ct);
@@ -200,6 +202,7 @@ internal sealed class MarkdownRoundTripWriter
 
     private void WriteSlide(Slide slide, bool isFirst, bool isLast, bool hasBreaks)
     {
+        _slideNumber = slide.Number;
         _page = new PageState();
         string? title = slide.GetTitle();
         bool hasTitle = MarkdownWriter.HasText(title);
@@ -295,7 +298,7 @@ internal sealed class MarkdownRoundTripWriter
 
     private static bool HasFormat(TextBody body)
     {
-        return body.Paragraphs.Any(static paragraph => SegmentsOf(paragraph, out bool hasField).Any(static segment => segment with { Text = string.Empty, Title = null } != new MarkdownSegment(string.Empty)) || hasField);
+        return body.Paragraphs.Any(static paragraph => SegmentsOf(paragraph, 0, out bool hasField).Any(static segment => segment with { Text = string.Empty, Title = null } != new MarkdownSegment(string.Empty)) || hasField);
     }
 
     private void WriteShapes(IEnumerable<Shape> shapes, VectorShape? subtitle, int depth)
@@ -504,7 +507,7 @@ internal sealed class MarkdownRoundTripWriter
 
                 open.Add(new MarkdownParagraph(
                     [text], bullet.Kind == BulletKind.AutoNumber ? MarkdownListKind.Numbered : MarkdownListKind.Bulleted, line.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty)
-                { IsMarkdown = true });
+                { IsMarkdown = true, Number = bullet.Number });
             }
             else
             {
@@ -576,7 +579,7 @@ internal sealed class MarkdownRoundTripWriter
     {
         EffectiveParagraphProperties effective = paragraph.GetEffective();
         EffectiveBullet? bullet = effective.Bullet.IsVisible ? effective.Bullet : null;
-        List<MarkdownSegment> segments = SegmentsOf(paragraph, out bool hasLoss);
+        List<MarkdownSegment> segments = SegmentsOf(paragraph, _slideNumber, out bool hasLoss);
         for (int i = 0; i < segments.Count; i++)
         {
             MarkdownSegment segment = segments[i];
@@ -598,7 +601,7 @@ internal sealed class MarkdownRoundTripWriter
     }
 
     // The look of the placeholder is no format of the text.
-    private static List<MarkdownSegment> SegmentsOf(Paragraph paragraph, out bool hasLoss)
+    private static List<MarkdownSegment> SegmentsOf(Paragraph paragraph, int slideNumber, out bool hasLoss)
     {
         hasLoss = false;
         EffectiveRunProperties usual = paragraph.GetEffective().DefaultRun;
@@ -613,7 +616,7 @@ internal sealed class MarkdownRoundTripWriter
                     break;
                 case TextField field:
                     hasLoss = true;
-                    Add(field.CachedText, field.GetEffective());
+                    Add(InlineContentMapper.GetText(field, slideNumber), field.GetEffective());
                     break;
                 case LineBreak:
                     segments.Add(new MarkdownSegment("\n"));

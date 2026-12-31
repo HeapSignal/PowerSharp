@@ -29,6 +29,9 @@ internal sealed record ParagraphValues
 // FR-WEB-133.
 internal static class ParagraphStyleMapper
 {
+    // A line of 100 % in font sizes. CSS counts line heights in font sizes, DrawingML in lines.
+    private const double LineOfText = 1.2;
+
     public static ParagraphValues Effective(EffectiveParagraphProperties values)
     {
         return new ParagraphValues
@@ -66,7 +69,8 @@ internal static class ParagraphStyleMapper
     }
 
     // In a list the list indents its items, so the margin and the indent of the paragraph would add to it.
-    public static string Map(ParagraphValues values, bool isItem)
+    // The spans of the text have its size, not the block: percentages of a space need the size of the text, null when the scope does not declare it.
+    public static string Map(ParagraphValues values, bool isItem, double? textSize)
     {
         var style = new StringBuilder();
         bool isRightToLeft = values.RightToLeft == true;
@@ -99,8 +103,8 @@ internal static class ParagraphStyleMapper
             AddPoints(style, "text-indent", values.Indent);
         }
 
-        AddSpacing(style, "margin-top", values.SpaceBefore);
-        AddSpacing(style, "margin-bottom", values.SpaceAfter);
+        AddSpacing(style, "margin-top", values.SpaceBefore, textSize);
+        AddSpacing(style, "margin-bottom", values.SpaceAfter, textSize);
         if (values.LineSpacing is { } line)
         {
             if (line.Unit == TextSpacingUnit.Points)
@@ -109,7 +113,8 @@ internal static class ParagraphStyleMapper
             }
             else if (line.Percent.ToFraction() != 1d)
             {
-                RunStyleMapper.Add(style, "line-height", RunStyleMapper.Number(line.Percent.ToFraction() * 100d) + "%");
+                // A number: the spans would inherit the length that a percentage gives for the size of the block.
+                RunStyleMapper.Add(style, "line-height", RunStyleMapper.Number(line.Percent.ToFraction() * LineOfText));
             }
         }
 
@@ -125,13 +130,13 @@ internal static class ParagraphStyleMapper
     }
 
     // A percentage of a space is of one line of the text.
-    private static void AddSpacing(StringBuilder style, string name, TextSpacing? spacing)
+    private static void AddSpacing(StringBuilder style, string name, TextSpacing? spacing, double? textSize)
     {
         if (spacing is { } value)
         {
             RunStyleMapper.Add(style, name, value.Unit == TextSpacingUnit.Points
                 ? RunStyleMapper.Number(value.Points.ToPoints()) + "pt"
-                : RunStyleMapper.Number(value.Percent.ToFraction() * 1.2) + "em");
+                : RunStyleMapper.Number(value.Percent.ToFraction() * LineOfText * (textSize ?? 1d)) + (textSize is null ? "em" : "pt"));
         }
     }
 }

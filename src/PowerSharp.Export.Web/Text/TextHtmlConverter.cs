@@ -119,7 +119,7 @@ internal sealed class TextHtmlConverter
             _ = writer.Attribute("dir", "rtl");
         }
 
-        var style = new StringBuilder(ParagraphStyleMapper.Map(values, isItem));
+        var style = new StringBuilder(ParagraphStyleMapper.Map(values, isItem, GetTextSize(paragraph, chain)));
         if (bullet?.ListStyle is { } list)
         {
             RunStyleMapper.Add(style, "list-style-type", list);
@@ -140,6 +140,19 @@ internal sealed class TextHtmlConverter
         {
             _ = writer.EndElement().NewLine();
         }
+    }
+
+    private double? GetTextSize(Paragraph paragraph, List<ParagraphProperties> chain)
+    {
+        foreach (InlineItem item in paragraph.Items)
+        {
+            if (item is Run or TextField && InlineContentMapper.GetText(item, _slideNumber) is { Length: > 0 } text)
+            {
+                return GetRunValues(item, text, chain).Size;
+            }
+        }
+
+        return null;
     }
 
     // The property sets of a paragraph in the scope, the nearest first. In the scope of everything they only name what a bullet declares.

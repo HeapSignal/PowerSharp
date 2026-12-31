@@ -34,7 +34,7 @@ internal static class RenderModes
         return !Fills(mode) && !Strokes(mode);
     }
 
-    /// <summary>Tells whether glyphs are added to the clip, which is left out (PS3111).</summary>
+    /// <summary>Tells whether glyphs are added to the clip (<see cref="TextClip"/>).</summary>
     /// <param name="mode">The mode.</param>
     /// <returns>Whether they are.</returns>
     public static bool Clips(int mode)

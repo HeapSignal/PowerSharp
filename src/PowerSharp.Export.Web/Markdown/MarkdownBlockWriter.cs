@@ -42,6 +42,9 @@ internal sealed record MarkdownParagraph(
 {
     /// <summary>Gets a value indicating whether <see cref="Lines"/> are inline Markdown already and are not escaped again.</summary>
     public bool IsMarkdown { get; init; }
+
+    /// <summary>Gets the number that a numbered paragraph shows, or <see langword="null"/> when only the start of its numbering is known. A number that does not follow the one before starts a new list.</summary>
+    public int? Number { get; init; }
 }
 
 /// <summary>What the Markdown writer needs to know about one text shape of a slide, other than the title.</summary>
@@ -70,10 +73,12 @@ internal sealed record MarkdownTextShape(IReadOnlyList<MarkdownParagraph> Paragr
 /// <para>
 /// <b>Lists</b> keep a stack of the open lists, each with a level, a kind and a numbering scheme. A paragraph that is not a list item
 /// closes every list; an item at a deeper level opens a list inside the last item; an item at a shallower level closes the lists down to
-/// its level; a change of kind, or of numbering scheme between numbered items, at the same level closes the list and opens a new one. A
-/// list is nested by its place in the stack, 4 spaces for each list that is open around it, not by the number of levels that the file
+/// its level; a change of kind, or of numbering scheme between numbered items, at the same level closes the list and opens a new one, and so does
+/// a number that does not follow the one before. A list is nested by its place in the stack, 4 spaces for each list that is open around it, not by the number of levels that the file
 /// skips. Items are <c>- </c> and <c>N. </c>; the first number of a list is the start number of its first paragraph and the following
-/// items count up from it. A list is a block, so a blank line always stands before it, which every flavor accepts. The lines that a hard break
+/// items count up from it. A list is a block, so a blank line always stands before it, which every flavor accepts. A blank line does not end a list,
+/// so an empty comment stands between two numbered lists that follow each other where the second would go on counting (CommonMark 0.31.2 section
+/// 5.3), in the flavors with inline HTML. The lines that a hard break
 /// adds to an item are indented 4 spaces deeper than the item.
 /// </para>
 /// <para>
@@ -85,21 +90,29 @@ internal sealed class MarkdownBlockWriter
     private const int MaxLevel = 8;
     private const int MaxStartNumber = 999_999_999;
     private const int IndentSize = 4;
+    private const string ListSeparator = "<!-- -->";
 
     private readonly MarkdownWriter _writer;
     private readonly MarkdownFeatureSet _features;
     private readonly List<OpenList> _open = [];
     private readonly List<string> _listLines = [];
+    private readonly bool _separatesLists;
+    private OpenList? _outer;
+
+    // The number that would go on a numbered list, and the count of blocks up to which that list is the last thing with text.
+    private (int Next, int BlockCount)? _before;
 
     /// <summary>Initializes a block writer that adds its blocks to a document writer.</summary>
     /// <param name="writer">The document writer that takes the blocks.</param>
     /// <param name="features">The feature set of the flavor.</param>
-    internal MarkdownBlockWriter(MarkdownWriter writer, MarkdownFeatureSet features)
+    /// <param name="separatesLists">Whether an empty comment stands between two numbered lists that would become one.</param>
+    internal MarkdownBlockWriter(MarkdownWriter writer, MarkdownFeatureSet features, bool separatesLists = true)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(features);
         _writer = writer;
         _features = features;
+        _separatesLists = separatesLists && features.InlineHtml;
     }
 
     /// <summary>Writes the shapes of a slide, in the order given (the reading order).</summary>
@@ -110,6 +123,12 @@ internal sealed class MarkdownBlockWriter
         foreach (MarkdownShape shape in shapes)
         {
             int start = _writer.BlockCount;
+            if (shape.Ref is not null)
+            {
+                // The ref is a comment already.
+                _before = null;
+            }
+
             WriteShape(shape);
             if (shape.Ref is { } reference && _writer.BlockCount > start)
             {
@@ -203,7 +222,9 @@ internal sealed class MarkdownBlockWriter
             // Inside a list an empty line would tear the items apart.
             if (_listLines.Count == 0)
             {
+                bool followsList = _before?.BlockCount == _writer.BlockCount;
                 _writer.WriteEmptyParagraph();
+                _before = followsList ? (_before!.Value.Next, _writer.BlockCount) : null;
             }
 
             return;
@@ -225,13 +246,18 @@ internal sealed class MarkdownBlockWriter
         MarkdownListKind kind = paragraph.List;
         string scheme = kind == MarkdownListKind.Numbered ? paragraph.NumberingScheme ?? string.Empty : string.Empty;
 
+        int number = Math.Clamp(paragraph.Number ?? paragraph.StartNumber, 0, MaxStartNumber);
+
         while (_open.Count > 0 && _open[^1].Level > level)
         {
             _open.RemoveAt(_open.Count - 1);
         }
 
-        if (_open.Count > 0 && _open[^1].Level == level && !_open[^1].Matches(kind, scheme))
+        OpenList? closed = null;
+        if (_open.Count > 0 && _open[^1].Level == level
+            && (!_open[^1].Matches(kind, scheme) || (kind == MarkdownListKind.Numbered && paragraph.Number is not null && _open[^1].Next != number)))
         {
+            closed = _open[^1];
             _open.RemoveAt(_open.Count - 1);
         }
 
@@ -239,11 +265,20 @@ internal sealed class MarkdownBlockWriter
         {
             // The list that was open is complete: the new one is a block of its own.
             FlushList();
+            if (_separatesLists && kind == MarkdownListKind.Numbered && _before is { } before && before.BlockCount == _writer.BlockCount && before.Next != number)
+            {
+                _writer.WriteBlock(ListSeparator);
+            }
+        }
+        else if (_separatesLists && kind == MarkdownListKind.Numbered && closed is { Kind: MarkdownListKind.Numbered } && closed.Next != number)
+        {
+            _listLines.Add(Repeat(_open.Count) + ListSeparator);
         }
 
         if (_open.Count == 0 || _open[^1].Level < level)
         {
-            _open.Add(new OpenList(level, kind, scheme, Math.Clamp(paragraph.StartNumber, 0, MaxStartNumber)));
+            _open.Add(new OpenList(level, kind, scheme, number));
+            _outer = _open[0];
         }
 
         OpenList list = _open[^1];
@@ -270,6 +305,7 @@ internal sealed class MarkdownBlockWriter
 
         _writer.WriteBlock(string.Join('\n', _listLines));
         _listLines.Clear();
+        _before = _outer is { Kind: MarkdownListKind.Numbered } ? (_outer.Next, _writer.BlockCount) : null;
     }
 
     /// <summary>

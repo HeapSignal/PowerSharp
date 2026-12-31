@@ -88,6 +88,9 @@ internal sealed class RunAttributes
     private const double MinSpacing = 0.02;
     private const double SpacingDifference = 0.05;
 
+    // The angle of a line is rounded, so the glyphs of turned text are not at exactly one baseline; a superscript is raised by far more.
+    private const double PlaceTolerance = 0.02;
+
     // Superscripts are drawn at two thirds of their size here, and by other programs at 58 to 70 percent. Such text gets the size of its line.
     private const double ScriptSizeTolerance = 0.15;
 
@@ -436,7 +439,7 @@ internal sealed class RunAttributes
             (GlyphBox left, GlyphBox right) = (sorted[i - 1], sorted[i]);
 
             // Superscripts and glyphs without a width have places of their own.
-            if (left.Size == right.Size && left.Baseline == right.Baseline && left.FontWidth > 0 && right.FontWidth > 0)
+            if (Math.Abs(left.Size - right.Size) <= PlaceTolerance * left.Size && Math.Abs(left.Baseline - right.Baseline) <= PlaceTolerance * left.Size && left.FontWidth > 0 && right.FontWidth > 0)
             {
                 sum += (right.Start - left.Start - left.FontWidth) / left.Size;
                 count++;

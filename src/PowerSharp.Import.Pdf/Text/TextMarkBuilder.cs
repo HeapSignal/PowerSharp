@@ -30,6 +30,7 @@ internal sealed class TextMarkBuilder(PdfDocument document, ContentInterpreter i
     private readonly Dictionary<DrawingKey, PageContent?> _drawings = [];
     private Type3Nesting _nesting = new(document.Store.Guard, document.Store.Limits);
     private long _glyphs;
+    private int _clipPoints;
 
     /// <summary>Gets a value that tells whether the page has more glyphs than the limit allows, so that it ends here (PS3119).</summary>
     public bool IsFull { get; private set; }
@@ -41,6 +42,7 @@ internal sealed class TextMarkBuilder(PdfDocument document, ContentInterpreter i
         _drawings.Clear();
         _nesting = new Type3Nesting(_guard, _store.Limits);
         _glyphs = 0;
+        _clipPoints = 0;
         IsFull = false;
     }
 
@@ -98,12 +100,13 @@ internal sealed class TextMarkBuilder(PdfDocument document, ContentInterpreter i
             return null;
         }
 
-        if (RenderModes.Clips(text.RenderingMode))
+        var mark = new TextMark(state, scope, font, em, run.Glyphs.DrainToImmutable());
+        if (RenderModes.Clips(text.RenderingMode) && !(position.Clip ??= new TextClip()).Add(mark, ref _clipPoints))
         {
             _guard.Aggregator?.Report(DiagnosticDescriptors.PdfClipApproximated);
         }
 
-        return new TextMark(state, scope, font, em, run.Glyphs.DrainToImmutable());
+        return mark;
     }
 
     private void Show(in Run run, PdfString value)

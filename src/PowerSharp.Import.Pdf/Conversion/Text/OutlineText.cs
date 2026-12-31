@@ -2,12 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
-using System.Numerics;
 using PowerSharp.Formats;
 using PowerSharp.Formatting;
-using PowerSharp.Graphics.Paths;
 using PowerSharp.Import.Pdf.Content;
 using PowerSharp.Import.Pdf.Conversion.Editable;
 using PowerSharp.Import.Pdf.Diagnostics;
@@ -143,50 +140,11 @@ internal sealed class OutlineText(RunAttributes attributes, TextPaint paint, Pdf
     // A glyph as a path of lines and cubic curves in slide points.
     private PdfPath? Transform(TextMark mark, uint glyph, in PdfMatrix matrix)
     {
-        Path outline = mark.Font.Face.GetOutline(glyph);
-        if (outline.IsEmpty)
+        if (GlyphPath.Create(mark.Font.Face.GetOutline(glyph), matrix) is not { } path)
         {
             return null;
         }
 
-        ImmutableArray<PdfPathVerb>.Builder verbs = ImmutableArray.CreateBuilder<PdfPathVerb>(outline.Verbs.Length);
-        ImmutableArray<PdfPoint>.Builder points = ImmutableArray.CreateBuilder<PdfPoint>(outline.Points.Length);
-        int next = 0;
-        foreach (PathVerb verb in outline.Verbs)
-        {
-            switch (verb)
-            {
-                case PathVerb.MoveTo:
-                    verbs.Add(PdfPathVerb.Move);
-                    points.Add(Next(matrix));
-                    break;
-                case PathVerb.LineTo:
-                    verbs.Add(PdfPathVerb.Line);
-                    points.Add(Next(matrix));
-                    break;
-                case PathVerb.QuadTo:
-                    // The same curve as a cubic one, whose control points are two thirds of the way to the one of the quadratic.
-                    PdfPoint start = points[^1];
-                    PdfPoint control = Next(matrix);
-                    PdfPoint end = Next(matrix);
-                    verbs.Add(PdfPathVerb.Cubic);
-                    points.Add(new PdfPoint(start.X + (2 * (control.X - start.X) / 3), start.Y + (2 * (control.Y - start.Y) / 3)));
-                    points.Add(new PdfPoint(end.X + (2 * (control.X - end.X) / 3), end.Y + (2 * (control.Y - end.Y) / 3)));
-                    points.Add(end);
-                    break;
-                case PathVerb.CubicTo:
-                    verbs.Add(PdfPathVerb.Cubic);
-                    points.Add(Next(matrix));
-                    points.Add(Next(matrix));
-                    points.Add(Next(matrix));
-                    break;
-                default:
-                    verbs.Add(PdfPathVerb.Close);
-                    break;
-            }
-        }
-
-        var path = new PdfPath(verbs.ToImmutable(), points.ToImmutable());
         if (!_overlaps.TryGetValue((mark.Font, glyph), out bool overlaps))
         {
             overlaps = !ReferenceEquals(_rules.Normalize(path, PdfFillRule.NonZero), path);
@@ -194,12 +152,6 @@ internal sealed class OutlineText(RunAttributes attributes, TextPaint paint, Pdf
         }
 
         return overlaps ? _rules.Normalize(path, PdfFillRule.NonZero) : path;
-
-        PdfPoint Next(in PdfMatrix matrix)
-        {
-            Vector2 point = outline.Points[next++];
-            return matrix.Transform(point.X, point.Y);
-        }
     }
 
     // Each glyph is a path of its own: shapes are filled with the even-odd rule, which would make holes where glyphs of one path overlap.
