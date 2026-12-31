@@ -96,12 +96,12 @@ public sealed class CreateTests
     {
         using var presentation = Presentation.Create();
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-        const SmartArtLayout missing = SmartArtLayout.Custom;
+        const SmartArtLayout Missing = SmartArtLayout.Custom;
         int shapes = slide.Shapes.Shapes.Count;
 
-        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => slide.Shapes.Shapes.AddSmartArt(s_bounds, missing));
+        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => slide.Shapes.Shapes.AddSmartArt(s_bounds, Missing));
 
-        Assert.Contains(missing.ToString(), exception.Message);
+        Assert.Contains(Missing.ToString(), exception.Message);
         Assert.AreEqual(shapes, slide.Shapes.Shapes.Count);
     }
 
