@@ -3,6 +3,7 @@
 using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Tests.Codecs.Avif;
 using PowerSharp.Imaging.Tests.Codecs.Jpeg;
 using PowerSharp.Testing;
 
@@ -121,6 +122,7 @@ public sealed class ParallelDecodeTests
 
         files.Add(Convert.FromBase64String(JpegArithmeticFixtures.Arithmetic));
         files.Add(Convert.FromBase64String(JpegArithmeticFixtures.ArithmeticProgressiveRestarts));
+        files.Add(Convert.FromBase64String(AvifFixtures.AlphaFile));
         return [.. files];
     }
 }

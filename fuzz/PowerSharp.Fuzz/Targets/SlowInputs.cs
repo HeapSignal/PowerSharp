@@ -27,6 +27,7 @@ internal static class SlowInputs
             "image-tiff" => [Encode(new TiffEncoderOptions()), Encode(new TiffEncoderOptions(TiffCompression.Deflate))],
             "image-webp" => [Encode(new WebPEncoderOptions())],
             "image-jpegxr" => [JpegXr()],
+            "image-avif" => [AvifSeeds.Slow()],
             "image-decode" => [Encode(new PngEncoderOptions()), Encode(new WebPEncoderOptions())],
             "metafile" or "metafile-emf" => [MetafileTarget.CreateEmf([.. Enumerable.Repeat(MetafileTarget.CreateDrawing(), 2000).SelectMany(static records => records)])],
             "metafile-emfplus" => [MetafileTarget.CreateEmf([.. Enumerable.Repeat(MetafileTarget.CreatePlus(), 2000).SelectMany(static records => records)])],

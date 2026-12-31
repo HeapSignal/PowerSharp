@@ -7,7 +7,7 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Fuzz.Targets;
 
 /// <summary>
-/// One raster format each (spec 14 TR-IMG-017, T14.27.01): PNG, JPEG, GIF, BMP, TIFF, ICO, WebP and JPEG XR decoding, with seeds and a dictionary of the
+/// One raster format each (spec 14 TR-IMG-017, T14.27.01): PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR and AVIF decoding, with seeds and a dictionary of the
 /// format and the structure-aware image mutator (chunks, markers, blocks, directories). The run is that of <see cref="ImageDecodeTarget"/>, so the
 /// limits are those of the <c>Untrusted</c> preset.
 /// </summary>
@@ -125,6 +125,15 @@ internal sealed class RasterCodecTarget : IFuzzTarget
         "image-jpegxr",
         static () => [Convert.FromBase64String(AlphaJpegXr), Convert.FromBase64String(TiledJpegXr), Convert.FromBase64String(GrayJpegXr)],
         "II\u00bc\u0001", "WMPHOTO\0", "\u0001\u00bc\u0001\0", "\u0080\u00bc\u0004\0", "\u00c0\u00bc\u0004\0", "\u00c2\u00bc\u0004\0", "$\u00c3\u00ddo\u0003N\u00feK");
+    }
+
+    public static RasterCodecTarget Avif()
+    {
+        return new(
+        "image-avif",
+        static () => AvifSeeds.All(),
+        "ftyp", "avif", "meta", "hdlr", "pitm", "iloc", "iinf", "infe", "av01", "iprp", "ipco", "ipma", "ispe", "pixi", "av1C", "colr", "nclx", "prof", "auxC", "auxl",
+        "iref", "dimg", "grid", "idat", "irot", "imir", "clap", "prem", "mdat");
     }
 
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)

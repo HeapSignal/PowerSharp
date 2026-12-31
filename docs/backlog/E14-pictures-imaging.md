@@ -833,7 +833,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.11.01 — AVIF decoder
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-382

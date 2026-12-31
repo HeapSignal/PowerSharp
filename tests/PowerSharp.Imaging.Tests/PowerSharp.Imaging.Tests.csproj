@@ -24,6 +24,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Codecs\JpegXr\jpeg-xr-golden.json" LogicalName="jpeg-xr-golden.json" />
     <EmbeddedResource Include="Codecs\Png\pngsuite-golden.json" LogicalName="pngsuite-golden.json" />
+    <EmbeddedResource Include="Codecs\Avif\avif-golden.json" LogicalName="avif-golden.json" />
   </ItemGroup>
 
 </Project>

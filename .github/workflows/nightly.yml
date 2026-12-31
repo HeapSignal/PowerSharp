@@ -661,6 +661,7 @@ jobs:
         target:
           - ccitt
           - icc
+          - image-avif
           - image-bmp
           - image-decode
           - image-gif
