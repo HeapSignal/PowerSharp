@@ -55,6 +55,7 @@ internal static class Av1IntraDecoder
         int position = 0;
         while (position < data.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!TryReadObu(data, ref position, out Obu obu))
             {
                 break;

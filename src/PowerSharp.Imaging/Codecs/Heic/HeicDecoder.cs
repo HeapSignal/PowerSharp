@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 using PowerSharp.Primitives.Imaging;
 
@@ -8,6 +9,9 @@ namespace PowerSharp.Imaging.Codecs.Heic;
 /// <summary>Decodes still pictures of HEIC: HEVC items and grids of them.</summary>
 internal sealed class HeicDecoder : HeifPictureDecoder
 {
+    /// <summary>The bytes of a configuration that do not count as data; parameter sets of still pictures have fewer.</summary>
+    private const int SharedConfiguration = 4096;
+
     public override ImageFormat Format => ImageFormat.Heic;
 
     protected override bool IsCoded(uint type)
@@ -20,17 +24,23 @@ internal sealed class HeicDecoder : HeifPictureDecoder
         return type == IsoBmffReader.Code("hvcC"u8);
     }
 
-    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, DecodeRequest request)
+    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, DecodeRequest request)
     {
         if (!item.TryGetProperty(IsoBmffReader.Code("hvcC"u8), out IsoBmffBox configuration))
         {
             request.Fail(ImageFormat.Heic, "The configuration of a picture is missing.");
         }
 
+        // Tiles share their configuration, which is short.
+        if (!reader.TryCount(Math.Max(configuration.Length - SharedConfiguration, 0)))
+        {
+            request.Fail(ImageFormat.Heic, "The data of the picture items do not fit the file.");
+        }
+
         HevcResult result = HevcIntraDecoder.Decode(
             reader.GetContent(configuration),
             data,
-            (width, height, bytes) => CheckLimits(width, height, bytes, request),
+            checkSize,
             request.CancellationToken);
         if (result.Status == HevcStatus.Unsupported)
         {

@@ -163,6 +163,32 @@ internal static class AvifFixtures
 
     public const string BlockCopyLosslessHash = "389ce1aa22b6c34142712c346d0869c93e91cee88e23ed432308d5258d20f380";
 
+    // aomenc --obu --limit=1 --threads=1 --cpu-used=1 --tune-content=screen --enable-palette=0 --end-usage=q --cq-level=45
+    public const string BlockCopyColumns =
+        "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";
+
+    public const string BlockCopyColumnsHash = "5ed42d0af55eef992bc5fb7c6b9c4228aa82d74f40bdb045669a8219da6bcf1e";
+
     // aomenc --obu --limit=1 --threads=1 --cpu-used=2 --tune-content=screen --end-usage=q --cq-level=30
     public const string SmoothPalette =
         "EgAKBxgd5+BbEIAyrQZEeACyBQxLpuPVBwDgJ67xp2YcGsEzzg2KEvecCpE2aWh5IRJCPoY4SODW2DdhjuHcLv4tC7pExV9dcq0wo6oBocPuXxrfzgW2Ka+TvM5Odv8t2A92gyA4rtSFmYyW5WvnQqJbUTmnreAH"

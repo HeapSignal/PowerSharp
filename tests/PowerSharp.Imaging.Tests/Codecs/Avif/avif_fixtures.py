@@ -28,6 +28,8 @@ def draw(w, h, kind):
     state = w * 31 + h * 7 + len(kind)
     blobs = [(rnd() % w, rnd() % h, 6 + rnd() % (w // 3), rnd() % 256, rnd() % 256, rnd() % 256) for _ in range(6)]
     colors = [(rnd() % 256, rnd() % 256, rnd() % 256) for _ in range(6)]
+    if kind == 'columns':
+        return repeat_columns(w, h)
     pixels = []
     for y in range(h):
         for x in range(w):
@@ -44,6 +46,19 @@ def draw(w, h, kind):
                     n = rnd() % 13 - 6
                     c = (c[0] + n, c[1] + n / 3, c[2] - n / 3)
             pixels.append(tuple(min(1, max(0, v / 255)) for v in c))
+    return pixels
+
+
+def repeat_columns(w, h):
+    """Blocks that the right edge of the picture cuts, and in the last 128 rows the same blocks whole, with the last column repeated."""
+    tiles = [[[(20, 90, 170, 240)[rnd() % 4] / 255 for _ in range(3)] for _ in range(256)] for _ in range(3)]
+    edge, gray, pixels = w // 16 * 16, (128 / 255,) * 3, []
+    for y in range(h):
+        for x in range(w):
+            first = y < 128
+            column = x - edge if first else min(x % 16, w - 1 - edge)
+            shown = x >= edge if first else y >= h - 128 and x // 16 % 3 == 1
+            pixels.append(tuple(tiles[k][(y + y // 16 % 8 * 3) % 16 * 16 + column][k] for k in range(3)) if shown else gray)
     return pixels
 
 
@@ -124,6 +139,7 @@ PLANES = [
     ('Palette', 120, 96, '420', 8, 'screen', '--cpu-used=1 --tune-content=screen --enable-intrabc=0 ' + Q + '20'),
     ('BlockCopy', 200, 136, '420', 8, 'screen', '--cpu-used=1 --tune-content=screen ' + Q + '20'),
     ('BlockCopyLossless', 200, 136, '444', 8, 'screen', '--profile=1 --cpu-used=1 --tune-content=screen --lossless=1'),
+    ('BlockCopyColumns', 186, 256, '420', 8, 'columns', '--cpu-used=1 --tune-content=screen --enable-palette=0 ' + Q + '45'),
     ('SmoothPalette', 160, 130, '420', 8, 'smooth', '--cpu-used=2 --tune-content=screen ' + Q + '30'),
     ('Superblock128', 200, 170, '420', 8, 'smooth', '--cpu-used=0 --sb-size=128 --enable-cdef=1 ' + Q + '55'),
     ('Tiles', 256, 192, '420', 8, 'smooth', '--cpu-used=4 --tile-columns=1 --tile-rows=1 --sb-size=64 ' + Q + '45'),

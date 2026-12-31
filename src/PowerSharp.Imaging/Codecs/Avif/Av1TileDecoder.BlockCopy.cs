@@ -267,25 +267,33 @@ internal sealed partial class Av1TileDecoder
             int y = (_row >> subY) * 4;
             int width = Math.Min(Math.Max(_width4 >> subX, 1) * 4, target.Stride - x);
             int height = Math.Min(Math.Max(_height4 >> subY, 1) * 4, (target.Samples.Length / target.Stride) - y);
-            int moveY = _vector >> 19;
-            int moveX = (short)_vector >> 3;
-            int sourceY = y + (moveY >> subY);
-            int sourceX = x + (moveX >> subX);
-            bool halfY = (moveY & subY) != 0;
-            bool halfX = (moveX & subX) != 0;
-            int lastX = target.Width - 1;
-            int lastY = target.Height - 1;
-            for (int i = 0; i < height; i++)
+            CopyBlock(target, x, y, width, height, _vector, subX, subY, _miColumns, _miRows);
+        }
+    }
+
+    /// <summary>Copies a block of a plane from the place that is a vector away.</summary>
+    internal static void CopyBlock(Av1Plane target, int x, int y, int width, int height, int vector, int subX, int subY, int miColumns, int miRows)
+    {
+        int moveY = vector >> 19;
+        int moveX = (short)vector >> 3;
+        int sourceY = y + (moveY >> subY);
+        int sourceX = x + (moveX >> subX);
+        bool halfY = (moveY & subY) != 0;
+        bool halfX = (moveX & subX) != 0;
+
+        // Sections 7.11.3.1 and 7.11.3.4: a copy may take the samples between the edge of the picture and the end of the last blocks.
+        int lastX = ((miColumns * 4) >> subX) - 1;
+        int lastY = ((miRows * 4) >> subY) - 1;
+        for (int i = 0; i < height; i++)
+        {
+            Span<ushort> row = target.Samples.AsSpan(((y + i) * target.Stride) + x, width);
+            ReadOnlySpan<ushort> first = target.Samples.AsSpan(Math.Clamp(sourceY + i, 0, lastY) * target.Stride, lastX + 1);
+            ReadOnlySpan<ushort> second = target.Samples.AsSpan(Math.Clamp(sourceY + i + (halfY ? 1 : 0), 0, lastY) * target.Stride, lastX + 1);
+            for (int j = 0; j < row.Length; j++)
             {
-                Span<ushort> row = target.Samples.AsSpan(((y + i) * target.Stride) + x, width);
-                ReadOnlySpan<ushort> first = target.Samples.AsSpan(Math.Clamp(sourceY + i, 0, lastY) * target.Stride, lastX + 1);
-                ReadOnlySpan<ushort> second = target.Samples.AsSpan(Math.Clamp(sourceY + i + (halfY ? 1 : 0), 0, lastY) * target.Stride, lastX + 1);
-                for (int j = 0; j < row.Length; j++)
-                {
-                    int left = Math.Clamp(sourceX + j, 0, lastX);
-                    int right = Math.Clamp(sourceX + j + (halfX ? 1 : 0), 0, lastX);
-                    row[j] = (ushort)((first[left] + first[right] + second[left] + second[right] + 2) >> 2);
-                }
+                int left = Math.Clamp(sourceX + j, 0, lastX);
+                int right = Math.Clamp(sourceX + j + (halfX ? 1 : 0), 0, lastX);
+                row[j] = (ushort)((first[left] + first[right] + second[left] + second[right] + 2) >> 2);
             }
         }
     }

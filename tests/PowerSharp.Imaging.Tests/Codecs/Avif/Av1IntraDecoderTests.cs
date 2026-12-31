@@ -28,6 +28,7 @@ public sealed class Av1IntraDecoderTests
         [nameof(AvifFixtures.Palette)],
         [nameof(AvifFixtures.BlockCopy)],
         [nameof(AvifFixtures.BlockCopyLossless)],
+        [nameof(AvifFixtures.BlockCopyColumns)],
         [nameof(AvifFixtures.SmoothPalette)],
         [nameof(AvifFixtures.Superblock128)],
         [nameof(AvifFixtures.Tiles)],
@@ -63,6 +64,7 @@ public sealed class Av1IntraDecoderTests
         Assert.IsTrue(Header(AvifFixtures.Palette).AllowScreenContentTools);
         Assert.IsTrue(Header(AvifFixtures.BlockCopy).AllowIntraBlockCopy);
         Assert.IsTrue(Header(AvifFixtures.BlockCopyLossless).AllowIntraBlockCopy);
+        Assert.IsTrue(Header(AvifFixtures.BlockCopyColumns).AllowIntraBlockCopy);
         Assert.IsTrue(Decode(Convert.FromBase64String(AvifFixtures.Superblock128)).Frame!.Sequence.Use128x128Superblock);
         Assert.HasCount(3, Header(AvifFixtures.Tiles).TileColumnStarts);
         Assert.AreEqual(13, Header(AvifFixtures.SuperResolution).SuperresDenominator);
@@ -106,6 +108,30 @@ public sealed class Av1IntraDecoderTests
                 Assert.AreEqual(Hash(first.Frame), Hash(second.Frame!), i.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
         }
+    }
+
+    // The encoder writes no copy from the last rows, so these numbers are worked out by hand from sections 7.11.3.1 and 7.11.3.4: a picture
+    // of 12 by 12 samples has 4 by 4 blocks of 4 samples, so a copy may take samples up to column and row 15 (7 where chroma has half of them),
+    // and beyond them the last one is repeated. Each sample is its row times 16 and its column.
+    [TestMethod]
+    [DataRow(12, 12, 0, new[] { 204, 205, 206, 207, 220, 221, 222, 223, 236, 237, 238, 239, 252, 253, 254, 255 }, DisplayName = "luma")]
+    [DataRow(14, 14, 0, new[] { 238, 239, 239, 239, 254, 255, 255, 255, 254, 255, 255, 255, 254, 255, 255, 255 }, DisplayName = "luma beyond the blocks")]
+    [DataRow(8, 8, 1, new[] { 68, 69, 70, 71, 84, 85, 86, 87, 100, 101, 102, 103, 116, 117, 118, 119 }, DisplayName = "chroma")]
+    [DataRow(9, 9, 1, new[] { 77, 78, 79, 79, 93, 94, 95, 95, 109, 110, 111, 111, 117, 118, 119, 119 }, DisplayName = "chroma between two samples")]
+    public void CopyBlock_FromTheLastBlocks_TakesTheSamplesBehindTheEdge(int column, int row, int subsampling, int[] expected)
+    {
+        ushort[] samples = [.. Enumerable.Range(0, 256).Select(static value => (ushort)value)];
+        var plane = new Av1Plane(samples, 16, 12 >> subsampling, 12 >> subsampling);
+        Av1TileDecoder.CopyBlock(plane, 0, 0, 4, 4, (row * 8 << 16) | (column * 8), subsampling, subsampling, 4, 4);
+
+        CollectionAssert.AreEqual(expected, Enumerable.Range(0, 16).Select(i => (int)samples[(i / 4 * 16) + (i % 4)]).ToArray());
+    }
+
+    [TestMethod]
+    public void Decode_CancelledBeforeAPicture_Throws()
+    {
+        // Two temporal delimiters.
+        Assert.Throws<OperationCanceledException>(() => Av1IntraDecoder.Decode([0x12, 0, 0x12, 0], 0, -1, static (_, _, _) => { }, new CancellationToken(canceled: true)));
     }
 
     private static Av1FrameHeader Header(string file)

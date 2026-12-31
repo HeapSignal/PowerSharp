@@ -109,6 +109,7 @@ internal sealed class HevcIntraDecoder
             rest = rest[3..];
             for (; count > 0; count--)
             {
+                _cancellationToken.ThrowIfCancellationRequested();
                 if (!TryTakeUnit(ref rest, 2, out ReadOnlySpan<byte> unit))
                 {
                     return;

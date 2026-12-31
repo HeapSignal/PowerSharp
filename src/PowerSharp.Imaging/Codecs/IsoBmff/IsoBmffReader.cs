@@ -84,6 +84,7 @@ internal sealed class IsoBmffReader
     private readonly List<IsoBmffBox> _properties = [];
     private IsoBmffBox _itemData;
     private int _links;
+    private long _counted;
 
     private IsoBmffReader(byte[] data, int length)
     {
@@ -129,6 +130,16 @@ internal sealed class IsoBmffReader
     internal ReadOnlySpan<byte> GetContent(IsoBmffBox box)
     {
         return _data.AsSpan(box.Start, box.Length);
+    }
+
+    /// <summary>
+    /// Counts data that are decoded: those of a picture and those of its opacity are each no more than the file.
+    /// </summary>
+    /// <returns>Whether the file can have so many.</returns>
+    internal bool TryCount(long bytes)
+    {
+        _counted += bytes;
+        return _counted <= 2L * _length;
     }
 
     /// <summary>Puts the extents of an item together.</summary>

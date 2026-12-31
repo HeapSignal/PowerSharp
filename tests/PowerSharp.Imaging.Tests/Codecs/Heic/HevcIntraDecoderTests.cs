@@ -159,6 +159,24 @@ public sealed class HevcIntraDecoderTests
         Assert.IsGreaterThanOrEqualTo(106L * 82 * 3, seen.Bytes);
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Decode_CancelledBeforeAPicture_Throws(bool inConfiguration)
+    {
+        (byte[] configuration, byte[] data) = HevcTestData.Wrap(Convert.FromBase64String(HeicFixtures.Common420));
+        if (inConfiguration)
+        {
+            data = [];
+        }
+        else
+        {
+            configuration = configuration[..23];
+        }
+
+        Assert.Throws<OperationCanceledException>(() => HevcIntraDecoder.Decode(configuration, data, static (_, _, _) => { }, new CancellationToken(canceled: true)));
+    }
+
     private static (HevcSequenceParameters Sequence, HevcPictureParameters Picture) Parameters(string stream)
     {
         (byte[] configuration, _) = HevcTestData.Wrap(Convert.FromBase64String(stream));

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 using PowerSharp.Primitives.Imaging;
@@ -21,7 +22,7 @@ internal sealed class AvifDecoder : HeifPictureDecoder
         return type == IsoBmffReader.Code("av1C"u8) || type == IsoBmffReader.Code("a1op"u8) || type == IsoBmffReader.Code("lsel"u8);
     }
 
-    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, DecodeRequest request)
+    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, DecodeRequest request)
     {
         // Which operating point and which layer are the picture; 0xFFFF stands for all layers, of which the highest is shown.
         int point = item.TryGetProperty(IsoBmffReader.Code("a1op"u8), out IsoBmffBox pointBox) && pointBox.Length > 0 ? reader.GetContent(pointBox)[0] : 0;
@@ -32,7 +33,7 @@ internal sealed class AvifDecoder : HeifPictureDecoder
             data,
             point,
             layer == ushort.MaxValue ? -1 : layer,
-            (width, height, bytes) => CheckLimits(width, height, bytes, request),
+            checkSize,
             request.CancellationToken);
         if (result.Status == Av1Status.Unsupported)
         {

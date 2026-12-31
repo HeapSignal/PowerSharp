@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using PowerSharp.Imaging.Codecs.Png;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
@@ -20,6 +21,12 @@ internal abstract class HeifPictureDecoder : IImageDecoder
 {
     private const int MaxGridTiles = 4096;
 
+    /// <summary>The columns and rows that a coded tile may have beside those that it shows: coding blocks have up to 128.</summary>
+    private const int TileMargin = 128;
+
+    /// <summary>More bytes than a decoder takes for one sample of a picture with three full planes.</summary>
+    private const int MaxTileSampleBytes = 16;
+
     public abstract ImageFormat Format { get; }
 
     /// <summary>Tells whether items of a type hold coded pictures of this format.</summary>
@@ -32,11 +39,12 @@ internal abstract class HeifPictureDecoder : IImageDecoder
     /// <param name="reader">The file.</param>
     /// <param name="item">The item.</param>
     /// <param name="data">Its data.</param>
+    /// <param name="checkSize">Gets the width, the height and the bytes of the picture before it is made, and throws when they are not allowed.</param>
     /// <param name="request">The request.</param>
-    protected abstract HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, DecodeRequest request);
+    protected abstract HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, DecodeRequest request);
 
-    /// <summary>Compares the size of a coded picture and the memory for it with the limits.</summary>
-    protected void CheckLimits(int width, int height, long bytes, DecodeRequest request)
+    // Compares the size of a coded picture and the memory for it with the limits.
+    private void CheckLimits(int width, int height, long bytes, DecodeRequest request)
     {
         DecodeSize size = request.CheckSize(Format, width, height, PixelFormat.Rgba64);
         request.CheckMemory(Format, bytes + size.Bytes);
@@ -72,7 +80,7 @@ internal abstract class HeifPictureDecoder : IImageDecoder
         }
 
         IsoBmffItem primary = reader.Items[reader.PrimaryItem];
-        HeifPicture picture = DecodeItem(reader, primary, request);
+        HeifPicture picture = DecodeItem(reader, primary, null, request);
         HeifPicture? alpha = DecodeAlpha(reader, primary, picture, request);
         RasterImage image = Store(reader, primary, picture, alpha, request);
         try
@@ -95,7 +103,8 @@ internal abstract class HeifPictureDecoder : IImageDecoder
             || type == IsoBmffReader.Code("clli"u8) || type == IsoBmffReader.Code("mdcv"u8);
     }
 
-    private HeifPicture DecodeItem(IsoBmffReader reader, IsoBmffItem item, DecodeRequest request)
+    // A tile of a grid comes with a check of its size.
+    private HeifPicture DecodeItem(IsoBmffReader reader, IsoBmffItem item, Action<int, int, long>? checkSize, DecodeRequest request)
     {
         foreach (IsoBmffProperty property in item.Properties)
         {
@@ -111,6 +120,11 @@ internal abstract class HeifPictureDecoder : IImageDecoder
             request.Fail(Format, "The data of a picture are not in the file.");
         }
 
+        if (!reader.TryCount(data.Length))
+        {
+            request.Fail(Format, "The data of the picture items do not fit the file.");
+        }
+
         if (item.Type == IsoBmffReader.Code("grid"u8))
         {
             return DecodeGrid(reader, item, data, request);
@@ -121,7 +135,7 @@ internal abstract class HeifPictureDecoder : IImageDecoder
             request.FailUnsupported(Format, "The coding of the picture is not supported.");
         }
 
-        return DecodeCoded(reader, item, data, request);
+        return DecodeCoded(reader, item, data, checkSize ?? ((width, height, bytes) => CheckLimits(width, height, bytes, request)), request);
     }
 
     // The grid derivation of HEIF, section 6.6.2.3 of ISO/IEC 23008-12: tiles of one size, row by row.
@@ -143,44 +157,111 @@ internal abstract class HeifPictureDecoder : IImageDecoder
         DecodeSize total = request.CheckSize(Format, width, height, PixelFormat.Rgba64);
         request.CheckMemory(Format, (width * height * 3 * sizeof(ushort)) + total.Bytes);
         HeifPicture? canvas = null;
-        HeifPicture? first = null;
-        for (int i = 0; i < tiles.Length; i++)
-        {
-            if (!reader.Items.TryGetValue(tiles[i], out IsoBmffItem? tile) || !IsCoded(tile.Type))
-            {
-                request.Fail(Format, "A tile of the picture is missing.");
-            }
+        int tileWidth = 0;
+        int tileHeight = 0;
+        int[] next = LinkEqualTiles(reader, tiles, request);
 
-            HeifPicture picture = DecodeItem(reader, tile, request);
-            if (first is null)
+        // Called with the size of a tile before it is decoded; all have the size of the first one.
+        void CheckTile(int tileColumns, int tileRows, long bytes)
+        {
+            if (canvas is null)
             {
-                first = picture;
                 // A tile outside the picture would only cost time.
-                if ((long)picture.Width * columns < width || (long)picture.Height * rows < height
-                    || (long)picture.Width * (columns - 1) >= width || (long)picture.Height * (rows - 1) >= height
-                    || (columns > 1 && (picture.Width & picture.SubsamplingX) != 0) || (rows > 1 && (picture.Height & picture.SubsamplingY) != 0))
+                if ((long)tileColumns * columns < width || (long)tileRows * rows < height
+                    || (long)tileColumns * (columns - 1) >= width || (long)tileRows * (rows - 1) >= height)
                 {
                     request.Fail(Format, "The tiles of the picture do not fit it.");
                 }
-
-                canvas = CreateCanvas(picture, (int)width, (int)height);
             }
-            else if (picture.Width != first.Width || picture.Height != first.Height || picture.BitDepth != first.BitDepth || picture.ChromaBitDepth != first.ChromaBitDepth
-                || picture.Planes.Length != first.Planes.Length || picture.SubsamplingX != first.SubsamplingX || picture.SubsamplingY != first.SubsamplingY)
+            else if (tileColumns != tileWidth || tileRows != tileHeight)
             {
                 request.Fail(Format, "The tiles of the picture differ in size or format.");
             }
 
-            if (picture.Damage is not null)
+            if (bytes > ((long)tileColumns + TileMargin) * ((long)tileRows + TileMargin) * MaxTileSampleBytes)
             {
-                canvas!.Damage ??= picture.Damage;
-                canvas.IntactRows = Math.Min(canvas.IntactRows, (i / columns * picture.Height) + picture.IntactRows);
+                request.Fail(Format, "The coded size of a tile does not fit the size that it shows.");
             }
 
-            Place(canvas!, picture, i % columns * picture.Width, i / columns * picture.Height);
+            CheckLimits(tileColumns, tileRows, bytes, request);
+        }
+
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            if (next[i] < 0)
+            {
+                continue;
+            }
+
+            request.CancellationToken.ThrowIfCancellationRequested();
+            HeifPicture picture = DecodeItem(reader, reader.Items[tiles[i]], CheckTile, request);
+            if (canvas is null)
+            {
+                if ((columns > 1 && (picture.Width & picture.SubsamplingX) != 0) || (rows > 1 && (picture.Height & picture.SubsamplingY) != 0))
+                {
+                    request.Fail(Format, "The tiles of the picture do not fit it.");
+                }
+
+                tileWidth = picture.Width;
+                tileHeight = picture.Height;
+                canvas = CreateCanvas(picture, (int)width, (int)height);
+            }
+            else if (picture.BitDepth != canvas.BitDepth || picture.ChromaBitDepth != canvas.ChromaBitDepth
+                || picture.Planes.Length != canvas.Planes.Length || picture.SubsamplingX != canvas.SubsamplingX || picture.SubsamplingY != canvas.SubsamplingY)
+            {
+                request.Fail(Format, "The tiles of the picture differ in size or format.");
+            }
+
+            // Every place of the tile is filled now, so that no more than one tile is in memory.
+            for (int place = i; place < tiles.Length;)
+            {
+                if (picture.Damage is not null)
+                {
+                    canvas.Damage ??= picture.Damage;
+                    canvas.IntactRows = Math.Min(canvas.IntactRows, (place / columns * picture.Height) + picture.IntactRows);
+                }
+
+                Place(canvas, picture, place % columns * picture.Width, place / columns * picture.Height);
+                int following = next[place];
+                next[place] = -1;
+                place = following;
+            }
         }
 
         return canvas!;
+    }
+
+    // Gives for each tile the next one that shows the same picture, or the number of tiles behind the last one. Writers name an item more than
+    // once, or give several items the same data, where the tiles of a picture are equal.
+    private int[] LinkEqualTiles(IsoBmffReader reader, uint[] tiles, DecodeRequest request)
+    {
+        int[] next = new int[tiles.Length];
+        next.AsSpan().Fill(tiles.Length);
+        int[] last = new int[tiles.Length];
+        var firstByContent = new Dictionary<IsoBmffItem, int>(SameContent.Instance);
+        var firstById = new Dictionary<uint, int>();
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            if (!firstById.TryGetValue(tiles[i], out int first))
+            {
+                if (!reader.Items.TryGetValue(tiles[i], out IsoBmffItem? item) || !IsCoded(item.Type))
+                {
+                    request.Fail(Format, "A tile of the picture is missing.");
+                }
+
+                first = firstByContent.TryAdd(item, i) ? i : firstByContent[item];
+                firstById.Add(tiles[i], first);
+            }
+
+            if (first != i)
+            {
+                next[last[first]] = i;
+            }
+
+            last[first] = i;
+        }
+
+        return next;
     }
 
     private static HeifPicture CreateCanvas(HeifPicture tile, int width, int height)
@@ -234,6 +315,7 @@ internal abstract class HeifPictureDecoder : IImageDecoder
         }
 
         ReadOnlySpan<byte> type = reader.GetContent(box)[4..];
+        type = type[..Math.Min(type.Length, 64)];
         int end = type.IndexOf((byte)0);
         type = end < 0 ? type : type[..end];
         return type.SequenceEqual("urn:mpeg:mpegB:cicp:systems:auxiliary:alpha"u8) || type.SequenceEqual("urn:mpeg:hevc:2015:auxid:1"u8);
@@ -245,7 +327,7 @@ internal abstract class HeifPictureDecoder : IImageDecoder
         {
             if (pair.Value.GetReferences(IsoBmffReader.Code("auxl"u8)).Contains(primary.Id) && IsAlpha(reader, pair.Value))
             {
-                HeifPicture alpha = DecodeItem(reader, pair.Value, request);
+                HeifPicture alpha = DecodeItem(reader, pair.Value, null, request);
                 if (alpha.Width == picture.Width && alpha.Height == picture.Height)
                 {
                     return alpha;
@@ -518,6 +600,36 @@ internal abstract class HeifPictureDecoder : IImageDecoder
         if (orientation != ExifOrientation.Unspecified || !profile.IsEmpty)
         {
             image.SetMetadata(new ImageMetadata { Orientation = orientation, IccProfile = profile });
+        }
+    }
+
+    // Two items give the same picture when they name the same bytes of the file and have the same properties.
+    private sealed class SameContent : IEqualityComparer<IsoBmffItem>
+    {
+        internal static SameContent Instance { get; } = new();
+
+        public bool Equals(IsoBmffItem? x, IsoBmffItem? y)
+        {
+            return ReferenceEquals(x, y) || (x is not null && y is not null && x.Type == y.Type && x.ConstructionMethod == y.ConstructionMethod
+                && CollectionsMarshal.AsSpan(x.Extents).SequenceEqual(CollectionsMarshal.AsSpan(y.Extents))
+                && CollectionsMarshal.AsSpan(x.Properties).SequenceEqual(CollectionsMarshal.AsSpan(y.Properties)));
+        }
+
+        public int GetHashCode(IsoBmffItem item)
+        {
+            var hash = default(HashCode);
+            hash.Add(item.Type);
+            foreach ((long, long) extent in item.Extents)
+            {
+                hash.Add(extent);
+            }
+
+            foreach (IsoBmffProperty property in item.Properties)
+            {
+                hash.Add(property.Box.Start);
+            }
+
+            return hash.ToHashCode();
         }
     }
 }
