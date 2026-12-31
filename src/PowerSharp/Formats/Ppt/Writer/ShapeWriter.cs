@@ -425,7 +425,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 ReportText(shape, body.GetEffective());
             }
 
-            TextBoxPropertyWriter.Write(properties, body, (master as ITextBodyOwner)?.TextBody?.GetEffective());
+            TextBoxPropertyWriter.Write(properties, body, (master as ITextBodyOwner)?.TextBody?.GetEffective(), shape.Placeholder is not null);
         }
 
         return type;
@@ -460,9 +460,10 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             line = line with { Dash = LineDash.Solid };
         }
 
-        if (inherited is null || line != WrittenLine.From(inherited.Line))
+        WrittenLine? below = inherited is null ? null : WrittenLine.From(inherited.Line);
+        if (line != below)
         {
-            format.WriteLine(properties, line, type);
+            format.WriteLine(properties, line, type, below);
         }
 
         bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value)
@@ -492,14 +493,34 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             Report("text.columns", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the text runs in one column");
         }
 
+        if (text.Anchor == TextAnchor.Justified)
+        {
+            Report("text.anchor", ConversionLossKind.Approximated, LossSeverity.Minor, "written at the top of its box");
+        }
+
+        if (text.VerticalType is VerticalTextKind.MongolianVertical or VerticalTextKind.WordArtVertical or VerticalTextKind.WordArtVerticalRtl && !text.FromWordArt)
+        {
+            Report("text.vertical", ConversionLossKind.Approximated, LossSeverity.Minor, "written as the nearest of the directions that the format has");
+        }
+
+        if (text.Upright)
+        {
+            Report("text.upright", ConversionLossKind.Dropped, LossSeverity.Minor, "omitted; the text turns with its shape");
+        }
+
+        if (text.VerticalOverflow is TextVerticalOverflow.Ellipsis or TextVerticalOverflow.Clip)
+        {
+            Report("text.overflow", ConversionLossKind.Dropped, LossSeverity.Minor, "omitted; all of the text is drawn");
+        }
+
         if (text.Rotation.Normalize().Units % Angle.Quarter.Units != 0)
         {
             Report("text.rotation", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the format turns text by quarters only");
         }
 
-        if (text.Autofit is Autofit.Normal { FontScale: var scale } && scale < Ratio.One)
+        if (text.Autofit is Autofit.Normal fit && (fit.FontScale < Ratio.One || fit.LineSpacingReduction > Ratio.Zero))
         {
-            Report("text.autofit", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the text has its size without the fit");
+            Report("text.autofit", ConversionLossKind.Approximated, LossSeverity.Minor, "written as the text sizes and line spacing that the fit gives");
         }
 
         void Report(string feature, ConversionLossKind kind, LossSeverity severity, string action)

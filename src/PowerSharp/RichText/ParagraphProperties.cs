@@ -315,6 +315,13 @@ public sealed class ParagraphProperties : ModelNode
     /// <summary>Gets <see cref="DefaultRunProperties"/> when they were read or declared before, or <see langword="null"/>, which means that they declare nothing. Does not allocate.</summary>
     internal RunProperties? DefaultRunPropertiesOrNull => Volatile.Read(ref _defaultRunProperties);
 
+    /// <summary>Gives properties that no text body has yet other default run properties.</summary>
+    /// <param name="properties">The run properties, which have no owner.</param>
+    internal void LoadDefaultRunProperties(RunProperties properties)
+    {
+        Volatile.Write(ref _defaultRunProperties, Adopt(properties));
+    }
+
     /// <summary>
     /// Replaces the declared tab stops. The list is sorted by position; of several tab stops at one position the last one
     /// stays (FR-TXT-045).

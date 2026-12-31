@@ -165,6 +165,41 @@ internal static class CryptoApiSignatureReader
         return null;
     }
 
+    /// <summary>Leaves out some signatures of the stream.</summary>
+    /// <param name="data">The content of the stream.</param>
+    /// <param name="places">The places of the signatures to leave out.</param>
+    /// <param name="first">The place of the first signature of the stream.</param>
+    /// <returns>The content with the others, or <see langword="null"/> when none is left.</returns>
+    internal static byte[]? Without(byte[] data, IReadOnlySet<int> places, int first)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        if (Read(data) is not { } infos)
+        {
+            // A stream that cannot be read is one signature in the list.
+            return places.Contains(first) ? null : data;
+        }
+
+        // Read checked the sizes.
+        int position = 8 + (int)BinaryPrimitives.ReadUInt32LittleEndian(data);
+        var rest = new MemoryStream(data.Length);
+        rest.Write(data, 0, position);
+        bool any = false;
+        for (int i = 0; i < infos.Count; i++)
+        {
+            int length = 4 + (int)BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(position));
+            if (!places.Contains(first + i))
+            {
+                rest.Write(data, position, length);
+                any = true;
+            }
+
+            position += length;
+        }
+
+        rest.Write(data, position, data.Length - position);
+        return any ? rest.ToArray() : null;
+    }
+
     // The remainder of a CertificateInfo after its size.
     private static CryptoApiCertificateInfo? ReadInfo(ReadOnlySpan<byte> info)
     {

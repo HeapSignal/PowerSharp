@@ -610,6 +610,8 @@ internal sealed class MasterPageWriter
 
     private static readonly string[] s_layers = ["layout", "background", BackgroundObjectsLayer, "controls", "measurelines"];
 
+    private const string FirstPageNumber = "first-page-number";
+
     private readonly OutlineStyleWriter _outline;
     private readonly AutomaticStyleTable _automaticStyles;
     private readonly OdfTargetProfile _profile;
@@ -660,6 +662,9 @@ internal sealed class MasterPageWriter
 
     /// <summary>Gets a value indicating whether the layers are not declared, as in the file that was read, of which nothing has changed.</summary>
     internal bool OmitsLayers { get; init; }
+
+    /// <summary>Gets the number of the first slide, which the page layouts say.</summary>
+    internal int FirstSlideNumber { get; init; } = 1;
 
     /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
     internal OdfSaveLosses Losses { get; init; }
@@ -793,7 +798,7 @@ internal sealed class MasterPageWriter
         {
             if (layout.Source is { } known)
             {
-                OdfResourcePreservation.Write(writer, WithName(known, layout.Name));
+                OdfResourcePreservation.Write(writer, WithFirstNumber(WithName(known, layout.Name)));
                 continue;
             }
 
@@ -807,6 +812,11 @@ internal sealed class MasterPageWriter
             Attribute(writer, OdfNamespace.Fo, "page-width", OdfLength.Format(layout.Width));
             Attribute(writer, OdfNamespace.Fo, "page-height", OdfLength.Format(layout.Height));
             Attribute(writer, OdfNamespace.Style, "print-orientation", layout.Height > layout.Width ? "portrait" : "landscape");
+            if (FirstSlideNumber != 1)
+            {
+                Attribute(writer, OdfNamespace.Style, FirstPageNumber, FirstSlideNumber.ToString(CultureInfo.InvariantCulture));
+            }
+
             writer.WriteEndElement();
             writer.WriteEndElement();
         }
@@ -984,6 +994,31 @@ internal sealed class MasterPageWriter
             [.. element.Attributes.Select(attribute => attribute is { Namespace: OdfNamespace.Style, LocalName: "name" } ? attribute with { Value = name } : attribute)],
             element.Children,
             element.Text);
+    }
+
+    // The number of the presentation: a layout of the file may have another one, or none.
+    private OdfStyleElement WithFirstNumber(OdfStyleElement layout)
+    {
+        OdfStyleElement? properties = layout.Children.FirstOrDefault(static child => child.Is(OdfNamespace.Style, "page-layout-properties"));
+        string? stated = properties?.GetAttribute(OdfNamespace.Style, FirstPageNumber);
+        string number = FirstSlideNumber.ToString(CultureInfo.InvariantCulture);
+        if (properties is null || (stated is null or "continue" ? FirstSlideNumber == 1 : stated.Trim() == number))
+        {
+            return layout;
+        }
+
+        OdfStyleElement changed = new(
+            properties.NamespaceUri,
+            properties.LocalName,
+            properties.Prefix,
+            [
+                .. properties.Attributes.Where(static attribute => attribute is not { Namespace: OdfNamespace.Style, LocalName: FirstPageNumber }),
+                new OdfStyleAttribute(OdfNamespace.Style, OdfNamespaces.UriOf(OdfNamespace.Style)!, FirstPageNumber, "style", number),
+            ],
+            properties.Children,
+            properties.Text);
+        return new OdfStyleElement(
+            layout.NamespaceUri, layout.LocalName, layout.Prefix, layout.Attributes, [.. layout.Children.Select(child => ReferenceEquals(child, properties) ? changed : child)], layout.Text);
     }
 
     // A page layout of the file takes the place of ours for the same size; two that differ are two.

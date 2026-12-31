@@ -129,13 +129,12 @@ internal sealed class ExHyperlinkMapper
         return new PptLinkRecords(id, texts[0], texts[TargetInstance], texts[LocationInstance]) { ScreenTip = screenTip, Flags = flags };
     }
 
-    /// <summary>Gives the target that PowerPoint writes for a path: an absolute path becomes a <c>file</c> address, everything else stays.</summary>
+    /// <summary>Gives the target that PowerPoint writes for a path: an absolute path becomes a <c>file</c> address, in which a blank is an escape; everything else stays.</summary>
     /// <param name="path">The path or address.</param>
     /// <returns>The target.</returns>
     internal static string ToTarget(string path)
     {
-        bool isDrive = path.Length > 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/';
-        return isDrive || path.StartsWith(@"\\", StringComparison.Ordinal) ? "file:///" + path : path;
+        return HyperlinkUrl.FromFilePath(path) ?? path;
     }
 
     private Hyperlink? Resolve(PptLinkKind kind, string? target, string? location)

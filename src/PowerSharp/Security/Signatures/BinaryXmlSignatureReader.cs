@@ -60,6 +60,29 @@ internal static class BinaryXmlSignatureReader
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(scope);
+        List<CfbStreamEntry> streams = SignaturesOf(root);
+        if (streams.Count > SecurityLimits.MaxSignaturesPerPackage)
+        {
+            ThrowLimit(scope, SignatureReadLimits.MaxSignaturesName, SecurityLimits.MaxSignaturesPerPackage, streams.Count);
+        }
+
+        VerificationOptions effective = options ?? new VerificationOptions();
+        DateTimeOffset verificationTime = effective.VerificationTime ?? scope.TimeProvider.GetUtcNow();
+        var results = new List<DocumentSignature>(streams.Count);
+        foreach (CfbStreamEntry stream in streams)
+        {
+            scope.Cancellation.ThrowIfCancellationRequested();
+            results.Add(VerifySignature(root, stream, effective, verificationTime, scope));
+        }
+
+        return results;
+    }
+
+    /// <summary>Gets the streams of the signatures in the order of the list.</summary>
+    /// <param name="root">The root storage.</param>
+    /// <returns>The streams, by name.</returns>
+    internal static List<CfbStreamEntry> SignaturesOf(CfbStorage root)
+    {
         var streams = new List<CfbStreamEntry>();
         foreach (CfbEntry entry in root.Entries)
         {
@@ -75,22 +98,8 @@ internal static class BinaryXmlSignatureReader
             }
         }
 
-        if (streams.Count > SecurityLimits.MaxSignaturesPerPackage)
-        {
-            ThrowLimit(scope, SignatureReadLimits.MaxSignaturesName, SecurityLimits.MaxSignaturesPerPackage, streams.Count);
-        }
-
         streams.Sort(static (left, right) => string.CompareOrdinal(left.Name, right.Name));
-        VerificationOptions effective = options ?? new VerificationOptions();
-        DateTimeOffset verificationTime = effective.VerificationTime ?? scope.TimeProvider.GetUtcNow();
-        var results = new List<DocumentSignature>(streams.Count);
-        foreach (CfbStreamEntry stream in streams)
-        {
-            scope.Cancellation.ThrowIfCancellationRequested();
-            results.Add(VerifySignature(root, stream, effective, verificationTime, scope));
-        }
-
-        return results;
+        return streams;
     }
 
     private static DocumentSignature VerifySignature(CfbStorage root, CfbStreamEntry stream, VerificationOptions options, DateTimeOffset verificationTime, OperationScope scope)

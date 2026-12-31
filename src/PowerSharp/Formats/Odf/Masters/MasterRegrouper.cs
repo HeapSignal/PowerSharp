@@ -247,15 +247,15 @@ internal sealed class MasterRegrouper
                 {
                     index++;
                 }
-
-                if (item.Shape is VectorShape shape)
-                {
-                    OdfLayoutSynthesis.ApplySubtitleStyle(shape, page);
-                }
             }
             else if (!item.IsLayoutShape)
             {
                 continue;
+            }
+
+            if (item.Shape is VectorShape shape)
+            {
+                OdfLayoutSynthesis.ApplySubtitleStyle(shape, page);
             }
 
             OdfLayoutSynthesis.Attach(layout, item.Shape);
@@ -287,6 +287,7 @@ internal sealed class MasterRegrouper
                 if (index >= DateTimeIndex)
                 {
                     HeaderFooterItems.CopyText(source.Shape, shape);
+                    OdfLayoutSynthesis.DeclareFooterStyle(source.Shape, shape);
                 }
 
                 break;

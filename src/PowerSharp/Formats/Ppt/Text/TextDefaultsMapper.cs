@@ -7,6 +7,7 @@ using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Ppt.Text;
@@ -154,6 +155,8 @@ internal sealed class DocumentTextDefaults(MasterTextStyleSet styles, Func<int, 
 /// </summary>
 internal static class TextDefaultsMapper
 {
+    private static readonly Length s_levelStep = Length.FromInches(0.5);
+
     /// <summary>Reads the defaults.</summary>
     /// <param name="reader">The reader of the document container.</param>
     /// <param name="environment">The environment, or <see langword="null"/>.</param>
@@ -251,6 +254,23 @@ internal static class TextDefaultsMapper
             }
         }
 
+        AddUpperLevels(target);
         return defaults;
+    }
+
+    // The records have five levels. PowerPoint gives the others the formatting of the fifth, each one step further in.
+    private static void AddUpperLevels(ListStyle target)
+    {
+        if (target.GetLevel(StyleTextPropReader.LevelCount - 1) is not { } last)
+        {
+            return;
+        }
+
+        for (int level = StyleTextPropReader.LevelCount; level < ListStyle.LevelCount; level++)
+        {
+            ParagraphProperties properties = last.Clone();
+            properties.MarginLeft = (last.MarginLeft ?? Length.Zero) + (s_levelStep * (level - StyleTextPropReader.LevelCount + 1));
+            target.LoadLevel(level, properties);
+        }
     }
 }

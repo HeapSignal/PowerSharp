@@ -131,6 +131,9 @@ internal sealed record OdfShapeServices(
     /// <summary>Gets the name of the page of a slide, for the links to it.</summary>
     public Func<Slide, string?>? SlideName { get; init; }
 
+    /// <summary>Gets the data styles of the dates and times in the part of the shapes.</summary>
+    public OdfDateStyleTable DateStyles { get; init; } = new();
+
     /// <summary>Gets what gives the shapes of the file that was read the styles that they had, or <see langword="null"/>.</summary>
     public OdfStyleKeeper? Keeper { get; init; }
 
@@ -337,6 +340,35 @@ internal sealed class OdfShapeWriter
 
         _services.Losses.Report(descriptor, ConversionLossKind.Rasterized, LossSeverity.Major, feature, picture!.Action);
         WritePictureFrame(xml, shape, fill, source, picture.GetFrame(frame), target);
+    }
+
+    /// <summary>Writes the picture of a control, which ODF has no form for, or nothing when it has none.</summary>
+    /// <param name="xml">The writer.</param>
+    /// <param name="control">The control.</param>
+    public void WriteControl(XmlWriter xml, ActiveXControl control)
+    {
+        const string Feature = FrameFeature + "Control";
+        ArgumentNullException.ThrowIfNull(control);
+        ModelNode? before = _services.Losses.Enter(control);
+        if (control.Fallback is { } fill && FindSource(fill) is { } source)
+        {
+            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Rasterized, LossSeverity.Major, Feature, "written as a picture");
+            Start(xml, "frame");
+            if (control.Name.Length > 0)
+            {
+                Attribute(xml, OdfNamespace.Draw, "name", XmlSafe(control.Name));
+            }
+
+            WritePlace(xml, control.Frame);
+            _services.Media.WritePicture(xml, new OdfPictureSource(source, null));
+            xml.WriteEndElement();
+        }
+        else
+        {
+            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Dropped, LossSeverity.DataLoss, Feature, "omitted: there is no picture of it");
+        }
+
+        _services.Losses.Leave(before);
     }
 
     private static ShapePlacement FrameOf(Shape shape)
@@ -602,6 +634,17 @@ internal sealed class OdfShapeWriter
 
         EffectiveShapeFormat format = shape.GetEffectiveFormat();
         OdfGraphicStyleWriter graphics = _services.Graphics;
+        if (LettersOf(shape) is { } letters)
+        {
+            // The letters of a fontwork have the fill, the line and the shadow of the shape.
+            graphics.AddFill(properties, letters.Fill, target.Theme, frame.Extent);
+            graphics.AddLine(properties, LineOf(letters.Outline, format.Line), target.Theme);
+            graphics.AddEffects(properties, letters.Effects, target.Theme);
+            AddProtection(properties, shape);
+            AddDecorative(properties, shape);
+            return properties;
+        }
+
         if (hasFill)
         {
             graphics.AddFill(properties, FillOf(shape, format), target.Theme, frame.Extent);
@@ -622,6 +665,38 @@ internal sealed class OdfShapeWriter
         AddProtection(properties, shape);
         AddDecorative(properties, shape);
         return properties;
+    }
+
+    // The format of the first run of a WordArt, or null for a shape that is not written as a fontwork.
+    private static EffectiveRunProperties? LettersOf(Shape shape)
+    {
+        return shape is VectorShape { TextBody: { } body } && IsFontwork(body) ? body.Paragraphs.SelectMany(static paragraph => paragraph.Runs).FirstOrDefault()?.GetEffective() : null;
+    }
+
+    private static bool IsFontwork(TextBody body)
+    {
+        return body.GetEffective() is { Warp: { } warp, FromWordArt: true } && warp.Preset != TextWarpPreset.NoShape && HasText(body);
+    }
+
+    private static EffectiveLine LineOf(LineProperties? outline, EffectiveLine line)
+    {
+        return line with
+        {
+            IsVisible = outline?.Fill is not (null or NoFill),
+            Width = Of(outline?.Width ?? LineDefaults.Width),
+            Cap = Of(outline?.Cap ?? LineCap.Flat),
+            Compound = Of(outline?.Compound ?? CompoundLine.Single),
+            Alignment = Of(outline?.Alignment ?? PenAlignment.Center),
+            Fill = Of(outline?.Fill ?? Fill.None),
+            Dash = Of(outline?.Dash ?? LineDash.Solid),
+            Join = Of(outline?.Join ?? LineJoin.Round),
+            Sketch = Of(outline?.Sketch),
+        };
+
+        static EffectiveValue<T> Of<T>(T value)
+        {
+            return new EffectiveValue<T>(value, SourceLevel.Declared, null);
+        }
     }
 
     private Fill FillOf(Shape shape, EffectiveShapeFormat format)
@@ -765,9 +840,11 @@ internal sealed class OdfShapeWriter
                 SlideName = _services.SlideName,
                 SoundPath = _services.Media.AddSound,
                 ParagraphId = target.ParagraphId,
+                DateTimeStyleName = _services.DateStyles.GetName,
                 IsPlaceholder = presentationClass is not null,
 
                 // The body differs from the attached one when a field stands for its text.
+                MarksDateFormat = _services.Profile.WritesRoundTripMarkers,
                 FieldText = attached is null || ReferenceEquals(attached, body) || !_services.Profile.WritesRoundTripMarkers ? null : PlainTextOf(attached.Paragraphs[0]),
             });
     }
@@ -916,7 +993,7 @@ internal sealed class OdfShapeWriter
             return;
         }
 
-        EnhancedGeometryLoss loss = body is { Warp: { } warp, FromWordArt: true } && warp.Preset != TextWarpPreset.NoShape && HasText(shape.TextBody)
+        EnhancedGeometryLoss loss = shape.TextBody is { } letters && IsFontwork(letters) && body?.Warp is { } warp
             ? EnhancedGeometryWriter.WriteFontwork(xml, warp, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, sameHeights: false, _services.Profile.Version)
             : EnhancedGeometryWriter.Write(xml, geometry, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, body?.Rotation ?? default, _services.Profile.Version);
         ReportGeometry(loss);
@@ -962,6 +1039,16 @@ internal sealed class OdfShapeWriter
         if (body.Autofit is Autofit.Normal normal && ((normal.FontScale ?? Ratio.One) != Ratio.One || (normal.LineSpacingReduction ?? Ratio.Zero) != Ratio.Zero))
         {
             losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.autofitScale");
+        }
+
+        if (body.Anchor is TextAnchor.Justified or TextAnchor.Distributed)
+        {
+            losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.anchor");
+        }
+
+        if (body.VerticalOverflow is TextVerticalOverflow.Ellipsis or TextVerticalOverflow.Clip)
+        {
+            losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.overflow");
         }
 
         if (body.VerticalType is VerticalTextKind.WordArtVertical or VerticalTextKind.WordArtVerticalRtl)
@@ -1508,7 +1595,7 @@ internal sealed class OdfShapeWriter
         AddProtection(properties, table);
         AddDecorative(properties, table);
         StartFrame(xml, table, frame, target, properties);
-        writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId });
+        writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId, DateTimeStyleName = _services.DateStyles.GetName });
         _ = TryWriteContent(xml, table);
         WriteFrameEnd(xml, table);
     }

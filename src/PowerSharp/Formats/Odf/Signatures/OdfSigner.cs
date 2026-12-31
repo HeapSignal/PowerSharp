@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
@@ -129,6 +130,39 @@ internal static class OdfSigner
             Require(scope, SignatureReadLimits.MaxPartBytesName, SecurityLimits.MaxSignaturePartBytes, signatures.Length);
         }
 
+        Replace(package, signatures, output, scope);
+    }
+
+    /// <summary>Writes a signed package again without some of its document signatures. The other files, which the signatures cover, stay as they are.</summary>
+    /// <param name="package">The package.</param>
+    /// <param name="places">The places of the signatures in the signature file.</param>
+    /// <param name="output">Receives the package.</param>
+    /// <param name="scope">The operation.</param>
+    internal static void CopyWithout(Stream package, IReadOnlySet<int> places, Stream output, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(places);
+        byte[] signatures;
+        using (var opened = OdfPackage.Open(package, scope))
+        {
+            XmlElement root = OdfSignatureReader.LoadSignatures(opened, scope) ?? throw new InvalidOperationException("The package has no signature file.");
+            XmlElement[] all = [.. root.ChildNodes.OfType<XmlElement>()];
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (places.Contains(i))
+                {
+                    _ = root.RemoveChild(all[i]);
+                }
+            }
+
+            signatures = Serialize(root);
+        }
+
+        Replace(package, signatures, output, scope);
+    }
+
+    private static void Replace(Stream package, byte[] signatures, Stream output, OperationScope scope)
+    {
         // The save already reported its writing phase; the copy has a silent one.
         using ProgressScope silent = new ProgressReporter(null, scope.TimeProvider).BeginPhase(ProgressPhase.Writing, 1, null, ProgressUnit.Bytes);
         ZipPatcher.Rewrite(

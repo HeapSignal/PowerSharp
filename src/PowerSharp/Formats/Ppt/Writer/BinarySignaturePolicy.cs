@@ -36,7 +36,7 @@ internal static class BinarySignaturePolicy
         ArgumentNullException.ThrowIfNull(options);
         return presentation.PptSource?.SignedFile is { } file
             && presentation.IsContentAsLoaded
-            && presentation.ExistingSecurity is not { Signatures.KeepsFileSignatures: false }
+            && presentation.ExistingSecurity is not { Signatures.LeavesFileSignatures: false }
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)
             && (options.Vba.Signature is null || presentation.MacroProject is null)

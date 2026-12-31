@@ -25,8 +25,9 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <param name="Join">Its corners, or <see langword="null"/> for the default of the shape type.</param>
 /// <param name="Head">The arrowhead at its start.</param>
 /// <param name="Tail">The arrowhead at its end.</param>
+/// <param name="IsInset">Whether it is drawn inside the outline of the shape.</param>
 internal readonly record struct WrittenLine(
-    bool IsVisible, Fill Fill, Length Width, LineCap Cap, CompoundLine Compound, LineDash Dash, LineJoin? Join, LineEnd Head, LineEnd Tail)
+    bool IsVisible, Fill Fill, Length Width, LineCap Cap, CompoundLine Compound, LineDash Dash, LineJoin? Join, LineEnd Head, LineEnd Tail, bool IsInset)
 {
     private static readonly LineEnd s_noEnd = new(LineEndType.None);
 
@@ -37,7 +38,8 @@ internal readonly record struct WrittenLine(
     {
         ArgumentNullException.ThrowIfNull(line);
         return new WrittenLine(
-            line.IsVisible, line.Fill.Value, line.Width.Value, line.Cap.Value, line.Compound.Value, line.Dash.Value, line.Join.Value, line.Head.Value, line.Tail.Value);
+            line.IsVisible, line.Fill.Value, line.Width.Value, line.Cap.Value, line.Compound.Value, line.Dash.Value, line.Join.Value, line.Head.Value, line.Tail.Value,
+            line.Alignment.Value == PenAlignment.Inset);
     }
 
     /// <summary>Gives the outline of characters.</summary>
@@ -54,7 +56,8 @@ internal readonly record struct WrittenLine(
             line?.Dash ?? LineDash.Solid,
             line?.Join,
             line?.Head ?? s_noEnd,
-            line?.Tail ?? s_noEnd);
+            line?.Tail ?? s_noEnd,
+            line?.Alignment == PenAlignment.Inset);
     }
 }
 
@@ -157,7 +160,8 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
     /// <param name="target">The properties.</param>
     /// <param name="line">The line.</param>
     /// <param name="shapeType">The shape type, which decides what a join is when the file has none.</param>
-    internal void WriteLine(OfficeArtPropertyWriter target, in WrittenLine line, ushort shapeType)
+    /// <param name="inherited">The line that a placeholder has without properties of its own, or <see langword="null"/>: a default that differs from it is written too.</param>
+    internal void WriteLine(OfficeArtPropertyWriter target, in WrittenLine line, ushort shapeType, WrittenLine? inherited = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         Fill fill = line.Fill;
@@ -182,17 +186,36 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
             target.Set(PropertyIds.LineBackColor, ToColor(dotted.Background ?? ColorSpec.FromSrgb(255, 255, 255)).Color);
         }
 
-        target.Set(PropertyIds.LineWidth, (int)Math.Clamp(line.Width.Emu, 0, LineProperties.MaxWidth.Emu), DrawingDefaults.LineWidth);
-        target.Set(PropertyIds.LineStyle, LineMapper.FromCompound(line.Compound), 0);
-        target.Set(PropertyIds.LineDashing, ToDash(line.Dash), 0);
+        SetOver(PropertyIds.LineWidth, ToWidth(line), DrawingDefaults.LineWidth, inherited is { } width ? ToWidth(width) : null);
+        SetOver(PropertyIds.LineStyle, LineMapper.FromCompound(line.Compound), 0, inherited is { } compound ? LineMapper.FromCompound(compound.Compound) : null);
+        SetOver(PropertyIds.LineDashing, ToDash(line.Dash), 0, inherited is { } dash ? ToDash(dash.Dash) : null);
+        if (line.IsInset || inherited is { IsInset: true })
+        {
+            target.SetBoolean(PropertyIds.LineBooleans, 5, true);
+            target.SetBoolean(PropertyIds.LineBooleans, 6, line.IsInset);
+        }
+
         if (line.Join is { } join && join != DrawingDefaults.GetJoin(shapeType))
         {
             WriteJoin(target, join);
         }
 
-        target.Set(PropertyIds.LineEndCapStyle, LineMapper.FromCap(line.Cap), LineMapper.FromCap(LineCap.Flat));
+        SetOver(PropertyIds.LineEndCapStyle, LineMapper.FromCap(line.Cap), LineMapper.FromCap(LineCap.Flat), inherited is { } cap ? LineMapper.FromCap(cap.Cap) : null);
         WriteEnd(target, line.Head, PropertyIds.LineStartArrowhead, PropertyIds.LineStartArrowWidth, PropertyIds.LineStartArrowLength);
         WriteEnd(target, line.Tail, PropertyIds.LineEndArrowhead, PropertyIds.LineEndArrowWidth, PropertyIds.LineEndArrowLength);
+
+        void SetOver(ushort id, int value, int standard, int? below)
+        {
+            if (value != standard || (below is { } other && other != value))
+            {
+                target.Set(id, value);
+            }
+        }
+
+        static int ToWidth(in WrittenLine source)
+        {
+            return (int)Math.Clamp(source.Width.Emu, 0, LineProperties.MaxWidth.Emu);
+        }
     }
 
     /// <summary>Writes the shadow of a shape: an outer shadow as it is, and a preset shadow at its place. The format has no other effect.</summary>

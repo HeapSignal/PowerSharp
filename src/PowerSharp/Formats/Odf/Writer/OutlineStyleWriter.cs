@@ -9,6 +9,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
@@ -866,6 +867,17 @@ internal sealed class OutlineStyleWriter
             DeclareFill(values, fill);
         }
 
+        // Text of ODF has an outline without a width and a color, and a shadow that few programs draw.
+        if (PickReference(own, fallback, r => r.Outline) is { Fill: not (null or NoFill) })
+        {
+            Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.outline");
+        }
+
+        if (PickReference(own, fallback, r => r.Effects) is not (null or EffectList { IsEmpty: true }))
+        {
+            Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.effects");
+        }
+
         if (nearer?[(int)Slot.BackgroundColor] is null && PickReference(own, fallback, r => r.Highlight) is { } highlight)
         {
             values[(int)Slot.BackgroundColor] = OdfColor.Format(_theme.ResolveColor(highlight));
@@ -1178,7 +1190,9 @@ internal sealed class OutlineStyleWriter
             return new OutlineListLevel(level, OutlineListKind.Number, null, format, prefix, suffix, number.StartAt, relativeSize, marginLeft, indent, color, font, fontSize);
         }
 
-        return null;
+        // The picture of a bullet is not written: the character that a reader takes for one stands in its place.
+        Losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, "outline.bullet.picture");
+        return new OutlineListLevel(level, OutlineListKind.Bullet, OdfListMapper.FallbackBulletCharacter, null, null, null, 1, relativeSize, marginLeft, indent, color, font, fontSize);
     }
 
     // text:bullet-char is one character: the first code point of the model's bullet text.

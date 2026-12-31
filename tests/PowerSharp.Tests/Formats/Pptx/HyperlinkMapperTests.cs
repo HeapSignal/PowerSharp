@@ -873,7 +873,7 @@ public sealed class HyperlinkMapperTests
         Assert.AreEqual("<a:hlinkClick r:id=\"rId1\" action=\"ppaction://hlinkpres\" />", fromStart.Inner);
         Assert.AreEqual("<a:hlinkClick r:id=\"rId1\" action=\"ppaction://program\" />", program.Inner);
         Assert.AreEqual("file:///C:\\Docs\\report.docx", file.Relationships[0].Target);
-        Assert.AreEqual("other deck.pptx", presentation.Relationships[0].Target);
+        Assert.AreEqual("other%20deck.pptx", presentation.Relationships[0].Target);
         Assert.AreEqual("file:///C:\\Windows\\notepad.exe", program.Relationships[0].Target);
         Assert.AreEqual(TargetMode.External, program.Relationships[0].TargetMode);
         Assert.AreEqual(HyperlinkType, program.Relationships[0].Type);
@@ -1185,8 +1185,8 @@ public sealed class HyperlinkMapperTests
             Hyperlink.ToCustomShow(show, returnAfter: true),
             Hyperlink.ToCustomShow(show, returnAfter: false),
             Hyperlink.OpenFile("file:///C:\\Docs\\report.docx"),
-            Hyperlink.OpenPresentation("other deck.pptx"),
-            Hyperlink.OpenPresentation("other deck.pptx", 6),
+            Hyperlink.OpenPresentation("other%20deck.pptx"),
+            Hyperlink.OpenPresentation("other%20deck.pptx", 6),
             Hyperlink.RunProgram("file:///C:\\Windows\\notepad.exe"),
             Hyperlink.RunMacro("Module1.Show All"),
             Hyperlink.InvokeOleVerb(2),

@@ -94,6 +94,60 @@ internal static class BinaryXmlSigner
         compound.Save(output, new CfbWriteOptions(), scope);
     }
 
+    /// <summary>Writes a file again without some of its signatures.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="places">The places of the signatures in the list of <see cref="BinarySignatures"/>: first the XML signatures by the names of their streams, then the CryptoAPI signatures.</param>
+    /// <param name="policy">What happens to the CryptoAPI signatures, which cover the storage of the XML signatures.</param>
+    /// <param name="output">Receives the file.</param>
+    /// <param name="scope">The operation.</param>
+    internal static void CopyWithout(Stream file, IReadOnlySet<int> places, SignatureSavePolicy policy, Stream output, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        using var compound = CompoundFile.Open(file, scope);
+        CfbStorage root = compound.Root;
+        int place = 0;
+        bool removesXml = false;
+        if (root.GetStorage(BinaryXmlSignatureReader.StorageName) is { } storage)
+        {
+            foreach (CfbStreamEntry stream in BinaryXmlSignatureReader.SignaturesOf(root))
+            {
+                if (places.Contains(place++))
+                {
+                    removesXml |= storage.Remove(stream.Name);
+                }
+            }
+
+            if (removesXml && storage.Entries.Count == 0)
+            {
+                _ = root.Remove(storage.Name);
+            }
+        }
+
+        if (root.GetStream(CryptoApiSignatureReader.StreamName) is { } older)
+        {
+            using var bytes = new MemoryStream();
+            using (Stream content = older.OpenRead())
+            {
+                content.CopyTo(bytes);
+            }
+
+            if (CryptoApiSignatureReader.Without(bytes.ToArray(), places, place) is not { } rest)
+            {
+                _ = root.Remove(older.Name);
+            }
+            else if (removesXml)
+            {
+                DropCryptoApiSignature(root, policy, scope);
+            }
+            else
+            {
+                older.SetContent(rest);
+            }
+        }
+
+        compound.Save(output, new CfbWriteOptions(), scope);
+    }
+
     private static XmlElement AppendPackageObject(XmlElement signature, Dictionary<string, CfbStreamEntry> streams, DigestAlgorithm digest, DateTimeOffset time, OperationScope scope)
     {
         XmlElement packageObject = SignatureXml.Dsig(signature, "Object");
@@ -160,7 +214,7 @@ internal static class BinaryXmlSigner
         }
     }
 
-    // [MS-OFFCRYPTO] 2.5.1.5: the older signature covers every storage, also the one that a new signature goes into.
+    // [MS-OFFCRYPTO] 2.5.1.5: the older signature covers every storage, also the one with the XML signatures.
     private static void DropCryptoApiSignature(CfbStorage root, SignatureSavePolicy policy, OperationScope scope)
     {
         if (root.GetStream(CryptoApiSignatureReader.StreamName) is null)
@@ -171,7 +225,7 @@ internal static class BinaryXmlSigner
         if (policy == SignatureSavePolicy.Fail)
         {
             throw new InvalidOperationException(
-                "Adding a signature would invalidate the CryptoAPI signature of the binary file, and SaveOptions.Security.Signatures is Fail. Nothing was written.");
+                "Adding or removing an XML signature would invalidate the CryptoAPI signature of the binary file, and SaveOptions.Security.Signatures is Fail. Nothing was written.");
         }
 
         _ = root.Remove(CryptoApiSignatureReader.StreamName);

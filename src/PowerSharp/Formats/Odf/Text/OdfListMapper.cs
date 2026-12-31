@@ -217,7 +217,8 @@ internal sealed class OdfMappedListLevel(
 /// (spec 11 section 6.2): a sequence per level continues while scheme and start value stay the same, a paragraph that has a label that is not a number
 /// ends it, and an empty paragraph shows no number. The mapper follows both and declares the start value only where the model's continuation would give another
 /// number: <c>Bullet.AutoNumber(scheme, startAt)</c> with the number that the item must show for the first one of a sequence, and with the start of the
-/// running sequence for the ones that continue it. When two sequences of one scheme and one start follow each other directly (a list that restarts at 1
+/// running sequence for the ones that continue it. A list that begins with the number that follows has a start value of its own too, so that a list behind it
+/// can begin with the first number again. When two sequences of one scheme and one start follow each other directly (a list that restarts at 1
 /// right behind another), the model cannot restart and PS2326 is reported.
 /// </para>
 /// <para>
@@ -316,7 +317,8 @@ internal sealed class OdfListMapper : IOdfTextExtension
         int depth = list.Depth;
         OdfMappedListLevel? mapped = FindLevel(list, in refs, Math.Min(depth, MaxOdfLevel), out string styleKey);
         bool counted = !list.IsHeader && list.IsFirstInItem;
-        int number = counted ? CountItem(list, in refs, mapped, styleKey) : 0;
+        bool begins = false;
+        int number = counted ? CountItem(list, in refs, mapped, styleKey, out begins) : 0;
         if (mapped is null)
         {
             if (visible)
@@ -336,7 +338,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         }
         else if (mapped.Kind == OdfListLevelKind.Number && mapped.Bullet is Bullet.AutoNumber)
         {
-            bullet = ChooseNumber(level, mapped, number, visible, refs.Location);
+            bullet = ChooseNumber(level, mapped, number, begins, visible, refs.Location);
         }
         else
         {
@@ -750,8 +752,9 @@ internal sealed class OdfListMapper : IOdfTextExtension
 
     // ---- ODF numbering ----
 
-    private int CountItem(OdfListPosition list, in OdfParagraphStyleRefs refs, OdfMappedListLevel? mapped, string styleKey)
+    private int CountItem(OdfListPosition list, in OdfParagraphStyleRefs refs, OdfMappedListLevel? mapped, string styleKey, out bool begins)
     {
+        begins = false;
         ListInstance instance = GetInstance(list.Frames, list.Frames.Count - 1, styleKey, in refs);
         int depth = list.Depth;
         int number;
@@ -767,6 +770,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         }
         else
         {
+            begins = true;
             number = mapped is { Kind: OdfListLevelKind.Number } ? mapped.StartValue : 1;
         }
 
@@ -836,7 +840,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
 
     // ---- The numbering of the model ----
 
-    private Bullet.AutoNumber ChooseNumber(int level, OdfMappedListLevel mapped, int number, bool visible, DiagnosticLocation? location)
+    private Bullet.AutoNumber ChooseNumber(int level, OdfMappedListLevel mapped, int number, bool begins, bool visible, DiagnosticLocation? location)
     {
         AutoNumberScheme scheme = mapped.Scheme;
         if (!visible)
@@ -861,7 +865,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         bool continuing;
         if (_counter[level] > 0 && _scheme[level] == scheme)
         {
-            if (_counter[level] + 1 == wanted)
+            if (_counter[level] + 1 == wanted && !(begins && _start[level] != wanted))
             {
                 startAt = _start[level];
                 continuing = true;

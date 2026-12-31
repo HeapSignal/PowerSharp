@@ -2,8 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats;
@@ -15,9 +13,7 @@ namespace PowerSharp.Formats;
 /// <remarks>
 /// <para>
 /// The built-in table, <see cref="BuiltIn"/>, names every implementation of the core assembly directly; nothing is discovered by reflection, so it
-/// is NativeAOT and trimming safe. A format epic registers its updater by replacing the pending entry of its formats in
-/// <c>s_builtInUpdaters</c> (E21 for the PPTX family, task T21.12.02); until then a pending updater throws
-/// <see cref="FeatureNotSupportedException"/> naming the epic. A format that no entry lists, such as <see cref="DocumentFormat.Ppt95"/>, has no
+/// is NativeAOT and trimming safe. A format that no entry lists, such as <see cref="DocumentFormat.Ppt95"/>, has no
 /// updater: <c>UpdateProperties</c> throws <see cref="UnsupportedFormatException"/> for it.
 /// </para>
 /// <para>
@@ -30,8 +26,8 @@ internal sealed class PropertyUpdaterTable
     private static readonly IPropertyUpdater[] s_builtInUpdaters =
     [
         Pptx.PptxPropertyUpdater.Instance,
-        new PendingUpdater([DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot], "E22 (spec 22; no task of its own exists yet)"),
-        new PendingUpdater([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23; no task of its own exists yet)"),
+        Ppt.PptPropertyUpdater.Instance,
+        Odf.OdfPropertyUpdater.Instance,
     ];
 
     private readonly IPropertyUpdater[] _updaters;
@@ -78,41 +74,5 @@ internal sealed class PropertyUpdaterTable
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// The updater of a format family whose implementation has not landed yet: it throws <see cref="FeatureNotSupportedException"/> naming the
-    /// epic that brings it.
-    /// </summary>
-    private sealed class PendingUpdater : IPropertyUpdater
-    {
-        private readonly DocumentFormat[] _formats;
-        private readonly string _owner;
-
-        internal PendingUpdater(DocumentFormat[] formats, string owner)
-        {
-            _formats = formats;
-            _owner = owner;
-        }
-
-        public IReadOnlyList<DocumentFormat> Formats => _formats;
-
-        public void Update(InspectionContext context, PresentationMetadata properties, Stream output)
-        {
-            ArgumentNullException.ThrowIfNull(context);
-            string message = string.Create(
-                CultureInfo.InvariantCulture,
-                $"Updating the properties of the format {context.Format} is not implemented yet; its updater is registered by {_owner}.");
-            var exception = new FeatureNotSupportedException(FormatErrorCodes.Write, message);
-            context.Scope.Diagnostics.ReportAndThrow(
-                new Diagnostic
-                {
-                    Code = FormatErrorCodes.Write,
-                    Severity = DiagnosticSeverity.Error,
-                    Category = DiagnosticCategory.NotImplemented,
-                    Message = message,
-                },
-                exception);
-        }
     }
 }

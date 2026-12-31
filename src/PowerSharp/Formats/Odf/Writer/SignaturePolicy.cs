@@ -40,7 +40,7 @@ internal static class SignaturePolicy
         return presentation.OdfSource?.SignedFile is { } file
             && presentation.SourceFormat == format
             && presentation.IsContentAsLoaded
-            && presentation.ExistingSecurity is not ({ HasPassword: true } or { Signatures.KeepsFileSignatures: false })
+            && presentation.ExistingSecurity is not ({ HasPassword: true } or { Signatures.LeavesFileSignatures: false })
             && options.Odp.Encryption.OpenPgpRecipients.Count == 0
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(presentation, options)

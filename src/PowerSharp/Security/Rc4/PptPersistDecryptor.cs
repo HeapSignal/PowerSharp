@@ -268,6 +268,13 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         return EncryptedSummaryStream.Read(encryptedSummary, new Rc4VerifierKeys(verifier), _scope.Diagnostics);
     }
 
+    /// <summary>Gives the keys of the open session, with which an updated property stream is encrypted again.</summary>
+    /// <returns>The keys; they live as long as the decryptor.</returns>
+    internal IRc4BlockKeys GetBlockKeys()
+    {
+        return new Rc4VerifierKeys(RequireSession());
+    }
+
     /// <summary>Clears the key material and the verifier.</summary>
     public void Dispose()
     {

@@ -573,6 +573,12 @@ internal sealed class OdfTableWriter
             }
         }
 
+        if (_theme.ResolveOpacity(color) != Ratio.One)
+        {
+            // A border of ODF has a color and no opacity.
+            Losses.Report(DiagnosticDescriptors.LineApproximated2, "odf.table.border.opacity");
+        }
+
         return OdfLength.Format(width) + " " + style + " " + OdfColor.Format(_theme.ResolveColor(color));
     }
 

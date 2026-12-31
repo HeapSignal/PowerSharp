@@ -119,6 +119,11 @@ internal static class ReplaceFontOperations
             replacer.Visit(node);
         }
 
+        if (replacer.Count > 0)
+        {
+            context.Presentation.Fonts.RemoveUnusedEmbeddedFont(operation.From);
+        }
+
         foreach (ElementRef reference in changed)
         {
             context.ReportChanged(reference);

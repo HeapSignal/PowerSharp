@@ -251,7 +251,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// The content is not a presentation format that PowerSharp reads, no updater is registered for the format, the encryption scheme is not
     /// supported (PS3207), or the document is rights managed (PS3206).
     /// </exception>
-    /// <exception cref="FeatureNotSupportedException">The updater, the inspector or the decryptor of the format is not implemented yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The document is an encrypted OpenDocument presentation, whose properties can only be changed by a load and a save.</exception>
     /// <exception cref="EncryptedDocumentException">The document is encrypted and no password was given in <paramref name="options"/> (FR-DOM-308).</exception>
     /// <exception cref="WrongPasswordException">The document is encrypted and every password that was given was rejected.</exception>
     /// <exception cref="CorruptDocumentException">The container of the document is damaged.</exception>

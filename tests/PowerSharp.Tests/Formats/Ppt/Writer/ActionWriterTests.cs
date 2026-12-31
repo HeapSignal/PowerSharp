@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Formats.Ppt.Actions;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.RichText;
@@ -98,6 +99,53 @@ public sealed class ActionWriterTests
         Run read = ((VectorShape)written.Presentation.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[0].Items.OfType<Run>().Single();
         Assert.AreEqual("A linked text", read.Text);
         Assert.AreEqual(Describe(link), Describe(read.Properties.ClickHyperlink!));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-191")]
+    [DataRow(@"C:\My files\a 100% #1.docx", @"file:///C:\My%20files\a%20100%25%20%231.docx")]
+    [DataRow(@"\\server\my share\notes.docx", @"file:///\\server\my%20share\notes.docx")]
+    [DataRow(@"C:\My%20files\a.docx", @"file:///C:\My%20files\a.docx")]
+    public void ToTarget_PathWithBlanks_IsAnAddressAndBecomesThePathAgain(string path, string address)
+    {
+        Assert.AreEqual(address, ExHyperlinkMapper.ToTarget(path));
+        Assert.AreEqual(path.Replace("%20", " ", StringComparison.Ordinal), ActionWriter.ToFilePath(address));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-191")]
+    [DataRow(DocumentFormat.Pptx)]
+    [DataRow(DocumentFormat.Odp)]
+    public void Convert_FileLinksWithBlanks_AreAddressesInTheOtherFormat(DocumentFormat format)
+    {
+        using Presentation presentation = Create(out Slide slide);
+        Hyperlink[] links = [Hyperlink.OpenFile(@"C:\My files\a b.docx"), Hyperlink.RunProgram(@"C:\My files\a b.exe"), Hyperlink.OpenPresentation(@"..\my decks\c d.pptx", 2)];
+        foreach (Hyperlink link in links)
+        {
+            slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(0, 0, 900_000, 900_000)).ClickAction = link;
+        }
+
+        using Presentation binary = Reload(presentation, DocumentFormat.Ppt);
+        using Presentation converted = Reload(binary, format);
+
+        foreach (Shape shape in converted.Slides[0].Shapes.Shapes)
+        {
+            string address = (shape.ClickAction!.Path ?? shape.ClickAction.Url)!;
+            string file = address.Split('#')[0].Replace('\\', '/');
+            Assert.IsTrue(HyperlinkUrl.IsValidUri(file), address);
+            Assert.Contains("%20", file);
+        }
+
+        using Presentation again = Reload(converted, DocumentFormat.Ppt);
+        Assert.HasCount(links.Length, again.Slides[0].Shapes.Shapes);
+    }
+
+    private static Presentation Reload(Presentation presentation, DocumentFormat format)
+    {
+        using var stream = new MemoryStream();
+        presentation.Save(stream, format);
+        stream.Position = 0;
+        return Presentation.Load(stream);
     }
 
     [TestMethod]

@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Formats.Pptx;
@@ -65,8 +66,8 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
     /// <summary>Gets whether signatures of the loaded ODF or binary file are left that the caller did not remove; a save that cannot keep them reports them.</summary>
     internal bool LeavesFileSignatures => !IsCleared && (Removals.Places.Count == 0 || Loaded.Any(static signature => IsOfFile(signature)));
 
-    /// <summary>Gets whether every signature of the loaded ODF or binary file is still wanted.</summary>
-    internal bool KeepsFileSignatures => !IsCleared && Removals.Places.Count == 0;
+    /// <summary>Gets whether the caller removed some signatures of the file and others stay in it.</summary>
+    internal bool RemovesSomeFileSignatures => Removals.Places.Count > 0 && LeavesFileSignatures;
 
     private SignatureRemovals Removals => _edits.State.Removals;
 
@@ -210,6 +211,15 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
         }
 
         return results;
+    }
+
+    /// <summary>Writes the loaded file again without the signatures that the caller removed.</summary>
+    /// <param name="policy">What happens to a signature that the removal of another one invalidates.</param>
+    /// <param name="output">Receives the file.</param>
+    /// <param name="scope">The operation.</param>
+    internal void CopyWithoutRemoved(SignatureSavePolicy policy, Stream output, OperationScope scope)
+    {
+        RequireFileSigner().CopyWithout(SignedFile!, Removals.Places, policy, output, scope);
     }
 
     /// <summary>Gets what signs files that are no OOXML packages. Requests are queued through <c>Presentation.Security</c>, which connects it.</summary>

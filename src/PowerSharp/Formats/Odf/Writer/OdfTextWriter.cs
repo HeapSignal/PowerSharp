@@ -68,6 +68,9 @@ internal sealed record OdfTextContext
 
     /// <summary>Gets the text that a master page has in place of its footer or header field, for the round-trip marker <c>ps:text</c>, or <see langword="null"/>.</summary>
     public string? FieldText { get; init; }
+
+    /// <summary>Gets a value indicating whether the date of a placeholder notes its format in a marker: its field in ODF has none.</summary>
+    public bool MarksDateFormat { get; init; }
 }
 
 /// <summary>
@@ -262,12 +265,12 @@ internal sealed class OdfTextWriter
             case LinkAction.OpenFile:
             case LinkAction.OpenPresentation:
                 action = "show";
-                href = Sanitize(link.Path ?? string.Empty);
+                href = FileAddress(link);
                 Losses.Report(DiagnosticDescriptors.ClickActionDropped, ConversionLossKind.Approximated, LossSeverity.Info, "action.openFile", "written as a link to the file");
                 break;
             case LinkAction.Program:
                 action = "execute";
-                href = Sanitize(link.Path ?? string.Empty);
+                href = FileAddress(link);
                 break;
             case LinkAction.OleVerb:
                 action = "verb";
@@ -466,12 +469,13 @@ internal sealed class OdfTextWriter
         if (described is null)
         {
             // Nothing in the model gives a bullet while the target does: the paragraph takes the bullet back.
-            return targetHasBullet ? NoBullet(level) : null;
+            return targetHasBullet || level > 0 ? NoBullet(level) : null;
         }
 
+        // Only the lists around a paragraph say its level, so one below the first is in lists without a bullet.
         if (described.Kind == OutlineListKind.None)
         {
-            return targetHasBullet ? described : null;
+            return targetHasBullet || level > 0 ? described : null;
         }
 
         return described;
@@ -680,11 +684,13 @@ internal sealed class OdfTextWriter
         }
 
         string? listStyle = provided ? null : _lists.GetName(levels);
+        int?[] last = new int?[OdfListStyleWriter.Levels];
         int open = 0;
         for (int i = start; i < end; i++)
         {
             ParagraphPlan plan = plans[i];
             int depth = plan.Level + 1;
+            int? startValue = StartValueOf(plan, last);
             while (open > depth)
             {
                 writer.WriteEndElement();
@@ -695,7 +701,7 @@ internal sealed class OdfTextWriter
             if (open == depth)
             {
                 writer.WriteEndElement();
-                MasterPageWriter.Start(writer, OdfNamespace.Text, "list-item");
+                StartItem(startValue);
             }
 
             while (open < depth)
@@ -707,8 +713,8 @@ internal sealed class OdfTextWriter
                     MasterPageWriter.Attribute(writer, OdfNamespace.Text, "style-name", listStyle);
                 }
 
-                MasterPageWriter.Start(writer, OdfNamespace.Text, "list-item");
                 open++;
+                StartItem(open == depth ? startValue : null);
             }
 
             WriteParagraph(writer, plan, context);
@@ -722,6 +728,31 @@ internal sealed class OdfTextWriter
         }
 
         return end;
+
+        void StartItem(int? number)
+        {
+            MasterPageWriter.Start(writer, OdfNamespace.Text, "list-item");
+            if (number is { } value)
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Text, "start-value", value.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+    }
+
+    // The number of an item that ODF would count otherwise: it counts the empty paragraphs too, which show no number in the model.
+    private static int? StartValueOf(ParagraphPlan plan, int?[] last)
+    {
+        int level = plan.Level;
+        Array.Clear(last, level + 1, last.Length - level - 1);
+        if (plan.List is not { Kind: OutlineListKind.Number } config)
+        {
+            return null;
+        }
+
+        int counted = last[level] is { } before ? before + 1 : config.StartValue;
+        int shown = plan.Paragraph.GetEffectiveBullet().Number ?? counted;
+        last[level] = shown;
+        return shown == counted ? null : shown;
     }
 
     // The paragraphs in the lists and in the items that they had in the file.
@@ -831,7 +862,7 @@ internal sealed class OdfTextWriter
             {
                 // A paragraph of ODF has no formula in the flow of its text (a formula that stands alone is an object, OdfShapeWriter).
                 Losses.Report(DiagnosticDescriptors.MathConvertedOrWrittenAsPicture, ConversionLossKind.Approximated, LossSeverity.Major, "math.inline", "written as the text of its LaTeX");
-                atoms.Add(new Atom(AtomKind.Text, Sanitize(MathAgentText.Of(math)), null, null, paragraphLink));
+                atoms.Add(new Atom(AtomKind.Text, Sanitize(MathAgentText.Of(math)), null, context.Kept is null ? StyleOf(new RunProperties(), plan) : null, paragraphLink));
                 continue;
             }
 
@@ -900,7 +931,10 @@ internal sealed class OdfTextWriter
             case FieldKind.DateTime:
                 if (context.IsPlaceholder)
                 {
-                    atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.PageDateTime, styleName, link));
+                    atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.PageDateTime, styleName, link)
+                    {
+                        DateFormat = context is { MarksDateFormat: true, Kept: null } && field.Type.DateTimeFormatNumber is > 0 and var marked ? marked : null,
+                    });
                     break;
                 }
 
@@ -1022,6 +1056,11 @@ internal sealed class OdfTextWriter
             MasterPageWriter.Attribute(writer, OdfNamespace.PowerSharp, "text", atom.Marked);
         }
 
+        if (atom.DateFormat is { } format)
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.PowerSharp, "format", format.ToString(CultureInfo.InvariantCulture));
+        }
+
         writer.WriteEndElement();
     }
 
@@ -1132,6 +1171,13 @@ internal sealed class OdfTextWriter
 
     // ---- Links ----
 
+    // An address, also when the presentation has a path with blanks or backslashes, as a file of PowerPoint does.
+    private static string FileAddress(Hyperlink link)
+    {
+        string path = Sanitize(link.Path ?? string.Empty);
+        return HyperlinkUrl.IsValidUri(path) ? path : HyperlinkUrl.ToTarget(path) ?? path;
+    }
+
     private LinkTarget? ResolveLink(Hyperlink link, OdfTextContext context)
     {
         string? href;
@@ -1147,10 +1193,10 @@ internal sealed class OdfTextWriter
                 href = string.IsNullOrEmpty(name) ? null : "#" + Sanitize(name);
                 break;
             case LinkAction.OpenFile:
-                href = Sanitize(link.Path ?? string.Empty);
+                href = FileAddress(link);
                 break;
             case LinkAction.OpenPresentation:
-                href = Sanitize(link.Path ?? string.Empty);
+                href = FileAddress(link);
                 if (link.SlideIndexInTarget is not null)
                 {
                     Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.link.slideIndex");
@@ -1282,6 +1328,8 @@ internal sealed class OdfTextWriter
         public string? DataStyle { get; init; }
 
         public string? Marked { get; init; }
+
+        public int? DateFormat { get; init; }
     }
 
     private readonly struct LinkTarget(string href, string? frame, string show, string? title)

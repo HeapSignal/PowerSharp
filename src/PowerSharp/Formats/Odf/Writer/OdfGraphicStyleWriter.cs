@@ -301,6 +301,13 @@ internal sealed class OdfGraphicStyleWriter
         }
     }
 
+    // The front layer of a preset shadow that is neither scaled nor skewed: ODF moves a shadow and does no more with it.
+    private static OuterShadow? PlainShadowOf(PresetShadow? preset)
+    {
+        IReadOnlyList<OuterShadow> layers = preset is null ? [] : PresetShadowTable.Expand(preset);
+        return layers.Count > 0 && layers[^1] is { } front && front.ScaleX == Ratio.One && front.ScaleY == Ratio.One && front.SkewX == Angle.Zero && front.SkewY == Angle.Zero ? front : null;
+    }
+
     /// <summary>Adds the properties of the effects: an outer shadow, and with the extensions of LibreOffice a glow and a soft edge.</summary>
     /// <param name="properties">The properties of the style.</param>
     /// <param name="effects">The effects.</param>
@@ -311,7 +318,7 @@ internal sealed class OdfGraphicStyleWriter
         ArgumentNullException.ThrowIfNull(theme);
         var list = effects as EffectList;
         ReportEffects(effects, list);
-        if (list?.OuterShadow is { } shadow)
+        if ((list?.OuterShadow ?? PlainShadowOf(list?.PresetShadow)) is { } shadow)
         {
             (double sin, double cos) = shadow.Direction.SinCos();
             Add(OdfNamespace.Draw, "shadow", "visible");

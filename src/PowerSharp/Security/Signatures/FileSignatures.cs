@@ -59,6 +59,14 @@ internal interface IFileSignatures
     /// <param name="requests">The requests.</param>
     void RequireSignableBinary(IReadOnlyList<SignatureRequest> requests);
 
+    /// <summary>Writes a signed file again without some of its signatures; everything that the others cover stays as it is.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="places">The places of the signatures to leave out in the list of <see cref="Verify"/>.</param>
+    /// <param name="policy">What happens to a signature that the removal of another one invalidates.</param>
+    /// <param name="output">Receives the file.</param>
+    /// <param name="scope">The operation.</param>
+    void CopyWithout(SignedFile file, IReadOnlySet<int> places, SignatureSavePolicy policy, Stream output, OperationScope scope);
+
     /// <summary>Writes a binary file and signs it.</summary>
     /// <param name="writeFile">Writes the complete unsigned file.</param>
     /// <param name="requests">The requests.</param>
@@ -113,5 +121,20 @@ internal sealed class FileSignatures : IFileSignatures
     public void SignBinary(Action<Stream> writeFile, IReadOnlyList<SignatureRequest> requests, SignatureSavePolicy policy, BlobStore blobs, Stream output, OperationScope scope)
     {
         BinaryXmlSigner.Run(writeFile, requests, policy, blobs, output, scope);
+    }
+
+    public void CopyWithout(SignedFile file, IReadOnlySet<int> places, SignatureSavePolicy policy, Stream output, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(places);
+        using Stream content = file.Blobs.Get(file.File).OpenRead();
+        if (file.IsOdf)
+        {
+            OdfSigner.CopyWithout(content, places, output, scope);
+        }
+        else
+        {
+            BinaryXmlSigner.CopyWithout(content, places, policy, output, scope);
+        }
     }
 }

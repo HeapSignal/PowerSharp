@@ -1,0 +1,63 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Xml;
+using PowerSharp.Formats.Odf.Charts;
+
+namespace PowerSharp.Formats.Odf.Writer;
+
+/// <summary>The data styles of the date and time formats (<c>datetime1</c> to <c>datetime13</c>) that the fields of one part use (FR-ODP-206, spec 23 section 4.4).</summary>
+internal sealed class OdfDateStyleTable
+{
+    // Each code has the components by which OdfFieldMapper finds the number of the format again.
+    private static readonly string[] s_codes =
+    [
+        "m/d/yyyy",
+        "dddd, mmmm dd, yyyy",
+        "d mmmm yyyy",
+        "mmmm dd, yyyy",
+        "dd-mmm-yy",
+        "mmmm yy",
+        "mmm-yy",
+        "m/d/yyyy h:mm AM/PM",
+        "m/d/yyyy h:mm:ss AM/PM",
+        "h:mm",
+        "h:mm:ss",
+        "h:mm AM/PM",
+        "h:mm:ss AM/PM",
+    ];
+
+    private readonly SortedSet<int> _used = [];
+
+    /// <summary>Gives the name of the style of a format, which is written from now on.</summary>
+    /// <param name="format">The number of the format.</param>
+    /// <returns>The name, or <see langword="null"/> for a number that is no format.</returns>
+    internal string? GetName(int format)
+    {
+        if (format < 1 || format > s_codes.Length)
+        {
+            return null;
+        }
+
+        _ = _used.Add(format);
+        return NameOf(format);
+    }
+
+    /// <summary>Writes the styles that are in use as children of <c>office:automatic-styles</c>.</summary>
+    /// <param name="writer">The writer of the part.</param>
+    internal void Write(XmlWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        foreach (int format in _used)
+        {
+            _ = NumberStyleConverter.Write(writer, NameOf(format), s_codes[format - 1]);
+        }
+    }
+
+    private static string NameOf(int format)
+    {
+        return "datetime" + format.ToString(CultureInfo.InvariantCulture);
+    }
+}

@@ -525,9 +525,9 @@
     ],
     "cause": "Parts of a line with their default values.",
     "decks": {
-      "ppt-shape-custom-geometry": 960,
-      "ppt-shape-formats": 926,
-      "ppt-shape-types": 1479
+      "ppt-shape-custom-geometry": 640,
+      "ppt-shape-formats": 613,
+      "ppt-shape-types": 986
     }
   },
   {

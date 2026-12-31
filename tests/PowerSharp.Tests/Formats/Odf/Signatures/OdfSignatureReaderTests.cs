@@ -355,5 +355,10 @@ public sealed class OdfSignatureReaderTests
         {
             throw new NotSupportedException();
         }
+
+        public void CopyWithout(SignedFile file, IReadOnlySet<int> places, SignatureSavePolicy policy, Stream output, OperationScope scope)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

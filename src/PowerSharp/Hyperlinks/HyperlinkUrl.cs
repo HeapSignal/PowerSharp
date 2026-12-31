@@ -269,6 +269,61 @@ internal static class HyperlinkUrl
         return hash < 0 ? target.ToString() : target.Append(url, hash, url.Length - hash).ToString();
     }
 
+    /// <summary>
+    /// Makes the target of a relationship from the path of a link to a file or a program. PowerPoint for Windows writes such a target with backslashes, so these alone do not make an address wrong; blanks and other characters that a
+    /// URI forbids do, and then <see cref="ToTarget"/> repairs it. The title of a slide behind the <c>#</c> has blanks in the files of PowerPoint too and does not count.
+    /// </summary>
+    /// <param name="path">The path or address.</param>
+    /// <returns>The target.</returns>
+    internal static string ToFileTarget(string path)
+    {
+        int fragment = path.IndexOf('#', StringComparison.Ordinal);
+        string file = fragment < 0 ? path : path[..fragment];
+        return IsValidUri(file.Replace('\\', '/')) ? path : ToTarget(path) ?? path;
+    }
+
+    /// <summary>Makes the <c>file</c> address of an absolute path in the form of PowerPoint for Windows: the backslashes stay, blanks and the characters that a URI forbids become escapes.</summary>
+    /// <param name="path">The path with a drive or a server.</param>
+    /// <returns>The address, or <see langword="null"/> when the path is not absolute.</returns>
+    internal static string? FromFilePath(string path)
+    {
+        if (!IsDrivePath(path) && !path.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var address = new StringBuilder("file:///", path.Length + 24);
+        foreach (Range part in path.AsSpan().Split('\\'))
+        {
+            if (part.Start.Value > 0)
+            {
+                _ = address.Append('\\');
+            }
+
+            // An escape in the path of a file is kept: the older versions wrote them, and a file name with the same characters is rare.
+            ReadOnlySpan<char> name = path.AsSpan(part);
+            for (int mark = name.IndexOfAny('#', '?'); mark >= 0; mark = name.IndexOfAny('#', '?'))
+            {
+                AppendEscaped(address, name[..mark], isPath: false);
+                AppendEscaped(address, name.Slice(mark, 1), isPath: true);
+                name = name[(mark + 1)..];
+            }
+
+            AppendEscaped(address, name, isPath: false);
+        }
+
+        return address.ToString();
+    }
+
+    /// <summary>Undoes <see cref="FromFilePath"/> for a path without its scheme.</summary>
+    /// <param name="path">The path with escapes.</param>
+    /// <returns>The path as the file system has it; unchanged when it would then be read as another one.</returns>
+    internal static string UnescapeFilePath(string path)
+    {
+        string plain = Uri.UnescapeDataString(path);
+        return FromFilePath(plain) is { } address && string.Equals(Uri.UnescapeDataString(address.AsSpan("file:///".Length).ToString()), plain, StringComparison.Ordinal) ? plain : path;
+    }
+
     private static bool IsDrivePath(ReadOnlySpan<char> text)
     {
         return text.Length > 2 && char.IsAsciiLetter(text[0]) && text[1] == ':' && (text[2] is '\\' or '/');

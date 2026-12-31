@@ -109,8 +109,9 @@ internal sealed class TextValueConverter
     /// <summary>Converts the formatting of a paragraph.</summary>
     /// <param name="query">The paragraph, or a level of a style.</param>
     /// <param name="bullet">Its bullet.</param>
+    /// <param name="spacingReduction">What the fit of the text takes from a line spacing in percent.</param>
     /// <returns>The values.</returns>
-    internal ParagraphValues ToParagraph(TextQuery query, EffectiveBullet bullet)
+    internal ParagraphValues ToParagraph(TextQuery query, EffectiveBullet bullet, Ratio spacingReduction = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(bullet);
@@ -129,7 +130,7 @@ internal sealed class TextValueConverter
                 ? new ColorIndexStruct(0, 0, 0, ColorIndexStruct.Undefined)
                 : ToColor(color, query.Scope.Theme),
             Alignment = TextTables.FromAlignment(source.Alignment),
-            LineSpacing = ToSpacing(source.LineSpacing),
+            LineSpacing = ToSpacing(source.LineSpacing.Unit == TextSpacingUnit.Percent ? TextSpacing.FromPercent(source.LineSpacing.Percent - spacingReduction) : source.LineSpacing),
             SpaceBefore = ToSpacing(source.SpaceBefore),
             SpaceAfter = ToSpacing(source.SpaceAfter),
             LeftMargin = ToInt16(left),
@@ -147,10 +148,12 @@ internal sealed class TextValueConverter
     /// <param name="source">The effective formatting.</param>
     /// <param name="theme">The theme that resolves its colors.</param>
     /// <param name="emboss">Whether the run has the emboss flag of the format, which the model keeps only for a file that had it.</param>
+    /// <param name="fontScale">The part of its size that the fit of the text leaves, or <see langword="null"/> for all of it.</param>
     /// <returns>The values.</returns>
-    internal CharacterValues ToCharacters(EffectiveRunProperties source, EffectiveTheme? theme, bool emboss = false)
+    internal CharacterValues ToCharacters(EffectiveRunProperties source, EffectiveTheme? theme, bool emboss = false, Ratio? fontScale = null)
     {
         ArgumentNullException.ThrowIfNull(source);
+        Length size = source.Size * (fontScale ?? Ratio.One).ToFraction();
         ushort latin = _fonts.GetIndex(source.Latin.Typeface, source.Latin.Declared);
         CFMasks style = (source.Bold ? CFMasks.Bold : CFMasks.None)
             | (source.Italic ? CFMasks.Italic : CFMasks.None)
@@ -166,7 +169,7 @@ internal sealed class TextValueConverter
             OldEastAsianFontRef = _fonts.GetIndex(source.EastAsian.Typeface, source.EastAsian.Declared),
             AnsiFontRef = latin,
             SymbolFontRef = _fonts.GetIndex(source.Symbol?.Typeface, source.Symbol?.Declared),
-            FontSize = (short)Math.Clamp((source.Size.Emu + (Length.EmuPerPoint / 2)) / Length.EmuPerPoint, 1, 4000),
+            FontSize = (short)Math.Clamp((size.Emu + (Length.EmuPerPoint / 2)) / Length.EmuPerPoint, 1, 4000),
             Color = ToColor(source.Fill, theme),
             Position = (short)Math.Clamp(RoundPercent(source.Baseline), -MaxPosition, MaxPosition),
         };

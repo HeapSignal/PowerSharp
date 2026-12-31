@@ -153,7 +153,7 @@ public sealed class BinarySignatureListTests
 
     [TestMethod]
     [Requirement("FR-SEC-172")]
-    public void RemovingOne_LeavesTheOtherInTheList_AndTheNextSaveWritesNone()
+    public void RemovingTheXmlSignature_LosesTheOlderOneThatCoversIt()
     {
         byte[] file = Signed();
         using Presentation presentation = Load(file);
@@ -169,6 +169,106 @@ public sealed class BinarySignatureListTests
         Assert.AreEqual(0, SaveAndCount(presentation, out _), "The caller removed both.");
         using Presentation again = Load(saved);
         Assert.IsEmpty(again.Security.Signatures);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-172")]
+    public void RemovingTheOlderSignature_LeavesTheXmlSignatureValid()
+    {
+        using Presentation presentation = Load(Signed());
+        presentation.Security.Signatures.Remove(presentation.Security.Signatures[1]);
+
+        Assert.AreEqual(0, SaveAndCount(presentation, out byte[] saved));
+
+        using Presentation again = Load(saved);
+        Assert.AreEqual("BinaryXmlDsig Valid ", Describe(again.Security.Signatures.Verify(Trusting())));
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-172")]
+    public void RemovingOneOfTwoXmlSignatures_LeavesTheOtherValid()
+    {
+        byte[] file;
+        using (Presentation unsigned = Load(BinarySignaturePolicyTests.Deck()))
+        {
+            unsigned.Security.Signatures.Add(new SignatureRequest(RsaCertificate) { Comments = "First" });
+            unsigned.Security.Signatures.Add(new SignatureRequest(RsaCertificate) { Comments = "Second" });
+            _ = SaveAndCount(unsigned, out file);
+        }
+
+        using Presentation presentation = Load(file);
+        SignatureList signatures = presentation.Security.Signatures;
+        Assert.HasCount(2, signatures);
+        signatures.Remove(signatures[0]);
+
+        Assert.AreEqual(0, SaveAndCount(presentation, out byte[] saved));
+
+        using Presentation again = Load(saved);
+        Assert.AreEqual("BinaryXmlDsig Valid ", Describe(again.Security.Signatures.Verify(Trusting())));
+        presentation.Slides[0].Name = "Changed";
+        Assert.AreEqual(1, SaveAndCount(presentation, out _), "The one that stays is lost by an edit.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-172")]
+    public void RemovingTheXmlSignature_UnderThePolicyFail_WritesNothing()
+    {
+        using Presentation presentation = Load(Signed());
+        presentation.Security.Signatures.Remove(presentation.Security.Signatures[0]);
+        using var output = new MemoryStream();
+
+        _ = Assert.ThrowsExactly<InvalidOperationException>(
+            () => presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Security = new SecuritySaveOptions { Signatures = SignatureSavePolicy.Fail } }));
+
+        Assert.AreEqual(0, output.Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-170")]
+    public void AChangedByteOfASector_CountsOnlyWhenItBelongsToTheDocument()
+    {
+        byte[] file = BinarySignaturePolicyTests.Sign(BinarySignaturePolicyTests.Deck());
+        byte[] document = DocumentOf(file);
+        int start = file.AsSpan().IndexOf(document.AsSpan(0, 512));
+        Assert.IsGreaterThan(0, start);
+
+        for (int offset = 0; offset < 512; offset += 73)
+        {
+            byte[] inside = [.. file];
+            inside[start + offset] ^= 1;
+            Assert.IsFalse(IsValid(inside), $"Byte {offset} of the stream");
+        }
+
+        int slack = 512 - (document.Length % 512);
+        int last = file.AsSpan().IndexOf(document.AsSpan(document.Length - (document.Length % 512)));
+        Assert.IsLessThan(512, slack);
+        byte[] behind = [.. file];
+        behind[last + (document.Length % 512)] ^= 1;
+        Assert.IsTrue(IsValid(behind), "The rest of the last sector is no part of the stream.");
+    }
+
+    private static byte[] DocumentOf(byte[] file)
+    {
+        byte[] content = [];
+        _ = Edit(file, root =>
+        {
+            content = Read(root.Entries.OfType<CfbStreamEntry>().Single(static entry => entry.Name == "PowerPoint Document"));
+            return (string.Empty, []);
+        });
+        return content;
+    }
+
+    private static bool IsValid(byte[] file)
+    {
+        try
+        {
+            using Presentation presentation = Load(file);
+            return presentation.Security.Signatures.Verify(Trusting()).Single(static signature => signature.Kind == SignatureKind.BinaryXmlDsig).Validity == SignatureValidity.Valid;
+        }
+        catch (PowerSharpException)
+        {
+            return false;
+        }
     }
 
     [TestMethod]

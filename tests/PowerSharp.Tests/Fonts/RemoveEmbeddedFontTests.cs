@@ -2,6 +2,12 @@
 
 using System.IO.Compression;
 using System.Text;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Unicode;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 
@@ -69,6 +75,30 @@ public sealed class RemoveEmbeddedFontTests
     }
 
     private static readonly string[] s_kept = ["ppt/fonts/font3.fntdata"];
+
+    [TestMethod]
+    [Requirement("FR-LYT-395")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ReplaceFont_TheLastUse_TakesTheEmbeddedDataOut(bool keepsOneUse)
+    {
+        using var presentation = Presentation.Load(new MemoryStream(Deck()));
+        foreach (string font in keepsOneUse ? ["Lato", "+mn-lt", "Lato"] : (string[])["Lato", "Lato"])
+        {
+            VectorShape shape = presentation.Slides[0].Shapes.Shapes.AddTextBox(new Rect2D(Length.Zero, Length.Zero, Length.FromInches(2), Length.FromInches(1)), "Text");
+            shape.TextBody!.Paragraphs[0].Items.OfType<Run>().Single().Properties.Latin = new TextFont(font);
+        }
+
+        if (keepsOneUse)
+        {
+            presentation.Slides[0].Shapes.Shapes.OfType<VectorShape>().Last().TextBody!.Paragraphs[0].Items.OfType<Run>().Single().Properties.EastAsian = new TextFont("Lato");
+        }
+
+        int count = presentation.Fonts.ReplaceFont("Lato", "Arial", new FontReplacementOptions { Slots = [FontSlot.Latin] });
+
+        Assert.AreEqual(2, count);
+        CollectionAssert.AreEqual(keepsOneUse ? ["Lato", "Second"] : (string[])["Second"], presentation.Fonts.EmbeddedFonts.Select(static font => font.Typeface).ToArray());
+    }
 
     [TestMethod]
     public void RemoveEmbeddedFont_OneEntry_DropsItsPartsAndRelationships()

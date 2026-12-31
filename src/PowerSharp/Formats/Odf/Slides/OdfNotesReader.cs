@@ -103,7 +103,7 @@ internal sealed class OdfNotesReader
 
         if (page.OutlineStyles is { Notes.IsEmpty: false } styles)
         {
-            master.NotesStyle.CopyFrom(styles.Notes, null);
+            master.NotesStyle.CopyFrom(OutlineStyleMapper.SpreadNotes(styles.Notes), null);
         }
 
         string? styleName = RecordNames(reader, master, part);
@@ -349,7 +349,7 @@ internal sealed class OdfNotesReader
             NotesMaster master = _document.Presentation.EnsureNotesMaster();
             if (page.OutlineStyles is { Notes.IsEmpty: false } styles)
             {
-                master.NotesStyle.CopyFrom(styles.Notes, null);
+                master.NotesStyle.CopyFrom(OutlineStyleMapper.SpreadNotes(styles.Notes), null);
             }
         }
 

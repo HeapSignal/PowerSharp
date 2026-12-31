@@ -63,6 +63,24 @@ internal sealed class OutlineStyleMapper
         return new OdfShapeStyleRefs(masterPageName + suffix, null, null, OdfStyleSource.Styles);
     }
 
+    /// <summary>Gives every level the formatting of the first one, which is what the style of the notes says: ODF has one style for all levels.</summary>
+    /// <param name="style">The style of the notes.</param>
+    /// <returns>A new style, without levels when the first level declares nothing.</returns>
+    public static ListStyle SpreadNotes(ListStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        var all = new ListStyle();
+        if (style.GetLevel(0) is { } first)
+        {
+            for (int level = 0; level < 9; level++)
+            {
+                all.LoadLevel(level, first.Clone());
+            }
+        }
+
+        return all;
+    }
+
     /// <summary>Maps the outline styles of a master page.</summary>
     /// <param name="masterPageName">The <c>style:name</c> of the master page.</param>
     /// <param name="target">The text styles of the master: its title and its body levels 1 to 9.</param>
@@ -81,6 +99,12 @@ internal sealed class OutlineStyleMapper
         MapDefault(target.Other);
         var subtitle = new ListStyle();
         MapStyle(masterPageName + "-subtitle", 0, subtitle);
+        if (subtitle.GetLevel(0) is { } first)
+        {
+            // In the model a subtitle has the bullets of the body; in ODF only text in a list has one.
+            first.Bullet = new Bullet.None();
+        }
+
         var notes = new ListStyle();
         MapStyle(masterPageName + "-notes", 0, notes);
         return new OdfOutlineStyles(masterPageName, subtitle, notes);

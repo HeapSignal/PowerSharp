@@ -280,22 +280,45 @@ public sealed class SignaturePolicyTests
     }
 
     [TestMethod]
-    public void Remove_TakesOneSignatureOut_AndTheSaveReportsOnlyTheOthers()
+    [Requirement("FR-ODP-361")]
+    public void Remove_OneSignatureOfAnUnchangedFile_LeavesTheOtherValid()
     {
         using Presentation presentation = Load(Sign(Deck(), signers: 2));
         SignatureList signatures = presentation.Security.Signatures;
         Assert.HasCount(2, signatures);
+        string? kept = signatures[1].Certificate?.Thumbprint;
 
         signatures.Remove(signatures[0]);
         Assert.HasCount(1, signatures);
-        Assert.HasCount(1, signatures.Verify(Trusting()));
         (byte[] saved, string[] codes) = SaveWithCodes(presentation);
-        Assert.DoesNotContain(DocumentSignatures, Names(saved));
-        Assert.Contains("PS2334", codes);
+
+        Assert.DoesNotContain("PS2334", codes);
+        using (Presentation again = Load(saved))
+        {
+            DocumentSignature other = again.Security.Signatures.Verify(Trusting()).Single();
+            Assert.AreEqual(SignatureValidity.Valid, other.Validity, string.Join(' ', other.Problems));
+            Assert.AreEqual(kept, other.Certificate?.Thumbprint);
+        }
 
         signatures.Remove(signatures.Verify(Trusting())[0]);
         Assert.IsEmpty(signatures);
-        Assert.DoesNotContain("PS2334", SaveWithCodes(presentation).Codes);
+        (saved, codes) = SaveWithCodes(presentation);
+        Assert.DoesNotContain("PS2334", codes);
+        Assert.DoesNotContain(DocumentSignatures, Names(saved));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-361")]
+    public void Remove_OneSignatureOfAnEditedFile_ReportsTheOther()
+    {
+        using Presentation presentation = Load(Sign(Deck(), signers: 2));
+        presentation.Security.Signatures.Remove(presentation.Security.Signatures[0]);
+        presentation.Slides[0].Name = "Changed";
+
+        (byte[] saved, string[] codes) = SaveWithCodes(presentation);
+
+        Assert.DoesNotContain(DocumentSignatures, Names(saved));
+        Assert.Contains("PS2334", codes);
     }
 
     [TestMethod]

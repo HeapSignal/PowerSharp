@@ -14,6 +14,7 @@ using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Odf.Writer;
@@ -36,6 +37,9 @@ internal sealed class OdfConversionPlan(OdfDocumentComposer? document, IBlobSour
     /// <summary>Gets the losses of the report before they are merged, one for each element.</summary>
     public IReadOnlyList<ConversionLoss> ElementLosses { get; init; } = [];
 
+    /// <summary>Gets what writes the loaded file again without the signatures that the caller removed, or <see langword="null"/> when it stays whole.</summary>
+    public Action<Stream>? WriteUnchanged { get; init; }
+
     /// <summary>Writes the document.</summary>
     /// <param name="output">The stream.</param>
     /// <param name="encryptor">Encrypts the entries, or <see langword="null"/> for a plain document.</param>
@@ -44,6 +48,12 @@ internal sealed class OdfConversionPlan(OdfDocumentComposer? document, IBlobSour
         if (Unchanged is null)
         {
             Document!.Write(output, encryptor);
+            return;
+        }
+
+        if (WriteUnchanged is not null)
+        {
+            WriteUnchanged(output);
             return;
         }
 
@@ -81,7 +91,11 @@ internal static class OdfConversionPlanner
         var losses = OdfSaveLosses.CreateCollector(scope);
         if (SignaturePolicy.FindUnchangedFile(presentation, options, format) is { } unchanged)
         {
-            return new OdfConversionPlan(null, unchanged, losses.Build(format, OdfTargetProfile.From(effective)), null);
+            SignatureList? signatures = presentation.ExistingSecurity?.Signatures;
+            return new OdfConversionPlan(null, unchanged, losses.Build(format, OdfTargetProfile.From(effective)), null)
+            {
+                WriteUnchanged = signatures is { RemovesSomeFileSignatures: true } ? output => signatures.CopyWithoutRemoved(options.Security.Signatures, output, scope) : null,
+            };
         }
 
         var document = OdfDocumentComposer.Compose(presentation, options, effective, Select(presentation, options.Slides), losses, scope);

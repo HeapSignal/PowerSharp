@@ -19,14 +19,15 @@ internal static class TextBoxPropertyWriter
     /// <param name="target">The properties of the shape.</param>
     /// <param name="body">Its text.</param>
     /// <param name="inherited">The properties of the placeholder that it follows, or <see langword="null"/> when the defaults of the format count.</param>
-    internal static void Write(OfficeArtPropertyWriter target, TextBody body, EffectiveTextBodyProperties? inherited)
+    /// <param name="isPlaceholder">Whether the text belongs to a placeholder, which a reader may give another one to follow.</param>
+    internal static void Write(OfficeArtPropertyWriter target, TextBody body, EffectiveTextBodyProperties? inherited, bool isPlaceholder = false)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(body);
         EffectiveTextBodyProperties own = body.GetEffective();
 
         // A value that a placeholder declares stays its own, also when the master has the same one now.
-        TextBodyProperties? declared = inherited is null ? null : body.Properties;
+        TextBodyProperties? declared = inherited is null && !isPlaceholder ? null : body.Properties;
         Set(PropertyIds.TextLeft, ToInset(own.InsetLeft), inherited is null ? SideInset : ToInset(inherited.InsetLeft), declared?.InsetLeft is not null);
         Set(PropertyIds.TextTop, ToInset(own.InsetTop), inherited is null ? TopInset : ToInset(inherited.InsetTop), declared?.InsetTop is not null);
         Set(PropertyIds.TextRight, ToInset(own.InsetRight), inherited is null ? SideInset : ToInset(inherited.InsetRight), declared?.InsetRight is not null);

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Equations;
+using PowerSharp.Objects;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
@@ -35,7 +36,8 @@ public sealed partial class PresentationFonts
     /// <summary>
     /// Rewrites every reference to a typeface in runs, fields, line breaks, paragraph ends, bullets, list styles, master text styles, the default
     /// text style and, as the options say, theme fonts and equations, on slides, layouts, masters, notes and handout (FR-LYT-395). The PANOSE of a
-    /// rewritten reference is cleared, because it described the old typeface. Embedded fonts stay as they are.
+    /// rewritten reference is cleared, because it described the old typeface. The data of the replaced typeface is taken out of the embedded fonts when nothing in the presentation refers to
+    /// it any more; it stays while there are charts or diagrams, whose text is not looked through.
     /// </summary>
     /// <param name="from">The typeface to replace, compared without regard to case. A theme reference such as <c>+mn-lt</c> is matched only when it is named.</param>
     /// <param name="to">The typeface to write.</param>
@@ -54,7 +56,25 @@ public sealed partial class PresentationFonts
 
         var replacer = new FontReplacer(from, to, options);
         replacer.Visit(_presentation);
+        if (replacer.Count > 0)
+        {
+            RemoveUnusedEmbeddedFont(from);
+        }
+
         return replacer.Count;
+    }
+
+    // Nobody can see the glyphs of a typeface that no text has, and a file with them is larger and may break the license of the font.
+    internal void RemoveUnusedEmbeddedFont(string typeface)
+    {
+        if (_presentation.EmbeddedFontList.IsEmpty
+            || GetUsedFonts().Any(font => string.Equals(font.Typeface, typeface, StringComparison.OrdinalIgnoreCase))
+            || _presentation.GetPages().Any(static page => page.Shapes.Descendants().Any(static shape => shape is GraphicShape and not (Table or EmbeddedObjectShape))))
+        {
+            return;
+        }
+
+        _ = RemoveEmbeddedFont(typeface);
     }
 
     /// <summary>

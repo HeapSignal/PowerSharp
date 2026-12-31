@@ -108,6 +108,16 @@ public sealed partial class ListStyle : ModelNode
         return created;
     }
 
+    /// <summary>Gives a level a property set that has no owner yet, in place of the one that it has.</summary>
+    /// <param name="level">The level, from 0 to 8.</param>
+    /// <param name="properties">The property set.</param>
+    internal void LoadLevel(int level, ParagraphProperties properties)
+    {
+        ThrowIfInvalidLevel(level);
+        TextBody.MarkLayoutDirty(this);
+        SetChildAt(LevelsToWrite(), level, properties);
+    }
+
     /// <summary>Gets the default level (<c>a:defPPr</c>) and creates an empty one when the list style declares none.</summary>
     /// <returns>The property set, owned by this list style.</returns>
     public ParagraphProperties GetOrCreateDefaultLevel()

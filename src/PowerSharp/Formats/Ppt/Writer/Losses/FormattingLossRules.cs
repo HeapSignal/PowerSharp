@@ -5,6 +5,8 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 
@@ -135,6 +137,9 @@ internal sealed class FormattingLossRules : IPptLossRule
 
     /// <summary>The feature of a path gradient whose path has no binary type.</summary>
     internal const string FillPathFeature = "fill.gradient.path";
+
+    /// <summary>The feature key of the crop and the stretch of a fill picture.</summary>
+    internal const string FillCropFeature = "fill.picture.crop";
 
     /// <summary>The feature of a gradient line fill.</summary>
     internal const string LineGradientFeature = "line.gradient";
@@ -314,6 +319,18 @@ internal sealed class FormattingLossRules : IPptLossRule
             PlanFill(gradient, recorder);
         }
 
+        // Properties of a fill picture have no crop and no stretch.
+        Fill? fill = element switch
+        {
+            SlideBase { BackgroundOrNull.HasContent: true } page => page.GetEffectiveBackground().Fill.Value,
+            VectorShape { FormatOrNull: not null } filled => filled.GetEffectiveFormat().Fill.Value,
+            _ => null,
+        };
+        if (fill is PictureFill picture && (IsPart(picture.SourceRect) || (picture.Mode is StretchMode { FillRect: var place } && IsPart(place))))
+        {
+            recorder.Report("PS2242", ConversionLossKind.Approximated, LossSeverity.Minor, FillCropFeature, "the whole picture on the whole shape");
+        }
+
         if (element is not Shape shape)
         {
             return;
@@ -381,6 +398,11 @@ internal sealed class FormattingLossRules : IPptLossRule
                 FillPathFeature,
                 "rectangle path centered on the focus");
         }
+    }
+
+    private static bool IsPart(RelativeRect? area)
+    {
+        return area is { } rect && rect != default;
     }
 
     private static void PlanLine(PptLineFacts line, PptLossRecorder recorder)

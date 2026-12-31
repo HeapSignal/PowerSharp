@@ -59,7 +59,7 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             case CdAudio disc:
                 return AddDisc(frame, disc.Range, flags);
             case LinkedMedia link:
-                return AddLink(frame, ActionWriter.ToPath(link.Target.OriginalString), flags);
+                return AddLink(frame, ActionWriter.ToFilePath(link.Target.OriginalString), flags);
             case MissingMedia { Target: { Length: > 0 } target }:
                 return AddLink(frame, target, flags);
             case { EmbeddedAsset: { } asset } when links?.GetLinkTarget(asset) is { Length: > 0 } target:

@@ -186,6 +186,41 @@ internal sealed class OdfLayoutSynthesis
         {
             shape.Name = NameOf(placeholder.Type) + " " + shape.Id.ToString(CultureInfo.InvariantCulture);
         }
+
+        if (page is not (Slide or NotesPage))
+        {
+            DeclareFooterStyle(shape, shape);
+        }
+    }
+
+    /// <summary>
+    /// Declares the look of the text of a header, date, footer or slide number as the list style of a template placeholder: ODF gives it to the text
+    /// itself, and in the model the placeholders of the slides and notes take it from the list style.
+    /// </summary>
+    /// <param name="source">The placeholder with the text.</param>
+    /// <param name="target">The placeholder of the template, which may be the same one.</param>
+    internal static void DeclareFooterStyle(Shape source, Shape target)
+    {
+        if (target is not VectorShape { Placeholder.Type: PlaceholderRole.Header or PlaceholderRole.DateTime or PlaceholderRole.Footer or PlaceholderRole.SlideNumber, TextBody: { } body }
+            || source is not VectorShape { TextBody.Paragraphs: [{ } first, ..] }
+            || body.ListStyle.GetLevel(0) is not null)
+        {
+            return;
+        }
+
+        RunProperties? run = first.Items switch
+        {
+            [Run text, ..] => text.Properties,
+            [TextField field, ..] => field.Properties,
+            _ => null,
+        };
+        ParagraphProperties level = first.Properties.Clone();
+        if (run is not null)
+        {
+            level.LoadDefaultRunProperties(run.Clone(null));
+        }
+
+        body.ListStyle.LoadLevel(0, level);
     }
 
     /// <summary>Finds the first placeholder of a type on a master.</summary>

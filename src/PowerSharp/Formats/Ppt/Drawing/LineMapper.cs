@@ -112,7 +112,7 @@ internal static class LineMapper
             width,
             Find(properties, PropertyIds.LineEndCapStyle, s_caps),
             Find(properties, PropertyIds.LineStyle, s_compounds),
-            null,
+            properties.GetBoolean(PropertyIds.LineBooleans, 6) is { } isInset ? isInset ? PenAlignment.Inset : PenAlignment.Center : null,
             fill,
             Find(properties, PropertyIds.LineDashing, s_dashes) is PresetLineDash dash ? LineDash.Preset(dash) : null,
             join,

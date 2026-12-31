@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Xml;
@@ -595,6 +596,12 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
             FormatItem(run.Properties, run, sink);
             sink.Add(run);
             return true;
+        }
+
+        if (UsesMarkers && type == TextFieldKind.DateTime
+            && int.TryParse(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "format"), NumberStyles.None, CultureInfo.InvariantCulture, out int format) && format is >= 1 and <= 13)
+        {
+            type = TextFieldKind.DateTimeFormat(format);
         }
 
         var field = new TextField(type);

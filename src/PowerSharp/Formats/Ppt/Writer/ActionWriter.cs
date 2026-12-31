@@ -147,6 +147,15 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         return isDrive || path.StartsWith(@"\\", StringComparison.Ordinal) ? path : address;
     }
 
+    /// <summary>Gives the path of a file as the file system has it: as <see cref="ToPath"/>, without the escapes of the address.</summary>
+    /// <param name="address">The address or path.</param>
+    /// <returns>The path; another address as it is.</returns>
+    internal static string ToFilePath(string address)
+    {
+        string path = ToPath(address);
+        return path.Length == address.Length ? path : HyperlinkUrl.UnescapeFilePath(path);
+    }
+
     private static void WriteId(RecordWriter writer, uint id)
     {
         writer.BeginAtom((ushort)RecordType.ExternalHyperlinkAtom);
@@ -214,9 +223,9 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
             case LinkAction.Url when link.Url is { Length: > 0 } url:
                 return External(PptLinkKind.Url, url, url, link.Tooltip);
             case LinkAction.OpenFile when link.Path is { Length: > 0 } file:
-                return External(PptLinkKind.File, ToPath(file), ToPath(file), link.Tooltip);
+                return ToFile(PptLinkKind.File, file, link.Tooltip);
             case LinkAction.OpenPresentation when link.Path is { Length: > 0 } path:
-                return ToPresentation(link, ToPath(path));
+                return ToPresentation(link, path);
             case LinkAction.Slide when link.TargetSlide is { } slide && Context?.Plan.Find(slide) is { } page:
                 string title = CleanTitle(slide.GetTitle()) is { Length: > 0 } text ? text : FormattableString.Invariant($"Slide {slide.Number}");
                 return new Action(PptAction.Hyperlink)
@@ -231,7 +240,7 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
             case LinkAction.Macro when link.MacroName is { Length: > 0 } macro:
                 return new Action(PptAction.Macro) { Name = macro };
             case LinkAction.Program when link.Path is { Length: > 0 } program:
-                return new Action(PptAction.Program) { Name = ToPath(program) };
+                return new Action(PptAction.Program) { Name = ToFilePath(program) };
             case LinkAction.OleVerb when link.OleVerb is >= 0 and <= byte.MaxValue:
                 return new Action(PptAction.Ole) { Verb = (byte)link.OleVerb.Value };
             default:
@@ -253,9 +262,19 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         return new Action(PptAction.Hyperlink) { LinkKind = kind, External = new ExternalLink(name, target ?? (location is null ? address : null), location, screenTip) };
     }
 
+    // The number sign separates the parts of the address, so the escapes of a file name go after it is split.
+    private static Action ToFile(PptLinkKind kind, string address, string? screenTip)
+    {
+        Action action = External(kind, address, address, screenTip);
+        ExternalLink external = action.External!;
+        string? target = external.Target is null ? null : ToFilePath(external.Target);
+        string name = target is null ? address : external.Location is null ? target : target + "#" + external.Location;
+        return action with { External = external with { FriendlyName = name, Target = target } };
+    }
+
     private static Action ToPresentation(Hyperlink link, string path)
     {
-        Action action = External(PptLinkKind.Presentation, path, path, link.Tooltip);
+        Action action = ToFile(PptLinkKind.Presentation, path, link.Tooltip);
 
         // A link without a slide opens the first one, which the reader states as a number.
         if (action.External is { Location: null } external && link.SlideIndexInTarget is { } number && (number != 1 || !string.IsNullOrEmpty(link.SlideTitleInTarget)))

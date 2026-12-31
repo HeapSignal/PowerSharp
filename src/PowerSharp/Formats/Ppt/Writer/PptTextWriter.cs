@@ -10,6 +10,7 @@ using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
+using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -115,7 +116,8 @@ internal sealed class PptTextWriter
         ArgumentNullException.ThrowIfNull(styles);
         ArgumentNullException.ThrowIfNull(defaults);
         (ParagraphValues, CharacterValues)[] own = styles[type].ToArray();
-        var builder = new Builder(_converter, body, own, type == PptTextType.Other ? defaults[type].ToArray() : own, page, page is PageKind.NotesMaster or PageKind.HandoutMaster ? NotesDateFormat : SlideDateFormat, _math);
+        Autofit.Normal? fit = page is PageKind.Master or PageKind.NotesMaster or PageKind.HandoutMaster ? null : body.GetEffective().Autofit as Autofit.Normal;
+        var builder = new Builder(_converter, body, fit, own, type == PptTextType.Other ? defaults[type].ToArray() : own, page, page is PageKind.NotesMaster or PageKind.HandoutMaster ? NotesDateFormat : SlideDateFormat, _math);
         builder.Read();
         return builder.ToText(type, _stage, source);
     }
@@ -135,6 +137,7 @@ internal sealed class PptTextWriter
     {
         private readonly TextValueConverter _converter;
         private readonly TextBody _body;
+        private readonly Autofit.Normal? _fit;
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _styles;
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _defaults;
         private readonly PageKind _page;
@@ -153,6 +156,7 @@ internal sealed class PptTextWriter
         internal Builder(
             TextValueConverter converter,
             TextBody body,
+            Autofit.Normal? fit,
             (ParagraphValues Paragraph, CharacterValues Characters)[] styles,
             (ParagraphValues Paragraph, CharacterValues Characters)[] defaults,
             PageKind page,
@@ -161,6 +165,7 @@ internal sealed class PptTextWriter
         {
             _converter = converter;
             _body = body;
+            _fit = fit;
             _styles = styles;
             _defaults = defaults;
             _page = page;
@@ -240,7 +245,7 @@ internal sealed class PptTextWriter
             (ParagraphValues inherited, _) = _styles[level];
             (ParagraphValues byDefault, _) = _defaults[level];
             var query = TextQuery.Of(paragraph, null);
-            ParagraphValues values = _converter.ToParagraph(query, BulletResolver.Resolve(paragraph, query));
+            ParagraphValues values = _converter.ToParagraph(query, BulletResolver.Resolve(paragraph, query), _fit?.LineSpacingReduction ?? Ratio.Zero);
             PFMasks declared = TextValueConverter.GetDeclared(paragraph.Properties);
             if (values.Bullet != inherited.Bullet || values.Bullet != byDefault.Bullet)
             {
@@ -307,7 +312,7 @@ internal sealed class PptTextWriter
 
             bool? emboss = properties is not null && PreservedRecords.Find(properties, TextCFExceptionMapper.EmbossRecordName) is { Length: > 0 } data ? data.Span[0] != 0 : null;
             EffectiveRunProperties effective = RunChains.Resolve(query.WithRun(formatting));
-            CharacterValues values = _converter.ToCharacters(effective, query.Scope.Theme, emboss == true);
+            CharacterValues values = _converter.ToCharacters(effective, query.Scope.Theme, emboss == true, _fit?.FontScale ?? Ratio.One);
             CharacterValues inherited = _styles[level].Characters;
             CharacterValues byDefault = _defaults[level].Characters;
             CFMasks declared = (formatting is null ? CFMasks.None : TextValueConverter.GetDeclared(formatting)) | (emboss is null ? CFMasks.None : CFMasks.Emboss)

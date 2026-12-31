@@ -548,11 +548,11 @@ internal static class HyperlinkMapper
                 break;
             case LinkAction.OpenFile:
             case LinkAction.Program:
-                relationshipId = host.AddExternalRelationship(link.Path!);
+                relationshipId = host.AddExternalRelationship(HyperlinkUrl.ToFileTarget(link.Path!));
                 action = PpActionUri.Format(link);
                 break;
             case LinkAction.OpenPresentation:
-                relationshipId = host.AddExternalRelationship(link.Path!);
+                relationshipId = host.AddExternalRelationship(HyperlinkUrl.ToFileTarget(link.Path!));
 
                 // PowerPoint always writes the title next to the index; a link that was not read from a file has none, so it is written empty.
                 action = PpActionUri.Format(new PpAction(

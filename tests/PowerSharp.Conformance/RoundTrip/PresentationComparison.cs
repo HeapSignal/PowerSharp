@@ -141,7 +141,9 @@ internal sealed class PresentationComparison
 
         foreach (Shape extra in left)
         {
-            Report(owner, path + extra.Name, "added shape", null, extra.Kind + " " + extra.Name);
+            // A control may come back as its picture. The loss that says so belongs to the control.
+            ModelNode? control = (owner as Slide)?.Controls.FirstOrDefault(item => item.Name == extra.Name);
+            Report(control ?? owner, path + extra.Name, "added shape", null, extra.Kind + " " + extra.Name);
         }
     }
 

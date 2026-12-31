@@ -75,7 +75,7 @@ internal static class PptPresentationSaver
     {
         if (plan.Unchanged is { } unchanged)
         {
-            WriteAgain(unchanged, presentation, stream, scope);
+            WriteAgain(unchanged, presentation, stream, options, scope);
         }
         else
         {
@@ -84,11 +84,17 @@ internal static class PptPresentationSaver
     }
 
     // The loaded file with its signatures, which nothing changed (FR-SEC-172). One with a password has the same password again.
-    private static void WriteAgain(IBlobSource file, Presentation presentation, Stream stream, OperationScope scope)
+    private static void WriteAgain(IBlobSource file, Presentation presentation, Stream stream, SaveOptions options, OperationScope scope)
     {
         if (presentation.ExistingSecurity is { HasPassword: true })
         {
             scope.Diagnostics.Report(DiagnosticDescriptors.WeakLegacyEncryptionReadOrWritten, new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName));
+        }
+
+        if (presentation.ExistingSecurity?.Signatures is { RemovesSomeFileSignatures: true } signatures)
+        {
+            signatures.CopyWithoutRemoved(options.Security.Signatures, stream, scope);
+            return;
         }
 
         using Stream content = file.OpenRead();
