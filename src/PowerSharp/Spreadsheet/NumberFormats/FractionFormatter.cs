@@ -6,19 +6,18 @@ namespace PowerSharp.Spreadsheet;
 
 /// <summary>
 /// Writes a number with a fraction section, such as <c># ?/?</c>, <c>?/???</c> or <c># ?/8</c> (spec 16 section 6.13.6, FR-CHM-364).
-/// The value is the 15-digit decimal of section 6.13.8 and every step is exact integer arithmetic on it: a fixed denominator
-/// rounds half away from zero, a variable denominator takes the closest fraction with a denominator below 10^d by the continued
-/// fraction of the remainder (convergents and semiconvergents, the smaller denominator on a tie). Nothing allocates and nothing
-/// reads the host culture.
+/// The value is the 15-digit decimal of section 6.13.8. A fixed denominator rounds half away from zero, in exact integer
+/// arithmetic. A variable denominator takes the last convergent of the continued fraction of the remainder with a denominator
+/// below 10^d, as Excel does; that is not always the closest fraction. Nothing allocates and nothing reads the host culture.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Without integer placeholders the value is an improper fraction. Its best approximation is the whole part plus the best
-/// approximation of the remainder, with the same denominator: that has the same error, so the search runs on the remainder only.
+/// Without integer placeholders the value is an improper fraction: the whole part plus the fraction of the remainder, with the
+/// same denominator. So the search runs on the remainder only.
 /// </para>
 /// <para>
 /// Limits, all beyond what a worksheet shows: at most 9 denominator placeholders count (denominators below 10^9); a remainder
-/// below 10^-10 is zero (no fraction with a denominator below 10^9 is closer to it than 0/1 is); a decimal point and the digits
+/// below 10^-10 is zero (the first convergent after 0/1 has a denominator above 10^9); a decimal point and the digits
 /// after it have no meaning in a fraction section and show as the decimal separator and nothing.
 /// </para>
 /// </remarks>
@@ -100,7 +99,7 @@ internal static class FractionFormatter
             whole = (ulong)digits.Mantissa;
         }
 
-        // Rules 2 and 3: the numerator and the denominator of the fraction closest to the remainder.
+        // Rules 2 and 3: the numerator and the denominator of the fraction that stands for the remainder.
         UInt128 numerator;
         UInt128 denominator;
         if (fixedDenominator > 0)
@@ -111,7 +110,7 @@ internal static class FractionFormatter
         else
         {
             int placeholders = Math.Min(denominatorPlaceholders, MaxDenominatorPlaceholders);
-            BestApproximation(remainder, scale, DecimalMath.PowerOfTen(placeholders) - UInt128.One, out numerator, out denominator);
+            LastConvergent(remainder, scale, DecimalMath.PowerOfTen(placeholders) - UInt128.One, out numerator, out denominator);
         }
 
         // Rule 4: a fraction of 1 adds one to the whole part. Without a whole part the improper fraction is kept.
@@ -141,7 +140,9 @@ internal static class FractionFormatter
         else if (e < MantissaDigits)
         {
             UInt128 improper = ((UInt128)whole * denominator) + numerator;
-            zeroFraction = improper == UInt128.Zero;
+
+            // Rule 7: a variable denominator shows 0/1.
+            zeroFraction = improper == UInt128.Zero && fixedDenominator > 0;
             numeratorLength = DecimalMath.WriteDigits(improper, numeratorDigits);
         }
         else
@@ -256,78 +257,72 @@ internal static class FractionFormatter
     }
 
     /// <summary>
-    /// Finds the fraction p/q with 1 ≤ q ≤ <paramref name="maxDenominator"/> that is closest to a/b, for 0 ≤ a &lt; b: the last
-    /// convergent of the continued fraction of a/b with a denominator in range, or the semiconvergent after it, whichever is
-    /// nearer. On a tie the smaller denominator wins. When a/b itself has a denominator in range it is returned.
+    /// Finds the fraction p/q with 1 ≤ q ≤ <paramref name="maxDenominator"/> that Excel shows for a/b, with 0 ≤ a &lt; b. When a/b
+    /// itself has a denominator in range it is returned; otherwise it is the last convergent of the continued fraction of a/b with a
+    /// denominator in range.
     /// </summary>
+    /// <remarks>
+    /// Measured with Excel 16 (<c>corpus/charts/numfmt/excel/fractions.tsv</c>): 0.0625 is 0 and not 1/9 with one digit, and 0.14159 is
+    /// 1/7 and not 14/99 with two. The continued fraction is calculated in binary64, as Excel does: 0.999 with three digits is 998/999,
+    /// because 1 / (1 / 0.999 - 1) comes out just below 999.
+    /// </remarks>
     /// <param name="a">The numerator of the remainder.</param>
     /// <param name="b">The denominator of the remainder, at most 10^24.</param>
     /// <param name="maxDenominator">The largest denominator, at most 10^9 - 1.</param>
     /// <param name="p">The numerator of the result (0 to q).</param>
     /// <param name="q">The denominator of the result.</param>
-    internal static void BestApproximation(UInt128 a, UInt128 b, UInt128 maxDenominator, out UInt128 p, out UInt128 q)
+    internal static void LastConvergent(UInt128 a, UInt128 b, UInt128 maxDenominator, out UInt128 p, out UInt128 q)
     {
-        if (a == UInt128.Zero)
+        UInt128 divisor = GreatestCommonDivisor(a, b);
+        if (b / divisor <= maxDenominator)
         {
-            p = UInt128.Zero;
-            q = UInt128.One;
+            p = a / divisor;
+            q = b / divisor;
             return;
         }
 
-        // Convergents h/k of a/b = [0; c1, c2, ...]: (previous, current) start as (1/0, 0/1).
-        UInt128 previousP = UInt128.One;
-        UInt128 previousQ = UInt128.Zero;
-        UInt128 currentP = UInt128.Zero;
-        UInt128 currentQ = UInt128.One;
-        UInt128 x = b;
-        UInt128 y = a;
-        while (y != UInt128.Zero)
+        // Convergents p/q of a/b = [0; c1, c2, ...]: (previous, current) start as (1/0, 0/1).
+        long limit = (long)maxDenominator;
+        long previousP = 1;
+        long previousQ = 0;
+        long currentP = 0;
+        long currentQ = 1;
+        double rest = (double)a / (double)b;
+        while (rest > 0)
         {
-            UInt128 quotient = x / y;
-            UInt128 rest = x % y;
-            x = y;
-            y = rest;
-            UInt128 nextP = (quotient * currentP) + previousP;
-            UInt128 nextQ = (quotient * currentQ) + previousQ;
-            if (nextQ > maxDenominator)
+            double inverse = 1 / rest;
+            if (inverse >= limit + 1d)
             {
-                // The semiconvergent with the most steps that still fits lies on the other side of a/b than the convergent.
-                UInt128 steps = (maxDenominator - previousQ) / currentQ;
-                if (steps == UInt128.Zero)
-                {
-                    break;
-                }
-
-                UInt128 semiP = previousP + (steps * currentP);
-                UInt128 semiQ = previousQ + (steps * currentQ);
-
-                // |a/b - p/q| = |a q - p b| / (b q): compare the two distances by cross multiplication.
-                UInt128 errorCurrent = AbsoluteDifference(a * currentQ, currentP * b);
-                UInt128 errorSemi = AbsoluteDifference(a * semiQ, semiP * b);
-                UInt128 left = errorCurrent * semiQ;
-                UInt128 right = errorSemi * currentQ;
-                if (right < left || (right == left && semiQ < currentQ))
-                {
-                    currentP = semiP;
-                    currentQ = semiQ;
-                }
-
                 break;
             }
 
+            long quotient = (long)inverse;
+            long nextQ = (quotient * currentQ) + previousQ;
+            if (nextQ > limit)
+            {
+                break;
+            }
+
+            long nextP = (quotient * currentP) + previousP;
             previousP = currentP;
             previousQ = currentQ;
             currentP = nextP;
             currentQ = nextQ;
+            rest = inverse - quotient;
         }
 
-        p = currentP;
-        q = currentQ;
+        p = (UInt128)currentP;
+        q = (UInt128)currentQ;
     }
 
-    private static UInt128 AbsoluteDifference(UInt128 left, UInt128 right)
+    private static UInt128 GreatestCommonDivisor(UInt128 left, UInt128 right)
     {
-        return left >= right ? left - right : right - left;
+        while (left != UInt128.Zero)
+        {
+            (left, right) = (right % left, left);
+        }
+
+        return right;
     }
 
     private static void WriteSpaces(int count, ref CharWriter writer)

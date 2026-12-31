@@ -58,7 +58,9 @@ Rules for new pairs:
 
 ## Measured with Excel
 
-`excel/` holds pairs that were measured with Excel 16.0 build 20625 by automation (`Range.Text`), in the files of their categories; `differences/excel-16.tsv` holds the measured pairs that the formatter does not give. `NumberFormatConformanceTests` of `tests/PowerSharp.Conformance` reads both (T16.03.04); the tests of the formatter read the files of this directory only.
+`excel/` holds pairs that were measured with Excel 16.0 by automation (`Range.Text`), in the files of their categories: `cells.tsv` with build 20729, the others with build 20625. `differences/excel-16.tsv` holds the measured pairs that the formatter does not give. `NumberFormatConformanceTests` of `tests/PowerSharp.Conformance` reads both (T16.03.04), and `NumberFormatTests` of `tests/PowerSharp.Tests` puts the numbers of `excel/` into cells of a workbook (T31.26.06); the tests of the formatter read the files of this directory only.
+
+Fractions with a variable denominator show the last convergent of the continued fraction that fits, computed in binary64, and not the closest fraction: 3.14159 with `# ??/??` is `3  1/7 ` and not 3 14/99. All 99 measured pairs of such fractions agree with that.
 
 ## Measured with PowerPoint
 

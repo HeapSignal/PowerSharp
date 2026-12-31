@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Spreadsheet;
 using PowerSharp.Spreadsheet.Import;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Spreadsheet.NumberFormats;
@@ -7,8 +8,8 @@ using PowerSharp.Tests.Spreadsheet.NumberFormats;
 namespace PowerSharp.Tests.Spreadsheets;
 
 /// <summary>
-/// Tests of number formats in the cells of a workbook (T31.26.06, FR-IMP-430 to FR-IMP-433, FR-IMP-436): every pair of the conformance suite, and the way from the styles of a
-/// file to the text of a cell.
+/// Tests of number formats in the cells of a workbook (T31.26.06, FR-IMP-430 to FR-IMP-433, FR-IMP-436): every pair of the conformance suite, the texts that Excel displayed, and
+/// the way from the styles of a file to the text of a cell.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -23,6 +24,35 @@ public sealed class NumberFormatTests
 
         Assert.IsEmpty(failures, string.Join('\n', failures));
         Assert.IsGreaterThanOrEqualTo(500, pairs.Count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMP-430")]
+    [Requirement("FR-IMP-431")]
+    [Requirement("FR-IMP-434")]
+    [Requirement("FR-IMP-436")]
+    [Requirement("TR-IMP-013")]
+    [DataRow(DateSystem.Excel1900, 1_600)]
+    [DataRow(DateSystem.Excel1904, 30)]
+    public void Cells_ShowTheTextsThatExcelDisplayed(DateSystem dates, int least)
+    {
+        // The pairs of numfmt/excel were read from cells of Excel 16; those that it shows otherwise are in numfmt/differences, with the reasons in the README there.
+        FormatPair[] pairs = [.. Directory.GetFiles(Path.Combine(FormatPairs.Directory, "excel"), "*.tsv").Order(StringComparer.Ordinal).SelectMany(FormatPairs.LoadFile)
+            .Where(pair => pair.DateSystem == dates && pair is { Culture: "Invariant", Mode: "Cell", Value.Kind: FormatPairValueKind.Number })];
+        string[] codes = [.. pairs.Select(static pair => pair.Code).Distinct(StringComparer.Ordinal)];
+        string formats = string.Concat(codes.Select(static (code, i) => $"<numFmt numFmtId=\"{i + 164}\" formatCode=\"{System.Security.SecurityElement.Escape(code)}\"/>"));
+        string styles = "<xf/>" + string.Concat(codes.Select(static (_, i) => $"<xf numFmtId=\"{i + 164}\"/>"));
+        string rows = string.Concat(pairs.Select((pair, i) => string.Create(
+            System.Globalization.CultureInfo.InvariantCulture, $"<row r=\"{i + 1}\"><c r=\"A{i + 1}\" s=\"{Array.IndexOf(codes, pair.Code) + 1}\"><v>{pair.Value.Number:R}</v></c></row>")));
+        using Workbook workbook = SheetPackages.Open(
+            "<sheetData>" + rows + "</sheetData>", null, dates == DateSystem.Excel1904 ? "date1904=\"1\"" : null, null,
+            SheetPackages.Styles("<numFmts>" + formats + "</numFmts><cellXfs>" + styles + "</cellXfs>"));
+
+        string[] shown = [.. workbook.GetRange("A:A").Cells.Select(static cell => cell.FormattedText)];
+        Assert.HasCount(pairs.Length, shown);
+        string[] failures = [.. pairs.Zip(shown).Where(static entry => entry.First.Expected != entry.Second).Select(static entry => entry.First.Name + ": expected '" + entry.First.Expected + "' but was '" + entry.Second + "'")];
+        Assert.IsEmpty(failures, string.Join('\n', failures));
+        Assert.IsGreaterThanOrEqualTo(least, pairs.Length);
     }
 
     [TestMethod]

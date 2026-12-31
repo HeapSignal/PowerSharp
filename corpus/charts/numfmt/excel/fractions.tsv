@@ -170,3 +170,10 @@ code	value	date_system	culture	mode	expected	source
 0 ?/?	n:0.001	1900	Invariant	Cell	0    	excel-16.0.20625
 0 ?/?	n:12.125	1900	Invariant	Cell	12 1/8	excel-16.0.20625
 0 ?/?	n:2.71828	1900	Invariant	Cell	2 5/7	excel-16.0.20625
+0 ?/?	n:5.0625	1900	Invariant	Cell	5    	excel-16.0.20625
+?/?	n:0	1900	Invariant	Cell	0/1	excel-16.0.20625
+?/?	n:0.001	1900	Invariant	Cell	0/1	excel-16.0.20625
+?/?	n:5.0625	1900	Invariant	Cell	5/1	excel-16.0.20625
+??/??	n:0	1900	Invariant	Cell	 0/1 	excel-16.0.20625
+??/??	n:3.14159	1900	Invariant	Cell	22/7 	excel-16.0.20625
+??/??	n:0.001	1900	Invariant	Cell	 0/1 	excel-16.0.20625

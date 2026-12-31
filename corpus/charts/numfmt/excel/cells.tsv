@@ -56,6 +56,7 @@ $#,##0.00;($#,##0.00)	n:-1234.5	1900	Invariant	Cell	($1,234.50)	excel-16.0.20729
 0.0E-0	n:0.00123	1900	Invariant	Cell	1.2E-3	excel-16.0.20729
 # ?/?	n:1.5	1900	Invariant	Cell	1 1/2	excel-16.0.20729
 # ?/?	n:2.25	1900	Invariant	Cell	2 1/4	excel-16.0.20729
+# ??/??	n:3.14159	1900	Invariant	Cell	3  1/7 	excel-16.0.20729
 # ?/2	n:1.5	1900	Invariant	Cell	1 1/2	excel-16.0.20729
 # ?/4	n:1.25	1900	Invariant	Cell	1 1/4	excel-16.0.20729
 # ?/8	n:2.625	1900	Invariant	Cell	2 5/8	excel-16.0.20729

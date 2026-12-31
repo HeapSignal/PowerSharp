@@ -15,8 +15,8 @@ internal static class ColumnWidths
     /// <summary>The height of a row in points when the workbook does not say one.</summary>
     internal const double DefaultRowHeight = 15;
 
-    // The padding on both sides of the characters and the line of the grid.
-    private const int PaddingPixels = 5;
+    // Excel makes the default width a multiple of this, measured for three widths of a digit.
+    private const int DefaultWidthStep = 8;
 
     /// <summary>Gets the pixels at 96 DPI of a column by the formula of ECMA-376-1:2016 section 18.3.1.13.</summary>
     /// <param name="characters">The width in characters, as <c>x:col@width</c> has it.</param>
@@ -32,6 +32,19 @@ internal static class ColumnWidths
         return new Length(ToPixels(characters, digitWidth) * Length.EmuPerPixelAt96Dpi);
     }
 
+    /// <summary>Gets the padding on both sides of the characters and the line of the grid: 5 pixels for a digit of 5 to 8 pixels (measured in Excel for 15, 16 and 19).</summary>
+    internal static int PaddingOf(int digitWidth)
+    {
+        return (2 * ((digitWidth + 3) / 4)) + 1;
+    }
+
+    /// <summary>Gets the pixels of a column that has room for a number of characters of the default font, as <c>x:sheetFormatPr@baseColWidth</c> says it: the next multiple of 8.</summary>
+    internal static int DefaultPixels(int characters, int digitWidth)
+    {
+        int pixels = (characters * digitWidth) + PaddingOf(digitWidth);
+        return (pixels + DefaultWidthStep - 1) / DefaultWidthStep * DefaultWidthStep;
+    }
+
     /// <summary>Gets the length of the columns that have no width of their own.</summary>
     internal static Length DefaultOf(SheetLayout? layout, int digitWidth)
     {
@@ -40,6 +53,6 @@ internal static class ColumnWidths
             return ToLength(width, digitWidth);
         }
 
-        return new Length((((layout?.BaseColumnWidth ?? 8) * digitWidth) + PaddingPixels) * Length.EmuPerPixelAt96Dpi);
+        return new Length(DefaultPixels(layout?.BaseColumnWidth ?? 8, digitWidth) * Length.EmuPerPixelAt96Dpi);
     }
 }

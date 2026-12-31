@@ -30,9 +30,9 @@ public sealed class WorkbookDrawingsTests
 
         CollectionAssert.AreEqual(new[] { (0, "Cells", "bar"), (1, "Size", "combo"), (2, "Place", "waterfall") }, charts.Select(static c => (c.Index, c.Name, c.ChartKind)).ToArray());
 
-        // Columns are 61 pixels wide and rows 15 points high by default.
-        AssertBounds(charts[0], (61 + 1) * 0.75, 31, ((2 * 61) + 1) * 0.75, 31);
-        AssertBounds(charts[1], 61 * 0.75, 15, Inch, 2 * Inch);
+        // Columns are 64 pixels wide and rows 15 points high by default.
+        AssertBounds(charts[0], (64 + 1) * 0.75, 31, ((2 * 64) + 1) * 0.75, 31);
+        AssertBounds(charts[1], 64 * 0.75, 15, Inch, 2 * Inch);
         AssertBounds(charts[2], Inch, Inch / 2, 2 * Inch, Inch);
         CollectionAssert.AreEqual(new[] { "B3:D5", "B2", null }, workbook.Describe().Sheets[0].Charts.Select(static c => c.AnchorRange).ToArray());
     }
@@ -61,7 +61,7 @@ public sealed class WorkbookDrawingsTests
             ["<cols><col min=\"2\" max=\"2\" width=\"9.140625\" hidden=\"1\"/><col min=\"4\" max=\"4\" width=\"9.140625\"/></cols><sheetData><row r=\"3\" ht=\"40\" customHeight=\"1\"/><row r=\"4\" hidden=\"1\"/></sheetData>"],
             [[new TestChart("Chart 1", DrawingPackages.TwoCells(1, 1, 4, 5), DrawingPackages.BarChart())]]));
 
-        AssertBounds(workbook.Worksheets[0].Charts[0], 61 * 0.75, 15, (61 + 64) * 0.75, 15 + 40 + 15);
+        AssertBounds(workbook.Worksheets[0].Charts[0], 64 * 0.75, 15, (64 + 64) * 0.75, 15 + 40 + 15);
     }
 
     [TestMethod]

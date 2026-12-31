@@ -2,15 +2,22 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using PowerSharp.Charts;
 using PowerSharp.Security;
+using PowerSharp.Shapes;
+using PowerSharp.Spreadsheet.Import;
+using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Vba;
+using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
+using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
 
 namespace PowerSharp.Conformance.PowerPoint;
 
 /// <summary>
-/// Decks for checks that only Office can make: what PowerPoint says about each kind of signature (T32.06.07, T32.17.02), and whether it compiles a macro project again that was
-/// edited here (T33.10.04). <see cref="PowerPointDecks"/> writes them for eng/windows/Run-WindowsTasks.ps1; without PowerPoint the tests check that the decks load.
+/// Decks for checks that only Office can make: what PowerPoint says about each kind of signature (T32.06.07, T32.17.02), whether it compiles a macro project again that was edited
+/// here (T33.10.04), and whether PowerPoint and Excel open what comes from a workbook (T31.29.06). <see cref="PowerPointDecks"/> writes them for eng/windows/Run-WindowsTasks.ps1;
+/// without PowerPoint the tests check that the decks load.
 /// </summary>
 [TestClass]
 public sealed class OfficeCheckDeckTests
@@ -61,6 +68,48 @@ public sealed class OfficeCheckDeckTests
         PowerPointDecks.Write("vba-recompile", name + ".pptm", content);
         using var loaded = Presentation.Load(content);
         Assert.Contains("Probe = \"ran\"", loaded.MacroProject!.Modules.Single(static module => module.Name == "Module1").SourceCode);
+    }
+
+    [TestMethod]
+    [Requirement("TR-IMP-014")]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    public void ImportedWorkbooks_HaveTheirTablesAndChartsAfterLoading()
+    {
+        using var deck = Presentation.Create();
+        int tables = 0, charts = 0;
+        foreach (string name in new[] { "excel-formats", "excel-styles", "excel-hidden", "excel-charts" })
+        {
+            CorpusFile file = CorpusApi.Default.Get("team-authored/" + name);
+            if (!file.IsCached)
+            {
+                Assert.Inconclusive(file.Id + " is not in the cache; run: " + CorpusApi.FetchCommand);
+            }
+
+            using var stream = new MemoryStream(file.ReadAllBytes(), writable: false);
+            using var workbook = Workbook.Open(stream);
+            foreach (WorkbookSheet sheet in workbook.Worksheets)
+            {
+                _ = WorkbookImporter.ImportTable(AddSlide(deck), workbook, sheet.Name + "!A1:F12");
+                tables++;
+                foreach (WorkbookChartInfo chart in sheet.Charts)
+                {
+                    _ = WorkbookImporter.ImportChart(AddSlide(deck), workbook, new WorkbookChartSelector(sheet.Name, Index: chart.Index));
+                    charts++;
+                }
+            }
+        }
+
+        byte[] content = Save(deck, DocumentFormat.Pptx);
+        PowerPointDecks.Write("import", "excel.pptx", content);
+        using var loaded = Presentation.Load(content);
+        Shape[] shapes = [.. loaded.Slides.SelectMany(static slide => slide.Shapes.Shapes)];
+        Assert.AreEqual((5, 7), (tables, charts));
+        Assert.AreEqual((tables, charts), (shapes.OfType<Table>().Count(), shapes.OfType<ChartShape>().Count()));
+    }
+
+    private static ShapeList AddSlide(Presentation deck)
+    {
+        return deck.Slides.Add(deck.Masters[0].Layouts.Single(static layout => layout.Name == "Blank")).Shapes.Shapes;
     }
 
     private static X509Certificate2 MakeCertificate(bool isEc, HashAlgorithmName hash)

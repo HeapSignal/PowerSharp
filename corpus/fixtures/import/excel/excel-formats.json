@@ -1,0 +1,413 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "cells":  [
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A1",
+                      "text":  "1235",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B1",
+                      "text":  "-1",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C1",
+                      "text":  "0",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D1",
+                      "text":  "45323",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A2",
+                      "text":  "1234.57",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B2",
+                      "text":  "-0.50",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C2",
+                      "text":  "0.00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D2",
+                      "text":  "45322.75",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A3",
+                      "text":  "1,235",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B3",
+                      "text":  "-1",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C3",
+                      "text":  "0",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D3",
+                      "text":  "45,323",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A4",
+                      "text":  "1,234.57",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B4",
+                      "text":  "-0.50",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C4",
+                      "text":  "0.00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D4",
+                      "text":  "45,322.75",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A5",
+                      "text":  "123457%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B5",
+                      "text":  "-50%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C5",
+                      "text":  "0%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D5",
+                      "text":  "4532275%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A6",
+                      "text":  "123456.70%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B6",
+                      "text":  "-50.00%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C6",
+                      "text":  "0.00%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D6",
+                      "text":  "4532275.00%",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A7",
+                      "text":  "1.23E+03",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B7",
+                      "text":  "-5.00E-01",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C7",
+                      "text":  "0.00E+00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D7",
+                      "text":  "4.53E+04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A8",
+                      "text":  "1234 4/7",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B8",
+                      "text":  "- 1/2",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C8",
+                      "text":  "0    ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D8",
+                      "text":  "45322 3/4",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A9",
+                      "text":  "1234 55/97",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B9",
+                      "text":  "-  1/2 ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C9",
+                      "text":  "0      ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D9",
+                      "text":  "45322  3/4 ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A10",
+                      "text":  "5/18/1903",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B10",
+                      "text":  "########",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C10",
+                      "text":  "1/0/1900",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D10",
+                      "text":  "1/31/2024",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A11",
+                      "text":  "18-May-03",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B11",
+                      "text":  "########",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C11",
+                      "text":  "0-Jan-00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D11",
+                      "text":  "31-Jan-24",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A12",
+                      "text":  "1:36 PM",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B12",
+                      "text":  "########",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C12",
+                      "text":  "12:00 AM",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D12",
+                      "text":  "6:00 PM",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A13",
+                      "text":  "29629:36:29",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B13",
+                      "text":  "########",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C13",
+                      "text":  "0:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D13",
+                      "text":  "1087746:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A14",
+                      "text":  "$1,234.57",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B14",
+                      "text":  "-$0.50",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C14",
+                      "text":  "$0.00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D14",
+                      "text":  "$45,322.75",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A15",
+                      "text":  "1,235",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B15",
+                      "text":  "-1",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C15",
+                      "text":  "0",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D15",
+                      "text":  "45,323",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A16",
+                      "text":  "      1,234.57 ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B16",
+                      "text":  "      (0.50)",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C16",
+                      "text":  "            -   ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D16",
+                      "text":  "        45,322.75 ",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A17",
+                      "text":  "1234.567",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B17",
+                      "text":  "-0.5",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C17",
+                      "text":  "0",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D17",
+                      "text":  "45322.75",
+                      "hidden":  false
+                  }
+              ]
+}

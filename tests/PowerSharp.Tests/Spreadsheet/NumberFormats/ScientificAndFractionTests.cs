@@ -197,28 +197,28 @@ public sealed class ScientificAndFractionTests
     [TestMethod]
     [Requirement("FR-CHM-364")]
     [Requirement("TR-CHM-013")]
-    public void Fractions_VariableDenominators_TakeTheClosestFraction()
+    public void Fractions_VariableDenominators_TakeTheLastConvergent()
     {
-        // Rule 3: the closest fraction with a denominator of at most 10^d - 1; rule 4: a fraction of 1 carries into the whole part;
-        // rules 5 to 7: the whole part of zero is omitted under #, a zero fraction is blank (0 and blank when no whole part shows).
+        // Rule 3: the last convergent with a denominator of at most 10^d - 1; rule 4: a fraction of 1 carries into the whole part;
+        // rules 5 to 7: the whole part of zero is omitted under #, a zero fraction is blank after a whole part and 0/1 without one.
         Case[] cases =
         [
-            new("# ?/?", 0.5, " 1/2"), new("# ?/?", 1.5, "1 1/2"), new("# ?/?", 1.05, "1" + Sp(4)), new("# ?/?", 1.06, "1 1/9"), new("# ?/?", 1.04, "1" + Sp(4)),
+            new("# ?/?", 0.5, " 1/2"), new("# ?/?", 1.5, "1 1/2"), new("# ?/?", 1.05, "1" + Sp(4)), new("# ?/?", 1.06, "1" + Sp(4)), new("# ?/?", 1.04, "1" + Sp(4)),
             new("# ?/?", 1, "1" + Sp(4)), new("# ?/?", 2.999999, "3" + Sp(4)), new("# ?/?", 2.5, "2 1/2"), new("# ?/?", 0.3333, " 1/3"), new("# ?/?", 0.6667, " 2/3"),
-            new("# ?/?", 0.9, " 8/9"), new("# ?/?", 0.95, "1" + Sp(4)), new("# ?/?", 0.94, " 8/9"), new("# ?/?", 4.1, "4 1/9"), new("# ?/?", 4.9, "4 8/9"),
+            new("# ?/?", 0.9, " 8/9"), new("# ?/?", 0.95, "1" + Sp(4)), new("# ?/?", 0.94, "1" + Sp(4)), new("# ?/?", 4.1, "4" + Sp(4)), new("# ?/?", 4.9, "4 8/9"),
             new("# ?/?", 4.96, "5" + Sp(4)), new("# ?/?", -2.25, "-2 1/4"), new("# ?/?", -0.5, "- 1/2"), new("# ?/?", -3, "-3" + Sp(4)),
-            new("# ??/??", 0.333333333333333, "  1/3 "), new("# ??/??", 0.125, "  1/8 "), new("# ??/??", 3.14159, "3 14/99"), new("# ??/??", 0.5, "  1/2 "),
-            new("# ??/??", 2.01, "2  1/99"), new("# ??/??", 2.995, "3" + Sp(6)), new("# ??/??", 1.2, "1  1/5 "),
-            new("# ???/???", 3.14159265, "3  16/113"), new("# ???/???", 0.001, "   1/999"), new("# ???/???", 0.0004, "0" + Sp(8)),
+            new("# ??/??", 0.333333333333333, "  1/3 "), new("# ??/??", 0.125, "  1/8 "), new("# ??/??", 3.14159, "3  1/7 "), new("# ??/??", 0.5, "  1/2 "),
+            new("# ??/??", 2.01, "2" + Sp(6)), new("# ??/??", 2.995, "3" + Sp(6)), new("# ??/??", 1.2, "1  1/5 "),
+            new("# ???/???", 3.14159265, "3  16/113"), new("# ???/???", 0.001, "0" + Sp(8)), new("# ???/???", 0.999, " 998/999"), new("# ???/???", 0.0004, "0" + Sp(8)),
             new("0 ?/?", 0.5, "0 1/2"), new("0 ?/?", 0, "0" + Sp(4)), new("0 ?/?", 2.5, "2 1/2"), new("0 ?/?", 2.999999, "3" + Sp(4)),
             new("? ?/?", 0.5, "  1/2"), new("? ?/?", 1.5, "1 1/2"), new("? ?/?", 0, Sp(5)),
             new("00 ?/?", 5.5, "05 1/2"), new("# ?/?", 0, "0" + Sp(4)), new("#  ?/?", 1.5, "1  1/2"), new("#\" and \"?/?", 1.5, "1 and 1/2"),
             new("#,##0 ?/?", 1234.5, "1,234 1/2"), new("#,##0 ?/?", 1234567.25, "1,234,567 1/4"), new("# ?/?", 123456789.25, "123456789 1/4"),
             new("# ?/?", 1e15, "1000000000000000" + Sp(4)), new("# ?/?", 1e15 + 0.5, "1000000000000000" + Sp(4)),
-            new("?/?", 0.5, "1/2"), new("?/?", 0.25, "1/4"), new("?/?", 1.5, "3/2"), new("?/?", 3, "3/1"), new("?/?", 0, "0" + Sp(3)), new("?/?", 0.01, "0" + Sp(3)),
+            new("?/?", 0.5, "1/2"), new("?/?", 0.25, "1/4"), new("?/?", 1.5, "3/2"), new("?/?", 3, "3/1"), new("?/?", 0, "0/1"), new("?/?", 0.01, "0/1"),
             new("?/?", 3.14159, "22/7"), new("?/?", 1, "1/1"), new("?/?", 0.95, "1/1"), new("?/?", 10.5, "21/2"), new("?/?", -0.5, "-1/2"), new("?/?", -2, "-2/1"),
-            new("?/??", 3.14159, "311/99"), new("?/???", 3.14159265, "355/113"), new("?/???", 0.5, "1/2" + Sp(2)), new("?/??", 0.25, "1/4" + Sp(1)),
-            new("??/??", 0.25, " 1/4" + Sp(1)), new("???/???", 0.25, "  1/4" + Sp(2)), new("#/#", 0.5, "1/2"), new("#/#", 1.5, "3/2"), new("#/#", 0, "0" + Sp(3)),
+            new("?/??", 3.14159, "22/7 "), new("?/???", 3.14159265, "355/113"), new("?/???", 0.5, "1/2" + Sp(2)), new("?/??", 0.25, "1/4" + Sp(1)),
+            new("??/??", 0.25, " 1/4" + Sp(1)), new("???/???", 0.25, "  1/4" + Sp(2)), new("#/#", 0.5, "1/2"), new("#/#", 1.5, "3/2"), new("#/#", 0, "0/1"), new("??/??", 0, " 0/1 "),
             new("# #/#", 1.5, "1 1/2"), new("# #/#", 1, "1" + Sp(4)), new("?/?%", 0.5, "50/1%"),
         ];
 
@@ -325,34 +325,36 @@ public sealed class ScientificAndFractionTests
 
     [TestMethod]
     [Requirement("FR-CHM-364")]
-    public void BestApproximation_MatchesTryingEveryDenominator_AlsoOnTies()
+    public void LastConvergent_KeepsAFractionThatFits_AndStaysNearTheOthers()
     {
-        // The remainders j/64 include exact ties between two fractions (1/16 lies half way between 0/1 and 1/8).
         int checkedCases = 0;
         foreach (int maxDenominator in new[] { 1, 2, 3, 5, 8, 9, 20, 99, 100, 999 })
         {
-            for (int j = 0; j < 64; j++)
+            foreach (int denominator in new[] { 64, 100, 1000, 9973 })
             {
-                AssertBest(j, 64, maxDenominator);
-                checkedCases++;
-            }
-
-            for (int j = 0; j < 100; j++)
-            {
-                AssertBest(j, 100, maxDenominator);
-                AssertBest(j * 10 + 1, 1000, maxDenominator);
-                checkedCases += 2;
+                for (int numerator = 0; numerator < denominator; numerator += denominator > 1000 ? 7 : 1)
+                {
+                    AssertConvergent(numerator, denominator, maxDenominator);
+                    checkedCases++;
+                }
             }
         }
 
-        // The tie goes to the smaller denominator: 1/16 is as near to 0/1 as to 1/8.
-        FractionFormatter.BestApproximation(1, 16, 8, out UInt128 p, out UInt128 q);
-        Assert.AreEqual(0, (int)p);
-        Assert.AreEqual(1, (int)q);
-        FractionFormatter.BestApproximation(3, 16, 8, out p, out q);
-        Assert.AreEqual(1, (int)p);
-        Assert.AreEqual(5, (int)q);
         Assert.IsGreaterThanOrEqualTo(2000, checkedCases);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-364")]
+    [DataRow(625L, 10_000L, 9, 0, 1, DisplayName = "0.0625 is not 1/9")]
+    [DataRow(14_159L, 100_000L, 99, 1, 7, DisplayName = "0.14159 is not 14/99")]
+    [DataRow(999L, 1_000L, 999, 998, 999, DisplayName = "0.999 has the error of binary64")]
+    [DataRow(71_828L, 100_000L, 99, 51, 71)]
+    [DataRow(567L, 1_000L, 99, 55, 97)]
+    public void LastConvergent_IsTheFractionThatExcelShowed(long numerator, long denominator, int maxDenominator, int p, int q)
+    {
+        FractionFormatter.LastConvergent((UInt128)numerator, (UInt128)denominator, (UInt128)maxDenominator, out UInt128 actualP, out UInt128 actualQ);
+
+        Assert.AreEqual((p, q), ((int)actualP, (int)actualQ));
     }
 
     // ---- TryFormat ----
@@ -420,39 +422,56 @@ public sealed class ScientificAndFractionTests
         Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
     }
 
-    private static void AssertBest(int numerator, int denominator, int maxDenominator)
+    // A fraction that fits is kept; any other result is a convergent or a semiconvergent, which is nearer to the value than 1/q.
+    private static void AssertConvergent(int numerator, int denominator, int maxDenominator)
     {
-        FractionFormatter.BestApproximation((UInt128)numerator, (UInt128)denominator, (UInt128)maxDenominator, out UInt128 p, out UInt128 q);
-        (BigInteger expectedP, BigInteger expectedQ) = BruteForceBest(numerator, denominator, maxDenominator);
-        Assert.AreEqual(expectedP, (BigInteger)p, numerator.ToString(CultureInfo.InvariantCulture) + "/" + denominator.ToString(CultureInfo.InvariantCulture) + " with denominators up to " + maxDenominator.ToString(CultureInfo.InvariantCulture));
-        Assert.AreEqual(expectedQ, (BigInteger)q);
-    }
-
-    /// <summary>The fraction p/q with q from 1 to the limit that is closest to a/b, the smaller q on a tie, by comparing exact rationals.</summary>
-    private static (BigInteger P, BigInteger Q) BruteForceBest(BigInteger a, BigInteger b, BigInteger maxDenominator)
-    {
-        BigInteger bestP = 0;
-        BigInteger bestQ = 1;
-        bool first = true;
-        BigInteger bestError = 0;
-        for (BigInteger q = 1; q <= maxDenominator; q++)
+        string name = string.Create(CultureInfo.InvariantCulture, $"{numerator}/{denominator} with denominators up to {maxDenominator}");
+        FractionFormatter.LastConvergent((UInt128)numerator, (UInt128)denominator, (UInt128)maxDenominator, out UInt128 p, out UInt128 q);
+        var divisor = BigInteger.GreatestCommonDivisor(numerator, denominator);
+        if (denominator / divisor <= maxDenominator)
         {
-            var floor = BigInteger.Divide(a * q, b);
-            for (BigInteger p = floor; p <= floor + 1; p++)
-            {
-                // |a/b - p/q| = |a q - p b| / (b q); compare error / (b q) by cross multiplication.
-                var error = BigInteger.Abs((a * q) - (p * b));
-                if (first || (error * bestQ) < (bestError * q))
-                {
-                    first = false;
-                    bestP = p;
-                    bestQ = q;
-                    bestError = error;
-                }
-            }
+            Assert.AreEqual((numerator / divisor, denominator / divisor), ((BigInteger)p, (BigInteger)q), name);
+            return;
         }
 
-        return (bestP, bestQ);
+        Assert.IsTrue(q >= 1 && q <= (UInt128)maxDenominator && p <= q, name);
+        Assert.IsLessThan(denominator, BigInteger.Abs((numerator * (BigInteger)q) - ((BigInteger)p * denominator)), name);
+        Assert.AreEqual(BigInteger.One, BigInteger.GreatestCommonDivisor((BigInteger)p, (BigInteger)q), name);
+    }
+
+    /// <summary>Rule 3, with the terms of the continued fraction first and the fraction put together from the last one back.</summary>
+    private static (BigInteger P, BigInteger Q) ReferenceConvergent(BigInteger a, BigInteger b, BigInteger maxDenominator)
+    {
+        var divisor = BigInteger.GreatestCommonDivisor(a, b);
+        if (b / divisor <= maxDenominator)
+        {
+            return (a / divisor, b / divisor);
+        }
+
+        (BigInteger P, BigInteger Q) result = (0, 1);
+        var terms = new List<BigInteger>();
+        double rest = (double)a / (double)b;
+        while (rest > 0)
+        {
+            double inverse = 1 / rest;
+            double term = Math.Floor(inverse);
+            terms.Add(new BigInteger(term));
+            (BigInteger p, BigInteger q) = (0, 1);
+            for (int i = terms.Count - 1; i >= 0; i--)
+            {
+                (p, q) = (q, (terms[i] * q) + p);
+            }
+
+            if (q > maxDenominator)
+            {
+                break;
+            }
+
+            result = (p, q);
+            rest = inverse - term;
+        }
+
+        return result;
     }
 
     private static double[] ScientificValues()
@@ -634,7 +653,7 @@ public sealed class ScientificAndFractionTests
 
     /// <summary>
     /// The text of section 6.13.6 for a value, transcribed from the rules on exact rationals: V = D / 10^(14 - e) from the 15 digits,
-    /// the whole part and the remainder when the code has a whole part, the best fraction by trying every denominator.
+    /// the whole part and the remainder when the code has a whole part, and the fraction of rule 3.
     /// </summary>
     private static string ReferenceFraction(double value, string wholePlaceholders, string numeratorPlaceholders, string denominatorCode)
     {
@@ -664,7 +683,9 @@ public sealed class ScientificAndFractionTests
         }
         else
         {
-            (numerator, denominator) = BruteForceBest(hasWhole ? remainderNumerator : valueNumerator, valueDenominator, limit);
+            var fraction = BigInteger.Remainder(remainderNumerator, valueDenominator);
+            (numerator, denominator) = ReferenceConvergent(fraction, valueDenominator, limit);
+            numerator += BigInteger.Divide(remainderNumerator, valueDenominator) * denominator;
         }
 
         // Rule 4: when n equals the denominator, add 1 to the whole part and set n to 0.
@@ -688,8 +709,8 @@ public sealed class ScientificAndFractionTests
             : numeratorText + "/" + denominatorText;
         if (!hasWhole)
         {
-            // No whole part: a zero fraction is 0 followed by the blanks (rule 7).
-            text.Append(numerator.IsZero ? "0" + fractionText : fractionText);
+            // No whole part (rule 7): 0/1, or 0 followed by the blanks when the denominator is fixed.
+            text.Append(!numerator.IsZero ? fractionText : fixedDenominator ? "0" + fractionText : RenderRight("0", numeratorPlaceholders) + "/" + denominatorText);
             return text.ToString();
         }
 
