@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Import.Markdown.Mapping;
 using PowerSharp.Primitives.Resources;
@@ -37,6 +38,33 @@ public sealed class OutlineMapperTests
         Assert.AreEqual("b", slide.Bullets[0].Items.Single().Text);
         Assert.AreEqual("c", slide.Bullets[0].Items.Single().Items.Single().Text);
         Assert.AreEqual("d", slide.Bullets[1].Text);
+    }
+
+    /// <summary>A slide has nine levels. What a document nests deeper stands on the last one, in the order of the document, and each item keeps its place in the source.</summary>
+    [TestMethod]
+    [DataRow(9)]
+    [DataRow(12)]
+    [DataRow(31)]
+    public async Task Map_ListsDeeperThanASlide_EndOnItsLastLevel(int levels)
+    {
+        string text = "## T\n\n" + string.Concat(Enumerable.Range(0, levels).Select(static level => new string(' ', 2 * level) + "- " + level.ToString(CultureInfo.InvariantCulture) + "\n"));
+        OutlineResult mapping = await OutlineMapper.MapAsync(text);
+
+        IReadOnlyList<OutlineBullet> bullets = mapping.Outline.Slides[0].Bullets;
+        string pointer = "/slides/0/bullets";
+        for (int level = 0; level < 8; level++)
+        {
+            Assert.AreEqual(level.ToString(CultureInfo.InvariantCulture), bullets.Single().Text);
+            bullets = bullets.Single().Items;
+            pointer += "/0/items";
+        }
+
+        Assert.AreSequenceEqual([.. Enumerable.Range(8, levels - 8).Select(static level => level.ToString(CultureInfo.InvariantCulture))], [.. bullets.Select(static bullet => bullet.Text)]);
+        Assert.IsTrue(bullets.All(static bullet => bullet.Items.Count == 0));
+        Assert.AreEqual(2 + levels, mapping.Sources.Single(source => source.Item == pointer + "/" + (levels - 9).ToString(CultureInfo.InvariantCulture)).StartLine);
+
+        using Presentation? deck = (await MarkdownImporter.ImportAsync(text)).Presentation;
+        Assert.IsNotNull(deck);
     }
 
     [TestMethod]

@@ -28,6 +28,22 @@ test('notes that are being written stay with their slide while the agent goes to
   expect(await notesOf(app, id, 258)).toBe('Notes of slide 3');
 });
 
+test('notes are saved also when the page has just got a new version and reads the slide anew', async ({ app, page }) => {
+  const id = await app.open('Saved at once');
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Notes of the slide' });
+  await dialog.getByLabel('Notes').fill('Half a thought');
+  const contents = await hold(page, /\/slides\/256\/view/);
+  await edit(app.server, id, { op: 'setNotes', slide: 'slide:258', text: 'Notes of slide 3' });
+  await contents.arrived();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('button', { name: 'Saving' })).toBeVisible();
+  contents.release();
+  await expect(dialog).toBeHidden();
+  expect(await notesOf(app, id, 256)).toBe('Half a thought');
+  expect(await notesOf(app, id, 258)).toBe('Notes of slide 3');
+});
+
 test('what was written for a slide that somebody deletes can still be copied', async ({ app, page }) => {
   const id = await app.open('Gone');
   await page.getByRole('button', { name: 'Notes', exact: true }).click();

@@ -10,7 +10,7 @@
   import { editText, LINE_BREAK, toField } from './operations';
 
   // Edits the text of an element. Only the pieces that differ go to the server, so formatting that was not touched stays.
-  let { shape, version, editor, onclose }: { shape: ShapeNode | null; version: number; editor: DeckEditor; onclose: () => void } = $props();
+  let { shape, version, shown, editor, onclose }: { shape: ShapeNode | null; version: number; /** The version of the deck on the page: the contents can be behind it for a moment. */ shown: number; editor: DeckEditor; onclose: () => void } = $props();
 
   const id = $props.id();
   // An element that goes away leaves its last text.
@@ -30,7 +30,7 @@
     if (edit.operations.length === 0) return onclose();
     isSaving = true;
     const [seen, value] = [now, draft.value];
-    const outcome = await editor.attempt(t('text.failed'), version, {
+    const outcome = await editor.attempt(t('text.failed'), shown, {
       version: () => version,
       operations: () => {
         // The changes before this one can have changed the same text. Then the person looks at it first.

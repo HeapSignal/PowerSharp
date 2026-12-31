@@ -23,6 +23,12 @@ public sealed class FuzzSmokeTests
     /// <summary>The mutations of one smoke run (not counting the seeds, which run first).</summary>
     private const int Mutations = 10_000;
 
+    /// <summary>
+    /// The campaigns that share the mutations of the import target. Each input makes a whole deck and checks it, about 3 ms on a fast computer, and on the slowest runners 10,000 of them one
+    /// after another took 82 to 92 s. The other targets need seconds.
+    /// </summary>
+    private const int ImportCampaigns = 4;
+
     /// <summary>The time budget of one smoke run.</summary>
     private static readonly TimeSpan s_budget = TimeSpan.FromSeconds(60);
 
@@ -47,29 +53,32 @@ public sealed class FuzzSmokeTests
     }
 
     [TestMethod]
-    [DataRow("markdown")]
-    [DataRow("markdown-blocks")]
-    [DataRow("markdown-inlines")]
-    [DataRow("markdown-link-references")]
-    [DataRow("markdown-import")]
+    [DataRow("markdown", 1)]
+    [DataRow("markdown-blocks", 1)]
+    [DataRow("markdown-inlines", 1)]
+    [DataRow("markdown-link-references", 1)]
+    [DataRow("markdown-import", ImportCampaigns)]
     [Timeout(TestTimeouts.Slow)]
-    public void Run_TenThousandMutations_FindNothingInUnderAMinute(string targetName)
+    public void Run_TenThousandMutations_FindNothingInUnderAMinute(string targetName, int campaigns)
     {
         IFuzzTarget target = Target(targetName);
-        var options = new FuzzCampaignOptions
-        {
-            Seed = 40_37_02,
-            MaxInputs = target.Seeds.Count + Mutations,
-            MaxDuration = Timeout.InfiniteTimeSpan,
-        };
+        long inputs = target.Seeds.Count + (Mutations / campaigns);
+        var results = new FuzzCampaignResult[campaigns];
 
         long started = Stopwatch.GetTimestamp();
-        FuzzCampaignResult result = new Engine().Run(target, options);
+        _ = Parallel.For(
+            0,
+            campaigns,
+            index => results[index] = new Engine().Run(target, new FuzzCampaignOptions { Seed = 40_37_02 + index, MaxInputs = inputs, MaxDuration = Timeout.InfiniteTimeSpan }));
         TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
 
-        Assert.IsEmpty(result.Findings, string.Join('\n', result.Findings.Select(static finding => finding.Message)));
-        Assert.AreEqual(CampaignStopReason.InputLimit, result.StopReason);
-        Assert.AreEqual(options.MaxInputs, result.Executions);
+        foreach (FuzzCampaignResult result in results)
+        {
+            Assert.IsEmpty(result.Findings, string.Join('\n', result.Findings.Select(static finding => finding.Message)));
+            Assert.AreEqual(CampaignStopReason.InputLimit, result.StopReason);
+            Assert.AreEqual(inputs, result.Executions);
+        }
+
         Assert.IsLessThan(s_budget, elapsed, $"{targetName}: {Mutations} mutations took {elapsed.TotalSeconds:F1} s.");
     }
 

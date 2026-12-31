@@ -128,6 +128,37 @@ public sealed partial class PatternIslandWriterTests
         Assert.DoesNotContain("/PatternType", ExportedPdf.Latin1(file));
     }
 
+    /// <summary>Three quarters of a dash pattern have paint. Where no pixel shows a dash, each has that mean, and no dash is outlined.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-134")]
+    public void Stroke_WithDashesFinerThanAPixel_HasTheirMean()
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        (byte[] file, _) = Export(static builder =>
+        {
+            DisplayListBuilder content = builder.BeginSubList();
+            content.StrokePath(
+                builder.AddPath(new PathBuilder().MoveTo(new Vector2(2000, 5000)).LineTo(new Vector2(18_000, 5000)).ToPath()),
+                builder.AddStroke(new StrokeStyle(2000f, StrokeCap.Round, dashArray: [0.015f, 0.005f], capsOnDashes: false)),
+                builder.AddPaint(new SolidPaint(new ColorF(0, 0, 1, 1))));
+            builder.DrawList(content.EndSubList(), Matrix3x2.CreateScale(0.01f));
+        });
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        List<(Dictionary<string, object?> Dictionary, byte[] Data)> images = PdfTextExtractor.Images(file);
+        Assert.HasCount(2, images);
+        (Dictionary<string, object?> mask, byte[] alpha) = images.Single(static image => image.Data.Length == (int)(double)image.Dictionary["Width"]! * (int)(double)image.Dictionary["Height"]!);
+        int width = (int)(double)mask["Width"]!;
+        int height = (int)(double)mask["Height"]!;
+        foreach (byte value in alpha.AsSpan((height / 2 * width) + (width / 4), width / 2))
+        {
+            Assert.AreEqual(191, value, 3);
+        }
+
+        // The dashes are counted, which takes about 50 MB for 800,000 of them. Their outlines would take 400 MB.
+        Assert.IsLessThan(100_000_000, allocated);
+    }
+
     /// <summary>The size of the tile on the page decides, not its size in the sub-list; and a turned shape keeps its place.</summary>
     [TestMethod]
     [Requirement("FR-PDF-134")]

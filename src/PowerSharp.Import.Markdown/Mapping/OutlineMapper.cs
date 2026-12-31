@@ -64,6 +64,9 @@ internal sealed class OutlineMapper
     private const long MaxImageBytes = 32 * 1024 * 1024;
     private const int MaxSlides = 2_000;
 
+    // The last of the nine levels that a paragraph of a slide can have.
+    private const int LastLevel = 8;
+
     private static readonly string[] s_imageTypes = ["image/png", "image/jpeg", "image/gif", "image/svg+xml", "image/bmp", "image/tiff"];
 
     private readonly MarkdownImportOptions _options;
@@ -252,7 +255,7 @@ internal sealed class OutlineMapper
                     break;
                 case ListNode list:
                     int before = body.Count;
-                    bullets.AddRange(Bullets(list, body, item, item + "/bullets", bullets.Count, bulletSources));
+                    bullets.AddRange(Bullets(list, body, item, item + "/bullets", bullets.Count, bulletSources, 0));
                     if (body.Count > before)
                     {
                         // Code inside the list became text of the body.
@@ -332,8 +335,8 @@ internal sealed class OutlineMapper
         };
     }
 
-    // The items of a list with the items of the lists inside them; other blocks of an item join its text.
-    private List<OutlineBullet> Bullets(ListNode list, List<string> body, string slide, string parent, int first, List<OutlineSource> sources)
+    // The items of a list with the items of the lists inside them; other blocks of an item join its text. A slide has nine levels, so what is deeper follows its item on the last one.
+    private List<OutlineBullet> Bullets(ListNode list, List<string> body, string slide, string parent, int first, List<OutlineSource> sources, int level)
     {
         var result = new List<OutlineBullet>();
         foreach (ListItemNode item in list.Children.OfType<ListItemNode>())
@@ -346,7 +349,9 @@ internal sealed class OutlineMapper
             {
                 if (block is ListNode nested)
                 {
-                    inner.AddRange(Bullets(nested, body, slide, pointer + "/items", inner.Count, sources));
+                    inner.AddRange(level < LastLevel
+                        ? Bullets(nested, body, slide, pointer + "/items", inner.Count, sources, level + 1)
+                        : Bullets(nested, body, slide, parent, first + result.Count + 1 + inner.Count, sources, level));
                 }
                 else if (block is InlineContentBlockNode content)
                 {
@@ -362,7 +367,11 @@ internal sealed class OutlineMapper
                 }
             }
 
-            result.Add(new OutlineBullet { Text = string.Join(' ', text), Items = inner });
+            result.Add(new OutlineBullet { Text = string.Join(' ', text), Items = level < LastLevel ? inner : [] });
+            if (level == LastLevel)
+            {
+                result.AddRange(inner);
+            }
         }
 
         return result;

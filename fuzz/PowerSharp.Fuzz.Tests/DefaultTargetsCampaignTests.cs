@@ -25,7 +25,7 @@ internal static class ShortCampaign
 
         FuzzCampaignResult result = new Engine().Run(target, new FuzzCampaignOptions { Seed = 20261211, MaxInputs = 500, MaxDuration = TimeSpan.FromSeconds(60) });
 
-        Assert.IsEmpty(result.Findings.Select(static finding => $"{finding.Kind} {finding.Message}").ToArray());
+        Assert.IsEmpty(result.Findings, string.Join(Environment.NewLine, result.Findings.Select(static finding => $"{finding.Kind} {finding.Signature}: {finding.Message}")));
         Assert.IsGreaterThan(target.Seeds.Count, result.Corpus.Count, $"{name} found no new behaviour in 500 inputs.");
     }
 }

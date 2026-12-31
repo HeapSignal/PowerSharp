@@ -10,7 +10,7 @@
 
   // What a slide has besides its picture: the description of an element for people who cannot see it, and the notes for the person who speaks.
   type Target = { kind: 'altText'; shape: ShapeNode | null } | { kind: 'notes'; slide: Ref; notes: string };
-  let { target, isGone, version, editor, onclose }: { target: Target; /** What this belongs to is no longer in the deck. */ isGone: boolean; version: number; editor: DeckEditor; onclose: () => void } = $props();
+  let { target, isGone, version, shown, editor, onclose }: { target: Target; /** What this belongs to is no longer in the deck. */ isGone: boolean; version: number; /** The version of the deck on the page: the contents can be behind it for a moment. */ shown: number; editor: DeckEditor; onclose: () => void } = $props();
 
   const id = $props.id();
   let last: AltText = { altText: '', isDecorative: false };
@@ -40,7 +40,7 @@
     const { failed: failedWhat, done } = words;
     const seen = now;
     // The changes before this one can have changed the same text. Then the person looks at it first.
-    const outcome = await editor.attempt(words.failed, version, { version: () => version, operations: () => (isGone || now !== seen ? null : operations()) });
+    const outcome = await editor.attempt(words.failed, shown, { version: () => version, operations: () => (isGone || now !== seen ? null : operations()) });
     isSaving = false;
     if (life.isOver) return editor.tell(failedWhat, done, outcome);
     if (outcome === null) return;

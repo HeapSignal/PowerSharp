@@ -145,7 +145,7 @@ internal sealed class GradientExtension
 
     /// <summary>Creates the extension writer of a document.</summary>
     /// <param name="objects">The object layer that numbers and frames the stitching functions.</param>
-    /// <param name="diagnostics">The reporter of <c>PS2711</c>, or <see langword="null"/> to report nothing.</param>
+    /// <param name="diagnostics">The reporter of <c>PS2708</c> and <c>PS2711</c>, or <see langword="null"/> to report nothing.</param>
     /// <exception cref="ArgumentNullException"><paramref name="objects"/> is <see langword="null"/>.</exception>
     public GradientExtension(PdfObjectWriter objects, DiagnosticsReporter? diagnostics = null)
     {
@@ -154,7 +154,7 @@ internal sealed class GradientExtension
         _diagnostics = diagnostics;
     }
 
-    /// <summary>Gets or sets the index of the page being written, for the location and the <c>page</c> argument of <c>PS2711</c>.</summary>
+    /// <summary>Gets or sets the index of the page being written, for the location and the <c>page</c> argument of the diagnostics.</summary>
     public int PageIndex { get; set; }
 
     /// <summary>Gets the number of fills that <see cref="Check"/> found over the limit so far.</summary>
@@ -725,6 +725,26 @@ internal sealed class GradientExtension
             point[0] = ((px * d) - (py * c)) / determinant;
             point[1] = ((py * a) - (px * b)) / determinant;
         }
+    }
+
+    /// <summary>Reports that a stroke with a gradient is left out, because its outline is beyond the single-precision range (<c>PS2708</c>).</summary>
+    public void ReportStrokeWithoutOutline()
+    {
+        DiagnosticsReporter? reporter = _diagnostics;
+        if (reporter is null)
+        {
+            return;
+        }
+
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.DisplayListResourceMissingOrInvalid;
+        if (reporter.IsEnabled(descriptor))
+        {
+            string page = PageIndex.ToString(CultureInfo.InvariantCulture);
+            ReadOnlySpan<KeyValuePair<string, string>> arguments = [new KeyValuePair<string, string>("page", page)];
+            reporter.Report(descriptor, new DiagnosticLocation(PageIndex: PageIndex), arguments, page);
+        }
+
+        reporter.ThrowIfAborted();
     }
 
     private void Report(in GradientExtent extent)

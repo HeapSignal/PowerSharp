@@ -198,6 +198,8 @@ test('quick edits, the check and the versions work with the keyboard alone', asy
   await press(page.getByRole('button', { name: 'Add a slide' }), 'Enter', back);
   await press(page.getByRole('dialog').getByRole('button', { name: 'Bullets' }));
   await expect(app.thumbnails).toHaveCount(6);
+  // The stream can bring the slide before the page has the answer and goes to it.
+  await expect(app.thumbnail(3)).toHaveAttribute('aria-current', 'true');
   await reach(page, page.getByRole('navigation', { name: 'Slides' }).locator('[aria-current="true"]'), tab);
   await page.keyboard.press('Delete');
   await expect(app.thumbnails).toHaveCount(5);

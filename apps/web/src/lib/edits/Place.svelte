@@ -9,7 +9,7 @@
   import { fromCentimetres, setFrame, toCentimetres, type Frame } from './geometry';
 
   // The place and size of an element in numbers. It does what the handles do, exactly and without dragging.
-  let { shape, version, editor, onclose }: { shape: ShapeNode | null; version: number; editor: DeckEditor; onclose: () => void } = $props();
+  let { shape, version, shown, editor, onclose }: { shape: ShapeNode | null; version: number; /** The version of the deck on the page: the contents can be behind it for a moment. */ shown: number; editor: DeckEditor; onclose: () => void } = $props();
 
   const id = $props.id();
   let last: Frame = { x: 0, y: 0, cx: 0, cy: 0 };
@@ -38,7 +38,7 @@
     isSaving = true;
     const seen = now;
     // The changes before this one can have moved the element. Then the person looks at that first.
-    const outcome = await editor.attempt(t('place.failed'), version, { version: () => version, operations: () => (shape === null || now !== seen ? null : operations()) });
+    const outcome = await editor.attempt(t('place.failed'), shown, { version: () => version, operations: () => (shape === null || now !== seen ? null : operations()) });
     isSaving = false;
     if (life.isOver) return editor.tell(t('place.failed'), t('place.done'), outcome);
     if (outcome === null) return;

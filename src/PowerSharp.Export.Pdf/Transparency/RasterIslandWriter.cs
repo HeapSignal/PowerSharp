@@ -265,6 +265,18 @@ internal sealed class RasterIslandWriter
         return !_settings.InvisibleText || TextWriter is null || island.Capabilities == BackendCapabilities.None || TryWriteInvisibleText(content, island.Request, pageToLocal, resources);
     }
 
+    /// <summary>Gets the resolution at which <see cref="TryDrawRequest"/> renders a request.</summary>
+    /// <param name="bounds">The bounds of the request in points.</param>
+    /// <param name="dpi">The resolution of the request, for a writer without one of its own.</param>
+    /// <returns>The resolution, and the one that was wanted before the limits.</returns>
+    public IslandResolution ResolutionOf(RectangleF bounds, float dpi)
+    {
+        // The island of a fill or stroke in shared content is not cut at the page, so it can be long and thin and still within the pixel limit.
+        float wanted = _settings.Dpi ?? dpi;
+        float fitting = MathF.Min(wanted, MaxSide * 72f / MathF.Max(bounds.Width, bounds.Height));
+        return IslandResolution.Choose(bounds, fitting, _settings.PixelLimit) with { RequestedDpi = wanted };
+    }
+
     /// <summary>Draws the commands of a request as pixels, without text over them.</summary>
     /// <param name="content">The content stream, outside any text object.</param>
     /// <param name="request">The commands, at the wanted resolution.</param>
@@ -274,10 +286,7 @@ internal sealed class RasterIslandWriter
     /// <returns><see langword="false"/>, with nothing written to the content, when the <c>q</c> would exceed the nesting limit of the profile.</returns>
     public bool TryDrawRequest(PdfContentWriter content, IslandRequest request, Matrix3x2 pageToLocal, PdfResourceScope resources, CancellationToken ct)
     {
-        // The island of a fill or stroke in shared content is not cut at the page, so it can be long and thin and still within the pixel limit.
-        float wanted = _settings.Dpi ?? request.Dpi;
-        float fitting = MathF.Min(wanted, MaxSide * 72f / MathF.Max(request.Bounds.Width, request.Bounds.Height));
-        IslandResolution resolution = IslandResolution.Choose(request.Bounds, fitting, _settings.PixelLimit) with { RequestedDpi = wanted };
+        IslandResolution resolution = ResolutionOf(request.Bounds, request.Dpi);
         if (resolution.PixelSize.IsEmpty)
         {
             return true;

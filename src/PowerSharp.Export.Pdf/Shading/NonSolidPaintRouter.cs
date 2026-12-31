@@ -26,8 +26,9 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// <b>Strokes</b> (<see cref="TryStroke"/>, FR-PDF-119) are converted to their outline with the stroker of spec 03 section 6.3
 /// (<see cref="PdfContentWriter.TryCreateStrokeOutline"/>, within the outline tolerance of the content writer in the space at the start of the
 /// stream) and the outline is filled like a gradient fill with the nonzero rule. A hairline has no outline; its width is one device pixel,
-/// which a fill cannot express, so a hairline with a gradient is refused with <see cref="NotSupportedException"/>, and so is an outline beyond
-/// the single-precision range. The page emitter draws what <see cref="NeedsPixels"/> names as a raster island instead.
+/// which a fill cannot express, so a hairline with a gradient is refused with <see cref="NotSupportedException"/>. The page emitter draws what
+/// <see cref="NeedsPixels"/> names as a raster island instead. A stroke whose outline is beyond the single-precision range is left out with
+/// <c>PS2708</c>.
 /// </para>
 /// <para>
 /// <b>Glyph fills</b> (<see cref="TryFillGlyphs{TState}"/>, FR-PDF-119, section 6.5 step 7): <c>q BT 7 Tr</c>, the glyphs that the caller
@@ -173,7 +174,7 @@ internal sealed class NonSolidPaintRouter
     /// <returns><see langword="false"/> when a <c>q</c> would exceed the depth limit.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The paint is not a gradient, or its stops are more than one stop function can hold.</exception>
-    /// <exception cref="NotSupportedException">A hairline, an outline beyond the single-precision range, a shape or sweep gradient, or a gradient that needs a later story.</exception>
+    /// <exception cref="NotSupportedException">A hairline, a shape or sweep gradient, or a gradient that needs a later story.</exception>
     /// <exception cref="InvalidOperationException">Another object is open.</exception>
     public bool TryStroke(PdfContentWriter content, PdfResourceScope resources, Path path, StrokeStyle style, Paint paint, float opacity = 1f)
     {
@@ -195,7 +196,9 @@ internal sealed class NonSolidPaintRouter
 
         if (!content.TryCreateStrokeOutline(path, style, out Path outline))
         {
-            throw new NotSupportedException("The outline of a stroke with a gradient paint lies beyond the single-precision range and cannot be written to PDF (FR-PDF-119).");
+            // No profile has another way to draw it: PDF/A-1 allows no island with transparent pixels.
+            Gradients.Extension.ReportStrokeWithoutOutline();
+            return true;
         }
 
         return TryFill(content, resources, outline, FillRule.NonZero, paint, opacity);

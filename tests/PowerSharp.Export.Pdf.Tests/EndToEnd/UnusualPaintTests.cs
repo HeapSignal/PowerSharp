@@ -61,6 +61,40 @@ public sealed class UnusualPaintTests
         Assert.DoesNotContain("/ShadingType", text);
     }
 
+    /// <summary>A stroke whose outline has no numbers is left out with a warning, and what is beside it is drawn.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-119")]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public void GradientOnAStrokeWithoutAnOutline_LeavesTheRestOfThePage(bool isDashed, bool isPdfA1)
+    {
+        var sink = new CollectingDiagnosticsSink();
+        PdfDocumentWriterSettings settings = ExportedPdf.PlainClassic with { Diagnostics = new DiagnosticsReporter(sink) };
+        if (isPdfA1)
+        {
+            settings = settings with
+            {
+                MajorVersion = 1,
+                MinorVersion = 4,
+                Xmp = new XmpMetadata { Identification = new XmpIdentification { PdfAPart = 1, PdfAConformance = "B" } },
+            };
+        }
+
+        var builder = new DisplayListBuilder(new SizeF(200, 100));
+        builder.StrokePath(
+            builder.AddPath(new PathBuilder().MoveTo(new Vector2(0, 0)).LineTo(new Vector2(3e38f, 0)).ToPath()),
+            builder.AddStroke(new StrokeStyle(3e38f, StrokeCap.Square, dashArray: isDashed ? [2.5e38f, 5e37f] : [])),
+            builder.AddPaint(new LinearGradientPaint(new PointF(20, 0), new PointF(120, 0), s_stops)));
+        builder.FillPath(builder.AddPath(Rect(20, 10, 60, 40)), builder.AddPaint(new LinearGradientPaint(new PointF(20, 0), new PointF(120, 0), s_stops)));
+
+        string text = ExportedPdf.Latin1(ExportedPdf.Export([builder.Build()], settings));
+
+        Assert.Contains("/ShadingType", text);
+        Assert.AreEqual(1, sink.Diagnostics.Count(static item => item.Code.ToString() == "PS2708"));
+    }
+
     /// <summary>Content that is drawn again is not cut at the page, so its island can be far longer than a page.</summary>
     [TestMethod]
     [Requirement("FR-PDF-103")]

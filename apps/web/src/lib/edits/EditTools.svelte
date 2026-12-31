@@ -51,6 +51,8 @@
   const edited = $derived(form === null || isGone ? null : reader.shape(form.subject));
   // The form needs what the slide has now, and with a slow server that takes a moment.
   const isShown = $derived(form !== null && reader.current?.slide === form.slide);
+  /** The version of the deck on the page. The contents of the slide for it can still be on their way, and a form that is saved then waits for them. */
+  const shown = $derived(Math.max(reader.version, deck.workspace.version));
   const isReady = $derived(reader.current !== null && !editor.isSending);
 
   /** The elements whose deletion is on its way: a second press deletes nothing twice. */
@@ -82,13 +84,13 @@
 
 {#if form !== null && isShown}
   {#if form.kind === 'text'}
-    <TextEdit shape={edited} version={reader.version} {editor} {onclose} />
+    <TextEdit shape={edited} version={reader.version} {shown} {editor} {onclose} />
   {:else if form.kind === 'altText'}
-    <AltTextAndNotes target={{ kind: 'altText', shape: edited }} isGone={edited === null} version={reader.version} {editor} {onclose} />
+    <AltTextAndNotes target={{ kind: 'altText', shape: edited }} isGone={edited === null} version={reader.version} {shown} {editor} {onclose} />
   {:else if form.kind === 'place'}
-    <Place shape={edited} version={reader.version} {editor} {onclose} />
+    <Place shape={edited} version={reader.version} {shown} {editor} {onclose} />
   {:else}
-    <AltTextAndNotes target={{ kind: 'notes', slide: form.slide, notes: reader.notes }} {isGone} version={reader.version} {editor} {onclose} />
+    <AltTextAndNotes target={{ kind: 'notes', slide: form.slide, notes: reader.notes }} {isGone} version={reader.version} {shown} {editor} {onclose} />
   {/if}
 {/if}
 

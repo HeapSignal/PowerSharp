@@ -65,6 +65,9 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
     // The smallest side of a tile that the real numbers of the file, which have four decimals, can hold.
     private const float MinimumTileSide = 1e-4f;
 
+    // The longest dash pattern, in pixels of the island, that is drawn as its mean: every pixel along the stroke has whole patterns in it then, and shows no dash.
+    private const float MaxMeanPattern = 0.5f;
+
     /// <summary>Tells whether a fill or stroke with a pattern is over a limit, and reports it.</summary>
     /// <param name="tile">The tile in the space of the paint.</param>
     /// <param name="tileToCommand">The transform of the paint.</param>
@@ -136,6 +139,14 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
             return true;
         }
 
+        var bounds = new RectangleF(0f, 0f, size.Width, size.Height);
+        if (style is { IsDashed: true } && style.DashPatternLength * scale * islands.ResolutionOf(bounds, dpi).Dpi / 72f <= MaxMeanPattern)
+        {
+            // The same picture without the outline of a dash that no pixel shows.
+            opacity *= GetDashCoverage(style);
+            style = new StrokeStyle(style.Width, style.Cap, style.Join, style.MiterLimit);
+        }
+
         var builder = new DisplayListBuilder(size);
         PaintId copy = new DisplayListBuilder.SubListImporter(builder, page).CopyPaint(paint);
         using (builder.Transform(toIsland))
@@ -167,7 +178,7 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
             return true;
         }
 
-        var request = IslandRequest.ForCommandRange(island, 0, island.CommandCount, new RectangleF(0f, 0f, size.Width, size.Height), dpi, IslandBackground.Transparent);
+        var request = IslandRequest.ForCommandRange(island, 0, island.CommandCount, bounds, dpi, IslandBackground.Transparent);
         if (style is not null)
         {
             return islands.TryDrawRequest(content, request, fromIsland, resources, ct);
@@ -199,6 +210,21 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
         // The corners of square caps are further out than half the width.
         reach = Math.Max(reach, style.Width * 0.75f);
         return Inflate(bounds, reach);
+    }
+
+    // The part of the length of a dashed stroke that has paint, the caps of the dashes included.
+    private static float GetDashCoverage(StrokeStyle style)
+    {
+        // A round cap has the area of a shorter square one.
+        float caps = !style.CapsOnDashes || style.Cap == StrokeCap.Flat ? 0f : style.Cap == StrokeCap.Round ? style.Width * MathF.PI / 4f : style.Width;
+        ReadOnlySpan<float> dashes = style.DashArray;
+        float painted = 0f;
+        for (int i = 0; i < dashes.Length; i += 2)
+        {
+            painted += dashes[i] + MathF.Min(caps, dashes[i + 1]);
+        }
+
+        return MathF.Min(painted / style.DashPatternLength, 1f);
     }
 
     private static RectangleF Inflate(RectangleF bounds, float margin)
