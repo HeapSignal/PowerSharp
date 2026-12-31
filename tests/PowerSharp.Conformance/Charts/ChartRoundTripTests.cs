@@ -23,7 +23,7 @@ namespace PowerSharp.Conformance.Charts;
 [Requirement("FR-CHM-410")]
 [Requirement("FR-CHM-412")]
 [Requirement("FR-CHM-413")]
-public sealed partial class ChartRoundTripTests
+public sealed class ChartRoundTripTests
 {
     private const int MinimumCharts = 400;
 

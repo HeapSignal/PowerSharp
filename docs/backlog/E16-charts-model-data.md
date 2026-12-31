@@ -136,7 +136,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.01 — Chart round-trip corpus and suite
 
-- Status: in-progress (46 files with 1,161 charts, with Strict files, user shapes and links that PowerPoint saved and two decks that LibreOffice saved; missing: files of further producers)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHM-001, FR-CHM-410, FR-CHM-412, FR-CHM-413

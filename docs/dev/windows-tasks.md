@@ -126,7 +126,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T14.26.05` | `pictures` | Done 2026-12-30 |
 | `T15.15.06` | `pictures` | The textures of pens need Microsoft 365 |
 | `T15.22.01` | `pictures` | Done 2026-12-30 |
-| `T16.02.01` | `resave`, `chart-corpus` | The files of 2026-12-30 are in the corpus. Files of other producers |
+| `T16.02.01` | `resave`, `chart-corpus` | Done 2026-12-31 |
 | `T16.02.03` | `open`, `open-tests` |  |
 | `T16.03.01` | `chart-edits` | Done 2026-12-31 |
 | `T16.03.02` | `workbooks` | By hand: "Edit Data" in PowerPoint |

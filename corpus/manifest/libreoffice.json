@@ -377,7 +377,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": [],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",

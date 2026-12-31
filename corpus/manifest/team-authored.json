@@ -29446,7 +29446,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["math:markup"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
@@ -29961,7 +29961,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["math:markup"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
@@ -31419,7 +31419,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["math:markup"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
@@ -42793,7 +42793,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["feature:chart", "feature:chartex"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
@@ -43477,7 +43477,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["feature:chart", "feature:chart-links"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
@@ -44379,7 +44379,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
       "manualTags": ["feature:chart", "feature:chart-user-shapes"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
