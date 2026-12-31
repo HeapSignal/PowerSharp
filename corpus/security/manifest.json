@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "group": "security",
+  "description": "The variants of encryption, protection against changes, signatures and sensitivity labels of which TR-SEC-001 and T32.15.01 want a file that PowerPoint wrote: which exist, and why the others are missing. The page docs/corpus/security.md explains the list. SecurityFixtureTests keeps it complete and loads each file.",
+  "storage": "The files are not in git (FR-TST-040): they are in the corpus store, group team-authored. A variant names its files by corpus id. The files of build 20729 are described here, those of build 20625 in ooxml-agile/manifest.json and ppt-rc4/manifest.json.",
+  "passwords": "The passwords are made-up test values that protect nothing (FR-TST-075).",
+  "generator": "eng/windows/office/New-ProtectionFixtures.ps1 and eng/interop/make-encryption-fixtures.ps1, run by the step \"protection\" of eng/windows/Run-WindowsTasks.ps1.",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "madeOn": "2026-12-30",
+  "producer": {
+    "application": "Microsoft PowerPoint",
+    "version": "16.0",
+    "build": "20729",
+    "edition": "Windows 11"
+  },
+  "measuredWithThisBuild": [
+    "Presentation.WritePassword in a PPTX writes p:modifyVerifier with the legacy attributes: cryptAlgorithmSid 14 (SHA-512) and a spin count of 100,000. PowerSharp accepts the right password and refuses another one.",
+    "Presentation.WritePassword in a PPT without a password to open encrypts the file with RC4 CryptoAPI, 128 bits, and the fixed password /01Hannes Ruescher/01 of [MS-OFFCRYPTO] 2.4.2.3. In both PPT files the password to modify is a ModifyPasswordAtom (0x0FBA) with plain text in the binary tag ___PPT10 of the document information list.",
+    "Setting Presentation.Final on a deck that was saved writes _MarkAsFinal into the file, in both formats, and in a PPTX the content status Final. PowerPoint refuses Presentation.Save on the deck afterwards."
+  ],
+  "privacyCheck": "Each file, and the copy that PowerSharp saves of it without a password, was searched for the account name and for user folders, in UTF-8 and UTF-16LE and inside the parts of a PPTX: neither is there. The privacy scan of tools/corpus finds in the copies only the property _MarkAsFinal and the thumbnail of the first slide, which shows the test deck.",
+  "variants": [
+    {
+      "id": "agile-sha1-aes128",
+      "kind": "encryption",
+      "what": "Agile encryption, SHA-1 and AES-128",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 cannot be made to write it without a change of the Office policy. PowerPoint opens such a file of PowerSharp (AgileEncryptionInteropTests)."
+    },
+    {
+      "id": "agile-sha256-aes256",
+      "kind": "encryption",
+      "what": "Agile encryption, SHA-256 and AES-256",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 cannot be made to write it without a change of the Office policy. PowerPoint opens a file of PowerSharp with SHA-256 and AES-128 (AgileEncryptionInteropTests); AES-256 with SHA-256 was not tried."
+    },
+    {
+      "id": "agile-sha512-aes256",
+      "kind": "encryption",
+      "what": "Agile encryption, SHA-512 and AES-256",
+      "fixtures": [
+        "team-authored/agile-sha512-aes256-ascii-password",
+        "team-authored/agile-sha512-aes256-unicode-password",
+        "team-authored/agile-sha512-aes256-ascii-password-20729",
+        "team-authored/agile-sha512-aes256-unicode-password-20729",
+        "team-authored/protection-both-passwords-pptx"
+      ]
+    },
+    {
+      "id": "standard-aes128",
+      "kind": "encryption",
+      "what": "Standard encryption, AES-128",
+      "fixtures": [],
+      "missing": "Needs PowerPoint 2007: PowerPoint 16.0 writes agile encryption only."
+    },
+    {
+      "id": "rc4-40",
+      "kind": "encryption",
+      "what": "RC4 CryptoAPI, 40-bit key, document properties not encrypted",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 writes 128-bit keys only. Needs PowerPoint 2003 or a change of the Office policy. PowerPoint opens such a file of PowerSharp (PptEncryptionInteropTests)."
+    },
+    {
+      "id": "rc4-40-encrypted-properties",
+      "kind": "encryption",
+      "what": "RC4 CryptoAPI, 40-bit key, document properties encrypted",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 writes 128-bit keys only and leaves the document properties in plain text. Needs PowerPoint 2003 or a change of the Office policy."
+    },
+    {
+      "id": "rc4-128",
+      "kind": "encryption",
+      "what": "RC4 CryptoAPI, 128-bit key, document properties not encrypted",
+      "fixtures": [
+        "team-authored/rc4-128-ascii-password",
+        "team-authored/rc4-128-unicode-password",
+        "team-authored/rc4-128-ascii-password-20729",
+        "team-authored/rc4-128-unicode-password-20729",
+        "team-authored/protection-both-passwords-ppt"
+      ]
+    },
+    {
+      "id": "rc4-128-encrypted-properties",
+      "kind": "encryption",
+      "what": "RC4 CryptoAPI, 128-bit key, document properties encrypted",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 leaves the document properties in plain text. Needs PowerPoint 2003 or a change of the Office policy."
+    },
+    {
+      "id": "modify-password-pptx-legacy",
+      "kind": "write-protection",
+      "what": "PPTX with a password to modify, legacy attributes of p:modifyVerifier",
+      "fixtures": [
+        "team-authored/protection-write-password-pptx",
+        "team-authored/protection-both-passwords-pptx"
+      ]
+    },
+    {
+      "id": "modify-password-pptx-iso",
+      "kind": "write-protection",
+      "what": "PPTX with a password to modify, ISO attributes of p:modifyVerifier",
+      "fixtures": [],
+      "missing": "PowerPoint 16.0 writes the legacy attributes in a PPTX. A Strict file was not tried."
+    },
+    {
+      "id": "modify-password-ppt",
+      "kind": "write-protection",
+      "what": "PPT with a password to modify",
+      "fixtures": [
+        "team-authored/protection-write-password-ppt",
+        "team-authored/protection-both-passwords-ppt"
+      ]
+    },
+    {
+      "id": "marked-as-final-pptx",
+      "kind": "write-protection",
+      "what": "PPTX marked as final",
+      "fixtures": [
+        "team-authored/protection-marked-final-pptx"
+      ]
+    },
+    {
+      "id": "marked-as-final-ppt",
+      "kind": "write-protection",
+      "what": "PPT marked as final",
+      "fixtures": [
+        "team-authored/protection-marked-final-ppt"
+      ]
+    },
+    {
+      "id": "read-only-recommended-pptx",
+      "kind": "write-protection",
+      "what": "PPTX with \"read-only recommended\"",
+      "fixtures": [],
+      "missing": "The script could not set Presentation.ReadOnlyRecommended. Made by hand: File, Info, Protect Presentation, Always Open Read-Only."
+    },
+    {
+      "id": "read-only-recommended-ppt",
+      "kind": "write-protection",
+      "what": "PPT with \"read-only recommended\"",
+      "fixtures": [],
+      "missing": "As for the PPTX file."
+    },
+    {
+      "id": "signature-rsa-sha256",
+      "kind": "signature",
+      "what": "Signature with RSA PKCS #1 and SHA-256",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+    },
+    {
+      "id": "signature-rsa-sha384",
+      "kind": "signature",
+      "what": "Signature with RSA PKCS #1 and SHA-384",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+    },
+    {
+      "id": "signature-rsa-sha512",
+      "kind": "signature",
+      "what": "Signature with RSA PKCS #1 and SHA-512",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+    },
+    {
+      "id": "signature-ecdsa-p256-sha256",
+      "kind": "signature",
+      "what": "Signature with ECDSA on P-256 and SHA-256",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+    },
+    {
+      "id": "signature-ecdsa-p384-sha384",
+      "kind": "signature",
+      "what": "Signature with ECDSA on P-384 and SHA-384",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. In the run of build 20729 the deck ecdsa-sha384 was signed with a key on P-256."
+    },
+    {
+      "id": "signature-ecdsa-p521-sha512",
+      "kind": "signature",
+      "what": "Signature with ECDSA on P-521 and SHA-512",
+      "fixtures": [],
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. No deck of PowerSharp with it was in the run of build 20729."
+    },
+    {
+      "id": "label-info-part",
+      "kind": "label",
+      "what": "PPTX with the label part docMetadata/LabelInfo.xml",
+      "fixtures": [],
+      "missing": "Needs a work account with sensitivity labels of Microsoft 365; made by hand."
+    },
+    {
+      "id": "label-custom-properties",
+      "kind": "label",
+      "what": "File with the custom properties MSIP_Label_*",
+      "fixtures": [],
+      "missing": "Needs a work account with sensitivity labels of Microsoft 365; made by hand."
+    }
+  ],
+  "files": [
+    {
+      "corpusId": "team-authored/protection-write-password-pptx",
+      "sha256": "5ccdc19014e8f94443b53480eb2f1258265db4c084885397b4414965008f40f5",
+      "size": 33539,
+      "format": "pptx",
+      "slides": 1,
+      "purpose": "A password to modify, which PowerPoint writes in the legacy form of p:modifyVerifier.",
+      "password": null,
+      "passwordToModify": "PowerSharp-Test-Write-1",
+      "encryption": { "scheme": "none" },
+      "writeProtection": { "form": "legacy", "hash": "SHA-512", "spinCount": 100000 },
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/protection-write-password-ppt",
+      "sha256": "7bf005b79617d87dee3231a6baea17599a62aabbdeebf980c2d8d4fa9802837c",
+      "size": 222208,
+      "format": "ppt",
+      "slides": 1,
+      "purpose": "A password to modify and none to open. PowerPoint encrypts the file with the fixed password of [MS-OFFCRYPTO] 2.4.2.3 and keeps the password to modify as plain text inside (ModifyPasswordAtom).",
+      "password": null,
+      "passwordToModify": "PowerSharp-Test-Write-1",
+      "encryption": { "scheme": "rc4-fixed-password", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "writeProtection": { "form": "ppt" },
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/protection-both-passwords-pptx",
+      "sha256": "0d977381c8646d14bb08ea4d098566e2e6eb82d4d818e3be0f2305f29733da62",
+      "size": 57344,
+      "format": "pptx",
+      "slides": 1,
+      "purpose": "A password to open and one to modify.",
+      "password": "PowerSharp-Test-Open-1",
+      "passwordToModify": "PowerSharp-Test-Write-1",
+      "encryption": { "scheme": "agile", "keyBits": 256, "hash": "SHA512", "spinCount": 100000 },
+      "writeProtection": { "form": "legacy", "hash": "SHA-512", "spinCount": 100000 },
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/protection-both-passwords-ppt",
+      "sha256": "7e68b71e4fbfd69a76b05696263523a48dc6a01c6dea78ef79288189ddec6912",
+      "size": 222208,
+      "format": "ppt",
+      "slides": 1,
+      "purpose": "A password to open and one to modify.",
+      "password": "PowerSharp-Test-Open-1",
+      "passwordToModify": "PowerSharp-Test-Write-1",
+      "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "writeProtection": { "form": "ppt" },
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/protection-marked-final-pptx",
+      "sha256": "ba08ef03e5498c0d2d07ce20a868acb8149161a88f16b23a42ffe73eb145c680",
+      "size": 34043,
+      "format": "pptx",
+      "slides": 1,
+      "purpose": "Marked as final: the custom property _MarkAsFinal and the content status Final.",
+      "password": null,
+      "passwordToModify": null,
+      "encryption": { "scheme": "none" },
+      "writeProtection": null,
+      "markedAsFinal": true
+    },
+    {
+      "corpusId": "team-authored/protection-marked-final-ppt",
+      "sha256": "f6b926317c52ae63b172b74687ac7d0fde973728f1138e75a3eb88a9ef7de2a4",
+      "size": 257536,
+      "format": "ppt",
+      "slides": 1,
+      "purpose": "Marked as final: the user-defined property _MarkAsFinal.",
+      "password": null,
+      "passwordToModify": null,
+      "encryption": { "scheme": "none" },
+      "writeProtection": null,
+      "markedAsFinal": true
+    },
+    {
+      "corpusId": "team-authored/agile-sha512-aes256-ascii-password-20729",
+      "sha256": "ae5eeefec95d9c0f1e20a7f6373472c2b111604139b957af3064dd421f16b399",
+      "size": 86016,
+      "format": "pptx",
+      "slides": 2,
+      "purpose": "The deck and password of the file of build 20625 in ooxml-agile/manifest.json, saved by a later build.",
+      "password": "PowerSharp-Test-Agile-1",
+      "passwordToModify": null,
+      "encryption": { "scheme": "agile", "keyBits": 256, "hash": "SHA512", "spinCount": 100000 },
+      "writeProtection": null,
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/agile-sha512-aes256-unicode-password-20729",
+      "sha256": "2c1b5c967d9ae59e4471436e0e1bbd183520912b5fc7063aeaacbaefe0f74bf6",
+      "size": 86016,
+      "format": "pptx",
+      "slides": 2,
+      "purpose": "The same with a password that has non-ASCII characters.",
+      "password": "P\u00e4ssw\u00f6rd-\u20ac-Agile-2",
+      "passwordToModify": null,
+      "encryption": { "scheme": "agile", "keyBits": 256, "hash": "SHA512", "spinCount": 100000 },
+      "writeProtection": null,
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/plain-twin-20729",
+      "sha256": "8e79b437c7334e65dba8092d0ab0a415f92bcaa378b8d6cd5273480233cd0301",
+      "size": 302080,
+      "format": "ppt",
+      "slides": 2,
+      "purpose": "The deck of the two RC4 files, saved without a password.",
+      "password": null,
+      "passwordToModify": null,
+      "encryption": { "scheme": "none" },
+      "writeProtection": null,
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/rc4-128-ascii-password-20729",
+      "sha256": "05002f35959f55ed4577b96914408ddb5ae570f59a1a2bf6c3135fffa2cdc95c",
+      "size": 261632,
+      "format": "ppt",
+      "slides": 2,
+      "purpose": "The deck and password of the file of build 20625 in ppt-rc4/manifest.json, saved by a later build.",
+      "password": "PowerSharp-Test-Rc4-1",
+      "passwordToModify": null,
+      "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "writeProtection": null,
+      "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/rc4-128-unicode-password-20729",
+      "sha256": "03f67ee43ff24035333fb5ca49d68faedda84d1a74f6a777f545081d5ee1f959",
+      "size": 261632,
+      "format": "ppt",
+      "slides": 2,
+      "purpose": "The same with a password that has non-ASCII characters.",
+      "password": "P\u00e4ssw\u00f6rd-\u20ac-Rc4-2",
+      "passwordToModify": null,
+      "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
+      "writeProtection": null,
+      "markedAsFinal": false
+    }
+  ]
+}

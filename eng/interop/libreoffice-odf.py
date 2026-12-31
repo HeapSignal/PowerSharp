@@ -1,9 +1,9 @@
 # Copyright (c) PowerSharp contributors. Licensed under the MIT license.
-"""Drives a headless LibreOffice for the OpenDocument interoperability checks (T23.22.03, T23.25.05, T23.21.02).
+"""Drives a headless LibreOffice for the interoperability checks of OpenDocument (T23.22.03, T23.25.05, T23.21.02) and of encrypted PPTX and PPT files (T32.15.02).
 
   python3 libreoffice-odf.py open [--password P] FILE...            loads each file without repair and lists its pages; exit code 1 when one does not load
   python3 libreoffice-odf.py signatures FILE...                     lists the document signatures of each file as LibreOffice judges them; exit code 1 for an invalid one
-  python3 libreoffice-odf.py save --as odp|fodp|otp [--password P] [--odf-version N] IN OUT   loads a file and stores it again, encrypted when there is a password
+  python3 libreoffice-odf.py save --as odp|fodp|otp|pptx|ppt [--password P] [--odf-version N] IN OUT   loads a file and stores it again, encrypted when there is a password
 
 The script starts soffice with a profile of its own in a temporary folder, into which it copies itself as a user script, and soffice runs that script in its own Python. So no Python of
 LibreOffice has to be started, which macOS does not allow. Documents are loaded without macros and without links.
@@ -18,7 +18,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-FILTERS = {'odp': 'impress8', 'fodp': 'OpenDocument Presentation Flat XML', 'otp': 'impress8_template'}
+FILTERS = {'odp': 'impress8', 'fodp': 'OpenDocument Presentation Flat XML', 'otp': 'impress8_template',
+           'pptx': 'Impress MS PowerPoint 2007 XML', 'ppt': 'MS PowerPoint 97'}
 JOB = 'POWERSHARP_LIBREOFFICE_JOB'
 TIMEOUT = 1800
 SETTINGS = ('<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema">'

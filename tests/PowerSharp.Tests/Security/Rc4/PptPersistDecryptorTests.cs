@@ -104,9 +104,9 @@ public sealed class PptPersistDecryptorTests
     }
 #pragma warning restore CA5350
 
-    private static byte[] BlockKey(uint block, int bits)
+    private static byte[] BlockKey(uint block, int bits, string password = Password)
     {
-        byte[] h0 = Sha1([.. s_salt, .. Encoding.Unicode.GetBytes(Password)]);
+        byte[] h0 = Sha1([.. s_salt, .. Encoding.Unicode.GetBytes(password)]);
         byte[] blockBytes = new byte[4];
         BinaryPrimitives.WriteUInt32LittleEndian(blockBytes, block);
         byte[] digest = Sha1([.. h0, .. blockBytes]);
@@ -120,10 +120,10 @@ public sealed class PptPersistDecryptorTests
     }
 
     // EncryptionVersionInfo 3.2, flags fCryptoAPI, the header (RC4, SHA-1) and the verifier of the password; the key size of the file is as given (0 means 40).
-    private static byte[] SessionBody(int keySizeInFile, int bits, uint algorithm = 0x6801)
+    private static byte[] SessionBody(int keySizeInFile, int bits, uint algorithm = 0x6801, string password = Password)
     {
         byte[] verifier = [.. Enumerable.Range(0, 16).Select(static i => (byte)(i * 13 + 1))];
-        byte[] encrypted = Rc4Reference(BlockKey(0, bits), [.. verifier, .. Sha1(verifier)]);
+        byte[] encrypted = Rc4Reference(BlockKey(0, bits, password), [.. verifier, .. Sha1(verifier)]);
         byte[] csp = Encoding.Unicode.GetBytes("Microsoft Enhanced Cryptographic Provider v1.0\0");
         var body = new List<byte>();
         body.AddRange(PptRecords.U32(0x0002_0003, 0x04, (uint)(32 + csp.Length)));
@@ -403,6 +403,24 @@ public sealed class PptPersistDecryptorTests
         using var run = new Run();
 
         _ = Assert.ThrowsExactly<EncryptedDocumentException>(() => run.Open(128, 128, password: null));
+    }
+
+    // [MS-OFFCRYPTO] 2.4.2.3: a file with a password to modify and none to open is encrypted with a password that the standard fixes.
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("a password that nobody asked for")]
+    public void OpenSession_FixedPassword_OpensWithoutAQuestion(string? password)
+    {
+        const string FixedPassword = "/01Hannes Ruescher/01";
+        using var run = new Run();
+        using var holder = new LoadOptionsHolder(password);
+        using var decryptor = new PptPersistDecryptor(holder.Options, run.Scope);
+        byte[] plain = [1, 2, 3, 4, 5, 6, 7, 8];
+
+        decryptor.OpenSession(SessionOf(SessionBody(128, 128, password: FixedPassword)));
+
+        Assert.IsTrue(decryptor.IsSessionOpen);
+        CollectionAssert.AreEqual(plain, decryptor.DecryptPersistObject(2, new ReadOnlySequence<byte>(Rc4Reference(BlockKey(2, 128, FixedPassword), plain))).ToArray());
     }
 
     [TestMethod]

@@ -1246,6 +1246,10 @@ jobs:
       - name: Exchange encrypted OpenDocument files
         if: ${{ !cancelled() }}
         run: bash eng/ci/annotate.sh bash eng/interop/odf-encryption-both-ways.sh "$RUNNER_TEMP/odf-encryption" dotnet test --project tests/PowerSharp.Tests -c Release
+      # T32.15.02, TR-SEC-002: the same with PPTX files.
+      - name: Exchange encrypted PPTX files
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/annotate.sh bash eng/interop/office-encryption-both-ways.sh "$RUNNER_TEMP/office-encryption" dotnet test --project tests/PowerSharp.Conformance -c Release
       - name: Upload the harness logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
