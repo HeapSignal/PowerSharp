@@ -309,7 +309,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-122 | `TemplateView` MUST serialize to JSON and prompt text with the determinism and escaping rules of `DeckView`. | P0 | M2 | U |
 | FR-AIX-130 | Operations MUST be registered through explicit `IOperationModule` implementations that contribute name, CLR type, source-generated JSON type information, schema, validator and applier; the registry MUST be AOT-safe and reject duplicate names. | P0 | M1 | U |
 | FR-AIX-131 | JSON polymorphism on the `op` discriminator MUST be configured by a resolver modifier over source-generated contracts, without reflection-based serialization. | P0 | M1 | U |
-| FR-AIX-132 | Unknown `op` names MUST be rejected with `PSA3807`, listing up to three closest known names in `expected`. | P0 | M1 | U |
+| FR-AIX-132 | Unknown `op` names MUST be rejected with `PSA3807`, listing up to three closest known names in `expected`. For a name that callers often try, such as `addTextBox`, `addImage` or `moveShape`, the operation that does it MUST come first in `expected`. | P0 | M1 | U |
 | FR-AIX-133 | The JSON request envelope MUST carry `ifMatchVersion`, `atomic`, `dryRun`, `returnDiff`, `lint` and `ops`, mapping one-to-one to `ApplyOptions`. | P0 | M1 | U |
 | FR-AIX-134 | Parsing MUST reject unknown properties, missing required properties and wrong JSON types with `PSA3805` and a JSON Pointer to the offending location. | P0 | M1 | U |
 | FR-AIX-135 | Schema validation MUST check each operation against its published schema with a JSON Schema 2020-12 subset validator (type, enum, const, numeric bounds, string length, pattern, items, item counts, required, properties, additionalProperties, oneOf by discriminator) and report every violation. | P0 | M1 | U |
@@ -342,7 +342,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-180 | The outline Markdown subset parser MUST support paragraphs, bold, italic, inline code, links and nested lists, and MUST treat all other syntax as literal text, also a link whose address is longer than 2,048 characters. The time MUST grow in proportion to the text. | P0 | M2 | U |
 | FR-AIX-181 | Layout scoring MUST be deterministic and documented: hint match, then placeholder role coverage, then capacity fit, then layout order. | P0 | M2 | U |
 | FR-AIX-182 | `DeckBuilder` MUST make its changes through the operations engine in one transaction, so a failure leaves no partial deck. | P0 | M2 | U |
-| FR-AIX-183 | Pictures in outlines MUST be resolved only through the caller's resolver or blob references. | P0 | M2 | U |
+| FR-AIX-183 | Pictures in outlines MUST be resolved only through the caller's resolver or blob references. `image.source` also takes a data URI of an image, with the limit of `dataUri`. | P0 | M2 | U |
 | FR-AIX-184 | Chart content in outlines MUST become charts with the theme's default styles once the chart operations exist. | P1 | M4 | U |
 | FR-AIX-190 | Chunk text MUST contain the slide title hierarchy, body text, tables as text, chart summaries, alt text and, when enabled, notes, in reading order. | P1 | M2 | U |
 | FR-AIX-191 | Chunks above `MaxTokens` MUST split at paragraph boundaries with the configured overlap, each part repeating the title hierarchy as context. `ChunkOptions.Tokens` counts the tokens. A paragraph that is too long alone is split between words. The heading takes at most half of the limit: the deck and the section are given up before the title is cut. `OverlapTokens` is a maximum and smaller than `MaxTokens`. | P1 | M2 | U |

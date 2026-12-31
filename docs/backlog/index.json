@@ -48331,7 +48331,7 @@
     "id": "T21.21.02",
     "title": "Deferred slide parsing",
     "parent": "S21.21",
-    "status": "in-progress",
+    "status": "done",
     "milestone": "M7",
     "priority": "P2",
     "estimate": "M",
