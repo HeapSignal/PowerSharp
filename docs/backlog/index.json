@@ -28564,6 +28564,50 @@
     "line": 2096
   },
   {
+    "kind": "story",
+    "id": "S14.31",
+    "title": "Decoders from other packages",
+    "parent": "E14",
+    "status": "todo",
+    "milestone": "M7",
+    "priority": "P1",
+    "estimate": null,
+    "dependsOn": [
+      "S14.02",
+      "S14.14"
+    ],
+    "file": "E14-pictures-imaging.md",
+    "line": 2106
+  },
+  {
+    "kind": "task",
+    "id": "T14.31.01",
+    "title": "Registered image decoders",
+    "parent": "S14.31",
+    "status": "todo",
+    "milestone": "M7",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E14-pictures-imaging.md",
+    "line": 2119
+  },
+  {
+    "kind": "task",
+    "id": "T14.31.02",
+    "title": "HEIC decoder outside the published packages",
+    "parent": "S14.31",
+    "status": "todo",
+    "milestone": "M7",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T14.31.01"
+    ],
+    "file": "E14-pictures-imaging.md",
+    "line": 2129
+  },
+  {
     "kind": "epic",
     "id": "E15",
     "title": "Media, OLE, ActiveX, ink and zoom",

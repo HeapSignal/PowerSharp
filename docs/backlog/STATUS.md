@@ -17,7 +17,7 @@
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 135 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 151 | 3 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
-| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 161 | 2 | 0 | 282.8 |
+| [E14](E14-pictures-imaging.md) | Pictures and imaging | 31 | 169 | 161 | 2 | 0 | 286.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 114 | 3 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 202 | 1 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 164 | 0 | 0 | 233.5 |
@@ -45,9 +45,9 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 920 | 4845 | 4626 | 50 | 1 | 7117.5 |
+| **Total** | | 921 | 4847 | 4626 | 50 | 1 | 7121.5 |
 
-Requirements defined in the spec: 8816.
+Requirements defined in the spec: 8817.
 
 ## Next ready tasks
 

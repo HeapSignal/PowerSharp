@@ -24,4 +24,4 @@ To take a newer revision: replace the files, write the new values here, and run 
 
 ## License of the files
 
-Copyright The A2A Authors, licensed under the Apache License, Version 2.0. The text of the license is in `LICENSE.txt`, the file `LICENSE` of the same tag. The files are test data and are in no package.
+Copyright The A2A Authors, licensed under the Apache License, Version 2.0. The text of the license is in `LICENSE.txt`, the file `LICENSE` of the same tag. The files are test data and are in no package. SHA-256 of the text: `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`.

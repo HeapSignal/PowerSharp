@@ -2,12 +2,12 @@
 
 PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, editing, converting and rendering presentations (PPTX, PPT, ODP; PDF, XPS, SVG, images, HTML, Markdown). It depends only on .NET and Microsoft-published .NET packages, with an optional Rust rendering core. On top of the library sit an agent host with AG-UI, A2A and MCP doors, an agent server and a Svelte web app in which a person builds decks with an agent ([spec 41](docs/spec/41-agent-host-web-app.md), [ADR-0010](docs/spec/adr/0010-agent-host-and-web-app.md)).
 
-**Current state (2026-12-31):** 4,626 of 4,845 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work goes on on more than one computer: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
+**Current state (2026-12-31):** 4,626 of 4,847 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work goes on on more than one computer: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
 
 | What | Size |
 |---|---|
-| Spec | 42 chapters (00–41), 8,816 requirement rows, 14 ADRs |
-| Backlog | 42 epics, 920 stories, 4,845 tasks (about 7,000 task-days by estimate) |
+| Spec | 42 chapters (00–41), 8,817 requirement rows, 14 ADRs |
+| Backlog | 42 epics, 921 stories, 4,847 tasks (about 7,000 task-days by estimate) |
 | Decisions | 209 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
 When the docs were handed over, every requirement row and every backlog field and dependency passed the rules of [docs/backlog/README.md](docs/backlog/README.md) and [docs/spec/README.md](docs/spec/README.md). There were no cycles, readiness deadlocks or milestone inversions, so keep it that way.

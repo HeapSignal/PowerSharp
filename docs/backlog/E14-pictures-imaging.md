@@ -2102,3 +2102,36 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Files: src/PowerSharp/Pictures/*.cs, src/PowerSharp.Imaging/**/*.cs, src/PowerSharp.Primitives/Imaging/*.cs
 - Done when: Every public member in the picture and imaging namespaces has a summary and, where behaviour follows a standard, remarks citing the clause, and the docs build has no warnings.
 - Tests: The documentation build check in CI passes with warnings as errors.
+
+### S14.31 — Decoders from other packages
+
+- Status: todo
+- Milestone: M7
+- Priority: P1
+- Depends on: S14.02, S14.14
+- Spec: FR-IMG-386
+- Story: As a developer whose users insert HEIC pictures, I want to plug in a decoder that I choose, so that the pictures show without PowerSharp shipping a format that others hold patents on.
+- Acceptance criteria:
+  1. A decoder that the application registers draws, exports and transcodes pictures of its format everywhere.
+  2. Without one, a HEIC picture is kept unchanged, and its placeholder and PS1404 say that a decoder can be registered.
+  3. No published package contains HEVC code.
+
+#### T14.31.01 — Registered image decoders
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: FR-IMG-386
+- Files: src/PowerSharp.Imaging/Codecs/ImageDecoder.cs, src/PowerSharp.Imaging/Codecs/ImageCodecs.cs, docs/guides/imaging.md
+- Done when: A decoder registered for a format without a decoder is used by every path that decodes pictures, the limits hold for what it returns, its exceptions become `ImageDecodeException` with the code for damaged data, a second one for a format and one for a format of the library are refused, and the guide shows how to plug in a decoder.
+- Tests: tests/PowerSharp.Imaging.Tests/Codecs/RegisteredDecoderTests.cs with a decoder made for the test: pixels, size over the limit, exception, cancellation, refusal and use from several threads.
+
+#### T14.31.02 — HEIC decoder outside the published packages
+
+- Status: todo
+- Estimate: M
+- Depends on: T14.31.01
+- Spec: FR-IMG-386, FR-IMG-382
+- Files: src/PowerSharp.Imaging.Heic/PowerSharp.Imaging.Heic.csproj, src/PowerSharp.Imaging/Codecs/ImageCodecs.cs
+- Done when: The HEVC code is in a project that is not packed and that plugs in through the public type only, no published package or program contains it, and the texts on formats (README files, guides, notices, chapter 14) say so.
+- Tests: The HEIC tests pass against the project of its own; an architecture test finds no HEVC type in the assemblies of the published packages.
