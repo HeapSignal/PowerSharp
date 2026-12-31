@@ -246,9 +246,11 @@ internal sealed class ZoomMapping
         string targetId;
         if (reader.LocalName == "sldZmObj")
         {
-            if (!uint.TryParse(reader.GetAttribute("sldId"), NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out uint id)
-                || presentation.Slides.FirstOrDefault(slide => slide.Id == id) is not { } slide)
+            bool hasId = uint.TryParse(reader.GetAttribute("sldId"), NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out uint id);
+            if (!hasId || presentation.Slides.FirstOrDefault(slide => slide.Id == id) is not { } slide)
             {
+                // No new slide may get the number, or the zoom would show it.
+                _ = hasId && presentation.PageIds.TryReserve(PageKind.Slide, id);
                 reader.Report(DiagnosticDescriptors.ZoomTargetMissing);
                 return null;
             }

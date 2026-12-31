@@ -85,7 +85,7 @@ internal sealed class InkRenderer : IElementPart
             float height = (float)(trace.Brush.Height.Emu / EmuPerPoint);
             if (!(width > 0) || !(height > 0))
             {
-                continue;
+                width = height = 0;
             }
 
             foreach (InkPoint point in trace.Points)
@@ -117,9 +117,16 @@ internal sealed class InkRenderer : IElementPart
         InkPen brush = trace.Brush;
         float width = (float)(brush.Width.Emu / EmuPerPoint);
         float height = (float)(brush.Height.Emu / EmuPerPoint);
-        if (trace.Points.Count == 0 || !(width > 0) || !(height > 0))
+        if (trace.Points.Count == 0)
         {
             return;
+        }
+
+        // A pen without a width draws a hairline, as a line of width 0 does (measured in PowerPoint for macOS 16).
+        bool isHairline = !(width > 0) || !(height > 0);
+        if (isHairline)
+        {
+            width = height = 0;
         }
 
         var points = new Vector2[trace.Points.Count];
@@ -154,7 +161,7 @@ internal sealed class InkRenderer : IElementPart
         }
 
         bool isRectangle = brush.Tip == InkTip.Rectangle;
-        float aspect = height / width;
+        float aspect = isHairline ? 1 : height / width;
         PaintId paint;
         if (brush.Effect is not (InkEffect.None or InkEffect.Unknown))
         {
@@ -173,7 +180,7 @@ internal sealed class InkRenderer : IElementPart
             paint = builder.AddPaint(new SolidPaint(color with { A = color.A * paintAlpha }));
         }
 
-        if (isRectangle || varies)
+        if ((isRectangle || varies) && !isHairline)
         {
             (Vector2[] line, float[] values) = brush.FitToCurve && points.Length > 1 ? InkStrokeBuilder.Smooth(points, widths) : (points, widths);
             if (isRectangle)

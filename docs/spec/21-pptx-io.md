@@ -170,7 +170,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | FR-PPTX-067 | Unchanged parts and their relationship parts MUST be copied byte for byte, including their compressed data, unless `ForceRewrite` is set (FR-ARC-050). `ForceRewrite` also writes the parts of a SmartArt diagram and of charts from the model. | P1 | M1 | R |
 | FR-PPTX-068 | The dirty-part planner MUST mark a part dirty when any node mapped to it changed, when any of its relationship targets is renamed, added or removed, or when its content depends on renamed parts (section 6.6). | P1 | M1 | U |
 | FR-PPTX-069 | Parts no longer reachable from the package relationships MUST NOT be written; blobs no longer referenced MUST NOT be written. | P0 | M1 | U |
-| FR-PPTX-070 | External relationships MUST be written with `TargetMode="External"` and their target string unchanged; relationships whose referencing elements were removed MUST be dropped. | P0 | M1 | R |
+| FR-PPTX-070 | External relationships MUST be written with `TargetMode="External"` and their target string unchanged; relationships whose referencing elements were removed MUST be dropped. A relationship is unused only when the source part had the same ID with the same type: an ID that was freed in the same save can belong to a new relationship. | P0 | M1 | R |
 | FR-PPTX-071 | Internal relationship targets MUST be written relative to the source part's folder. | P0 | M1 | R |
 | FR-PPTX-072 | Writers MUST stream parts and blobs into the container without materializing the whole package in memory. | P0 | M1 | B |
 | FR-PPTX-073 | Identical models and options (including the `TimeProvider`) MUST produce byte-identical packages (constraint C8). | P0 | M1 | R |

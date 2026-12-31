@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Media;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 
@@ -47,13 +48,20 @@ public sealed partial class ShapeTree
             DeclaredGroupTransform = new DeclaredGroupTransform(frame.Location, frame.Size, frame.Location, frame.Size, null, null, null),
         };
         using var batch = ChangeBatch.Begin(this);
-        PowerSharp.Animation.TimingMaintenance.OnShapesRemoving(this, ShapeList.ListSubtrees([.. ordered]));
+        List<Shape> inside = ShapeList.ListSubtrees([.. ordered]);
+        List<(MediaShape Frame, MediaPlayback Playback)> media = PowerSharp.Animation.MediaPlaybackTiming.GetSettings(inside);
+        PowerSharp.Animation.TimingMaintenance.OnShapesRemoving(this, inside);
         parent.Insert(front + 1, group);
         string name = (Presentation?.ShapeNaming ?? ShapeNamingOptions.Default).Group;
         group.Name = group.HasId ? name + " " + (group.Id - 1).ToString(CultureInfo.InvariantCulture) : name;
         foreach (Shape member in ordered)
         {
             parent.MoveOut(member, group.Shapes, group.Shapes.Count);
+        }
+
+        foreach ((MediaShape player, MediaPlayback playback) in media)
+        {
+            PowerSharp.Animation.MediaPlaybackTiming.ApplySettings(player, playback);
         }
 
         return group;

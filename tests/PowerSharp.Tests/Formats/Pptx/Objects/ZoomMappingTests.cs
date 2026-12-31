@@ -153,6 +153,25 @@ public sealed class ZoomMappingTests
         AssertSameBlock(deck, saved);
     }
 
+    // The number of the last slide is the next one to give when that slide is gone, and the zoom would show the new slide.
+    [TestMethod]
+    public void ZoomWithoutTarget_KeepsItsNumber_FromNewSlides()
+    {
+        using var built = Presentation.Create();
+        Slide first = built.Slides.Add(built.Masters[0].Layouts[0]);
+        Slide last = built.Slides.Add(built.Masters[0].Layouts[0]);
+        uint lost = last.Id;
+        _ = first.Shapes.Shapes.AddSlideZoom(last, s_bounds);
+        built.Slides.Remove(last);
+
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.Save(built));
+        Slide added = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+
+        Assert.AreNotEqual(lost, added.Id);
+        using Presentation again = ObjectDecks.Load(ObjectDecks.Save(presentation));
+        Assert.IsEmpty(again.Slides[0].Shapes.Shapes.OfType<SlideZoomShape>());
+    }
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]

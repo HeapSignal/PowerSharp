@@ -40,6 +40,34 @@ public sealed class MathPlacementTests
         Assert.AreEqual(0.4f, box.Descent, Tolerance);
     }
 
+    // Measured in PowerPoint for macOS 16: what is around an equation decides its form.
+    [TestMethod]
+    [Requirement("FR-MTH-189")]
+    [DataRow("", false, false, nameof(MathZoneForm.Alone))]
+    [DataRow("", true, false, nameof(MathZoneForm.Display))]
+    [DataRow(" ", false, false, nameof(MathZoneForm.Inline))]
+    [DataRow("a", false, false, nameof(MathZoneForm.Inline))]
+    [DataRow("", false, true, nameof(MathZoneForm.Inline))]
+    [DataRow("", true, true, nameof(MathZoneForm.Inline))]
+    public void Form_ComesFromTheParagraph(string text, bool isDisplay, bool hasBullet, string expected)
+    {
+        MathZoneForm form = Enum.Parse<MathZoneForm>(expected);
+        using var presentation = Presentation.Create();
+        TextBody body = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddTextBox(new Rect2D(Length.Zero, Length.Zero, Length.FromInches(4), Length.FromInches(1)), text).TextBody!;
+        Paragraph paragraph = body.Paragraphs[0];
+        EquationItem item = isDisplay ? EquationItem.FromLatex(@"\frac{a}{b}", true) : EquationItem.FromLatex(@"\frac{a}{b}");
+        paragraph.InsertItem(paragraph.Items.Count, item);
+        paragraph.Properties.Alignment = ParagraphAlignment.Right;
+        paragraph.Properties.Bullet = hasBullet ? new Bullet.Character("-") : new Bullet.None();
+
+        Assert.AreEqual(form, MathZoneForms.Of(item));
+        MathLayoutBox box = Provider().Layout(item, 10, 500);
+        Assert.AreEqual(form == MathZoneForm.Display, box.Width == 500);
+        Assert.AreEqual(form == MathZoneForm.Inline, box.Ascent + box.Descent < Provider().Layout(EquationItem.FromLatex(@"\frac{a}{b}", true), 10, 500).Height);
+        TextLayoutInput input = new TextLayoutInputBuilder(measurer: Provider()).Build(body, new SizeF(200, 100));
+        Assert.AreEqual(form == MathZoneForm.Alone ? LayoutAlignment.Center : LayoutAlignment.Right, input.Paragraphs[0].Style.Alignment);
+    }
+
     [TestMethod]
     [Requirement("FR-MTH-188")]
     public void Atoms_AreSpacedByTheirClasses()

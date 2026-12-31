@@ -31,7 +31,7 @@ public sealed class StressDeckTests
         }
 
         _ = SchemaAssert.RequireSchemas();
-        string[] findings = [.. OutputValidators.PackageFindings(PrintedChartSchema.Convert(content)).Where(static finding => !IsFormulaOfHiddenSeries(finding)).Select(static finding => finding.ToString())];
+        string[] findings = [.. OutputValidators.PackageFindings(PrintedChartSchema.Convert(content)).Where(static finding => !IsFormulaOfHiddenSeries(finding) && !IsMonikerWithoutSchema(finding)).Select(static finding => finding.ToString())];
         Assert.IsEmpty(findings, $"{findings.Length} schema errors:\n{string.Join('\n', findings.Take(25))}");
     }
 
@@ -39,5 +39,15 @@ public sealed class StressDeckTests
     private static bool IsFormulaOfHiddenSeries(SchemaFinding finding)
     {
         return finding.RuleId == SchemaValidator.ExtensionRule && finding.Path.Contains("/c15:ser[1]/", StringComparison.Ordinal) && finding.Path.EndsWith("Ref[1]/c:extLst[1]", StringComparison.Ordinal);
+    }
+
+    // The published schema has a strict wildcard for the monikers in the anchor of a comment and declares no element for them (see OutputValidators.PackageFindings); CommentMonikerMapperTests checks
+    // their form.
+    private static bool IsMonikerWithoutSchema(SchemaFinding finding)
+    {
+        return finding.RuleId == SchemaValidator.ExtensionRule
+            && (finding.Path.Contains("/ac:deMkLst[1]/", StringComparison.Ordinal) || finding.Path.Contains("/ac:txMkLst[1]/", StringComparison.Ordinal))
+            && finding.Message.Contains("/2013/main/command:", StringComparison.Ordinal)
+            && finding.Message.EndsWith("element is not declared.", StringComparison.Ordinal);
     }
 }

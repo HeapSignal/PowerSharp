@@ -42,4 +42,22 @@ public sealed class InkRendererTests
         PowerSharp.Graphics.Paths.Path path = page.DisplayList.Resources.Paths[new PowerSharp.Graphics.Resources.PathId(0)];
         Assert.AreEqual(17.55, path.Bounds.Height, 0.05);
     }
+
+    // PowerPoint for macOS 16 draws such a stroke too, as thin as it can.
+    [TestMethod]
+    [DataRow(InkTip.Ellipse, null)]
+    [DataRow(InkTip.Rectangle, null)]
+    [DataRow(InkTip.Ellipse, 0.5f)]
+    public void PenWithoutAWidth_DrawsAHairline(InkTip tip, float? pressure)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = scene.Presentation.Slides[0].Shapes.Shapes.AddInk(
+            [ObjectTestScene.Trace(ObjectTestScene.Brush(0, tip: tip), (10, 10, pressure), (90, 40, pressure))]);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.StrokePath));
+        Assert.AreEqual(0, ObjectTestScene.Count(page, Opcode.FillPath));
+        scene.Sink.AssertNone();
+    }
 }

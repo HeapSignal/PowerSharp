@@ -7,6 +7,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -232,6 +233,9 @@ internal sealed class ChartTextInput
     /// <summary>Gets or sets a value indicating whether the text is the title of the chart or of an axis, whose lines are higher.</summary>
     internal bool IsTitle { get; set; }
 
+    /// <summary>Gets a value indicating whether the first letter of the text is one of a script that runs from right to left.</summary>
+    internal bool IsRightToLeft => StartsRightToLeft(Text);
+
     /// <summary>Gets the alignment of paragraphs without one of their own.</summary>
     internal ParagraphAlignment Alignment { get; init; } = ParagraphAlignment.Center;
 
@@ -281,6 +285,12 @@ internal sealed class ChartTextInput
         foreach (Paragraph paragraph in body.Paragraphs.ToArray())
         {
             Style.ApplyTo(paragraph, Alignment);
+
+            // A text of a chart that declares no direction runs as its first letter does (measured in PowerPoint for macOS 16); one in a shape runs from left to right.
+            if (paragraph.Properties.RightToLeft is null && StartsRightToLeft(paragraph.Text))
+            {
+                paragraph.Properties.RightToLeft = true;
+            }
         }
 
         TextBodyProperties box = body.Properties;
@@ -296,5 +306,11 @@ internal sealed class ChartTextInput
         box.VerticalOverflow = TextVerticalOverflow.Overflow;
         box.HorizontalOverflow = TextHorizontalOverflow.Overflow;
         return body;
+    }
+
+    // The first letter that runs from right to left is U+0590; most texts have none, and there are many labels.
+    private static bool StartsRightToLeft(string text)
+    {
+        return text.AsSpan().ContainsAnyExceptInRange('\0', '\u058F') && BidiParagraph.Create(text, BidiDirection.Auto).ParagraphLevel == 1;
     }
 }

@@ -3,6 +3,7 @@
 using PowerSharp.Animation;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Tests.Agent.Operations.Media;
@@ -56,6 +57,41 @@ public sealed class MediaPlaybackTimingTests
         Assert.AreEqual(version, again.Version, "The values are there.");
         Frame(again, video).Playback = playback with { Loop = !playback.Loop };
         Assert.AreEqual(version + 1, again.Version);
+    }
+
+    // The volume, the loop and the like are settings of the media; only the start is an effect, which stays with the original unless the animations are copied. A click on the media starts it then.
+    [TestMethod]
+    [DataRow(MediaStart.InClickSequence)]
+    [DataRow(MediaStart.Automatically)]
+    [DataRow(MediaStart.WhenClicked)]
+    public void ACopy_AGroup_AndAnotherSlide_KeepTheSettings(MediaStart start)
+    {
+        using Presentation presentation = MediaOps.Deck();
+        MediaShape film = MediaOps.Film(presentation);
+        MediaPlayback playback = MediaPlayback.Default with { Start = start, Loop = true, Volume = MediaVolume.Low, HideWhenNotPlaying = true };
+        film.Playback = playback;
+        Slide home = film.FindAncestor<Slide>()!;
+        Slide other = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        using var target = Presentation.Create();
+        Slide far = target.Slides.Add(target.Masters[0].Layouts[0]);
+
+        AssertSettings(other.Shapes.Shapes.InsertCopy(0, film));
+        AssertSettings(far.Shapes.Shapes.InsertCopy(0, film));
+        Assert.HasCount(1, EffectNodes.Of(other.Timing!));
+        MediaShape animated = other.Shapes.Shapes.InsertCopy(0, film, null, new ShapeCopyOptions { IncludeAnimations = true });
+        Assert.AreEqual(playback, animated.Playback);
+
+        ShapeGroup group = home.Shapes.Group([film, home.Shapes.Shapes.AddTextBox(film.GetEffectiveFrame().Value.Bounds, "x")]);
+        AssertSettings(film);
+        _ = home.Shapes.Ungroup(group);
+        AssertSettings(film);
+        film.MoveTo(other.Shapes.Shapes, 0);
+        AssertSettings(film);
+
+        void AssertSettings(MediaShape frame)
+        {
+            Assert.AreEqual(playback with { Start = MediaStart.WhenClicked }, frame.Playback);
+        }
     }
 
     [TestMethod]

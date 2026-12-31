@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
@@ -219,6 +220,14 @@ internal sealed class ShapeImporter
         }
     }
 
+    /// <summary>Tells whether a frame is a zoom whose slide or section its presentation does not have. In another presentation its number can be that of any slide.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> for such a zoom.</returns>
+    public static bool IsZoomWithoutTarget(ModelNode shape)
+    {
+        return shape is UnknownGraphicShape { GraphicDataUri: GraphicDataUriTable.SlideZoomUri or GraphicDataUriTable.SectionZoomUri or GraphicDataUriTable.SummaryZoomUri };
+    }
+
     /// <summary>Gives the copy of a zoom, which leads to the copy of its slide. A zoom to anything that does not come along is replaced by its picture, as it would lead nowhere.</summary>
     /// <param name="zoom">The zoom.</param>
     /// <returns>The detached copy.</returns>
@@ -232,7 +241,22 @@ internal sealed class ShapeImporter
         }
 
         _dropsLink = true;
+        if (IsZoomWithoutTarget(zoom))
+        {
+            return FindPreview((UnknownGraphicShape)zoom) is { } preview ? new PictureShape { Fill = new PictureFill(new Blip(preview)) } : new VectorShape();
+        }
+
         return (zoom as ZoomShape)?.Image is { } image ? new PictureShape { Fill = (PictureFill)Images.Map(image) } : new VectorShape();
+    }
+
+    // The picture of a slide zoom or a section zoom; a summary zoom has one for each of its sections and none for itself.
+    private ImageReference? FindPreview(UnknownGraphicShape zoom)
+    {
+        return zoom.GraphicDataUri != GraphicDataUriTable.SummaryZoomUri
+            && _keptImages.TryGetValue(zoom, out List<(string RelationshipId, ImageReference Image)>? images)
+            && images.Count > 0
+            ? images[0].Image
+            : null;
     }
 
     /// <summary>Gives the custom XML part of the target for one that the customer data of the source refers to; it gets another item ID when the target uses its own (FR-DOM-202).</summary>
@@ -377,7 +401,7 @@ internal sealed class ShapeImporter
         var state = new ShapeReadStateCloner(_source, Target, home => _homes[home.Readers].Home);
         foreach ((ModelNode source, ModelNode clone) in nodes)
         {
-            if (source is ZoomShape or SummaryZoomShape)
+            if (source is ZoomShape or SummaryZoomShape || IsZoomWithoutTarget(source))
             {
                 // The copy of a zoom, or what stands for it, is written from the model.
                 continue;

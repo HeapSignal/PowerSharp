@@ -120,6 +120,8 @@ public sealed partial class ShapeList
             {
                 cloner.CopyAnimations();
             }
+
+            cloner.CopyPlaybackSettings();
         }
         finally
         {

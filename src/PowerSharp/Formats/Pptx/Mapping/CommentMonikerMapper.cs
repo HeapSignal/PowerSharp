@@ -44,8 +44,8 @@ internal readonly struct CommentMonikerRead(CommentAnchor anchor, bool retargete
 /// <b>Writing.</b> <see cref="Write"/> writes the XML of the file again while <see cref="Comment.AnchorXml"/> still maps to <see cref="Comment.Anchor"/>, so that the kind of
 /// the drawing moniker, the monikers of the groups around a shape, <c>ac:context</c>, the slide monikers and every attribute stay as they were. Otherwise it writes the moniker
 /// of the anchor: <c>pc:sldMkLst</c> with the creation ID (0 when the slide has none) and ID of the slide for a <see cref="SlideAnchor"/>, which is also what a comment without
-/// an anchor element gets; <c>ac:deMkLst</c> or <c>ac:txMkLst</c> with the monikers of the groups that hold the shape, outermost first, then the moniker of the shape itself, whose
-/// element follows its <see cref="ShapeKind"/>; the unknown anchor as its XML. A text range without the XML of a file has no <c>ac:context</c>. Every moniker is written as a
+/// an anchor element gets; <c>ac:deMkLst</c> or <c>ac:txMkLst</c> with the moniker of the shape, whose element follows its
+/// <see cref="ShapeKind"/>, and no moniker of the groups that hold it; the unknown anchor as its XML. A text range without the XML of a file has no <c>ac:context</c>. Every moniker is written as a
 /// self-contained element that declares the prefixes it uses, as PowerPoint writes it, and with the serialization of the framework writer (<c>&lt;x /&gt;</c> for an empty element),
 /// the same as the XML of a file that was read.
 /// </para>
@@ -309,18 +309,7 @@ internal static class CommentMonikerMapper
         }
         else
         {
-            // The groups around the shape, outermost first, then the shape.
-            var groups = new List<ShapeGroup>();
-            for (ModelNode? node = shape.Parent; node is ShapeGroup group; node = group.Parent)
-            {
-                groups.Add(group);
-            }
-
-            for (int i = groups.Count - 1; i >= 0; i--)
-            {
-                AppendDrawing(text, "grpSpMk", groups[i].Id, groups[i].CreationId);
-            }
-
+            // The shape alone, also when it is in a group: DRAWINGELEMENTMONIKERLIST of [MS-ODRAWXML] has one drawing moniker, and PowerPoint repairs a file with the groups before it.
             AppendDrawing(text, MonikerName(shape.Kind), shape.Id, creationId ?? shape.CreationId);
         }
 

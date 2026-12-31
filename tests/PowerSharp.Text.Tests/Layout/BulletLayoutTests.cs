@@ -37,6 +37,8 @@ public sealed class BulletLayoutTests
     [DataRow(10f, -10f, "XVI.XVI.", 0f, 40f, 72f)]
     [DataRow(30f, 0f, "a", 30f, 35f, 72f)]
     [DataRow(0f, 20f, "a", 0f, 20f, 72f)]
+    [DataRow(0f, -58f, "a", 0f, 58f, 72f)]
+    [DataRow(22f, -58f, "a", 0f, 58f, 22f)]
     public void TheTextFollowsTheBulletOrTheMargin(float margin, float indent, string label, float bulletStart, float textStart, float specified)
     {
         var style = new LayoutParagraphStyle { MarginLeftPt = margin, IndentPt = indent };

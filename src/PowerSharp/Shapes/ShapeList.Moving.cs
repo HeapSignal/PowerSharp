@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Media;
 
 namespace PowerSharp.Shapes;
 
@@ -46,6 +47,7 @@ public sealed partial class ShapeList
     {
         List<Shape> moved = ListSubtrees([shape]);
         uint[] oldIds = [.. moved.ConvertAll(static node => node.Id)];
+        List<(MediaShape Frame, MediaPlayback Playback)> media = PowerSharp.Animation.MediaPlaybackTiming.GetSettings(moved);
         NotifyRemoving(moved);
         FreeConnectorEnds(moved);
         _ = DetachAt(IndexOf(shape));
@@ -55,6 +57,11 @@ public sealed partial class ShapeList
         for (int i = 0; i < moved.Count; i++)
         {
             _ = newIds.TryAdd(oldIds[i], moved[i].Id);
+        }
+
+        foreach ((MediaShape player, MediaPlayback playback) in media)
+        {
+            PowerSharp.Animation.MediaPlaybackTiming.ApplySettings(player, playback);
         }
 
         foreach (Shape node in moved)

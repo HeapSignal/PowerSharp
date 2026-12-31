@@ -176,6 +176,18 @@ internal sealed class ShapeCloner
         PowerSharp.Animation.TimingMaintenance.CopyEffects(timing, _targetPage, ids, audio => _ = _importer?.Blobs.Import(audio));
     }
 
+    /// <summary>Gives the copies of media the volume, the loop and the other playback settings, which are in the timing of the page of the original.</summary>
+    public void CopyPlaybackSettings()
+    {
+        foreach ((Shape original, Shape clone) in _shapes)
+        {
+            if (original is PowerSharp.Media.MediaShape from && clone is PowerSharp.Media.MediaShape to)
+            {
+                PowerSharp.Animation.MediaPlaybackTiming.ApplySettings(to, from.Playback);
+            }
+        }
+    }
+
     /// <summary>Copies what is kept beside the model once the copy is in its tree: the image uses of preserved content, its place in the inventory, and what the listeners keep.</summary>
     public void CopyKeptState()
     {
@@ -267,6 +279,7 @@ internal sealed class ShapeCloner
             PictureShape when source.GetType() == typeof(PictureShape) => new PictureShape(),
             Table table => new Table(table.GraphicDataUri),
             ZoomShape or SummaryZoomShape when _importer is not null => _importer.MapZoom((GraphicShape)source),
+            UnknownGraphicShape when _importer is not null && ShapeImporter.IsZoomWithoutTarget(source) => _importer.MapZoom((GraphicShape)source),
             IDetachedCopy copy => copy.CopyContent(),
             // The relationships inside the diagram belong to its own parts, which are copied with them.
             DiagramShape smart => smart.Copy(_importer is null ? null : new TextCloneMap(null, _map.Target, _map.Image)),

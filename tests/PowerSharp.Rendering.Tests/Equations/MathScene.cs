@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Equations;
+using PowerSharp.Primitives;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.RichText;
@@ -36,6 +37,9 @@ internal static class MathScene
         {
             body.Paragraphs[0].RemoveItemAt(0);
             body.Paragraphs[0].InsertMath(0, item);
+
+            // Alone in its paragraph it would have the display form.
+            body.Paragraphs[0].AppendRun(" ").Properties.Size = Length.FromPoints(1);
         }
 
         return item;

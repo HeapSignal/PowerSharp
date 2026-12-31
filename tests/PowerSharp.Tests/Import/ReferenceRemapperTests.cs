@@ -2,7 +2,9 @@
 
 using System.IO.Compression;
 using System.Xml.Linq;
+using PowerSharp.Formatting;
 using PowerSharp.Objects;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -141,6 +143,41 @@ public sealed class ReferenceRemapperTests
         Assert.AreEqual("PS0717", alone.Warnings.Single().Code.ToString());
         using Presentation again = Reload(target);
         Assert.AreSame(again.Slides[2], again.Slides[1].Shapes.Shapes.OfType<SlideZoomShape>().Single().Target);
+    }
+
+    // The number of the slide that a zoom lost can be that of any slide of the other presentation.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AZoomWithoutItsSlide_BecomesAPicture_AndShowsNoOtherSlide(bool one)
+    {
+        using Presentation built = Create();
+        SlideZoomShape zoom = built.Slides[1].Shapes.Shapes.AddSlideZoom(built.Slides[0], Box(4));
+        zoom.Image = new PictureFill(new Blip(built.Images.Add(PowerSharp.Tests.Agent.Builder.TestPng.Create(2, 2)).Reference));
+        uint lost = built.Slides[0].Id;
+        built.Slides.RemoveAt(0);
+        using Presentation source = Reload(built);
+        UnknownGraphicShape stale = source.Slides[0].Shapes.Shapes.OfType<UnknownGraphicShape>().Single();
+        using var target = Presentation.Create();
+        for (int i = 0; i < 3; i++)
+        {
+            _ = target.Slides.Add(target.Masters[0].Layouts[0]);
+        }
+
+        Assert.IsTrue(target.Slides.Any(slide => slide.Id == lost));
+        if (one)
+        {
+            _ = target.Slides[0].Shapes.Shapes.InsertCopy(0, (Shape)stale);
+        }
+        else
+        {
+            _ = target.Importer.ImportSlides(source, [source.Slides[0]], 0);
+        }
+
+        using Presentation again = Reload(target);
+        Shape copy = again.Slides[0].Shapes.Shapes.Single(shape => shape.Transform == stale.Transform);
+        Assert.IsInstanceOfType<PictureShape>(copy);
+        Assert.IsNotNull(((PictureShape)copy).Fill?.Blip);
     }
 
     // A zoom that was read from a file has the block of that file; the copy needs one of its own, because its slide has another identifier.

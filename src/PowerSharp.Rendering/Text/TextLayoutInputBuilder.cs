@@ -8,6 +8,7 @@ using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Text.Fonts;
@@ -256,7 +257,13 @@ internal sealed class TextLayoutInputBuilder
 
         EffectiveRunProperties end = paragraph.GetEffectiveEndProperties();
         LayoutBullet? bullet = values.Bullet.IsVisible ? BuildBullet(paragraph, values.Bullet, first ?? end) : null;
-        return new LayoutParagraph(BuildParagraphStyle(values), inlines, StyleOf(end), bullet, index)
+        LayoutParagraphStyle style = BuildParagraphStyle(values);
+        if (bullet is null && MathZoneForms.IsAlone(paragraph))
+        {
+            style = style with { Alignment = LayoutAlignment.Center };
+        }
+
+        return new LayoutParagraph(style, inlines, StyleOf(end), bullet, index)
         {
             // PowerPoint always writes the language when it writes a:endParaRPr.
             HasEndStyle = paragraph.EndProperties is { Language: not null } or { Size: not null } or { Latin: not null },

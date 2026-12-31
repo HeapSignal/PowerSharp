@@ -1026,6 +1026,8 @@ R² is the square of the correlation between the values y and the values of the 
 - Default position: the right edge `TrendlineLabelGap` before the end of the line and the middle at its height, but at least `TrendlineLabelGap` below the top of I and not below its bottom; manual layout offsets per 6.2.2.
 - PowerPoint shows rounding errors of its own fit for exact data ("y = 2x - 3E-14"); they are not reproduced. Two labels of trendlines that touch are moved apart by about 5 pt in PowerPoint; the rule is not determined, and they are not moved.
 
+Chart text without `rtl` takes the direction of its first strong character; an explicit `rtl="0"` stays left to right.
+
 #### 6.7.5 Longer lines
 
 On a category axis that is not a date axis, a line that ends f units after and starts b units before the points of its series adds categories without a name: f rounded to the nearest whole number, a half down, at the end, counted from the last point of the series, and the whole part of b at the start. The largest numbers of all trendlines hold. The labels keep their categories; an interval between labels or tick marks counts from the first category with points.

@@ -5,6 +5,7 @@ using System.Text;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Animation;
 using PowerSharp.Charts;
+using PowerSharp.Equations;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Objects;
@@ -72,6 +73,11 @@ internal static class StressDecks
         ["masters"] = ManyMasters,
         ["masters-notes"] = NotesMasters,
         ["comments-edits"] = CommentEdits,
+        ["comments-places"] = CommentPlaces,
+        ["ink-odd"] = OddInk,
+        ["equations-odd"] = OddEquations,
+        ["right-to-left"] = RightToLeft,
+        ["zooms-edits"] = ZoomEdits,
         ["settings"] = OddSettings,
         ["settings-dates"] = static deck => OddDates(deck, CommentStorage.Modern),
         ["settings-dates-legacy"] = static deck => OddDates(deck, CommentStorage.Legacy),
@@ -840,6 +846,111 @@ internal static class StressDecks
         using var output = new MemoryStream();
         deck.Save(output, DocumentFormat.Pptx, new SaveOptions { Layout = PowerSharp.Rendering.RenderingLayoutServices.Default });
         return output.ToArray();
+    }
+
+    // PowerPoint repairs a file whose comment names the groups around a shape; it opens old and new comments side by side.
+    private static void CommentPlaces(Presentation deck)
+    {
+        deck.CommentStorage = CommentStorage.AsLoaded;
+        Commenter author = deck.Commenters.Add(Odd, "A");
+        Slide slide = Blank(deck);
+        VectorShape inside = slide.Shapes.Shapes.AddTextBox(Box(1, 1, 5, 1), "Text in a group");
+        VectorShape other = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(7, 1, 2, 1));
+        _ = slide.Shapes.Group([slide.Shapes.Group([inside, other]), slide.Shapes.Shapes.AddGeometry(PresetShape.Ellipse, Box(10, 1, 2, 1))]);
+        Table table = slide.Shapes.Shapes.AddTable(2, 2, Box(1, 3, 5, 2));
+        var modern = new CommentOptions { Storage = CommentStorage.Modern };
+        slide.Comments.Add(author, "On a shape in groups", modern).Anchor = new ShapeAnchor(other.Id, null);
+        slide.Comments.Add(author, "On a text in groups", modern).Anchor = new TextRangeAnchor(inside.Id, null, 5, 2);
+        slide.Comments.Add(author, "On a table", modern).Anchor = new ShapeAnchor(table.Id, null);
+        _ = slide.Comments.Add(author, "Old", new CommentOptions { Storage = CommentStorage.Legacy });
+        _ = Blank(deck).Comments.Add(author, "Only old", new CommentOptions { Storage = CommentStorage.Legacy });
+    }
+
+    private static void OddInk(Presentation deck)
+    {
+        ShapeList shapes = Blank(deck).Shapes.Shapes;
+        var pen = new InkPen(null, ColorSpec.FromSrgb(200, 0, 0), Length.FromPoints(2), Length.FromPoints(2), InkTip.Ellipse, Ratio.Zero, false, true, false, true, InkEffect.None, null);
+        _ = shapes.AddInk([Trace(pen, (1, 1))]);
+        _ = shapes.AddInk([Trace(pen, (2, 1), (4, 1))]);
+        _ = shapes.AddInk([Trace(pen, (5, 1), (5, 3))]);
+        _ = shapes.AddInk([Trace(pen with { Width = Length.Zero, Height = Length.Zero }, (6, 1), (7, 2))]);
+        _ = shapes.AddInk([Trace(pen with { Effect = InkEffect.Galaxy, IgnorePressure = false }, (8, 1), (9, 2), (9, 3))]);
+        _ = shapes.AddInk([Trace(pen with { Transparency = Ratio.One }, (10, 1), (11, 2))]);
+        _ = shapes.AddInk([Trace(pen with { Id = "9 b&<", IsHighlighter = true, Tip = InkTip.Rectangle }, (-2, -1), (-1, 0)), Trace(pen with { Id = "9 b&<", FitToCurve = true }, (-3, -1), (-1, 3), (0, 0))], Box(6, 4, 3, 2));
+
+        static InkStroke Trace(InkPen brush, params (double X, double Y)[] points)
+        {
+            return new InkStroke("1 " + Odd, brush, [.. points.Select(static (point, i) => new InkPoint(Length.FromInches(point.X), Length.FromInches(point.Y), i / 4f, TimeSpan.FromMilliseconds(12.5 * i)))], TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2));
+        }
+    }
+
+    private static void OddEquations(Presentation deck)
+    {
+        const string Latex = @"\sum_{k=1}^{n}\frac{a}{b}";
+        Slide slide = Blank(deck);
+        ShapeList shapes = slide.Shapes.Shapes;
+        shapes.AddTextBox(Box(1, 1, 3, 1), string.Empty).TextBody!.Paragraphs[0].InsertMath(0, EquationItem.FromLatex(Latex));
+        TextBody list = shapes.AddTextBox(Box(5, 1, 3, 2), "After").TextBody!;
+        list.InsertMathParagraph(0, EquationItem.FromLatex(Latex, true));
+        list.Paragraphs[0].Properties.Bullet = new Bullet.Character("\u2022");
+        list.Paragraphs[1].InsertMath(2, EquationItem.FromLatex(Latex));
+        shapes.AddTable(1, 2, Box(1, 4, 6, 1))[0, 0].TextBody!.Paragraphs[0].InsertMath(0, EquationItem.FromLatex(Latex));
+        VectorShape grouped = shapes.AddTextBox(Box(8, 4, 3, 1), "x");
+        grouped.TextBody!.Paragraphs[0].InsertMath(1, EquationItem.FromLatex(@"\frac{}{}"));
+        _ = slide.Shapes.Group([grouped, shapes.AddGeometry(PresetShape.Rectangle, Box(8, 6, 1, 1))]);
+        slide.EnsureNotes().NotesText?.InsertMathParagraph(0, EquationItem.FromLatex(Latex, true));
+        _ = Blank(deck).Shapes.Shapes.InsertCopy(0, shapes[0]);
+        ((VectorShape)shapes[1]).TextBody!.Paragraphs[0].Text = "No equation";
+    }
+
+    private static void RightToLeft(Presentation deck)
+    {
+        const string Hebrew = "\u05E9\u05DC\u05D5\u05DD, version 2.0 (beta)!";
+        const string Arabic = "\u0645\u0631\u062D\u0628\u0627 (2026) test 50%";
+        deck.Settings.RightToLeft = true;
+        Slide slide = Blank(deck);
+        ShapeList shapes = slide.Shapes.Shapes;
+        TextBody list = shapes.AddTextBox(Box(1, 1, 5, 3), Arabic).TextBody!;
+        foreach (AutoNumberScheme scheme in new[] { AutoNumberScheme.Arabic1Minus, AutoNumberScheme.Hebrew2Minus, AutoNumberScheme.AlphaLcParenBoth })
+        {
+            ParagraphProperties item = list.AddParagraph(Hebrew).Properties;
+            item.RightToLeft = true;
+            item.Bullet = new Bullet.AutoNumber(scheme);
+            item.MarginLeft = Length.FromInches(0.5);
+            item.Indent = Length.FromInches(-0.5);
+        }
+
+        list.Properties.ColumnCount = 2;
+        list.Properties.RightToLeftColumns = true;
+        Table table = shapes.AddTable(2, 2, Box(7, 1, 5, 1));
+        table.Options = table.Options with { RightToLeft = true };
+        table[0, 0].TextBody!.Paragraphs[0].Text = Hebrew;
+        table[0, 0].TextBody!.Paragraphs[0].Properties.RightToLeft = true;
+        Chart chart = shapes.AddChart(ChartVariant.ClusteredColumn, Box(1, 4, 5, 3), new NewChartData([Hebrew, "A"], [new(Arabic, [1, 2])])).Chart;
+        _ = chart.SetTitle(Hebrew);
+        _ = shapes.AddSmartArt(Box(7, 4, 5, 3), SmartArtLayout.BasicProcess, new SmartArtCreateOptions { Reversed = true, Nodes = [new(Hebrew), new(Arabic)] });
+    }
+
+    // The slide of one zoom and the section of another go, and a new slide comes.
+    private static void ZoomEdits(Presentation deck)
+    {
+        deck.ZoomImageRenderer = PowerSharp.Rendering.ZoomImageRenderer.Instance;
+        Slide home = Blank(deck);
+        Slide[] slides = [.. Enumerable.Range(0, 4).Select(_ => Blank(deck))];
+        Section first = deck.Sections.Add("First", slides[0]);
+        Section second = deck.Sections.Add("Second", slides[2]);
+        ShapeList shapes = home.Shapes.Shapes;
+        shapes.AddSlideZoom(home, Box(1, 1, 3, 2)).RefreshImage();
+        shapes.AddSlideZoom(slides[3], Box(5, 1, 3, 2)).RefreshImage();
+        shapes.AddSectionZoom(second, Box(9, 1, 3, 2)).RefreshImage();
+        foreach (SummaryZoomItem item in shapes.AddSummaryZoom([first, second], Box(1, 4, 7, 3)).Items)
+        {
+            item.RefreshImage();
+        }
+
+        _ = deck.Slides.AddCopy(home);
+        deck.Sections.Remove(second, SectionRemoval.DeleteSlides);
+        _ = Blank(deck);
     }
 
     // What the API refuses cannot reach a file, and the deck stays as it was.

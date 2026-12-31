@@ -49,7 +49,8 @@ internal static class Indents
         float start;
         if (rules == TextLayoutRules.PowerPoint)
         {
-            start = Math.Max(Math.Max(0, style.MarginLeftPt + Math.Max(0, style.IndentPt)), end);
+            // Measured in PowerPoint: the text keeps its distance to the bullet also when the bullet would start before the text area.
+            start = Math.Max(bullet.StartPt + Math.Abs(style.IndentPt), end);
         }
         else
         {

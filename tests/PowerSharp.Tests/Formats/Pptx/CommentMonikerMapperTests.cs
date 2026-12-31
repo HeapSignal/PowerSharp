@@ -451,7 +451,7 @@ public sealed class CommentMonikerMapperTests
         fixture.Sink.AssertNone();
 
         // The anchor is not the one of the XML any more: the moniker is made from it.
-        string expected = DeMkLst(fixture, Mk("grpSpMk", fixture.Group.Id, s_groupCreation) + Mk("spMk", fixture.Leaf.Id, s_leafCreation));
+        string expected = DeMkLst(fixture, Mk("spMk", fixture.Leaf.Id, s_leafCreation));
         AssertAnchor(expected, fixture.Write());
     }
 
@@ -500,7 +500,6 @@ public sealed class CommentMonikerMapperTests
     public void Write_AnchorsOfTheModel_AreTheMonikers()
     {
         using var fixture = new Fixture();
-        string groupPath = Mk("grpSpMk", fixture.Group.Id, s_groupCreation);
         (CommentAnchor Anchor, string Expected)[] cases =
         [
             (new SlideAnchor(), SldMkLst(fixture)),
@@ -510,9 +509,10 @@ public sealed class CommentMonikerMapperTests
             (new ShapeAnchor(fixture.Plain.Id, null), DeMkLst(fixture, Mk("spMk", fixture.Plain.Id))),
             (new ShapeAnchor(fixture.Group.Id, s_groupCreation), DeMkLst(fixture, Mk("grpSpMk", fixture.Group.Id, s_groupCreation))),
             (new ShapeAnchor(fixture.Line.Id, s_lineCreation), DeMkLst(fixture, Mk("cxnSpMk", fixture.Line.Id, s_lineCreation))),
-            (new ShapeAnchor(fixture.Leaf.Id, s_leafCreation), DeMkLst(fixture, groupPath + Mk("spMk", fixture.Leaf.Id, s_leafCreation))),
+            // A shape in a group has its own moniker only: PowerPoint 16 for macOS repairs a file with the moniker of the group before it.
+            (new ShapeAnchor(fixture.Leaf.Id, s_leafCreation), DeMkLst(fixture, Mk("spMk", fixture.Leaf.Id, s_leafCreation))),
             (new TextRangeAnchor(fixture.Box.Id, s_boxCreation, 2, 7), TxMkLst(fixture, Mk("spMk", fixture.Box.Id, s_boxCreation), "<ac:txMk cp=\"2\" len=\"7\" />")),
-            (new TextRangeAnchor(fixture.Leaf.Id, null, 0, 0), TxMkLst(fixture, groupPath + Mk("spMk", fixture.Leaf.Id, s_leafCreation), "<ac:txMk cp=\"0\" len=\"0\" />")),
+            (new TextRangeAnchor(fixture.Leaf.Id, null, 0, 0), TxMkLst(fixture, Mk("spMk", fixture.Leaf.Id, s_leafCreation), "<ac:txMk cp=\"0\" len=\"0\" />")),
             (new UnknownAnchor("<p188:unknownAnchor xmlns:p188=\"" + P188 + "\"><a:t xmlns:a=\"" + A + "\">kept</a:t></p188:unknownAnchor>"),
                 "<p188:unknownAnchor xmlns:p188=\"" + P188 + "\"><a:t xmlns:a=\"" + A + "\">kept</a:t></p188:unknownAnchor>"),
         ];

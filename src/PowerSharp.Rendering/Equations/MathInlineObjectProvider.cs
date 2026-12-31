@@ -88,7 +88,7 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
 
         // The line is that of the equation: its letters often have a size that the paragraph around it does not know (measured in PowerPoint for macOS, T19.21.01).
         size = SizeOf(NodesOf(math)) ?? size;
-        MathLayoutContext context = NewContext(math, size);
+        MathLayoutContext context = NewContext(math, size, MathZoneForms.Of(math) != MathZoneForm.Inline);
         (float ascent, float descent) = MathTableRows.GetLineExtent(context, size);
         float leading = context.Get(MathConstant.MathLeading, size);
         return new InlineObjectMetrics(box.Width, Math.Max(ascent, box.Ascent + leading), Math.Max(descent, box.Descent));
@@ -102,10 +102,16 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
     public MathLayoutBox Layout(EquationItem item, float fontSizePt, float availableWidthPt)
     {
         ArgumentNullException.ThrowIfNull(item);
-        int variant = item.IsDisplay ? BitConverter.SingleToInt32Bits(availableWidthPt) : 0;
+        MathZoneForm form = MathZoneForms.Of(item);
+        int variant = form switch
+        {
+            MathZoneForm.Display => BitConverter.SingleToInt32Bits(availableWidthPt),
+            MathZoneForm.Alone => -1,
+            _ => item.IsDisplay ? -2 : 0,
+        };
         return _fonts is not null && MathLayoutCacheKey.TryCreate(item, fontSizePt, _fonts, variant, out MathLayoutCacheKey key)
-            ? _cache.GetOrCreate(key, () => Build(item, fontSizePt, availableWidthPt))
-            : Build(item, fontSizePt, availableWidthPt);
+            ? _cache.GetOrCreate(key, () => Build(item, form, fontSizePt, availableWidthPt))
+            : Build(item, form, fontSizePt, availableWidthPt);
     }
 
     /// <summary>Chooses the font that an equation is laid out with.</summary>
@@ -117,27 +123,34 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
         return (family, _select(new FontRequest(family)));
     }
 
-    private MathLayoutBox Build(EquationItem item, float fontSizePt, float availableWidthPt)
+    private MathLayoutBox Build(EquationItem item, MathZoneForm form, float fontSizePt, float availableWidthPt)
     {
-        MathLayoutContext context = NewContext(item, fontSizePt);
-        MathStyleLevel style = MathLayoutEngine.GetZoneStyle(item.IsDisplay);
+        MathLayoutContext context = NewContext(item, fontSizePt, form != MathZoneForm.Inline);
+        MathStyleLevel style = MathLayoutEngine.GetZoneStyle(form != MathZoneForm.Inline);
         if (item.Content is not EquationParagraph paragraph)
         {
             return MathRow.Create(context, ((EquationZone)item.Content).Nodes, style).ToBox();
         }
 
+        if (form == MathZoneForm.Inline)
+        {
+            availableWidthPt = 0;
+        }
+
         var zones = new MathLayoutBox[paragraph.Zones.Count];
         for (int i = 0; i < zones.Length; i++)
         {
-            zones[i] = MathLineBreaker.Layout(context, MathRow.Create(context, paragraph.Zones[i].Nodes, style), availableWidthPt, style);
+            zones[i] = form == MathZoneForm.Inline
+                ? MathRow.Create(context, paragraph.Zones[i].Nodes, style).ToBox()
+                : MathLineBreaker.Layout(context, MathRow.Create(context, paragraph.Zones[i].Nodes, style), availableWidthPt, style);
         }
 
         return DisplayMathLayout.Layout(zones, paragraph.EffectiveJustification, availableWidthPt);
     }
 
-    private MathLayoutContext NewContext(EquationItem item, float fontSizePt)
+    private MathLayoutContext NewContext(EquationItem item, float fontSizePt, bool isDisplay)
     {
-        return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, item.IsDisplay, _calibration, _notice);
+        return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, isDisplay, _calibration, _notice);
     }
 
     // The nodes of the first zone.

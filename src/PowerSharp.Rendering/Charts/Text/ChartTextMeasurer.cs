@@ -101,12 +101,12 @@ internal sealed class ChartTextMeasurer
     private readonly Dictionary<(ChartTextInput Text, double Width, double? Rotation), ChartTextBlock> _blocks = [];
 
     // The input of a text on one line, for each formatting: the resolution of the formatting costs more than the layout of a label.
-    private readonly Dictionary<(ChartTextStyle Style, ParagraphAlignment Alignment, bool Wraps), TextLayoutInput> _lines = [];
+    private readonly Dictionary<(ChartTextStyle Style, ParagraphAlignment Alignment, bool Wraps, bool IsRightToLeft), TextLayoutInput> _lines = [];
     private readonly Dictionary<(string Text, ChartTextStyle Style, ParagraphAlignment Alignment), ChartTextInput> _labels = [];
 
     // The light layouts of texts on one line, for each formatting, or null where a text needs the full layout.
     private readonly Func<TextLayoutInput, bool, LineLayouts?>? _getLight;
-    private readonly Dictionary<(ChartTextStyle Style, ParagraphAlignment Alignment, bool IsTitle), (TextBoxSettings Box, LineLayouts? Layouts)> _light = [];
+    private readonly Dictionary<(ChartTextStyle Style, ParagraphAlignment Alignment, bool IsTitle, bool IsRightToLeft), (TextBoxSettings Box, LineLayouts? Layouts)> _light = [];
 
     // One style for all that were made of the same formats: each series has its own style for its labels.
     private readonly Dictionary<ChartTextStyle, ChartTextStyle> _styles = new(ChartTextStyle.SourceComparer);
@@ -218,7 +218,7 @@ internal sealed class ChartTextMeasurer
 
     private (TextBoxSettings Box, LineLayouts? Layouts) GetLight(ChartTextInput text)
     {
-        (ChartTextStyle, ParagraphAlignment, bool) key = (GetShared(text.Style), text.Alignment, text.IsTitle);
+        (ChartTextStyle, ParagraphAlignment, bool, bool) key = (GetShared(text.Style), text.Alignment, text.IsTitle, text.IsRightToLeft);
         if (!_light.TryGetValue(key, out (TextBoxSettings Box, LineLayouts? Layouts) known))
         {
             TextLayoutInput input = CreateInput(text, wraps: false, default);
@@ -252,7 +252,7 @@ internal sealed class ChartTextMeasurer
 
     private TextLayoutInput CreateInput(ChartTextInput text, bool wraps, SizeF size)
     {
-        (ChartTextStyle, ParagraphAlignment, bool) key = (GetShared(text.Style), text.Alignment, wraps);
+        (ChartTextStyle, ParagraphAlignment, bool, bool) key = (GetShared(text.Style), text.Alignment, wraps, text.IsRightToLeft);
         bool isLine = IsLine(text);
         if (isLine && _lines.TryGetValue(key, out TextLayoutInput? known))
         {

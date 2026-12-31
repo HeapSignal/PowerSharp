@@ -28,6 +28,24 @@ public sealed class ChartTextTests
         Assert.AreEqual(12, block.LineHeight, 0.01);
     }
 
+    // The formatting of a line is resolved once for all labels that have it.
+    [TestMethod]
+    public void Measure_LabelsOfOneStyle_HaveADirectionEach()
+    {
+        using var deck = new ChartTestDeck();
+        ChartTextMeasurer measurer = deck.NewMeasurer(deck.AddChart());
+        ChartTextStyle style = ChartTestDeck.Style();
+
+        Assert.AreEqual(0, LeftMost("ab \u05D0\u05D1"));
+        Assert.AreNotEqual(0, LeftMost("\u05D0\u05D1 ab"));
+        Assert.AreEqual(0, LeftMost("ac \u05D0\u05D1"));
+
+        int LeftMost(string text)
+        {
+            return measurer.Measure(new ChartTextInput(text, style)).Layout.GlyphRuns.MinBy(static run => run.Run.Origin.X)!.Start;
+        }
+    }
+
     [TestMethod]
     public void Measure_LineOfAChart_IsAsHighAsItsFontAndNotAsOnASlide()
     {
@@ -37,6 +55,26 @@ public sealed class ChartTextTests
         deck.Slide.Shapes.Shapes.Add(frame);
 
         Assert.AreEqual(10, ChartTextMeasurer.Create(deck.Fonts, frame).Measure(new ChartTextInput("a", ChartTestDeck.Style())).Height, 0.01);
+    }
+
+    // Measured in PowerPoint for macOS 16: titles, categories and legend entries without a direction take that of their first letter.
+    [TestMethod]
+    [DataRow("\u05E9\u05DC abc", null, true)]
+    [DataRow("(1) \u0645 abc", null, true)]
+    [DataRow("abc \u05E9\u05DC", null, null)]
+    [DataRow("12", null, null)]
+    [DataRow("\u05E9\u05DC abc", false, false)]
+    public void Body_WithoutADirection_RunsAsItsFirstLetter(string text, bool? declared, bool? expected)
+    {
+        ChartTextInput plain = new(text, ChartTestDeck.Style());
+        TextBody rich = plain.CreateBody(wraps: false);
+        rich.Paragraphs[0].Properties.RightToLeft = declared;
+
+        Assert.AreEqual(expected, new ChartTextInput(rich, ChartTestDeck.Style()).CreateBody(wraps: false).Paragraphs[0].Properties.RightToLeft);
+        if (declared is null)
+        {
+            Assert.AreEqual(expected, plain.CreateBody(wraps: false).Paragraphs[0].Properties.RightToLeft);
+        }
     }
 
     [TestMethod]

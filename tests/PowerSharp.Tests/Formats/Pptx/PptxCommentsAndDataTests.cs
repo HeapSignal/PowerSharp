@@ -60,6 +60,32 @@ public sealed class PptxCommentsAndDataTests
         Assert.AreEqual("Ada|Grace", Sorted(again.Slides[0].Comments.Select(static comment => comment.Author.Name)));
     }
 
+    // The slide names the relationship to the new form in its XML and never the one to the old form, which can get the same ID.
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow(CommentStorage.Modern, CommentStorage.Legacy)]
+    [DataRow(CommentStorage.Legacy, CommentStorage.Modern)]
+    public void Save_LoadedCommentsInTheOtherForm_KeepsThemAll(CommentStorage from, CommentStorage to)
+    {
+        byte[] first;
+        using (var created = Presentation.Create())
+        {
+            created.CommentStorage = from;
+            Commenter author = created.Commenters.Add("Ada", "A");
+            _ = created.Slides.Add(created.Masters[0].Layouts[0]).Comments.Add(author, "Text").AddReply(author, "Reply");
+            first = Save(created);
+        }
+
+        using Presentation presentation = Load(first);
+        presentation.CommentStorage = to;
+        using Presentation again = Load(Save(presentation));
+
+        Comment comment = again.Slides[0].Comments.Single();
+        Assert.AreEqual("Text", comment.Text);
+        Assert.AreEqual(to, comment.Storage);
+        Assert.AreEqual("Reply", comment.Replies.Single().Text);
+    }
+
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     public void Save_AsLoaded_KeepsTheCommentPartsByteForByte()

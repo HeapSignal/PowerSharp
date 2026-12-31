@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Animation;
 
@@ -90,6 +91,34 @@ internal sealed class MediaPlaybackTiming : IMediaTimingService
     {
         ArgumentNullException.ThrowIfNull(frame);
         return PageOf(frame) is { } page && SlideTiming.Of(page) is { } timing && FindMedia(timing, frame.Id)?.IsNarration == true;
+    }
+
+    /// <summary>Gets how the media among shapes plays, before their effects go because the shapes go to another place.</summary>
+    /// <param name="shapes">The shapes.</param>
+    /// <returns>The media with their playback.</returns>
+    internal static List<(MediaShape Frame, MediaPlayback Playback)> GetSettings(IEnumerable<Shape> shapes)
+    {
+        return [.. shapes.OfType<MediaShape>().Select(static frame => (frame, frame.Playback))];
+    }
+
+    /// <summary>
+    /// Gives media the volume, the loop and the other settings of a playback. They belong to the media and not to its effects, so a copy and media in a new group keep them. The start is an effect:
+    /// media whose start did not come along start with a click on them, or they could not be started.
+    /// </summary>
+    /// <param name="frame">The media in its new place.</param>
+    /// <param name="playback">The playback.</param>
+    internal static void ApplySettings(MediaShape frame, MediaPlayback playback)
+    {
+        if (playback with { Start = MediaPlayback.Default.Start } == MediaPlayback.Default
+            || frame.Presentation?.MediaTimingService is null
+            || PageOf(frame) is not { } page
+            || SlideTiming.Of(page) is { IsReadOnly: true })
+        {
+            return;
+        }
+
+        bool isStarted = SlideTiming.Of(page) is { RootOrNull: not null } timing && CallsOf(timing, frame.Id).Count > 0;
+        frame.Playback = playback with { Start = isStarted ? frame.Playback.Start : MediaStart.WhenClicked };
     }
 
     private static SlideBase? PageOf(MediaShape frame)
