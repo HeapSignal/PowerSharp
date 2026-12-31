@@ -43,6 +43,11 @@ internal sealed class ConnectorUpdater
         }
 
         PresentationVersion stamp = presentation.VersionStamp;
+        if (stamp.IsSilent)
+        {
+            return default;
+        }
+
         if (stamp.InBatch)
         {
             (stamp.Connectors ??= new ConnectorUpdater()).Track(tree);

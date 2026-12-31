@@ -18,6 +18,7 @@ public sealed partial class Slide
     {
         get
         {
+            Demand();
             SlideHeaderFooter? existing = Volatile.Read(ref _headerFooter);
             if (existing is not null)
             {

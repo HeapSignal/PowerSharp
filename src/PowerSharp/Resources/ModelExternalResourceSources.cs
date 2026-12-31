@@ -32,7 +32,7 @@ namespace PowerSharp;
 /// each, and of the relationships of owned parts that no reader of the model claimed.
 /// </para>
 /// <para>
-/// <b>Order.</b> The pages in the order of <see cref="ImageUsageTracker.EnumeratePages"/> (slides, layouts, masters, notes master, handout master), the same as the usages of images,
+/// <b>Order.</b> The pages in the order of <see cref="ImageUsageTracker.EnumeratePages(Presentation)"/> (slides, layouts, masters, notes master, handout master), the same as the usages of images,
 /// so that one order serves both lists. On a page: the background, then the shapes depth first in drawing order (a group before its content); for each shape its pictures, in the
 /// order of <see cref="ImageUsageTracker"/> (the fill of a picture frame, the fill, the effects, and for a table its background, its effects and its cells), then its hyperlinks in
 /// the order of <see cref="HyperlinkQuery"/> (click, hover, then its text in document order). The relationships of preserved content follow the pages, in the order of the package.

@@ -21,6 +21,8 @@ public sealed partial class Presentation
     {
         get
         {
+            // A comment by an author that the document does not list brings the author when its slide is read.
+            SourcePackage?.Content.DeferredSlides?.LoadComments();
             CommenterList? existing = Volatile.Read(ref _commentAuthors);
             if (existing is not null)
             {

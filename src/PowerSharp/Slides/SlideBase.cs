@@ -32,6 +32,7 @@ namespace PowerSharp;
 [ModelHierarchy]
 public abstract partial class SlideBase : ModelNode
 {
+    private ShapeTree _shapes;
     private string? _name;
     private uint? _creationId;
     private uint _pageId;
@@ -46,7 +47,7 @@ public abstract partial class SlideBase : ModelNode
     {
         ArgumentNullException.ThrowIfNull(presentation);
         HomePresentation = presentation;
-        Shapes = Adopt(new ShapeTree());
+        _shapes = Adopt(new ShapeTree());
     }
 
     /// <summary>Gets the kind of the page, which is also its sealed type.</summary>
@@ -56,16 +57,37 @@ public abstract partial class SlideBase : ModelNode
     /// Gets the shape tree of the page (<c>p:cSld/p:spTree</c>, spec 09): every page owns exactly one, created with the page
     /// and never replaced (FR-SHP-001).
     /// </summary>
-    public ShapeTree Shapes { get; }
+    public ShapeTree Shapes
+    {
+        get
+        {
+            Demand();
+            return _shapes;
+        }
+    }
 
     /// <summary>
     /// Gets the customer data of the page: the custom XML parts it refers to and its tags (<c>p:custDataLst</c> of <c>p:cSld</c>,
     /// FR-DOM-203). Never <see langword="null"/>; the page owns them for its whole life and creates them when they are first read.
     /// </summary>
-    public AppData AppData => Volatile.Read(ref _customData) ?? CreateCustomData();
+    public AppData AppData
+    {
+        get
+        {
+            Demand();
+            return Volatile.Read(ref _customData) ?? CreateCustomData();
+        }
+    }
 
     /// <summary>Gets the customer data of the page if they were created, without creating them: a save of an untouched page creates none.</summary>
-    internal AppData? ExistingCustomData => Volatile.Read(ref _customData);
+    internal AppData? ExistingCustomData
+    {
+        get
+        {
+            Demand();
+            return Volatile.Read(ref _customData);
+        }
+    }
 
     /// <summary>
     /// Gets or sets what the entry of the page in the list of the presentation holds beside its identifiers, such as the <c>p:extLst</c> of <c>p:sldId</c> in which PowerPoint Designer keeps its tags;
@@ -85,9 +107,15 @@ public abstract partial class SlideBase : ModelNode
     /// </summary>
     public string? Name
     {
-        get => _name;
+        get
+        {
+            Demand();
+            return _name;
+        }
+
         set
         {
+            Demand();
             if (string.Equals(_name, value, StringComparison.Ordinal))
             {
                 return;
@@ -106,9 +134,15 @@ public abstract partial class SlideBase : ModelNode
     /// </summary>
     public uint? CreationId
     {
-        get => _creationId;
+        get
+        {
+            Demand();
+            return _creationId;
+        }
+
         internal set
         {
+            Demand();
             if (_creationId == value)
             {
                 return;

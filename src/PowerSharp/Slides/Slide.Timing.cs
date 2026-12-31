@@ -14,7 +14,14 @@ public sealed partial class Slide
     /// Gets the animation timing of the slide (<c>p:timing</c>), or <see langword="null"/> when the slide has none. Use
     /// <see cref="GetOrCreateTiming"/> to create it (FR-ANI-001).
     /// </summary>
-    public SlideTiming? Timing => Volatile.Read(ref _timing);
+    public SlideTiming? Timing
+    {
+        get
+        {
+            Demand();
+            return Volatile.Read(ref _timing);
+        }
+    }
 
     /// <summary>
     /// Returns the animation timing of the slide and creates it when the slide has none: an empty timing whose root is a
@@ -23,7 +30,7 @@ public sealed partial class Slide
     /// <returns>The timing, which is the same object on every later call.</returns>
     public SlideTiming GetOrCreateTiming()
     {
-        SlideTiming? existing = _timing;
+        SlideTiming? existing = Timing;
         if (existing is not null)
         {
             return existing;
@@ -39,6 +46,7 @@ public sealed partial class Slide
     /// <exception cref="System.InvalidOperationException"><paramref name="timing"/> is owned elsewhere.</exception>
     internal void SetTiming(SlideTiming? timing)
     {
+        Demand();
         _ = SetChild(ref _timing, timing);
     }
 }

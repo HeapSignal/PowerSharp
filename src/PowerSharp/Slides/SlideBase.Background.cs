@@ -17,8 +17,22 @@ public abstract partial class SlideBase
     /// <remarks>
     /// The value of a background that is inherited is the one of the layout or the master (spec 10 section 6.16); setting the background of a page never changes them (FR-FMT-076).
     /// </remarks>
-    public SlideBackground Background => SlideBackground.GetOrCreate(this, ref _background);
+    public SlideBackground Background
+    {
+        get
+        {
+            Demand();
+            return SlideBackground.GetOrCreate(this, ref _background);
+        }
+    }
 
     /// <summary>Gets the background if it was created, without creating it; a writer uses it to write no <c>p:bg</c> for a page that never had one.</summary>
-    internal SlideBackground? BackgroundOrNull => Volatile.Read(ref _background);
+    internal SlideBackground? BackgroundOrNull
+    {
+        get
+        {
+            Demand();
+            return Volatile.Read(ref _background);
+        }
+    }
 }

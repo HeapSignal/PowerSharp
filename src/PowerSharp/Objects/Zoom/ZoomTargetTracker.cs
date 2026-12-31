@@ -33,6 +33,12 @@ internal static class ZoomTargetTracker
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(target);
+        if (target is Section)
+        {
+            // No relationship of a slide that was not read yet tells that a zoom of it shows the section.
+            presentation.LoadDeferredSlides();
+        }
+
         if (target is Slide { MayBeTarget: false } or Section { MayBeTarget: false })
         {
             return 0;

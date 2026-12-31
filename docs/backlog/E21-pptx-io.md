@@ -1306,7 +1306,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.21.02 — Deferred slide parsing
 
-- Status: in-progress (an agent of the Windows PC, 2026-12-30)
+- Status: in-progress (the option works and is tested; a run of the whole suite with the option on, and the time and memory it saves, are missing, 2026-12-30)
 - Estimate: M
 - Depends on: T21.01.06
 - Spec: FR-PPTX-035

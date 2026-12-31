@@ -377,6 +377,9 @@ public sealed class SlideList : ModelList<Slide>, ISlidePositions
     /// <inheritdoc/>
     private protected override void OnRemoving(int index, Slide item)
     {
+        // A removed slide is no longer a part of the document it is read from, and it can come back; and a link to it cannot be read any more. What is to be read is read now.
+        _presentation.SourcePackage?.Content.DeferredSlides?.LoadBeforeRemoval(item);
+
         // The slide leaves its section; an emptied section stays (spec 07 section 6.6).
         if (!IsUndoing)
         {

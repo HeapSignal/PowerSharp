@@ -602,7 +602,8 @@ public sealed partial class ImageList : IReadOnlyList<PresentationImage>
     internal IReadOnlyList<(ImageReference Reference, PresentationImage Image)> ListUsedHandles(bool includeLayers = true)
     {
         var handles = new List<(ImageReference Reference, PresentationImage Image)>();
-        foreach ((ImageReference reference, ImageUsage usage) in EnumerateUses())
+        bool hasDeferred = _presentation.SourcePackage?.Content.DeferredSlides is { Count: > 0 };
+        foreach ((ImageReference reference, ImageUsage usage) in hasDeferred ? _usage.ReadLoadedUses().Items : EnumerateUses())
         {
             if ((includeLayers || usage.Role != ImageUsageRole.LayerOriginal) && FindForUse(reference) is { } image)
             {

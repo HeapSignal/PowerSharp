@@ -200,10 +200,36 @@ public sealed record LoadOptions : OptionsBase
     public LoadScope Scope { get; init; } = LoadScope.Full;
 
     /// <summary>
-    /// Gets a value that tells whether a slide part is parsed only when its slide is first used, its raw part staying in the blob store
-    /// until then (spec 21 FR-PPTX-035). The default is <see langword="false"/>.
+    /// Gets a value that tells whether a slide part of a PPTX-family document is parsed only at the first access to the content of its slide, its raw part staying where the document
+    /// is kept until then (spec 21 FR-PPTX-035). The default is <see langword="false"/>. Loads of other formats ignore it.
     /// </summary>
-    /// <remarks>The option changes only when the work is done, never what is loaded. Loading a PPTX-family document parses every slide at once whatever it says.</remarks>
+    /// <remarks>
+    /// <para>
+    /// <b>First access.</b> The number, the order, the IDs, the layouts, the hidden state and the sections of the slides are there without parsing. The first read or write of
+    /// anything else of a slide (its shapes, name, background, transition, timing, notes, comments, and so on) parses the slide with its notes and its comments. What needs every slide parses every
+    /// slide, such as a search, a lint, the lists of the images, the media and the preserved content, a conversion to another format and most document statistics.
+    /// A slide that needs a repair of its place in the package, or that shares its notes or comments with another slide, is parsed by the load.
+    /// </para>
+    /// <para>
+    /// <b>Save.</b> A slide that nobody accessed is written to a PPTX-family file with the bytes it was read with, so without the repairs that a parse would make. A save parses a slide when its bytes would be wrong in the new file, for
+    /// example because a slide that it links to is gone, because its slide number changed and it shows the number, or because the save options ask for a change in every slide.
+    /// </para>
+    /// <para>
+    /// <b>Diagnostics and errors.</b> What a parse reports and repairs comes at the first access and not with the load: it goes to the sink of <see cref="Diagnostics"/>, and it is added to
+    /// <see cref="Presentation.LoadReport"/> and <see cref="Presentation.LoadDiagnostics"/>. Every other option of the load holds for the parse as well, with its limits counted anew for each slide. So a member of
+    /// <see cref="Slide"/> can throw what a load throws. The slide stays unparsed then: every later access throws the same exception, nobody sees half of a slide, and a save can still
+    /// copy its part. When the load repairs damage, a slide whose part cannot be read stays in the presentation, with its layout and without content, where a load without this option
+    /// leaves the slide out; its part is saved as it was read until the slide is edited.
+    /// </para>
+    /// <para>
+    /// <b>Source.</b> A stream may be closed after the load: the presentation keeps a copy of the document in its blob store, in memory or in a temporary file (<see cref="Blobs"/>). When neither has room, the stream must stay open. A file that was loaded by its path stays open until the
+    /// presentation is disposed, as for <see cref="SourceAccess.KeepOpen"/>. An access after that throws <see cref="ObjectDisposedException"/>.
+    /// </para>
+    /// <para>
+    /// <b>Threads and versions.</b> Several threads may read an unmodified presentation at the same time, also when one of them is the first to access a slide: the others wait for it.
+    /// A parse is not a change: it leaves <see cref="Presentation.Version"/>, the undo history and the open transaction as they are.
+    /// </para>
+    /// </remarks>
     public bool DeferSlideParsing { get; init; }
 
     /// <summary>

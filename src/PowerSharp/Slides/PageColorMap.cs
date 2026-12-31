@@ -103,8 +103,17 @@ public sealed partial class Slide
     /// <summary>Gets or sets the color map override of the slide, or <see langword="null"/> to use the inherited map (<c>a:masterClrMapping</c>).</summary>
     public ColorMap? ColorMapOverride
     {
-        get => _colorMapOverride;
-        set => _ = SetChild(ref _colorMapOverride, value);
+        get
+        {
+            Demand();
+            return _colorMapOverride;
+        }
+
+        set
+        {
+            Demand();
+            _ = SetChild(ref _colorMapOverride, value);
+        }
     }
 }
 

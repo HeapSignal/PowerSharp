@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -69,7 +70,7 @@ internal sealed class SourcePage(PartGraphNode part, PagePartLayout layout, Page
 /// <b>Ownership.</b> The presentation owns the instance and disposes it with itself: first the package, then the operation its streams run in, then the view of the document.
 /// The stream of the caller is never disposed. With <see cref="SourceAccess.KeepOpen"/> that stream must stay open and unchanged as long as the presentation is used; a
 /// part that is read after the caller closed it fails. <see cref="SourceAccess.CopyToTemp"/>, <see cref="SourceAccess.LoadIntoMemory"/> and every stream that cannot seek
-/// leave the presentation independent of the original.
+/// leave the presentation independent of the original, and so does <see cref="LoadOptions.DeferSlideParsing"/>.
 /// </para>
 /// <para>
 /// <b>Two operations.</b> The reads of the package belong to <see cref="Scope"/>, which lives as long as the package: a preserved, lazy or binary part that is read later must not
@@ -82,11 +83,15 @@ internal sealed class PptxSourcePackage : IDisposable
 {
     private readonly CancellationTokenSource _cancellation;
     private readonly Dictionary<SlideBase, SourcePage> _pages = new(ReferenceEqualityComparer.Instance);
+
+    // Takes the place of _pages when slides are deferred: each is added when it is read, while other threads look.
+    private readonly ConcurrentDictionary<SlideBase, SourcePage>? _deferredPages;
     private readonly Dictionary<PartName, SourcePartNode> _partNodes = [];
     private int _disposed;
 
-    private PptxSourcePackage(DocumentSource document, OpcPackage package, OperationScope scope, CancellationTokenSource cancellation)
+    private PptxSourcePackage(DocumentSource document, OpcPackage package, OperationScope scope, CancellationTokenSource cancellation, bool defersSlides)
     {
+        _deferredPages = defersSlides ? new ConcurrentDictionary<SlideBase, SourcePage>(ReferenceEqualityComparer.Instance) : null;
         Document = document;
         Package = package;
         Scope = scope;
@@ -129,8 +134,37 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <summary>Gets what the load found in the package.</summary>
     public PackageContent Content { get; } = new();
 
-    /// <summary>Gets the parts that the pages were read from, by page.</summary>
-    public IReadOnlyDictionary<SlideBase, SourcePage> Pages => _pages;
+    // The deferred slides are read long after the load, so the caller may close the stream (T21.21.02): the presentation gets a copy of the document in its blob store, in memory
+    // when that takes a small part of the budget, and in a temporary file otherwise. A file that PowerSharp opened itself stays open as long as the presentation, and a stream that
+    // cannot seek is copied anyway. When the blob store has room for neither, the stream has to stay open, as without the option.
+    private static SourceAccess AccessFor(Stream stream, LoadOptions options)
+    {
+        if (!options.DeferSlideParsing || options.SourceAccess != SourceAccess.KeepOpen || stream is SourceFileStream || !stream.CanSeek)
+        {
+            return options.SourceAccess;
+        }
+
+        return stream.Length - stream.Position <= options.Blobs.MaxInMemoryBytes / 4 ? SourceAccess.LoadIntoMemory
+            : options.Blobs.AllowTemporaryFiles ? SourceAccess.CopyToTemp
+            : SourceAccess.KeepOpen;
+    }
+
+    /// <summary>Finds what a page was read from, and reads the page first when it is deferred.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The source, or <see langword="null"/> for a page that was not read from the package.</returns>
+    public SourcePage? FindPage(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.IsDeferred)
+        {
+            _ = page.Shapes;
+        }
+
+        return Pages.GetValueOrDefault(page);
+    }
+
+    /// <summary>Gets the parts that the pages were read from, by page. A slide that is deferred is not there before it was read (<see cref="PackageContent.DeferredSlides"/>).</summary>
+    public IReadOnlyDictionary<SlideBase, SourcePage> Pages => _deferredPages is { } pages ? pages : _pages;
 
     /// <summary>Gets the nodes that hold the preserved payloads of the roots of the parts that no page or class of the model stands for, by part.</summary>
     public IReadOnlyDictionary<PartName, SourcePartNode> PartNodes => _partNodes;
@@ -146,7 +180,8 @@ internal sealed class PptxSourcePackage : IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(load);
-        DocumentSource document = SourceOpener.Open(stream, options, blobs, load);
+
+        DocumentSource document = SourceOpener.Open(stream, AccessFor(stream, options), blobs, load);
         DecryptedPackage? decrypted = null;
         Stream? plain = null;
         CancellationTokenSource? cancellation = null;
@@ -171,7 +206,7 @@ internal sealed class PptxSourcePackage : IDisposable
                 cancellation: cancellation.Token);
             using CancellationTokenRegistration link = load.Cancellation.Register(static state => ((CancellationTokenSource)state!).Cancel(), cancellation);
             OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs, RefuseDamagedEntries = options.Repair == RepairPolicy.Strict }, scope, format);
-            return new PptxSourcePackage(document, package, scope, cancellation)
+            return new PptxSourcePackage(document, package, scope, cancellation, options.DeferSlideParsing)
             {
                 RefusesDamage = options.Repair == RepairPolicy.Strict,
                 OriginalStream = plain is null && document.Access == SourceAccess.KeepOpen ? stream : null,
@@ -246,7 +281,14 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <param name="source">The part and what its read left for the save.</param>
     internal void AddPage(SlideBase page, SourcePage source)
     {
-        _pages.Add(page, source);
+        if (_deferredPages is { } pages)
+        {
+            pages[page] = source;
+        }
+        else
+        {
+            _pages.Add(page, source);
+        }
     }
 
     /// <summary>Gets the node of a part, which is made on the first call and belongs to the presentation.</summary>
@@ -316,6 +358,9 @@ internal sealed class PackageContent
 
     /// <summary>Gets or sets the parts that are parsed when their content is first asked for.</summary>
     public LazyPartRegistry? Lazy { get; set; }
+
+    /// <summary>Gets or sets the slides that are read at their first access, or <see langword="null"/> when the load read all of them.</summary>
+    public DeferredSlideLoader? DeferredSlides { get; set; }
 
     /// <summary>Gets or sets the slide that the thumbnail of the package shows: the first one that was not hidden when the load ended, else the first one.</summary>
     public Slide? FirstShown { get; set; }

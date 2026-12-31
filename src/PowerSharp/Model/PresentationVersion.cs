@@ -130,9 +130,13 @@ internal sealed class PresentationVersion
     // The journal of the open transaction (FR-AIX-140), and whether the mutation about to be recorded has described itself to it.
     private IChangeJournal? _journal;
     private bool _journaled;
+    private IAllocatorJournal? _allocatorJournal;
+
+    // The managed thread ID of the thread that fills in a part of the model that was deferred at the load, or 0 (see BeginSilence).
+    private int _silentThread;
 
     /// <summary>Gets the detector of concurrent mutation of this presentation, or <see langword="null"/> when detection is off.</summary>
-    internal MutationGuard? Guard => _guard;
+    internal MutationGuard? Guard => IsSilent ? null : _guard;
 
     /// <summary>
     /// Turns the detector of concurrent mutation on or off for this presentation, overriding the build default
@@ -173,19 +177,19 @@ internal sealed class PresentationVersion
     /// Gets a value indicating whether a change batch is open: the model may then change without <see cref="Current"/> changing, so a result that is
     /// keyed by the version must not be cached until the batch ends.
     /// </summary>
-    internal bool InBatch => _batchDepth > 0;
+    internal bool InBatch => _batchDepth > 0 || IsSilent;
 
     /// <summary>
     /// Gets the journal of the transaction open on the presentation, or <see langword="null"/> when none is open or it is
     /// suspended while it rolls back (spec 38 section 6.2, FR-AIX-140). Set it with <see cref="SetJournal"/>.
     /// </summary>
-    internal IChangeJournal? Journal => _journal;
+    internal IChangeJournal? Journal => IsSilent ? null : _journal;
 
     /// <summary>
     /// Gets or sets the journal of the ID allocators of the open transaction, or <see langword="null"/> when none is open. The journal of
     /// history never sets it, and it stays attached while a transaction rolls back, unlike <see cref="Journal"/>.
     /// </summary>
-    internal IAllocatorJournal? AllocatorJournal { get; set; }
+    internal IAllocatorJournal? AllocatorJournal { get => IsSilent ? null : _allocatorJournal; set => _allocatorJournal = value; }
 
     /// <summary>
     /// Gets or sets the state the agent layer keeps for this presentation (its transaction events); the model does not read it.
@@ -218,20 +222,47 @@ internal sealed class PresentationVersion
         _journaled = true;
     }
 
+    /// <summary>Gets a value indicating whether the current thread is filling in a part of the model that was deferred at the load (<see cref="BeginSilence"/>).</summary>
+    internal bool IsSilent
+    {
+        get
+        {
+            int silent = Volatile.Read(ref _silentThread);
+            return silent != 0 && silent == Environment.CurrentManagedThreadId;
+        }
+    }
+
     /// <summary>
-    /// Returns the version stamp of the presentation that <paramref name="scope"/> belongs to.
+    /// Makes what the current thread sets no change of the presentation: a deferred part of the document that is read at its first access was there all the time, so it
+    /// gets no version, no change record, no undo step and no mutation scope, and values that are computed meanwhile are not cached. Other threads are not concerned. One
+    /// thread at a time; the caller serializes the reads.
+    /// </summary>
+    internal void BeginSilence()
+    {
+        Volatile.Write(ref _silentThread, Environment.CurrentManagedThreadId);
+    }
+
+    /// <summary>Ends what <see cref="BeginSilence"/> began.</summary>
+    internal void EndSilence()
+    {
+        Volatile.Write(ref _silentThread, 0);
+    }
+
+    /// <summary>
+    /// Returns the version stamp of the presentation that <paramref name="scope"/> belongs to, or <see langword="null"/> while the thread is silent.
     /// </summary>
     /// <param name="scope">A <see cref="ModelNode"/>, a <see cref="Presentation"/> or <see langword="null"/>.</param>
     /// <returns>The stamp, or <see langword="null"/> when the node is not (yet) part of a presentation, in which case its
     /// mutations are not versioned.</returns>
     internal static PresentationVersion? Find(object? scope)
     {
-        return scope switch
+        PresentationVersion? stamp = scope switch
         {
             Presentation presentation => presentation.VersionStamp,
             ModelNode node => node.Presentation?.VersionStamp,
             _ => null,
         };
+        return stamp is { IsSilent: true } ? null : stamp;
     }
 
     /// <summary>
@@ -279,6 +310,11 @@ internal sealed class PresentationVersion
         ModelNode? previous = null,
         IReadOnlyList<ModelNode>? removed = null)
     {
+        if (IsSilent)
+        {
+            return Current;
+        }
+
         if (_journal is { } journal)
         {
             if (_journaled)
@@ -358,6 +394,11 @@ internal sealed class PresentationVersion
     /// <summary>Opens a change batch: until <see cref="EndBatch(ModelNode)"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
     internal void BeginBatch()
     {
+        if (IsSilent)
+        {
+            return;
+        }
+
         _batchDepth++;
     }
 
@@ -381,6 +422,11 @@ internal sealed class PresentationVersion
     /// <param name="leavesContent"><see langword="true"/> when <paramref name="changed"/> is about nothing but the signatures and the encryption of a package.</param>
     internal void EndBatch(object scope, bool changed, bool leavesContent = false)
     {
+        if (IsSilent)
+        {
+            return;
+        }
+
         UpdateConnectors();
         _batchChanged |= changed;
         _batchContentChanged |= changed && !leavesContent;
@@ -406,6 +452,11 @@ internal sealed class PresentationVersion
     /// <param name="removed">The nodes a clear removed.</param>
     internal void EndBatch(ChangeKind kind, object scope, ModelNode? node, int index, IReadOnlyList<ModelNode>? removed)
     {
+        if (IsSilent)
+        {
+            return;
+        }
+
         UpdateConnectors();
         if (--_batchDepth > 0 || !_batchChanged)
         {

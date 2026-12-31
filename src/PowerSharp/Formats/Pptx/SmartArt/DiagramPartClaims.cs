@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Formats.Pptx.SmartArt;
@@ -14,12 +15,18 @@ internal sealed class DiagramPartClaims(Action<PartName> markChanged)
 {
     private readonly HashSet<PartName> _claimed = [];
 
+    // A diagram of a slide that was deferred is read on the thread that asks for the slide first.
+    private readonly Lock _gate = new();
+
     /// <summary>Tells whether a frame has a part.</summary>
     /// <param name="part">The part.</param>
     /// <returns><see langword="true"/> when an earlier frame uses it.</returns>
     public bool IsClaimed(PartName part)
     {
-        return _claimed.Contains(part);
+        lock (_gate)
+        {
+            return _claimed.Contains(part);
+        }
     }
 
     /// <summary>Marks a page as one that the next save writes.</summary>
@@ -37,11 +44,14 @@ internal sealed class DiagramPartClaims(Action<PartName> markChanged)
     {
         ArgumentNullException.ThrowIfNull(parts);
         HashSet<PartName>? shared = null;
-        foreach (PartName part in parts)
+        lock (_gate)
         {
-            if (!_claimed.Add(part))
+            foreach (PartName part in parts)
             {
-                _ = (shared ??= []).Add(part);
+                if (!_claimed.Add(part))
+                {
+                    _ = (shared ??= []).Add(part);
+                }
             }
         }
 

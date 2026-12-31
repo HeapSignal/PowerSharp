@@ -230,6 +230,18 @@ internal sealed class UnreadablePartRepairs
         }
     }
 
+    /// <summary>
+    /// Reports a slide that was deferred (<see cref="LoadOptions.DeferSlideParsing"/>) and turns out to be damaged. The slide list does not change while the presentation is read, so the
+    /// slide stays, without content, and its part is saved as it was read.
+    /// </summary>
+    /// <param name="failure">The failure.</param>
+    /// <exception cref="DiagnosticAbortedException">The policy refuses the repair.</exception>
+    public void ReportSlide(UnreadablePart failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        Report(failure);
+    }
+
     /// <summary>Drops a notes slide whose part is not well-formed, with PS2103: its part joins <see cref="DroppedParts"/> and its slide has no notes.</summary>
     /// <param name="failure">The failure of the notes-slide part.</param>
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>

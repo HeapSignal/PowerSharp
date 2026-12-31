@@ -21,6 +21,7 @@ public sealed partial class Slide
         get => _layout;
         internal set
         {
+            Demand();
             if (ReferenceEquals(_layout, value))
             {
                 return;
@@ -48,8 +49,17 @@ public sealed partial class Slide
     /// <summary>Gets the notes slide of the slide (FR-DOM-060), or <see langword="null"/> when the slide has no notes.</summary>
     public NotesPage? Notes
     {
-        get => _notes;
-        internal set => _ = SetChild(ref _notes, value);
+        get
+        {
+            Demand(DeferredContentKind.Notes);
+            return _notes;
+        }
+
+        internal set
+        {
+            Demand(DeferredContentKind.Notes);
+            _ = SetChild(ref _notes, value);
+        }
     }
 
     /// <summary>
@@ -61,7 +71,7 @@ public sealed partial class Slide
     /// <exception cref="InvalidOperationException">The slide has no notes and is not one of the slides of the presentation.</exception>
     public NotesPage EnsureNotes()
     {
-        if (_notes is { } existing)
+        if (Notes is { } existing)
         {
             return existing;
         }

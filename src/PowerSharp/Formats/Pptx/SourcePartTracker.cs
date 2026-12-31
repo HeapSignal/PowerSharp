@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Security;
 
@@ -89,6 +90,9 @@ internal sealed class SourcePartTracker : IDisposable
 
     // The parts that MarkDirty named. A rollback does not take them back: what they stand for is not an edit that a transaction records.
     private readonly HashSet<PartName> _marked = [];
+
+    // Guards _nodes and _marked. Nothing else needs a lock: a mutation is alone. But the read of a deferred slide registers nodes while other threads read.
+    private readonly Lock _gate = new();
     private PresentationVersion? _stamp;
     private bool _everythingDirty;
 
@@ -267,13 +271,16 @@ internal sealed class SourcePartTracker : IDisposable
     {
         ArgumentNullException.ThrowIfNull(node);
         RequirePart(part, nameof(part));
-        if (_nodes.TryGetValue(node, out PartName existing) && existing != part)
+        lock (_gate)
         {
-            throw new ArgumentException("The node " + node.DiagnosticName + " is registered with the part " + existing.Value + " already.", nameof(node));
-        }
+            if (_nodes.TryGetValue(node, out PartName existing) && existing != part)
+            {
+                throw new ArgumentException("The node " + node.DiagnosticName + " is registered with the part " + existing.Value + " already.", nameof(node));
+            }
 
-        _nodes[node] = part;
-        _lastMarked = null;
+            _nodes[node] = part;
+            _lastMarked = null;
+        }
     }
 
     /// <summary>Finds the source part of a node: its own, or that of its nearest registered ancestor.</summary>
@@ -284,11 +291,14 @@ internal sealed class SourcePartTracker : IDisposable
     public bool TryGetSourcePart(ModelNode node, out PartName part)
     {
         ArgumentNullException.ThrowIfNull(node);
-        for (ModelNode? current = node; current is not null; current = current.Parent)
+        lock (_gate)
         {
-            if (_nodes.TryGetValue(current, out part))
+            for (ModelNode? current = node; current is not null; current = current.Parent)
             {
-                return true;
+                if (_nodes.TryGetValue(current, out part))
+                {
+                    return true;
+                }
             }
         }
 
@@ -327,7 +337,10 @@ internal sealed class SourcePartTracker : IDisposable
     {
         if (_parts.ContainsKey(name))
         {
-            _marked.Add(name);
+            lock (_gate)
+            {
+                _marked.Add(name);
+            }
         }
     }
 
@@ -336,7 +349,15 @@ internal sealed class SourcePartTracker : IDisposable
     /// <returns><see langword="true"/> when the part must be written from the model.</returns>
     public bool IsDirty(PartName name)
     {
-        return _everythingDirty || _dirty.Contains(name) || _marked.Contains(name);
+        if (_everythingDirty || _dirty.Contains(name))
+        {
+            return true;
+        }
+
+        lock (_gate)
+        {
+            return _marked.Contains(name);
+        }
     }
 
     /// <summary>Remembers what edits dirtied so far, for <see cref="Restore"/>.</summary>

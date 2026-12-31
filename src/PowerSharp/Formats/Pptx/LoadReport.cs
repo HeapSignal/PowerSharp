@@ -271,6 +271,31 @@ public sealed class LoadReport
         ArgumentNullException.ThrowIfNull(conversion);
         return new LoadReport(conversion, [.. _repairs], [.. _preserved], [.. _lazyParts], [.. _timings]);
     }
+
+    /// <summary>Makes the report of the load and of a slide that was read after it (<see cref="LoadOptions.DeferSlideParsing"/>): the repairs follow, the counts and the times add up.</summary>
+    /// <param name="slide">The report of the read of the slide.</param>
+    /// <returns>The new report.</returns>
+    internal LoadReport WithSlide(LoadReport slide)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        ImmutableArray<PreservedCount>.Builder preserved = ImmutableArray.CreateBuilder<PreservedCount>();
+        foreach (PreservedContentKind kind in Enum.GetValues<PreservedContentKind>())
+        {
+            int count = GetPreservedCount(kind) + slide.GetPreservedCount(kind);
+            if (count > 0)
+            {
+                preserved.Add(new PreservedCount(kind, count));
+            }
+        }
+
+        ImmutableArray<StageTiming>.Builder timings = ImmutableArray.CreateBuilder<StageTiming>();
+        foreach (StageTiming timing in _timings)
+        {
+            timings.Add(new StageTiming(timing.Stage, timing.Elapsed + slide.GetElapsed(timing.Stage)));
+        }
+
+        return new LoadReport(Conversion, [.. _repairs, .. slide._repairs], preserved.ToImmutable(), [.. slide._lazyParts], timings.ToImmutable());
+    }
 }
 
 /// <summary>The names of the stages of a PPTX load that <see cref="LoadReport.Timings"/> reports (spec 21 section 3.2).</summary>

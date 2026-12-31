@@ -77,7 +77,7 @@ namespace PowerSharp.Formats.Pptx;
 /// storage that their parts need. The presentation must not be edited while it is saved.
 /// </para>
 /// </remarks>
-internal sealed class PptxPresentationSaver
+internal sealed partial class PptxPresentationSaver
 {
     // The class that every mapper writes; ConformanceTranslator makes another class of it.
     private const OoxmlConformance MapperClass = OoxmlConformance.Transitional;
@@ -275,6 +275,18 @@ internal sealed class PptxPresentationSaver
 
     private void Run(Stream output)
     {
+        if (_loaded.Content?.DeferredSlides is not { } deferred)
+        {
+            RunSteps(output);
+            return;
+        }
+
+        // The slides that were not read are saved as they are, so they must stay as they are until the end.
+        deferred.RunSave(() => RunSteps(output));
+    }
+
+    private void RunSteps(Stream output)
+    {
         RequireSupportedOptions();
         Charts.ChartSaveRefresh.Apply(_presentation, _options, _scope);
         _loaded.Source?.Document.Verify();
@@ -285,6 +297,7 @@ internal sealed class PptxPresentationSaver
             _subset = subset;
         }
 
+        ChooseRawSlides();
         SeedDrafts();
         NamePages();
         ApplyMacroPolicy();
@@ -336,6 +349,7 @@ internal sealed class PptxPresentationSaver
             PlanPage(page);
         }
 
+        PlanRawSlides();
         _diagrams.ReportOmittedDrawings();
         PartName main = PlanMain();
         PlanPackage(main);
@@ -416,6 +430,7 @@ internal sealed class PptxPresentationSaver
     // The slides that the save writes, in their order: a slide that SaveOptions.Slides leaves out is for the save like one that was removed (FR-PPTX-009).
     private IEnumerable<Slide> SavedSlides => _subset is null ? _presentation.Slides : _subset.Slides;
 
+    // The pages that the model holds. The slides that are saved as they were read (_raw), with their notes, are not among them.
     private IEnumerable<SlideBase> EnumeratePages()
     {
         foreach (SlideMaster master in _presentation.Masters)
@@ -439,6 +454,11 @@ internal sealed class PptxPresentationSaver
 
         foreach (Slide slide in SavedSlides)
         {
+            if (_raw.ContainsKey(slide))
+            {
+                continue;
+            }
+
             yield return slide;
             if (slide.Notes is { } notes)
             {
@@ -464,6 +484,8 @@ internal sealed class PptxPresentationSaver
             }
         }
 
+        NameRawSlides();
+
         foreach (SlideBase page in added)
         {
             _pageNames.Add(page, _names.Allocate(KindOf(page)));
@@ -484,7 +506,7 @@ internal sealed class PptxPresentationSaver
         }
 
         // What a damaged relationship or content type calls a slide or a master, and no page was read from, is kept as it is: it does not need the layout of one.
-        HashSet<PartName> pages = [.. _pageNames.Values];
+        HashSet<PartName> pages = [.. _pageNames.Values, .. RawNotes];
         foreach (PartDraft draft in _drafts.Values.Where(draft => draft.Kind is PartKind.Slide or PartKind.SlideMaster && !pages.Contains(draft.Name)).ToArray())
         {
             _drafts[draft.Name] = new PartDraft(draft.Name, PartKind.Unknown, draft.ContentType, draft.Relationships) { Source = draft.Source, Blob = draft.Blob, IsMedia = draft.IsMedia };
@@ -758,9 +780,10 @@ internal sealed class PptxPresentationSaver
     // The comment parts are planned only when a comment or an author changed, is new, or must change its storage: the plan of the mapper concerns every slide.
     private void PlanComments()
     {
-        bool hasNewAuthor = _presentation.Commenters.Any(author => !IsFromPart(author, PartKind.Commenters, PartKind.ModernAuthors));
-        bool hasDirtyAuthors = RelatedParts(_loaded.MainName, PartKind.Commenters, PartKind.ModernAuthors).Any(_loaded.IsDirty);
-        foreach (Slide slide in SavedSlides)
+        bool hasNewAuthor = HasNewAuthor;
+        bool hasDirtyAuthors = HasDirtyAuthors;
+        Slide[] slides = [.. SavedSlides.Where(slide => !_raw.ContainsKey(slide))];
+        foreach (Slide slide in slides)
         {
             if (HasChangedComments(slide))
             {
@@ -775,7 +798,7 @@ internal sealed class PptxPresentationSaver
 
         _comments = CommentPartsWiring.Plan(
             _presentation,
-            [.. SavedSlides],
+            slides,
             _settings.CommentStorage,
             _names,
             slide => [.. _loaded.RelationshipsOf(_loaded.FindPage(slide)?.Part.Name).Where(relationship => !IsKeptRaw(relationship))],
@@ -816,6 +839,10 @@ internal sealed class PptxPresentationSaver
             AddCommentPart(modern);
         }
     }
+
+    private bool HasNewAuthor => _presentation.Commenters.Any(author => !IsFromPart(author, PartKind.Commenters, PartKind.ModernAuthors));
+
+    private bool HasDirtyAuthors => RelatedParts(_loaded.MainName, PartKind.Commenters, PartKind.ModernAuthors).Any(_loaded.IsDirty);
 
     // Whether the comments of a slide in one storage differ from those of the part of the source: an edit in one part leaves the other as it is.
     private bool NeedsCommentPart(Slide slide, PartName? part, CommentStorage storage)
@@ -1220,9 +1247,9 @@ internal sealed class PptxPresentationSaver
         return relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && _removedPages.Contains(target);
     }
 
-    private Slide OwnerOf(NotesPage notes)
+    private static Slide OwnerOf(NotesPage notes)
     {
-        return _presentation.Slides.First(slide => ReferenceEquals(slide.Notes, notes));
+        return notes.Slide!;
     }
 
     private NotesMaster RequireNotesMaster()
@@ -1640,9 +1667,9 @@ internal sealed class PptxPresentationSaver
         SlideBase?[] pages = [shown, shown?.Layout, shown?.Layout?.Master];
         foreach (SlideBase page in pages.OfType<SlideBase>())
         {
-            if (_loaded.FindPage(page) is not { } source
-                || _loaded.IsDirty(source.Part.Name)
-                || (_loaded.FindRelated(source.Part.Name, PartKind.Theme) is { } theme && _loaded.IsDirty(theme)))
+            if ((page is Slide slide && _raw.TryGetValue(slide, out DeferredSlide? raw) ? raw.Part : _loaded.FindPage(page)?.Part) is not { } source
+                || _loaded.IsDirty(source.Name)
+                || (_loaded.FindRelated(source.Name, PartKind.Theme) is { } theme && _loaded.IsDirty(theme)))
             {
                 return LoadedThumbnail.Stale;
             }
@@ -1764,10 +1791,10 @@ internal sealed class PptxPresentationSaver
     {
         var entries = new List<PartNamingEntry>(_drafts.Count);
         var found = new HashSet<PartName>();
-        var pages = _pageNames.Values.ToHashSet();
-        foreach (SlideBase page in EnumeratePages())
+        HashSet<PartName> pages = [.. _pageNames.Values, .. RawNotes];
+        foreach ((PartName page, uint slideId) in EnumeratePageParts())
         {
-            Walk(_pageNames[page], page is Slide slide ? slide.Id : 0);
+            Walk(page, slideId);
         }
 
         foreach (Relationship relationship in _package)

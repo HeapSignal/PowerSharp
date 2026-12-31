@@ -101,6 +101,8 @@ internal sealed class ImageUsageTracker
     /// <returns>The uses. The same instance is returned while nothing changes.</returns>
     internal ImageUses GetUses()
     {
+        // The read of a deferred slide registers what it preserves, which the view of the registry below must have.
+        _presentation.LoadDeferredSlides();
         PresentationVersion stamp = _presentation.VersionStamp;
         bool batching = stamp.InBatch;
 
@@ -132,11 +134,19 @@ internal sealed class ImageUsageTracker
     /// <returns>The uses.</returns>
     internal ImageUses ReadUses()
     {
+        _presentation.LoadDeferredSlides();
         PresentationVersion stamp = _presentation.VersionStamp;
         long version = stamp.Current;
         PreservedView view = TakePreservedView();
         ImageUses? cached = Volatile.Read(ref _cached);
         return !stamp.InBatch && cached is not null && cached.Version == version && cached.PreservedStamp == view.Stamp ? cached : Walk(version, view);
+    }
+
+    /// <summary>Lists the uses of the pages that were read, without reading the deferred slides, and keeps nothing: a save leaves those slides as they are.</summary>
+    /// <returns>The uses.</returns>
+    internal ImageUses ReadLoadedUses()
+    {
+        return Walk(_presentation.VersionStamp.Current, TakePreservedView(), isDeferredIncluded: false);
     }
 
     /// <summary>Records that preserved content of a node refers to an image through a relationship; recording the same use again changes nothing.</summary>
@@ -290,7 +300,16 @@ internal sealed class ImageUsageTracker
     // resources (T05.16.01) lists in the same order, so that a link and an image of one page come out in one sequence.
     internal static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
     {
-        foreach (Slide slide in presentation.Slides)
+        return EnumeratePages(presentation, isDeferredIncluded: true);
+    }
+
+    /// <summary>Enumerates the pages in the document order of the images.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="isDeferredIncluded">Whether the slides that were not read yet are listed; a look at their content reads them.</param>
+    /// <returns>The pages.</returns>
+    internal static IEnumerable<SlideBase> EnumeratePages(Presentation presentation, bool isDeferredIncluded)
+    {
+        foreach (Slide slide in presentation.Slides.Where(slide => isDeferredIncluded || !slide.IsDeferred))
         {
             yield return slide;
         }
@@ -305,7 +324,7 @@ internal sealed class ImageUsageTracker
             yield return master;
         }
 
-        foreach (Slide slide in presentation.Slides)
+        foreach (Slide slide in presentation.Slides.Where(slide => isDeferredIncluded || !slide.IsDeferred))
         {
             if (slide.Notes is { } notes)
             {
@@ -357,14 +376,14 @@ internal sealed class ImageUsageTracker
         }
     }
 
-    private ImageUses Walk(long version, PreservedView preserved)
+    private ImageUses Walk(long version, PreservedView preserved, bool isDeferredIncluded = true)
     {
         _ = Interlocked.Increment(ref _walks);
         var uses = new List<(ImageReference Reference, ImageUsage Usage)>();
         bool any = preserved.Owners.Length > 0;
         var emitted = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
         var memo = PageMemo.For(_presentation);
-        foreach (SlideBase page in EnumeratePages(_presentation))
+        foreach (SlideBase page in EnumeratePages(_presentation, isDeferredIncluded))
         {
             if (any)
             {

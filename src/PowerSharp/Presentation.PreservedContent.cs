@@ -60,6 +60,7 @@ public sealed partial class Presentation
     {
         get
         {
+            LoadDeferredSlides();
             ModelNode[] holders;
             PreservedPartCopier? parts;
             lock (_preservedLock)
@@ -76,6 +77,12 @@ public sealed partial class Presentation
     // so it is reported here once for each kind, whatever the writer does. The model is not changed: a later save to its own family keeps it.
     private void ReportPreservedContentDroppedBy(DocumentFormat target, SaveOptions options)
     {
+        if (FamilyOf(target) != PreservedFormat.Ooxml)
+        {
+            // What a deferred slide of a PPTX file preserves is not dropped by a save as PPTX.
+            LoadDeferredSlides();
+        }
+
         ModelNode[] holders;
         PreservedPartCopier? parts;
         lock (_preservedLock)
@@ -285,6 +292,7 @@ public sealed partial class Presentation
     /// <returns>The nodes that still belong to this presentation, in the order in which they were read.</returns>
     internal ModelNode[] GetPreservedHolders()
     {
+        LoadDeferredSlides();
         lock (_preservedLock)
         {
             return [.. _preservedHolders.Where(holder => ReferenceEquals(holder.Presentation, this) && holder.PreservedOrNull is { Count: > 0 })];

@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp;
 
@@ -33,16 +34,35 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     private readonly ModelNode _owner;
     private readonly List<PreservedPayload> _payloads = [];
 
-    internal PreservedContent(ModelNode owner)
+    // The slide content that these payloads are read with, until it has been read; null for every other node.
+    private DeferredContent? _deferred;
+
+    internal PreservedContent(ModelNode owner, DeferredContent? deferred = null)
     {
         _owner = owner;
+        _deferred = deferred;
+    }
+
+    private List<PreservedPayload> Payloads
+    {
+        get
+        {
+            Volatile.Read(ref _deferred)?.Load();
+            return _payloads;
+        }
+    }
+
+    /// <summary>Ends the wait for the deferred content: the payloads are here.</summary>
+    internal void CompleteDeferred()
+    {
+        Volatile.Write(ref _deferred, null);
     }
 
     /// <summary>Gets the node that carries the payloads.</summary>
     public ModelNode Owner => _owner;
 
     /// <summary>Gets the number of payloads.</summary>
-    public int Count => _payloads.Count;
+    public int Count => Payloads.Count;
 
     /// <summary>Gets the total of <see cref="PreservedPayload.ByteSize"/> over all payloads.</summary>
     public long TotalBytes
@@ -50,9 +70,9 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         get
         {
             long total = 0;
-            for (int i = 0; i < _payloads.Count; i++)
+            for (int i = 0; i < Payloads.Count; i++)
             {
-                total += _payloads[i].ByteSize;
+                total += Payloads[i].ByteSize;
             }
 
             return total;
@@ -62,13 +82,13 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     /// <summary>Gets the payload at <paramref name="index"/> of the list, in the order they were added.</summary>
     /// <param name="index">The zero-based position.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
-    public PreservedPayload this[int index] => _payloads[index];
+    public PreservedPayload this[int index] => Payloads[index];
 
     /// <summary>Returns an enumerator over the payloads in the order they were added.</summary>
     /// <returns>The enumerator.</returns>
     public IEnumerator<PreservedPayload> GetEnumerator()
     {
-        return _payloads.GetEnumerator();
+        return Payloads.GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
@@ -82,11 +102,11 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     public IReadOnlyList<PreservedPayload> GetAt(PreservedAnchor anchor)
     {
         var result = new List<PreservedPayload>();
-        for (int i = 0; i < _payloads.Count; i++)
+        for (int i = 0; i < Payloads.Count; i++)
         {
-            if (_payloads[i].Anchor == anchor)
+            if (Payloads[i].Anchor == anchor)
             {
-                result.Add(_payloads[i]);
+                result.Add(Payloads[i]);
             }
         }
 
@@ -99,11 +119,11 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     public IReadOnlyList<PreservedPayload> GetOfKind(PreservedAnchorKind kind)
     {
         var result = new List<PreservedPayload>();
-        for (int i = 0; i < _payloads.Count; i++)
+        for (int i = 0; i < Payloads.Count; i++)
         {
-            if (_payloads[i].Anchor.Kind == kind)
+            if (Payloads[i].Anchor.Kind == kind)
             {
-                result.Add(_payloads[i]);
+                result.Add(Payloads[i]);
             }
         }
 
@@ -138,9 +158,9 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     public int IndexOf(PreservedPayload payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
-        for (int i = 0; i < _payloads.Count; i++)
+        for (int i = 0; i < Payloads.Count; i++)
         {
-            if (_payloads[i].IsSameEntryAs(payload))
+            if (Payloads[i].IsSameEntryAs(payload))
             {
                 return i;
             }
@@ -173,7 +193,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
         JournalChanging();
-        _payloads.Add(payload);
+        Payloads.Add(payload);
         _owner.OnChanged(ChangeKind.Property);
     }
 
@@ -193,7 +213,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
         JournalChanging();
-        _payloads[index] = replacement.WithAnchor(_payloads[index].Anchor);
+        Payloads[index] = replacement.WithAnchor(Payloads[index].Anchor);
         _owner.OnChanged(ChangeKind.Property);
         return true;
     }
@@ -220,18 +240,18 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     internal void RemoveAt(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _payloads.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Payloads.Count);
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
         JournalChanging();
-        _payloads.RemoveAt(index);
+        Payloads.RemoveAt(index);
         _owner.OnChanged(ChangeKind.Property);
     }
 
     /// <summary>Removes every payload. Clearing an empty list changes nothing.</summary>
     internal void Clear()
     {
-        if (_payloads.Count == 0)
+        if (Payloads.Count == 0)
         {
             return;
         }
@@ -239,7 +259,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         var stamp = PresentationVersion.Find(_owner);
         using var mutation = MutationScope.Begin(stamp);
         JournalChanging();
-        _payloads.Clear();
+        Payloads.Clear();
         _owner.OnChanged(ChangeKind.Property);
     }
 
@@ -247,7 +267,7 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     /// <returns>A copy of the list; the payloads are immutable and shared.</returns>
     internal PreservedPayload[] SnapshotPayloads()
     {
-        return [.. _payloads];
+        return [.. Payloads];
     }
 
     /// <summary>
@@ -258,21 +278,21 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     internal void RestorePayloads(PreservedPayload[] payloads)
     {
         ArgumentNullException.ThrowIfNull(payloads);
-        _payloads.Clear();
-        _payloads.AddRange(payloads);
+        Payloads.Clear();
+        Payloads.AddRange(payloads);
     }
 
     /// <summary>Shifts the anchors for a known child inserted at <paramref name="index"/>; called inside the structural mutation.</summary>
     /// <param name="index">The position of the new child in the node's sequence of known children.</param>
     internal void OnChildInserted(int index)
     {
-        for (int i = 0; i < _payloads.Count; i++)
+        for (int i = 0; i < Payloads.Count; i++)
         {
-            PreservedPayload payload = _payloads[i];
+            PreservedPayload payload = Payloads[i];
             PreservedAnchor shifted = payload.Anchor.AfterChildInserted(index);
             if (shifted != payload.Anchor)
             {
-                _payloads[i] = payload.WithAnchor(shifted);
+                Payloads[i] = payload.WithAnchor(shifted);
             }
         }
     }
@@ -282,13 +302,13 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
     /// <param name="count">The number of removed children.</param>
     internal void OnChildrenRemoved(int start, int count)
     {
-        for (int i = 0; i < _payloads.Count; i++)
+        for (int i = 0; i < Payloads.Count; i++)
         {
-            PreservedPayload payload = _payloads[i];
+            PreservedPayload payload = Payloads[i];
             PreservedAnchor shifted = payload.Anchor.AfterChildrenRemoved(start, count);
             if (shifted != payload.Anchor)
             {
-                _payloads[i] = payload.WithAnchor(shifted);
+                Payloads[i] = payload.WithAnchor(shifted);
             }
         }
     }

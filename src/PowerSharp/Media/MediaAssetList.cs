@@ -377,6 +377,9 @@ namespace PowerSharp.Media
         private MediaAsset[] Snapshot()
         {
             _ = _presentation.Blobs;
+
+            // The slides that are still to be read have sounds and media too. They are read before the lock is taken, because the read of a slide takes it.
+            _presentation.LoadDeferredSlides();
             lock (_gate)
             {
                 if (!_packageRead)
@@ -386,7 +389,7 @@ namespace PowerSharp.Media
                 }
 
                 long version = _presentation.Version;
-                if (version != _soundVersion)
+                if (version != _soundVersion && !_presentation.VersionStamp.IsSilent)
                 {
                     foreach (HyperlinkSound sound in Sounds())
                     {

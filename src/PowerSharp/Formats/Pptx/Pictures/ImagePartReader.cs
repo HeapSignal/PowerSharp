@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Packaging.Opc;
@@ -42,6 +43,9 @@ internal sealed class ImagePartReader
     private readonly Presentation _presentation;
     private readonly BinaryPartRegistrar _registrar;
     private readonly DiagnosticsReporter _diagnostics;
+
+    // After the load the charts, the diagrams and the deferred slides ask for images when they are read, each from the thread that reads it.
+    private readonly Lock _gate = new();
     private readonly Dictionary<PartName, ImageReference?> _images = [];
     private readonly Dictionary<long, PresentationImage> _firstOfLength = [];
     private readonly List<RegisteredBinaryPart> _emptyParts = [];
@@ -83,13 +87,16 @@ internal sealed class ImagePartReader
     /// <exception cref="OperationCanceledException">The load was cancelled.</exception>
     public ImageReference? GetImage(PartName part)
     {
-        if (!_images.TryGetValue(part, out ImageReference? image))
+        lock (_gate)
         {
-            image = _registrar.TryGet(part, out RegisteredBinaryPart? registered) && IsImage(registered!) ? Read(registered!) : null;
-            _images.Add(part, image);
-        }
+            if (!_images.TryGetValue(part, out ImageReference? image))
+            {
+                image = _registrar.TryGet(part, out RegisteredBinaryPart? registered) && IsImage(registered!) ? Read(registered!) : null;
+                _images.Add(part, image);
+            }
 
-        return image;
+            return image;
+        }
     }
 
     // An image relationship makes a part an image whatever its content type says (the dispatcher decided that); the thumbnail is an image of another family.

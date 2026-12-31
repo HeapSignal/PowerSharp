@@ -30,7 +30,7 @@ public sealed partial class Presentation
         {
             _ = service.Apply(this, options.Layout.RecomputeAutofit, cancellationToken);
         }
-        else if (GetPages().Any(static page => page.Shapes.Descendants().OfType<Table>().Any(static table => table.IsLayoutDirty)))
+        else if (GetPages(isDeferredIncluded: false).Any(static page => page.Shapes.Descendants().OfType<Table>().Any(static table => table.IsLayoutDirty)))
         {
             ReportStale(options, DiagnosticDescriptors.RowHeightsAndFrameExtent, "Row heights and frame extent not recomputed at save (no layout service).");
         }
@@ -66,14 +66,15 @@ public sealed partial class Presentation
     // The bodies that the service would recompute: those of the shapes of every page that changed since they were loaded or fitted.
     private bool HasStaleAutofit()
     {
-        return GetPages().Any(static page => page.Shapes.Descendants().OfType<VectorShape>().Any(
+        return GetPages(isDeferredIncluded: false).Any(static page => page.Shapes.Descendants().OfType<VectorShape>().Any(
             static shape => shape.TextBody is { IsLayoutDirty: true } body && body.GetEffective().Autofit is Autofit.Normal or Autofit.Shape));
     }
 
-    internal IEnumerable<SlideBase> GetPages()
+    internal IEnumerable<SlideBase> GetPages(bool isDeferredIncluded = true)
     {
-        IEnumerable<SlideBase> pages = [.. Masters, .. Layouts, .. Slides];
-        pages = pages.Concat(Slides.Select(static slide => slide.Notes).OfType<SlideBase>());
+        IEnumerable<Slide> slides = isDeferredIncluded ? Slides : Slides.Where(static slide => !slide.IsDeferred);
+        IEnumerable<SlideBase> pages = [.. Masters, .. Layouts, .. slides];
+        pages = pages.Concat(slides.Select(static slide => slide.Notes).OfType<SlideBase>());
         if (NotesMaster is { } notesMaster)
         {
             pages = pages.Append(notesMaster);

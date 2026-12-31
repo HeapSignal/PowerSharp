@@ -123,7 +123,7 @@ internal sealed class SarifLocations(Presentation? presentation)
         return presentation?.SourcePackage is { } source
             && reference.Scope.Kind is RefScopeKind.Slide or RefScopeKind.Layout or RefScopeKind.Master
             && new ElementRef(reference.Scope).Resolve(presentation).Node is SlideBase page
-            && source.Pages.TryGetValue(page, out SourcePage? read)
+            && source.FindPage(page) is { } read
                 ? read.Part.Name.Value
                 : null;
     }

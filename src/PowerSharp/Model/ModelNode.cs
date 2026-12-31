@@ -129,6 +129,13 @@ public abstract class ModelNode
     /// <summary>Gets the preserved content if it was allocated, without allocating it.</summary>
     internal PreservedContent? PreservedOrNull => Volatile.Read(ref _preserved);
 
+    /// <summary>Gives the node, which has none yet, the list of the payloads that come with a deferred content, or takes an unfinished list away.</summary>
+    /// <param name="preserved">The list, or <see langword="null"/>.</param>
+    private protected void ReplacePreserved(PreservedContent? preserved)
+    {
+        Volatile.Write(ref _preserved, preserved);
+    }
+
     /// <summary>Gets the slot that <see cref="EffectiveCache"/> publishes the effective values of this node into. Nothing else reads or writes it.</summary>
     internal ref EffectiveCache.Entry? EffectiveEntries => ref _effective;
 

@@ -167,6 +167,12 @@ internal sealed class DocumentStatistics
             return false;
         }
 
+        // The statistics count every slide. A slide that cannot be read is saved as it is, and must not stop the save: the values of the file stay then.
+        if (presentation.SourcePackage?.Content.DeferredSlides?.TryLoadAll() == false)
+        {
+            return false;
+        }
+
         Compute(presentation).ApplyTo(target);
         return true;
     }

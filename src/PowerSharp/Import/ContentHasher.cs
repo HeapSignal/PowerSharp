@@ -93,7 +93,7 @@ internal sealed class ContentHasher
         var host = new Host(home, _presentation);
 
         // A page that was read has its own readers; the shapes of a copy find those that they came with.
-        bool isRead = _presentation.SourcePackage?.Pages.ContainsKey(page) == true;
+        bool isRead = _presentation.SourcePackage?.FindPage(page) is not null;
         var writers = new PageShapeWriters(host, TextBodyWriter.CanonicalHyperlinkHost.Instance, isRead ? home!.Readers : null, isCanonical: true);
         writers.Seams.AppData = CanonicalNodeWriter.WriteCustomData;
         var options = new PageWriteOptions

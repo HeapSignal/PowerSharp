@@ -79,6 +79,7 @@ public sealed partial class Slide : SlideBase
         get => _hidden;
         set
         {
+            Demand();
             if (_hidden == value)
             {
                 return;
@@ -97,9 +98,15 @@ public sealed partial class Slide : SlideBase
     /// </summary>
     public bool DrawsMasterShapes
     {
-        get => _showMasterShapes;
+        get
+        {
+            Demand();
+            return _showMasterShapes;
+        }
+
         set
         {
+            Demand();
             if (_showMasterShapes == value)
             {
                 return;
@@ -117,9 +124,15 @@ public sealed partial class Slide : SlideBase
     /// </summary>
     public bool ShowMasterPlaceholderAnimations
     {
-        get => _showMasterPlaceholderAnimations;
+        get
+        {
+            Demand();
+            return _showMasterPlaceholderAnimations;
+        }
+
         set
         {
+            Demand();
             if (_showMasterPlaceholderAnimations == value)
             {
                 return;
@@ -139,6 +152,7 @@ public sealed partial class Slide : SlideBase
     {
         get
         {
+            Demand(DeferredContentKind.Comments);
             SlideCommentList? existing = Volatile.Read(ref _comments);
             if (existing is not null)
             {
@@ -166,7 +180,14 @@ public sealed partial class Slide : SlideBase
     }
 
     /// <summary>Gets the comment collection if it was created, without creating it.</summary>
-    internal SlideCommentList? CommentsOrNull => Volatile.Read(ref _comments);
+    internal SlideCommentList? CommentsOrNull
+    {
+        get
+        {
+            Demand(DeferredContentKind.Comments);
+            return Volatile.Read(ref _comments);
+        }
+    }
 
     /// <summary>Gets or sets the slide order this slide reads its position from; set by the slide collection and by tests.</summary>
     internal ISlidePositions? Positions { get; set; }

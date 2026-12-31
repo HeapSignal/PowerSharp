@@ -135,8 +135,9 @@ namespace PowerSharp.Tables
         // the style of its file needs none, so that a save without edits changes nothing.
         internal IReadOnlyList<TableStyle> FindMissingBuiltIns()
         {
+            // The tables of a slide that was not read yet have the styles of their file.
             var missing = new List<TableStyle>();
-            foreach (SlideBase page in ImageUsageTracker.EnumeratePages(_presentation))
+            foreach (SlideBase page in ImageUsageTracker.EnumeratePages(_presentation, isDeferredIncluded: false))
             {
                 foreach (Shape shape in page.Shapes.Descendants())
                 {

@@ -17,7 +17,7 @@ internal static class SlideRemovalCascade
     /// <returns>The links that jumped to the slide and now have no action, each with the ref of its container.</returns>
     internal static IReadOnlyList<HyperlinkUse> Run(Presentation presentation, Slide slide)
     {
-        if (slide.CommentsOrNull is { Count: > 0 } comments)
+        if (!slide.IsDeferred && slide.CommentsOrNull is { Count: > 0 } comments)
         {
             foreach (Comment comment in comments.EnumerateDepthFirst().ToArray())
             {

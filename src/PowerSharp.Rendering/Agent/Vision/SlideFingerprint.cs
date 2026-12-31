@@ -32,8 +32,7 @@ internal static class SlideFingerprint
     internal static Dictionary<ElementRef, ShapeFingerprint> Of(Slide slide)
     {
         var hashes = new Dictionary<ElementRef, ShapeFingerprint>();
-        SourcePage? loaded = null;
-        _ = slide.HomePresentation.SourcePackage?.Pages.TryGetValue(slide, out loaded);
+        SourcePage? loaded = slide.HomePresentation.SourcePackage?.FindPage(slide);
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
         using var canonical = CanonicalNodeWriter.ForSave(loaded?.Readers, scope);
         using var text = new MemoryStream();

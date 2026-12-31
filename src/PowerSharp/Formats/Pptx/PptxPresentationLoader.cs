@@ -101,7 +101,8 @@ internal sealed partial class PptxPresentationLoader
         LoadReportBuilder report,
         LazyPartRegistry lazy)
     {
-        _options = options;
+        // A loader that reads deferred slides lives as long as the presentation, and nothing after the open needs the password.
+        _options = options.DeferSlideParsing ? options with { Password = null, PasswordProvider = null } : options;
         _requested = requested;
         _workers = ParallelSlideParser.CountWorkers(options);
         _scope = scope;
@@ -112,11 +113,7 @@ internal sealed partial class PptxPresentationLoader
         _content = source.Content;
         _content.Lazy = lazy;
         _content.WideCoordinates.AttachTo(scope);
-        _context = new PptxReadContext(scope, _workers > 0 ? new PptxNameTable(isConcurrent: true) : null, conformance: source.Package.Conformance)
-        {
-            UnlistedLinkKept = () => presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),
-            PartRepaired = part => _content.Tracker?.MarkDirty(part),
-        };
+        _context = CreateContext(_workers > 0 ? new PptxNameTable(isConcurrent: true) : null);
         _lateDiagramReads = new SmartArt.LatePartReads(source.Scope, source.Package.Conformance);
         _diagramClaims = new SmartArt.DiagramPartClaims(page => _content.Tracker!.MarkDirty(page));
         _unreadable = new UnreadablePartRepairs(_context, report, requested);
@@ -124,13 +121,27 @@ internal sealed partial class PptxPresentationLoader
 
         // The readers of the children of a page are the rows of PptxElementHandlers and of the extension table, those of its shapes the rows of PageShapeReaders.
         _pageOptions = new PageReadOptions { Report = report };
-        _hyperlinks = new HyperlinkPartBindings
+        _hyperlinks = CreateHyperlinks();
+        _checkpoint = scope.CreateCheckpoint();
+    }
+
+    private PptxReadContext CreateContext(PptxNameTable? names)
+    {
+        return new PptxReadContext(_scope, names, conformance: _source.Package.Conformance)
+        {
+            UnlistedLinkKept = () => _presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),
+            PartRepaired = part => _content.Tracker?.MarkDirty(part),
+        };
+    }
+
+    private HyperlinkPartBindings CreateHyperlinks()
+    {
+        return new HyperlinkPartBindings
         {
             SlideOfPart = part => _slidesByPart.GetValueOrDefault(part),
-            CustomShowById = id => presentation.CustomShows.FindById(id),
+            CustomShowById = id => _presentation.CustomShows.FindById(id),
             ReadAudio = ReadAudio,
         };
-        _checkpoint = scope.CreateCheckpoint();
     }
 
     /// <summary>Loads a presentation.</summary>
@@ -224,28 +235,33 @@ internal sealed partial class PptxPresentationLoader
             presentation?.Dispose();
             source?.Dispose();
             blobs?.Dispose();
-            switch (exception)
-            {
-                case OperationCanceledException:
-                    // The reads of the package run in an operation of their own that the load cancels; the load knows whether the caller or the time limit was the cause.
-                    scope.CreateCheckpoint().Check();
-                    break;
-                case PowerSharpException:
-                    _ = PptxReader.Tag(exception, format);
-                    break;
-                case XmlException malformed:
-                    // Every mapper turns malformed XML into the repair of its part; this is the net under them, so that no load ends with an exception of the XML reader.
-                    PptxReader.ThrowCorrupt(
-                        scope.Diagnostics,
-                        format,
-                        DiagnosticDescriptors.PartUnreadable.Code,
-                        "A part of the package is not well-formed XML.",
-                        new DiagnosticLocation(Line: malformed.LineNumber > 0 ? malformed.LineNumber : null),
-                        malformed);
-                    break;
-            }
-
+            Translate(exception, format, scope);
             throw;
+        }
+    }
+
+    // Throws what a caller of the load sees for a failure, unless the failure is that already.
+    private static void Translate(Exception exception, DocumentFormat format, OperationScope scope)
+    {
+        switch (exception)
+        {
+            case OperationCanceledException:
+                // The reads of the package run in an operation of their own that the load cancels; the load knows whether the caller or the time limit was the cause.
+                scope.CreateCheckpoint().Check();
+                break;
+            case PowerSharpException:
+                _ = PptxReader.Tag(exception, format);
+                break;
+            case XmlException malformed:
+                // Every mapper turns malformed XML into the repair of its part; this is the net under them, so that no load ends with an exception of the XML reader.
+                PptxReader.ThrowCorrupt(
+                    scope.Diagnostics,
+                    format,
+                    DiagnosticDescriptors.PartUnreadable.Code,
+                    "A part of the package is not well-formed XML.",
+                    new DiagnosticLocation(Line: malformed.LineNumber > 0 ? malformed.LineNumber : null),
+                    malformed);
+                break;
         }
     }
 
@@ -397,7 +413,8 @@ internal sealed partial class PptxPresentationLoader
             _ = _slidesByPart.TryAdd(slide.Part.Name, slide.Page);
         }
 
-        using IDisposable? ahead = ParallelSlideParser.Start(_context, slideParts, _workers, _source.Scope);
+        bool defers = _options.DeferSlideParsing && _slidesByPart.Count == presentation.Slides.Count;
+        using IDisposable? ahead = defers ? null : ParallelSlideParser.Start(_context, slideParts, _workers, _source.Scope);
         List<SlideMasterPartReadResult> masters = ReadMasters(presentation, slideParts);
         foreach (SlideMasterPartReadResult master in masters)
         {
@@ -412,6 +429,11 @@ internal sealed partial class PptxPresentationLoader
         var slides = new List<(Slide Slide, SlidePartReadResult Read)>(presentation.Slides.Count);
         foreach (PresentationPagePart<Slide> page in presentation.Slides)
         {
+            if (defers && TryDefer(page.Page, page.Part))
+            {
+                continue;
+            }
+
             if (TryReadPage(
                 page.Part,
                 PartKind.Slide,
@@ -572,31 +594,33 @@ internal sealed partial class PptxPresentationLoader
                 slide.Layout = first;
             }
 
-            if (read.NotesPart is not { } notesPart || _unreadable.IsDropped(notesPart))
+            if (read.NotesPart is { } notesPart && !_unreadable.IsDropped(notesPart) && ReadNotes(slide, notesPart))
             {
-                continue;
-            }
-
-            var notes = new NotesPage(_presentation);
-            if (TryReadPage(
-                notesPart,
-                PartKind.NotesPage,
-                (reader, options) => NotesSlidePartMapper.Read(_context, reader, notes, notesPart, options),
-                out NotesSlidePartReadResult? notesRead,
-                out UnreadablePart? failure))
-            {
-                slide.Notes = notes;
                 firstNotes ??= notesPart.Name.Value;
-                AddPage(notes, notesPart, notesRead.Layout);
-                ReadThemeOverride(notes, notesPart);
-            }
-            else
-            {
-                _unreadable.DropNotesSlide(failure);
             }
         }
 
         _ = NotesMasterPartMapper.EnsureForNotesSlides(_context, _presentation, firstNotes is not null, firstNotes);
+    }
+
+    private bool ReadNotes(Slide slide, PartGraphNode notesPart)
+    {
+        var notes = new NotesPage(_presentation);
+        if (!TryReadPage(
+            notesPart,
+            PartKind.NotesPage,
+            (reader, options) => NotesSlidePartMapper.Read(_context, reader, notes, notesPart, options),
+            out NotesSlidePartReadResult? read,
+            out UnreadablePart? failure))
+        {
+            _unreadable.DropNotesSlide(failure);
+            return false;
+        }
+
+        slide.Notes = notes;
+        AddPage(notes, notesPart, read.Layout);
+        ReadThemeOverride(notes, notesPart);
+        return true;
     }
 
     private bool TryReadPage<T>(
@@ -608,7 +632,8 @@ internal sealed partial class PptxPresentationLoader
         where T : class
     {
         _checkpoint.Check();
-        if (!HasExpectedRoot(part, kind, out bool isOtherKind))
+        bool isOtherKind = false;
+        if (!(kind == PartKind.Slide && ReferenceEquals(part, _checkedPage)) && !HasExpectedRoot(part, kind, out isOtherKind))
         {
             // PS2108: the page that the part should have been leaves the model. The part itself is an unknown part, kept as read, unless it is a sound part of the kind that
             // another relationship gives it: then it stays what it is there.
@@ -702,6 +727,11 @@ internal sealed partial class PptxPresentationLoader
             DiagnosticLocation location = reader is IXmlLineInfo info && info.HasLineInfo()
                 ? new DiagnosticLocation(PartName: part.Name.Value, Line: info.LineNumber, Column: info.LinePosition)
                 : new DiagnosticLocation(PartName: part.Name.Value);
+            if (_options.DeferSlideParsing)
+            {
+                _show = reader.GetAttribute("show");
+            }
+
             if (PackageRepairs.CheckRoot(dispatched, reader.NamespaceURI, reader.LocalName, _scope, _report, location, _requested).Kind != dispatched.Kind)
             {
                 return false;
@@ -972,6 +1002,7 @@ internal sealed partial class PptxPresentationLoader
                 && !hasRepairOfItsOwn
                 && !LazyPartRegistry.SpecifiedKinds.Contains(part.Kind)
                 && !_unreadable.IsDropped(part.Node)
+                && _deferredParts?.Contains(part.Node) != true
                 && !(part.Kind == PartKind.ThemeOverride && _content.Themes.IsUnusable(part.Node.Name)))
             {
                 _ = CheckPart(part.Node, part.Kind);
@@ -1063,15 +1094,26 @@ internal sealed partial class PptxPresentationLoader
 
     private void Preserve(PackageRepairResult parts, PresentationPartReadResult presentation, StructureFindings findings)
     {
+        if (_deferred is not null)
+        {
+            _mainRead = presentation;
+            _findings = findings;
+        }
+
+        CollectPreserved(parts, presentation, findings);
+        if (_content.Preserved!.Parts.Length > 0)
+        {
+            _report.AddPreserved(PreservedContentKind.Part, _content.Preserved.Parts.Length);
+        }
+    }
+
+    private void CollectPreserved(PackageRepairResult parts, PresentationPartReadResult presentation, StructureFindings findings)
+    {
         var unread = new HashSet<PartName>(_content.KeptRaw);
         unread.UnionWith(presentation.ExtraMasterParts.Select(static part => part.Name));
         unread.UnionWith(findings.UnlistedSlides.Select(static part => part.Name));
         _content.Preserved = PreservedPartCopier.Collect(parts.Graph, parts.Parts, _scope, IsModelled);
         _presentation.SetPreservedParts(_content.Preserved);
-        if (_content.Preserved.Parts.Length > 0)
-        {
-            _report.AddPreserved(PreservedContentKind.Part, _content.Preserved.Parts.Length);
-        }
 
         bool IsModelled(PartName? owner, Relationship relationship)
         {
@@ -1104,6 +1146,7 @@ internal sealed partial class PptxPresentationLoader
         _presentation.Slides.Limits = _options.Limits;
         _presentation.RegisterShapeCloneListener(new ShapeReadStateCloner(_source));
         _content.FirstShown = PptxPresentationSaver.FirstShown(_presentation.Slides);
+        _content.DeferredSlides = _deferred;
         _content.Tracker!.Attach(_presentation);
         _presentation.MarkLoaded();
     }

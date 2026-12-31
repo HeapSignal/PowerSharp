@@ -22,9 +22,15 @@ public sealed partial class Slide
     /// <exception cref="InvalidOperationException">The override is owned by another node.</exception>
     public ThemeOverride? ThemeOverride
     {
-        get => _themeOverride;
+        get
+        {
+            Demand(DeferredContentKind.ThemeOverride);
+            return _themeOverride;
+        }
+
         set
         {
+            Demand(DeferredContentKind.ThemeOverride);
             // The images of the override are taken into this presentation first, so that a failure leaves the page as it was.
             ThemeRelationshipTargets.AttachOverride(HomePresentation, value);
             ThemeFonts? old = _themeOverride?.Fonts;

@@ -98,6 +98,7 @@ namespace PowerSharp
         {
             get
             {
+                Demand();
                 ActiveXControlList? existing = Volatile.Read(ref _controls);
                 if (existing is not null)
                 {
@@ -109,6 +110,13 @@ namespace PowerSharp
             }
         }
 
-        internal ActiveXControlList? ControlsOrNull => Volatile.Read(ref _controls);
+        internal ActiveXControlList? ControlsOrNull
+        {
+            get
+            {
+                Demand();
+                return Volatile.Read(ref _controls);
+            }
+        }
     }
 }

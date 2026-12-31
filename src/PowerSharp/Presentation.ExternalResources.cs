@@ -35,6 +35,7 @@ public sealed partial class Presentation
     /// </returns>
     public IReadOnlyList<ExternalResourceInfo> GetExternalResources()
     {
+        LoadDeferredSlides();
         IExternalResourceSource[] sources = Volatile.Read(ref _externalResourceSources);
         var items = new List<ExternalResourceInfo>();
         foreach (IExternalResourceSource source in sources)
@@ -56,6 +57,7 @@ public sealed partial class Presentation
     {
         get
         {
+            LoadDeferredSlides();
             var gaps = (ExternalResourceGaps)Volatile.Read(ref _declaredExternalResourceGaps);
             return PreservedPayloadsNameRelationships() ? gaps | ExternalResourceGaps.PreservedPayloadRelationships : gaps;
         }
