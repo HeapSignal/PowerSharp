@@ -13,7 +13,6 @@ dotnet add package PowerSharp.Agents
 ## Sample
 
 <!-- snippet-context
-using Microsoft.Extensions.AI;
 static string dataRoot = null!;
 static string subject = null!;
 static IChatClient chatClient = null!;
@@ -22,6 +21,14 @@ static PowerSharp.Agents.Principal principal = null!;
 static PowerSharp.Agents.WorkspaceInfo workspace = null!;
 static CancellationToken cancellationToken = default;
 -->
+
+The examples need these namespaces:
+
+```csharp
+using Microsoft.Extensions.AI;
+```
+
+They use what your program has already: `dataRoot` (`string`), `subject` (`string`), `chatClient` (`IChatClient`), `principal` (`Principal`) and `cancellationToken` (`CancellationToken`).
 
 ```csharp
 using PowerSharp.Agents;

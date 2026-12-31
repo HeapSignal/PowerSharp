@@ -3,15 +3,22 @@
 `PowerSharp.Export.Svg` writes slides and shapes as SVG and as EMF (the Windows metafile format). For HTML, Markdown and GIF see the [HTML](html-export.md), [Markdown](markdown-export.md) and [GIF](gif-and-frames.md) guides.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Svg;
-using PowerSharp.Rendering.Export;
-using PowerSharp.Shapes;
 static Presentation presentation = null!;
 static Shape shape = null!;
 static Stream output = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Svg` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Svg;
+using PowerSharp.Rendering.Export;
+using PowerSharp.Shapes;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `shape` (`Shape`), `output` (`Stream`) and `folder` (`string`).
 
 ## One slide, one shape, a deck
 

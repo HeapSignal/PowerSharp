@@ -5,9 +5,6 @@
 The sample [CustomTransport](../../samples/Agents/CustomTransport/LineTransport.cs) is the whole thing: lines of JSON over two pipes, with a client that knows nothing of PowerSharp. It runs without a model.
 
 <!-- snippet-context
-using System.Text.Json;
-using Microsoft.Extensions.AI;
-using PowerSharp.Agents;
 static IChatClient chatClient = null!;
 static string dataRoot = null!;
 static string subject = null!;
@@ -19,6 +16,16 @@ static CancellationToken cancellationToken = default;
 static Task SendAsync(string json) => Task.CompletedTask;
 static Task<bool> AskPersonAsync(Interaction question) => Task.FromResult(false);
 -->
+
+The examples need the package `PowerSharp.Agents` and these namespaces:
+
+```csharp
+using System.Text.Json;
+using Microsoft.Extensions.AI;
+using PowerSharp.Agents;
+```
+
+They use what your program has already: `chatClient` (`IChatClient`), `dataRoot` (`string`), `subject` (`string`) and `cancellationToken` (`CancellationToken`).
 
 ## Create the host
 

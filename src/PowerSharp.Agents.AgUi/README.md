@@ -13,12 +13,19 @@ dotnet add package PowerSharp.Agents.AgUi
 ## Usage
 
 <!-- snippet-context
-using Microsoft.AspNetCore.Builder;
-using PowerSharp.Agents;
-using PowerSharp.Agents.AgUi;
 static WebApplication app = null!;
 static AgentHost host = null!;
 -->
+
+The example needs these namespaces:
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using PowerSharp.Agents;
+using PowerSharp.Agents.AgUi;
+```
+
+They use what your program has already: `app` (`WebApplication`) and `host` (`AgentHost`).
 
 ```csharp
 app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();

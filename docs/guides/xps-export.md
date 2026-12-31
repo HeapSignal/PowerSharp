@@ -3,12 +3,19 @@
 Writing presentations as XPS packages with `PowerSharp.Export.Xps`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Xps;
-using PowerSharp.Rendering;
 static Presentation presentation = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Xps` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Xps;
+using PowerSharp.Rendering;
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `folder` (`string`).
 
 ## Variants
 

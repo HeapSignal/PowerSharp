@@ -191,7 +191,7 @@ public sealed class PasswordResolutionTests
 
         Assert.IsEmpty(run.Verified);
         Assert.AreEqual("PSA3103", exception.Code.Value);
-        Assert.AreEqual("The Odp document is encrypted and no password was given.", exception.Message);
+        Assert.AreEqual("The Odp document is encrypted and no password was given. Set Password in the options, or PasswordProvider to be asked for it.", exception.Message);
         Diagnostic reported = run.Sink.Diagnostics.Single();
         Assert.AreEqual(exception.Code, reported.Code);
         Assert.AreEqual(DiagnosticSeverity.Error, reported.Severity);

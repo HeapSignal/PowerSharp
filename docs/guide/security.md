@@ -4,6 +4,8 @@ Passwords, write protection, digital signatures, sensitivity labels and risky ob
 
 PowerSharp makes no network call, reads no certificate store to find a signer and takes no secret from the environment. Your program passes passwords, certificates and services in. A password is a `SecretValue`, which wipes its characters when you dispose it and never shows them in `ToString`.
 
+The code needs the namespaces `PowerSharp` and `PowerSharp.Security`.
+
 ## Passwords
 
 `Presentation.Security` has what the next save does. `presentation` and `certificate` are yours.

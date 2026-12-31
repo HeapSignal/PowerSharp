@@ -3,12 +3,19 @@
 A deck as Markdown: a heading per slide, text, lists, tables, pictures and notes.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Web;
-using PowerSharp.Rendering.Export;
 static Presentation presentation = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Web;
+using PowerSharp.Rendering.Export;
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `folder` (`string`).
 
 ```csharp
 string markdown = presentation.ToMarkdown();

@@ -3,13 +3,20 @@
 Each slide has a timing with a main sequence of effects, and a transition that runs when the slide appears.
 
 <!-- snippet-context
+static Slide slide = null!;
+static VectorShape list = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Animation;
 using PowerSharp.Shapes;
 using PowerSharp.Transitions;
-static Slide slide = null!;
-static VectorShape list = null!;
--->
+```
+
+They use what your program has already: `slide` (`Slide`) and `list` (`VectorShape`).
 
 ## Effects
 

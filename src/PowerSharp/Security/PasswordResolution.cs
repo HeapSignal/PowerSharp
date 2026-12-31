@@ -120,7 +120,7 @@ internal static class PasswordResolution
         bool anyTried = rejected > 0;
         string message = anyTried
             ? string.Create(CultureInfo.InvariantCulture, $"The password of the {format} document was not accepted ({rejected} attempt(s) failed).")
-            : string.Create(CultureInfo.InvariantCulture, $"The {format} document is encrypted and no password was given.");
+            : string.Create(CultureInfo.InvariantCulture, $"The {format} document is encrypted and no password was given. Set Password in the options, or PasswordProvider to be asked for it.");
         var location = new DiagnosticLocation();
         var diagnostic = new Diagnostic
         {

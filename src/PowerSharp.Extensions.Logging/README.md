@@ -19,9 +19,16 @@ Install it next to the PowerSharp packages that you already use. `logger` in the
 ## Sample
 
 <!-- snippet-context
-using Microsoft.Extensions.Logging;
 static ILogger logger = null!;
 -->
+
+The example needs these namespaces:
+
+```csharp
+using Microsoft.Extensions.Logging;
+```
+
+They use what your program has already: `logger` (`ILogger`).
 
 ```csharp
 using PowerSharp;

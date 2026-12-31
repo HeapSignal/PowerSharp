@@ -2,9 +2,11 @@
 
 The code of this page is one program; `tests/PowerSharp.Tests/Docs/ChartGuideSnippetTests.cs` compiles and runs it. The workbook behind a chart is in [chart-workbooks.md](chart-workbooks.md), and [charts/rendering.md](charts/rendering.md) explains how a chart is drawn.
 
+The code needs the namespaces `System.Text.Json`, `PowerSharp`, `PowerSharp.Charts`, `PowerSharp.Primitives` and `PowerSharp.Primitives.Geometry`.
+
 ## Create a chart
 
-`AddChart` takes a type, a frame and data; without data the chart gets a sample. The data is written into an embedded workbook.
+`AddChart` takes a type, a frame and data; without data the chart gets a sample. The values are `double?`, because a value can be missing, so numbers of your own need a conversion: `[.. numbers.Select(number => (double?)number)]`. The data is written into an embedded workbook.
 
 ```csharp
 var bounds = new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(8), Length.FromInches(5));
@@ -39,6 +41,8 @@ chart.Data.SwapRowsAndColumns();
 chart.Data.SwapRowsAndColumns();
 ```
 
+`chart.Series[0].Name.PlainText` is the name of a series, and `foreach (ChartValue value in chart.Series[0].Values)` reads its values. `ChartValue.Number` is the number.
+
 ## Number formats, types and styles
 
 Format codes follow the invariant syntax of ECMA-376; the culture only decides how a value is shown. A style number is 1 to 48; a palette recolors the series.
@@ -50,6 +54,8 @@ chart.ApplyStyle(new ChartStyle(10), "Accessible1");
 _ = chart.SetTitle("Revenue");
 _ = chart.ShowLegend(LegendPosition.Bottom);
 ```
+
+`chart.Series[0].GetOrCreateDataLabels()` shows labels at the points of a series; its `ShowValue`, `ShowPercentage` and `ShowCategoryName` say what they hold.
 
 ## Specifications and summaries
 

@@ -5,6 +5,14 @@ PowerSharp gives the texts of a deck to a translation tool and puts the translat
 The code of this guide is the program [samples/PowerSharp.Samples.Localization](../../samples/PowerSharp.Samples.Localization/Program.cs).
 
 <!-- snippet-context
+static Presentation deck = null!;
+static Stream stream = null!;
+static string language = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using System.Xml.Linq;
 using PowerSharp;
 using PowerSharp.AgentInterface.Lint;
@@ -12,10 +20,9 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Localization;
 using PowerSharp.Localization;
 using PowerSharp.Rendering.Lint;
-static Presentation deck = null!;
-static Stream stream = null!;
-static string language = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`), `stream` (`Stream`) and `language` (`string`).
 
 ## Export and import
 

@@ -3,15 +3,22 @@
 An equation is an inline item of a paragraph (`EquationItem`). In a PPTX file it is OMML, the equation format of PowerPoint, so it stays editable there. Make it from LaTeX, MathML or UnicodeMath, or build it with `MathBuilder`, and write it back in any of the three.
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static TextBody body = null!;
+static Stream output = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.RichText;
-static Presentation presentation = null!;
-static TextBody body = null!;
-static Stream output = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`), `body` (`TextBody`) and `output` (`Stream`).
 
 ## The model
 

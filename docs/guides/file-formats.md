@@ -3,9 +3,16 @@
 PowerSharp reads and writes the PPTX family (`.pptx`, `.pptm`, `.ppsx`, `.potx` and their macro variants), flat OPC XML, the binary `.ppt` and OpenDocument `.odp`. The format of a file is found from its content, and `Save(path)` takes the format from the extension.
 
 <!-- snippet-context
-using PowerSharp;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp;
+```
+
+They use what your program has already: `folder` (`string`).
 
 ## Open and save
 

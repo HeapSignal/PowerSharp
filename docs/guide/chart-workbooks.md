@@ -2,6 +2,8 @@
 
 A chart keeps its data in an embedded workbook (or links to an external one). The program continues from [charts.md](charts.md).
 
+The code needs the namespaces `PowerSharp.Charts` and `PowerSharp.Spreadsheet`.
+
 ## Cells, formulas, recalculation and refresh
 
 `Recalculate` evaluates formulas; `Refresh` writes the caches of the chart from the cells. Both take a cancellation token. A function that would reach outside the workbook (`WEBSERVICE`, `CALL`) gives `#NAME?`; nothing is executed.

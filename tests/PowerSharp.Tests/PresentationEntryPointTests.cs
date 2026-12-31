@@ -689,6 +689,57 @@ public sealed class PresentationEntryPointTests
         await Assert.ThrowsExactlyAsync<ObjectDisposedException>(async () => await presentation.SaveAsync(stream, DocumentFormat.Pptx));
     }
 
+    // ---- Messages of common mistakes ----
+
+    [TestMethod]
+    [DataRow("deck.pdf")]
+    [DataRow("deck.PNG")]
+    public void Save_ExtensionOfAnExport_NamesThePackages(string name)
+    {
+        using var directory = new TestTempDirectory();
+        using var presentation = Presentation.Create();
+
+        UnsupportedFormatException thrown = Assert.ThrowsExactly<UnsupportedFormatException>(() => presentation.Save(directory.GetPath(name)));
+
+        Assert.Contains("PowerSharp.Conversion", thrown.Message);
+        Assert.Contains("SaveAsPdf", thrown.Message);
+    }
+
+    [TestMethod]
+    public void Save_UnknownExtension_NamesNoPackage()
+    {
+        using var directory = new TestTempDirectory();
+        using var presentation = Presentation.Create();
+
+        UnsupportedFormatException thrown = Assert.ThrowsExactly<UnsupportedFormatException>(() => presentation.Save(directory.GetPath("deck.foo")));
+
+        Assert.DoesNotContain("PowerSharp.Conversion", thrown.Message);
+    }
+
+    [TestMethod]
+    public void Save_FolderThatDoesNotExist_NamesTheTargetAndNotTheTemporaryFile()
+    {
+        using var directory = new TestTempDirectory();
+        using var presentation = Presentation.Create();
+        string target = Path.Combine(directory.GetPath("missing"), "deck.pptx");
+
+        DirectoryNotFoundException thrown = Assert.ThrowsExactly<DirectoryNotFoundException>(() => presentation.Save(target));
+
+        Assert.Contains($"'{target}'", thrown.Message);
+        Assert.DoesNotContain(".tmp", thrown.Message);
+    }
+
+    [TestMethod]
+    public void Load_EmptyFile_SaysThatItIsEmpty()
+    {
+        using var directory = new TestTempDirectory();
+        string path = directory.WriteAllText("deck.pptx", string.Empty);
+
+        CorruptDocumentException thrown = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(path));
+
+        Assert.Contains("is empty", thrown.Message);
+    }
+
     // ---- LoadOptions.Format ----
 
     [TestMethod]

@@ -11,14 +11,21 @@ dotnet run --project samples/Ai/FunctionCalling -c Release
 ```
 
 <!-- snippet-context
-using Microsoft.Extensions.AI;
-using PowerSharp;
-using PowerSharp.Ai;
-using PowerSharp.Mcp;
 static PresentationSession session = null!;
 static string folder = null!;
 sealed class KeepTheTitle : IApprovalHandler { public ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken) => default; }
 -->
+
+The examples need the package `PowerSharp.Mcp` and these namespaces:
+
+```csharp
+using Microsoft.Extensions.AI;
+using PowerSharp;
+using PowerSharp.Ai;
+using PowerSharp.Mcp;
+```
+
+They use what your program has already: `folder` (`string`).
 
 ## A session holds the decks
 

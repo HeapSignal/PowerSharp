@@ -4,6 +4,8 @@ Status: draft · Task: [T07.27.01](../backlog/E07-document-model.md) · Spec: [c
 
 This guide says how a presentation is put together: its pages, placeholders, headers and footers, sections, comments, properties and hyperlinks, and how slides are taken from another deck. The code blocks are one program; `DocumentModelGuideTests` in `tests/PowerSharp.Tests` compiles and runs it. Runnable samples are in [samples/DocumentModel](../../samples/DocumentModel): `BuildFromTemplate`, `MergeDecks` and `ReviewComments`.
 
+The code needs the namespaces `PowerSharp` and `PowerSharp.Shapes`.
+
 ## Pages
 
 A `Presentation` holds slide masters, each with its layouts, and slides, each bound to one layout. Notes pages, the notes master and the handout master are pages too. Every page has a shape tree, a name and a theme that it inherits or overrides. A save needs at least one master and every master at least one layout.

@@ -2,6 +2,8 @@
 
 An axis without fixed bounds chooses its own, from the data and from the space it has. This page explains the choice for the value axis; `tests/PowerSharp.Rendering.Tests/Docs/ChartRenderingGuideSnippets.cs` compiles and runs the code. The full rules, with those for logarithmic and date axes, are in [section 6.3 of chapter 17](../../spec/17-charts-rendering.md), and [rendering.md](rendering.md) explains how a chart is laid out.
 
+The code needs the namespaces `PowerSharp.Charts` and `PowerSharp.Rendering.Charts`.
+
 ## What was chosen
 
 ```csharp

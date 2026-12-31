@@ -642,6 +642,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// </summary>
     /// <param name="target">The full path of the target.</param>
     /// <returns>The open file; its <see cref="FileStream.Name"/> is the path.</returns>
+    /// <exception cref="DirectoryNotFoundException">The directory of the target does not exist.</exception>
     /// <exception cref="IOException">Every candidate name is taken.</exception>
     internal static FileStream CreateTemporaryFor(string target)
     {
@@ -653,6 +654,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             try
             {
                 return new FileStream(candidate, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            }
+            catch (DirectoryNotFoundException exception)
+            {
+                // The message of the framework names the temporary file, which the caller has never heard of.
+                throw new DirectoryNotFoundException(FormattableString.Invariant($"Cannot write '{target}': its folder does not exist. Create the folder first."), exception);
             }
             catch (IOException exception) when (IsNameTaken(exception) || File.Exists(candidate))
             {
@@ -795,6 +801,15 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         return effective;
     }
 
+    private const string ExportAdvice = " Other formats are exports: use Converter.Convert of the package PowerSharp.Conversion, or the package of the format, such as SaveAsPdf of PowerSharp.Export.Pdf.";
+
+    // The core package cannot write these formats, but a caller who asks for one has to learn which package can.
+    private static bool IsExportExtension(string extension)
+    {
+        return extension.ToLowerInvariant() is ".pdf" or ".xps" or ".oxps" or ".svg" or ".emf" or ".html" or ".htm" or ".md" or ".markdown" or ".xaml" or ".txt"
+            or ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".tif" or ".tiff" or ".webp";
+    }
+
     private static DocumentFormat FormatFromPath(string path, string operation)
     {
         DocumentFormat format = FormatTable.FromExtension(path);
@@ -813,7 +828,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             throw new UnsupportedFormatException(
                 operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
                 FormattableString.Invariant(
-                $"Cannot {operation} '{Path.GetFileName(path)}': its extension names no presentation format PowerSharp knows (.pptx, .pptm, .ppsx, .ppsm, .potx, .potm, .xml, .ppt, .pps, .pot, .odp, .otp, .fodp)."));
+                $"Cannot {operation} '{Path.GetFileName(path)}': its extension names no presentation format PowerSharp knows (.pptx, .pptm, .ppsx, .ppsm, .potx, .potm, .xml, .ppt, .pps, .pot, .odp, .otp, .fodp).{(operation == "save" && IsExportExtension(Path.GetExtension(path)) ? ExportAdvice : string.Empty)}"));
         }
 
         return format;

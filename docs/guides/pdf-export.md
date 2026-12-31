@@ -3,15 +3,22 @@
 The package `PowerSharp.Export.Pdf` writes PDF, including PDF/A, PDF/UA, encrypted and signed files. The same deck, options and fonts give the same bytes; a signed or encrypted file differs from run to run where the signature or the random values are.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Pdf;
-using PowerSharp.Security;
 static Presentation presentation = null!;
 static Stream output = null!;
 static PdfSigner signer = null!;
 static SecretValue userPassword = null!;
 static SecretValue ownerPassword = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Pdf` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Pdf;
+using PowerSharp.Security;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `output` (`Stream`), `signer` (`PdfSigner`), `userPassword` (`SecretValue`) and `ownerPassword` (`SecretValue`).
 
 ## Save as PDF
 

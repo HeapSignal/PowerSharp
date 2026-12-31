@@ -3,12 +3,19 @@
 The pages of the HTML and HTML5 exports are templates. Replace one by its key; the others stay. A template is your own markup, and it is not checked, so never build one from text of a deck or a user.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Web;
-using PowerSharp.Export.Web.Templating;
 static Presentation presentation = null!;
 static Stream output = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Web;
+using PowerSharp.Export.Web.Templating;
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `output` (`Stream`).
 
 ## Replace a template
 

@@ -778,6 +778,7 @@ Used only when the requested family is missing. Metric-compatible substitutes ke
 | Courier New | Liberation Mono, Cousine, Courier |
 | Courier | Liberation Mono, Cousine, Courier New |
 | Georgia | Gelasio |
+| Consolas, Cascadia Code, Cascadia Mono, Lucida Console, Menlo, Monaco | Each other, DejaVu Sans Mono, Liberation Mono, Cousine, Courier New, Courier (`BuiltInSubstitutions` has the order); not metric-compatible |
 | Segoe UI | Selawik |
 | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings | Character remapping of FR-LYT-072, then fallback |
 
@@ -799,7 +800,7 @@ Used only when the requested family is missing. Metric-compatible substitutes ke
 | Mathematical symbols | Cambria Math, STIX Two Math, Noto Sans Math |
 | Anything else | Any indexed face covering the cluster, in ordinal family-name order; in a family the face whose bold and italic flags differ least, then the weight nearest to 400 (700 for bold) |
 
-The Han, Hiragana and Katakana chains are ordered by the run language (`ja` first Japanese, `zh-Hant` Traditional, other `zh` Simplified, `ko` Korean); without a CJK language they follow `DefaultHanScript`.
+Characters up to U+00FF and currency signs take the chain of the run's script and not the symbol or mathematical chain; the symbol fonts come after it. The Han, Hiragana and Katakana chains are ordered by the run language (`ja` first Japanese, `zh-Hant` Traditional, other `zh` Simplified, `ko` Korean); without a CJK language they follow `DefaultHanScript`.
 
 ### 6.8 Bidi details
 

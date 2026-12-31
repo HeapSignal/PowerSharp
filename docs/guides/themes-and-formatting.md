@@ -3,16 +3,23 @@
 A format that a shape does not set comes from its style, its placeholder, its layout, its master and the theme. `GetEffectiveFormat` gives the result. Colors of the theme (`ThemeColorName`) follow the theme when it changes.
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static Presentation template = null!;
+static VectorShape shape = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
-static Presentation presentation = null!;
-static Presentation template = null!;
-static VectorShape shape = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`), `template` (`Presentation`) and `shape` (`VectorShape`).
 
 ## Fill and line
 

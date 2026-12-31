@@ -16,13 +16,6 @@ dotnet publish samples/PowerSharp.Samples.BrowserRendering -c Release
 The page is then in `samples/PowerSharp.Samples.BrowserRendering/bin/Release/net10.0/publish/wwwroot`. Any server of static files can serve it; `.wasm` files need the content type `application/wasm`.
 
 <!-- snippet-context
-using System.Collections.Generic;
-using System.IO;
-using PowerSharp;
-using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Fonts;
-using PowerSharp.Rendering;
-using PowerSharp.Rendering.Raster;
 static byte[] deck = null!;
 static byte[] font = null!;
 static Presentation presentation = null!;
@@ -32,6 +25,20 @@ static string pixels = null!;
 static FontOptions fonts = null!;
 static RenderedImage image = null!;
 -->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
+using System.Collections.Generic;
+using System.IO;
+using PowerSharp;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Raster;
+```
+
+They use what your program has already: `deck` (`byte[]`), `font` (`byte[]`), `index` (`int`), `width` (`int`) and `pixels` (`string`).
 
 ## The project
 

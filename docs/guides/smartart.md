@@ -3,18 +3,25 @@
 A SmartArt diagram is made from a tree of nodes and a layout. When you save with layout services, the drawing that other programs show is written too.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Primitives;
-using PowerSharp.Primitives.Geometry;
-using PowerSharp.Rendering;
-using PowerSharp.Shapes;
-using PowerSharp.SmartArt;
 static Presentation presentation = null!;
 static Slide slide = null!;
 static Rect2D bounds;
 static SmartArtDiagram diagram = null!;
 static Stream output = null!;
 -->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering;
+using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `slide` (`Slide`), `bounds` (`Rect2D`) and `output` (`Stream`).
 
 ## Create
 

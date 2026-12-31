@@ -361,7 +361,7 @@ public sealed class SlideHeaderFooter
         copy.Locks = source.Locks & copy.SupportedLocks;
         _page.Shapes.Shapes.Add(copy);
         copy.Name = HeaderFooterItems.NameOfCopy(source.Name, type, copy.Id);
-        HeaderFooterItems.CopyText(source, copy);
+        HeaderFooterItems.CopyText(HeaderFooterItems.TextSource(source, type), copy);
         if (type == PlaceholderRole.SlideNumber && copy is ITextBodyOwner owner && !Fields(copy).Any(static f => f.Type.Kind == FieldKind.SlideNumber))
         {
             // A visible slide number holds a slidenum field (FR-DOM-125), also when its source holds none.
@@ -450,6 +450,39 @@ internal static class HeaderFooterItems
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Finds the placeholder whose text a copy gets. PowerPoint's "Apply to All" writes the footer and a fixed date into the master and leaves the layouts as they were (TR-DOM-003),
+    /// so the item of a layout gives its text only when it has one of its own: not when its footer is empty, and not when it holds an automatic date where the master has a fixed one.
+    /// </summary>
+    /// <param name="source">The placeholder that <see cref="FindSource"/> returned.</param>
+    /// <param name="type">The placeholder type of the item.</param>
+    /// <returns>The placeholder of the master, or <paramref name="source"/>.</returns>
+    internal static Shape TextSource(Shape source, PlaceholderRole type)
+    {
+        if (source.FindAncestor<SlideLayout>()?.Master is not { } master || Find(master, type) is not [var above, ..])
+        {
+            return source;
+        }
+
+        bool fromMaster = type switch
+        {
+            PlaceholderRole.Footer => IsEmpty(source) && !IsEmpty(above),
+            PlaceholderRole.DateTime => !HasFixedText(source) && HasFixedText(above),
+            _ => false,
+        };
+        return fromMaster ? above : source;
+    }
+
+    private static bool IsEmpty(Shape shape)
+    {
+        return shape is not ITextBodyOwner { TextBody: { } body } || body.Paragraphs.All(static paragraph => paragraph.Items.Count == 0);
+    }
+
+    private static bool HasFixedText(Shape shape)
+    {
+        return !IsEmpty(shape) && !((ITextBodyOwner)shape).TextBody!.Paragraphs.Any(static paragraph => paragraph.Items.Any(static item => item is TextField));
     }
 
     /// <summary>Describes why <see cref="FindSource"/> found nothing, for the exception.</summary>

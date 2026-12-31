@@ -232,7 +232,7 @@ internal sealed record ZipEndRecords(
     {
         if (length < ZipSignatures.EndOfCentralDirectoryLength)
         {
-            ThrowCorrupt(scope, "The source is too short to hold an end of central directory record.", 0);
+            ThrowCorrupt(scope, length == 0 ? "The file or stream is empty." : "The source is too short to hold an end of central directory record.", 0);
         }
 
         int window = (int)Math.Min(length, ZipSignatures.EndRecordSearchLength);

@@ -3,13 +3,20 @@
 `PowerSharp.Export.Web` writes a deck as static HTML. Each slide is a picture (SVG by default) and, for search engines and screen readers, its content is also written as structured HTML. For a slide show with animations see the [HTML5 guide](html5-export.md).
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Web;
-using PowerSharp.Rendering.Export;
 static Presentation presentation = null!;
 static Stream output = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Web;
+using PowerSharp.Rendering.Export;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `output` (`Stream`) and `folder` (`string`).
 
 ## Write
 

@@ -4,6 +4,8 @@ The macros of a presentation: reading and editing the project, what is written, 
 
 PowerSharp never runs, compiles or resolves a macro. It reads the text of the modules, keeps it, changes it when you ask, removes it and reports what it finds. PPTM, PPSM, POTM and PPT files hold a project; PPTX, PPSX, POTX and the OpenDocument formats do not.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Vba` and `PowerSharp.Vba.Risk`.
+
 ## The model
 
 `Presentation.MacroProject` is `null` in a deck without macros. `EnsureVbaProject` gives the project and makes an empty one when there is none. Loading a deck does not read the project: it is read the first time that you ask for it.

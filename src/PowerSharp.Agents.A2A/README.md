@@ -13,12 +13,19 @@ dotnet add package PowerSharp.Agents.A2A
 ## Usage
 
 <!-- snippet-context
-using Microsoft.AspNetCore.Builder;
-using PowerSharp.Agents;
-using PowerSharp.Agents.A2A;
 static WebApplication app = null!;
 static AgentHost host = null!;
 -->
+
+The example needs these namespaces:
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using PowerSharp.Agents;
+using PowerSharp.Agents.A2A;
+```
+
+They use what your program has already: `app` (`WebApplication`) and `host` (`AgentHost`).
 
 ```csharp
 app.MapPowerSharpA2A("/a2a", host, new A2AOptions

@@ -10,13 +10,15 @@ An app can show slides that were exported before it was built, or export them wh
 
 **The XAML pages are written for WPF.** Each page is a WPF `Canvas`, with members such as `ClipToBounds` that WinUI does not have, and .NET MAUI has a XAML dialect of its own with no `Canvas` and no `Glyphs`. Do not load the pages in those two frameworks; show images there.
 
-<!-- snippet-context
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Export.Web;
 using PowerSharp.Rendering;
-using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Export;
--->
+using PowerSharp.Rendering.Raster;
+```
 
 ## WPF: XAML pages
 

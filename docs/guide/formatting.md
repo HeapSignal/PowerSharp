@@ -2,6 +2,8 @@
 
 The formatting of an auto shape, text box, connector or picture is `Format` (a `ShapeFormat`): `Fill`, `Line`, `Effects`, `Scene3D` and `Shape3D`. A group has a `GroupFormat`. A member that is `null` declares nothing, and the value comes from further down the chain (see [Inheritance](#inheritance)). The types are in `PowerSharp.Formatting`, colors in `PowerSharp.Primitives.Colors`. The code on this page runs in a test; `shape` and `other` are auto shapes on a slide of `presentation`.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Formatting`, `PowerSharp.Pictures`, `PowerSharp.Primitives` and `PowerSharp.Primitives.Colors`.
+
 ## Fills
 
 ```csharp
@@ -17,8 +19,8 @@ shape.Format.Fill = Fill.LinearGradient(
 // Pattern: a preset, a foreground and a background.
 shape.Format.Fill = Fill.Pattern(PresetPattern.DiagonalCross, ColorSpec.FromScheme(ThemeColorName.Accent2), ColorSpec.FromScheme(ThemeColorName.Light1));
 
-// Picture: an image of the presentation.
-PresentationImage image = presentation.Images.Add(TestPng.Write(new RgbaImage(8, 8)));
+// Picture: an image of the presentation. png is the content of an image file, a byte array or a stream.
+PresentationImage image = presentation.Images.Add(png);
 shape.Format.Fill = Fill.Picture(image.Reference);
 
 // No fill, and no declared fill.

@@ -11,6 +11,14 @@ PowerSharp ships no client of an AI service and no key handling. No package of t
 `IChatClient` comes from the Microsoft package `Microsoft.Extensions.AI.Abstractions`. What the features do with a client is in [Features that use a model](ai-features.md).
 
 <!-- snippet-context
+static Presentation deck = null!;
+static IChatClient providerClient = null!;
+static Task<bool> AskThePersonAsync(FunctionCallContent call) => Task.FromResult(false);
+-->
+
+The examples need the package `PowerSharp.Ai`, the part about MCP also `ModelContextProtocol`, and these namespaces:
+
+```csharp
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -22,10 +30,9 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using PowerSharp;
 using PowerSharp.Ai;
-static Presentation deck = null!;
-static IChatClient providerClient = null!;
-static Task<bool> AskThePersonAsync(FunctionCallContent call) => Task.FromResult(false);
--->
+```
+
+They use what your program has already: `deck` (`Presentation`) and `providerClient` (`IChatClient`).
 
 ## A provider's package
 

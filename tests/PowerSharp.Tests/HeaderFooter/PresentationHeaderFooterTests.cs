@@ -37,6 +37,39 @@ public sealed class PresentationHeaderFooterTests
     }
 
     [TestMethod]
+    public void Apply_Slides_ThenAddASlide_TheNewSlideHasTheSameFooterAndDate()
+    {
+        using var presentation = Presentation.Create();
+        SlideLayout layout = presentation.Masters[0].Layouts.FindByName("Title and Content")!;
+        Slide before = presentation.Slides.Add(layout);
+
+        presentation.HeaderFooter.Apply(new HeaderFooterSettings(FooterText: "Acme", SlideNumberVisible: true, DateTime: DateTimeItem.Fixed("January 2026")));
+        Slide after = presentation.Slides.Add(layout);
+
+        Assert.AreEqual("Acme", before.HeaderFooter.FooterText);
+        Assert.AreEqual("Acme", after.HeaderFooter.FooterText);
+        Assert.IsTrue(after.HeaderFooter.IsSlideNumberVisible);
+        Assert.AreEqual("January 2026", Text(before, PlaceholderRole.DateTime));
+        Assert.AreEqual("January 2026", Text(after, PlaceholderRole.DateTime));
+
+        static string Text(Slide slide, PlaceholderRole type)
+        {
+            return ((VectorShape)slide.Shapes.Shapes.Single(shape => shape.Placeholder?.Type == type)).TextBody!.GetPlainText();
+        }
+    }
+
+    [TestMethod]
+    public void AddASlide_FooterTextOfTheLayout_WinsOverThatOfTheMaster()
+    {
+        using var presentation = Presentation.Create();
+        SlideLayout layout = presentation.Masters[0].Layouts.FindByName("Title and Content")!;
+        presentation.HeaderFooter.Apply(new HeaderFooterSettings(FooterText: "Acme"));
+        ((VectorShape)layout.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Footer)).EnsureTextBody().SetText("Layout");
+
+        Assert.AreEqual("Layout", presentation.Slides.Add(layout).HeaderFooter.FooterText);
+    }
+
+    [TestMethod]
     public void Apply_ExcludeTitleSlides_LeavesTitleSlidesAndTurnsTitleLayoutsOff()
     {
         var deck = new Deck();

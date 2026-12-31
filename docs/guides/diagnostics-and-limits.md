@@ -3,12 +3,19 @@
 A problem has a stable code (`PS1203`, for example). A problem that stops the work is a `PowerSharpException` with that code; the others go to a sink of your choice. Untrusted files are limited in size, time and depth.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Limits;
 static string path = null!;
 static Presentation loaded = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+```
+
+They use what your program has already: `path` (`string`).
 
 ## Errors
 

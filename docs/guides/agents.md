@@ -7,14 +7,21 @@ dotnet run --project samples/Agents/AgentLoop -c Release
 ```
 
 <!-- snippet-context
+static Presentation deck = null!;
+static Slide slide = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Rendering.Vision;
-static Presentation deck = null!;
-static Slide slide = null!;
--->
+```
+
+They use what your program has already: `slide` (`Slide`).
 
 ## Set up
 

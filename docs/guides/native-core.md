@@ -17,6 +17,16 @@ dotnet add package PowerSharp.Rendering.Native
 ```
 
 <!-- snippet-context
+static Slide slide = null!;
+static string? libraryPath = null;
+static IRasterBackendFactory factory = null!;
+static RasterOptions withCore = null!;
+static int number;
+-->
+
+The examples need the package `PowerSharp.Rendering.Native` and these namespaces:
+
+```csharp
 using System;
 using System.IO;
 using PowerSharp;
@@ -24,12 +34,9 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Native;
 using PowerSharp.Rendering.Raster;
-static Slide slide = null!;
-static string? libraryPath = null;
-static IRasterBackendFactory factory = null!;
-static RasterOptions withCore = null!;
-static int number;
--->
+```
+
+They use what your program has already: `slide` (`Slide`), `libraryPath` (`string?`) and `number` (`int`).
 
 Create a factory and give it to the options of the picture. Nothing registers itself: options without the factory never use the core.
 

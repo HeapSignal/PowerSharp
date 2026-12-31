@@ -274,6 +274,34 @@ public sealed class FontFallbackTests
 
     [TestMethod]
     [Requirement("FR-LYT-067")]
+    [DataRow("=")]
+    [DataRow("+")]
+    [DataRow("<")]
+    [DataRow("|")]
+    [DataRow("$")]
+    [DataRow("\u20AC")]
+    [DataRow("\u00A9")]
+    [DataRow("\u00D7")]
+    public void Chains_SignsOfOrdinaryText_StayInTheFontOfTheLetters(string sign)
+    {
+        // The font of the run is missing: "a = 5 \u20AC" must not mix a math font and a symbol font into the text.
+        int code = sign[0];
+        using FontProvider provider = ProviderOf(null, Font("Cambria Math", [code]), Font("Segoe UI Symbol", [code]), Font("Arial", ['a', code]));
+
+        Assert.AreEqual("Arial", Run(provider, "Missing Font", sign).Segments[0].Face!.FamilyName);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-067")]
+    public void Chains_CurrencySignThatNoTextFontHas_ComesFromTheSymbolFonts()
+    {
+        using FontProvider provider = ProviderOf(null, Font("A Font", [0x20BF]), Font("Segoe UI Symbol", [0x20BF]), Font("Arial", ['a']));
+
+        Assert.AreEqual("Segoe UI Symbol", Run(provider, "Missing Font", "\u20BF").Segments[0].Face!.FamilyName);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-067")]
     public void Chains_SymbolsAndMathTakeTheirOwnChains()
     {
         using FontProvider provider = ProviderOf(

@@ -9,6 +9,20 @@ dotnet run --project samples/PowerSharp.Samples.Provenance -c Release
 ```
 
 <!-- snippet-context
+static Presentation deck = null!;
+static Slide slide = null!;
+static byte[] png = null!;
+static byte[] signedPicture = null!;
+static X509Certificate2 certificate = null!;
+static X509Certificate2 root = null!;
+static ProvenanceManifest manifest = null!;
+static IProvenanceSigner signer = null!;
+static byte[] page = null!;
+-->
+
+The examples need the package `PowerSharp.Conversion`, which brings `PowerSharp.Provenance`, and these namespaces:
+
+```csharp
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PowerSharp;
@@ -22,16 +36,9 @@ using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Pptx;
 using PowerSharp.Provenance.Signing;
 using PowerSharp.Provenance.Verification;
-static Presentation deck = null!;
-static Slide slide = null!;
-static byte[] png = null!;
-static byte[] signedPicture = null!;
-static X509Certificate2 certificate = null!;
-static X509Certificate2 root = null!;
-static ProvenanceManifest manifest = null!;
-static IProvenanceSigner signer = null!;
-static byte[] page = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`), `slide` (`Slide`), `png` (`byte[]`), `certificate` (`X509Certificate2`), `root` (`X509Certificate2`), `signer` (`IProvenanceSigner`) and `page` (`byte[]`).
 
 ## What the law asks for
 

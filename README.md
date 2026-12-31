@@ -8,6 +8,23 @@ PowerSharp is an MIT-licensed .NET 10 library for creating, reading, editing, co
 
 To convert files, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`. Each folder of [src](src) has a readme that says what its package does, and [docs/guides](docs/guides) explains the features.
 
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Pdf;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+
+using var deck = Presentation.Create();
+Slide slide = deck.Slides.Add(deck.Masters[0].Layouts.FindByName("Blank")!);
+var bounds = new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(8), Length.FromInches(1));
+slide.Shapes.Shapes.AddTextBox(bounds, "Hello from C#");
+deck.Save("first.pptx");
+deck.SaveAsPdf("first.pdf");
+```
+
+Start with [Get started](docs/guides/getting-started.md). [Everyday tasks](docs/guides/everyday-tasks.md) has short code for charts and tables from data, templates, logos, merging, pictures, notes, themes and passwords.
+
 ## Documentation
 
 - [Specification](docs/spec/README.md): chapters 00 to 41, architecture decisions and the standards baseline.

@@ -3,9 +3,6 @@
 `Presentation.Diff` finds what changed between two versions of a deck, and `Presentation.Merge` brings the changes of two people together. Neither changes the decks that it gets. The types are in the namespace `PowerSharp.Diffing`; the images of the visual diff need the package `PowerSharp.Rendering`. The code below is that of the sample `samples/PowerSharp.Samples.DeckDiff`, which runs in the tests.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Diffing;
-using PowerSharp.Rendering.Vision;
 static Presentation before = null!;
 static Presentation after = null!;
 static DeckDiff diff = null!;
@@ -15,6 +12,16 @@ static Presentation theirs = null!;
 static Stream output = null!;
 static int number;
 -->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Diffing;
+using PowerSharp.Rendering.Vision;
+```
+
+They use what your program has already: `before` (`Presentation`), `after` (`Presentation`), `plan` (`Presentation`), `ours` (`Presentation`), `theirs` (`Presentation`), `output` (`Stream`) and `number` (`int`).
 
 ## Diff
 

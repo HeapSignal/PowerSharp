@@ -2,6 +2,8 @@
 
 A container image usually has few fonts or none, and in the browser there is no system font folder. In both cases supply the fonts yourself. The options are described in [Configuring fonts](configuring-fonts.md).
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Formats`, `PowerSharp.Primitives.Fonts`, `PowerSharp.Rendering` and `PowerSharp.Text.Fonts`.
+
 ## The same output on every server
 
 Turn system fonts off and name every source. The result then does not depend on what the machine has installed. `regular` is the content of a font file that you ship with your application and `deck` the content of a PPTX file; this code runs in a test.

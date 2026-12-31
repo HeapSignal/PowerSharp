@@ -3,13 +3,20 @@
 A table is a shape: `slide.Shapes.Shapes.AddTable` creates it, and its rows, columns and cells are read and changed through it. Indexes count from 0. The code below is compiled and run by `TablesGuideSnippets`; `TableLayoutEngine` and `TableAutoFit` are in the package `PowerSharp.Rendering`.
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static Table table = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Primitives;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Tables;
-static Presentation presentation = null!;
-static Table table = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`).
 
 ## Creation
 
@@ -19,6 +26,8 @@ Table table = presentation.Slides[0].Shapes.Shapes.AddTable(3, 3, BuiltInTableSt
 table.SetText(0, 0, "Region");
 table.SetText(1, 0, "North");
 ```
+
+The second form of `AddTable` takes the bounds, `AddTable(3, 3, bounds)`, and `AddTableFromData(rows, bounds)` fills the cells from rows of text. `table[1, 0].TextBody?.GetPlainText()` reads the text of a cell. `InsertRows(index, count)` and `InsertColumns(index, count)` add to a table; an index of `Rows.Count` adds at the end. `table[1, 0].Format.Fill` is the fill of a cell and `table.Columns[0].Width` the width of a column.
 
 ## Styles and regions
 

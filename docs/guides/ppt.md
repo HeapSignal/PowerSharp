@@ -3,13 +3,21 @@
 PowerSharp reads and writes `.ppt`, `.pps` and `.pot`. The format of a file is found from its content, and `Save(path)` takes the format from the extension. PPT is an older format than PPTX: a save to PPT can lose things, and every loss is reported.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Formats.Conversion;
-using PowerSharp.Formats.Ppt;
 static Presentation presentation = null!;
 static string folder = null!;
 static Stream output = null!;
 -->
+
+The examples need the packages `PowerSharp` and `PowerSharp.Rendering` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Ppt;
+using PowerSharp.Rendering;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `folder` (`string`) and `output` (`Stream`).
 
 ## Read
 
@@ -63,6 +71,14 @@ presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Ppt = save });
 ```
 
 `PptSaveOptions` also has `CompressMetafiles`, `CompressEmbeddedStorages`, `WriteThumbnail`, `PreserveDowngradedOoxml`, `MediaLinks` and `RootStorageClassId`; the XML documentation of each says what it does.
+
+## Charts
+
+PPT has no form for the charts of today, so a chart is written as a picture. The package `PowerSharp.Rendering` draws it, and the save has to be given it. Without it, a chart that has no picture in the file is left out (`PS2245`). `Converter.Convert` of `PowerSharp.Conversion` does this for you.
+
+```csharp
+presentation.Save(Path.Combine(folder, "deck.ppt"), new SaveOptions { Layout = RenderingLayoutServices.Default });
+```
 
 ## What a save would lose
 

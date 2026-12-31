@@ -9,13 +9,20 @@ dotnet run --project samples/PowerSharp.Samples.Sanitize -c Release
 ```
 
 <!-- snippet-context
+static Presentation deck = null!;
+static InspectionReport report = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Inspection;
 using PowerSharp.Privacy;
 using PowerSharp.Sanitization;
-static Presentation deck = null!;
-static InspectionReport report = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`).
 
 ## Look
 

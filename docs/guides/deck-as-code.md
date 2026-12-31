@@ -11,14 +11,21 @@ dotnet run --project samples/PowerSharp.Samples.DeckAsCode -c Release
 ## A folder
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.AgentInterface.Operations;
-using PowerSharp.AgentInterface.Tools;
-using PowerSharp.DeckAsCode;
 static Presentation deck = null!;
 static string before = null!;
 static string after = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Tools;
+using PowerSharp.DeckAsCode;
+```
+
+They use what your program has already: `deck` (`Presentation`), `before` (`string`) and `after` (`string`).
 
 ```csharp
 DeckAsCodeExporter.ToFolder(deck, before);

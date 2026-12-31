@@ -3,10 +3,17 @@
 `PowerSharp.Conversion` converts in one call between the formats, merges decks and makes them smaller. `PowerSharp.Cli` does the same from a shell.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Conversion;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Conversion` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Conversion;
+```
+
+They use what your program has already: `folder` (`string`).
 
 ## One call
 
@@ -18,6 +25,12 @@ using var presentation = Presentation.Load(Path.Combine(folder, "all.pptx"));
 _ = PresentationCompressor.Compress(presentation);
 Console.WriteLine(ExtractedText.Extract(presentation).ToPlainText());
 ```
+
+An output that exists already is an error; `new ConvertOptions { Overwrite = true }` replaces it.
+
+Formats that make one file for each slide (PNG, JPEG, SVG and others) do not write the file that you name. They write into its folder, with the name of the input and the number of the slide: `Converter.Convert("deck.pptx", "out/deck.png")` gives `out/deck_001.png`, `out/deck_002.png` and so on. `ConvertOptions.NamePattern` sets other names, and `ConversionResult.Outputs` lists what was written.
+
+`ToPlainText` separates the slides by a form feed (U+000C), which many consoles do not show. `ExtractedText.Slides` has the text of each slide on its own.
 
 ## The helpers
 

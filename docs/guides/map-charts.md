@@ -3,9 +3,16 @@
 A map chart (`ChartVariant.RegionMap`) colors countries, states, counties or postal codes by a value. The outlines of the regions are not in the data: the application that saved the chart got them from an online map service and put them into the file. PowerSharp calls no service, so it works with the outlines that the file has or that you supply.
 
 <!-- snippet-context
-using PowerSharp.Charts;
 static Chart chart = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp.Charts;
+```
+
+They use what your program has already: `chart` (`Chart`).
 
 ## What works without outlines of your own
 

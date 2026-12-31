@@ -214,6 +214,11 @@ public sealed class TemporaryFileRegistry
             {
                 stream = new FileStream(path, streamOptions);
             }
+            catch (DirectoryNotFoundException exception)
+            {
+                // The message of the framework names the temporary file, which the caller has never heard of.
+                throw new DirectoryNotFoundException($"Cannot write a file into '{targetDirectory}': the folder does not exist. Create it first.", exception);
+            }
             catch (IOException exception) when (IsNameTaken(exception) || File.Exists(path))
             {
                 // The name is taken by a file that is not ours; the next counter value tries another. The error itself decides: its owner,

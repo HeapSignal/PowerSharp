@@ -3,6 +3,15 @@
 `PowerSharp.Import.Pdf` makes slides of the pages of a PDF file: shapes, text and pictures that can be edited, or a picture of each page. The code below is that of the sample `samples/Import/PdfToDeck`, which the checks build and run. The rules are in [chapter 31 of the specification](../spec/31-import.md).
 
 <!-- snippet-context
+static string input = null!;
+static string path = null!;
+static FontOptions fonts = null!;
+static Presentation target = null!;
+-->
+
+The examples need the package `PowerSharp.Import.Pdf` and these namespaces:
+
+```csharp
 using System;
 using System.IO;
 using System.Linq;
@@ -11,11 +20,9 @@ using PowerSharp.Formats;
 using PowerSharp.Import.Pdf;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Fonts;
-static string input = null!;
-static string path = null!;
-static FontOptions fonts = null!;
-static Presentation target = null!;
--->
+```
+
+They use what your program has already: `input` (`string`), `fonts` (`FontOptions`) and `target` (`Presentation`).
 
 ## Look at a file
 

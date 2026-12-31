@@ -4,6 +4,8 @@ The shape tree of a page, frames and groups, preset and custom geometry, connect
 
 Lengths are `Length` values in EMU (914,400 to the inch), and angles are `Angle` values. The origin is the top left corner, y grows downward, and a positive rotation is clockwise.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Geometry`, `PowerSharp.Shapes` and `PowerSharp.Shapes.Geometry`.
+
 ## The shape tree
 
 Every page (slide, layout, master, notes) has a `ShapeTree`. Its `Shapes` are in paint order: the first is at the back, the last at the front. A `ShapeGroup` has a `Shapes` collection of its own; `Descendants()` walks all levels, a group before its shapes. In the file this is `p:spTree` with `p:sp`, `p:grpSp`, `p:cxnSp`, `p:pic` and `p:graphicFrame`.

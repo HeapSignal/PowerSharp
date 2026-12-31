@@ -2,6 +2,8 @@
 
 Layout and rendering need font data. You describe where fonts come from and what stands in for a missing font with a `FontOptions` record. It is plain, immutable data: pass it through `LoadOptions.Fonts` or the render and export options, or build a `FontProvider` from it with `FontProvider.Create`. There is no global font setting. The code on this page runs in a test.
 
+The code needs the namespaces `PowerSharp.Primitives.Fonts`, `PowerSharp.Rendering.Text` and `PowerSharp.Text.Fonts`.
+
 ## Sources
 
 ```csharp
@@ -71,6 +73,9 @@ With `UseBuiltInSubstitutions` (on by default), a missing family is replaced by 
 | Courier | Liberation Mono, Cousine, Courier New |
 | Georgia | Gelasio |
 | Segoe UI | Selawik |
+| Consolas, Cascadia Code, Cascadia Mono, Lucida Console, Menlo, Monaco | another of them, DejaVu Sans Mono, Liberation Mono, Cousine, Courier New, Courier |
+
+The last row keeps code monospaced; the widths are not the same, so lines can break in other places.
 
 PowerSharp does not ship these fonts: install them or supply them as sources. The symbol fonts (Symbol, Wingdings, Webdings) have no substitute family; their characters are remapped.
 

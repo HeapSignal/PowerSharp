@@ -2,6 +2,8 @@
 
 This page is for people who want to know why a chart looks the way it does, or who need the places of its parts. Creating and editing charts is in [charts.md](../charts.md), the ranges and steps of the axes are in [axis-scaling.md](axis-scaling.md). The rules themselves are in [chapter 17 of the specification](../../spec/17-charts-rendering.md); `tests/PowerSharp.Rendering.Tests/Docs/ChartRenderingGuideSnippets.cs` compiles and runs the code of this page.
 
+The code needs the namespace `PowerSharp.Rendering.Charts`.
+
 ## From the file to the picture
 
 A chart goes through five steps. Every output (PNG, PDF, SVG and the others) and `GetActualLayout` share the first four, so they agree.

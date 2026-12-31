@@ -3,11 +3,18 @@
 PowerSharp reads and writes the VBA project of a macro-enabled deck. It never runs a macro. To remove macros from a deck that you do not trust, see [inspect and sanitize](inspect-and-sanitize.md).
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Vba;
 static Presentation presentation = null!;
 static Stream output = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Vba;
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `output` (`Stream`).
 
 ## Add a module
 

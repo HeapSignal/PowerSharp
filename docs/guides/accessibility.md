@@ -5,6 +5,13 @@ Some people hear a deck instead of seeing it, or cannot tell its colors apart. P
 The code of this guide is part of [samples/PowerSharp.Samples.MarkdownToDeck](../../samples/PowerSharp.Samples.MarkdownToDeck/Program.cs).
 
 <!-- snippet-context
+static Presentation deck = null!;
+static string folder = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Lint;
@@ -12,9 +19,9 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Accessibility;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Lint;
-static Presentation deck = null!;
-static string folder = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`) and `folder` (`string`).
 
 ## Check
 

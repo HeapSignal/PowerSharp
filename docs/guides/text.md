@@ -3,13 +3,20 @@
 The text of a shape is a `TextBody` of paragraphs, and a paragraph holds runs and other items. A run changes only what you set on it.
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static VectorShape shape = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-static Presentation presentation = null!;
-static VectorShape shape = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `shape` (`VectorShape`).
 
 ## Write and format
 

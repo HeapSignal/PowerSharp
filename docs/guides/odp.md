@@ -3,16 +3,23 @@
 PowerSharp reads and writes `.odp`, `.otp` and `.fodp` (flat XML). The model is that of PowerPoint, and ODF does not have all of it: a save to ODP can lose things, and each loss is reported.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Formats.Conversion;
-using PowerSharp.Formats.Odf;
-using PowerSharp.Formats.Ppt;
-using PowerSharp.Security;
 static Presentation presentation = null!;
 static string folder = null!;
 static Stream output = null!;
 static SecretValue password = null!;
 -->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Ppt;
+using PowerSharp.Security;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `folder` (`string`), `output` (`Stream`) and `password` (`SecretValue`).
 
 ## Read and write
 

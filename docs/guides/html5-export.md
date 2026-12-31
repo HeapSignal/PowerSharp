@@ -3,13 +3,20 @@
 `SaveAsHtml5` writes a slide show that runs in a browser: slides, click steps, animations, transitions, keyboard control and links. It needs no server.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Web;
-using PowerSharp.Rendering.Export;
 static Presentation presentation = null!;
 static Stream output = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Web;
+using PowerSharp.Rendering.Export;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `output` (`Stream`) and `folder` (`string`).
 
 ```csharp
 _ = presentation.SaveAsHtml5(output);

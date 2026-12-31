@@ -3,18 +3,25 @@
 PowerSharp lays out text with the fonts that you give it: fonts of the computer, folders, bytes in memory and the fonts embedded in the deck. For the same result on every computer, leave the system fonts out.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Primitives;
-using PowerSharp.Primitives.Fonts;
-using PowerSharp.RichText;
-using PowerSharp.Rendering;
-using PowerSharp.Rendering.Text;
-using PowerSharp.Text.Fonts;
 static Presentation presentation = null!;
 static TextBody body = null!;
 static byte[] fontBytes = null!;
 static FontProvider fonts = null!;
 -->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Text;
+using PowerSharp.RichText;
+using PowerSharp.Text.Fonts;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `body` (`TextBody`) and `fontBytes` (`byte[]`).
 
 ## Choose the fonts
 

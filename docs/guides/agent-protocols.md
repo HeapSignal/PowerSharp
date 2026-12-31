@@ -3,12 +3,19 @@
 The agent of an `AgentHost` can be reached through two protocols. A front end for people speaks [AG-UI](https://docs.ag-ui.com) (`PowerSharp.Agents.AgUi`), and another agent speaks [A2A 1.0](https://a2a-protocol.org) (`PowerSharp.Agents.A2A`). Both lead to the same host: the same decks, the same conversations and the same rules for what a person has to approve. This page is about A2A; the [README of the AG-UI package](../../src/PowerSharp.Agents.AgUi/README.md) has the short version of the other one. The last section is about a third way in, for clients of the Model Context Protocol, which bring their own agent.
 
 <!-- snippet-context
-using Microsoft.AspNetCore.Builder;
-using PowerSharp.Agents;
-using PowerSharp.Agents.A2A;
 static WebApplication app = null!;
 static AgentHost host = null!;
 -->
+
+The examples need the package `PowerSharp.Agents.A2A` and these namespaces:
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using PowerSharp.Agents;
+using PowerSharp.Agents.A2A;
+```
+
+They use what your program has already: `app` (`WebApplication`) and `host` (`AgentHost`).
 
 ## Map the A2A door
 

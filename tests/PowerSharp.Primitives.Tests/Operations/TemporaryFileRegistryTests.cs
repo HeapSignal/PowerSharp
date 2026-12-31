@@ -150,8 +150,10 @@ public sealed class TemporaryFileRegistryTests
         using var temp = new TestTempDirectory();
         var registry = new TemporaryFileRegistry(temp.GetPath("missing"));
 
-        Assert.ThrowsExactly<DirectoryNotFoundException>(() => registry.Create());
+        DirectoryNotFoundException thrown = Assert.ThrowsExactly<DirectoryNotFoundException>(() => registry.Create());
 
+        Assert.Contains("missing", thrown.Message);
+        Assert.DoesNotContain(".tmp", thrown.Message);
         Assert.AreEqual(0, registry.Count);
     }
 

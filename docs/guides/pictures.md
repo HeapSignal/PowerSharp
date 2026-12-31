@@ -3,6 +3,19 @@
 How to add, crop, link and compress pictures. The blocks below are one program; `photoPath` is a PNG file of your own.
 
 <!-- snippet-context
+static string photoPath = null!;
+static Presentation presentation = null!;
+static Slide slide = null!;
+static PresentationImage photo = null!;
+static Rect2D box;
+static PictureShape natural = null!;
+static PictureShape covering = null!;
+static PictureShape contained = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
@@ -16,15 +29,9 @@ using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-static string photoPath = null!;
-static Presentation presentation = null!;
-static Slide slide = null!;
-static PresentationImage photo = null!;
-static Rect2D box;
-static PictureShape natural = null!;
-static PictureShape covering = null!;
-static PictureShape contained = null!;
--->
+```
+
+They use what your program has already: `photoPath` (`string`).
 
 ## Adding a picture
 

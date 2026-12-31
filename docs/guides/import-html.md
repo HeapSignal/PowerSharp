@@ -3,6 +3,12 @@
 `PowerSharp.Import.Html` puts HTML into the text of a shape, or makes slides of a document. The code below is that of the sample `samples/Import/HtmlToSlides`, which the checks build and run. The rules are in [chapter 31 of the specification](../spec/31-import.md).
 
 <!-- snippet-context
+static Presentation presentation = null!;
+-->
+
+The examples need the package `PowerSharp.Import.Html` and these namespaces:
+
+```csharp
 using System;
 using System.IO;
 using System.Linq;
@@ -12,8 +18,9 @@ using PowerSharp.Import.Html;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
-static Presentation presentation = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`).
 
 ## Slides of a document
 

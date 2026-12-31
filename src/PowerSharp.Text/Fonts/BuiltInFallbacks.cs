@@ -69,6 +69,8 @@ internal enum FallbackChain
 /// </remarks>
 internal static class BuiltInFallbacks
 {
+    private const int LastLatin1 = 0xFF;
+
     private static readonly string[] s_latin = ["Segoe UI", "Arial", "Helvetica", "Liberation Sans", "DejaVu Sans", "Noto Sans"];
     private static readonly string[] s_arabic = ["Segoe UI", "Arial", "Tahoma", "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "DejaVu Sans"];
     private static readonly string[] s_hebrew = ["Segoe UI", "Arial", "Arial Hebrew", "Noto Sans Hebrew", "DejaVu Sans"];
@@ -143,7 +145,7 @@ internal static class BuiltInFallbacks
             return families;
         }
 
-        if (emoji == EmojiPresentation.Text)
+        if (emoji == EmojiPresentation.Text && !(codePoints.Length > 0 && codePoints[0] <= LastLatin1))
         {
             AddAll(families, s_symbols);
             AddAll(families, s_emoji);
@@ -154,7 +156,7 @@ internal static class BuiltInFallbacks
         if (script is null)
         {
             // Common and Inherited characters only: symbols have their own chains, the rest follows the run.
-            if (baseCodePoint >= 0 && IsSymbol(baseCodePoint))
+            if (baseCodePoint >= 0 && IsSymbol(baseCodePoint) && !IsSignOfText(baseCodePoint))
             {
                 if (IsMath(baseCodePoint))
                 {
@@ -183,8 +185,13 @@ internal static class BuiltInFallbacks
                     AddAll(families, s_latin);
                 }
 
+                AddSymbolsForSign(families, baseCodePoint);
                 return families;
             }
+
+            AddForScript(families, script.Value, language, defaultHanScript);
+            AddSymbolsForSign(families, baseCodePoint);
+            return families;
         }
 
         AddForScript(families, script.Value, language, defaultHanScript);
@@ -294,6 +301,21 @@ internal static class BuiltInFallbacks
     private static bool IsStrong(UnicodeScript script)
     {
         return script is not (UnicodeScript.Common or UnicodeScript.Inherited or UnicodeScript.Unknown);
+    }
+
+    // Signs such as = + $ © and € belong to the text around them: when its font is missing, they take the same family as the letters and not a math or symbol font.
+    private static bool IsSignOfText(int codePoint)
+    {
+        return codePoint <= LastLatin1 || CoreUnicode.GetGeneralCategory(codePoint) == UnicodeGeneralCategory.CurrencySymbol;
+    }
+
+    // A sign that no text font has, such as a new currency, may still be in a symbol font.
+    private static void AddSymbolsForSign(List<string> families, int codePoint)
+    {
+        if (codePoint >= 0 && IsSymbol(codePoint))
+        {
+            AddAll(families, s_symbols);
+        }
     }
 
     private static bool IsSymbol(int codePoint)

@@ -4,6 +4,8 @@ Status: draft · Task: [T21.20.01](../backlog/E21-pptx-io.md) · Spec: [chapter 
 
 This guide says how PowerSharp reads and writes the PowerPoint XML formats, what it keeps and which options change that. The code blocks are one program, with `folder` a directory that you may write to; `PptxIoGuideTests` in `tests/PowerSharp.Tests` compiles and runs it. Two runnable samples are in [samples/Pptx](../../samples/Pptx): `SaveVariants` and `InspectFolder`.
 
+The code needs the namespaces `PowerSharp` and `PowerSharp.Formats.Pptx`.
+
 ## Loading and saving
 
 ```csharp

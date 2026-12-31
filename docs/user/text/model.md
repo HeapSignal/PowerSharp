@@ -4,6 +4,8 @@ This guide says how text is held in a presentation and how to edit it. The refer
 
 A shape with text has a `TextBody`. A body holds paragraphs, a paragraph holds items (runs, line breaks, fields and equations), and a run holds text with one set of formatting. A body always has at least one paragraph.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Geometry`, `PowerSharp.RichText` and `PowerSharp.Shapes`.
+
 ## A first body
 
 ```csharp

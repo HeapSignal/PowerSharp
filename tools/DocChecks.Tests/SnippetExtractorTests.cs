@@ -116,6 +116,20 @@ public sealed class SnippetExtractorTests
     }
 
     [TestMethod]
+    public void Write_UsingOnlyInAComment_IsAFinding()
+    {
+        using TempRepository repository = new TempRepository().Write(
+            "docs/guides/a.md",
+            "<!-- snippet-context\nusing System.Net;\nusing System.Text;\nstatic int x;\n-->\n```csharp\nusing System.Text;\n\nx = 1;\n```\n");
+        _ = Directory.CreateDirectory(Path.Combine(repository.Root, "src"));
+
+        IReadOnlyList<string> findings = SnippetExtractor.Write(repository.Root, Path.Combine(repository.Root, "out")).Findings;
+
+        Assert.HasCount(1, findings);
+        Assert.Contains("docs/guides/a.md: line 2 hides 'using System.Net;'", findings[0]);
+    }
+
+    [TestMethod]
     public void Write_Repository_HasNoFindings()
     {
         using TempRepository output = new();

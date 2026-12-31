@@ -23,6 +23,8 @@ CompressionReport report = PresentationCompressor.Compress(presentation);
 Converter.Convert(presentation, "small.pptx");
 ```
 
+A conversion throws `IOException` when the output exists. `new ConvertOptions { Overwrite = true }` replaces it.
+
 ## License
 
 MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md` in this package.

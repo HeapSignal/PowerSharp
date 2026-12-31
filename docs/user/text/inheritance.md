@@ -2,6 +2,8 @@
 
 Most text declares little. A title is large because its layout or master says so. This guide says how to read the value that PowerPoint shows, and where it comes from. The chain is in [chapter 11, section 6](../../spec/11-text-model.md). The code blocks are one program, which `TextGuideTests` compiles and runs.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Geometry`, `PowerSharp.RichText` and `PowerSharp.Shapes`.
+
 ## Declared and effective
 
 ```csharp

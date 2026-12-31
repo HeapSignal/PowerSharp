@@ -12,7 +12,19 @@ cd FirstDeck
 dotnet add package PowerSharp.Conversion
 ```
 
-PowerSharp is a pre-release. Until the packages are published, build them from the repository.
+PowerSharp is a pre-release. Until the packages are published, the last line finds nothing: build the packages in a clone of the repository first.
+
+```shell
+dotnet pack PowerSharp.slnx -c Release -p:AllowManagedOnlyNativePackage=true -o artifacts/packages
+```
+
+Then, in the folder `FirstDeck`, name the folder of the packages as a source, and add the package with `--prerelease`:
+
+```shell
+dotnet new nugetconfig
+dotnet nuget add source /path/to/PowerSharp/artifacts/packages --name powersharp-local --configfile nuget.config
+dotnet add package PowerSharp.Conversion --prerelease
+```
 
 ## Make a deck
 
@@ -44,11 +56,9 @@ Run it with `dotnet run`. `first.pptx` opens in PowerPoint as an ordinary, edita
 
 `Load` finds out the format itself. What PowerSharp does not know stays in the file as it is.
 
-<!-- snippet-context
-using PowerSharp;
--->
-
 ```csharp
+using PowerSharp;
+
 using var report = Presentation.Load("first.pptx");
 _ = report.ReplaceText("Hello", "Good morning");
 Console.WriteLine($"{report.Slides.Count} slide(s)");
@@ -57,6 +67,7 @@ report.Save("changed.pptx");
 
 ## Where to go next
 
+- [Everyday tasks](everyday-tasks.md): titles and bullets, a chart from a CSV file, templates, logos, merging, pictures, notes, themes and passwords.
 - [Presentations and slides](slides.md): layouts, sections, notes and slide numbers.
 - [Text](text.md) and [Shapes and geometry](shapes.md): what stands on a slide.
 - [File formats](file-formats.md): what each format can hold.

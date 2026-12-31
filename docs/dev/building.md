@@ -102,7 +102,7 @@ Options: `--configuration <c>` (default `Release`), `--no-build` (`dotnet run --
 
 The `build` job of CI runs `run-samples --no-build` after the solution build. The chart samples are also published with NativeAOT in the `aot-smoke` job (`dotnet publish -c Release -r <rid> -p:PowerSharpSampleAot=true`).
 
-A guide under `docs/guides` may hold only C# that compiles: `powersharp-doc-checks snippets` writes its blocks into a project that the `docs` job builds. A hidden `<!-- snippet-context ... -->` comment of the guide declares what the blocks assume, and `<!-- snippet: fragment -->` on the line before a block leaves it out.
+A guide under `docs/guides` may hold only C# that compiles: `powersharp-doc-checks snippets` writes its blocks into a project that the `docs` job builds. A hidden `<!-- snippet-context ... -->` comment of the guide declares the variables that the blocks assume. The `using` directives stand in a C# block that a reader sees; one that is only in the comment is a finding. The comment `<!-- snippet: fragment -->` on the line before a block leaves it out.
 
 ## Packing locally
 

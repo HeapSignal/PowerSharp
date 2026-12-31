@@ -4,6 +4,8 @@ Status: draft · Task: [T21.20.03](../backlog/E21-pptx-io.md) · Spec: [chapter 
 
 A PPTX file can be damaged and still hold a usable presentation. PowerSharp repairs what it can while it loads, and it tells you about every repair. This page lists all of them: what sets each one off, and what you find in the loaded presentation afterwards. The reader makes no other repair in the package. The repairs of the model (codes PS07xx) and of themes (PS08xx) run after these; the [code catalog](../reference/codes.md) has them.
 
+The code needs the namespaces `PowerSharp` and `PowerSharp.Formats.Pptx`.
+
 ## Reading the repairs
 
 `Presentation.LoadReport.Repairs` holds one entry for each code and part, with the number of times it happened. Loading never changes the file itself.

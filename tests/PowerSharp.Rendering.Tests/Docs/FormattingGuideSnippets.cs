@@ -44,6 +44,8 @@ public sealed class FormattingGuideSnippets
 
     private static void Fills(Presentation presentation, VectorShape shape)
     {
+        byte[] png = TestPng.Write(new RgbaImage(8, 8));
+
         // Solid, with a theme color or an RGB color.
         shape.Format.Fill = Fill.Solid(ColorSpec.FromScheme(ThemeColorName.Accent1));
 
@@ -56,8 +58,8 @@ public sealed class FormattingGuideSnippets
         // Pattern: a preset, a foreground and a background.
         shape.Format.Fill = Fill.Pattern(PresetPattern.DiagonalCross, ColorSpec.FromScheme(ThemeColorName.Accent2), ColorSpec.FromScheme(ThemeColorName.Light1));
 
-        // Picture: an image of the presentation.
-        PresentationImage image = presentation.Images.Add(TestPng.Write(new RgbaImage(8, 8)));
+        // Picture: an image of the presentation. png is the content of an image file, a byte array or a stream.
+        PresentationImage image = presentation.Images.Add(png);
         shape.Format.Fill = Fill.Picture(image.Reference);
 
         // No fill, and no declared fill.

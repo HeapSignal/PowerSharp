@@ -2,6 +2,8 @@
 
 This guide says how to find and replace text while keeping its formatting. The reference is [chapter 11, section 9](../../spec/11-text-model.md). The code blocks are one program, which `TextGuideTests` compiles and runs.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Colors`, `PowerSharp.Primitives.Geometry`, `PowerSharp.RichText` and `PowerSharp.Shapes`.
+
 ## Finding
 
 ```csharp

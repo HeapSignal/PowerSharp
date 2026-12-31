@@ -13,16 +13,22 @@ dotnet add package PowerSharp.Mcp
 ## Standard input and output
 
 <!-- snippet-context
-using System.Net;
-using Microsoft.Extensions.AI;
-using PowerSharp.Mcp;
-using PowerSharp.Ai;
 static McpServerBuilder builder = null!;
 static IChatClient chatClient = null!;
 static PowerSharpMcpServer server = null!;
 static HttpClient httpClient = null!;
 static CancellationToken stop = default;
 -->
+
+The examples need these namespaces:
+
+```csharp
+using System.Net;
+using Microsoft.Extensions.AI;
+using PowerSharp.Ai;
+```
+
+They use what your program has already: `builder` (`McpServerBuilder`), `chatClient` (`IChatClient`), `httpClient` (`HttpClient`) and `stop` (`CancellationToken`).
 
 ```csharp
 using PowerSharp.Mcp;

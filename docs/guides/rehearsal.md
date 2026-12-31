@@ -13,13 +13,20 @@ dotnet run --project samples/PowerSharp.Samples.Rehearsal -c Release
 `WordsPerMinute` is 130 when you do not set it.
 
 <!-- snippet-context
+static Presentation deck = null!;
+static RehearsalOptions options = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.AgentInterface.Tools;
 using PowerSharp.Rehearsal;
 using PowerSharp.Reporting;
-static Presentation deck = null!;
-static RehearsalOptions options = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`).
 
 ```csharp
 var options = new RehearsalOptions { WordsPerMinute = 100 };

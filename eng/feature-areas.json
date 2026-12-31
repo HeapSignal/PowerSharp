@@ -1,7 +1,7 @@
 {
   "$comment": "Feature areas of NFR-NFR-260 with the library projects and namespaces each covers and its guides under docs/guides. Read by 'powersharp-doc-checks xml-docs' (tools/DocChecks, T35.16.01). Every library under src and every guide under docs/guides has to be named here.",
   "areas": [
-    {"name": "Document model and slides", "projects": ["PowerSharp", "PowerSharp.All"], "guides": ["getting-started.md", "slides.md", "slide-size-and-reflow.md"]},
+    {"name": "Document model and slides", "projects": ["PowerSharp", "PowerSharp.All"], "guides": ["getting-started.md", "everyday-tasks.md", "slides.md", "slide-size-and-reflow.md"]},
     {"name": "File formats (PPTX, PPT, ODP)", "namespaces": ["PowerSharp.Formats"], "guides": ["file-formats.md", "ppt.md", "odp.md"]},
     {"name": "Shapes and geometry", "namespaces": ["PowerSharp.Shapes"], "guides": ["shapes.md"]},
     {"name": "Themes and formatting", "namespaces": ["PowerSharp.Themes", "PowerSharp.Formatting"], "guides": ["themes-and-formatting.md", "brand-kits.md"]},

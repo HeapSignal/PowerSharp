@@ -13,13 +13,20 @@ dotnet run --project samples/PowerSharp.Samples.DistributedRenderCache -c Releas
 Implement `IRenderCacheStore` with two methods, `GetAsync` and `SetAsync`, and set it in the options:
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static IRenderCacheStore store = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
-static Presentation presentation = null!;
-static IRenderCacheStore store = null!;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`) and `store` (`IRenderCacheStore`).
 
 ```csharp
 var options = new RenderOptions { Cache = store };

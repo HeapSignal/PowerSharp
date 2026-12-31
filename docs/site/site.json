@@ -6,6 +6,7 @@
       "title": "Start",
       "pages": [
         "docs/guides/getting-started.md",
+        "docs/guides/everyday-tasks.md",
         "docs/guides/file-formats.md",
         "docs/guides/conversion.md",
         "docs/guides/cli.md",

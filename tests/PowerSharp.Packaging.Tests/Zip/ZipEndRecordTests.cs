@@ -252,7 +252,7 @@ public sealed class ZipEndRecordTests
     [TestMethod]
     public void Read_SourceShorterThanAnEndRecord_IsCorrupt()
     {
-        AssertCorrupt([], "too short");
+        AssertCorrupt([], "is empty");
         AssertCorrupt(new byte[ZipSignatures.EndOfCentralDirectoryLength - 1], "too short");
     }
 

@@ -334,7 +334,7 @@ internal sealed class PersistObjectStore
     private void ThrowNoDecryptor()
     {
         // The registry has no code of its own for a missing password; the code of the password resolution is the one the loaders use.
-        const string Message = "The presentation is encrypted and no password was given.";
+        const string Message = "The presentation is encrypted and no password was given. Set Password in the options, or PasswordProvider to be asked for it.";
         var location = new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName);
         var diagnostic = new Diagnostic
         {

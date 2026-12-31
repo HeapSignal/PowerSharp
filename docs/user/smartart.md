@@ -2,6 +2,8 @@
 
 A SmartArt diagram is a frame on a slide that holds a tree of text nodes and names a layout, a color style and a quick style. The layout decides which shapes show the nodes. The specification is [spec 18](../spec/18-smartart.md).
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Geometry`, `PowerSharp.Rendering`, `PowerSharp.Shapes` and `PowerSharp.SmartArt`.
+
 ## Create a diagram
 
 ```csharp

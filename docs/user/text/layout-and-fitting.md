@@ -2,6 +2,8 @@
 
 The methods on this page are extensions of `TextBody` in `PowerSharp.Rendering.Text` (package `PowerSharp.Rendering`). They lay the text out as it is rendered, so they need fonts: pass a provider in `Fonts`, see [Configuring fonts](../fonts/configuring-fonts.md). Each throws `InvalidOperationException` for a body that no shape with a size and no table cell shows. The code runs in a test; `body` is the text of a shape and `fonts` a font provider.
 
+The code needs the namespaces `PowerSharp.Primitives`, `PowerSharp.Rendering.Text`, `PowerSharp.RichText` and `PowerSharp.Text.Layout`.
+
 ## Measure
 
 ```csharp

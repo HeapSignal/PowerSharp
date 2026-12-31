@@ -23,12 +23,6 @@ dotnet run --project samples/Ai/AiFeatures -c Release
 A model that works on a deck with tools, step by step, is another thing: see [Tools for models](ai-tools.md).
 
 <!-- snippet-context
-using Microsoft.Extensions.AI;
-using PowerSharp;
-using PowerSharp.Ai;
-using PowerSharp.Media;
-using PowerSharp.Privacy;
-using System.Net.Http;
 #pragma warning disable PSEXP001, MEAI001 // the speech captions are experimental
 static Presentation deck = null!;
 static IChatClient client = null!;
@@ -39,6 +33,19 @@ static void Print(string line) { }
 static IEmbeddingGenerator<string, Embedding<float>> generator = null!;
 sealed class AskThePerson : IApprovalHandler { public ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken) => default; }
 -->
+
+The examples need the package `PowerSharp.Ai` and these namespaces:
+
+```csharp
+using System.Net.Http;
+using Microsoft.Extensions.AI;
+using PowerSharp;
+using PowerSharp.Ai;
+using PowerSharp.Media;
+using PowerSharp.Privacy;
+```
+
+They use what your program has already: `deck` (`Presentation`), `client` (`IChatClient`), `http` (`HttpClient`), `video` (`VideoShape`), `speech` (`ISpeechToTextClient`) and `generator` (`IEmbeddingGenerator<string, Embedding<float>>`).
 
 ## The client
 

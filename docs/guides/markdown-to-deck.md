@@ -9,13 +9,20 @@ dotnet run --project samples/PowerSharp.Samples.MarkdownToDeck -c Release
 ```
 
 <!-- snippet-context
+static string source = null!;
+static MarkdownImportResult result = null!;
+-->
+
+The examples need the packages `PowerSharp.Import.Markdown` and `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.Import.Markdown;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering;
-static string source = null!;
-static MarkdownImportResult result = null!;
--->
+```
+
+They use what your program has already: `source` (`string`).
 
 ## Import
 

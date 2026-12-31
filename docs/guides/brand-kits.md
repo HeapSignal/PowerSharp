@@ -3,6 +3,14 @@
 A brand kit says which fonts, colors, sizes and places a deck may use. The linter checks a deck against it, and an operation repairs what has one clear repair.
 
 <!-- snippet-context
+static Presentation template = null!;
+static Presentation deck = null!;
+static BrandKit kit = null!;
+-->
+
+The examples need the package `PowerSharp` and these namespaces:
+
+```csharp
 using System.Text.Json;
 using PowerSharp;
 using PowerSharp.AgentInterface.Lint;
@@ -10,10 +18,9 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Brand;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
-static Presentation template = null!;
-static Presentation deck = null!;
-static BrandKit kit = null!;
--->
+```
+
+They use what your program has already: `template` (`Presentation`) and `deck` (`Presentation`).
 
 ## Make a kit
 

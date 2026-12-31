@@ -3,14 +3,21 @@
 A show can be written as an animated GIF, or as numbered pictures with their times for a video encoder. PowerSharp writes no video file itself and starts no encoder.
 
 <!-- snippet-context
-using PowerSharp;
-using PowerSharp.Export.Web;
-using PowerSharp.Rendering.Animation;
-using PowerSharp.Rendering.Export;
 static Presentation presentation = null!;
 static Stream output = null!;
 static string folder = null!;
 -->
+
+The examples need the package `PowerSharp.Export.Web` and these namespaces:
+
+```csharp
+using PowerSharp;
+using PowerSharp.Export.Web;
+using PowerSharp.Rendering.Animation;
+using PowerSharp.Rendering.Export;
+```
+
+They use what your program has already: `presentation` (`Presentation`), `output` (`Stream`) and `folder` (`string`).
 
 ## GIF
 

@@ -5,6 +5,18 @@
 In the examples `presentation` is a loaded deck and `slide` is one of its slides.
 
 <!-- snippet-context
+static Presentation presentation = null!;
+static Slide slide = null!;
+static Shape shape = null!;
+static RenderSession session = null!;
+static RenderOptions options = null!;
+static string fontFolder = null!;
+static int pages;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Building;
@@ -19,14 +31,9 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Shapes;
-static Presentation presentation = null!;
-static Slide slide = null!;
-static Shape shape = null!;
-static RenderSession session = null!;
-static RenderOptions options = null!;
-static string fontFolder = null!;
-static int pages;
--->
+```
+
+They use what your program has already: `presentation` (`Presentation`), `slide` (`Slide`), `shape` (`Shape`), `options` (`RenderOptions`), `fontFolder` (`string`) and `pages` (`int`).
 
 ## Pages and sessions
 

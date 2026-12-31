@@ -3,14 +3,21 @@
 Change the size of the slides of a deck, for example from 4:3 to widescreen.
 
 <!-- snippet-context
+static Presentation deck = null!;
+-->
+
+The examples need the package `PowerSharp.Rendering` and these namespaces:
+
+```csharp
 using PowerSharp;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.Formats;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Reflow;
-static Presentation deck = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`).
 
 ## Choose a mode
 

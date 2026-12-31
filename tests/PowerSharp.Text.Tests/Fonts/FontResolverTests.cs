@@ -221,6 +221,12 @@ public sealed class FontResolverTests
             ("Times", ["Liberation Serif", "Tinos", "Times New Roman"]),
             ("Courier New", ["Liberation Mono", "Cousine", "Courier"]),
             ("Courier", ["Liberation Mono", "Cousine", "Courier New"]),
+            ("Consolas", ["Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
+            ("Cascadia Code", ["Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
+            ("Cascadia Mono", ["Cascadia Code", "Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
+            ("Lucida Console", ["Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
+            ("Menlo", ["DejaVu Sans Mono", "Consolas", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
+            ("Monaco", ["Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"]),
             ("Georgia", ["Gelasio"]),
             ("Segoe UI", ["Selawik"]),
         ];
@@ -232,6 +238,8 @@ public sealed class FontResolverTests
         }
 
         Assert.IsEmpty(BuiltInSubstitutions.GetSubstitutes("Fixture Sans"));
+        Assert.IsTrue(BuiltInSubstitutions.IsMetricCompatible("Courier New", "Liberation Mono"));
+        Assert.IsFalse(BuiltInSubstitutions.IsMetricCompatible("Consolas", "Menlo"), "Menlo is wider than Consolas, so lines break elsewhere.");
     }
 
     [TestMethod]

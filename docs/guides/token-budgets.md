@@ -3,15 +3,22 @@
 A model reads a limited number of tokens, and you pay for them. PowerSharp counts tokens wherever it cuts something to a size: views of a deck, chunks for a search index, and the results of tools.
 
 <!-- snippet-context
+static Presentation deck = null!;
+static ITokenEstimator tokens = null!;
+-->
+
+The examples need the package `PowerSharp.Ai.Tokenizers` and these namespaces:
+
+```csharp
+using Microsoft.ML.Tokenizers;
 using PowerSharp;
 using PowerSharp.AgentInterface.Chunking;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Ai;
 using PowerSharp.Ai.Tokenizers;
-using Microsoft.ML.Tokenizers;
-static Presentation deck = null!;
-static ITokenEstimator tokens = null!;
--->
+```
+
+They use what your program has already: `deck` (`Presentation`) and `tokens` (`ITokenEstimator`).
 
 ## The estimate
 

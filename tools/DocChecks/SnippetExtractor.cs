@@ -18,8 +18,9 @@ internal sealed record Snippet(int Line, string Code, bool IsFragment);
 /// one. Two HTML comments of a page control this and are not shown, neither on GitHub nor on nuget.org:
 /// <list type="bullet">
 /// <item><c>&lt;!-- snippet: fragment --&gt;</c> on the line before a block leaves it out, for code that only illustrates.</item>
-/// <item><c>&lt;!-- snippet-context</c> ... <c>--&gt;</c> holds the <c>using</c> directives and the members (the variables that the blocks assume) of the guide.</item>
+/// <item><c>&lt;!-- snippet-context</c> ... <c>--&gt;</c> holds the members (the variables that the blocks assume) of the guide.</item>
 /// </list>
+/// A <c>using</c> directive in that comment is a finding: a reader who copies a block has to see the namespaces that it needs.
 /// </summary>
 internal static partial class SnippetExtractor
 {
@@ -95,6 +96,13 @@ internal static partial class SnippetExtractor
         }
 
         return context;
+    }
+
+    /// <summary>Gets the <c>using</c> directives that stand only in a comment, so that a reader does not see them.</summary>
+    public static IEnumerable<(int Line, string Text)> HiddenUsings(string markdown)
+    {
+        HashSet<string> shown = [.. Blocks(markdown).SelectMany(static block => block.Code.Split('\n')).Select(static line => line.Trim())];
+        return Context(markdown).Select(static item => (item.Line, Text: item.Text.Trim())).Where(item => UsingDirective().IsMatch(item.Text) && !shown.Contains(item.Text));
     }
 
     /// <summary>Gets the C# file of one guide; compile errors name the guide and its line.</summary>
@@ -180,6 +188,8 @@ internal static partial class SnippetExtractor
 
             try
             {
+                findings.AddRange(HiddenUsings(markdown).Select(hidden =>
+                    $"{guide}: line {hidden.Line} hides '{hidden.Text}' in a comment; show it in a C# block, or a reader who copies the code cannot compile it."));
                 string? code = Generate(guide, Path.GetFullPath(file), markdown);
                 IReadOnlyList<Snippet> all = Blocks(markdown);
                 fragments += all.Count(static block => block.IsFragment);

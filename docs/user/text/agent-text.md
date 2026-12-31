@@ -2,6 +2,8 @@
 
 Agents and programs address text by offsets into the *agent text* of a paragraph or a body. This guide says what that text is. The reference is [chapter 11, section 7](../../spec/11-text-model.md). The code blocks are one program, which `TextGuideTests` compiles and runs.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Geometry`, `PowerSharp.RichText` and `PowerSharp.Shapes`.
+
 ## The text
 
 Paragraphs are separated by `\n`. A line break inside a paragraph is `\n` too, so the paragraphs of the model, not the characters of the text, say which is which. A field stands as its cached text. (Input differs: `SetText` and the operations make a line break from `\u000b`, and a new paragraph from `\n`.)

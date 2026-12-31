@@ -9,7 +9,7 @@ namespace PowerSharp.Text.Fonts;
 /// <summary>
 /// The built-in table of substitutes for missing families (chapter 12 section 6.6, FR-LYT-065). It is used only when the requested
 /// family is missing and the options switch it on. The first rows are metric-compatible: the substitute has the advance widths of the
-/// family it stands for, so that PowerPoint's line breaks stay. The others only keep the text readable.
+/// family it stands for, so that PowerPoint's line breaks stay. The others only keep the text readable: code in a monospaced font stays monospaced.
 /// </summary>
 /// <remarks>
 /// Families are compared ignoring case and leading and trailing spaces. The symbol fonts have no family substitute: their characters are
@@ -32,7 +32,17 @@ internal static class BuiltInSubstitutions
         ["Courier"] = ["Liberation Mono", "Cousine", "Courier New"],
         ["Georgia"] = ["Gelasio"],
         ["Segoe UI"] = ["Selawik"],
+        ["Consolas"] = ["Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"],
+        ["Cascadia Code"] = ["Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"],
+        ["Cascadia Mono"] = ["Cascadia Code", "Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"],
+        ["Lucida Console"] = ["Consolas", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"],
+        ["Menlo"] = ["DejaVu Sans Mono", "Consolas", "Liberation Mono", "Cousine", "Courier New", "Courier"],
+        ["Monaco"] = ["Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Cousine", "Courier New", "Courier"],
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+    // The substitutes of these keep the columns of code straight, but their widths are others.
+    private static readonly FrozenSet<string> s_otherWidths = new[] { "Calibri Light", "Consolas", "Cascadia Code", "Cascadia Mono", "Lucida Console", "Menlo", "Monaco" }
+        .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     private static readonly FrozenSet<string> s_remapped = new[] { "Symbol", "Wingdings", "Wingdings 2", "Wingdings 3", "Webdings" }
         .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
@@ -53,7 +63,7 @@ internal static class BuiltInSubstitutions
     internal static bool IsMetricCompatible(string family, string substitute)
     {
         // Carlito has the widths of Calibri, not those of its light face.
-        return !string.Equals(family.Trim(), "Calibri Light", StringComparison.OrdinalIgnoreCase)
+        return !s_otherWidths.Contains(family.Trim())
             && Contains(GetSubstitutes(family), substitute);
 
         static bool Contains(IReadOnlyList<string> names, string name)

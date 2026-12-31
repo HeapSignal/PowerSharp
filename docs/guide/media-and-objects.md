@@ -4,6 +4,8 @@ Video and audio, embedded OLE objects, ActiveX controls, zooms, ink and 3D model
 
 PowerSharp never runs, activates or opens what a deck embeds or links: no macro, no OLE object, no control, no player. It reads the markup and the parts, and a link is followed only through a resource resolver that you give it.
 
+The code needs the namespaces `PowerSharp`, `PowerSharp.Media`, `PowerSharp.Objects`, `PowerSharp.Primitives`, `PowerSharp.Primitives.Colors` and `PowerSharp.Primitives.Geometry`.
+
 ## Video, audio and captions
 
 A video is added from bytes, a stream or a `MediaSource`. The content type is detected; give it when the data does not say. A poster picture is what is drawn on the slide.
