@@ -42,7 +42,10 @@ public sealed class StructureAttributeWriterTests
     public void TheDescriptionOfATable_IsItsSummary_AndNoReplacementOfItsCells()
     {
         var tag = new StructureTag(StructureRole.Table, alternateText: "Sales of two regions", boundingBox: new RectangleF(10, 20, 30, 40));
-        void Draw(DisplayListBuilder page) => TaggedPdf.Tag(page, tag, () => TaggedPdf.Tag(page, StructureRole.TR, () => TaggedPdf.Tag(page, StructureRole.TD, () => TaggedPdf.Rect(page, 10))));
+        void Draw(DisplayListBuilder page)
+        {
+            TaggedPdf.Tag(page, tag, () => TaggedPdf.Tag(page, StructureRole.TR, () => TaggedPdf.Tag(page, StructureRole.TD, () => TaggedPdf.Rect(page, 10))));
+        }
 
         string table = TaggedPdf.Elements(TaggedPdf.Export(TaggedPdf.Settings, Draw), "Table")[0];
         Assert.DoesNotContain("/Alt", table);

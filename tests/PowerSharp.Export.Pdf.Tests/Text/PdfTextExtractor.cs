@@ -111,9 +111,9 @@ internal sealed class PdfTextExtractor
                 object place = part.TryGetValue("Stm", out object? stream) ? Get(stream)! : part.TryGetValue("Pg", out object? other) ? Get(other)! : page!;
                 _ = result.Append(GetContent(place, (int)(double)content!));
             }
-            else if (kid is Dictionary<string, object?> reference && reference.ContainsKey("Obj"))
+            else if (kid is Dictionary<string, object?> reference && reference.TryGetValue("Obj", out object? target))
             {
-                _ = result.Append('@').Append('(').Append(DecodeText((byte[])Get(Dictionary(reference["Obj"])["Contents"])!)).Append(')');
+                _ = result.Append('@').Append('(').Append(DecodeText((byte[])Get(Dictionary(target)["Contents"])!)).Append(')');
             }
             else
             {
