@@ -2054,7 +2054,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.01 — SmartArt visual set and reference renders
 
-- Status: in-progress (reference pictures exist for all layouts, the stored drawing meets the thresholds, the layout engine does not: fifth percentile 0.8893, limit 0.93, and 31 faults of the fill)
+- Status: in-progress (reference pictures exist for all layouts, the stored drawing meets the thresholds, the layout engine does not: fifth percentile 0.8968, limit 0.93, and 23 faults of the fill)
 - Estimate: M
 - Depends on: T18.14.04
 - Spec: TR-SMA-006
