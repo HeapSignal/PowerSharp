@@ -21,13 +21,14 @@ internal static class Publication
     {
         string folder = Folder(output, version);
         string pages = Path.Combine(app, "browser");
-        foreach (string file in Directory.EnumerateFiles(pages, "*", SearchOption.AllDirectories))
+        // There are thousands of small files, and a virus scanner looks at each. One after the other takes minutes on Windows.
+        _ = Parallel.ForEach(Directory.EnumerateFiles(pages, "*", SearchOption.AllDirectories), file =>
         {
             string path = Path.GetRelativePath(pages, file).Replace('\\', '/');
             if (path == "index.csr.html")
             {
                 // An empty page for addresses that were not written. GitHub Pages shows 404.html for them.
-                continue;
+                return;
             }
 
             string target = Path.Combine(folder, path);
@@ -40,7 +41,7 @@ internal static class Publication
             {
                 File.Copy(file, target, overwrite: true);
             }
-        }
+        });
 
         File.Copy(Path.Combine(app, "3rdpartylicenses.txt"), Path.Combine(folder, "licenses.txt"), overwrite: true);
         string[] listed = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(folder, "content", "pages.json")))!;

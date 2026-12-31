@@ -12,3 +12,4 @@ The first version. Its public API can still change before 1.0.
 - **Import:** Markdown, HTML, Excel tables and PDF pages.
 - **Agents:** a compact description of a deck, checked batches of operations, lint rules, pictures for vision models, an MCP server and an agent host with a web app.
 - **Tools:** the `powersharp` command line, digital signatures, encryption, security scans and content credentials.
+- **Documentation:** a site with guides, the API reference and a playground that runs C# and JSON operations in the browser. The first page is made of slides to play with.

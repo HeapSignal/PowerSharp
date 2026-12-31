@@ -30,7 +30,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
         Draw(deck.Slides[0], "harbor");
         PickData[] picks = Picks(deck);
         FileData[] files = Files(deck);
-        return new FrontData($"slides/{MarkdownHtml.Slug(GallerySlides.All[0].Name)}.svg", GallerySlides.All[0].Picture, picks, Code(), Sheet(), files, Agent(deck));
+        return new FrontData(House(), Mix(), Game(), picks, Code(), Sheet(), files, Agent(deck));
     }
 
     /// <summary>The part of a source file between two marks, without its indent.</summary>
@@ -58,6 +58,66 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             }),
             new CodeData(null, MarkdownHtml.Code(Region("HeroSlide.cs", "box"), "csharp")),
         ];
+    }
+
+    // One day of a house, a slide for each half hour.
+    private HouseData House()
+    {
+        using Presentation deck = HouseSlides.Build();
+        deck.Save(Path.Combine(output, "files", "house.pptx"));
+        // The page loads many of these, so they are drawn smaller than the others.
+        Draw("house", deck.Slides.Select(static (slide, i) => (slide, $"{i}")), MixSlides.Draw);
+        return new HouseData(HouseSlides.Times, HouseSlides.Picture, [.. HouseSlides.Stories.Select(static s => new StoryData(s.Name, s.X / 12.8, s.Y / 7.2, s.Width / 12.8, s.Height / 7.2, s.From, s.To, s.Text))]);
+    }
+
+    // A slide for each way to end the sentence.
+    private MixData Mix()
+    {
+        (int Topic, int Teller, int Look)[] all =
+        [
+            .. from topic in Enumerable.Range(0, MixSlides.Topics.Count)
+               from teller in Enumerable.Range(0, MixSlides.Tellers.Count)
+               from look in Enumerable.Range(0, MixSlides.Looks.Count)
+               select (topic, teller, look),
+        ];
+        using Presentation deck = SlideGallery.NewDeck();
+        SlideLayout blank = deck.Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Blank);
+        foreach ((int topic, int teller, int look) in all)
+        {
+            MixSlides.Build(deck.Slides.Add(blank), topic, teller, look);
+        }
+
+        deck.Save(Path.Combine(output, "files", "mix.pptx"));
+        Draw("mix", all.Select((one, i) => (deck.Slides[i], $"{MixSlides.Topics[one.Topic].Id}-{MixSlides.Tellers[one.Teller].Id}-{MixSlides.Looks[one.Look].Id}")), MixSlides.Draw);
+        return new MixData(
+            [.. MixSlides.Topics.Select(static t => new ChoiceData(t.Id, t.Name))],
+            [.. MixSlides.Tellers.Select(static t => new ChoiceData(t.Id, t.Name))],
+            [.. MixSlides.Looks.Select(static l => new ChoiceData(l.Id, l.Name))],
+            [.. all.Select(static one => MixSlides.Picture(one.Topic, one.Teller, one.Look))]);
+    }
+
+    // A deck that is played with the mouse. It has no bar of the player around it that would give the solution away.
+    private string Game()
+    {
+        using Presentation deck = MeetingGame.Build();
+        deck.Save(Path.Combine(output, "files", "meeting.pptx"));
+        using FileStream page = File.Create(Path.Combine(output, "files", "meeting.html"));
+        _ = deck.SaveAsHtml5(page, new Html5ExportOptions
+        {
+            Rendering = new RenderOptions { Fonts = _fonts },
+            Player = new Html5PlayerOptions { Controls = false, Keyboard = false, HashNavigation = false },
+        });
+        Draw(deck.Slides[0], "meeting");
+        return MeetingGame.Picture;
+    }
+
+    private void Draw(string folder, IEnumerable<(Slide Slide, string Name)> slides, Func<Slide, FontOptions, string>? draw = null)
+    {
+        _ = Directory.CreateDirectory(Path.Combine(output, "slides", folder));
+        foreach ((Slide slide, string name) in slides)
+        {
+            Draw(slide, $"{folder}/{name}", draw);
+        }
     }
 
     // The place of each shape in parts of the slide, so the buttons over them fit at every size.
@@ -163,8 +223,8 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
         return MarkdownHtml.CodeBlock(request, "json");
     }
 
-    private void Draw(Slide slide, string name)
+    private void Draw(Slide slide, string name, Func<Slide, FontOptions, string>? draw = null)
     {
-        File.WriteAllText(Path.Combine(output, "slides", name + ".svg"), SlideGallery.Draw(slide, _fonts));
+        File.WriteAllText(Path.Combine(output, "slides", name + ".svg"), (draw ?? SlideGallery.Draw)(slide, _fonts));
     }
 }

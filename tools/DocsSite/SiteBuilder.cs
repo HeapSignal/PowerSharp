@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -8,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using PowerSharp.DocsPlayground;
 
 namespace PowerSharp.DocsSite;
 
@@ -22,6 +24,7 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
     private readonly Dictionary<string, string> _terms = new(StringComparer.Ordinal);
     private readonly JsonArray _search = [];
     private readonly List<string> _written = [];
+    private readonly PlaygroundPages _playground = new(repository, output);
 
     /// <summary>What is wrong with the sources: links that lead nowhere. The content is written all the same, so the pages can be looked at.</summary>
     public List<string> Problems { get; } = [];
@@ -38,6 +41,8 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         var front = new FrontPage(Path.Combine(repository, "docs", "site", "assets"), output, source => _pages[source]);
         WriteJson("front.json", front.Write());
         _written.Add("");
+        // After the first page, whose deck the examples open.
+        Playground();
         foreach (string name in new[] { "llms.txt", "llms-full.txt" })
         {
             File.WriteAllText(Path.Combine(output, name), RewriteForModels(File.ReadAllText(Path.Combine(repository, "docs", name))));
@@ -87,7 +92,7 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         {
             (string source, string page, string section, Article article) = all[i];
             string title = all.Count(a => a.Article.Title == article.Title) > 1 ? $"{article.Title} ({section})" : article.Title;
-            Write(new PageData(page, title, article.Lead, "guides", article.Title, article.Html)
+            Write(new PageData(page, title, article.Lead, "guides", article.Title, _playground.LinksOf(source) + article.Html)
             {
                 Where = section,
                 List = "guides",
@@ -280,6 +285,38 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         {
             Write(page);
             Find(page.Heading, page.Path, "Page", page.Description, "speed budget benchmark memory");
+        }
+    }
+
+    private void Playground()
+    {
+        (int code, int operations) = _playground.CopyProgram();
+        var titles = _playground.Examples.Select(static e => e.Example.Guide).Distinct(StringComparer.Ordinal)
+            .ToDictionary(static guide => guide, guide => MarkdownHtml.Convert(File.ReadAllText(Path.Combine(repository, guide)), static target => target).Title, StringComparer.Ordinal);
+        Compiler compiler = PlaygroundPages.NewCompiler(repository);
+        PlayData[] pages =
+        [
+            new(PlaygroundPages.CodePage, "C# playground", "Change C# code and see the slide that it makes, in your browser.", "C# playground", "code", code, Run(PlaygroundPages.CodePage), new LinkData(PlaygroundPages.OperationsPage, "Operations playground")),
+            new(PlaygroundPages.OperationsPage, "Operations playground", "Edit a deck with JSON operations or make one from Markdown, in your browser.", "Operations playground", "operations", operations, Run(PlaygroundPages.OperationsPage), new LinkData(PlaygroundPages.CodePage, "C# playground")),
+        ];
+        foreach (PlayData page in pages)
+        {
+            WriteJson(page.Path.TrimEnd('/') + ".json", page with { Title = page.Title + " | " + _config.Title });
+            _written.Add(page.Path);
+            Find(page.Heading, page.Path, "Playground", page.Description, "try wasm webassembly browser");
+            foreach (ExampleData example in page.Examples)
+            {
+                Find(example.Name, page.Path + "#" + example.Id, page.Heading, example.About, "example try");
+            }
+        }
+
+        string html = new PlaygroundStart(repository, output).WriteAsync(pages, _playground.Examples.Select(static e => e.Example), code, operations, compiler).GetAwaiter().GetResult();
+        Write(new PageData("playground/", "Playground", "Try PowerSharp in the browser, in C# or with JSON operations.", "playground", "Playground", html));
+        Problems.AddRange(_playground.Problems);
+
+        ExampleData[] Run(string page)
+        {
+            return [.. _playground.RunAsync(page, compiler, guide => new LinkData(_pages[guide], titles[guide])).GetAwaiter().GetResult()];
         }
     }
 

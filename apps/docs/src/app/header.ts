@@ -33,6 +33,7 @@ export class Header {
   protected readonly folderOf = folderOf;
   protected readonly parts = [
     { area: 'guides', link: 'guides/getting-started/', text: 'Guides' },
+    { area: 'playground', link: 'playground/', text: 'Playground' },
     { area: 'api', link: 'api/', text: 'API' },
     { area: 'codes', link: 'codes/', text: 'Codes' },
   ];

@@ -1,0 +1,50 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "slide" },
+    { "op": "setBackground", "target": "$slide", "fill": {
+        "type": "pattern", "preset": "horzBrick", "foreground": "#46284F", "background": "#160B1C" } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "roundRect", "as": "frame",
+      "bounds": { "x": "1.1in", "y": "1in", "width": "7.9in", "height": "5.5in" }, "adjustments": { "adj": 9000 } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "glass",
+      "bounds": { "x": 0, "y": 0, "width": "100%", "height": "100%" } },
+    { "op": "setCustomGeometry", "target": "$glass", "viewBox": [0, 0, 1280, 720],
+      "svgPath": "M930 170 L1190 170 L1060 350 Z M1060 350 L1060 560 M985 560 L1135 560 M965 218 L1155 218 M1080 250 L1165 90" },
+    { "op": "setFill", "targets": ["$frame", "$glass"], "fill": "none" },
+    { "op": "setLine", "targets": ["$frame"], "line": { "width": "6pt", "color": "#7DF9FF" } },
+    { "op": "setLine", "targets": ["$glass"], "line": { "width": "6pt", "color": "#D2FF72", "cap": "round", "join": "round" } },
+    { "op": "setEffects", "targets": ["$frame"], "effects": { "glow": { "color": "#00C2FF80", "radius": "22pt" } } },
+    { "op": "setEffects", "targets": ["$glass"], "effects": { "glow": { "color": "#7CFF0070", "radius": "20pt" } } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "light",
+      "bounds": { "x": "0.9in", "y": "0.9in", "width": "8.3in", "height": "5.7in" } },
+    { "op": "setFill", "targets": ["$light"], "fill": "#FF1FA04D" },
+    { "op": "setLine", "targets": ["$light"], "line": "none" },
+    { "op": "setEffects", "targets": ["$light"], "effects": { "softEdge": { "radius": "70pt" } } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "sign",
+      "bounds": { "x": "1.4in", "y": "1.3in", "width": "7.3in", "height": "4.9in" },
+      "text": "OPEN\nLATE" },
+    { "op": "formatText", "target": "$sign/text", "format": { "size": 158, "bold": true, "color": "#FF8FDC", "font": "Archivo" } },
+    { "op": "setParagraphFormat", "target": "$sign/text", "format": { "alignment": "center", "lineSpacing": { "percent": 84 } } },
+    { "op": "setTextBodyFormat", "target": "$sign", "anchor": "center" },
+
+    { "op": "setAnimation", "target": "$frame", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 300, "durationMs": 20 },
+    { "op": "setAnimation", "target": "$glass", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 900, "durationMs": 20 },
+    { "op": "setAnimation", "target": "$light", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 1500, "durationMs": 20 },
+    { "op": "setAnimation", "target": "$sign", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 1500, "durationMs": 20 },
+
+    { "op": "setAnimation", "target": "$sign", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 1550,
+      "durationMs": 60, "amount": 90, "autoReverse": true, "repeat": 5 },
+    { "op": "setAnimation", "target": "$light", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 1550,
+      "durationMs": 60, "amount": 90, "autoReverse": true, "repeat": 5 },
+    { "op": "setAnimation", "target": "$sign", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 2500,
+      "durationMs": 90, "amount": 90, "autoReverse": true, "repeat": 2 },
+    { "op": "setAnimation", "target": "$light", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 2500,
+      "durationMs": 90, "amount": 90, "autoReverse": true, "repeat": 2 },
+    { "op": "setAnimation", "target": "$sign", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 6500,
+      "durationMs": 50, "amount": 90, "autoReverse": true, "repeat": 3 },
+    { "op": "setAnimation", "target": "$light", "effect": "transparency", "class": "emphasis", "trigger": "withPrevious", "delayMs": 6500,
+      "durationMs": 50, "amount": 90, "autoReverse": true, "repeat": 3 }
+  ]
+}

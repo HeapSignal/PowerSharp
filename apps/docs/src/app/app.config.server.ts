@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { type ApplicationConfig, mergeApplicationConfig } from '@angular/core';
 import { provideServerRendering, RenderMode, type ServerRoute, withRoutes } from '@angular/ssr';
 import { appConfig } from './app.config';
+import { playgrounds } from './app.routes';
 import { READ, type Read } from './content';
 
 /** The content of the version that is built: tools/DocsSite has written it, and DOCS_CONTENT names the folder. */
@@ -23,7 +24,7 @@ const routes: ServerRoute[] = [
   {
     path: '**',
     renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () => ((await read('pages.json')) as string[]).filter(page => page !== '').map(page => ({ '**': page.replace(/\/$/, '') })),
+    getPrerenderParams: async () => ((await read('pages.json')) as string[]).map(page => page.replace(/\/$/, '')).filter(page => page !== '' && !playgrounds.includes(page)).map(page => ({ '**': page })),
   },
 ];
 

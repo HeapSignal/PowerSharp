@@ -13,5 +13,6 @@
 | [0011](0011-logging-bridge.md) | `PowerSharp.Extensions.Logging` bridge and `Microsoft.Extensions.Logging.Abstractions` for that package only | Accepted (D-007; standing approval D-151) |
 | [0012](0012-mcp-http-and-tasks-packages.md) | `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Extensions.Tasks`: approved for `PowerSharp.Mcp`, not referenced | Accepted under D-151, for review by the owner |
 | [0013](0013-angular-docs-site.md) | Angular for the documentation site, with every page written as a static file | Accepted |
+| [0014](0014-playground-in-the-browser.md) | A playground on the documentation site that runs C# and JSON operations in the browser, with the C# compiler | Accepted |
 
 Template: Context · Decision · Consequences · Alternatives considered. New ADRs take the next number and are linked here.

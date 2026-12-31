@@ -26,6 +26,15 @@ if [[ -n "$versions" ]]; then
   cp -R "$site/v$(head -1 <<< "$versions")" "$site/latest"
   sed 's#next/#latest/#g' "$site/index.html" > "$work/index.html"
   cp "$work/index.html" "$site/index.html"
+  # GitHub Pages takes 1 GB for all versions, and the playground has 60 MB of programs. So it is only in next and latest, and the versions lead to that of latest.
+  for page in "$site"/v*/playground/index.html "$site"/v*/playground/*/index.html; do
+    [[ -e "$page" ]] || continue
+    path="${page#"$site"/v*/}"
+    up="$(sed 's#[^/]*/#../#g' <<< "${path%index.html}")"
+    to="../${up}latest/${path%index.html}"
+    printf '<!doctype html>\n<html lang="en">\n<title>Playground | PowerSharp</title>\n<meta http-equiv="refresh" content="1; url=%s">\n<script>location.replace("%s" + location.hash)</script>\n<p>The playground is <a href="%s">on the page of the newest version</a>.</p>\n</html>\n' "$to" "$to" "$to" > "$page"
+  done
+  rm -rf "$site"/v*/playground/app
 fi
 
 printf 'next\n%s' "$versions" | jq -Rnc '[inputs | select(. != "")]' > "$site/versions.json"

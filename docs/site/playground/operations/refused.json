@@ -1,0 +1,8 @@
+{
+  "ops": [
+    { "op": "setBackground", "target": "slide:256", "fill": "#7A1F1F" },
+    { "op": "setText", "target": "slide:256/shape:2",
+      "text": "Closed for repairs",
+      "expectText": "The harbor is closed" }
+  ]
+}

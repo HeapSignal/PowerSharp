@@ -1117,6 +1117,16 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Done when: Captured telemetry contains no content or paths by default, the default sink holds no locks while calling user code, and native counters arrive through managed instruments.
 - Tests: The tests in CI.
 
+#### T35.16.08 — Playground on the documentation site
+
+- Status: done
+- Estimate: L
+- Depends on: T35.16.04
+- Spec: FR-PLT-079
+- Files: tools/DocsPlayground, tools/DocsSite, apps/docs/src/app/playground.ts, docs/site/playground, .github/workflows/_docs.yml
+- Done when: Two pages run C# and JSON operations in the browser after the visitor agreed to the download, with the same examples on both, and every feature that works in a browser has an example.
+- Tests: tools/DocsSite.Tests/PlaygroundTests.cs, FrontSlidesTests.cs and OperationsWriterTests.cs; tools/DocsPlayground/e2e/run-headless.mjs runs every example in Chromium.
+
 ### S35.17 — Native-core enablement gate
 
 - Status: todo

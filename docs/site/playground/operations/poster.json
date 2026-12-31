@@ -1,0 +1,55 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "poster" },
+    { "op": "setBackground", "target": "$poster", "fill": {
+        "type": "gradient", "angle": 60, "stops": [
+          { "position": 0, "color": "#1B1036" }, { "position": 0.55, "color": "#7A2470" }, { "position": 1, "color": "#FF7A59" }] } },
+
+    { "op": "addShape", "parent": "$poster", "kind": "vectorShape", "preset": "ellipse", "as": "moon",
+      "bounds": { "x": "7.6in", "y": "0.9in", "width": "4.6in", "height": "4.6in" } },
+    { "op": "setFill", "targets": ["$moon"], "fill": {
+        "type": "gradient", "angle": 90, "stops": [
+          { "position": 0, "color": "#FFF3C4" }, { "position": 1, "color": "#FFB347" }] } },
+    { "op": "setLine", "targets": ["$moon"], "line": "none" },
+    { "op": "setEffects", "targets": ["$moon"], "effects": {
+        "glow": { "color": "#FFD98088", "radius": "60pt" } } },
+
+    { "op": "addShape", "parent": "$poster", "kind": "vectorShape", "preset": "ellipse", "as": "swimmer",
+      "bounds": { "x": "6.458in", "y": "5.604in", "width": "0.417in", "height": "0.417in" } },
+    { "op": "setFill", "targets": ["$swimmer"], "fill": "#FF4D6D" },
+    { "op": "setLine", "targets": ["$swimmer"], "line": "none" },
+
+    { "op": "addShape", "parent": "$poster", "kind": "vectorShape", "preset": "rect", "as": "sea",
+      "bounds": { "x": "-6%", "y": 0, "width": "112%", "height": "100%" } },
+    { "op": "setCustomGeometry", "target": "$sea", "viewBox": [0, 0, 1280, 720],
+      "svgPath": "M0 560 C200 500 380 620 640 560 S1060 500 1280 570 L1280 720 L0 720 Z" },
+    { "op": "setFill", "targets": ["$sea"], "fill": "#120A28" },
+    { "op": "setLine", "targets": ["$sea"], "line": "none" },
+
+    { "op": "addShape", "parent": "$poster", "kind": "textBox", "as": "title",
+      "bounds": { "x": "0.7in", "y": "0.8in", "width": "7.4in", "height": "3.4in" },
+      "text": "Swim by\nmoonlight" },
+    { "op": "formatText", "target": "$title/text", "format": { "size": 88, "bold": true, "color": "#FFFFFF", "font": "Archivo" } },
+    { "op": "addShape", "parent": "$poster", "kind": "textBox", "as": "when",
+      "bounds": { "x": "0.7in", "y": "6.5in", "width": "8in", "height": "0.6in" },
+      "text": "3 July, the north pier, bring a towel" },
+    { "op": "formatText", "target": "$when/text", "format": { "size": 24, "color": "#FFD9C2", "font": "Archivo" } },
+
+    { "op": "setMotionPath", "target": "$moon", "trigger": "withPrevious", "as": "moonMove", "path": { "segments": [
+        { "cmd": "M", "points": [{ "x": 0, "y": 0.778 }] }, { "cmd": "L", "points": [{ "x": 0, "y": 0 }] }] } },
+    { "op": "setAnimationTiming", "effect": "$moonMove", "delayMs": 0, "durationMs": 4500, "accelerate": 0, "decelerate": 1 },
+    { "op": "setMotionPath", "target": "$sea", "trigger": "withPrevious", "as": "seaMove", "path": { "segments": [
+        { "cmd": "M", "points": [{ "x": -0.02, "y": 0 }] }, { "cmd": "L", "points": [{ "x": 0.02, "y": 0 }] }] } },
+    { "op": "setAnimationTiming", "effect": "$seaMove", "delayMs": 0, "durationMs": 3500, "autoReverse": true, "repeat": "untilEndOfSlide" },
+    { "op": "setAnimation", "target": "$title", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 1800,
+      "durationMs": 1200 },
+
+    { "op": "setAnimation", "target": "$swimmer", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 3000,
+      "durationMs": 20 },
+    { "op": "setMotionPath", "target": "$swimmer", "trigger": "withPrevious", "as": "swimmerMove", "path": { "segments": [
+        { "cmd": "M", "points": [{ "x": -0.56, "y": -0.003 }] },
+        { "cmd": "C", "points": [{ "x": -0.385, "y": -0.086 }, { "x": -0.227, "y": 0.081 }, { "x": 0, "y": -0.003 }] },
+        { "cmd": "C", "points": [{ "x": 0.227, "y": -0.086 }, { "x": 0.367, "y": -0.086 }, { "x": 0.56, "y": 0.011 }] }] } },
+    { "op": "setAnimationTiming", "effect": "$swimmerMove", "delayMs": 3000, "durationMs": 12000, "accelerate": 0, "decelerate": 0 }
+  ]
+}

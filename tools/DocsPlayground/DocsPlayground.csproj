@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    The program behind the playground of the documentation site (T35.16.08, FR-PLT-079, ADR-0014): it runs C# code, JSON operations and Markdown in the browser and draws the slides.
+    wwwroot/worker.js starts it in a worker of the page. tools/DocsSite puts the published files into the folder playground/app of the site. Never packed.
+    The C# compiler is loaded only when code is to be run: the page of the operations does not download it.
+    The program and the page exchange files in the file system that the runtime has in memory, so no unsafe code is needed.
+    It is not part of PowerSharp.slnx: it needs the browser-wasm runtime pack, like samples/PowerSharp.Samples.BrowserWasm.
+    Publish: dotnet publish tools/DocsPlayground -c Release -o artifacts/docs-playground
+    Test:    node tools/DocsPlayground/e2e/run-headless.mjs (see the header of that file)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-docs-playground</AssemblyName>
+    <RootNamespace>PowerSharp.DocsPlayground</RootNamespace>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The libraries of libraries.txt are kept whole, because nobody knows what the code of a visitor calls. The rest of .NET is trimmed. The compiler is not made for trimming, so it stays whole too. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <!-- A worker has no import map, so the files keep their names. -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <!-- GitHub Pages compresses the files itself. -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" GeneratePathProperty="true" />
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+  </ItemGroup>
+
+  <!-- A browser gives a program no fonts, so the playground brings those of the site. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\site\assets\fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Not in the list of what is loaded at the start. worker.js fetches them for C#. -->
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.wasm;Microsoft.CodeAnalysis.CSharp.wasm" />
+  </ItemGroup>
+
+  <Target Name="ReadPlaygroundLibraries">
+    <ReadLinesFromFile File="libraries.txt">
+      <Output TaskParameter="Lines" ItemName="PlaygroundLibrary" />
+    </ReadLinesFromFile>
+  </Target>
+
+  <Target Name="KeepPlaygroundLibraries" BeforeTargets="PrepareForILLink" DependsOnTargets="ReadPlaygroundLibraries">
+    <ItemGroup>
+      <TrimmerRootAssembly Include="@(PlaygroundLibrary);System.Private.CoreLib" RootMode="library" />
+    </ItemGroup>
+  </Target>
+
+  <!-- What the compiler has to know of the libraries: their reference assemblies, in one file. And the licenses of everything that the browser gets. -->
+  <Target Name="WritePlaygroundReferences" AfterTargets="Publish" DependsOnTargets="ReadPlaygroundLibraries;FindReferenceAssembliesForReferences">
+    <PropertyGroup>
+      <_References>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)references</_References>
+      <_Libraries>;@(PlaygroundLibrary);</_Libraries>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Reference Include="@(ReferencePathWithRefAssemblies)" Condition="$(_Libraries.Contains(';%(Filename);'))" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_References)" />
+    <Copy SourceFiles="@(_Reference)" DestinationFolder="$(_References)" />
+    <ZipDirectory SourceDirectory="$(_References)" DestinationFile="$(PublishDir)wwwroot/references.zip" Overwrite="true" />
+    <Copy SourceFiles="%(ResolvedRuntimePack.PackageDirectory)/LICENSE.TXT;%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)wwwroot/licenses/dotnet.txt;$(PublishDir)wwwroot/licenses/dotnet-third-party.txt" />
+    <Copy SourceFiles="$(PkgMicrosoft_CodeAnalysis_CSharp)/ThirdPartyNotices.rtf" DestinationFiles="$(PublishDir)wwwroot/licenses/compiler-third-party.rtf" />
+  </Target>
+
+</Project>

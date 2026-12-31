@@ -23,9 +23,38 @@ The base of every page is relative, so the site works in any folder of any web s
 | `docs/site/site.json` | The contents: which documents are guides, and in which order. A test fails when a file of `docs/guides` is missing here |
 | `docs/site/404.html` | The page for an address that does not exist |
 | `docs/site/assets` | The icon, and the fonts Archivo and JetBrains Mono from Google Fonts under the SIL Open Font License 1.1, with their licenses. The `.woff2` files are for the browser, the `.ttf` files for the slides that PowerSharp draws |
+| `docs/site/playground` | The examples of the playground. `playground.json` lists them; see below |
 | `apps/docs/src/app` | The parts of the pages. `content.ts` has the shapes of the JSON files, which `tools/DocsSite/PageData.cs` writes |
 | `apps/docs/src/styles.css` | How the site looks. No request goes to another host |
 | `apps/docs/policy/allowlist.json` | The npm packages that are allowed |
+
+## The first page
+
+The visitor plays with slides there, without WebAssembly. Each part is a class in `tools/DocsSite/Slides` that builds a deck. `tools/DocsSite content` draws its slides and saves the deck beside them, and the page only shows them:
+
+| Class | What the visitor does |
+|---|---|
+| `HouseSlides` | Turns the 48 slides of a day in a house, and clicks on what is odd. `Stories` has the places and times |
+| `MixSlides` | Ends a sentence with a topic, a teller and a look. There is a slide for every way to end it |
+| `MeetingGame` | Escapes from a meeting. The links and triggers of the deck are the game, and the HTML5 player plays it |
+
+The examples of the playground are not shown there, so the two do not repeat each other.
+
+## The playground
+
+`playground/csharp/` and `playground/operations/` run PowerSharp in the browser ([ADR-0014](../spec/adr/0014-playground-in-the-browser.md)). The program is `tools/DocsPlayground`: `dotnet publish` makes it, and `eng/ci/docs-site.sh` does that first.
+
+To add an example, write a file in `docs/site/playground/csharp` and an entry in `playground.json`: its name, its theme, one sentence that says what to change, the guide that it belongs to, and what its first slide shows, for people who cannot see it. The JSON of the example is made from its deck. Then run it and look at the picture and the show, whose paths are printed:
+
+```bash
+dotnet run --project tools/DocsSite -c Release -- examples . artifacts/docs-site/next my-example
+```
+
+The code has to be able to do without files, network, threads, Brotli, AES and RSA, and has the fonts Archivo and JetBrains Mono. When the site is written, a check runs all examples in a browser:
+
+```bash
+node tools/DocsPlayground/e2e/run-headless.mjs --browser "$(command -v google-chrome)"
+```
 
 ## Versions
 

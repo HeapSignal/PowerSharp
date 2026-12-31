@@ -1,0 +1,636 @@
+{
+  "code": [
+    {
+      "file": "csharp/i-quit.cs",
+      "name": "I quit",
+      "group": "Motion",
+      "about": "Text that types itself, letter by letter. Write your own two halves.",
+      "guide": "docs/guides/animation.md",
+      "picture": "A message to the boss: I quite like Mondays."
+    },
+    {
+      "file": "csharp/straight-lines.cs",
+      "name": "Straight lines",
+      "group": "Motion",
+      "about": "Every dot moves on a straight line, and yet you see a wheel. Change the number of dots.",
+      "guide": "docs/guides/animation.md",
+      "picture": "Eight colored dots in a dark circle, beside the words Nobody goes in a circle."
+    },
+    {
+      "file": "csharp/gray-that-lies.cs",
+      "name": "The gray that lies",
+      "group": "Motion",
+      "about": "A square that seems to change its color, and a click that proves you wrong.",
+      "guide": "docs/guides/themes-and-formatting.md",
+      "picture": "A gray square on a gradient from black to white. It seems to change its color."
+    },
+    {
+      "file": "csharp/your-monster.cs",
+      "name": "Your monster",
+      "group": "Motion",
+      "about": "Your name makes a monster. Type it, and then those of your friends.",
+      "guide": "docs/guide/shapes-and-geometry.md",
+      "picture": "A monster that was made from the name Ada, with eyes that look around."
+    },
+    {
+      "file": "csharp/yellow-circle.cs",
+      "name": "One yellow circle",
+      "group": "Motion",
+      "about": "Seven slides about a day, and a circle that never moves. Give it another color.",
+      "guide": "docs/guides/animation.md",
+      "picture": "A yellow sun in the morning sky, which becomes an egg, a traffic light, a lemon, a ball and the moon."
+    },
+    {
+      "file": "csharp/useless-machine.cs",
+      "name": "The useless machine",
+      "group": "Motion",
+      "about": "Click on it to switch it on. It has other plans.",
+      "guide": "docs/guides/animation.md",
+      "picture": "An orange box with a switch, and an arm in it that switches it off."
+    },
+    {
+      "file": "csharp/elevator.cs",
+      "name": "The elevator",
+      "group": "Motion",
+      "about": "Each slide is a floor, and the transition opens the doors. Add a floor.",
+      "guide": "docs/guides/animation.md",
+      "picture": "An elevator that opens on a lobby with a red chair and a plant."
+    },
+    {
+      "file": "csharp/marionette.cs",
+      "name": "The marionette",
+      "group": "Motion",
+      "about": "A flip book of twenty slides. The code moves circles, and connectors follow.",
+      "guide": "docs/guides/shapes.md",
+      "picture": "A puppet that hangs on strings between red curtains."
+    },
+    {
+      "file": "csharp/circus.cs",
+      "name": "The circus",
+      "group": "Motion",
+      "about": "Six balls jump into a pyramid, and one loop works out how each of them hops. Change the seconds, and somebody comes too late.",
+      "guide": "docs/guides/animation.md",
+      "picture": "Six smiling balls in a pyramid under a red and white circus tent, with confetti and a sign that says Ready? Hop!"
+    },
+    {
+      "file": "csharp/breakfast-machine.cs",
+      "name": "The breakfast machine",
+      "group": "Motion",
+      "about": "A ball, a toast and an egg wake somebody up. Every part starts when the one before it is done, so one late ball makes a late breakfast.",
+      "guide": "docs/guides/animation.md",
+      "picture": "A machine of a ball on a ramp, a red toaster, a seesaw, a pan and a bed, with a lit sign that says Good morning."
+    },
+    {
+      "file": "csharp/half-a-conversation.cs",
+      "name": "Half a conversation",
+      "group": "Stories",
+      "about": "A deck of answers meets a deck of questions. Both keep their own design when they merge. Change a line, and change the story.",
+      "guide": "docs/guides/slides.md",
+      "picture": "A diver with a coral helmet deep in a green sea, who says: No."
+    },
+    {
+      "file": "csharp/cats-annual-report.cs",
+      "name": "The annual report of a cat",
+      "group": "Stories",
+      "about": "Four SmartArt diagrams, and a cat with a strategy. Write the report of your own pet.",
+      "guide": "docs/guides/smartart.md",
+      "picture": "A blue organization chart: the cat is the boss of a can opener, a door opener, a warm lap and a dog. A black cat sits in the corner."
+    },
+    {
+      "file": "csharp/who-ate-the-cake.cs",
+      "name": "Who ate the cake?",
+      "group": "Stories",
+      "about": "Everybody says: not me. The operation log knows better, and undo brings the slice back. Choose another thief.",
+      "guide": "docs/guides/operation-log.md",
+      "picture": "A pink cake with cherries in a spotlight on a dark red background. One of the eight slices is missing."
+    },
+    {
+      "file": "csharp/weather.cs",
+      "name": "Four days of weather",
+      "group": "Stories",
+      "about": "One town, three copies of it, and each copy gets its own weather. Add a house, and the snow finds its roof.",
+      "guide": "docs/guides/slides.md",
+      "picture": "A little town with red roofs in the sun, with the words Monday: sun. Everybody is outside."
+    },
+    {
+      "file": "csharp/sunflower.cs",
+      "name": "Sunflower",
+      "group": "Design",
+      "about": "399 seeds and one angle. Half a degree less, and the flower falls apart. Try an angle of your own.",
+      "guide": "docs/guides/shapes.md",
+      "picture": "A sunflower of round seeds, brown in the middle and yellow outside, with the number 137.5 degrees."
+    },
+    {
+      "file": "csharp/midnight-drive.cs",
+      "name": "Midnight drive",
+      "group": "Design",
+      "about": "A striped sun, a glowing grid and lettering like chrome.",
+      "guide": "docs/guide/formatting.md",
+      "picture": "The word MIDNIGHT over a striped sun between mountains, above a glowing blue grid."
+    },
+    {
+      "file": "csharp/metro-map.cs",
+      "name": "A metro map",
+      "group": "Design",
+      "about": "A process as three lines that cross. Move a station or add one.",
+      "guide": "docs/guide/shapes-and-geometry.md",
+      "picture": "A metro map in red, blue and green: how an idea gets out of the door, from Sketch to Party."
+    },
+    {
+      "file": "csharp/small-planet.cs",
+      "name": "A small planet",
+      "group": "Design",
+      "about": "A ball of 252 flat facets with light from one side, and a moon that flies along its ring.",
+      "guide": "docs/guide/shapes-and-geometry.md",
+      "picture": "A planet of flat facets, from violet to orange, with a ring and a small moon, beside the words Small planets need names."
+    },
+    {
+      "file": "csharp/tiles.cs",
+      "name": "Tiles",
+      "group": "Design",
+      "about": "A pattern that chance lays. Another number gives another floor.",
+      "guide": "docs/guides/shapes.md",
+      "picture": "A floor of colored tiles with circles and triangles, around the words Tile fair."
+    },
+    {
+      "file": "csharp/glass.cs",
+      "name": "Glass",
+      "group": "Design",
+      "about": "Cards that light shines through, a ring chart and bars.",
+      "guide": "docs/guide/formatting.md",
+      "picture": "Glass cards over soft colored light: 12,480 bikes, a ring with 34 percent, and trips by hour."
+    },
+    {
+      "file": "csharp/big-letters.cs",
+      "name": "Big letters",
+      "group": "Design",
+      "about": "A word in a gradient, over rings of light. Change the word.",
+      "guide": "docs/guides/text.md",
+      "picture": "The word Hello in a gradient from yellow to pink, over rings of light."
+    },
+    {
+      "file": "csharp/night-sky.cs",
+      "name": "Night sky",
+      "group": "Design",
+      "about": "The Big Dipper from real star positions, over a wood where the lights go out.",
+      "guide": "docs/guide/formatting.md",
+      "picture": "The Big Dipper with the names of its stars over a dark wood with three lit windows, with the words Lights off, look up."
+    },
+    {
+      "file": "csharp/city-in-3d.cs",
+      "name": "A city in 3D",
+      "group": "Design",
+      "about": "Twenty-five blocks of real 3D. Change a height.",
+      "guide": "docs/guides/themes-and-formatting.md",
+      "picture": "Twenty-five blocks of different height, seen from above. The tallest is orange."
+    },
+    {
+      "file": "csharp/mountains.cs",
+      "name": "Mountains",
+      "group": "Design",
+      "about": "A poster from paths. Every ridge is a shape that you can edit in PowerPoint.",
+      "guide": "docs/guide/shapes-and-geometry.md",
+      "picture": "A low sun behind five ridges of mountains, with the words Nine days in the north."
+    },
+    {
+      "file": "csharp/giraffe.cs",
+      "name": "The tall giraffe",
+      "group": "Design",
+      "about": "One giraffe, three screens. The slide is laid out again for each, and only the neck gets longer. Change the size of the phone.",
+      "guide": "docs/guides/slide-size-and-reflow.md",
+      "picture": "A giraffe on a wide screen, a square and a phone. Its neck is short, longer and very long."
+    },
+    {
+      "file": "csharp/three-hosts.cs",
+      "name": "Three hosts",
+      "group": "Design",
+      "about": "The same invitation from a grandmother, a vampire and a robot. Only the theme is different. Give one of them another color.",
+      "guide": "docs/guides/themes-and-formatting.md",
+      "picture": "An invitation in soft pink: Dinner at eight. Bring a chair. Do not be late. Beside it a plate, a fork and a knife."
+    },
+    {
+      "file": "csharp/sign-here.cs",
+      "name": "Sign here",
+      "group": "Design",
+      "about": "A signature in real ink: points with a pressure and a time. Write your name and see what your signature looks like.",
+      "guide": "docs/guides/media-ole-ink.md",
+      "picture": "A contract on pink paper that says I will water the plant, with a signature in violet ink. Beside it a plant hangs its leaves over an orange pot."
+    },
+    {
+      "file": "csharp/record.cs",
+      "name": "A record",
+      "group": "Design",
+      "about": "The cover of your next release, with a record that turns. Write your own songs, or cut more grooves.",
+      "guide": "docs/guides/shapes.md",
+      "picture": "A black record with a red label on yellow, with the words Side A, play loud and four songs."
+    },
+    {
+      "file": "csharp/neon-sign.cs",
+      "name": "A neon sign",
+      "group": "Design",
+      "about": "Lines that glow on a wall of bricks, and a list of times at which they flicker. Change the words, or break the sign a little more.",
+      "guide": "docs/guide/formatting.md",
+      "picture": "A neon sign on a dark brick wall: OPEN LATE in pink, a blue frame and a green cocktail glass."
+    },
+    {
+      "file": "csharp/paper-cut.cs",
+      "name": "Paper cut",
+      "group": "Design",
+      "about": "Layers of paper from a list of colors and paths, each with a shadow on the one behind. Choose other colors.",
+      "guide": "docs/guide/shapes-and-geometry.md",
+      "picture": "Layers of cut paper from orange to dark red around a white sun, with the words Step inside."
+    },
+    {
+      "file": "csharp/poster.cs",
+      "name": "A poster",
+      "group": "Design",
+      "about": "A gradient, a glowing moon and a sea from a path. The moon rises and somebody swims by. Invite to your own night.",
+      "guide": "docs/guides/themes-and-formatting.md",
+      "picture": "A glowing moon over a dark sea with a small red swimmer, and the words Swim by moonlight."
+    },
+    {
+      "file": "csharp/blocks.cs",
+      "name": "Blocks in 3D",
+      "group": "Design",
+      "about": "Three squares become blocks, and a ball climbs them. Change a height in the list.",
+      "guide": "docs/guides/themes-and-formatting.md",
+      "picture": "Three blocks, each taller than the one before, with a yellow ball on the last one, beside the words Three steps up."
+    },
+    {
+      "file": "csharp/glowing-chart.cs",
+      "name": "A glowing chart",
+      "group": "Data",
+      "about": "A chart that keeps its workbook, with light around the line that matters.",
+      "guide": "docs/guide/charts.md",
+      "picture": "A line chart in the dark: the listeners of this year glow above the grey line of last year."
+    },
+    {
+      "file": "csharp/sound-of-a-city.cs",
+      "name": "A day of noise",
+      "group": "Data",
+      "about": "Thirty lines that hide each other, like hills.",
+      "guide": "docs/guides/shapes.md",
+      "picture": "Thirty jagged lines from green to pink, high in the morning and in the evening: a day of noise on Mill Street."
+    },
+    {
+      "file": "csharp/night-trains.cs",
+      "name": "Night trains",
+      "group": "Data",
+      "about": "Rows of text become a table that looks like a board. It changes when a train has left. Add a train.",
+      "guide": "docs/guides/tables.md",
+      "picture": "A board of night trains with times, places, tracks and what is late."
+    },
+    {
+      "file": "csharp/cycle.cs",
+      "name": "A cycle",
+      "group": "Data",
+      "about": "A list becomes a SmartArt diagram.",
+      "guide": "docs/guides/smartart.md",
+      "picture": "A cycle of five steps: Sketch, Build, Test, Ship, Learn."
+    },
+    {
+      "file": "csharp/square-wave.cs",
+      "name": "An equation",
+      "group": "Data",
+      "about": "LaTeX becomes an equation that PowerPoint can edit, over the curves that it describes.",
+      "guide": "docs/guides/math.md",
+      "picture": "The sum of sines that makes a square wave, over the curves of its first steps."
+    },
+    {
+      "file": "csharp/sixty-marbles.cs",
+      "name": "Sixty marbles",
+      "group": "Data",
+      "about": "Sixty marbles fall on their own ways, and a real chart of the same numbers fits their piles. Change the chance of going right.",
+      "guide": "docs/guide/charts.md",
+      "picture": "Brass pins on black, and below them sixty colored marbles in piles that look like a hill, with a column chart behind them."
+    },
+    {
+      "file": "csharp/ten-cells.cs",
+      "name": "Ten cells",
+      "group": "Data",
+      "about": "A real table plays the Game of Life, one step on each slide. Change the number of cells, and the ending changes too.",
+      "guide": "docs/guides/tables.md",
+      "picture": "A dark table that fills the slide, with ten bright green cells in a row and the words: Three rules. No plan."
+    },
+    {
+      "file": "csharp/five-minutes.cs",
+      "name": "Five minutes",
+      "group": "Data",
+      "about": "A box and whisker chart finds out what five minutes mean, and who says it. Change the numbers of the programmer.",
+      "guide": "docs/guide/charts.md",
+      "picture": "The words: I will be there in five minutes. Below them five yellow boxes with whiskers that get higher, from the kettle to the programmer, and a red line at five."
+    },
+    {
+      "file": "csharp/butter-side-down.cs",
+      "name": "Butter side down",
+      "group": "Data",
+      "about": "Real equations tell how far a toast turns while it falls from a table. Change the height of the table to save the breakfast.",
+      "guide": "docs/guides/math.md",
+      "picture": "A toast turns while it falls from a table, beside two equations and a cat. It lands on the butter."
+    },
+    {
+      "file": "csharp/umbrella-exchange.cs",
+      "name": "The umbrella exchange",
+      "group": "Data",
+      "about": "The price of an umbrella in the rain, as a stock chart with news. Write your own news.",
+      "guide": "docs/guide/charts.md",
+      "picture": "A stock chart with green and red bars in the rain, with the labels First drop, Someone sneezes, Hail and Bus."
+    },
+    {
+      "file": "csharp/chart.cs",
+      "name": "A chart",
+      "group": "Data",
+      "about": "A real chart with its workbook, made from two lists of numbers. Change one, and its column follows.",
+      "guide": "docs/guide/charts.md",
+      "picture": "A column chart on deep green: Thursday nights fill the museum."
+    },
+    {
+      "file": "csharp/save-as-pdf.cs",
+      "name": "PDF and PNG",
+      "group": "Formats",
+      "about": "Save a deck in other formats, put the picture of a slide on the next one, and download the files.",
+      "guide": "docs/guides/pdf-export.md",
+      "deck": "files/harbor.pptx",
+      "picture": "The slide about the harbor, over a skyline of glowing columns."
+    },
+    {
+      "file": "csharp/room-in-the-room.cs",
+      "name": "The endless room",
+      "group": "Formats",
+      "about": "A slide becomes a PNG, and the PNG hangs on the wall of the next slide. Add more rooms, and find the cat.",
+      "guide": "docs/guides/raster-output.md",
+      "picture": "A dark blue room with a green chair, a lamp and a cat. The golden picture on the wall shows the same room."
+    },
+    {
+      "file": "csharp/nine-stamps.cs",
+      "name": "Nine stamps",
+      "group": "Formats",
+      "about": "A paper boat is saved in nine formats, and each file stamps its true size into the passport. Give the boat a name.",
+      "guide": "docs/guides/conversion.md",
+      "picture": "A white paper boat on a blue sea under an orange sun, with the words One boat, nine borders."
+    },
+    {
+      "file": "csharp/thaw-a-pdf.cs",
+      "name": "Thaw a PDF",
+      "group": "Formats",
+      "about": "The menu is frozen in a PDF. The import makes text of it again, and the soup gets cheaper. Change the price.",
+      "guide": "docs/guides/import-pdf.md",
+      "picture": "The menu of a mountain hut in a block of ice, with the words This menu is frozen."
+    },
+    {
+      "file": "csharp/my-homepage.cs",
+      "name": "My first homepage",
+      "group": "Formats",
+      "about": "A homepage from 1999, imported from its HTML two times: once as it was, and once grown up. Change the number of the visitor.",
+      "guide": "docs/guides/import-html.md",
+      "picture": "A green heading Welcome to my homepage on a dark starry sky, with a table of three fish and a sign Under construction."
+    },
+    {
+      "file": "csharp/lunch-money.cs",
+      "name": "The office fridge",
+      "group": "Formats",
+      "about": "A list with commas becomes a table on the fridge, and every row a lunch. The next morning the table reads the list again. Let your own lunch wait.",
+      "guide": "docs/guides/import-excel.md",
+      "picture": "A mint green fridge in a violet kitchen. On its door hangs a table with the food, its owner and its age in days."
+    },
+    {
+      "file": "csharp/markdown.cs",
+      "name": "Markdown",
+      "group": "Formats",
+      "about": "Headings become slides, and lists, tables and equations find their place. The code gives them a look and a motion. Write a slide.",
+      "guide": "docs/guides/markdown-to-deck.md",
+      "picture": "The title slide: Bees on the roof, in white on dark violet and orange."
+    },
+    {
+      "file": "csharp/bigger-logo.cs",
+      "name": "The bigger logo",
+      "group": "Review",
+      "about": "The boss leaves a comment on every version. The code reads it, does it, answers and resolves it. Write what your boss would say.",
+      "guide": "docs/guides/slides.md",
+      "picture": "A small pink logo with a smile beside the words Autumn plan, and a yellow speech bubble that says: Bigger."
+    },
+    {
+      "file": "csharp/spot-the-difference.cs",
+      "name": "Spot the difference",
+      "group": "Review",
+      "about": "Ann draws a house, and Ben changes his copy. The code compares the two decks and rings every change. Paint the roof, and it gets a ring too.",
+      "guide": "docs/guides/diff-and-merge.md",
+      "picture": "Two almost equal pictures of a white house with a red roof, and the words: Find 5 differences. You have 5 seconds."
+    },
+    {
+      "file": "csharp/black-light.cs",
+      "name": "Black light",
+      "group": "Review",
+      "about": "A deck can hold more than its slides show: a comment, a note, a hidden text. The inspection finds them, and one call removes them. Hide a secret of your own.",
+      "guide": "docs/guides/inspect-and-sanitize.md",
+      "picture": "A white card on a coral table that says: Dear client, you are our favorite. Below it: Is that all? Switch off the light."
+    },
+    {
+      "file": "csharp/understudy.cs",
+      "name": "The understudy",
+      "group": "Review",
+      "about": "The star is ill, and her name is on the wall in five looks. One line of code replaces it, and every look stays. Put your own name there.",
+      "guide": "docs/guides/text.md",
+      "picture": "A dark red theater wall with the name Nora Bell five times: as a large gradient headline, on a rainbow banner, on a glowing door sign, on a ticket and in a table."
+    },
+    {
+      "file": "csharp/eye-test.cs",
+      "name": "An eye test",
+      "group": "Review",
+      "about": "A chart that gets paler with every line. The accessibility check measures the contrast, and one operation repairs it. Change the color of a line.",
+      "guide": "docs/guides/accessibility.md",
+      "picture": "A white chart of an optician on a mint wall. Its words, Can you read this last line, get smaller and paler. Beside it: Read to the end, please."
+    },
+    {
+      "file": "csharp/may-contain-a-model.cs",
+      "name": "May contain a model",
+      "group": "Review",
+      "about": "Three jams, and a label on those that a model has touched. The library knows from its records. Say who made which jam.",
+      "guide": "docs/guides/provenance-and-ai-disclosure.md",
+      "picture": "Three jars of jam with cloth lids on a wooden shelf: Plum, Moon and Thunder, below the question Who made the jam?"
+    },
+    {
+      "file": "csharp/baggage-control.cs",
+      "name": "Baggage control",
+      "group": "Review",
+      "about": "Three decks ride through a scanner that finds what is hidden in them and takes it out. Make the link honest and look again.",
+      "guide": "docs/guides/security-scanning.md",
+      "picture": "An orange, a green and a red suitcase on a conveyor belt in front of a blue scanner, below the words Anything to declare?"
+    },
+    {
+      "file": "csharp/change-a-deck.cs",
+      "name": "Change a deck",
+      "group": "Automation",
+      "about": "Open a file, copy a slide and replace text.",
+      "guide": "docs/guides/slides.md",
+      "deck": "files/harbor.pptx",
+      "picture": "The slide about the harbor, with the title The harbor is quiet after nine."
+    },
+    {
+      "file": "csharp/jump.cs",
+      "name": "One jump, five worlds",
+      "group": "Automation",
+      "about": "One template slide and some JSON make a slide for each world, and the jump has the real height and time. Change how high you jump at home.",
+      "guide": "docs/guides/template-binding.md",
+      "picture": "A yellow figure with its arms up on the green ground of Earth, beside a ruler. It says 0.50 m up, 0.6 s in the air."
+    },
+    {
+      "file": "csharp/long-dog.cs",
+      "name": "The long dog",
+      "group": "Automation",
+      "about": "A sign is translated with XLIFF, and the dog that carries it has to grow. Change a word of the translator.",
+      "guide": "docs/guides/localization.md",
+      "picture": "A brown dachshund on a green hill beside a speed limit sign. Its body carries the words Speed limit."
+    },
+    {
+      "file": "csharp/six-minute-egg.cs",
+      "name": "The six-minute egg",
+      "group": "Automation",
+      "about": "The speaker notes say how long a talk takes, and that is how long the egg boils. Change how fast you talk.",
+      "guide": "docs/guides/rehearsal.md",
+      "picture": "An egg above a dark blue pot with boiling water on a bright yellow background, and the words Boil it while you talk."
+    },
+    {
+      "file": "csharp/teleporter.cs",
+      "name": "The teleporter",
+      "group": "Automation",
+      "about": "A traveler becomes text, one line of the text is changed, and a new traveler comes out of it. Choose the color of the hat.",
+      "guide": "docs/guides/deck-as-code.md",
+      "picture": "Two glass booths that glow violet in the dark. A small traveler with a blue hat and an orange suitcase stands in the left one."
+    },
+    {
+      "file": "csharp/paint-by-phone.cs",
+      "name": "Painted by phone",
+      "group": "Automation",
+      "about": "A model can read a slide as JSON. Here a painter draws a portrait from that JSON alone, once with 2000 tokens and once with 1000. Try 300.",
+      "guide": "docs/guides/token-budgets.md",
+      "picture": "A portrait of a man with an orange face, a big red nose and a teal hat on a lilac wall, a black telephone, and the words: Paint this. By phone."
+    },
+    {
+      "file": "csharp/one-word.cs",
+      "name": "One word is enough",
+      "group": "Automation",
+      "about": "The code says what it means, and AnimationIntents picks the effects. Swap two intents and see.",
+      "guide": "docs/guides/animation.md",
+      "picture": "The words Ladies and gentlemen, the title, on violet, under the name of the intent introduceTitle."
+    },
+    {
+      "file": "csharp/refused.cs",
+      "name": "A refused batch",
+      "group": "Automation",
+      "about": "The code sends two operations, and the second one expects another text, so nothing of the batch is applied. Correct expectText and run it again.",
+      "guide": "docs/guides/agents.md",
+      "deck": "files/harbor.pptx",
+      "picture": "The slide about the harbor, unchanged."
+    }
+  ],
+  "operations": [
+    {
+      "file": "operations/circus.json",
+      "name": "The circus",
+      "group": "Motion",
+      "about": "Six balls jump into a pyramid. The batch checks what the sign says first: change \"Pip\" to \"Pim\" in expectText, and nobody moves.",
+      "guide": "docs/guides/agents.md",
+      "picture": "Six smiling balls in a pyramid under a red and white circus tent, with confetti and a sign that says Ready? Hop!"
+    },
+    {
+      "file": "operations/breakfast-machine.json",
+      "name": "The breakfast machine",
+      "group": "Motion",
+      "about": "A ball, a toast and an egg wake somebody up. Every part is one operation with a delay, so make the ball late.",
+      "guide": "docs/agents/operations/animation.md",
+      "picture": "A machine of a ball on a ramp, a red toaster, a seesaw, a pan and a bed, with a lit sign that says Good morning."
+    },
+    {
+      "file": "operations/weather.json",
+      "name": "Four days of weather",
+      "group": "Stories",
+      "about": "One batch makes a town, copies it three times, and gives each copy its own weather. Change what everybody does.",
+      "guide": "docs/agents/operations/animation.md",
+      "picture": "A little town with red roofs in the sun, with the words Monday: sun. Everybody is outside."
+    },
+    {
+      "file": "operations/record.json",
+      "name": "A record",
+      "group": "Design",
+      "about": "A cover for your next release. The grooves are four circles.",
+      "guide": "docs/agents/operations/shapes.md",
+      "picture": "A black record with a red label on yellow, with the words Side A, play loud and four songs."
+    },
+    {
+      "file": "operations/neon-sign.json",
+      "name": "A neon sign",
+      "group": "Design",
+      "about": "Lines that glow on a wall of bricks. Change the words and the colors.",
+      "guide": "docs/agents/operations/formatting.md",
+      "picture": "A neon sign on a dark brick wall: OPEN LATE in pink, a blue frame and a green cocktail glass."
+    },
+    {
+      "file": "operations/paper-cut.json",
+      "name": "Paper cut",
+      "group": "Design",
+      "about": "Layers of paper, each with a shadow on the one behind.",
+      "guide": "docs/agents/operations/formatting.md",
+      "picture": "Layers of cut paper from orange to dark red around a white sun, with the words Step inside."
+    },
+    {
+      "file": "operations/poster.json",
+      "name": "A poster",
+      "group": "Design",
+      "about": "A gradient, a glowing moon and a sea from a path. A name with $ is what an earlier operation made.",
+      "guide": "docs/agents/operations/formatting.md",
+      "picture": "A glowing moon over a dark sea with a small red swimmer, and the words Swim by moonlight."
+    },
+    {
+      "file": "operations/blocks.json",
+      "name": "Blocks in 3D",
+      "group": "Design",
+      "about": "Three squares become blocks, and a ball climbs them. Change an extrusionHeight.",
+      "guide": "docs/agents/operations/shapes.md",
+      "picture": "Three blocks, each taller than the one before, with a yellow ball on the last one, beside the words Three steps up."
+    },
+    {
+      "file": "operations/chart.json",
+      "name": "A chart",
+      "group": "Data",
+      "about": "The numbers and the colors are part of the batch.",
+      "guide": "docs/guides/agents.md",
+      "picture": "A column chart on deep green: Thursday nights fill the museum."
+    },
+    {
+      "file": "operations/markdown.md",
+      "name": "Markdown",
+      "group": "Formats",
+      "about": "Headings become slides, and lists, tables and equations find their place. A template gives the look.",
+      "guide": "docs/guides/markdown-to-deck.md",
+      "picture": "The title slide: Bees on the roof, in white on dark violet and orange."
+    },
+    {
+      "file": "operations/change-a-deck.json",
+      "name": "Change a deck",
+      "group": "Automation",
+      "about": "Copy a slide and change its text. The batch says which text it expects, so it cannot overwrite the work of someone else.",
+      "guide": "docs/agents/document-model-operations.md",
+      "deck": "files/harbor.pptx",
+      "picture": "The slide about the harbor, with the title The harbor is quiet after nine."
+    },
+    {
+      "file": "operations/refused.json",
+      "name": "A refused batch",
+      "group": "Automation",
+      "about": "The second operation expects another text, so nothing of the batch is applied. Correct expectText and run it again.",
+      "guide": "docs/guides/agents.md",
+      "deck": "files/harbor.pptx",
+      "isRefused": true,
+      "picture": "The slide about the harbor, unchanged."
+    },
+    {
+      "file": "operations/one-word.json",
+      "name": "One word is enough",
+      "group": "Automation",
+      "about": "An agent says what it means, and animateIntent picks the effects. Swap two intents and see.",
+      "guide": "docs/agents/operations/animation.md",
+      "picture": "The words Ladies and gentlemen, the title, on violet, under the name of the intent introduceTitle."
+    }
+  ]
+}

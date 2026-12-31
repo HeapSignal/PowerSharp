@@ -1,0 +1,42 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "slide" },
+    { "op": "setBackground", "target": "$slide", "fill": {
+        "type": "gradient", "angle": 60, "stops": [
+          { "position": 0, "color": "#06222A" }, { "position": 1, "color": "#0F545A" }] } },
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "title",
+      "bounds": { "x": "0.7in", "y": "0.5in", "width": "11.5in", "height": "1.2in" },
+      "text": "Thursday nights fill the museum" },
+    { "op": "formatText", "target": "$title/text", "format": { "size": 50, "bold": true, "color": "#F4FAF8", "font": "Archivo" } },
+
+    { "op": "addChart", "slide": "$slide", "type": "clusteredColumn", "as": "visitors",
+      "bounds": { "x": "0.5in", "y": "1.9in", "width": "12.3in", "height": "5.2in" },
+      "data": {
+        "categories": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "series": [
+          { "name": "Day", "values": [120, 140, 180, 150, 210, 380, 410] },
+          { "name": "Evening", "values": [60, 80, 95, 470, 260, 300, 190] }
+        ]
+      },
+      "legend": "bottom",
+      "altText": "Visitors by day. Thursday evening is the busiest time of the week." },
+    { "op": "setChartTitle", "target": "$visitors/chart", "text": null },
+    { "op": "setChartText", "target": "$visitors/chart", "fontSize": 17, "color": "#9CC4C1", "fontFamily": "Archivo" },
+    { "op": "setChartOptions", "target": "$visitors/chart", "gapWidth": 60, "overlap": 0 },
+    { "op": "setAxis", "target": "$visitors/chart/axis:value", "majorGridlines": false, "tickLabelPosition": "none" },
+    { "op": "setSeriesFormat", "target": "$visitors/chart/series:0", "fill": "#2F7F83" },
+    { "op": "setSeriesFormat", "target": "$visitors/chart/series:1", "fill": {
+        "type": "gradient", "angle": 90, "stops": [
+          { "position": 0, "color": "#FFD9A0" }, { "position": 0.5, "color": "#FF8A5C" }, { "position": 1, "color": "#7A3F56" }] } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "note",
+      "bounds": { "x": "5.49in", "y": "1.708in", "width": "2.917in", "height": "0.542in" }, "text": "470 guests" },
+    { "op": "formatText", "targets": ["$note/text"], "format": { "size": 24, "bold": true, "color": "#FFD9A0", "font": "Archivo" } },
+    { "op": "setParagraphFormat", "targets": ["$note/text"], "format": { "alignment": "center" } },
+
+    { "op": "setAnimation", "target": "$visitors", "effect": "wipe", "class": "entrance", "trigger": "withPrevious", "delayMs": 300,
+      "durationMs": 1800, "direction": "bottom" },
+    { "op": "setAnimation", "target": "$note", "effect": "bounce", "class": "entrance", "trigger": "withPrevious", "delayMs": 2100,
+      "durationMs": 1200 }
+  ]
+}

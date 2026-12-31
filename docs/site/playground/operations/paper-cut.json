@@ -1,0 +1,57 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "slide" },
+    { "op": "setBackground", "target": "$slide", "fill": {
+        "type": "gradient", "angle": 90, "stops": [
+          { "position": 0, "color": "#FFF0CF" }, { "position": 1, "color": "#FFC68A" }] } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "sun",
+      "bounds": { "x": "5.35in", "y": "0.75in", "width": "2.5in", "height": "2.5in" } },
+    { "op": "setFill", "targets": ["$sun"], "fill": "#FFFFFF" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "far",
+      "bounds": { "x": 0, "y": 0, "width": "100%", "height": "100%" } },
+    { "op": "setCustomGeometry", "target": "$far", "viewBox": [0, 0, 1280, 720],
+      "svgPath": "M0 0 H430 C330 90 410 190 340 300 S420 470 520 520 S760 500 850 540 S960 400 900 300 S960 110 860 0 H1280 V720 H0 Z" },
+    { "op": "setFill", "targets": ["$far"], "fill": "#F28F5B" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "middle",
+      "bounds": { "x": 0, "y": 0, "width": "100%", "height": "100%" } },
+    { "op": "setCustomGeometry", "target": "$middle", "viewBox": [0, 0, 1280, 720],
+      "svgPath": "M0 0 H310 C220 120 320 230 230 350 S330 540 470 580 S800 560 930 600 S1090 430 1010 320 S1080 130 990 0 H1280 V720 H0 Z" },
+    { "op": "setFill", "targets": ["$middle"], "fill": "#C8553D" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "near",
+      "bounds": { "x": 0, "y": 0, "width": "100%", "height": "100%" } },
+    { "op": "setCustomGeometry", "target": "$near", "viewBox": [0, 0, 1280, 720],
+      "svgPath": "M0 0 H190 C110 140 210 260 120 400 S250 610 430 640 S840 620 1010 660 S1210 470 1130 340 S1190 150 1110 0 H1280 V720 H0 Z" },
+    { "op": "setFill", "targets": ["$near"], "fill": "#6B2737" },
+
+    { "op": "setLine", "targets": ["$sun", "$far", "$middle", "$near"], "line": "none" },
+    { "op": "setEffects", "targets": ["$sun", "$far", "$middle", "$near"], "effects": {
+        "outerShadow": { "color": "#3A0F1C99", "blur": "16pt", "distance": "5pt", "direction": 90 } } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "title",
+      "bounds": { "x": "3.9in", "y": "3.2in", "width": "5.5in", "height": "1.6in" },
+      "text": "Step inside" },
+    { "op": "formatText", "target": "$title/text", "format": { "size": 66, "bold": true, "color": "#6B2737", "font": "Archivo" } },
+    { "op": "setParagraphFormat", "target": "$title/text", "format": { "alignment": "center" } },
+    { "op": "setTextBodyFormat", "target": "$title", "anchor": "center" },
+
+    { "op": "setAnimation", "target": "$far", "effect": "zoom", "class": "entrance", "trigger": "withPrevious", "delayMs": 0, "durationMs": 900,
+      "direction": "out" },
+    { "op": "setAnimation", "target": "$middle", "effect": "zoom", "class": "entrance", "trigger": "withPrevious", "delayMs": 250, "durationMs": 900,
+      "direction": "out" },
+    { "op": "setAnimation", "target": "$near", "effect": "zoom", "class": "entrance", "trigger": "withPrevious", "delayMs": 500, "durationMs": 900,
+      "direction": "out" },
+    { "op": "setAnimation", "target": "$sun", "effect": "ascend", "class": "entrance", "trigger": "withPrevious", "delayMs": 900, "durationMs": 900 },
+    { "op": "setAnimation", "target": "$title", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 1400, "durationMs": 700 },
+
+    { "op": "setAnimation", "target": "$far", "effect": "growShrink", "class": "emphasis", "trigger": "withPrevious", "delayMs": 2200,
+      "durationMs": 4000, "amount": 106, "autoReverse": true, "repeat": "untilEndOfSlide" },
+    { "op": "setAnimation", "target": "$middle", "effect": "growShrink", "class": "emphasis", "trigger": "withPrevious", "delayMs": 2200,
+      "durationMs": 4000, "amount": 116, "autoReverse": true, "repeat": "untilEndOfSlide" },
+    { "op": "setAnimation", "target": "$near", "effect": "growShrink", "class": "emphasis", "trigger": "withPrevious", "delayMs": 2200,
+      "durationMs": 4000, "amount": 130, "autoReverse": true, "repeat": "untilEndOfSlide" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "slide" },
+    { "op": "setBackground", "target": "$slide", "fill": "#F4B942" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "record",
+      "bounds": { "x": "5.6in", "y": "-0.9in", "width": "9.3in", "height": "9.3in" } },
+    { "op": "setFill", "targets": ["$record"], "fill": {
+        "type": "gradient", "angle": 45, "stops": [
+          { "position": 0, "color": "#14110F" }, { "position": 0.42, "color": "#1D1916" }, { "position": 0.5, "color": "#5B524A" },
+          { "position": 0.58, "color": "#1D1916" }, { "position": 1, "color": "#14110F" }] } },
+    { "op": "setEffects", "targets": ["$record"], "effects": {
+        "outerShadow": { "color": "#5A3A0099", "blur": "30pt", "distance": "10pt", "direction": 120 } } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "groove1",
+      "bounds": { "x": "6.1in", "y": "-0.4in", "width": "8.3in", "height": "8.3in" } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "groove2",
+      "bounds": { "x": "6.7in", "y": "0.2in", "width": "7.1in", "height": "7.1in" } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "groove3",
+      "bounds": { "x": "7.3in", "y": "0.8in", "width": "5.9in", "height": "5.9in" } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "groove4",
+      "bounds": { "x": "7.9in", "y": "1.4in", "width": "4.7in", "height": "4.7in" } },
+    { "op": "setFill", "targets": ["$groove1", "$groove2", "$groove3", "$groove4"], "fill": "none" },
+    { "op": "setLine", "targets": ["$groove1", "$groove2", "$groove3", "$groove4"], "line": { "width": "1.5pt", "color": "#FFFFFF2E" } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "label",
+      "bounds": { "x": "8.65in", "y": "2.15in", "width": "3.2in", "height": "3.2in" } },
+    { "op": "setFill", "targets": ["$label"], "fill": "#D7263D" },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "hole",
+      "bounds": { "x": "10.1in", "y": "3.6in", "width": "0.3in", "height": "0.3in" } },
+    { "op": "setFill", "targets": ["$hole"], "fill": "#F4B942" },
+    { "op": "setLine", "targets": ["$record", "$label", "$hole"], "line": "none" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "title",
+      "bounds": { "x": "0.6in", "y": "0.5in", "width": "5.4in", "height": "2.9in" },
+      "text": "Side A,\nplay loud" },
+    { "op": "formatText", "target": "$title/text", "format": { "size": 74, "bold": true, "color": "#14110F", "font": "Archivo" } },
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "songs",
+      "bounds": { "x": "0.65in", "y": "4.5in", "width": "5in", "height": "2.4in" },
+      "text": "1  Kitchen lights     3:12\n2  Two left shoes     2:48\n3  Rain on the tram   4:05\n4  Call me Tuesday    3:37" },
+    { "op": "formatText", "target": "$songs/text", "format": { "size": 19, "color": "#14110F", "font": "JetBrains Mono" } },
+
+    { "op": "setAnimation", "target": "$record", "effect": "spin", "class": "emphasis", "trigger": "withPrevious", "durationMs": 1800, "repeat": "untilEndOfSlide" }
+  ]
+}

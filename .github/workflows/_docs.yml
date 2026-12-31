@@ -40,7 +40,7 @@ jobs:
   build:
     name: site
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       VERSION: ${{ inputs.version }}
     steps:
@@ -78,6 +78,11 @@ jobs:
         run: bash eng/ci/annotate.sh bash eng/ci/docs-site.sh artifacts/docs-site "$(cut -d. -f1,2 <<< "$VERSION")"
       - name: List the paths that must exist
         run: bash eng/ci/docs-site-paths.sh artifacts/docs-site
+      - name: Run every example of the playground in Chrome
+        run: |
+          site=artifacts/docs-site/next
+          [[ -d "$site" ]] || site="$(ls -d artifacts/docs-site/v*/ | head -1)"
+          bash eng/ci/annotate.sh node tools/DocsPlayground/e2e/run-headless.mjs --site "$site" --browser "$(command -v google-chrome)"
       - name: Upload the site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

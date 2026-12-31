@@ -1,0 +1,49 @@
+{
+  "ops": [
+    { "op": "addSlide", "layout": { "type": "blank" }, "as": "slide" },
+    { "op": "setBackground", "target": "$slide", "fill": {
+        "type": "gradient", "angle": 90, "stops": [
+          { "position": 0, "color": "#E9E4FF" }, { "position": 1, "color": "#FFFFFF" }] } },
+    { "op": "addShape", "parent": "$slide", "kind": "textBox", "as": "title",
+      "bounds": { "x": "0.7in", "y": "0.6in", "width": "6in", "height": "3.2in" },
+      "text": "Three\nsteps up" },
+    { "op": "formatText", "target": "$title/text", "format": { "size": 80, "bold": true, "color": "#1B1140", "font": "Archivo" } },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "one",
+      "bounds": { "x": "5.2in", "y": "4.6in", "width": "1.5in", "height": "1.5in" } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "two",
+      "bounds": { "x": "7.5in", "y": "3.6in", "width": "1.5in", "height": "1.5in" } },
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "rect", "as": "three",
+      "bounds": { "x": "9.8in", "y": "2.4in", "width": "1.5in", "height": "1.5in" } },
+    { "op": "setLine", "targets": ["$one", "$two", "$three"], "line": "none" },
+    { "op": "setFill", "targets": ["$one"], "fill": "#A79BFF" },
+    { "op": "setFill", "targets": ["$two"], "fill": "#6D5BFF" },
+    { "op": "setFill", "targets": ["$three"], "fill": "#FF5C39" },
+
+    { "op": "set3D", "targets": ["$one"], "scene": { "camera": { "preset": "isometricTopUp" }, "lightRig": { "rig": "threePt", "direction": "t" } },
+      "shape": { "extrusionHeight": "60pt", "extrusionColor": "#8273F2", "material": "matte" } },
+    { "op": "set3D", "targets": ["$two"], "scene": { "camera": { "preset": "isometricTopUp" }, "lightRig": { "rig": "threePt", "direction": "t" } },
+      "shape": { "extrusionHeight": "130pt", "extrusionColor": "#4B39E0", "material": "matte" } },
+    { "op": "set3D", "targets": ["$three"], "scene": { "camera": { "preset": "isometricTopUp" }, "lightRig": { "rig": "threePt", "direction": "t" } },
+      "shape": { "extrusionHeight": "220pt", "extrusionColor": "#E23F1D", "material": "matte" } },
+
+    { "op": "setAnimation", "target": "$one", "effect": "wipe", "class": "entrance", "trigger": "withPrevious", "delayMs": 200, "durationMs": 700,
+      "direction": "bottom" },
+    { "op": "setAnimation", "target": "$two", "effect": "wipe", "class": "entrance", "trigger": "withPrevious", "delayMs": 700, "durationMs": 900,
+      "direction": "bottom" },
+    { "op": "setAnimation", "target": "$three", "effect": "wipe", "class": "entrance", "trigger": "withPrevious", "delayMs": 1300, "durationMs": 1100,
+      "direction": "bottom" },
+
+    { "op": "addShape", "parent": "$slide", "kind": "vectorShape", "preset": "ellipse", "as": "ball",
+      "bounds": { "x": "10.24in", "y": "2.417in", "width": "0.583in", "height": "0.583in" } },
+    { "op": "setFill", "targets": ["$ball"], "fill": "#FFC914" },
+    { "op": "setLine", "targets": ["$ball"], "line": "none" },
+    { "op": "setAnimation", "target": "$ball", "effect": "fade", "class": "entrance", "trigger": "withPrevious", "delayMs": 2400, "durationMs": 20 },
+    { "op": "setMotionPath", "target": "$ball", "trigger": "withPrevious", "as": "ballMove", "path": { "segments": [
+        { "cmd": "M", "points": [{ "x": -0.859, "y": 0.347 }] }, { "cmd": "L", "points": [{ "x": -0.438, "y": 0.347 }] },
+        { "cmd": "C", "points": [{ "x": -0.422, "y": 0.083 }, { "x": -0.352, "y": 0.083 }, { "x": -0.345, "y": 0.283 }] },
+        { "cmd": "C", "points": [{ "x": -0.328, "y": -0.083 }, { "x": -0.188, "y": -0.111 }, { "x": -0.173, "y": 0.149 }] },
+        { "cmd": "C", "points": [{ "x": -0.156, "y": -0.208 }, { "x": -0.016, "y": -0.236 }, { "x": 0, "y": 0 }] }] } },
+    { "op": "setAnimationTiming", "effect": "$ballMove", "delayMs": 2400, "durationMs": 3000, "accelerate": 0, "decelerate": 0 }
+  ]
+}

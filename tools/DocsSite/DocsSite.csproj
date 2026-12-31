@@ -19,6 +19,9 @@
     <ProjectReference Include="..\..\src\PowerSharp.All\PowerSharp.All.csproj" />
     <!-- The published runs of the benchmarks, the budgets and the charts of the pages about speed (T35.09.05). -->
     <ProjectReference Include="..\PowerSharp.Bench\PowerSharp.Bench.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- The examples of the playground run while the site is built, with the code that runs them in the browser. -->
+    <Compile Include="..\DocsPlayground\Compiler.cs;..\DocsPlayground\Workbench.cs;..\DocsPlayground\Outcome.cs" LinkBase="Playground" />
     <InternalsVisibleTo Include="DocsSite.Tests" />
     <!-- The code that a page shows is the code that ran: SlideGallery reads it from here. -->
     <EmbeddedResource Include="Slides\*.cs" LogicalName="%(Filename)%(Extension)" />

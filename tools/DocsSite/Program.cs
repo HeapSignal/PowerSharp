@@ -7,10 +7,24 @@ using PowerSharp.DocsSite;
 //   Writes what is on the site into <output>/v<version>/, or <output>/next/ for the version "next", which is what the main branch has.
 // powersharp-docs-site finish <repository> <output> [version]
 //   After `npm run build` in apps/docs: puts the pages of the app beside their content, checks them, and writes the list of the versions and the first page.
+// powersharp-docs-site examples <repository> <output> [name ...]
+//   Only runs the examples of the playground, or those whose files have these names, and writes their pictures and shows. The decks that they open have to be in <output> already.
+// powersharp-docs-site twins <repository> <output> [name ...]
+//   Writes the C# examples of the playground, or those whose files have these names, as JSON operations into <output>/twins/, and says for each whether the operations make the same slides and the same show.
 // Versions that are in the folder already stay. Exit code 1: a link leads nowhere, or a page breaks a rule of accessibility.
+if (args is ["examples", string root, string examples, .. string[] names])
+{
+    return await PlaygroundPages.TryAsync(Path.GetFullPath(root), Path.GetFullPath(examples), names);
+}
+
+if (args is ["twins", string home, string twins, .. string[] chosen])
+{
+    return await PlaygroundTwins.TryAsync(Path.GetFullPath(home), Path.GetFullPath(twins), chosen);
+}
+
 if (args.Length is < 3 or > 4 || args[0] is not ("content" or "finish"))
 {
-    Console.Error.WriteLine("usage: powersharp-docs-site content|finish <repository> <output> [version]");
+    Console.Error.WriteLine("usage: powersharp-docs-site content|finish <repository> <output> [version], or examples|twins <repository> <output> [name ...]");
     return 2;
 }
 

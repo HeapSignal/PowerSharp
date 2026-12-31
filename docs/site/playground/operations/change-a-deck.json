@@ -1,0 +1,18 @@
+{
+  "ops": [
+    { "op": "setText", "target": "slide:256/shape:2",
+      "text": "The harbor is quiet after nine",
+      "expectText": "The harbor is busiest before seven" },
+
+    { "op": "duplicateSlide", "slide": "slide:256", "as": "copy" },
+    { "op": "deleteElement", "targets": ["$copy/shape:4", "$copy/shape:5"] },
+    { "op": "setBackground", "target": "$copy", "fill": "#3A1A3D" },
+
+    { "op": "setAnimation", "target": "slide:256/shape:3", "effect": "wipe", "class": "entrance", "direction": "bottom",
+      "trigger": "withPrevious", "delayMs": 0, "durationMs": 1500 },
+    { "op": "setAnimation", "target": "$copy/shape:3", "effect": "wipe", "class": "entrance", "direction": "bottom",
+      "trigger": "withPrevious", "delayMs": 0, "durationMs": 1500 },
+    { "op": "setTransition", "slides": ["slide:256", "$copy"], "kind": "push", "options": { "direction": "left" },
+      "durationMs": 800, "advanceAfterMs": 4000 }
+  ]
+}
