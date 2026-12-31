@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -151,6 +152,30 @@ internal static class BinaryLabelMapper
         CustomPropertyList custom = NewCollection(scope);
         ReadOdfMeta(meta, scope, custom);
         return Project(custom, scope);
+    }
+
+    /// <summary>Reads the labels of a flat ODF document (FR-SEC-187, FR-SEC-188), whose metadata is an element of the one XML file.</summary>
+    /// <param name="source">The document.</param>
+    /// <param name="fileName">The file name, when known.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The labels, in the order of their first property.</returns>
+    internal static IReadOnlyList<InspectedLabel> ReadFlatOdf(Stream source, string? fileName, OperationScope scope)
+    {
+        var context = new InspectionContext(source, DocumentFormat.Fodp, fileName, new InspectOptions(), scope, EncryptedContainerInfo.NotEncrypted);
+        return Project(OdfInspector.Instance.ReadProperties(context).Custom, scope);
+    }
+
+    /// <summary>Does what <see cref="Apply"/> does for a presentation that was loaded from one of these formats. One without such properties gets no security settings.</summary>
+    /// <param name="presentation">The presentation, whose properties are read.</param>
+    /// <param name="reporter">The reporter that receives PS3212 for a group that is not a label.</param>
+    internal static void ApplyLoaded(Presentation presentation, DiagnosticsReporter reporter)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        if (presentation.ExistingProperties is { } properties
+            && properties.Custom.Any(static property => property.Name.StartsWith(MsipPropertyMapper.Prefix, StringComparison.OrdinalIgnoreCase)))
+        {
+            _ = Apply(presentation.RecordedSecurity, properties.Custom, reporter);
+        }
     }
 
     /// <summary>

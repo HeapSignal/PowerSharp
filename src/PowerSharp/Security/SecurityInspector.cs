@@ -14,6 +14,7 @@ using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Packaging.Detection;
+using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
@@ -181,6 +182,8 @@ internal static class SecurityInspector
             {
                 DetectedFormat.Pptx or DetectedFormat.Pptm or DetectedFormat.Ppsx or DetectedFormat.Ppsm or DetectedFormat.Potx or DetectedFormat.Potm
                     => ExamineOoxml(source, scope, describe),
+                DetectedFormat.FlatOpcPresentation when describe => ExamineFlatOoxml(source, scope),
+                DetectedFormat.Fodp when describe => Unprotected(signatures: false, BinaryLabelMapper.ReadFlatOdf(source, fileName, scope)),
                 _ => Unprotected(signatures: null),
             };
         }
@@ -293,8 +296,8 @@ internal static class SecurityInspector
         IEncryptionServices services,
         bool describe)
     {
-        // The encrypted PPT announces its scheme in the Current User stream; the session container with the key size is reached through the user-edit
-        // chain of chapter 22, which a decryptor of story S32.02 reads. Until one answers, the description is PowerPoint's default and says so.
+        // The encrypted PPT announces its scheme in the Current User stream. The key size is in the session container, which the user edits name; when that cannot be read, the description is
+        // PowerPoint's default and says so.
         var container = new EncryptedContainerInfo(EncryptedContainerScheme.Rc4CryptoApi, PptFormatDetection.FromPath(fileName));
         bool propertiesReadable = file.Root.GetStream(EncryptedSummaryName) is null;
         bool signatures = HasBinarySignatures(file.Root);
@@ -308,7 +311,7 @@ internal static class SecurityInspector
         source.Position = 0;
         EncryptionDescription? described = services.Describe(container, source, scope);
         return described is not null
-            ? Encrypted(container, described, isDescriptorRead: true, propertiesReadable, signatures, labels)
+            ? Encrypted(container with { OpensWithoutPassword = described.OpensWithoutPassword }, described, isDescriptorRead: true, propertiesReadable, signatures, labels)
             : Encrypted(container, EncryptionDescriptorSummary.DescribeRc4(new EncryptionSettings().Rc4KeyBits), isDescriptorRead: false, propertiesReadable, signatures, labels);
     }
 
@@ -430,6 +433,12 @@ internal static class SecurityInspector
             HasSignatures: signatures,
             HasSensitivityLabels: hasLabelPart || labelList.Count > 0,
             Labels: labelList);
+    }
+
+    private static SecurityInspection ExamineFlatOoxml(Stream source, OperationScope scope)
+    {
+        using OpcPackage package = FlatOpcReader.Read(source, new PackageReadOptions { NormalizeStrictRelationshipTypes = true }, scope);
+        return InspectPackage(package, scope);
     }
 
     // A presentation is write protected when p:presentation has a modifyVerifier child (FR-SEC-090). Only the children of the root are looked at; their

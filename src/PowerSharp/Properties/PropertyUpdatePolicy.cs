@@ -37,9 +37,10 @@ internal static class PropertyUpdatePolicy
     /// </summary>
     /// <param name="presentation">The presentation being saved. It is not changed.</param>
     /// <param name="options">The validated options of the save.</param>
+    /// <param name="labelsAreProperties">Whether the format holds sensitivity labels as custom properties only (FR-SEC-186); otherwise <see cref="LabelOptions"/> decides (FR-SEC-183).</param>
     /// <returns>The copy, which belongs to no presentation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
-    internal static PresentationMetadata Prepare(Presentation presentation, SaveOptions options)
+    internal static PresentationMetadata Prepare(Presentation presentation, SaveOptions options, bool labelsAreProperties = false)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
@@ -49,6 +50,15 @@ internal static class PropertyUpdatePolicy
         {
             // The document says whether it has a password (FR-SEC-098). One whose encryption stays as it was read keeps what it says, and so does a signed one: its signatures cover the property.
             copy.Extended.DocSecurity = DocSecurityMapper.ForSave(copy.Extended.DocSecurity, security.HasPassword);
+        }
+
+        if (!labelsAreProperties)
+        {
+            _ = presentation.ExistingSecurity is { } labeled && MsipPropertyMapper.Write(labeled, copy.Custom, options.Security.Labels);
+        }
+        else if (presentation.ExistingSecurity is { SensitivityLabels.Count: > 0 } withLabels)
+        {
+            _ = BinaryLabelMapper.PrepareSave(withLabels, copy.Custom);
         }
 
         if (options.Slides is { } selected && selected.Count != presentation.Slides.Count)

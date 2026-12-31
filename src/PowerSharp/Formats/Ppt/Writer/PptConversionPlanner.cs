@@ -497,7 +497,7 @@ internal sealed class PptConversionPlanner
             var request = new PptWriteRequest(new PptWriteLosses((scope ?? preview!).Diagnostics, recorder), forms)
             {
                 Slides = slides,
-                Properties = save is null ? null : PropertyUpdatePolicy.Prepare(presentation, save),
+                Properties = save is null ? null : PropertyUpdatePolicy.Prepare(presentation, save, labelsAreProperties: true),
                 Encrypts = scope is not null,
                 VbaSignature = scope is null ? null : save?.Vba.Signature,
             };

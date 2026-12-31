@@ -107,6 +107,12 @@ internal sealed record EncryptedContainerInfo(
     /// <summary>Gets a value indicating whether the container is encrypted to OpenPGP recipients (FR-ODP-349), so that a private key opens it and not a password.</summary>
     internal bool NeedsOpenPgpKey { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the file needs no password although it is encrypted: a binary file that is only protected against changes, which PowerPoint encrypts with a
+    /// password that everybody knows (FR-SEC-095).
+    /// </summary>
+    internal bool OpensWithoutPassword { get; init; }
+
     /// <summary>Gets a value indicating whether the container is encrypted, whether or not the scheme is supported.</summary>
     internal bool IsEncrypted => Scheme != EncryptedContainerScheme.None;
 

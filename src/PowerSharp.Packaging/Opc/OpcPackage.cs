@@ -191,7 +191,7 @@ public sealed partial class OpcPackage : IDisposable
             }
 
             directory = ZipDirectory.Scan(scan, new ZipReadOptions { Recovery = options.Recovery }, scope);
-            validity = ZipEntryValidity.Evaluate(scan, scope, directory);
+            validity = ZipRecovery.EvaluateAndCompare(scan, scope, directory);
         }
 
         // Every entry stream gets a view of its own, so parts can be read from several threads in parallel.

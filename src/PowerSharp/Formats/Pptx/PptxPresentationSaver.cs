@@ -1702,8 +1702,8 @@ internal sealed partial class PptxPresentationSaver
         }
         else if (!IsNew || kind == PartKind.CustomProperties)
         {
-            // The file has no such part, or a damaged one, and the model says no more than that. Only the core properties can get a value from the options of the save alone.
-            byte[] said = kind == PartKind.CoreProperties ? current : inModel;
+            // The file has no such part, or a damaged one, and the model says no more than that. The core and the custom properties can get a value from the options of the save alone.
+            byte[] said = kind == PartKind.ExtendedProperties ? inModel : current;
             if (said.AsSpan().SequenceEqual(Serialize(new PresentationMetadata())))
             {
                 return;

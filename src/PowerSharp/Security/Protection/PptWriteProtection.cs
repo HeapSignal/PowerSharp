@@ -37,6 +37,23 @@ internal static class PptWriteProtection
         return !password.ContainsAnyInRange('\0', '\x1F');
     }
 
+    /// <summary>Gets whether a file has a password to modify, without reading it.</summary>
+    /// <param name="reader">The reader of the document container.</param>
+    /// <param name="info">The tags of the presentation.</param>
+    /// <returns><see langword="true"/> when it has one.</returns>
+    internal static bool Exists(RecordReader reader, DocInfoList info)
+    {
+        foreach (RecordEntry record in ProgTagMapper.ReadExtension(reader, info, ProgTagMapper.Tag10))
+        {
+            if (record.Header.Type == (ushort)RecordType.CString && record.Header.Instance == Instance && reader.Body(record).Length >= sizeof(char))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Reads the password to modify into the security settings; does nothing for a file without one.</summary>
     /// <param name="reader">The reader of the document container.</param>
     /// <param name="info">The tags of the presentation.</param>

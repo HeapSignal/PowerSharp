@@ -291,6 +291,26 @@ public sealed class ZipRecoveryPolicyTests
     }
 
     [TestMethod]
+    [Requirement("FR-PKG-084")]
+    public void EvaluateAndCompare_ReportsWhatTheComparisonFindsAndGivesTheVerdictsOfEvaluate()
+    {
+        var builder = new ZipBuilder();
+        builder.Add(new ZipEntrySpec("ppt/local-name.xml", s_xml) { CentralNameBytes = Encoding.UTF8.GetBytes("ppt/central-name.xml") });
+        builder.Add(Deflated("ppt/slides/slide1.xml", Noise(9_000, 3), descriptor: true));
+        builder.Add(new ZipEntrySpec("../bad.xml", s_xml) { CentralNameBytes = Encoding.UTF8.GetBytes("../other.xml") });
+        builder.Add(new ZipEntrySpec("ppt/media/image1.png", Noise(400, 4)) { Zip64 = true });
+        Checked expected = Compare(builder);
+        using var stream = new MemoryStream(expected.Layout.ToArray(), writable: false);
+        var sink = new CollectingDiagnosticsSink();
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
+
+        ZipEntryValidity validity = ZipRecovery.EvaluateAndCompare(stream, scope, ZipDirectory.Read(stream, scope));
+
+        AssertSequence(sink.Diagnostics.Where(static d => d.Code.Value == "PS0617").Select(static d => d.Location?.PartName ?? "?").ToArray(), "ppt/central-name.xml");
+        CollectionAssert.AreEqual(expected.Validity.Entries.ToArray(), validity.Entries.ToArray());
+    }
+
+    [TestMethod]
     public void ReportHeaderMismatches_ConsistentArchive_ReportsNothing()
     {
         var builder = new ZipBuilder();

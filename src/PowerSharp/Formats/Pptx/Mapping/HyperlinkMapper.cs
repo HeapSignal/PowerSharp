@@ -491,11 +491,15 @@ internal static class HyperlinkMapper
         ArgumentNullException.ThrowIfNull(host);
         string elementName = GetElementName(trigger, owner);
         Hyperlink? link = stored;
-        cleanup ??= container is null ? null : host.MacroCleanup;
         if (cleanup is not null)
         {
             ArgumentNullException.ThrowIfNull(container);
-            link = cleanup.Effective(container, trigger, stored);
+        }
+
+        cleanup ??= host.MacroCleanup;
+        if (cleanup is not null)
+        {
+            link = container is null ? MacroHyperlinkCleanup.WithoutMacro(stored) : cleanup.Effective(container, trigger, stored);
             if (!ReferenceEquals(link, stored))
             {
                 extensions = default;

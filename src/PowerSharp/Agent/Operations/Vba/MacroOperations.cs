@@ -172,7 +172,7 @@ internal static class MacroOperations
 
     internal static void ApplyRemoveModule(RemoveModuleOperation operation, ApplyContext context)
     {
-        Edit(context, project => _ = project.Modules.Remove(operation.Module));
+        Edit(context, project => _ = MacroHyperlinkResolver.RemoveModuleOf(context.Presentation, project, operation.Module));
     }
 
     internal static void ApplyRemoveProject(RemoveVbaProjectOperation operation, ApplyContext context)

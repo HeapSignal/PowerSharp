@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Vba.Risk;
 using PowerSharp.Vba.Signatures;
 using PowerSharp.Vba.Writer;
 
@@ -29,8 +30,7 @@ namespace PowerSharp.Vba;
 /// that is written without being read or edited is copied from the original bytes and never parsed.
 /// </para>
 /// <para>
-/// This type does not yet derive from the model node base type of spec 01 (E01 S01.04 is not implemented), and
-/// <c>Analyze</c> of spec section 3.2 follows with the story that implements it.
+/// This type does not yet derive from the model node base type of spec 01 (E01 S01.04 is not implemented).
 /// </para>
 /// </remarks>
 public sealed class MacroProject
@@ -147,6 +147,13 @@ public sealed class MacroProject
             return _signatures ??= new VbaSignatureSet([.. VbaSignatureLocator.FindStreams(loaded.PreservedEntries), .. FindSignatureParts?.Invoke() ?? []]);
         }
     }
+
+    /// <summary>
+    /// Gets the public procedures of the standard modules, in the order of the modules and of their source (FR-VBA-142). They come from a
+    /// scan of the source at each access, so the list shows the project as it is now; nothing is compiled.
+    /// </summary>
+    /// <exception cref="CorruptDocumentException">The project is damaged (PS3301, PS3303).</exception>
+    public IReadOnlyList<VbaMacro> Macros => MacroEnumerator.Enumerate(this);
 
     /// <summary>Gets what finds the signatures that a package has beside the project, or <see langword="null"/>.</summary>
     internal Func<IReadOnlyList<VbaProjectSignature>>? FindSignatureParts { get; init; }
@@ -284,6 +291,9 @@ public sealed class MacroProject
     /// </summary>
     internal VbaLoadedProject? Loaded { get; set; }
 
+    /// <summary>Gets or sets the presentation that had the project last, whose links go with a removed module (FR-VBA-141); see <see cref="Presentation.HoldsVbaProject"/>.</summary>
+    internal Presentation? Owner { get; set; }
+
     /// <summary>
     /// Gets or sets a private copy of the bytes <see cref="FromBinary"/> read the project from, which an unchanged project is written
     /// back as (FR-VBA-086), or <see langword="null"/> for a project that was created in memory or read through <see cref="Storage"/>.
@@ -360,6 +370,21 @@ public sealed class MacroProject
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
         return VbaProjectLoader.FromBinary(data, options ?? VbaReadOptions.Default, scope);
+    }
+
+    /// <summary>
+    /// Scans the source of the modules for patterns that a reviewer should see (FR-VBA-160). It is a heuristic that reads text: nothing is
+    /// compiled or run, and a report without findings is not a verdict that the macros are harmless.
+    /// </summary>
+    /// <param name="ruleTable">The rules to apply, or <see langword="null"/> for <see cref="MacroRuleTable.Default"/>.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The report.</returns>
+    /// <exception cref="ResourceLimitExceededException">The source of a module is longer than the module source limit (PS0511).</exception>
+    /// <exception cref="CorruptDocumentException">The project is damaged (PS3301, PS3303).</exception>
+    /// <exception cref="OperationCanceledException">The scan was cancelled.</exception>
+    public MacroRiskReport Analyze(MacroRuleTable? ruleTable = null, CancellationToken cancellationToken = default)
+    {
+        return MacroRiskReport.Analyze(this, ruleTable, cancellationToken);
     }
 
     /// <summary>

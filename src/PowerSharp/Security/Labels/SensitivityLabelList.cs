@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -123,7 +124,7 @@ public sealed class SensitivityLabelList : ModelList<SensitivityLabel>
     /// <param name="id">The label ID.</param>
     /// <param name="mode">
     /// <see cref="LabelRemoval.MarkRemoved"/> (the default) keeps the label with <see cref="SensitivityLabel.Removed"/> set;
-    /// <see cref="LabelRemoval.Delete"/> deletes it.
+    /// <see cref="LabelRemoval.Delete"/> deletes it with its legacy <c>MSIP_Label_*</c> custom properties, from which a load would make it again.
     /// </param>
     /// <returns>
     /// <see langword="true"/> when the collection has a label with the ID, also when it was marked removed before (marking it again changes
@@ -154,13 +155,31 @@ public sealed class SensitivityLabelList : ModelList<SensitivityLabel>
             }
         }
 
+        if (found && mode == LabelRemoval.Delete)
+        {
+            ForgetProperties(new HashSet<Guid> { id });
+        }
+
         return found;
     }
 
-    /// <summary>Deletes every label (FR-SEC-184). Clearing an empty collection changes nothing.</summary>
+    /// <summary>
+    /// Deletes every label with its legacy <c>MSIP_Label_*</c> custom properties (FR-SEC-184). Clearing an empty collection changes nothing.
+    /// </summary>
     public void Clear()
     {
+        HashSet<Guid> deleted = [.. this.Select(static label => label.Id)];
+        using var batch = ChangeBatch.Begin(_settings);
         DetachAll();
+        ForgetProperties(deleted);
+    }
+
+    private void ForgetProperties(HashSet<Guid> deleted)
+    {
+        if (deleted.Count > 0 && _settings.Presentation?.ExistingProperties is { } properties)
+        {
+            MsipPropertyMapper.RemoveGroups(properties.Custom, deleted);
+        }
     }
 
     /// <summary>

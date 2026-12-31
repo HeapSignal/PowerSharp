@@ -74,7 +74,7 @@ internal sealed class MacroHyperlinkCleanup
     {
         ArgumentNullException.ThrowIfNull(presentation);
         var links = new List<HyperlinkUse>();
-        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(presentation, null))
+        foreach (HyperlinkUse use in LinksOf(presentation))
         {
             if (IsMacroAction(use.Value))
             {
@@ -121,6 +121,14 @@ internal sealed class MacroHyperlinkCleanup
         return stored is not null && IsMacroAction(stored) && _slots.Contains((container, trigger)) ? Hyperlink.None : stored;
     }
 
+    /// <summary>Gets the link that the save writes for a slot whose container the writer does not know, such as the one of a run (FR-VBA-101).</summary>
+    /// <param name="stored">The link the model holds in the slot, or <see langword="null"/> for none.</param>
+    /// <returns><paramref name="stored"/>, or <see cref="Hyperlink.None"/> for a macro action.</returns>
+    internal static Hyperlink? WithoutMacro(Hyperlink? stored)
+    {
+        return IsMacroAction(stored) ? Hyperlink.None : stored;
+    }
+
     /// <summary>
     /// Resets every macro action that the model holds now to <see cref="Hyperlink.None"/>, for a caller that owns the model it passed: a private
     /// copy, or a presentation that drops its macros on purpose. Nothing is reported. Links that are not macro actions are left alone.
@@ -130,7 +138,7 @@ internal sealed class MacroHyperlinkCleanup
     {
         // Read the model again: the plan holds the links as they were found, and the model may have moved on since.
         var current = new List<HyperlinkUse>();
-        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(_presentation, null))
+        foreach (HyperlinkUse use in LinksOf(_presentation))
         {
             if (IsMacroAction(use.Value))
             {
@@ -144,6 +152,28 @@ internal sealed class MacroHyperlinkCleanup
         }
 
         return current.Count;
+    }
+
+    /// <summary>Gets the links of a presentation, those on the notes pages of its slides included, which <see cref="Presentation.Hyperlinks"/> leaves out.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The links.</returns>
+    internal static IEnumerable<HyperlinkUse> LinksOf(Presentation presentation)
+    {
+        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(presentation, null))
+        {
+            yield return use;
+        }
+
+        foreach (Slide slide in presentation.Slides)
+        {
+            if (slide.Notes is { } notes)
+            {
+                foreach (HyperlinkUse use in HyperlinkQuery.OfPage(notes, null))
+                {
+                    yield return use;
+                }
+            }
+        }
     }
 
     private static bool IsMacroAction(Hyperlink? link)

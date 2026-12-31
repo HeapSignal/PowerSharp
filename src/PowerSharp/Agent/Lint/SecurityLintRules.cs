@@ -37,10 +37,17 @@ internal static class SecurityLintRules
                 && presentation.ExistingSecurity?.Encryption is { } encryption
                 && EncryptionStrength.IsWeak(encryption, context.Options.Security.MinSpinCount))
             {
-                context.Report(
-                    ElementRef.Deck,
-                    "Encryption: {kind}, {hash}, {spinCount} iterations.",
-                    [new LintValue("kind", encryption.Kind.ToString()), new LintValue("hash", encryption.Hash), new LintValue("spinCount", encryption.SpinCount ?? 0)]);
+                // RC4 hashes the password once, so it has no spin count.
+                var kind = new LintValue("kind", encryption.Kind.ToString());
+                var hash = new LintValue("hash", encryption.Hash);
+                if (encryption.SpinCount is { } spinCount)
+                {
+                    context.Report(ElementRef.Deck, "Encryption: {kind}, {hash}, {spinCount} iterations.", [kind, hash, new LintValue("spinCount", spinCount)]);
+                }
+                else
+                {
+                    context.Report(ElementRef.Deck, "Encryption: {kind}, {hash}.", [kind, hash]);
+                }
             }
         }
     }

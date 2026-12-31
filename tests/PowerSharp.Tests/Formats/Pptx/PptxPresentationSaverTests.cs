@@ -34,6 +34,83 @@ public sealed class PptxPresentationSaverTests
     // ---- unedited decks -----------------------------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
+    [Requirement("FR-PKG-134")]
+    public void Save_SourceWithAnOverrideForAPartThatIsNotThere_LeavesItOut()
+    {
+        using var presentation = Presentation.Create();
+        byte[] source = WithOverride(SavePptx(presentation), "/ppt/gone.xml");
+        Assert.Contains("/ppt/gone.xml", ContentTypesOf(source));
+
+        using var loaded = Presentation.Load(source);
+        byte[] saved = SavePptx(loaded);
+
+        Assert.DoesNotContain("/ppt/gone.xml", ContentTypesOf(saved));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PKG-134")]
+    public void Save_SourceWithAPartThatCannotBeRead_LeavesItsOverrideOut()
+    {
+        using var presentation = Presentation.Create();
+        byte[] source = SavePptx(presentation);
+        Assert.Contains("/docProps/app.xml", ContentTypesOf(source));
+        MarkEncrypted(source, "docProps/app.xml");
+
+        using var loaded = Presentation.Load(source);
+        byte[] saved = SavePptx(loaded);
+
+        using var archive = new ZipArchive(new MemoryStream(saved));
+        Assert.AreEqual(archive.GetEntry("docProps/app.xml") is not null, ContentTypesOf(saved).Contains("/docProps/app.xml", StringComparison.Ordinal));
+    }
+
+    // Sets the encryption bit in the local and in the central header of an entry, so that the entry cannot be read (PS0604).
+    private static void MarkEncrypted(byte[] package, string name)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(name);
+        int marked = 0;
+        for (int i = 0; i + 46 + bytes.Length <= package.Length; i++)
+        {
+            (int flags, int text) = package.AsSpan(i, 4) is [0x50, 0x4B, 3, 4] ? (6, 30) : package.AsSpan(i, 4) is [0x50, 0x4B, 1, 2] ? (8, 46) : (0, 0);
+            if (text > 0 && package.AsSpan(i + text, bytes.Length).SequenceEqual(bytes))
+            {
+                package[i + flags] |= 1;
+                marked++;
+            }
+        }
+
+        Assert.AreEqual(2, marked);
+    }
+
+    private static byte[] SavePptx(Presentation presentation)
+    {
+        using var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Pptx);
+        return stream.ToArray();
+    }
+
+    private static byte[] WithOverride(byte[] package, string part)
+    {
+        string types = ContentTypesOf(package).Replace("</Types>", "<Override PartName=\"" + part + "\" ContentType=\"application/xml\"/></Types>", StringComparison.Ordinal);
+        using var stream = new MemoryStream();
+        stream.Write(package);
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            archive.GetEntry("[Content_Types].xml")!.Delete();
+            using var writer = new StreamWriter(archive.CreateEntry("[Content_Types].xml").Open());
+            writer.Write(types);
+        }
+
+        return stream.ToArray();
+    }
+
+    private static string ContentTypesOf(byte[] package)
+    {
+        using var archive = new ZipArchive(new MemoryStream(package));
+        using var reader = new StreamReader(archive.GetEntry("[Content_Types].xml")!.Open());
+        return reader.ReadToEnd();
+    }
+
+    [TestMethod]
     [TestCategory(TestCategories.Unit)]
     [DataRow(MinimalPptxVariant.Transitional)]
     [DataRow(MinimalPptxVariant.Strict)]

@@ -11,6 +11,7 @@ using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Security.Rc4;
 
@@ -19,8 +20,7 @@ namespace PowerSharp.Security.Rc4;
 /// <c>CryptSession10Container</c>, which <see cref="EncryptionServices.BuiltIn"/> lists so that <c>SecurityInspector.VerifyPassword</c> reaches it (T32.02.03).
 /// </summary>
 /// <remarks>
-/// <see cref="Describe"/> answers <see langword="null"/>: the inspector describes RC4 with PowerPoint's default key size until a later task reads the session
-/// for <c>Inspect</c>. <see cref="OpenVerifier"/> opens the compound file, reads the <c>Current User</c> and <c>PowerPoint Document</c> streams, builds the
+/// <see cref="Describe"/> reads the key size of the session, and whether the password that everybody knows opens it. <see cref="OpenVerifier"/> opens the compound file, reads the <c>Current User</c> and <c>PowerPoint Document</c> streams, builds the
 /// persist directory of the newest user edit like the PPT reader does, reads the session persist object named by <c>encryptSessionPersistIdRef</c> (the only
 /// persist object that is not encrypted) and returns the verifier of its header. No other persist object is read or decrypted (FR-SEC-004).
 /// </remarks>
@@ -29,7 +29,28 @@ internal sealed class Rc4EncryptionServices : IEncryptionServices
     /// <inheritdoc/>
     public EncryptionDescription? Describe(EncryptedContainerInfo container, Stream source, OperationScope scope)
     {
-        return null;
+        ArgumentNullException.ThrowIfNull(container);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(scope);
+        if (container.Scheme != EncryptedContainerScheme.Rc4CryptoApi)
+        {
+            return null;
+        }
+
+        CryptSessionInfo session;
+        try
+        {
+            // What is wrong with the document is for the load to report; here it only means that the session cannot be described.
+            session = ReadSession(container, source, scope, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        }
+        catch (Exception exception) when (exception is CorruptDocumentException or UnsupportedFormatException)
+        {
+            return null;
+        }
+
+        using var verifier = new Rc4PasswordVerifier(session, scope);
+        using var fixedPassword = SecretValue.FromChars(PptWriteProtection.OpenPassword);
+        return EncryptionDescriptorSummary.DescribeRc4(session.KeyBits) with { OpensWithoutPassword = verifier.Verify(fixedPassword) };
     }
 
     /// <inheritdoc/>
@@ -45,11 +66,15 @@ internal sealed class Rc4EncryptionServices : IEncryptionServices
             return null;
         }
 
+        return new Rc4PasswordVerifier(ReadSession(container, source, scope, scope.Diagnostics), scope);
+    }
+
+    private static CryptSessionInfo ReadSession(EncryptedContainerInfo container, Stream source, OperationScope scope, DiagnosticsReporter reporter)
+    {
         long start = source.Position;
         try
         {
             source.Position = 0;
-            DiagnosticsReporter reporter = scope.Diagnostics;
             using CompoundFile file = OpenCompoundFile(source, scope);
             var streams = PptStreamSet.Open(file, container.Format ?? DocumentFormat.Ppt, reporter);
             ReadOnlyMemory<byte> document = ReadStream(streams.PowerPointDocument, PptStreamSet.PowerPointDocumentName, scope);
@@ -81,8 +106,7 @@ internal sealed class Rc4EncryptionServices : IEncryptionServices
                     "CryptSession10Container");
             }
 
-            CryptSessionInfo info = CryptSessionReader.Read(session.Reader.Body(session.Record), reporter);
-            return new Rc4PasswordVerifier(info, scope);
+            return CryptSessionReader.Read(session.Reader.Body(session.Record), reporter);
         }
         finally
         {

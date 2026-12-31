@@ -47,7 +47,7 @@ internal enum ZipLocalHeaderStatus
 /// <remarks>
 /// <para>
 /// Every read here is bounded by a constant: 30 bytes for a header and at most 24 for a descriptor. The name and the extra field of a local
-/// header are never read, so the work of the pre-scan stays proportional to the number of entries and no claimed length decides how much is
+/// header are not read here (<see cref="ZipRecovery.EvaluateAndCompare"/> reads them), so the work of the pre-scan stays proportional to the number of entries and no claimed length decides how much is
 /// read or allocated.
 /// </para>
 /// <para>
@@ -78,9 +78,20 @@ internal static class ZipLocalHeaders
     /// <returns>Whether a header was read.</returns>
     public static ZipLocalHeaderStatus Read(Stream source, long offset, out ZipLocalHeader header)
     {
-        header = default;
         Span<byte> bytes = stackalloc byte[ZipSignatures.LocalFileHeaderLength];
-        if (offset < 0 || ReadAt(source, offset, bytes) < bytes.Length)
+        return Parse(offset < 0 ? default : bytes[..ReadAt(source, offset, bytes)], out header);
+    }
+
+    /// <summary>
+    /// Reads the fixed part of a local file header from bytes.
+    /// </summary>
+    /// <param name="bytes">The bytes at the offset of the header; more than the fixed part may be given.</param>
+    /// <param name="header">The header when the result is <see cref="ZipLocalHeaderStatus.Valid"/>; otherwise the default value.</param>
+    /// <returns>Whether a header was read.</returns>
+    public static ZipLocalHeaderStatus Parse(ReadOnlySpan<byte> bytes, out ZipLocalHeader header)
+    {
+        header = default;
+        if (bytes.Length < ZipSignatures.LocalFileHeaderLength)
         {
             return ZipLocalHeaderStatus.Truncated;
         }

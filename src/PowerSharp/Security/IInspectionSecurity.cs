@@ -152,7 +152,12 @@ internal sealed class BuiltInInspectionSecurity : IInspectionSecurity
     /// <inheritdoc/>
     public bool VerifyModifyPassword(InspectionContext context, SecretValue password)
     {
-        throw NotYet(context, "Checking a write-protection password", "story S32.04 (spec 32 section 4.6)");
+        ArgumentNullException.ThrowIfNull(context);
+
+        // The hash or the password is in the main part or in the tags of the document, which every reader finds in its own way; the slides are not parsed for it.
+        context.Source.Position = 0;
+        using var presentation = Presentation.Load(context.Source, context.Options.ToPasswordOptions() with { DeferSlideParsing = true });
+        return presentation.ExistingSecurity?.VerifyWriteProtectionPassword(password) ?? false;
     }
 
     /// <inheritdoc/>

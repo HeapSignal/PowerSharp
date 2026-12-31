@@ -248,6 +248,20 @@ public sealed class ZipRecoveryOptionTests
     }
 
     [TestMethod]
+    [Requirement("FR-PKG-030")]
+    public void Scan_OnFailureWithAnEntryCountBelowTheHeadersOfTheDirectory_RecoversEveryEntry()
+    {
+        ZipBuilder builder = ThreeEntries();
+        builder.EndTotalEntries = 2;
+        builder.EndEntriesOnDisk = 2;
+        byte[] archive = builder.Build();
+
+        Opened opened = Open(archive, ZipRecoveryMode.OnFailure);
+
+        AssertRecoveredWithEveryEntry(archive, opened);
+    }
+
+    [TestMethod]
     public void Scan_OnFailureWithABrokenCentralDirectoryHeader_RecoversFromTheLocalHeaders()
     {
         ZipLayout layout = ThreeEntries().BuildLayout();

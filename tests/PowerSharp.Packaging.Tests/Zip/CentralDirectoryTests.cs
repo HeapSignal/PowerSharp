@@ -326,16 +326,15 @@ public sealed class CentralDirectoryTests
     }
 
     [TestMethod]
-    public void Read_HeadersBeyondTheCount_AreIgnored()
+    [Requirement("FR-PKG-030")]
+    public void Read_HeadersBeyondTheCount_AreCorrupt()
     {
-        // The count of the end record decides how many headers are read; further bytes of the directory are not looked at.
+        // What the headers after the count name would be lost without a word; recovery reads every entry.
         ZipBuilder builder = Archive("a.xml", "b.xml", "c.xml");
         builder.EndEntriesOnDisk = 1;
         builder.EndTotalEntries = 1;
 
-        ZipDirectory directory = ReadDirectory(builder.Build());
-
-        Assert.AreEqual("a.xml", directory.Entries.Single().Name);
+        AssertCorrupt(builder.Build(), "more file headers");
     }
 
     // ---- FR-PKG-016 and FR-PKG-017: comments are skipped, the rest is only kept ----

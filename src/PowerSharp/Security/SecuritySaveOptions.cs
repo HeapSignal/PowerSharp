@@ -30,4 +30,10 @@ public sealed record SecuritySaveOptions
     /// </summary>
     /// <remarks>It does not ask for a password: a presentation without one is written as a plain document.</remarks>
     public bool RequireStrongEncryption { get; init; }
+
+    /// <summary>
+    /// Gets how sensitivity labels are written to the PPTX family (FR-SEC-183). The default leaves the legacy <c>MSIP_Label_*</c> custom properties as they were
+    /// loaded. The binary and the OpenDocument formats have no other place for a label and always write these properties.
+    /// </summary>
+    public LabelOptions Labels { get; init; } = new();
 }

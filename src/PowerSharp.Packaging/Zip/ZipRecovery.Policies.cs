@@ -127,6 +127,73 @@ internal static partial class ZipRecovery
     }
 
     /// <summary>
+    /// Makes the verdicts for a directory and compares it with the local headers, which are read once for both (FR-PKG-038, FR-PKG-084). A directory
+    /// that was rebuilt from the local headers is not compared. This is what opens an archive.
+    /// </summary>
+    /// <param name="source">The seekable source that <paramref name="directory"/> was read from. Its position is changed.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="directory">The directory.</param>
+    /// <returns>The verdicts.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public static ZipEntryValidity EvaluateAndCompare(Stream source, OperationScope scope, ZipDirectory directory)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(directory);
+        if (directory.WasRecovered)
+        {
+            return ZipEntryValidity.Evaluate(source, scope, directory);
+        }
+
+        using RentedBuffer<byte> buffer = scope.Budget.Buffers.Rent<byte>(HeaderBufferLength);
+        return ZipEntryValidity.EvaluateWith(source, scope, directory, buffer.Span);
+    }
+
+    /// <summary>Tells what the local header of an entry says otherwise than the central directory.</summary>
+    /// <param name="bytes">The whole local header: the fixed part, the name and the extra field.</param>
+    /// <param name="header">The fixed part of <paramref name="bytes"/>.</param>
+    /// <param name="entry">The entry of the central directory.</param>
+    /// <returns>The fields that differ.</returns>
+    internal static ZipHeaderFields Compare(ReadOnlySpan<byte> bytes, in ZipLocalHeader header, ZipEntryInfo entry)
+    {
+        ZipHeaderFields fields = ZipHeaderFields.None;
+        ReadOnlySpan<byte> nameBytes = bytes.Slice(ZipSignatures.LocalFileHeaderLength, header.NameLength);
+        ReadOnlySpan<byte> extra = bytes[(ZipSignatures.LocalFileHeaderLength + header.NameLength)..];
+        string name = ZipNameDecoder.WithSlashes(ZipNameDecoder.Decode(nameBytes, header.Flags, extra, out _), scope: null, entry.LocalHeaderOffset);
+        if (!string.Equals(name, entry.Name, StringComparison.Ordinal))
+        {
+            fields |= ZipHeaderFields.Name;
+        }
+
+        if (header.Method != entry.Method)
+        {
+            fields |= ZipHeaderFields.Method;
+        }
+
+        // With a data descriptor the sizes of the local header are zero by definition: nothing to compare.
+        if (!header.HasDataDescriptor)
+        {
+            uint compressed32 = BinaryPrimitives.ReadUInt32LittleEndian(bytes[18..]);
+            uint uncompressed32 = BinaryPrimitives.ReadUInt32LittleEndian(bytes[22..]);
+            long compressed = compressed32;
+            long uncompressed = uncompressed32;
+            _ = ReadZip64Sizes(extra, compressed32, uncompressed32, ref compressed, ref uncompressed);
+            if (compressed != entry.CompressedSize)
+            {
+                fields |= ZipHeaderFields.CompressedSize;
+            }
+
+            if (uncompressed != entry.UncompressedSize)
+            {
+                fields |= ZipHeaderFields.UncompressedSize;
+            }
+        }
+
+        return fields;
+    }
+
+    /// <summary>
     /// Compares the local file header of every readable entry with its central directory entry and reports PS0617 for each entry that differs in
     /// name, method or sizes (FR-PKG-084). The central directory wins: neither the directory nor the verdicts are changed.
     /// </summary>
@@ -179,12 +246,20 @@ internal static partial class ZipRecovery
             }
 
             found.Add(new ZipHeaderMismatch(i, fields));
-            scope.Diagnostics.Report(
-                DiagnosticDescriptors.LocalHeaderMismatch,
-                new DiagnosticLocation(PartName: MessageText.Sanitize(entry.Name), ByteOffset: entry.LocalHeaderOffset));
+            ReportHeaderMismatch(scope, entry);
         }
 
         return found.ToImmutable();
+    }
+
+    /// <summary>Reports PS0617 for an entry whose local header differs from the central directory, which wins.</summary>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="entry">The entry.</param>
+    internal static void ReportHeaderMismatch(OperationScope scope, ZipEntryInfo entry)
+    {
+        scope.Diagnostics.Report(
+            DiagnosticDescriptors.LocalHeaderMismatch,
+            new DiagnosticLocation(PartName: MessageText.Sanitize(entry.Name), ByteOffset: entry.LocalHeaderOffset));
     }
 
     // The sizes of a local header are the ones its Zip64 field holds when its 32-bit field is the marker, uncompressed first (APPNOTE 4.5.3). A
@@ -236,40 +311,7 @@ internal static partial class ZipRecovery
             return ZipHeaderFields.None;
         }
 
-        ZipHeaderFields fields = ZipHeaderFields.None;
-        ReadOnlySpan<byte> nameBytes = bytes.Slice(ZipSignatures.LocalFileHeaderLength, header.NameLength);
-        ReadOnlySpan<byte> extra = bytes[(ZipSignatures.LocalFileHeaderLength + header.NameLength)..];
-        string name = ZipNameDecoder.WithSlashes(ZipNameDecoder.Decode(nameBytes, header.Flags, extra, out _), scope: null, entry.LocalHeaderOffset);
-        if (!string.Equals(name, entry.Name, StringComparison.Ordinal))
-        {
-            fields |= ZipHeaderFields.Name;
-        }
-
-        if (header.Method != entry.Method)
-        {
-            fields |= ZipHeaderFields.Method;
-        }
-
-        // With a data descriptor the sizes of the local header are zero by definition: nothing to compare.
-        if (!header.HasDataDescriptor)
-        {
-            uint compressed32 = BinaryPrimitives.ReadUInt32LittleEndian(bytes[18..]);
-            uint uncompressed32 = BinaryPrimitives.ReadUInt32LittleEndian(bytes[22..]);
-            long compressed = compressed32;
-            long uncompressed = uncompressed32;
-            _ = ReadZip64Sizes(extra, compressed32, uncompressed32, ref compressed, ref uncompressed);
-            if (compressed != entry.CompressedSize)
-            {
-                fields |= ZipHeaderFields.CompressedSize;
-            }
-
-            if (uncompressed != entry.UncompressedSize)
-            {
-                fields |= ZipHeaderFields.UncompressedSize;
-            }
-        }
-
-        return fields;
+        return Compare(bytes, header, entry);
     }
 
     // The name of the entry whose local header the source cuts off, when the header holds all of it; null otherwise.

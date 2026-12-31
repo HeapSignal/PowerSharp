@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Primitives.Diagnostics;
@@ -135,6 +136,26 @@ internal static class MsipPropertyMapper
         }
 
         return new MsipReadResult(created, merged, malformed);
+    }
+
+    /// <summary>
+    /// Removes the legacy properties of labels that the caller deleted (FR-SEC-184). A load makes labels of them when the document has no label metadata, so a label that was deleted
+    /// would come back with them.
+    /// </summary>
+    /// <param name="custom">The custom properties of the presentation.</param>
+    /// <param name="deleted">The identifiers of the labels.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="custom"/> or <paramref name="deleted"/> is <see langword="null"/>.</exception>
+    public static void RemoveGroups(CustomPropertyList custom, IReadOnlySet<Guid> deleted)
+    {
+        ArgumentNullException.ThrowIfNull(custom);
+        ArgumentNullException.ThrowIfNull(deleted);
+        List<string> names = [.. custom
+            .Select(static property => property.Name)
+            .Where(name => TryParseName(name, out string idText, out _) && SensitivityLabel.TryParseIdentifier(idText, out Guid id) && deleted.Contains(id))];
+        foreach (string name in names)
+        {
+            _ = custom.Remove(name);
+        }
     }
 
     /// <summary>

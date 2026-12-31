@@ -582,7 +582,7 @@ public sealed class SecurityInspectorTests
 
         Assert.AreEqual(EncryptedContainerScheme.Rc4CryptoApi, inspection.Container.Scheme);
         Assert.AreEqual(DocumentFormat.Ppt, inspection.Container.Format);
-        Assert.AreEqual(new EncryptionDescription(EncryptionKind.Rc4CryptoApi, "RC4", 128, "SHA1", 50_000, HasIntegrity: false), inspection.Encryption);
+        Assert.AreEqual(new EncryptionDescription(EncryptionKind.Rc4CryptoApi, "RC4", 128, "SHA1", null, HasIntegrity: false), inspection.Encryption);
         Assert.IsFalse(inspection.IsDescriptorRead, "The key size is PowerPoint's default, not a value of the file.");
         Assert.IsTrue(inspection.IsPasswordProtected);
         Assert.IsTrue(inspection.PropertiesReadable, "Without an EncryptedSummary stream the property sets are plaintext.");

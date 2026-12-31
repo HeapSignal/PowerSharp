@@ -106,7 +106,7 @@ internal static class EncryptionDescriptorSummary
     /// <returns>The description.</returns>
     internal static EncryptionDescription DescribeRc4(int keyBits)
     {
-        return new EncryptionDescription(EncryptionKind.Rc4CryptoApi, "RC4", keyBits, "SHA1", EncryptionSettings.LegacySpinCount, HasIntegrity: false);
+        return new EncryptionDescription(EncryptionKind.Rc4CryptoApi, "RC4", keyBits, "SHA1", SpinCount: null, HasIntegrity: false);
     }
 
     /// <summary>

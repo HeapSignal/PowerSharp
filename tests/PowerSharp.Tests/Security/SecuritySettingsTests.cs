@@ -177,7 +177,7 @@ public sealed class SecuritySettingsTests
             new EncryptionInfo(EncryptionKind.Standard, "AES-ECB", 128, "SHA1", 50_000, false),
             new EncryptionSettings { Kind = EncryptionKind.Standard, KeyBits = 256, SpinCount = 20_000, Rc4KeyBits = 40 }.ToInfo());
         Assert.AreEqual(
-            new EncryptionInfo(EncryptionKind.Rc4CryptoApi, "RC4", 40, "SHA1", 50_000, false),
+            new EncryptionInfo(EncryptionKind.Rc4CryptoApi, "RC4", 40, "SHA1", null, false),
             new EncryptionSettings { Kind = EncryptionKind.Rc4CryptoApi, KeyBits = 256, Rc4KeyBits = 40 }.ToInfo());
     }
 

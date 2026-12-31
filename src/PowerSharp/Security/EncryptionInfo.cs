@@ -10,6 +10,6 @@ namespace PowerSharp.Security;
 /// <param name="Cipher">The cipher and its chaining mode: <c>AES-CBC</c> (agile), <c>AES-ECB</c> (standard) or <c>RC4</c> (RC4 CryptoAPI).</param>
 /// <param name="KeyBits">The key size in bits.</param>
 /// <param name="Hash">The hash algorithm of the key derivation by its [MS-OFFCRYPTO] name: <c>SHA1</c>, <c>SHA256</c>, <c>SHA384</c> or <c>SHA512</c>.</param>
-/// <param name="SpinCount">The number of hash iterations of the key derivation, or <see langword="null"/> when the source does not say.</param>
+/// <param name="SpinCount">The number of hash iterations of the key derivation, or <see langword="null"/> when the source does not say and for RC4 CryptoAPI, which hashes the password once.</param>
 /// <param name="HasIntegrity">Whether the encrypted package carries a data integrity value (HMAC); only agile encryption does.</param>
 public sealed record EncryptionInfo(EncryptionKind Kind, string Cipher, int KeyBits, string Hash, int? SpinCount, bool HasIntegrity);

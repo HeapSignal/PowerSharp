@@ -144,7 +144,12 @@ public sealed record EncryptionSettings : OptionsBase
     internal string EffectiveHash => _kind == EncryptionKind.Agile ? _hash.Name! : HashAlgorithmName.SHA1.Name!;
 
     /// <summary>Gets the number of hash iterations that the writer uses for <see cref="Kind"/>.</summary>
-    internal int EffectiveSpinCount => _kind == EncryptionKind.Agile ? _spinCount : LegacySpinCount;
+    internal int? EffectiveSpinCount => _kind switch
+    {
+        EncryptionKind.Agile => _spinCount,
+        EncryptionKind.Standard => LegacySpinCount,
+        _ => null,
+    };
 
     /// <summary>
     /// Checks every value again.

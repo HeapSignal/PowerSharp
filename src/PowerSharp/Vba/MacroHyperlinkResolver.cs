@@ -97,26 +97,30 @@ public static class MacroHyperlinkResolver
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(moduleName);
 
-        MacroProject? project = presentation.MacroProject;
-        if (project is null || project.Modules.Find(moduleName) is null)
-        {
-            return [];
-        }
+        return presentation.MacroProject is { } project && project.Modules.IndexOf(moduleName) >= 0 ? RemoveModuleOf(presentation, project, moduleName) : [];
+    }
 
+    /// <summary>Removes a module that a project has, and resets the links of the presentation that ran a macro of it.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="project">Its project, or a changed copy that takes its place.</param>
+    /// <param name="moduleName">The name of a module of the project.</param>
+    /// <returns>The links that were reset, with the link they held before.</returns>
+    internal static IReadOnlyList<HyperlinkUse> RemoveModuleOf(Presentation presentation, MacroProject project, string moduleName)
+    {
         // Find the links of the module before it goes, because only the project as it was knows what they meant.
-        IReadOnlyList<VbaMacro> before = MacroEnumerator.Enumerate(project);
+        IReadOnlyList<VbaMacro>? before = null;
         var targeting = new List<HyperlinkUse>();
-        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(presentation, null))
+        foreach (HyperlinkUse use in MacroHyperlinkCleanup.LinksOf(presentation))
         {
             if (use.Value.ActionType == LinkAction.Macro
-                && Resolve(before, project.Name, use.Value.MacroName) is { } macro
+                && Resolve(before ??= MacroEnumerator.Enumerate(project), project.Name, use.Value.MacroName) is { } macro
                 && string.Equals(macro.ModuleName, moduleName, StringComparison.OrdinalIgnoreCase))
             {
                 targeting.Add(use);
             }
         }
 
-        _ = project.Modules.Remove(moduleName);
+        project.Modules.RemoveAt(project.Modules.IndexOf(moduleName));
         if (targeting.Count == 0)
         {
             return [];

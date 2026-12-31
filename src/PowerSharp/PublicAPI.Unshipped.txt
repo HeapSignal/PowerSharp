@@ -2178,6 +2178,8 @@ PowerSharp.Vba.MacroProject.HelpFile2.get -> string?
 PowerSharp.Vba.MacroProject.HelpFile2.set -> void
 PowerSharp.Vba.MacroProject.IsLocked.get -> bool
 PowerSharp.Vba.MacroProject.IsVisible.get -> bool
+PowerSharp.Vba.MacroProject.Analyze(PowerSharp.Vba.Risk.MacroRuleTable? ruleTable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Vba.Risk.MacroRiskReport!
+PowerSharp.Vba.MacroProject.Macros.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Vba.VbaMacro!>!
 PowerSharp.Vba.MacroProject.Modules.get -> PowerSharp.Vba.MacroModuleList!
 PowerSharp.Vba.MacroProject.Name.get -> string!
 PowerSharp.Vba.MacroProject.Name.set -> void
@@ -15143,6 +15145,8 @@ PowerSharp.Equations.EquationItem.ApplyFormat(PowerSharp.RichText.RunFormatPatch
 PowerSharp.SaveOptions.Security.get -> PowerSharp.Security.SecuritySaveOptions!
 PowerSharp.SaveOptions.Security.init -> void
 PowerSharp.Security.SecuritySaveOptions
+PowerSharp.Security.SecuritySaveOptions.Labels.get -> PowerSharp.Security.LabelOptions!
+PowerSharp.Security.SecuritySaveOptions.Labels.init -> void
 PowerSharp.Security.SecuritySaveOptions.RequireStrongEncryption.get -> bool
 PowerSharp.Security.SecuritySaveOptions.RequireStrongEncryption.init -> void
 PowerSharp.Security.SecuritySaveOptions.SecuritySaveOptions() -> void

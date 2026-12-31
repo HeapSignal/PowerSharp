@@ -114,7 +114,10 @@ internal static class MacroPatternMatcher
                 i--;
             }
 
-            if (i == 0 || masked[i - 1] != '(')
+            // The class is the only argument of CreateObject, and the second one of GetObject, whose first one is a file.
+            bool second = i > 0 && masked[i - 1] == ',';
+            i = second ? StartOfFirstArgument(masked, i - 1) : i;
+            if (i <= 0 || masked[i - 1] != '(')
             {
                 continue;
             }
@@ -125,7 +128,7 @@ internal static class MacroPatternMatcher
                 i--;
             }
 
-            int start = StartOfCreatorName(masked, i);
+            int start = StartOfCreatorName(masked, i, second);
             if (start >= 0)
             {
                 match = new MacroMatch(start, literal.Start + literal.Length - start, null);
@@ -136,9 +139,35 @@ internal static class MacroPatternMatcher
         return NoMatch(out match);
     }
 
-    private static int StartOfCreatorName(ReadOnlySpan<char> masked, int end)
+    // Goes back from the comma after the first argument to the index after the opening parenthesis of the call; -1 when the comma is not the first one.
+    private static int StartOfFirstArgument(ReadOnlySpan<char> masked, int comma)
     {
-        ReadOnlySpan<string> names = ["CreateObject", "GetObject"];
+        // A physical line of VBA has 1,023 characters at most, and the arguments before a class are short, so the work for one literal has a bound.
+        int first = Math.Max(0, comma - 1023);
+        int depth = 0;
+        for (int i = comma - 1; i >= first; i--)
+        {
+            switch (masked[i])
+            {
+                case ')':
+                    depth++;
+                    break;
+                case '(' when depth == 0:
+                    return i + 1;
+                case '(':
+                    depth--;
+                    break;
+                case ',' when depth == 0:
+                    return -1;
+            }
+        }
+
+        return -1;
+    }
+
+    private static int StartOfCreatorName(ReadOnlySpan<char> masked, int end, bool classIsSecond)
+    {
+        ReadOnlySpan<string> names = classIsSecond ? ["GetObject"] : ["CreateObject", "GetObject"];
         foreach (string name in names)
         {
             int start = end - name.Length;

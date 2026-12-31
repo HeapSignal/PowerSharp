@@ -48,6 +48,9 @@ internal sealed record EncryptionDescription(EncryptionKind? Kind, string Cipher
     /// <summary>The name that stands for a value that the descriptor gives and the inspector does not recognize.</summary>
     internal const string UnknownName = "Unknown";
 
+    /// <summary>Gets a value indicating whether the well-known password of [MS-OFFCRYPTO] 2.4.2.3 opens the file (<see cref="EncryptedContainerInfo.OpensWithoutPassword"/>).</summary>
+    internal bool OpensWithoutPassword { get; init; }
+
     /// <summary>Converts the description to the public record of <see cref="SecuritySettings.Encryption"/>.</summary>
     /// <returns>The record, or <see langword="null"/> for ODF encryption, whose scheme <see cref="EncryptionKind"/> does not name.</returns>
     internal EncryptionInfo? ToInfo()
@@ -116,5 +119,5 @@ internal sealed record SecurityInspection(
     /// Gets a value indicating whether a password opens the document: it is encrypted with a password scheme, and the scheme is not the extensible
     /// one (which can be any key encryptor), not OpenPGP and not rights management (spec 07 <c>IsPasswordProtected</c>).
     /// </summary>
-    internal bool IsPasswordProtected => Container.IsEncrypted && Container.Scheme != EncryptedContainerScheme.Extensible && !Container.NeedsOpenPgpKey && !IsIrmProtected;
+    internal bool IsPasswordProtected => Container.IsEncrypted && Container.Scheme != EncryptedContainerScheme.Extensible && !Container.NeedsOpenPgpKey && !Container.OpensWithoutPassword && !IsIrmProtected;
 }

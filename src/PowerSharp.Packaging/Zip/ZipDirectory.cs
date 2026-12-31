@@ -192,6 +192,17 @@ internal sealed class ZipDirectory
             entries[i] = ReadEntry(scope, reader, i, directoryEnd);
         }
 
+        // FR-PKG-030: more headers follow than the end records count, and what they name would be lost without a word.
+        if (count == endRecords.EntryCount && directoryEnd - reader.Position >= ZipSignatures.CentralDirectoryHeaderLength)
+        {
+            long position = reader.Position;
+            ReadOnlySpan<byte> next = reader.Take(ZipSignatures.CentralDirectoryHeaderLength);
+            if (!next.IsEmpty && BinaryPrimitives.ReadUInt32LittleEndian(next) == ZipSignatures.CentralDirectoryHeader)
+            {
+                ThrowCorrupt(scope, "The central directory has more file headers than the end of central directory record counts.", position);
+            }
+        }
+
         return new ZipDirectory(endRecords, ImmutableCollectionsMarshal.AsImmutableArray(entries));
     }
 

@@ -213,19 +213,7 @@ internal sealed class OdpPresentationLoader
     // Sensitivity labels are custom properties in every format but OOXML (FR-ODP-416).
     private void ReadLabels()
     {
-        if (_presentation.ExistingProperties is not { } properties)
-        {
-            return;
-        }
-
-        foreach (CustomProperty property in properties.Custom)
-        {
-            if (property.Name.StartsWith("MSIP_Label_", StringComparison.OrdinalIgnoreCase))
-            {
-                _ = BinaryLabelMapper.Apply(_presentation.RecordedSecurity, properties.Custom, _scope.Diagnostics);
-                return;
-            }
-        }
+        BinaryLabelMapper.ApplyLoaded(_presentation, _scope.Diagnostics);
     }
 
     // Everything in the document but the styles, which are read before, and the slides: the scripts, and what a producer added.

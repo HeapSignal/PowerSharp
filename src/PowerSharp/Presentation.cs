@@ -214,8 +214,8 @@ public sealed partial class Presentation
     /// <summary>
     /// Gets or sets the embedded VBA project, or <see langword="null"/> when the presentation has none (spec 33
     /// FR-VBA-003). Assigning <see langword="null"/> removes the project from the model and is the explicit way to drop
-    /// macros while staying in a macro-enabled format (FR-VBA-103). Use <see cref="EnsureVbaProject"/> to create a
-    /// project on a presentation that has none.
+    /// macros while staying in a macro-enabled format (FR-VBA-103); the hyperlinks and actions that run a macro then do
+    /// nothing any more (FR-VBA-141). Use <see cref="EnsureVbaProject"/> to create a project on a presentation that has none.
     /// </summary>
     /// <remarks>
     /// A loaded project is opened lazily (FR-VBA-004, NFR-VBA-003): the first read of this property opens its compound file
@@ -225,7 +225,13 @@ public sealed partial class Presentation
     /// </remarks>
     public MacroProject? MacroProject
     {
-        get => _vbaProjectReader is { } reader ? reader.GetProject() : _vbaProject;
+        get
+        {
+            MacroProject? project = _vbaProjectReader is { } reader ? reader.GetProject() : _vbaProject;
+            project?.Owner = this;
+            return project;
+        }
+
         set
         {
             if (_vbaProjectReader?.Holds(value) == true)
@@ -234,8 +240,13 @@ public sealed partial class Presentation
                 return;
             }
 
+            bool isRemoved = value is null && (_vbaProject is not null || _vbaProjectReader is not null);
             _vbaProject = value;
             DropVbaProjectReader();
+            if (isRemoved)
+            {
+                ResetMacroLinks();
+            }
         }
     }
 
@@ -282,6 +293,7 @@ public sealed partial class Presentation
     internal void ReplaceVbaProject(MacroProject? project)
     {
         using var mutation = MutationScope.Begin(_versionStamp);
+        bool isRemoved = project is null && (_vbaProject is not null || _vbaProjectReader is not null);
         if (_versionStamp.Journal is { } journal)
         {
             journal.OnFieldChanging(this, ref _vbaProject);
@@ -300,6 +312,24 @@ public sealed partial class Presentation
         _vbaProject = project;
         _vbaProjectReader = null;
         _versionStamp.Record(ChangeKind.Property, this, null);
+        if (isRemoved)
+        {
+            ResetMacroLinks();
+        }
+    }
+
+    /// <summary>Tells whether a VBA project is the one that the presentation has now.</summary>
+    /// <param name="project">The project.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    internal bool HoldsVbaProject(MacroProject project)
+    {
+        return ReferenceEquals(_vbaProject, project) || _vbaProjectReader?.Holds(project) == true;
+    }
+
+    // The links that run a macro go with the project (FR-VBA-141).
+    private void ResetMacroLinks()
+    {
+        _ = MacroHyperlinkCleanup.Find(this).ResetInModel();
     }
 
     private void DropVbaProjectReader()
@@ -318,7 +348,7 @@ public sealed partial class Presentation
         return MacroProject ??= new MacroProject();
     }
 
-    /// <summary>Removes the VBA project from the model; the same as assigning <see langword="null"/> to <see cref="MacroProject"/> (FR-VBA-103).</summary>
+    /// <summary>Removes the VBA project from the model; the same as assigning <see langword="null"/> to <see cref="MacroProject"/> (FR-VBA-103, FR-VBA-141).</summary>
     /// <returns><see langword="true"/> when a project was removed; <see langword="false"/> when there was none.</returns>
     public bool RemoveVbaProject()
     {

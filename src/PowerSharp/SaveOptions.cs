@@ -226,6 +226,8 @@ public sealed record SaveOptions : OptionsBase
         {
             ThrowInvalid(nameof(Security), "Security.Signatures is not a member of SignatureSavePolicy.");
         }
+
+        RequireNotNull(Security.Labels, "Security.Labels");
         RequireNotNull(Odp, nameof(Odp));
         try
         {

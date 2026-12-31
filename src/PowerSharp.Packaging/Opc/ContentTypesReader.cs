@@ -161,10 +161,11 @@ internal static class ContentTypesReader
         var defaults = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var overrides = new Dictionary<PartName, string>();
         ContentTypesStreamState state = ContentTypesStreamState.Missing;
+        bool leftOut = false;
         if (openStream is not null)
         {
             var existing = new HashSet<PartName>(parts);
-            state = TryReadEntries(openStream, length, isPartial, existing, defaults, overrides, scope, out XmlException? failure)
+            state = TryReadEntries(openStream, length, isPartial, existing, defaults, overrides, scope, out leftOut, out XmlException? failure)
                 ? ContentTypesStreamState.Read
                 : ContentTypesStreamState.Unreadable;
             if (state == ContentTypesStreamState.Unreadable)
@@ -181,7 +182,7 @@ internal static class ContentTypesReader
         }
 
         int inferred = ResolveParts(parts, readHeader, checkSignatures, defaults, overrides, scope, out int mismatched);
-        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides) { WasRepaired = inferred > 0 || state != ContentTypesStreamState.Read }, state, inferred, mismatched);
+        return new ContentTypesReadResult(new ContentTypeMap(defaults, overrides) { WasRepaired = inferred > 0 || leftOut || state != ContentTypesStreamState.Read }, state, inferred, mismatched);
     }
 
     private static bool TryReadEntries(
@@ -192,8 +193,10 @@ internal static class ContentTypesReader
         Dictionary<string, string> defaults,
         Dictionary<PartName, string> overrides,
         OperationScope scope,
+        out bool leftOut,
         out XmlException? failure)
     {
+        leftOut = false;
         failure = null;
         try
         {
@@ -228,7 +231,7 @@ internal static class ContentTypesReader
                     }
                     else if (reader.LocalName == "Override")
                     {
-                        ReadOverride(reader, lineInfo, existing, isPartial, overrides, scope);
+                        leftOut |= !TryReadOverride(reader, lineInfo, existing, isPartial, overrides, scope);
                     }
                 }
 
@@ -281,7 +284,8 @@ internal static class ContentTypesReader
         }
     }
 
-    private static void ReadOverride(
+    // Tells whether the entry is one that a writer may write again (FR-PKG-133, FR-PKG-134).
+    private static bool TryReadOverride(
         XmlReader reader,
         IXmlLineInfo? lineInfo,
         HashSet<PartName> existing,
@@ -293,7 +297,7 @@ internal static class ContentTypesReader
         string? contentType = reader.GetAttribute("ContentType");
         if (partText is null || contentType is null || !ContentType.TryParse(contentType, out _))
         {
-            return;
+            return false;
         }
 
         if (!PartName.TryParse(partText, out PartName part, out _) || !existing.Contains(part))
@@ -303,13 +307,16 @@ internal static class ContentTypesReader
                 scope.Diagnostics.Report(DiagnosticDescriptors.OverrideForMissingPart, Location(lineInfo, "/Types/Override"), deduplicationKey: Key("Override", partText, lineInfo));
             }
 
-            return;
+            return isPartial;
         }
 
-        if (!overrides.TryAdd(part, contentType))
+        if (overrides.TryAdd(part, contentType))
         {
-            scope.Diagnostics.Report(DiagnosticDescriptors.DuplicateContentTypeEntry, Location(lineInfo, "/Types/Override"), deduplicationKey: Key("Override", partText, lineInfo));
+            return true;
         }
+
+        scope.Diagnostics.Report(DiagnosticDescriptors.DuplicateContentTypeEntry, Location(lineInfo, "/Types/Override"), deduplicationKey: Key("Override", partText, lineInfo));
+        return false;
     }
 
     // Removes one leading dot and folds the letters; the extension must be a valid last part of a part name's last segment.

@@ -487,7 +487,7 @@ internal static class ModuleReader
     // ---- The VB_Name attribute ----
 
     // Rewrites the Attribute VB_Name line when it names something other than the module (FR-VBA-042). Only the first such line counts.
-    private static string RepairVbName(string source, string moduleName, string partName, OperationScope scope)
+    internal static string RepairVbName(string source, string moduleName, string partName, OperationScope scope)
     {
         int lineStart = 0;
         int lineNumber = 1;

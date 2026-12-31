@@ -51,8 +51,9 @@ public sealed class ContentTypeMap
     public IReadOnlyDictionary<PartName, string> Overrides => _overrides;
 
     /// <summary>
-    /// Gets a value indicating whether the source did not give every part a content type, so that some were inferred (PS0623, PS0626): a writer then
-    /// writes the content types instead of copying the bytes of the source.
+    /// Gets a value indicating whether the source did not give every part a content type, so that some were inferred (PS0623, PS0626), or had an override
+    /// that is left out, of a part that does not exist (PS0625) or that has one before (PS0624): a writer then writes the content types instead of
+    /// copying the bytes of the source.
     /// </summary>
     public bool WasRepaired { get; internal init; }
 

@@ -9,6 +9,7 @@ using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Protection;
 using PowerSharp.Security.Rc4;
 
 namespace PowerSharp.Formats.Ppt;
@@ -32,14 +33,20 @@ internal sealed class PptInspector : IPresentationInspector
     public PresentationFacts Inspect(InspectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Encryption.IsEncrypted)
+        if (context.Encryption is { IsEncrypted: true, OpensWithoutPassword: false })
         {
             return PresentationFacts.None;
         }
 
         OperationScope scope = context.Scope;
         context.Source.Position = 0;
-        var reader = PptReader.Open(context.Source, context.FileName, new PptLoadOptions(), scope);
+        using var decryptor = new PptPersistDecryptor(new LoadOptions(), scope);
+        var reader = PptReader.Open(context.Source, context.FileName, new PptLoadOptions(), scope, decryptor);
+        if (reader.Store.IsEncrypted)
+        {
+            reader.Store.OpenEncryptionSession();
+        }
+
         if (reader.Store.TryGet(reader.Directory.DocumentPersistId, PersistObjectRecordKind.Document, out PersistObject document) != PersistLookupStatus.Found)
         {
             return PresentationFacts.None;
@@ -49,6 +56,7 @@ internal sealed class PptInspector : IPresentationInspector
         SlideLists lists = SlideListReader.Read(reader.Store, document, scope.Diagnostics);
         return new PresentationFacts
         {
+            IsWriteProtected = PptWriteProtection.Exists(document.Reader, info.DocInfo),
             HasMacros = VbaStorageLocator.Find(info.DocInfo, reader.Store, reader.Limits, scope.Diagnostics) is not null,
             SlideCount = lists.Slides.Count,
             DeckSize = info.Atom is { HasSlideSize: true } atom ? atom.DeckSize : null,

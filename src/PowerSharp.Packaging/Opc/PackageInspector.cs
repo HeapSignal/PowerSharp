@@ -398,7 +398,7 @@ public static class PackageInspector
     // An archive that is not an OPC package: its readable items, as the directory lists them.
     private static PackageInfo InspectPlainArchive(Stream source, ZipDirectory directory, bool usesZip64, PackageInspectOptions options, OperationScope scope)
     {
-        var validity = ZipEntryValidity.Evaluate(source, scope, directory);
+        ZipEntryValidity validity = ZipRecovery.EvaluateAndCompare(source, scope, directory);
         var parts = new List<PackagePartInfo>();
         for (int i = 0; i < directory.Entries.Length; i++)
         {

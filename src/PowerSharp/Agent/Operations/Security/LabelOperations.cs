@@ -99,19 +99,7 @@ internal static class LabelOperations
     internal static void ApplyRemove(RemoveSensitivityLabelOperation operation, ApplyContext context)
     {
         var id = Guid.Parse(operation.LabelId);
-        bool deletes = operation.Mode == Delete;
-        _ = context.Presentation.Security.SensitivityLabels.Remove(id, deletes ? LabelRemoval.Delete : LabelRemoval.MarkRemoved);
-        if (deletes)
-        {
-            // Without a label the next save writes no label metadata, and a load would take the label from its custom properties again.
-            CustomPropertyList custom = context.Presentation.Properties.Custom;
-            string prefix = MsipPropertyMapper.Prefix + id.ToString("D") + "_";
-            foreach (string name in custom.Select(static property => property.Name).Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList())
-            {
-                _ = custom.Remove(name);
-            }
-        }
-
+        _ = context.Presentation.Security.SensitivityLabels.Remove(id, operation.Mode == Delete ? LabelRemoval.Delete : LabelRemoval.MarkRemoved);
         context.ReportChanged(ElementRef.Deck);
     }
 

@@ -125,6 +125,20 @@ internal sealed class ZipEntryValidity
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     public static ZipEntryValidity Evaluate(Stream source, OperationScope scope, ZipDirectory directory)
     {
+        return EvaluateWith(source, scope, directory, default);
+    }
+
+    /// <summary>
+    /// Makes the verdicts and, with a buffer for whole local headers, also reports the entries whose local header differs from the central directory
+    /// (FR-PKG-084). Every local header is read once in either case (FR-PKG-038).
+    /// </summary>
+    /// <param name="source">The seekable source that <paramref name="directory"/> was read from. Its position is changed.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="directory">The directory.</param>
+    /// <param name="headerBuffer">Room for the longest local header, or an empty span to compare nothing.</param>
+    /// <returns>The verdicts.</returns>
+    internal static ZipEntryValidity EvaluateWith(Stream source, OperationScope scope, ZipDirectory directory, Span<byte> headerBuffer)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(directory);
@@ -141,7 +155,8 @@ internal sealed class ZipEntryValidity
 
         long directoryStart = directory.EndRecords.CentralDirectoryOffset;
         var ranges = new ZipOccupiedRange[candidates];
-        int rangeCount = LocateData(source, entries, dispositions, dataOffsets, descriptorLengths, directoryStart, ranges, ref checkpoint);
+        bool[]? mismatches = headerBuffer.IsEmpty ? null : new bool[count];
+        int rangeCount = LocateData(source, entries, dispositions, dataOffsets, descriptorLengths, directoryStart, ranges, headerBuffer, mismatches, ref checkpoint);
 
         bool[] overlapping = new bool[count];
         ZipOverlapDetector.Mark(ranges.AsSpan(0, rangeCount), directoryStart, overlapping);
@@ -157,6 +172,10 @@ internal sealed class ZipEntryValidity
 
             states[i] = new ZipEntryState(dispositions[i], dataOffsets[i], descriptorLengths[i]);
             Report(scope, entries[i], dispositions[i]);
+            if (mismatches is not null && mismatches[i] && dispositions[i] == ZipEntryDisposition.Readable)
+            {
+                ZipRecovery.ReportHeaderMismatch(scope, entries[i]);
+            }
         }
 
         return new ZipEntryValidity(ImmutableCollectionsMarshal.AsImmutableArray(states));
@@ -260,6 +279,8 @@ internal sealed class ZipEntryValidity
         int[] descriptorLengths,
         long directoryStart,
         ZipOccupiedRange[] ranges,
+        Span<byte> headerBuffer,
+        bool[]? mismatches,
         ref CancellationCheckpoint checkpoint)
     {
         var order = new (long Offset, int Index)[ranges.Length];
@@ -281,8 +302,12 @@ internal sealed class ZipEntryValidity
         {
             checkpoint.Tick();
             ZipEntryInfo entry = entries[index];
+            ZipLocalHeader header = default;
+            int available = 0;
             if (offset >= directoryStart
-                || ZipLocalHeaders.Read(source, offset, out ZipLocalHeader header) != ZipLocalHeaderStatus.Valid)
+                || (mismatches is null
+                    ? ZipLocalHeaders.Read(source, offset, out header)
+                    : ReadWhole(source, offset, headerBuffer, out header, out available)) != ZipLocalHeaderStatus.Valid)
             {
                 dispositions[index] = ZipEntryDisposition.OutOfRange;
                 continue;
@@ -302,6 +327,11 @@ internal sealed class ZipEntryValidity
                 continue;
             }
 
+            if (mismatches is not null && header.Length <= available)
+            {
+                mismatches[index] = ZipRecovery.Compare(headerBuffer[..header.Length], header, entry) != ZipHeaderFields.None;
+            }
+
             long dataEnd = dataOffset + entry.CompressedSize;
             int descriptorLength = header.HasDataDescriptor ? ZipLocalHeaders.MeasureDescriptor(source, dataEnd, sourceLength, entry) : 0;
             dataOffsets[index] = dataOffset;
@@ -310,6 +340,19 @@ internal sealed class ZipEntryValidity
         }
 
         return rangeCount;
+    }
+
+    // Reads a local header with its name and extra field, and not one byte of the data behind them (FR-PKG-180).
+    private static ZipLocalHeaderStatus ReadWhole(Stream source, long offset, Span<byte> buffer, out ZipLocalHeader header, out int available)
+    {
+        available = ZipLocalHeaders.ReadAt(source, offset, buffer[..ZipSignatures.LocalFileHeaderLength]);
+        ZipLocalHeaderStatus status = ZipLocalHeaders.Parse(buffer[..available], out header);
+        if (status == ZipLocalHeaderStatus.Valid)
+        {
+            available += ZipLocalHeaders.ReadAt(source, offset + available, buffer[available..header.Length]);
+        }
+
+        return status;
     }
 
     private static void Report(OperationScope scope, ZipEntryInfo entry, ZipEntryDisposition disposition)

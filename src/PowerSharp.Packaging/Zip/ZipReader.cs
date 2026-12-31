@@ -318,7 +318,7 @@ internal sealed class ZipReader : IDisposable
     private static ZipEntryValidity Evaluate(Stream source, ZipDirectory directory, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return ZipEntryValidity.Evaluate(source, scope, directory);
+        return ZipRecovery.EvaluateAndCompare(source, scope, directory);
     }
 
     private ZipEntryState Require(ZipEntryInfo entry)

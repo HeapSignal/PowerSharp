@@ -11,7 +11,7 @@ internal enum MacroPatternKind
     /// <summary>A word or dotted word path in code, compared without regard to case and bounded by non-identifier characters.</summary>
     Identifier = 0,
 
-    /// <summary>A string literal that is the first argument of <c>CreateObject</c> or <c>GetObject</c> and names a given ProgID.</summary>
+    /// <summary>A string literal that is the class argument of <c>CreateObject</c> or <c>GetObject</c>, or the first one of the latter, and names a given ProgID.</summary>
     ProgId = 1,
 
     /// <summary>Words in order on one logical line, optionally with gaps in between.</summary>

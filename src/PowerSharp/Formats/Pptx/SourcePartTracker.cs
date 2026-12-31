@@ -180,7 +180,7 @@ internal sealed class SourcePartTracker : IDisposable
         }
 
         tracker.RegisterPackageRelationships([.. graph.Package.Relationships], zip && !graph.Package.Relationships.WasRepaired);
-        tracker.RegisterContentTypes(zip && !graph.Package.ContentTypes.WasRepaired);
+        tracker.RegisterContentTypes(zip && !graph.Package.ContentTypes.WasRepaired && NamesReadParts(graph.Package));
         foreach (PartGraphEdge edge in graph.PackageEdges)
         {
             if (string.Equals(edge.Relationship.Type, OfficeDocumentType, StringComparison.Ordinal))
@@ -392,6 +392,21 @@ internal sealed class SourcePartTracker : IDisposable
             stamp.Mutated -= OnMutated;
             _stamp = null;
         }
+    }
+
+    // Whether every override is one of a part that was read. An entry that cannot be read (PS0604, PS0608) has a name and no part, and a save writes
+    // nothing for it, so its override must go too (FR-PKG-134).
+    private static bool NamesReadParts(Packaging.Opc.OpcPackage package)
+    {
+        foreach (PartName name in package.ContentTypes.Overrides.Keys)
+        {
+            if (!name.IsRelationshipsPart && package.GetPart(name) is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static SourcePart Describe(Packaging.Opc.OpcPart part, bool zip, bool reachable)

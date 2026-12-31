@@ -377,6 +377,22 @@ public sealed class ContentTypesReaderTests
     }
 
     [TestMethod]
+    [DataRow("/ppt/slides/slide9.xml", true, DisplayName = "A part that is not there")]
+    [DataRow("/ppt/slides/slide1.xml", true, DisplayName = "The same part again")]
+    [DataRow("/ppt/slides/slide2.xml", false, DisplayName = "A part of the package")]
+    public void Read_OverrideThatIsLeftOut_MakesTheMapOneToWrite(string part, bool written)
+    {
+        using var run = new Run();
+        string xml = Types(Override("/ppt/slides/slide1.xml", Slide), Override(part, Slide));
+
+        string[] parts = written ? ["/ppt/slides/slide1.xml"] : ["/ppt/slides/slide1.xml", "/ppt/slides/slide2.xml"];
+
+        ContentTypesReadResult result = run.Read(xml, parts);
+
+        Assert.AreEqual(written, result.Map.WasRepaired);
+    }
+
+    [TestMethod]
     public void Read_OverrideForPartNameThatDiffersInCase_AppliesToThePart()
     {
         using var run = new Run();

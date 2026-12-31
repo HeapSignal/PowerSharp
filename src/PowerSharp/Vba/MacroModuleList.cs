@@ -69,7 +69,10 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
         return module;
     }
 
-    /// <summary>Removes the module with the given name, compared case-insensitively.</summary>
+    /// <summary>
+    /// Removes the module with the given name, compared case-insensitively. The hyperlinks and actions of the presentation that run a macro of
+    /// the module, and that no other module has a macro for, then do nothing any more (FR-VBA-141).
+    /// </summary>
     /// <param name="name">The module name.</param>
     /// <returns><see langword="true"/> when a module was removed; <see langword="false"/> when none has the name.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
@@ -83,6 +86,21 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
             return false;
         }
 
+        if (_project.Owner is { } presentation && presentation.HoldsVbaProject(_project) && _modules[index].Kind == VbaModuleKind.Standard)
+        {
+            _ = MacroHyperlinkResolver.RemoveModuleOf(presentation, _project, name);
+            return true;
+        }
+
+        RemoveAt(index);
+        return true;
+    }
+
+    /// <summary>Removes a module and leaves the hyperlinks as they are.</summary>
+    /// <param name="index">The index of the module.</param>
+    /// <exception cref="InvalidOperationException">The module is a document module.</exception>
+    internal void RemoveAt(int index)
+    {
         MacroModule module = _modules[index];
         if (module.Kind == VbaModuleKind.Document)
         {
@@ -93,7 +111,6 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
         _modules.RemoveAt(index);
         module.Project = null;
         _project.MarkEdited();
-        return true;
     }
 
     /// <summary>Finds the module with the given name, compared case-insensitively.</summary>
@@ -127,7 +144,7 @@ public sealed class MacroModuleList : IReadOnlyList<MacroModule>
         _modules.Add(module);
     }
 
-    private int IndexOf(string name)
+    internal int IndexOf(string name)
     {
         for (int i = 0; i < _modules.Count; i++)
         {

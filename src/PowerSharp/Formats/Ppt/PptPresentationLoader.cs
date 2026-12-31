@@ -31,6 +31,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Security;
 using PowerSharp.Security.Protection;
 using PowerSharp.Security.Rc4;
 using PowerSharp.Security.Signatures;
@@ -242,6 +243,7 @@ internal sealed class PptPresentationLoader
         _ = properties is null
             ? PropertySetMapper.MapStreams(ppt.Streams, _presentation.Properties, _reporter, ppt.Limits)
             : EncryptedSummaryStream.MapProperties(properties, _presentation.Properties, _reporter, ppt.Limits);
+        BinaryLabelMapper.ApplyLoaded(_presentation, _reporter);
 
         // The places of the fonts are in what the container was read from, which is the decrypted object and not the stream when the file is encrypted.
         IReadOnlyList<RegisteredEmbeddedFont> fonts = info.Fonts.RegisterEmbeddedFonts(
