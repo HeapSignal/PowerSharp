@@ -2,6 +2,8 @@
 
   <!-- Unit tests of the PowerSharp assembly: the VBA model and MS-OVBA compression (E33). MSTest.Sdk is pinned in global.json. -->
   <PropertyGroup>
+    <!-- ShapeDocumentationTests reads the XML documentation beside the assembly, which Directory.Build.props copies to no other program. -->
+    <AllowedReferenceRelatedFileExtensions>.pdb;.xml;.dll.config;.exe.config</AllowedReferenceRelatedFileExtensions>
     <RootNamespace>PowerSharp.Tests</RootNamespace>
   </PropertyGroup>
 

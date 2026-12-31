@@ -44,9 +44,29 @@ internal static class ChartGroupMover
     public static ChartGroup FindOrCreate(Chart chart, ChartVariant type, AxisGroup axisGroup)
     {
         ChartGroup prototype = RequireSeriesPreset(type).CreateGroup();
-        List<ChartGroup> existing = [.. chart.PlotArea.GroupList];
+        PlotArea plotArea = chart.PlotArea;
+
+        // A group that lost its last series and stayed because a chart needs one: the new series joins it or replaces it.
+        ChartGroup? empty = plotArea.GroupList.Count == 1 && plotArea.GroupList[0].SeriesList.Count == 0 && plotArea.GroupList[0].Kind != ChartGroupKind.Extended ? plotArea.GroupList[0] : null;
+        if (empty is not null && ChartCombinationRules.CanJoin(empty, prototype))
+        {
+            return empty;
+        }
+
+        List<ChartGroup> existing = [.. plotArea.GroupList.Where(group => !ReferenceEquals(group, empty))];
         ChartCombinationRules.Require(chart, existing, prototype, type, axisGroup);
-        return FindTarget(existing, prototype, axisGroup) ?? Attach(chart.PlotArea, existing, prototype, axisGroup, null);
+        if (FindTarget(existing, prototype, axisGroup) is { } target)
+        {
+            return target;
+        }
+
+        ChartGroup added = Attach(plotArea, existing, prototype, axisGroup, empty);
+        if (empty is not null)
+        {
+            RemoveIfEmpty(plotArea, empty);
+        }
+
+        return added;
     }
 
     /// <summary>Gets the configuration of a type that a single series can have.</summary>
@@ -59,12 +79,15 @@ internal static class ChartGroupMover
         return ChartPresets.Find(type) is { HasVolume: false } preset ? preset : throw new ArgumentException("A series cannot have the type " + type + ".", nameof(type));
     }
 
-    /// <summary>Removes a group that has no series any more, and the axes that no other group uses. Groups that are left on the secondary axes go to the primary ones.</summary>
+    /// <summary>
+    /// Removes a group that has no series any more, and the axes that no other group uses. Groups that are left on the secondary axes go to the primary ones. The only group of a chart stays: a file cannot have a plot area
+    /// without one, and it keeps the type of the chart for the next series.
+    /// </summary>
     /// <param name="plotArea">The plot area.</param>
     /// <param name="group">The group.</param>
     public static void RemoveIfEmpty(PlotArea plotArea, ChartGroup group)
     {
-        if (group.SeriesList.Count > 0)
+        if (group.SeriesList.Count > 0 || plotArea.GroupList.Count == 1)
         {
             return;
         }

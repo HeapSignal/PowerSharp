@@ -181,13 +181,16 @@ public sealed partial class ChartData
             chart.Data.Reporter.ThrowLimitExceeded(LimitIds.MaxChartSeries, limits.MaxChartSeries, count + 1L);
         }
 
-        ChartVariant look = type ?? neighbor?.Type ?? ChartVariant.ClusteredColumn;
-        if (chart.PlotArea.GroupList.Count == 0 && ChartTypeDeriver.IsExtended(look) != (chart.Kind == ChartKind.Extended))
+
+        // The group that lost its last series has the type of the chart.
+        ChartGroup? empty = type is null && neighbor is null && chart.PlotArea.GroupList.Count == 1 && count == 0 ? chart.PlotArea.GroupList[0] : null;
+        ChartVariant look = type ?? neighbor?.Type ?? (empty is null ? ChartVariant.ClusteredColumn : chart.Type);
+        if (count == 0 && empty is null && ChartTypeDeriver.IsExtended(look) != (chart.Kind == ChartKind.Extended))
         {
             throw new InvalidOperationException("The chart is " + (chart.Kind == ChartKind.Extended ? "an extended" : "a classic") + " one and cannot have a series of the type " + look + ". Name a type of its kind.");
         }
 
-        ChartGroup group = type is null && neighbor is not null ? neighbor.Group : ChartGroupMover.FindOrCreate(chart, look, neighbor?.Group.AxisGroup ?? AxisGroup.Primary);
+        ChartGroup group = empty ?? (type is null && neighbor is not null ? neighbor.Group : null) ?? ChartGroupMover.FindOrCreate(chart, look, neighbor?.Group.AxisGroup ?? AxisGroup.Primary);
         int index = ChartIdAllocator.GetSeriesIndex(chart.PlotArea);
         var series = new DataSeries(index, ChartIdAllocator.GetSeriesOrder(chart.PlotArea), group.Kind is ChartGroupKind.Scatter or ChartGroupKind.Bubble);
         group.SeriesList.AttachLast(series);
@@ -204,7 +207,7 @@ public sealed partial class ChartData
         return series;
     }
 
-    /// <summary>Removes a series, and its group with the axes when it was the last one.</summary>
+    /// <summary>Removes a series, and its group with the axes when it was the last one of the group and the chart has another group.</summary>
     /// <param name="chart">The chart.</param>
     /// <param name="series">The series.</param>
     internal static void Detach(Chart chart, DataSeries series)

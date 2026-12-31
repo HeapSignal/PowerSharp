@@ -310,6 +310,19 @@ internal sealed class ElementMarkup(XElement element) : IPageMarkup
     /// <inheritdoc />
     public void WriteTo(XmlWriter writer)
     {
+        // The name of a sound or a font can have a character that XML does not allow.
+        foreach (XElement node in element.DescendantsAndSelf())
+        {
+            foreach (XAttribute attribute in node.Attributes())
+            {
+                string safe = Mapping.HyperlinkMapper.XmlSafe(attribute.Value);
+                if (!ReferenceEquals(safe, attribute.Value))
+                {
+                    attribute.Value = safe;
+                }
+            }
+        }
+
         element.WriteTo(writer);
     }
 }

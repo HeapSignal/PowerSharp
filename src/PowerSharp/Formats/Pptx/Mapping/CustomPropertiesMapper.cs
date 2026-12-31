@@ -672,7 +672,9 @@ internal static class CustomPropertiesMapper
                 break;
             case PropertyValueKind.DateTime:
                 _ = value.TryGet(out DateTimeOffset date);
-                local = "filetime";
+
+                // A vt:filetime before 1601 makes PowerPoint repair the file. The time is kept as text.
+                local = CorePropertiesMapper.IsFileTime(date) ? "filetime" : "lpwstr";
                 text = FormatDate(date);
                 break;
             case PropertyValueKind.Guid:

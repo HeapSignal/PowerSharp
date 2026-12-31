@@ -295,12 +295,12 @@ public sealed class PresetGeometryWriterTests
     }
 
     [TestMethod]
-    public void Write_NamesThePresetDoesNotDefine_AreWrittenToo()
+    public void Write_NamesThePresetDoesNotDefine_AreLeftOut_WhenNoFileHadThem()
     {
-        // FR-SHP-083: a declared name that the preset does not define is preserved, so it is written back.
-        var geometry = new PresetGeometry(PresetShape.Rectangle, [Gd("extra", "val 3"), Gd("extra", "val 4")]);
+        // PowerPoint 16.118.1 for macOS repairs a file with such a name. A name that a file had stays (PowerPointRepairTests).
+        var geometry = new PresetGeometry(PresetShape.RoundRectangle, [Gd("extra", "val 3"), Gd("adj", "val 5"), Gd("extra", "val 4")]);
 
-        AssertGeometry("<a:prstGeom prst=\"rect\"><a:avLst><a:gd name=\"extra\" fmla=\"val 3\"/><a:gd name=\"extra\" fmla=\"val 4\"/></a:avLst></a:prstGeom>", geometry);
+        AssertGeometry("<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 5\"/></a:avLst></a:prstGeom>", geometry);
     }
 
     [TestMethod]

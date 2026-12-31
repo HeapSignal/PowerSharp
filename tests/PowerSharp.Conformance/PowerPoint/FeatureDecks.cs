@@ -106,7 +106,7 @@ internal static class FeatureDecks
         return s_decks[name]();
     }
 
-    private static byte[] Save(Action<Presentation> fill, OoxmlConformance conformance = OoxmlConformance.Transitional)
+    internal static byte[] Save(Action<Presentation> fill, OoxmlConformance conformance = OoxmlConformance.Transitional)
     {
         using var deck = Presentation.Create(new CreateOptions { TimeProvider = new TestClock() });
         fill(deck);
@@ -135,25 +135,25 @@ internal static class FeatureDecks
         deck.Security.Signatures.Add(new SignatureRequest(request.CreateSelfSigned(now.AddDays(-1), now.AddDays(30))));
     }
 
-    private static Rect2D Box(double x, double y, double width, double height)
+    internal static Rect2D Box(double x, double y, double width, double height)
     {
         return ConversionDecks.Box(x, y, width, height);
     }
 
     // The boxes of a grid that fills a slide of 13.33 by 7.5 inches.
-    private static Rect2D Cell(int index, int columns, int rows)
+    internal static Rect2D Cell(int index, int columns, int rows)
     {
         double width = 12.6 / columns;
         double height = 6.9 / rows;
         return Box(0.35 + (index % columns * width), 0.3 + (index / columns % rows * height), width * 0.85, height * 0.8);
     }
 
-    private static Slide Blank(Presentation deck)
+    internal static Slide Blank(Presentation deck)
     {
         return deck.Slides.Add(deck.Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Blank));
     }
 
-    private static byte[] Png(int width = 80, int height = 60)
+    internal static byte[] Png(int width = 80, int height = 60)
     {
         var image = new RgbaImage(width, height);
         for (int y = 0; y < height; y++)
@@ -821,7 +821,7 @@ internal static class FeatureDecks
     }
 
     /// <summary>A sound of a quarter of a second: 8 kHz, 8 bits, one channel.</summary>
-    private static byte[] Wave()
+    internal static byte[] Wave()
     {
         byte[] samples = [.. Enumerable.Range(0, 2000).Select(static i => (byte)(i / 9 % 2 == 0 ? 100 : 156))];
         return
@@ -831,7 +831,7 @@ internal static class FeatureDecks
         ];
     }
 
-    private static byte[] Resource(string name)
+    internal static byte[] Resource(string name)
     {
         using Stream stream = typeof(FeatureDecks).Assembly.GetManifestResourceStream("PowerPoint/" + name)!;
         using var copy = new MemoryStream();
@@ -840,7 +840,7 @@ internal static class FeatureDecks
     }
 
     // A cube in binary glTF.
-    private static byte[] Cube()
+    internal static byte[] Cube()
     {
         float[] corners = [-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1];
         ushort[] sides = [4, 5, 6, 4, 6, 7, 1, 0, 3, 1, 3, 2, 0, 4, 7, 0, 7, 3, 5, 1, 2, 5, 2, 6, 7, 6, 2, 7, 2, 3, 0, 1, 5, 0, 5, 4];

@@ -169,10 +169,7 @@ internal static class AlternateContentShapeWriter
         CarriedShape? around = services.Enter(shape);
         try
         {
-            string text = services.Current?.MapRelationship is null
-                ? block.Record.RawXml
-                : RawXmlRelationships.Rewrite(block.Record.RawXml, attribute => services.MapRelationship(attribute.Id));
-            XElement element = Load(text);
+            XElement element = Load(block.Record.RawXml);
             if (FindSelected(block, element) is not { } selected)
             {
                 return false;
@@ -464,6 +461,20 @@ internal static class AlternateContentShapeWriter
 
     // ---- writing ----
 
+    // A branch of a block from elsewhere with the relationships of the part that is written. A branch that is written anew asks for none, so that no relationship leads to a picture that nothing shows.
+    private static XElement MapRelationships(ShapeWriteServices services, Decision decision, XElement branch)
+    {
+        if (!decision.IsElsewhere || services.Current?.MapRelationship is null)
+        {
+            return branch;
+        }
+
+        // The element around it declares prefixes that the values of attributes can use.
+        var around = new XElement(decision.Element.Name, decision.Element.Attributes(), branch);
+        string text = RawXmlRelationships.Rewrite(around.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), attribute => services.MapRelationship(attribute.Id));
+        return Load(text).Elements().Single();
+    }
+
     private static void Write(ShapeWriteServices services, AlternateContentBlock block, Decision decision)
     {
         Shape shape = decision.Shape;
@@ -489,12 +500,13 @@ internal static class AlternateContentShapeWriter
         WriteStartTag(xml, decision.Element);
         foreach (XNode node in decision.Element.Nodes())
         {
-            if (node is not XElement branch || !IsBranch(branch, out bool isChoice))
+            if (node is not XElement read || !IsBranch(read, out bool isChoice))
             {
                 node.WriteTo(xml);
                 continue;
             }
 
+            XElement branch = read;
             bool firstFallback = !isChoice && !fallbackSeen;
             bool selected = IsSelected(block, isChoice, ref choice, ref fallbackSeen);
             if (firstFallback && math is not null && !writesMathFallback)
@@ -513,6 +525,7 @@ internal static class AlternateContentShapeWriter
             }
             else if (!(firstFallback && generator is not null && generator.WriteFallback(services, shape)))
             {
+                branch = MapRelationships(services, decision, branch);
                 if (branch.Elements().FirstOrDefault() is { } branchShape)
                 {
                     Patch(services, shape, branchShape, decision.Edits);

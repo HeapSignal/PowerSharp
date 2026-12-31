@@ -237,9 +237,18 @@ internal static class CorePropertiesMapper
         return text is null ? null : OoxmlValues.EncodeXstring(text);
     }
 
+    /// <summary>Tells whether a time is after the start of 1601 in UTC. PowerPoint keeps times as a number of 100 ns since then and repairs a file whose properties have an earlier one, such as the default value of the type.</summary>
+    /// <param name="value">The time.</param>
+    /// <returns>Whether it can be a time of the file.</returns>
+    internal static bool IsFileTime(DateTimeOffset value)
+    {
+        return value.UtcTicks > DateTime.UnixEpoch.AddYears(-369).Ticks;
+    }
+
+    // An earlier time is left out.
     private static W3cDateTime? ToW3c(DateTimeOffset? date)
     {
-        return date is { } value ? W3cDateTime.FromUtc(value) : null;
+        return date is { } value && IsFileTime(value) ? W3cDateTime.FromUtc(value) : null;
     }
 
     private static string ContentTypeFragment(string contentType)

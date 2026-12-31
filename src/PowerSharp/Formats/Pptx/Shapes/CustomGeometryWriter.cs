@@ -329,9 +329,10 @@ internal static class CustomGeometryWriter
                 declared = read.PathAttributes[index];
             }
 
+            OutlinePath fitted = PathCoordinateRange.Fit(path);
             _writer.StartElement("a", "path", s_pathOrder);
-            _writer.WriteCoordinate("w", new Length(path.Width), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Width) != 0 ? null : Length.Zero);
-            _writer.WriteCoordinate("h", new Length(path.Height), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Height) != 0 ? null : Length.Zero);
+            _writer.WriteCoordinate("w", new Length(fitted.Width), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Width) != 0 ? null : Length.Zero);
+            _writer.WriteCoordinate("h", new Length(fitted.Height), CoordinateType.PositiveCoordinate, (declared & DeclaredPathAttributes.Height) != 0 ? null : Length.Zero);
             _writer.WriteAttribute("fill", FillToken(path.Fill), (declared & DeclaredPathAttributes.Fill) != 0 ? null : "norm");
             _writer.WriteBoolean("stroke", path.Stroke, (declared & DeclaredPathAttributes.Stroke) != 0 ? null : true);
             _writer.WriteBoolean("extrusionOk", path.ExtrusionOk, (declared & DeclaredPathAttributes.ExtrusionOk) != 0 ? null : true);
@@ -345,7 +346,7 @@ internal static class CustomGeometryWriter
             {
                 PathCommand command = path.Commands[i];
                 commands.Before(0, counting: true);
-                WriteCommand(command, list is null ? null : PathOf(list, NameOf(command), i, command, declaredCommands));
+                WriteCommand(fitted.Commands[i], list is null ? null : PathOf(list, NameOf(command), i, command, declaredCommands));
                 commands.After(counting: true);
             }
 

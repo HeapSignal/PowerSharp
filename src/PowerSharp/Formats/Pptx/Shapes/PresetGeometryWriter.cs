@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
@@ -19,7 +20,8 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 /// preset is evaluated as, when it has none (<see cref="PresetGeometry.Token"/>).
 /// </para>
 /// <para>
-/// <b>Adjust values.</b> <c>a:avLst</c> is always written, as PowerPoint writes it, and holds one <c>a:gd</c> for each declared adjust value, in order, and no other: a value that was never declared is not
+/// <b>Adjust values.</b> <c>a:avLst</c> is always written, as PowerPoint writes it, and holds one <c>a:gd</c> for each declared adjust value, in order, and no other. A name that the
+/// preset does not define has no effect and makes PowerPoint repair the file (measured in PowerPoint 16.118.1 for macOS), so it is written only when the shape was read with it (FR-SHP-083). A value that was never declared is not
 /// written, so that it keeps its default (SR-SHP-050). A value set through the API (<see cref="PresetGeometry.WithAdjustment"/>) has the formula <c>val N</c> and is written as such; a formula that was read
 /// is written as the text of the file as long as it is unchanged (<see cref="GuideFormula.Text"/>, SR-SHP-051, FR-SHP-122).
 /// </para>
@@ -92,6 +94,11 @@ internal static class PresetGeometryWriter
         var content = new GeometryElementContent(services, shape, GeometryElementContent.Preset);
         foreach (GeometryGuide guide in geometry.Adjustments)
         {
+            if (!IsDefined(geometry.Preset, guide.Name) && !WasRead(entry, guide.Name))
+            {
+                continue;
+            }
+
             guides.Before(0, counting: true);
             writer.StartElement("a", "gd", s_guideOrder);
             writer.WriteAttribute("name", Encode(guide.Name));
@@ -103,6 +110,30 @@ internal static class PresetGeometryWriter
 
         guides.Finish();
         writer.EndElement();
+    }
+
+    private static bool IsDefined(PresetShape preset, string name)
+    {
+        if (preset == PresetShape.Unknown)
+        {
+            return true;
+        }
+
+        var program = GuideProgram.ForPreset(preset);
+        for (int i = 0; i < program.AdjustCount; i++)
+        {
+            if (string.Equals(program.GetName(i), name, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool WasRead(ShapeGeometryTable.Entry? entry, string name)
+    {
+        return entry?.ReadGeometry is PresetGeometry read && read.Adjustments.Any(guide => string.Equals(guide.Name, name, StringComparison.Ordinal));
     }
 
     // A name or a token is written as it is, which is how the reader takes it; only a character that XML 1.0 forbids (a name made through the API) is escaped, the way the xstring of chapter 04 does.

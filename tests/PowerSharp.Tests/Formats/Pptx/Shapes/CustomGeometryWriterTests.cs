@@ -180,7 +180,7 @@ public sealed class CustomGeometryWriterTests
 
         (XElement spPr, _, string[] codes) = WriteGeometry(geometry);
 
-        StringAssert.Contains(GeometryTreeHarness.Content(spPr), "<a:path w=\"27273042316900\" h=\"0\"/>");
+        StringAssert.Contains(GeometryTreeHarness.Content(spPr), "<a:path w=\"2147483647\" h=\"0\"/>", "PowerPoint repairs a file with more than 32 bits here.");
         Assert.AreEqual("PS0420", string.Join(", ", codes.Distinct()), "A clamped coordinate is reported once for each part and element.");
     }
 
@@ -320,7 +320,7 @@ public sealed class CustomGeometryWriterTests
     public void Write_DoesNotDependOnTheCulture()
     {
         CustomGeometry geometry = Geometry(
-            new OutlinePath(1_234_567, 7_654_321, PathFillMode.Normal, true, true, [new MoveToCommand(Pt(V(-1_234_567), V(9_876_543_210))), new ArcToCommand(V(1), V(2), V(-3), V(5_400_000))]));
+            new OutlinePath(1_234_567, 7_654_321, PathFillMode.Normal, true, true, [new MoveToCommand(Pt(V(-1_234_567), V(1_987_654_321))), new ArcToCommand(V(1), V(2), V(-3), V(5_400_000))]));
         CultureInfo saved = CultureInfo.CurrentCulture;
         try
         {
@@ -332,7 +332,7 @@ public sealed class CustomGeometryWriterTests
                 Assert.AreEqual(invariant, Content(geometry), name);
             }
 
-            StringAssert.Contains(invariant, "<a:pt x=\"-1234567\" y=\"9876543210\"/>");
+            StringAssert.Contains(invariant, "<a:pt x=\"-1234567\" y=\"1987654321\"/>");
             StringAssert.Contains(invariant, "w=\"1234567\" h=\"7654321\"");
         }
         finally

@@ -23,7 +23,7 @@ internal static partial class GuideDocument
         Assert.AreNotEqual(0, blocks.Length);
         foreach (string line in blocks.SelectMany(static block => block.Split('\n')).Select(static line => line.Trim()))
         {
-            Assert.IsTrue(line.Length == 0 || compiled.Contains(line), "The guide has a line that the test does not compile: " + line);
+            Assert.IsTrue(line.Length == 0 || Import().IsMatch(line) || compiled.Contains(line), "The guide has a line that the test does not compile: " + line);
         }
     }
 
@@ -47,4 +47,8 @@ internal static partial class GuideDocument
 
     [GeneratedRegex(@"\]\(([^)#][^)]*)\)")]
     private static partial Regex Link();
+
+    /// <summary>The import of a namespace: the test file can have it as a global one, and the snippet project compiles it.</summary>
+    [GeneratedRegex(@"^using (static )?[A-Z][\w.]*;$")]
+    private static partial Regex Import();
 }

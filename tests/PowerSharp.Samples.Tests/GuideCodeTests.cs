@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.RegularExpressions;
 using PowerSharp.DocChecks;
 using PowerSharp.Testing;
 
@@ -10,7 +11,7 @@ namespace PowerSharp.Samples.Tests;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("TR-AIS-009")]
-public sealed class GuideCodeTests
+public sealed partial class GuideCodeTests
 {
     private static readonly string s_root = Testing.Corpus.Corpus.Default.RepositoryRoot;
 
@@ -39,9 +40,13 @@ public sealed class GuideCodeTests
         [
             .. samples.Split(' ').SelectMany(static sample => Directory.EnumerateFiles(Path.Combine(s_root, "samples", sample), "*.cs")).SelectMany(File.ReadAllLines).Select(static line => line.Trim()),
         ];
-        string[] code = [.. SnippetExtractor.Blocks(text).SelectMany(static block => block.Code.Split('\n')).Select(static line => line.Trim()).Where(static line => line.Length > 0)];
+        string[] code = [.. SnippetExtractor.Blocks(text).SelectMany(static block => block.Code.Split('\n')).Select(static line => line.Trim()).Where(static line => line.Length > 0 && !Import().IsMatch(line))];
 
         Assert.IsNotEmpty(code);
         Assert.IsEmpty(code.Where(line => !lines.Contains(line)).ToArray(), "Lines of the guide that no sample has.");
     }
+
+    /// <summary>The import of a namespace: a guide shows those that a sample has as global ones, and the snippet project compiles them.</summary>
+    [GeneratedRegex(@"^using (static )?[A-Z][\w.]*;$")]
+    private static partial Regex Import();
 }

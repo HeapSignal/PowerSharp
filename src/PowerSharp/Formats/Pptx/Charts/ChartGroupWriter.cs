@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Formats.Pptx.Charts;
@@ -40,7 +41,10 @@ internal static class ChartGroupWriter
     {
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(group);
-        children.Element(ChartGroupReader.GetElementName(group.Kind), group, GetSchema(group.Kind), own => AddContent(own, group));
+
+        // A stock chart has three or four series (CT_StockChart). With another number the group is the line chart with high-low lines that it looks like.
+        ChartGroupKind kind = group is StockChartGroup && group.SeriesList.Count(static series => !series.IsFiltered) is not (3 or 4) ? ChartGroupKind.Line : group.Kind;
+        children.Element(ChartGroupReader.GetElementName(kind), group, GetSchema(kind), own => AddContent(own, group, kind));
     }
 
     /// <summary>Adds the element of drop lines, high-low lines, series lines or gridlines.</summary>
@@ -78,9 +82,9 @@ internal static class ChartGroupWriter
         };
     }
 
-    private static void AddContent(ChartChildren children, ChartGroup group)
+    private static void AddContent(ChartChildren children, ChartGroup group, ChartGroupKind kind)
     {
-        if (group.Kind is not (ChartGroupKind.Stock or ChartGroupKind.Surface or ChartGroupKind.Surface3D))
+        if (kind is not (ChartGroupKind.Stock or ChartGroupKind.Surface or ChartGroupKind.Surface3D))
         {
             children.Boolean("varyColors", group.VariesColors);
         }
@@ -95,14 +99,14 @@ internal static class ChartGroupWriter
         }
 
         ChartElementWriters.DataLabels(children, group.DataLabels);
-        AddOwn(children, group);
+        AddOwn(children, group, kind == ChartGroupKind.Line);
         foreach (uint id in group.AxisIds)
         {
             children.Integer("axId", id);
         }
     }
 
-    private static void AddOwn(ChartChildren children, ChartGroup group)
+    private static void AddOwn(ChartChildren children, ChartGroup group, bool isLine)
     {
         switch (group)
         {
@@ -138,6 +142,12 @@ internal static class ChartGroupWriter
 
                 break;
             case StockChartGroup stock:
+                if (isLine)
+                {
+                    children.Token("grouping", LineGrouping.Standard, ChartSimpleTypes.LineGroupings);
+                    children.Boolean("marker", true);
+                }
+
                 AddLines(children, "dropLines", stock.DropLines);
                 AddLines(children, "hiLowLines", stock.HighLowLines);
                 AddUpDownBars(children, stock.UpDownBars);
