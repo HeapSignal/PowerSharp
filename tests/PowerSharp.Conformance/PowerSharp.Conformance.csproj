@@ -177,7 +177,7 @@
   <!-- T22.26.04: the documented differences from the conversions of PowerPoint. -->
   <ItemGroup>
     <EmbeddedResource Include="Ppt\ppt-conversion-differences.json" LogicalName="Ppt/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Odf\odp-conversion-differences.json" LogicalName="Odf/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Odf\odp-conversion-differences.json;Odf\odp-powerpoint-differences.json" LogicalName="Odf/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- T38.11.07: the batches that ApplyDeterminismTests applies; embedded, so that its child process has them too. -->

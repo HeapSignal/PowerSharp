@@ -324,20 +324,21 @@ internal sealed class PageReader
     }
 
 
-    // An item that is displayed is a placeholder of the slide, with the text of the declaration it uses. A master without the item has nothing to display.
+    // An item that is displayed is a placeholder of the slide, with the text of the declaration it uses. A master without the item has nothing to display, and neither has a page
+    // that names no declaration: LibreOffice gives every page the flags of the footer and the date, and PowerPoint makes no placeholders of these either (measured, T23.25.03).
     private static void ApplyHeaderFooter(Slide slide, OdfPageHeaderFooter items)
     {
         SlideHeaderFooter target = slide.HeaderFooter;
 
         // The order in which PowerPoint adds them, which is the order of the drawing.
-        if (items.DateTimeVisible && HasSource(slide, PlaceholderRole.DateTime))
+        if (items.DateTimeVisible && items.DateTime is { } date && HasSource(slide, PlaceholderRole.DateTime))
         {
-            ShowDateTime(slide, target, items.DateTime);
+            ShowDateTime(slide, target, date);
         }
 
-        if (items.FooterVisible && HasSource(slide, PlaceholderRole.Footer))
+        if (items.FooterVisible && !string.IsNullOrEmpty(items.FooterText) && HasSource(slide, PlaceholderRole.Footer))
         {
-            target.FooterText = items.FooterText is { } text ? OdfPageText.Clean(text) : string.Empty;
+            target.FooterText = OdfPageText.Clean(items.FooterText);
         }
 
         if (items.SlideNumberVisible && HasSource(slide, PlaceholderRole.SlideNumber))
@@ -349,18 +350,19 @@ internal sealed class PageReader
     /// <summary>Shows the date of a page: a field, or the text of a fixed date.</summary>
     /// <param name="page">The page, whose master has a date placeholder.</param>
     /// <param name="target">The header and footer items of the page.</param>
-    /// <param name="date">The date, or <see langword="null"/> for an empty one.</param>
-    internal static void ShowDateTime(SlideBase page, SlideHeaderFooter target, OdfPageDateTime? date)
+    /// <param name="date">The date.</param>
+    internal static void ShowDateTime(SlideBase page, SlideHeaderFooter target, OdfPageDateTime date)
     {
         ArgumentNullException.ThrowIfNull(target);
-        if (date is { IsFixed: false } automatic)
+        ArgumentNullException.ThrowIfNull(date);
+        if (date.IsFixed)
         {
-            target.SetDateTimeVisible(true);
-            ShowField(page, automatic.Format);
+            target.DateTime = DateTimeItem.Fixed(OdfPageText.Clean(date.Text ?? string.Empty));
         }
         else
         {
-            target.DateTime = DateTimeItem.Fixed(OdfPageText.Clean(date?.Text ?? string.Empty));
+            target.SetDateTimeVisible(true);
+            ShowField(page, date.Format);
         }
     }
 

@@ -13,19 +13,21 @@ using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
 namespace PowerSharp.Conformance.Odf;
 
 /// <summary>
-/// PPTX to ODP compared with what LibreOffice makes of the same file (T23.25.03, TR-ODP-004): the ODP reader reads both, and the slides are compared shape by shape. The losses of PPTX to ODP to
-/// PPTX (TR-ODP-005) are those of <see cref="LosslessOdpRoundTripTests"/>.
+/// PPTX to ODP compared with what LibreOffice makes of the same file, and ODP to PPTX with what PowerPoint makes of it (T23.25.03, TR-ODP-004): one reader reads both files, and the slides are
+/// compared shape by shape. The losses of PPTX to ODP to PPTX (TR-ODP-005) are those of <see cref="LosslessOdpRoundTripTests"/>.
 /// </summary>
 /// <remarks>
-/// <c>odp-conversion-differences.json</c> has the decks and the documented differences: a rule names an aspect, the shapes, the values and the cause, and the number of such differences in each deck. A
-/// difference without a rule fails, and so does a number that is not right any more. The numbers are those of one version of LibreOffice; another one makes the test inconclusive.
+/// <c>odp-conversion-differences.json</c> (LibreOffice) and <c>odp-powerpoint-differences.json</c> have the decks and the documented differences: a rule names an aspect, the shapes, the values and
+/// the cause, and the number of such differences in each deck. A difference without a rule fails, and so does a number that is not right any more. The numbers are those of one version of
+/// LibreOffice; another one makes the test inconclusive. The files of PowerPoint are in the corpus, with names that end in <c>-converted</c>.
 /// </remarks>
 [TestClass]
-[TestCategory(TestCategories.External)]
 [Requirement("TR-ODP-004")]
 public sealed class OdpConversionComparisonTests
 {
     private const string ListName = "Odf/odp-conversion-differences.json";
+    private const string PowerPointListName = "Odf/odp-powerpoint-differences.json";
+    private const string Converted = "-converted";
     private const string Finding = "ODP-CONVERSION";
     private const int ShownGroups = 80;
 
@@ -33,7 +35,11 @@ public sealed class OdpConversionComparisonTests
     private const long ToleranceEmu = 1080;
 
     private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web) { AllowDuplicateProperties = false };
-    private static readonly Lazy<DifferenceList> s_list = new(ReadList);
+    private static readonly Lazy<DifferenceList> s_list = new(static () => ReadList(ListName));
+    private static readonly Lazy<DifferenceList> s_powerPoint = new(static () => ReadList(PowerPointListName));
+
+    // When PowerPoint converted the decks, which the fields of date and time show.
+    private static readonly DateTimeOffset s_converted = new(2026, 12, 30, 12, 0, 0, TimeSpan.Zero);
 
     /// <summary>Gets or sets the context of the running test.</summary>
     public required TestContext TestContext { get; set; }
@@ -44,7 +50,37 @@ public sealed class OdpConversionComparisonTests
         return s_list.Value.Decks;
     }
 
+    /// <summary>The manifest ID of each ODP file that PowerPoint converted.</summary>
+    public static IEnumerable<string> PowerPointDecks()
+    {
+        HashSet<string> converted = [.. CorpusApi.Query("format:pptx").Select(static file => file.Id).Where(static id => id.EndsWith(Converted, StringComparison.Ordinal))];
+        return CorpusApi.Query("format:odp").Select(static file => file.Id).Where(id => converted.Contains(id + Converted));
+    }
+
     [TestMethod]
+    [TestCategory(TestCategories.RoundTrip)]
+    [DynamicData(nameof(PowerPointDecks))]
+    [Timeout(120_000, CooperativeCancellation = true)]
+    public void Slides_AreThoseOfPowerPoint_ApartFromTheDocumentedDifferences(string id)
+    {
+        CorpusFile file = CorpusApi.Default.Get(id);
+        CorpusFile conversion = CorpusApi.Default.Get(id + Converted);
+        if (!file.IsCached || !conversion.IsCached)
+        {
+            Assert.Inconclusive(id + " is not in the cache; run: " + CorpusApi.FetchCommand);
+        }
+
+        using var source = Presentation.Load(file.ReadAllBytes(), new LoadOptions { Format = DocumentFormat.Odp, TimeProvider = new TestClock(s_converted) });
+        using var output = new MemoryStream();
+        source.Save(output, DocumentFormat.Pptx);
+        using var actual = Presentation.Load(output.ToArray());
+        using var expected = Presentation.Load(conversion.ReadAllBytes());
+
+        Check(s_powerPoint.Value, id, Compare(expected, actual), Compare(source, actual));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.External)]
     [DynamicData(nameof(Decks))]
     [Timeout(300_000, CooperativeCancellation = true)]
     [DoNotParallelize]
@@ -74,24 +110,31 @@ public sealed class OdpConversionComparisonTests
         using var source = Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Pptx });
         using Presentation actual = ThroughOdp(source);
 
-        Check(id, Compare(expected, actual), Compare(source, actual));
+        Check(s_list.Value, id, Compare(expected, actual), Compare(source, actual));
     }
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
-    public void List_HasACauseForEachRule_AndNamesDecksOfTheCorpus()
+    [DataRow(ListName, "format:pptx")]
+    [DataRow(PowerPointListName, "format:odp")]
+    public void List_HasACauseForEachRule_AndNamesDecksOfTheCorpus(string name, string query)
     {
-        DifferenceList list = s_list.Value;
+        DifferenceList list = ReadList(name);
 
         Assert.IsNotEmpty(list.Decks);
         CollectionAssert.AllItemsAreUnique(list.Decks);
         CollectionAssert.AllItemsAreUnique(list.Rules.Select(static rule => rule.Id).ToArray());
-        CollectionAssert.IsSubsetOf(list.Decks, CorpusApi.Query("format:pptx").Select(static file => file.Id).ToArray());
+        CollectionAssert.IsSubsetOf(list.Decks, CorpusApi.Query(query).Select(static file => file.Id).ToArray());
         foreach (Rule rule in list.Rules)
         {
             Assert.IsFalse(string.IsNullOrWhiteSpace(rule.Cause), rule.Id);
             Assert.IsNotEmpty(rule.Decks, rule.Id);
             CollectionAssert.IsSubsetOf(rule.Decks.Keys, list.Decks, rule.Id);
+        }
+
+        if (name == PowerPointListName)
+        {
+            CollectionAssert.AreEquivalent(PowerPointDecks().ToArray(), list.Decks);
         }
     }
 
@@ -110,7 +153,7 @@ public sealed class OdpConversionComparisonTests
         return Presentation.Load(output.ToArray());
     }
 
-    private void Check(string id, RoundTripFinding[] findings, RoundTripFinding[] losses)
+    private void Check(DifferenceList list, string id, RoundTripFinding[] findings, RoundTripFinding[] losses)
     {
         // What PowerSharp writes is what the PPTX file says when the comparison with that has no such value.
         HashSet<(string Part, string Kind, string? Actual)> lost = [.. losses.Select(static loss => (loss.Part, loss.Kind, loss.Actual))];
@@ -124,7 +167,7 @@ public sealed class OdpConversionComparisonTests
         var others = new List<RoundTripFinding>();
         foreach (RoundTripFinding finding in findings)
         {
-            if (s_list.Value.Rules.FirstOrDefault(rule => rule.Matches(finding, IsOfSource(finding))) is { } rule)
+            if (list.Rules.FirstOrDefault(rule => rule.Matches(finding, IsOfSource(finding))) is { } rule)
             {
                 counts[rule] = counts.GetValueOrDefault(rule) + 1;
             }
@@ -136,7 +179,7 @@ public sealed class OdpConversionComparisonTests
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {findings.Length} differences, {others.Count} without a rule"));
         Assert.IsEmpty(others, "Differences without a rule:\n" + string.Join('\n', others.Take(ShownGroups)));
-        string[] wrong = [.. s_list.Value.Rules
+        string[] wrong = [.. list.Rules
             .Select(rule => (rule.Id, Listed: rule.Decks.GetValueOrDefault(id), Found: counts.GetValueOrDefault(rule)))
             .Where(static entry => entry.Listed != entry.Found)
             .Select(static entry => string.Create(CultureInfo.InvariantCulture, $"{entry.Id}: {entry.Found} found, {entry.Listed} in the list"))];
@@ -152,25 +195,25 @@ public sealed class OdpConversionComparisonTests
         TestContext.AddResultFile(path);
     }
 
-    private static DifferenceList ReadList()
+    private static DifferenceList ReadList(string name)
     {
-        using Stream stream = typeof(OdpConversionComparisonTests).Assembly.GetManifestResourceStream(ListName) ?? throw new InvalidOperationException(ListName + " is not embedded.");
+        using Stream stream = typeof(OdpConversionComparisonTests).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException(name + " is not embedded.");
         return JsonSerializer.Deserialize<DifferenceList>(stream, s_json)!;
     }
 
     /// <summary>The decks and what is documented about them.</summary>
-    /// <param name="LibreOffice">The version that the numbers are of.</param>
+    /// <param name="LibreOffice">The version that the numbers are of; <see langword="null"/> in the list for PowerPoint, whose files do not change.</param>
     /// <param name="Decks">The manifest IDs.</param>
     /// <param name="Rules">The rules; the first one that matches counts.</param>
-    private sealed record DifferenceList(string LibreOffice, string[] Decks, Rule[] Rules);
+    private sealed record DifferenceList(string? LibreOffice, string[] Decks, Rule[] Rules);
 
     /// <summary>One documented difference.</summary>
     /// <param name="Id">The name of the rule.</param>
     /// <param name="Aspects">What differs.</param>
     /// <param name="Path">A regular expression for the names of the shape and its groups, or <see langword="null"/> for any.</param>
-    /// <param name="Expected">A regular expression for the value of LibreOffice, or <see langword="null"/> for any.</param>
+    /// <param name="Expected">A regular expression for the value of LibreOffice or PowerPoint, or <see langword="null"/> for any.</param>
     /// <param name="Actual">A regular expression for the value of PowerSharp, or <see langword="null"/> for any.</param>
-    /// <param name="IsOfSource">Whether the value of PowerSharp is that of the PPTX file, so that it is LibreOffice that reads it otherwise; <see langword="null"/> for both.</param>
+    /// <param name="IsOfSource">Whether the value of PowerSharp is that of the source file, so that it is the other program that reads it otherwise; <see langword="null"/> for both.</param>
     /// <param name="Cause">Why the two differ.</param>
     /// <param name="Decks">How many of them each deck has.</param>
     private sealed record Rule(string Id, string[] Aspects, string? Path, string? Expected, string? Actual, bool? IsOfSource, string Cause, Dictionary<string, int> Decks)

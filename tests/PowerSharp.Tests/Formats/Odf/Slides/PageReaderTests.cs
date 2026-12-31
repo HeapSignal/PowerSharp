@@ -152,6 +152,20 @@ public sealed class PageReaderTests
     }
 
     [TestMethod]
+    [DataRow("")]
+    [DataRow("presentation:use-footer-name=\"f\"")]
+    public void ReadPage_FlagsWithoutATextOrDate_MakeNoPlaceholders(string uses)
+    {
+        // LibreOffice writes these flags for every page; PowerPoint makes no placeholders of them (T23.25.03).
+        using var run = new OdfReadRun();
+        _ = run.ReadStyles(string.Empty, MasterWithFooters())
+            .ReadContent("<presentation:footer-decl presentation:name=\"f\"/>" + Page(uses),
+                Style("presentation:display-page-number=\"false\" presentation:display-footer=\"true\" presentation:display-date-time=\"true\""));
+
+        Assert.IsEmpty(run.Presentation.Slides[0].Shapes.Shapes);
+    }
+
+    [TestMethod]
     public void ReadPage_AutomaticDate_DoesNotDependOnTheClock()
     {
         using var run = new OdfReadRun();

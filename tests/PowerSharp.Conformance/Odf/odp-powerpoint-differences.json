@@ -1,0 +1,99 @@
+{
+  "decks": [
+    "team-authored/odp-custom-shape-types",
+    "team-authored/odp-enhanced-paths",
+    "team-authored/odp-extrusion",
+    "team-authored/odp-notes-comments-settings",
+    "team-authored/odp-pictures-objects",
+    "team-authored/odp-smil-written",
+    "team-authored/odp-tables"
+  ],
+  "rules": [
+    {
+      "id": "emptied-slide",
+      "aspects": [
+        "layout",
+        "shape",
+        "added shape"
+      ],
+      "cause": "PowerPoint keeps nothing of a slide when it cannot read one of its shapes: it leaves an empty title slide. In odp-custom-shape-types these are exactly the slides with a shape that has a type and no draw:enhanced-path. Which shape it is in the other two decks is not known.",
+      "decks": {
+        "team-authored/odp-custom-shape-types": 102,
+        "team-authored/odp-enhanced-paths": 19,
+        "team-authored/odp-extrusion": 7
+      }
+    },
+    {
+      "id": "open-path",
+      "aspects": [
+        "fill"
+      ],
+      "expected": "^NoFill$",
+      "actual": "^SolidFill$",
+      "cause": "PowerPoint does not fill a custom shape whose path is open. LibreOffice, which wrote the file, fills it, and so does PowerSharp.",
+      "decks": {
+        "team-authored/odp-custom-shape-types": 10
+      }
+    },
+    {
+      "id": "preset",
+      "aspects": [
+        "geometry"
+      ],
+      "expected": "^custom$",
+      "actual": "^[A-Z]",
+      "cause": "PowerPoint makes free geometry of the path. PowerSharp knows the type and takes the preset of the same form.",
+      "decks": {
+        "team-authored/odp-custom-shape-types": 24
+      }
+    },
+    {
+      "id": "placeholder-as-text-box",
+      "aspects": [
+        "layout",
+        "kind",
+        "name"
+      ],
+      "cause": "PowerPoint makes text boxes on a blank layout of the title and the outline. PowerSharp keeps them as placeholders of a layout.",
+      "decks": {
+        "team-authored/odp-notes-comments-settings": 20
+      }
+    },
+    {
+      "id": "comments",
+      "aspects": [
+        "comments"
+      ],
+      "expected": "^0$",
+      "cause": "PowerPoint does not read the comments of an ODP file.",
+      "decks": {
+        "team-authored/odp-notes-comments-settings": 2
+      }
+    },
+    {
+      "id": "effects",
+      "aspects": [
+        "effects"
+      ],
+      "expected": "^0$",
+      "cause": "PowerPoint does not read the animations of an ODP file.",
+      "decks": {
+        "team-authored/odp-smil-written": 1
+      }
+    },
+    {
+      "id": "name",
+      "aspects": [
+        "name"
+      ],
+      "expected": "^[A-Z][A-Za-z ]+[0-9]+$",
+      "actual": "^$",
+      "cause": "The file gives the shape no name. PowerPoint makes one of the kind and a number, PowerSharp keeps the empty name.",
+      "decks": {
+        "team-authored/odp-pictures-objects": 1,
+        "team-authored/odp-smil-written": 2,
+        "team-authored/odp-tables": 7
+      }
+    }
+  ]
+}
