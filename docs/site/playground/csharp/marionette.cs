@@ -13,8 +13,8 @@ const double Knees = 60;
 
 using var deck = Presentation.Create();
 Slide first = Blank(deck, "7A1E2C");
-VectorShape light = Shape(first, PresetShape.Ellipse, Box(330, 40, 620, 640), Solid("FFE9B8"));
-light.Format.Effects = new EffectList(SoftEdge: new SoftEdge(Pixels(90)));
+_ = Shape(first, PresetShape.Ellipse, Box(330, 40, 620, 640), Fill.PathGradient(PathShadeKind.Circle, GradientFocus.Center,
+    new GradientStop(Ratio.Zero, ColorSpec.FromHex("FFE9B8")), new GradientStop(Ratio.FromPercent(38), ColorSpec.FromHex("FFE9B8")), new GradientStop(Ratio.FromPercent(70), ColorSpec.FromHex("FFE9B8").WithAlpha(Ratio.Zero)), new GradientStop(Ratio.One, ColorSpec.FromHex("FFE9B8").WithAlpha(Ratio.Zero))));
 _ = Shape(first, PresetShape.Rectangle, Box(0, 640, 1280, 80), Solid("D9A05B"));
 for (int i = 0; i < 6; i++)
 {

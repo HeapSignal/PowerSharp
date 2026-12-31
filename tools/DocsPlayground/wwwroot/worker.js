@@ -9,8 +9,9 @@
 //   { type: "show", html }                   a page that plays the deck, when it has more than one slide or moves
 //   { type: "done" }                         or
 //   { type: "failed", message }
-
-import { dotnet } from './_framework/dotnet.js';
+//
+// program.json says where the large files are. They are beside this file, or in a folder of another host whose name comes from their content (eng/release/playground-files.sh). The scripts are always
+// beside this file, so no other host can run code in the page, and the content of every other file is checked: .NET has the hashes of its own files, and program.json those of the rest.
 
 const names = { code: '/Program.cs', operations: '/operations.json', markdown: '/document.md' };
 const compiler = ['_framework/Microsoft.CodeAnalysis.wasm', '_framework/Microsoft.CodeAnalysis.CSharp.wasm', 'references.zip'];
@@ -24,17 +25,34 @@ function tell() {
     postMessage({ type: 'loading', done: loading.done + loading.moreDone, total: loading.total + loading.more });
 }
 
-async function read(url) {
-    const answer = await fetch(url);
+async function read(url, integrity = '') {
+    const answer = await fetch(url, { integrity });
     if (!answer.ok) {
         throw new Error(`${url} could not be loaded (${answer.status}).`);
     }
     return new Uint8Array(await answer.arrayBuffer());
 }
 
+let program;
+async function find() {
+    // Asked for anew each time, because the files of an older version may be in the cache of the browser.
+    const answer = await fetch(new URL('program.json', import.meta.url), { cache: 'no-cache' });
+    if (!answer.ok) {
+        throw new Error(`The playground could not be loaded (${answer.status}).`);
+    }
+    const found = await answer.json();
+    return { ...found, from: new URL(found.from, import.meta.url) };
+}
+
 async function start() {
+    const { from, version } = await program;
+    const script = (url) => version === '' ? url : `${url}?v=${version}`;
+    const { dotnet } = await import(script('./_framework/dotnet.js'));
     return dotnet
         .withDiagnosticTracing(false)
+        // A folder with the name of its content never changes, so the browser need not ask again for its files.
+        .withConfig({ disableNoCacheFetch: version !== '' })
+        .withResourceLoader((type, name, url) => name.endsWith('.wasm') ? new URL(`_framework/${name}`, from).href : name.endsWith('.js') ? script(url) : null)
         .withModuleConfig({
             print: () => { },
             printErr: (line) => errors.push(line),
@@ -50,8 +68,9 @@ async function start() {
 /** Fetches the compiler beside the runtime. Only C# needs it. */
 async function fetchCompiler() {
     loading.more = compiler.length;
+    const { from, integrity } = await program;
     return Promise.all(compiler.map(async (url) => {
-        const bytes = await read(new URL(url, import.meta.url));
+        const bytes = await read(new URL(url, from), integrity[url]);
         loading.moreDone += 1;
         tell();
         return [url.split('/').at(-1), bytes];
@@ -59,6 +78,7 @@ async function fetchCompiler() {
 }
 
 async function prepare(kind) {
+    program ??= find();
     starting ??= start();
     const [runtime, parts] = await Promise.all([starting, kind === 'code' && !hasCompiler ? fetchCompiler() : []]);
     const files = runtime.Module.FS;
@@ -89,7 +109,8 @@ function clear(files, folder) {
     }
 }
 
-self.onmessage = async ({ data: { kind, text, deck } }) => {
+// Not onmessage: dotnet.js is loaded later than this line, and takes a worker that has one for a thread of a program with threads.
+addEventListener('message', async ({ data: { kind, text, deck } }) => {
     try {
         const { runtime, files } = await prepare(kind);
         const step = async (...args) => {
@@ -127,4 +148,4 @@ self.onmessage = async ({ data: { kind, text, deck } }) => {
     } catch (error) {
         postMessage({ type: 'failed', message: error?.message ?? (error?.errno === undefined ? String(error) : `The file system of the page says ${error.errno}.`) });
     }
-};
+});

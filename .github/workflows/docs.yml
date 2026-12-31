@@ -2,7 +2,8 @@
 # site of powersharp-docs-site (tools/DocsSite), in _docs.yml.
 #
 # Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
-# action pinned to a full commit SHA with the release in a comment, no secrets, no privileged pull request trigger.
+# action pinned to a full commit SHA with the release in a comment, no privileged pull request trigger. The only secret is the key of
+# the bucket for the playground, for the job that deploys the main branch.
 name: docs
 
 on:
@@ -68,13 +69,16 @@ jobs:
           name: docs-checks
           path: artifacts/docs/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 
   # T35.16.04, NFR-NFR-263: a link, picture or place of the documentation site that leads nowhere fails it. The site is an artifact of the run, and that of the main branch goes to GitHub Pages as the version `next`.
   site:
     uses: ./.github/workflows/_docs.yml
     with:
       publish: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    secrets:
+      r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+      r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     permissions:
       # The job that changes a release does not run here; a called workflow still has to be given what it names.
       contents: write

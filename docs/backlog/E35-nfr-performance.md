@@ -1127,6 +1127,16 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Done when: Two pages run C# and JSON operations in the browser after the visitor agreed to the download, with the same examples on both, and every feature that works in a browser has an example.
 - Tests: tools/DocsSite.Tests/PlaygroundTests.cs, FrontSlidesTests.cs and OperationsWriterTests.cs; tools/DocsPlayground/e2e/run-headless.mjs runs every example in Chromium.
 
+#### T35.16.09 — Large files of the playground from Cloudflare R2
+
+- Status: done
+- Estimate: S
+- Depends on: T35.16.08
+- Spec: FR-PLT-079
+- Files: eng/release/playground-files.sh, tools/DocsPlayground/wwwroot/worker.js, .github/workflows/_docs.yml, .github/workflows/docs.yml
+- Done when: The site on the web loads .NET and the compiler from the bucket with a check of their content, a deployment uploads them only when they changed, and folders that no site has used for 30 days are removed.
+- Tests: tools/DocsPlayground/e2e/run-headless.mjs runs every example with the files in the site; the deployment loads a file from the bucket as a page of the site before it changes the site.
+
 ### S35.17 — Native-core enablement gate
 
 - Status: todo

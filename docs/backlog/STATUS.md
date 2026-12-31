@@ -38,13 +38,13 @@
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 1 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 32 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
-| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 102 | 70 | 3 | 0 | 135.3 |
+| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 103 | 71 | 3 | 0 | 136.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 0 | 179 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 98 | 0 | 0 | 144.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 216 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4886 | 4617 | 58 | 2 | 7166.5 |
+| **Total** | | 929 | 4887 | 4618 | 58 | 2 | 7167.5 |
 
 Requirements defined in the spec: 8868.
 

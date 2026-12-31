@@ -43,6 +43,7 @@ const nothing: Shown = { slides: [], files: [] };
               <h2 id="warning">Running this uses WebAssembly</h2>
               <ul>
                 <li>It downloads about <b>{{ page.megabytes }} MB</b> once: {{ page.kind === 'code' ? '.NET, PowerSharp and the C# compiler' : '.NET and PowerSharp' }}. Think of that on a mobile connection.</li>
+                <li>The large files come from Cloudflare, which sees your address on the internet as GitHub does for this site.</li>
                 <li>The first result can take 20 seconds or more. After that it takes a few seconds.</li>
                 <li>It needs a lot of memory. A phone or an old computer may not manage it.</li>
                 <li>{{ page.kind === 'code' ? 'The code runs in this tab, on your computer. Nothing is sent anywhere. Paste only code that you trust.' : 'Everything stays in this tab. Nothing is sent anywhere.' }}</li>

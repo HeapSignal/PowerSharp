@@ -56,6 +56,8 @@ The code has to be able to do without files, network, threads, Brotli, AES and R
 node tools/DocsPlayground/e2e/run-headless.mjs --browser "$(command -v google-chrome)"
 ```
 
+On the web the large files come from a bucket of Cloudflare R2: `eng/release/playground-files.sh` moves them there when the site is deployed, and says so in `playground/app/program.json`. On your computer they are in the site. The `docs` workflow has the key in the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and the variables `R2_ACCOUNT_ID` and `R2_BUCKET` say where. Without the key everything stays in the site.
+
 ## Versions
 
 Every push to `main` deploys the site of `main` as the version `next`, and each page of it says so. A release has its own site in the folder `v<major.minor>`, and the newest release is also in `latest`, where the first page leads. Until there is a release the first page leads to `next`. `versions.json` lists the versions for the choice in the header.
