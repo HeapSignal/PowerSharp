@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -59,6 +62,50 @@ internal static class ProgTagWriter
         WriteString(writer, 0, name);
         writer.WriteAtom((ushort)RecordType.BinaryTagDataBlob, records);
         writer.EndContainer();
+    }
+
+    /// <summary>
+    /// Gets the binary tags of other programs that were kept with a page or a shape. They belong into its <c>ProgTags</c> container ([MS-PPT] SlideProgTagsContainer and
+    /// ShapeProgTagsContainer) and not beside it, where PowerPoint does not look for them (FR-PPT-012).
+    /// </summary>
+    /// <param name="node">The page or the shape, or <see langword="null"/>.</param>
+    /// <returns>The records, in the order of the file.</returns>
+    internal static List<ReadOnlyMemory<byte>> GetForeign(ModelNode? node)
+    {
+        List<ReadOnlyMemory<byte>> tags = [];
+        if (node?.PreservedOrNull is { } preserved)
+        {
+            foreach (PreservedPayload payload in preserved)
+            {
+                if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && PreservedRecords.IsWholeRecord(payload.Data.Span) && IsForeign(payload.Data.Span))
+                {
+                    tags.Add(payload.Data);
+                }
+            }
+        }
+
+        return tags;
+    }
+
+    /// <summary>Gets whether a kept record is a binary tag of another program. A tag of PowerPoint is kept only when it was in a place where it does not belong, and stays there.</summary>
+    /// <param name="record">The record with its header.</param>
+    /// <returns><see langword="true"/> for a record of <see cref="GetForeign"/>.</returns>
+    internal static bool IsForeign(ReadOnlySpan<byte> record)
+    {
+        if (PreservedRecords.GetType(record) != RecordType.ProgBinaryTag)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<byte> name = record[RecordHeader.Size..];
+        if (name.Length < RecordHeader.Size || PreservedRecords.GetType(name) != RecordType.CString)
+        {
+            return false;
+        }
+
+        uint length = BinaryPrimitives.ReadUInt32LittleEndian(name[sizeof(uint)..]);
+        name = name[RecordHeader.Size..];
+        return length <= (uint)name.Length && ProgTagMapper.IsForeign(Encoding.Unicode.GetString(name[..(int)length]));
     }
 
     /// <summary>Writes a <c>ProgStringTag</c> for each string tag, in the order of the model.</summary>

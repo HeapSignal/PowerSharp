@@ -149,6 +149,7 @@ public sealed class CustomXmlItemList : ModelList<CustomXmlItem>
             return false;
         }
 
+        ReadReferences();
         using var mutation = MutationScope.Begin(_presentation.VersionStamp);
         PresentationVersion stamp = _presentation.VersionStamp;
         stamp.BeginBatch();
@@ -174,6 +175,7 @@ public sealed class CustomXmlItemList : ModelList<CustomXmlItem>
             return;
         }
 
+        ReadReferences();
         using var mutation = MutationScope.Begin(_presentation.VersionStamp);
         PresentationVersion stamp = _presentation.VersionStamp;
         CustomXmlItem[] parts = [.. this];
@@ -191,6 +193,12 @@ public sealed class CustomXmlItemList : ModelList<CustomXmlItem>
         {
             stamp.EndBatch(ChangeKind.Clear, _presentation, null, -1, parts);
         }
+    }
+
+    // A slide that was not read yet can refer to a part. It could not be read any more when the part is gone.
+    private void ReadReferences()
+    {
+        _presentation.SourcePackage?.Content.DeferredSlides?.LoadCustomXmlReferences();
     }
 
     /// <summary>

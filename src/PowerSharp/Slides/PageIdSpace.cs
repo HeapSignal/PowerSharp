@@ -93,6 +93,7 @@ internal sealed class PageIdSpace
     /// <exception cref="ResourceLimitExceededException">Every ID of the space is used.</exception>
     internal uint Allocate(PageKind kind)
     {
+        ReadZooms(kind);
         return SpaceOf(kind).Allocate(Journal);
     }
 
@@ -117,6 +118,7 @@ internal sealed class PageIdSpace
                 "Cannot assign a new ID to " + page.DiagnosticName + " while it is attached: the presentation indexes pages by ID.");
         }
 
+        ReadZooms(page.Kind);
         IAllocatorJournal? journal = Journal;
         uint id = space.Allocate(journal);
         page.AssignPageId(id, journal);
@@ -135,6 +137,7 @@ internal sealed class PageIdSpace
     /// <exception cref="ArgumentException"><paramref name="kind"/> is a page kind without a file ID.</exception>
     internal bool TryReserve(PageKind kind, uint id)
     {
+        ReadZooms(kind);
         return SpaceOf(kind).TryReserve(id, Journal);
     }
 
@@ -196,6 +199,15 @@ internal sealed class PageIdSpace
     internal void MarkUsed(SlideBase page)
     {
         _ = SpaceOf(page.Kind).TryReserve(page.PageId, Journal);
+    }
+
+    // A slide that was not read yet can hold the number of a slide that is gone (DeferredSlideLoader.LoadZooms).
+    private void ReadZooms(PageKind kind)
+    {
+        if (kind == PageKind.Slide)
+        {
+            _presentation?.SourcePackage?.Content.DeferredSlides?.LoadZooms();
+        }
     }
 
     private IdAllocator SpaceOf(PageKind kind)

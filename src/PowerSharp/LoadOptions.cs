@@ -213,6 +213,8 @@ public sealed record LoadOptions : OptionsBase
     /// <para>
     /// <b>Save.</b> A slide that nobody accessed is written to a PPTX-family file with the bytes it was read with, so without the repairs that a parse would make. A save parses a slide when its bytes would be wrong in the new file, for
     /// example because a slide that it links to is gone, because its slide number changed and it shows the number, or because the save options ask for a change in every slide.
+    /// A save of an edited presentation parses every slide with the default <see cref="SaveOptions.Statistics"/>, because the document statistics count all of them; with
+    /// <see cref="StatisticsPolicy.Preserve"/> it parses only the slides that it needs.
     /// </para>
     /// <para>
     /// <b>Diagnostics and errors.</b> What a parse reports and repairs comes at the first access and not with the load: it goes to the sink of <see cref="Diagnostics"/>, and it is added to

@@ -31,13 +31,18 @@ The files come from two builds of PowerPoint 16.0 on Windows: 20625 and 20729.
 
 | Files | PowerPoint 16.0 build 20729 | LibreOffice 26.8.3 |
 |---|---|---|
-| PPTX that PowerSharp encrypts | Opens agile SHA-512/AES-256, SHA-384/AES-192, SHA-256/AES-128 and SHA-1/AES-128, and a password with other characters than ASCII | Opens agile SHA-512/AES-256, SHA-384/AES-192 and SHA-1/AES-128, and standard AES-128, with the password only |
+| PPTX that PowerSharp encrypts | Opens agile SHA-512/AES-256, SHA-384/AES-192, SHA-256/AES-128 and SHA-1/AES-128, and a password with other characters than ASCII | Opens agile SHA-512/AES-256, SHA-384/AES-128, SHA-384/AES-192 and SHA-1/AES-128, and standard AES-128, with the password only |
 | PPT that PowerSharp encrypts | Opens RC4 with 40, 56, 96 and 128 bits | Does not open it. It does not open the encrypted PPT files of PowerPoint either |
 | Encrypted files that PowerSharp opens | PPTX and PPT of the list | PPTX (standard AES-128). Its PPT is not encrypted, although a password was given |
-| Decks that PowerSharp signs | The content is valid for RSA with SHA-256, SHA-384 and SHA-512, and for ECDSA on P-256 with SHA-256 and SHA-384. The certificate was a test certificate and so not trusted | Not checked |
+| Decks that PowerSharp signs | The content is valid for RSA with SHA-256, SHA-384 and SHA-512, and for ECDSA on P-256, P-384 and P-521, at every XAdES level; decks that were changed after signing are reported as modified (`SignatureDeckTests`). The certificate was a test certificate and so not trusted | PPTX: the content is valid for RSA with SHA-256, SHA-384 and SHA-512, and for ECDSA on P-256 with SHA-256, P-384 with SHA-384 and P-521 with SHA-512. Two decks that were edited after signing are invalid. The test certificate is not trusted |
 | Decks that PowerPoint signs | None exists yet | Not applicable |
 
-LibreOffice opens no agile file with SHA-256 and AES-128, SHA-256 and AES-256, or SHA-384 and AES-256. The reason was not looked for; PowerPoint opens the first of them.
+LibreOffice supports only some pairs of hash and key length, and the files of PowerSharp are right. Of the twelve pairs of SHA-1, SHA-256, SHA-384 and SHA-512 with AES-128, AES-192 and AES-256 it opens four: SHA-1/AES-128, SHA-384/AES-128, SHA-384/AES-192 and SHA-512/AES-256. What was measured on 2026-12-31:
+
+- A decrypter that shares no code with PowerSharp, written from [MS-OFFCRYPTO] 2.3.4.10 to 2.3.4.15 with OpenSSL for AES, opens all twelve files: the password verifier, the HMAC and the package are right. It opens a file of PowerPoint too.
+- The `EncryptionInfo` of a file with SHA-512 and AES-256 has the same elements, attributes and order as that of PowerPoint; the other pairs differ from it only in `hashAlgorithm`, `hashSize` and `keyBits`.
+- With a wrong password LibreOffice aborts the load of SHA-512/AES-256 ("type detection aborted"). For SHA-256/AES-128 and SHA-256/AES-256 it says that the file is no presentation, with a wrong password and with the right one. So it refuses these files because of their parameters, before it checks the password.
+- PowerPoint opens SHA-256/AES-128.
 
 | Check | Where |
 |---|---|

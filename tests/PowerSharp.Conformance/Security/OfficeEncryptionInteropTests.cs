@@ -20,10 +20,12 @@ public sealed class OfficeEncryptionInteropTests
     private const string InputVariable = "POWERSHARP_LIBREOFFICE_ENCRYPTED";
     private const string Password = "powersharp"; // The password of the script; it protects nothing.
 
-    // The variants that LibreOffice 26.8 opens. It opens no other pair of hash and key length that was tried, and no encrypted PPT, not even one that PowerPoint wrote (docs/corpus/security.md).
+    // The variants that LibreOffice 26.8 opens. It refuses the other eight pairs of hash and key length before it looks at the password, although the files follow [MS-OFFCRYPTO], and every
+    // encrypted PPT, also one that PowerPoint wrote (docs/corpus/security.md).
     [TestMethod]
     [Timeout(TestTimeouts.Slow)]
     [DataRow(EncryptionKind.Agile, "SHA1", 128)]
+    [DataRow(EncryptionKind.Agile, "SHA384", 128)]
     [DataRow(EncryptionKind.Agile, "SHA384", 192)]
     [DataRow(EncryptionKind.Agile, "SHA512", 256)]
     [DataRow(EncryptionKind.Standard, "SHA1", 128)]

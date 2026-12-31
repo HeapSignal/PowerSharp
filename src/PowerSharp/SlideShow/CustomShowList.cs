@@ -105,13 +105,24 @@ public sealed class CustomShowList : ModelList<CustomShow>
     public bool Remove(CustomShow show)
     {
         ArgumentNullException.ThrowIfNull(show);
+        ReadLinks();
         return DetachItem(show);
     }
 
     /// <summary>Removes every show, resetting what refers to each as <see cref="Remove"/> does. Clearing an empty collection changes nothing.</summary>
     public void Clear()
     {
+        ReadLinks();
         DetachAll();
+    }
+
+    // A link of a slide that was not read yet names the show by its number, which nobody finds after the removal.
+    private void ReadLinks()
+    {
+        if (Count > 0)
+        {
+            _presentation.SourcePackage?.Content.DeferredSlides?.LoadCustomShowLinks();
+        }
     }
 
     /// <summary>

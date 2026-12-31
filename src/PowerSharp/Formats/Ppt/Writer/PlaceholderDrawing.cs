@@ -273,7 +273,8 @@ internal static class PlaceholderDrawing
     {
         TagMap? strings = shape?.ExistingCustomData?.Tags;
         Shape? described = keepsAccessibility && shape is not null && AccessibilityTags.IsNeeded(shape) ? shape : null;
-        if (strings is not { Count: > 0 } && text is not { HasTags: true } && described is null)
+        List<ReadOnlyMemory<byte>> foreign = ProgTagWriter.GetForeign(shape);
+        if (strings is not { Count: > 0 } && text is not { HasTags: true } && described is null && foreign.Count == 0)
         {
             return;
         }
@@ -290,6 +291,11 @@ internal static class PlaceholderDrawing
         }
 
         text?.WriteTags(writer);
+        foreach (ReadOnlyMemory<byte> tag in foreign)
+        {
+            writer.WriteRecord(tag.Span);
+        }
+
         writer.EndContainer();
     }
 }

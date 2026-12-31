@@ -39,7 +39,7 @@ internal static class ProgTagMapper
             {
                 _ = presentation.AppData.Tags.AddLoaded(tag.Name, tag.StringValue, reporter);
             }
-            else if (!IsExtension(tag.Name) && tag.Name != Writer.DowngradedOoxmlTagWriter.TagName)
+            else if (IsForeign(tag.Name))
             {
                 PreservedRecords.Add(presentation.Settings, reader, tag.Record);
             }
@@ -115,7 +115,7 @@ internal static class ProgTagMapper
 
                 _ = tags().AddLoaded(tag.Name, tag.StringValue, reporter);
             }
-            else if (!IsExtension(tag.Name) && tag.Name != Writer.DowngradedOoxmlTagWriter.TagName)
+            else if (IsForeign(tag.Name))
             {
                 // The private tag is about the slide as it was read. Its reader has used it, and in a later save it could bring back what an edit took away.
                 PreservedRecords.Add(node, reader, tag.Record);
@@ -147,5 +147,13 @@ internal static class ProgTagMapper
     private static bool IsExtension(string name)
     {
         return name is Tag9 or Tag10 or Tag11 or Tag12;
+    }
+
+    /// <summary>Gets whether a tag is of another program: the library reads those of PowerPoint and its own, and keeps the others.</summary>
+    /// <param name="name">The name of the tag.</param>
+    /// <returns><see langword="true"/> for a tag that is kept.</returns>
+    internal static bool IsForeign(string name)
+    {
+        return !IsExtension(name) && name != Writer.DowngradedOoxmlTagWriter.TagName;
     }
 }

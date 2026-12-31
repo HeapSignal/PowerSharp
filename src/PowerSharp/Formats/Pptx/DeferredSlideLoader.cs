@@ -2,9 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
+using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -90,6 +93,7 @@ internal sealed class DeferredSlideLoader
     private readonly List<DeferredSlide> _damaged = [];
     private bool _isReading;
     private bool _isSaving;
+    private bool _hasZoomsRead;
     private int _count;
     private int _readCount;
 
@@ -274,6 +278,65 @@ internal sealed class DeferredSlideLoader
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Reads the slides that can have a zoom, once: a zoom whose target is not in the document holds the number of a slide, which no new slide may get, or the zoom would show it. The
+    /// presentation calls it before it gives a slide a number. The other slides go on waiting, and one that cannot be read keeps its failure for its own access.
+    /// </summary>
+    public void LoadZooms()
+    {
+        if (Count > 0)
+        {
+            lock (_gate)
+            {
+                if (!_isReading && !_hasZoomsRead)
+                {
+                    _hasZoomsRead = true;
+                    _ = TryLoadWhere(static slide => MayContain(slide.Part, "sldZmObj"u8));
+                }
+            }
+        }
+    }
+
+    /// <summary>Reads the slides that can link to a custom show, before one leaves the presentation: the removal resets the links to it.</summary>
+    public void LoadCustomShowLinks()
+    {
+        if (Count > 0)
+        {
+            _ = TryLoadWhere(static slide => MayContain(slide.Part, "customshow"u8) || (slide.NotesPart is { } notes && MayContain(notes, "customshow"u8)));
+        }
+    }
+
+    /// <summary>Reads the slides that refer to custom XML, before a part of it leaves the presentation: the removal ends the references to it.</summary>
+    public void LoadCustomXmlReferences()
+    {
+        if (Count > 0)
+        {
+            _ = TryLoadWhere(static slide => Refers(slide.Part) || (slide.NotesPart is { } notes && Refers(notes)));
+        }
+
+        static bool Refers(PartGraphNode page)
+        {
+            return page.Outgoing.Any(static edge => PresentationPartReader.IsKind(edge, PartKind.CustomXmlItem));
+        }
+    }
+
+    /// <summary>Tells whether the XML of a part can contain a word, without parsing it. An encoding of two bytes for each character is not looked into.</summary>
+    /// <param name="page">The part.</param>
+    /// <param name="word">The word, in ASCII.</param>
+    /// <returns><see langword="false"/> when the word is not there.</returns>
+    internal static bool MayContain(PartGraphNode page, ReadOnlySpan<byte> word)
+    {
+        using var content = new PooledByteStream();
+        using (Stream source = page.Part.OpenRead())
+        {
+            source.CopyTo(content);
+        }
+
+        ReadOnlySpan<byte> bytes = content.Written;
+        bool hasWideCharacters = bytes.Length < 2 || bytes[0] is 0 or 0xFE or 0xFF || bytes[1] == 0;
+        return hasWideCharacters || bytes.IndexOf(word) >= 0;
     }
 
     /// <summary>Reads the slides that a test names.</summary>

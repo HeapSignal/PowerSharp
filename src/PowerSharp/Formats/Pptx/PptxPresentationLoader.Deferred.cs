@@ -133,6 +133,7 @@ internal sealed partial class PptxPresentationLoader
         return guard.Run(() =>
         {
             using var scope = new OperationScope(_options.Limits, guard.Reporter, null, _options.TimeProvider, _options.Blobs.TemporaryDirectory);
+            _content.WideCoordinates.AttachTo(scope);
             bool isRead = scope.Run(read =>
             {
                 try

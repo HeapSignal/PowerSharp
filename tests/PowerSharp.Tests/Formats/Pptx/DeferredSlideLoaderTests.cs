@@ -201,6 +201,45 @@ public sealed class DeferredSlideLoaderTests
             static deck => Assert.IsFalse(deck.Slides[3].IsDeferred, "The slide with the link."));
     }
 
+    // The link of slide 1 names the show by its number, and slide 2 refers to the part. Neither can be read after the removal as it was before.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    [Requirement("FR-PPTX-035")]
+    public void RemovingACustomShowOrCustomXml_ReadsTheSlidesThatReferToIt(bool clears)
+    {
+        using var built = Presentation.Create();
+        for (int i = 0; i < 3; i++)
+        {
+            _ = built.Slides.Add(built.Layouts[0]).Shapes.Shapes.AddTextBox(s_box, "Text");
+        }
+
+        CustomShow show = built.CustomShows.Add("Short", [built.Slides[2]]);
+        built.Slides[0].Shapes.Shapes[^1].ClickAction = Hyperlink.ToCustomShow(show, returnAfter: true);
+        built.Slides[1].AppData.AddPart(built.CustomXmlParts.Add("<data xmlns=\"urn:example\"/>"));
+        byte[] package = Save(built, StatisticsPolicy.Preserve);
+
+        AssertSameAsEager(
+            deck =>
+            {
+                if (clears)
+                {
+                    deck.CustomShows.Clear();
+                    deck.CustomXmlParts.Clear();
+                }
+                else
+                {
+                    _ = deck.CustomShows.Remove(deck.CustomShows[0]);
+                    _ = deck.CustomXmlParts.Remove(deck.CustomXmlParts[0]);
+                }
+
+                Assert.AreEqual(Hyperlink.None, deck.Slides[0].Shapes.Shapes[^1].ClickAction);
+                Assert.IsEmpty(deck.Slides[1].AppData.Parts);
+            },
+            static _ => { },
+            package);
+    }
+
     // Slide 6 shows its number, slide 4 and the others do not.
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
@@ -720,10 +759,10 @@ public sealed class DeferredSlideLoaderTests
     }
 
     // Does the same to both decks, and expects the same file from both: the slides that were not read give what a read of them gives.
-    private static void AssertSameAsEager(Action<Presentation> edit, Action<Presentation> check)
+    private static void AssertSameAsEager(Action<Presentation> edit, Action<Presentation> check, byte[]? package = null)
     {
-        using Presentation eager = Load(s_deck.Value, isDeferred: false);
-        using Presentation deck = Load(s_deck.Value);
+        using Presentation eager = Load(package ?? s_deck.Value, isDeferred: false);
+        using Presentation deck = Load(package ?? s_deck.Value);
         edit(eager);
         edit(deck);
 
@@ -757,6 +796,75 @@ public sealed class DeferredSlideLoaderTests
                 using Stream target = zip.CreateEntry(second).Open();
                 target.Write(content);
             }
+        }
+
+        return stream.ToArray();
+    }
+
+    // The writer cuts coordinates at 32 bits, except those that the file had. The slide has to tell them to the save, also when it is read after the load.
+    [TestMethod]
+    [Requirement("FR-PPTX-035")]
+    [Requirement("FR-CORE-252")]
+    public void AWideCoordinate_OfASlideThatIsReadLater_IsKeptThroughAChange()
+    {
+        const string Wide = "<a:off x=\"12884901882\"";
+        using var built = Presentation.Create();
+        _ = built.Slides.Add(built.Layouts[0]).Shapes.Shapes.AddTextBox(new Rect2D(new Length(914400), new Length(914400), new Length(914400), new Length(914400)), "wide");
+        using var file = new MemoryStream();
+        built.Save(file, DocumentFormat.Pptx);
+        byte[] package = EditSlide(file.ToArray(), static xml => xml.Replace("<a:off x=\"914400\"", Wide, StringComparison.Ordinal));
+
+        using Presentation deck = Load(package);
+        Assert.AreEqual(0, Loader(deck).ReadCount);
+        deck.Slides[0].Shapes.Shapes[^1].Name = "Changed";
+        using var saved = new MemoryStream();
+        deck.Save(saved, DocumentFormat.Pptx);
+
+        string slide = string.Empty;
+        _ = EditSlide(saved.ToArray(), xml => slide = xml);
+        Assert.Contains("name=\"Changed\"", slide);
+        Assert.Contains(Wide, slide);
+    }
+
+    // A zoom whose slide is gone holds the number of that slide. A new slide with the number would be shown by the zoom.
+    [TestMethod]
+    [Requirement("FR-PPTX-035")]
+    public void ANewSlide_DoesNotGetTheNumberInAZoomThatWasNotRead_AndTheOtherSlidesWait()
+    {
+        using var built = Presentation.Create();
+        Slide first = built.Slides.Add(built.Masters[0].Layouts[0]);
+        _ = built.Slides.Add(built.Masters[0].Layouts[0]);
+        Slide last = built.Slides.Add(built.Masters[0].Layouts[0]);
+        uint lost = last.Id;
+        _ = first.Shapes.Shapes.AddSlideZoom(last, new Rect2D(new Length(914400), new Length(914400), new Length(914400), new Length(914400)));
+        built.Slides.Remove(last);
+        using var file = new MemoryStream();
+        built.Save(file, DocumentFormat.Pptx);
+
+        using Presentation deck = Load(file.ToArray());
+        Slide added = deck.Slides.Add(deck.Masters[0].Layouts[0]);
+
+        Assert.AreNotEqual(lost, added.Id);
+        Assert.AreEqual(1, Loader(deck).ReadCount);
+        Assert.IsTrue(deck.Slides[1].IsDeferred);
+    }
+
+    private static byte[] EditSlide(byte[] package, Func<string, string> change)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(package);
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = zip.GetEntry("ppt/slides/slide1.xml")!;
+            string xml;
+            using (var reader = new StreamReader(entry.Open()))
+            {
+                xml = reader.ReadToEnd();
+            }
+
+            entry.Delete();
+            using var writer = new StreamWriter(zip.CreateEntry("ppt/slides/slide1.xml").Open());
+            writer.Write(change(xml));
         }
 
         return stream.ToArray();

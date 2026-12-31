@@ -275,7 +275,8 @@ internal static class SlideWriter
             }
         });
         string? order = page.Role == PptPageRole.ContentMaster ? LayoutOrderTag.Create((SlideLayout)page.Page, page.Master!.Page) : null;
-        if (strings is not { Count: > 0 } && order is null && tag12.Length + tag9.Length + tag10.Length == 0)
+        List<ReadOnlyMemory<byte>> foreign = ProgTagWriter.GetForeign(page.Page);
+        if (strings is not { Count: > 0 } && order is null && foreign.Count + tag12.Length + tag9.Length + tag10.Length == 0)
         {
             return;
         }
@@ -294,10 +295,15 @@ internal static class SlideWriter
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag12, tag12);
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag9, tag9);
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag10, tag10);
+        foreach (ReadOnlyMemory<byte> tag in foreign)
+        {
+            writer.WriteRecord(tag.Span);
+        }
+
         writer.EndContainer();
     }
 
-    // Records that no reader of the library knows stay with their page. The reader also keeps some that the writer builds from the model.
+    // Records that no reader of the library knows stay with their page; the tags of other programs are in its tags. The reader also keeps some that the writer builds from the model.
     private static void WritePreserved(RecordWriter writer, SlideBase page, bool isExtension)
     {
         if (page.PreservedOrNull is not { } preserved)
@@ -310,7 +316,8 @@ internal static class SlideWriter
             if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && PreservedRecords.IsWholeRecord(payload.Data.Span)
                 && PreservedRecords.GetType(payload.Data.Span) is var type
                 && ProgTagMapper.IsPageExtension(type) == isExtension
-                && type is not (RecordType.SlideAtom or RecordType.NotesAtom or RecordType.SlideShowSlideInfoAtom) && !RoundTripKeeper.IsKept(type))
+                && type is not (RecordType.SlideAtom or RecordType.NotesAtom or RecordType.SlideShowSlideInfoAtom) && !RoundTripKeeper.IsKept(type)
+                && !ProgTagWriter.IsForeign(payload.Data.Span))
             {
                 writer.WriteRecord(payload.Data.Span);
             }

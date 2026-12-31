@@ -793,7 +793,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         writer.EndAtom();
     }
 
-    // The recoloring of a picture and the records that the reader does not know. Those that describe an object are in the list of the objects.
+    // The recoloring of a picture and the records that the reader does not know. The tags of other programs are in the tags of the shape. Those that describe an object are in the list of the objects.
     private static void WritePreservedRecords(RecordWriter writer, Shape shape)
     {
         if (shape.PreservedOrNull is not { } preserved)
@@ -805,7 +805,8 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && payload.LocalName != Drawing.PreservedRecords.UnmappedPropertiesName
                 && PreservedRecords.IsWholeRecord(payload.Data.Span) && PreservedRecords.GetType(payload.Data.Span) is var type
-                && (type != RecordType.RecolorInfoAtom || shape is PictureShape) && type is not (RecordType.OfficeArtSpContainer or RecordType.OfficeArtSpgrContainer or RecordType.ExternalOleObjectAtom or RecordType.ExternalMediaAtom or RecordType.MetaFile or RecordType.CString))
+                && (type != RecordType.RecolorInfoAtom || shape is PictureShape) && type is not (RecordType.OfficeArtSpContainer or RecordType.OfficeArtSpgrContainer or RecordType.ExternalOleObjectAtom or RecordType.ExternalMediaAtom or RecordType.MetaFile or RecordType.CString)
+                && !ProgTagWriter.IsForeign(payload.Data.Span))
             {
                 writer.WriteRecord(payload.Data.Span);
             }

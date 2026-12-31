@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
+using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Ppt.Writer;
 using D = PowerSharp.Tests.Formats.Ppt.Slides.PptDeck;
 
 namespace PowerSharp.Tests.Formats.Ppt.Document;
@@ -150,6 +152,39 @@ public sealed class ProgTagMapperTests
         Assert.IsTrue(presentation.IsPreservedHolder(presentation.Settings));
         Assert.IsTrue(presentation.IsPreservedHolder(presentation.Slides[0]));
         Assert.IsTrue(presentation.IsPreservedHolder(presentation.Slides[0].Shapes.Shapes.Single()));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-012")]
+    [Requirement("FR-PPT-315")]
+    public void TagsOfAnotherProgram_AreWrittenIntoTheTagsOfTheirPageAndShape()
+    {
+        byte[] ofShape = ProgTags.Binary("Vendor", [2]);
+        byte[] ofPage = ProgTags.Binary("Vendor", [3]);
+        byte[] beside = ProgTags.Binary("Misplaced", [4]);
+        var deck = new D();
+        deck.AddSlide(
+            256,
+            D.SlideAtom(7, D.MasterId, 7),
+            null,
+            D.Drawing(D.Shape(2050, 100, 100, 200, 200, clientData: ProgTags.Container(ProgTags.String("Key", "value"), ofShape))),
+            ProgTags.Container(ofPage),
+            beside);
+
+        WrittenRecord slide = WrittenPpt.Write(deck.Load()).Records.Single(static record => record.Type == RecordType.Slide);
+
+        // [MS-PPT] SlideProgTagsContainer and ShapeProgTagsContainer hold them; neither the slide nor the client data has one as a child of its own.
+        CollectionAssert.DoesNotContain(slide.ChildTypes, RecordType.ProgBinaryTag);
+        Assert.AreEqual("Vendor Misplaced", Names(slide[RecordType.ProgTags]));
+        WrittenRecord clientData = slide.All.Single(static record => record.Type == RecordType.OfficeArtClientData && record.Children.Length > 0);
+        CollectionAssert.DoesNotContain(clientData.ChildTypes, RecordType.ProgBinaryTag);
+        Assert.AreEqual("Vendor", Names(clientData[RecordType.ProgTags]));
+        Assert.IsTrue(clientData[RecordType.ProgTags].Has(RecordType.ProgStringTag));
+
+        static string Names(WrittenRecord tags)
+        {
+            return string.Join(' ', tags.Children.Where(static tag => tag.Type == RecordType.ProgBinaryTag).Select(static tag => Encoding.Unicode.GetString(tag[RecordType.CString].Body)));
+        }
     }
 
     private static bool Keeps(ModelNode node, byte[] record)

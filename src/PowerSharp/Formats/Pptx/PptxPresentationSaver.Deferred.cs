@@ -151,18 +151,10 @@ internal sealed partial class PptxPresentationSaver
         return removed;
     }
 
-    // Whether the XML of a page can hold a text field (a:fld). An encoding of two bytes for each character is not looked into.
+    // Whether the XML of a page can hold a text field (a:fld).
     private static bool HasField(PartGraphNode page)
     {
-        using var content = new PooledByteStream();
-        using (Stream source = page.Part.OpenRead())
-        {
-            source.CopyTo(content);
-        }
-
-        ReadOnlySpan<byte> bytes = content.Written;
-        bool hasWideCharacters = bytes.Length < 2 || bytes[0] is 0 or 0xFE or 0xFF || bytes[1] == 0;
-        return hasWideCharacters || bytes.IndexOf("fld"u8) >= 0;
+        return DeferredSlideLoader.MayContain(page, "fld"u8);
     }
 
     private bool NeedsCommentPlan(IReadOnlyList<DeferredSlide> waiting)
