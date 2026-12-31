@@ -157,7 +157,7 @@ public sealed record VerificationOptions
 }
 
 public enum SignatureSavePolicy { RemoveInvalidated, KeepInvalid, Fail }  // SaveOptions.Security.Signatures
-public sealed record SecuritySaveOptions { public SignatureSavePolicy Signatures { get; init; } }  // SaveOptions.Security
+public sealed record SecuritySaveOptions { public SignatureSavePolicy Signatures { get; init; } public LabelOptions Labels { get; init; } }  // SaveOptions.Security
 
 public sealed class SensitivityLabel
 {
@@ -204,7 +204,7 @@ public enum LabelRemoval { MarkRemoved, Delete }
 | FR-SEC-003 | The password MUST come from `LoadOptions.Password` or from `LoadOptions.PasswordProvider`, called at most `MaxPasswordAttempts` times (default 3) with the format and attempt number; no password MUST raise `EncryptedDocumentException`. | P0 | M5 | U |
 | FR-SEC-004 | A wrong password MUST be detected through the verifier before any package bytes are decrypted and MUST raise `WrongPasswordException` once attempts are exhausted. | P0 | M5 | U |
 | FR-SEC-005 | Passwords MUST be used as UTF-16LE code units without normalization; `SetPassword` MUST reject passwords that are empty or longer than 255 code units with `ArgumentException`. | P0 | M5 | U |
-| FR-SEC-006 | `Inspect` MUST report encryption kind, cipher, key size, hash, spin count and integrity presence without a password, and `PresentationFileInfo.VerifyPassword` MUST verify a password through the verifier only. | P0 | M5 | U |
+| FR-SEC-006 | `Inspect` MUST report encryption kind, cipher, key size, hash, spin count and integrity presence without a password, and `PresentationFileInfo.VerifyPassword` MUST verify a password through the verifier only. The spin count of RC4 CryptoAPI is null: [MS-OFFCRYPTO] 2.3.5.2 hashes the password once. A PPT that is encrypted with the fixed password of 2.4.2.3 is write protected and not password protected. | P0 | M5 | U |
 | FR-SEC-007 | `Inspect` MUST read document properties of PPT files whose property sets are not encrypted, and MUST report that properties are unavailable for encrypted OOXML packages. | P1 | M5 | U |
 | FR-SEC-008 | A decrypted presentation MUST record its source encryption settings in `Security.Encryption`, and saving MUST re-encrypt with the same kind and parameters (fresh salts and keys) unless the caller changes them. Settings that the target format cannot hold are replaced by its defaults: a deck loaded from an RC4 CryptoAPI PPT is saved as OOXML with agile encryption, AES-256, SHA-512 and 100,000 iterations, and never without encryption. | P0 | M5 | U |
 | FR-SEC-009 | Decrypted content MUST be written to temporary files only when the blob-store policy allows spilling; such files MUST be created with owner-only permissions where the platform supports them and deleted on dispose. | P0 | M5 | U |
@@ -341,10 +341,10 @@ public enum LabelRemoval { MarkRemoved, Delete }
 | FR-SEC-180 | The PPTX reader MUST read the label metadata part (`/docMetadata/LabelInfo.xml`, content type `application/vnd.ms-office.classificationlabels+xml`, package relationship `http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels`) as the current Microsoft specification defines it. | P0 | M5 | U |
 | FR-SEC-181 | Each `clbl:label` (namespace `http://schemas.microsoft.com/office/2020/mipLabelMetadata`) MUST map `id`, `enabled`, `method` (`Standard`, `Privileged`), `siteId`, `contentBits` and `removed` to a label; `clbl:ext` extension elements MUST be preserved. | P0 | M5 | U, R |
 | FR-SEC-182 | Legacy custom properties `MSIP_Label_<id>_Enabled`, `_SetDate`, `_Method`, `_Name`, `_SiteId`, `_ActionId` and `_ContentBits` MUST be read into labels when no `LabelInfo` part exists, and merged into existing labels (name, set date, action ID) when it does; on conflict `LabelInfo` wins. | P1 | M5 | U |
-| FR-SEC-183 | The writer MUST write the `LabelInfo` part whenever labels exist and remove it when none remain; legacy custom properties MUST be written only when `LabelOptions.WriteLegacyCustomProperties` is set and otherwise left as loaded. | P0 | M5 | U, C |
+| FR-SEC-183 | The writer MUST write the `LabelInfo` part whenever labels exist and remove it when none remain; legacy custom properties MUST be written only when `LabelOptions.WriteLegacyCustomProperties` is set and otherwise left as loaded. The `MSIP_Label_<id>_*` properties of a label that was deleted (FR-SEC-184) MUST be removed, because a reader would make the label again from them. | P0 | M5 | U, C |
 | FR-SEC-184 | `SensitivityLabels.Set` MUST add or update a label for (id, site) with method and content markings; `Remove` MUST either mark the label removed (`removed` = 1, the default, keeping the audit trail Office expects) or delete it; `Clear` MUST delete all. | P0 | M5 | U |
 | FR-SEC-185 | Labels MUST be metadata only: setting a label with `Encryption`, `Header`, `Footer` or `Watermark` markings MUST NOT encrypt or alter slide content. | P0 | M5 | A |
-| FR-SEC-186 | PPT labels MUST be read from and written to the `MSIP_Label_*` properties of the user-defined property set, and from the binary-document label stream where [MS-OFFCRYPTO] defines one (open question 4). | P1 | M5 | U |
+| FR-SEC-186 | PPT labels MUST be read from and written to the `MSIP_Label_*` properties of the user-defined property set, and from the binary-document label stream where [MS-OFFCRYPTO] defines one (open question 4). Labels of an ODP and a FODP are read from the same properties in `office:meta`. | P1 | M5 | U |
 | FR-SEC-187 | ODF labels MUST be carried as `MSIP_Label_*` user-defined metadata ([23](23-odp-io.md)). | P2 | M5 | U |
 | FR-SEC-188 | Labels MUST be visible through `Inspect` without loading the presentation and without a password where the format stores them unencrypted. | P1 | M5 | U |
 | FR-SEC-189 | Label identifiers MUST be validated as GUIDs; malformed values on load MUST be preserved verbatim with `PS3212` and excluded from the label list. | P1 | M5 | U |

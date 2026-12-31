@@ -63,6 +63,7 @@ public sealed class MacroProject                            // Presentation.Macr
 {
     public string Name { get; set; }                      // VBA identifier rules
     public MacroModuleList Modules { get; }
+    public IReadOnlyList<VbaMacro> Macros { get; }        // the public procedures of the standard modules
     public MacroReferenceList References { get; }
     public int CodePage { get; }                          // from dir; drives MBCS decode and encode
     public VbaProjectVersion Version { get; }
@@ -74,7 +75,7 @@ public sealed class MacroProject                            // Presentation.Macr
     public bool IsLocked { get; }                         // CMG/DPB/GC protection present (read-only, preserved)
     public bool IsVisible { get; }                        // PROJECT stream visibility
     public VbaSignatureSet Signatures { get; }            // legacy, agile, V3 (read, verify, preserve)
-    public MacroRiskReport Analyze(MacroAnalysisOptions? options = null);
+    public MacroRiskReport Analyze(MacroRuleTable? ruleTable = null, CancellationToken cancellationToken = default);
     public byte[] ToBinary();                             // the vbaProject.bin bytes
     public static MacroProject FromBinary(ReadOnlyMemory<byte> data, VbaReadOptions? options = null);
 }
@@ -175,7 +176,7 @@ public enum VbaRemovalPolicy { RemoveWithWarning, Fail }
 |---|---|---|---|---|
 | FR-VBA-040 | For each module, the reader MUST locate the module stream by its stream name, treat bytes before `TextOffset` as the `PerformanceCache` (kept only for verbatim copy, never parsed), and decompress the source starting at `TextOffset`. | P0 | M5 | U |
 | FR-VBA-041 | The decompressed source MUST be decoded with the project code page, line endings normalized to CRLF, and attribute lines (`Attribute VB_Name`, `VB_Base`, `VB_GlobalNameSpace`, `VB_Creatable`, `VB_PredeclaredId`, `VB_Exposed`, `VB_Customizable`, `VB_TemplateDerived`) kept as part of the source. | P0 | M5 | U |
-| FR-VBA-042 | `MacroModule.SourceCode` MUST expose the full module text including attribute lines; the module name MUST come from `MODULENAME` and MUST equal the `VB_Name` attribute (a mismatch is repaired to `MODULENAME` with `PS3304`). | P0 | M5 | U |
+| FR-VBA-042 | `MacroModule.SourceCode` MUST expose the full module text including attribute lines; the module name MUST come from `MODULENAME` and MUST equal the `VB_Name` attribute (a mismatch is repaired to `MODULENAME` with `PS3304`). A module whose text names another `VB_Name` is written with `MODULENAME`. | P0 | M5 | U |
 | FR-VBA-043 | The reader MUST NOT require the `PerformanceCache` to be valid; a module with no source bytes after `TextOffset` MUST yield an empty module. | P0 | M5 | U |
 | FR-VBA-044 | Designer module storages (the `UserForm` storage with its `\003VBFrame`, `f` and `o` streams and embedded controls) MUST be preserved verbatim as the module's `DesignerStorage` and re-emitted unchanged. | P0 | M5 | R |
 | FR-VBA-045 | Non-ASCII identifiers and string literals in source MUST survive the decode and encode round-trip under the project code page; characters not representable in that code page when writing MUST raise `PS3305` naming the module. | P1 | M5 | U |
@@ -187,7 +188,7 @@ public enum VbaRemovalPolicy { RemoveWithWarning, Fail }
 | FR-VBA-060 | The `PROJECT` stream MUST be decoded with the code page and parsed as `name=value` lines: `ID` (the project GUID), `Document`, `Module`, `Class`, `BaseClass`, `Package`, `HelpFile`, `ExeName32`, `Name`, `HelpContextID`, `Description`, `VersionCompatible32`, `CMG`, `DPB`, `GC`, and the `[Host Extender Info]` and `[Workspace]` sections. | P0 | M5 | U |
 | FR-VBA-061 | The `CMG`, `DPB` and `GC` values (encrypted project properties, including the lock and visibility state) MUST be preserved verbatim; the project MUST be reported as locked when a non-empty `DPB` is present (`IsLocked` true), and loading a locked project's source MUST still succeed because the source streams are not encrypted. | P0 | M5 | U |
 | FR-VBA-062 | The `[Host Extender Info]` and `[Workspace]` sections MUST be preserved verbatim. | P0 | M5 | R |
-| FR-VBA-063 | The `PROJECTwm` stream MUST be parsed as MBCS-name and Unicode-name pairs terminated by a pair of empty names, and used to confirm module names; on save it MUST be regenerated from the module names. | P0 | M5 | U |
+| FR-VBA-063 | The `PROJECTwm` stream (MBCS-name and Unicode-name pairs terminated by a pair of empty names) is not needed to load a project, because `dir` has the names of the modules, and what is wrong in it MUST NOT fail the load; on save it MUST be regenerated from the module names. | P0 | M5 | U |
 | FR-VBA-064 | `Document=<name>/&H<cookie>` lines MUST set each document module's cookie, and the presentation's own document module (the one bound to the `ThisPresentation`-style host) MUST be identified for macro resolution. | P1 | M5 | U |
 
 ### 4.6 Editing and writing
@@ -212,7 +213,7 @@ public enum VbaRemovalPolicy { RemoveWithWarning, Fail }
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-VBA-100 | Saving a presentation that has a VBA project to a macro-free format (PPTX, PPSX, POTX, ODP, OTP, FODP) MUST, with `VbaRemovalPolicy.RemoveWithWarning` (the default), drop the project, the `vbaProject.bin` part, the `vbaData.xml` part and macro hyperlinks, and report `PS3306` once; with `Fail`, it MUST raise `FeatureNotSupportedException` before any output. | P0 | M5 | U |
-| FR-VBA-101 | Removing the project MUST also reset macro-triggering actions (shape and text `ppaction://macro` hyperlinks, action buttons with macro actions) to no action and report each as part of `PS3306`. | P0 | M5 | U |
+| FR-VBA-101 | Removing the project MUST also reset macro-triggering actions (shape and text `ppaction://macro` hyperlinks, action buttons with macro actions) to no action and report each as part of `PS3306`. Notes pages count, and so do the links of text runs. | P0 | M5 | U |
 | FR-VBA-102 | Saving the same presentation to a macro-enabled format MUST keep the project. | P0 | M5 | U |
 | FR-VBA-103 | `Presentation.MacroProject = null` (or a `RemoveVbaProject()` convenience) MUST remove the project in the model and MUST be the explicit way to drop macros while staying in a macro-enabled format. | P1 | M5 | U |
 
@@ -233,8 +234,8 @@ public enum VbaRemovalPolicy { RemoveWithWarning, Fail }
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-VBA-140 | A `ppaction://macro?name=<macro>` hyperlink or action MUST be exposed with its macro name; the name MUST be resolvable to a public `Sub` or `Function` in a standard module, and an unresolved name MUST be reported as `PS3309` (warning) without failing the load. | P1 | M5 | U |
-| FR-VBA-141 | Removing a module or the project MUST update or clear macro hyperlinks that target it (FR-VBA-101). | P1 | M5 | U |
+| FR-VBA-140 | A `ppaction://macro?name=<macro>` hyperlink or action MUST be exposed with its macro name; the name MUST be resolvable to a public `Sub` or `Function` in a standard module, and an unresolved name MUST be reported as `PS3309` (warning) by `MacroHyperlinkResolver.Validate` and by lint rule PSL3304; a load does not parse the source (NFR-VBA-003). | P1 | M5 | U |
+| FR-VBA-141 | Removing a module or the project MUST update or clear macro hyperlinks that target it (FR-VBA-101). Links that name the module, or a procedure that only this module had, lose their action in the model. | P1 | M5 | U |
 | FR-VBA-142 | `MacroProject.Macros` MUST enumerate the public procedures of standard modules (name, module, parameter count, whether it matches an auto-run name) by a lightweight source scan, without compiling. | P1 | M5 | U |
 
 ### 4.10 Macro risk report
@@ -427,4 +428,4 @@ All write operations are annotated destructive, require the `IApprovalHandler` o
 6. Project writer, found by T33.04.02. SR-VBA-002 says the second PROJECTHELPFILEPATH path is UTF-16, but [MS-OVBA] makes it the same code-page bytes as the first; the writer follows [MS-OVBA]. SR-VBA-005 lets a new project omit the CMG, DPB and GC lines that the [MS-OVBA] grammar requires; they are omitted. PS3305 is applied to every string stored only in the code page, not just source. Opening a presentation never reads the dir stream or modules, so the writer reads the project in full first (new task T33.04.05). The [MS-OVBA] length bounds on names, docstrings, help files and constants are not enforced yet, and a damaged preserved entry whose name a compound file cannot hold throws InvalidOperationException.
 7. Lazy reading and verbatim copy, found by T33.04.03 and T33.04.05. FR-VBA-004 says module source is read on first access to a module, while the backlog reads dir and every module on first access to any part of the project; per-module lazy source stays open. Open question 6's note that the writer reads the project in full first is now outdated. FromBinary keeps a copy of its input so IR-VBA-004's round trip is verbatim, up to 256 MiB per project. An edit changed back still counts as an edit. VbaWriteOptions.PreserveSignaturesWhenUnchanged (FR-VBA-124, FR-VBA-125) is not wired; verbatim copies keep signatures unconditionally.
 8. Macro part placement, found by T33.04.04. FR-PPTX-161 says PS2115 and InvalidOperationException for a macro-free save with a project, while FR-VBA-100 says PS3306 and FeatureNotSupportedException driven by VbaRemovalPolicy; T33.05.01 settled it: FR-VBA-100 wins, so a drop reports PS3306 once and a refusal throws FeatureNotSupportedException, with PptxSaveOptions.Macros kept as a stricter PPTX-only switch that can turn a drop into a refusal but never the reverse; FR-PPTX-161 is updated, and PS2115 is no longer raised (retiring it from the registry is open). ODP, OTP and FODP saves decide the same way since T33.10.03: PS3306 is the diagnostic, `Fail` throws, and PS2358 (FR-ODP-413) stays the entry of the loss report. Earlier text: FR-ODP-413 and spec 23's table still say PS2358 for a dropped project, which should become PS3306 when the ODP writer calls MacroFreeSavePolicy; vbaData.xml has no writer yet, and whether T33.05.02 reports macro links within the one PS3306 is open. The PPT VBA record layouts (container instance, atom version, compression instances of FR-PPT-235) are not checked against [MS-PPT], the agile and V3 signature strings are unverified, and the flat-XML main content type is unspecified. PptxWriter and the PPT writer do not call these components yet.
-9. Macro link cleanup, found by T33.05.02. FR-VBA-100's once and FR-VBA-101's each are read as one delivered PS3306 with each macro link counted as an occurrence, so Decide and Plan must use the same part name; the PS3306 template could gain a count placeholder. Saves do not change the caller's model: the reset is applied to what is written, which the chapter does not state. No writer calls MacroFreeSavePolicy or the cleanup yet; the PPTX hyperlink mapping (T07.07.05) and the ODP, FODP and OTP writers must call Decide, Plan and Effective per slot.
+9. Macro link cleanup, found by T33.05.02. FR-VBA-100's once and FR-VBA-101's each are read as one delivered PS3306 with each macro link counted as an occurrence, so Decide and Plan must use the same part name; the PS3306 template could gain a count placeholder. Saves do not change the caller's model: the reset is applied to what is written, which the chapter does not state. The PPTX, flat XML and ODF writers call the cleanup.

@@ -385,7 +385,7 @@ public static class SafeXml
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-PKG-030 | An archive whose central directory offset, size or entry count is inconsistent with the source length MUST be rejected with `CorruptDocumentException` and PS0610, unless recovery (§4.4) succeeds. | P0 | M0 | U |
+| FR-PKG-030 | An archive whose central directory offset, size or entry count is inconsistent with the source length MUST be rejected with `CorruptDocumentException` and PS0610, unless recovery (§4.4) succeeds. More central directory headers than the end records count are an inconsistency too. | P0 | M0 | U |
 | FR-PKG-031 | The pre-scan MUST enforce `MaxInputBytes` on the source and `MaxPackageEntries` before allocating per-entry structures. | P0 | M0 | U |
 | FR-PKG-032 | The pre-scan MUST detect entries whose local header and data range overlaps another entry or the central directory, and MUST make such entries unreadable with PS0611, which defeats overlapping-entry bombs. | P0 | M0 | U |
 | FR-PKG-033 | An entry whose compressed range extends beyond the start of the central directory or the end of the source MUST be unreadable with PS0610. | P0 | M0 | U |
@@ -427,7 +427,7 @@ public static class SafeXml
 | FR-PKG-081 | Recovery MUST stop at the first local header whose data cannot be delimited, and MUST obey every limit that applies to normal reading. | P1 | M1 | F |
 | FR-PKG-082 | `ZipReadOptions.Recovery` MUST select `Off`, `OnFailure` (default) or `Always`, and a recovered package MUST be flagged in its inspection result. | P1 | M1 | U |
 | FR-PKG-083 | A truncated final entry MUST be dropped with PS0616 while earlier entries stay usable. | P1 | M1 | U |
-| FR-PKG-084 | When a local header and its central directory header disagree on name, method or sizes, the central directory MUST win outside recovery mode, and PS0617 MUST be reported. | P1 | M1 | U |
+| FR-PKG-084 | When a local header and its central directory header disagree on name, method or sizes, the central directory MUST win outside recovery mode, and PS0617 MUST be reported. The comparison reads the name and the extra field of the local header together with its fixed part, and nothing behind them (FR-PKG-038, FR-PKG-180). | P1 | M1 | U |
 
 ### 4.5 Part names
 
@@ -453,7 +453,7 @@ public static class SafeXml
 | FR-PKG-131 | A part's content type MUST be its `Override` if present, else the `Default` for its extension compared ASCII case-insensitively, else none. | P0 | M0 | U |
 | FR-PKG-132 | A part without a content type MUST be reported with PS0623 and kept with a content type inferred from the media sniffer or the extension table of §6.5, so that the package still opens. | P0 | M0 | U |
 | FR-PKG-133 | Duplicate `Default` extensions or `Override` part names MUST keep the first and report PS0624. | P1 | M0 | U |
-| FR-PKG-134 | `Override` entries for parts that do not exist MUST be ignored with PS0625 and not written. | P1 | M0 | U |
+| FR-PKG-134 | `Override` entries for parts that do not exist MUST be ignored with PS0625 and not written. A save writes the content types again when the source had such an entry. | P1 | M0 | U |
 | FR-PKG-135 | Content types MUST be parsed as media types (type, subtype and optional parameters, RFC 9110 §8.3.1), compared case-insensitively on type, subtype and parameter names, and written back as read when unchanged. | P0 | M0 | U |
 | FR-PKG-136 | A missing or unparseable `[Content_Types].xml` MUST make the package corrupt with PS0626, unless recovery infers a content type for every part (§6.5), in which case PS0626 is reported as a warning and the package opens. | P0 | M1 | U |
 | FR-PKG-137 | The writer MUST emit a `Default` for each extension whose parts all have the conventional content type of §6.5, sorted by extension, and an `Override` for every other part, sorted by canonical part name. | P0 | M0 | U |
