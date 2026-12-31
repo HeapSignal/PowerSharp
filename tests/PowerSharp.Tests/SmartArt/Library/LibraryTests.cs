@@ -201,16 +201,17 @@ public sealed class LibraryTests
     [Requirement("FR-SMA-102")]
     public void With_TakesThePlaceOfABuiltInLayout()
     {
-        SmartArtLayoutInfo missing = SmartArtLibrary.BuiltIn.Layouts.First(static info => !info.IsAvailable);
-        LayoutDefinition definition = Definition(missing.UniqueId, "Mine", "list");
+        SmartArtLayoutInfo replaced = SmartArtLibrary.BuiltIn.Layouts.Single(static info => info.Layout == SmartArtLayout.PictureOrganizationChart);
+        LayoutDefinition definition = Definition(replaced.UniqueId, "Mine", "list");
 
         SmartArtLibrary library = SmartArtLibrary.BuiltIn.With(definition);
 
         Assert.HasCount(135, library.Layouts);
-        Assert.IsTrue(library.TryGetLayout(missing.Layout, out LayoutDefinition? found));
+        Assert.IsTrue(library.TryGetLayout(replaced.Layout, out LayoutDefinition? found));
         Assert.AreSame(definition, found);
-        Assert.AreEqual(missing with { IsAvailable = true }, library.Layouts.Single(info => info.Layout == missing.Layout));
-        Assert.IsFalse(SmartArtLibrary.BuiltIn.TryGetLayout(missing.Layout, out _));
+        Assert.AreEqual(replaced, library.Layouts.Single(info => info.Layout == replaced.Layout));
+        Assert.IsTrue(SmartArtLibrary.BuiltIn.TryGetLayout(replaced.Layout, out LayoutDefinition? builtIn));
+        Assert.AreEqual(replaced.Title, builtIn.Titles.Single().Value);
     }
 
     [TestMethod]

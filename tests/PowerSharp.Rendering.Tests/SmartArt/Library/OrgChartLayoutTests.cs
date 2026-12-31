@@ -5,7 +5,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Library;
 
-/// <summary>Organization Chart and Name and Title Organization Chart with their branch styles and assistants (T18.13.03, T18.13.04).</summary>
+/// <summary>Organization Chart, Name and Title Organization Chart and Picture Organization Chart with their branch styles and assistants (T18.13.03, T18.13.04, T18.16.04).</summary>
 [TestClass]
 [Requirement("FR-SMA-094")]
 [Requirement("FR-SMA-095")]
@@ -36,5 +36,17 @@ public sealed class OrgChartLayoutTests
     public void NameAndTitleOrganizationChart_HasThePlacesOfPowerPoint(string name)
     {
         LayoutOracle.AssertPositions("orgchart", SmartArtLayout.NameAndTitleOrganizationChart, name);
+    }
+
+    public static IEnumerable<object[]> PictureOrganizationChartCases => LayoutOracle.Cases("orgchart", nameof(SmartArtLayout.PictureOrganizationChart));
+
+    [TestMethod]
+    [Requirement("FR-SMA-096")]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(PictureOrganizationChartCases))]
+    public void PictureOrganizationChart_HasTheShapesOfPowerPoint(string name)
+    {
+        LayoutOracle.Check("orgchart", SmartArtLayout.PictureOrganizationChart, name);
+        LayoutOracle.AssertPositions("orgchart", SmartArtLayout.PictureOrganizationChart, name);
     }
 }

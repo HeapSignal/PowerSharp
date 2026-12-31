@@ -96,7 +96,7 @@ public sealed class CreateTests
     {
         using var presentation = Presentation.Create();
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-        SmartArtLayout missing = SmartArtLibrary.BuiltIn.Layouts.First(static info => !info.IsAvailable).Layout;
+        const SmartArtLayout missing = SmartArtLayout.Custom;
         int shapes = slide.Shapes.Shapes.Count;
 
         FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => slide.Shapes.Shapes.AddSmartArt(s_bounds, missing));

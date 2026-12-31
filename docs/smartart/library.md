@@ -92,7 +92,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | PictureCaptionList | Picture Caption List | List | P1 | yes | ![PictureCaptionList](thumbnails/layout-PictureCaptionList.png) |
 | PictureGrid | Picture Grid | Picture | P2 | yes | ![PictureGrid](thumbnails/layout-PictureGrid.png) |
 | PictureLineup | Picture Lineup | Picture | P2 | yes | ![PictureLineup](thumbnails/layout-PictureLineup.png) |
-| PictureOrganizationChart | Picture Organization Chart | Hierarchy | P2 | no |  |
+| PictureOrganizationChart | Picture Organization Chart | Hierarchy | P2 | yes | ![PictureOrganizationChart](thumbnails/layout-PictureOrganizationChart.png) |
 | PictureStrips | Picture Strips | List | P2 | yes | ![PictureStrips](thumbnails/layout-PictureStrips.png) |
 | PieProcess | Pie Process | List | P2 | yes | ![PieProcess](thumbnails/layout-PieProcess.png) |
 | PlusAndMinus | Plus and Minus | Relationship | P2 | yes | ![PlusAndMinus](thumbnails/layout-PlusAndMinus.png) |

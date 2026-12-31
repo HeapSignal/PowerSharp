@@ -47,10 +47,10 @@ public sealed class StyleChangeTests
     public void UnavailableLayout_LeavesTheDiagramUnchanged()
     {
         using Presentation presentation = Deck(out SmartArtDiagram diagram);
-        SmartArtLayout missing = SmartArtLibrary.BuiltIn.Layouts.First(static info => !info.IsAvailable).Layout;
         long version = presentation.Version;
 
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => diagram.SetLayout(missing));
+        // Custom stands for layouts that the library does not know, so it never has a definition.
+        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => diagram.SetLayout(SmartArtLayout.Custom));
 
         Assert.AreEqual(version, presentation.Version);
         Assert.AreEqual(SmartArtLayout.BasicBlockList, diagram.Layout);

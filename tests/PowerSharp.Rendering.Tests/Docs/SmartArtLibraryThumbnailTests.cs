@@ -71,7 +71,7 @@ public sealed partial class SmartArtLibraryThumbnailTests
         if (name.StartsWith("layout-", StringComparison.Ordinal))
         {
             layout = Enum.Parse<SmartArtLayout>(entry);
-            if (layout is SmartArtLayout.OrganizationChart or SmartArtLayout.NameAndTitleOrganizationChart or SmartArtLayout.Hierarchy or SmartArtLayout.HorizontalHierarchy or SmartArtLayout.BasicRadial)
+            if (layout is SmartArtLayout.OrganizationChart or SmartArtLayout.NameAndTitleOrganizationChart or SmartArtLayout.PictureOrganizationChart or SmartArtLayout.Hierarchy or SmartArtLayout.HorizontalHierarchy or SmartArtLayout.BasicRadial)
             {
                 options = new SmartArtCreateOptions { Nodes = [new(string.Empty) { Children = [new(string.Empty), new(string.Empty), new(string.Empty)] }] };
             }

@@ -47,14 +47,14 @@ public sealed class LibraryExtensionTests
     public void SetLayout_UsesTheDefinitionOfTheLibrary()
     {
         // The identifier of a built-in layout gives the definition of the caller under the member of the enumeration.
-        SmartArtLayoutInfo missing = SmartArtLibrary.BuiltIn.Layouts.First(static info => !info.IsAvailable);
-        LayoutDefinition mine = LayoutDefinitionBuilderTests.BasicBlockList(missing.UniqueId, "Mine").Build();
+        SmartArtLayoutInfo replaced = SmartArtLibrary.BuiltIn.Layouts.Single(static info => info.Layout == SmartArtLayout.PictureOrganizationChart);
+        LayoutDefinition mine = LayoutDefinitionBuilderTests.BasicBlockList(replaced.UniqueId, "Mine").Build();
         SmartArtLibrary library = SmartArtLibrary.BuiltIn.With(mine).With(LayoutDefinitionBuilderTests.BasicBlockList(Custom).Build());
         using var presentation = Presentation.Create();
         SmartArtDiagram diagram = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddSmartArt(s_bounds, SmartArtLayout.BasicProcess, new SmartArtCreateOptions { Nodes = [new("One")] }).Diagram;
 
-        diagram.SetLayout(missing.Layout, new LayoutChangeOptions(Library: library));
-        Assert.AreEqual(missing.Layout, diagram.Layout);
+        diagram.SetLayout(replaced.Layout, new LayoutChangeOptions(Library: library));
+        Assert.AreEqual(replaced.Layout, diagram.Layout);
         Assert.AreSame(mine, diagram.Definitions!.Layout);
 
         Assert.IsTrue(library.TryGetLayout(Custom, out LayoutDefinition? definition));
@@ -62,23 +62,23 @@ public sealed class LibraryExtensionTests
         AssertCustom(diagram);
         Assert.AreEqual("One", AgentText.GetText(diagram.Nodes.Single().Text));
 
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => diagram.SetLayout(missing.Layout), "the built-in library has no definition still");
-        AssertCustom(diagram);
+        diagram.SetLayout(replaced.Layout);
+        Assert.AreEqual((replaced.Layout, replaced.Title), (diagram.Layout, diagram.Definitions!.Layout!.Titles.Single().Value), "the built-in library still has its own definition");
     }
 
     [TestMethod]
     public void AddSmartArt_WithTheMemberOfAReplacedLayout_UsesTheDefinitionOfTheCaller()
     {
-        SmartArtLayoutInfo missing = SmartArtLibrary.BuiltIn.Layouts.First(static info => !info.IsAvailable);
-        LayoutDefinition mine = LayoutDefinitionBuilderTests.BasicBlockList(missing.UniqueId, "Mine").Build();
+        SmartArtLayoutInfo replaced = SmartArtLibrary.BuiltIn.Layouts.Single(static info => info.Layout == SmartArtLayout.PictureOrganizationChart);
+        LayoutDefinition mine = LayoutDefinitionBuilderTests.BasicBlockList(replaced.UniqueId, "Mine").Build();
         using var presentation = Presentation.Create();
         ShapeList shapes = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes;
 
-        SmartArtDiagram diagram = shapes.AddSmartArt(s_bounds, missing.Layout, new SmartArtCreateOptions { Library = SmartArtLibrary.BuiltIn.With(mine) }).Diagram;
+        SmartArtDiagram diagram = shapes.AddSmartArt(s_bounds, replaced.Layout, new SmartArtCreateOptions { Library = SmartArtLibrary.BuiltIn.With(mine) }).Diagram;
 
         Assert.AreSame(mine, diagram.Definitions!.Layout);
-        Assert.HasCount(missing.DefaultNodeCount, diagram.Nodes);
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => shapes.AddSmartArt(s_bounds, missing.Layout));
+        Assert.HasCount(replaced.DefaultNodeCount, diagram.Nodes);
+        Assert.AreEqual(replaced.Title, shapes.AddSmartArt(s_bounds, replaced.Layout).Diagram.Definitions!.Layout!.Titles.Single().Value);
     }
 
     [TestMethod]

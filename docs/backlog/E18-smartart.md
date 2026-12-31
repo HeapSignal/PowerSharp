@@ -1152,7 +1152,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 ### S18.16 — Built-in layouts: remaining relationship, hierarchy, matrix, pyramid and picture layouts
 
-- Status: todo
+- Status: done
 - Milestone: M7
 - Priority: P2
 - Depends on: T18.12.01, T18.12.04
@@ -1194,7 +1194,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.04 — Remaining hierarchy layouts
 
-- Status: in-progress (7 of 8 are done; PictureOrganizationChart is not begun, its deck of PowerPoint for Windows is now in the corpus)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1234,7 +1234,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.08 — Remaining picture layouts, part 4, and catalog completion
 
-- Status: in-progress (its five definitions are verified and 132 of the 135 entries; the task ends when all are, see T18.16.03 and T18.16.04)
+- Status: done
 - Estimate: M
 - Depends on: T18.16.01, T18.16.02, T18.16.03, T18.16.04, T18.16.05, T18.16.06, T18.16.07, T18.15.01, T18.15.02, T18.15.03, T18.15.04, T18.15.05, T18.15.06, T18.14.04
 - Spec: FR-SMA-090, FR-SMA-096
