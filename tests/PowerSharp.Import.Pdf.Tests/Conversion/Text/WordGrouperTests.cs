@@ -138,6 +138,7 @@ public sealed class WordGrouperTests
     [DataRow("\uFEFB", "\u0644\u0627")]
     [DataRow("\u00A0", " ")]
     [DataRow("k ", "k")]
+    [DataRow("\u05EA ", "\u05EA ")]
     [DataRow("\uD83D\uDE00", "\uD83D\uDE00")]
     [Requirement("SR-IMP-013")]
     public void Clean_GivesTextForXml(string text, string expected)
