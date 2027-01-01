@@ -3,6 +3,7 @@
 using System.Text;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
+using PowerSharp.Equations;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt;
@@ -493,6 +494,131 @@ public sealed class DowngradedOoxmlTagReaderTests
         }
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Notes_ComeBack_WithTheirEquationsAndShapes(bool writesRoundTripRecords)
+    {
+        using Presentation presentation = CreateNotes();
+        NotesPage notes = presentation.Slides[1].Notes!;
+
+        using Presentation read = Load(SaveFile(presentation, writesRoundTripRecords: writesRoundTripRecords), out string[] codes);
+
+        Assert.IsNull(read.Slides[0].Notes);
+        NotesPage restored = read.Slides[1].Notes!;
+        Assert.AreEqual(@"\frac{a}{b}", EquationOf(restored));
+        Assert.AreEqual(s_glow, EffectsOf(ShapeOf(restored, "Glowing")));
+        Assert.AreEqual(Describe(notes), Describe(restored));
+        Assert.AreSame(restored.NotesText, restored.Shapes.Descendants().OfType<VectorShape>().Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Body).TextBody);
+
+        // Another record than the tag reports that the text beside it has no equation. The tag adds no report.
+        using Presentation without = Load(SaveFile(presentation, isOn: false, writesRoundTripRecords: writesRoundTripRecords), out string[] expected);
+        Assert.IsNull(EquationOf(without.Slides[1].Notes!));
+        CollectionAssert.AreEqual(expected, codes);
+
+        using Presentation again = Load(SaveFile(read, writesRoundTripRecords: writesRoundTripRecords), out _);
+        Assert.AreEqual(@"\frac{a}{b}", EquationOf(again.Slides[1].Notes!));
+        Assert.AreEqual(Describe(notes), Describe(again.Slides[1].Notes!));
+
+        // The number of the page is a placeholder in the round-trip records only.
+        static string Describe(NotesPage page)
+        {
+            return string.Join('\n', page.Shapes.Descendants().Where(static shape => !shape.Name.StartsWith("Slide Number", StringComparison.Ordinal)).Select(static shape => $"{shape.Id} {shape.Name} {shape.Placeholder?.Type} {shape.DeclaredTransform}"));
+        }
+    }
+
+    [TestMethod]
+    public void NotesAndTheirSlide_HaveEachTheirOwnHash()
+    {
+        using Presentation presentation = CreateNotes();
+        AddShape(presentation.Slides[1], "OfSlide").Format.Effects = s_glow;
+        byte[] file = SaveFile(presentation, writesRoundTripRecords: false);
+
+        using Presentation changedNotes = Load(Replace(file, "Glowing", "Changed"), out string[] codes);
+        Assert.IsNull(EquationOf(changedNotes.Slides[1].Notes!));
+        Assert.IsNull(EffectsOf(ShapeOf(changedNotes.Slides[1].Notes!, "Changed"))?.Glow);
+        Assert.StartsWith("See ", changedNotes.Slides[1].Notes!.Text);
+        Assert.AreEqual(s_glow, EffectsOf(ShapeOf(changedNotes.Slides[1], "OfSlide")));
+        Assert.HasCount(1, codes.Where(static code => code == "PS2211"));
+
+        using Presentation changedSlide = Load(Replace(file, "OfSlide", "Changed"), out codes);
+        Assert.AreEqual(@"\frac{a}{b}", EquationOf(changedSlide.Slides[1].Notes!));
+        Assert.IsNull(EffectsOf(ShapeOf(changedSlide.Slides[1], "Changed"))?.Glow);
+        Assert.HasCount(1, codes.Where(static code => code == "PS2211"));
+    }
+
+    // Only the notes have a tag here, and its package can hold anything: the hash is that of the records beside it.
+    [TestMethod]
+    public void DamagedTagOfNotes_LeavesTheRecords_AndEndsInItsDiagnostics()
+    {
+        using Presentation presentation = CreateNotes();
+        byte[] file = SaveFile(presentation, writesRoundTripRecords: false);
+        int data = file.AsSpan().IndexOf(Encoding.Unicode.GetBytes(DowngradedOoxmlTagWriter.TagName)) + (DowngradedOoxmlTagWriter.TagName.Length * 2) + RecordHeader.Size;
+        using Presentation whole = Load(file, out string[] before);
+
+        byte[] otherHash = [.. file];
+        otherHash[data] ^= 1;
+        using Presentation first = Load(otherHash, out string[] codes);
+        Assert.IsNull(EquationOf(first.Slides[1].Notes!));
+        CollectionAssert.AreEqual((string[])["PS2211"], codes.Except(before).ToArray());
+
+        byte[] noPackage = [.. file];
+        noPackage.AsSpan(data + 32, 300).Fill(0xFF);
+        using Presentation second = Load(noPackage, out codes);
+        Assert.IsNull(EquationOf(second.Slides[1].Notes!));
+        Assert.StartsWith("See ", second.Slides[1].Notes!.Text);
+        CollectionAssert.AreEqual((string[])["PS2212"], codes.Except(before).ToArray());
+
+        for (int at = data + 32; at < data + 1_000; at += 29)
+        {
+            byte[] damaged = [.. file];
+            damaged[at] ^= 0x55;
+            using Presentation read = Load(damaged, out codes);
+            Assert.IsEmpty(codes.Except(before).Except(["PS2211", "PS2212"]), $"Byte {at - data}");
+            Assert.IsNotNull(read.Slides[1].Notes);
+        }
+    }
+
+    [TestMethod]
+    public void TagOfNotes_GoesWithTheOptions()
+    {
+        using Presentation presentation = CreateNotes();
+        byte[] file = SaveFile(presentation);
+        byte[] name = Encoding.Unicode.GetBytes(DowngradedOoxmlTagWriter.TagName);
+        Assert.IsGreaterThan(0, file.AsSpan().IndexOf(name));
+
+        using Presentation records = LoadRecords(file);
+        Assert.IsNull(EquationOf(records.Slides[1].Notes!));
+
+        using Presentation read = Load(file, out _);
+        byte[] later = SaveFile(read, isOn: false);
+        Assert.IsLessThan(0, later.AsSpan().IndexOf(name));
+        using Presentation again = Load(later, out _);
+        Assert.IsNull(EquationOf(again.Slides[1].Notes!));
+    }
+
+    // The second slide has notes with an equation behind the text and a shape with a glow. The slides lose nothing.
+    private static Presentation CreateNotes()
+    {
+        var presentation = Presentation.Create();
+        _ = AddShape(AddSlide(presentation), "Plain");
+        NotesPage notes = AddSlide(presentation).EnsureNotes();
+        notes.Text = "See ";
+        notes.NotesText!.Paragraphs[0].InsertItem(1, EquationItem.FromLatex(@"\frac{a}{b}"));
+        AddShape(notes, "Glowing").Format.Effects = s_glow;
+        return presentation;
+    }
+
+    private static string? EquationOf(NotesPage notes)
+    {
+        return notes.NotesText!.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<EquationItem>().SingleOrDefault()?.ToLatex();
+    }
+
+    private static Shape ShapeOf(SlideBase page, string name)
+    {
+        return page.Shapes.Descendants().Single(shape => shape.Name == name);
+    }
+
     private static Slide AddSlide(Presentation presentation)
     {
         return presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.Blank));
@@ -506,9 +632,9 @@ public sealed class DowngradedOoxmlTagReaderTests
         return copy.ToArray();
     }
 
-    private static VectorShape AddShape(Slide slide, string name)
+    private static VectorShape AddShape(SlideBase page, string name)
     {
-        VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(1_270_000, 1_270_000, 2_540_000, 1_270_000));
+        VectorShape shape = page.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(1_270_000, 1_270_000, 2_540_000, 1_270_000));
         shape.Name = name;
         return shape;
     }

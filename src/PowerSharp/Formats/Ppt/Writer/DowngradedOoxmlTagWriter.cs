@@ -27,7 +27,7 @@ using PowerSharp.Tables;
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>
-/// Adds the private tag <c>___PowerSharp_OOXML</c> to the slides that lose something in the binary format, from which this library can restore what was lost (FR-PPT-370,
+/// Adds the private tag <c>___PowerSharp_OOXML</c> to the slides and notes pages that lose something in the binary format, from which this library can restore what was lost (FR-PPT-370,
 /// <see cref="PptSaveOptions.PreserveDowngradedOoxml"/>). PowerPoint ignores the tag.
 /// </summary>
 /// <remarks>
@@ -41,6 +41,10 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// there itself is not repeated. The ID of the relationship says where the shape was (<see cref="DowngradedShapePlace"/>). A relationship of the type <see cref="SlideRelationship"/> leads to a <c>p:sld</c> with the transition and the timing of a slide that loses one of
 /// them or a comment; its relationships lead to the comments and their authors too. A relationship of the type <see cref="ControlRelationship"/> leads to a control that is a picture in the
 /// binary format, or nothing: the part has the element that it has in <c>p:controls</c>, and the ID of the relationship names the shape of the picture and the place among the controls.
+/// </para>
+/// <para>
+/// <b>Notes.</b> A notes page with a loss has a tag of its own in its <c>NotesContainer</c>, with the hash of that container. Its package has shapes only, because a notes page has no controls,
+/// transition, timing or comments.
 /// </para>
 /// <para>
 /// <b>Related parts.</b> The parts that an element leads to, such as pictures and charts, are in the package with the names and relationships that they have in a PPTX file. Other pages are
@@ -63,6 +67,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     private const string ElementContentType = "application/xml";
     private const string OfficeDocument = "/officeDocument";
+    private const string NotesSlide = "/notesSlide";
     private const int HeaderLength = 8;
     private const int ContainerVersion = 0xF;
     private const ushort SchemeInstance = 1;
@@ -96,8 +101,8 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         _scope?.Dispose();
     }
 
-    /// <summary>Computes the hash of a slide: the SHA-256 of its records without the private tag.</summary>
-    /// <param name="slide">The <c>SlideContainer</c> with its header.</param>
+    /// <summary>Computes the hash of a slide or notes page: the SHA-256 of its records without the private tag.</summary>
+    /// <param name="slide">The <c>SlideContainer</c> or <c>NotesContainer</c> with its header.</param>
     /// <returns>
     /// The hash of the records in the container, one behind the other, where the records in a <c>ProgTags</c> container stand for the container; or <see langword="null"/> when the bytes
     /// are no such records.
@@ -118,24 +123,25 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         return hash.GetHashAndReset();
     }
 
-    /// <summary>Adds the tag to a slide with downgraded elements.</summary>
+    /// <summary>Adds the tag to a slide or notes page with downgraded elements.</summary>
     /// <param name="page">The page.</param>
-    /// <param name="slide">The <c>SlideContainer</c> that was written for it.</param>
-    /// <returns>The container with the tag, or as it is for a page that loses nothing and for one that is no slide.</returns>
-    internal byte[] AddTag(PptPageEntry page, byte[] slide)
+    /// <param name="container">The <c>SlideContainer</c> or <c>NotesContainer</c> that was written for it.</param>
+    /// <returns>The container with the tag, or as it is for a page that loses nothing and for one that is neither a slide nor a notes page.</returns>
+    internal byte[] AddTag(PptPageEntry page, byte[] container)
     {
         ArgumentNullException.ThrowIfNull(page);
-        ArgumentNullException.ThrowIfNull(slide);
-        if (page.Page is not Slide model)
+        ArgumentNullException.ThrowIfNull(container);
+        if (page.Page is not (Slide or NotesPage))
         {
-            return slide;
+            return container;
         }
 
         List<Shape> shapes = [];
-        AddDowngraded(model.Shapes.Shapes, shapes);
-        bool isSlideDowngraded = _context.Losses.IsDowngraded(model) || LosesAnimatedShape(model);
-        ActiveXControl[] controls = [.. model.ControlsOrNull?.Where(_context.Losses.IsDowngraded) ?? []];
-        return shapes.Count == 0 && controls.Length == 0 && !isSlideDowngraded ? slide : Insert(slide, CreatePackage(model, shapes, controls, isSlideDowngraded));
+        AddDowngraded(page.Page.Shapes.Shapes, shapes);
+        var slide = page.Page as Slide;
+        bool isSlideDowngraded = slide is not null && (_context.Losses.IsDowngraded(slide) || LosesAnimatedShape(slide));
+        ActiveXControl[] controls = [.. slide?.ControlsOrNull?.Where(_context.Losses.IsDowngraded) ?? []];
+        return shapes.Count == 0 && controls.Length == 0 && !isSlideDowngraded ? container : Insert(container, CreatePackage(page.Page, shapes, controls, isSlideDowngraded));
     }
 
     private void AddDowngraded(ShapeList shapes, List<Shape> downgraded)
@@ -259,7 +265,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
             && tag.Slice(HeaderLength, name.Length).SequenceEqual(name);
     }
 
-    // The tag goes behind the other tags of the slide. Without any, the container of the tags is behind the color scheme and the name, as [MS-PPT] orders a slide. A tag that was read with
+    // The tag goes behind the other tags of the slide. Without any, the container of the tags is behind the color scheme and the name, as [MS-PPT] orders a slide and a notes page. A tag that was read with
     // the slide is about its former content.
     private byte[] Insert(byte[] slide, ReadOnlyMemory<byte> package)
     {
@@ -270,7 +276,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         int behind = Array.FindLastIndex(top, static record => record is { Type: (ushort)RecordType.ColorSchemeAtom, Instance: SchemeInstance } or { Type: (ushort)RecordType.CString, Instance: NameInstance });
         using var content = new MemoryStream(slide.Length + data.Length + 128);
         var writer = new RecordWriter(content, _context.Scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
-        writer.BeginContainer((ushort)RecordType.Slide);
+        writer.BeginContainer(BinaryPrimitives.ReadUInt16LittleEndian(slide.AsSpan(sizeof(ushort))));
         bool isWritten = false;
         for (int i = 0; i < top.Length; i++)
         {
@@ -308,10 +314,10 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     // ---- the package --------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    private ReadOnlyMemory<byte> CreatePackage(Slide slide, List<Shape> shapes, ActiveXControl[] controls, bool isSlideDowngraded)
+    private ReadOnlyMemory<byte> CreatePackage(SlideBase model, List<Shape> shapes, ActiveXControl[] controls, bool isSlideDowngraded)
     {
         OpcPackage source = OpenPptx();
-        OpcPart page = source.GetPart(_slides[slide])!;
+        OpcPart page = FindPart(source, model);
         XElement root;
         using (Stream input = page.OpenRead())
         using (var reader = XmlReader.Create(input, s_reader))
@@ -322,7 +328,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         using var package = OpcPackage.Create();
         var copied = new HashSet<PartName>();
         int number = 0;
-        foreach ((Shape shape, XElement element) in FindElements(root, slide, shapes))
+        foreach ((Shape shape, XElement element) in FindElements(root, model, shapes))
         {
             AddElement(ShapeRelationship, element, [], null, DowngradedShapePlace.Of(shape).ToString());
         }
@@ -331,8 +337,9 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         XElement[] written = [.. root.Elements(s_presentation + "cSld").Elements(s_presentation + PptxNames.Controls).Elements()];
         foreach (ActiveXControl control in controls)
         {
-            int index = slide.Controls.IndexOf(control);
-            if (written.Length == slide.Controls.Count)
+            ActiveXControlList all = ((Slide)model).Controls;
+            int index = all.IndexOf(control);
+            if (written.Length == all.Count)
             {
                 AddElement(ControlRelationship, Detach(written[index], root), [], null, new DowngradedControlPlace(_context.FileControlIds.GetValueOrDefault(control), index).ToString());
             }
@@ -422,6 +429,14 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         }
     }
 
+    private OpcPart FindPart(OpcPackage source, SlideBase page)
+    {
+        OpcPart slide = source.GetPart(_slides[page as Slide ?? ((NotesPage)page).Slide!])!;
+        return page is Slide
+            ? slide
+            : source.GetPart(slide.Relationships.First(static relationship => relationship.Type.EndsWith(NotesSlide, StringComparison.Ordinal)).ResolvedTarget!.Value)!;
+    }
+
     private int PositionOf(PartName part)
     {
         foreach ((Slide slide, PartName name) in _slides)
@@ -436,7 +451,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     }
 
     // Finds the elements by the IDs of the shapes. A file can have an ID twice; then the shapes and the elements with the ID have the same order.
-    private static List<(Shape Shape, XElement Element)> FindElements(XElement root, Slide slide, List<Shape> shapes)
+    private static List<(Shape Shape, XElement Element)> FindElements(XElement root, SlideBase page, List<Shape> shapes)
     {
         var wanted = new HashSet<Shape>(shapes, ReferenceEqualityComparer.Instance);
         ILookup<string, XElement> elements = root.Descendants()
@@ -444,7 +459,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
             .ToLookup(static element => element.Attribute("id")?.Value ?? string.Empty, static element => element.Parent!.Parent!, StringComparer.Ordinal);
         var seen = new Dictionary<uint, int>();
         var found = new List<(Shape Shape, XElement Element)>(shapes.Count);
-        foreach (Shape shape in slide.Shapes.Descendants())
+        foreach (Shape shape in page.Shapes.Descendants())
         {
             int before = seen.GetValueOrDefault(shape.Id);
             seen[shape.Id] = before + 1;

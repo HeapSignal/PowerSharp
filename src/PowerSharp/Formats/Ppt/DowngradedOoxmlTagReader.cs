@@ -28,12 +28,12 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Ppt;
 
 /// <summary>
-/// Reads the private tag <c>___PowerSharp_OOXML</c> of a slide, which <see cref="DowngradedOoxmlTagWriter"/> describes, and puts the elements in it in the place of what the binary format made
+/// Reads the private tag <c>___PowerSharp_OOXML</c> of a slide or notes page, which <see cref="DowngradedOoxmlTagWriter"/> describes, and puts the elements in it in the place of what the binary format made
 /// of them (T22.23.02, FR-PPT-370).
 /// </summary>
 /// <remarks>
 /// <para>
-/// The tag counts while the slide has the hash that is in front of the package. A slide that a program has changed since is reported with PS2211 and read from its records alone, and so is one
+/// The tag counts while the page has the hash that is in front of the package. A page that a program has changed since is reported with PS2211 and read from its records alone, and so is one
 /// whose package cannot be read (PS2212). <see cref="PptLoadOptions.UseRoundTripRecords"/> switches the tag off with the other records that newer programs keep beside the binary content.
 /// </para>
 /// <para>
@@ -68,11 +68,11 @@ internal sealed class DowngradedOoxmlTagReader
         _offset = offset;
     }
 
-    /// <summary>Opens the tag of a slide and reads its shapes, which are in no tree yet.</summary>
+    /// <summary>Opens the tag of a slide or notes page and reads its shapes, which are in no tree yet.</summary>
     /// <param name="context">The load.</param>
-    /// <param name="reader">The reader of the slide.</param>
-    /// <param name="container">The <c>SlideContainer</c>.</param>
-    /// <returns>The tag, or <see langword="null"/> when the slide has none that counts.</returns>
+    /// <param name="reader">The reader of the page.</param>
+    /// <param name="container">The <c>SlideContainer</c> or <c>NotesContainer</c>.</param>
+    /// <returns>The tag, or <see langword="null"/> when the page has none that counts.</returns>
     /// <exception cref="ResourceLimitExceededException">The package exceeds a limit.</exception>
     internal static DowngradedOoxmlTagReader? Open(PptLoadContext context, RecordReader reader, in RecordEntry container)
     {
@@ -84,8 +84,8 @@ internal sealed class DowngradedOoxmlTagReader
         }
 
         byte[] content = reader.Body(data).ToArray();
-        byte[] slide = reader.Tail(container.Offset).Slice(0, RecordHeader.Size + container.BodyLength).ToArray();
-        if (content.Length <= HashLength || DowngradedOoxmlTagWriter.ComputeHash(slide) is not { } hash || !hash.AsSpan().SequenceEqual(content.AsSpan(0, HashLength)))
+        byte[] page = reader.Tail(container.Offset).Slice(0, RecordHeader.Size + container.BodyLength).ToArray();
+        if (content.Length <= HashLength || DowngradedOoxmlTagWriter.ComputeHash(page) is not { } hash || !hash.AsSpan().SequenceEqual(content.AsSpan(0, HashLength)))
         {
             DocumentReports.Report(context.Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, data.Offset, DowngradedOoxmlTagWriter.TagName);
             return null;
@@ -96,17 +96,17 @@ internal sealed class DowngradedOoxmlTagReader
     }
 
     /// <summary>Puts the shapes of the tag in the place of the binary ones.</summary>
-    /// <param name="slide">The slide, whose drawing has been read.</param>
-    internal void RestoreShapes(Slide slide)
+    /// <param name="page">The slide or notes page, whose drawing has been read.</param>
+    internal void RestoreShapes(SlideBase page)
     {
-        ArgumentNullException.ThrowIfNull(slide);
-        ShapeTree tree = slide.Shapes;
+        ArgumentNullException.ThrowIfNull(page);
+        ShapeTree tree = page.Shapes;
         foreach ((Shape shape, DowngradedShapePlace? place) in _shapes)
         {
             uint id = place?.ShapeId ?? shape.Id;
             if (tree.FindById(id) is { ParentCollection: { } shapes } binary)
             {
-                Replace(slide, shapes, binary, shape);
+                Replace(page, shapes, binary, shape);
             }
             else if (place is { } known)
             {
@@ -362,7 +362,7 @@ internal sealed class DowngradedOoxmlTagReader
 
     // ---- shapes -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    private void Replace(Slide slide, ShapeList shapes, Shape binary, Shape shape)
+    private void Replace(SlideBase page, ShapeList shapes, Shape binary, Shape shape)
     {
         var before = new Dictionary<uint, Shape>();
         foreach (Shape item in ShapeList.ListSubtrees([binary]))
@@ -370,8 +370,8 @@ internal sealed class DowngradedOoxmlTagReader
             _ = before.TryAdd(item.Id, item);
         }
 
-        shape.Placeholder = ChoosePlaceholder(slide, shape, binary);
-        Attach(slide.Shapes, shape, binary.Id, before, () => _ = shapes.ReplaceAt(shapes.IndexOf(binary), shape));
+        shape.Placeholder = ChoosePlaceholder(page, shape, binary);
+        Attach(page.Shapes, shape, binary.Id, before, () => _ = shapes.ReplaceAt(shapes.IndexOf(binary), shape));
         _replaced[binary] = shape;
         foreach (Shape item in ShapeList.ListSubtrees([shape]))
         {
@@ -411,12 +411,13 @@ internal sealed class DowngradedOoxmlTagReader
         }
     }
 
-    // Without the layouts of the presentation that was saved, those of the file can have other indexes.
-    private Placeholder? ChoosePlaceholder(Slide slide, Shape shape, Shape binary)
+    // Without the layouts and the notes master of the presentation that was saved, those of the file can have other indexes.
+    private Placeholder? ChoosePlaceholder(SlideBase page, Shape shape, Shape binary)
     {
-        return shape.Placeholder is { } own && slide.Layout is { } layout
-            && (_context.IsRoundTripLayout(layout)
-                || layout.Shapes.Descendants().Any(item => item.Placeholder is { } role && role.Type == own.Type && role.EffectiveIndex == own.EffectiveIndex))
+        SlideBase? source = page is Slide slide ? slide.Layout : _context.Presentation.NotesMaster;
+        return shape.Placeholder is { } own && source is not null
+            && ((source is SlideLayout layout && _context.IsRoundTripLayout(layout))
+                || source.Shapes.Descendants().Any(item => item.Placeholder is { } role && role.Type == own.Type && role.EffectiveIndex == own.EffectiveIndex))
                 ? own
                 : binary.Placeholder ?? shape.Placeholder;
     }

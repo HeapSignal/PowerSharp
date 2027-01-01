@@ -190,14 +190,57 @@ public sealed class DowngradedOoxmlTagWriterTests
         Assert.HasCount(1, read.Slides);
     }
 
+    [TestMethod]
+    public void OnlyNotesThatLoseSomething_HaveTheTag_AndOnlyWithTheOption()
+    {
+        using var presentation = Presentation.Create();
+        foreach (string name in (string[])["Plain", "Glowing"])
+        {
+            NotesPage notes = AddSlide(presentation).EnsureNotes();
+            notes.Text = name;
+            AddShape(notes, name).Format.Effects = name == "Glowing" ? s_glow : null;
+        }
+
+        WrittenRecord[] pages = Save(presentation, type: RecordType.Notes);
+
+        // The notes master is the first.
+        Assert.HasCount(3, pages);
+        Assert.IsTrue(pages[..2].All(static page => page.Children.All(static child => child.Type != RecordType.ProgTags)));
+        CollectionAssert.AreEqual(FindTag(pages[2])![..HashLength], DowngradedOoxmlTagWriter.ComputeHash(Container(pages[2])));
+        using ZipArchive package = OpenPackage(pages[2]);
+        Assert.AreEqual("Glowing", NameOf(Elements(package).Single()));
+        Assert.IsTrue(Save(presentation).All(static slide => FindTag(slide) is null));
+        Assert.IsTrue(Save(presentation, isOn: false, RecordType.Notes).All(static page => FindTag(page) is null));
+    }
+
+    // Notes without a loss are the same bytes as without the tag of the others, and the records beside a tag are those of a save without it.
+    [TestMethod]
+    public void TagOfNotes_ChangesNothingElseInThem()
+    {
+        using var presentation = Presentation.Create();
+        NotesPage notes = AddSlide(presentation).EnsureNotes();
+        notes.Text = "text";
+        VectorShape shape = AddShape(notes, "Shape");
+        WrittenRecord plain = Save(presentation, type: RecordType.Notes)[1];
+        Assert.IsNull(FindTag(plain));
+
+        shape.Format.Effects = s_glow;
+        WrittenRecord glowing = Save(presentation, type: RecordType.Notes)[1];
+
+        Assert.AreEqual(
+            string.Join(' ', plain.Children.Select(static record => record.Type)),
+            string.Join(' ', glowing.Children.Where(static record => record.Type != RecordType.ProgTags).Select(static record => record.Type)));
+        Assert.AreEqual(RecordType.ProgTags, glowing.Children[Array.FindLastIndex([.. glowing.Children], static record => record.Type == RecordType.ColorSchemeAtom) + 1].Type);
+    }
+
     private static Slide AddSlide(Presentation presentation)
     {
         return presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.Blank));
     }
 
-    private static VectorShape AddShape(Slide slide, string name)
+    private static VectorShape AddShape(SlideBase page, string name)
     {
-        VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(1_270_000, 1_270_000, 2_540_000, 1_270_000));
+        VectorShape shape = page.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(1_270_000, 1_270_000, 2_540_000, 1_270_000));
         shape.Name = name;
         return shape;
     }
@@ -217,14 +260,14 @@ public sealed class DowngradedOoxmlTagWriterTests
         return output.ToArray();
     }
 
-    private static WrittenRecord[] Save(Presentation presentation, bool isOn = true)
+    private static WrittenRecord[] Save(Presentation presentation, bool isOn = true, RecordType type = RecordType.Slide)
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
         using var file = CompoundFile.Open(new MemoryStream(SaveFile(presentation, isOn), writable: false), scope);
         using Stream stream = file.Root.GetStream("PowerPoint Document")!.OpenRead();
         using var copy = new MemoryStream();
         stream.CopyTo(copy);
-        return [.. WrittenRecord.Parse(copy.ToArray()).Where(static record => record.Type == RecordType.Slide)];
+        return [.. WrittenRecord.Parse(copy.ToArray()).Where(record => record.Type == type)];
     }
 
     // The bytes of a slide with its header.
