@@ -65,7 +65,7 @@ internal sealed class PageShapeWriters
         static writers => writers._tables.Register(writers.Seams),
         static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.SummaryZooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
-        static writers => writers._read.LegacyDiagrams.RegisterWriter(writers.Seams),
+        static writers => writers._read.LegacyDiagrams.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical ? null : writers._cloned, shape => writers._source?.Holds(shape) == true),
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical, writers._cloned),
         static writers => writers._read.SmartArt.RegisterWriter(writers.Seams, writers._isCanonical),

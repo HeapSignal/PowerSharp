@@ -67,8 +67,11 @@ public sealed partial class LegacyDiagramShape : GraphicShape, IDetachedCopy
     /// <remarks>Maps to <c>v:group@editas</c> (ECMA-376 Part 4, <c>ST_EditAs</c>).</remarks>
     public LegacyDiagramKind DiagramKind { get; }
 
+    /// <summary>Gets the drawing part that the diagram brought along from another presentation or a record, or <see langword="null"/> for one of the file of the presentation.</summary>
+    internal LegacyDiagramDrawing? Drawing { get; set; }
+
     Shape IDetachedCopy.CopyContent()
     {
-        return new LegacyDiagramShape(_diagram, _shapeTypes, DiagramKind);
+        return new LegacyDiagramShape(_diagram, _shapeTypes, DiagramKind) { Drawing = Drawing };
     }
 }

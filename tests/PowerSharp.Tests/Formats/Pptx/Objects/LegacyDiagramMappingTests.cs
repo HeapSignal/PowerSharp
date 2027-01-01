@@ -2,6 +2,7 @@
 
 using System.Text;
 using System.Xml.Linq;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Objects;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -19,6 +20,7 @@ public sealed class LegacyDiagramMappingTests
 {
     private const string Office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
     private const string Vml = "ppt/drawings/vmlDrawing1.vml";
+    private const string VmlRelationships = "ppt/drawings/_rels/vmlDrawing1.vml.rels";
 
     internal static byte[] Deck(string diagram, byte[]? package = null)
     {
@@ -53,6 +55,17 @@ public sealed class LegacyDiagramMappingTests
         Assert.AreEqual((kind, ShapeKind.LegacyDiagram, "Chart of the team"), (frame.DiagramKind, frame.Kind, frame.Name));
     }
 
+    // The namespace of com:legacyDrawing is one that PowerSharp reads, so a diagram is no unknown content (PS2110), which the strict policy does not load.
+    [TestMethod]
+    public void ADiagram_LoadsWithoutARepair()
+    {
+        byte[] deck = Deck("<v:group id=\"_x0000_s1026\" editas=\"venn\"/>");
+
+        using var presentation = Presentation.Load(deck, new LoadOptions { Format = DocumentFormat.Pptx, Repair = RepairPolicy.Strict });
+
+        Assert.HasCount(1, presentation.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>());
+    }
+
     [TestMethod]
     public void CanvasAndUnrelatedShapes_StayUnknownFrames()
     {
@@ -63,6 +76,74 @@ public sealed class LegacyDiagramMappingTests
             Assert.IsEmpty(presentation.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>(), drawing);
             Assert.HasCount(1, presentation.Slides[0].Shapes.Shapes.OfType<UnknownGraphicShape>(), drawing);
         }
+    }
+
+    // The frame names the VML shape and no relationship, so a copy on another page has to bring the drawing (FR-MED-151).
+    [TestMethod]
+    public void CopiesOnOtherPages_BringTheDrawing()
+    {
+        byte[] deck = Deck("<v:group id=\"_x0000_s1026\" editas=\"venn\"><v:oval style=\"left:0;top:0;width:10;height:10\"/></v:group>");
+        using Presentation source = ObjectDecks.Load(deck);
+        LegacyDiagramShape diagram = source.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>().Single();
+        _ = source.Slides[1].Shapes.Shapes.InsertCopy(0, diagram);
+        _ = source.Slides[1].Shapes.Shapes.InsertCopy(0, diagram);
+        _ = source.Slides[0].Shapes.Shapes.InsertCopy(0, diagram);
+        _ = source.Slides.AddCopy(source.Slides[0]);
+
+        byte[] saved = ObjectDecks.Save(source);
+
+        using Presentation read = ObjectDecks.Load(saved);
+        Assert.AreEqual("2 2 0 2", string.Join(' ', read.Slides.Select(static slide => slide.Shapes.Shapes.OfType<LegacyDiagramShape>().Count())));
+        string[] drawings = [.. ObjectDecks.PartNames(saved).Where(static name => name.EndsWith(".vml", StringComparison.Ordinal))];
+        Assert.HasCount(3, drawings, "one for each slide with a diagram");
+        foreach (string drawing in drawings)
+        {
+            CollectionAssert.AreEqual(ObjectDecks.Part(deck, Vml), ObjectDecks.Part(saved, drawing));
+        }
+    }
+
+    [TestMethod]
+    public void ImportedSlide_BringsTheDrawing_AfterTheSourceIsClosed()
+    {
+        byte[] deck = Deck("<v:group id=\"_x0000_s1026\" editas=\"cycle\"/>");
+        using var target = Presentation.Create();
+        using (Presentation source = ObjectDecks.Load(deck))
+        {
+            _ = target.Slides.AddCopy(source.Slides[0]);
+        }
+
+        using Presentation read = ObjectDecks.Load(ObjectDecks.Save(target));
+
+        Assert.AreEqual(LegacyDiagramKind.Cycle, read.Slides[^1].Shapes.Shapes.OfType<LegacyDiagramShape>().Single().DiagramKind);
+    }
+
+    // The diagram is a group in the binary format, and the tag has the frame, the VML drawing that it names a shape of, and the picture of that drawing (FR-PPT-370).
+    [TestMethod]
+    [Requirement("FR-PPT-370")]
+    public void ThroughPptWithTheTag_TheDrawingComesAlong()
+    {
+        const string Drawing = "<v:group id=\"_x0000_s1026\" editas=\"venn\"><v:oval style=\"left:0;top:0;width:10;height:10\"><v:imagedata o:relid=\"rId7\"/></v:oval></v:group>";
+        byte[] deck = ObjectDecks.Edit(
+            Deck(Drawing),
+            static slide => slide,
+            string.Empty,
+            (VmlRelationships, string.Empty, Encoding.UTF8.GetBytes("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + ObjectDecks.Relationship("rId7", Office + "image", "../media/diagram.png") + "</Relationships>")),
+            ("ppt/media/diagram.png", "image/png", ObjectDecks.Png));
+        using Presentation source = ObjectDecks.Load(deck);
+        using var file = new MemoryStream();
+        source.Save(file, DocumentFormat.Ppt, new SaveOptions { Ppt = new PptSaveOptions { PreserveDowngradedOoxml = true } });
+        file.Position = 0;
+
+        using var read = Presentation.Load(file, new LoadOptions { Format = DocumentFormat.Ppt });
+        byte[] saved = ObjectDecks.Save(read);
+
+        Assert.AreEqual(LegacyDiagramKind.Venn, read.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>().Single().DiagramKind);
+        using Presentation again = ObjectDecks.Load(saved);
+        Assert.AreEqual(LegacyDiagramKind.Venn, again.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>().Single().DiagramKind);
+        CollectionAssert.AreEqual(ObjectDecks.Part(deck, Vml), ObjectDecks.Part(saved, Vml));
+        XElement relationship = ObjectDecks.Xml(saved, VmlRelationships).Elements().Single();
+        Assert.AreEqual("rId7", relationship.Attribute("Id")?.Value);
+        CollectionAssert.AreEqual(ObjectDecks.Png, ObjectDecks.Part(saved, "ppt/" + relationship.Attribute("Target")!.Value.Replace("../", string.Empty, StringComparison.Ordinal).Replace("/ppt/", string.Empty, StringComparison.Ordinal)));
     }
 
     [TestMethod]

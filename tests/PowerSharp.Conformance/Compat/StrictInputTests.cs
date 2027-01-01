@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
@@ -74,12 +75,22 @@ public sealed partial class StrictInputTests
     private static (byte[] Transitional, byte[] Strict) BothForms(byte[] package)
     {
         using var presentation = Presentation.Load(new MemoryStream(package, writable: false), s_load);
-        return (Save(presentation, OoxmlConformance.Transitional), Save(presentation, OoxmlConformance.Strict));
+        var sink = new CollectingDiagnosticsSink();
+        byte[] strict = Save(presentation, OoxmlConformance.Strict, sink);
+        if (!presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()).OfType<LegacyDiagramShape>().Any())
+        {
+            return (Save(presentation, OoxmlConformance.Transitional), strict);
+        }
 
-        static byte[] Save(Presentation presentation, OoxmlConformance conformance)
+        // A diagram of Office 2003 is VML, which Strict does not have, so the save leaves it out and has to say so. The Transitional form is made of what the Strict file has then.
+        Assert.IsTrue(sink.Diagnostics.Any(static item => item.Code.Value == "PS2116"), "a diagram was left out without a word");
+        using var rest = Presentation.Load(new MemoryStream(strict, writable: false), s_load);
+        return (Save(rest, OoxmlConformance.Transitional), strict);
+
+        static byte[] Save(Presentation presentation, OoxmlConformance conformance, CollectingDiagnosticsSink? sink = null)
         {
             using var output = new MemoryStream();
-            presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance } });
+            presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance }, Diagnostics = sink is null ? DiagnosticsOptions.Default : new DiagnosticsOptions { Sink = sink } });
             return output.ToArray();
         }
     }

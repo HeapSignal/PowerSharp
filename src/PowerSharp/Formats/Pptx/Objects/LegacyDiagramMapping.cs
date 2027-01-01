@@ -1,12 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Objects;
 using PowerSharp.Objects.Vml;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Shapes;
 
@@ -15,14 +21,26 @@ namespace PowerSharp.Formats.Pptx.Objects;
 /// <summary>
 /// Maps compatibility graphic frames (<c>com:legacyDrawing@spid</c>) whose VML shape is a diagram to <see cref="LegacyDiagramShape"/> (spec 15 section 5.4, SR-MED-050). A diagram is a <c>v:group</c>
 /// with <c>editas</c> other than <c>canvas</c>, or with an <c>o:diagram</c> element. The element is written back with the bytes of the file; anything else stays an <see cref="UnknownGraphicShape"/>.
+/// The frame names no relationship, so a copy of a diagram, and one from a package inside a record, has its drawing with it (<see cref="LegacyDiagramDrawing"/>), and another page that it is written to gets a part with that.
 /// </summary>
 internal sealed class LegacyDiagramMapping
 {
     private const string Compatibility = GraphicDataUriTable.LegacyDiagramUri;
 
+    /// <summary>The namespace of <c>com:legacyDrawing</c>, which the mapping reads.</summary>
+    internal static readonly string[] Namespaces = [Compatibility];
+
+    private const string ElementName = "legacyDrawing";
+
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<object> _kept;
+    private readonly Dictionary<LegacyDiagramShape, (string ShapeId, PartName Part)> _sources = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<LegacyDiagramShape, LegacyDiagramMapping> _origins = new(ReferenceEqualityComparer.Instance);
+    private readonly List<LegacyDiagramDrawing> _written = [];
     private PartName? _partName;
+    private IBlipWriteHost? _page;
+    private ClonedParts? _parts;
+    private Func<Shape, bool>? _isWhereItWasRead;
 
     /// <summary>Initializes the mapping of one part.</summary>
     /// <param name="nonVisual">The reader of the non-visual properties of the part.</param>
@@ -47,9 +65,17 @@ internal sealed class LegacyDiagramMapping
 
     /// <summary>Registers the writer.</summary>
     /// <param name="seams">The seams of the shape-tree write.</param>
-    public void RegisterWriter(ShapeTreeWriteSeams seams)
+    /// <param name="page">What creates the relationships of the part.</param>
+    /// <param name="parts">The parts of the save, which get the drawings that diagrams bring along, or <see langword="null"/> for a write without parts.</param>
+    /// <param name="isWhereItWasRead">Tells whether a shape is written to the page that it was read from, which has the drawing.</param>
+    public void RegisterWriter(ShapeTreeWriteSeams seams, IBlipWriteHost page, ClonedParts? parts, Func<Shape, bool> isWhereItWasRead)
     {
         ArgumentNullException.ThrowIfNull(seams);
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(isWhereItWasRead);
+        _page = page;
+        _isWhereItWasRead = isWhereItWasRead;
+        _parts = parts;
         ShapeChildWriter? data = seams.GraphicData;
         seams.GraphicData = data is null ? Write : (services, shape) => data(services, shape) || Write(services, shape);
     }
@@ -76,6 +102,24 @@ internal sealed class LegacyDiagramMapping
     {
         ArgumentNullException.ThrowIfNull(target);
         _kept.Copy(from, to, target._kept);
+        if (from is not LegacyDiagramShape read || to is not LegacyDiagramShape copy || !_sources.TryGetValue(read, out (string ShapeId, PartName Part) source))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(from, to))
+        {
+            target._origins[copy] = this;
+        }
+        else if (ReferenceEquals(target, this))
+        {
+            _sources[copy] = source;
+        }
+        else
+        {
+            // The presentation that an import comes from can be closed before the save.
+            copy.Drawing = TakeAlong(read);
+        }
     }
 
     private GraphicShape? Read(ShapeReadServices services, PptxPartReader reader, UnknownGraphicShape staging, string uri)
@@ -93,9 +137,9 @@ internal sealed class LegacyDiagramMapping
 
         string? shapeId = null;
         int depth = reader.Depth;
-        while (PowerSharp.Formats.Pptx.DrawingML.FillReader.NextChild(reader, depth))
+        while (FillReader.NextChild(reader, depth))
         {
-            if (shapeId is null && reader.NamespaceURI == Compatibility && reader.LocalName == "legacyDrawing")
+            if (shapeId is null && reader.NamespaceURI == Compatibility && reader.LocalName == ElementName)
             {
                 shapeId = reader.GetAttribute("spid");
             }
@@ -113,6 +157,14 @@ internal sealed class LegacyDiagramMapping
             if (VmlElement.Find(context.Scope, name.Value, content, shapeId) is { } found && Recognize(found.Shape) is { } kind)
             {
                 var frame = new LegacyDiagramShape(found.Shape, found.ShapeTypes, kind);
+                _sources[frame] = (shapeId, name);
+
+                // Media of its own says that the package is gone after the load.
+                if (_bindings.GetMedia is not null)
+                {
+                    frame.Drawing = TakeAlong(frame);
+                }
+
                 return (frame, frame);
             }
         }
@@ -139,10 +191,95 @@ internal sealed class LegacyDiagramMapping
         };
     }
 
+    // Gives a diagram that these readers hold its drawing, for a page that does not have it.
+    private LegacyDiagramDrawing? TakeAlong(LegacyDiagramShape frame)
+    {
+        if (!_sources.TryGetValue(frame, out (string ShapeId, PartName Part) source) || _bindings?.GetPart(source.Part) is not { } drawing)
+        {
+            return null;
+        }
+
+        ImmutableArray<LegacyDiagramPart>.Builder related = ImmutableArray.CreateBuilder<LegacyDiagramPart>();
+        foreach (Relationship relationship in drawing.Relationships)
+        {
+            if (relationship.ResolvedTarget is not { } target)
+            {
+                related.Add(new LegacyDiagramPart(relationship.Id, relationship.Type, relationship.Target, null, []));
+            }
+            else if (_bindings.GetPart(target) is { } part)
+            {
+                related.Add(new LegacyDiagramPart(relationship.Id, relationship.Type, target.Value, part.ContentType, ReadAll(part)));
+            }
+        }
+
+        return new LegacyDiagramDrawing(source.ShapeId, ReadAll(drawing), related.ToImmutable());
+    }
+
+    private static byte[] ReadAll(OpcPart part)
+    {
+        using Stream input = part.OpenRead();
+        using var bytes = new MemoryStream();
+        input.CopyTo(bytes);
+        return bytes.ToArray();
+    }
+
     private bool Write(ShapeWriteServices services, Shape shape)
     {
-        return shape is LegacyDiagramShape
-            && _kept.TryGet(shape, out PreservedPayload? payload, out _)
-            && services.Emitter.WritePayload(services.Writer.Writer, payload);
+        if (shape is not LegacyDiagramShape frame)
+        {
+            return false;
+        }
+
+        // The diagrams of a page share one part, as they did where they were read.
+        if (_parts is not null && !_isWhereItWasRead!(shape)
+            && (frame.Drawing ?? _origins.GetValueOrDefault(frame)?.TakeAlong(frame)) is { } drawing
+            && !_written.Exists(known => known.HasSamePart(drawing)))
+        {
+            AddPart(drawing, _parts);
+            _written.Add(drawing);
+        }
+
+        if (_kept.TryGet(shape, out PreservedPayload? payload, out _))
+        {
+            return services.Emitter.WritePayload(services.Writer.Writer, payload);
+        }
+
+        if (frame.Drawing is not { ShapeId: var shapeId })
+        {
+            return false;
+        }
+
+        XmlWriter xml = services.Writer.Writer;
+        xml.WriteStartElement("a", "graphicData", PptxNames.DrawingMl);
+        xml.WriteAttributeString("uri", Compatibility);
+        xml.WriteStartElement("com", ElementName, Compatibility);
+        xml.WriteAttributeString("spid", shapeId);
+        xml.WriteEndElement();
+        xml.WriteEndElement();
+        return true;
+    }
+
+    private void AddPart(LegacyDiagramDrawing drawing, ClonedParts parts)
+    {
+        PartName name = parts.AllocateNames([PartKind.VmlDrawing])[0];
+        parts.Add(name, PartKind.VmlDrawing, (output, relationships) =>
+        {
+            output.Write(drawing.Content);
+            foreach (LegacyDiagramPart part in drawing.Related)
+            {
+                if (part.ContentType is not { } contentType)
+                {
+                    _ = relationships.Add(part.Type, part.Target, TargetMode.External, part.Id);
+                    continue;
+                }
+
+                string extension = Path.GetExtension(part.Target);
+                bool isImage = part.Type.EndsWith("/image", StringComparison.Ordinal);
+                PartName copy = parts.Add(
+                    isImage ? PartKind.Image : PartKind.Unknown, contentType, extension.TrimStart('.'), part.Content, isImage ? null : part.Target[..^extension.Length]);
+                _ = relationships.AddInternal(part.Type, copy, part.Id);
+            }
+        });
+        _ = _page!.CarryRelationship(new Relationship(string.Empty, TransitionalOnlyContent.VmlDrawingRelationshipType, name.Value, TargetMode.Internal) { ResolvedTarget = name });
     }
 }

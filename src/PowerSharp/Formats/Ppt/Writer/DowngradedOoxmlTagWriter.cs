@@ -15,6 +15,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Media;
 using PowerSharp.Objects;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -88,6 +89,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     private static readonly XNamespace s_presentation = PptxNames.PresentationMl;
     private static readonly XNamespace s_relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static readonly XNamespace s_compatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    private static readonly XName s_legacyDrawing = XName.Get("legacyDrawing", TransitionalOnlyContent.DrawingMlCompatibilityNamespace);
     private static readonly XmlReaderSettings s_reader = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false };
 
     private readonly PptWriteContext _context;
@@ -343,7 +345,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         int number = 0;
         foreach ((Shape shape, XElement element) in FindElements(root, model, shapes))
         {
-            AddElement(ShapeRelationship, element, [], null, DowngradedShapePlace.Of(shape).ToString());
+            AddElement(ShapeRelationship, element, NamesVmlShape(element) ? page.Relationships.Where(IsVmlDrawing) : [], null, DowngradedShapePlace.Of(shape).ToString());
         }
 
         // The PPTX file has the controls in the order of the slide.
@@ -513,6 +515,17 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     private static bool IsExtension(XElement element)
     {
         return element.Name == s_presentation + "extLst" || element.Name == s_presentation + "clrMapOvr";
+    }
+
+    // A diagram of Office 2003 names a shape of the VML drawing of the page, and no relationship.
+    private static bool NamesVmlShape(XElement element)
+    {
+        return element.Descendants(s_legacyDrawing).Any();
+    }
+
+    private static bool IsVmlDrawing(Relationship relationship)
+    {
+        return relationship.Type == TransitionalOnlyContent.VmlDrawingRelationshipType;
     }
 
     private static bool IsComments(Relationship relationship)
