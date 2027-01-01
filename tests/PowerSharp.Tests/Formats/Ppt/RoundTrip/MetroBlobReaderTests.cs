@@ -110,6 +110,34 @@ public sealed class MetroBlobReaderTests
 
     [TestMethod]
     [Requirement("FR-PPT-290")]
+    public void Load_ChangedFillOfTheFirstShapeOfAGroup_KeepsTheGroup()
+    {
+        byte[] group = PptRecords.Container(
+            0xF003,
+            0,
+            DrawingFixture.ShapeRecord(0, 2050, DrawingFixture.GroupFlag | DrawingFixture.HaveAnchorFlag, [], DrawingFixture.Space(400, 200, 1200, 1000), DrawingFixture.Anchor(400, 200, 1200, 1000)),
+            DrawingFixture.ShapeRecord(
+                1,
+                ShapeId,
+                DrawingFixture.ChildFlag | DrawingFixture.HaveAnchorFlag | DrawingFixture.HaveTypeFlag,
+                [(0x0181, 0x0000FF), (0x01BF, 0x00100010), (0x01FF, 0x00080000)],
+                DrawingFixture.Table(0xF122, (0x03A9, Metro("Hello"))),
+                DrawingFixture.ChildAnchor(400, 200, 1200, 600)),
+            DrawingFixture.ShapeRecord(1, 2052, DrawingFixture.ChildFlag | DrawingFixture.HaveAnchorFlag | DrawingFixture.HaveTypeFlag, [], DrawingFixture.ChildAnchor(400, 600, 1200, 1000)));
+        var deck = new RoundTripDeck();
+        deck.AddSlide(256, RoundTripDeck.SlideAtom(7, RoundTripDeck.MasterId, 7), null, RoundTripDeck.Drawing(group));
+
+        using Presentation presentation = deck.Load();
+
+        CollectionAssert.Contains(deck.Codes, "PS2211");
+        ShapeGroup read = Assert.IsInstanceOfType<ShapeGroup>(presentation.Slides[0].Shapes.Shapes.Single());
+        uint[] ids = [.. read.Shapes.Select(static shape => shape.Id)];
+        CollectionAssert.AreEqual(new uint[] { ShapeId, 2052 }, ids);
+        Assert.AreEqual(ColorSpec.FromSrgb(0xFF, 0, 0), ((SolidFill)((VectorShape)read.Shapes[0]).Format.Fill!).Color);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
     [DataRow(Green, "Hello", 400, true, false, DisplayName = "As described")]
     [DataRow(Green, "Hello", 500, false, false, DisplayName = "Moved by an older program")]
     [DataRow(Green, "Changed", 400, false, false, DisplayName = "Other text")]

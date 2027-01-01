@@ -236,6 +236,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                 : null;
             Table? named = null;
             bool isRefused = false;
+            bool isPlaced = false;
             if (grid is not null && modern is Table known && !grid.Agrees(reader, known))
             {
                 DocumentReports.Report(Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, source.Container.Offset, "metroBlob");
@@ -259,18 +260,25 @@ internal sealed class DrawingReader(DrawingGroup group)
                 }
                 else
                 {
-                    _ = shapes.Remove(modern);
+                    // In its place at once: a group that loses its only shape leaves the tree.
                     named = modern as Table;
                     shape = grid?.CreateTable() ?? shape;
+                    SetId(source, shape);
+                    _ = shapes.ReplaceAt(shapes.IndexOf(modern), shape);
                     modern = null;
                     isRefused = true;
+                    isPlaced = true;
                 }
             }
 
             if (modern is null)
             {
-                SetId(source, shape);
-                shapes.Add(shape);
+                if (!isPlaced)
+                {
+                    SetId(source, shape);
+                    shapes.Add(shape);
+                }
+
                 owner._kinds.Complete(reader, source, contents, shape);
                 if (isRefused)
                 {
