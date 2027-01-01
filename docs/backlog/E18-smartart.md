@@ -2106,7 +2106,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.01 — Load, build and layout benchmarks
 
-- Status: review (quiet run of 2027-01-01: load 1.07 ms of 3 and 0.87 MB of 1.05, build 0.30 ms of 2, layouts at most 10.9 ms of 25 and 103 of 150; missing: a load with its drawing makes 1.47 MB of 1.05)
+- Status: done (2027-01-01; quiet Mac, D-210: load 0.87 ms of 3 and 1.32 with the drawing, 0.50 and 0.88 MB of 1.05, build 0.30 ms of 2, layouts at most 10.9 ms of 25 and 102.8 of 150)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-SMA-001, NFR-SMA-002, NFR-SMA-003, TR-SMA-019

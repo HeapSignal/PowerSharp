@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: in-progress (quiet run of 2027-01-01: HTML 11.8 ms of 15, tokenizer 137 MB/s of 50, table 12.8 ms of 20, chart 4.2 of 30, number formats 6.6 million a second of 2; missing: the workbook of 10 MB takes 483 ms of 300)
+- Status: done (2027-01-01; quiet Mac, D-210: HTML 11.8 ms of 15, tokenizer 7.3 ms of 19 for a megabyte, a workbook of 10 MB 145 ms of 300, table 12.6 of 20, chart 4.1 of 30, 1,000 number formats 0.15 ms of 0.5)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008

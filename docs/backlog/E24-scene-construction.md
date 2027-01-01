@@ -1958,7 +1958,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.05 — Parallel scaling
 
-- Status: review (quiet run of 2027-01-01: 13.9 ms of 300 with four threads, but only 1.2 times as fast as the 16.7 ms of one thread, 3 are asked for)
+- Status: review (quiet run of 2027-01-01: 5.9 ms of 300 with four threads, which is 0.349 of the time of one thread; 0.333 are asked for)
 - Estimate: M
 - Depends on: T24.27.01, T24.19.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-002

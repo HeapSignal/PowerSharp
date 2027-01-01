@@ -1698,7 +1698,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.04 — Discovery, subsetting and decoding benchmarks
 
-- Status: done (2027-01-01; quiet Mac, D-210: discovery 40.2 ms of 400 and 28.8 of 50 with the index, subsetting 7.4 ms of 40, WOFF2 7.6 ms of 25.5, tables 373 KB of 614; MicroType Express misses by 2 %, T12.24.06)
+- Status: done (2027-01-01; quiet Mac, D-210: discovery 40.2 ms of 400 and 28.8 of 50 with the index, subsetting 7.4 ms of 40, WOFF2 7.6 ms of 25.5, tables 373 KB of 614; MicroType Express is T12.24.06)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.06.07, T12.06.05, T12.24.06
@@ -1719,7 +1719,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.06 — Text budgets that are missed
 
-- Status: in-progress (quiet run of 2027-01-01: MicroType Express takes 5.70 ms of 5.571; all others are within)
+- Status: done (2027-01-01; quiet Mac, D-210: MicroType Express 5.28 ms of 5.571)
 - Priority: P1
 - Estimate: L
 - Depends on: T12.24.01

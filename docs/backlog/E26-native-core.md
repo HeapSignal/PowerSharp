@@ -1160,7 +1160,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.05 — Native performance budgets
 
-- Status: in-progress (seven benchmarks of the native core, eng/native-perf-budgets.json and eng/native-perf-targets.json are compared by perf-nightly.yml. Missing: a run on the reference computer; on a busy Mac only NFR-NAT-004 held; nightly.yml measures the core too and shows its budgets on a hosted runner)
+- Status: in-progress (seven benchmarks of the native core, eng/native-perf-budgets.json and eng/native-perf-targets.json are compared by perf-nightly.yml. Quiet Mac, 2027-01-01, D-210: one thread takes 0.335 of the time of the managed backend where 0.667 are allowed, with the pictures of an earlier render kept for both; an empty call 0.001 ms of 0.05; the peak 10.4 MB of 17.6 and 36.0 of 67.3 at 4K. Missing: four threads take 0.608 of the time of one where 0.357 are asked for; the first context takes 9.8 ms of 5 on the JIT, and 0.6 to 1.6 in a NativeAOT program on a busy Mac)
 - Estimate: M
 - Depends on: T26.10.05, T35.01.03, T35.05.01
 - Spec: NFR-NAT-001, NFR-NAT-002, NFR-NAT-003, NFR-NAT-004, NFR-NAT-005
