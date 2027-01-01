@@ -66,6 +66,50 @@ internal static class CompositeAlgorithm
         return size;
     }
 
+    // Whether the list of a composite says that a length of a child is equal (op="equ") to a length of the composite, or to a part of it.
+    private static bool IsEqualToFrame(LayoutPass pass, LayoutItem item, LayoutItem child, ConstraintType type, ConstraintType other)
+    {
+        return pass.Solver.Store.FindAssignment(child, type) is { Constraint: { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self } constraint } assignment
+            && assignment.Declarer == item && constraint.ReferenceType == other;
+    }
+
+    // Shapes that do not shrink, because they are equal to the composite, leave less for the others when they go over the edge by themselves.
+    private static double GetPartForFrame(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, BlockBounds bounds, double room, ConstraintType type)
+    {
+        double extent = room;
+        foreach (PlacedBlock child in placed)
+        {
+            if (IsEqualToFrame(pass, item, child.Block.Item, type, type))
+            {
+                extent = Math.Max(extent, type == ConstraintType.Width ? child.ContentRight - bounds.Left : child.ContentBottom - bounds.Top);
+            }
+        }
+
+        return room / extent;
+    }
+
+    // A width of a composite gets smaller with a height of a shape in it that is equal to it, and the other way round. So does a height with that of a shape that stays square.
+    private static double GetLeftPart(LayoutPass pass, LayoutItem item, ConstraintType frame, double scaleX, double scaleY)
+    {
+        double left = 1;
+        foreach (LayoutItem child in item.Children)
+        {
+            bool isWidth = IsEqualToFrame(pass, item, child, ConstraintType.Width, frame);
+            bool isHeight = IsEqualToFrame(pass, item, child, ConstraintType.Height, frame);
+            if (!isWidth && !isHeight)
+            {
+                continue;
+            }
+
+            (double width, double height) = (pass.Solver.Get(child, ConstraintType.Width), pass.Solver.Get(child, ConstraintType.Height));
+            double square = pass.Solver.IsSquare(child) ? Math.Min(width * scaleX, height * scaleY) : double.PositiveInfinity;
+            left = isWidth && width > 0 ? Math.Min(left, Math.Min(frame == ConstraintType.Width ? width : width * scaleX, square) / width) : left;
+            left = isHeight && height > 0 ? Math.Min(left, Math.Min(frame == ConstraintType.Height ? height : height * scaleY, square) / height) : left;
+        }
+
+        return left;
+    }
+
     // The part of what a shape loses that goes before it.
     private static double GetAnchor(LayoutPass pass, LayoutItem child, ConstraintType center, ConstraintType end)
     {
@@ -180,6 +224,8 @@ internal static class CompositeAlgorithm
         double scaleX = bounds.Width > roomWidth ? roomWidth / bounds.Width : 1;
         double scaleY = bounds.Height > roomHeight ? roomHeight / bounds.Height : 1;
         bool hasBoxRatio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
+        bool hasFrame = false;
+        (double leftX, double leftY) = (1, 1);
         if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio && HasEqual(pass, item, scaleY < 1 ? ConstraintType.Height : ConstraintType.Width))
         {
             item.WholeScale = isWhole ? scaleY : item.WholeScale;
@@ -191,11 +237,16 @@ internal static class CompositeAlgorithm
             if (scaleY < 1)
             {
                 scaleY = FindScale(pass, item, placed, roomHeight, isWidth: false) ?? scaleY;
+                scaleY *= GetPartForFrame(pass, item, placed, bounds, roomHeight, ConstraintType.Height);
             }
             else
             {
                 scaleX = FindScale(pass, item, placed, roomWidth, isWidth: true) ?? scaleX;
+                scaleX *= GetPartForFrame(pass, item, placed, bounds, roomWidth, ConstraintType.Width);
             }
+
+            hasFrame = true;
+            (leftX, leftY) = (GetLeftPart(pass, item, ConstraintType.Width, scaleX, scaleY), GetLeftPart(pass, item, ConstraintType.Height, scaleX, scaleY));
         }
 
         if (!fits && scale < 1 && item.ContentScale is null && hasBoxRatio)
@@ -228,6 +279,16 @@ internal static class CompositeAlgorithm
                     (width, height) = (old.Block.Item.Box.Width * scaleX, old.Block.Item.Box.Height * scaleY);
                 }
 
+                if (hasFrame && scaleX < 1 && IsEqualToFrame(pass, item, old.Block.Item, ConstraintType.Width, ConstraintType.Width))
+                {
+                    // A length that is equal to the same one of the composite does not shrink (Windows 16.0.20729).
+                    width = Math.Max(0, Math.Min(isContainer ? old.Block.Item.Box.Width : old.Block.Width, roomWidth - x));
+                }
+                else if (hasFrame && scaleY < 1 && IsEqualToFrame(pass, item, old.Block.Item, ConstraintType.Height, ConstraintType.Height))
+                {
+                    height = Math.Max(0, Math.Min(isContainer ? old.Block.Item.Box.Height : old.Block.Height, roomHeight - y));
+                }
+
                 if (pass.Solver.IsSquare(old.Block.Item))
                 {
                     // op="equ" holds for the smaller sizes too (Windows 16.0.20729).
@@ -246,6 +307,10 @@ internal static class CompositeAlgorithm
                     (width, height) = (narrower, lower);
                 }
 
+                // The frame that got smaller with a shape in it takes in what would stand outside.
+                x = leftX < 1 ? Math.Max(0, Math.Min(x, (box.Width * leftX) - width - bounds.Left)) : x;
+                y = leftY < 1 ? Math.Max(0, Math.Min(y, (box.Height * leftY) - height - bounds.Top)) : y;
+
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
@@ -260,8 +325,8 @@ internal static class CompositeAlgorithm
         }
 
         bounds = BlockBounds.OfContent(placed);
-        double moveX = Alignment.Horizontal(item, box.Width, bounds.Width, keepX) - bounds.Left;
-        double moveY = Alignment.Vertical(item, box.Height, bounds.Height, keepY) - bounds.Top;
+        double moveX = Alignment.Horizontal(item, box.Width * leftX, bounds.Width, keepX) - bounds.Left;
+        double moveY = Alignment.Vertical(item, box.Height * leftY, bounds.Height, keepY) - bounds.Top;
         for (int i = 0; i < placed.Count; i++)
         {
             placed[i] = placed[i].Move(moveX, moveY);

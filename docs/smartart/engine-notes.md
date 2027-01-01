@@ -378,7 +378,12 @@ Measured, but not built: with a bound on a length that has no value of its own, 
 - A shape whose width and height are equal by `op="equ"` stays square, with the smaller length. The same holds when both have `op="equ"` to the same length of another shape.
 - A width or height that refers to the same length of such a square shape follows the smaller value, with and without `op` and whatever the order of the shapes is, also through a chain of references (`squareFollowedInAChain`). The shape keeps the edge or the center that places it: `b` the lower edge, `ctrY` the center, otherwise the upper edge. With `hOff` or `wOff` the length stays as it was.
 - A container gets its own box times the scale, not the size of its content, and places its content in that box again.
-- Not built: a length that refers to the other length of the square shape (a height to its width) gets larger in PowerPoint by what the square lost (5 to 22 %, 12 definitions). Lengths with `op="equ"` to the frame make the frame of a `composite` smaller too, as in a line (`frame…`; 24 of 48 definitions, up to 2 %). A `conn` among hidden points on a part of a circle is drawn here and not in PowerPoint (18 definitions).
+- Not built: a length that refers to the other length of the square shape (a height to its width) gets larger in PowerPoint by what the square lost (5 to 22 %, 12 definitions). A text with `op="equ"` to the height of the frame, to which the circle refers (8 definitions, 1.3 %). A `conn` among hidden points on a part of a circle is drawn here and not in PowerPoint (18 definitions).
+
+**Lengths equal to the frame in a `composite` on Windows** (16.0.20729, 80 own definitions, all the same; cases `compositeFrame…`). They count when the content does not fit:
+
+- A width with `op="equ"` to the width of the composite, or to a part of it, does not shrink with the others. When the shape goes over the edge by itself at its full size, the others get smaller by that part on top of their scale: a shape from 0.5 to 1.3 of the width makes the scale of the others 1.3 times smaller. What still does not fit of it is cut. Heights do the same.
+- A width with `op="equ"` to the height of the composite shrinks, and the height of the composite gets smaller by the same part. The content is aligned in what is left, and a shape that would stand outside is moved in.
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 
