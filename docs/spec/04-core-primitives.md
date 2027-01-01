@@ -1210,10 +1210,10 @@ Primitives have no document state, so this chapter adds no operations, no `Eleme
 
 | Value | JSON (`ToJson`) | Prompt text (`ToPromptText`) | Detail levels |
 |---|---|---|---|
-| Length | integer EMU; 38 adds percent of slide for bounds | points with up to 2 decimals: `72pt` | Outline (slide size), Layout, Style |
+| Length | integer EMU; where a chapter gives the member in points, a string with the unit and at most 5 decimals, `"2.25pt"`, which names every EMU exactly (FR-CORE-322). A bare number is never points, because an operation reads it as EMU. Font sizes, text spacing, kerning and marker sizes are points as bare numbers in views and in operations, and a member whose name has the unit (`widthEmu`, `widthPt`) is a number in that unit; 38 adds percent of slide for bounds | points with up to 2 decimals: `72pt` | Outline (slide size), Layout, Style |
 | Angle | number in degrees, up to 3 decimals | `45deg` | Layout (rotation), Style |
 | Ratio | canonical ratio literal string: `"75%"` | `75%` | Style, Full |
-| Color | object: `{ "theme": "accent1", "spec": "accent1 lumMod(75%)", "hex": "#2F5597", "alpha": 50, "nearest": "accent2" }`: `theme` is the slot that it names (FR-FMT-422); `spec` is there when the slot, or hex and alpha, do not say it all; `alpha` is a number in percent, left out when opaque; `nearest` is the theme slot of FR-CORE-329 | `#2F5597 (accent1 lumMod 75%)` | Style, Full |
+| Color | object: `{ "theme": "accent1", "spec": "accent1 lumMod(75%)", "hex": "#2F5597", "alpha": 50, "nearest": "accent2" }`: `theme` is the slot that it names (FR-FMT-422); `spec` is there when the slot, or hex and alpha, do not say it all, and for a color that is not opaque, so that the object can be sent back; `alpha` is a number in percent, left out when opaque; `nearest` is the theme slot of FR-CORE-329 | `#2F5597 (accent1 lumMod 75%)` | Style, Full |
 | Insets, relative rectangles | objects of lengths or ratios with `left`, `top`, `right`, `bottom` | `l 7.2pt t 3.6pt r 7.2pt b 3.6pt` | Layout, Full |
 
 `hex` is the color resolved in the element's context, quantized with FR-CORE-198. At `Full` level, colors also carry `explain` (the steps of `ColorResolver.Explain`) when `DescribeOptions.ExplainColors` asks for it. Insets, and lengths whose chapter names points, are points in JSON (`7.2pt`); positions and crops are fractions.
