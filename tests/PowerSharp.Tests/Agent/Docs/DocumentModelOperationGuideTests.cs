@@ -34,7 +34,7 @@ public sealed partial class DocumentModelOperationGuideTests
         string table = spec[start..spec.IndexOf("### 12.4", start, StringComparison.Ordinal)];
         string[] operations = [.. SpecRow().Matches(table).SelectMany(static row => Name().Matches(row.Groups[1].Value)).Select(static name => name.Groups[1].Value)];
 
-        Assert.HasCount(44, operations);
+        Assert.HasCount(45, operations);
         CollectionAssert.AreEquivalent(operations, Examples().Select(static example => example.Heading).ToArray());
     }
 
