@@ -40,6 +40,38 @@ internal static class CompositeAlgorithm
         return moved;
     }
 
+    // A shape whose width is equal to its height takes the smaller of both in content that shrinks. Gets what that leaves of a length of another shape that refers to the same length of it.
+    private static double LimitToSquare(LayoutPass pass, LayoutItem item, LayoutItem child, ConstraintType type, double size, double scaleX, double scaleY)
+    {
+        double factor = 1;
+        ConstraintType offset = type == ConstraintType.Width ? ConstraintType.WidthOffset : ConstraintType.HeightOffset;
+        for (int i = 0; i < item.Children.Count; i++)
+        {
+            if (pass.Solver.Store.FindAssignment(child, type) is not { } assignment || assignment.Constraint.ReferenceType != type || pass.Solver.FindReference(assignment) is not { } reference
+                || reference == child || reference.Parent != item || pass.Solver.IsSet(child, offset))
+            {
+                return size;
+            }
+
+            factor *= assignment.Constraint.Factor;
+            if (pass.Solver.IsSquare(reference))
+            {
+                (double width, double height) = (pass.Solver.Get(reference, ConstraintType.Width) * scaleX, pass.Solver.Get(reference, ConstraintType.Height) * scaleY);
+                return Math.Min(size, Math.Min(width, height) * factor);
+            }
+
+            child = reference;
+        }
+
+        return size;
+    }
+
+    // The part of what a shape loses that goes before it.
+    private static double GetAnchor(LayoutPass pass, LayoutItem child, ConstraintType center, ConstraintType end)
+    {
+        return pass.Solver.IsSet(child, center) ? 0.5 : pass.Solver.IsSet(child, end) ? 1 : 0;
+    }
+
     // A length that refers to another one keeps its value when the shape sets it itself, or when an item above the composite sets it with op="equ". Content with such a length does not
     // shrink together: what does not fit is cut at the box (Windows 16.0.20729).
     private static bool HasEqual(LayoutPass pass, LayoutItem item, ConstraintType type)
@@ -128,6 +160,8 @@ internal static class CompositeAlgorithm
             x -= (customWidth - width) / 2;
             y -= (customHeight - height) / 2;
 
+            child.Box = (customWidth, customHeight);
+
             // Nor does a text grow in a composite that has no height.
             bool isFlat = box.HasNoHeight && isLeaf && customHeight <= 0;
             placed.Add(new PlacedBlock(pass.ArrangeChild(child, customWidth, customHeight, isFlat ? box with { Height = 0, MaxHeight = 0 } : box, probe), x, y));
@@ -180,15 +214,36 @@ internal static class CompositeAlgorithm
             for (int i = 0; i < placed.Count; i++)
             {
                 PlacedBlock old = placed[i];
+                bool hasRatio = old.Block.Item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
                 double x = (old.ContentLeft - bounds.Left) * scaleX;
                 double y = (old.ContentTop - bounds.Top) * scaleY;
                 double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, roomWidth - (Math.Max(0, bounds.Left) * scaleX) - x));
                 double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, roomHeight - (Math.Max(0, bounds.Top) * scaleY) - y));
+
+                // A container gets its own box times the scale, and places its content in it again (Windows 16.0.20729, Vertical Curved List).
+                bool isContainer = old.Block.Item.Children.Count > 0 && !hasRatio;
+                if (isContainer)
+                {
+                    (x, y) = ((old.X - bounds.Left) * scaleX, (old.Y - bounds.Top) * scaleY);
+                    (width, height) = (old.Block.Item.Box.Width * scaleX, old.Block.Item.Box.Height * scaleY);
+                }
+
                 if (pass.Solver.IsSquare(old.Block.Item))
                 {
                     // op="equ" holds for the smaller sizes too (Windows 16.0.20729).
                     (x, y) = (x + (Math.Max(0, width - height) / 2), y + (Math.Max(0, height - width) / 2));
                     width = height = Math.Min(width, height);
+                }
+                else
+                {
+                    // So does a length that refers to one of such a shape, with and without op (Windows 16.0.20729, Vertical Curved List).
+                    // It keeps the edge or the center that places it.
+                    LayoutItem child = old.Block.Item;
+                    double narrower = LimitToSquare(pass, item, child, ConstraintType.Width, width, scaleX, scaleY);
+                    double lower = LimitToSquare(pass, item, child, ConstraintType.Height, height, scaleX, scaleY);
+                    x += (width - narrower) * GetAnchor(pass, child, ConstraintType.CenterX, ConstraintType.Right);
+                    y += (height - lower) * GetAnchor(pass, child, ConstraintType.CenterY, ConstraintType.Bottom);
+                    (width, height) = (narrower, lower);
                 }
 
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
@@ -197,8 +252,7 @@ internal static class CompositeAlgorithm
                 block.GrewWider = old.Block.GrewWider;
 
                 // An aspect ratio puts the content into the middle of the box. The smaller box keeps it there.
-                bool hasRatio = old.Block.Item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
-                placed[i] = new PlacedBlock(block, x, y).Move(-(hasRatio ? old.Block.X * scaleX : block.X), -(hasRatio ? old.Block.Y * scaleY : block.Y));
+                placed[i] = new PlacedBlock(block, x, y).Move(-(hasRatio ? old.Block.X * scaleX : isContainer ? 0 : block.X), -(hasRatio ? old.Block.Y * scaleY : isContainer ? 0 : block.Y));
             }
 
             bounds = BlockBounds.Of(placed);

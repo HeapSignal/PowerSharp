@@ -189,10 +189,17 @@ internal sealed class ConstraintSolver
         return false;
     }
 
-    /// <summary>Whether the width and the height of an item are equal by a constraint with <c>op="equ"</c>.</summary>
+    /// <summary>Whether the width and the height of an item are equal by a constraint with <c>op="equ"</c>, or both by one to the same length of another item.</summary>
     internal bool IsSquare(LayoutItem item)
     {
-        return IsEqual(ConstraintType.Width, ConstraintType.Height) || IsEqual(ConstraintType.Height, ConstraintType.Width);
+        return IsEqual(ConstraintType.Width, ConstraintType.Height) || IsEqual(ConstraintType.Height, ConstraintType.Width) || HasOneReference();
+
+        bool HasOneReference()
+        {
+            return Store.FindAssignment(item, ConstraintType.Width) is { Constraint: { Operator: BoolOperator.Equal, ReferenceType: ConstraintType.Width or ConstraintType.Height } width } first
+                && Store.FindAssignment(item, ConstraintType.Height) is { Constraint: { Operator: BoolOperator.Equal } height } second
+                && width.ReferenceType == height.ReferenceType && width.Factor == height.Factor && FindReference(first) is { } reference && reference == FindReference(second);
+        }
 
         bool IsEqual(ConstraintType type, ConstraintType other)
         {
