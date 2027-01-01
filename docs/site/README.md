@@ -58,11 +58,11 @@ The code has to be able to do without files, network, threads, Brotli, AES and R
 node tools/DocsPlayground/e2e/run-headless.mjs --browser "$(command -v google-chrome)"
 ```
 
-On the web the large files come from a bucket of Cloudflare R2: `eng/release/playground-files.sh` moves them there when the site is deployed, and says so in `playground/app/program.json`. On your computer they are in the site. The `docs` workflow has the key in the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and the variables `R2_ACCOUNT_ID` and `R2_BUCKET` say where. Without the key everything stays in the site.
+On the web the large files come from a bucket of Cloudflare R2: `eng/release/playground-files.sh` moves them there when the site is deployed, and says so in `playground/app/program.json`. The bucket has `next` and one folder for each major version, and a new build overwrites the one before; each folder has two places, so the pages that are on the web keep their files until the new ones are deployed. On your computer they are in the site. The `docs` workflow has the key in the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and the variables `R2_ACCOUNT_ID` and `R2_BUCKET` say where. Without the key everything stays in the site. What a build replaced also leaves the cache of Cloudflare, with the secret `CLOUDFLARE_API_TOKEN` (only "Zone, Cache Purge" for the zone) and the variable `CLOUDFLARE_ZONE_ID`.
 
 ## Versions
 
-Every push to `main` deploys the site of `main` as the version `next`, and each page of it says so. A release has its own site in the folder `v<major.minor>`, and the newest release is also in `latest`, where the first page leads. Until there is a release the first page leads to `next`. `versions.json` lists the versions for the choice in the header.
+Every push to `main` deploys the site of `main` as the version `next`, and each page of it says so. Only major versions are kept: the newest release of each has its site in the folder `v<major>`, where the next release of the same major version overwrites it, and the newest of all is also in `latest`, where the first page leads. Until there is a release the first page leads to `next`. `versions.json` lists the versions for the choice in the header.
 
 A release keeps its site as `docs-site.zip` and then starts the `docs` workflow of `main`. [`_docs.yml`](../../.github/workflows/_docs.yml) puts the sites of all releases beside `next` and deploys them to GitHub Pages. The one setting that this needs is in [release.md](../dev/release.md#settings-of-the-repository).
 

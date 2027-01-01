@@ -83,6 +83,7 @@ jobs:
     secrets:
       r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
       r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:
       # The job that changes a release does not run here; a called workflow still has to be given what it names.
       contents: write

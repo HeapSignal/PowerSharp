@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Puts the sites of all releases beside the site of the main branch, in the folder that is deployed (T35.16.04).
 # usage: docs-sites.sh <folder of the site>
-# needs GH_TOKEN and GH_REPO. The site of the main branch is the folder next. The newest release of a minor version gives the folder v<major.minor>,
+# needs GH_TOKEN and GH_REPO. The site of the main branch is the folder next. The newest release of a major version gives the folder v<major>,
 # and the newest of these is also latest, to which the first page leads. Pre-releases count only as long as there is no other release.
 set -euo pipefail
 site="$1"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# Newest first, so the last patch of every minor version is the one that stays.
+# Newest first, so the last release of every major version is the one that stays.
 while read -r tag; do
   rm -rf "$work/one"
   mkdir "$work/one"

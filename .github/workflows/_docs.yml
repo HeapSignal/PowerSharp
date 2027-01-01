@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: The package version, such as 1.2.3, for the folder v<major.minor>, or next for the main branch
+        description: The package version, such as 1.2.3, for the folder v<major>, or next for the main branch
         type: string
         default: next
       tag:
@@ -27,6 +27,9 @@ on:
         required: false
       r2-secret-access-key:
         description: The secret of that key
+        required: false
+      cloudflare-api-token:
+        description: A token that may only purge the cache in front of the bucket
         required: false
 
 permissions:
@@ -86,7 +89,7 @@ jobs:
           merge-multiple: true
           path: artifacts/perf
       - name: Write the site and check its links
-        run: bash eng/ci/annotate.sh bash eng/ci/docs-site.sh artifacts/docs-site "$(cut -d. -f1,2 <<< "$VERSION")"
+        run: bash eng/ci/annotate.sh bash eng/ci/docs-site.sh artifacts/docs-site "$(cut -d. -f1 <<< "$VERSION")"
       - name: List the paths that must exist
         run: bash eng/ci/docs-site-paths.sh artifacts/docs-site
       - name: Run every example of the playground in Chrome
@@ -183,6 +186,8 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.r2-access-key-id }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.r2-secret-access-key }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.cloudflare-api-token }}
         run: bash eng/release/playground-files.sh artifacts/docs-site
       - name: Upload the pages
         if: ${{ steps.pages.outputs.ready == 'true' }}

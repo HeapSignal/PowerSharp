@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text.Json;
 
 namespace PowerSharp.DocsSite;
@@ -96,7 +97,7 @@ internal static class Publication
             }
         }
 
-        string[] versions = [.. Directory.EnumerateDirectories(output, "v*").Select(static d => Path.GetFileName(d)[1..]).OrderByDescending(static v => Version.TryParse(v, out Version? parsed) ? parsed : new Version())];
+        string[] versions = [.. Directory.EnumerateDirectories(output, "v*").Select(static d => Path.GetFileName(d)[1..]).OrderByDescending(static v => int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out int major) ? major : -1)];
         if (Directory.Exists(Path.Combine(output, Next)))
         {
             versions = [Next, .. versions];

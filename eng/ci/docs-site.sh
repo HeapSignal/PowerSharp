@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the documentation site (T02.08.07): the program of the playground, the content, the pages of the Angular app, and both together with the checks.
 # usage: docs-site.sh <folder of the site> [version]
-# The packages of apps/docs have to be installed (npm ci --ignore-scripts). The version is <major.minor>, or next for the main branch.
+# The packages of apps/docs have to be installed (npm ci --ignore-scripts). The version is <major>, or next for the main branch.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 site="$1"

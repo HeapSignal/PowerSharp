@@ -10,7 +10,7 @@
 //   { type: "done" }                         or
 //   { type: "failed", message }
 //
-// program.json says where the large files are. They are beside this file, or in a folder of another host whose name comes from their content (eng/release/playground-files.sh). The scripts are always
+// program.json says where the large files are. They are beside this file, or in a folder of another host, where a later build takes their place (eng/release/playground-files.sh). The scripts are always
 // beside this file, so no other host can run code in the page, and the content of every other file is checked: .NET has the hashes of its own files, and program.json those of the rest.
 
 const names = { code: '/Program.cs', operations: '/operations.json', markdown: '/document.md' };
@@ -44,15 +44,32 @@ async function find() {
     return { ...found, from: new URL(found.from, import.meta.url) };
 }
 
+/** The address of a large file. With a part of its hash it is another one for every content, so a cache can keep the file. */
+function address(url, { from, integrity }) {
+    const found = new URL(url, from);
+    if (integrity[url] !== undefined) {
+        const bytes = Uint8Array.from(atob(integrity[url].slice('sha256-'.length)), (c) => c.charCodeAt(0));
+        found.searchParams.set('v', [...bytes.subarray(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join(''));
+    }
+    return found;
+}
+
+/** What to say when something could not be loaded: the files that an open page knows are gone after two more builds. */
+async function explain(error) {
+    const [known, now] = await Promise.all([program, find()]).catch(() => [undefined, undefined]);
+    return known?.version === now?.version ? error : new Error('There is a newer version of this page. Load it again to use the playground.');
+}
+
 async function start() {
-    const { from, version } = await program;
+    const files = await program;
+    const { version } = files;
     const script = (url) => version === '' ? url : `${url}?v=${version}`;
     const { dotnet } = await import(script('./_framework/dotnet.js'));
     return dotnet
         .withDiagnosticTracing(false)
-        // A folder with the name of its content never changes, so the browser need not ask again for its files.
+        // The address of a file changes with its content, so the browser need not ask again for it.
         .withConfig({ disableNoCacheFetch: version !== '' })
-        .withResourceLoader((type, name, url) => name.endsWith('.wasm') ? new URL(`_framework/${name}`, from).href : name.endsWith('.js') ? script(url) : null)
+        .withResourceLoader((type, name, url) => name.endsWith('.wasm') ? address(`_framework/${name}`, files).href : name.endsWith('.js') ? script(url) : null)
         .withModuleConfig({
             print: () => { },
             printErr: (line) => errors.push(line),
@@ -68,9 +85,9 @@ async function start() {
 /** Fetches the compiler beside the runtime. Only C# needs it. */
 async function fetchCompiler() {
     loading.more = compiler.length;
-    const { from, integrity } = await program;
+    const files = await program;
     return Promise.all(compiler.map(async (url) => {
-        const bytes = await read(new URL(url, from), integrity[url]);
+        const bytes = await read(address(url, files), files.integrity[url]);
         loading.moreDone += 1;
         tell();
         return [url.split('/').at(-1), bytes];
@@ -80,7 +97,7 @@ async function fetchCompiler() {
 async function prepare(kind) {
     program ??= find();
     starting ??= start();
-    const [runtime, parts] = await Promise.all([starting, kind === 'code' && !hasCompiler ? fetchCompiler() : []]);
+    const [runtime, parts] = await Promise.all([starting, kind === 'code' && !hasCompiler ? fetchCompiler() : []]).catch(async (error) => { throw await explain(error); });
     const files = runtime.Module.FS;
     if (parts.length > 0) {
         files.mkdirTree('/compiler');
