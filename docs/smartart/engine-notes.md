@@ -93,11 +93,26 @@ The uniqueness rule explains two things that look like faults of an axis. `ch pr
 - **Delete** in PowerPoint deletes a line of the outline: the first child takes the place of the node, and the other children go below it (Root with A and B, where A has A1, gives A with A1 and B when Root goes). With the typed edits this is `Promote` of the first child and then `Remove` of the node. It is not what `Remove` alone does, with either of its options.
 - **Add before and after** add a shape. For a node that is only a line of text in the shape of another node (Basic Block List, Basic Process, Basic Cycle) PowerPoint adds the new node beside that other one; in Organization Chart and Horizontal Hierarchy, where each node has a shape, beside the node itself.
 - **Add above and below** are refused by PowerPoint in Basic Block List, Basic Process and Basic Cycle, and **add assistant** everywhere but in Organization Chart. PowerSharp makes these edits; they are commands of the user interface there, not rules of the format.
-- Not measured: a change of the layout, the colors or the quick style, the reversal, and the format of a node, as edits.
 
 **Evidence.** The decks `team-authored/smartart-edits-*` of the corpus and the list `docs/research/windows/smartart-edits.json`.
 
 **Check.** `tests/PowerSharp.Conformance/SmartArt/EditScenarioTests.cs`.
+
+## Changes of the whole diagram and formats of a node
+
+**Rule (TR-SMA-007, FR-SMA-054 to FR-SMA-065).** Measured with PowerPoint for Windows 16.0.20729: another layout, the reversal, colors, quick style and the formats of a node, alone and one after the other, in Basic Block List, Basic Process, Basic Cycle, Organization Chart, Hierarchy and Horizontal Hierarchy.
+
+- **Where a format is.** Fill, line, effects and 3D of a shape are in the `spPr` of every point of the data that the shape shows: of the node, of each node whose text is in the shape, or of the transition for an arrow or a line. The presentation point has none. Only a shape that shows nothing, such as the plate behind the text in Hierarchy, has them on its presentation point. The angle and the scale (`custAng`, `custScaleX`, `custScaleY`) and the geometry are on the presentation point.
+- **The size of a text** sets `custT` on the node and not on the presentation point. The other nodes in the same shape get the size that they have at that moment as their own, without `custT`. In Basic Cycle PowerPoint writes 1 pt for them, although its drawing has 27 pt; PowerSharp takes the size of the drawing.
+- **Another layout** keeps what is on the nodes and the transitions, and starts with new presentation points, also where the names are the same: the reversal, hanging branches, angles, scales, geometry and the format of a plate go. The text of a node that the new layout has no place for is not in the file.
+- **Another color style** takes fill, line, effects and the color of the text away from every point, arrows and plates too. Size and weight of the text, 3D, angle and scale stay. **Another quick style** does the same and takes the 3D too.
+- **Reversal, move, demote and add** change none of these.
+- **Reset** of the whole graphic gives the colors, the style and the direction that a new graphic has and takes away all formats and the size and color of the text. Hanging branches stay. PowerSharp has the reset of a node.
+- The object model of PowerPoint refuses a change of the geometry, the place and the width and height of a shape of a graphic, and `ScaleWidth` does nothing there, so these are not measured as edits. What happens to a geometry was seen with a file that had one on the presentation point: it is still there after a reversal and gone after a change of the layout.
+
+**Evidence.** The decks `team-authored/smartart-changes-*` of the corpus and the list `docs/research/windows/smartart-changes.json`.
+
+**Check.** `tests/PowerSharp.Conformance/SmartArt/ChangeScenarioTests.cs`.
 
 ## Facts from the library definitions
 

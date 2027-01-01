@@ -7,7 +7,7 @@ using System.Linq;
 namespace PowerSharp.SmartArt;
 
 /// <summary>
-/// The formatting of one node, which the file keeps on the presentation points of the node (spec 18 section 3.4, FR-SMA-060 to FR-SMA-065). A node that the
+/// The formatting of one node, which the file keeps on the node and its presentation points (spec 18 section 3.4, FR-SMA-060 to FR-SMA-065). A node that the
 /// presentation points do not show yet gets them built when it is asked for its shapes, if its diagram has a readable layout definition and is in a presentation.
 /// </summary>
 public sealed class SmartArtNodeFormat
@@ -42,7 +42,10 @@ public sealed class SmartArtNodeFormat
         return found is null ? null : new SmartArtShapeFormat(found);
     }
 
-    /// <summary>Removes every override of the node: the formatting and the <c>cust*</c> attributes of its presentation points and of the node itself (FR-SMA-065).</summary>
+    /// <summary>
+    /// Removes every override of the node: the formatting and the <c>cust*</c> attributes of its presentation points and of the node itself (FR-SMA-065). The nodes that its main shape shows
+    /// together with it lose theirs too, as it is the formatting of that shape.
+    /// </summary>
     public void Reset()
     {
         if (!HasOverrides)
@@ -54,6 +57,11 @@ public sealed class SmartArtNodeFormat
         using var batch = ChangeBatch.Begin(diagram);
         foreach (SmartArtPoint point in All())
         {
+            foreach (SmartArtPoint shown in new SmartArtShapeFormat(point).FindFormattedPoints())
+            {
+                SmartArtShapeFormat.Clear(shown);
+            }
+
             SmartArtShapeFormat.Clear(point);
         }
 

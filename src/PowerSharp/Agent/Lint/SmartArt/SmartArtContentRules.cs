@@ -119,7 +119,8 @@ internal static class SmartArtContentRules
         {
             foreach ((DiagramShape frame, ElementRef reference) in SmartArtStructureRules.Diagrams(context))
             {
-                SmartArtItem[] nodes = [.. frame.Diagram.GetAllNodes()];
+                // A format of a shape is on every node with text in it, so only the first of them counts.
+                SmartArtItem[] nodes = [.. frame.Diagram.GetAllNodes().Where(node => !IsLineOfAnother(frame.Diagram.Data, node.Point))];
                 SmartArtItem[] changed = [.. nodes.Where(node => HasOverrides(frame.Diagram, node))];
                 if (changed.Length * 2 > nodes.Length)
                 {
@@ -127,6 +128,12 @@ internal static class SmartArtContentRules
                     context.Report(reference, "Nodes with overrides: {changed} of {nodes}.", [new LintValue("changed", changed.Length), new LintValue("nodes", nodes.Length)], reset);
                 }
             }
+        }
+
+        private static bool IsLineOfAnother(SmartArtDataModel data, SmartArtPoint node)
+        {
+            List<SmartArtPoint> shapes = SmartArtShapePoints.OfNode(data, node);
+            return shapes.Count > 0 && shapes.TrueForAll(shape => !ReferenceEquals(SmartArtShapePoints.NodeOf(data, shape), node));
         }
 
         // As SmartArtNodeFormat.HasOverrides, without building presentation points: a linter only reads.

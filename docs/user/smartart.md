@@ -40,7 +40,7 @@ diagram.SetQuickStyle(SmartArtQuickStyle.IntenseEffect);
 diagram.SetReversed(true);
 ```
 
-A layout change keeps the formatting of the nodes unless `LayoutChangeOptions.KeepNodeFormatting` is false. Colors follow the theme, so a theme change recolors the diagram. Per-node formatting is read through `SmartArtItem.GetDrawingShapes()`, which gives the shapes that show a node with their fill, line, effects and text.
+Choose the layout and the styles first and format single nodes afterwards, as these calls do what they do in PowerPoint. A layout change keeps the fill, line and effects of the nodes unless `LayoutChangeOptions.KeepNodeFormatting` is false, but not the direction or the size, angle and geometry of a shape. Another color style or quick style takes the place of the fills, lines, effects and text colors that nodes have of their own. Colors follow the theme, so a theme change recolors the diagram. Per-node formatting is read through `SmartArtItem.GetDrawingShapes()`, which gives the shapes that show a node with their fill, line, effects and text.
 
 ## The drawing and what is saved without rendering
 

@@ -56,7 +56,7 @@ public sealed class NodeFormatTests
     }
 
     [TestMethod]
-    public void Overrides_AreWrittenToThePresentationPoint_AndResetRemovesThem()
+    public void Overrides_AreWrittenToTheNodeAndItsPresentationPoint_AndResetRemovesThem()
     {
         using LayoutKit.Deck deck = TwoShapes();
         SmartArtNodeFormat format = deck.Diagram.Nodes[0].Format;
@@ -79,6 +79,11 @@ public sealed class NodeFormatTests
             SmartArtPoint point = reloaded.Data.Points.Single(point => point.ModelId == shape.Point.ModelId);
             Assert.AreEqual(PresetShape.Ellipse, ((PresetGeometry)point.ShapeProperties!.Geometry!).Preset);
             Assert.AreEqual(150000, point.PropertySet!.CustomPlacement!.ScaleX);
+
+            // PowerPoint has the fill on the node, where a change of the layout leaves it, and the geometry and the size on the shape.
+            Assert.IsNull(point.ShapeProperties.Fill);
+            Assert.AreEqual(new SolidFill(ColorSpec.FromHex("112233")), reloaded.Nodes[0].Point.ShapeProperties!.Fill);
+            Assert.IsNull(reloaded.Nodes[0].Point.ShapeProperties!.Geometry);
         }
 
         format.Reset();
@@ -88,6 +93,40 @@ public sealed class NodeFormatTests
         Assert.IsNull(format.Primary.Geometry);
         Assert.AreEqual(new CustomPlacement(), format.Primary.Placement);
         Assert.IsFalse(EditingDeck.Xml(deck.Diagram).Contains("cust", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void FormatOfAShapeWithTheTextOfSeveralNodes_IsWrittenToEachOfThem()
+    {
+        using var deck = new LayoutKit.Deck("A{B} C", Node("root", Each(On("ch", "node"), Shown("item", On("desOrSelf", "node")))));
+        var fill = new SolidFill(ColorSpec.FromHex("112233"));
+        SmartArtItem first = deck.Diagram.Nodes[0];
+
+        first.Format.Primary.Fill = fill;
+
+        Assert.AreEqual(fill, first.Point.ShapeProperties!.Fill);
+        Assert.AreEqual(fill, first.Children[0].Point.ShapeProperties!.Fill);
+        Assert.IsNull(deck.Diagram.Nodes[1].Point.ShapeProperties?.Fill);
+        Assert.AreEqual(fill, first.Children[0].Format.Primary.Fill);
+
+        first.Format.Reset();
+
+        Assert.IsFalse(first.Children[0].Format.HasOverrides);
+    }
+
+    [TestMethod]
+    public void FormatOfAShapeThatOnlyBelongsToTheNode_StaysOnThatShape()
+    {
+        var plate = new LayoutNode { Name = "plate", StyleLabel = "bgShp", Children = [new AlgorithmElement { Type = AlgorithmType.Space }, new SmartArtDrawnShape { Type = "rect" }, Of()] };
+        using var deck = new LayoutKit.Deck("A", Node("root", Each(On("ch", "node"), plate, Shown("item", On("self", "node")))));
+        Assert.IsTrue(deck.Diagram.RebuildPresentation());
+        SmartArtItem node = deck.Diagram.Nodes[0];
+
+        node.Format.GetShape("plate")!.Fill = new SolidFill(ColorSpec.FromHex("112233"));
+
+        Assert.IsNull(node.Format.Primary.Fill);
+        Assert.IsNull(node.Point.ShapeProperties?.Fill);
+        Assert.IsTrue(node.Format.HasOverrides);
     }
 
     private static LayoutKit.Deck TwoShapes()

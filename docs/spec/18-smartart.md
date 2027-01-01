@@ -591,9 +591,9 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-051 | Removing every node MUST be allowed and MUST leave a valid diagram holding only the document point. | P2 | M4 | U |
 | FR-SMA-052 | `SetNodes` MUST replace the node tree with the given specs, reusing existing nodes whose `Key` is given (keeping model IDs and overrides) and creating the rest. A node that is used again with the same text MUST keep the formatting of each of its runs. A key that is given twice or names no node MUST throw `ArgumentException` before anything changes. | P1 | M4 | U |
 | FR-SMA-053 | Each typed edit MUST be one model mutation for versioning and history ([01] §6) and MUST behave exactly like the matching operation of section 12 (FR-ARC-090 in [01]). | P0 | M4 | U |
-| FR-SMA-054 | `SetLayout` MUST replace the layout definition with the library copy or the given definition, update `loTypeId` and `loCatId` on the document point, rebuild the presentation tree, and keep each override whose presentation name exists in the new layout when `KeepNodeFormatting` is true. | P1 | M4 | U |
+| FR-SMA-054 | `SetLayout` MUST replace the layout definition with the library copy or the given definition, update `loTypeId` and `loCatId` on the document point, and rebuild the presentation tree. When the ID of the new definition is another one, the presentation points start new, also those with a name that both layouts have: their variables (direction, hanging branches), placement, geometry and formats go. What the nodes carry (fill, line, effects, 3D, `custT`) stays, unless `KeepNodeFormatting` is false (measured in PowerPoint, T18.27.03). | P1 | M4 | U |
 | FR-SMA-055 | `SetLayout` MUST keep every node, including nodes the new layout cannot show; those become hidden (FR-SMA-137), not deleted. | P1 | M4 | U |
-| FR-SMA-056 | `SetColorStyle` and `SetColors` MUST replace the colors definition and update `csTypeId` and `csCatId`; `SetQuickStyle` MUST replace the quick-style definition and update `qsTypeId` and `qsCatId`. | P1 | M4 | U |
+| FR-SMA-056 | `SetColorStyle` and `SetColors` MUST replace the colors definition and update `csTypeId` and `csCatId`; `SetQuickStyle` MUST replace the quick-style definition and update `qsTypeId` and `qsCatId`. Both MUST take away the fill, line and effects of every node, transition and presentation point and the color of their text, and `SetQuickStyle` also the 3D; placement, geometry, size and weight of the text stay (measured in PowerPoint, T18.27.03). | P1 | M4 | U |
 | FR-SMA-057 | Requesting a built-in entry whose definition the library does not ship MUST throw `FeatureNotSupportedException` naming the entry and MUST leave the diagram unchanged. | P1 | M4 | U |
 
 ### 4.4 Per-node formatting
@@ -601,11 +601,11 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SMA-060 | `SmartArtNodeFormat.Shapes` MUST list one `SmartArtShapeFormat` per presentation point associated with the node by `presOf`, and `Primary` MUST be the one chosen by section 6.6. | P1 | M4 | U |
-| FR-SMA-061 | Fill, line, effect and 3D overrides MUST be stored in the presentation point's `dgm:spPr` with the [10] mappings and MUST take precedence over colors-definition and quick-style values. | P1 | M4 | R |
+| FR-SMA-061 | Fill, line, effect and 3D overrides of the primary shape MUST be stored in the `dgm:spPr` of every data point that the shape shows, and those of a shape that only belongs to the node in the `dgm:spPr` of its presentation point, as PowerPoint does (T18.27.03), with the [10] mappings. They MUST take precedence over colors-definition and quick-style values. | P1 | M4 | R |
 | FR-SMA-062 | `SetGeometry` MUST write an `a:prstGeom` override into the presentation point's `dgm:spPr`, and the layout engine MUST use it instead of the layout node's `dgm:shape@type`. | P1 | M4 | R |
 | FR-SMA-063 | `CustomPlacement` MUST read and write the `prSet` attributes `custAng`, `custFlipVert`, `custFlipHor`, `custSzX`, `custSzY`, `custScaleX`, `custScaleY`, `custT`, `custLinFactX`, `custLinFactY`, `custLinFactNeighborX`, `custLinFactNeighborY`, `custRadScaleRad` and `custRadScaleInc`. | P2 | M4 | R |
-| FR-SMA-064 | Declaring a font size on node text through [11] MUST set `custT` on the node's presentation points whose algorithm is `tx` (building them first when the node has none) so the layout engine keeps that size (section 6.7). | P1 | M4 | U |
-| FR-SMA-065 | `Reset` MUST remove all `dgm:spPr` overrides and `cust*` attributes of the node's presentation points and mark the drawing stale. | P1 | M4 | U |
+| FR-SMA-064 | Declaring a font size on node text through [11] MUST set `custT` on the node and on its presentation points whose algorithm is `tx` (building them first when the node has none) so the layout engine keeps that size (section 6.7). PowerPoint writes it on the node only. While the drawing is current, the other text of these shapes MUST get the size that the drawing has for it, without `custT`, because the shape is not fitted any more. | P1 | M4 | U |
+| FR-SMA-065 | `Reset` MUST remove all `dgm:spPr` overrides and `cust*` attributes of the node, of its presentation points and of the other nodes that its primary shape shows, and mark the drawing stale. | P1 | M4 | U |
 | FR-SMA-066 | `GetEffective` MUST return the resolved fill, line, effects, 3D and text properties of a node shape with the source level of each (section 6.5). | P1 | M4 | U |
 
 ### 4.5 Definition models
@@ -932,7 +932,7 @@ Where ECMA-376 leaves a behaviour open, the rule below is PowerSharp's, chosen t
 - **Demote.** For node N with previous sibling S: N (with its subtree) becomes the last child of S. Example: `A, B{x}, C` demoting `C` gives `A, B{x, C}`.
 - **Move.** `MoveTo` detaches the subtree, renumbers the old siblings, inserts at the new position and renumbers the new siblings. Keys and model IDs never change.
 - **SetNodes.** Walk the new spec tree in pre-order. A spec with `Key` reuses that node (text replaced only when `Text` is not null); a spec without `Key` creates a node. Existing nodes not reused are removed with `DeleteSubtree`. The final structure is rebuilt with `parOf` connections whose model IDs are kept for reused parent-child pairs.
-- **Layout change.** (1) Replace the definition. (2) Update the document point's `loTypeId` and `loCatId` (first category of the new definition). (3) Rebuild the presentation tree; presentation points whose (`presAssocID`, `presName`) pair still exists keep their overrides when `KeepNodeFormatting` is true. (4) Mark the drawing stale. Nodes are never deleted.
+- **Layout change.** (1) Replace the definition. (2) Update the document point's `loTypeId` and `loCatId` (first category of the new definition). (3) Rebuild the presentation tree with new points when the definition is another one (FR-SMA-054); the formatting of the nodes stays when `KeepNodeFormatting` is true. (4) Mark the drawing stale. Nodes are never deleted.
 
 ### 6.3 Presentation tree builder
 
@@ -1372,7 +1372,7 @@ All operations follow the [38] envelope, validation pipeline and results. Common
 | PSL1806 | info | core | Assistant in a layout that does not support assistants | `setSmartArtNodeAssistant` false; `setSmartArtLayout` to `OrganizationChart` |
 | PSL1807 | info | core | Node text longer than the word limit (default 15 words) | None (content decision) |
 | PSL1808 | info | core | Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame) | `refreshSmartArtDrawing` |
-| PSL1809 | info | core | Per-node overrides on more than half of the nodes | `setSmartArtNodeFormat` with `reset` per node; `setSmartArtStyle` |
+| PSL1809 | info | core | Per-node overrides on more than half of the nodes; the lines of text in the shape of another node do not count | `setSmartArtNodeFormat` with `reset` per node; `setSmartArtStyle` |
 | PSL1810 | info | core | Branch style declared in a layout that ignores it | `setOrgChartBranch` null |
 
 How the suggestions are made:

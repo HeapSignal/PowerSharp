@@ -189,6 +189,15 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         FindAncestor<SmartArtDiagram>()?.MarkStale(SmartArtStaleReason.Text);
     }
 
+    // Comes before the size of a run changes, which makes the drawing stale (FR-SMA-064).
+    internal void OnFontSizeDeclaring(RunProperties sized)
+    {
+        if (IsNode)
+        {
+            FindAncestor<SmartArtDiagram>()?.KeepOtherFontSizes(this, sized);
+        }
+    }
+
     // Marks the text of the node as sized by the user where the layout shows it (FR-SMA-064).
     internal void OnFontSizeDeclared()
     {

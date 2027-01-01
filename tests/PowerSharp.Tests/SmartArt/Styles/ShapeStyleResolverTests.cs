@@ -38,10 +38,19 @@ public sealed class ShapeStyleResolverTests
         Assert.AreEqual(new SolidFill(Scheme(ThemeColorName.Accent4)), format.Fill.Value);
         Assert.AreEqual(SourceLevel.Declared, format.Fill.Source);
 
-        styled.Shape(1).Fill = new SolidFill(Scheme(ThemeColorName.Accent5));
+        // PowerPoint and PowerSharp write the fill of a main shape on the node, other programs can have one on the presentation point.
+        SmartArtPoint point = styled.Shape(1).Point;
+        (point.ShapeProperties ??= new SmartArtShapeProperties()).Format.Fill = new SolidFill(Scheme(ThemeColorName.Accent5));
         format = styled.Shape(1).GetEffective().Shape;
         Assert.AreEqual(new SolidFill(Scheme(ThemeColorName.Accent5)), format.Fill.Value);
         Assert.AreEqual(SourceLevel.PresentationPoint, format.Fill.Source);
+        Assert.AreEqual(format.Fill.Value, styled.Shape(1).Fill);
+
+        styled.Shape(1).Fill = new SolidFill(Scheme(ThemeColorName.Accent6));
+        Assert.IsNull(point.ShapeProperties.Fill);
+        format = styled.Shape(1).GetEffective().Shape;
+        Assert.AreEqual(new SolidFill(Scheme(ThemeColorName.Accent6)), format.Fill.Value);
+        Assert.AreEqual(SourceLevel.Declared, format.Fill.Source);
     }
 
     [TestMethod]

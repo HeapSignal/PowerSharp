@@ -86,15 +86,16 @@ public sealed class NodeContentTests
 
         node.Text.Paragraphs[0].Runs.First().Properties.Size = Length.FromPoints(20);
 
-        Assert.AreEqual("item@A", CustomTexts(deck.Data));
+        // The node has the sign, as in PowerPoint, and so have its text shapes, where the layout engine looks.
+        Assert.AreEqual("@ item@A", CustomTexts(deck.Data));
         Assert.IsTrue(deck.Diagram.RebuildPresentation());
-        Assert.AreEqual("item@A", CustomTexts(deck.Data));
+        Assert.AreEqual("@ item@A", CustomTexts(deck.Data));
 
         // The flag belongs to the size, not to the text.
         node.SetText("two\nthree");
-        Assert.AreEqual("item@A", CustomTexts(deck.Data));
+        Assert.AreEqual("@ item@A", CustomTexts(deck.Data));
         deck.Diagram.Nodes[1].SetText("four");
-        Assert.AreEqual("item@A", CustomTexts(deck.Data));
+        Assert.AreEqual("@ item@A", CustomTexts(deck.Data));
     }
 
     [TestMethod]

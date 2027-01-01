@@ -89,6 +89,7 @@ public sealed partial class RunProperties : ModelNode
 
             // The layout of a diagram fits the font size to its shapes, unless the diagram says that this one is the user's.
             using var batch = ChangeBatch.Begin(point);
+            point.OnFontSizeDeclaring(this);
             Store(_bag.WithSize(size));
             point.OnFontSizeDeclared();
         }
@@ -393,6 +394,13 @@ public sealed partial class RunProperties : ModelNode
     internal void SetUnknownCaps(string rawToken)
     {
         Store(_bag.WithCaps(CheckUnknown(rawToken, TextTokens.Caps, nameof(rawToken))).WithCapsRawToken(rawToken));
+    }
+
+    /// <summary>Sets the size that the layout of a diagram fitted, which is not the user's (FR-SMA-064).</summary>
+    /// <param name="size">The size.</param>
+    internal void SetFittedSize(Length size)
+    {
+        Store(_bag.WithSize(size));
     }
 
     /// <summary>

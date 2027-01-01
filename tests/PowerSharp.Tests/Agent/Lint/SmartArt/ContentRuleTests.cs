@@ -80,6 +80,24 @@ public sealed class ContentRuleTests
     }
 
     [TestMethod]
+    public void OverridesOfAShape_CountOnce_WhateverNumberOfNodesItShows()
+    {
+        using Presentation presentation = Deck();
+        SmartArtDiagram diagram = Frame(presentation).Diagram;
+        SmartArtItem node = diagram.AddNode("one");
+        _ = diagram.AddNode("two");
+        for (int i = 0; i < 6; i++)
+        {
+            _ = node.AddChild("line");
+        }
+
+        node.Format.Primary.Fill = new SolidFill(ColorSpec.FromScheme(ThemeColorName.Accent2));
+
+        Assert.IsTrue(node.Children[0].Format.HasOverrides);
+        Assert.IsEmpty(Findings(presentation, "PSL1809"));
+    }
+
+    [TestMethod]
     public void ADiagramWithoutAlternativeText_IsReportedByTheGenericRule()
     {
         using Presentation presentation = Deck();

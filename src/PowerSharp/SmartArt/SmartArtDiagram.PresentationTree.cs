@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -108,13 +109,64 @@ public sealed partial class SmartArtDiagram
         return shown;
     }
 
-    /// <summary>Sets <c>custT</c> where the layout shows the text of a node, so that it keeps the font size of the text (FR-SMA-064). The caller makes it part of its change.</summary>
+    /// <summary>
+    /// Gives the other text of the shapes that show a node the size that the drawing has for it, while the drawing is current (FR-SMA-064): a shape with a size of a person is not fitted any
+    /// more, so text without a size would become as large as the definition says.
+    /// </summary>
+    /// <param name="node">The data point of the node that gets a font size.</param>
+    /// <param name="sized">What gets the size.</param>
+    internal void KeepOtherFontSizes(SmartArtPoint node, RunProperties sized)
+    {
+        if (_drawingState != SmartArtDrawingState.Fresh || Drawing is not { } drawing)
+        {
+            return;
+        }
+
+        foreach (SmartArtConnection place in Data.GetConnectionsFrom(node.ModelId).Where(static connection => connection.Type == ConnectionType.PresentationOf).ToList())
+        {
+            Paragraph[] shown = [.. Data.GetConnectionsTo(place.DestinationId)
+                .Where(static connection => connection.Type == ConnectionType.PresentationOf)
+                .OrderBy(static connection => connection.DestinationOrder)
+                .SelectMany(static connection => connection.Source?.TextBody?.Paragraphs ?? Enumerable.Empty<Paragraph>())];
+            foreach (SmartArtDrawingShape shape in drawing.FindShapes([place.DestinationId]))
+            {
+                if (shape.Text is not { } text || text.Paragraphs.Count != shown.Length)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < shown.Length; i++)
+                {
+                    if (text.Paragraphs[i].Runs.FirstOrDefault()?.Properties.Size is not { } size)
+                    {
+                        continue;
+                    }
+
+                    foreach (Run run in shown[i].Runs.Where(run => run.Properties.Size is null && !ReferenceEquals(run.Properties, sized)))
+                    {
+                        run.Properties.SetFittedSize(size);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets <c>custT</c> on a node, as PowerPoint does, and where the layout shows its text, so that it keeps the font size of the text (FR-SMA-064). The caller makes it part of its change.
+    /// </summary>
     /// <param name="node">The data point of the node.</param>
     internal void KeepFontSize(SmartArtPoint node)
     {
+        // That of the node stays when another layout makes other presentation points.
+        Keep(node.PropertySet ??= new PointPropertySet());
         foreach (SmartArtPoint point in FindPresentationPoints(static shown => shown.Algorithm == AlgorithmType.Text, ShowingPoints))
         {
-            if (point.PropertySet is { } set && set.CustomPlacement?.CustomText != true)
+            Keep(point.PropertySet!);
+        }
+
+        static void Keep(PointPropertySet set)
+        {
+            if (set.CustomPlacement?.CustomText != true)
             {
                 set.CustomPlacement = (set.CustomPlacement ?? new PointCustomPlacement()) with { CustomText = true };
             }

@@ -35,7 +35,7 @@ public sealed class EffectiveValueTests
         SmartArtEffectiveFormat second = styled.Shape().GetEffective();
 
         Assert.AreNotSame(first, second);
-        Assert.AreEqual(SourceLevel.PresentationPoint, second.Shape.Fill.Source);
+        Assert.AreEqual(SourceLevel.Declared, second.Shape.Fill.Source);
     }
 
     [TestMethod]

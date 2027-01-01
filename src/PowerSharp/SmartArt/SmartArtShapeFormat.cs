@@ -9,10 +9,13 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.SmartArt;
 
 /// <summary>
-/// One shape of a node: the overrides on its presentation point (<c>dgm:spPr</c> and the <c>cust*</c> attributes) and its effective formatting (spec 18 section 3.4,
-/// FR-SMA-060 to FR-SMA-063, FR-SMA-066). A member that is <see langword="null"/> is inherited from the styles of the diagram.
+/// One shape of a node: its overrides (<c>dgm:spPr</c> and the <c>cust*</c> attributes) and its effective formatting (spec 18 section 3.4, FR-SMA-060 to FR-SMA-063, FR-SMA-066). A member
+/// that is <see langword="null"/> is inherited from the styles of the diagram.
 /// </summary>
-/// <remarks>Every change makes the cached drawing stale.</remarks>
+/// <remarks>
+/// As in PowerPoint, the main shape of a node keeps its fill, line, effects and 3D on every node that it shows, so they stay with the nodes when the layout changes. The geometry, the placement,
+/// and the formats of a shape that only belongs to a node are on its presentation point. Every change makes the cached drawing stale.
+/// </remarks>
 public sealed class SmartArtShapeFormat
 {
     private readonly SmartArtPoint _point;
@@ -31,36 +34,36 @@ public sealed class SmartArtShapeFormat
     /// <summary>Gets or sets the fill override.</summary>
     public Fill? Fill
     {
-        get => _point.ShapeProperties?.Format.Fill;
-        set => Change(format => format.Fill = value, value is null);
+        get => Get(static format => format.Fill);
+        set => Change(static format => format.Fill, static (format, member) => format.Fill = member, value);
     }
 
     /// <summary>Gets or sets the line override; a member it leaves out is inherited.</summary>
     public LineProperties? Line
     {
-        get => _point.ShapeProperties?.Format.Line;
-        set => Change(format => format.Line = value, value is null);
+        get => Get(static format => format.Line);
+        set => Change(static format => format.Line, static (format, member) => format.Line = member, value);
     }
 
     /// <summary>Gets or sets the effects override.</summary>
     public EffectProperties? Effects
     {
-        get => _point.ShapeProperties?.Format.Effects;
-        set => Change(format => format.Effects = value, value is null);
+        get => Get(static format => format.Effects);
+        set => Change(static format => format.Effects, static (format, member) => format.Effects = member, value);
     }
 
     /// <summary>Gets or sets the scene override.</summary>
     public Scene3D? Scene3D
     {
-        get => _point.ShapeProperties?.Format.Scene3D;
-        set => Change(format => format.Scene3D = value, value is null);
+        get => Get(static format => format.Scene3D);
+        set => Change(static format => format.Scene3D, static (format, member) => format.Scene3D = member, value);
     }
 
     /// <summary>Gets or sets the shape 3D override.</summary>
     public Shape3D? Shape3D
     {
-        get => _point.ShapeProperties?.Format.Shape3D;
-        set => Change(format => format.Shape3D = value, value is null);
+        get => Get(static format => format.Shape3D);
+        set => Change(static format => format.Shape3D, static (format, member) => format.Shape3D = member, value);
     }
 
     /// <summary>Gets the geometry that replaces the shape of the layout node, or <see langword="null"/> (FR-SMA-062).</summary>
@@ -121,22 +124,51 @@ public sealed class SmartArtShapeFormat
                 || properties.Scene3D is not null || properties.Shape3D is not null || properties.Geometry is not null);
     }
 
+    // The points that keep the formats of the shape: all that its text comes from, when it is the main shape of the first of them, or else its own one.
+    internal IReadOnlyList<SmartArtPoint> FindFormattedPoints()
+    {
+        if (_point.FindAncestor<SmartArtDiagram>() is not { } diagram)
+        {
+            return [_point];
+        }
+
+        SmartArtPoint[] shown = [.. diagram.Data.GetConnectionsTo(_point.ModelId)
+            .Where(static connection => connection.Type == ConnectionType.PresentationOf && connection.Source is not null)
+            .OrderBy(static connection => connection.DestinationOrder)
+            .Select(static connection => connection.Source!)];
+        return shown.Length > 0 && ReferenceEquals(SmartArtShapePoints.Primary(diagram, shown[0], SmartArtShapePoints.OfNode(diagram.Data, shown[0])), _point) ? shown : [_point];
+    }
+
     // Takes every override away.
     internal static void Clear(SmartArtPoint point)
     {
         if (point.ShapeProperties is { } shape && HasShapeOverrides(point))
         {
-            shape.Format.Fill = null;
-            shape.Format.Line = null;
-            shape.Format.Effects = null;
-            shape.Format.Scene3D = null;
-            shape.Format.Shape3D = null;
+            ClearFormats(point, with3D: true);
             shape.Geometry = null;
         }
 
         if (point.PropertySet is { CustomPlacement: not null } properties)
         {
             properties.CustomPlacement = null;
+        }
+    }
+
+    // Takes the formats away that a change of the colors or the quick style replaces.
+    internal static void ClearFormats(SmartArtPoint point, bool with3D)
+    {
+        if (point.ShapeProperties is not { } shape || !HasShapeOverrides(point))
+        {
+            return;
+        }
+
+        shape.Format.Fill = null;
+        shape.Format.Line = null;
+        shape.Format.Effects = null;
+        if (with3D)
+        {
+            shape.Format.Scene3D = null;
+            shape.Format.Shape3D = null;
         }
     }
 
@@ -149,25 +181,44 @@ public sealed class SmartArtShapeFormat
 
         SmartArtDiagram diagram = Diagram;
         using var batch = ChangeBatch.Begin(diagram);
-        Properties().Geometry = geometry;
+        (_point.ShapeProperties ??= new SmartArtShapeProperties()).Geometry = geometry;
         diagram.MarkStale(SmartArtStaleReason.NodeFormatting);
     }
 
-    private void Change(Action<ShapeFormat> set, bool removes)
+    // What the presentation point says goes first, as in the drawing; files of other programs, and of earlier versions, have formats there.
+    private T? Get<T>(Func<ShapeFormat, T?> member)
+        where T : class
     {
-        if (removes && _point.ShapeProperties is null)
+        return (_point.ShapeProperties is { } own ? member(own.Format) : null)
+            ?? (FindFormattedPoints()[0].ShapeProperties is { } shown ? member(shown.Format) : null);
+    }
+
+    private void Change<T>(Func<ShapeFormat, T?> get, Action<ShapeFormat, T?> set, T? value)
+        where T : class
+    {
+        IReadOnlyList<SmartArtPoint> points = FindFormattedPoints();
+        if (value is null && !points.Append(_point).Any(Declares))
         {
             return;
         }
 
         SmartArtDiagram diagram = Diagram;
         using var batch = ChangeBatch.Begin(diagram);
-        set(Properties().Format);
-        diagram.MarkStale(SmartArtStaleReason.NodeFormatting);
-    }
+        if (!points.Contains(_point) && Declares(_point))
+        {
+            set(_point.ShapeProperties!.Format, null);
+        }
 
-    private SmartArtShapeProperties Properties()
-    {
-        return _point.ShapeProperties ?? (_point.ShapeProperties = new SmartArtShapeProperties());
+        foreach (SmartArtPoint point in points)
+        {
+            set((point.ShapeProperties ??= new SmartArtShapeProperties()).Format, value);
+        }
+
+        diagram.MarkStale(SmartArtStaleReason.NodeFormatting);
+
+        bool Declares(SmartArtPoint point)
+        {
+            return point.ShapeProperties is { } properties && get(properties.Format) is not null;
+        }
     }
 }
