@@ -256,6 +256,8 @@ In five decks of `artifacts\windows\decks\chart-workbooks`, right-click the char
 
 The effects of 3D models (`T20.15.07`) need no hand: `corpus/animation/presets/New-Model3DDecks.ps1` makes them.
 
+Captions, narration, controls and the empty camera placeholder (`T15.21.01`) need no hand either. `corpus/media/New-SampleMedia.ps1` makes the sounds and films, and `corpus/media/New-MediaDecks.ps1` the decks. Only a person can make a recorded slide show with ink and laser pointer, and a slide with a camera: both use the microphone or the camera, so record silence and cover the lens. Loop components (`T21.16.06`) need a signed-in account.
+
 ### Region maps (`T16.16.06`)
 
 Insert, Chart, Map. Type five countries and numbers, agree that the names are sent to the map service, and save as `region-map.pptx`. Export the slide as PNG. Done once on 2026-12-31, for the colors. The deck does not go into the corpus: PowerPoint stores map data of Bing in it, and whether that may be kept is a decision of the owner.
