@@ -38,6 +38,7 @@ public sealed class ChartBudgetTests
 
     // Some 75 labels laid out in full take 690 KB with their page; light ones, with room for what is counted before, 249 KB (2026-12-29). The bytes hardly depend on the load of the machine, so one measurement is enough.
     [TestMethod]
+    [DoNotParallelize]
     [Timeout(60_000)]
     public void TypicalChart_AllocatesLessThan256Kilobytes()
     {

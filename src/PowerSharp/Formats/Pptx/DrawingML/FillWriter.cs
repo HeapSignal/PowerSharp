@@ -173,7 +173,7 @@ internal static class FillWriter
         void WriteSide(string side, Ratio value)
         {
             bool declared = value == Ratio.Zero && details.IsDeclared(string.Concat(localName, "@", side));
-            writer.WritePercentage(side, value, PercentageType.Percentage, declared ? null : Ratio.Zero);
+            RelativeRectWriter.WriteSide(writer, side, value, declared);
         }
     }
 

@@ -65,10 +65,20 @@ internal static class RelativeRectWriter
     {
         ArgumentNullException.ThrowIfNull(writer);
 
-        writer.WritePercentage("l", rect.Left, PercentageType.Percentage, Ratio.Zero);
-        writer.WritePercentage("t", rect.Top, PercentageType.Percentage, Ratio.Zero);
-        writer.WritePercentage("r", rect.Right, PercentageType.Percentage, Ratio.Zero);
-        writer.WritePercentage("b", rect.Bottom, PercentageType.Percentage, Ratio.Zero);
+        WriteSide(writer, "l", rect.Left, isDeclared: false);
+        WriteSide(writer, "t", rect.Top, isDeclared: false);
+        WriteSide(writer, "r", rect.Right, isDeclared: false);
+        WriteSide(writer, "b", rect.Bottom, isDeclared: false);
+    }
+
+    /// <summary>Writes one side of a <c>CT_RelativeRect</c> when it is not 0 or when the file that was read wrote it. The sides have the order <c>l</c>, <c>t</c>, <c>r</c> and <c>b</c>.</summary>
+    /// <param name="writer">The part writer, with the start tag of the element open.</param>
+    /// <param name="side">The name of the attribute.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="isDeclared">Whether a side of 0 is written too.</param>
+    internal static void WriteSide(PptxXmlWriter writer, string side, Ratio value, bool isDeclared)
+    {
+        writer.WritePercentage(side, value, PercentageType.Percentage, isDeclared ? null : Ratio.Zero);
     }
 
     /// <summary>
