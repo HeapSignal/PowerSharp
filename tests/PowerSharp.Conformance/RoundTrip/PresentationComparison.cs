@@ -61,10 +61,11 @@ internal sealed class PresentationComparison
         Check(null, "slide size", Show(source.DeckSize.Width.Emu, source.DeckSize.Height.Emu), Show(result.DeckSize.Width.Emu, result.DeckSize.Height.Emu));
         Check(null, "title", source.Properties.Core.Title ?? string.Empty, result.Properties.Core.Title ?? string.Empty);
         Check(null, "sections", Sections(source), Sections(result));
-        Check(null, "masters", Count(source.Masters.Count), Count(result.Masters.Count));
-        for (int i = 0; i < Math.Min(source.Masters.Count, result.Masters.Count); i++)
+        SlideMaster[] kept = FindKeptMasters(source, result);
+        Check(null, "masters", Count(kept.Length), Count(result.Masters.Count));
+        for (int i = 0; i < Math.Min(kept.Length, result.Masters.Count); i++)
         {
-            SlideMaster before = source.Masters[i];
+            SlideMaster before = kept[i];
             SlideMaster after = result.Masters[i];
             _part = "master " + Count(i + 1);
             Check(before, "name", before.Name ?? string.Empty, after.Name ?? string.Empty);
@@ -80,13 +81,36 @@ internal sealed class PresentationComparison
             Slide after = result.Slides[i];
             _part = "slide " + Count(i + 1);
             Check(before, "hidden", before.Hidden.ToString(), after.Hidden.ToString());
-            Check(before, "layout", LayoutOf(source, before), LayoutOf(result, after));
+            Check(before, "layout", LayoutOf(kept, before), LayoutOf([.. result.Masters], after));
             Check(before, "notes", NotesOf(before), NotesOf(after));
             Check(before, "comments", Count(before.Comments.Count), Count(after.Comments.Count));
             Check(before, "transition", TransitionOf(before), TransitionOf(after));
             Check(before, "effects", EffectsOf(before), EffectsOf(after));
             ComparePage(before, after);
         }
+    }
+
+    // A document of ODF names a master only by the pages that use it (draw:master-page-name of a draw:page, ODF 1.4 Part 3), so a master that no slide has can be left out, which the report says (FR-ODP-374). As many
+    // as are missing are taken for left out. One that a slide has is never among them, so the numbers differ when it is missing.
+    private SlideMaster[] FindKeptMasters(Presentation source, Presentation result)
+    {
+        var used = source.Slides.Select(static slide => slide.Layout?.Master).ToHashSet();
+        int missing = source.Masters.Count - result.Masters.Count;
+        var kept = new List<SlideMaster>();
+        foreach (SlideMaster master in source.Masters)
+        {
+            if (missing > 0 && !used.Contains(master))
+            {
+                missing--;
+                Report(master, null, "masters", master.Name, null);
+            }
+            else
+            {
+                kept.Add(master);
+            }
+        }
+
+        return [.. kept];
     }
 
     // A layout that no slide has is left out, which the report says (FR-ODP-374). The others come back in their order.
@@ -196,6 +220,20 @@ internal sealed class PresentationComparison
             return;
         }
 
+        // ODF and PPT place the shapes of a group on the page, and PPTX in the child space of the group (a:chOff and a:chExt, ECMA-376 Part 1, 20.1.7.5), which any size
+        // may have. So the places on the slide are compared, which also finds a child space that was changed while the frames stayed.
+        if (before.ContainingGroup is not null || after.ContainingGroup is not null)
+        {
+            ShapeTransform expected = before.GetLocalToSlideTransform();
+            ShapeTransform actual = after.GetLocalToSlideTransform();
+            if (!IsSamePlace(expected, actual, before is Table))
+            {
+                Report(before, path, "frame", Place(expected), Place(actual));
+            }
+
+            return;
+        }
+
         // The size of a table is that of its columns and rows, whatever its frame says.
         bool isClose = Close(a.X.Emu, b.X.Emu) && Close(a.Y.Emu, b.Y.Emu) && (before is Table || (Close(a.Width.Emu, b.Width.Emu) && Close(a.Height.Emu, b.Height.Emu)));
         if (!isClose)
@@ -204,7 +242,15 @@ internal sealed class PresentationComparison
         }
 
         double turn = Math.Abs(a.Rotation.Degrees - b.Rotation.Degrees) % 360;
-        if (Math.Min(turn, 360 - turn) > 0.02 || a.FlipHorizontal != b.FlipHorizontal || a.FlipVertical != b.FlipVertical)
+        if (a.FlipHorizontal != b.FlipHorizontal || a.FlipVertical != b.FlipVertical)
+        {
+            // A half turn and a flip are together the other flip: 180 H is 0 V.
+            if (!isClose || !IsSamePlace(before.GetLocalToSlideTransform(), after.GetLocalToSlideTransform(), before is Table))
+            {
+                Report(before, path, "rotation", Turn(a), Turn(b));
+            }
+        }
+        else if (Math.Min(turn, 360 - turn) > 0.02)
         {
             Report(before, path, "rotation", Turn(a), Turn(b));
         }
@@ -218,6 +264,26 @@ internal sealed class PresentationComparison
         {
             return frame.Rotation.Degrees.ToString("0.##", CultureInfo.InvariantCulture) + (frame.FlipHorizontal ? " H" : string.Empty) + (frame.FlipVertical ? " V" : string.Empty);
         }
+    }
+
+    // Three corners say where the box is, how large it is, how it is turned and whether it is mirrored.
+    private bool IsSamePlace(ShapeTransform before, ShapeTransform after, bool isTable)
+    {
+        (double Width, double Height) size = isTable ? (before.LocalWidth, before.LocalHeight) : (after.LocalWidth, after.LocalHeight);
+        return IsNear(before.TransformPoint(0, 0), after.TransformPoint(0, 0))
+            && IsNear(before.TransformPoint(before.LocalWidth, 0), after.TransformPoint(size.Width, 0))
+            && IsNear(before.TransformPoint(0, before.LocalHeight), after.TransformPoint(0, size.Height));
+
+        bool IsNear((double X, double Y) left, (double X, double Y) right)
+        {
+            return Math.Abs(left.X - right.X) <= _tolerance && Math.Abs(left.Y - right.Y) <= _tolerance;
+        }
+    }
+
+    private static string Place(ShapeTransform transform)
+    {
+        (double X, double Y)[] corners = [transform.TransformPoint(0, 0), transform.TransformPoint(transform.LocalWidth, 0), transform.TransformPoint(0, transform.LocalHeight)];
+        return string.Join(", ", corners.Select(static corner => Show((long)Math.Round(corner.X), (long)Math.Round(corner.Y))));
     }
 
     private void Check(ModelNode? owner, string aspect, string before, string after, string? path = null)
@@ -261,20 +327,9 @@ internal sealed class PresentationComparison
         return string.Join("; ", presentation.Sections.Select(static section => section.Name + ": " + string.Join(',', section.Slides.Select(static slide => Count(slide.Index)))));
     }
 
-    private static string LayoutOf(Presentation presentation, Slide slide)
+    private static string LayoutOf(SlideMaster[] masters, Slide slide)
     {
-        if (slide.Layout is not { Master: { } master } layout)
-        {
-            return "none";
-        }
-
-        int place = 0;
-        while (place < presentation.Masters.Count && !ReferenceEquals(presentation.Masters[place], master))
-        {
-            place++;
-        }
-
-        return Count(place + 1) + "/" + layout.Name;
+        return slide.Layout is { Master: { } master } layout ? Count(Array.IndexOf(masters, master) + 1) + "/" + layout.Name : "none";
     }
 
     private static string NotesOf(Slide slide)
@@ -330,13 +385,14 @@ internal sealed class PresentationComparison
             return string.Empty;
         }
 
-        if (shape.Placeholder?.Type is PlaceholderRole.DateTime or PlaceholderRole.SlideNumber)
+        // The text that a field had when it was shown last is not content: every program computes it again (ECMA-376 Part 1, 21.1.2.2.4). What the field shows is.
+        bool isField = shape.Placeholder?.Type is PlaceholderRole.DateTime or PlaceholderRole.SlideNumber;
+        body = body.Clone();
+        foreach (TextField field in body.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<TextField>())
         {
-            // The text that a field had when it was shown last is not content: every program computes it again.
-            body = body.Clone();
-            foreach (TextField field in body.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<TextField>())
+            if (isField || field.Type.Kind is FieldKind.DateTime or FieldKind.SlideNumber)
             {
-                field.CachedText = "(field)";
+                field.CachedText = isField ? "(field)" : "(" + field.Type.Kind + ")";
             }
         }
 

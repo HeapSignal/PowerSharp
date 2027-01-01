@@ -122,7 +122,7 @@ internal sealed class PptNoFormattingSource : IPptFormattingSource
 /// <see cref="NearestPresetDash"/>).
 /// </para>
 /// <para>
-/// <b>Geometry</b> (FR-PPT-357): a preset without an <c>MSOSPT</c> equivalent is written as custom geometry from the preset engine at the current
+/// <b>Geometry</b> (FR-PPT-357): a preset without an <c>MSOSPT</c> equivalent, or with adjust values that the equivalent cannot have, is written as custom geometry from the preset engine at the current
 /// adjust values, which looks the same: an information-level loss (<see cref="GeometryPresetFeature"/>), so no policy omits it. Only the exact rows of
 /// the table of spec 22 section 5.4 count as equivalents; the approximate rows are never used in reverse (SR-PPT-041).
 /// </para>
@@ -354,7 +354,7 @@ internal sealed class FormattingLossRules : IPptLossRule
             recorder.Report("PS2251", ConversionLossKind.Dropped, LossSeverity.Info, GeometryHandlesFeature, "omitted; the outline stays as it is", custom.Handles.Count);
         }
 
-        if (_source.GetGeometry(shape) is PresetGeometry geometry && geometry.Preset != PresetShape.Unknown && !HasBinaryShapeType(geometry.Preset))
+        if (_source.GetGeometry(shape) is PresetGeometry geometry && geometry.Preset != PresetShape.Unknown && !(HasBinaryShapeType(geometry.Preset) && HasBinaryAdjusts(geometry, shape)))
         {
             recorder.Report(
                 "PS2251",
@@ -363,6 +363,13 @@ internal sealed class FormattingLossRules : IPptLossRule
                 GeometryPresetFeature,
                 "written as custom geometry (" + PresetShapeTokens.ToToken(geometry.Preset) + ")");
         }
+    }
+
+    // The adjust values of some shape types say less than those of the preset, or only some of them, which depends on the size of the shape too.
+    private static bool HasBinaryAdjusts(PresetGeometry geometry, Shape shape)
+    {
+        ShapePlacement frame = shape.GetEffectiveFrame().Value;
+        return GeometryPropertyWriter.HasShapeType(geometry, frame.Width, frame.Height);
     }
 
     // The order of spec 22 section 6.3: alpha, then the shade array, then the path type.

@@ -135,6 +135,7 @@ internal static class PageRoundTrip
             expected.Element(XName.Get("cSld", P))?.Descendants(XName.Get("custDataLst", P)).Remove();
             AddEmptyBackgroundEffects(expected);
             AddEmptyListStyles(expected);
+            AddLocalDpi(expected);
             XElement actual = Parse(new MemoryStream(written, writable: false));
             RemoveSummaryZoomFallbacks(expected);
             RemoveSummaryZoomFallbacks(actual);
@@ -146,6 +147,15 @@ internal static class PageRoundTrip
         }
 
         return differences;
+    }
+
+    // The writer says what a14:useLocalDpi without a value means, which is true ([MS-ODRAWXML], CT_UseLocalDpi).
+    private static void AddLocalDpi(XElement page)
+    {
+        foreach (XElement element in page.Descendants().Where(static element => element.Name.LocalName == "useLocalDpi" && element.Attribute("val") is null))
+        {
+            element.SetAttributeValue("val", "1");
+        }
     }
 
     // A frame keeps the URI of its content as it was read. The writer of the saver gives it the form of the file, as it does with the namespaces (PayloadMappingTests), and Write has none.

@@ -124,7 +124,7 @@ internal static class TimingFixtures
         return XElement.Parse(xml.Insert("<p:timing".Length, " xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\""));
     }
 
-    // Compares without the order of attributes. A color is written later, and a node of the file without an ID gets one.
+    // Compares without the order of attributes. A color is written later, and a node of the file without an ID gets one. An iteration without a type is one by element (ECMA-376 Part 1, 19.7, CT_TLIterateData).
     public static void Differ(XElement expected, XElement actual, string path, List<string> differences)
     {
         path += "/" + expected.Name.LocalName;
@@ -147,7 +147,7 @@ internal static class TimingFixtures
             }
         }
 
-        differences.AddRange(actual.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration && expected.Attribute(attribute.Name) is null && !(expected.Name == TimingXml.CommonNode && attribute.Name == "id")).Select(attribute => path + "@" + attribute.Name + ": added " + attribute.Value));
+        differences.AddRange(actual.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration && expected.Attribute(attribute.Name) is null && !(expected.Name == TimingXml.CommonNode && attribute.Name == "id") && !(expected.Name.LocalName == "iterate" && attribute is { Name.LocalName: "type", Value: "el" })).Select(attribute => path + "@" + attribute.Name + ": added " + attribute.Value));
         XElement[] children = [.. expected.Elements()];
         XElement[] others = [.. actual.Elements()];
         if (children.Length != others.Length)

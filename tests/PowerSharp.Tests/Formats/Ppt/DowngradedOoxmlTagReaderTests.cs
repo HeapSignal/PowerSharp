@@ -490,6 +490,55 @@ public sealed class DowngradedOoxmlTagReaderTests
         Assert.AreEqual(FieldKind.DateTime, field.Type.Kind);
     }
 
+    /// <summary>The records give the shapes of a group its fill, and a line without text the kind of a connector.</summary>
+    [TestMethod]
+    public void FillOfAGroup_Line_AndAdjustValues_ComeBack()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = AddSlide(presentation);
+        VectorShape line = slide.Shapes.Shapes.AddGeometry(PresetShape.Line, PictureDeck.Box(0, 0, 914_400, 914_400));
+        VectorShape hexagon = slide.Shapes.Shapes.AddGeometry(PresetShape.Hexagon, PictureDeck.Box(0, 0, 2_592_288, 576_064));
+        hexagon.Geometry = ((PresetGeometry)hexagon.Geometry!).WithAdjustment("vf", 100_000);
+        VectorShape filled = AddShape(slide, "Filled by its group");
+        filled.Format.Fill = Fill.Group;
+        filled.Format.Effects = s_glow;
+        ShapeGroup group = slide.Shapes.Group([filled, AddShape(slide, "Other")]);
+        group.Format.Fill = Fill.Solid(ColorSpec.FromHex("C00000"));
+
+        using Presentation read = Load(SaveFile(presentation), out _);
+
+        ShapeList shapes = read.Slides[0].Shapes.Shapes;
+        Assert.AreEqual(PresetShape.Line, Assert.IsInstanceOfType<PresetGeometry>(Assert.IsInstanceOfType<VectorShape>(shapes[0]).Geometry).Preset);
+        PresetGeometry preset = Assert.IsInstanceOfType<PresetGeometry>(((VectorShape)shapes[1]).Geometry);
+        Assert.AreEqual(PresetShape.Hexagon, preset.Preset);
+        Assert.AreEqual(100_000, preset.GetAdjustment("vf"));
+        ShapeGroup again = Assert.IsInstanceOfType<ShapeGroup>(shapes[2]);
+        Assert.AreEqual(group.Format.Fill, again.Format.Fill);
+        VectorShape child = Assert.IsInstanceOfType<VectorShape>(again.Shapes[0]);
+        Assert.AreEqual(Fill.Group, child.Format.Fill);
+        Assert.AreEqual(s_glow, EffectsOf(child));
+    }
+
+    /// <summary>A placeholder without a counterpart in the layout keeps its type, and a frame its difference from that of the layout, however small.</summary>
+    [TestMethod]
+    public void PlaceholdersOfNoLayout_AndFramesNearTheLayout_ComeBack()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Title));
+        Shape subtitle = slide.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.Subtitle);
+        _ = slide.Shapes.Shapes.Remove(subtitle);
+        Shape title = slide.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderRole.CenteredTitle);
+        ShapePlacement place = title.GetEffectiveFrame().Value;
+        title.Transform = new DeclaredTransform(new Point2D(new Length(place.X.Emu + 800), place.Y), place.Extent, null, null, null);
+        VectorShape orphan = AddShape(slide, "Orphan");
+        orphan.Placeholder = new Placeholder(PlaceholderRole.Object, 4_294_967_295);
+
+        using Presentation read = Load(SaveFile(presentation), out _);
+
+        Assert.AreEqual(title.DeclaredTransform!.Offset, ShapeOf(read.Slides[0], title.Name).DeclaredTransform!.Offset);
+        Assert.AreEqual(orphan.Placeholder, ShapeOf(read.Slides[0], "Orphan").Placeholder);
+    }
+
     // The shapes of the group that stands for a summary zoom are not on the slide, so their identifiers must not get in the way of those that are.
     [TestMethod]
     public void SummaryZoom_ReplacesTheGroupThatStoodForIt()

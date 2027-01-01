@@ -106,16 +106,39 @@ internal static class GeometryPropertyWriter
         }
     }
 
+    /// <summary>Returns whether a preset can be written as a shape type with adjust values at the size of its shape, and not as points.</summary>
+    /// <param name="preset">The preset.</param>
+    /// <param name="width">The width of the shape before it is turned, in EMU.</param>
+    /// <param name="height">The height, in EMU.</param>
+    /// <returns><see langword="true"/> when the shape type keeps all of the preset.</returns>
+    internal static bool HasShapeType(PresetGeometry preset, Length width, Length height)
+    {
+        ArgumentNullException.ThrowIfNull(preset);
+        return TryGetShapeType(preset, width, height, out _, out _);
+    }
+
     private static bool TryWritePreset(OfficeArtPropertyWriter target, PresetGeometry preset, Length width, Length height, out ushort type)
     {
+        if (!TryGetShapeType(preset, width, height, out type, out int?[] values))
+        {
+            return false;
+        }
+
+        WriteAdjusts(target, values);
+        return true;
+    }
+
+    private static bool TryGetShapeType(PresetGeometry preset, Length width, Length height, out ushort type, out int?[] values)
+    {
         type = 1;
+        values = [];
         if (preset.Preset == PresetShape.Unknown)
         {
             // Nobody knows what it looks like; the model draws a rectangle too.
             return true;
         }
 
-        if (!MsosptMap.TryGetValue(preset.Preset, out type) || !AdjustValueMap.TryInvert(type, preset.GetAdjustment, width.Emu, height.Emu, out int?[] values))
+        if (!MsosptMap.TryGetValue(preset.Preset, out type) || !AdjustValueMap.TryInvert(type, preset.GetAdjustment, width.Emu, height.Emu, out values))
         {
             return false;
         }
@@ -138,7 +161,6 @@ internal static class GeometryPropertyWriter
             }
         }
 
-        WriteAdjusts(target, values);
         return true;
     }
 

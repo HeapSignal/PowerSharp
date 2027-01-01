@@ -10,9 +10,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Animation;
+using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Namespaces;
@@ -23,6 +25,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -185,17 +188,38 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     }
 
     // What the binary format leaves out without a loss that a person sees, so that no report names it: a date that the file has as text, which PowerPoint replaces by the one of today, the
-    // rotation of a table, which PowerPoint does not show, a sound or movie without the action that plays it, which each one has in the file, and a placeholder of another type than the one of
-    // the layout that it fills, whose type the reader takes.
+    // rotation of a table, which PowerPoint does not show, a sound or movie without the action that plays it, which each one has in the file, the fill of a group, which its shapes have in the
+    // file, and a line that is no connector, which has the same shape type as one.
     private static bool IsReduced(Shape shape)
     {
-        return (shape.Placeholder is { } own && PlaceholderChain.FindLayoutPlaceholder(shape)?.Placeholder is { } filled && filled.Type != own.Type) || shape switch
+        return IsReducedPlaceholder(shape) || shape switch
         {
+            ShapeGroup { FormatOrNull.Fill: not (null or GroupFill) } group => ShapeList.ListSubtrees([group]).Any(static item => item is VectorShape { FormatOrNull.Fill: GroupFill }),
+            VectorShape { Geometry: PresetGeometry { Preset: PresetShape.Line } } => true,
             MediaShape media => media.ClickAction is null,
             Table table => table.DeclaredTransform is { } transform && (transform.Rotation is { } angle && angle != Angle.Zero || transform.FlipHorizontal == true || transform.FlipVertical == true),
             ITextBodyOwner { TextBody: { } body } => body.Paragraphs.Any(static paragraph => paragraph.Items.OfType<TextField>().Any(static field => field.Type.Kind == FieldKind.DateTime)),
             _ => false,
         };
+    }
+
+    // The records of a slide do not say which placeholder of the layout a shape fills. The reader takes the type of the one that it finds, and drops a frame that differs from the one of the
+    // layout by no more than the units of the format. Dates, footers and slide numbers have a type of their own in the file.
+    private static bool IsReducedPlaceholder(Shape shape)
+    {
+        if (shape.Placeholder is not { } own || shape.Tree?.Parent is not Slide)
+        {
+            return false;
+        }
+
+        if (PlaceholderChain.FindLayoutPlaceholder(shape) is not { Placeholder: { } filled } source)
+        {
+            return own.Type is not (PlaceholderRole.DateTime or PlaceholderRole.Footer or PlaceholderRole.SlideNumber);
+        }
+
+        return filled.Type != own.Type
+            || (shape.DeclaredTransform is { } declared && source.GetEffectiveFrame().Value is var inherited && LayoutSynthesis.IsNear(declared, inherited)
+                && (declared.Offset != inherited.Offset || declared.Extent != inherited.Extent));
     }
 
     // A shape that nothing stands for in the file takes its animation with it.

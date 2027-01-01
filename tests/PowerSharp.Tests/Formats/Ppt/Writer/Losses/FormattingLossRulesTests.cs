@@ -4,6 +4,8 @@ using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Formats.Ppt.Writer.Losses;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
@@ -258,6 +260,22 @@ public sealed class FormattingLossRulesTests
         Assert.AreEqual("geometry.preset", loss.Feature);
         Assert.AreEqual("written as custom geometry (pie)", loss.Action);
         Assert.AreEqual(PptMapping.Approximate, losses[0].Mapping);
+    }
+
+    /// <summary>The hexagon of the format has no value for the height of its corners.</summary>
+    [TestMethod]
+    [DataRow(115_470, false)]
+    [DataRow(100_000, true)]
+    public void APresetWithValuesThatTheBinaryTypeCannotHaveIsWrittenAsCustomGeometry(int value, bool isReported)
+    {
+        (Presentation deck, _, TextShape shape) = NewShape();
+        shape.Transform = new DeclaredTransform(default(Point2D), new Size2D(new Length(720_000), new Length(720_000)), null, null, null);
+        var source = new ScriptedSource();
+        source.Geometries[shape] = PresetGeometry.Create(PresetShape.Hexagon).WithAdjustment("vf", value);
+
+        string[] features = [.. Plan(source, deck).GetLosses(shape).Select(static loss => loss.Loss.Feature)];
+
+        CollectionAssert.AreEqual(isReported ? ["geometry.preset"] : Array.Empty<string>(), features);
     }
 
     [TestMethod]
