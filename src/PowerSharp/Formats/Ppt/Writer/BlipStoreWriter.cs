@@ -408,12 +408,6 @@ internal sealed class BlipStoreWriter
     // The picture that needs no conversion, when the model has more than one.
     private PresentationImage? Find(Blip blip)
     {
-        if (blip is { Image: null, SvgPicture: null, Link: null })
-        {
-            // The file names a picture that it does not hold, or whose entry is damaged.
-            ReportUnreadable();
-        }
-
         PresentationImage? image = blip.Image is { } main ? FindReadable(main, out _) : null;
         if (image is not null && HasForm(image))
         {
