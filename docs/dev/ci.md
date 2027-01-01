@@ -145,6 +145,7 @@ dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=iossimulator-ar
 
 | When | What happens |
 |---|---|
+| A test of a time budget is slow only on GitHub | The budgets hold for the reference computers. `TimeBudget.Limit` of `tests/PowerSharp.TestUtilities` gives a test the budget on a computer of a person and a multiple of it in continuous integration. |
 | A test was flaky in 2 of its last 20 runs | The job `quarantine-proposal` opens an issue with the label `flaky-test`, and a pull request that adds the test to `tests/quarantine.json` |
 | A test is in `tests/quarantine.json` | The test step of `ci` and `nightly` leaves it out and names it in its summary. The job `quarantined-tests` runs it on Linux, Windows and macOS; its failure is recorded and fails nothing |
 | It passed 10 nights in a row on every system, or does not exist any more | The pull request takes it off the list |

@@ -29,8 +29,8 @@ public sealed class FuzzSmokeTests
     /// </summary>
     private const int ImportCampaigns = 4;
 
-    /// <summary>The time budget of one smoke run.</summary>
-    private static readonly TimeSpan s_budget = TimeSpan.FromSeconds(60);
+    /// <summary>The time budget of one smoke run. The Windows machines of GitHub took 74 s for the import target (2027-01-01).</summary>
+    private static readonly TimeSpan s_budget = TimeBudget.Limit(TimeSpan.FromSeconds(60), hostedFactor: 3);
 
     private static readonly string[] s_targets = ["markdown", "markdown-blocks", "markdown-inlines", "markdown-link-references", "markdown-import"];
 

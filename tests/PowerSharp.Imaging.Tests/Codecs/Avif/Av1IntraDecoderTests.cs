@@ -93,6 +93,7 @@ public sealed class Av1IntraDecoderTests
     [DataRow(nameof(AvifFixtures.Segments))]
     [DataRow(nameof(AvifFixtures.SuperResolution))]
     [DataRow(nameof(AvifFixtures.QuantizerMatrix))]
+    [Timeout(TestTimeouts.Slow)] // Two pictures for each byte of the file: more than 10 s on a slow runner.
     public void Decode_DamagedBytes_EndsWithoutAnException(string name)
     {
         byte[] data = Convert.FromBase64String(AvifDecoderTests.Fixture(name));
