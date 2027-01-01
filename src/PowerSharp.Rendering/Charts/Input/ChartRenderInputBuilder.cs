@@ -687,8 +687,22 @@ internal sealed class ChartRenderInputBuilder
     // As in PowerPoint, areas reach from edge to edge of the plot area when the file does not say where the axis crosses, unless another kind shares the axis.
     private CrossBetween GetDefaultCrossing(ChartAxis axis)
     {
-        ChartGroup[] groups = [.. _chart.PlotArea.Groups.Where(group => group.Axes.Contains(axis))];
-        return groups.Length > 0 && Array.TrueForAll(groups, static group => group is AreaChartGroup) ? CrossBetween.MidpointOfCategory : CrossBetween.Between;
+        bool hasArea = false;
+        for (int i = 0; i < _chart.PlotArea.Groups.Count; i++)
+        {
+            ChartGroup group = _chart.PlotArea.Groups[i];
+            if (group.Axes.Contains(axis))
+            {
+                if (group is not AreaChartGroup)
+                {
+                    return CrossBetween.Between;
+                }
+
+                hasArea = true;
+            }
+        }
+
+        return hasArea ? CrossBetween.MidpointOfCategory : CrossBetween.Between;
     }
 
     private ChartAxisInput BuildAxis(ChartAxis axis)
@@ -697,7 +711,16 @@ internal sealed class ChartRenderInputBuilder
 
         // The bins of a histogram are counted, whatever the format of the values. Dates and X values have the format of their own cells.
         bool isOfCategories = axis.Kind == AxisKind.Date || axis.Role is AxisRole.PrimaryCategory or AxisRole.SecondaryCategory;
-        DataSeries? first = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis) && !IsCounted(series));
+        DataSeries? first = null;
+        foreach (DataSeries series in _series)
+        {
+            if (series.Group.Axes.Contains(axis) && !IsCounted(series))
+            {
+                first = series;
+                break;
+            }
+        }
+
         string? source = (isOfCategories ? first?.Categories : first?.Values)?.FormatCode;
 
         // The file of an extended chart has neither a logarithmic nor a reversed scale (spec 16 table 5.11.5), so the chart is drawn as it is saved.

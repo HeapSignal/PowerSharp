@@ -1957,7 +1957,7 @@ The Text operation setAutofit: idempotent.
 The Charts operation setAxis: it changes the presentation and is not idempotent.
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setAxis/1.0/setAxis.schema.json","title":"setAxis","description":"The Charts operation setAxis: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}}],"properties":{"op":{"type":"string","const":"setAxis","description":"The operation name."},"target":{"type":"string"},"visible":{"type":["boolean","null"]},"title":{"description":"A text, or null to remove the title."},"min":{"description":"A number, or auto."},"max":{"description":"A number, or auto."},"majorUnit":{"description":"A number above 0, or auto."},"minorUnit":{"description":"A number above 0, or auto."},"logBase":{"description":"A number from 2 to 1000, or null for a linear axis."},"reversed":{"type":["boolean","null"]},"numberFormat":{"type":["object","null"],"properties":{"code":{"type":"string"},"sourceLinked":{"type":"boolean"}},"required":["code"],"additionalProperties":false},"tickLabelPosition":{"enum":["high","low","nextTo","none",null]},"majorTickMark":{"enum":["cross","inside","none","outside",null]},"minorTickMark":{"enum":["cross","inside","none","outside",null]},"line":{"anyOf":[{"$ref":"#/$defs/lineSpec"},{"type":"null"}]},"majorGridlines":{"description":"true, false, or a line as in setLine, which also shows them."},"minorGridlines":{"description":"true, false, or a line as in setLine, which also shows them."},"crosses":{"description":"Where the other axis crosses: autoZero, max, min or a number."},"displayUnits":{"description":"none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."},"labelRotation":{"type":["number","null"],"minimum":-90,"maximum":90},"tickLabelSkip":{"description":"A label for every how many categories: a whole number from 1, or auto."},"tickMarkSkip":{"description":"A tick mark for every how many categories: a whole number from 1, or auto."},"categoryType":{"type":["string","null"],"description":"text, date or auto."},"baseTimeUnit":{"enum":["days","months","years",null]},"position":{"enum":["bottom","left","right","top",null]},"fontSize":{"type":["number","null"],"minimum":1,"maximum":400},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lineSpec":{"description":"none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.","anyOf":[{"type":"string"},{"type":"object","properties":{"width":{"description":"A length from 0 to 1584 pt, such as 2pt."},"color":{"description":"The color of a solid line."},"fill":{"description":"A solid, gradient or pattern fill, instead of color."},"dash":{"description":"solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."},"cap":{"type":"string","description":"flat, round or square."},"join":{"type":"string","description":"round, bevel or miter."},"miterLimit":{"type":"number","description":"At least 1."},"compound":{"type":"string","description":"single, double, thickThin, thinThick or triple."},"alignment":{"type":"string","description":"center or inset."},"head":{"type":"object","description":"{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."},"tail":{"type":"object","description":"As head, at the end of the line."},"sketch":{"type":"string","description":"none, curved, freehand or scribble."}}}]}}}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setAxis/1.0/setAxis.schema.json","title":"setAxis","description":"The Charts operation setAxis: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}}],"properties":{"op":{"type":"string","const":"setAxis","description":"The operation name."},"target":{"type":"string"},"visible":{"type":["boolean","null"]},"title":{"description":"A text, or null to remove the title."},"min":{"description":"A number, or auto."},"max":{"description":"A number, or auto."},"majorUnit":{"description":"A number above 0, or auto."},"minorUnit":{"description":"A number above 0, or auto."},"logBase":{"description":"A number from 2 to 1000, or null for a linear axis."},"reversed":{"type":["boolean","null"]},"numberFormat":{"type":["object","null"],"properties":{"code":{"type":"string"},"sourceLinked":{"type":"boolean"}},"required":["code"],"additionalProperties":false},"tickLabelPosition":{"enum":["high","low","nextTo","none",null]},"majorTickMark":{"enum":["cross","inside","none","outside",null]},"minorTickMark":{"enum":["cross","inside","none","outside",null]},"line":{"anyOf":[{"$ref":"#/$defs/lineSpec"},{"type":"null"}]},"majorGridlines":{"description":"true, false, or a line as in setLine, which also shows them."},"minorGridlines":{"description":"true, false, or a line as in setLine, which also shows them."},"crosses":{"description":"Where the other axis crosses: autoZero, max, min or a number."},"displayUnits":{"description":"none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."},"showDisplayUnitsLabel":{"type":["boolean","null"]},"labelRotation":{"type":["number","null"],"minimum":-90,"maximum":90},"tickLabelSkip":{"description":"A label for every how many categories: a whole number from 1, or auto."},"tickMarkSkip":{"description":"A tick mark for every how many categories: a whole number from 1, or auto."},"categoryType":{"type":["string","null"],"description":"text, date or auto."},"baseTimeUnit":{"enum":["days","months","years",null]},"majorTimeUnit":{"enum":["days","months","years",null],"description":"What majorUnit counts on a date axis."},"minorTimeUnit":{"enum":["days","months","years",null],"description":"What minorUnit counts on a date axis."},"crossBetween":{"enum":["between","midpointOfCategory",null],"description":"Where a value axis crosses the categories: between two of them, or in the middle of one."},"noMultiLevelLabels":{"type":["boolean","null"],"description":"Draws the levels of the categories as one label."},"labelAlignment":{"enum":["center","left","right",null]},"labelOffset":{"type":["integer","null"],"minimum":0,"maximum":1000,"description":"The distance of the labels from the axis in percent of the usual one."},"position":{"enum":["bottom","left","right","top",null]},"fontSize":{"type":["number","null"],"minimum":1,"maximum":400},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lineSpec":{"description":"none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.","anyOf":[{"type":"string"},{"type":"object","properties":{"width":{"description":"A length from 0 to 1584 pt, such as 2pt."},"color":{"description":"The color of a solid line."},"fill":{"description":"A solid, gradient or pattern fill, instead of color."},"dash":{"description":"solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."},"cap":{"type":"string","description":"flat, round or square."},"join":{"type":"string","description":"round, bevel or miter."},"miterLimit":{"type":"number","description":"At least 1."},"compound":{"type":"string","description":"single, double, thickThin, thinThick or triple."},"alignment":{"type":"string","description":"center or inset."},"head":{"type":"object","description":"{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."},"tail":{"type":"object","description":"As head, at the end of the line."},"sketch":{"type":"string","description":"none, curved, freehand or scribble."}}}]}}}
 ```
 
 ### operations/setBackground 1.0
@@ -2077,7 +2077,7 @@ The Charts operation setChartLines: it changes the presentation and is not idemp
 The Charts operation setChartOptions: it changes the presentation and is not idempotent.
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setChartOptions/1.0/setChartOptions.schema.json","title":"setChartOptions","description":"The Charts operation setChartOptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setChartOptions","target":"slide:256/shape:4/chart","gapWidth":60,"overlap":-10}],"properties":{"op":{"type":"string","const":"setChartOptions","description":"The operation name."},"target":{"type":"string"},"group":{"type":"integer"},"emptyCellsAs":{"enum":["gap","span","zero",null]},"plotVisibleOnly":{"type":["boolean","null"]},"roundedCorners":{"type":["boolean","null"]},"showDataLabelsOverMax":{"type":["boolean","null"]},"varyColors":{"type":["boolean","null"]},"gapWidth":{"type":["integer","null"],"minimum":0,"maximum":500},"overlap":{"type":["integer","null"],"minimum":-100,"maximum":100},"gapDepth":{"type":["integer","null"],"minimum":0,"maximum":500},"holeSize":{"type":["integer","null"],"minimum":1,"maximum":90},"firstSliceAngle":{"type":["integer","null"],"minimum":0,"maximum":360},"bubbleScale":{"type":["integer","null"],"minimum":0,"maximum":300},"showNegativeBubbles":{"type":["boolean","null"]},"sizeRepresents":{"enum":["area","width",null]},"ofPie":{"type":["object","null"],"properties":{"type":{"enum":["pie","bar",null]},"splitType":{"enum":["auto","custom","percent","position","value",null]},"splitPosition":{"type":["number","null"]},"customPoints":{"type":["array","null"],"items":{"type":"integer"}},"secondPieSize":{"type":["integer","null"],"minimum":5,"maximum":200}},"additionalProperties":false},"radarStyle":{"enum":["standard","marker","filled",null]},"scatterStyle":{"enum":["none","line","lineMarker","marker","smooth","smoothMarker",null]},"wireframe":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setChartOptions/1.0/setChartOptions.schema.json","title":"setChartOptions","description":"The Charts operation setChartOptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setChartOptions","target":"slide:256/shape:4/chart","gapWidth":60,"overlap":-10}],"properties":{"op":{"type":"string","const":"setChartOptions","description":"The operation name."},"target":{"type":"string"},"group":{"type":"integer"},"emptyCellsAs":{"enum":["gap","span","zero",null]},"plotVisibleOnly":{"type":["boolean","null"]},"roundedCorners":{"type":["boolean","null"]},"showDataLabelsOverMax":{"type":["boolean","null"]},"date1904":{"type":["boolean","null"],"description":"Counts the dates of the chart and its workbook from 1904; the stored numbers stay."},"protection":{"type":["object","null"],"properties":{"chartObject":{"type":["boolean","null"]},"data":{"type":["boolean","null"]},"formatting":{"type":["boolean","null"]},"selection":{"type":["boolean","null"]},"userInterface":{"type":["boolean","null"]}},"additionalProperties":false,"description":"Locks for the user interface of programs; operations still edit the chart."},"notAvailableAsBlank":{"type":["boolean","null"],"description":"Cells with the error #N/A show what blank cells do."},"varyColors":{"type":["boolean","null"]},"gapWidth":{"type":["integer","null"],"minimum":0,"maximum":500},"overlap":{"type":["integer","null"],"minimum":-100,"maximum":100},"gapDepth":{"type":["integer","null"],"minimum":0,"maximum":500},"holeSize":{"type":["integer","null"],"minimum":1,"maximum":90},"firstSliceAngle":{"type":["integer","null"],"minimum":0,"maximum":360},"bubbleScale":{"type":["integer","null"],"minimum":0,"maximum":300},"showNegativeBubbles":{"type":["boolean","null"]},"sizeRepresents":{"enum":["area","width",null]},"ofPie":{"type":["object","null"],"properties":{"type":{"enum":["pie","bar",null]},"splitType":{"enum":["auto","custom","percent","position","value",null]},"splitPosition":{"type":["number","null"]},"customPoints":{"type":["array","null"],"items":{"type":"integer"}},"secondPieSize":{"type":["integer","null"],"minimum":5,"maximum":200}},"additionalProperties":false},"radarStyle":{"enum":["standard","marker","filled",null]},"scatterStyle":{"enum":["none","line","lineMarker","marker","smooth","smoothMarker",null]},"wireframe":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
 ### operations/setChartStyle 1.0
@@ -5823,6 +5823,18 @@ Y { get; init; } -> double
 override ToString() -> string
 ```
 
+#### ChartProtectionJson
+
+```text
+ChartObject { get; init; } -> bool?
+ChartProtectionJson() -> void
+Data { get; init; } -> bool?
+Formatting { get; init; } -> bool?
+Selection { get; init; } -> bool?
+UserInterface { get; init; } -> bool?
+override ToString() -> string
+```
+
 #### ChartRefreshMode
 
 ```text
@@ -5949,24 +5961,31 @@ override ToString() -> string
 ```text
 BaseTimeUnit { get; init; } -> PowerSharp.Charts.TimeUnit?
 CategoryType { get; init; } -> string?
+CrossBetween { get; init; } -> PowerSharp.Charts.CrossBetween?
 Crosses { get; init; } -> System.Text.Json.JsonElement
 DisplayUnits { get; init; } -> System.Text.Json.JsonElement
 FontSize { get; init; } -> double?
+LabelAlignment { get; init; } -> PowerSharp.Charts.LabelAlignment?
+LabelOffset { get; init; } -> int?
 LabelRotation { get; init; } -> double?
 Line { get; init; } -> PowerSharp.AgentInterface.Operations.LineSpecJson?
 LogBase { get; init; } -> System.Text.Json.JsonElement?
 MajorGridlines { get; init; } -> System.Text.Json.JsonElement
 MajorTickMark { get; init; } -> PowerSharp.Charts.TickMark?
+MajorTimeUnit { get; init; } -> PowerSharp.Charts.TimeUnit?
 MajorUnit { get; init; } -> System.Text.Json.JsonElement
 Max { get; init; } -> System.Text.Json.JsonElement
 Min { get; init; } -> System.Text.Json.JsonElement
 MinorGridlines { get; init; } -> System.Text.Json.JsonElement
 MinorTickMark { get; init; } -> PowerSharp.Charts.TickMark?
+MinorTimeUnit { get; init; } -> PowerSharp.Charts.TimeUnit?
 MinorUnit { get; init; } -> System.Text.Json.JsonElement
+NoMultiLevelLabels { get; init; } -> bool?
 NumberFormat { get; init; } -> ChartNumberFormatJson?
 Position { get; init; } -> PowerSharp.Charts.AxisPosition?
 Reversed { get; init; } -> bool?
 SetAxisOperation() -> void
+ShowDisplayUnitsLabel { get; init; } -> bool?
 Target { get; init; } -> string
 TickLabelPosition { get; init; } -> PowerSharp.Charts.TickLabelPosition?
 TickLabelSkip { get; init; } -> System.Text.Json.JsonElement
@@ -6038,15 +6057,18 @@ override ToString() -> string
 
 ```text
 BubbleScale { get; init; } -> int?
+Date1904 { get; init; } -> bool?
 EmptyCellsAs { get; init; } -> PowerSharp.Charts.BlanksDisplay?
 FirstSliceAngle { get; init; } -> int?
 GapDepth { get; init; } -> int?
 GapWidth { get; init; } -> int?
 Group { get; init; } -> int
 HoleSize { get; init; } -> int?
+NotAvailableAsBlank { get; init; } -> bool?
 OfPie { get; init; } -> ChartOfPieJson?
 Overlap { get; init; } -> int?
 PlotVisibleOnly { get; init; } -> bool?
+Protection { get; init; } -> ChartProtectionJson?
 RadarStyle { get; init; } -> PowerSharp.Charts.RadarStyle?
 RoundedCorners { get; init; } -> bool?
 ScatterStyle { get; init; } -> PowerSharp.Charts.ScatterStyle?

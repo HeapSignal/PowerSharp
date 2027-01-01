@@ -42,7 +42,9 @@ public sealed class ChartVectorExportTests
         {
             int number = deck.Slides.IndexOf(slide) + 1;
             string svg = slide.ToSvgString();
-            Assert.Contains("<path", svg);
+
+            // The tiles of a treemap are rectangles.
+            Assert.IsTrue(svg.Contains("<path", StringComparison.Ordinal) || svg.Contains("<rect", StringComparison.Ordinal), $"The SVG of slide {number} has no shapes.");
             if (svg.Contains("<image", StringComparison.Ordinal))
             {
                 faults.Add($"SVG of slide {number}");
