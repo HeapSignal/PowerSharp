@@ -1719,7 +1719,7 @@
     "id": "T02.07.07",
     "title": "Native workflow: tests, ABI conformance, sanitizers and symbols",
     "parent": "S02.07",
-    "status": "review",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",

@@ -628,7 +628,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.07 — Native workflow: tests, ABI conformance, sanitizers and symbols
 
-- Status: review (native.yml reports failures of scheduled runs, symbol files are published under RID and build ID; missing: a green run on GitHub and the branch with an out-of-bounds write)
+- Status: done
 - Estimate: M
 - Depends on: T02.07.04, T02.05.08
 - Spec: FR-PLT-038, FR-PLT-039, FR-PLT-035

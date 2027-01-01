@@ -992,7 +992,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.13.02 — Parity job on every native RID
 
-- Status: review (written: job parity-more every night for win-x86, win-arm64, osx-x64, linux-arm, linux-musl-x64 and linux-musl-arm64; nothing of it ran; missing: a dispatched run, and the branch with parity-perturb)
+- Status: review (written: job parity-more every night for win-x86, win-arm64, osx-x64, linux-arm, linux-musl-x64 and linux-musl-arm64; win-x86 and linux-arm passed, 227 comparisons each: https://github.com/HeapSignal/PowerSharp/actions/runs/53178899067; missing: a run with the other four, and the branch with parity-perturb)
 - Estimate: S
 - Depends on: T26.13.01, T02.07.04
 - Spec: TR-NAT-004
@@ -1214,7 +1214,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.03 — Reproducibility double build for every RID
 
-- Status: review (two builds are the same on GitHub for every RID but win-arm64: https://github.com/HeapSignal/PowerSharp/actions/runs/53160669089; a branch that put the folder of its sources into the version text failed in both checks, with "the artifact contains the checkout path": https://github.com/HeapSignal/PowerSharp/actions/runs/53164473176; missing: win-arm64, whose PDB differed in the list of the visualizers, and a dry-run release)
+- Status: review (two builds are the same on GitHub for every RID: https://github.com/HeapSignal/PowerSharp/actions/runs/53160669089, and win-arm64, x64 and x86 in https://github.com/HeapSignal/PowerSharp/actions/runs/53178899067; a branch that put the folder of its sources into the version text failed in both checks, with "the artifact contains the checkout path": https://github.com/HeapSignal/PowerSharp/actions/runs/53164473176; missing: a dry-run release)
 - Estimate: M
 - Depends on: T26.12.02, T26.12.03, T26.12.04
 - Spec: FR-NAT-213, TR-NAT-007, FR-PLT-033
