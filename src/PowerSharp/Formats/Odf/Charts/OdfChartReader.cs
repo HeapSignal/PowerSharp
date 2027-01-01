@@ -110,6 +110,7 @@ internal sealed class OdfChartReader
         var context = new OdfReadContext(outer.Presentation, outer.Scope, index, outer.Options, outer.Generator)
         {
             Losses = outer.Losses,
+            Version = outer.Version,
             ImageLookup = href => outer.ImageLookup?.Invoke(document.Path + "/" + (href.StartsWith("./", StringComparison.Ordinal) ? href[2..] : href)),
         };
         var part = new OdfPartContext(context, OdfStyleSource.Content, document.Path + "/content.xml");

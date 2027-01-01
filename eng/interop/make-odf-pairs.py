@@ -19,15 +19,16 @@ TABLES = ROOT / 'src/PowerSharp/Formats/Odf/Tables'
 OUTPUT = ROOT / 'tests/PowerSharp.Conformance/Odf/Pairs'
 NAMESPACES = {
     'office': 'office:1.0', 'style': 'style:1.0', 'text': 'text:1.0', 'draw': 'drawing:1.0', 'svg': 'svg-compatible:1.0', 'fo': 'xsl-fo-compatible:1.0',
-    'presentation': 'presentation:1.0', 'smil': 'smil-compatible:1.0', 'anim': 'animation:1.0', 'script': 'script:1.0'}
+    'presentation': 'presentation:1.0', 'meta': 'meta:1.0', 'smil': 'smil-compatible:1.0', 'anim': 'animation:1.0', 'script': 'script:1.0'}
 
 
-def document(styles, pages, common=''):
+def document(styles, pages, common='', version='1.3', generator=None):
     names = ' '.join('xmlns:%s="urn:oasis:names:tc:opendocument:xmlns:%s"' % item for item in NAMESPACES.items()) + ' xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dom="http://www.w3.org/2001/xml-events"'
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<office:document %s office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.presentation">'
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<office:document %s %soffice:mimetype="application/vnd.oasis.opendocument.presentation">%s'
             '<office:styles>%s</office:styles><office:automatic-styles><style:page-layout style:name="p"><style:page-layout-properties fo:page-width="28cm" fo:page-height="15.75cm"/></style:page-layout>%s</office:automatic-styles>'
             '<office:master-styles><style:master-page style:name="Default" style:page-layout-name="p"/></office:master-styles>'
-            '<office:body><office:presentation>%s</office:presentation></office:body></office:document>') % (names, common, ''.join(styles), ''.join(pages))
+            '<office:body><office:presentation>%s</office:presentation></office:body></office:document>') % (
+                names, 'office:version="%s" ' % version if version else '', '<office:meta><meta:generator>%s</meta:generator></office:meta>' % generator if generator else '', common, ''.join(styles), ''.join(pages))
 
 
 def page(name, content='', style=None):
@@ -211,6 +212,30 @@ def auto_layouts():
     return document(['<style:style style:name="pr" style:family="presentation"/>'], pages, ''.join(common))
 
 
+# What an angle without a unit is depends on the edition and the producer: one document for each row of ProducerAngleRules. A gradient has the name of its angle before.
+ANGLES = {
+    'angles-odf11': ('1.1', 'Calligra/3.2.1'),
+    'angles-openoffice-odf12': ('1.2', 'OpenOffice/4.1.15$Win32 OpenOffice.org_project/4115m2$Build-9813'),
+    'angles-libreoffice6-odf12': ('1.2', 'LibreOffice/6.4.7.2$Linux_X86_64 LibreOffice_project/639b8ac485750d5696d7590a72ef1b496725cfb5'),
+    'angles-libreoffice7-odf12': ('1.2', 'LibreOffice/7.0.0.3$Linux_X86_64 LibreOffice_project/8061b3e9204bef6b321a21033174034a5e2ea88e'),
+    'angles-other-odf12': ('1.2', 'Calligra/3.2.1'),
+    'angles-odf13': ('1.3', 'LibreOffice/6.4.7.2$Linux_X86_64 LibreOffice_project/639b8ac485750d5696d7590a72ef1b496725cfb5'),
+}
+
+
+def angles(name):
+    numbers = (150, 300, 450)
+    common = ''.join('<draw:gradient draw:name="gradient %d" draw:style="linear" draw:start-color="#ff0000" draw:end-color="#0000ff" draw:angle="%d"/>'
+                     '<draw:hatch draw:name="hatch %d" draw:style="single" draw:color="#000000" draw:distance="0.1cm" draw:rotation="%d"/>' % (n, n, n, n) for n in numbers)
+    styles, shapes = [], []
+    for kind in ('gradient', 'hatch'):
+        for n in numbers:
+            styles.append('<style:style style:name="%s%d" style:family="graphic"><style:graphic-properties draw:fill="%s" draw:fill-%s-name="%s %d"/></style:style>' % (kind, n, kind, kind, kind, n))
+            shapes.append(shape('%s %d' % (kind, n), 'rectangle', len(shapes)).replace('<draw:custom-shape ', '<draw:custom-shape draw:style-name="%s%d" ' % (kind, n)))
+    version, generator = ANGLES[name]
+    return document(styles, [page('angles', ''.join(shapes))], common, version, generator)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--soffice')
@@ -221,7 +246,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         for name, make in (('presets', presets), ('transitions', transitions), ('legacy-transitions', legacy_transitions), ('animation-presets', animation_presets),
                            ('animated-attributes', animated_attributes), ('transition-filters', transition_filters), ('actions', actions), ('underlines', underlines), ('hatches', hatches),
-                           ('number-formats', number_formats), ('markers', markers), ('glue-points', glue_points), ('auto-layouts', auto_layouts)):
+                           ('number-formats', number_formats), ('markers', markers), ('glue-points', glue_points), ('auto-layouts', auto_layouts),
+                           *((name, lambda name=name: angles(name)) for name in ANGLES)):
             if options.names and name not in options.names:
                 continue
             made = Path(folder) / (name + '.fodp')

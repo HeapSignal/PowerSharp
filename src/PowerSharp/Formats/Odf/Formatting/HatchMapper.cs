@@ -43,7 +43,7 @@ internal static class HatchMapper
                 break;
         }
 
-        Angle angle = ProducerAngleRules.Read(hatch.Element.GetAttribute(OdfNamespace.Draw, "rotation"), document, "draw:rotation", location);
+        Angle angle = ProducerAngleRules.ReadHatch(hatch.Element.GetAttribute(OdfNamespace.Draw, "rotation"), document, "draw:rotation", location);
         _ = OdfLength.TryRead(hatch.Element.GetAttribute(OdfNamespace.Draw, "distance"), document.Scope, "draw:distance", location, out Length distance);
         _ = OdfColor.TryRead(hatch.Element.GetAttribute(OdfNamespace.Draw, "color"), document.Scope, "draw:color", location, out Rgb24 color);
 

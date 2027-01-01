@@ -226,7 +226,9 @@ public sealed class OdfGradientMapperTests
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     [Requirement("FR-ODP-171")]
-    [DataRow("LibreOffice/26.8.0.1$Windows_X86_64 LibreOffice_project/0", 60)]
+    [DataRow("LibreOffice/6.4.7.2$Linux_X86_64 LibreOffice_project/0", 60)]
+    [DataRow("LibreOffice/7.0.0.3$Linux_X86_64 LibreOffice_project/0", 150)]
+    [DataRow("StarOffice/8$Win32 OpenOffice.org_project/680m93$Build-9044", 60)]
     [DataRow("SomeEditor/1.0", 150)]
     public void AnglesWithoutAUnit_FollowTheProducer(string generator, int expected)
     {

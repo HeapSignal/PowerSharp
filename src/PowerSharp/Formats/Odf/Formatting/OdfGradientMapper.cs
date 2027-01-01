@@ -429,7 +429,7 @@ internal sealed class OdfGradientMapper
             // A circle has no angle; its attribute is not looked at, so that nothing is reported about it.
             Angle angle = style == Style.Radial
                 ? Angle.Zero
-                : ProducerAngleRules.Read(element.GetAttribute(OdfNamespace.Draw, "angle"), document, "draw:angle", resource.Location);
+                : ProducerAngleRules.ReadGradient(element.GetAttribute(OdfNamespace.Draw, "angle"), document, "draw:angle", resource.Location);
             var half = new Ratio(Whole / 2);
             return new Form(
                 style,

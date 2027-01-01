@@ -30,6 +30,8 @@ public sealed class OdfMappingPairTests
     private static readonly XNamespace s_smil = "urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0";
     private static readonly XNamespace s_text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
     private static readonly XNamespace s_anim = "urn:oasis:names:tc:opendocument:xmlns:animation:1.0";
+    private static readonly XNamespace s_office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+    private static readonly XNamespace s_meta = "urn:oasis:names:tc:opendocument:xmlns:meta:1.0";
     private static readonly XNamespace s_style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
 
     private static readonly Lazy<Pair> s_presets = new(static () => new Pair("presets"));
@@ -353,6 +355,41 @@ public sealed class OdfMappingPairTests
         Assert.AreEqual(site, connector.Start!.Value.SiteIndex);
         Assert.AreEqual("a", slide.Shapes.Shapes.Single(shape => shape.Id == connector.Start.Value.ShapeId).Name);
         Assert.AreEqual((site + 2) % 4, connector.End!.Value.SiteIndex);
+    }
+
+    // The names of the fills are their angles before: LibreOffice says with a unit how it read the one of a gradient, and keeps the one of a hatch, which it writes in tenths itself.
+    [TestMethod]
+    [Requirement("FR-ODP-171")]
+    [DataRow("angles-odf11", "1.1", "Calligra/3.2.1")]
+    [DataRow("angles-openoffice-odf12", "1.2", "OpenOffice/4.1.15$Win32 OpenOffice.org_project/4115m2$Build-9813")]
+    [DataRow("angles-libreoffice6-odf12", "1.2", "LibreOffice/6.4.7.2$Linux_X86_64 LibreOffice_project/639b8ac485750d5696d7590a72ef1b496725cfb5")]
+    [DataRow("angles-libreoffice7-odf12", "1.2", "LibreOffice/7.0.0.3$Linux_X86_64 LibreOffice_project/8061b3e9204bef6b321a21033174034a5e2ea88e")]
+    [DataRow("angles-other-odf12", "1.2", "Calligra/3.2.1")]
+    [DataRow("angles-odf13", "1.3", "LibreOffice/6.4.7.2$Linux_X86_64 LibreOffice_project/639b8ac485750d5696d7590a72ef1b496725cfb5")]
+    public void AngleWithoutAUnit_IsReadAsLibreOfficeReadsIt(string name, string version, string generator)
+    {
+        var pair = new Pair(name);
+        var before = new XElement(pair.Xml);
+        before.SetAttributeValue(s_office + "version", version);
+        before.Descendants(s_meta + "generator").Single().Value = generator;
+        foreach (XElement gradient in before.Descendants(s_draw + "gradient").Where(static item => ((string?)item.Attribute(s_draw + "name"))!.StartsWith("gradient", StringComparison.Ordinal)))
+        {
+            Assert.EndsWith("deg", (string?)gradient.Attribute(s_draw + "angle"), "LibreOffice does not write the angle of the row with a unit.");
+            gradient.SetAttributeValue(s_draw + "angle", ((string?)gradient.Attribute(s_draw + "name"))!.Split('_')[^1].Split(' ')[^1]);
+        }
+
+        using var file = new MemoryStream();
+        before.Save(file);
+        List<Shape> read = [.. Presentation.Load(file.ToArray(), new LoadOptions { Format = DocumentFormat.Fodp }).Slides[0].Shapes.Shapes];
+        List<Shape> expected = [.. pair.Slides["angles"].Shapes.Shapes];
+
+        Assert.HasCount(6, read);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.AreEqual(expected[i].GetEffectiveFormat().Fill.Value, read[i].GetEffectiveFormat().Fill.Value, read[i].Name);
+        }
+
+        Assert.AreEqual(PresetPattern.LightUpwardDiagonal, Assert.IsInstanceOfType<PatternFill>(read[5].GetEffectiveFormat().Fill.Value).Pattern);
     }
 
     // LibreOffice does not know the object of an organization chart: it writes its layout of notes (21) for the slide, which is no witness for the row. It has one layout for two

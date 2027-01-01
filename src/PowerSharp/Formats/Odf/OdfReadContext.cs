@@ -83,6 +83,9 @@ internal sealed class OdfReadContext
     /// <summary>Gets the producer of the document.</summary>
     public OdfGenerator Generator { get; }
 
+    /// <summary>Gets the edition of ODF of the document, for the rules that depend on it, or <see langword="null"/> when it is not known.</summary>
+    public OdfDocumentVersion? Version { get; init; }
+
     /// <summary>Gets the ODP limits of the operation.</summary>
     public OdpLimits Limits { get; }
 

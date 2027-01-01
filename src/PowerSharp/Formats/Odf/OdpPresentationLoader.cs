@@ -178,7 +178,7 @@ internal sealed class OdpPresentationLoader
         _ = Read(StylesName, reader => index.ReadPart(reader, OdfStyleSource.Styles));
         progress.Advance(1);
 
-        var document = new OdfReadContext(_presentation, _scope, index, options, meta.Generator) { DropsObject = () => _load.TryDrop(EmbeddedBinaryKind.OleObject) };
+        var document = new OdfReadContext(_presentation, _scope, index, options, meta.Generator) { Version = version, DropsObject = () => _load.TryDrop(EmbeddedBinaryKind.OleObject) };
         _ = OdfImageReader.Attach(document, _parts.Content);
         OdfFontReader.Read(document);
 
