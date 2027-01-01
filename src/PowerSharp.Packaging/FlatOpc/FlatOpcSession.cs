@@ -28,6 +28,9 @@ internal sealed class FlatOpcSession
 {
     private const int CharChunk = 8192;
     private const int ByteChunk = 65_536;
+
+    // As long as that of XmlWriter.WriteNode, so that a text is cut at the same places.
+    private const int TextChunk = 1024;
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
     private readonly OpcPackage _package;
@@ -285,12 +288,61 @@ internal sealed class FlatOpcSession
 
             int depth = reader.Depth;
             _ = reader.Read();
-            while (!IsEndOf(reader, depth) && !reader.EOF)
-            {
-                writer.WriteNode(reader, defattr: true);
-            }
+            CopyContent(reader, writer, depth);
 
             writer.WriteEndElement();
+            _ = reader.Read();
+        }
+    }
+
+    // Writes the nodes up to the end of the element at a depth, as XmlWriter.WriteNode writes each: without its calls through the base classes, since all XML of the package goes through here.
+    private static void CopyContent(LimitedXmlReader reader, XmlWriter writer, int depth)
+    {
+        char[]? chunk = null;
+        while (!reader.EOF)
+        {
+            switch (reader.NodeType)
+            {
+                case XmlNodeType.Element:
+                    writer.WriteStartElement(reader.Prefix, reader.LocalName, reader.NamespaceURI);
+                    bool isEmpty = reader.IsEmptyElement;
+                    if (reader.MoveToFirstAttribute())
+                    {
+                        do
+                        {
+                            writer.WriteStartAttribute(reader.Prefix, reader.LocalName, reader.NamespaceURI);
+                            writer.WriteString(reader.Value);
+                            writer.WriteEndAttribute();
+                        }
+                        while (reader.MoveToNextAttribute());
+                        _ = reader.MoveToElement();
+                    }
+
+                    if (isEmpty)
+                    {
+                        writer.WriteEndElement();
+                    }
+
+                    break;
+                case XmlNodeType.EndElement when reader.Depth == depth:
+                    return;
+                case XmlNodeType.EndElement:
+                    writer.WriteFullEndElement();
+                    break;
+                case XmlNodeType.Text when reader.CanReadValueChunk:
+                    chunk ??= new char[TextChunk];
+                    int read;
+                    while ((read = reader.ReadValueChunk(chunk, 0, chunk.Length)) > 0)
+                    {
+                        writer.WriteChars(chunk, 0, read);
+                    }
+
+                    break;
+                default:
+                    writer.WriteNode(reader, defattr: true);
+                    continue;
+            }
+
             _ = reader.Read();
         }
     }

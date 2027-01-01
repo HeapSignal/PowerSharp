@@ -73,4 +73,11 @@ internal sealed class WorkbookCellBudget
 
         _count = total;
     }
+
+    /// <summary>Gives back cells that were counted and are read once more.</summary>
+    /// <param name="cells">How many.</param>
+    internal void Refund(long cells)
+    {
+        _count -= cells;
+    }
 }

@@ -110,6 +110,26 @@ public sealed class PlainXmlElement : IDisposable
         return -1;
     }
 
+    /// <summary>Sets the bits of the nodes that are elements.</summary>
+    /// <param name="bits">The bits, 32 in an item, one for each node.</param>
+    /// <exception cref="ArgumentException"><paramref name="bits"/> has too few items.</exception>
+    public void MarkElements(Span<uint> bits)
+    {
+        if (bits.Length < (NodeCount + 31) / 32)
+        {
+            throw new ArgumentException("The bits do not hold all nodes.", nameof(bits));
+        }
+
+        ReadOnlySpan<PlainXmlNode> nodes = _document.Nodes.Slice(_first, NodeCount);
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            if (nodes[i].Kind == PlainXmlKind.Element)
+            {
+                bits[i / 32] |= 1u << (i % 32);
+            }
+        }
+    }
+
     /// <summary>Gets the number of the name of an element. Equal names have one number.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The number.</returns>

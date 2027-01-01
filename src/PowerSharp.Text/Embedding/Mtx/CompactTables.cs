@@ -434,6 +434,7 @@ internal static class CompactTables
         return tables;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static GlyphPass DecodeGlyphs(ReadOnlySpan<byte> glyf, ReadOnlySpan<byte> push, ReadOnlySpan<byte> code, int glyphCount, int indexFormat, bool emptyGlyphHasCounts, long maxOutput)
     {
         var glyphs = new FontDataReader(glyf);
@@ -589,6 +590,7 @@ internal static class CompactTables
         return null;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static string? ReadCompositeGlyph(int contours, ref FontDataReader glyphs, ref FontDataReader pushes, ref FontDataReader codes, Scratch scratch, GlyphBuffer output)
     {
         short xMin = glyphs.ReadInt16();
@@ -652,6 +654,7 @@ internal static class CompactTables
 
     // Reads pushCount and codeSize from the glyph data, then the push values and the code bytes from their streams.
     // The push values are left in Scratch.Values(pushCount), the code is at codeStart in the code stream.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static string? ReadProgram(ref FontDataReader glyphs, ref FontDataReader pushes, ref FontDataReader codes, Scratch scratch, out int pushCount, out int codeStart, out int codeSize, out int programLength)
     {
         codeStart = codes.Position;
@@ -691,6 +694,7 @@ internal static class CompactTables
         return null;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static int WriteProgram(Span<byte> glyph, int position, ReadOnlySpan<int> values, ReadOnlySpan<byte> code, int programLength)
     {
         BinaryPrimitives.WriteUInt16BigEndian(glyph[position..], (ushort)programLength);
@@ -1127,6 +1131,7 @@ internal static class CompactTables
         }
 
         // Makes room for a glyph of at most `size` bytes plus padding; an empty span when the limit would be exceeded.
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public Span<byte> Reserve(long size)
         {
             long needed = _length + size + _alignment;
@@ -1147,6 +1152,7 @@ internal static class CompactTables
             return span;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public void Commit(int size, int codeLength)
         {
             int padded = (size + _alignment - 1) & ~(_alignment - 1);
@@ -1155,6 +1161,7 @@ internal static class CompactTables
             _maxCodeLength = Math.Max(_maxCodeLength, codeLength);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public GlyphTables Finish(int indexFormat)
         {
             int glyphCount = _offsets.Length - 1;

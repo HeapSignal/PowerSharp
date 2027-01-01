@@ -102,6 +102,33 @@ public sealed class Base64TapTests
         }
     }
 
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [DataRow("\r")]
+    [DataRow("\n \r\r\n\r\n\n\r")]
+    public void Read_LongContentWithAnyLineEnds_GivesTheSamePositions(string end)
+    {
+        byte[] content = new byte[120_000];
+        new Random(7).NextBytes(content);
+        string text = Convert.ToBase64String(content);
+        foreach (int length in new[] { 4, 64, 76, 77, 1000 })
+        {
+            var lines = new StringBuilder(end);
+            for (int i = 0; i < text.Length; i += length)
+            {
+                // A line of another length now and then.
+                _ = lines.Append(text, i, Math.Min(length, text.Length - i)).Append(i % 13 == 5 ? " " : string.Empty).Append(end);
+            }
+
+            byte[] document = Encoding.UTF8.GetBytes("<r xmlns:p='u'><p:data>" + lines + "</p:data><x/></r>");
+            (string expected, _) = Trace(document, tap: false, recover: false, null);
+            (string actual, int count) = Trace(document, tap: true, recover: false, null);
+            Assert.AreEqual(expected, actual);
+            Assert.AreEqual(1, count);
+        }
+    }
+
     // A document that is well formed about half of the time: pieces that close what is open, and some that do not.
     private static string NewDocument(Random random)
     {

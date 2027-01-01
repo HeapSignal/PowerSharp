@@ -21,6 +21,61 @@ public sealed class MiscCodecTests
     // ---- ST_HexColorRGB ------------------------------------------------------------------------------------------
 
     [TestMethod]
+    public void Base64Decoder_BytesInLines_GivesWhatCharactersGive()
+    {
+        var random = new Random(20270101);
+        byte[] content = new byte[6_000];
+        random.NextBytes(content);
+        string text = Convert.ToBase64String(content);
+        int full = 0;
+        string[] ends = ["\n", "\r\n", "\r", "\n\n", " ", "=", "!", "\n\r"];
+        for (int round = 0; round < 2_000; round++)
+        {
+            // Lines of one length, with damage of any kind at a few places.
+            int length = random.Next(5) == 0 ? random.Next(1, 200) : random.Next(8, 40) * 4;
+            string end = ends[random.Next(2)];
+            var lines = new StringBuilder();
+            for (int i = 0; i < text.Length; i += length)
+            {
+                _ = lines.Append(text, i, Math.Min(length, text.Length - i)).Append(random.Next(20) == 0 ? ends[random.Next(ends.Length)] : end);
+                if (random.Next(40) == 0)
+                {
+                    _ = lines.Insert(random.Next(lines.Length), ends[random.Next(ends.Length)]);
+                }
+            }
+
+            string wrapped = lines.ToString();
+            byte[] expected = new byte[random.Next(3) == 0 ? random.Next(7_000) : 7_000];
+            byte[] actual = new byte[expected.Length];
+            Base64Decoder ofChars = default;
+            Base64Decoder ofBytes = default;
+            OperationStatus expectedStatus = ofChars.Decode(wrapped.AsSpan(), expected, isFinalBlock: false, out int charsConsumed, out int expectedCount);
+            OperationStatus status = ofBytes.Decode(Encoding.ASCII.GetBytes(wrapped), actual, isFinalBlock: false, out int bytesConsumed, out int count);
+
+            Assert.AreEqual(expectedStatus, status);
+            Assert.AreEqual(charsConsumed, bytesConsumed);
+            Assert.AreEqual(expectedCount, count);
+            Assert.AreEqual(ofChars.IsComplete, ofBytes.IsComplete);
+            Assert.IsTrue(expected.AsSpan(0, count).SequenceEqual(actual.AsSpan(0, count)));
+
+            // The lines at the start, and the rest as it is without them.
+            byte[] bytes = Encoding.ASCII.GetBytes(wrapped);
+            Base64Decoder inLines = default;
+            int lineCount = inLines.DecodeLines(bytes, actual, out int taken, out int ofLines);
+            Assert.AreEqual(MemoryExtensions.Count(wrapped.AsSpan(0, taken), '\n'), lineCount);
+            Assert.IsTrue(taken == 0 || wrapped[taken - 1] == '\n');
+            Base64Decoder check = default;
+            byte[] first = new byte[7_000];
+            Assert.AreEqual(OperationStatus.Done, check.Decode(bytes.AsSpan(0, taken), first, isFinalBlock: true, out _, out int ofFirst));
+            Assert.AreEqual(ofFirst, ofLines);
+            Assert.IsTrue(first.AsSpan(0, ofFirst).SequenceEqual(actual.AsSpan(0, ofLines)));
+            full += taken > 0 ? 1 : 0;
+        }
+
+        Assert.IsGreaterThan(1_000, full);
+    }
+
+    [TestMethod]
     [Requirement("FR-CORE-280")]
     [DataRow("4472C4", 0x44, 0x72, 0xC4)]
     [DataRow("4472c4", 0x44, 0x72, 0xC4)]

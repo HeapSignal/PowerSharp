@@ -13,7 +13,8 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// </summary>
 internal sealed class ExtraColorSink : IMcePreservationSink
 {
-    private readonly List<(string Xml, int Index)> _elements = [];
+    // Nearly no color has any.
+    private List<(string Xml, int Index)>? _elements;
 
     private ExtraColorSink()
     {
@@ -26,20 +27,27 @@ internal sealed class ExtraColorSink : IMcePreservationSink
     /// <returns>The first color, or <see langword="null"/> when there is none.</returns>
     public static ColorSpec? ReadChoice(PptxPartReader reader, PptxValueReader values, PreservedXmlRecorder recorder)
     {
-        var extras = new ExtraColorSink();
+        // A part has many colors, which are read one after another with one sink.
+        ExtraColorSink extras = recorder.FreeColorSink ?? new ExtraColorSink();
+        recorder.FreeColorSink = null;
         ColorSpec? color = DrawingColorReader.ReadChoice(reader, values, extras);
-        foreach ((string xml, int index) in extras._elements)
+        if (extras._elements is { } elements)
         {
-            recorder.OnIgnoredElement(xml, index);
+            extras._elements = null;
+            foreach ((string xml, int index) in elements)
+            {
+                recorder.OnIgnoredElement(xml, index);
+            }
         }
 
+        recorder.FreeColorSink = extras;
         return color;
     }
 
     /// <inheritdoc/>
     public void OnIgnoredElement(string rawXml, int childIndex)
     {
-        _elements.Add((rawXml, childIndex));
+        (_elements ??= []).Add((rawXml, childIndex));
     }
 
     /// <inheritdoc/>

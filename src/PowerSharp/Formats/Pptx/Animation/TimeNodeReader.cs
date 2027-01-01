@@ -10,6 +10,12 @@ namespace PowerSharp.Formats.Pptx.Animation;
 /// <summary>Reads the nodes of the timing tree (SR-ANI-010 to SR-ANI-019, SR-ANI-110).</summary>
 internal static class TimeNodeReader
 {
+    private const TimingAttributeSet PaceAttributes = TimingAttributeSet.RepeatCount | TimingAttributeSet.RepeatDuration | TimingAttributeSet.Speed | TimingAttributeSet.Accelerate
+        | TimingAttributeSet.Decelerate | TimingAttributeSet.AutoReverse;
+
+    private const TimingAttributeSet RareAttributes = TimingAttributeSet.SyncBehavior | TimingAttributeSet.TimeFilter | TimingAttributeSet.EventFilter | TimingAttributeSet.Display
+        | TimingAttributeSet.MasterRelation | TimingAttributeSet.BuildLevel;
+
     /// <summary>Reads a node.</summary>
     /// <param name="element">The element. The node refers to it, so it is not changed any more.</param>
     /// <param name="context">The read. The depth of the tree is within its limits.</param>
@@ -40,7 +46,8 @@ internal static class TimeNodeReader
             _ => (TimeNode)new MediaTimeNode(MediaNodeKind.Video),
         };
         element.MarkItem();
-        ReadCommon(node.Timing, common, context);
+        CommonChildren parts = FindChildren(common);
+        ReadCommon(node.Timing, common, in parts, context);
         switch (node)
         {
             case BehaviorNode:
@@ -60,12 +67,12 @@ internal static class TimeNodeReader
         node.ReadSource = element;
         if (deep)
         {
-            if (node.IsContainer && common.Element(TimingXml.ChildList) is { } children)
+            if (node.IsContainer && parts.Children is { } children)
             {
                 ReadList(children, node.Children, context);
             }
 
-            if (common.Element(TimingXml.SubNodeList) is { } subNodes)
+            if (parts.SubNodes is { } subNodes)
             {
                 ReadList(subNodes, node.SubNodes, context);
             }
@@ -85,21 +92,9 @@ internal static class TimeNodeReader
         }
     }
 
-    private static void ReadCommon(CommonTimeNode timing, TimingElement element, TimingReadContext context)
+    // How the time of the node runs.
+    private static void ReadPace(CommonTimeNode timing, TimingElement element, TimingReadContext context)
     {
-        if (context.Unsigned(element, TimingAttributes.Id) is { } id)
-        {
-            timing.SetFileId(id);
-        }
-
-        timing.PresetId = context.Integer(element, TimingAttributes.PresetID);
-        if (context.Token(element, TimingAttributes.PresetClass) is { } presetClass)
-        {
-            timing.SetPresetClassFromToken(presetClass);
-        }
-
-        timing.PresetSubtype = context.Integer(element, TimingAttributes.PresetSubtype);
-        timing.Duration = context.Time(element, TimingAttributes.Dur);
         timing.RepeatCount = context.Repeat(element, TimingAttributes.RepeatCount);
         timing.RepeatDuration = context.Time(element, TimingAttributes.RepeatDur);
         if (context.Percentage(element, TimingAttributes.Spd) is { } speed)
@@ -116,16 +111,10 @@ internal static class TimeNodeReader
 
         ReadEasing(timing, element, context);
         timing.AutoReverse = context.Boolean(element, TimingAttributes.AutoRev);
-        if (context.Token(element, TimingAttributes.Restart) is { } restart)
-        {
-            timing.SetRestartFromToken(restart);
-        }
+    }
 
-        if (context.Token(element, TimingAttributes.Fill) is { } fill)
-        {
-            timing.SetFillFromToken(fill);
-        }
-
+    private static void ReadRare(CommonTimeNode timing, TimingElement element, TimingReadContext context)
+    {
         if (context.Token(element, TimingAttributes.SyncBehavior) is { } sync)
         {
             timing.SetSyncBehaviorFromToken(sync);
@@ -140,15 +129,73 @@ internal static class TimeNodeReader
         }
 
         timing.BuildLevel = context.Integer(element, TimingAttributes.BldLvl);
-        timing.GroupId = context.Unsigned(element, TimingAttributes.GrpId);
-        timing.IsAfterEffect = context.Boolean(element, TimingAttributes.AfterEffect);
-        if (context.Token(element, TimingAttributes.NodeType) is { } nodeType)
+    }
+
+    private static void ReadCommon(CommonTimeNode timing, TimingElement element, in CommonChildren children, TimingReadContext context)
+    {
+        TimingAttributeSet has = element.AttributeSet();
+        if ((has & TimingAttributeSet.Id) != 0 && context.Unsigned(element, TimingAttributes.Id) is { } id)
+        {
+            timing.SetFileId(id);
+        }
+
+        if ((has & (TimingAttributeSet.PresetId | TimingAttributeSet.PresetClass | TimingAttributeSet.PresetSubtype)) != 0)
+        {
+            timing.PresetId = context.Integer(element, TimingAttributes.PresetID);
+            if (context.Token(element, TimingAttributes.PresetClass) is { } presetClass)
+            {
+                timing.SetPresetClassFromToken(presetClass);
+            }
+
+            timing.PresetSubtype = context.Integer(element, TimingAttributes.PresetSubtype);
+        }
+
+        if ((has & TimingAttributeSet.Duration) != 0)
+        {
+            timing.Duration = context.Time(element, TimingAttributes.Dur);
+        }
+
+        if ((has & PaceAttributes) != 0)
+        {
+            ReadPace(timing, element, context);
+        }
+
+        if ((has & TimingAttributeSet.Restart) != 0 && context.Token(element, TimingAttributes.Restart) is { } restart)
+        {
+            timing.SetRestartFromToken(restart);
+        }
+
+        if ((has & TimingAttributeSet.Fill) != 0 && context.Token(element, TimingAttributes.Fill) is { } fill)
+        {
+            timing.SetFillFromToken(fill);
+        }
+
+        if ((has & RareAttributes) != 0)
+        {
+            ReadRare(timing, element, context);
+        }
+
+        if ((has & TimingAttributeSet.GroupId) != 0)
+        {
+            timing.GroupId = context.Unsigned(element, TimingAttributes.GrpId);
+        }
+
+        if ((has & TimingAttributeSet.AfterEffect) != 0)
+        {
+            timing.IsAfterEffect = context.Boolean(element, TimingAttributes.AfterEffect);
+        }
+
+        if ((has & TimingAttributeSet.NodeType) != 0 && context.Token(element, TimingAttributes.NodeType) is { } nodeType)
         {
             timing.SetNodeTypeFromToken(nodeType);
         }
 
-        timing.IsPlaceholderNode = context.Boolean(element, TimingAttributes.NodePh);
-        if (element.Element(TimingNames.StCondLst) is { } start)
+        if ((has & TimingAttributeSet.NodePlaceholder) != 0)
+        {
+            timing.IsPlaceholderNode = context.Boolean(element, TimingAttributes.NodePh);
+        }
+
+        if (children.Start is { } start)
         {
             if (ConditionReader.ReadOnly(start, context) is { } only)
             {
@@ -160,13 +207,56 @@ internal static class TimeNodeReader
             }
         }
 
-        if (element.Element(TimingNames.EndCondLst) is { } end)
+        if (children.End is { } end)
         {
             ConditionReader.ReadList(end, timing.EndConditions, context);
         }
 
-        timing.EndSync = element.Element(TimingNames.EndSync) is { } endSync ? ConditionReader.Read(endSync, context) : null;
-        timing.Iterate = ConditionReader.ReadIteration(element.Element(TimingNames.Iterate), context);
+        if (children.EndSync is { } endSync)
+        {
+            timing.EndSync = ConditionReader.Read(endSync, context);
+        }
+
+        if (children.Iterate is not null)
+        {
+            timing.Iterate = ConditionReader.ReadIteration(children.Iterate, context);
+        }
+    }
+
+    // Finds the children of a p:cTn in one pass; of several with one name the first counts.
+    private static CommonChildren FindChildren(TimingElement element)
+    {
+        CommonChildren found = default;
+        for (TimingElement? next = element.FirstChild; next is { } child; next = child.Next)
+        {
+            XName name = child.Name;
+            if (name == TimingNames.StCondLst)
+            {
+                found.Start ??= child;
+            }
+            else if (name == TimingXml.ChildList)
+            {
+                found.Children ??= child;
+            }
+            else if (name == TimingXml.SubNodeList)
+            {
+                found.SubNodes ??= child;
+            }
+            else if (name == TimingNames.EndCondLst)
+            {
+                found.End ??= child;
+            }
+            else if (name == TimingNames.EndSync)
+            {
+                found.EndSync ??= child;
+            }
+            else if (name == TimingNames.Iterate)
+            {
+                found.Iterate ??= child;
+            }
+        }
+
+        return found;
     }
 
     // The two parts of the duration may not be longer than the whole; a file where they are is scaled down (PS2017).
@@ -256,5 +346,15 @@ internal static class TimeNodeReader
 
         media.ShowWhenStopped = context.Boolean(common, TimingAttributes.ShowWhenStopped);
         media.Target = TargetReader.Read(common.Element(TimingXml.Target), context);
+    }
+
+    private struct CommonChildren
+    {
+        public TimingElement? Start;
+        public TimingElement? End;
+        public TimingElement? EndSync;
+        public TimingElement? Iterate;
+        public TimingElement? Children;
+        public TimingElement? SubNodes;
     }
 }

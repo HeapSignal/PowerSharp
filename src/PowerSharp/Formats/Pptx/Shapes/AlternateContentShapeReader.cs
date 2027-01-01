@@ -134,7 +134,7 @@ internal static class AlternateContentShapeReader
         return new AlternateContentInfo(
             block.Payload,
             block.SelectedRequires,
-            fallbackSelected ? modeled.Kind : ReadFallbackKind(block.Record.RawXml));
+            fallbackSelected ? modeled.Kind : block.FallbackKind);
     }
 
     private static void ReportSeveralShapes(OperationScope scope, string? partName, AlternateContentBlock block, int shapes)
@@ -159,7 +159,7 @@ internal static class AlternateContentShapeReader
     }
 
     // The kind of the first element of the first mc:Fallback of the block, or null when the block has none.
-    private static ShapeKind? ReadFallbackKind(string rawXml)
+    internal static ShapeKind? ReadFallbackKind(string rawXml)
     {
         using XmlReader reader = SafeXml.TryCreatePieceReader(rawXml, s_settings) ?? XmlReader.Create(new StringReader(rawXml), s_settings);
         if (!reader.Read() || reader.NodeType != XmlNodeType.Element || reader.IsEmptyElement)

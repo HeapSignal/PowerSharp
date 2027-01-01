@@ -37,7 +37,7 @@ namespace PowerSharp.Spreadsheet.Package;
 /// group carry no text and are expanded later (T16.20.07); data-table formulas keep no text and so read as the constants they are.
 /// </para>
 /// </remarks>
-internal static class WorksheetReader
+internal static partial class WorksheetReader
 {
     private const string RootPath = "/x:worksheet";
     private const string ColPath = "/x:worksheet/x:cols/x:col";
@@ -89,14 +89,16 @@ internal static class WorksheetReader
         try
         {
             using Stream stream = part.OpenRead();
-            using XmlReader reader = SpreadsheetXml.Open(stream, scope, part);
+            using SheetRowFeed? feed = part.Length >= source.PlainRowsFrom ? CreateFeed(stream, scope, partName) : null;
+            XmlReader? inner = null;
+            using XmlReader reader = feed is null ? SpreadsheetXml.Open(stream, scope, part) : SpreadsheetXml.Open(feed, scope, part, out inner);
             if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "worksheet" || reader.NamespaceURI != SpreadsheetXml.Main)
             {
                 SpreadsheetXml.Corrupt(scope.Diagnostics, partName, null, RootPath, "root");
                 return;
             }
 
-            new Session(worksheet, source, part).ReadWorksheet(reader);
+            new Session(worksheet, source, part, feed, inner).ReadWorksheet(reader);
         }
         catch (Exception exception) when (exception is XmlException || WorkbookPackageReader.IsDamage(exception))
         {
@@ -266,7 +268,7 @@ internal static class WorksheetReader
         return text;
     }
 
-    private sealed class Session
+    private sealed partial class Session
     {
         private readonly Worksheet _worksheet;
         private readonly CellStore _store;
@@ -288,8 +290,10 @@ internal static class WorksheetReader
         // The style of each column that has one, or null when no column has (FR-CHM-274); -1 marks a column without.
         private int[]? _columnStyles;
 
-        internal Session(Worksheet worksheet, WorkbookPackageSource source, OpcPart part)
+        internal Session(Worksheet worksheet, WorkbookPackageSource source, OpcPart part, SheetRowFeed? feed, XmlReader? fedReader)
         {
+            _feed = feed;
+            _fedReader = fedReader;
             _worksheet = worksheet;
             _store = worksheet.Store;
             _source = source;
@@ -466,6 +470,7 @@ internal static class WorksheetReader
 
         private void ReadSheetData(XmlReader reader)
         {
+            BeginRows(reader);
             ForEachElement(reader, "row", () => ReadRow(reader), skipAfter: false);
         }
 
@@ -519,19 +524,23 @@ internal static class WorksheetReader
                 _rowStyle = style;
             }
 
-            ForEachElement(reader, "c", () => ReadCell(reader, rowIndex), skipAfter: false);
+            ForEachElement(reader, "c", () => ReadCell(reader, rowIndex), skipAfter: false, atEnd: _feed is { IsOpen: true } ? () => TakePlainRows(reader) : null);
         }
 
         private void ReadRowLayout(XmlReader reader, SheetLayout layout, int rowIndex)
+        {
+            double? height = ReadSize(reader, "ht", RowPath);
+            int level = ReadIndex(reader, "outlineLevel", RowPath) ?? 0;
+            KeepRowLayout(layout, rowIndex, height, level, SpreadsheetXml.ReadBoolean(reader, "collapsed", false, _scope.Diagnostics, _partName, RowPath));
+        }
+
+        private static void KeepRowLayout(SheetLayout layout, int rowIndex, double? height, int level, bool collapsed)
         {
             if (layout.HidesUnlistedRows)
             {
                 _ = layout.ListedRows.Add(rowIndex);
             }
 
-            double? height = ReadSize(reader, "ht", RowPath);
-            int level = ReadIndex(reader, "outlineLevel", RowPath) ?? 0;
-            bool collapsed = SpreadsheetXml.ReadBoolean(reader, "collapsed", false, _scope.Diagnostics, _partName, RowPath);
             if (height is not null || level > 0 || collapsed)
             {
                 layout.Rows[rowIndex] = new RowLayout(height, level, collapsed);
@@ -624,6 +633,12 @@ internal static class WorksheetReader
 
             record.Value = value;
             record.SharedStringIndexPlusOne = sharedIndex + 1;
+            Store(row, column, ref record, explicitStyle, inline);
+        }
+
+        // Charges a cell, gives it its number format and keeps it, unless nothing is in it.
+        private void Store(int row, int column, ref CellRecord record, int? explicitStyle, SharedStringEntry? inline)
+        {
             if (record.IsEmpty)
             {
                 return;
@@ -635,7 +650,7 @@ internal static class WorksheetReader
             // The number format comes from the style the cell has: its own, else its row's when the row has customFormat, else its column's, else
             // xf 0 (FR-CHM-274). StyleIndex stays what the file wrote, so that the writer writes the same s back.
             int effectiveStyle = explicitStyle ?? _rowStyle ?? ColumnStyle(column);
-            ResolvedNumberFormat format = _source.Styles.Resolve(effectiveStyle);
+            ResolvedNumberFormat format = effectiveStyle == _lastStyle ? _lastFormat : ResolveFormat(effectiveStyle);
             record.NumberFormat = format.Code;
             record.BuiltInNumberFormatId = format.BuiltInId;
             if (_layout is not null)
@@ -760,14 +775,19 @@ internal static class WorksheetReader
 
             string content = SpreadsheetXml.ReadText(reader);
             text = content.Length == 0 || kind == CellFormulaKind.DataTable ? null : content;
+            details = DescribeFormula(kind, calculateAlways, sharedIndex, range, metadata, others);
+        }
+
+        // What a formula has besides its text, or null for a formula that stands for itself.
+        private CellFormulaDetails? DescribeFormula(CellFormulaKind kind, bool calculateAlways, int? sharedIndex, GridRange? range, int? metadata, List<KeyValuePair<string, string>>? others)
+        {
             bool dynamic = kind == CellFormulaKind.Array && metadata is { } cm && _source.DynamicArrays.IsDynamicArray(cm);
             if (kind == CellFormulaKind.Normal && !calculateAlways && others is null)
             {
-                details = null;
-                return;
+                return null;
             }
 
-            details = new CellFormulaDetails
+            return new CellFormulaDetails
             {
                 Kind = kind,
                 CalculateAlways = calculateAlways,
@@ -916,7 +936,7 @@ internal static class WorksheetReader
 
         // Calls the action on every child with the given name in the main namespace and skips the other children. The action may consume
         // the element itself (skipAfter false); otherwise the element is skipped after the action. The end tag of the parent is consumed.
-        private static void ForEachElement(XmlReader reader, string localName, Action action, bool skipAfter = true)
+        private static void ForEachElement(XmlReader reader, string localName, Action action, bool skipAfter = true, Action? atEnd = null)
         {
             if (reader.IsEmptyElement)
             {
@@ -948,6 +968,7 @@ internal static class WorksheetReader
                 }
             }
 
+            atEnd?.Invoke();
             reader.Read();
         }
     }

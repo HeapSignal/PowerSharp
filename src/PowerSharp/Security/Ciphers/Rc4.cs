@@ -47,6 +47,12 @@ internal sealed class Rc4 : IDisposable
         Initialize(key);
     }
 
+    private Rc4(int i, int j)
+    {
+        _i = i;
+        _j = j;
+    }
+
     /// <summary>Encrypts or decrypts one message with a fresh keystream.</summary>
     /// <param name="key">The key, 1 to 256 bytes.</param>
     /// <param name="source">The input.</param>
@@ -75,9 +81,11 @@ internal sealed class Rc4 : IDisposable
         }
 
         int j = 0;
+        int next = 0;
         for (int index = 0; index < StateSize; index++)
         {
-            j = (j + state[index] + key[index % key.Length]) & 0xFF;
+            j = (j + state[index] + key[next]) & 0xFF;
+            next = next + 1 == key.Length ? 0 : next + 1;
             (state[index], state[j]) = (state[j], state[index]);
         }
 
@@ -129,6 +137,17 @@ internal sealed class Rc4 : IDisposable
     internal void Process(Span<byte> data)
     {
         Process(data, data);
+    }
+
+    /// <summary>Makes a cipher that goes on from the same place of the stream on its own.</summary>
+    /// <returns>The cipher, which the caller disposes.</returns>
+    /// <exception cref="ObjectDisposedException">The cipher was disposed.</exception>
+    internal Rc4 Copy()
+    {
+        ObjectDisposedException.ThrowIf(_cleared, this);
+        var copy = new Rc4(_i, _j);
+        _state.CopyTo(copy._state, 0);
+        return copy;
     }
 
     /// <summary>Clears the state; the instance is keyed again with <see cref="Initialize"/> or is no longer used.</summary>

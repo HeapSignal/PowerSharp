@@ -161,7 +161,9 @@ internal sealed class PptPresentationLoader
 
         if (ppt.Streams.Pictures is { } pictures)
         {
-            ppt.Streams.DecryptedPictures = decryptor.DecryptPicturesStream(new ReadOnlySequence<byte>(ReadAll(pictures)));
+            byte[] content = ReadAll(pictures);
+            decryptor.DecryptPictures(content);
+            ppt.Streams.DecryptedPictures = content;
         }
 
         return ppt.Streams.File.Root.GetStream(EncryptedSummaryStream.StreamName) is { } summary ? decryptor.DecryptEncryptedSummary(ReadAll(summary)) : null;

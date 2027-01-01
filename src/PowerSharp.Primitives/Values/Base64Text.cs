@@ -3,6 +3,8 @@
 using System;
 using System.Buffers;
 using System.Buffers.Text;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace PowerSharp.Primitives.Values;
@@ -145,7 +147,13 @@ public struct Base64Decoder
         {
             if (i >= nextRun && _count == 0 && !_ended && source.Length - i >= ShortestRun)
             {
-                i += DecodeRun(source[i..], destination, ref written, out int length);
+                int run = DecodeRun(source[i..], destination, ref written, out int length);
+                i += run;
+                if (length == 0 && i < source.Length)
+                {
+                    i += DecodeLines(source[i..], run, destination, ref written);
+                }
+
                 nextRun = i + length;
                 if (i == source.Length)
                 {
@@ -165,6 +173,38 @@ public struct Base64Decoder
         bytesConsumed = source.Length;
         bytesWritten = written;
         return isFinalBlock && !IsComplete ? OperationStatus.InvalidData : OperationStatus.Done;
+    }
+
+    /// <summary>
+    /// Decodes the lines at the start of a source that have one length, hold whole groups and nothing else, and end in the same line end: what wrapped content is but for its last line.
+    /// </summary>
+    /// <param name="source">The ASCII bytes.</param>
+    /// <param name="destination">Receives the decoded bytes.</param>
+    /// <param name="bytesConsumed">The length of the lines with their ends; 0 when the first line is not such a line or a group is open. The rest is for <see cref="Decode(ReadOnlySpan{byte}, Span{byte}, bool, out int, out int)"/>.</param>
+    /// <param name="bytesWritten">The number of bytes that were decoded.</param>
+    /// <returns>The number of lines.</returns>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public readonly int DecodeLines(ReadOnlySpan<byte> source, Span<byte> destination, out int bytesConsumed, out int bytesWritten)
+    {
+        bytesConsumed = 0;
+        bytesWritten = 0;
+        int feed = _count == 0 && !_ended ? source.IndexOf((byte)'\n') : -1;
+        if (feed <= 0)
+        {
+            return 0;
+        }
+
+        int line = source[feed - 1] == (byte)'\r' ? feed - 1 : feed;
+        int first = line == 0 || line % 4 != 0 ? 0 : DecodeGroups(source[..line], destination, ref bytesWritten);
+        if (first != line || line == 0 || bytesWritten != line / 4 * 3)
+        {
+            bytesWritten = 0;
+            return 0;
+        }
+
+        int more = DecodeLines(source[line..], line, destination, ref bytesWritten);
+        bytesConsumed = more + feed + 1;
+        return 1 + (more / (feed + 1));
     }
 
     // Decodes the whole groups in front of the next whitespace or padding with the vector code of the framework. It stops in front of a character outside the alphabet and when the destination is full, which the caller meets
@@ -197,6 +237,36 @@ public struct Base64Decoder
         length = end < 0 ? source.Length : end;
         int taken = DecodeGroups(source[..(length & ~3)], destination, ref written);
         length -= taken;
+        return taken;
+    }
+
+    // Decodes the lines that follow a line, as long as they have its length and end as it does, which is so in all content but the last line. The source begins with the end of that line, and the result is where
+    // the end of the last decoded line begins. A line that holds anything but whole groups is left to the caller.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static int DecodeLines(ReadOnlySpan<byte> source, int line, Span<byte> destination, ref int written)
+    {
+        int end = source[0] == (byte)'\r' ? 2 : 1;
+        int step = end + line;
+        int decodedLength = line / 4 * 3;
+        int taken = 0;
+        while (source.Length - taken > step
+            && source[taken + end - 1] == (byte)'\n'
+            && source[taken] == source[0]
+            && source[taken + step] == source[0]
+            && (end == 1 || (source.Length - taken > step + 1 && source[taken + step + 1] == (byte)'\n'))
+            && destination.Length - written >= decodedLength)
+        {
+            // Only groups without whitespace and padding give this many bytes.
+            _ = Base64.DecodeFromUtf8(source.Slice(taken + end, line), destination[written..], out int consumed, out int decoded, isFinalBlock: false);
+            if (consumed != line || decoded != decodedLength)
+            {
+                break;
+            }
+
+            written += decoded;
+            taken += step;
+        }
+
         return taken;
     }
 

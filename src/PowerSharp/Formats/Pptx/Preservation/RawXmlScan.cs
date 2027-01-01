@@ -309,7 +309,7 @@ internal static class RawXmlScan
 
     private static bool IsPlainText(ReadOnlySpan<char> text)
     {
-        return text.IndexOf("]]>", StringComparison.Ordinal) < 0 && HasKnownReferences(text);
+        return text.IndexOfAny('&', ']') < 0 || (text.IndexOf("]]>", StringComparison.Ordinal) < 0 && HasKnownReferences(text));
     }
 
     private static bool HasKnownReferences(ReadOnlySpan<char> text)
@@ -333,13 +333,16 @@ internal static class RawXmlScan
     // The open elements of a text and the declarations in scope.
     private sealed class NameScopes(IReadOnlyList<PreservedNamespace> outer, List<PreservedNamespace> names, List<string> declared, List<string> required)
     {
-        private static readonly SearchValues<char> s_nameCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-.");
-
         private readonly List<Binding> _bindings = CreateBindings(outer);
         private readonly List<(int Start, int Length, int Bindings)> _open = [];
         private readonly List<(int Start, int Length, int Value, int ValueLength)> _attributes = [];
         private string _xml = string.Empty;
         private bool _isFirstRead;
+
+        // The binding that was found last, which holds as long as the same declarations are in scope.
+        private Binding? _found;
+        private Binding? _foundTop;
+        private int _foundAmong;
 
         public int Depth => _open.Count;
 
@@ -465,13 +468,21 @@ internal static class RawXmlScan
 
         private bool TryReadPart(ref int at)
         {
-            int length = _xml.AsSpan(at).IndexOfAnyExcept(s_nameCharacters);
-            if (length <= 0 || !(char.IsAsciiLetter(_xml[at]) || _xml[at] == '_'))
+            // Most names have less than ten characters, for which a loop is quicker than a search.
+            string xml = _xml;
+            int end = at;
+            while ((uint)end < (uint)xml.Length && (char.IsAsciiLetterOrDigit(xml[end]) || xml[end] is '_' or '-' or '.'))
+            {
+                end++;
+            }
+
+            // A text that ends in a name is no XML.
+            if (end == at || end == xml.Length || !(char.IsAsciiLetter(xml[at]) || xml[at] == '_'))
             {
                 return false;
             }
 
-            at += length;
+            at = end;
             return true;
         }
 
@@ -492,7 +503,7 @@ internal static class RawXmlScan
             }
 
             ReadOnlySpan<char> value = _xml.AsSpan(at + 2, length);
-            if (value.Contains('<') || !HasKnownReferences(value) || IsRepeated(name))
+            if ((value.IndexOfAny('<', '&') >= 0 && (value.Contains('<') || !HasKnownReferences(value))) || IsRepeated(name))
             {
                 return false;
             }
@@ -578,10 +589,17 @@ internal static class RawXmlScan
 
         private Binding? Find(ReadOnlySpan<char> prefix)
         {
+            // Nearly every name has the prefix of the one before.
+            if (_found is { } found && _foundAmong == _bindings.Count && ReferenceEquals(_foundTop, _bindings[^1]) && prefix.SequenceEqual(found.Prefix))
+            {
+                return found;
+            }
+
             for (int i = _bindings.Count - 1; i >= 0; i--)
             {
                 if (prefix.SequenceEqual(_bindings[i].Prefix))
                 {
+                    (_found, _foundAmong, _foundTop) = (_bindings[i], _bindings.Count, _bindings[^1]);
                     return _bindings[i];
                 }
             }

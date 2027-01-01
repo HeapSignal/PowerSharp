@@ -3,12 +3,15 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using System.Text;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Packaging.Xml;
 
@@ -77,6 +80,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     private int _tapColumn;
     private bool _tapInUse;
     private bool _tapAfterReturn;
+    private bool _tapEndsLine;
 
     /// <summary>Initializes a new instance.</summary>
     /// <param name="inner">The reader to wrap; this reader disposes it.</param>
@@ -388,12 +392,12 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     /// <returns>The characters as bytes, valid until the next call of the reader; empty when the reader has to give the rest.</returns>
     internal ReadOnlySpan<byte> TakeBase64(int maxBytes)
     {
-        if (_tap is not { } tap || (!_tapInUse && !(tap.IsOpen && _inner.NodeType == XmlNodeType.Element && !_inner.IsEmptyElement && _inner is IXmlLineInfo)))
+        if (!CanTap(out Base64TapStream? tap))
         {
             return default;
         }
 
-        ReadOnlySpan<byte> piece = tap.Take(maxBytes);
+        ReadOnlySpan<byte> piece = tap.Take(Math.Min(maxBytes, LengthToTake(tap)));
         if (!_tapInUse)
         {
             if (piece.IsEmpty)
@@ -401,27 +405,77 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
                 return piece;
             }
 
-            // The framework reader stands behind the '>' of the start tag, which has no attributes; its position is that of the name.
-            var info = (IXmlLineInfo)_inner;
-            _tapStart = Shift(info.LineNumber, info.LinePosition);
-            _tapStart.Position += NameLength() + 1;
-            _tapInUse = true;
-            _tapColumn = info.LinePosition + NameLength() + 1;
-            _tapAfterReturn = false;
-            if (_shiftedLine != info.LineNumber)
-            {
-                _shiftedLine = info.LineNumber;
-                _hiddenColumns = 0;
-            }
-
-            // A recovered reader reads the text node that the framework reader never sees.
-            _nodes++;
-            _lastType = XmlNodeType.Text;
-            _lastDepth++;
+            BeginTap();
         }
 
         Hide(piece);
         return piece;
+    }
+
+    /// <summary>Decodes the next lines of the base64 text that <see cref="TakeBase64"/> gives, as long as each has the length of the first one: decoding such lines tells that they are text, and how many there are.</summary>
+    /// <param name="decoder">The decoder, which no line changes.</param>
+    /// <param name="destination">Receives the bytes.</param>
+    /// <returns>The number of bytes; 0 when <see cref="TakeBase64"/> has to go on.</returns>
+    internal int ReadBase64Lines(ref readonly Base64Decoder decoder, Span<byte> destination)
+    {
+        if (!CanTap(out Base64TapStream? tap))
+        {
+            return 0;
+        }
+
+        int lines = decoder.DecodeLines(tap.Peek(), destination, out int consumed, out int written);
+        if (lines == 0)
+        {
+            return 0;
+        }
+
+        if (!_tapInUse)
+        {
+            BeginTap();
+        }
+
+        // Each line ends with a line feed, and no line feed comes first.
+        tap.Advance(consumed);
+        _hiddenLines += lines;
+        _hiddenColumns = 1 - _tapColumn;
+        _tapAfterReturn = false;
+        _tapEndsLine = false;
+        return written;
+    }
+
+    // The first piece after lines that were decoded whole ends with its line, behind which there may be more of them. When that is not so, the next one is as long as it can be.
+    private int LengthToTake(Base64TapStream tap)
+    {
+        _tapEndsLine = !_tapEndsLine;
+        int feed = _tapEndsLine ? tap.Peek().IndexOf((byte)'\n') : -1;
+        return feed < 0 ? int.MaxValue : feed + 1;
+    }
+
+    private bool CanTap([NotNullWhen(true)] out Base64TapStream? tap)
+    {
+        tap = _tap;
+        return tap is not null && (_tapInUse || (tap.IsOpen && _inner.NodeType == XmlNodeType.Element && !_inner.IsEmptyElement && _inner is IXmlLineInfo));
+    }
+
+    private void BeginTap()
+    {
+        // The framework reader stands behind the '>' of the start tag, which has no attributes; its position is that of the name.
+        var info = (IXmlLineInfo)_inner;
+        _tapStart = Shift(info.LineNumber, info.LinePosition);
+        _tapStart.Position += NameLength() + 1;
+        _tapInUse = true;
+        _tapColumn = info.LinePosition + NameLength() + 1;
+        _tapAfterReturn = false;
+        if (_shiftedLine != info.LineNumber)
+        {
+            _shiftedLine = info.LineNumber;
+            _hiddenColumns = 0;
+        }
+
+        // A recovered reader reads the text node that the framework reader never sees.
+        _nodes++;
+        _lastType = XmlNodeType.Text;
+        _lastDepth++;
     }
 
     // The framework reader goes on. When the text does not end where the tap was left, the rest of it is a text node of the framework reader: the same node, which is counted when it is read.
@@ -442,6 +496,41 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         return _tapInUse ? _tapStart : Shift(info.LineNumber, info.LinePosition);
     }
 
+    // Line feeds and carriage returns, a pair of them once: in one pass, since this is done for all of the base64 text.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static int CountLineEnds(ReadOnlySpan<byte> piece)
+    {
+        int lines = piece[0] is (byte)'\n' or (byte)'\r' ? 1 : 0;
+        int i = 1;
+        if (Vector128.IsHardwareAccelerated)
+        {
+            var feed = Vector128.Create((byte)'\n');
+            var carriageReturn = Vector128.Create((byte)'\r');
+            while (piece.Length - i >= Vector128<byte>.Count)
+            {
+                // A lane counts at most one in each round, so that it holds 255 of them.
+                Vector128<byte> counts = Vector128<byte>.Zero;
+                int last = Math.Min(piece.Length - Vector128<byte>.Count, i + (254 * Vector128<byte>.Count));
+                for (; i <= last; i += Vector128<byte>.Count)
+                {
+                    var here = Vector128.Create(piece[i..]);
+                    Vector128<byte> isPair = Vector128.Equals(here, feed) & Vector128.Equals(Vector128.Create(piece[(i - 1)..]), carriageReturn);
+                    counts -= Vector128.AndNot(Vector128.Equals(here, feed) | Vector128.Equals(here, carriageReturn), isPair);
+                }
+
+                (Vector128<ushort> lower, Vector128<ushort> upper) = Vector128.Widen(counts);
+                lines += Vector128.Sum(lower + upper);
+            }
+        }
+
+        for (; i < piece.Length; i++)
+        {
+            lines += piece[i] == (byte)'\r' || (piece[i] == (byte)'\n' && piece[i - 1] != (byte)'\r') ? 1 : 0;
+        }
+
+        return lines;
+    }
+
     // Counts the lines and the characters of a piece as the framework reader does: a line ends with a line feed, or with a carriage return that none follows.
     private void Hide(ReadOnlySpan<byte> piece)
     {
@@ -458,12 +547,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
             return;
         }
 
-        int lines = piece.Count((byte)'\n');
-        if (piece.Contains((byte)'\r'))
-        {
-            lines += piece.Count((byte)'\r') - piece.Count("\r\n"u8);
-        }
-
+        int lines = CountLineEnds(piece);
         if (_tapAfterReturn && piece[0] == (byte)'\n')
         {
             lines--;
@@ -472,6 +556,26 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         _hiddenLines += lines;
         _hiddenColumns = piece.Length - last - _tapColumn;
         _tapAfterReturn = piece[^1] == (byte)'\r';
+    }
+
+    /// <summary>Counts input that was taken out in front of the reader, so that its positions stay those of the document. The reader is on an end tag and has read nothing behind it.</summary>
+    /// <param name="lines">The line feeds of the input; it has no other line ends.</param>
+    /// <param name="lastColumns">The characters behind the last line feed, or all of them when there is none.</param>
+    public void SkipInput(int lines, int lastColumns)
+    {
+        if (_inner is not IXmlLineInfo info)
+        {
+            return;
+        }
+
+        if (_shiftedLine != info.LineNumber)
+        {
+            _shiftedLine = info.LineNumber;
+            _hiddenColumns = 0;
+        }
+
+        _hiddenLines += lines;
+        _hiddenColumns = lines == 0 ? _hiddenColumns + lastColumns : lastColumns + 1 - (info.LinePosition + NameLength() + 1);
     }
 
     // The position in the document for a position that the framework reader gives.

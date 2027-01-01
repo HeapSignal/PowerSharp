@@ -174,6 +174,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
     private Frame Current => _frames[^1];
 
+    /// <summary>Gets or sets a sink of <see cref="ExtraColorSink"/> that no color is read with, for the next color.</summary>
+    internal ExtraColorSink? FreeColorSink { get; set; }
+
     /// <summary>
     /// Makes <paramref name="target"/> the node that receives payloads until the returned frame ends: call it on the start tag of the container whose
     /// children are dispatched, or of the element that the node represents, and end the frame when the reader leaves that element.

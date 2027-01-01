@@ -211,8 +211,12 @@ internal static class PptxNames
 /// </remarks>
 internal sealed class PptxNameTable
 {
+    private const int KnownCount = 256;
+
     private static readonly FrozenDictionary<string, string> s_prefixes = CreatePrefixes();
 
+    // Names that were looked up before, by the instance that the reader below gives; null when several threads use the table.
+    private readonly (string Name, string Atom)[]? _known;
     private readonly XmlNameTable _table;
 
     /// <summary>Initializes a table with the names of <see cref="PptxNames"/>.</summary>
@@ -222,6 +226,7 @@ internal sealed class PptxNameTable
     public PptxNameTable(IEnumerable<string>? additionalNames = null, bool isConcurrent = false)
     {
         _table = isConcurrent ? new ConcurrentNameTable() : new NameTable();
+        _known = isConcurrent ? null : new (string, string)[KnownCount];
 
         // The empty string is atomized by every table as string.Empty, which is what the readers return for an absent name.
         _table.Add(string.Empty);
@@ -254,7 +259,27 @@ internal sealed class PptxNameTable
     public string Atomize(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return _table.Add(name);
+        if (name.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        if (_known is not { } known)
+        {
+            return _table.Add(name);
+        }
+
+        // The same names come again and again from a reader, each as one instance, so that most of them are found without hashing their characters.
+        uint hash = ((uint)name.Length * 61) + (name[0] * 13u) + (name[^1] * 5u) + (name[name.Length / 2] * 29u);
+        ref (string Name, string Atom) slot = ref known[hash % KnownCount];
+        if (ReferenceEquals(slot.Name, name))
+        {
+            return slot.Atom;
+        }
+
+        string atom = _table.Add(name);
+        slot = (name, atom);
+        return atom;
     }
 
     /// <summary>Adds a name that a mapper compares by reference, so that readers return that instance for it.</summary>

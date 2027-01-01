@@ -276,6 +276,20 @@ public sealed class BlobStore : IDisposable
         }
 
         using Ingest ingest = new(this, expected);
+
+        // A stream that gives what it said is read to where its content stays.
+        while (ingest.Room is { Count: > 0 } room)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            int read = source.Read(room.Array!, room.Offset, Math.Min(room.Count, CopyBufferSize));
+            if (read <= 0)
+            {
+                return ingest.Complete();
+            }
+
+            ingest.Advance(read);
+        }
+
         byte[] buffer = ArrayPool<byte>.Shared.Rent(CopyBufferSize);
         try
         {
@@ -758,6 +772,17 @@ public sealed class BlobStore : IDisposable
             }
 
             _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        }
+
+        /// <summary>Gets what is left of the memory for content of the length that was expected; nothing when it goes elsewhere.</summary>
+        public ArraySegment<byte> Room => _exact is { } exact ? new ArraySegment<byte>(exact, _exactFilled, exact.Length - _exactFilled) : default;
+
+        /// <summary>Takes bytes that were written to the start of <see cref="Room"/>.</summary>
+        /// <param name="count">How many.</param>
+        public void Advance(int count)
+        {
+            _hash.AppendData(_exact!, _exactFilled, count);
+            _exactFilled += count;
         }
 
         public void Append(ReadOnlySpan<byte> chunk)

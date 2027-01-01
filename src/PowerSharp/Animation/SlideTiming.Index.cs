@@ -68,8 +68,9 @@ public sealed partial class SlideTiming : ModelNode
         List<TimeNode> nodes = [];
         CollectSubtree(subtree, nodes);
         _nodeIds.EnsureCapacity(nodes.Count);
-        uint?[] original = new uint?[nodes.Count];
-        bool renumbered = false;
+
+        // The IDs that the nodes had, from the first node on that gets another one.
+        uint?[]? original = null;
         for (int i = 0; i < nodes.Count; i++)
         {
             CommonTimeNode timing = nodes[i].Timing;
@@ -78,7 +79,11 @@ public sealed partial class SlideTiming : ModelNode
                 continue;
             }
 
-            original[i] = timing.Id;
+            if (original is not null)
+            {
+                original[i] = timing.Id;
+            }
+
             if (ReferenceEquals(timing.IdScope, _nodeIds))
             {
                 continue;
@@ -90,8 +95,8 @@ public sealed partial class SlideTiming : ModelNode
             }
             else
             {
+                original ??= IdsOf(nodes, i + 1);
                 timing.ClearId(journal);
-                renumbered = true;
             }
         }
 
@@ -104,10 +109,22 @@ public sealed partial class SlideTiming : ModelNode
             }
         }
 
-        if (renumbered)
+        if (original is not null)
         {
             RebindConditions(nodes, original);
         }
+    }
+
+    private static uint?[] IdsOf(List<TimeNode> nodes, int count)
+    {
+        uint?[] ids = new uint?[nodes.Count];
+        for (int i = 0; i < count; i++)
+        {
+            CommonTimeNode timing = nodes[i].Timing;
+            ids[i] = timing.HasId ? timing.Id : null;
+        }
+
+        return ids;
     }
 
     // Points the time node references of the conditions in the subtree at the nodes that now have the IDs they were written against.

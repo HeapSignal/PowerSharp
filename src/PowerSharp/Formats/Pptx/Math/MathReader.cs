@@ -107,6 +107,8 @@ internal static class MathReader
     private const string RunName = "r";
     private const string ValueName = "val";
 
+    private static SearchValues<string> CompatibilityAttributes => LazyInitializer.EnsureInitialized(ref field, static () => SearchValues.Create([":ProcessContent", ":Ignorable"], StringComparison.Ordinal));
+
     private static MceOptions DefaultOptions => LazyInitializer.EnsureInitialized(ref field, static () => WithMathNamespaces(PptxUnderstoodNamespaces.MceOptions));
 
     /// <summary>
@@ -648,6 +650,12 @@ internal static class MathReader
     private static string[] IgnorableNamespacesOf(PreservedPayload element, UnderstoodNamespaces understood)
     {
         string text = element.Text!;
+        bool isMarked = text.AsSpan().ContainsAny(CompatibilityAttributes);
+        if (!isMarked && element.Mce is null or { ProcessContent.Count: 0, Ignorable.Count: 0 })
+        {
+            return [];
+        }
+
         if (element.Mce is { ProcessContent.Count: > 0 } || text.Contains(":ProcessContent", StringComparison.Ordinal))
         {
             return [];
@@ -750,7 +758,7 @@ internal static class MathReader
     // Opens a part reader over the wrapper, positioned on the element inside it.
     private static PptxPartReader OpenPayload(PptxReadContext context, byte[] bytes, int length, string partName)
     {
-        PptxPartReader reader = context.OpenStream(new MemoryStream(bytes, 0, length, writable: false), partName, ownsStream: true, length: length);
+        PptxPartReader reader = context.OpenBytes(bytes, length, partName);
         try
         {
             // The wrapper, then the element.

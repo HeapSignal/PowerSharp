@@ -166,6 +166,18 @@ internal sealed class PptxReadContext
         return Open(stream, partName, sink, ownsStream, length);
     }
 
+    /// <summary>Opens a reader for XML that is in memory and is read on its own, such as an element that was preserved.</summary>
+    /// <param name="xml">The bytes, which stay as they are until the reader is disposed.</param>
+    /// <param name="length">How many of them are the XML.</param>
+    /// <param name="partName">The part that the XML is from.</param>
+    /// <returns>The reader.</returns>
+    public PptxPartReader OpenBytes(byte[] xml, int length, string partName)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(partName);
+        return Open(SafeXml.CreateReader(xml, length, s_xmlOptions, Scope, partName, _xmlResources), null, partName, null);
+    }
+
     /// <summary>
     /// Opens a stream of XML without the markup-compatibility layer: for a part whose vocabulary no mapper understands, such as a custom XML item, and to check a part before it
     /// is read. Strict namespaces are translated.

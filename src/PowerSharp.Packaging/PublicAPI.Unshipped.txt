@@ -1034,6 +1034,7 @@ PowerSharp.Packaging.Xml.PlainXmlElement.IsCompact.get -> bool
 PowerSharp.Packaging.Xml.PlainXmlElement.IsSimple.get -> bool
 PowerSharp.Packaging.Xml.PlainXmlElement.NameLimit.get -> int
 PowerSharp.Packaging.Xml.PlainXmlElement.NameOf(int element) -> int
+PowerSharp.Packaging.Xml.PlainXmlElement.MarkElements(System.Span<uint> bits) -> void
 PowerSharp.Packaging.Xml.PlainXmlElement.NextInOrder(int node) -> int
 PowerSharp.Packaging.Xml.PlainXmlElement.NextOf(int element) -> int
 PowerSharp.Packaging.Xml.PlainXmlElement.NodeCount.get -> int
@@ -1042,6 +1043,9 @@ PowerSharp.Packaging.Xml.PlainXmlElement.TextOf(int element) -> (int Start, int 
 static PowerSharp.Packaging.Xml.PlainXmlElement.TryRead(System.ReadOnlyMemory<byte> xml) -> PowerSharp.Packaging.Xml.PlainXmlElement?
 static PowerSharp.Packaging.Xml.SafeXml.CreatePartReader(object! part, System.Func<System.IO.Stream!>! open, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName, PowerSharp.Packaging.Xml.SafeXmlReaderResources! resources, long? length, bool isCheck, out System.IO.Stream? stream) -> System.Xml.XmlReader!
 PowerSharp.Packaging.Xml.PlainXmlElement.TryFindAttribute<T>(int element, System.ReadOnlySpan<T?> names, T! name, out int start, out int length) -> bool
+static PowerSharp.Packaging.Xml.SafeXml.CreateReader(byte[]! xml, int length, PowerSharp.Packaging.Xml.SafeXmlReaderOptions! options, PowerSharp.Primitives.Operations.OperationScope! scope, string? partName, PowerSharp.Packaging.Xml.SafeXmlReaderResources! resources) -> System.Xml.XmlReader!
+static PowerSharp.Packaging.Xml.SafeXml.KeepPiece(string! xml) -> System.IDisposable?
+static PowerSharp.Packaging.Xml.SafeXml.SkipInput(System.Xml.XmlReader! reader, int lines, int lastColumns) -> void
 static PowerSharp.Packaging.Xml.SafeXml.TryCreatePieceReader(byte[]! xml, int length, System.Xml.XmlReaderSettings! settings) -> System.Xml.XmlReader?
 static PowerSharp.Packaging.Xml.SafeXml.TryCreatePieceReader(string! xml, System.Xml.XmlReaderSettings! settings) -> System.Xml.XmlReader?
 PowerSharp.Packaging.Xml.XmlPartReadAhead

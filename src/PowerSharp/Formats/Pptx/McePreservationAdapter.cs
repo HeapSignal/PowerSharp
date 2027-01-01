@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Xml;
@@ -64,6 +66,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private const string XmlnsPrefix = "xmlns";
     private const string RelationshipsUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsTransitional;
     private const string RelationshipsStrictUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsStrict;
+
+    private static SearchValues<string> SpecialUris => LazyInitializer.EnsureInitialized(ref field, static () => SearchValues.Create([MceUri, RelationshipsUri, RelationshipsStrictUri], StringComparison.Ordinal));
 
     private readonly MceXmlReader _reader;
     private readonly DiagnosticsReporter _diagnostics;
@@ -354,9 +358,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private static bool TryInspect(string xml, out Fragment fragment)
     {
         fragment = default;
-        if (xml.Contains(MceUri, StringComparison.Ordinal)
-            || xml.Contains(RelationshipsUri, StringComparison.Ordinal)
-            || xml.Contains(RelationshipsStrictUri, StringComparison.Ordinal)
+        if (xml.AsSpan().ContainsAny(SpecialUris)
             || !Preservation.RawXmlScan.TryGetRootName(xml, out string? namespaceUri, out string? localName, out string? prefix))
         {
             return false;

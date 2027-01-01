@@ -110,6 +110,24 @@ internal readonly struct TimingElement
         return ((XElement)_store!).Element(name) is { } element ? new TimingElement(element) : null;
     }
 
+    /// <summary>Tells which attributes of <see cref="TimingAttributeSet"/> the element has.</summary>
+    /// <returns>The attributes.</returns>
+    public TimingAttributeSet AttributeSet()
+    {
+        if (_store is TimingDocument document)
+        {
+            return document.AttributesOf(_index);
+        }
+
+        TimingAttributeSet found = TimingAttributeSet.None;
+        for (XAttribute? attribute = ((XElement)_store!).FirstAttribute; attribute is not null; attribute = attribute.NextAttribute)
+        {
+            found |= TimingAttributeSets.Of(attribute.Name);
+        }
+
+        return found;
+    }
+
     /// <summary>Gets the text of an attribute.</summary>
     /// <param name="name">The name.</param>
     /// <returns>The text, or <see langword="null"/> when the element does not declare it.</returns>
@@ -228,41 +246,98 @@ internal readonly struct TimingElement
 }
 
 /// <summary>Goes through the descendants of an element in the order of the document, and knows the elements around each.</summary>
-/// <param name="root">The element.</param>
-internal sealed class TimingWalk(TimingElement root)
+internal sealed class TimingWalk
 {
-    private readonly List<TimingElement> _around = [];
+    private readonly TimingDocument? _document;
 
-    /// <summary>Gets the element.</summary>
-    public TimingElement Current { get; private set; } = root;
+    // The open elements, by their numbers in the document or as they are.
+    private readonly List<int> _indexes = [];
+    private readonly List<XElement>? _elements;
+    private int _index;
+    private XElement? _element;
 
-    /// <summary>Gets the elements around it, beginning with the one that the walk goes through.</summary>
-    public IReadOnlyList<TimingElement> Around => _around;
+    /// <summary>Initializes a walk.</summary>
+    /// <param name="root">The element to start at.</param>
+    public TimingWalk(TimingElement root)
+    {
+        _document = root.Document;
+        _index = root.Index;
+        if (_document is null)
+        {
+            _element = root.Source;
+            _elements = [];
+        }
+    }
 
-    /// <summary>Gets the parent of the element.</summary>
-    public TimingElement Parent => _around[^1];
+    /// <summary>Gets the element that the walk is at.</summary>
+    public TimingElement Current => _document is { } document ? new TimingElement(document, _index) : new TimingElement(_element!);
 
-    /// <summary>Moves to the next element.</summary>
-    /// <returns><see langword="false"/> behind the last one.</returns>
+    /// <summary>Gets the name of the element that the walk is at.</summary>
+    public XName Name => _document is { } document ? document.NameOf(_index) : _element!.Name;
+
+    /// <summary>Gets how many elements the current one lies in.</summary>
+    public int Depth => _elements is { } elements ? elements.Count : _indexes.Count;
+
+    /// <summary>Gets the name of an element that the current one lies in.</summary>
+    /// <param name="up">1 for the parent, 2 for its parent.</param>
+    /// <returns>The name.</returns>
+    public XName NameAbove(int up)
+    {
+        return _document is { } document ? document.NameOf(_indexes[^up]) : _elements![^up].Name;
+    }
+
+    /// <summary>Goes to the next element in document order.</summary>
+    /// <returns><see langword="false"/> after the last one.</returns>
     public bool MoveNext()
     {
-        if (Current.FirstChild is { } child)
+        return _document is { } document ? MoveNext(document) : MoveNextElement();
+    }
+
+    private bool MoveNext(TimingDocument document)
+    {
+        int child = document.FirstChildOf(_index);
+        if (child >= 0)
         {
-            _around.Add(Current);
-            Current = child;
+            _indexes.Add(_index);
+            _index = child;
             return true;
         }
 
-        while (_around.Count > 0)
+        while (_indexes.Count > 0)
         {
-            if (Current.Next is { } next)
+            int next = document.NextOf(_index);
+            if (next >= 0)
             {
-                Current = next;
+                _index = next;
                 return true;
             }
 
-            Current = _around[^1];
-            _around.RemoveAt(_around.Count - 1);
+            _index = _indexes[^1];
+            _indexes.RemoveAt(_indexes.Count - 1);
+        }
+
+        return false;
+    }
+
+    private bool MoveNextElement()
+    {
+        if (new TimingElement(_element!).FirstChild is { } child)
+        {
+            _elements!.Add(_element!);
+            _element = child.Source;
+            return true;
+        }
+
+        while (_elements!.Count > 0)
+        {
+            if (new TimingElement(_element!).Next is { } next)
+            {
+                _element = next.Source;
+                return true;
+            }
+
+            _element = _elements[^1];
+            _elements.RemoveAt(_elements.Count - 1);
         }
 
         return false;

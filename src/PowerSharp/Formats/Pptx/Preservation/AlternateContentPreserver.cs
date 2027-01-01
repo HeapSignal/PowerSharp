@@ -258,6 +258,7 @@ internal sealed class AlternateContentBlock
     private readonly HashSet<uint> _declaredIds = [];
 
     private readonly List<AlternateContentItem> _pending = [];
+    private bool _hasFallbackKind;
 
     // lookupNamespace resolves the Requires prefixes that the raw XML does not declare: a reader stack whose inner reader cannot list its declarations
     // (the namespace-normalizing reader of chapter 21) gives the record the default namespace only, so a prefix named only in a Requires value is
@@ -303,6 +304,21 @@ internal sealed class AlternateContentBlock
 
     /// <summary>Gets the block as the markup-compatibility reader delivered it.</summary>
     public AlternateContentRecord Record { get; private set; }
+
+    /// <summary>Gets the kind of the first element of the first <c>mc:Fallback</c> of the block as it was read, or <see langword="null"/> when there is none.</summary>
+    public ShapeKind? FallbackKind
+    {
+        get
+        {
+            if (!_hasFallbackKind)
+            {
+                field = AlternateContentShapeReader.ReadFallbackKind(Record.RawXml);
+                _hasFallbackKind = true;
+            }
+
+            return field;
+        }
+    }
 
     /// <summary>Gets the model node whose preserved content holds the block, which is also the parent of the nodes that the block produced.</summary>
     public ModelNode Container { get; private set; }
@@ -903,6 +919,9 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
         AlternateContentBlock? outer = _open.Count == 0 ? null : _open[^1].Block;
         ModelNode target = _recorder.Target;
         int before = target.Preserved.Count;
+
+        // The recorder, the block and the kind of its fallback read the same text.
+        using IDisposable? piece = SafeXml.KeepPiece(record.RawXml);
         _recorder.OnAlternateContent(record, childIndex);
         if (_recorder.IsInText)
         {
@@ -917,6 +936,11 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
         }
 
         var block = new AlternateContentBlock(payload, record, target, _blocks.Count, _open.Count + 1, _tracked, _reader.LookupNamespace);
+        if (piece is not null)
+        {
+            _ = block.FallbackKind;
+        }
+
         _blocks.Add(block);
         if (outer is not null)
         {

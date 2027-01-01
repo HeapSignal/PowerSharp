@@ -533,7 +533,7 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
             return string.Empty;
         }
 
-        string atomized = _names.Table.Add(name);
+        string atomized = _names.Atomize(name);
         lastIn = name;
         lastOut = atomized;
         return atomized;

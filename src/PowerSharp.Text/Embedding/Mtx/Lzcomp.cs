@@ -158,6 +158,7 @@ internal static class Lzcomp
 
     /// <summary>Writes the preload of <c>InitializeModel</c>: the pairs (k, j) for k below 32 and j below 96, then each byte value four times.</summary>
     /// <param name="window">The history; at least <see cref="PreloadLength"/> bytes.</param>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void Preload(Span<byte> window)
     {
         int i = 0;
@@ -425,6 +426,7 @@ internal static class Lzcomp
         private readonly int[] _parents = new int[Range];
         private readonly int[] _leaves = new int[Range];
 
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public ChunkTree()
         {
             for (int a = NodeCount - 1; a >= Root; a--)
@@ -483,6 +485,7 @@ internal static class Lzcomp
         }
 
         // UpdateWeight of the sample code: a node changes places with the first of its weight and gets heavier.
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         private void Raise(int symbol)
         {
             for (int a = _leaves[symbol]; a != Root; a = _parents[a >> 1])
@@ -509,6 +512,7 @@ internal static class Lzcomp
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         private void FillTables(int a, int length, int code)
         {
             int child = _children[a];
@@ -615,6 +619,7 @@ internal static class Lzcomp
 
         /// <summary>Initializes the tree for the symbols 0 to <paramref name="range"/> - 1 as <c>MTX_AHUFF_Create</c> does.</summary>
         /// <param name="range">The number of symbols, at least 2 and below 512.</param>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public SymbolTree(int range)
         {
             int count = 2 * range;

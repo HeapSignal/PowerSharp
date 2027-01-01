@@ -9,6 +9,7 @@ using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Protection;
 using Rc4Cipher = PowerSharp.Security.Ciphers.Rc4;
+using Rc4KeyStream = PowerSharp.Security.Ciphers.Rc4KeyStream;
 
 namespace PowerSharp.Security.Rc4;
 
@@ -172,19 +173,22 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         {
             long available = Math.Min(encrypted.Length, Array.MaxLength);
             Span<byte> head = stackalloc byte[HeaderBytes];
-            long total = available;
-            if (available >= HeaderBytes)
+            _cipher.Initialize(_key);
+            if (available < HeaderBytes)
             {
-                encrypted.Slice(0, HeaderBytes).CopyTo(head);
-                _cipher.Initialize(_key);
-                _cipher.Process(head);
-                total = Math.Min(available, HeaderBytes + (long)BinaryPrimitives.ReadUInt32LittleEndian(head[4..]));
+                byte[] rest = encrypted.Slice(0, available).ToArray();
+                _cipher.Process(rest);
+                return rest;
             }
 
-            byte[] plain = new byte[total];
-            encrypted.Slice(0, total).CopyTo(plain);
-            _cipher.Initialize(_key);
-            _cipher.Process(plain);
+            encrypted.Slice(0, HeaderBytes).CopyTo(head);
+            _cipher.Process(head);
+            byte[] plain = new byte[Math.Min(available, HeaderBytes + (long)BinaryPrimitives.ReadUInt32LittleEndian(head[4..]))];
+            head.CopyTo(plain);
+
+            // The cipher stands behind the header.
+            encrypted.Slice(HeaderBytes, plain.Length - HeaderBytes).CopyTo(plain.AsSpan(HeaderBytes));
+            _cipher.Process(plain.AsSpan(HeaderBytes));
             return plain;
         }
         finally
@@ -208,12 +212,13 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
                 return ReadOnlyMemory<byte>.Empty;
             }
 
+            using var fields = new Rc4KeyStream(_key);
             Span<byte> stored = stackalloc byte[HeaderBytes];
             encrypted.Slice(0, HeaderBytes).CopyTo(stored);
-            int length = PlainRecordLength(stored, available);
+            int length = PlainRecordLength(fields, stored, available);
             byte[] plain = new byte[length];
             encrypted.Slice(0, length).CopyTo(plain);
-            return TryDecryptRecord(plain) ? plain : ReadOnlyMemory<byte>.Empty;
+            return TryDecryptRecord(fields, plain) ? plain : ReadOnlyMemory<byte>.Empty;
         }
         finally
         {
@@ -226,26 +231,35 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
     /// <exception cref="InvalidOperationException">The session was not opened with a password.</exception>
     public byte[] DecryptPicturesStream(ReadOnlySequence<byte> encrypted)
     {
+        _ = RequireSession();
+        byte[] stream = encrypted.Slice(0, Math.Min(encrypted.Length, Array.MaxLength)).ToArray();
+        DecryptPictures(stream);
+        return stream;
+    }
+
+    /// <summary>Decrypts a whole <c>Pictures</c> stream in place, as <see cref="DecryptPicturesStream"/> does for a copy.</summary>
+    /// <param name="stream">The stream as the file holds it.</param>
+    /// <exception cref="ObjectDisposedException">The decryptor is disposed.</exception>
+    /// <exception cref="InvalidOperationException">The session was not opened with a password.</exception>
+    internal void DecryptPictures(Span<byte> stream)
+    {
         Rc4PasswordVerifier verifier = RequireSession();
         verifier.DeriveKey(0, _key);
         try
         {
-            byte[] stream = new byte[(int)Math.Min(encrypted.Length, Array.MaxLength)];
-            encrypted.Slice(0, stream.Length).CopyTo(stream);
+            using var fields = new Rc4KeyStream(_key);
             int position = 0;
             while (stream.Length - position >= HeaderBytes)
             {
                 _scope.Cancellation.ThrowIfCancellationRequested();
-                int length = PlainRecordLength(stream.AsSpan(position, HeaderBytes), stream.Length - position);
-                if (!TryDecryptRecord(stream.AsSpan(position, length)))
+                int length = PlainRecordLength(fields, stream.Slice(position, HeaderBytes), stream.Length - position);
+                if (!TryDecryptRecord(fields, stream.Slice(position, length)))
                 {
                     break;
                 }
 
                 position += length;
             }
-
-            return stream;
         }
         finally
         {
@@ -287,12 +301,11 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
     }
 
     // The length of a Pictures record, 8 + recLen of its header, which is encrypted like the rest of the record (a field of block 0), clamped to what the stream holds.
-    private int PlainRecordLength(ReadOnlySpan<byte> storedHeader, int available)
+    private static int PlainRecordLength(Rc4KeyStream fields, ReadOnlySpan<byte> storedHeader, int available)
     {
         Span<byte> head = stackalloc byte[HeaderBytes];
         storedHeader[..HeaderBytes].CopyTo(head);
-        _cipher.Initialize(_key);
-        _cipher.Process(head);
+        fields.Process(head);
         long stated = HeaderBytes + (long)BinaryPrimitives.ReadUInt32LittleEndian(head[4..]);
         return (int)Math.Min(stated, available);
     }
@@ -315,18 +328,18 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
 
     // Decrypts the fields of one Pictures record in place. record starts at the record header and ends where the record does (or where the stream does).
     // Returns false, with the record exactly as it was, when the decrypted header is not that of an OfficeArtFBSE or OfficeArtBlip.
-    private bool TryDecryptRecord(Span<byte> record)
+    private static bool TryDecryptRecord(Rc4KeyStream fields, Span<byte> record)
     {
         if (record.Length < HeaderBytes)
         {
             return false;
         }
 
-        Field(record, 0, HeaderBytes);
+        Field(fields, record, 0, HeaderBytes);
         ushort type = BinaryPrimitives.ReadUInt16LittleEndian(record[2..]);
         if (type != FbseType && type is < BlipFirstType or > BlipLastType)
         {
-            Field(record, 0, HeaderBytes);
+            Field(fields, record, 0, HeaderBytes);
             return false;
         }
 
@@ -338,17 +351,17 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         {
             foreach (int size in s_fbseFieldSizes)
             {
-                Field(record, position, size);
+                Field(fields, record, position, size);
                 position += size;
             }
 
             // cbName is plaintext now, when the record is long enough to hold it.
             int nameLength = record.Length > HeaderBytes + FbseCbNameOffset ? record[HeaderBytes + FbseCbNameOffset] : 0;
-            Field(record, position, nameLength);
+            Field(fields, record, position, nameLength);
             position += nameLength;
             if (record.Length - position >= HeaderBytes)
             {
-                Field(record, position, HeaderBytes);
+                Field(fields, record, position, HeaderBytes);
                 blipType = BinaryPrimitives.ReadUInt16LittleEndian(record[(position + 2)..]);
                 blipInstance = BinaryPrimitives.ReadUInt16LittleEndian(record[position..]) >> 4;
                 position += HeaderBytes;
@@ -358,36 +371,35 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
 
         if (hasBlip)
         {
-            Field(record, position, UidBytes);
+            Field(fields, record, position, UidBytes);
             position += UidBytes;
             if (Array.IndexOf(s_twoUidInstances, (ushort)blipInstance) >= 0)
             {
-                Field(record, position, UidBytes);
+                Field(fields, record, position, UidBytes);
                 position += UidBytes;
             }
 
             int leading = blipType is EmfType or WmfType or PictType ? MetafileHeaderBytes : TagBytes;
-            Field(record, position, leading);
+            Field(fields, record, position, leading);
             position += leading;
         }
 
         if (position < record.Length)
         {
-            Field(record, position, record.Length - position);
+            Field(fields, record, position, record.Length - position);
         }
 
         return true;
     }
 
     // One field: a stream of the key of block 0 that starts at the first byte of the field. A field that the record does not hold in full is decrypted as far as it goes.
-    private void Field(Span<byte> record, int start, int length)
+    private static void Field(Rc4KeyStream fields, Span<byte> record, int start, int length)
     {
         if (start >= record.Length || length <= 0)
         {
             return;
         }
 
-        _cipher.Initialize(_key);
-        _cipher.Process(record.Slice(start, Math.Min(length, record.Length - start)));
+        fields.Process(record.Slice(start, Math.Min(length, record.Length - start)));
     }
 }

@@ -217,7 +217,7 @@ internal static class TimingReader
         var walk = new TimingWalk(timing);
         while (walk.MoveNext())
         {
-            XName name = walk.Current.Name;
+            XName name = walk.Name;
             if (!isBeyondLimit && IsBeyondLimit(walk, name, context.Limits, ref nodes))
             {
                 isBeyondLimit = true;
@@ -241,7 +241,6 @@ internal static class TimingReader
 
     private static bool IsBeyondLimit(TimingWalk walk, XName name, TimingLimits limits, ref long nodes)
     {
-        TimingElement element = walk.Current;
         if (name == TimingXml.CommonNode)
         {
             return ++nodes > limits.MaxNodes || IsDeeperThan(walk, limits.MaxDepth);
@@ -249,33 +248,33 @@ internal static class TimingReader
 
         if (name == TimingXml.KeyframeList)
         {
-            return HasMoreThan(element, limits.MaxKeyframes);
+            return HasMoreThan(walk.Current, limits.MaxKeyframes);
         }
 
         if (name == TimingNames.Tav)
         {
-            return element.TryGetAttribute(TimingAttributes.Fmla, out ReadOnlySpan<char> formula) && formula.Length > limits.MaxFormulaLength;
+            return walk.Current.TryGetAttribute(TimingAttributes.Fmla, out ReadOnlySpan<char> formula) && formula.Length > limits.MaxFormulaLength;
         }
 
         if (name == TimingNames.AnimMotion)
         {
-            return element.Attribute(TimingAttributes.Path) is { } path && !MotionRoute.TryParse(path, limits.MaxPathPoints, out _, out MotionPathParseError error) && error.IsLimitExceeded;
+            return walk.Current.Attribute(TimingAttributes.Path) is { } path && !MotionRoute.TryParse(path, limits.MaxPathPoints, out _, out MotionPathParseError error) && error.IsLimitExceeded;
         }
 
-        return name == TimingXml.BuildList && HasMoreThan(element, limits.MaxBuildEntries);
+        return name == TimingXml.BuildList && HasMoreThan(walk.Current, limits.MaxBuildEntries);
     }
 
     private static bool IsDeeperThan(TimingWalk walk, int depth)
     {
-        if (walk.Around.Count < depth)
+        if (walk.Depth < depth)
         {
             return false;
         }
 
         int above = 0;
-        foreach (TimingElement element in walk.Around)
+        for (int up = walk.Depth; up > 0; up--)
         {
-            above += element.Name == TimingXml.CommonNode ? 1 : 0;
+            above += walk.NameAbove(up) == TimingXml.CommonNode ? 1 : 0;
         }
 
         return above >= depth;
@@ -350,11 +349,11 @@ internal sealed class ReferenceCheck(TimingReadContext context)
                 _ = _references.Add(reference);
             }
         }
-        else if (context.HasShape is { } hasShape && TimingXml.NamesShape(name, walk.Parent.Name) && IdOf(element, TimingXml.ShapeId) is { } shape && !hasShape(shape))
+        else if (context.HasShape is { } hasShape && TimingXml.NamesShape(name, walk.NameAbove(1)) && IdOf(element, TimingXml.ShapeId) is { } shape && !hasShape(shape))
         {
             Add(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "spid " + shape.ToString(CultureInfo.InvariantCulture));
         }
-        else if (context.IsMediaFrame is { } isMediaFrame && name == TimingXml.ShapeTarget && walk.Around.Count > 1 && walk.Around[^2].Name == TimingXml.CommonMedia && IdOf(element, TimingXml.ShapeId) is { } frame && !isMediaFrame(frame))
+        else if (context.IsMediaFrame is { } isMediaFrame && name == TimingXml.ShapeTarget && walk.Depth > 1 && walk.NameAbove(2) == TimingXml.CommonMedia && IdOf(element, TimingXml.ShapeId) is { } frame && !isMediaFrame(frame))
         {
             Add(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "media " + frame.ToString(CultureInfo.InvariantCulture));
         }

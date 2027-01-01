@@ -42,6 +42,9 @@ internal sealed class TimingDocument
 
     // The names by their numbers.
     private XName?[] _names;
+
+    // The bit of the attribute with a number, none for an element.
+    private TimingAttributeSet[] _bits;
     private char[] _chars = new char[256];
     private uint[]? _changed;
     private Dictionary<int, object>? _notes;
@@ -55,10 +58,16 @@ internal sealed class TimingDocument
         IsCompact = xml.IsCompact;
         _names = ArrayPool<XName?>.Shared.Rent(xml.NameLimit);
         Array.Clear(_names);
+        _bits = new TimingAttributeSet[xml.NameLimit];
         for (int i = 0; i < xml.NameLimit; i++)
         {
             // The name of a declaration stays null.
-            _names[i] = TryGetName(i, out _, out string localName, out string uri, out _) ? XName.Get(localName, uri) : null;
+            if (TryGetName(i, out _, out string localName, out string uri, out bool isAttribute))
+            {
+                var name = XName.Get(localName, uri);
+                _names[i] = name;
+                _bits[i] = isAttribute ? TimingAttributeSets.Of(name) : TimingAttributeSet.None;
+            }
         }
 
         _marks = new uint[(Count + 31) / 32];
@@ -167,6 +176,7 @@ internal sealed class TimingDocument
         _xml = null;
         ArrayPool<XName?>.Shared.Return(_names);
         _names = [];
+        _bits = [];
         Array.Clear(_strings);
         _chars = [];
         Values.Clear();
@@ -231,6 +241,22 @@ internal sealed class TimingDocument
     public int FirstChildOf(int index)
     {
         return Xml.FirstChildOf(index);
+    }
+
+    /// <summary>Tells which attributes of <see cref="TimingAttributeSet"/> an element has.</summary>
+    /// <param name="index">The element.</param>
+    /// <returns>The attributes.</returns>
+    public TimingAttributeSet AttributesOf(int index)
+    {
+        TimingAttributeSet found = TimingAttributeSet.None;
+        PlainXmlElement xml = Xml;
+        int count = xml.AttributeCountOf(index);
+        for (int i = 0; i < count; i++)
+        {
+            found |= _bits[xml.AttributeOf(index, i).Name];
+        }
+
+        return found;
     }
 
     /// <summary>Gets the text of an element.</summary>
@@ -448,12 +474,7 @@ internal sealed class TimingDocument
     private uint[] FindElements()
     {
         uint[] result = new uint[_marks.Length];
-        PlainXmlElement xml = Xml;
-        for (int i = xml.NextInOrder(-1); i >= 0; i = xml.NextInOrder(i))
-        {
-            result[i / 32] |= 1u << (i % 32);
-        }
-
+        Xml.MarkElements(result);
         return result;
     }
 

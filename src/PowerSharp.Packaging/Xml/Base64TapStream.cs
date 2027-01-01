@@ -21,6 +21,9 @@ internal sealed class Base64TapStream : Stream
 {
     private const int BufferSize = 65_536;
 
+    // More than the lines of any writer have.
+    private const int LongestLine = 4096;
+
     // A longer prefix in front of the name closes the tap; those of the real writers have three and six characters.
     private const int MaxPrefix = 32;
 
@@ -67,6 +70,33 @@ internal sealed class Base64TapStream : Stream
     {
         get => throw new NotSupportedException("The stream has no position.");
         set => throw new NotSupportedException("The stream is not seekable.");
+    }
+
+    /// <summary>Gives the bytes that come next, from the start of the content of an element on, for a caller that finds out itself how many of them are text and takes those with <see cref="Advance"/>.</summary>
+    /// <returns>The bytes, with at least one line end when the buffer can hold the line; empty when the tap is not open.</returns>
+    public ReadOnlySpan<byte> Peek()
+    {
+        if (!_open)
+        {
+            return default;
+        }
+
+        ReadOnlySpan<byte> bytes = _buffer.AsSpan(_start, _end - _start);
+        if (bytes.Length < LongestLine && !bytes.Contains((byte)'\n'))
+        {
+            _ = Fill();
+            bytes = _buffer.AsSpan(_start, _end - _start);
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Takes the first bytes of those that <see cref="Peek"/> gave.</summary>
+    /// <param name="count">How many, all of them base64 text or white space.</param>
+    public void Advance(int count)
+    {
+        _start += count;
+        _stop = _start;
     }
 
     /// <summary>

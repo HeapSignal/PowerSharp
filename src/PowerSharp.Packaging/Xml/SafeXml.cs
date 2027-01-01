@@ -46,6 +46,9 @@ public static partial class SafeXml
     /// used: with DTDs prohibited or ignored no entity can be declared, and the predefined entities and character references do not
     /// count.
     /// </summary>
+    [ThreadStatic]
+    private static KeptPiece? s_keptPiece;
+
     private const long MaxCharactersFromEntities = 1;
 
     /// <summary>Creates a safe reader over an XML part (FR-PKG-440 to FR-PKG-443, FR-PKG-445).</summary>
@@ -225,8 +228,48 @@ public static partial class SafeXml
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(settings);
+        if (s_keptPiece is { } kept && ReferenceEquals(kept.Xml, xml))
+        {
+            return new PlainXmlReader(kept.Document, settings, kept.Document.Names.Table, ownsDocument: false);
+        }
+
         PlainXmlNames names = PlainXmlNames.Shared;
         return PlainXmlDocument.TryScan(xml, names) is { } document ? new PlainXmlReader(document, settings, names.Table) : null;
+    }
+
+    /// <summary>
+    /// Keeps a piece of XML that several readers of <see cref="TryCreatePieceReader(string, XmlReaderSettings)"/> read one after another on this thread, so that it is scanned once.
+    /// </summary>
+    /// <param name="xml">The XML of one element; the readers are made for the same string.</param>
+    /// <returns>What ends the keeping when it is disposed, after the readers, or <see langword="null"/> when the piece is not kept.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="xml"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static IDisposable? KeepPiece(string xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        return PlainXmlDocument.TryScan(xml, PlainXmlNames.Shared) is { } document ? s_keptPiece = new KeptPiece(xml, document, s_keptPiece) : null;
+    }
+
+    /// <summary>Creates a reader of a part that is in memory, as <see cref="CreateReader(Stream, SafeXmlReaderOptions, OperationScope, string?, SafeXmlReaderResources?, long?)"/> does for a stream.</summary>
+    /// <param name="xml">The bytes, which stay as they are until the reader is disposed.</param>
+    /// <param name="length">How many of them are the part.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="partName">The part, for diagnostics, or <see langword="null"/>.</param>
+    /// <param name="resources">What the readers of an operation share.</param>
+    /// <returns>The reader.</returns>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="partName"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static XmlReader CreateReader(byte[] xml, int length, SafeXmlReaderOptions options, OperationScope scope, string? partName, SafeXmlReaderResources resources)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(resources);
+        PlainXmlNames names = resources.Names;
+        return length > 0 && length <= scope.Limits.MaxXmlPartBytes && PlainXmlDocument.TryScan(xml, length, isPooled: false, names, scope.Limits) is { } document
+            ? new PlainXmlReader(document, resources.GetSettings(options, scope.Limits), names.Table)
+            : CreateReader(new MemoryStream(xml, 0, length, writable: false), options, scope, partName, resources, length);
     }
 
     /// <summary>Creates a reader as <see cref="TryCreatePieceReader(string, XmlReaderSettings)"/> does for XML in UTF-8.</summary>
@@ -268,7 +311,18 @@ public static partial class SafeXml
         }
 
         isValid = true;
-        ReadOnlySpan<byte> piece = reader is LimitedXmlReader limited ? limited.TakeBase64(destination.Length) : default;
+        if (reader is not LimitedXmlReader limited)
+        {
+            return null;
+        }
+
+        int ofLines = limited.ReadBase64Lines(in decoder, destination);
+        if (ofLines > 0)
+        {
+            return ofLines;
+        }
+
+        ReadOnlySpan<byte> piece = limited.TakeBase64(destination.Length);
         if (piece.IsEmpty)
         {
             return null;
@@ -277,6 +331,37 @@ public static partial class SafeXml
         // Four characters give three bytes and a group that is open has given fewer, so a piece as long as the destination always fits.
         isValid = decoder.Decode(piece, destination, isFinalBlock: false, out _, out int written) == OperationStatus.Done;
         return written;
+    }
+
+    /// <summary>
+    /// Tells a reader that its stream left input out behind the end tag that the reader is on, so that the lines and columns of what follows are those of the whole document. This member is for the other libraries of PowerSharp.
+    /// </summary>
+    /// <param name="reader">A reader that <see cref="CreateReader(Stream, SafeXmlReaderOptions, OperationScope, string?)"/> made, which has read nothing behind the end tag.</param>
+    /// <param name="lines">The line feeds of the input that was left out; it has no carriage return on its own.</param>
+    /// <param name="lastColumns">The characters behind the last line feed, or all of them when there is none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static void SkipInput(XmlReader reader, int lines, int lastColumns)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        (reader as LimitedXmlReader)?.SkipInput(lines, lastColumns);
+    }
+
+    private sealed class KeptPiece(string xml, PlainXmlDocument document, KeptPiece? outer) : IDisposable
+    {
+        public string Xml { get; } = xml;
+
+        public PlainXmlDocument Document { get; } = document;
+
+        public void Dispose()
+        {
+            if (ReferenceEquals(s_keptPiece, this))
+            {
+                s_keptPiece = outer;
+            }
+
+            Document.Dispose();
+        }
     }
 
     private static XmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery, SafeXmlReaderResources? resources, long? length, object? keepFor)

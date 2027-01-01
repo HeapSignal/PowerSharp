@@ -1609,6 +1609,7 @@ PowerSharp.Primitives.Values.Base64Decoder
 PowerSharp.Primitives.Values.Base64Decoder.Base64Decoder() -> void
 PowerSharp.Primitives.Values.Base64Decoder.Decode(System.ReadOnlySpan<byte> source, System.Span<byte> destination, bool isFinalBlock, out int bytesConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
 PowerSharp.Primitives.Values.Base64Decoder.Decode(System.ReadOnlySpan<char> source, System.Span<byte> destination, bool isFinalBlock, out int charsConsumed, out int bytesWritten) -> System.Buffers.OperationStatus
+PowerSharp.Primitives.Values.Base64Decoder.DecodeLines(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesConsumed, out int bytesWritten) -> int
 PowerSharp.Primitives.Values.Base64Decoder.IsComplete.get -> bool
 PowerSharp.Primitives.Values.Base64Text
 PowerSharp.Primitives.Values.CoordinateType

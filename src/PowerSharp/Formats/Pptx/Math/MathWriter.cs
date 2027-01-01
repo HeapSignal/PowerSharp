@@ -129,17 +129,18 @@ internal static class MathWriter
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(visit);
         visit(content);
+        var arguments = new List<EquationArgument>();
         if (content is EquationParagraph paragraph)
         {
             foreach (EquationZone zone in paragraph.Zones)
             {
                 visit(zone);
-                VisitNodes(zone.Nodes, visit);
+                VisitNodes(zone.Nodes, arguments, visit);
             }
         }
         else
         {
-            VisitNodes(((EquationZone)content).Nodes, visit);
+            VisitNodes(((EquationZone)content).Nodes, arguments, visit);
         }
     }
 
@@ -180,11 +181,12 @@ internal static class MathWriter
         });
     }
 
-    private static void VisitNodes(IReadOnlyList<EquationNode> nodes, Action<ModelNode> visit)
+    // The arguments of the open nodes stand in one list, those of the innermost node last: the steps before a write walk every equation.
+    private static void VisitNodes(IReadOnlyList<EquationNode> nodes, List<EquationArgument> arguments, Action<ModelNode> visit)
     {
-        var arguments = new List<EquationArgument>();
-        foreach (EquationNode node in nodes)
+        for (int i = 0; i < nodes.Count; i++)
         {
+            EquationNode node = nodes[i];
             visit(node);
             VisitProperties(node.ControlPropertiesOrNull, visit);
             if (node is EquationRun run)
@@ -194,14 +196,18 @@ internal static class MathWriter
                 continue;
             }
 
-            arguments.Clear();
+            int first = arguments.Count;
             node.CollectArguments(arguments);
-            foreach (EquationArgument argument in arguments)
+            int end = arguments.Count;
+            for (int k = first; k < end; k++)
             {
+                EquationArgument argument = arguments[k];
                 visit(argument);
                 VisitProperties(argument.ControlPropertiesOrNull, visit);
-                VisitNodes(argument.Nodes, visit);
+                VisitNodes(argument.Nodes, arguments, visit);
             }
+
+            arguments.RemoveRange(first, end - first);
         }
     }
 

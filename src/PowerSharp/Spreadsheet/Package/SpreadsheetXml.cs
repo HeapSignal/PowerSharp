@@ -34,6 +34,18 @@ internal static class SpreadsheetXml
         return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, part.Name.Value, new SafeXmlReaderResources(), part.Length));
     }
 
+    /// <summary>Opens the reader of a worksheet part whose bytes come row by row, so that it must not be read ahead.</summary>
+    /// <param name="feed">The bytes of the part, which the caller disposes.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="part">The part.</param>
+    /// <param name="inner">The reader below, for <see cref="SafeXml.SkipInput"/>.</param>
+    /// <returns>The reader.</returns>
+    internal static XmlReader Open(SheetRowFeed feed, OperationScope scope, OpcPart part, out XmlReader inner)
+    {
+        inner = SafeXml.CreateReader(feed, SafeXmlReaderOptions.Default, scope, part.Name.Value);
+        return new NamespaceNormalizingReader(inner);
+    }
+
     /// <summary>True at the end tag of the element that was entered at this depth, or at the end of the input.</summary>
     /// <param name="reader">The reader.</param>
     /// <param name="depth">The depth of the element that was entered.</param>

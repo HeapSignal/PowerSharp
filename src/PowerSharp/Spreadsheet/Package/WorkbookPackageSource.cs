@@ -105,6 +105,12 @@ internal sealed class WorkbookPackageSource : IDisposable
     /// <summary>Gets the count of loaded cells and the limit on it (<see cref="ChartWorkbookOptions.MaxCells"/>), charged by the worksheet reader.</summary>
     internal WorkbookCellBudget? CellBudget { get; set; }
 
+    /// <summary>Gets or sets the length of a worksheet part from which its plain rows are read from the bytes.</summary>
+    internal long PlainRowsFrom { get; set; } = WorksheetReader.PlainRowsFrom;
+
+    /// <summary>Gets or sets how many rows were read from the bytes.</summary>
+    internal long PlainRowCount { get; set; }
+
     /// <summary>Gets or sets a value that tells whether the worksheets keep their <see cref="SheetLayout"/>, which the import of ranges needs.</summary>
     internal bool KeepLayout { get; set; }
 

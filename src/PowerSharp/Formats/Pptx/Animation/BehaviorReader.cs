@@ -84,30 +84,12 @@ internal static class BehaviorReader
 
     private static void ReadCommon(BehaviorNode behavior, TimingElement common, TimingReadContext context)
     {
-        if (context.Token(common, TimingAttributes.Additive) is { } additive)
+        TimingAttributeSet has = common.AttributeSet();
+        if (has != TimingAttributeSet.None)
         {
-            behavior.SetAdditiveFromToken(additive);
+            ReadCommonAttributes(behavior, common, has, context);
         }
 
-        if (context.Token(common, TimingAttributes.Accumulate) is { } accumulate)
-        {
-            behavior.SetAccumulateFromToken(accumulate);
-        }
-
-        if (context.Token(common, TimingAttributes.XfrmType) is { } transform)
-        {
-            behavior.SetTransformTypeFromToken(transform);
-        }
-
-        if (context.Token(common, TimingAttributes.Override) is { } override_)
-        {
-            behavior.SetOverrideFromToken(override_);
-        }
-
-        behavior.From = TimingReadContext.Text(common, TimingAttributes.From);
-        behavior.To = TimingReadContext.Text(common, TimingAttributes.To);
-        behavior.By = TimingReadContext.Text(common, TimingAttributes.By);
-        behavior.RuntimeContext = TimingReadContext.Text(common, TimingAttributes.Rctx);
         behavior.Target = TargetReader.Read(common.Element(TimingXml.Target), context);
         if (common.Element(TimingXml.AttributeNameList)?.FirstChild is { } only && only.Name == TimingNames.AttrName && only.Next is null)
         {
@@ -123,20 +105,56 @@ internal static class BehaviorReader
         }
     }
 
+    private static void ReadCommonAttributes(BehaviorNode behavior, TimingElement common, TimingAttributeSet has, TimingReadContext context)
+    {
+        if ((has & TimingAttributeSet.Additive) != 0 && context.Token(common, TimingAttributes.Additive) is { } additive)
+        {
+            behavior.SetAdditiveFromToken(additive);
+        }
+
+        if ((has & TimingAttributeSet.Accumulate) != 0 && context.Token(common, TimingAttributes.Accumulate) is { } accumulate)
+        {
+            behavior.SetAccumulateFromToken(accumulate);
+        }
+
+        if ((has & TimingAttributeSet.TransformType) != 0 && context.Token(common, TimingAttributes.XfrmType) is { } transform)
+        {
+            behavior.SetTransformTypeFromToken(transform);
+        }
+
+        if ((has & TimingAttributeSet.Override) != 0 && context.Token(common, TimingAttributes.Override) is { } override_)
+        {
+            behavior.SetOverrideFromToken(override_);
+        }
+
+        if ((has & (TimingAttributeSet.From | TimingAttributeSet.To | TimingAttributeSet.By | TimingAttributeSet.RuntimeContext)) != 0)
+        {
+            behavior.From = TimingReadContext.Text(common, TimingAttributes.From);
+            behavior.To = TimingReadContext.Text(common, TimingAttributes.To);
+            behavior.By = TimingReadContext.Text(common, TimingAttributes.By);
+            behavior.RuntimeContext = TimingReadContext.Text(common, TimingAttributes.Rctx);
+        }
+    }
+
     private static void ReadAnimate(AnimateBehavior behavior, TimingElement element, TimingReadContext context)
     {
-        behavior.ByValue = TimingReadContext.Text(element, TimingAttributes.By);
-        behavior.FromValue = TimingReadContext.Text(element, TimingAttributes.From);
-        behavior.ToValue = TimingReadContext.Text(element, TimingAttributes.To);
-        CheckExpression(behavior.ByValue, element, TimingAttributes.By, context);
-        CheckExpression(behavior.FromValue, element, TimingAttributes.From, context);
-        CheckExpression(behavior.ToValue, element, TimingAttributes.To, context);
-        if (context.Token(element, TimingAttributes.Calcmode) is { } mode)
+        TimingAttributeSet has = element.AttributeSet();
+        if ((has & (TimingAttributeSet.By | TimingAttributeSet.From | TimingAttributeSet.To)) != 0)
+        {
+            behavior.ByValue = TimingReadContext.Text(element, TimingAttributes.By);
+            behavior.FromValue = TimingReadContext.Text(element, TimingAttributes.From);
+            behavior.ToValue = TimingReadContext.Text(element, TimingAttributes.To);
+            CheckExpression(behavior.ByValue, element, TimingAttributes.By, context);
+            CheckExpression(behavior.FromValue, element, TimingAttributes.From, context);
+            CheckExpression(behavior.ToValue, element, TimingAttributes.To, context);
+        }
+
+        if ((has & TimingAttributeSet.CalcMode) != 0 && context.Token(element, TimingAttributes.Calcmode) is { } mode)
         {
             behavior.SetCalcModeFromToken(mode);
         }
 
-        if (context.Token(element, TimingAttributes.ValueType) is { } type)
+        if ((has & TimingAttributeSet.ValueType) != 0 && context.Token(element, TimingAttributes.ValueType) is { } type)
         {
             behavior.SetValueTypeFromToken(type);
         }

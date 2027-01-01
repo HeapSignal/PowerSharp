@@ -191,6 +191,16 @@ internal sealed class CellStore
             isDefault ? ((string?)null, (int?)null) : (code, builtInId));
     }
 
+    /// <summary>Gets how many cells there is room for.</summary>
+    internal int Capacity => _records.Capacity;
+
+    /// <summary>Makes room for cells, so that reading a large worksheet does not copy them again and again.</summary>
+    /// <param name="count">How many cells there will be.</param>
+    internal void Reserve(int count)
+    {
+        _ = _records.EnsureCapacity(count);
+    }
+
     /// <summary>Stores a whole record, replacing what the cell held. An empty record removes the cell. The workbook reader uses it.</summary>
     /// <param name="row">The zero-based row.</param>
     /// <param name="column">The zero-based column.</param>
