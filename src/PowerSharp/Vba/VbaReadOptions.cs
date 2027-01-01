@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace PowerSharp.Vba;
 
@@ -20,6 +21,7 @@ public sealed record VbaReadOptions
 
     /// <summary>Initializes the options.</summary>
     /// <param name="AnalyzeOnLoad">The value of <see cref="AnalyzeOnLoad"/>.</param>
+    [SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "The name of the parameter is part of the public API, as in every positional record.")]
     public VbaReadOptions(bool AnalyzeOnLoad = false)
     {
         this.AnalyzeOnLoad = AnalyzeOnLoad;
@@ -47,6 +49,7 @@ public sealed record VbaReadOptions
 
     /// <summary>Gets the value of the options.</summary>
     /// <param name="AnalyzeOnLoad">The value of <see cref="AnalyzeOnLoad"/>.</param>
+    [SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "The name of the parameter is part of the public API, as in every positional record.")]
     public void Deconstruct(out bool AnalyzeOnLoad)
     {
         AnalyzeOnLoad = this.AnalyzeOnLoad;
