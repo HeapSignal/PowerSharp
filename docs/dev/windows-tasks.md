@@ -11,7 +11,7 @@ What is left of the backlog for Windows, PowerPoint for Windows, Excel and WPF. 
 | Windows | 10 22H2 or 11, x64, signed in on the desktop. No lock screen during the run | paid | everything |
 | Git | any | free | the source |
 | .NET SDK | 11.0.101 or a later 11.0 (`global.json`), and the .NET 10 runtime | free | everything |
-| PowerPoint and Excel | Microsoft 365, activated and started once, signed in, first questions answered. Office 2019 or later does all but modern comments, ink replay and labels. The newest measurements were made with 16.0 build 20625 | paid | all steps but `xaml` |
+| PowerPoint and Excel | Microsoft 365, activated and started once, signed in, first questions answered. Office 2019 or later does all but modern comments, effects of 3D models, ink replay and labels. The newest measurements were made with 16.0 build 20625 | paid | all steps but `xaml` |
 | Corpus store | the folder `PowerSharp.CorpusStore`, beside the repository, about 150 MB | - | `corpus` and what follows |
 | Internet | NuGet packages for the first build; nothing later | - | `build` |
 | Free space | about 20 GB, a guess | - | build and results |
@@ -235,8 +235,8 @@ In five decks of `artifacts\windows\decks\chart-workbooks`, right-click the char
 
 ### Comments and ink, Microsoft 365 only (`T07.16.07`, `T20.15.08`)
 
-1. A deck with a modern comment on the text of a table cell and one on a chart. Save as `comments-modern-by-hand.pptx`. The other anchors, replies and the status come from `corpus/fixtures/comments/New-CommentDecks.ps1`.
-2. Draw a few strokes with the pen. Animations: Replay on one slide, Rewind on another. Save as `ink-replay.pptx` and `ink-rewind.pptx`. The object model refuses these effects, and the gallery does not offer them for ink that a program wrote.
+1. A new deck with a table and a chart. Select a word in a cell, Review, New Comment; then select the chart, New Comment. File, Info, Inspect Document: remove the personal information, so that the author is not in the file. Save as `comments-modern-by-hand.pptx`, and write down where the marks are. The other anchors, replies and the status come from `corpus/fixtures/comments/New-CommentDecks.ps1`.
+2. Draw, with a pen and the mouse: a few strokes on two slides. Select the ink, Animations: Replay on the first slide, Rewind on the second. Remove the personal information. Save as `ink-replay.pptx` and `ink-rewind.pptx`. The object model refuses these effects, and the gallery does not offer them for ink that a program wrote.
 
 The effects of 3D models (`T20.15.07`) need no hand: `corpus/animation/presets/New-Model3DDecks.ps1` makes them.
 

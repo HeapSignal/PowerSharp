@@ -1159,7 +1159,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.07 — 3D-model effects from current PowerPoint
 
-- Status: in-progress (Windows PC, 2026-12-31)
+- Status: done (the decks are `animations-model3d-*` of the corpus, made by PowerPoint 16.0 build 20729; the catalog is the reader mapping, so there is no class Model3DEffectMapping)
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-182, SR-ANI-218
@@ -1169,7 +1169,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.08 — Ink replay and rewind effects
 
-- Status: blocked (needs decks of current PowerPoint with ink replay and rewind; InkEffectTests shows that unknown effects on ink keep their markup, made up for the test; the catalog has no ink preset until there is a deck)
+- Status: blocked (needs decks with ink drawn by hand: the object model of PowerPoint refuses the ink effects, MsoAnimEffect 150, and the gallery does not offer them for ink written by a program; docs/dev/windows-tasks.md; InkEffectTests shows that unknown effects on ink keep their markup, made up for the test; the catalog has no ink preset until there is a deck)
 - Estimate: S
 - Depends on: T20.15.07
 - Spec: FR-ANI-184, SR-ANI-218

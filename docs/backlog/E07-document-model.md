@@ -1099,7 +1099,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.07 — Comment round-trip and unit fixtures
 
-- Status: in-progress (PowerPoint for macOS keeps legacy and modern comments; decks authored in PowerPoint are missing, and the unit of `p188:pos` is not measured)
+- Status: in-progress (legacy, threaded and modern decks of PowerPoint round-trip, and `p188:pos` is measured, SR-DOM-056; missing are comments made by hand on the text of a table cell and on a chart)
 - Estimate: S
 - Depends on: T07.16.06, S36.03
 - Spec: SR-DOM-056, FR-DOM-175, TR-DOM-005
