@@ -7,11 +7,20 @@
 # Of a Git repository only the files with "redistributable": true are downloaded, so nothing else is ever on the runner. Never put corpus/.cache or the copy into actions/cache: a pull request of
 # anybody can read the caches of main.
 #
+# With --whole it takes all files but the group hostile, which belongs into jobs without a network and without secrets (FR-TST-500). That is only for a job that makes nothing public but the names of
+# its tests: see test-with-whole-corpus.sh.
+#
 # Without a store, as in a fork, the job goes on with what is in the repository, and the summary says that no corpus file was compared: the tests of those files are then inconclusive.
 set -euo pipefail
 
 # The Ed25519 key of github.com, as https://api.github.com/meta has it.
 github_host_key="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+case "${1:-}" in
+  "") files='.entries[] | select(.redistributable)'; selection=(--redistributable-only) ;;
+  --whole) files='select(.group != "hostile") | .entries[]'; selection=(--exclude-group hostile) ;;
+  *) echo "usage: fetch-public-corpus.sh [--whole]" >&2; exit 2 ;;
+esac
 
 without_store() {
   echo "::notice title=Corpus::$1"
@@ -26,7 +35,7 @@ clone_store() {
     printf '%s\n' "$github_host_key" > "$work/known_hosts"
     export GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$work/known_hosts"
   fi
-  jq -r '.entries[] | select(.redistributable) | "/" + .sha256[0:2] + "/" + .sha256' corpus/manifest/*.json | tr -d '\r' | sort -u > "$work/files"
+  jq -r "$files"' | "/" + .sha256[0:2] + "/" + .sha256' corpus/manifest/*.json | tr -d '\r' | sort -u > "$work/files"
   git clone --quiet --depth 1 --filter=blob:none --no-checkout "$POWERSHARP_CORPUS_STORE" "$work/store"
   git -C "$work/store" sparse-checkout set --no-cone --stdin < "$work/files"
   git -C "$work/store" -c core.autocrlf=false checkout --quiet
@@ -47,4 +56,4 @@ case "${POWERSHARP_CORPUS_STORE:-}" in
     export POWERSHARP_CORPUS_STORE="$work/store" ;;
 esac
 
-bash "$(dirname "$0")/annotate.sh" dotnet run --project tools/corpus -c Release -- fetch --redistributable-only
+bash "$(dirname "$0")/annotate.sh" dotnet run --project tools/corpus -c Release -- fetch "${selection[@]}"

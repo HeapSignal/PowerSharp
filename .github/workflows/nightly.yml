@@ -1008,6 +1008,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # The same on the files that must not be passed on, too. Everybody can read this log, so it has only the names of the tests, and nothing is uploaded (FR-TST-483, D-093). The pictures are not in it:
+  # the jobs visual and powerpoint compare them. A fork has no store and leaves the job out.
+  whole-corpus:
+    name: whole corpus (${{ matrix.part }})
+    if: ${{ vars.CORPUS_STORE != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: pptx
+            filter: "FullyQualifiedName~RoundTrip&FullyQualifiedName!~.Ppt.&FullyQualifiedName!~.Odf.&FullyQualifiedName!~.Visual."
+            fewest: 1000
+          - part: ppt
+            filter: "FullyQualifiedName~.Ppt.&FullyQualifiedName!~.Visual."
+            fewest: 2000
+          - part: odf
+            filter: "FullyQualifiedName~.Odf.&FullyQualifiedName!~.Visual."
+            fewest: 1500
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-conformance-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-conformance-
+      - name: Build the tests
+        run: bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Conformance -c Release
+      - name: Fetch the corpus
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
+        run: bash eng/ci/fetch-public-corpus.sh --whole
+      - name: Load, save and compare
+        env:
+          TESTS: ${{ matrix.filter }}
+          FEWEST: ${{ matrix.fewest }}
+        run: bash eng/ci/test-with-whole-corpus.sh tests/PowerSharp.Conformance "$TESTS" "$FEWEST"
+
   # veraPDF over the PDF/A-1 to PDF/A-4, PDF/UA-1, PDF/UA-2 and WTPDF exports and the signed files of the built checkpoint decks and, where its files are present, the corpus (T27.15.06, T27.16.07,
   # spec 27 TR-PDF-020). The validator is the container image of the veraPDF project, pinned by digest and run without network;
   # the reports of failed files are attached.
@@ -2501,7 +2551,7 @@ jobs:
   # Waiting for a runner counts too, so a longer night is a warning here and fails nothing.
   duration:
     name: duration
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, whole-corpus, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -2539,7 +2589,7 @@ jobs:
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal, duration]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, whole-corpus, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal, duration]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

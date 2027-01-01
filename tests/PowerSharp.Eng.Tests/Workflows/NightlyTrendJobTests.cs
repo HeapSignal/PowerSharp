@@ -141,7 +141,21 @@ public sealed class NightlyTrendJobTests
         Assert.DoesNotContain("path: corpus", Job(name));
         Assert.Contains("\n        run: bash eng/ci/fetch-public-corpus.sh\n", Job(name));
         Assert.DoesNotContain("-- fetch", Job(name));
-        Assert.Contains(" fetch --redistributable-only\n", File.ReadAllText(RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh")).Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    /// <summary>The only job with the files that must not be passed on uploads nothing, keeps nothing in a cache and has no output of the tests in its log (FR-TST-483).</summary>
+    [TestMethod]
+    public void JobWithTheWholeCorpus_MakesNothingOfItPublic()
+    {
+        string job = Job("whole-corpus");
+
+        Assert.AreEqual(2, s_nightly.Split("fetch-public-corpus.sh --whole").Length);
+        Assert.IsGreaterThan(job.IndexOf("annotate.sh dotnet build ", StringComparison.Ordinal), job.IndexOf("fetch-public-corpus.sh --whole\n", StringComparison.Ordinal));
+        Assert.Contains("\n        run: bash eng/ci/test-with-whole-corpus.sh tests/PowerSharp.Conformance \"$TESTS\" \"$FEWEST\"\n", job);
+        Assert.DoesNotContain("upload-artifact", job);
+        Assert.DoesNotContain("path: corpus", job);
+        Assert.DoesNotContain("dotnet test", job);
+        Assert.Contains("\n    if: ${{ vars.CORPUS_STORE != '' }}\n", job);
     }
 
     /// <summary>A test without its file is inconclusive, which fails nothing, so each job says how many tests must have compared something.</summary>

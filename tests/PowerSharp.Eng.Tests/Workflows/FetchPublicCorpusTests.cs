@@ -24,6 +24,7 @@ public sealed class FetchPublicCorpusTests
 
     private static readonly string s_open = new('a', 64);
     private static readonly string s_closed = new('b', 64);
+    private static readonly string s_hostile = new('c', 64);
 
     [TestMethod]
     [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
@@ -34,9 +35,22 @@ public sealed class FetchPublicCorpusTests
 
         Assert.AreEqual(0, result.ExitCode, result.AllOutput);
         Assert.AreEqual(
-            $"arguments: run --project tools/corpus -c Release -- fetch --redistributable-only\nkey: none none\n./aa/{s_open}\n1\n",
+            $"arguments: run --project tools/corpus -c Release -- fetch --redistributable-only\nkey: none none\n./aa/{s_open}\n2\n",
             File.ReadAllText(folder.Combine("calls.txt")));
         Assert.IsEmpty(Directory.GetFileSystemEntries(folder.Combine("temp")), "The copy of the store and the key are gone.");
+    }
+
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void WholeCorpus_HasNoHostileFile()
+    {
+        using TempFolder folder = new();
+        ProcessResult result = Run(folder, "file://" + folder.Combine("store"), "a key", "--whole");
+
+        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
+        Assert.AreEqual(
+            $"arguments: run --project tools/corpus -c Release -- fetch --exclude-group hostile\nkey: none none\n./aa/{s_open}\n./bb/{s_closed}\n1\n",
+            File.ReadAllText(folder.Combine("calls.txt")));
     }
 
     [TestMethod]
@@ -54,13 +68,15 @@ public sealed class FetchPublicCorpusTests
     }
 
     [SuppressMessage("Interoperability", "CA1416:Validate platform compatibility", Justification = "The callers do not run on Windows.")]
-    private static ProcessResult Run(TempFolder folder, string store, string key)
+    private static ProcessResult Run(TempFolder folder, string store, string key, params string[] selection)
     {
         ProcessRunner.Require("jq");
         File.SetUnixFileMode(folder.Write("bin/dotnet", Dotnet.Replace("\r\n", "\n", StringComparison.Ordinal)), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         _ = folder.Write($"store/aa/{s_open}", "open");
         _ = folder.Write($"store/bb/{s_closed}", "closed");
-        _ = folder.Write("checkout/corpus/manifest/group.json", $$"""{"entries":[{"sha256":"{{s_open}}","redistributable":true},{"sha256":"{{s_closed}}","redistributable":false}]}""");
+        _ = folder.Write($"store/cc/{s_hostile}", "hostile");
+        _ = folder.Write("checkout/corpus/manifest/hostile.json", $$"""{"group":"hostile","entries":[{"sha256":"{{s_hostile}}","redistributable":false}]}""");
+        _ = folder.Write("checkout/corpus/manifest/group.json", $$"""{"group":"group","entries":[{"sha256":"{{s_open}}","redistributable":true},{"sha256":"{{s_closed}}","redistributable":false}]}""");
         _ = Directory.CreateDirectory(folder.Combine("temp"));
         foreach (string[] arguments in new string[][]
         {
@@ -83,6 +99,6 @@ public sealed class FetchPublicCorpusTests
             ["POWERSHARP_CORPUS_STORE"] = store,
             ["CORPUS_STORE_KEY"] = key,
         };
-        return ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh")], folder.Combine("checkout"), environment, timeoutSeconds: 60);
+        return ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh"), .. selection], folder.Combine("checkout"), environment, timeoutSeconds: 60);
     }
 }
