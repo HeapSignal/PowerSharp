@@ -16,6 +16,7 @@ using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -110,15 +111,17 @@ internal sealed class XpsImageRegistry(
     }
 
     /// <summary>Interns the pixels of a raster island; equal pixels share one part (FR-XPS-056).</summary>
-    public int InternIsland(MaterializedImage pixels)
+    /// <param name="pixels">The pixels of the island.</param>
+    /// <param name="isOverPaper">Whether the island holds what is below it and covers it: what is transparent in it shows the white of the page.</param>
+    public int InternIsland(MaterializedImage pixels, bool isOverPaper)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(pixels.Pixels);
-        string key = string.Create(CultureInfo.InvariantCulture, $"{pixels.Size.Width}x{pixels.Size.Height}:{Convert.ToHexString(hash.GetHashAndReset())}");
+        string key = string.Create(CultureInfo.InvariantCulture, $"{pixels.Size.Width}x{pixels.Size.Height}{(isOverPaper ? "p" : string.Empty)}:{Convert.ToHexString(hash.GetHashAndReset())}");
         if (!_byPixels.TryGetValue(key, out int index))
         {
             var rendition = new XpsImageRendition(XpsRenditionKind.Island, image: null);
-            (rendition.Encoded, rendition.Format) = EncodeIsland(pixels);
+            (rendition.Encoded, rendition.Format) = EncodeIsland(pixels, isOverPaper);
             rendition.NaturalWidth = pixels.Size.Width;
             rendition.NaturalHeight = pixels.Size.Height;
             index = _renditions.Count;
@@ -303,12 +306,12 @@ internal sealed class XpsImageRegistry(
     }
 
     // An island may be as large as the limits allow, so it is converted without a copy in between, and on the budget of the export.
-    private (byte[] Bytes, XpsImageFormat Format) EncodeIsland(MaterializedImage pixels)
+    private (byte[] Bytes, XpsImageFormat Format) EncodeIsland(MaterializedImage pixels, bool isOverPaper)
     {
         (int width, int height) = (pixels.Size.Width, pixels.Size.Height);
         ReadOnlySpan<byte> source = pixels.Pixels;
         bool opaque = true;
-        for (int y = 0; y < height && opaque; y++)
+        for (int y = 0; y < height && opaque && !isOverPaper; y++)
         {
             opaque = IsOpaque(source.Slice(y * pixels.Stride, 4 * width));
         }
@@ -317,7 +320,15 @@ internal sealed class XpsImageRegistry(
         using var straight = RasterImage.Create(width, height, format, dpiX: 0, dpiY: 0, budget);
         for (int y = 0; y < height; y++)
         {
-            PixelConverter.ConvertRow(source.Slice(y * pixels.Stride, 4 * width), PixelFormat.Rgba32Premultiplied, straight.GetRowSpan(y), format, width);
+            ReadOnlySpan<byte> row = source.Slice(y * pixels.Stride, 4 * width);
+            if (isOverPaper)
+            {
+                AlphaFlatten.FlattenRow(row, PixelFormat.Rgba32Premultiplied, straight.GetRowSpan(y), format, width, new Rgba32(255, 255, 255, 255));
+            }
+            else
+            {
+                PixelConverter.ConvertRow(row, PixelFormat.Rgba32Premultiplied, straight.GetRowSpan(y), format, width);
+            }
         }
 
         return Encode(straight, jpeg: false);

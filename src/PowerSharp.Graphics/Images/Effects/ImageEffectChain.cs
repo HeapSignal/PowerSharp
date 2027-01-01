@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Graphics.Resources;
 
 namespace PowerSharp.Graphics.Images.Effects;
 
@@ -133,6 +134,39 @@ public sealed class ImageEffectChain : IReadOnlyList<ImageEffect>, IEquatable<Im
     public ReadOnlySpan<ImageEffect> AsSpan()
     {
         return _effects;
+    }
+
+    /// <summary>Gets a value indicating whether the chain has a fill overlay, whose paint only the display list of the image knows.</summary>
+    internal bool HasFillOverlay => Array.Exists(_effects, static effect => effect is FillOverlayImageEffect);
+
+    /// <summary>Gets the chain with other paints for its fill overlays, also for those inside the nested chains of <see cref="AlphaModulateEffect"/>.</summary>
+    /// <param name="map">Gives the paint that takes the place of a paint.</param>
+    /// <returns>The chain with the mapped paints, or this chain when no paint changes.</returns>
+    internal ImageEffectChain MapPaints(Func<PaintId, PaintId> map)
+    {
+        ImageEffect[]? copies = null;
+        for (int i = 0; i < _effects.Length; i++)
+        {
+            ImageEffect? copy = null;
+            if (_effects[i] is FillOverlayImageEffect overlay)
+            {
+                PaintId mapped = map(overlay.Paint);
+                copy = mapped == overlay.Paint ? null : new FillOverlayImageEffect(mapped, overlay.Blend);
+            }
+            else if (_effects[i] is AlphaModulateEffect modulate)
+            {
+                ImageEffectChain content = modulate.Content.MapPaints(map);
+                copy = ReferenceEquals(content, modulate.Content) ? null : new AlphaModulateEffect(content);
+            }
+
+            if (copy is not null)
+            {
+                copies ??= (ImageEffect[])_effects.Clone();
+                copies[i] = copy;
+            }
+        }
+
+        return copies is null ? this : new ImageEffectChain(copies);
     }
 
     /// <inheritdoc />

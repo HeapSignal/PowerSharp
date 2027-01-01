@@ -333,7 +333,7 @@ public sealed partial class DisplayListBuilder
                 return _target.AddImage(image);
             }
 
-            ImageEffectChain effects = MapImageEffects(resource.Effects);
+            ImageEffectChain effects = resource.Effects.MapPaints(MapPaint);
             if (resource is { VectorContent: { } content, VectorSize: { } size })
             {
                 SubListId mapped = MapSubList(content);
@@ -349,21 +349,6 @@ public sealed partial class DisplayListBuilder
             }
 
             return _target.AddImage(resource);
-        }
-
-        private ImageEffectChain MapImageEffects(ImageEffectChain effects)
-        {
-            ImageEffect[]? copies = null;
-            for (int i = 0; i < effects.Count; i++)
-            {
-                if (effects[i] is FillOverlayImageEffect overlay && MapPaint(overlay.Paint) is var mapped && mapped != overlay.Paint)
-                {
-                    copies ??= [.. effects];
-                    copies[i] = new FillOverlayImageEffect(mapped, overlay.Blend);
-                }
-            }
-
-            return copies is null ? effects : ImageEffectChain.Create(copies);
         }
 
         internal PaintId MapPaint(PaintId id)

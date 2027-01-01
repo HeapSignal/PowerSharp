@@ -124,7 +124,7 @@ internal ref struct FallbackScan
                     DrawList(command.AsDrawList(payloads).SubList);
                     break;
                 case Opcode.DrawImage:
-                    MarkContent(command.AsDrawImage(payloads).Image);
+                    CheckImage(command.AsDrawImage(payloads).Image, scope, i);
                     break;
                 case Opcode.Link:
                     Add(scope, i, i, BackendCapabilities.Links);
@@ -389,7 +389,7 @@ internal ref struct FallbackScan
                 }
                 else if (paint is PatternPaint { TileImage: { } picture })
                 {
-                    MarkContent(picture);
+                    CheckImage(picture, scope, index);
                 }
 
                 Add(scope, index, index, BackendCapabilities.PatternPaint);
@@ -397,7 +397,7 @@ internal ref struct FallbackScan
             case PaintKind.Image:
                 if (paint is ImagePaint image)
                 {
-                    MarkContent(image.Image);
+                    CheckImage(image.Image, scope, index);
                 }
 
                 if (paint is ImagePaint { TileMode: not ImageTileMode.None })
@@ -411,10 +411,21 @@ internal ref struct FallbackScan
         }
     }
 
-    // The content of a vector picture is drawn as a sub-list, which the rewriter maps with the picture.
-    private void MarkContent(ImageId id)
+    // A fill overlay needs a paint of the page, which the materializer of a backend does not have. The content of a vector picture is
+    // drawn as a sub-list, which the rewriter maps with the picture.
+    private void CheckImage(ImageId id, SubListId? scope, int index)
     {
-        if (_list.Resources.Images.TryGet(id, out object image) && image is ImageResource { VectorContent: { } content })
+        if (!_list.Resources.Images.TryGet(id, out object resource) || resource is not ImageResource image)
+        {
+            return;
+        }
+
+        if (image.Effects.HasFillOverlay)
+        {
+            Add(scope, index, index, BackendCapabilities.Effects);
+        }
+
+        if (image.VectorContent is { } content)
         {
             MarkReached(content);
         }

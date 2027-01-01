@@ -46,7 +46,8 @@ public sealed class ImportSubListTests
         _ = source.AddPaint(BuilderFixtures.Red);
         PaintId blue = source.AddPaint(new SolidPaint(new ColorF(0f, 0f, 1f, 1f)));
         ImageId image = source.AddImage(ImageResource.CreateRaster(
-            BlobId.Compute([1, 2, 3]), ImageFormat.Png, new Size2I(4, 4), effects: ImageEffectChain.Create(new FillOverlayImageEffect(blue, BlendMode.Screen))));
+            BlobId.Compute([1, 2, 3]), ImageFormat.Png, new Size2I(4, 4), effects: ImageEffectChain.Create(
+                new FillOverlayImageEffect(blue, BlendMode.Screen), new AlphaModulateEffect(ImageEffectChain.Create(new FillOverlayImageEffect(blue))))));
         source.DrawImage(image, Matrix3x2.CreateScale(10f), new RectangleF(0f, 0f, 1f, 1f));
         DisplayListBuilder target = NewBuilder();
         for (int i = 0; i < 5; i++)
@@ -61,6 +62,8 @@ public sealed class ImportSubListTests
         var overlay = (FillOverlayImageEffect)copy.Effects[0];
         Assert.AreEqual(BlendMode.Screen, overlay.Blend);
         Assert.AreEqual(new ColorF(0f, 0f, 1f, 1f), ((SolidPaint)page.Resources[overlay.Paint]).Color);
+        var nested = (FillOverlayImageEffect)((AlphaModulateEffect)copy.Effects[1]).Content[0];
+        Assert.AreEqual(overlay.Paint, nested.Paint);
     }
 
     // A source of two levels: sub-list 0 fills the triangle red, the page draws it twice and strokes the square red, so the red paint

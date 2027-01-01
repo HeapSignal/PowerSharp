@@ -70,7 +70,7 @@ internal static class XpsVectorImageWriter
             rendition.Reporter.Report(DiagnosticDescriptors.RasterIslandResolutionReducedToPixel2);
         }
 
-        int index = rendition.Images.InternIsland(pixels.Image);
+        int index = rendition.Images.InternIsland(pixels.Image, isOverPaper: false);
         rendition.UseImage(index);
 
         // The pixels cover the placement, which holds the region; the region fills the unit square.

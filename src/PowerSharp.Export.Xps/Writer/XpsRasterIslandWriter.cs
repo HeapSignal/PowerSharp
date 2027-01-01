@@ -27,6 +27,9 @@ namespace PowerSharp.Export.Xps.Writer;
 /// <summary>Decides which content XPS cannot express and writes it as raster islands (spec 28 FR-XPS-044, FR-XPS-052 to FR-XPS-057, section 6.6).</summary>
 internal static class XpsRasterIslandWriter
 {
+    /// <summary>The capabilities that XPS lacks; the writer does not tell them apart.</summary>
+    public const BackendCapabilities Missing = BackendCapabilities.BlendModes | BackendCapabilities.Effects;
+
     /// <summary>Tells whether a command needs an island: a layer with effects, a blend mode or a mask that has no vector form or whose content needs an island, a paint without a brush, or a sub-list that holds one.</summary>
     public static bool Needs(XpsRendition rendition, DisplayList page, Command command, CommandPayloads payloads, int depth)
     {
@@ -45,11 +48,13 @@ internal static class XpsRasterIslandWriter
                 StrokePathView stroked = command.AsStrokePath();
                 return NeedsStroke(rendition, page, page.Resources[stroked.Path], page.Resources[stroked.Stroke], page.Resources[stroked.Paint], depth);
             case Opcode.DrawImage:
-                // A vector image is written as the commands of its sub-list, unless the options ask for pixels.
-                return depth < XpsPageEmitter.MaxSubListDepth
-                    && page.Resources[command.AsDrawImage(payloads).Image] is ImageResource { VectorContent: { } content } vector
-                    && !XpsVectorImageWriter.DrawsPixels(rendition, vector)
-                    && rendition.SubListNeeds(page, content, page.Resources.SubLists[content], depth + 1);
+                // A fill overlay needs a paint of the page. A vector image is written as the commands of its sub-list, unless the options ask for pixels.
+                return page.Resources[command.AsDrawImage(payloads).Image] is ImageResource picture
+                    && (picture.Effects.HasFillOverlay
+                        || (depth < XpsPageEmitter.MaxSubListDepth
+                            && picture.VectorContent is { } content
+                            && !XpsVectorImageWriter.DrawsPixels(rendition, picture)
+                            && rendition.SubListNeeds(page, content, page.Resources.SubLists[content], depth + 1)));
             case Opcode.DrawGlyphRun:
                 DrawGlyphRunView glyphs = command.AsDrawGlyphRun(payloads);
                 return NeedsGlyphs(rendition, page, glyphs, depth)
@@ -84,7 +89,7 @@ internal static class XpsRasterIslandWriter
             case PatternPaint pattern when XpsPatternWriter.IsVisible(pattern) && !XpsPatternWriter.HasWritableTile(pattern):
                 return true;
             case ImagePaint image:
-                return page.Resources[image.Image] is ImageResource { IsVector: true };
+                return page.Resources[image.Image] is ImageResource source && (source.IsVector || source.Effects.HasFillOverlay);
             case PatternPaint { TileImage: { } tile }:
                 return page.Resources[tile] is ImageResource resource && (resource.IsVector || !resource.Effects.IsEmpty);
             case PatternPaint { TileSubList: { } list }:
@@ -160,14 +165,13 @@ internal static class XpsRasterIslandWriter
     /// <param name="page">The page.</param>
     /// <param name="first">The first command.</param>
     /// <param name="last">The command that closes the scope of the first.</param>
-    /// <param name="outer">The last command of the outermost scope that is open around the first, or -1.</param>
+    /// <param name="backdrop">Whether the island holds what is below it on the page.</param>
     /// <param name="ct">Cancellation.</param>
-    public static void Write(XpsRendition rendition, XpsPageEmitter emitter, DisplayList page, int first, int last, int outer, CancellationToken ct)
+    public static void Write(XpsRendition rendition, XpsPageEmitter emitter, DisplayList page, int first, int last, bool backdrop, CancellationToken ct)
     {
         Command command = page.Commands[first];
         var sheet = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
         RectangleF bounds = sheet;
-        bool backdrop = false;
         if (page.HasCommandBounds)
         {
             bounds = page.GetCommandBounds(first);
@@ -180,7 +184,6 @@ internal static class XpsRasterIslandWriter
         if (command.Opcode == Opcode.PushLayer)
         {
             LayerParams layer = command.AsPushLayer(page.Payloads).Parameters;
-            backdrop = layer.Blend != BlendMode.Normal || layer.Composite != CompositeOperator.SourceOver;
             if (layer.Effects is { Count: > 0 } effects)
             {
                 bounds = EffectBounds.Compute(bounds, effects);
@@ -209,11 +212,9 @@ internal static class XpsRasterIslandWriter
             var area = new RectangleF(left, top, right - left, bottom - top);
             float requested = rendition.Options.Images.RasterIslandDpi;
 
-            // A blend layer is drawn over what was painted before it, so its island holds that too and is opaque (FR-XPS-053).
-            int from = backdrop ? 0 : first;
-            int to = backdrop && outer >= 0 ? outer : last;
+            // A blend layer acts on what was painted before it, so its island holds that too and is opaque (FR-XPS-053).
             var request = IslandRequest.ForCommandRange(
-                page, from, to - from + 1, area, requested, backdrop ? IslandBackground.PageBackground : IslandBackground.Transparent);
+                page, first, last - first + 1, area, requested, backdrop ? IslandBackground.Backdrop : IslandBackground.Transparent);
             using RasterIsland island = rendition.Backend.Render(request, ct);
             if (island.Dpi < requested)
             {
@@ -222,7 +223,7 @@ internal static class XpsRasterIslandWriter
 
             rendition.RasterIslands++;
             rendition.RasterIslandPixels += (long)island.PixelSize.Width * island.PixelSize.Height;
-            int index = rendition.Images.InternIsland(island.Image);
+            int index = rendition.Images.InternIsland(island.Image, backdrop);
             rendition.UseImage(index);
             if (Matrix3x2.Invert(emitter.CurrentTransform, out Matrix3x2 inverse))
             {

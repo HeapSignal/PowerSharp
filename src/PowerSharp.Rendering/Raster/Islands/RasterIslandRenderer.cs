@@ -118,14 +118,18 @@ internal sealed class RasterIslandRenderer
     private RasterIsland RenderGrid(IslandRequest request, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
     {
         using var pool = new SurfacePool(budget);
-        Surface surface = pool.Rent(grid.Width, grid.Height);
+        IslandBackdrop? backdrop = request.SubListId is null && request.Background == IslandBackground.Backdrop
+            ? IslandBackdrop.Collect(request.Page, request.FirstCommand, request.FirstCommand + request.CommandCount, grid.Placement)
+            : null;
+        IslandArea area = backdrop is { } drawn ? IslandArea.OfBackdrop(request.Page, drawn.Spans, grid, _options.Limits) : IslandArea.OfIsland(grid);
+        Surface surface = pool.Rent(area.Width, area.Height, area.KeepsAll ? new LayerRect(0, 0, area.Width, area.Height) : area.Island);
         var context = new RenderContext(
             pool,
             surface,
             budget,
             _options.Limits,
             diagnostics: null,
-            grid.DeviceTransform,
+            area.Transform(grid),
             antialias: true,
             interpolationOverride: null,
             _simd,
@@ -135,7 +139,7 @@ internal sealed class RasterIslandRenderer
             ImageMaterializer = _options.ImageMaterializer,
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
             KeepsStrokeWidths = _options.KeepsStrokeWidths,
-            GridOrigin = (unchecked((int)grid.Left), unchecked((int)grid.Top)),
+            GridOrigin = (unchecked((int)area.Left), unchecked((int)area.Top)),
         };
 
         // The backdrop of an island starts with the page background, like a whole page does.
@@ -150,16 +154,26 @@ internal sealed class RasterIslandRenderer
             // A sub-list has no place on the page and no page content before it: its backdrop is the page background alone.
             _executor.RenderSubList(request.Page, subList, context);
         }
-        else if (request.Background == IslandBackground.Backdrop)
+        else if (backdrop is { } spans)
         {
-            int first = request.FirstCommand;
-            var backdrop = IslandBackdrop.Collect(request.Page, first, first + request.CommandCount, grid.Placement);
-            _executor.RenderSpans(request.Page, context, backdrop.Spans);
+            _executor.RenderSpans(request.Page, context, spans.Spans);
         }
         else
         {
             using var prefix = IslandScopePrefix.Collect(request.Page, request.FirstCommand);
             _executor.RenderRange(request.Page, context, prefix.Indices, request.FirstCommand, request.FirstCommand + request.CommandCount);
+        }
+
+        if (area.KeepsAll)
+        {
+            Surface whole = surface;
+            surface = pool.Rent(grid.Width, grid.Height);
+            for (int y = 0; y < grid.Height; y++)
+            {
+                whole.GetPixels(area.Island.Left, area.Island.Top + y, grid.Width).CopyTo(surface.GetPixels(0, y, grid.Width));
+            }
+
+            whole.Dispose();
         }
 
         // The pixels of the surface become the image of the island without a copy; the pool no longer tracks the surface.

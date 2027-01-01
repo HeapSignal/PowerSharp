@@ -14,6 +14,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -68,6 +69,82 @@ public sealed class XpsRasterIslandWriterTests
 
         Assert.AreEqual(1, result.Result.Statistics.RasterIslands);
         Assert.IsFalse(HasAlpha(result.ImageParts().Single()));
+    }
+
+    // The content after the blend is written on its own, so the island must not hold it too: a translucent fill would count twice.
+    [TestMethod]
+    public void BackdropOfABlendInsideALayer_EndsAtTheBlend()
+    {
+        XpsExported result = XpsTestExport.Run(
+            static (builder, _) =>
+            {
+                builder.PushLayer(new LayerParams(1f));
+                builder.PushLayer(new LayerParams(1f, BlendMode.Multiply));
+                XpsTestExport.Fill(builder, new SolidPaint(new ColorF(0f, 0f, 1f, 1f)));
+                builder.PopLayer();
+                XpsTestExport.Fill(builder, XpsTestExport.Red(0.5f));
+                builder.PopLayer();
+            },
+            s_points);
+
+        using var island = RasterImage.Decode(result.ImageParts().Single());
+        ReadOnlySpan<byte> pixel = island.GetRowSpan(island.Height / 2).Slice(3 * (island.Width / 2), 3);
+        Assert.AreEqual("0,0,255", string.Join(',', pixel.ToArray()));
+        Assert.AreEqual(2, result.All("Path").Length, "The island and the fill after it.");
+    }
+
+    // The backdrop of a blend inside a group is the content of the group, so the group becomes the island (03 FR-DLS-076).
+    [TestMethod]
+    public void BlendInsideAGroup_MakesTheGroupTheIsland()
+    {
+        XpsExported result = XpsTestExport.Run(
+            static (builder, _) =>
+            {
+                XpsTestExport.Fill(builder, XpsTestExport.Red());
+                builder.PushLayer(new LayerParams(0.5f, isolated: true));
+                builder.PushLayer(new LayerParams(1f, BlendMode.Multiply));
+                XpsTestExport.Fill(builder, new SolidPaint(new ColorF(0f, 0f, 1f, 1f)));
+                builder.PopLayer();
+                XpsTestExport.Fill(builder, XpsTestExport.Red(0.5f), y: 200f);
+                builder.PopLayer();
+            },
+            s_points);
+
+        using var island = RasterImage.Decode(result.ImageParts().Single());
+        Assert.AreEqual(PixelFormat.Rgba32, island.PixelFormat);
+        Span<byte> pixel = island.GetRowSpan(10).Slice(4 * 50, 4);
+        Assert.AreEqual("0,0,255", string.Join(',', pixel[..3].ToArray()), "The red page below the group does not take part.");
+        Assert.AreEqual(128, pixel[3], 1);
+        Assert.AreEqual(2, result.All("Path").Length, "The red fill and the group.");
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void PictureWithAFillOverlay_IsAnIslandThatShowsTheOverlay(bool isPaint)
+    {
+        XpsExported result = XpsTestExport.Run(
+            (builder, presentation) =>
+            {
+                PresentationImage stored = presentation.Images.Add(XpsTestExport.Picture(8, 8, jpeg: false, 96d));
+                PaintId red = builder.AddPaint(XpsTestExport.Red());
+                ImageId picture = builder.AddImage(ImageResource.CreateRaster(
+                    stored.Id, PowerSharp.Graphics.Images.ImageFormat.Png, new PowerSharp.Graphics.Geometry.Size2I(8, 8), effects: ImageEffectChain.Create(new FillOverlayImageEffect(red))));
+                Matrix3x2 place = Matrix3x2.CreateScale(100f, 50f) * Matrix3x2.CreateTranslation(100f, 100f);
+                if (isPaint)
+                {
+                    XpsTestExport.Fill(builder, new ImagePaint(picture, transform: place));
+                }
+                else
+                {
+                    builder.DrawImage(picture, place, new RectangleF(0f, 0f, 1f, 1f));
+                }
+            },
+            s_points);
+
+        Assert.AreEqual(1, result.Result.Statistics.RasterIslands);
+        using var island = RasterImage.Decode(result.ImageParts().Single());
+        Assert.AreEqual("255,0,0", string.Join(',', island.GetRowSpan(25).Slice(3 * 50, 3).ToArray()));
     }
 
     [TestMethod]

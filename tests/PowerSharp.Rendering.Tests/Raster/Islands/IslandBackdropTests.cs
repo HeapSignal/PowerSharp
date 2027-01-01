@@ -8,6 +8,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -231,6 +232,34 @@ public sealed class IslandBackdropTests
         var grid = IslandGrid.Snap(bounds, dpi);
         Assert.AreEqual(new Size2I(grid.Width, grid.Height), island.PixelSize);
         CollectionAssert.AreEqual(Crop(full, grid), Pixels(island), $"The island with its backdrop at {dpi} dpi.");
+    }
+
+    // The content that casts the shadow and the glow lies outside the island; the page shows them, so the island does (FR-DLS-076).
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void EffectsOfTheBackdrop_ReachIntoTheIsland(bool isLocal)
+    {
+        const float Dpi = 144f;
+        var builder = new DisplayListBuilder(new SizeF(120f, 90f));
+        FillGradient(builder, 0, 0, 120, 90);
+        builder.PushLayer(new LayerParams(1f, isolated: isLocal, effects: EffectStack.Create(new GlowEffect(s_green, 12f))));
+        Fill(builder, 20, 10, 60, 28, s_red);
+        builder.PopLayer();
+        builder.PushLayer(new LayerParams(
+            1f, isolated: true, effects: EffectStack.Create(new OuterShadowEffect(s_red, 2f, 25f, 0f)), bounds: isLocal ? new RectangleF(0f, 0f, 120f, 90f) : null));
+        Fill(builder, 5, 40, 26, 60, s_yellow);
+        builder.PopLayer();
+        int layer = builder.CommandCount;
+        MultiplyLayer(builder, 30, 30, 80, 70, new ColorF(0.5f, 0.8f, 1f, 1f));
+        DisplayList page = builder.Build();
+        (int first, int count) = LayerRange(page, layer);
+        var bounds = new RectangleF(30f, 30f, 50f, 40f);
+
+        using var rig = new Rig();
+        using RasterIsland island = rig.Render(IslandRequest.ForCommandRange(page, first, count, bounds, Dpi, IslandBackground.Backdrop));
+
+        CollectionAssert.AreEqual(Crop(RenderFullPage(page, Dpi), IslandGrid.Snap(bounds, Dpi)), Pixels(island));
     }
 
     [TestMethod]

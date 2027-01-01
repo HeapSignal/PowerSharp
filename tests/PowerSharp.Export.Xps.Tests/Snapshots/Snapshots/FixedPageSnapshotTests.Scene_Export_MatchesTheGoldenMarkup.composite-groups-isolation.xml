@@ -32,13 +32,11 @@
     <ns1:Canvas RenderTransform="1,0,0,1,136,12">
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B1}"/>
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B2}"/>
-      <ns1:Path Data="F1 M 14,14 L 82,14 L 82,82 L 14,82 Z" Fill="#E0A030"/>
-      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72.239975,0,0,72.23999,33.920013,33.84">
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="92.159988,0,0,98.159996,14,7.92">
         <ns1:Path.Fill>
-          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/8264edc8563785701edc8bc8bd63d1f3.png" TileMode="None" Viewbox="0,0,301,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/bb467cbebe955eb5dff701906d4db30c.png" TileMode="None" Viewbox="0,0,384,409" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
         </ns1:Path.Fill>
       </ns1:Path>
-      <ns1:Path Data="F1 M 60,8 L 100,8 L 100,32 L 60,32 Z" Fill="#99208040"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="1,0,0,1,260,12">
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B1}"/>
@@ -47,7 +45,7 @@
         <ns1:Path Data="F1 M 14,14 L 82,14 L 82,82 L 14,82 Z" Fill="#E0A030"/>
         <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72,0,0,72.23999,34,33.84">
           <ns1:Path.Fill>
-            <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/1451d00f30528bd5e8eba0c723510075.png" TileMode="None" Viewbox="0,0,300,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+            <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/dc59a07ba94fc7613f9678dd49ebebef.png" TileMode="None" Viewbox="0,0,300,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
           </ns1:Path.Fill>
         </ns1:Path>
         <ns1:Path Data="F1 M 60,8 L 100,8 L 100,32 L 60,32 Z" Fill="#99208040"/>
@@ -67,13 +65,11 @@
     <ns1:Canvas RenderTransform="1,0,0,1,136,136">
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B1}"/>
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B2}"/>
-      <ns1:Path Data="F1 M 14,14 L 82,14 L 82,82 L 14,82 Z" Fill="#E0A030"/>
-      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72.239975,0,0,72.239975,33.920013,33.920013">
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="92.159988,0,0,98.159988,14,8">
         <ns1:Path.Fill>
-          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/3ddaaa556d3d1cf75c8e3bd4caaa5098.png" TileMode="None" Viewbox="0,0,301,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/8c14016a53408065971b1ce264850261.png" TileMode="None" Viewbox="0,0,384,409" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
         </ns1:Path.Fill>
       </ns1:Path>
-      <ns1:Path Data="F1 M 60,8 L 100,8 L 100,32 L 60,32 Z" Fill="#99208040"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="1,0,0,1,260,136">
       <ns1:Path Data="F1 M 0,0 L 112,0 L 112,112 L 0,112 Z" Fill="{StaticResource B1}"/>
@@ -82,7 +78,7 @@
         <ns1:Path Data="F1 M 14,14 L 82,14 L 82,82 L 14,82 Z" Fill="#E0A030"/>
         <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72,0,0,72.239975,34,33.920013">
           <ns1:Path.Fill>
-            <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/838c9f5fafa4438c10a945e9c50aadae.png" TileMode="None" Viewbox="0,0,300,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+            <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/d9bcd8742af2d3266333c461cd67eea5.png" TileMode="None" Viewbox="0,0,300,301" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
           </ns1:Path.Fill>
         </ns1:Path>
         <ns1:Path Data="F1 M 60,8 L 100,8 L 100,32 L 60,32 Z" Fill="#99208040"/>

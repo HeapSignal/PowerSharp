@@ -9,6 +9,8 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Imaging;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
@@ -22,19 +24,28 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// Materializes an image and applies its fill overlays, whose paints only the page has. A materializer gets the image without them, so it can share
 /// the pixels between pages.
 /// </summary>
-/// <remarks>The other effects of the chain are applied first, also those that come after an overlay.</remarks>
+/// <remarks>
+/// The effects apply in the order of the chain: those before the first overlay belong to the materialized image, and the rest follows here. Only a blur,
+/// which can make the image larger and needs its scale, is always applied with the first ones.
+/// </remarks>
 internal static class ImageOverlays
 {
     /// <summary>Gets the pixels of an image; a vector image is drawn and does not need a materializer.</summary>
     internal static MaterializedImage Materialize(RenderContext context, IImageMaterializer? materializer, ImageResource image, Size2I target)
     {
-        FillOverlayImageEffect[] overlays = [.. image.Effects.OfType<FillOverlayImageEffect>()];
-        if (overlays.Length == 0)
+        int first = 0;
+        while (first < image.Effects.Count && image.Effects[first] is not FillOverlayImageEffect)
         {
-            return WithoutOverlays(context, materializer, image, target);
+            first++;
         }
 
-        using MaterializedImage source = WithoutOverlays(context, materializer, image, target);
+        if (first == image.Effects.Count)
+        {
+            return MaterializeSource(context, materializer, image, target);
+        }
+
+        ImageResource before = WithEffects(image, [.. image.Effects.Where((effect, index) => index < first || effect is BlurImageEffect)]);
+        using MaterializedImage source = MaterializeSource(context, materializer, before, target);
         int stride = source.Size.Width * Surface.BytesPerPixel;
         RentedBuffer<byte> pixels = context.Budget.Buffers.Rent<byte>(checked(stride * source.Size.Height));
         bool isDone = false;
@@ -45,9 +56,16 @@ internal static class ImageOverlays
                 source.Pixels.Slice(y * source.Stride, stride).CopyTo(pixels.Span[(y * stride)..]);
             }
 
-            foreach (FillOverlayImageEffect overlay in overlays)
+            foreach (ImageEffect effect in image.Effects.Skip(first))
             {
-                Apply(context, image, overlay, pixels.Span, source.Size);
+                if (effect is FillOverlayImageEffect overlay)
+                {
+                    Apply(context, image, overlay, pixels.Span, source.Size);
+                }
+                else if (effect is not BlurImageEffect)
+                {
+                    Apply(context, effect, pixels.Span, source.Size);
+                }
             }
 
             var result = new MaterializedImage(pixels, source.Size, stride);
@@ -63,7 +81,7 @@ internal static class ImageOverlays
         }
     }
 
-    private static MaterializedImage WithoutOverlays(RenderContext context, IImageMaterializer? materializer, ImageResource image, Size2I target)
+    private static MaterializedImage MaterializeSource(RenderContext context, IImageMaterializer? materializer, ImageResource image, Size2I target)
     {
         if (image.IsVector)
         {
@@ -75,21 +93,32 @@ internal static class ImageOverlays
             throw new InvalidOperationException("There is no image materializer.");
         }
 
-        if (image.Effects.Any(static effect => effect is FillOverlayImageEffect))
+        return materializer.Materialize(image, target, context.Cancellation);
+    }
+
+    private static ImageResource WithEffects(ImageResource image, ReadOnlySpan<ImageEffect> effects)
+    {
+        var chain = ImageEffectChain.Create(effects);
+        return image is { VectorContent: { } content, VectorSize: { } size }
+            ? ImageResource.CreateVector(image.Source, image.Format, content, size, image.Crop, chain, image.PixelSize)
+            : ImageResource.CreateRaster(image.Source, image.Format, image.PixelSize, image.DpiX, image.DpiY, image.ColorSpace, image.IccProfile, image.Crop, chain);
+    }
+
+    private static void Apply(RenderContext context, ImageEffect effect, Span<byte> pixels, Size2I size)
+    {
+        int stride = size.Width * Surface.BytesPerPixel;
+        using var drawn = RasterImage.Create(size.Width, size.Height, PixelFormat.Rgba32Premultiplied, context.Budget);
+        for (int y = 0; y < size.Height; y++)
         {
-            image = ImageResource.CreateRaster(
-                image.Source,
-                image.Format,
-                image.PixelSize,
-                image.DpiX,
-                image.DpiY,
-                image.ColorSpace,
-                image.IccProfile,
-                image.Crop,
-                ImageEffectChain.Create([.. image.Effects.Where(static effect => effect is not FillOverlayImageEffect)]));
+            pixels.Slice(y * stride, stride).CopyTo(drawn.GetRowSpan(y));
         }
 
-        return materializer.Materialize(image, target, context.Cancellation);
+        using RasterImage result = ImageEffectKernels.Apply([effect], PixelConverter.Convert(drawn, PixelFormat.Rgba32), EffectContext.None, context.Cancellation);
+        using RasterImage premultiplied = PixelConverter.Convert(result, PixelFormat.Rgba32Premultiplied);
+        for (int y = 0; y < size.Height; y++)
+        {
+            premultiplied.GetRowSpan(y)[..stride].CopyTo(pixels[(y * stride)..]);
+        }
     }
 
     private static void Apply(RenderContext context, ImageResource image, FillOverlayImageEffect overlay, Span<byte> pixels, Size2I size)

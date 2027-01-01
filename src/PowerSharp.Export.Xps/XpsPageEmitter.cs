@@ -10,6 +10,7 @@ using System.Xml;
 using PowerSharp.Export.Xps.Images;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
@@ -104,6 +105,7 @@ internal sealed class XpsPageEmitter
 
     private const string IdentityMatrix = "1,0,0,1,0,0";
 
+    private Dictionary<int, PlacedIsland> _islands = [];
     private readonly FixedPageWriter _page;
     private readonly XpsContentHandler? _content;
     private readonly int _maxCommands;
@@ -228,6 +230,12 @@ internal sealed class XpsPageEmitter
         {
             // FR-XPS-024: the background is a fill of the page rectangle, written first, in the root canvas, where no transform or clip is pending.
             _ = XpsPathWriter.WriteRectangle(_page, page.PageSize.Width, page.PageSize.Height, background);
+        }
+
+        if (Rendition is { } rendition)
+        {
+            _islands = IslandPlacement.Place(
+                page, index => XpsRasterIslandWriter.Needs(rendition, page, page.Commands[index], page.Payloads, 0) ? XpsRasterIslandWriter.Missing : BackendCapabilities.None);
         }
 
         EmitCommands(page.Commands, page.Payloads, 0, ct);
@@ -389,11 +397,10 @@ internal sealed class XpsPageEmitter
             Command command = commands[index];
 
             // FR-XPS-052 to FR-XPS-054: content without a vector form is replaced by a raster island, its whole scope at once.
-            if (depth == 0 && !_textOnly && _hiddenClips == 0 && Rendition is { } rendition
-                && XpsRasterIslandWriter.Needs(rendition, display, command, payloads, depth))
+            if (depth == 0 && !_textOnly && _hiddenClips == 0 && Rendition is { } rendition && _islands.TryGetValue(index, out PlacedIsland island))
             {
                 int last = command.Opcode == Opcode.PushLayer ? Closing(commands, index) : index;
-                XpsRasterIslandWriter.Write(rendition, this, display, index, last, OutermostEnd(commands, index), ct);
+                XpsRasterIslandWriter.Write(rendition, this, display, index, last, island.Backdrop, ct);
                 index = last;
                 continue;
             }
@@ -510,32 +517,6 @@ internal sealed class XpsPageEmitter
         throw new ArgumentException("The display list is not balanced.", nameof(commands));
     }
 
-    // The command that closes the outermost scope that is open around an index; -1 when none is.
-    private static int OutermostEnd(ReadOnlySpan<Command> commands, int index)
-    {
-        var open = new Stack<int>();
-        for (int i = 0; i < index; i++)
-        {
-            Opcode opcode = commands[i].Opcode;
-            if (opcode is Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.PushLayer or Opcode.BeginTag or Opcode.BeginArtifact or Opcode.BeginElement)
-            {
-                open.Push(i);
-            }
-            else if (opcode is Opcode.PopTransform or Opcode.PopClip or Opcode.PopLayer or Opcode.EndTag or Opcode.EndArtifact or Opcode.EndElement)
-            {
-                _ = open.Pop();
-            }
-        }
-
-        int outer = -1;
-        foreach (int i in open)
-        {
-            outer = i;
-        }
-
-        return outer < 0 ? -1 : Closing(commands, outer);
-    }
-
     // FR-XPS-050: whether a layer holds one element that one brush paints: a solid fill or stroke, an image, or a plain glyph run.
     private bool HasSingleBrush(ReadOnlySpan<Command> commands, int open, CommandPayloads payloads)
     {
@@ -558,7 +539,7 @@ internal sealed class XpsPageEmitter
                     single = display.Resources[command.AsStrokePath().Paint].Kind == PaintKind.Solid;
                     break;
                 case Opcode.DrawImage:
-                    single = display.Resources[command.AsDrawImage(payloads).Image] is ImageResource { IsVector: false };
+                    single = display.Resources[command.AsDrawImage(payloads).Image] is ImageResource { IsVector: false, Effects.HasFillOverlay: false };
                     break;
                 case Opcode.DrawGlyphRun:
                     DrawGlyphRunView view = command.AsDrawGlyphRun(payloads);

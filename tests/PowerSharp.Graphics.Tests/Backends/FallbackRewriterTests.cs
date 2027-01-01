@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -12,6 +13,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -802,7 +804,9 @@ public sealed class FallbackRewriterTests
         AssertOpcodes(rewritten, Opcode.DrawImage);
         IslandImageResource island = IslandAt(rewritten, 0);
         Assert.AreEqual(BackendCapabilities.BlendModes, island.Capabilities);
-        Assert.AreEqual(IslandBackground.Backdrop, island.Request.Background);
+
+        // The tile blends with its own content only, so the island has no backdrop: over a translucent page the backdrop would count twice.
+        Assert.AreEqual(IslandBackground.Transparent, island.Request.Background);
     }
 
     // ------------------------------------------------------------------ image tiling
@@ -1041,6 +1045,127 @@ public sealed class FallbackRewriterTests
         string second = PowerSharp.Graphics.Debug.DisplayListTextWriter.ToText(Rewrite(page, capabilities));
 
         Assert.AreEqual(first, second);
+    }
+
+    // The backdrop of a blend inside a group is the content of the group; the page below it does not take part (FR-DLS-076).
+    [TestMethod]
+    [DataRow(true, false, false)]
+    [DataRow(false, true, false)]
+    [DataRow(false, false, true)]
+    public void ABlendInsideAGroup_MakesTheGroupTheIsland(bool isIsolated, bool hasEffects, bool isInSubList)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        FillRect(builder, 0f, 0f, 100f, 100f, s_blue);
+        builder.PushLayer(new LayerParams(
+            0.5f,
+            isolated: isIsolated || isInSubList,
+            effects: hasEffects ? EffectStack.Create(new OuterShadowEffect(s_shadow, 2f, 3f, 0.5f)) : null));
+        FillRect(builder, 10f, 10f, 30f, 30f);
+        DisplayListBuilder inner = isInSubList ? builder.BeginSubList() : builder;
+        inner.PushLayer(new LayerParams(0.5f));
+        inner.PushLayer(new LayerParams(1f, BlendMode.Multiply));
+        FillRect(inner, 20f, 20f, 30f, 30f, s_blue);
+        inner.PopLayer();
+        inner.PopLayer();
+        if (isInSubList)
+        {
+            builder.DrawList(inner.EndSubList());
+        }
+
+        builder.PopLayer();
+        DisplayList list = Rewrite(builder.Build(), Lacking(BackendCapabilities.BlendModes));
+
+        AssertOpcodes(list, Opcode.FillPath, Opcode.DrawImage);
+        IslandImageResource island = IslandAt(list, 1);
+        Assert.AreEqual(1, island.Request.FirstCommand);
+        Assert.AreEqual(BackendCapabilities.BlendModes, island.Capabilities);
+        Assert.AreEqual(hasEffects ? IslandBackground.Backdrop : IslandBackground.Transparent, island.Request.Background, "A group that is not isolated sees the page.");
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void EffectsOfALayerThatBlends_MakeAnIslandWithItsBackdrop(bool blendsInside)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        FillRect(builder, 0f, 0f, 100f, 100f, s_blue);
+        builder.PushLayer(new LayerParams(1f, blendsInside ? BlendMode.Normal : BlendMode.Multiply, effects: EffectStack.Create(new OuterShadowEffect(s_shadow, 2f, 3f, 0.5f))));
+        builder.PushLayer(new LayerParams(1f, blendsInside ? BlendMode.Multiply : BlendMode.Normal));
+        FillRect(builder, 20f, 20f, 30f, 30f);
+        builder.PopLayer();
+        builder.PopLayer();
+
+        DisplayList list = Rewrite(builder.Build(), Lacking(BackendCapabilities.Effects));
+
+        AssertOpcodes(list, Opcode.FillPath, Opcode.DrawImage);
+        Assert.AreEqual(IslandBackground.Backdrop, IslandAt(list, 1).Request.Background);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void TheOverlayPaintsOfAnImage_StayTheSamePaints(bool isVector)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        PaintId red = builder.AddPaint(s_red);
+        PaintId blue = builder.AddPaint(s_blue);
+        DisplayListBuilder drawing = builder.BeginSubList();
+        drawing.FillPath(drawing.AddPath(Rect(0f, 0f, 4f, 4f)), red);
+        SubListId content = drawing.EndSubList();
+        var effects = ImageEffectChain.Create(new FillOverlayImageEffect(blue, BlendMode.Screen), new AlphaModulateEffect(ImageEffectChain.Create(new FillOverlayImageEffect(red))));
+        var source = BlobId.Compute([1, 2, 3]);
+        ImageId image = builder.AddImage(isVector
+            ? ImageResource.CreateVector(source, ImageFormat.Svg, content, new SizeF(4f, 4f), effects: effects)
+            : ImageResource.CreateRaster(source, ImageFormat.Png, new Size2I(4, 4), effects: effects));
+
+        // The gradient becomes a paint of its own before the others are copied, so the numbers of the paints change.
+        builder.FillPath(builder.AddPath(Rect(0f, 0f, 20f, 20f)), builder.AddPaint(Gradient()));
+        builder.DrawImage(image, Matrix3x2.CreateScale(10f), new RectangleF(0f, 0f, 1f, 1f));
+
+        DisplayList list = Rewrite(builder.Build(), Lacking(BackendCapabilities.RectGradients));
+
+        ImageResource copy = Enumerable.Range(0, list.Resources.Images.Count).Select(index => list.Resources[new ImageId(index)]).OfType<ImageResource>().Single(static resource => !resource.Effects.IsEmpty);
+        var overlay = (FillOverlayImageEffect)copy.Effects[0];
+        var nested = (FillOverlayImageEffect)((AlphaModulateEffect)copy.Effects[1]).Content[0];
+        Assert.AreEqual(BlendMode.Screen, overlay.Blend);
+        Assert.AreEqual(s_blue, list.Resources[overlay.Paint]);
+        Assert.AreEqual(s_red, list.Resources[nested.Paint]);
+    }
+
+    // The overlay needs a paint of the page, which the images of a backend do not have (FR-DLS-052, FR-DLS-073).
+    [TestMethod]
+    [DataRow("image")]
+    [DataRow("paint")]
+    [DataRow("sub-list")]
+    public void AnImageWithAFillOverlay_IsAnIslandWithoutEffects(string use)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        ImageId image = builder.AddImage(ImageResource.CreateRaster(
+            BlobId.Compute([1, 2, 3]), ImageFormat.Png, new Size2I(4, 4), effects: ImageEffectChain.Create(new FillOverlayImageEffect(builder.AddPaint(s_blue)))));
+        var place = Matrix3x2.CreateScale(10f);
+        DisplayListBuilder target = use == "sub-list" ? builder.BeginSubList() : builder;
+        if (use == "paint")
+        {
+            target.FillPath(target.AddPath(Rect(0f, 0f, 10f, 10f)), target.AddPaint(new ImagePaint(image, transform: place)));
+        }
+        else
+        {
+            target.DrawImage(image, place, new RectangleF(0f, 0f, 1f, 1f));
+        }
+
+        if (use == "sub-list")
+        {
+            builder.DrawList(target.EndSubList());
+        }
+
+        DisplayList page = builder.Build();
+        DisplayList list = Rewrite(page, Lacking(BackendCapabilities.Effects));
+
+        AssertOpcodes(list, Opcode.DrawImage);
+        IslandImageResource island = IslandAt(list, 0);
+        Assert.AreEqual(BackendCapabilities.Effects, island.Capabilities);
+        Assert.AreEqual(IslandBackground.Transparent, island.Request.Background);
+        Assert.AreSame(page, Rewrite(page, BackendCapabilities.Effects | BackendCapabilities.ImageTiling));
     }
 
     // A renderer that records the request it was given and renders nothing.

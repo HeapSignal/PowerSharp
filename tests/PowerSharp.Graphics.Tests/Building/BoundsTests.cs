@@ -509,6 +509,40 @@ public sealed class BoundsTests
     }
 
     [TestMethod]
+    [DataRow(CompositeOperator.Clear)]
+    [DataRow(CompositeOperator.Copy)]
+    [DataRow(CompositeOperator.SourceIn)]
+    [DataRow(CompositeOperator.SourceOut)]
+    [DataRow(CompositeOperator.DestinationIn)]
+    [DataRow(CompositeOperator.DestinationAtop)]
+    public void Layer_WhoseOperatorErasesTheBackdrop_ReachesOverItsClipUpToTheIsolatedGroup(CompositeOperator composite)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        PathId square = builder.AddPath(BuilderFixtures.Square);
+        PaintId red = builder.AddPaint(s_red);
+        builder.PushClip(builder.AddPath(new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(50f, 0f)).LineTo(new Vector2(50f, 40f)).LineTo(new Vector2(0f, 40f)).Close().ToPath()));
+        builder.PushLayer(new LayerParams(1f));
+        builder.PushLayer(new LayerParams(1f, composite: composite));
+        builder.FillPath(square, red);
+        builder.PopLayer();
+        builder.PopLayer();
+        builder.PushLayer(new LayerParams(1f, isolated: true));
+        builder.PushLayer(new LayerParams(1f, composite: composite));
+        builder.FillPath(square, red);
+        builder.PopLayer();
+        builder.PopLayer();
+        builder.PopClip();
+
+        DisplayList list = builder.Build();
+
+        var clip = new RectangleF(0f, 0f, 50f, 40f);
+        Assert.AreEqual(clip, list.GetCommandBounds(1), "The layer around the erasing one is not isolated.");
+        Assert.AreEqual(clip, list.GetCommandBounds(2));
+        Assert.AreEqual(new RectangleF(0f, 0f, 8f, 8f), list.GetCommandBounds(6), "The erasure ends in the isolated layer.");
+        Assert.AreEqual(clip, list.GetCommandBounds(7));
+    }
+
+    [TestMethod]
     public void Layer_ClipAndBoundsHint_LimitTheLayer()
     {
         DisplayListBuilder builder = NewBuilder();

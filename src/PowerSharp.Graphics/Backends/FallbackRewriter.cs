@@ -8,6 +8,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paints.Evaluation;
@@ -31,8 +32,10 @@ namespace PowerSharp.Graphics.Backends;
 /// island is that group) and <see cref="FallbackRule.BackdropIsland"/> (blend modes, and composite operators of a layer that no
 /// isolated group holds, FR-DLS-079):
 /// the layer, from its <c>PushLayer</c> to its <c>PopLayer</c>, becomes one <c>DrawImage</c> of an <see cref="IslandImageResource"/> that
-/// references the layer in the planned page with the bounds of <see cref="IslandBounds"/>; a backdrop island also renders the backdrop
-/// under the layer (FR-DLS-076). The backend resolves the image through its <see cref="IRasterIslandRenderer"/>.
+/// references the layer in the planned page with the bounds of <see cref="IslandBounds"/>. An island whose content acts on what is below
+/// it (a blend mode or composite operator that no isolated group inside it holds) also renders the backdrop under it (FR-DLS-076). When a
+/// layer around it composites its content on its own (it is isolated, blends or has effects), that layer becomes the island instead, because
+/// the backdrop is the content of that layer. The backend resolves the image through its <see cref="IRasterIslandRenderer"/>.
 /// </description></item>
 /// <item><description>
 /// <see cref="FallbackRule.FillIsland"/> (rect, shape and sweep gradients): the fill, or the stroke, that uses the paint becomes an island
@@ -125,21 +128,19 @@ public static class FallbackRewriter
     private struct IslandNeed
     {
         public bool Needed;
-        public bool Backdrop;
         public BackendCapabilities Capabilities;
 
         public void Add(IslandNeed other)
         {
             if (other.Needed)
             {
-                Add(other.Backdrop, other.Capabilities);
+                Add(other.Capabilities);
             }
         }
 
-        public void Add(bool backdrop, BackendCapabilities capabilities)
+        public void Add(BackendCapabilities capabilities)
         {
             Needed = true;
-            Backdrop |= backdrop;
             Capabilities |= capabilities;
         }
     }
@@ -166,7 +167,6 @@ public static class FallbackRewriter
     {
         public Treatment Treatment;
         public BackendCapabilities Capabilities;
-        public bool Backdrop;
         public TileGrid Grid;
         public Path? StrokeOutline;
     }
@@ -199,8 +199,8 @@ public static class FallbackRewriter
         private readonly DisplayListResources<Path, Paint, StrokeStyle, object, object, SubList, object, object> _resources;
         private readonly PlannerOptions _options;
         private readonly long _pixelLimit;
+        private readonly bool _hasEffects;
         private readonly Dictionary<long, BackendCapabilities> _entries = [];
-        private HashSet<long>? _backdropEntries;
         private readonly DisplayListBuilder _target;
         private readonly int[] _paths;
         private readonly int[] _strokes;
@@ -212,6 +212,7 @@ public static class FallbackRewriter
         private readonly int[] _subLists;
         private readonly int[] _tileWrappers;
         private readonly IslandNeed[] _needs;
+        private Dictionary<int, PlacedIsland> _islands = [];
         private int _analyzed;
         private int _analyzing = -1;
 
@@ -221,14 +222,11 @@ public static class FallbackRewriter
             _resources = _page.Resources;
             _options = options;
             _pixelLimit = options.IslandPixelLimit;
+            _hasEffects = (plan.Capabilities & BackendCapabilities.Effects) != 0;
             foreach (FallbackEntry entry in plan.Entries)
             {
                 long key = Key(entry.SubList, entry.CommandIndex);
                 _entries[key] = (_entries.TryGetValue(key, out BackendCapabilities known) ? known : BackendCapabilities.None) | entry.Capability;
-                if (entry.Rule == FallbackRule.BackdropIsland && FallbackPlanner.RuleFor(entry.Capability) != FallbackRule.BackdropIsland)
-                {
-                    (_backdropEntries ??= []).Add(key);
-                }
             }
 
             _target = new DisplayListBuilder(_page.PageSize, _page.Info, _page.Background, options.Diagnostics, options.Limits);
@@ -247,6 +245,7 @@ public static class FallbackRewriter
 
         public DisplayList Run()
         {
+            _islands = IslandPlacement.Place(_page, NeedAt);
             Walk(_target, null, _page.Commands, _page.Payloads);
             return _target.Build();
         }
@@ -261,19 +260,6 @@ public static class FallbackRewriter
         private BackendCapabilities CapabilitiesAt(SubListId? scope, int index)
         {
             return _entries.TryGetValue(Key(scope, index), out BackendCapabilities capabilities) ? capabilities : BackendCapabilities.None;
-        }
-
-        // The rules of the entries at a command: those of the capabilities, and the backdrop rule of an entry that the planner gave it
-        // although the capability's own rule is a plain island (a composite operator of a layer that no isolated group holds).
-        private Rules RulesAt(SubListId? scope, int index, BackendCapabilities capabilities)
-        {
-            Rules rules = RulesOf(capabilities);
-            if (_backdropEntries is { } backdrop && backdrop.Contains(Key(scope, index)))
-            {
-                rules |= Rules.Backdrop;
-            }
-
-            return rules;
         }
 
         private static Rules RulesOf(BackendCapabilities capabilities)
@@ -333,7 +319,7 @@ public static class FallbackRewriter
             {
                 Command command = commands[i];
                 BackendCapabilities capabilities = CapabilitiesAt(scope, i);
-                Rules rules = RulesAt(scope, i, capabilities);
+                Rules rules = RulesOf(capabilities);
                 switch (command.Opcode)
                 {
                     case Opcode.PushTransform:
@@ -358,14 +344,13 @@ public static class FallbackRewriter
                         break;
                     case Opcode.PushLayer:
                         {
-                            LayerParams layer = command.AsPushLayer(payloads).Parameters;
-                            if (onPage && TryLayerIsland(builder, i, layer, capabilities, rules, out int end))
+                            if (onPage && _islands.TryGetValue(i, out PlacedIsland island))
                             {
-                                i = end;
+                                i = EmitIsland(builder, i, island.Backdrop, island.Capabilities);
                                 break;
                             }
 
-                            builder.PushLayer(MapLayer(layer));
+                            builder.PushLayer(MapLayer(command.AsPushLayer(payloads).Parameters));
                             open.Add(true);
                             break;
                         }
@@ -414,10 +399,9 @@ public static class FallbackRewriter
                     case Opcode.DrawImage:
                         {
                             DrawImageView image = command.AsDrawImage(payloads);
-                            IslandNeed need = ImageNeed(image.Image);
-                            if (onPage && need.Needed)
+                            if (onPage && _islands.TryGetValue(i, out PlacedIsland island))
                             {
-                                _ = EmitIsland(builder, i, need.Backdrop, need.Capabilities);
+                                _ = EmitIsland(builder, i, island.Backdrop, island.Capabilities);
                                 break;
                             }
 
@@ -428,10 +412,9 @@ public static class FallbackRewriter
                     case Opcode.DrawList:
                         {
                             DrawListView list = command.AsDrawList(payloads);
-                            IslandNeed need = Analyze(list.SubList);
-                            if (onPage && need.Needed)
+                            if (onPage && _islands.TryGetValue(i, out PlacedIsland island))
                             {
-                                _ = EmitIsland(builder, i, need.Backdrop, need.Capabilities);
+                                _ = EmitIsland(builder, i, island.Backdrop, island.Capabilities);
                                 break;
                             }
 
@@ -537,27 +520,22 @@ public static class FallbackRewriter
 
         // ------------------------------------------------------------------ islands
 
-        private bool TryLayerIsland(DisplayListBuilder builder, int index, in LayerParams layer, BackendCapabilities capabilities, Rules rules, out int end)
+        // The capabilities that a layer without its content, a sub-list or an image needs an island for. Fills and strokes are decided when they are written.
+        private BackendCapabilities NeedAt(int index)
         {
-            var need = default(IslandNeed);
-            if ((rules & (Rules.Layer | Rules.Backdrop)) != 0)
+            Command command = _page.Commands[index];
+            switch (command.Opcode)
             {
-                need.Add((rules & Rules.Backdrop) != 0, LayerCapabilities(capabilities));
+                case Opcode.PushLayer:
+                    BackendCapabilities missing = LayerCapabilities(CapabilitiesAt(null, index));
+                    return command.AsPushLayer(_page.Payloads).Parameters.Mask is { } mask ? missing | Analyze(mask.SubList).Capabilities : missing;
+                case Opcode.DrawList:
+                    return Analyze(command.AsDrawList(_page.Payloads).SubList).Capabilities;
+                case Opcode.DrawImage:
+                    return ImageNeed(command.AsDrawImage(_page.Payloads).Image).Capabilities;
+                default:
+                    return BackendCapabilities.None;
             }
-
-            if (layer.Mask is { } mask)
-            {
-                need.Add(Analyze(mask.SubList));
-            }
-
-            if (!need.Needed)
-            {
-                end = index;
-                return false;
-            }
-
-            end = EmitIsland(builder, index, need.Backdrop, need.Capabilities);
-            return true;
         }
 
         // Replaces a command or scope of the page by an island and returns the index of its last command. The structure inside the
@@ -609,7 +587,7 @@ public static class FallbackRewriter
                     case Opcode.BeginTag:
                     case Opcode.BeginArtifact:
                     case Opcode.Link:
-                        if (Keep(RulesAt(null, i, CapabilitiesAt(null, i))))
+                        if (Keep(RulesOf(CapabilitiesAt(null, i))))
                         {
                             return true;
                         }
@@ -634,7 +612,7 @@ public static class FallbackRewriter
             for (int i = first; i <= last; i++)
             {
                 Command command = commands[i];
-                Rules rules = RulesAt(null, i, CapabilitiesAt(null, i));
+                Rules rules = RulesOf(CapabilitiesAt(null, i));
                 switch (command.Opcode)
                 {
                     case Opcode.PushTransform:
@@ -801,10 +779,9 @@ public static class FallbackRewriter
 
                 if (whole)
                 {
-                    bool backdrop = (fillIsland && draw.Fill.Backdrop) || (strokeIsland && draw.StrokePart.Backdrop);
                     BackendCapabilities islandCapabilities = (fillIsland ? draw.Fill.Capabilities : BackendCapabilities.None)
                         | (strokeIsland ? draw.StrokePart.Capabilities : BackendCapabilities.None);
-                    _ = EmitIsland(builder, index, backdrop, islandCapabilities);
+                    _ = EmitIsland(builder, index, backdrop: false, islandCapabilities);
                     return;
                 }
             }
@@ -1052,7 +1029,6 @@ public static class FallbackRewriter
             if (dependency.Needed)
             {
                 part.Treatment = Treatment.Island;
-                part.Backdrop = dependency.Backdrop;
                 part.Capabilities = dependency.Capabilities | (missing ? needed : BackendCapabilities.None);
                 return part;
             }
@@ -1256,9 +1232,21 @@ public static class FallbackRewriter
 
         private IslandNeed ImageNeed(ImageId id)
         {
-            return _resources.Images.TryGet(id, out object image) && image is ImageResource { VectorContent: { } content }
-                ? Analyze(content)
-                : default;
+            var need = default(IslandNeed);
+            if (_resources.Images.TryGet(id, out object resource) && resource is ImageResource image)
+            {
+                if (!_hasEffects && image.Effects.HasFillOverlay)
+                {
+                    need.Add(BackendCapabilities.Effects);
+                }
+
+                if (image.VectorContent is { } content)
+                {
+                    need.Add(Analyze(content));
+                }
+            }
+
+            return need;
         }
 
         // Analyzes the sub-lists in ID order up to the one asked for: a sub-list refers to lower IDs only, so every sub-list it draws
@@ -1319,10 +1307,10 @@ public static class FallbackRewriter
                     case Opcode.PushLayer:
                         {
                             saved.Add(transform);
-                            Rules rules = RulesAt(id, i, capabilities);
-                            if ((rules & (Rules.Layer | Rules.Backdrop)) != 0)
+                            BackendCapabilities missing = LayerCapabilities(capabilities);
+                            if (missing != BackendCapabilities.None)
                             {
-                                need.Add((rules & Rules.Backdrop) != 0, LayerCapabilities(capabilities));
+                                need.Add(missing);
                             }
 
                             if (command.AsPushLayer(payloads).Parameters.Mask is { } mask)
@@ -1353,12 +1341,12 @@ public static class FallbackRewriter
                             Draw draw = Describe(command, payloads, capabilities, transform);
                             if (draw.FillPaint.HasValue && draw.Fill.Treatment == Treatment.Island)
                             {
-                                need.Add(draw.Fill.Backdrop, draw.Fill.Capabilities);
+                                need.Add(draw.Fill.Capabilities);
                             }
 
                             if (draw.StrokePaint.HasValue && draw.StrokePart.Treatment == Treatment.Island)
                             {
-                                need.Add(draw.StrokePart.Backdrop, draw.StrokePart.Capabilities);
+                                need.Add(draw.StrokePart.Capabilities);
                             }
 
                             break;
@@ -1449,12 +1437,21 @@ public static class FallbackRewriter
             if (_images[id.Index] == 0)
             {
                 object image = _resources.Images[id];
-                if (image is ImageResource { VectorContent: { } content, VectorSize: { } size } vector)
+                if (image is ImageResource resource)
                 {
-                    SubListId mapped = MapSubList(content);
-                    if (mapped != content)
+                    ImageEffectChain effects = resource.Effects.MapPaints(MapPaint);
+                    if (resource is { VectorContent: { } content, VectorSize: { } size })
                     {
-                        image = ImageResource.CreateVector(vector.Source, vector.Format, mapped, size, vector.Crop, vector.Effects, vector.PixelSize);
+                        SubListId mapped = MapSubList(content);
+                        if (mapped != content || !ReferenceEquals(effects, resource.Effects))
+                        {
+                            image = ImageResource.CreateVector(resource.Source, resource.Format, mapped, size, resource.Crop, effects, resource.PixelSize);
+                        }
+                    }
+                    else if (!ReferenceEquals(effects, resource.Effects))
+                    {
+                        image = ImageResource.CreateRaster(
+                            resource.Source, resource.Format, resource.PixelSize, resource.DpiX, resource.DpiY, resource.ColorSpace, resource.IccProfile, resource.Crop, effects);
                     }
                 }
 

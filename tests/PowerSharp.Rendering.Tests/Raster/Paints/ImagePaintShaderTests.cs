@@ -133,6 +133,26 @@ public sealed class ImagePaintShaderTests
         Assert.IsTrue(materializer.Images.TrueForAll(static image => image.Effects.Count == 0));
     }
 
+    // The effects of a picture apply in the order of the chain (FR-DLS-052): faded after the overlay, the paint is faded with the picture.
+    [TestMethod]
+    public void AnEffectAfterAFillOverlay_AppliesToTheOverlayToo()
+    {
+        DisplayList page = ImageTestSupport.Page(PageSize, builder =>
+        {
+            PaintId overlay = builder.AddPaint(new SolidPaint(new ColorF(0, 0, 1, 1)));
+            ImageId image = builder.AddImage(Image(ImageEffectChain.Create(new FillOverlayImageEffect(overlay, BlendMode.Multiply), new AlphaModulateFixedEffect(0.4f))));
+            builder.FillPath(builder.AddPath(Rectangle(new RectangleF(0, 0, 12, 8))), builder.AddPaint(new ImagePaint(image, scaleX: Texel, scaleY: Texel)));
+        });
+        using var materializer = new TexelMaterializer();
+        byte[] pixels = ImageTestSupport.Render(page, PageSize, materializer);
+
+        (_, _, int blue, _) = TexelColor(0, 0);
+        (int r, int g, int b, int a) = ImageTestSupport.Pixel(pixels, PageSize, 0, 0);
+        Assert.AreEqual((0, 0, 102), (r, g, a));
+        Assert.AreEqual(blue * 0.4, b, 1.0);
+        Assert.IsTrue(materializer.Images.TrueForAll(static image => image.Effects.Count == 0));
+    }
+
     private static void AssertPixels(byte[] pixels, TileMapping grid, RectangleF box, Matrix3x2 shift, ImageInterpolation interpolation)
     {
         for (int y = 0; y < PageSize; y++)

@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Layers.Reference;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
@@ -190,18 +191,20 @@ internal sealed class BoundsTracker
         _frames.RemoveAt(_frames.Count - 1);
         _clip = frame.SavedClip;
         Box paint = frame.Kind == FrameKind.Layer ? LayerResult(frame) : frame.Paint;
-        RectangleF bounds = Box.Union(paint, frame.Marks).ToRectangle();
+        Box erased = frame.Kind == FrameKind.Layer ? LayerErasure(frame) : frame.Erased;
+        RectangleF bounds = Box.Union(Box.Union(paint, erased), frame.Marks).ToRectangle();
         _bounds[frame.OpeningIndex] = bounds;
         _bounds.Add(bounds);
         if (_frames.Count == 0)
         {
-            _rootPaint = Box.Union(_rootPaint, paint);
+            _rootPaint = Box.Union(_rootPaint, Box.Union(paint, erased));
             _rootMarks = Box.Union(_rootMarks, frame.Marks);
         }
         else
         {
             ref Frame outer = ref Innermost();
             outer.Paint = Box.Union(outer.Paint, paint);
+            outer.Erased = Box.Union(outer.Erased, erased);
             outer.Marks = Box.Union(outer.Marks, frame.Marks);
         }
     }
@@ -422,6 +425,21 @@ internal sealed class BoundsTracker
         return Box.Intersect(Box.Intersect(content, frame.LayerClip), frame.SavedClip);
     }
 
+    // What a closed layer may erase below it. An operator that is not bound to its source changes the backdrop also where the layer has no
+    // content, over the whole layer (its bounds hint and clips). An erasure inside an isolated layer ends there: it takes away content of
+    // that layer only, which the bounds count already.
+    private static Box LayerErasure(Frame frame)
+    {
+        LayerParams parameters = frame.Parameters;
+        Box region = !Compositor.KeepsBackdropWhereSourceIsTransparent(parameters.Composite) ? Box.Unbounded : parameters.Isolated ? Box.Empty : frame.Erased;
+        if (parameters.Bounds is { } hint)
+        {
+            region = Box.Intersect(region, Box.Of(hint));
+        }
+
+        return Box.Intersect(Box.Intersect(region, frame.LayerClip), frame.SavedClip);
+    }
+
     private enum FrameKind
     {
         Plain,
@@ -439,6 +457,7 @@ internal sealed class BoundsTracker
             Parameters = parameters;
             LayerClip = layerClip;
             Paint = Box.Empty;
+            Erased = Box.Empty;
             Marks = Box.Empty;
         }
 
@@ -453,6 +472,8 @@ internal sealed class BoundsTracker
         public Box LayerClip { get; }
 
         public Box Paint { get; set; }
+
+        public Box Erased { get; set; }
 
         public Box Marks { get; set; }
     }
