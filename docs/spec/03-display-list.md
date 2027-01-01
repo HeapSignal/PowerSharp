@@ -123,8 +123,8 @@ Composition order for an `EffectStack` applied to the layer content C (the defau
 
 1. `SoftEdge`: erode C's alpha by the radius and feather it.
 2. `Blur`: Gaussian blur of the result (σ = radius / 2; PowerPoint has a third of its radius, so producers pass two thirds of that).
-3. `InnerShadow`: composited inside the content's alpha.
-4. `FillOverlay`: blended over the content within its alpha.
+3. `FillOverlay`: blended over the content within its alpha.
+4. `InnerShadow`: composited inside the content's alpha, over the overlay.
 5. Output = Reflection (bottom) → OuterShadow → Glow → content (top), each computed from the content after steps 1 to 4. In PowerPoint the glow casts a shadow and both are reflected; the scene builder nests layers for that ([10 §6.12](10-fill-line-effects-3d.md)).
 
 Blur kernels are Gaussian with σ = radius / 2 evaluated to 3σ. Backends that approximate wide blurs MUST stay within the parity tolerance in section 7.

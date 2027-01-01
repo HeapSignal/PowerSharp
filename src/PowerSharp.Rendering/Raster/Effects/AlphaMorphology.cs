@@ -37,7 +37,7 @@ internal static class AlphaMorphology
     internal const int AlphaThreshold = 1;
 
     /// <summary>The soft edge erodes the alpha by this share of its radius.</summary>
-    internal const double SoftEdgeErosionFactor = 0.885;
+    internal const double SoftEdgeErosionFactor = 0.905;
 
     /// <summary>The distance from the centre of a pixel to its edge, where the content starts that a soft edge erodes.</summary>
     internal const double PixelEdge = 0.5;

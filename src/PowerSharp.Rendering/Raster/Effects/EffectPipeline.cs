@@ -19,7 +19,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Order.</b> The content filters change the content C in the order soft edge, blur, inner shadow, fill overlay (several effects of one
+/// <b>Order.</b> The content filters change the content C in the order soft edge, blur, fill overlay, inner shadow (several effects of one
 /// kind keep their order in the stack); then the output layers, reflection, outer shadow and glow, each computed from the filtered C, and
 /// C itself are composited source-over from the bottom to the top into the effect surface (spec 03 section 4.5, spec 25 section 6.7). A
 /// stack without output layers changes the content in place and keeps its bounds.

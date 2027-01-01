@@ -432,7 +432,7 @@ The SVG default profile is Svg11 because SVG 1.1 consumers (design tools, older 
 
 ### 6.5 Effect filters
 
-Each graph uses `filterUnits` and `primitiveUnits` `userSpaceOnUse` and `color-interpolation-filters="sRGB"`. Composition follows [03](03-display-list.md) §4.5: soft edge, blur, inner shadow and fill overlay modify the content; the final `feMerge` stacks outer shadow, glow and the modified content (reflections are raster islands).
+Each graph uses `filterUnits` and `primitiveUnits` `userSpaceOnUse` and `color-interpolation-filters="sRGB"`. Composition follows [03](03-display-list.md) §4.5: soft edge, blur, fill overlay and inner shadow modify the content; the final `feMerge` stacks outer shadow, glow and the modified content (reflections are raster islands).
 
 | Effect | Filter primitives |
 |---|---|
@@ -440,7 +440,7 @@ Each graph uses `filterUnits` and `primitiveUnits` `userSpaceOnUse` and `color-i
 | Outer shadow (color c, blur ρ, distance d, direction θ) | `feGaussianBlur in="SourceAlpha" stdDeviation="ρ/2"` → `feOffset dx="d·cosθ" dy="d·sinθ"` → `feFlood flood-color flood-opacity` → `feComposite operator="in"` |
 | Inner shadow | `feComponentTransfer` inverting `SourceAlpha` → offset → blur → flood → `feComposite operator="in"` with the blur, then `operator="atop"` over the content |
 | Glow (color, radius r) | `feComponentTransfer` making every drawn pixel opaque → `feMorphology operator="dilate"` with r/2 → `feGaussianBlur stdDeviation="r/4"` → flood → `feComposite operator="in"` |
-| Soft edge (radius r) | the same opaque alpha → `feMorphology operator="erode"` with 0.885·r → `feGaussianBlur stdDeviation="r/3"` → `feComposite in="SourceGraphic" operator="in"` |
+| Soft edge (radius r) | the same opaque alpha → `feMorphology operator="erode"` with 0.905·r → `feGaussianBlur stdDeviation="r/3"` → `feComposite in="SourceGraphic" operator="in"` |
 | Fill overlay (solid paint of alpha a, blend) | opaque `feFlood` → `feBlend mode` with the content → `feComposite operator="in"` with the content → for a below 1 `feComposite operator="arithmetic" k2="a" k3="1-a"` with the content |
 
 The factors are those of the raster backend ([25](25-raster-backend.md) §6.7). `feMorphology` works with a rectangle where the raster backend works with a disc, so four rectangles inscribed in the disc are used, merged for a dilation and intersected for an erosion. Every primitive names its inputs and its result. Lengths are measured on the page and converted to the space of the layer; a layer in a skewed or unevenly scaled space, a blur with `growBounds` off and an overlay whose paint is not solid are raster islands.

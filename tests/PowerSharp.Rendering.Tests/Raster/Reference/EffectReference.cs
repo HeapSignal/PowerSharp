@@ -56,7 +56,7 @@ internal sealed class EffectReference
         }
     }
 
-    /// <summary>Applies effects in the order of FR-RAS-230: soft edge, blur, inner shadow and fill overlay to the content, then reflection, outer shadow and glow beneath it.</summary>
+    /// <summary>Applies effects in the order of FR-RAS-230: soft edge, blur, fill overlay and inner shadow to the content, then reflection, outer shadow and glow beneath it.</summary>
     /// <param name="overlayPaint">The color of the paint of a fill overlay.</param>
     /// <param name="effects">The effects, in any order.</param>
     /// <returns>The premultiplied pixels of the page, rounded to 8 bits.</returns>
@@ -64,8 +64,8 @@ internal sealed class EffectReference
     {
         ForEach<SoftEdgeEffect>(effects, SoftEdge);
         ForEach<BlurEffect>(effects, blur => _content = Gaussian(_content, blur.Radius * _scale / 2.0));
-        ForEach<InnerShadowEffect>(effects, InnerShadow);
         ForEach<FillOverlayEffect>(effects, overlay => FillOverlay(overlayPaint, overlay.Blend));
+        ForEach<InnerShadowEffect>(effects, InnerShadow);
         double[][] page = Empty();
         ForEach<ReflectionEffect>(effects, reflection => Over(page, Reflection(reflection)));
         ForEach<OuterShadowEffect>(effects, shadow => Over(page, OuterShadow(shadow)));
@@ -92,13 +92,13 @@ internal sealed class EffectReference
         return alpha * 255.0 >= 0.5;
     }
 
-    // M = 1 where the nearest pixel without content is farther than 0.885 r + 0.5; C <- C x G(r / 3)(M).
+    // M = 1 where the nearest pixel without content is farther than 0.905 r + 0.5; C <- C x G(r / 3)(M).
     private void SoftEdge(SoftEdgeEffect effect)
     {
         double radius = effect.Radius * _scale;
         double[] alpha = _content[Alpha];
         int[] empty = CountRows(static a => !IsContent(a));
-        double[] mask = Gaussian(Where((x, y) => IsContent(alpha[(y * _width) + x]) && !HasWithin(x, y, (0.885 * radius) + 0.5, isClosed: true, empty, outside: true)), radius / 3.0);
+        double[] mask = Gaussian(Where((x, y) => IsContent(alpha[(y * _width) + x]) && !HasWithin(x, y, (0.905 * radius) + 0.5, isClosed: true, empty, outside: true)), radius / 3.0);
         foreach (double[] plane in _content)
         {
             for (int i = 0; i < plane.Length; i++)

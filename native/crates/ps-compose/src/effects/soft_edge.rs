@@ -8,7 +8,7 @@ use super::morphology::eroded;
 use super::{Content, Steps};
 
 /// How far the content is taken back, in relation to the radius, and the half pixel from the center of a pixel to its side.
-const EROSION: f64 = 0.885;
+const EROSION: f64 = 0.905;
 const PIXEL_EDGE: f64 = 0.5;
 
 /// The standard deviation in relation to the radius.

@@ -51,7 +51,7 @@ internal static class EffectReach
 
     /// <summary>
     /// Grows a rectangle by a bound of the distance that local effects (<see cref="IsLocal"/>) carry a pixel: for each one 2.1 times
-    /// its device radius and 8 pixels, and its offset. A soft edge reaches 2.3 radii, with an erosion of 0.885 radii and a blur of σ = r ÷ 3.
+    /// its device radius and 8 pixels, and its offset. A soft edge reaches 2.3 radii, with an erosion of 0.905 radii and a blur of σ = r ÷ 3.
     /// </summary>
     /// <param name="context">The context of the render, whose current transform is that of the layer.</param>
     /// <param name="rect">The rectangle.</param>

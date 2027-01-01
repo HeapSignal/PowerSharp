@@ -43,6 +43,9 @@ public sealed class EffectCompositionStudy
         ("soft", new EffectList(SoftEdge: new SoftEdge(Length.FromPoints(7)))),
     ];
 
+    // PowerPoint drew the pictures this many times as large and they were averaged. Its soft edge and the blurs depend on the size in pixels, so an order is judged on pictures made the same way.
+    private const int Finer = 6;
+
     private static readonly string[] s_triples = ["glow outer reflection", "inner outer glow", "overlay inner soft", "soft outer reflection", "soft glow outer", "blur outer reflection", "overlay outer glow", "inner soft glow"];
 
     public TestContext TestContext { get; set; } = null!;
@@ -66,10 +69,10 @@ public sealed class EffectCompositionStudy
         var usual = effects.Keys.ToDictionary(static name => name, static name => EffectOrderProbe.Usual.Where(name.Split(' ').Contains).ToArray());
         using Presentation deck = Fixture.Load();
         IReadOnlyList<(int Page, RgbaImage Expected, RgbaImage Actual)> pages = Fixture.PowerPointPages(deck);
-        Dictionary<string, double> own = Get(static (page, _) => page.Actual);
+        Dictionary<string, double> own = Get((page, copy) => Average(ReferenceRun.Render(copy.Slides[page.Page - 1], new RenderOptions(), page.Expected.Width * Finer, page.Expected.Height * Finer)));
 
         // The probe draws the usual order as the library does.
-        Dictionary<string, double> same = Get((page, copy) => new EffectOrderProbe(usual, effects).Render(copy, page.Page, page.Expected.Width));
+        Dictionary<string, double> same = Get((page, copy) => Average(new EffectOrderProbe(usual, effects).Render(copy, page.Page, page.Expected.Width * Finer)));
         Assert.IsEmpty(own.Where(item => Math.Abs(item.Value - same[item.Key]) > 1e-3).Select(item => $"{item.Key} {item.Value:F4} {same[item.Key]:F4}"));
 
         var results = new List<(string Pair, double Own, double Swapped)>();
@@ -77,7 +80,7 @@ public sealed class EffectCompositionStudy
         {
             int at = first;
             var swapped = usual.ToDictionary(static item => item.Key, item => item.Value.Length > at + 1 ? [.. item.Value[..at], item.Value[at + 1], item.Value[at], .. item.Value[(at + 2)..]] : item.Value);
-            Dictionary<string, double> scores = Get((page, copy) => new EffectOrderProbe(swapped, effects).Render(copy, page.Page, page.Expected.Width));
+            Dictionary<string, double> scores = Get((page, copy) => Average(new EffectOrderProbe(swapped, effects).Render(copy, page.Page, page.Expected.Width * Finer)));
             results.AddRange(usual.Where(item => item.Value.Length > at + 1).Select(item => ($"{item.Value[at]}, {item.Value[at + 1]}", own[item.Key], scores[item.Key])));
         }
 
@@ -97,6 +100,25 @@ public sealed class EffectCompositionStudy
         {
             using Presentation copy = Fixture.Load();
             return pages.SelectMany(page => Fixture.Compare(deck, page.Page, page.Expected, draw(page, copy))).ToDictionary(static score => score.Name[(score.Name.IndexOf(", ", StringComparison.Ordinal) + 2)..], static score => score.Ssim);
+        }
+
+        static RgbaImage Average(RgbaImage image)
+        {
+            byte[] pixels = new byte[image.Width / Finer * (image.Height / Finer) * 4];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                int x = i / 4 % (image.Width / Finer) * Finer;
+                int y = i / 4 / (image.Width / Finer) * Finer;
+                int sum = Finer * Finer / 2;
+                for (int j = 0; j < Finer * Finer; j++)
+                {
+                    sum += image.Pixels[((((y + (j / Finer)) * image.Width) + x + (j % Finer)) * 4) + (i % 4)];
+                }
+
+                pixels[i] = (byte)(sum / (Finer * Finer));
+            }
+
+            return new RgbaImage(image.Width / Finer, image.Height / Finer, pixels);
         }
 
         static double Median(IEnumerable<double> values)

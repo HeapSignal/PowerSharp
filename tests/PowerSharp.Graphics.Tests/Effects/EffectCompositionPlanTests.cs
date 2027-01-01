@@ -12,7 +12,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Graphics.Tests.Effects;
 
-// The expected order is written out from spec 03 section 4.5: soft edge, blur, inner shadow and fill overlay act on the content;
+// The expected order is written out from spec 03 section 4.5: soft edge, blur, fill overlay and inner shadow act on the content;
 // then the output layers bottom to top are reflection, outer shadow, glow, and the content is on top.
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -25,8 +25,8 @@ public sealed class EffectCompositionPlanTests
     [
         EffectKind.SoftEdge,
         EffectKind.Blur,
-        EffectKind.InnerShadow,
         EffectKind.FillOverlay,
+        EffectKind.InnerShadow,
         EffectKind.Reflection,
         EffectKind.OuterShadow,
         EffectKind.Glow,

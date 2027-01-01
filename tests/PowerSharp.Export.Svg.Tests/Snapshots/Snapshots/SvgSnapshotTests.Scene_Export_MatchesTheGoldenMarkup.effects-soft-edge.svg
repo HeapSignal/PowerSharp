@@ -2,58 +2,58 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1040px" height="208px" viewBox="0 0 780 156" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
 <title id="title">effects-soft-edge</title>
 <defs>
-<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="192.46" y="36.46" width="83.08" height="79.08" color-interpolation-filters="sRGB">
+<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="192.38" y="36.38" width="83.24" height="79.24" color-interpolation-filters="sRGB">
 <feComponentTransfer result="r1" in="SourceAlpha">
 <feFuncA type="linear" slope="255" />
 </feComponentTransfer>
-<feMorphology result="r2" in="r1" operator="erode" radius="3.54 0.7045" />
-<feMorphology result="r3" in="r1" operator="erode" radius="2.9984 2.0036" />
+<feMorphology result="r2" in="r1" operator="erode" radius="3.62 0.7204" />
+<feMorphology result="r3" in="r1" operator="erode" radius="3.0661 2.0489" />
 <feComposite result="r4" in="r2" in2="r3" operator="in" />
-<feMorphology result="r5" in="r1" operator="erode" radius="2.0036 2.9984" />
+<feMorphology result="r5" in="r1" operator="erode" radius="2.0489 3.0661" />
 <feComposite result="r6" in="r4" in2="r5" operator="in" />
-<feMorphology result="r7" in="r1" operator="erode" radius="0.7045 3.54" />
+<feMorphology result="r7" in="r1" operator="erode" radius="0.7204 3.62" />
 <feComposite result="r8" in="r6" in2="r7" operator="in" />
 <feGaussianBlur result="r9" in="r8" stdDeviation="1.3333" />
 <feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
 </filter>
-<filter id="fl2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="318.3" y="6.3" width="143.4" height="139.4" color-interpolation-filters="sRGB">
+<filter id="fl2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="317.9" y="5.9" width="144.2" height="140.2" color-interpolation-filters="sRGB">
 <feComponentTransfer result="r1" in="SourceAlpha">
 <feFuncA type="linear" slope="255" />
 </feComponentTransfer>
-<feMorphology result="r2" in="r1" operator="erode" radius="17.7 3.5223" />
-<feMorphology result="r3" in="r1" operator="erode" radius="14.9919 10.0182" />
+<feMorphology result="r2" in="r1" operator="erode" radius="18.1 3.6019" />
+<feMorphology result="r3" in="r1" operator="erode" radius="15.3307 10.2446" />
 <feComposite result="r4" in="r2" in2="r3" operator="in" />
-<feMorphology result="r5" in="r1" operator="erode" radius="10.0182 14.9919" />
+<feMorphology result="r5" in="r1" operator="erode" radius="10.2446 15.3307" />
 <feComposite result="r6" in="r4" in2="r5" operator="in" />
-<feMorphology result="r7" in="r1" operator="erode" radius="3.5223 17.7" />
+<feMorphology result="r7" in="r1" operator="erode" radius="3.6019 18.1" />
 <feComposite result="r8" in="r6" in2="r7" operator="in" />
 <feGaussianBlur result="r9" in="r8" stdDeviation="6.6667" />
 <feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
 </filter>
-<filter id="fl3" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="436.6" y="-31.4" width="218.8" height="214.8" color-interpolation-filters="sRGB">
+<filter id="fl3" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="435.8" y="-32.2" width="220.4" height="216.4" color-interpolation-filters="sRGB">
 <feComponentTransfer result="r1" in="SourceAlpha">
 <feFuncA type="linear" slope="255" />
 </feComponentTransfer>
-<feMorphology result="r2" in="r1" operator="erode" radius="35.4 7.0446" />
-<feMorphology result="r3" in="r1" operator="erode" radius="29.9838 20.0364" />
+<feMorphology result="r2" in="r1" operator="erode" radius="36.2 7.2038" />
+<feMorphology result="r3" in="r1" operator="erode" radius="30.6614 20.4892" />
 <feComposite result="r4" in="r2" in2="r3" operator="in" />
-<feMorphology result="r5" in="r1" operator="erode" radius="20.0364 29.9838" />
+<feMorphology result="r5" in="r1" operator="erode" radius="20.4892 30.6614" />
 <feComposite result="r6" in="r4" in2="r5" operator="in" />
-<feMorphology result="r7" in="r1" operator="erode" radius="7.0446 35.4" />
+<feMorphology result="r7" in="r1" operator="erode" radius="7.2038 36.2" />
 <feComposite result="r8" in="r6" in2="r7" operator="in" />
 <feGaussianBlur result="r9" in="r8" stdDeviation="13.3333" />
 <feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
 </filter>
-<filter id="fl4" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="291" y="-333" width="822" height="818" color-interpolation-filters="sRGB">
+<filter id="fl4" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="287" y="-337" width="830" height="826" color-interpolation-filters="sRGB">
 <feComponentTransfer result="r1" in="SourceAlpha">
 <feFuncA type="linear" slope="255" />
 </feComponentTransfer>
-<feMorphology result="r2" in="r1" operator="erode" radius="177 35.223" />
-<feMorphology result="r3" in="r1" operator="erode" radius="149.919 100.182" />
+<feMorphology result="r2" in="r1" operator="erode" radius="181 36.019" />
+<feMorphology result="r3" in="r1" operator="erode" radius="153.307 102.446" />
 <feComposite result="r4" in="r2" in2="r3" operator="in" />
-<feMorphology result="r5" in="r1" operator="erode" radius="100.182 149.919" />
+<feMorphology result="r5" in="r1" operator="erode" radius="102.446 153.307" />
 <feComposite result="r6" in="r4" in2="r5" operator="in" />
-<feMorphology result="r7" in="r1" operator="erode" radius="35.223 177" />
+<feMorphology result="r7" in="r1" operator="erode" radius="36.019 181" />
 <feComposite result="r8" in="r6" in2="r7" operator="in" />
 <feGaussianBlur result="r9" in="r8" stdDeviation="66.6667" />
 <feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />

@@ -74,9 +74,9 @@ public sealed class EffectScopeTests
         group.Format.Effects = ignored with { OuterShadow = s_shadow };
         Assert.AreEqual(1, Layers(scene.BuildSlide(0)).Single().Effects!.Count);
 
-        // Shapes have all of them. The preset is two shadows; the overlay and the inner shadow are drawn with the fill, the inner shadow first.
+        // Shapes have all of them. The preset is two shadows; the overlay and the inner shadow are drawn with the fill, the inner shadow around both fills.
         ((VectorShape)group.Shapes[0]).Format.Effects = ignored;
-        Assert.AreEqual("1 2 0 1 0", string.Join(' ', Layers(scene.BuildSlide(0)).Select(static layer => layer.Effects?.Count ?? 0)));
+        Assert.AreEqual("1 2 1 0 0", string.Join(' ', Layers(scene.BuildSlide(0)).Select(static layer => layer.Effects?.Count ?? 0)));
     }
 
     [TestMethod]

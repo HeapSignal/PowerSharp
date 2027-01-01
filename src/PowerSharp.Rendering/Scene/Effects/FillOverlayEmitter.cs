@@ -14,7 +14,7 @@ namespace PowerSharp.Rendering.Scene;
 /// <remarks>
 /// Measured in PowerPoint: the overlay is a second fill, laid out as the first one, that is blended with it alone. The line and the text are above it
 /// and keep their colors. It fills the whole geometry, transparent parts of the first fill too; without a first fill there is none.
-/// An inner shadow is that of the fill too: the line above it keeps its color, and a shape without a fill has none.
+/// An inner shadow is that of the fill too: the line above it keeps its color, and a shape without a fill has none. It lies over the overlay, which does not change its color.
 /// </remarks>
 internal static class FillOverlayEmitter
 {
@@ -43,20 +43,23 @@ internal static class FillOverlayEmitter
     internal static void Draw(ElementContext element, Action drawFill, Action<Fill> drawOverlay)
     {
         EffectList effects = IsDrawnWithFill(element.Shape) ? EffectDagMapper.ToList(element.Format.Effects.Value) : EffectList.Empty;
-        if (effects.FillOverlay is not { Fill: not (NoFill or GroupFill) } overlay)
+        DrawShaded(element, effects.InnerShadow, () =>
         {
-            DrawShaded(element, effects.InnerShadow, drawFill);
-            return;
-        }
+            if (effects.FillOverlay is not { Fill: not (NoFill or GroupFill) } overlay)
+            {
+                drawFill();
+                return;
+            }
 
-        DisplayListBuilder builder = element.Builder;
-        using BuilderScope both = builder.Layer(new LayerParams(1, isolated: true));
-        DrawShaded(element, effects.InnerShadow, drawFill);
-        using BuilderScope blended = builder.Layer(new LayerParams(1, EffectStackMapper.MapOverlay(overlay.Blend), isolated: true));
-        drawOverlay(overlay.Fill);
+            DisplayListBuilder builder = element.Builder;
+            using BuilderScope both = builder.Layer(new LayerParams(1, isolated: true));
+            drawFill();
+            using BuilderScope blended = builder.Layer(new LayerParams(1, EffectStackMapper.MapOverlay(overlay.Blend), isolated: true));
+            drawOverlay(overlay.Fill);
+        });
     }
 
-    /// <summary>Draws a fill with its inner shadow.</summary>
+    /// <summary>Draws a fill, with its overlay, and its inner shadow.</summary>
     private static void DrawShaded(ElementContext element, InnerShadow? shadow, Action drawFill)
     {
         using var layer = EmissionScope.Open(element.Builder);

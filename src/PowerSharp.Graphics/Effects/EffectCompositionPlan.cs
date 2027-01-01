@@ -10,7 +10,7 @@ namespace PowerSharp.Graphics.Effects;
 /// <summary>The role of one pass of an <see cref="EffectCompositionPlan"/> (spec 03 section 4.5, FR-DLS-041).</summary>
 public enum EffectPassStage
 {
-    /// <summary>The effect changes the content before anything is composited: soft edge, blur, inner shadow and fill overlay. Filters run in plan order, each on the result of the previous one.</summary>
+    /// <summary>The effect changes the content before anything is composited: soft edge, blur, fill overlay and inner shadow. Filters run in plan order, each on the result of the previous one.</summary>
     ContentFilter = 0,
 
     /// <summary>The effect produces an output layer composited below the filtered content: reflection, outer shadow and glow. Output layers are drawn in plan order, bottom to top.</summary>
@@ -45,7 +45,7 @@ public sealed record EffectPass
 /// </summary>
 /// <remarks>
 /// <para>
-/// The plan starts with the content filters in the order soft edge, blur, inner shadow, fill overlay: each takes the content as the
+/// The plan starts with the content filters in the order soft edge, blur, fill overlay, inner shadow: each takes the content as the
 /// previous one left it. It continues with the output layers bottom to top in the order reflection, outer shadow, glow, and ends
 /// with the content, which is always present, so a plan for an empty stack has exactly one pass. Effects that the stack does not hold
 /// are omitted.
@@ -65,8 +65,8 @@ public sealed class EffectCompositionPlan : IReadOnlyList<EffectPass>, IEquatabl
     [
         (EffectKind.SoftEdge, EffectPassStage.ContentFilter),
         (EffectKind.Blur, EffectPassStage.ContentFilter),
-        (EffectKind.InnerShadow, EffectPassStage.ContentFilter),
         (EffectKind.FillOverlay, EffectPassStage.ContentFilter),
+        (EffectKind.InnerShadow, EffectPassStage.ContentFilter),
         (EffectKind.Reflection, EffectPassStage.OutputLayer),
         (EffectKind.OuterShadow, EffectPassStage.OutputLayer),
         (EffectKind.Glow, EffectPassStage.OutputLayer),

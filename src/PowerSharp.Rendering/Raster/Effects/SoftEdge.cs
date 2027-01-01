@@ -9,13 +9,13 @@ using PowerSharp.Rendering.Raster.Surfaces;
 namespace PowerSharp.Rendering.Raster.Effects;
 
 /// <summary>
-/// The soft edge of the raster backend (spec 25 section 6.7, FR-RAS-232, T25.05.07): the content's shape eroded by 0.885 of the radius
+/// The soft edge of the raster backend (spec 25 section 6.7, FR-RAS-232, T25.05.07): the content's shape eroded by 0.905 of the radius
 /// with the exact distance transform, feathered with a Gaussian of σ = radius ÷ 3, and multiplied into the content.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>Formula.</b> With r the radius in device pixels (<see cref="EffectRadius"/>), M = 1 where the exact Euclidean distance from the pixel
-/// centre to the nearest pixel with A = 0 exceeds 0.885 r + 0.5 and 0 elsewhere (<see cref="AlphaMorphology.Erode"/>); M' = G_{r÷3}(M) with
+/// centre to the nearest pixel with A = 0 exceeds 0.905 r + 0.5 and 0 elsewhere (<see cref="AlphaMorphology.Erode"/>); M' = G_{r÷3}(M) with
 /// <see cref="GaussianBlur.Blur"/>, the pixels outside the content being 0; and every premultiplied channel c of the content becomes
 /// div255(c × M'), M' as an 8-bit value. The factors are the constants of <see cref="AlphaMorphology"/>.
 /// </para>

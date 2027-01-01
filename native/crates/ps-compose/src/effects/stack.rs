@@ -174,6 +174,11 @@ impl<'a> Executor<'a, '_, '_> {
         }
         let mut wide = blur::wide(&content, &steps)?;
         let mut is_changed = false;
+        for effect in of_kind(effects, EffectKind::FillOverlay) {
+            if let Effect::FillOverlay { paint, blend } = *effect {
+                is_changed |= self.overlay(&mut wide, paint, blend, origin)?;
+            }
+        }
         for effect in of_kind(effects, EffectKind::InnerShadow) {
             if let Effect::InnerShadow {
                 color,
@@ -189,11 +194,6 @@ impl<'a> Executor<'a, '_, '_> {
                     direction,
                 };
                 is_changed |= shadow.apply(&mut wide, &frame, &steps)?;
-            }
-        }
-        for effect in of_kind(effects, EffectKind::FillOverlay) {
-            if let Effect::FillOverlay { paint, blend } = *effect {
-                is_changed |= self.overlay(&mut wide, paint, blend, origin)?;
             }
         }
         if outputs(effects).next().is_none() {

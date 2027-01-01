@@ -208,6 +208,29 @@ public sealed class PicturePixelTests
         Assert.AreEqual((192, 0, 0, 255), At(pixels, 27, 65));
     }
 
+    /// <summary>Measured in PowerPoint 16.0 build 20729: the inner shadow lies over the overlay and keeps its color, whatever the blend.</summary>
+    [TestMethod]
+    [Requirement("RR-FMT-032")]
+    [DataRow(Formatting.BlendMode.Multiply, 100, 0xE0, 0x40, 0x40)]
+    [DataRow(Formatting.BlendMode.Multiply, 60, 0x9C, 0x44, 0x42)]
+    [DataRow(Formatting.BlendMode.Lighten, 60, 0xE6, 0x66, 0x70)]
+    public void InnerShadow_LiesOverTheOverlay(Formatting.BlendMode mode, int percent, int red, int green, int blue)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        VectorShape box = TestSceneEnvironment.AddBox(scene.Presentation.Slides[0].Shapes.Shapes, "box", 30, 40, 100, 50);
+        box.Format.Fill = Fill.Solid(ColorSpec.FromSrgb(0x3C, 0x78, 0xB8));
+        box.Format.Effects = new EffectList(
+            FillOverlay: new FillOverlay(Fill.Solid(ColorSpec.FromSrgb(0xF0, 0xA0, 0x60)), mode),
+            InnerShadow: new InnerShadow(ColorSpec.FromSrgb(0xE0, 0x40, 0x40).WithAlpha(Ratio.FromPercent(percent)), default, Length.FromPoints(30), default));
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, _) = At(pixels, 115, 65);
+        Assert.AreEqual(red, r, 1);
+        Assert.AreEqual(green, g, 1);
+        Assert.AreEqual(blue, b, 1);
+    }
+
     /// <summary>A picture fill in an overlay is laid out as the fill of the shape is; without a fill nothing is drawn.</summary>
     [TestMethod]
     [Requirement("FR-SCN-181")]

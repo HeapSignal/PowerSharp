@@ -77,7 +77,7 @@ public sealed class SvgFilterBuilderTests
     {
         string svg = Emit(new SoftEdgeEffect(6f));
 
-        Assert.StartsWith(Filter(-1.31, -1.31, 32.62, 42.62) + Solid + "<feMorphology result=\"r2\" in=\"r1\" operator=\"erode\" radius=\"5.31 1.0567\" />", svg);
+        Assert.StartsWith(Filter(-1.43, -1.43, 32.86, 42.86) + Solid + "<feMorphology result=\"r2\" in=\"r1\" operator=\"erode\" radius=\"5.43 1.0806\" />", svg);
         Assert.EndsWith("<feGaussianBlur result=\"r9\" in=\"r8\" stdDeviation=\"2\" /><feComposite result=\"r10\" in=\"SourceGraphic\" in2=\"r9\" operator=\"in\" /></filter>", svg);
     }
 

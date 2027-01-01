@@ -329,7 +329,7 @@ public sealed class MorphologyEffectTests
         {
             for (int x = 0; x < Size; x++)
             {
-                mask[y, x] = Math.Sqrt(Nearest(outside, x, y)) > (0.885 * radius) + 0.5;
+                mask[y, x] = Math.Sqrt(Nearest(outside, x, y)) > (0.905 * radius) + 0.5;
             }
         }
 

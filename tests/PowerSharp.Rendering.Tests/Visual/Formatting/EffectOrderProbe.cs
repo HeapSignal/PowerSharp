@@ -21,7 +21,7 @@ namespace PowerSharp.Rendering.Tests.Visual.Formatting;
 internal sealed class EffectOrderProbe(IReadOnlyDictionary<string, string[]> orders, IReadOnlyDictionary<string, EffectList> effects) : IElementWrapper, IElementPart
 {
     /// <summary>The order of spec 10 section 6.12.</summary>
-    internal static readonly string[] Usual = ["inner", "overlay", "soft", "blur", "glow", "outer", "reflection"];
+    internal static readonly string[] Usual = ["overlay", "inner", "soft", "blur", "glow", "outer", "reflection"];
 
     // Half of the line of the shapes.
     private const float Outset = 2;
@@ -32,7 +32,7 @@ internal sealed class EffectOrderProbe(IReadOnlyDictionary<string, string[]> ord
         {
             // The usual parts draw what works on the fill, in their order.
             string[] front = GetFront(shape.Name);
-            shape.Format.Effects = Pick(shape.Name, front is ["overlay", "inner"] ? ["overlay"] : front);
+            shape.Format.Effects = Pick(shape.Name, front is ["inner", "overlay"] ? ["inner"] : front);
         }
 
         var image = new RasterOptions { Width = width };
@@ -73,9 +73,9 @@ internal sealed class EffectOrderProbe(IReadOnlyDictionary<string, string[]> ord
     public void Emit(ElementContext element)
     {
         using var layer = EmissionScope.Open(element.Builder);
-        if (orders.ContainsKey(element.Shape.Name) && GetFront(element.Shape.Name) is ["overlay", "inner"])
+        if (orders.ContainsKey(element.Shape.Name) && GetFront(element.Shape.Name) is ["inner", "overlay"])
         {
-            Push(element, [Pick(element.Shape.Name, ["inner"])], 0);
+            Push(element, [Pick(element.Shape.Name, ["overlay"])], 0);
         }
 
         SceneComponents.Default.Fill!.Emit(element);

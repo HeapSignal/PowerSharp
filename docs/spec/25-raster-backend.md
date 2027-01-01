@@ -261,9 +261,9 @@ public sealed record RasterBackendRegistry                    // immutable value
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-RAS-230 | Effect stacks MUST compose in the order of 03 §4.5: soft edge, blur, inner shadow, fill overlay on the content, then reflection, outer shadow and glow beneath the content. | P0 | M2 | U, V |
+| FR-RAS-230 | Effect stacks MUST compose in the order of 03 §4.5: soft edge, blur, fill overlay, inner shadow on the content, then reflection, outer shadow and glow beneath the content. | P0 | M2 | U, V |
 | FR-RAS-231 | Gaussian blur MUST use σ = radius ÷ 2 with a kernel to 3σ in 16-bit fixed point, separably; for σ above 8 device pixels it MUST reduce both axes by (1, 4, 6, 4, 1) ÷ 16 until σ is at most 8, blur with the kernel of the σ that is left (σ′² = σ² ÷ 4ᵏ − 2(1 − 4⁻ᵏ) ÷ 3) and interpolate back with the cubic B-spline, in integers, within the 03 §7 parity tolerance of the exact kernel. Samples are counted from the first pixel of the page. Both cores give the same bytes. | P0 | M2 | U |
-| FR-RAS-232 | Soft edges MUST erode the area of the content (alpha above 0) by 0.885 of the radius with the exact distance transform, feather it with a Gaussian of σ = radius ÷ 3 and multiply the content by it (section 6.7; measured in PowerPoint 16.0 build 20625, T24.02.08). | P0 | M2 | V |
+| FR-RAS-232 | Soft edges MUST erode the area of the content (alpha above 0) by 0.905 of the radius with the exact distance transform, feather it with a Gaussian of σ = radius ÷ 3 and multiply the content by it (section 6.7; measured in PowerPoint 16.0 build 20729, T10.10.06). | P0 | M2 | V |
 | FR-RAS-233 | Glow MUST dilate the alpha by 0.46 times the radius, blur it with σ = radius ÷ 6, colourize it with the glow colour and composite it under the content. | P0 | M2 | V |
 | FR-RAS-234 | Outer shadows MUST blur the content alpha, scale and skew it about the alignment point of the content bounds, offset it by distance and direction, colourize it and composite it under the content. | P0 | M2 | V |
 | FR-RAS-235 | Inner shadows MUST blur the inverted alpha offset by distance and direction, colourize it and composite it inside the content alpha. | P0 | M2 | V |
@@ -388,7 +388,7 @@ Further fixed conventions:
 
 Let C be the layer content (premultiplied), A its alpha, r radii in device pixels, and Gσ a Gaussian blur.
 
-- Soft edge: M = 1 where the distance between the centres of the pixel and of the nearest pixel with A = 0 exceeds 0.885 r + 0.5 pixel, else 0; M' = G_{r÷3}(M); C ← C × M'. Every pixel with A > 0 in the 8 bits of the layer counts as content, however transparent it is, and keeps its own alpha apart from M'. The managed and the native core share these constants.
+- Soft edge: M = 1 where the distance between the centres of the pixel and of the nearest pixel with A = 0 exceeds 0.905 r + 0.5 pixel, else 0; M' = G_{r÷3}(M); C ← C × M'. Every pixel with A > 0 in the 8 bits of the layer counts as content, however transparent it is, and keeps its own alpha apart from M'. The managed and the native core share these constants. PowerPoint erodes by whole pixels, in steps between 0.86 and 1 of the radius; 0.905 is their mean ([measured](../research/effect-composition-order.md#the-width-of-the-soft-edge)).
 - Blur: C ← G_{r÷2}(C).
 - Inner shadow: S = G_{blur÷2}(shift(1 − A, distance, direction)) × colour; C ← C + S × A ÷ 255 composited source-atop.
 - Fill overlay: C ← blend(C, paint) within A.

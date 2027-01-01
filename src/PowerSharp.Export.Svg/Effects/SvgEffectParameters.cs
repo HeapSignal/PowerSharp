@@ -6,7 +6,7 @@ namespace PowerSharp.Export.Svg.Effects;
 
 /// <summary>
 /// The numbers of the SVG filters, calibrated against the raster backend (spec 29 section 6.5, RR-SVG-003, T29.06.03). A blur of radius ρ has σ = ρ / 2; a glow grows the shape by 0.46 of its
-/// radius and blurs it with a sixth; a soft edge shrinks it by 0.885 of its radius and blurs it with a third.
+/// radius and blurs it with a sixth; a soft edge shrinks it by 0.905 of its radius and blurs it with a third.
 /// </summary>
 internal static class SvgEffectParameters
 {
@@ -20,7 +20,7 @@ internal static class SvgEffectParameters
     public const double GlowDeviation = 1d / 6d;
 
     /// <summary>The erosion of a soft edge, as a fraction of its radius.</summary>
-    public const double SoftEdgeErosion = 0.885;
+    public const double SoftEdgeErosion = 0.905;
 
     /// <summary>The standard deviation of a soft edge, as a fraction of its radius.</summary>
     public const double SoftEdgeDeviation = 1d / 3d;
