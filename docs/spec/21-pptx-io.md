@@ -449,7 +449,7 @@ Markup-compatibility constructs without extension URIs, preserved by section 6.3
 
 ### 6.1 Part graph
 
-1. Queue the package relationships in file order. For each relationship: record external targets (`TargetMode="External"`) without resolving them; resolve internal targets against the source part's folder with RFC 3986 reference resolution and dot-segment removal; reject targets that leave the package root (`PS2107`); compare part names ignoring case and percent-encoding differences (ECMA-376-2).
+1. Queue the package relationships in file order. For each relationship: record external targets (`TargetMode="External"`) without resolving them; resolve internal targets against the source part's folder with RFC 3986 reference resolution and dot-segment removal; reject targets that leave the package root or name a relationships part (`PS2107`); compare part names ignoring case and percent-encoding differences (ECMA-376-2).
 2. A missing target drops the relationship (`PS2104`); a target already visited adds an edge only; otherwise the part is enqueued.
 3. Parts listed in `[Content_Types].xml` or present in the container but unreachable are not loaded and not written (`PS2113`, info).
 4. The traversal order (breadth-first, relationship order) fixes the order of reading, diagnostics and new-name allocation.
@@ -553,7 +553,7 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
 | PS2104 | Internal relationship target missing | Drop the relationship; owners repair referencing elements | Yes |
 | PS2105 | Part names equal ignoring case | Ignore the later part | Yes |
 | PS2106 | Duplicate relationship ID | Keep the first relationship | Yes |
-| PS2107 | Relationship target malformed or outside the package | Drop the relationship | Yes |
+| PS2107 | Relationship target malformed, outside the package or a relationships part | Drop the relationship | Yes |
 | PS2108 | Unexpected root element | Keep the part as an unknown part (fatal for the main part) | Yes |
 | PS2109 | ID list entry repeats a target | Keep the first entry | Yes |
 | PS2110 | Non-ignorable content in a non-understood namespace | Preserve it | Yes |

@@ -225,6 +225,25 @@ public sealed class PartGraphTests
     // ---- targets outside the package, missing targets -------------------------------------------------------------------------------------
 
     [TestMethod]
+    public void Build_TargetThatIsARelationshipsPart_IsDroppedWithPS2107()
+    {
+        // The comment that these relationships belong to is missing, so the package has them as an ordinary part.
+        var builder = new OpcBuilder();
+        builder.AddPackageRelationship(Odr + "officeDocument", "ppt/presentation.xml");
+        builder.AddPart(Part("/ppt/presentation.xml", PresentationType).Rel("comments/_rels/comment1.xml.rels", "rId1").Rel("slides/slide1.xml", "rId2"));
+        builder.AddPart(Part("/ppt/slides/slide1.xml", Pml + "slide+xml"));
+        builder.AddPart(Part("/ppt/comments/_rels/comment1.xml.rels", "application/vnd.openxmlformats-package.relationships+xml"));
+
+        using Run run = new(builder);
+        PartGraph graph = run.Build();
+
+        AssertSequence(["/ppt/presentation.xml", "/ppt/slides/slide1.xml"], graph.Nodes.Select(static n => n.Name.Value));
+        Assert.AreEqual(RelationshipResolution.Invalid, graph.Links.Single().Kind);
+        Assert.AreEqual(1, run.Sink.With("PS2107").Count);
+        _ = SourcePartTracker.RegisterGraph(graph);
+    }
+
+    [TestMethod]
     public void Build_TargetThatLeavesThePackage_IsDroppedWithPS2107()
     {
         var builder = new OpcBuilder();

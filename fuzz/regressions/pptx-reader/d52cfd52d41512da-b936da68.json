@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "pptx-reader",
+  "kind": "UnexpectedException",
+  "signature": "d52cfd52d41512da",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53120165859,
+  "firstSeen": "2027-01-01T10:38:21.7494888Z",
+  "lastSeen": "2027-01-01T10:38:21.7494888Z",
+  "message": "Unexpected System.ArgumentException: A source part name is default or names a relationships part. (Parameter \u0027part\u0027)"
+}

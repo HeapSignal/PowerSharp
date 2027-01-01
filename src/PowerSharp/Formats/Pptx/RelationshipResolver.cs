@@ -19,7 +19,7 @@ internal enum RelationshipResolution
     /// <summary>The target is a valid part name that no part of the package has; the relationship is dropped (PS2104).</summary>
     Missing,
 
-    /// <summary>The target does not resolve to a part name: malformed, with a scheme or a query, or climbing out of the package; the relationship is dropped (PS2107).</summary>
+    /// <summary>The target does not resolve to a part name: malformed, with a scheme or a query, or climbing out of the package, or names a relationships part; the relationship is dropped (PS2107).</summary>
     Invalid,
 }
 
@@ -90,7 +90,8 @@ internal static class RelationshipResolver
             return new ResolvedRelationship(RelationshipResolution.External, null);
         }
 
-        if (!TryResolveTarget(source, relationship.Target, out PartName target))
+        // A relationships part is never a target (ECMA-376-2). The package keeps one without an owner as an ordinary part, which must not enter the graph that way.
+        if (!TryResolveTarget(source, relationship.Target, out PartName target) || target.IsRelationshipsPart)
         {
             Repair(DiagnosticDescriptors.RelationshipTargetInvalid, source, relationship, diagnostics, repairs);
             return new ResolvedRelationship(RelationshipResolution.Invalid, null);
