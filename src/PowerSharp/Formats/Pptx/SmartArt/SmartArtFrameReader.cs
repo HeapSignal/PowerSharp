@@ -258,6 +258,11 @@ internal sealed class SmartArtFrameReader
         Repair(context, location, _parts, diagram);
 
         OpcPart? drawingPart = _parts.FindDrawing(context, diagram.Data.DrawingLink?.RelationshipId, out string? drawingId);
+        if (drawingPart is null)
+        {
+            context.Scope.Diagnostics.Report(DiagnosticDescriptors.NoDrawingPartAtLoad, location, deduplicationKey: Key(location) + ":PS1807");
+        }
+
         Lazy<ImmutableArray<UInt128>> shapeHashes;
         if (drawingPart is null || drawingPart.Relationships.Count > 0)
         {

@@ -46,7 +46,8 @@
       "$ref": "#/$defs/boundsValue"
     },
     "type": {
-      "type": "string"
+      "type": "string",
+      "description": "auto for the first recommendation that fits the data, or one of: clusteredColumn, stackedColumn, percentStackedColumn, clusteredColumn3D, stackedColumn3D, percentStackedColumn3D, column3D, clusteredCylinder, stackedCylinder, percentStackedCylinder, cylinder3D, clusteredCone, stackedCone, percentStackedCone, cone3D, clusteredPyramid, stackedPyramid, percentStackedPyramid, pyramid3D, line, stackedLine, percentStackedLine, lineWithMarkers, stackedLineWithMarkers, percentStackedLineWithMarkers, line3D, pie, pie3D, pieOfPie, barOfPie, explodedPie, explodedPie3D, clusteredBar, stackedBar, percentStackedBar, clusteredBar3D, stackedBar3D, percentStackedBar3D, clusteredHorizontalCylinder, stackedHorizontalCylinder, percentStackedHorizontalCylinder, clusteredHorizontalCone, stackedHorizontalCone, percentStackedHorizontalCone, clusteredHorizontalPyramid, stackedHorizontalPyramid, percentStackedHorizontalPyramid, area, stackedArea, percentStackedArea, area3D, stackedArea3D, percentStackedArea3D, scatterWithMarkers, scatterWithStraightLinesAndMarkers, scatterWithStraightLines, scatterWithSmoothLinesAndMarkers, scatterWithSmoothLines, highLowClose, openHighLowClose, volumeHighLowClose, volumeOpenHighLowClose, surface3D, wireframeSurface3D, contour, wireframeContour, doughnut, explodedDoughnut, bubble, bubbleWith3D, radar, radarWithMarkers, filledRadar, treemap, sunburst, histogram, pareto, boxAndWhisker, waterfall, funnel, regionMap."
     },
     "data": {
       "type": [
@@ -54,7 +55,9 @@
         "null"
       ],
       "properties": {
-        "categories": {},
+        "categories": {
+          "description": "The categories: a list of texts or numbers, or one list per level, from the axis outwards."
+        },
         "series": {
           "type": "array",
           "items": {
@@ -118,7 +121,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "A chart type as in addChart, such as line, for a combination."
               },
               "axisGroup": {
                 "enum": [
@@ -141,7 +145,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "CSV text with a header row, the categories in the first column and one series per further column."
     },
     "json": {
       "type": [
@@ -149,7 +154,9 @@
         "null"
       ],
       "properties": {
-        "value": {},
+        "value": {
+          "description": "The data: an array of objects, or an object of arrays."
+        },
         "pointer": {
           "type": [
             "string",
@@ -181,14 +188,18 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The ref of a table whose first row names the series and whose first column holds the categories."
     },
-    "title": {},
+    "title": {
+      "description": "A text, null for no title, or auto."
+    },
     "legend": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "right, left, top, bottom, topRight or none."
     },
     "style": {
       "type": [
@@ -200,7 +211,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a color palette, such as Colorful, Monochrome1, Grayscale or Accessible1; an unknown name is answered with the names."
     },
     "dataLabels": {
       "type": [

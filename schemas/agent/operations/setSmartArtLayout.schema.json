@@ -22,7 +22,8 @@
       "type": "string"
     },
     "layout": {
-      "type": "string"
+      "type": "string",
+      "description": "The name of a layout such as BasicProcess, or auto for the recommended one."
     },
     "keepNodeFormatting": {
       "type": [

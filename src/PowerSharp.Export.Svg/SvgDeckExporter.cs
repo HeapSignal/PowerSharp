@@ -34,6 +34,8 @@ internal static class SvgDeckExporter
                 SvgExportException.Throw(writer.Reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
+            ExportSupport.ReportMedia(presentation, ExportSupport.Slides(presentation, options.Pages, svg.Rendering.IncludeHiddenSlides), DiagnosticDescriptors.MediaNotEmbedded3, writer.Reporter);
+
             // A callback may change the model that a build on another thread is reading, so callbacks make the builds sequential.
             int degree = svg.Callbacks is null ? svg.Runtime.MaxDegreeOfParallelism : 1;
             // The names of all pages come first: a link names the file of a later page (FR-SVG-082).

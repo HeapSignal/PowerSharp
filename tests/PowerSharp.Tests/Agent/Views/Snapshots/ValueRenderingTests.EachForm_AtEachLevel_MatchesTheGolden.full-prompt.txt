@@ -1,5 +1,5 @@
 detail=full layout=unavailable
-[deck] deckSize=960pt x 540pt widescreen landscape slideCount=3 firstSlideNumber=1 images=[{ref=image:6b7fa434 format=png contentType=<document_content>image/png</document_content> pixelWidth=1 pixelHeight=1 dpi=0 byteLength=70 usedBy=[[slide:256/shape:44]]}] extendedProperties={presentationFormat=<document_content>Widescreen</document_content>} package={format=pptx conformance=transitional parts=23 uncompressedBytes=0}
+[deck] deckSize=960pt x 540pt widescreen landscape slideCount=3 firstSlideNumber=1 images=[{ref=image:6b7fa434 format=png contentType=<document_content>image/png</document_content> pixelWidth=1 pixelHeight=1 dpi=0 byteLength=70 usedBy=[[slide:256/shape:44]]}] extendedProperties={presentationFormat=<document_content>Widescreen</document_content>} settings={saveSubsetFonts=true} package={format=pptx conformance=transitional parts=23 uncompressedBytes=0}
   sections:
     [section:1] name=<document_content>One</document_content> slideRefs=[[slide:256]]
     [section:2] name=<document_content>Two</document_content> slideRefs=[[slide:257], [slide:258]]

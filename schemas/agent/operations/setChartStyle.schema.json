@@ -31,7 +31,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a color palette, such as Colorful, Monochrome1, Grayscale or Accessible1; an unknown name is answered with the names."
     },
     "keepOverrides": {
       "type": "boolean"

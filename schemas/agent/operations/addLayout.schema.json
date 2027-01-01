@@ -23,7 +23,8 @@
       "type": "string"
     },
     "type": {
-      "type": "string"
+      "type": "string",
+      "description": "A layout type such as title, obj, twoObj, secHead, titleOnly or blank."
     },
     "name": {
       "type": "string"

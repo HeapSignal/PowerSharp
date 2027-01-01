@@ -110,7 +110,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "slow, medium or fast."
     },
     "durationMs": {
       "type": [

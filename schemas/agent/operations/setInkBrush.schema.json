@@ -14,7 +14,9 @@
     "target": {
       "type": "string"
     },
-    "trace": {},
+    "trace": {
+      "description": "The position of the stroke from 0, or all, which is the default."
+    },
     "brush": {
       "type": "object",
       "properties": {

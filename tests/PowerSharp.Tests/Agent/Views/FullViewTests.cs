@@ -49,7 +49,7 @@ public sealed class FullViewTests
 
         Assert.Contains("\"tags\":[{\"name\":\"owner\",\"text\":\"deck team\"}]", json);
         Assert.Contains(
-            "\"tags\":[{\"name\":\"state\",\"text\":\"draft\"}],\"appData\":[{\"id\":\"{11111111-2222-3333-4444-555555555555}\",\"name\":\"urn:a:note\",\"bytes\":"
+            "\"tags\":[{\"name\":\"state\",\"text\":\"draft\"}],\"appData\":[{\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"urn:a:note\",\"bytes\":"
             + part.Data.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}]",
             json);
     }

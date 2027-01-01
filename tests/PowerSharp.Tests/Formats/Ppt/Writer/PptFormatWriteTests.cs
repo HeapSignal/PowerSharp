@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Immutable;
 using PowerSharp.Animation;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
@@ -369,5 +370,21 @@ public sealed class PptFormatWriteTests
         {
             return new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-028")]
+    [DataRow(1, false)]
+    [DataRow(2, true)]
+    public void SeveralUserEdits_BecomeOne_AndThatIsReported(int userEdits, bool reported)
+    {
+        using var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Layouts[0]);
+        presentation.PptLoad = new PptLoadFacts(userEdits, new PptRoundTripUse(), new Dictionary<ModelNode, ImmutableArray<string>>());
+
+        var sink = new CollectingDiagnosticsSink();
+        presentation.Save(new MemoryStream(), DocumentFormat.Ppt, new SaveOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        Assert.AreEqual(reported ? 1 : 0, sink.Diagnostics.Count(static diagnostic => diagnostic.Code.Value == "PS2220"));
     }
 }

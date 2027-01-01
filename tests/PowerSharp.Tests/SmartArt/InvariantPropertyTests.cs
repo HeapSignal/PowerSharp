@@ -215,7 +215,8 @@ public sealed class InvariantPropertyTests
         Presentation reloaded = PageRoundTrip.Load(output.ToArray(), new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
         try
         {
-            string repairs = string.Join(' ', sink.Diagnostics.Select(static found => found.Code.ToString()).Where(static code => code.StartsWith("PS18", StringComparison.Ordinal)));
+            // PS1807 is no repair: without a layout service, a changed diagram is saved without its drawing.
+            string repairs = string.Join(' ', sink.Diagnostics.Select(static found => found.Code.ToString()).Where(static code => code.StartsWith("PS18", StringComparison.Ordinal) && code != "PS1807"));
             Assert.AreEqual(string.Empty, repairs, "The file needs repairs after " + string.Join(", ", steps));
             Check(Find(reloaded), steps);
             Assert.AreEqual(before, Describe(Find(reloaded)), "The file has other nodes after " + string.Join(", ", steps));

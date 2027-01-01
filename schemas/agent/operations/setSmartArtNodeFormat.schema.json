@@ -55,7 +55,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "primary (the default), all, or the presentation name of a shape of the node."
     },
     "geometry": {
       "type": [

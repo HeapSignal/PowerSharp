@@ -37,6 +37,17 @@ internal sealed partial class ChartViewBuilder
                     Add(item, "period", trendline.Period);
                 }
 
+                if (trendline.Forward != 0)
+                {
+                    Add(item, "forward", trendline.Forward);
+                }
+
+                if (trendline.Backward != 0)
+                {
+                    Add(item, "backward", trendline.Backward);
+                }
+
+                Add(item, "intercept", trendline.Intercept);
                 Add(item, "displayEquation", trendline.DisplayEquation);
                 Add(item, "displayRSquared", trendline.DisplayRSquared);
                 item.Add(new("name", DeckViewValue.FromText(trendline.GetEffectiveName())));
@@ -47,10 +58,12 @@ internal sealed partial class ChartViewBuilder
             {
                 Members item = [new("ref", DeckViewValue.FromRef(bars.Ref)), new("type", Token(bars.Type)), new("valueType", Token(bars.ValueType))];
                 Add(item, "value", bars.Value);
+                Flag(item, "noEndCap", bars.NoEndCap);
                 errorBars.Add(Object(item));
             }
         }
 
+        AddOptions(members, chart);
         AddList(members, "dataLabels", labels);
         AddList(members, "trendlines", trendlines);
         AddList(members, "errorBars", errorBars);

@@ -22,7 +22,9 @@
     "target": {
       "type": "string"
     },
-    "text": {},
+    "text": {
+      "description": "A text, a list of runs { text, bold, italic, ... }, auto, or null to remove the title."
+    },
     "overlay": {
       "type": [
         "boolean",

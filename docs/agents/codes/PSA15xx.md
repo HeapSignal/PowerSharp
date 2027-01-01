@@ -9,7 +9,7 @@ The error catalog of the media and object operations (spec 15 section 12.4). Eve
 - Severity: error
 - Raised by: `addMedia`, `replaceMedia`, `setPosterFrame`
 
-Remediation: Lists recognized containers; suggests giving a content type
+Remediation: Give media that is not damaged, for example MP4, MP3 or WAV, and name its content type in the data URI when the bytes are not recognized.
 
 ## PSA1502
 
@@ -18,7 +18,7 @@ Remediation: Lists recognized containers; suggests giving a content type
 - Severity: error
 - Raised by: every media source
 
-Remediation: Names the source
+Remediation: Send the bytes as a dataUri, or name a blob or a path that the host of the session can read.
 
 ## PSA1503
 
@@ -27,7 +27,7 @@ Remediation: Names the source
 - Severity: error
 - Raised by: `addMedia`, `setMediaTrim`, `setMediaBookmarks`
 
-Remediation: Gives the media duration when known
+Remediation: Give times in milliseconds, 0 or more, that lie inside the duration of the media; the message has the duration when it is known.
 
 ## PSA1504
 
@@ -36,7 +36,7 @@ Remediation: Gives the media duration when known
 - Severity: error
 - Raised by: `addCaptions`
 
-Remediation: Gives the line number and expected syntax
+Remediation: Correct the captions at the line that the message names: each cue needs a start and an end time such as 00:01.000 --> 00:04.000, and a text.
 
 ## PSA1505
 
@@ -45,7 +45,7 @@ Remediation: Gives the line number and expected syntax
 - Severity: error
 - Raised by: the OLE operations
 
-Remediation: Names the problem (empty data, unsupported document type)
+Remediation: Give the bytes of the document with its fileName or contentType; the message says what is wrong with the source.
 
 ## PSA1506
 
@@ -54,7 +54,7 @@ Remediation: Names the problem (empty data, unsupported document type)
 - Severity: error
 - Raised by: `addMedia`, `replaceMedia` and the OLE operations
 
-Remediation: Suggests embedding, or the option that allows local links
+Remediation: Embed the file, or give an http or https address or a relative path. Set allowLocalLink only when the user wants a link to a file on this computer.
 
 ## PSA1507
 
@@ -63,7 +63,7 @@ Remediation: Suggests embedding, or the option that allows local links
 - Severity: error
 - Raised by: the zoom operations
 
-Remediation: Lists nearby slides or sections
+Remediation: Take the ref of a slide or a section from a DeckView; the slide or section must exist before the zoom is added.
 
 ## PSA1508
 
@@ -79,7 +79,7 @@ Remediation: Lists nearby slides or sections
 - Severity: error
 - Raised by: the ink operations
 
-Remediation: Points at the trace and point
+Remediation: Correct the trace that the pointer names: every trace needs points with finite x and y.
 
 ## PSA1510
 
@@ -95,7 +95,7 @@ Remediation: Points at the trace and point
 - Severity: error
 - Raised by: the ActiveX operations
 
-Remediation: Names the persistence kind
+Remediation: Only a control that is stored as a property bag can be edited, and only its known properties, which `expected` lists.
 
 ## PSA1512
 
@@ -104,7 +104,7 @@ Remediation: Names the persistence kind
 - Severity: error
 - Raised by: `generateCaptions`
 
-Remediation: Names the PowerSharp.Ai registration
+Remediation: Give the captions yourself with addCaptions as WebVTT or SRT; generateCaptions works only when the host has set up a caption generator.
 
 ## PSA1513
 
@@ -113,7 +113,7 @@ Remediation: Names the PowerSharp.Ai registration
 - Severity: error
 - Raised by: `addModel3D`
 
-Remediation: Names the failed check
+Remediation: Give a binary glTF 2.0 file (.glb) that is whole and carries its buffers and pictures in itself; the message names the failed check.
 
 ## PSA1514
 
@@ -122,7 +122,7 @@ Remediation: Names the failed check
 - Severity: error
 - Raised by: every media and object operation
 
-Remediation: Names the kind
+Remediation: Give the ref of a shape of the kind that `expected` names, and only the members that this kind has.
 
 ## PSA1515
 
@@ -131,7 +131,7 @@ Remediation: Names the kind
 - Severity: error
 - Raised by: `convertLegacyDiagram`
 
-Remediation: Suggests to: "group"
+Remediation: Use to: "group", which turns the diagram into shapes; this diagram has no nodes that SmartArt could take over.
 
 ## PSA1516
 

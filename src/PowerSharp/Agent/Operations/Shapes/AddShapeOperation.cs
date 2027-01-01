@@ -436,6 +436,8 @@ internal static class AddShapeOperations
             SlideLayout layout => layout.Shapes.Shapes,
             SlideMaster master => master.Shapes.Shapes,
             NotesPage notes => notes.Shapes.Shapes,
+            NotesMaster notesMaster => notesMaster.Shapes.Shapes,
+            HandoutMaster handoutMaster => handoutMaster.Shapes.Shapes,
             _ => null,
         };
     }
@@ -451,7 +453,7 @@ internal static class AddShapeOperations
         if (shapes is null)
         {
             string found = node is Shape shape ? shape.Kind.ToString() : node.GetType().Name;
-            _ = ShapeOperationErrors.Report(context, pointer, ShapeOperationErrors.ParentCannotHoldShapes(found, ["slide", "layout", "master", "notes", "group"]));
+            _ = ShapeOperationErrors.Report(context, pointer, ShapeOperationErrors.ParentCannotHoldShapes(found, ["slide", "layout", "master", "notes", "notesMaster", "handoutMaster", "group"]));
         }
 
         return shapes;

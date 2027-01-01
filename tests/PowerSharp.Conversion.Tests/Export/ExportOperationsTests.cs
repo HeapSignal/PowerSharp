@@ -98,6 +98,19 @@ public sealed class ExportOperationsTests
     }
 
     [TestMethod]
+    [Requirement("FR-WEB-325")]
+    public async Task Frames_MoreThanAllowed_SaysHowToGetFewer()
+    {
+        using Presentation presentation = FormatDispatchTests.Deck(3);
+        var host = new ExportHost();
+        JsonElement result = await RunAsync(presentation, """{"format":"frames","frames":{"maxFrames":1},"output":{"target":"a.zip"}}""", host);
+        JsonElement error = ExportHost.Error(result, "PSA3003", string.Empty);
+        StringAssert.Contains(error.GetProperty("hint").GetString(), "frames per second");
+        StringAssert.Contains(error.GetProperty("message").GetString(), "PS3020");
+        Assert.IsEmpty(host.Files);
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-491")]
     public async Task Pdf_IsTheFileThatTheConverterWrites()
     {

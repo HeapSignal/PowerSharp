@@ -110,7 +110,7 @@ Remediation: setAxis with automatic minimum and maximum
 - Raised by: lint with `RenderingLintModule`
 - Example: A value of 0 on a logarithmic axis.
 
-Remediation: setAxis with linear scale
+Remediation: Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show.
 
 ## PSL1712
 

@@ -140,6 +140,23 @@ internal static class SchemaStage
         return new SchemaStageResult(errors, more);
     }
 
+    /// <summary>Checks one operation, for a reader that could not convert it and looks for the reason.</summary>
+    /// <param name="descriptor">The descriptor of the operation.</param>
+    /// <param name="operation">The operation as the request has it.</param>
+    /// <param name="operationIndex">Its place in the batch.</param>
+    /// <returns>The violations, or none when the schema has none or cannot be used.</returns>
+    internal static IReadOnlyList<JsonSchemaViolation> TryGetViolations(OperationDescriptor descriptor, JsonElement operation, int operationIndex)
+    {
+        try
+        {
+            return GetValidator(descriptor).ValidateOperation(operation, operationIndex).Violations;
+        }
+        catch (InvalidOperationException)
+        {
+            return [];
+        }
+    }
+
     // Returns whether the result is full.
     private static bool Check(OperationDescriptor descriptor, JsonElement element, int index, List<ValidationError> errors)
     {

@@ -126,6 +126,14 @@ internal static partial class AnimationViewBuilder
             }));
         }
 
+        AddRatio(members, "accelerate", timing.Accelerate, 0);
+        AddRatio(members, "decelerate", timing.Decelerate, 0);
+        AddRatio(members, "speedPercent", timing.Speed, 1, 100);
+        if (timing.Restart is TimeNodeRestart.WhenNotActive or TimeNodeRestart.Never)
+        {
+            members.Add(Member("restart", Token(timing.Restart)));
+        }
+
         if (timing.AutoReverse)
         {
             members.Add(Member("autoReverse", DeckViewValue.FromBoolean(true)));
@@ -219,6 +227,16 @@ internal static partial class AnimationViewBuilder
         }
 
         members.Insert(1, Member("target", DeckViewValue.FromRef(reference)));
+    }
+
+    // As setAnimationTiming takes it: a fraction, the speed in percent. The usual value is left out.
+    private static void AddRatio(List<KeyValuePair<string, DeckViewValue>> members, string name, Primitives.Ratio ratio, int usual, int scale = 1)
+    {
+        double value = (double)ratio.Units / Primitives.Ratio.UnitsPerWhole;
+        if (value != usual)
+        {
+            members.Add(Member(name, DeckViewValue.FromNumber(value * scale)));
+        }
     }
 
     private static void TextBuild(AnimationEffect effect, List<KeyValuePair<string, DeckViewValue>> members)

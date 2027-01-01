@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
@@ -34,6 +35,7 @@ namespace PowerSharp.Primitives.Limits;
 /// (FR-DIA-166). The timer makes the budget disposable: the operation that created the budget disposes it when it ends.
 /// </para>
 /// </remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public sealed class ResourceBudget : IDisposable
 {
     private readonly ConcurrentDictionary<LimitId, Counter> _totals = new();

@@ -57,8 +57,12 @@
             null
           ]
         },
-        "underflow": {},
-        "overflow": {}
+        "underflow": {
+          "description": "Values up to this limit share a bin: none, auto or a number."
+        },
+        "overflow": {
+          "description": "Values above this limit share a bin: none, auto or a number."
+        }
       },
       "additionalProperties": false
     },

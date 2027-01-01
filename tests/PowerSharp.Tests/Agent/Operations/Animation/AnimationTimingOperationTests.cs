@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Animation;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
@@ -28,6 +29,17 @@ public sealed class AnimationTimingOperationTests
         Assert.AreEqual(Ratio.FromPercent(200), timing.Speed);
         Assert.AreEqual(Ratio.FromPercent(25), timing.Accelerate);
         Assert.AreEqual(Ratio.FromPercent(50), timing.Decelerate);
+    }
+
+    [TestMethod]
+    public void WhatSetAnimationTimingSets_IsShownAtFull()
+    {
+        using var deck = new AnimationViewDeck();
+        _ = AnimationOps.Applied(deck, """{ "op": "setAnimationTiming", "effect": "@S/timing/main/effect:0", "restart": "never", "speedPercent": 200, "accelerate": 0.25, "decelerate": 0.5 }""");
+
+        string json = deck.Slide.Presentation!.Describe(new DescribeOptions(DetailLevel.Full)).ToJson();
+
+        Assert.Contains("\"accelerate\":0.25,\"decelerate\":0.5,\"speedPercent\":200,\"restart\":\"never\"", json);
     }
 
     [TestMethod]

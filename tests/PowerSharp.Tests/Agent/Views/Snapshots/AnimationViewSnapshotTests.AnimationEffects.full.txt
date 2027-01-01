@@ -4,7 +4,7 @@ slide:256
   animation: { mainSequence=[
     { ref=slide:256/timing/main/effect:0 target=slide:256/shape:2 preset=fly class=entrance subtype=bottom trigger=onClick durationMs=500 }
     { ref=slide:256/timing/main/effect:1 target=slide:256/shape:2 preset=growShrink class=emphasis trigger=afterPrevious durationMs=2000 }
-    { ref=slide:256/timing/main/effect:2 target=slide:256/shape:3 preset=motionDown class=motionRoute trigger=onClick durationMs=2000 }
+    { ref=slide:256/timing/main/effect:2 target=slide:256/shape:3 preset=motionDown class=motionRoute trigger=onClick durationMs=2000 accelerate=0.5 decelerate=0.5 }
     { ref=slide:256/timing/main/effect:3 target=slide:256/shape:2 preset=fade class=exit trigger=onClick durationMs=500 }
     { ref=slide:256/timing/main/effect:4 target=slide:256/shape:3/text/para:1 preset=wipe class=entrance subtype=bottom trigger=onClick durationMs=500 textBuild={ build=custom animateBackground=true } }] interactive=[
     { ref=slide:256/timing/interactive:0 trigger={ shape=slide:256/shape:4 } effects=[

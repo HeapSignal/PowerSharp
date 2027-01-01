@@ -36,12 +36,24 @@
         "null"
       ]
     },
-    "title": {},
-    "min": {},
-    "max": {},
-    "majorUnit": {},
-    "minorUnit": {},
-    "logBase": {},
+    "title": {
+      "description": "A text, or null to remove the title."
+    },
+    "min": {
+      "description": "A number, or auto."
+    },
+    "max": {
+      "description": "A number, or auto."
+    },
+    "majorUnit": {
+      "description": "A number above 0, or auto."
+    },
+    "minorUnit": {
+      "description": "A number above 0, or auto."
+    },
+    "logBase": {
+      "description": "A number from 2 to 1000, or null for a linear axis."
+    },
     "reversed": {
       "type": [
         "boolean",
@@ -109,8 +121,12 @@
     "minorGridlines": {
       "description": "true, false, or a line as in setLine, which also shows them."
     },
-    "crosses": {},
-    "displayUnits": {},
+    "crosses": {
+      "description": "Where the other axis crosses: autoZero, max, min or a number."
+    },
+    "displayUnits": {
+      "description": "none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."
+    },
     "labelRotation": {
       "type": [
         "number",
@@ -119,13 +135,18 @@
       "minimum": -90,
       "maximum": 90
     },
-    "tickLabelSkip": {},
-    "tickMarkSkip": {},
+    "tickLabelSkip": {
+      "description": "A label for every how many categories: a whole number from 1, or auto."
+    },
+    "tickMarkSkip": {
+      "description": "A tick mark for every how many categories: a whole number from 1, or auto."
+    },
     "categoryType": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "text, date or auto."
     },
     "baseTimeUnit": {
       "enum": [

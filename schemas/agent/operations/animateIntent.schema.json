@@ -52,7 +52,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "onClick or auto."
     },
     "gapMs": {
       "type": [

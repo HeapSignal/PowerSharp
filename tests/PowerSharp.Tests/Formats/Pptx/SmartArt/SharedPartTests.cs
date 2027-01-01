@@ -51,7 +51,7 @@ public sealed class SharedPartTests
             },
         };
         using Presentation presentation = deck.Load();
-        Assert.AreEqual("PS1815", deck.SmartArtCodes);
+        Assert.AreEqual("PS1807 PS1815", deck.SmartArtCodes, "The second diagram has no drawing.");
 
         Assert.AreEqual("colors 2 data 2 drawing 1 layout 2 quickStyle 2", CountParts(Save(presentation)));
     }

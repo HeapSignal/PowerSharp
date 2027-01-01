@@ -33,7 +33,9 @@
     "target": {
       "type": "string"
     },
-    "categories": {},
+    "categories": {
+      "description": "The categories: a list of texts or numbers, or one list per level, from the axis outwards."
+    },
     "series": {
       "type": [
         "array",
@@ -88,7 +90,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "A chart type as in addChart, such as line, for a combination."
           },
           "axisGroup": {
             "enum": [
@@ -109,7 +112,9 @@
       "items": {
         "type": "object",
         "properties": {
-          "series": {},
+          "series": {
+            "description": "The series: its position from 0, or its name."
+          },
           "name": {
             "type": [
               "string",
@@ -156,7 +161,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "A chart type as in addChart, such as line, for a combination."
           },
           "axisGroup": {
             "enum": [
@@ -182,7 +188,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "CSV text with a header row, the categories in the first column and one series per further column."
     },
     "json": {
       "type": [
@@ -190,7 +197,9 @@
         "null"
       ],
       "properties": {
-        "value": {},
+        "value": {
+          "description": "The data: an array of objects, or an object of arrays."
+        },
         "pointer": {
           "type": [
             "string",
@@ -222,7 +231,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The ref of a table whose first row names the series and whose first column holds the categories."
     },
     "removeExtraSeries": {
       "type": [

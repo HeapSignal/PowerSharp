@@ -25,7 +25,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "onClick, withPrevious or afterPrevious."
     },
     "delayMs": {
       "type": [
@@ -69,7 +70,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "always, whenNotActive or never."
     },
     "speedPercent": {
       "type": [

@@ -39,7 +39,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a layout such as BasicProcess or OrganizationChart, or auto for the recommended one; BasicBlockList when left out."
     },
     "bounds": {
       "$ref": "#/$defs/boundsValue"
@@ -87,19 +88,22 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The nodes as nested list text, one line per node, in place of nodes."
     },
     "colorStyle": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a color style; an unknown name is answered with the names."
     },
     "quickStyle": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a quick style; an unknown name is answered with the names."
     },
     "reversed": {
       "type": [

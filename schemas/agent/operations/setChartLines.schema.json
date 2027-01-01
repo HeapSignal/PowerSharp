@@ -24,9 +24,15 @@
     "group": {
       "type": "integer"
     },
-    "dropLines": {},
-    "highLowLines": {},
-    "seriesLines": {},
+    "dropLines": {
+      "description": "true, false, or a line as in setLine."
+    },
+    "highLowLines": {
+      "description": "true, false, or a line as in setLine."
+    },
+    "seriesLines": {
+      "description": "true, false, or a line as in setLine."
+    },
     "upDownBars": {
       "type": [
         "object",

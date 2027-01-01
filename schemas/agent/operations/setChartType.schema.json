@@ -22,7 +22,8 @@
       "type": "string"
     },
     "type": {
-      "type": "string"
+      "type": "string",
+      "description": "A chart type as in addChart, such as clusteredColumn."
     },
     "keepFormatting": {
       "type": [

@@ -704,6 +704,9 @@ public sealed partial class ExportOperations : IPresentationExporter
             "PS2704" => Refuse(ExportErrorCodes.Selection, "/slides", message),
             "PS2717" => Refuse(ExportErrorCodes.FontNotEmbeddable, "/pdf/fonts/restricted", message, ["outline", "raster"], "Set pdf.fonts.restricted to outline, or give the text another font with formatText."),
             "PS2724" => Refuse(ExportErrorCodes.AccessibilityPrerequisite, "/pdf/metadata/language", message),
+            "PS3020" => Refuse(
+                ExportErrorCodes.FrameLimit, string.Empty, message,
+                hint: "Export fewer slides, ask for fewer frames per second or shorter times, or set frames.maxFrames higher when there is enough space."),
             "PS2803" => Refuse(
                 XpsRequestValidator.FontCode, "/xps/fonts/restricted", message, ["outline", "raster"], "Set xps.fonts.restricted to outline, or give the text another font with formatText."),
             "PS2728" => Refuse(ExportErrorCodes.AccessibilityPrerequisite, "/pdf/compliance", message),

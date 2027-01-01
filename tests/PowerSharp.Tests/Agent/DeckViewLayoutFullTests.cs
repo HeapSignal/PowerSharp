@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -68,6 +69,38 @@ public sealed class DeckViewLayoutFullTests
 
         Assert.AreEqual("""{"footer":"Confidential","slideNumber":true,"dateTime":{"text":"May 2026"}}""", slides[0].AsNode()["headerFooter"].ToString());
         Assert.IsFalse(slides[1].AsNode().TryGetField("headerFooter", out _));
+    }
+
+    [TestMethod]
+    [Requirement("FR-AIX-110")]
+    [DataRow("""{"op":"setPresentationSettings","rtl":true,"removePersonalInfoOnSave":true,"autoCompressPictures":false}""", "\"autoCompressPictures\":false")]
+    [DataRow("""{"op":"setViewProperties","guides":{"view":"slide","add":[{"orientation":"vertical","position":"3in"}]}}""", "\"slideGuides\":[{\"orientation\":\"vertical\",\"position\":2743200}]")]
+    [DataRow("""{"op":"setSlideName","slides":["SLIDE"],"name":"Results"}""", "\"name\":\"Results")]
+    [DataRow("""{"op":"addCustomXmlPart","itemId":"0f0e0d0c-0b0a-0908-0706-050403020100","xml":"<report xmlns=\"urn:example\"/>"}""", "{\"id\":\"0f0e0d0c-0b0a-0908-0706-050403020100\",\"name\":\"urn:example:report\"")]
+    [DataRow("""{"op":"addShape","as":"t","parent":"SLIDE","kind":"textBox","text":"a","bounds":{"x":0,"y":0,"width":"1in","height":"1in"}},{"op":"setTextBodyFormat","target":"$t","verticalOverflow":"clip"}""", "\"verticalOverflow\":\"clip\"")]
+    public void Full_ShowsWhatAnOperationSets(string operation, string expected)
+    {
+        using Presentation deck = ImportDecks.Create();
+        string slide = "slide:" + deck.Slides[0].Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        ApplyResult result = new OperationEngine(OperationRegistry.Core).ApplyJson(deck, "{\"ops\":[" + operation.Replace("SLIDE", slide, StringComparison.Ordinal) + "]}");
+        Assert.IsEmpty(result.Errors, string.Join("; ", result.Errors));
+
+        Assert.Contains(expected, Describe(deck, DetailLevel.Full).ToString()!);
+    }
+
+    [TestMethod]
+    public void Full_HasTheColorsOfTheShow()
+    {
+        using Presentation deck = ImportDecks.Create();
+        ApplyResult result = new OperationEngine(OperationRegistry.Core).ApplyJson(deck, """{"ops":[{"op":"setSlideShowSettings","mode":"present","penColor":"#FF0000","laserColor":"#00FF00"}]}""");
+        Assert.IsEmpty(result.Errors);
+
+        string show = Describe(deck, DetailLevel.Full)["slideShow"].ToString();
+
+        Assert.Contains("\"penColor\":", show);
+        Assert.Contains("FF0000", show);
+        Assert.Contains("\"laserColor\":", show);
+        Assert.Contains("00FF00", show);
     }
 
     [TestMethod]

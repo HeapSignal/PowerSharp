@@ -36,7 +36,8 @@
         "type": "object",
         "properties": {
           "kind": {
-            "type": "string"
+            "type": "string",
+            "description": "animate, color, effect, motion, rotation, scale, set or command."
           },
           "attributes": {
             "type": [
@@ -111,13 +112,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "For effect: a filter such as fade or wipe(left)."
           },
           "transition": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "For effect: in, out or none."
           },
           "path": {
             "type": [
@@ -129,7 +132,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "For command: call, event or verb."
           },
           "command": {
             "type": [

@@ -667,41 +667,41 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA0602](../../reference/codes.md#psa0602) | operation error | zip64: never but the deck needs Zip64. | Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it. |
 | [PSA0603](../../reference/codes.md#psa0603) | operation error | Strict requested but the deck has Transitional-only content that would be dropped. | Save with the conformance `transitional`, or remove the content that the error lists. |
 | [PSA0604](../../reference/codes.md#psa0604) | operation error | Unknown package option or value. | Use one of the names or values that the error lists. |
-| [PSA0701](../../reference/codes.md#psa0701) | operation error | A custom property name breaks the naming rules of FR-DOM-183. | _not written yet_ |
-| [PSA0702](../../reference/codes.md#psa0702) | operation error | A custom property value cannot be converted to the declared type. | _not written yet_ |
-| [PSA0703](../../reference/codes.md#psa0703) | operation error | Statistics and the application version are read-only. | _not written yet_ |
-| [PSA0704](../../reference/codes.md#psa0704) | operation error | Exactly one of preset or width and height must be given for the slide size. | _not written yet_ |
-| [PSA0705](../../reference/codes.md#psa0705) | operation error | The header item applies to notes and handouts only, or the layout lacks the requested header or footer item. | _not written yet_ |
-| [PSA0706](../../reference/codes.md#psa0706) | operation error | The slide show range is invalid or names an unknown custom show. | _not written yet_ |
-| [PSA0707](../../reference/codes.md#psa0707) | operation error | No custom show has this ID. | _not written yet_ |
-| [PSA0708](../../reference/codes.md#psa0708) | operation error | Another custom show already has this name. | _not written yet_ |
-| [PSA0709](../../reference/codes.md#psa0709) | operation error | A tag name is empty or too long. | _not written yet_ |
-| [PSA0710](../../reference/codes.md#psa0710) | operation error | The custom XML part is not well-formed. | _not written yet_ |
-| [PSA0711](../../reference/codes.md#psa0711) | operation error | Another custom XML part already has this item ID. | _not written yet_ |
-| [PSA0712](../../reference/codes.md#psa0712) | operation error | No layout matches the request. | The hint lists the available layout names and types. |
-| [PSA0713](../../reference/codes.md#psa0713) | operation error | The layout has no placeholder with the requested role. | _not written yet_ |
-| [PSA0714](../../reference/codes.md#psa0714) | operation error | The source of the slide import is not available. | _not written yet_ |
-| [PSA0715](../../reference/codes.md#psa0715) | operation error | A ref of the slide import does not exist in the source. | _not written yet_ |
-| [PSA0716](../../reference/codes.md#psa0716) | operation error | Both firstSlide and index were given for a new section. | Give either `firstSlide` or `index`. |
-| [PSA0717](../../reference/codes.md#psa0717) | operation error | The layout type token is unknown. | _not written yet_ |
+| [PSA0701](../../reference/codes.md#psa0701) | operation error | A custom property name breaks the naming rules of FR-DOM-183. | Give a name that is not empty, has at most 255 characters and is not already used by another custom property, comparing without case. |
+| [PSA0702](../../reference/codes.md#psa0702) | operation error | A custom property value cannot be converted to the declared type. | Give a value of the declared type: a number for numeric types, an ISO 8601 date and time for dates, true or false for yes-or-no, or declare the property as text. |
+| [PSA0703](../../reference/codes.md#psa0703) | operation error | Statistics and the application version are read-only. | Leave statistics and the application version out of setProperties; they are computed when the deck is saved. |
+| [PSA0704](../../reference/codes.md#psa0704) | operation error | Exactly one of preset or width and height must be given for the slide size. | Give either `preset`, or both `width` and `height`, and not a mixture of the two. |
+| [PSA0705](../../reference/codes.md#psa0705) | operation error | The header item applies to notes and handouts only, or the layout lacks the requested header or footer item. | Ask only for items that the page has: header text exists on notes and handouts only, and a slide shows a footer, number or date only when its layout has the placeholder. Choose another layout or leave the item out. |
+| [PSA0706](../../reference/codes.md#psa0706) | operation error | The slide show range is invalid or names an unknown custom show. | Give a range inside the slide count with the first slide not after the last, or name a custom show that exists. |
+| [PSA0707](../../reference/codes.md#psa0707) | operation error | No custom show has this ID. | Read the custom shows from the deck and use one of their IDs, or add the show first. |
+| [PSA0708](../../reference/codes.md#psa0708) | operation error | Another custom show already has this name. | Give the custom show a name that no other custom show has, or change the existing one. |
+| [PSA0709](../../reference/codes.md#psa0709) | operation error | A tag name is empty or too long. | Give a tag name that is not empty and within the length limit. |
+| [PSA0710](../../reference/codes.md#psa0710) | operation error | The custom XML part is not well-formed. | Give one well-formed XML document with a single root element; escape markup characters in text. |
+| [PSA0711](../../reference/codes.md#psa0711) | operation error | Another custom XML part already has this item ID. | Give an item ID that no other custom XML part has, or leave it out to have one assigned. |
+| [PSA0712](../../reference/codes.md#psa0712) | operation error | No layout matches the request. | Use the name, the type or the ref of a layout that the deck has; the hint lists the names and the types. |
+| [PSA0713](../../reference/codes.md#psa0713) | operation error | The layout has no placeholder with the requested role. | Use one of the roles that the error lists for the layout, such as `title` or `body`, name a placeholder once, or choose a layout that has the role. |
+| [PSA0714](../../reference/codes.md#psa0714) | operation error | The source of the slide import is not available. | Make the source deck available to the batch under the name that the operation uses before the batch is applied. |
+| [PSA0715](../../reference/codes.md#psa0715) | operation error | A ref of the slide import does not exist in the source. | Take slide refs from a view of the source deck, not of the target deck. |
+| [PSA0716](../../reference/codes.md#psa0716) | operation error | Both firstSlide and index were given for a new section. | Give the place of the section either as firstSlide or as index, and leave the other member out. |
+| [PSA0717](../../reference/codes.md#psa0717) | operation error | The layout type token is unknown. | Use a layout type token as a DeckView shows it, such as `obj`, `titleOnly` or `blank`. |
 | [PSA0718](../../reference/codes.md#psa0718) | operation error | The layout or master is in use and no reassignTo target was given. | Give `reassignTo`, or delete the slides that use it first. |
-| [PSA0719](../../reference/codes.md#psa0719) | operation error | The target of the placeholder operation is not a layout. | _not written yet_ |
-| [PSA0720](../../reference/codes.md#psa0720) | operation error | The comment anchor is not on the slide. | _not written yet_ |
-| [PSA0721](../../reference/codes.md#psa0721) | operation error | The comment text is empty. | _not written yet_ |
-| [PSA0722](../../reference/codes.md#psa0722) | operation error | A legacy comment cannot be resolved. | Run `convertComments` first. |
-| [PSA0723](../../reference/codes.md#psa0723) | operation error | The hyperlink scheme is unsafe and allowUnsafeScheme is not set. | _not written yet_ |
-| [PSA0724](../../reference/codes.md#psa0724) | operation error | The jump target of the hyperlink does not exist. | _not written yet_ |
-| [PSA0725](../../reference/codes.md#psa0725) | operation error | The hyperlink parameters do not fit the action. | _not written yet_ |
+| [PSA0719](../../reference/codes.md#psa0719) | operation error | The target of the placeholder operation is not a layout. | Give the ref of a layout; the placeholders of slides and masters are changed with other operations. |
+| [PSA0720](../../reference/codes.md#psa0720) | operation error | The comment anchor is not on the slide. | Anchor the comment to a shape or text that is on the slide that holds the comment. |
+| [PSA0721](../../reference/codes.md#psa0721) | operation error | The comment text is empty. | Give a comment text that has at least one character that is not white space. |
+| [PSA0722](../../reference/codes.md#psa0722) | operation error | A legacy comment cannot be resolved. | Run `convertComments` first, then resolve the modern comment. |
+| [PSA0723](../../reference/codes.md#psa0723) | operation error | The hyperlink scheme is unsafe and allowUnsafeScheme is not set. | Use an https, http or mailto link, or set `allowUnsafeScheme` only when the user asked for the link as it is. |
+| [PSA0724](../../reference/codes.md#psa0724) | operation error | The jump target of the hyperlink does not exist. | Point the link to a slide or a custom show that exists, or add the slide or the show first. |
+| [PSA0725](../../reference/codes.md#psa0725) | operation error | The hyperlink parameters do not fit the action. | Give only the parameters that the action takes, such as a slide for a jump and a URL for a web link. |
 | [PSA0726](../../reference/codes.md#psa0726) | operation error | The section {section} {change}. | Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted. |
 | [PSA0801](../../reference/codes.md#psa0801) | operation error | The source is not a theme or a deck. | Give exactly one source that can be read: a built-in theme name, the blob of a theme file or deck, or the name of a deck that the host opened for this batch. |
-| [PSA0802](../../reference/codes.md#psa0802) | operation error | The built-in theme name is unknown. | The hint lists the available names. |
+| [PSA0802](../../reference/codes.md#psa0802) | operation error | The built-in theme name is unknown. | Use one of the names of the built-in themes that `expected` lists, or give the theme as blob or deck. |
 | [PSA0803](../../reference/codes.md#psa0803) | operation error | A theme color is an invalid literal or scheme reference. | Write a theme color as a hex color, a named color or a color object; a theme slot cannot refer to another theme color. |
 | [PSA0804](../../reference/codes.md#psa0804) | operation error | A script code is not four letters. | Name a script with its four-letter ISO 15924 code, for example Jpan, Hans, Arab or Hebr. |
 | [PSA0805](../../reference/codes.md#psa0805) | operation error | The format style index is outside the list. | Use an index from 1 to the number of entries of the list; the error says how many the list has. |
 | [PSA0806](../../reference/codes.md#psa0806) | operation error | The color variant is unknown. | Use the name or the zero-based index of a color variant that the theme has; the error lists the names. |
 | [PSA0807](../../reference/codes.md#psa0807) | operation error | The color map is "master" on a master, or a mapping misses names. | Use "default", "inverted" or an object that names all twelve mappings with their slots; "master" is only for a slide, layout or notes page. |
 | [PSA0808](../../reference/codes.md#psa0808) | operation error | The target kind cannot carry a theme override. | Target a slide, layout or notes page; change the theme of a master with setThemeColors, setThemeFonts or setThemeFormatStyle. |
-| [PSA0809](../../reference/codes.md#psa0809) | operation error | The shape style index is past the end of the list. | The hint gives the list sizes. |
+| [PSA0809](../../reference/codes.md#psa0809) | operation error | The shape style index is past the end of the list. | Use an index inside the range that `expected` gives, where 0 means none. |
 | [PSA0810](../../reference/codes.md#psa0810) | operation error | The shape kind has no style reference. | Target an autoshape, a connector or a picture; other shape kinds have no style reference, so set their formatting instead. |
 | [PSA0901](../../reference/codes.md#psa0901) | operation error | Unknown preset geometry name. | The preset geometry name is not an ST_ShapeType token. Use one of the nearest tokens the error lists, written exactly as listed (case-sensitive, such as rect or roundRect); the display name beside each token says what the shape looks like. |
 | [PSA0902](../../reference/codes.md#psa0902) | operation error | Unknown adjustment name or value outside the preset's range. | The adjustment name is not one of the preset's adjustments, or its value is outside the allowed range. Use a name from the list in the error and a value between the minimum and maximum it gives; omit the adjustment to keep the default. |
@@ -769,37 +769,37 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1310](../../reference/codes.md#psa1310) | operation error | Width or height out of range. | A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal. |
 | [PSA1311](../../reference/codes.md#psa1311) | operation error | Auto-fit needs the rendering layout services. | Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create(). |
 | [PSA1312](../../reference/codes.md#psa1312) | operation error | Cells still overflow after auto-fit. | A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text. |
-| [PSA1401](../../reference/codes.md#psa1401) | operation error | The image header cannot be decoded. | _not written yet_ |
-| [PSA1402](../../reference/codes.md#psa1402) | operation error | The image source cannot be resolved. | Give the picture itself with dataUri, or a path that the host reads. |
-| [PSA1403](../../reference/codes.md#psa1403) | operation error | The image exceeds a resource limit. | _not written yet_ |
-| [PSA1404](../../reference/codes.md#psa1404) | operation error | The placeholder is not empty or cannot hold a picture. | _not written yet_ |
-| [PSA1405](../../reference/codes.md#psa1405) | operation error | The crop insets sum to at least 1, which would leave no visible area. | _not written yet_ |
-| [PSA1406](../../reference/codes.md#psa1406) | operation error | The focal point is outside [0, 1]. | _not written yet_ |
-| [PSA1407](../../reference/codes.md#psa1407) | operation error | Exactly one source and one of target or placeholder, or exactly one crop form, must be given. | _not written yet_ |
-| [PSA1408](../../reference/codes.md#psa1408) | operation error | The image ref is unknown. | _not written yet_ |
-| [PSA1409](../../reference/codes.md#psa1409) | operation error | A picture lock (NoCrop, NoResize or NoChangeAspect) forbids the operation. | _not written yet_ |
-| [PSA1410](../../reference/codes.md#psa1410) | operation error | The target has no SVG content. | _not written yet_ |
-| [PSA1411](../../reference/codes.md#psa1411) | operation error | The data URI is malformed. | _not written yet_ |
-| [PSA1412](../../reference/codes.md#psa1412) | operation error | A compression parameter is out of range. | _not written yet_ |
+| [PSA1401](../../reference/codes.md#psa1401) | operation error | The image header cannot be decoded. | Give a PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF image that is not damaged; the bytes decide, not the file name. |
+| [PSA1402](../../reference/codes.md#psa1402) | operation error | The image source cannot be resolved. | Give the picture itself with dataUri, a path that the host reads, or the image: ref of a picture that the deck has. |
+| [PSA1403](../../reference/codes.md#psa1403) | operation error | The image exceeds a resource limit. | Scale the image down to the size at which the slide shows it, then add it again. |
+| [PSA1404](../../reference/codes.md#psa1404) | operation error | The placeholder is not empty or cannot hold a picture. | Target an empty picture, content or text placeholder, or give a slide as target together with bounds. |
+| [PSA1405](../../reference/codes.md#psa1405) | operation error | The crop insets sum to at least 1, which would leave no visible area. | Give insets as fractions of the picture, so that left plus right and top plus bottom are both less than 1. |
+| [PSA1406](../../reference/codes.md#psa1406) | operation error | The focal point is outside [0, 1]. | Give x and y of the focal point from 0 (left or top edge) to 1 (right or bottom edge). |
+| [PSA1407](../../reference/codes.md#psa1407) | operation error | Exactly one source and one of target or placeholder, or exactly one crop form, must be given. | Keep exactly one of the alternatives that the message names and leave the others out. |
+| [PSA1408](../../reference/codes.md#psa1408) | operation error | The image ref is unknown. | Read the image refs from the images field of a DeckView at detail level full, and use one of them. |
+| [PSA1409](../../reference/codes.md#psa1409) | operation error | A picture lock (NoCrop, NoResize or NoChangeAspect) forbids the operation. | Repeat the operation with overrideLocks true if the change is intended, or clear the lock with setPictureLocks. |
+| [PSA1410](../../reference/codes.md#psa1410) | operation error | The target has no SVG content. | Target a picture that has an SVG image, or leave the scope out to work on all pictures that have one. |
+| [PSA1411](../../reference/codes.md#psa1411) | operation error | The data URI is malformed. | Write data:, the media type, ;base64, and the base64 data, for example data:image/png;base64,iVBORw0KGgo=. |
+| [PSA1412](../../reference/codes.md#psa1412) | operation error | A compression parameter is out of range. | Give a value inside the range that `expected` states, or leave the parameter out for its default. |
 | [PSA1413](../../reference/codes.md#psa1413) | operation error | The operation needs the image processing service, which is not available. | Reference `PowerSharp.Rendering` or `PowerSharp.Imaging`. |
-| [PSA1414](../../reference/codes.md#psa1414) | operation error | The image link is not an absolute file, http or https URI or a relative reference. | _not written yet_ |
-| [PSA1415](../../reference/codes.md#psa1415) | operation error | The aspect ratio is outside [0.05, 20]. | _not written yet_ |
-| [PSA1501](../../reference/codes.md#psa1501) | operation error | Unsupported or unrecognized media data. | Lists recognized containers; suggests giving a content type |
-| [PSA1502](../../reference/codes.md#psa1502) | operation error | Media or file source not found or not allowed. | Names the source |
-| [PSA1503](../../reference/codes.md#psa1503) | operation error | Time out of range (trim, fade or bookmark). | Gives the media duration when known |
-| [PSA1504](../../reference/codes.md#psa1504) | operation error | Invalid caption data. | Gives the line number and expected syntax |
-| [PSA1505](../../reference/codes.md#psa1505) | operation error | Invalid OLE source. | Names the problem (empty data, unsupported document type) |
-| [PSA1506](../../reference/codes.md#psa1506) | operation error | Linked target not allowed (absolute local or UNC path). | Suggests embedding, or the option that allows local links |
-| [PSA1507](../../reference/codes.md#psa1507) | operation error | Zoom target not found. | Lists nearby slides or sections |
-| [PSA1508](../../reference/codes.md#psa1508) | operation error | Summary zoom needs at least one section. | _not written yet_ |
-| [PSA1509](../../reference/codes.md#psa1509) | operation error | Invalid ink data. | Points at the trace and point |
-| [PSA1510](../../reference/codes.md#psa1510) | operation error | ActiveX creation requires allowActiveX: true. | _not written yet_ |
-| [PSA1511](../../reference/codes.md#psa1511) | operation error | ActiveX control not editable or property unknown. | Names the persistence kind |
-| [PSA1512](../../reference/codes.md#psa1512) | operation error | No caption generator configured. | Names the PowerSharp.Ai registration |
-| [PSA1513](../../reference/codes.md#psa1513) | operation error | Invalid glTF binary model. | Names the failed check |
-| [PSA1514](../../reference/codes.md#psa1514) | operation error | Target kind does not support the operation. | Names the kind |
-| [PSA1515](../../reference/codes.md#psa1515) | operation error | Legacy diagram kind cannot be converted to SmartArt. | Suggests to: "group" |
-| [PSA1516](../../reference/codes.md#psa1516) | operation error | A preview image cannot be generated; supply one (warning). | _not written yet_ |
+| [PSA1414](../../reference/codes.md#psa1414) | operation error | The image link is not an absolute file, http or https URI or a relative reference. | Give an absolute file, http or https address, a relative path, or null to remove the link. |
+| [PSA1415](../../reference/codes.md#psa1415) | operation error | The aspect ratio is outside [0.05, 20]. | Give a ratio such as 16:9 or a number from 0.05 to 20, which is the width divided by the height. |
+| [PSA1501](../../reference/codes.md#psa1501) | operation error | Unsupported or unrecognized media data. | Give media that is not damaged, for example MP4, MP3 or WAV, and name its content type in the data URI when the bytes are not recognized. |
+| [PSA1502](../../reference/codes.md#psa1502) | operation error | Media or file source not found or not allowed. | Send the bytes as a dataUri, or name a blob or a path that the host of the session can read. |
+| [PSA1503](../../reference/codes.md#psa1503) | operation error | Time out of range (trim, fade or bookmark). | Give times in milliseconds, 0 or more, that lie inside the duration of the media; the message has the duration when it is known. |
+| [PSA1504](../../reference/codes.md#psa1504) | operation error | Invalid caption data. | Correct the captions at the line that the message names: each cue needs a start and an end time such as 00:01.000 --> 00:04.000, and a text. |
+| [PSA1505](../../reference/codes.md#psa1505) | operation error | Invalid OLE source. | Give the bytes of the document with its fileName or contentType; the message says what is wrong with the source. |
+| [PSA1506](../../reference/codes.md#psa1506) | operation error | Linked target not allowed (absolute local or UNC path). | Embed the file, or give an http or https address or a relative path. Set allowLocalLink only when the user wants a link to a file on this computer. |
+| [PSA1507](../../reference/codes.md#psa1507) | operation error | Zoom target not found. | Take the ref of a slide or a section from a DeckView; the slide or section must exist before the zoom is added. |
+| [PSA1508](../../reference/codes.md#psa1508) | operation error | Summary zoom needs at least one section. | Name at least one section in sections, and add one with addSection first when the deck has none. |
+| [PSA1509](../../reference/codes.md#psa1509) | operation error | Invalid ink data. | Correct the trace that the pointer names: every trace needs points with finite x and y. |
+| [PSA1510](../../reference/codes.md#psa1510) | operation error | ActiveX creation requires allowActiveX: true. | Set allowActiveX to true only when the user asked for the control; otherwise use addMedia, which plays without a control. |
+| [PSA1511](../../reference/codes.md#psa1511) | operation error | ActiveX control not editable or property unknown. | Only a control that is stored as a property bag can be edited, and only its known properties, which `expected` lists. |
+| [PSA1512](../../reference/codes.md#psa1512) | operation error | No caption generator configured. | Give the captions yourself with addCaptions as WebVTT or SRT; generateCaptions works only when the host has set up a caption generator. |
+| [PSA1513](../../reference/codes.md#psa1513) | operation error | Invalid glTF binary model. | Give a binary glTF 2.0 file (.glb) that is whole and carries its buffers and pictures in itself; the message names the failed check. |
+| [PSA1514](../../reference/codes.md#psa1514) | operation error | Target kind does not support the operation. | Give the ref of a shape of the kind that `expected` names, and only the members that this kind has. |
+| [PSA1515](../../reference/codes.md#psa1515) | operation error | Legacy diagram kind cannot be converted to SmartArt. | Use to: "group", which turns the diagram into shapes; this diagram has no nodes that SmartArt could take over. |
+| [PSA1516](../../reference/codes.md#psa1516) | operation error | A preview image cannot be generated; supply one (warning). | The object was added with a plain picture. Give the picture that shows it, as preview for an OLE object or as image for a zoom. |
 | [PSA1517](../../reference/codes.md#psa1517) | operation error | This is a dry run, so the caption generator was not called; a real run generates the captions (warning). | Apply without dryRun to generate the captions |
 | [PSA1601](../../reference/codes.md#psa1601) | operation error | The type name is not a ChartVariant value; found lists close names. | Use a ChartVariant name such as clusteredColumn; found lists close names. |
 | [PSA1602](../../reference/codes.md#psa1602) | operation error | The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape. | Give data of the shape that the type needs: values per series, xValues for scatter and bubble, three or four series for stock. |
@@ -808,9 +808,9 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1605](../../reference/codes.md#psa1605) | operation error | CSV or JSON input could not be read; row, column and reason are given. | Send data that parses: check the delimiter, the quotes and the JSON pointer. |
 | [PSA1606](../../reference/codes.md#psa1606) | operation error | The property does not apply to this chart or series kind; the hint lists kinds that support it. | The chart or series kind has no such property; change the type first or leave the property out. |
 | [PSA1607](../../reference/codes.md#psa1607) | operation error | No axis with that role exists; the hint suggests setSeriesType with a secondary axis group. | Use the ref of an axis, such as .../chart/axis:value; setSeriesType with axisGroup secondary makes a secondary axis. |
-| [PSA1608](../../reference/codes.md#psa1608) | operation error | The number format code is invalid; the parser error is given. | Use a number format code such as #,##0 or 0.0%. |
+| [PSA1608](../../reference/codes.md#psa1608) | operation error | The number format code is invalid; the parser error is given. | Use a number format code as a spreadsheet has it, such as General, #,##0, 0.0% or yyyy-mm-dd. |
 | [PSA1609](../../reference/codes.md#psa1609) | operation error | The formula or reference text is invalid; the position is given. | Correct the formula; write it as in a spreadsheet, with or without the leading =. |
-| [PSA1610](../../reference/codes.md#psa1610) | operation error | The edit creates a circular reference; the cycle is given. | Change a formula so that no cell depends on itself. |
+| [PSA1610](../../reference/codes.md#psa1610) | operation error | The edit creates a circular reference; the cycle is given. | Change one of the formulas in the circle that the message names, so that no cell depends on itself. |
 | [PSA1611](../../reference/codes.md#psa1611) | operation error | Unknown sheet or out-of-range cell. | Use a reference such as Sheet1!B2 that names a sheet of the workbook. |
 | [PSA1612](../../reference/codes.md#psa1612) | operation error | Linked data needs an IResourceResolver that is not configured. | Give a resolver for external workbooks, or embed the workbook. |
 | [PSA1613](../../reference/codes.md#psa1613) | operation error | The data-label position is not allowed for the kind; allowed positions are listed. | Use one of the label positions that expected lists. |
@@ -827,20 +827,20 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1801](../../reference/codes.md#psa1801) | operation error | Target is not a SmartArt frame. | Use describe to find a shape with kind: "smartArt" |
 | [PSA1802](../../reference/codes.md#psa1802) | operation error | Node key not found in this diagram. | Re-read the diagram; keys are listed in smartArt.nodes |
 | [PSA1803](../../reference/codes.md#psa1803) | operation error | Unknown or unavailable layout. | found lists the closest available layout members |
-| [PSA1804](../../reference/codes.md#psa1804) | operation error | Unknown color style or quick style. | expected lists the members |
-| [PSA1805](../../reference/codes.md#psa1805) | operation error | Node tree invalid (size, depth, text length, top-level assistant). | Split content across diagrams or slides |
-| [PSA1806](../../reference/codes.md#psa1806) | operation error | A top-level node cannot be promoted. | Use moveSmartArtNode to reorder |
-| [PSA1807](../../reference/codes.md#psa1807) | operation error | The node has no previous sibling to demote under. | Move it after another node first |
-| [PSA1808](../../reference/codes.md#psa1808) | operation error | A node cannot move under itself or its descendants. | Choose a parent outside the subtree |
-| [PSA1809](../../reference/codes.md#psa1809) | operation error | Position out of range. | expected gives 0…count |
+| [PSA1804](../../reference/codes.md#psa1804) | operation error | Unknown color style or quick style. | Use one of the names that `expected` lists, or leave the member out for the default look. |
+| [PSA1805](../../reference/codes.md#psa1805) | operation error | Node tree invalid (size, depth, text length, top-level assistant). | Bring the tree within the limit that the message names: fewer nodes, fewer levels or shorter texts, or split the content over two diagrams. |
+| [PSA1806](../../reference/codes.md#psa1806) | operation error | A top-level node cannot be promoted. | The node is on the top level already. Change its place among its siblings with moveSmartArtNode. |
+| [PSA1807](../../reference/codes.md#psa1807) | operation error | The node has no previous sibling to demote under. | A node is demoted under the sibling before it, and this one is the first. Move it after another node with moveSmartArtNode first. |
+| [PSA1808](../../reference/codes.md#psa1808) | operation error | A node cannot move under itself or its descendants. | Choose a parent that is neither the node itself nor one of the nodes below it. |
+| [PSA1809](../../reference/codes.md#psa1809) | operation error | Position out of range. | Use a position from 0 to the number of siblings, as `expected` gives it, or leave it out to add at the end. |
 | [PSA1810](../../reference/codes.md#psa1810) | operation error | The operation does not apply to this layout. | found names the layout; suggests an organization-chart layout |
 | [PSA1811](../../reference/codes.md#psa1811) | operation error | A layout service is required. | Load PowerSharp.Rendering or save once to refresh |
-| [PSA1812](../../reference/codes.md#psa1812) | operation error | Unknown presentation shape name for this node. | expected lists the node's shape names |
-| [PSA1813](../../reference/codes.md#psa1813) | operation error | Duplicate node id in a node tree. | Use each id once |
-| [PSA1814](../../reference/codes.md#psa1814) | operation error | Unknown geometry preset. | expected lists preset names ([09]) |
+| [PSA1812](../../reference/codes.md#psa1812) | operation error | Unknown presentation shape name for this node. | Use one of the shape names of the node that `expected` lists, or leave shape out for the main shape. |
+| [PSA1813](../../reference/codes.md#psa1813) | operation error | Duplicate node id in a node tree. | Give every node of the tree an id of its own, or leave the ids out to have them assigned. |
+| [PSA1814](../../reference/codes.md#psa1814) | operation error | Unknown geometry preset. | Use the name of a preset geometry such as roundRect, ellipse or hexagon; `expected` lists close names. |
 | [PSA1815](../../reference/codes.md#psa1815) | operation error | The node has no picture shape in this layout. | Choose a picture layout with setSmartArtLayout |
 | [PSA1816](../../reference/codes.md#psa1816) | operation error | Outline text has inconsistent indentation. | found gives the line number; indent each level by one unit |
-| [PSA1817](../../reference/codes.md#psa1817) | operation error | The shape has no non-empty paragraphs to convert. | Add text first with setText |
+| [PSA1817](../../reference/codes.md#psa1817) | operation error | The shape has no non-empty paragraphs to convert. | Write the text into the shape with setText first, one paragraph for each node, or add an empty diagram with addSmartArt. |
 | [PSA1818](../../reference/codes.md#psa1818) | operation error | The layout does not show every node (warning). | Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes |
 | [PSA1901](../../reference/codes.md#psa1901) | operation error | LaTeX syntax error. | Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice. |
 | [PSA1902](../../reference/codes.md#psa1902) | operation error | Unsupported LaTeX command or macro definition. | Use one of the similar commands in expected. Macro definitions such as \newcommand are not read: write their expansion, and put plain words in \text{...}. |
@@ -876,10 +876,10 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values. |
 | [PSA2302](../../reference/codes.md#psa2302) | operation error | lossPolicy fail and the conversion would lose content (report attached, nothing written). | Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable. |
 | [PSA2401](../../reference/codes.md#psa2401) | operation error | A measuring request needs PowerSharp.Rendering, which is not available. | Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure. |
-| [PSA2501](../../reference/codes.md#psa2501) | operation error | The raster size or scale is out of range or over the pixel limit. | _not written yet_ |
-| [PSA2502](../../reference/codes.md#psa2502) | operation error | The pixel format is not valid for the format and strict conversion was requested. | _not written yet_ |
-| [PSA2503](../../reference/codes.md#psa2503) | operation error | The compression is not valid for the format. | _not written yet_ |
-| [PSA2504](../../reference/codes.md#psa2504) | operation error | The background color is invalid. | _not written yet_ |
+| [PSA2501](../../reference/codes.md#psa2501) | operation error | The raster size or scale is out of range or over the pixel limit. | Ask for a smaller width, height, scale or dpi; `expected` states the limits on a side and on all pixels. |
+| [PSA2502](../../reference/codes.md#psa2502) | operation error | The pixel format is not valid for the format and strict conversion was requested. | Use one of the pixel formats that `expected` lists for the format, or choose a format that holds the pixel format. |
+| [PSA2503](../../reference/codes.md#psa2503) | operation error | The compression is not valid for the format. | Leave tiffCompression out unless the format is TIFF, and use a compression that fits the pixel format. |
+| [PSA2504](../../reference/codes.md#psa2504) | operation error | The background color is invalid. | Give backgroundColor as a color with r, g and b from 0 to 1, or choose another kind of background. |
 | [PSA2701](../../reference/codes.md#psa2701) | operation error | Unknown format, or its package is not referenced. | Use one of the names in expected; describeExportFormats lists every format with its options. |
 | [PSA2702](../../reference/codes.md#psa2702) | operation error | Selection invalid or empty (bad range, non-slide ref, only hidden slides). | Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden. |
 | [PSA2703](../../reference/codes.md#psa2703) | operation error | Option combination conflicts with the compliance profile. | Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7. |
@@ -929,25 +929,25 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3304](../../reference/codes.md#psa3304) | operation error | A document module cannot be removed. | Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`. |
 | [PSA3305](../../reference/codes.md#psa3305) | operation error | The macro source cannot be encoded in the code page of the project. | Write the character that the error names with `ChrW`. |
 | [PSA3401](../../reference/codes.md#psa3401) | operation error | A scope ref is not a slide. | No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation. |
-| [PSA3701](../../reference/codes.md#psa3701) | operation error | Requested format or feature is out of scope. | Lists the register's alternatives, for example html5, gif or pdf instead of swf |
+| [PSA3701](../../reference/codes.md#psa3701) | operation error | Requested format or feature is out of scope. | Use a format or a way that is supported, which the hint names, for example html5, gif or pdf instead of swf. |
 | [PSA3702](../../reference/codes.md#psa3702) | operation error | Map-chart change needs geodata PowerSharp cannot obtain. | Supply region geometry through the chart APIs of 16 or keep the cached data |
 | [PSA3801](../../reference/codes.md#psa3801) | operation error | The batch was made against a version of the deck that is no longer current. | Read the deck again and rebuild the batch. |
-| [PSA3802](../../reference/codes.md#psa3802) | operation error | An expectText or expectValue guard does not match the actual value. | The actual value is in `found`. |
-| [PSA3803](../../reference/codes.md#psa3803) | operation error | The target ref does not exist. | _not written yet_ |
-| [PSA3804](../../reference/codes.md#psa3804) | operation error | The target ref has the wrong kind for the operation. | _not written yet_ |
-| [PSA3805](../../reference/codes.md#psa3805) | operation error | The operation does not match its schema: unknown or missing property, or wrong JSON type. | Correct the member that the JSON Pointer names. The schema operations/&lt;name> has all members of an operation. |
-| [PSA3806](../../reference/codes.md#psa3806) | operation error | A value is out of range. | _not written yet_ |
+| [PSA3802](../../reference/codes.md#psa3802) | operation error | An expectText or expectValue guard does not match the actual value. | The deck changed since it was read: `found` has the actual value. Read the element again, and repeat the operation with the new guard if the change is still wanted. |
+| [PSA3803](../../reference/codes.md#psa3803) | operation error | The target ref does not exist. | Take the ref from a fresh DeckView; the element may have been deleted, or it is made by a later operation of the batch. |
+| [PSA3804](../../reference/codes.md#psa3804) | operation error | The target ref has the wrong kind for the operation. | Give the ref of an element of a kind that `expected` names; `found` has the kind of the element that the ref leads to. |
+| [PSA3805](../../reference/codes.md#psa3805) | operation error | The operation does not match its schema: unknown or missing property, or wrong JSON type. | Correct the member that the JSON Pointer names. The schema that get_schema returns for operations/ and the name of the operation has all its members. |
+| [PSA3806](../../reference/codes.md#psa3806) | operation error | A value is out of range. | Give a value inside the range or from the list that `expected` states; `found` has the value that was sent. |
 | [PSA3807](../../reference/codes.md#psa3807) | operation error | The op name is unknown. | The closest known names are in `expected`. |
-| [PSA3808](../../reference/codes.md#psa3808) | operation error | The batch has more operations than MaxOperations or more bytes than MaxRequestBytes. | Split the batch. |
-| [PSA3809](../../reference/codes.md#psa3809) | operation error | An unexpected exception occurred in an applier; the batch was rolled back. | Report the correlation ID. |
-| [PSA3810](../../reference/codes.md#psa3810) | operation error | A batch-local alias is unknown or duplicated. | _not written yet_ |
+| [PSA3808](../../reference/codes.md#psa3808) | operation error | The batch has more operations than MaxOperations or more bytes than MaxRequestBytes. | Split the batch into several requests, each below the limit that `expected` states, and send them one after the other. |
+| [PSA3809](../../reference/codes.md#psa3809) | operation error | An unexpected exception occurred in an applier; the batch was rolled back. | The deck is unchanged. Do not repeat the same operation; reach the goal in another way, and report the correlation ID to the maintainers. |
+| [PSA3810](../../reference/codes.md#psa3810) | operation error | A batch-local alias is unknown or duplicated. | Define an alias once with as, in an operation before the first use, and write it as $ and the same name. |
 | [PSA3901](../../reference/codes.md#psa3901) | operation error | The change was not approved. | Do not try the same change again; ask the user what to do instead, or propose a smaller change. |
 | [PSA3902](../../reference/codes.md#psa3902) | operation error | The file exists already. | Save under another name, or set overwrite to true when the user wants the file replaced. |
 | [PSA3903](../../reference/codes.md#psa3903) | operation error | The AI feature could not finish. | Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit. |
 | [PSA4001](../../reference/codes.md#psa4001) | operation error | The operation log version does not match the deck version and AllowRebase is not set. | The error states the version that the next entry of the log expects and the version of the deck. Replay the log on the deck state it was recorded on, or export the log again from that version. With allowRebase the entries apply to another version, guarded only by their expectText and expectValue; read the conflicts in the result. |
 | [PSA4002](../../reference/codes.md#psa4002) | operation error | Repetition or nesting exceeds the generation bounds. | The error names the limit (generated paragraphs, generated slides or nesting of blocks) and the ref where it was exceeded; the deck is unchanged. Bind less data at a time, for example by splitting a long list over several calls, or nest fewer blocks. The host can raise the limit. |
 | [PSA4003](../../reference/codes.md#psa4003) | operation error | A binding path cannot be resolved and Unresolved is Error. | The data has no value for a path of the template, or the expression cannot be used. Add the value to the data, spelled as in the template (extractBindingSchema lists what a template expects), or correct the expression. To accept missing data, bind with unresolved keep or blank instead of error. |
-| [PSA4004](../../reference/codes.md#psa4004) | operation error | The Markdown cannot be parsed. | The error carries line and column. |
+| [PSA4004](../../reference/codes.md#psa4004) | operation error | The Markdown cannot be parsed. | Correct the template at the line and column of the error: each block needs its end, and each expression its closing braces. |
 | [PSA4005](../../reference/codes.md#psa4005) | operation error | The sanitize category is unknown. | The error names the category that sanitizeDocument does not know. Use the names that the operation's schema lists, written exactly as there; inspectDocument gives with each finding the category that removes it. |
 | [PSA4006](../../reference/codes.md#psa4006) | operation error | The brand kit is invalid. | The JSON pointer names the member of the kit that is wrong and the message says why. Correct it: colors are #RRGGBB or theme color names, sizes and distances are points, and colorTolerance is a CIEDE2000 distance. |
 | [PSA4007](../../reference/codes.md#psa4007) | operation error | The reflow left shapes unplaced (a warning). | The resize was applied, and the warning names each shape that lies outside the slide or covers a placeholder by more than a tenth of its area. Move or resize these shapes with setBounds, or resize the original deck with the mode fit or scale, which keep the shapes in their arrangement. |
@@ -982,102 +982,102 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL0601](../../reference/codes.md#psl0601) | info | Parts not reachable from the package relationships (orphans). | Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden. |
 | [PSL0602](../../reference/codes.md#psl0602) | info | The package needed structural repairs at load (PS06xx warnings); saving will normalize it. | Check the deck and save it; the saved file is in order. |
 | [PSL0603](../../reference/codes.md#psl0603) | info | The deck is digitally signed and has unsaved changes, so saving invalidates the signature. | Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`. |
-| [PSL0701](../../reference/codes.md#psl0701) | info | Layouts with no dependent slides and Preserve false. | removeUnusedLayouts |
-| [PSL0702](../../reference/codes.md#psl0702) | info | Masters with no dependent slides and Preserve false. | removeUnusedMasters |
-| [PSL0703](../../reference/codes.md#psl0703) | info | Empty sections. | deleteSection per section |
-| [PSL0704](../../reference/codes.md#psl0704) | warning | Core title empty (WCAG 2.4.2; accessible PDF needs it). | setProperties with the first slide's title |
-| [PSL0705](../../reference/codes.md#psl0705) | info | Unresolved modern comments remain (count, refs). | None (human decision) |
-| [PSL0706](../../reference/codes.md#psl0706) | warning | Internal hyperlink whose target slide or custom show is missing. | setHyperlink null |
+| [PSL0701](../../reference/codes.md#psl0701) | info | Layouts with no dependent slides and Preserve false. | Apply `removeUnusedLayouts`, or keep a layout that people should be able to pick by setting it to be preserved. |
+| [PSL0702](../../reference/codes.md#psl0702) | info | Masters with no dependent slides and Preserve false. | Apply `removeUnusedMasters`; a preserved master is not reported. |
+| [PSL0703](../../reference/codes.md#psl0703) | info | Empty sections. | Apply `deleteSection` to each empty section, or move slides into it. |
+| [PSL0704](../../reference/codes.md#psl0704) | warning | Core title empty (WCAG 2.4.2; accessible PDF needs it). | Apply `setProperties` with a title, for example the title of the first slide; readers of the PDF need it too. |
+| [PSL0705](../../reference/codes.md#psl0705) | info | Unresolved modern comments remain (count, refs). | Answer and resolve the threads, or delete them. No fix is suggested, because a person decides. |
+| [PSL0706](../../reference/codes.md#psl0706) | warning | Internal hyperlink whose target slide or custom show is missing. | Apply the suggested `setHyperlink` with a null link, or point the link to a slide or show that exists. |
 | [PSL0707](../../reference/codes.md#psl0707) | info | More than 20 slides (configurable) and no sections. | addSection at each slide using a secHead or title layout |
 | [PSL0708](../../reference/codes.md#psl0708) | info | Footer, slide-number or date items present on at least half (configurable) but not all slides sharing a layout. | setHeaderFooter for the remaining slides |
-| [PSL0709](../../reference/codes.md#psl0709) | info | Duplicate layout names within a master. | renameLayout with a numbered suffix |
-| [PSL0710](../../reference/codes.md#psl0710) | warning | Unsafe hyperlinks: javascript, vbscript or data schemes, program and macro actions, links to local files. | setHyperlink null |
+| [PSL0709](../../reference/codes.md#psl0709) | info | Duplicate layout names within a master. | Apply the suggested `renameLayout`, so that a layout name picks one layout. |
+| [PSL0710](../../reference/codes.md#psl0710) | warning | Unsafe hyperlinks: javascript, vbscript or data schemes, program and macro actions, links to local files. | Apply the suggested `setHyperlink` with a null link, or replace the link with an https link. |
 | [PSL0711](../../reference/codes.md#psl0711) | info | Personal data present (creator, last-modified-by, comment-author user IDs) while removePersonalInfoOnSave is false. | setPresentationSettings removePersonalInfoOnSave; full sanitization in chapter 40 |
-| [PSL0712](../../reference/codes.md#psl0712) | info | Hidden slides present (count, refs). | _not written yet_ |
+| [PSL0712](../../reference/codes.md#psl0712) | info | Hidden slides present (count, refs). | Check that the hidden slides are meant to stay in the file; delete them before sharing if not. |
 | [PSL0801](../../reference/codes.md#psl0801) | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below the contrast of the threshold minRatio (default 4.5, WCAG 1.4.3). | setThemeColors with colors adjusted by chapter 04 AdjustForContrast |
 | [PSL0802](../../reference/codes.md#psl0802) | info | Accent colors closer than CIEDE2000 10 (configurable) to each other. | Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart. |
 | [PSL0803](../../reference/codes.md#psl0803) | warning | Text in a script whose effective theme font is empty and has no script entry (script from the chapter 11 UCD tables). | setThemeFonts adding a script font from FontOptions defaults |
-| [PSL0804](../../reference/codes.md#psl0804) | info | Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color. | convertColorsToTheme |
-| [PSL0805](../../reference/codes.md#psl0805) | info | Slides use masters with more than one distinct theme. | applyTheme with the most used theme |
-| [PSL0806](../../reference/codes.md#psl0806) | info | Theme overrides on slides or layouts. | clearThemeOverride |
-| [PSL0901](../../reference/codes.md#psl0901) | info | Shapes on one slide share a name, or a shape has an empty name. | setShapeName with unique names |
-| [PSL0902](../../reference/codes.md#psl0902) | info | Group with a single child. | ungroup |
-| [PSL0903](../../reference/codes.md#psl0903) | info | Connector end unattached but within 6 pt of a connection site. | connectShapes with that site |
-| [PSL0904](../../reference/codes.md#psl0904) | warning | Connector end references a missing shape or site. | rerouteConnector, or connectShapes |
-| [PSL0905](../../reference/codes.md#psl0905) | info | Rotation within 1° of a multiple of 90° but not equal to it. | setRotation to the multiple |
-| [PSL0906](../../reference/codes.md#psl0906) | warning | Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path. | deleteElement |
-| [PSL0907](../../reference/codes.md#psl0907) | info | Exact duplicate shapes stacked (same kind, frame, geometry, formatting and text). | deleteElement on the upper duplicate |
-| [PSL0908](../../reference/codes.md#psl0908) | info | Upside-down text: text shape with flipV or rotation between 91° and 269° and horizontal text. | setFlip or setRotation |
-| [PSL0909](../../reference/codes.md#psl0909) | info | Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt. | distributeShapes |
-| [PSL0910](../../reference/codes.md#psl0910) | info | Groups nested deeper than 5 levels. | ungroup on inner levels |
+| [PSL0804](../../reference/codes.md#psl0804) | info | Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color. | Apply the suggested `convertColorsToTheme`, so that the colors follow the theme when it changes. |
+| [PSL0805](../../reference/codes.md#psl0805) | info | Slides use masters with more than one distinct theme. | Apply `applyTheme` with the theme that most slides use, unless the deck has several looks on purpose. |
+| [PSL0806](../../reference/codes.md#psl0806) | info | Theme overrides on slides or layouts. | Apply the suggested `clearThemeOverride`, unless the page has colors or fonts of its own on purpose. |
+| [PSL0901](../../reference/codes.md#psl0901) | info | Shapes on one slide share a name, or a shape has an empty name. | Give each shape a name of its own with `setShapeName`, so that people and agents can tell the shapes apart. |
+| [PSL0902](../../reference/codes.md#psl0902) | info | Group with a single child. | Apply the suggested `ungroup`; a group with one member only adds a level to every ref. |
+| [PSL0903](../../reference/codes.md#psl0903) | info | Connector end unattached but within 6 pt of a connection site. | Attach the end with `connectShapes` to the site that the finding names, so that the connector follows the shape. |
+| [PSL0904](../../reference/codes.md#psl0904) | warning | Connector end references a missing shape or site. | Attach the connector again with `connectShapes`, or let `rerouteConnector` find the sites of the shapes that exist. |
+| [PSL0905](../../reference/codes.md#psl0905) | info | Rotation within 1° of a multiple of 90° but not equal to it. | Apply the suggested `setRotation` with the exact multiple of 90 degrees, unless the slant is on purpose. |
+| [PSL0906](../../reference/codes.md#psl0906) | warning | Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path. | Delete the shape with `deleteElement`, or give it a width and a height with `setBounds` if it should be seen. |
+| [PSL0907](../../reference/codes.md#psl0907) | info | Exact duplicate shapes stacked (same kind, frame, geometry, formatting and text). | Delete the upper of the two shapes with `deleteElement`; nothing changes on the slide. |
+| [PSL0908](../../reference/codes.md#psl0908) | info | Upside-down text: text shape with flipV or rotation between 91° and 269° and horizontal text. | Turn the text upright with `setFlip` or `setRotation`, unless it stands on its head on purpose. |
+| [PSL0909](../../reference/codes.md#psl0909) | info | Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt. | Apply the suggested `distributeShapes`, which makes the gaps between the shapes equal. |
+| [PSL0910](../../reference/codes.md#psl0910) | info | Groups nested deeper than 5 levels. | Dissolve the inner groups with `ungroup`; five levels or fewer are easier to select and to animate. |
 | [PSL0911](../../reference/codes.md#psl0911) | warning | Adjust value whose name the preset of the shape does not define. | The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first. |
-| [PSL1001](../../reference/codes.md#psl1001) | info | Gradient whose stops all resolve to the same color. | setFill solid with that color |
-| [PSL1002](../../reference/codes.md#psl1002) | warning | Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame). | deleteElement, or setLine |
-| [PSL1003](../../reference/codes.md#psl1003) | info | Fill alpha below 5% on a shape without line and text. | setFill "none" |
-| [PSL1004](../../reference/codes.md#psl1004) | info | Line thinner than 0.25 pt that is not a hairline (width > 0). | setLine width 0.75 pt |
-| [PSL1005](../../reference/codes.md#psl1005) | warning | Stretched picture fill whose aspect ratio deviates more than 2% from the image. | setFill picture mode: "cover" |
-| [PSL1006](../../reference/codes.md#psl1006) | info | Blur, glow or soft-edge radius above 25% of the shape's short side. | setEffects with a smaller radius |
+| [PSL1001](../../reference/codes.md#psl1001) | info | Gradient whose stops all resolve to the same color. | Set one solid color with `setFill`, or give the stops different colors if a gradient is wanted. |
+| [PSL1002](../../reference/codes.md#psl1002) | warning | Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame). | Delete the shape with `deleteElement`, or give it a line with `setLine` or a fill with `setFill` if it should be seen. |
+| [PSL1003](../../reference/codes.md#psl1003) | info | Fill alpha below 5% on a shape without line and text. | Remove the fill with `setFill` and "none", or lower the transparency if the fill should be seen. |
+| [PSL1004](../../reference/codes.md#psl1004) | info | Line thinner than 0.25 pt that is not a hairline (width > 0). | Make the line at least 0.75 pt wide with `setLine`; thinner lines vanish on projectors and in print. |
+| [PSL1005](../../reference/codes.md#psl1005) | warning | Stretched picture fill whose aspect ratio deviates more than 2% from the image. | Set the picture fill again with `setFill` and the mode cover, which crops the picture instead of stretching it. |
+| [PSL1006](../../reference/codes.md#psl1006) | info | Blur, glow or soft-edge radius above 25% of the shape's short side. | Give a smaller radius with `setEffects`, at most a quarter of the short side of the shape. |
 | [PSL1007](../../reference/codes.md#psl1007) | info | Formatting that renders approximately (3D, effect DAG, sketched lines). | set3D null, setEffects, or setLine sketch none |
-| [PSL1008](../../reference/codes.md#psl1008) | warning | Linked picture fill or background that cannot be resolved. | setFill with an embedded image |
-| [PSL1009](../../reference/codes.md#psl1009) | info | Picture fill or background image below 150 DPI at its displayed size. | Replace the image (no mechanical fix) |
-| [PSL1010](../../reference/codes.md#psl1010) | info | More than three effects on one shape. | setEffects removing the extra effects |
+| [PSL1008](../../reference/codes.md#psl1008) | warning | Linked picture fill or background that cannot be resolved. | Set the fill again with `setFill` and an image that is embedded in the deck, or restore the linked file. |
+| [PSL1009](../../reference/codes.md#psl1009) | info | Picture fill or background image below 150 DPI at its displayed size. | Replace the image with one of more pixels, or show it smaller. Enlarging the same image does not help. |
+| [PSL1010](../../reference/codes.md#psl1010) | info | More than three effects on one shape. | Keep the effect that carries meaning and leave the others out with `setEffects`. |
 | [PSL1101](../../reference/codes.md#psl1101) | info | A text body has more words than the threshold maxWords (default 60) or more level-0 paragraphs than maxParagraphs (default 8). | setAutofit normal; split with duplicateSlide and deleteParagraph |
 | [PSL1102](../../reference/codes.md#psl1102) | info | A bulleted paragraph has more than MaxWordsPerBullet words (default 30). | splitParagraph and setParagraphFormat level + 1 |
-| [PSL1103](../../reference/codes.md#psl1103) | info | Bullet nesting deeper than the threshold maxLevel (default 3). | setParagraphFormat with a smaller level |
+| [PSL1103](../../reference/codes.md#psl1103) | info | Bullet nesting deeper than the threshold maxLevel (default 3). | Raise the deep paragraphs with `setParagraphFormat` and a smaller level, or split the list over two slides. |
 | [PSL1104](../../reference/codes.md#psl1104) | warning | Two or more consecutive paragraphs start with typed numbering or bullet characters (1., a), •, -, * and a space) while their effective bullet is none. | setBullets and deleteText of the typed prefixes |
-| [PSL1105](../../reference/codes.md#psl1105) | info | Four or more adjacent runs with formatting equal under section 6.7. | normalizeRuns |
-| [PSL1106](../../reference/codes.md#psl1106) | warning | A bulleted paragraph contains two or more line breaks used as separate items. | setText with paragraphs |
-| [PSL1107](../../reference/codes.md#psl1107) | info | Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense. | Split the slide; shorten the text |
-| [PSL1108](../../reference/codes.md#psl1108) | warning | A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic). | setLanguage |
+| [PSL1105](../../reference/codes.md#psl1105) | info | Four or more adjacent runs with formatting equal under section 6.7. | Apply the suggested `normalizeRuns`, which joins neighbouring runs of the same format and changes nothing that is seen. |
+| [PSL1106](../../reference/codes.md#psl1106) | warning | A bulleted paragraph contains two or more line breaks used as separate items. | Write the lines as paragraphs of their own with `setText` and its paragraphs member, not with line breaks. |
+| [PSL1107](../../reference/codes.md#psl1107) | info | Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense. | Shorten the text, or split the slide with `duplicateSlide` and `deleteParagraph`, so that the text needs less shrinking. |
+| [PSL1108](../../reference/codes.md#psl1108) | warning | A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic). | Apply `setLanguage` with the language of the text, so that spelling checks and screen readers treat it correctly. |
 | [PSL1109](../../reference/codes.md#psl1109) | info | Title placeholders override layout formatting (size, typeface or colour) on some slides but not on others. | formatText with clear of the overriding properties |
 | [PSL1201](../../reference/codes.md#psl1201) | warning | A requested typeface is missing and the substitute is not metric-compatible, so line breaks may differ from PowerPoint. | embedFont (when the font is available to the caller), replaceFont |
 | [PSL1202](../../reference/codes.md#psl1202) | error | Text contains characters no available font can render. | replaceFont to a covering family, embedFont |
-| [PSL1203](../../reference/codes.md#psl1203) | warning | An embedded font has restricted or bitmap-only embedding permissions (from the EOT header or font data). | removeEmbeddedFont |
-| [PSL1204](../../reference/codes.md#psl1204) | info | More than MaxFontFamilies (default 3) distinct typefaces are used on slides, symbol fonts excluded. | replaceFont |
-| [PSL1205](../../reference/codes.md#psl1205) | info | Bold or italic is synthesized because the family lacks that face. | replaceFont |
-| [PSL1206](../../reference/codes.md#psl1206) | warning | Normal autofit cannot fit the text even at the minimum scale. | fitText, split the slide |
-| [PSL1207](../../reference/codes.md#psl1207) | info | embedTrueTypeFonts is set but some used typefaces are not embedded. | embedFont |
-| [PSL1208](../../reference/codes.md#psl1208) | info | A word is broken inside because it is wider than its line. | fitText, setTextBodyFormat |
-| [PSL1301](../../reference/codes.md#psl1301) | warning | Table whose cells are all empty. | deleteElement |
-| [PSL1302](../../reference/codes.md#psl1302) | info | Merged cells in the header row, or merges crossing header and body rows (WCAG 1.3.1). | splitCell |
+| [PSL1203](../../reference/codes.md#psl1203) | warning | An embedded font has restricted or bitmap-only embedding permissions (from the EOT header or font data). | Remove the font with `removeEmbeddedFont`, and use one that may be embedded if the deck has to look the same everywhere. |
+| [PSL1204](../../reference/codes.md#psl1204) | info | More than MaxFontFamilies (default 3) distinct typefaces are used on slides, symbol fonts excluded. | Keep two or three typefaces and map the others to them with `replaceFont`. |
+| [PSL1205](../../reference/codes.md#psl1205) | info | Bold or italic is synthesized because the family lacks that face. | Choose a typeface that has a bold and an italic face with `replaceFont`, or leave the emphasis out. |
+| [PSL1206](../../reference/codes.md#psl1206) | warning | Normal autofit cannot fit the text even at the minimum scale. | Shorten the text or split it over two slides; `fitText` helps only when a smaller size is still readable. |
+| [PSL1207](../../reference/codes.md#psl1207) | info | embedTrueTypeFonts is set but some used typefaces are not embedded. | Embed the typefaces that the finding names with `embedFont`, or replace them with embedded ones. |
+| [PSL1208](../../reference/codes.md#psl1208) | info | A word is broken inside because it is wider than its line. | Make the shape wider with `setBounds`, or the text smaller with `fitText`, so that the longest word fits on a line. |
+| [PSL1301](../../reference/codes.md#psl1301) | warning | Table whose cells are all empty. | Fill the cells with `setCells`, or delete the table with `deleteElement`. |
+| [PSL1302](../../reference/codes.md#psl1302) | info | Merged cells in the header row, or merges crossing header and body rows (WCAG 1.3.1). | Undo the merge with `splitCell` and repeat the text in each header cell, so that a screen reader can name the columns. |
 | [PSL1303](../../reference/codes.md#psl1303) | warning | Table extends beyond the slide after row growth. | autoFitTable with shrinkText; or duplicateSlide plus deleteRows |
-| [PSL1304](../../reference/codes.md#psl1304) | warning | Text clipped in a cell. | autoFitTable with columns |
-| [PSL1305](../../reference/codes.md#psl1305) | warning | Style reference to an unknown, non-built-in style. | setTableStyle |
+| [PSL1304](../../reference/codes.md#psl1304) | warning | Text clipped in a cell. | Apply `autoFitTable` with the mode columns, or shorten the text, so that the whole text of the cell is seen. |
+| [PSL1305](../../reference/codes.md#psl1305) | warning | Style reference to an unknown, non-built-in style. | Choose a style that the deck or PowerPoint has with `setTableStyle`; the table is shown without a style now. |
 | [PSL1306](../../reference/codes.md#psl1306) | warning | Header-row flag set but the first row is empty. | setCells, or setTableStyle with firstRow: false |
-| [PSL1307](../../reference/codes.md#psl1307) | info | Column narrower than 0.3 inch containing text. | autoFitTable with columns |
-| [PSL1308](../../reference/codes.md#psl1308) | info | More than 100 non-empty cells in one table on a slide. | No mechanical fix (split the content) |
-| [PSL1401](../../reference/codes.md#psl1401) | error | Picture or picture fill without image data (dangling relationship, empty part, unresolvable link with no embedded copy). | none (needs a new source) |
-| [PSL1402](../../reference/codes.md#psl1402) | warning | Picture depends on a linked external image. | embedLinkedImages on the picture |
+| [PSL1307](../../reference/codes.md#psl1307) | info | Column narrower than 0.3 inch containing text. | Make the column wider with `autoFitTable` and the mode columns, or with `setColumnWidth`. |
+| [PSL1308](../../reference/codes.md#psl1308) | info | More than 100 non-empty cells in one table on a slide. | Keep the rows and columns that make the point, or split the table over several slides. There is no automatic fix. |
+| [PSL1401](../../reference/codes.md#psl1401) | error | Picture or picture fill without image data (dangling relationship, empty part, unresolvable link with no embedded copy). | Give the picture a new source with `replaceImage`, or delete it with `deleteElement`; the image data is not in the file. |
+| [PSL1402](../../reference/codes.md#psl1402) | warning | Picture depends on a linked external image. | Embed the image with `embedLinkedImages`, so that the picture is still there on another computer. |
 | [PSL1403](../../reference/codes.md#psl1403) | info | Oversized image: effective PPI above 2× the target (default target 220) and more than 1 MiB, or any image above 10 MiB. | compressImages with targetPpi: 220 on the picture |
-| [PSL1404](../../reference/codes.md#psl1404) | warning | SVG without a usable fallback (missing, 1×1, or smaller than half the displayed size at 96 DPI). | refreshSvgFallbacks on the picture |
+| [PSL1404](../../reference/codes.md#psl1404) | warning | SVG without a usable fallback (missing, 1×1, or smaller than half the displayed size at 96 DPI). | Make the fallback picture again with `refreshSvgFallbacks`; programs without SVG support show the fallback. |
 | [PSL1405](../../reference/codes.md#psl1405) | info | Cropped-away data retained: visible area below 50% of the image and image above 1 MiB. | cropImage with deleteCroppedAreas: true and the current crop |
-| [PSL1406](../../reference/codes.md#psl1406) | error | Image cannot be decoded. | _not written yet_ |
+| [PSL1406](../../reference/codes.md#psl1406) | error | Image cannot be decoded. | Replace the image with `replaceImage` and a file that is not damaged; no viewer can show this one. |
 | [PSL1407](../../reference/codes.md#psl1407) | info | Image format with limited PowerPoint support (WebP, AVIF, HEIC, JPEG XL, JPEG XR, PICT). | compressImages with transcodeIncompatible: true |
 | [PSL1408](../../reference/codes.md#psl1408) | info | Near-duplicate images stored separately (difference-hash distance ≤ 6) (Enhancement, P2). | replaceImage of the later image ref with the earlier one |
 | [PSL1501](../../reference/codes.md#psl1501) | warning | Video without captions (WCAG 2.2 §1.2.2). | addCaptions, or generateCaptions when available |
 | [PSL1502](../../reference/codes.md#psl1502) | warning | Linked media or OLE object with an absolute local or UNC path (breaks when shared, may reveal user names). | replaceMedia with embedded data; chapter 40 sanitization |
-| [PSL1503](../../reference/codes.md#psl1503) | info | Media format with limited PowerPoint support across platforms (WMV, WMA, AVI, MIDI, QuickTime). | No mechanical fix |
-| [PSL1504](../../reference/codes.md#psl1504) | info | Video without a poster image. | setPosterFrame |
-| [PSL1505](../../reference/codes.md#psl1505) | info | Embedded media larger than the threshold (default 100 MB). | No mechanical fix |
-| [PSL1506](../../reference/codes.md#psl1506) | warning | ActiveX control present (unsupported in PowerPoint for the web and macOS). | deleteElement |
+| [PSL1503](../../reference/codes.md#psl1503) | info | Media format with limited PowerPoint support across platforms (WMV, WMA, AVI, MIDI, QuickTime). | Convert the media to MP4 with H.264 and AAC outside of the deck, then put it in with `replaceMedia`. |
+| [PSL1504](../../reference/codes.md#psl1504) | info | Video without a poster image. | Give the video a picture for the time before it plays with `setPosterFrame`, for example one of its first frames. |
+| [PSL1505](../../reference/codes.md#psl1505) | info | Embedded media larger than the threshold (default 100 MB). | Compress or shorten the media outside of the deck and put it in with `replaceMedia`, or link to the video on the web. |
+| [PSL1506](../../reference/codes.md#psl1506) | warning | ActiveX control present (unsupported in PowerPoint for the web and macOS). | Replace the control with content that works everywhere, such as `addMedia` for a player, and remove it with `deleteElement`. |
 | [PSL1507](../../reference/codes.md#psl1507) | warning | OLE object shown as content without a preview image. | replaceOleData with a preview, or setOleDisplay as icon |
-| [PSL1508](../../reference/codes.md#psl1508) | warning | Zoom whose target is missing or hidden. | setZoomTarget |
-| [PSL1509](../../reference/codes.md#psl1509) | info | 3D model without a poster or with a stale poster. | No mechanical fix without a 3D renderer |
-| [PSL1510](../../reference/codes.md#psl1510) | info | Media trimmed below 1 second, or bookmarks outside the trimmed range. | setMediaTrim, setMediaBookmarks |
-| [PSL1601](../../reference/codes.md#psl1601) | warning | Pie-family chart with negative values or a zero total. | setChartType clusteredColumn |
-| [PSL1602](../../reference/codes.md#psl1602) | info | Pie or doughnut with more than 7 slices. | setChartType clusteredBar or barOfPie |
-| [PSL1603](../../reference/codes.md#psl1603) | info | 3D preset used where a 2D equivalent exists. | setChartType with the 2D equivalent |
-| [PSL1604](../../reference/codes.md#psl1604) | warning | Chart caches stale relative to the workbook. | refreshChartData |
-| [PSL1605](../../reference/codes.md#psl1605) | warning | Chart linked to an external workbook. | embedWorkbook |
-| [PSL1606](../../reference/codes.md#psl1606) | info | Column or bar chart whose value axis minimum is set above zero (truncated baseline). | setAxis min: "auto" |
-| [PSL1607](../../reference/codes.md#psl1607) | warning | Secondary value axis without axis titles on both value axes. | setAxis title on both |
-| [PSL1608](../../reference/codes.md#psl1608) | info | Legend shown on a single-series chart that is not pie-family. | setLegend visible: false |
+| [PSL1508](../../reference/codes.md#psl1508) | warning | Zoom whose target is missing or hidden. | Point the zoom to a slide or section that exists and is not hidden with `setZoomTarget`, or delete the zoom. |
+| [PSL1509](../../reference/codes.md#psl1509) | info | 3D model without a poster or with a stale poster. | Add the model again with a poster picture; without one, programs that cannot draw 3D models show an empty frame. |
+| [PSL1510](../../reference/codes.md#psl1510) | info | Media trimmed below 1 second, or bookmarks outside the trimmed range. | Trim less with `setMediaTrim`, or move the bookmarks into the part that plays with `setMediaBookmarks`. |
+| [PSL1601](../../reference/codes.md#psl1601) | warning | Pie-family chart with negative values or a zero total. | Use columns or bars, for example with `setChartType` and clusteredColumn; parts that do not add up to a whole do not suit this chart. |
+| [PSL1602](../../reference/codes.md#psl1602) | info | Pie or doughnut with more than 7 slices. | Use bars with `setChartType` and clusteredBar, or gather the small slices with barOfPie. |
+| [PSL1603](../../reference/codes.md#psl1603) | info | 3D preset used where a 2D equivalent exists. | Use the flat form of the same type with `setChartType`; depth makes values hard to compare. |
+| [PSL1604](../../reference/codes.md#psl1604) | warning | Chart caches stale relative to the workbook. | Apply the suggested `refreshChartData`, so that the chart shows the values that its workbook has. |
+| [PSL1605](../../reference/codes.md#psl1605) | warning | Chart linked to an external workbook. | Embed the workbook with `embedWorkbook`, so that the data can be edited on another computer too. |
+| [PSL1606](../../reference/codes.md#psl1606) | info | Column or bar chart whose value axis minimum is set above zero (truncated baseline). | Let the value axis start at zero with `setAxis` and min "auto"; the length of a bar has to match its value. |
+| [PSL1607](../../reference/codes.md#psl1607) | warning | Secondary value axis without axis titles on both value axes. | Give both value axes a title with `setAxis`, so that readers know which series belongs to which axis. |
+| [PSL1608](../../reference/codes.md#psl1608) | info | Legend shown on a single-series chart that is not pie-family. | Hide the legend with `setLegend` and visible false, because the title already names the only series. |
 | [PSL1609](../../reference/codes.md#psl1609) | warning | Chart without a title and without axis titles. | setChartTitle with the summary's subject |
-| [PSL1610](../../reference/codes.md#psl1610) | warning | Series with no plottable value. | deleteSeries |
+| [PSL1610](../../reference/codes.md#psl1610) | warning | Series with no plottable value. | Remove the empty series with `deleteSeries`, or give it values with `setChartData`. |
 | [PSL1611](../../reference/codes.md#psl1611) | info | More than 8 series in one chart (colors hard to tell apart). | setChartStyle with an accessible palette |
-| [PSL1612](../../reference/codes.md#psl1612) | error | Plotted cells contain error values other than #N/A. | none (hint names the cells) |
+| [PSL1612](../../reference/codes.md#psl1612) | error | Plotted cells contain error values other than #N/A. | Correct the cells of the workbook that the hint names, or write plain values with `setChartData`. |
 | [PSL1613](../../reference/codes.md#psl1613) | info | Stacked chart with negative values. | setChartType with the clustered equivalent |
-| [PSL1614](../../reference/codes.md#psl1614) | warning | Workbook formulas use unsupported functions, so displayed values may be stale. | none (hint lists the functions) |
+| [PSL1614](../../reference/codes.md#psl1614) | warning | Workbook formulas use unsupported functions, so displayed values may be stale. | Replace the functions that the hint lists, or write the values themselves with `setChartData`. |
 | [PSL1701](../../reference/codes.md#psl1701) | warning | Two drawn data labels overlap by more than 15% of the smaller label's area, or a data label overlaps a title, tick label or legend. | Pie: setDataLabels position bestFit; others: setDataLabels with fewer fields or another valid position; setChartText for data labels with size reduced by 2 pt but not below 9 pt |
 | [PSL1702](../../reference/codes.md#psl1702) | info | Category labels skipped automatically (skip ≥ 2), with the hidden count. | setChartType to the bar orientation of the same grouping; setChartText axis size −2 pt (not below 9 pt) |
 | [PSL1703](../../reference/codes.md#psl1703) | info | Category labels rotated to −90° or wrapped to MaxCategoryLabelLines lines. | setChartType to the bar orientation; setAxis with an explicit labelRotation of −45 |
@@ -1088,7 +1088,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL1708](../../reference/codes.md#psl1708) | info | Bar, area or slice fill against the plot or chart background below 3:1 with no outline (WCAG 1.4.11). | setSeriesFormat adding an outline in the theme's dark 1 or light 1 |
 | [PSL1709](../../reference/codes.md#psl1709) | warning | Inner plot area below 30% of the chart area, or below 72 pt in width or height. | setChartLayout reset to automatic; setLegend position b; setAxis removing axis titles |
 | [PSL1710](../../reference/codes.md#psl1710) | warning | Plotted values outside fixed axis bounds are clipped (count). | setAxis with automatic minimum and maximum |
-| [PSL1711](../../reference/codes.md#psl1711) | warning | Values not plotted on a logarithmic axis (count). | setAxis with linear scale |
+| [PSL1711](../../reference/codes.md#psl1711) | warning | Values not plotted on a logarithmic axis (count). | Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show. |
 | [PSL1712](../../reference/codes.md#psl1712) | info | A chart element was not drawn (PS1703, PS1705, PS1706, PS1707), with the reason. | Trendlines: setTrendline type linear or removeTrendline; others: none |
 | [PSL1713](../../reference/codes.md#psl1713) | info | Enhancement: readability score below MinReadabilityScore (60), with the factor breakdown. | The fix of the highest-penalty factor's rule; setChartType to the top alternative of [16]'s ChartRecommender when it scores at least 15 points higher |
 | [PSL1801](../../reference/codes.md#psl1801) | warning | More top-level nodes than the layout's recommendedMaxNodes (identity table; 8 when unknown). | setSmartArtLayout to a same-category layout with higher capacity; duplicateSlide plus setSmartArtNodes to split |
@@ -1097,10 +1097,10 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL1804](../../reference/codes.md#psl1804) | warning | Fitted font size below the minimum (default 10 pt). | setBounds with a larger frame; setSmartArtLayout to a roomier layout |
 | [PSL1805](../../reference/codes.md#psl1805) | error | Node text overflows its shape at the rule floor (overflow in points). | setBounds with a larger frame; setSmartArtLayout |
 | [PSL1806](../../reference/codes.md#psl1806) | info | Assistant in a layout that does not support assistants. | setSmartArtNodeAssistant false; setSmartArtLayout to OrganizationChart |
-| [PSL1807](../../reference/codes.md#psl1807) | info | Node text longer than the word limit (default 15 words). | None (content decision) |
-| [PSL1808](../../reference/codes.md#psl1808) | info | Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame). | refreshSmartArtDrawing |
+| [PSL1807](../../reference/codes.md#psl1807) | info | Node text longer than the word limit (default 15 words). | Shorten the text of the node to a few words, and put the details into the notes or on another slide. |
+| [PSL1808](../../reference/codes.md#psl1808) | info | Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame). | Apply `refreshSmartArtDrawing` with the rendering package registered; other programs show an empty frame until then. |
 | [PSL1809](../../reference/codes.md#psl1809) | info | Per-node overrides on more than half of the nodes. | setSmartArtNodeFormat with reset per node; setSmartArtStyle |
-| [PSL1810](../../reference/codes.md#psl1810) | info | Branch style declared in a layout that ignores it. | setOrgChartBranch null |
+| [PSL1810](../../reference/codes.md#psl1810) | info | Branch style declared in a layout that ignores it. | Apply `setOrgChartBranch` with null, or choose a layout for organization charts, which uses the branch style. |
 | [PSL1901](../../reference/codes.md#psl1901) | warning | An equation was laid out without a MATH-table font (degraded layout). | Apply the suggested setMathFormat, which gives the equation a math font that is there. Without a suggestion no font with a MATH table is available: install or embed one, such as Cambria Math or STIX Two Math, or name one in FontOptions.MathFallbackFonts. |
 | [PSL1902](../../reference/codes.md#psl1902) | info | Math runs use a typeface that is not a known math font. | Apply the suggested setMathFormat with font Cambria Math. A text font has no MATH table, so roots, brackets and scripts are not built from it. Words in an equation can keep a text font: write them as \text{...}. |
 | [PSL1903](../../reference/codes.md#psl1903) | info | A picture whose alt text or name parses as LaTeX looks like an equation image. | Compare the picture with the LaTeX of the message, then apply the suggested operations: a text box in the place of the picture, insertMath with that LaTeX, and deleteElement for the picture. A picture that shows something else needs another alternative text. |
@@ -1129,7 +1129,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL2202](../../reference/codes.md#psl2202) | info | Paragraph levels deeper than 5 (threshold configurable). | Reduce the level of the paragraphs with `setParagraphFormat`; the format has five. |
 | [PSL2203](../../reference/codes.md#psl2203) | warning | Embedded video or non-WAV audio would become a poster frame. | Keep the PPTX, or let the host write the media files beside the presentation. |
 | [PSL2301](../../reference/codes.md#psl2301) | warning | An element would be lost or approximated with severity Major or DataLoss when saved as ODF. | Keep PPTX or accept; hint names the replacement |
-| [PSL2302](../../reference/codes.md#psl2302) | info | Colors and fonts use theme references that ODF output fixes to values. | None needed; informs agents that later theme edits will not propagate |
+| [PSL2302](../../reference/codes.md#psl2302) | info | Colors and fonts use theme references that ODF output fixes to values. | Nothing has to be done. In the ODF file the colors and fonts are fixed values, so change the theme before the export and not after it. |
 | [PSL2303](../../reference/codes.md#psl2303) | warning | Chart type without an ODF chart class (written as a picture). | Change the chart type with setChartType, or accept |
 | [PSL2401](../../reference/codes.md#psl2401) | warning | Element at least 90% covered by opaque elements above it. | Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape. |
 | [PSL2402](../../reference/codes.md#psl2402) | info | Visible slide that draws nothing but its background and master graphics. | Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is. |
@@ -1174,30 +1174,30 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL3303](../../reference/codes.md#psl3303) | info | The deck has macros but no VBA signature. | Sign the project with PowerPoint, or accept that programs warn of the macros. |
 | [PSL3304](../../reference/codes.md#psl3304) | warning | A macro hyperlink targets an unknown procedure (PS3309). | Correct the name of the macro in the link, or remove the link. |
 | [PSL3305](../../reference/codes.md#psl3305) | info | Saving to the current target format would drop macros. | Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros. |
-| [PSL3401](../../reference/codes.md#psl3401) | info | Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB. | compressImages |
-| [PSL3402](../../reference/codes.md#psl3402) | info | Embedded fonts not subset while the deck uses fewer than half of their characters. | compressEmbeddedFonts |
-| [PSL3403](../../reference/codes.md#psl3403) | info | Estimated deck size above the threshold (default 100 MB). | compressPresentation |
+| [PSL3401](../../reference/codes.md#psl3401) | info | Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB. | Apply `compressImages`, with the resolution that the deck is shown at. |
+| [PSL3402](../../reference/codes.md#psl3402) | info | Embedded fonts not subset while the deck uses fewer than half of their characters. | Apply `compressEmbeddedFonts`. People who edit the deck later can then type only the characters that are in it. |
+| [PSL3403](../../reference/codes.md#psl3403) | info | Estimated deck size above the threshold (default 100 MB). | Apply `compressPresentation`, which compresses images and fonts and removes what nothing uses. |
 | [PSL3501](../../reference/codes.md#psl3501) | info | Slide is expensive to render. | Simplify or group shapes; for imported pages, re-import as pictureWithText (PSL3101) |
 | [PSL3502](../../reference/codes.md#psl3502) | info | Picture resolution far above what the slide needs. | Compress pictures (convenience APIs of 34) or replaceImage with a smaller image |
-| [PSL3503](../../reference/codes.md#psl3503) | warning | Deck is large for sharing. | Compress media or link large videos |
-| [PSL3801](../../reference/codes.md#psl3801) | warning | Slide has no title (title placeholder empty or missing). | _not written yet_ |
-| [PSL3802](../../reference/codes.md#psl3802) | info | Empty placeholder left on a slide. | _not written yet_ |
-| [PSL3803](../../reference/codes.md#psl3803) | info | Duplicate slide titles. | _not written yet_ |
-| [PSL3810](../../reference/codes.md#psl3810) | error | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1). | _not written yet_ |
+| [PSL3503](../../reference/codes.md#psl3503) | warning | Deck is large for sharing. | Apply `compressImages`, shorten or link large videos, or split the deck; many mail systems refuse a file of this size. |
+| [PSL3801](../../reference/codes.md#psl3801) | warning | Slide has no title (title placeholder empty or missing). | Write a short title that says what the slide shows into its title placeholder, for example with `setText`. |
+| [PSL3802](../../reference/codes.md#psl3802) | info | Empty placeholder left on a slide. | Fill the placeholder with content, or delete it with `deleteElement`. |
+| [PSL3803](../../reference/codes.md#psl3803) | info | Duplicate slide titles. | Give each slide a title of its own with `setText`; a number such as (2 of 3) is enough for a series. |
+| [PSL3810](../../reference/codes.md#psl3810) | error | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1). | Look at the graphic and say what it shows with `setAltText`, for a chart also with `applyChartSummary`, or mark it with `setDecorative` when it carries no meaning. |
 | [PSL3811](../../reference/codes.md#psl3811) | warning | Reading order differs from visual order by more than a threshold (WCAG 1.3.2). | Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide. |
 | [PSL3812](../../reference/codes.md#psl3812) | warning | Table without a header row (WCAG 1.3.1). | Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers. |
-| [PSL3813](../../reference/codes.md#psl3813) | warning | Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4). | _not written yet_ |
-| [PSL3814](../../reference/codes.md#psl3814) | info | Text without a language tag where the deck mixes languages (WCAG 3.1.2). | _not written yet_ |
-| [PSL3820](../../reference/codes.md#psl3820) | error | Text overflows its shape or placeholder (amount in points and lines). | _not written yet_ |
-| [PSL3821](../../reference/codes.md#psl3821) | warning | Shape fully or partly outside the slide. | _not written yet_ |
-| [PSL3822](../../reference/codes.md#psl3822) | warning | Text shapes overlap. | _not written yet_ |
+| [PSL3813](../../reference/codes.md#psl3813) | warning | Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4). | Write a text that names the target of the link, such as "Report for 2026", in place of "click here" or a bare address. |
+| [PSL3814](../../reference/codes.md#psl3814) | info | Text without a language tag where the deck mixes languages (WCAG 3.1.2). | Give the text its language with `setLanguage` or `tagLanguages`, so that a screen reader pronounces it correctly. |
+| [PSL3820](../../reference/codes.md#psl3820) | error | Text overflows its shape or placeholder (amount in points and lines). | Shorten the text, make the shape larger with `setBounds`, or shrink the text with `fitText` while it stays readable. |
+| [PSL3821](../../reference/codes.md#psl3821) | warning | Shape fully or partly outside the slide. | Move the shape onto the slide with `setBounds`, or delete it if nobody should see it. |
+| [PSL3822](../../reference/codes.md#psl3822) | warning | Text shapes overlap. | Move one of the shapes with `setBounds`, or make them smaller, so that both texts can be read. |
 | [PSL3823](../../reference/codes.md#psl3823) | warning | Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of 17. | Apply the suggested operation, or let fixContrast propose the nearest color of the theme for every such text of the deck and apply it with apply set to true. Over a picture or a gradient with no color that works, put a plain fill behind the text. |
-| [PSL3824](../../reference/codes.md#psl3824) | info | Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17. | _not written yet_ |
-| [PSL3825](../../reference/codes.md#psl3825) | info | Elements nearly aligned (within 2 pt) but not aligned. | _not written yet_ |
-| [PSL3826](../../reference/codes.md#psl3826) | warning | Picture distorted (aspect ratio changed more than 2%). | _not written yet_ |
-| [PSL3827](../../reference/codes.md#psl3827) | info | Picture effective resolution below 150 DPI at slide size. | _not written yet_ |
-| [PSL3828](../../reference/codes.md#psl3828) | info | Too much text on a slide (configurable word count, default 120). | _not written yet_ |
-| [PSL3829](../../reference/codes.md#psl3829) | info | Font or color outside the theme (off-brand). | _not written yet_ |
+| [PSL3824](../../reference/codes.md#psl3824) | info | Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17. | Set a larger size with `formatText`, and shorten the text when it no longer fits. |
+| [PSL3825](../../reference/codes.md#psl3825) | info | Elements nearly aligned (within 2 pt) but not aligned. | Apply the suggested operation, or `alignShapes`, which puts the edges on one line. |
+| [PSL3826](../../reference/codes.md#psl3826) | warning | Picture distorted (aspect ratio changed more than 2%). | Restore the proportions with `scalePicture`, or cut the picture to the frame with `cropImage`. |
+| [PSL3827](../../reference/codes.md#psl3827) | info | Picture effective resolution below 150 DPI at slide size. | Replace the picture with one of more pixels with `replaceImage`, or show it smaller with `setBounds`. |
+| [PSL3828](../../reference/codes.md#psl3828) | info | Too much text on a slide (configurable word count, default 120). | Keep the key points on the slide, and move the rest into the notes or onto another slide. |
+| [PSL3829](../../reference/codes.md#psl3829) | info | Font or color outside the theme (off-brand). | Use the colors and the fonts of the theme, for example with `convertColorsToTheme` and `replaceFont`. |
 | [PSL4001](../../reference/codes.md#psl4001) | warning | Font family not in the brand kit. | Apply the suggested applyBrandKit, which gives the text an allowed font family of the kit, or set one with formatText. If the font is right, add its family to allowedFonts of the kit. |
 | [PSL4002](../../reference/codes.md#psl4002) | warning | Color outside the palette tolerance. | Apply the suggested applyBrandKit, which replaces the color with the nearest one of the palette; its kit has the colorTolerance that this color needs. A theme color is never reported, so setFill, setLine or formatText with one also clears the finding. If the color is right, add it to the palette of the kit. |
 | [PSL4003](../../reference/codes.md#psl4003) | warning | Required logo missing or outside allowed bounds. | No operation is suggested, because the kit holds no image data. Missing logo: add the original image file with addPicture inside the allowed area of the kit, or use a layout that shows it. Logo in a wrong place or size: correct it with setBounds. The logo is known by the hash of its image data, so a recompressed copy does not count. |

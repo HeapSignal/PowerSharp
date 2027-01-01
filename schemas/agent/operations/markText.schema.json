@@ -68,7 +68,8 @@
       ],
       "items": {
         "type": "string"
-      }
+      },
+      "description": "slides (the default), notes, layouts, masters, notesMaster, handoutMaster."
     },
     "includeTables": {
       "type": [

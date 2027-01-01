@@ -10,7 +10,7 @@ The errors of the operations that save or preview an OpenDocument file (spec 23 
 - Raised by: the operations that save or preview an OpenDocument file
 - Example: `"version":"1.5"` in `odpSaveOptions`; `expected` has the versions.
 
-Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.
+Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 
 ## PSA2302
 

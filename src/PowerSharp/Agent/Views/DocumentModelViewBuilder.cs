@@ -130,6 +130,7 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_commentAuthors = new("commenters", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_extendedProperties = new("extendedProperties", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_viewProperties = new("viewSettings", DetailLevel.Full);
+        private static readonly DeckViewField s_settings = new("settings", DetailLevel.Full);
         private static readonly DeckViewField s_slideShow = new("slideShow", DetailLevel.Full);
         private static readonly DeckViewField s_customShows = new("customShows", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_print = new("print", DetailLevel.Full);
@@ -137,7 +138,7 @@ internal static class DocumentModelViewBuilder
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
         [
-            s_properties, s_customProperties, s_masters, s_commentAuthors, s_extendedProperties, s_viewProperties, s_slideShow, s_customShows, s_print, s_photoAlbum,
+            s_properties, s_customProperties, s_masters, s_commentAuthors, s_extendedProperties, s_viewProperties, s_settings, s_slideShow, s_customShows, s_print, s_photoAlbum,
         ];
 
         protected override void ContributeCore(Presentation node, DeckViewNodeBuilder builder)
@@ -202,6 +203,14 @@ internal static class DocumentModelViewBuilder
             return value.TryGet(out ReadOnlyMemory<byte> blob) ? members.Number("bytes", blob.Length).ToValue() : members.ToValue();
         }
 
+        private static Members Guides(Members members, string name, CommonSlideViewSettings? view)
+        {
+            return view?.Guides is { Count: > 0 } guides
+                ? members.Add(name, DeckViewValue.FromArray(guides.Select(static guide =>
+                    new Members().Token<DrawingGuideOrientation>("orientation", guide.Orientation).Number("position", guide.Position.Emu).ToValue())))
+                : members;
+        }
+
         private static void Settings(Presentation node, DeckViewNodeBuilder builder)
         {
             if (node.CommentAuthorsOrNull is { Count: > 0 } authors)
@@ -225,7 +234,13 @@ internal static class DocumentModelViewBuilder
                 _ = viewMembers.Add("gridSpacing", new Members().Number("cx", grid.Width.Emu).Number("cy", grid.Height.Emu).ToValue());
             }
 
-            viewMembers.SetOn(builder, s_viewProperties);
+            _ = Guides(viewMembers, "slideGuides", view.Slide);
+            Guides(viewMembers, "notesGuides", view.Notes).SetOn(builder, s_viewProperties);
+
+            new Members().Flag("rtl", node.Settings.RightToLeft).Flag("removePersonalInfoOnSave", node.Settings.RemovePersonalInfoOnSave)
+                .Flag("embedTrueTypeFonts", node.Settings.EmbedTrueTypeFonts).Flag("saveSubsetFonts", node.Settings.SaveSubsetFonts)
+                .Flag("autoCompressPictures", node.Settings.AutoCompressPictures)
+                .Flag("showSpecialPlaceholdersOnTitleSlide", node.Settings.ShowSpecialPlaceholdersOnTitleSlide).SetOn(builder, s_settings);
 
             ShowSettings show = node.SlideShowForReading;
             Members showMembers = new Members().Token<SlideShowMode>("mode", show.Mode == SlideShowMode.Presenter ? null : show.Mode).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
@@ -237,6 +252,20 @@ internal static class DocumentModelViewBuilder
                 SlideShowRangeKind.CustomShow => showMembers.Number("customShow", show.Range.Show?.Id),
                 _ => showMembers,
             };
+            if (node.Masters.Count > 0 && (show.PenColor ?? show.LaserColor) is not null)
+            {
+                var theme = ColorScope.Of(node.Masters[0].GetEffectiveTheme(), builder);
+                if (show.PenColor is { } pen)
+                {
+                    _ = showMembers.Add("penColor", ValueRendering.ColorOf(pen, theme));
+                }
+
+                if (show.LaserColor is { } laser)
+                {
+                    _ = showMembers.Add("laserColor", ValueRendering.ColorOf(laser, theme));
+                }
+            }
+
             showMembers.SetOn(builder, s_slideShow);
 
             if (node.CustomShowsOrNull is { Count: > 0 } shows)
@@ -265,7 +294,9 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_hyperlinks = new("hyperlinks", DetailLevel.Content, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_headerFooter = new("headerFooter", DetailLevel.Layout, DeckViewFieldKind.DocumentText);
 
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_layout, s_hasNotes, s_notes, s_hyperlinks, s_headerFooter];
+        private static readonly DeckViewField s_slideName = new("name", DetailLevel.Full, DeckViewFieldKind.DocumentText);
+
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_layout, s_hasNotes, s_notes, s_hyperlinks, s_headerFooter, s_slideName];
 
         protected override void ContributeCore(Slide node, DeckViewNodeBuilder builder)
         {
@@ -286,6 +317,11 @@ internal static class DocumentModelViewBuilder
                 }
 
                 Links(node, builder);
+            }
+
+            if (builder.Includes(s_slideName) && node.Name is { Length: > 0 } name)
+            {
+                _ = builder.Set(s_slideName, DeckViewValue.FromText(name));
             }
 
             if (builder.Includes(s_headerFooter))

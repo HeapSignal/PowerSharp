@@ -47,18 +47,7 @@ internal sealed partial class ChartViewBuilder
             style.Add(new("points", DeckViewValue.FromArray(points)));
         }
 
-        PowerSharp.RichText.EffectiveRunProperties run = chart.TextFormat.GetEffective();
-        Members font =
-        [
-            new("family", DeckViewValue.FromText(run.Latin.Typeface)),
-            new("size", DeckViewValue.FromNumber(run.Size.ToPoints())),
-        ];
-        if (run.Fill is SolidFill solid && ThemeOf(chart) is { } colors)
-        {
-            font.Add(new("color", ValueRendering.ColorOf(solid.Color, colors)));
-        }
-
-        style.Add(new("font", Object(font)));
+        style.Add(new("font", FontOf(chart, chart.TextFormat)));
     }
 
     private static void AddSeriesStyle(Members members, Chart chart, DataSeries series)

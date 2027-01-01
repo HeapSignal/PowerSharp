@@ -25,13 +25,15 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a color style; an unknown name is answered with the names."
     },
     "quickStyle": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The name of a quick style; an unknown name is answered with the names."
     },
     "id": {
       "type": [

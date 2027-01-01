@@ -65,7 +65,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "A chart type as in addChart, such as line, for a combination."
     },
     "axisGroup": {
       "enum": [

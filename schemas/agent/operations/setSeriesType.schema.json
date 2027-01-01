@@ -23,7 +23,8 @@
       "type": "string"
     },
     "type": {
-      "type": "string"
+      "type": "string",
+      "description": "A chart type as in addChart that can be combined with the other series, such as line."
     },
     "axisGroup": {
       "enum": [

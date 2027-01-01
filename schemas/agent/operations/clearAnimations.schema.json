@@ -24,7 +24,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "all (the default), main or interactive."
     },
     "id": {
       "type": [

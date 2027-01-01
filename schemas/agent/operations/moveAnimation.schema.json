@@ -43,13 +43,15 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "main, or interactive: and the index of the sequence; left out, the effect stays in its sequence."
     },
     "trigger": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "onClick, withPrevious or afterPrevious."
     },
     "id": {
       "type": [

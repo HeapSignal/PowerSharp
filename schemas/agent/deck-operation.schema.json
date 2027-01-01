@@ -2322,7 +2322,8 @@
           "$ref": "#/$defs/boundsValue"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "auto for the first recommendation that fits the data, or one of: clusteredColumn, stackedColumn, percentStackedColumn, clusteredColumn3D, stackedColumn3D, percentStackedColumn3D, column3D, clusteredCylinder, stackedCylinder, percentStackedCylinder, cylinder3D, clusteredCone, stackedCone, percentStackedCone, cone3D, clusteredPyramid, stackedPyramid, percentStackedPyramid, pyramid3D, line, stackedLine, percentStackedLine, lineWithMarkers, stackedLineWithMarkers, percentStackedLineWithMarkers, line3D, pie, pie3D, pieOfPie, barOfPie, explodedPie, explodedPie3D, clusteredBar, stackedBar, percentStackedBar, clusteredBar3D, stackedBar3D, percentStackedBar3D, clusteredHorizontalCylinder, stackedHorizontalCylinder, percentStackedHorizontalCylinder, clusteredHorizontalCone, stackedHorizontalCone, percentStackedHorizontalCone, clusteredHorizontalPyramid, stackedHorizontalPyramid, percentStackedHorizontalPyramid, area, stackedArea, percentStackedArea, area3D, stackedArea3D, percentStackedArea3D, scatterWithMarkers, scatterWithStraightLinesAndMarkers, scatterWithStraightLines, scatterWithSmoothLinesAndMarkers, scatterWithSmoothLines, highLowClose, openHighLowClose, volumeHighLowClose, volumeOpenHighLowClose, surface3D, wireframeSurface3D, contour, wireframeContour, doughnut, explodedDoughnut, bubble, bubbleWith3D, radar, radarWithMarkers, filledRadar, treemap, sunburst, histogram, pareto, boxAndWhisker, waterfall, funnel, regionMap."
         },
         "data": {
           "type": [
@@ -2330,7 +2331,9 @@
             "null"
           ],
           "properties": {
-            "categories": {},
+            "categories": {
+              "description": "The categories: a list of texts or numbers, or one list per level, from the axis outwards."
+            },
             "series": {
               "type": "array",
               "items": {
@@ -2394,7 +2397,8 @@
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "description": "A chart type as in addChart, such as line, for a combination."
                   },
                   "axisGroup": {
                     "enum": [
@@ -2417,7 +2421,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "CSV text with a header row, the categories in the first column and one series per further column."
         },
         "json": {
           "type": [
@@ -2425,7 +2430,9 @@
             "null"
           ],
           "properties": {
-            "value": {},
+            "value": {
+              "description": "The data: an array of objects, or an object of arrays."
+            },
             "pointer": {
               "type": [
                 "string",
@@ -2457,14 +2464,18 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The ref of a table whose first row names the series and whose first column holds the categories."
         },
-        "title": {},
+        "title": {
+          "description": "A text, null for no title, or auto."
+        },
         "legend": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "right, left, top, bottom, topRight or none."
         },
         "style": {
           "type": [
@@ -2476,7 +2487,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a color palette, such as Colorful, Monochrome1, Grayscale or Accessible1; an unknown name is answered with the names."
         },
         "dataLabels": {
           "type": [
@@ -3110,7 +3122,8 @@
           "type": "string"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "A layout type such as title, obj, twoObj, secHead, titleOnly or blank."
         },
         "name": {
           "type": "string"
@@ -4167,7 +4180,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "A chart type as in addChart, such as line, for a combination."
         },
         "axisGroup": {
           "enum": [
@@ -4617,7 +4631,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a layout such as BasicProcess or OrganizationChart, or auto for the recommended one; BasicBlockList when left out."
         },
         "bounds": {
           "$ref": "#/$defs/boundsValue"
@@ -4665,19 +4680,22 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The nodes as nested list text, one line per node, in place of nodes."
         },
         "colorStyle": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a color style; an unknown name is answered with the names."
         },
         "quickStyle": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a quick style; an unknown name is answered with the names."
         },
         "reversed": {
           "type": [
@@ -5151,7 +5169,9 @@
             "summary"
           ]
         },
-        "target": {},
+        "target": {
+          "description": "The ref of a slide or of a section; for a summary zoom a list of refs of sections."
+        },
         "bounds": {
           "$ref": "#/$defs/boundsValue"
         },
@@ -5433,7 +5453,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "onClick or auto."
         },
         "gapMs": {
           "type": [
@@ -6125,7 +6146,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "all (the default), main or interactive."
         },
         "id": {
           "type": [
@@ -6908,19 +6930,22 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a layout such as BasicProcess; auto, the recommended one, when left out."
         },
         "colorStyle": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a color style; an unknown name is answered with the names."
         },
         "quickStyle": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a quick style; an unknown name is answered with the names."
         },
         "id": {
           "type": [
@@ -10773,7 +10798,8 @@
           ],
           "items": {
             "type": "string"
-          }
+          },
+          "description": "slides (the default), notes, layouts, masters, notesMaster, handoutMaster."
         },
         "includeTables": {
           "type": [
@@ -11180,13 +11206,15 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "main, or interactive: and the index of the sequence; left out, the effect stays in its sequence."
         },
         "trigger": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "onClick, withPrevious or afterPrevious."
         },
         "id": {
           "type": [
@@ -14423,8 +14451,12 @@
             null
           ]
         },
-        "trigger": {},
-        "position": {},
+        "trigger": {
+          "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }."
+        },
+        "position": {
+          "description": "The place in the sequence: an index from 0, or end."
+        },
         "delayMs": {
           "type": [
             "integer",
@@ -14467,7 +14499,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "whole, allParagraphs or byLevel."
         },
         "level": {
           "type": [
@@ -14481,7 +14514,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "element, word or letter."
         },
         "textIntervalPercent": {
           "type": [
@@ -14503,7 +14537,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "asOne, bySeries, byCategory, bySeriesElement or byCategoryElement."
         },
         "chartBackground": {
           "type": [
@@ -14521,7 +14556,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "asOne, allAtOnce, oneByOne, levelOneByOne or levelAtOnce."
         },
         "reverse": {
           "type": [
@@ -14536,7 +14572,8 @@
           ],
           "properties": {
             "kind": {
-              "type": "string"
+              "type": "string",
+              "description": "none, dim (needs color), hideAfter or hideOnNextClick."
             },
             "color": {
               "anyOf": [
@@ -14687,7 +14724,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "onClick, withPrevious or afterPrevious."
         },
         "delayMs": {
           "type": [
@@ -14731,7 +14769,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "always, whenNotActive or never."
         },
         "speedPercent": {
           "type": [
@@ -14886,12 +14925,24 @@
             "null"
           ]
         },
-        "title": {},
-        "min": {},
-        "max": {},
-        "majorUnit": {},
-        "minorUnit": {},
-        "logBase": {},
+        "title": {
+          "description": "A text, or null to remove the title."
+        },
+        "min": {
+          "description": "A number, or auto."
+        },
+        "max": {
+          "description": "A number, or auto."
+        },
+        "majorUnit": {
+          "description": "A number above 0, or auto."
+        },
+        "minorUnit": {
+          "description": "A number above 0, or auto."
+        },
+        "logBase": {
+          "description": "A number from 2 to 1000, or null for a linear axis."
+        },
         "reversed": {
           "type": [
             "boolean",
@@ -14959,8 +15010,12 @@
         "minorGridlines": {
           "description": "true, false, or a line as in setLine, which also shows them."
         },
-        "crosses": {},
-        "displayUnits": {},
+        "crosses": {
+          "description": "Where the other axis crosses: autoZero, max, min or a number."
+        },
+        "displayUnits": {
+          "description": "none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."
+        },
         "labelRotation": {
           "type": [
             "number",
@@ -14969,13 +15024,18 @@
           "minimum": -90,
           "maximum": 90
         },
-        "tickLabelSkip": {},
-        "tickMarkSkip": {},
+        "tickLabelSkip": {
+          "description": "A label for every how many categories: a whole number from 1, or auto."
+        },
+        "tickMarkSkip": {
+          "description": "A tick mark for every how many categories: a whole number from 1, or auto."
+        },
         "categoryType": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "text, date or auto."
         },
         "baseTimeUnit": {
           "enum": [
@@ -15684,7 +15744,8 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "The direction of the text: horz, vert, vert270, wordArtVert, eaVert, mongolianVert or wordArtVertRtl."
             },
             "horizontalOverflow": {
               "enum": [
@@ -15840,7 +15901,9 @@
         "target": {
           "type": "string"
         },
-        "categories": {},
+        "categories": {
+          "description": "The categories: a list of texts or numbers, or one list per level, from the axis outwards."
+        },
         "series": {
           "type": [
             "array",
@@ -15895,7 +15958,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "A chart type as in addChart, such as line, for a combination."
               },
               "axisGroup": {
                 "enum": [
@@ -15916,7 +15980,9 @@
           "items": {
             "type": "object",
             "properties": {
-              "series": {},
+              "series": {
+                "description": "The series: its position from 0, or its name."
+              },
               "name": {
                 "type": [
                   "string",
@@ -15963,7 +16029,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "A chart type as in addChart, such as line, for a combination."
               },
               "axisGroup": {
                 "enum": [
@@ -15989,7 +16056,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "CSV text with a header row, the categories in the first column and one series per further column."
         },
         "json": {
           "type": [
@@ -15997,7 +16065,9 @@
             "null"
           ],
           "properties": {
-            "value": {},
+            "value": {
+              "description": "The data: an array of objects, or an object of arrays."
+            },
             "pointer": {
               "type": [
                 "string",
@@ -16029,7 +16099,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The ref of a table whose first row names the series and whose first column holds the categories."
         },
         "removeExtraSeries": {
           "type": [
@@ -16112,8 +16183,12 @@
                 null
               ]
             },
-            "underflow": {},
-            "overflow": {}
+            "underflow": {
+              "description": "Values up to this limit share a bin: none, auto or a number."
+            },
+            "overflow": {
+              "description": "Values above this limit share a bin: none, auto or a number."
+            }
           },
           "additionalProperties": false
         },
@@ -16246,7 +16321,9 @@
         "target": {
           "type": "string"
         },
-        "layout": {},
+        "layout": {
+          "description": "auto, or { x, y, width, height, mode, target } in fractions of the chart; mode is factor or edge, target is inner or outer."
+        },
         "id": {
           "type": [
             "string",
@@ -16290,9 +16367,15 @@
         "group": {
           "type": "integer"
         },
-        "dropLines": {},
-        "highLowLines": {},
-        "seriesLines": {},
+        "dropLines": {
+          "description": "true, false, or a line as in setLine."
+        },
+        "highLowLines": {
+          "description": "true, false, or a line as in setLine."
+        },
+        "seriesLines": {
+          "description": "true, false, or a line as in setLine."
+        },
         "upDownBars": {
           "type": [
             "object",
@@ -16586,7 +16669,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a color palette, such as Colorful, Monochrome1, Grayscale or Accessible1; an unknown name is answered with the names."
         },
         "keepOverrides": {
           "type": "boolean"
@@ -16710,7 +16794,9 @@
         "target": {
           "type": "string"
         },
-        "text": {},
+        "text": {
+          "description": "A text, a list of runs { text, bold, italic, ... }, auto, or null to remove the title."
+        },
         "overlay": {
           "type": [
             "boolean",
@@ -16781,7 +16867,8 @@
           "type": "string"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "A chart type as in addChart, such as clusteredColumn."
         },
         "keepFormatting": {
           "type": [
@@ -17238,12 +17325,15 @@
             }
           ]
         },
-        "text": {},
+        "text": {
+          "description": "The label of one point: a text or a list of runs { text, bold, italic, ... }."
+        },
         "valueFromCellsRange": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The cells whose texts the labels of a series show, such as Sheet1!$D$2:$D$5."
         },
         "delete": {
           "type": "boolean"
@@ -17430,7 +17520,8 @@
             "type": "object",
             "properties": {
               "kind": {
-                "type": "string"
+                "type": "string",
+                "description": "animate, color, effect, motion, rotation, scale, set or command."
               },
               "attributes": {
                 "type": [
@@ -17505,13 +17596,15 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "For effect: a filter such as fade or wipe(left)."
               },
               "transition": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "For effect: in, out or none."
               },
               "path": {
                 "type": [
@@ -17523,7 +17616,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "For command: call, event or verb."
               },
               "command": {
                 "type": [
@@ -18547,7 +18641,9 @@
         "target": {
           "type": "string"
         },
-        "trace": {},
+        "trace": {
+          "description": "The position of the stroke from 0, or all, which is the default."
+        },
         "brush": {
           "type": "object",
           "properties": {
@@ -19676,19 +19772,25 @@
             "null"
           ]
         },
-        "path": {},
-        "trigger": {},
+        "path": {
+          "description": "{ preset, direction } or { segments: [ { cmd, points: [ { x, y } ] } ] }; the points are fractions of the slide."
+        },
+        "trigger": {
+          "description": "The trigger of a new effect, as in setAnimation."
+        },
         "editMode": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "relative or fixed."
         },
         "origin": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "parent or layout."
         },
         "reverse": {
           "type": [
@@ -21341,7 +21443,8 @@
           "type": "string"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "A chart type as in addChart that can be combined with the other series, such as line."
         },
         "axisGroup": {
           "enum": [
@@ -21899,7 +22002,8 @@
           "type": "string"
         },
         "layout": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of a layout such as BasicProcess, or auto for the recommended one."
         },
         "keepNodeFormatting": {
           "type": [
@@ -22024,7 +22128,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "primary (the default), all, or the presentation name of a shape of the node."
         },
         "geometry": {
           "type": [
@@ -22441,13 +22546,15 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a color style; an unknown name is answered with the names."
         },
         "quickStyle": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The name of a quick style; an unknown name is answered with the names."
         },
         "id": {
           "type": [
@@ -23026,7 +23133,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "whole, allParagraphs or byLevel."
         },
         "level": {
           "type": [
@@ -23040,7 +23148,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "element, word or letter."
         },
         "textIntervalPercent": {
           "type": [
@@ -23986,7 +24095,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "slow, medium or fast."
         },
         "durationMs": {
           "type": [
@@ -24251,7 +24361,9 @@
           "minimum": 20,
           "maximum": 2000
         },
-        "heightPercent": {},
+        "heightPercent": {
+          "description": "The height in percent of the width, 5 to 500, or auto."
+        },
         "rightAngleAxes": {
           "type": [
             "boolean",

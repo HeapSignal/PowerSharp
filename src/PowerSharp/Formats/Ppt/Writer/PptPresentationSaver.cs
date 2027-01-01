@@ -79,6 +79,11 @@ internal static class PptPresentationSaver
         }
         else
         {
+            if (presentation.PptLoad is { UserEdits: > 1 })
+            {
+                scope.Diagnostics.Report(DiagnosticDescriptors.IncrementalSavesFlattenedIntoOneUser, new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName));
+            }
+
             PptPackageWriter.Write(plan.Parts!, format, options.Ppt.RootStorageClassId, stream, scope);
         }
     }

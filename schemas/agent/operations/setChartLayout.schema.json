@@ -26,7 +26,9 @@
     "target": {
       "type": "string"
     },
-    "layout": {},
+    "layout": {
+      "description": "auto, or { x, y, width, height, mode, target } in fractions of the chart; mode is factor or edge, target is inner or outer."
+    },
     "id": {
       "type": [
         "string",

@@ -3,11 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using PowerSharp.Media;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Shared;
 
-// The pieces that the SVG and the XPS exporters share; this file is compiled into both assemblies.
+// The pieces that the PDF, SVG and XPS exporters share; this file is compiled into each of their assemblies.
 internal static class ExportSupport
 {
     // The sink of one export: it collects what ExportSummary reports and forwards to the sinks of the caller.
@@ -25,6 +28,21 @@ internal static class ExportSupport
         }
 
         return sinks.Count == 1 ? collector : DiagnosticsSinks.Composite([.. sinks]);
+    }
+
+    // Says once that audio and video are not in the file, only their poster pictures (PS2809, PS2914). The slides are zero-based positions.
+    public static void ReportMedia(Presentation presentation, IEnumerable<int> slides, DiagnosticDescriptor descriptor, DiagnosticsReporter reporter)
+    {
+        if (reporter.IsEnabled(descriptor) && slides.Any(index => presentation.Slides[index].Shapes.Descendants().Any(static shape => shape is MediaShape)))
+        {
+            reporter.Report(descriptor, default, [], descriptor.Code.ToString());
+        }
+    }
+
+    // The zero-based positions of the slides that a selection exports.
+    public static IEnumerable<int> Slides(Presentation presentation, ExportPageSelection selection, bool includeHidden)
+    {
+        return (includeHidden ? selection with { IncludeHidden = true } : selection).Resolve(presentation).Select(static position => position - 1);
     }
 }
 

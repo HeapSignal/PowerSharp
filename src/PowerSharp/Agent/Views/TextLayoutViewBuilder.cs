@@ -99,6 +99,16 @@ internal static class TextLayoutViewBuilder
                 }
             }
 
+            if (body.VerticalOverflow != TextVerticalOverflow.Overflow)
+            {
+                members.Add(new("verticalOverflow", TextStyleViewBuilder.TokenOf(body.VerticalOverflow)));
+            }
+
+            if (body.HorizontalOverflow != TextHorizontalOverflow.Overflow)
+            {
+                members.Add(new("horizontalOverflow", TextStyleViewBuilder.TokenOf(body.HorizontalOverflow)));
+            }
+
             if (body.Rotation.Units != 0)
             {
                 members.Add(new("rotation", ValueRendering.AngleOf(body.Rotation)));

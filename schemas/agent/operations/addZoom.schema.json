@@ -21,7 +21,9 @@
         "summary"
       ]
     },
-    "target": {},
+    "target": {
+      "description": "The ref of a slide or of a section; for a summary zoom a list of refs of sections."
+    },
     "bounds": {
       "$ref": "#/$defs/boundsValue"
     },

@@ -137,12 +137,15 @@
         }
       ]
     },
-    "text": {},
+    "text": {
+      "description": "The label of one point: a text or a list of runs { text, bold, italic, ... }."
+    },
     "valueFromCellsRange": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "The cells whose texts the labels of a series show, such as Sheet1!$D$2:$D$5."
     },
     "delete": {
       "type": "boolean"

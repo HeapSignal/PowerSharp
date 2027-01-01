@@ -249,6 +249,11 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartShape>
             AddSeriesStyle(members, chart, series);
         }
 
+        if (detail >= DetailLevel.Full)
+        {
+            AddSeriesOptions(members, chart, series);
+        }
+
         return Object(members);
     }
 
@@ -296,6 +301,11 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartShape>
         if (detail >= DetailLevel.Style)
         {
             AddAxisStyle(members, chart, axis);
+        }
+
+        if (detail >= DetailLevel.Full)
+        {
+            AddAxisOptions(members, chart, axis);
         }
 
         return Object(members);

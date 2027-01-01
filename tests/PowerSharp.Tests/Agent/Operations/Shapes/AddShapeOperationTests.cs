@@ -221,6 +221,24 @@ public sealed class AddShapeOperationTests
     }
 
     [TestMethod]
+    [Requirement("FR-SHP-001")]
+    [DataRow("notesMaster")]
+    [DataRow("handoutMaster")]
+    public void TheMastersOfNotesAndHandouts_TakeShapes(string parent)
+    {
+        using var presentation = Presentation.Create();
+        ShapeTree shapes = parent == "notesMaster" ? presentation.EnsureNotesMaster().Shapes : presentation.EnsureHandoutMaster().Shapes;
+        int before = shapes.Shapes.Count;
+
+        ApplyResult result = new OperationEngine(OperationRegistry.Core).ApplyJson(
+            presentation, """{"ops":[{"op":"addShape","parent":"PARENT","kind":"textBox","bounds":{"x":0,"y":0,"width":"2in","height":"1in"},"text":"Internal"}]}""".Replace("PARENT", parent, StringComparison.Ordinal));
+
+        Assert.IsEmpty(result.Errors, string.Join("; ", result.Errors));
+        Assert.AreEqual(before + 1, shapes.Shapes.Count);
+        StringAssert.StartsWith(result.Operations[0].Created[0].ToString(), parent + "/shape:");
+    }
+
+    [TestMethod]
     public void DryRun_Undo_Rollback()
     {
         DryRunUndoAndRollback(deck => Auto(deck) with { Text = new TextContentJson { Text = "x" } });

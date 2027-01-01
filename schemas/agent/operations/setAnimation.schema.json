@@ -128,8 +128,12 @@
         null
       ]
     },
-    "trigger": {},
-    "position": {},
+    "trigger": {
+      "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }."
+    },
+    "position": {
+      "description": "The place in the sequence: an index from 0, or end."
+    },
     "delayMs": {
       "type": [
         "integer",
@@ -172,7 +176,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "whole, allParagraphs or byLevel."
     },
     "level": {
       "type": [
@@ -186,7 +191,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "element, word or letter."
     },
     "textIntervalPercent": {
       "type": [
@@ -208,7 +214,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "asOne, bySeries, byCategory, bySeriesElement or byCategoryElement."
     },
     "chartBackground": {
       "type": [
@@ -226,7 +233,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "asOne, allAtOnce, oneByOne, levelOneByOne or levelAtOnce."
     },
     "reverse": {
       "type": [
@@ -241,7 +249,8 @@
       ],
       "properties": {
         "kind": {
-          "type": "string"
+          "type": "string",
+          "description": "none, dim (needs color), hideAfter or hideOnNextClick."
         },
         "color": {
           "anyOf": [

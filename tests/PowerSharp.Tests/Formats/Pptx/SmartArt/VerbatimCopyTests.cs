@@ -44,6 +44,18 @@ public sealed class VerbatimCopyTests
     }
 
     [TestMethod]
+    [DataRow(1, "")]
+    [DataRow(0, "PS1807")]
+    public void ADiagramWithoutADrawingPart_IsReportedAtLoad(int drawings, string expected)
+    {
+        var deck = new SmartArtDeck { Drawings = drawings };
+        using Presentation presentation = deck.Load();
+        _ = SmartArtDeck.FrameOf(presentation).Diagram;
+
+        Assert.AreEqual(expected, deck.SmartArtCodes);
+    }
+
+    [TestMethod]
     public void EditedDiagram_HasANewDataPart_AndNoDrawing()
     {
         var deck = new SmartArtDeck();

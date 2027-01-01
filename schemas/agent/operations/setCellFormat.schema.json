@@ -269,7 +269,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The direction of the text: horz, vert, vert270, wordArtVert, eaVert, mongolianVert or wordArtVertRtl."
         },
         "horizontalOverflow": {
           "enum": [

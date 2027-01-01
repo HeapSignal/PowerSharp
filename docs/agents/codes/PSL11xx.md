@@ -30,7 +30,7 @@ Remediation: splitParagraph and setParagraphFormat level + 1
 - Raised by: `validate` and lint
 - Example: A bullet at level 4 (`lvl="4"`).
 
-Remediation: setParagraphFormat with a smaller level
+Remediation: Raise the deep paragraphs with `setParagraphFormat` and a smaller level, or split the list over two slides.
 
 ## PSL1104
 
@@ -50,7 +50,7 @@ Remediation: setBullets and deleteText of the typed prefixes
 - Raised by: `validate` and lint
 - Example: The word "Revenue" split into five runs with the same formatting.
 
-Remediation: normalizeRuns
+Remediation: Apply the suggested `normalizeRuns`, which joins neighbouring runs of the same format and changes nothing that is seen.
 
 ## PSL1106
 
@@ -60,7 +60,7 @@ Remediation: normalizeRuns
 - Raised by: `validate` and lint
 - Example: One bulleted paragraph that holds three items separated by line breaks.
 
-Remediation: setText with paragraphs
+Remediation: Write the lines as paragraphs of their own with `setText` and its paragraphs member, not with line breaks.
 
 ## PSL1107
 
@@ -70,7 +70,7 @@ Remediation: setText with paragraphs
 - Raised by: `validate` and lint
 - Example: `<a:normAutofit fontScale="55000"/>`.
 
-Remediation: Split the slide; shorten the text
+Remediation: Shorten the text, or split the slide with `duplicateSlide` and `deleteParagraph`, so that the text needs less shrinking.
 
 ## PSL1108
 
@@ -80,7 +80,7 @@ Remediation: Split the slide; shorten the text
 - Raised by: `validate` and lint
 - Example: A run of Russian text with `lang="en-US"`.
 
-Remediation: setLanguage
+Remediation: Apply `setLanguage` with the language of the text, so that spelling checks and screen readers treat it correctly.
 
 ## PSL1109
 

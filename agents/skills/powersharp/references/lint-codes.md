@@ -12,102 +12,102 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL0601` OrphanedParts (info): Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden.
 - `PSL0602` PackageRepairedAtLoad (info): Check the deck and save it; the saved file is in order.
 - `PSL0603` SignatureInvalidatedBySave (info): Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`.
-- `PSL0701` LayoutsWithNoDependentSlides (info): removeUnusedLayouts
-- `PSL0702` MastersWithNoDependentSlides (info): removeUnusedMasters
-- `PSL0703` EmptySections (info): deleteSection per section
-- `PSL0704` CoreTitleEmpty (warning): setProperties with the first slide's title
-- `PSL0705` UnresolvedModernCommentsRemain (info): None (human decision)
-- `PSL0706` InternalHyperlinkWhoseTargetSlide (warning): setHyperlink null
+- `PSL0701` LayoutsWithNoDependentSlides (info): Apply `removeUnusedLayouts`, or keep a layout that people should be able to pick by setting it to be preserved.
+- `PSL0702` MastersWithNoDependentSlides (info): Apply `removeUnusedMasters`; a preserved master is not reported.
+- `PSL0703` EmptySections (info): Apply `deleteSection` to each empty section, or move slides into it.
+- `PSL0704` CoreTitleEmpty (warning): Apply `setProperties` with a title, for example the title of the first slide; readers of the PDF need it too.
+- `PSL0705` UnresolvedModernCommentsRemain (info): Answer and resolve the threads, or delete them. No fix is suggested, because a person decides.
+- `PSL0706` InternalHyperlinkWhoseTargetSlide (warning): Apply the suggested `setHyperlink` with a null link, or point the link to a slide or show that exists.
 - `PSL0707` MoreThan20Slides (info): addSection at each slide using a secHead or title layout
 - `PSL0708` FooterSlideNumberOrDateItems (info): setHeaderFooter for the remaining slides
-- `PSL0709` DuplicateLayoutNamesWithinMaster (info): renameLayout with a numbered suffix
-- `PSL0710` UnsafeHyperlinks (warning): setHyperlink null
+- `PSL0709` DuplicateLayoutNamesWithinMaster (info): Apply the suggested `renameLayout`, so that a layout name picks one layout.
+- `PSL0710` UnsafeHyperlinks (warning): Apply the suggested `setHyperlink` with a null link, or replace the link with an https link.
 - `PSL0711` PersonalDataPresent (info): setPresentationSettings removePersonalInfoOnSave; full sanitization in chapter 40
-- `PSL0712` HiddenSlidesPresent (info): Hidden slides present (count, refs).
+- `PSL0712` HiddenSlidesPresent (info): Check that the hidden slides are meant to stay in the file; delete them before sharing if not.
 - `PSL0801` EffectiveThemePairsTx1Bg1 (warning): setThemeColors with colors adjusted by chapter 04 AdjustForContrast
 - `PSL0802` AccentColorsCloserThanCIEDE200010 (info): Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart.
 - `PSL0803` TextInScriptWhoseEffectiveTheme (warning): setThemeFonts adding a script font from FontOptions defaults
-- `PSL0804` LiteralColorsWithinCIEDE20002 (info): convertColorsToTheme
-- `PSL0805` SlidesUseMastersWithMore (info): applyTheme with the most used theme
-- `PSL0806` ThemeOverridesOnSlidesOrLayouts (info): clearThemeOverride
-- `PSL0901` ShapesOnOneSlideShareName (info): setShapeName with unique names
-- `PSL0902` GroupWithSingleChild (info): ungroup
-- `PSL0903` ConnectorEndUnattachedButWithin6 (info): connectShapes with that site
-- `PSL0904` ConnectorEndReferencesMissingShape (warning): rerouteConnector, or connectShapes
-- `PSL0905` RotationWithin1OfMultiple (info): setRotation to the multiple
-- `PSL0906` DegenerateShape (warning): deleteElement
-- `PSL0907` ExactDuplicateShapesStacked (info): deleteElement on the upper duplicate
-- `PSL0908` UpsideDownText (info): setFlip or setRotation
-- `PSL0909` UnevenSpacing (info): distributeShapes
-- `PSL0910` GroupsNestedDeeperThan5Levels (info): ungroup on inner levels
+- `PSL0804` LiteralColorsWithinCIEDE20002 (info): Apply the suggested `convertColorsToTheme`, so that the colors follow the theme when it changes.
+- `PSL0805` SlidesUseMastersWithMore (info): Apply `applyTheme` with the theme that most slides use, unless the deck has several looks on purpose.
+- `PSL0806` ThemeOverridesOnSlidesOrLayouts (info): Apply the suggested `clearThemeOverride`, unless the page has colors or fonts of its own on purpose.
+- `PSL0901` ShapesOnOneSlideShareName (info): Give each shape a name of its own with `setShapeName`, so that people and agents can tell the shapes apart.
+- `PSL0902` GroupWithSingleChild (info): Apply the suggested `ungroup`; a group with one member only adds a level to every ref.
+- `PSL0903` ConnectorEndUnattachedButWithin6 (info): Attach the end with `connectShapes` to the site that the finding names, so that the connector follows the shape.
+- `PSL0904` ConnectorEndReferencesMissingShape (warning): Attach the connector again with `connectShapes`, or let `rerouteConnector` find the sites of the shapes that exist.
+- `PSL0905` RotationWithin1OfMultiple (info): Apply the suggested `setRotation` with the exact multiple of 90 degrees, unless the slant is on purpose.
+- `PSL0906` DegenerateShape (warning): Delete the shape with `deleteElement`, or give it a width and a height with `setBounds` if it should be seen.
+- `PSL0907` ExactDuplicateShapesStacked (info): Delete the upper of the two shapes with `deleteElement`; nothing changes on the slide.
+- `PSL0908` UpsideDownText (info): Turn the text upright with `setFlip` or `setRotation`, unless it stands on its head on purpose.
+- `PSL0909` UnevenSpacing (info): Apply the suggested `distributeShapes`, which makes the gaps between the shapes equal.
+- `PSL0910` GroupsNestedDeeperThan5Levels (info): Dissolve the inner groups with `ungroup`; five levels or fewer are easier to select and to animate.
 - `PSL0911` UnknownAdjustValue (warning): The value changes nothing, and PowerPoint repairs a file that has it. Apply the suggested setGeometry, which keeps the values that the preset defines and removes the others. Without a suggestion the shape is locked: unlock it first.
-- `PSL1001` GradientWhoseStopsAllResolve (info): setFill solid with that color
-- `PSL1002` InvisibleShape (warning): deleteElement, or setLine
-- `PSL1003` FillAlphaBelow5OnShape (info): setFill "none"
-- `PSL1004` LineThinnerThan025Pt (info): setLine width 0.75 pt
-- `PSL1005` StretchedPictureFillWhoseAspectRatio (warning): setFill picture mode: "cover"
-- `PSL1006` BlurGlowOrSoftEdgeRadius (info): setEffects with a smaller radius
+- `PSL1001` GradientWhoseStopsAllResolve (info): Set one solid color with `setFill`, or give the stops different colors if a gradient is wanted.
+- `PSL1002` InvisibleShape (warning): Delete the shape with `deleteElement`, or give it a line with `setLine` or a fill with `setFill` if it should be seen.
+- `PSL1003` FillAlphaBelow5OnShape (info): Remove the fill with `setFill` and "none", or lower the transparency if the fill should be seen.
+- `PSL1004` LineThinnerThan025Pt (info): Make the line at least 0.75 pt wide with `setLine`; thinner lines vanish on projectors and in print.
+- `PSL1005` StretchedPictureFillWhoseAspectRatio (warning): Set the picture fill again with `setFill` and the mode cover, which crops the picture instead of stretching it.
+- `PSL1006` BlurGlowOrSoftEdgeRadius (info): Give a smaller radius with `setEffects`, at most a quarter of the short side of the shape.
 - `PSL1007` FormattingThatRendersApproximately (info): set3D null, setEffects, or setLine sketch none
-- `PSL1008` LinkedPictureFillOrBackground (warning): setFill with an embedded image
-- `PSL1009` PictureFillOrBackgroundImageBelow (info): Replace the image (no mechanical fix)
-- `PSL1010` MoreThanThreeEffectsOnOne (info): setEffects removing the extra effects
+- `PSL1008` LinkedPictureFillOrBackground (warning): Set the fill again with `setFill` and an image that is embedded in the deck, or restore the linked file.
+- `PSL1009` PictureFillOrBackgroundImageBelow (info): Replace the image with one of more pixels, or show it smaller. Enlarging the same image does not help.
+- `PSL1010` MoreThanThreeEffectsOnOne (info): Keep the effect that carries meaning and leave the others out with `setEffects`.
 - `PSL1101` TextBodyHasMoreThanMaxWordsPerTextBody (info): setAutofit normal; split with duplicateSlide and deleteParagraph
 - `PSL1102` BulletedParagraphHasMoreThanMaxWordsPerBullet (info): splitParagraph and setParagraphFormat level + 1
-- `PSL1103` BulletNestingDeeperThanMaxBulletDepth (info): setParagraphFormat with a smaller level
+- `PSL1103` BulletNestingDeeperThanMaxBulletDepth (info): Raise the deep paragraphs with `setParagraphFormat` and a smaller level, or split the list over two slides.
 - `PSL1104` TwoOrMoreConsecutiveParagraphsStart (warning): setBullets and deleteText of the typed prefixes
-- `PSL1105` FourOrMoreAdjacentRuns (info): normalizeRuns
-- `PSL1106` BulletedParagraphContainsTwoOrMore (warning): setText with paragraphs
-- `PSL1107` DeclaredNormAutofitFontScaleBelowMinAutofitScale (info): Split the slide; shorten the text
-- `PSL1108` RunSLanguageDisagreesWithDominant (warning): setLanguage
+- `PSL1105` FourOrMoreAdjacentRuns (info): Apply the suggested `normalizeRuns`, which joins neighbouring runs of the same format and changes nothing that is seen.
+- `PSL1106` BulletedParagraphContainsTwoOrMore (warning): Write the lines as paragraphs of their own with `setText` and its paragraphs member, not with line breaks.
+- `PSL1107` DeclaredNormAutofitFontScaleBelowMinAutofitScale (info): Shorten the text, or split the slide with `duplicateSlide` and `deleteParagraph`, so that the text needs less shrinking.
+- `PSL1108` RunSLanguageDisagreesWithDominant (warning): Apply `setLanguage` with the language of the text, so that spelling checks and screen readers treat it correctly.
 - `PSL1109` TitlePlaceholdersOverrideLayoutFormatting (info): formatText with clear of the overriding properties
 - `PSL1201` RequestedTypefaceIsMissingAndSubstitute (warning): embedFont (when the font is available to the caller), replaceFont
 - `PSL1202` TextContainsCharactersNoAvailableFont (error): replaceFont to a covering family, embedFont
-- `PSL1203` EmbeddedFontHasRestrictedOrBitmap (warning): removeEmbeddedFont
-- `PSL1204` MoreThanMaxFontFamilies (info): replaceFont
-- `PSL1205` BoldOrItalicIsSynthesizedBecause (info): replaceFont
-- `PSL1206` NormalAutofitCannotFitTextEven (warning): fitText, split the slide
-- `PSL1207` EmbedTrueTypeFontsIsSetButSomeUsed (info): embedFont
-- `PSL1208` WordIsBrokenInsideBecause (info): fitText, setTextBodyFormat
-- `PSL1301` TableWhoseCellsAreAllEmpty (warning): deleteElement
-- `PSL1302` MergedCellsInHeaderRow (info): splitCell
+- `PSL1203` EmbeddedFontHasRestrictedOrBitmap (warning): Remove the font with `removeEmbeddedFont`, and use one that may be embedded if the deck has to look the same everywhere.
+- `PSL1204` MoreThanMaxFontFamilies (info): Keep two or three typefaces and map the others to them with `replaceFont`.
+- `PSL1205` BoldOrItalicIsSynthesizedBecause (info): Choose a typeface that has a bold and an italic face with `replaceFont`, or leave the emphasis out.
+- `PSL1206` NormalAutofitCannotFitTextEven (warning): Shorten the text or split it over two slides; `fitText` helps only when a smaller size is still readable.
+- `PSL1207` EmbedTrueTypeFontsIsSetButSomeUsed (info): Embed the typefaces that the finding names with `embedFont`, or replace them with embedded ones.
+- `PSL1208` WordIsBrokenInsideBecause (info): Make the shape wider with `setBounds`, or the text smaller with `fitText`, so that the longest word fits on a line.
+- `PSL1301` TableWhoseCellsAreAllEmpty (warning): Fill the cells with `setCells`, or delete the table with `deleteElement`.
+- `PSL1302` MergedCellsInHeaderRow (info): Undo the merge with `splitCell` and repeat the text in each header cell, so that a screen reader can name the columns.
 - `PSL1303` TableExtendsBeyondSlideAfterRow (warning): autoFitTable with shrinkText; or duplicateSlide plus deleteRows
-- `PSL1304` TextClippedInCell (warning): autoFitTable with columns
-- `PSL1305` StyleReferenceToUnknownNonBuilt (warning): setTableStyle
+- `PSL1304` TextClippedInCell (warning): Apply `autoFitTable` with the mode columns, or shorten the text, so that the whole text of the cell is seen.
+- `PSL1305` StyleReferenceToUnknownNonBuilt (warning): Choose a style that the deck or PowerPoint has with `setTableStyle`; the table is shown without a style now.
 - `PSL1306` HeaderRowFlagSetButFirst (warning): setCells, or setTableStyle with firstRow: false
-- `PSL1307` ColumnNarrowerThan03Inch (info): autoFitTable with columns
-- `PSL1308` MoreThan100NonEmptyCells (info): No mechanical fix (split the content)
-- `PSL1401` PictureOrPictureFillWithoutImage (error): none (needs a new source)
-- `PSL1402` PictureDependsOnLinkedExternalImage (warning): embedLinkedImages on the picture
+- `PSL1307` ColumnNarrowerThan03Inch (info): Make the column wider with `autoFitTable` and the mode columns, or with `setColumnWidth`.
+- `PSL1308` MoreThan100NonEmptyCells (info): Keep the rows and columns that make the point, or split the table over several slides. There is no automatic fix.
+- `PSL1401` PictureOrPictureFillWithoutImage (error): Give the picture a new source with `replaceImage`, or delete it with `deleteElement`; the image data is not in the file.
+- `PSL1402` PictureDependsOnLinkedExternalImage (warning): Embed the image with `embedLinkedImages`, so that the picture is still there on another computer.
 - `PSL1403` OversizedImage (info): compressImages with targetPpi: 220 on the picture
-- `PSL1404` SVGWithoutUsableFallback (warning): refreshSvgFallbacks on the picture
+- `PSL1404` SVGWithoutUsableFallback (warning): Make the fallback picture again with `refreshSvgFallbacks`; programs without SVG support show the fallback.
 - `PSL1405` CroppedAwayDataRetained (info): cropImage with deleteCroppedAreas: true and the current crop
-- `PSL1406` ImageCannotBeDecoded (error): Image cannot be decoded.
+- `PSL1406` ImageCannotBeDecoded (error): Replace the image with `replaceImage` and a file that is not damaged; no viewer can show this one.
 - `PSL1407` ImageFormatWithLimitedPowerPointSupport (info): compressImages with transcodeIncompatible: true
 - `PSL1408` NearDuplicateImagesStoredSeparately (info): replaceImage of the later image ref with the earlier one
 - `PSL1501` VideoWithoutCaptions (warning): addCaptions, or generateCaptions when available
 - `PSL1502` LinkedMediaOrOLEObject (warning): replaceMedia with embedded data; chapter 40 sanitization
-- `PSL1503` MediaFormatWithLimitedPowerPointSupport (info): No mechanical fix
-- `PSL1504` VideoWithoutPosterImage (info): setPosterFrame
-- `PSL1505` EmbeddedMediaLargerThanThreshold (info): No mechanical fix
-- `PSL1506` ActiveXControlPresent (warning): deleteElement
+- `PSL1503` MediaFormatWithLimitedPowerPointSupport (info): Convert the media to MP4 with H.264 and AAC outside of the deck, then put it in with `replaceMedia`.
+- `PSL1504` VideoWithoutPosterImage (info): Give the video a picture for the time before it plays with `setPosterFrame`, for example one of its first frames.
+- `PSL1505` EmbeddedMediaLargerThanThreshold (info): Compress or shorten the media outside of the deck and put it in with `replaceMedia`, or link to the video on the web.
+- `PSL1506` ActiveXControlPresent (warning): Replace the control with content that works everywhere, such as `addMedia` for a player, and remove it with `deleteElement`.
 - `PSL1507` OLEObjectShownAsContentWithout (warning): replaceOleData with a preview, or setOleDisplay as icon
-- `PSL1508` ZoomWhoseTargetIsMissing (warning): setZoomTarget
-- `PSL1509` ThreeDModelWithoutPoster (info): No mechanical fix without a 3D renderer
-- `PSL1510` MediaTrimmedBelow1Second (info): setMediaTrim, setMediaBookmarks
-- `PSL1601` PieFamilyChartWithNegativeValues (warning): setChartType clusteredColumn
-- `PSL1602` PieOrDoughnutWithMore (info): setChartType clusteredBar or barOfPie
-- `PSL1603` ThreeDPresetUsedWhere2DEquivalent (info): setChartType with the 2D equivalent
-- `PSL1604` ChartCachesStaleRelativeToWorkbook (warning): refreshChartData
-- `PSL1605` ChartLinkedToExternalWorkbook (warning): embedWorkbook
-- `PSL1606` ColumnOrBarChartWhoseValue (info): setAxis min: "auto"
-- `PSL1607` SecondaryValueAxisWithoutAxisTitles (warning): setAxis title on both
-- `PSL1608` LegendShownOnSingleSeriesChart (info): setLegend visible: false
+- `PSL1508` ZoomWhoseTargetIsMissing (warning): Point the zoom to a slide or section that exists and is not hidden with `setZoomTarget`, or delete the zoom.
+- `PSL1509` ThreeDModelWithoutPoster (info): Add the model again with a poster picture; without one, programs that cannot draw 3D models show an empty frame.
+- `PSL1510` MediaTrimmedBelow1Second (info): Trim less with `setMediaTrim`, or move the bookmarks into the part that plays with `setMediaBookmarks`.
+- `PSL1601` PieFamilyChartWithNegativeValues (warning): Use columns or bars, for example with `setChartType` and clusteredColumn; parts that do not add up to a whole do not suit this chart.
+- `PSL1602` PieOrDoughnutWithMore (info): Use bars with `setChartType` and clusteredBar, or gather the small slices with barOfPie.
+- `PSL1603` ThreeDPresetUsedWhere2DEquivalent (info): Use the flat form of the same type with `setChartType`; depth makes values hard to compare.
+- `PSL1604` ChartCachesStaleRelativeToWorkbook (warning): Apply the suggested `refreshChartData`, so that the chart shows the values that its workbook has.
+- `PSL1605` ChartLinkedToExternalWorkbook (warning): Embed the workbook with `embedWorkbook`, so that the data can be edited on another computer too.
+- `PSL1606` ColumnOrBarChartWhoseValue (info): Let the value axis start at zero with `setAxis` and min "auto"; the length of a bar has to match its value.
+- `PSL1607` SecondaryValueAxisWithoutAxisTitles (warning): Give both value axes a title with `setAxis`, so that readers know which series belongs to which axis.
+- `PSL1608` LegendShownOnSingleSeriesChart (info): Hide the legend with `setLegend` and visible false, because the title already names the only series.
 - `PSL1609` ChartWithoutTitleAndWithoutAxis (warning): setChartTitle with the summary's subject
-- `PSL1610` SeriesWithNoPlottableValue (warning): deleteSeries
+- `PSL1610` SeriesWithNoPlottableValue (warning): Remove the empty series with `deleteSeries`, or give it values with `setChartData`.
 - `PSL1611` MoreThan8SeriesInOne (info): setChartStyle with an accessible palette
-- `PSL1612` PlottedCellsContainErrorValuesOther (error): none (hint names the cells)
+- `PSL1612` PlottedCellsContainErrorValuesOther (error): Correct the cells of the workbook that the hint names, or write plain values with `setChartData`.
 - `PSL1613` StackedChartWithNegativeValues (info): setChartType with the clustered equivalent
-- `PSL1614` WorkbookFormulasUseUnsupportedFunctionsSo (warning): none (hint lists the functions)
+- `PSL1614` WorkbookFormulasUseUnsupportedFunctionsSo (warning): Replace the functions that the hint lists, or write the values themselves with `setChartData`.
 - `PSL1701` TwoDrawnDataLabelsOverlap (warning): Pie: setDataLabels position bestFit; others: setDataLabels with fewer fields or another valid position; setChartText for data labels with size reduced by 2 pt but not below 9 pt
 - `PSL1702` CategoryLabelsSkippedAutomatically (info): setChartType to the bar orientation of the same grouping; setChartText axis size −2 pt (not below 9 pt)
 - `PSL1703` CategoryLabelsRotatedTo90 (info): setChartType to the bar orientation; setAxis with an explicit labelRotation of −45
@@ -118,7 +118,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL1708` BarAreaOrSliceFillAgainst (info): setSeriesFormat adding an outline in the theme's dark 1 or light 1
 - `PSL1709` InnerPlotAreaBelow30 (warning): setChartLayout reset to automatic; setLegend position b; setAxis removing axis titles
 - `PSL1710` PlottedValuesOutsideFixedAxisBounds (warning): setAxis with automatic minimum and maximum
-- `PSL1711` ValuesNotPlottedOnLogarithmicAxis (warning): setAxis with linear scale
+- `PSL1711` ValuesNotPlottedOnLogarithmicAxis (warning): Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show.
 - `PSL1712` ChartElementWasNotDrawn (info): Trendlines: setTrendline type linear or removeTrendline; others: none
 - `PSL1713` Enhancement (info): The fix of the highest-penalty factor's rule; setChartType to the top alternative of [16]'s ChartRecommender when it scores at least 15 points higher
 - `PSL1801` MoreTopLevelNodesThanLayout (warning): setSmartArtLayout to a same-category layout with higher capacity; duplicateSlide plus setSmartArtNodes to split
@@ -127,10 +127,10 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL1804` FittedFontSizeBelowMinimum (warning): setBounds with a larger frame; setSmartArtLayout to a roomier layout
 - `PSL1805` NodeTextOverflowsItsShape (error): setBounds with a larger frame; setSmartArtLayout
 - `PSL1806` AssistantInLayoutThatDoes (info): setSmartArtNodeAssistant false; setSmartArtLayout to OrganizationChart
-- `PSL1807` NodeTextLongerThanWordLimit (info): None (content decision)
-- `PSL1808` DrawingStaleInDeckSavedWithout (info): refreshSmartArtDrawing
+- `PSL1807` NodeTextLongerThanWordLimit (info): Shorten the text of the node to a few words, and put the details into the notes or on another slide.
+- `PSL1808` DrawingStaleInDeckSavedWithout (info): Apply `refreshSmartArtDrawing` with the rendering package registered; other programs show an empty frame until then.
 - `PSL1809` PerNodeOverridesOnMore (info): setSmartArtNodeFormat with reset per node; setSmartArtStyle
-- `PSL1810` BranchStyleDeclaredInLayout (info): setOrgChartBranch null
+- `PSL1810` BranchStyleDeclaredInLayout (info): Apply `setOrgChartBranch` with null, or choose a layout for organization charts, which uses the branch style.
 - `PSL1901` EquationWasLaidOutWithoutMATH (warning): Apply the suggested setMathFormat, which gives the equation a math font that is there. Without a suggestion no font with a MATH table is available: install or embed one, such as Cambria Math or STIX Two Math, or name one in FontOptions.MathFallbackFonts.
 - `PSL1902` MathRunsUseTypeface (info): Apply the suggested setMathFormat with font Cambria Math. A text font has no MATH table, so roots, brackets and scripts are not built from it. Words in an equation can keep a text font: write them as \text{...}.
 - `PSL1903` PictureWhoseAltTextOrName (info): Compare the picture with the LaTeX of the message, then apply the suggested operations: a text box in the place of the picture, insertMath with that LaTeX, and deleteElement for the picture. A picture that shows something else needs another alternative text.
@@ -159,7 +159,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL2202` ParagraphLevelsDeeperThan5 (info): Reduce the level of the paragraphs with `setParagraphFormat`; the format has five.
 - `PSL2203` EmbeddedVideoOrNonWAVAudio (warning): Keep the PPTX, or let the host write the media files beside the presentation.
 - `PSL2301` ElementWouldBeLostOrApproximated2 (warning): Keep PPTX or accept; hint names the replacement
-- `PSL2302` ColorsAndFontsUseThemeReferences (info): None needed; informs agents that later theme edits will not propagate
+- `PSL2302` ColorsAndFontsUseThemeReferences (info): Nothing has to be done. In the ODF file the colors and fonts are fixed values, so change the theme before the export and not after it.
 - `PSL2303` ChartTypeWithoutODFChartClass (warning): Change the chart type with setChartType, or accept
 - `PSL2401` ElementAtLeast90Covered (warning): Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape.
 - `PSL2402` VisibleSlideThatDrawsNothing (info): Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is.
@@ -204,30 +204,30 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL3303` DeckHasMacrosButNoVBA (info): Sign the project with PowerPoint, or accept that programs warn of the macros.
 - `PSL3304` MacroHyperlinkTargetsUnknownProcedure (warning): Correct the name of the macro in the link, or remove the link.
 - `PSL3305` SavingToCurrentTargetFormatWould (info): Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros.
-- `PSL3401` RasterImagesWhosePixelSizeExceeds (info): compressImages
-- `PSL3402` EmbeddedFontsNotSubsetWhileDeck (info): compressEmbeddedFonts
-- `PSL3403` EstimatedDeckSizeAboveThreshold (info): compressPresentation
+- `PSL3401` RasterImagesWhosePixelSizeExceeds (info): Apply `compressImages`, with the resolution that the deck is shown at.
+- `PSL3402` EmbeddedFontsNotSubsetWhileDeck (info): Apply `compressEmbeddedFonts`. People who edit the deck later can then type only the characters that are in it.
+- `PSL3403` EstimatedDeckSizeAboveThreshold (info): Apply `compressPresentation`, which compresses images and fonts and removes what nothing uses.
 - `PSL3501` SlideIsExpensiveToRender (info): Simplify or group shapes; for imported pages, re-import as pictureWithText (PSL3101)
 - `PSL3502` PictureResolutionFarAboveWhatSlide (info): Compress pictures (convenience APIs of 34) or replaceImage with a smaller image
-- `PSL3503` DeckIsLargeForSharing (warning): Compress media or link large videos
-- `PSL3801` SlideHasNoTitle (warning): Slide has no title (title placeholder empty or missing).
-- `PSL3802` EmptyPlaceholderLeftOnSlide (info): Empty placeholder left on a slide.
-- `PSL3803` DuplicateSlideTitles (info): Duplicate slide titles.
-- `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).
+- `PSL3503` DeckIsLargeForSharing (warning): Apply `compressImages`, shorten or link large videos, or split the deck; many mail systems refuse a file of this size.
+- `PSL3801` SlideHasNoTitle (warning): Write a short title that says what the slide shows into its title placeholder, for example with `setText`.
+- `PSL3802` EmptyPlaceholderLeftOnSlide (info): Fill the placeholder with content, or delete it with `deleteElement`.
+- `PSL3803` DuplicateSlideTitles (info): Give each slide a title of its own with `setText`; a number such as (2 of 3) is enough for a series.
+- `PSL3810` MissingAltText (error): Look at the graphic and say what it shows with `setAltText`, for a chart also with `applyChartSummary`, or mark it with `setDecorative` when it carries no meaning.
 - `PSL3811` ReadingOrderDiffersFromVisualOrder (warning): Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide.
 - `PSL3812` TableWithoutHeaderRow (warning): Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers.
-- `PSL3813` HyperlinkTextIsNotDescriptive (warning): Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4).
-- `PSL3814` TextWithoutLanguageTagWhereDeck (info): Text without a language tag where the deck mixes languages (WCAG 3.1.2).
-- `PSL3820` TextOverflowsItsShapeOrPlaceholder (error): Text overflows its shape or placeholder (amount in points and lines).
-- `PSL3821` ShapeFullyOrPartlyOutsideSlide (warning): Shape fully or partly outside the slide.
-- `PSL3822` TextShapesOverlap (warning): Text shapes overlap.
+- `PSL3813` HyperlinkTextIsNotDescriptive (warning): Write a text that names the target of the link, such as "Report for 2026", in place of "click here" or a bare address.
+- `PSL3814` TextWithoutLanguageTagWhereDeck (info): Give the text its language with `setLanguage` or `tagLanguages`, so that a screen reader pronounces it correctly.
+- `PSL3820` TextOverflowsItsShapeOrPlaceholder (error): Shorten the text, make the shape larger with `setBounds`, or shrink the text with `fitText` while it stays readable.
+- `PSL3821` ShapeFullyOrPartlyOutsideSlide (warning): Move the shape onto the slide with `setBounds`, or delete it if nobody should see it.
+- `PSL3822` TextShapesOverlap (warning): Move one of the shapes with `setBounds`, or make them smaller, so that both texts can be read.
 - `PSL3823` TextContrastBelowWCAG22 (warning): Apply the suggested operation, or let fixContrast propose the nearest color of the theme for every such text of the deck and apply it with apply set to true. Over a picture or a gradient with no color that works, put a plain fill behind the text.
-- `PSL3824` FontSizeBelowConfiguredMinimum (info): Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17.
-- `PSL3825` ElementsNearlyAligned (info): Elements nearly aligned (within 2 pt) but not aligned.
-- `PSL3826` PictureDistorted (warning): Picture distorted (aspect ratio changed more than 2%).
-- `PSL3827` PictureEffectiveResolutionBelow150DPI (info): Picture effective resolution below 150 DPI at slide size.
-- `PSL3828` TooMuchTextOnSlide (info): Too much text on a slide (configurable word count, default 120).
-- `PSL3829` FontOrColorOutsideTheme (info): Font or color outside the theme (off-brand).
+- `PSL3824` FontSizeBelowConfiguredMinimum (info): Set a larger size with `formatText`, and shorten the text when it no longer fits.
+- `PSL3825` ElementsNearlyAligned (info): Apply the suggested operation, or `alignShapes`, which puts the edges on one line.
+- `PSL3826` PictureDistorted (warning): Restore the proportions with `scalePicture`, or cut the picture to the frame with `cropImage`.
+- `PSL3827` PictureEffectiveResolutionBelow150DPI (info): Replace the picture with one of more pixels with `replaceImage`, or show it smaller with `setBounds`.
+- `PSL3828` TooMuchTextOnSlide (info): Keep the key points on the slide, and move the rest into the notes or onto another slide.
+- `PSL3829` FontOrColorOutsideTheme (info): Use the colors and the fonts of the theme, for example with `convertColorsToTheme` and `replaceFont`.
 - `PSL4001` FontFamilyNotInBrandKit (warning): Apply the suggested applyBrandKit, which gives the text an allowed font family of the kit, or set one with formatText. If the font is right, add its family to allowedFonts of the kit.
 - `PSL4002` ColorOutsidePaletteTolerance (warning): Apply the suggested applyBrandKit, which replaces the color with the nearest one of the palette; its kit has the colorTolerance that this color needs. A theme color is never reported, so setFill, setLine or formatText with one also clears the finding. If the color is right, add it to the palette of the kit.
 - `PSL4003` RequiredLogoMissingOrOutsideAllowed (warning): No operation is suggested, because the kit holds no image data. Missing logo: add the original image file with addPicture inside the allowed area of the kit, or use a layout that shows it. Logo in a wrong place or size: correct it with setBounds. The logo is known by the hash of its image data, so a recompressed copy does not count.
@@ -270,41 +270,41 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA0602` Zip64Required: Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it.
 - `PSA0603` StrictWouldDropContent: Save with the conformance `transitional`, or remove the content that the error lists.
 - `PSA0604` UnknownPackageOption: Use one of the names or values that the error lists.
-- `PSA0701` InvalidCustomPropertyName: A custom property name breaks the naming rules of FR-DOM-183.
-- `PSA0702` CustomPropertyValueNotConvertible: A custom property value cannot be converted to the declared type.
-- `PSA0703` ReadOnlyDocumentProperty: Statistics and the application version are read-only.
-- `PSA0704` SlideSizeSpecInvalid: Exactly one of preset or width and height must be given for the slide size.
-- `PSA0705` HeaderFooterItemUnavailable: The header item applies to notes and handouts only, or the layout lacks the requested header or footer item.
-- `PSA0706` InvalidSlideShowRange: The slide show range is invalid or names an unknown custom show.
-- `PSA0707` UnknownCustomShow: No custom show has this ID.
-- `PSA0708` DuplicateCustomShowName: Another custom show already has this name.
-- `PSA0709` InvalidTagName: A tag name is empty or too long.
-- `PSA0710` CustomXmlNotWellFormed: The custom XML part is not well-formed.
-- `PSA0711` DuplicateCustomXmlItemId: Another custom XML part already has this item ID.
-- `PSA0712` LayoutNotFound: The hint lists the available layout names and types.
-- `PSA0713` PlaceholderRoleNotOnLayout: The layout has no placeholder with the requested role.
-- `PSA0714` ImportSourceUnavailable: The source of the slide import is not available.
-- `PSA0715` ImportRefNotInSource: A ref of the slide import does not exist in the source.
-- `PSA0716` SectionPositionAmbiguous: Give either `firstSlide` or `index`.
-- `PSA0717` UnknownLayoutType: The layout type token is unknown.
+- `PSA0701` InvalidCustomPropertyName: Give a name that is not empty, has at most 255 characters and is not already used by another custom property, comparing without case.
+- `PSA0702` CustomPropertyValueNotConvertible: Give a value of the declared type: a number for numeric types, an ISO 8601 date and time for dates, true or false for yes-or-no, or declare the property as text.
+- `PSA0703` ReadOnlyDocumentProperty: Leave statistics and the application version out of setProperties; they are computed when the deck is saved.
+- `PSA0704` SlideSizeSpecInvalid: Give either `preset`, or both `width` and `height`, and not a mixture of the two.
+- `PSA0705` HeaderFooterItemUnavailable: Ask only for items that the page has: header text exists on notes and handouts only, and a slide shows a footer, number or date only when its layout has the placeholder. Choose another layout or leave the item out.
+- `PSA0706` InvalidSlideShowRange: Give a range inside the slide count with the first slide not after the last, or name a custom show that exists.
+- `PSA0707` UnknownCustomShow: Read the custom shows from the deck and use one of their IDs, or add the show first.
+- `PSA0708` DuplicateCustomShowName: Give the custom show a name that no other custom show has, or change the existing one.
+- `PSA0709` InvalidTagName: Give a tag name that is not empty and within the length limit.
+- `PSA0710` CustomXmlNotWellFormed: Give one well-formed XML document with a single root element; escape markup characters in text.
+- `PSA0711` DuplicateCustomXmlItemId: Give an item ID that no other custom XML part has, or leave it out to have one assigned.
+- `PSA0712` LayoutNotFound: Use the name, the type or the ref of a layout that the deck has; the hint lists the names and the types.
+- `PSA0713` PlaceholderRoleNotOnLayout: Use one of the roles that the error lists for the layout, such as `title` or `body`, name a placeholder once, or choose a layout that has the role.
+- `PSA0714` ImportSourceUnavailable: Make the source deck available to the batch under the name that the operation uses before the batch is applied.
+- `PSA0715` ImportRefNotInSource: Take slide refs from a view of the source deck, not of the target deck.
+- `PSA0716` SectionPositionAmbiguous: Give the place of the section either as firstSlide or as index, and leave the other member out.
+- `PSA0717` UnknownLayoutType: Use a layout type token as a DeckView shows it, such as `obj`, `titleOnly` or `blank`.
 - `PSA0718` LayoutOrMasterInUse: Give `reassignTo`, or delete the slides that use it first.
-- `PSA0719` TargetNotALayout: The target of the placeholder operation is not a layout.
-- `PSA0720` CommentAnchorNotOnSlide: The comment anchor is not on the slide.
-- `PSA0721` EmptyCommentText: The comment text is empty.
-- `PSA0722` LegacyCommentNotResolvable: Run `convertComments` first.
-- `PSA0723` UnsafeHyperlinkScheme: The hyperlink scheme is unsafe and allowUnsafeScheme is not set.
-- `PSA0724` HyperlinkJumpTargetMissing: The jump target of the hyperlink does not exist.
-- `PSA0725` HyperlinkParametersDoNotFitAction: The hyperlink parameters do not fit the action.
+- `PSA0719` TargetNotALayout: Give the ref of a layout; the placeholders of slides and masters are changed with other operations.
+- `PSA0720` CommentAnchorNotOnSlide: Anchor the comment to a shape or text that is on the slide that holds the comment.
+- `PSA0721` EmptyCommentText: Give a comment text that has at least one character that is not white space.
+- `PSA0722` LegacyCommentNotResolvable: Run `convertComments` first, then resolve the modern comment.
+- `PSA0723` UnsafeHyperlinkScheme: Use an https, http or mailto link, or set `allowUnsafeScheme` only when the user asked for the link as it is.
+- `PSA0724` HyperlinkJumpTargetMissing: Point the link to a slide or a custom show that exists, or add the slide or the show first.
+- `PSA0725` HyperlinkParametersDoNotFitAction: Give only the parameters that the action takes, such as a slide for a jump and a URL for a web link.
 - `PSA0726` SectionSlidesChanged: Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted.
 - `PSA0801` ThemeSourceInvalid: Give exactly one source that can be read: a built-in theme name, the blob of a theme file or deck, or the name of a deck that the host opened for this batch.
-- `PSA0802` UnknownBuiltInTheme: The hint lists the available names.
+- `PSA0802` UnknownBuiltInTheme: Use one of the names of the built-in themes that `expected` lists, or give the theme as blob or deck.
 - `PSA0803` InvalidThemeColor: Write a theme color as a hex color, a named color or a color object; a theme slot cannot refer to another theme color.
 - `PSA0804` InvalidScriptCode: Name a script with its four-letter ISO 15924 code, for example Jpan, Hans, Arab or Hebr.
 - `PSA0805` FormatStyleIndexOutOfRange: Use an index from 1 to the number of entries of the list; the error says how many the list has.
 - `PSA0806` UnknownColorVariant: Use the name or the zero-based index of a color variant that the theme has; the error lists the names.
 - `PSA0807` InvalidColorMap: Use "default", "inverted" or an object that names all twelve mappings with their slots; "master" is only for a slide, layout or notes page.
 - `PSA0808` ThemeOverrideTargetNotAllowed: Target a slide, layout or notes page; change the theme of a master with setThemeColors, setThemeFonts or setThemeFormatStyle.
-- `PSA0809` ShapeStyleIndexOutOfRange: The hint gives the list sizes.
+- `PSA0809` ShapeStyleIndexOutOfRange: Use an index inside the range that `expected` gives, where 0 means none.
 - `PSA0810` ShapeKindHasNoStyle: Target an autoshape, a connector or a picture; other shape kinds have no style reference, so set their formatting instead.
 - `PSA0901` UnknownPresetGeometryName: The preset geometry name is not an ST_ShapeType token. Use one of the nearest tokens the error lists, written exactly as listed (case-sensitive, such as rect or roundRect); the display name beside each token says what the shape looks like.
 - `PSA0902` UnknownAdjustmentNameOrValueOutside: The adjustment name is not one of the preset's adjustments, or its value is outside the allowed range. Use a name from the list in the error and a value between the minimum and maximum it gives; omit the adjustment to keep the default.
@@ -372,37 +372,37 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1310` WidthOrHeightOutOfRange: A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal.
 - `PSA1311` AutoFitNeedsRenderingLayoutServices: Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().
 - `PSA1312` CellsStillOverflowAfterAutoFit: A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text.
-- `PSA1401` ImageHeaderNotDecodable: The image header cannot be decoded.
-- `PSA1402` ImageSourceNotResolvable: Give the picture itself with dataUri, or a path that the host reads.
-- `PSA1403` ImageLimitExceeded: The image exceeds a resource limit.
-- `PSA1404` PlaceholderNotPictureCapable: The placeholder is not empty or cannot hold a picture.
-- `PSA1405` CropSumsBelowOne: The crop insets sum to at least 1, which would leave no visible area.
-- `PSA1406` FocalPointOutOfRange: The focal point is outside [0, 1].
-- `PSA1407` ConflictingImageParameters: Exactly one source and one of target or placeholder, or exactly one crop form, must be given.
-- `PSA1408` UnknownImageRef: The image ref is unknown.
-- `PSA1409` PictureLockViolation: A picture lock (NoCrop, NoResize or NoChangeAspect) forbids the operation.
-- `PSA1410` TargetHasNoSvg: The target has no SVG content.
-- `PSA1411` MalformedDataUri: The data URI is malformed.
-- `PSA1412` CompressionParameterOutOfRange: A compression parameter is out of range.
+- `PSA1401` ImageHeaderNotDecodable: Give a PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF image that is not damaged; the bytes decide, not the file name.
+- `PSA1402` ImageSourceNotResolvable: Give the picture itself with dataUri, a path that the host reads, or the image: ref of a picture that the deck has.
+- `PSA1403` ImageLimitExceeded: Scale the image down to the size at which the slide shows it, then add it again.
+- `PSA1404` PlaceholderNotPictureCapable: Target an empty picture, content or text placeholder, or give a slide as target together with bounds.
+- `PSA1405` CropSumsBelowOne: Give insets as fractions of the picture, so that left plus right and top plus bottom are both less than 1.
+- `PSA1406` FocalPointOutOfRange: Give x and y of the focal point from 0 (left or top edge) to 1 (right or bottom edge).
+- `PSA1407` ConflictingImageParameters: Keep exactly one of the alternatives that the message names and leave the others out.
+- `PSA1408` UnknownImageRef: Read the image refs from the images field of a DeckView at detail level full, and use one of them.
+- `PSA1409` PictureLockViolation: Repeat the operation with overrideLocks true if the change is intended, or clear the lock with setPictureLocks.
+- `PSA1410` TargetHasNoSvg: Target a picture that has an SVG image, or leave the scope out to work on all pictures that have one.
+- `PSA1411` MalformedDataUri: Write data:, the media type, ;base64, and the base64 data, for example data:image/png;base64,iVBORw0KGgo=.
+- `PSA1412` CompressionParameterOutOfRange: Give a value inside the range that `expected` states, or leave the parameter out for its default.
 - `PSA1413` ImageServiceUnavailable: Reference `PowerSharp.Rendering` or `PowerSharp.Imaging`.
-- `PSA1414` InvalidImageLink: The image link is not an absolute file, http or https URI or a relative reference.
-- `PSA1415` AspectRatioOutOfRange: The aspect ratio is outside [0.05, 20].
-- `PSA1501` UnsupportedOrUnrecognizedMediaData: Lists recognized containers; suggests giving a content type
-- `PSA1502` MediaOrFileSourceNotFound: Names the source
-- `PSA1503` TimeOutOfRange: Gives the media duration when known
-- `PSA1504` InvalidCaptionData: Gives the line number and expected syntax
-- `PSA1505` InvalidOLESource: Names the problem (empty data, unsupported document type)
-- `PSA1506` LinkedTargetNotAllowed: Suggests embedding, or the option that allows local links
-- `PSA1507` ZoomTargetNotFound: Lists nearby slides or sections
-- `PSA1508` SummaryZoomNeedsAtLeastOne: Summary zoom needs at least one section.
-- `PSA1509` InvalidInkData: Points at the trace and point
-- `PSA1510` ActiveXCreationRequiresAllowActiveX: ActiveX creation requires allowActiveX: true.
-- `PSA1511` ActiveXControlNotEditableOrProperty: Names the persistence kind
-- `PSA1512` NoCaptionGeneratorConfigured: Names the PowerSharp.Ai registration
-- `PSA1513` InvalidGlTFBinaryModel: Names the failed check
-- `PSA1514` TargetKindDoesNotSupportOperation: Names the kind
-- `PSA1515` LegacyDiagramKindCannotBeConverted: Suggests to: "group"
-- `PSA1516` PreviewImageCannotBeGenerated: A preview image cannot be generated; supply one (warning).
+- `PSA1414` InvalidImageLink: Give an absolute file, http or https address, a relative path, or null to remove the link.
+- `PSA1415` AspectRatioOutOfRange: Give a ratio such as 16:9 or a number from 0.05 to 20, which is the width divided by the height.
+- `PSA1501` UnsupportedOrUnrecognizedMediaData: Give media that is not damaged, for example MP4, MP3 or WAV, and name its content type in the data URI when the bytes are not recognized.
+- `PSA1502` MediaOrFileSourceNotFound: Send the bytes as a dataUri, or name a blob or a path that the host of the session can read.
+- `PSA1503` TimeOutOfRange: Give times in milliseconds, 0 or more, that lie inside the duration of the media; the message has the duration when it is known.
+- `PSA1504` InvalidCaptionData: Correct the captions at the line that the message names: each cue needs a start and an end time such as 00:01.000 --> 00:04.000, and a text.
+- `PSA1505` InvalidOLESource: Give the bytes of the document with its fileName or contentType; the message says what is wrong with the source.
+- `PSA1506` LinkedTargetNotAllowed: Embed the file, or give an http or https address or a relative path. Set allowLocalLink only when the user wants a link to a file on this computer.
+- `PSA1507` ZoomTargetNotFound: Take the ref of a slide or a section from a DeckView; the slide or section must exist before the zoom is added.
+- `PSA1508` SummaryZoomNeedsAtLeastOne: Name at least one section in sections, and add one with addSection first when the deck has none.
+- `PSA1509` InvalidInkData: Correct the trace that the pointer names: every trace needs points with finite x and y.
+- `PSA1510` ActiveXCreationRequiresAllowActiveX: Set allowActiveX to true only when the user asked for the control; otherwise use addMedia, which plays without a control.
+- `PSA1511` ActiveXControlNotEditableOrProperty: Only a control that is stored as a property bag can be edited, and only its known properties, which `expected` lists.
+- `PSA1512` NoCaptionGeneratorConfigured: Give the captions yourself with addCaptions as WebVTT or SRT; generateCaptions works only when the host has set up a caption generator.
+- `PSA1513` InvalidGlTFBinaryModel: Give a binary glTF 2.0 file (.glb) that is whole and carries its buffers and pictures in itself; the message names the failed check.
+- `PSA1514` TargetKindDoesNotSupportOperation: Give the ref of a shape of the kind that `expected` names, and only the members that this kind has.
+- `PSA1515` LegacyDiagramKindCannotBeConverted: Use to: "group", which turns the diagram into shapes; this diagram has no nodes that SmartArt could take over.
+- `PSA1516` PreviewImageCannotBeGenerated: The object was added with a plain picture. Give the picture that shows it, as preview for an OLE object or as image for a zoom.
 - `PSA1517` CaptionsNotGeneratedInDryRun: Apply without dryRun to generate the captions
 - `PSA1601` UnknownChartType: Use a ChartVariant name such as clusteredColumn; found lists close names.
 - `PSA1602` DataShapeInvalid: Give data of the shape that the type needs: values per series, xValues for scatter and bubble, three or four series for stock.
@@ -411,9 +411,9 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1605` DataParseError: Send data that parses: check the delimiter, the quotes and the JSON pointer.
 - `PSA1606` PropertyNotSupportedByKind: The chart or series kind has no such property; change the type first or leave the property out.
 - `PSA1607` AxisNotFound: Use the ref of an axis, such as .../chart/axis:value; setSeriesType with axisGroup secondary makes a secondary axis.
-- `PSA1608` InvalidNumberFormat: Use a number format code such as #,##0 or 0.0%.
+- `PSA1608` InvalidNumberFormat: Use a number format code as a spreadsheet has it, such as General, #,##0, 0.0% or yyyy-mm-dd.
 - `PSA1609` FormulaSyntaxError: Correct the formula; write it as in a spreadsheet, with or without the leading =.
-- `PSA1610` CircularReference: Change a formula so that no cell depends on itself.
+- `PSA1610` CircularReference: Change one of the formulas in the circle that the message names, so that no cell depends on itself.
 - `PSA1611` InvalidCellReference: Use a reference such as Sheet1!B2 that names a sheet of the workbook.
 - `PSA1612` ResolverRequired: Give a resolver for external workbooks, or embed the workbook.
 - `PSA1613` LabelPositionNotAllowed: Use one of the label positions that expected lists.
@@ -430,20 +430,20 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1801` TargetIsNotSmartArtFrame: Use describe to find a shape with kind: "smartArt"
 - `PSA1802` NodeKeyNotFound: Re-read the diagram; keys are listed in smartArt.nodes
 - `PSA1803` UnknownOrUnavailableLayout: found lists the closest available layout members
-- `PSA1804` UnknownColorStyleOrQuickStyle: expected lists the members
-- `PSA1805` NodeTreeInvalid: Split content across diagrams or slides
-- `PSA1806` TopLevelNodeCannotBePromoted: Use moveSmartArtNode to reorder
-- `PSA1807` NodeHasNoPreviousSibling: Move it after another node first
-- `PSA1808` NodeCannotMoveUnderItself: Choose a parent outside the subtree
-- `PSA1809` PositionOutOfRange: expected gives 0…count
+- `PSA1804` UnknownColorStyleOrQuickStyle: Use one of the names that `expected` lists, or leave the member out for the default look.
+- `PSA1805` NodeTreeInvalid: Bring the tree within the limit that the message names: fewer nodes, fewer levels or shorter texts, or split the content over two diagrams.
+- `PSA1806` TopLevelNodeCannotBePromoted: The node is on the top level already. Change its place among its siblings with moveSmartArtNode.
+- `PSA1807` NodeHasNoPreviousSibling: A node is demoted under the sibling before it, and this one is the first. Move it after another node with moveSmartArtNode first.
+- `PSA1808` NodeCannotMoveUnderItself: Choose a parent that is neither the node itself nor one of the nodes below it.
+- `PSA1809` PositionOutOfRange: Use a position from 0 to the number of siblings, as `expected` gives it, or leave it out to add at the end.
 - `PSA1810` OperationDoesNotApply: found names the layout; suggests an organization-chart layout
 - `PSA1811` LayoutServiceIsRequired: Load PowerSharp.Rendering or save once to refresh
-- `PSA1812` UnknownPresentationShapeName: expected lists the node's shape names
-- `PSA1813` DuplicateNodeIdInNodeTree: Use each id once
-- `PSA1814` UnknownGeometryPreset: expected lists preset names ([09])
+- `PSA1812` UnknownPresentationShapeName: Use one of the shape names of the node that `expected` lists, or leave shape out for the main shape.
+- `PSA1813` DuplicateNodeIdInNodeTree: Give every node of the tree an id of its own, or leave the ids out to have them assigned.
+- `PSA1814` UnknownGeometryPreset: Use the name of a preset geometry such as roundRect, ellipse or hexagon; `expected` lists close names.
 - `PSA1815` NodeHasNoPictureShape: Choose a picture layout with setSmartArtLayout
 - `PSA1816` OutlineTextHasInconsistentIndentation: found gives the line number; indent each level by one unit
-- `PSA1817` ShapeHasNoNonEmptyParagraphs: Add text first with setText
+- `PSA1817` ShapeHasNoNonEmptyParagraphs: Write the text into the shape with setText first, one paragraph for each node, or add an empty diagram with addSmartArt.
 - `PSA1818` SmartArtNodesNotShown: Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes
 - `PSA1901` LaTeXSyntaxError: Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice.
 - `PSA1902` UnsupportedLaTeXCommandOrMacroDefinition: Use one of the similar commands in expected. Macro definitions such as \newcommand are not read: write their expansion, and put plain words in \text{...}.
@@ -479,10 +479,10 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2301` InvalidOdpSaveOptionsValue: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 - `PSA2302` LossPolicyFailAndConversionWouldLose: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
 - `PSA2401` MeasurementUnavailable: Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure.
-- `PSA2501` RasterSizeOutOfRange: The raster size or scale is out of range or over the pixel limit.
-- `PSA2502` PixelFormatNotValidForFormat: The pixel format is not valid for the format and strict conversion was requested.
-- `PSA2503` CompressionNotValidForFormat: The compression is not valid for the format.
-- `PSA2504` InvalidBackgroundColor: The background color is invalid.
+- `PSA2501` RasterSizeOutOfRange: Ask for a smaller width, height, scale or dpi; `expected` states the limits on a side and on all pixels.
+- `PSA2502` PixelFormatNotValidForFormat: Use one of the pixel formats that `expected` lists for the format, or choose a format that holds the pixel format.
+- `PSA2503` CompressionNotValidForFormat: Leave tiffCompression out unless the format is TIFF, and use a compression that fits the pixel format.
+- `PSA2504` InvalidBackgroundColor: Give backgroundColor as a color with r, g and b from 0 to 1, or choose another kind of background.
 - `PSA2701` UnknownFormatOrItsPackage: Use one of the names in expected; describeExportFormats lists every format with its options.
 - `PSA2702` SelectionInvalidOrEmpty: Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden.
 - `PSA2703` OptionCombinationConflictsWithComplianceProfile: Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7.
@@ -532,25 +532,25 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA3304` DocumentModuleNotRemovable: Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`.
 - `PSA3305` MacroSourceNotEncodable: Write the character that the error names with `ChrW`.
 - `PSA3401` ScopeRefNotASlide: No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation.
-- `PSA3701` RequestedFormatOrFeatureIsOut: Lists the register's alternatives, for example html5, gif or pdf instead of swf
+- `PSA3701` RequestedFormatOrFeatureIsOut: Use a format or a way that is supported, which the hint names, for example html5, gif or pdf instead of swf.
 - `PSA3702` MapChartChangeNeedsGeodataPowerSharp: Supply region geometry through the chart APIs of 16 or keep the cached data
 - `PSA3801` StaleVersion: Read the deck again and rebuild the batch.
-- `PSA3802` GuardMismatch: The actual value is in `found`.
-- `PSA3803` UnknownTarget: The target ref does not exist.
-- `PSA3804` WrongTargetKind: The target ref has the wrong kind for the operation.
-- `PSA3805` SchemaViolation: Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.
-- `PSA3806` ValueOutOfRange: A value is out of range.
+- `PSA3802` GuardMismatch: The deck changed since it was read: `found` has the actual value. Read the element again, and repeat the operation with the new guard if the change is still wanted.
+- `PSA3803` UnknownTarget: Take the ref from a fresh DeckView; the element may have been deleted, or it is made by a later operation of the batch.
+- `PSA3804` WrongTargetKind: Give the ref of an element of a kind that `expected` names; `found` has the kind of the element that the ref leads to.
+- `PSA3805` SchemaViolation: Correct the member that the JSON Pointer names. The schema that get_schema returns for operations/ and the name of the operation has all its members.
+- `PSA3806` ValueOutOfRange: Give a value inside the range or from the list that `expected` states; `found` has the value that was sent.
 - `PSA3807` UnknownOperation: The closest known names are in `expected`.
-- `PSA3808` RequestTooLarge: Split the batch.
-- `PSA3809` InternalError: Report the correlation ID.
-- `PSA3810` InvalidAlias: A batch-local alias is unknown or duplicated.
+- `PSA3808` RequestTooLarge: Split the batch into several requests, each below the limit that `expected` states, and send them one after the other.
+- `PSA3809` InternalError: The deck is unchanged. Do not repeat the same operation; reach the goal in another way, and report the correlation ID to the maintainers.
+- `PSA3810` InvalidAlias: Define an alias once with as, in an operation before the first use, and write it as $ and the same name.
 - `PSA3901` ApprovalRefused: Do not try the same change again; ask the user what to do instead, or propose a smaller change.
 - `PSA3902` OutputFileExists: Save under another name, or set overwrite to true when the user wants the file replaced.
 - `PSA3903` AiFeatureFailed: Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit.
 - `PSA4001` LogVersionMismatch: The error states the version that the next entry of the log expects and the version of the deck. Replay the log on the deck state it was recorded on, or export the log again from that version. With allowRebase the entries apply to another version, guarded only by their expectText and expectValue; read the conflicts in the result.
 - `PSA4002` GenerationBoundExceeded: The error names the limit (generated paragraphs, generated slides or nesting of blocks) and the ref where it was exceeded; the deck is unchanged. Bind less data at a time, for example by splitting a long list over several calls, or nest fewer blocks. The host can raise the limit.
 - `PSA4003` UnresolvedBindingPath: The data has no value for a path of the template, or the expression cannot be used. Add the value to the data, spelled as in the template (extractBindingSchema lists what a template expects), or correct the expression. To accept missing data, bind with unresolved keep or blank instead of error.
-- `PSA4004` MarkdownParseFailure: The error carries line and column.
+- `PSA4004` MarkdownParseFailure: Correct the template at the line and column of the error: each block needs its end, and each expression its closing braces.
 - `PSA4005` UnknownSanitizeCategory: The error names the category that sanitizeDocument does not know. Use the names that the operation's schema lists, written exactly as there; inspectDocument gives with each finding the category that removes it.
 - `PSA4006` InvalidBrandKit: The JSON pointer names the member of the kit that is wrong and the message says why. Correct it: colors are #RRGGBB or theme color names, sizes and distances are points, and colorTolerance is a CIEDE2000 distance.
 - `PSA4007` ReflowLeftShapesUnplaced: The resize was applied, and the warning names each shape that lies outside the slide or covers a placeholder by more than a tenth of its area. Move or resize these shapes with setBounds, or resize the original deck with the mode fit or scale, which keep the shapes in their arrangement.

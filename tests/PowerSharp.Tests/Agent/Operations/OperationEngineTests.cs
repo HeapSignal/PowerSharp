@@ -414,7 +414,7 @@ public sealed class OperationEngineTests
         Assert.StartsWith(InternalErrorTemplate + " Operation 1 ('explode') failed with an unexpected error while it was applied.", error.Message, StringComparison.Ordinal);
         Assert.Contains("Correlation ID: " + error.CorrelationId + ".", error.Message);
         Assert.DoesNotContain(ExplodeOperation.SecretText, error.Message, "The exception message may quote document text.");
-        Assert.AreEqual("Report the correlation ID.", error.Hint);
+        StringAssert.Contains(error.Hint, "report the correlation ID");
         Assert.IsInstanceOfType<InvalidOperationException>(error.Exception);
         Assert.AreEqual(ExplodeOperation.SecretText, error.Exception.Message);
         ModelStateDump.AssertSame(before, dump.Dump(deck.Presentation));

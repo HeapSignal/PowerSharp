@@ -1856,7 +1856,7 @@ Operation error, since 1.0.0
 
 Message: `A custom property name breaks the naming rules of FR-DOM-183.`
 
-Remediation: _not written yet_
+Remediation: Give a name that is not empty, has at most 255 characters and is not already used by another custom property, comparing without case.
 
 <a id="psa0702"></a>
 
@@ -1866,7 +1866,7 @@ Operation error, since 1.0.0
 
 Message: `A custom property value cannot be converted to the declared type.`
 
-Remediation: _not written yet_
+Remediation: Give a value of the declared type: a number for numeric types, an ISO 8601 date and time for dates, true or false for yes-or-no, or declare the property as text.
 
 <a id="psa0703"></a>
 
@@ -1876,7 +1876,7 @@ Operation error, since 1.0.0
 
 Message: `Statistics and the application version are read-only.`
 
-Remediation: _not written yet_
+Remediation: Leave statistics and the application version out of setProperties; they are computed when the deck is saved.
 
 <a id="psa0704"></a>
 
@@ -1886,7 +1886,7 @@ Operation error, since 1.0.0
 
 Message: `Exactly one of preset or width and height must be given for the slide size.`
 
-Remediation: _not written yet_
+Remediation: Give either `preset`, or both `width` and `height`, and not a mixture of the two.
 
 <a id="psa0705"></a>
 
@@ -1896,7 +1896,7 @@ Operation error, since 1.0.0
 
 Message: `The header item applies to notes and handouts only, or the layout lacks the requested header or footer item.`
 
-Remediation: _not written yet_
+Remediation: Ask only for items that the page has: header text exists on notes and handouts only, and a slide shows a footer, number or date only when its layout has the placeholder. Choose another layout or leave the item out.
 
 <a id="psa0706"></a>
 
@@ -1906,7 +1906,7 @@ Operation error, since 1.0.0
 
 Message: `The slide show range is invalid or names an unknown custom show.`
 
-Remediation: _not written yet_
+Remediation: Give a range inside the slide count with the first slide not after the last, or name a custom show that exists.
 
 <a id="psa0707"></a>
 
@@ -1916,7 +1916,7 @@ Operation error, since 1.0.0
 
 Message: `No custom show has this ID.`
 
-Remediation: _not written yet_
+Remediation: Read the custom shows from the deck and use one of their IDs, or add the show first.
 
 <a id="psa0708"></a>
 
@@ -1926,7 +1926,7 @@ Operation error, since 1.0.0
 
 Message: `Another custom show already has this name.`
 
-Remediation: _not written yet_
+Remediation: Give the custom show a name that no other custom show has, or change the existing one.
 
 <a id="psa0709"></a>
 
@@ -1936,7 +1936,7 @@ Operation error, since 1.0.0
 
 Message: `A tag name is empty or too long.`
 
-Remediation: _not written yet_
+Remediation: Give a tag name that is not empty and within the length limit.
 
 <a id="psa0710"></a>
 
@@ -1946,7 +1946,7 @@ Operation error, since 1.0.0
 
 Message: `The custom XML part is not well-formed.`
 
-Remediation: _not written yet_
+Remediation: Give one well-formed XML document with a single root element; escape markup characters in text.
 
 <a id="psa0711"></a>
 
@@ -1956,7 +1956,7 @@ Operation error, since 1.0.0
 
 Message: `Another custom XML part already has this item ID.`
 
-Remediation: _not written yet_
+Remediation: Give an item ID that no other custom XML part has, or leave it out to have one assigned.
 
 <a id="psa0712"></a>
 
@@ -1966,7 +1966,7 @@ Operation error, since 1.0.0
 
 Message: `No layout matches the request.`
 
-Remediation: The hint lists the available layout names and types.
+Remediation: Use the name, the type or the ref of a layout that the deck has; the hint lists the names and the types.
 
 <a id="psa0713"></a>
 
@@ -1976,7 +1976,7 @@ Operation error, since 1.0.0
 
 Message: `The layout has no placeholder with the requested role.`
 
-Remediation: _not written yet_
+Remediation: Use one of the roles that the error lists for the layout, such as `title` or `body`, name a placeholder once, or choose a layout that has the role.
 
 <a id="psa0714"></a>
 
@@ -1986,7 +1986,7 @@ Operation error, since 1.0.0
 
 Message: `The source of the slide import is not available.`
 
-Remediation: _not written yet_
+Remediation: Make the source deck available to the batch under the name that the operation uses before the batch is applied.
 
 <a id="psa0715"></a>
 
@@ -1996,7 +1996,7 @@ Operation error, since 1.0.0
 
 Message: `A ref of the slide import does not exist in the source.`
 
-Remediation: _not written yet_
+Remediation: Take slide refs from a view of the source deck, not of the target deck.
 
 <a id="psa0716"></a>
 
@@ -2006,7 +2006,7 @@ Operation error, since 1.0.0
 
 Message: `Both firstSlide and index were given for a new section.`
 
-Remediation: Give either `firstSlide` or `index`.
+Remediation: Give the place of the section either as firstSlide or as index, and leave the other member out.
 
 <a id="psa0717"></a>
 
@@ -2016,7 +2016,7 @@ Operation error, since 1.0.0
 
 Message: `The layout type token is unknown.`
 
-Remediation: _not written yet_
+Remediation: Use a layout type token as a DeckView shows it, such as `obj`, `titleOnly` or `blank`.
 
 <a id="psa0718"></a>
 
@@ -2036,7 +2036,7 @@ Operation error, since 1.0.0
 
 Message: `The target of the placeholder operation is not a layout.`
 
-Remediation: _not written yet_
+Remediation: Give the ref of a layout; the placeholders of slides and masters are changed with other operations.
 
 <a id="psa0720"></a>
 
@@ -2046,7 +2046,7 @@ Operation error, since 1.0.0
 
 Message: `The comment anchor is not on the slide.`
 
-Remediation: _not written yet_
+Remediation: Anchor the comment to a shape or text that is on the slide that holds the comment.
 
 <a id="psa0721"></a>
 
@@ -2056,7 +2056,7 @@ Operation error, since 1.0.0
 
 Message: `The comment text is empty.`
 
-Remediation: _not written yet_
+Remediation: Give a comment text that has at least one character that is not white space.
 
 <a id="psa0722"></a>
 
@@ -2066,7 +2066,7 @@ Operation error, since 1.0.0
 
 Message: `A legacy comment cannot be resolved.`
 
-Remediation: Run `convertComments` first.
+Remediation: Run `convertComments` first, then resolve the modern comment.
 
 <a id="psa0723"></a>
 
@@ -2076,7 +2076,7 @@ Operation error, since 1.0.0
 
 Message: `The hyperlink scheme is unsafe and allowUnsafeScheme is not set.`
 
-Remediation: _not written yet_
+Remediation: Use an https, http or mailto link, or set `allowUnsafeScheme` only when the user asked for the link as it is.
 
 <a id="psa0724"></a>
 
@@ -2086,7 +2086,7 @@ Operation error, since 1.0.0
 
 Message: `The jump target of the hyperlink does not exist.`
 
-Remediation: _not written yet_
+Remediation: Point the link to a slide or a custom show that exists, or add the slide or the show first.
 
 <a id="psa0725"></a>
 
@@ -2096,7 +2096,7 @@ Operation error, since 1.0.0
 
 Message: `The hyperlink parameters do not fit the action.`
 
-Remediation: _not written yet_
+Remediation: Give only the parameters that the action takes, such as a slide for a jump and a URL for a web link.
 
 <a id="psa0726"></a>
 
@@ -2120,7 +2120,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Layouts with no dependent slides and Preserve false.`
 
-Remediation: removeUnusedLayouts
+Remediation: Apply `removeUnusedLayouts`, or keep a layout that people should be able to pick by setting it to be preserved.
 
 Requirements: FR-DOM-405
 
@@ -2132,7 +2132,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Masters with no dependent slides and Preserve false.`
 
-Remediation: removeUnusedMasters
+Remediation: Apply `removeUnusedMasters`; a preserved master is not reported.
 
 <a id="psl0703"></a>
 
@@ -2142,7 +2142,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Empty sections.`
 
-Remediation: deleteSection per section
+Remediation: Apply `deleteSection` to each empty section, or move slides into it.
 
 <a id="psl0704"></a>
 
@@ -2152,7 +2152,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Core title empty (WCAG 2.4.2; accessible PDF needs it).`
 
-Remediation: setProperties with the first slide's title
+Remediation: Apply `setProperties` with a title, for example the title of the first slide; readers of the PDF need it too.
 
 <a id="psl0705"></a>
 
@@ -2162,7 +2162,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Unresolved modern comments remain (count, refs).`
 
-Remediation: None (human decision)
+Remediation: Answer and resolve the threads, or delete them. No fix is suggested, because a person decides.
 
 <a id="psl0706"></a>
 
@@ -2172,7 +2172,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Internal hyperlink whose target slide or custom show is missing.`
 
-Remediation: setHyperlink null
+Remediation: Apply the suggested `setHyperlink` with a null link, or point the link to a slide or show that exists.
 
 <a id="psl0707"></a>
 
@@ -2202,7 +2202,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Duplicate layout names within a master.`
 
-Remediation: renameLayout with a numbered suffix
+Remediation: Apply the suggested `renameLayout`, so that a layout name picks one layout.
 
 <a id="psl0710"></a>
 
@@ -2212,7 +2212,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Unsafe hyperlinks: javascript, vbscript or data schemes, program and macro actions, links to local files.`
 
-Remediation: setHyperlink null
+Remediation: Apply the suggested `setHyperlink` with a null link, or replace the link with an https link.
 
 Requirements: FR-DOM-228
 
@@ -2234,7 +2234,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Hidden slides present (count, refs).`
 
-Remediation: _not written yet_
+Remediation: Check that the hidden slides are meant to stay in the file; delete them before sharing if not.
 
 Requirements: FR-DOM-405
 
@@ -2378,7 +2378,7 @@ Operation error, since 1.0.0
 
 Message: `The built-in theme name is unknown.`
 
-Remediation: The hint lists the available names.
+Remediation: Use one of the names of the built-in themes that `expected` lists, or give the theme as blob or deck.
 
 <a id="psa0803"></a>
 
@@ -2448,7 +2448,7 @@ Operation error, since 1.0.0
 
 Message: `The shape style index is past the end of the list.`
 
-Remediation: The hint gives the list sizes.
+Remediation: Use an index inside the range that `expected` gives, where 0 means none.
 
 <a id="psa0810"></a>
 
@@ -2500,7 +2500,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color.`
 
-Remediation: convertColorsToTheme
+Remediation: Apply the suggested `convertColorsToTheme`, so that the colors follow the theme when it changes.
 
 <a id="psl0805"></a>
 
@@ -2510,7 +2510,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Slides use masters with more than one distinct theme.`
 
-Remediation: applyTheme with the most used theme
+Remediation: Apply `applyTheme` with the theme that most slides use, unless the deck has several looks on purpose.
 
 <a id="psl0806"></a>
 
@@ -2520,7 +2520,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Theme overrides on slides or layouts.`
 
-Remediation: clearThemeOverride
+Remediation: Apply the suggested `clearThemeOverride`, unless the page has colors or fonts of its own on purpose.
 
 Requirements: FR-THM-202
 
@@ -2904,7 +2904,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Shapes on one slide share a name, or a shape has an empty name.`
 
-Remediation: setShapeName with unique names
+Remediation: Give each shape a name of its own with `setShapeName`, so that people and agents can tell the shapes apart.
 
 <a id="psl0902"></a>
 
@@ -2914,7 +2914,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Group with a single child.`
 
-Remediation: ungroup
+Remediation: Apply the suggested `ungroup`; a group with one member only adds a level to every ref.
 
 <a id="psl0903"></a>
 
@@ -2924,7 +2924,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Connector end unattached but within 6 pt of a connection site.`
 
-Remediation: connectShapes with that site
+Remediation: Attach the end with `connectShapes` to the site that the finding names, so that the connector follows the shape.
 
 <a id="psl0904"></a>
 
@@ -2934,7 +2934,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Connector end references a missing shape or site.`
 
-Remediation: rerouteConnector, or connectShapes
+Remediation: Attach the connector again with `connectShapes`, or let `rerouteConnector` find the sites of the shapes that exist.
 
 <a id="psl0905"></a>
 
@@ -2944,7 +2944,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Rotation within 1° of a multiple of 90° but not equal to it.`
 
-Remediation: setRotation to the multiple
+Remediation: Apply the suggested `setRotation` with the exact multiple of 90 degrees, unless the slant is on purpose.
 
 <a id="psl0906"></a>
 
@@ -2954,7 +2954,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path.`
 
-Remediation: deleteElement
+Remediation: Delete the shape with `deleteElement`, or give it a width and a height with `setBounds` if it should be seen.
 
 <a id="psl0907"></a>
 
@@ -2964,7 +2964,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Exact duplicate shapes stacked (same kind, frame, geometry, formatting and text).`
 
-Remediation: deleteElement on the upper duplicate
+Remediation: Delete the upper of the two shapes with `deleteElement`; nothing changes on the slide.
 
 <a id="psl0908"></a>
 
@@ -2974,7 +2974,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Upside-down text: text shape with flipV or rotation between 91° and 269° and horizontal text.`
 
-Remediation: setFlip or setRotation
+Remediation: Turn the text upright with `setFlip` or `setRotation`, unless it stands on its head on purpose.
 
 <a id="psl0909"></a>
 
@@ -2984,7 +2984,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt.`
 
-Remediation: distributeShapes
+Remediation: Apply the suggested `distributeShapes`, which makes the gaps between the shapes equal.
 
 <a id="psl0910"></a>
 
@@ -2994,7 +2994,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Groups nested deeper than 5 levels.`
 
-Remediation: ungroup on inner levels
+Remediation: Dissolve the inner groups with `ungroup`; five levels or fewer are easier to select and to animate.
 
 <a id="psl0911"></a>
 
@@ -3304,7 +3304,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Gradient whose stops all resolve to the same color.`
 
-Remediation: setFill solid with that color
+Remediation: Set one solid color with `setFill`, or give the stops different colors if a gradient is wanted.
 
 <a id="psl1002"></a>
 
@@ -3314,7 +3314,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame).`
 
-Remediation: deleteElement, or setLine
+Remediation: Delete the shape with `deleteElement`, or give it a line with `setLine` or a fill with `setFill` if it should be seen.
 
 <a id="psl1003"></a>
 
@@ -3324,7 +3324,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Fill alpha below 5% on a shape without line and text.`
 
-Remediation: setFill "none"
+Remediation: Remove the fill with `setFill` and "none", or lower the transparency if the fill should be seen.
 
 <a id="psl1004"></a>
 
@@ -3334,7 +3334,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Line thinner than 0.25 pt that is not a hairline (width > 0).`
 
-Remediation: setLine width 0.75 pt
+Remediation: Make the line at least 0.75 pt wide with `setLine`; thinner lines vanish on projectors and in print.
 
 <a id="psl1005"></a>
 
@@ -3344,7 +3344,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Stretched picture fill whose aspect ratio deviates more than 2% from the image.`
 
-Remediation: setFill picture mode: "cover"
+Remediation: Set the picture fill again with `setFill` and the mode cover, which crops the picture instead of stretching it.
 
 <a id="psl1006"></a>
 
@@ -3354,7 +3354,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Blur, glow or soft-edge radius above 25% of the shape's short side.`
 
-Remediation: setEffects with a smaller radius
+Remediation: Give a smaller radius with `setEffects`, at most a quarter of the short side of the shape.
 
 <a id="psl1007"></a>
 
@@ -3374,7 +3374,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Linked picture fill or background that cannot be resolved.`
 
-Remediation: setFill with an embedded image
+Remediation: Set the fill again with `setFill` and an image that is embedded in the deck, or restore the linked file.
 
 <a id="psl1009"></a>
 
@@ -3384,7 +3384,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Picture fill or background image below 150 DPI at its displayed size.`
 
-Remediation: Replace the image (no mechanical fix)
+Remediation: Replace the image with one of more pixels, or show it smaller. Enlarging the same image does not help.
 
 <a id="psl1010"></a>
 
@@ -3394,7 +3394,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `More than three effects on one shape.`
 
-Remediation: setEffects removing the extra effects
+Remediation: Keep the effect that carries meaning and leave the others out with `setEffects`.
 
 <a id="chapter-11"></a>
 
@@ -3708,7 +3708,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Bullet nesting deeper than the threshold maxLevel (default 3).`
 
-Remediation: setParagraphFormat with a smaller level
+Remediation: Raise the deep paragraphs with `setParagraphFormat` and a smaller level, or split the list over two slides.
 
 <a id="psl1104"></a>
 
@@ -3730,7 +3730,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Four or more adjacent runs with formatting equal under section 6.7.`
 
-Remediation: normalizeRuns
+Remediation: Apply the suggested `normalizeRuns`, which joins neighbouring runs of the same format and changes nothing that is seen.
 
 Requirements: FR-TXT-451
 
@@ -3742,7 +3742,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A bulleted paragraph contains two or more line breaks used as separate items.`
 
-Remediation: setText with paragraphs
+Remediation: Write the lines as paragraphs of their own with `setText` and its paragraphs member, not with line breaks.
 
 Requirements: FR-TXT-451
 
@@ -3754,7 +3754,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense.`
 
-Remediation: Split the slide; shorten the text
+Remediation: Shorten the text, or split the slide with `duplicateSlide` and `deleteParagraph`, so that the text needs less shrinking.
 
 <a id="psl1108"></a>
 
@@ -3764,7 +3764,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic).`
 
-Remediation: setLanguage
+Remediation: Apply `setLanguage` with the language of the text, so that spelling checks and screen readers treat it correctly.
 
 Requirements: FR-TXT-451
 
@@ -4120,7 +4120,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An embedded font has restricted or bitmap-only embedding permissions (from the EOT header or font data).`
 
-Remediation: removeEmbeddedFont
+Remediation: Remove the font with `removeEmbeddedFont`, and use one that may be embedded if the deck has to look the same everywhere.
 
 <a id="psl1204"></a>
 
@@ -4130,7 +4130,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `More than MaxFontFamilies (default 3) distinct typefaces are used on slides, symbol fonts excluded.`
 
-Remediation: replaceFont
+Remediation: Keep two or three typefaces and map the others to them with `replaceFont`.
 
 <a id="psl1205"></a>
 
@@ -4140,7 +4140,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Bold or italic is synthesized because the family lacks that face.`
 
-Remediation: replaceFont
+Remediation: Choose a typeface that has a bold and an italic face with `replaceFont`, or leave the emphasis out.
 
 <a id="psl1206"></a>
 
@@ -4150,7 +4150,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Normal autofit cannot fit the text even at the minimum scale.`
 
-Remediation: fitText, split the slide
+Remediation: Shorten the text or split it over two slides; `fitText` helps only when a smaller size is still readable.
 
 <a id="psl1207"></a>
 
@@ -4160,7 +4160,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `embedTrueTypeFonts is set but some used typefaces are not embedded.`
 
-Remediation: embedFont
+Remediation: Embed the typefaces that the finding names with `embedFont`, or replace them with embedded ones.
 
 <a id="psl1208"></a>
 
@@ -4170,7 +4170,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `A word is broken inside because it is wider than its line.`
 
-Remediation: fitText, setTextBodyFormat
+Remediation: Make the shape wider with `setBounds`, or the text smaller with `fitText`, so that the longest word fits on a line.
 
 Requirements: FR-LYT-456
 
@@ -4390,7 +4390,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Table whose cells are all empty.`
 
-Remediation: deleteElement
+Remediation: Fill the cells with `setCells`, or delete the table with `deleteElement`.
 
 <a id="psl1302"></a>
 
@@ -4400,7 +4400,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Merged cells in the header row, or merges crossing header and body rows (WCAG 1.3.1).`
 
-Remediation: splitCell
+Remediation: Undo the merge with `splitCell` and repeat the text in each header cell, so that a screen reader can name the columns.
 
 <a id="psl1303"></a>
 
@@ -4420,7 +4420,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Text clipped in a cell.`
 
-Remediation: autoFitTable with columns
+Remediation: Apply `autoFitTable` with the mode columns, or shorten the text, so that the whole text of the cell is seen.
 
 <a id="psl1305"></a>
 
@@ -4430,7 +4430,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Style reference to an unknown, non-built-in style.`
 
-Remediation: setTableStyle
+Remediation: Choose a style that the deck or PowerPoint has with `setTableStyle`; the table is shown without a style now.
 
 <a id="psl1306"></a>
 
@@ -4450,7 +4450,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Column narrower than 0.3 inch containing text.`
 
-Remediation: autoFitTable with columns
+Remediation: Make the column wider with `autoFitTable` and the mode columns, or with `setColumnWidth`.
 
 <a id="psl1308"></a>
 
@@ -4460,7 +4460,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `More than 100 non-empty cells in one table on a slide.`
 
-Remediation: No mechanical fix (split the content)
+Remediation: Keep the rows and columns that make the point, or split the table over several slides. There is no automatic fix.
 
 <a id="chapter-14"></a>
 
@@ -4778,7 +4778,7 @@ Operation error, since 1.0.0
 
 Message: `The image header cannot be decoded.`
 
-Remediation: _not written yet_
+Remediation: Give a PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF image that is not damaged; the bytes decide, not the file name.
 
 <a id="psa1402"></a>
 
@@ -4788,7 +4788,7 @@ Operation error, since 1.0.0
 
 Message: `The image source cannot be resolved.`
 
-Remediation: Give the picture itself with dataUri, or a path that the host reads.
+Remediation: Give the picture itself with dataUri, a path that the host reads, or the image: ref of a picture that the deck has.
 
 <a id="psa1403"></a>
 
@@ -4798,7 +4798,7 @@ Operation error, since 1.0.0
 
 Message: `The image exceeds a resource limit.`
 
-Remediation: _not written yet_
+Remediation: Scale the image down to the size at which the slide shows it, then add it again.
 
 <a id="psa1404"></a>
 
@@ -4808,7 +4808,7 @@ Operation error, since 1.0.0
 
 Message: `The placeholder is not empty or cannot hold a picture.`
 
-Remediation: _not written yet_
+Remediation: Target an empty picture, content or text placeholder, or give a slide as target together with bounds.
 
 <a id="psa1405"></a>
 
@@ -4818,7 +4818,7 @@ Operation error, since 1.0.0
 
 Message: `The crop insets sum to at least 1, which would leave no visible area.`
 
-Remediation: _not written yet_
+Remediation: Give insets as fractions of the picture, so that left plus right and top plus bottom are both less than 1.
 
 <a id="psa1406"></a>
 
@@ -4828,7 +4828,7 @@ Operation error, since 1.0.0
 
 Message: `The focal point is outside [0, 1].`
 
-Remediation: _not written yet_
+Remediation: Give x and y of the focal point from 0 (left or top edge) to 1 (right or bottom edge).
 
 <a id="psa1407"></a>
 
@@ -4838,7 +4838,7 @@ Operation error, since 1.0.0
 
 Message: `Exactly one source and one of target or placeholder, or exactly one crop form, must be given.`
 
-Remediation: _not written yet_
+Remediation: Keep exactly one of the alternatives that the message names and leave the others out.
 
 <a id="psa1408"></a>
 
@@ -4848,7 +4848,7 @@ Operation error, since 1.0.0
 
 Message: `The image ref is unknown.`
 
-Remediation: _not written yet_
+Remediation: Read the image refs from the images field of a DeckView at detail level full, and use one of them.
 
 <a id="psa1409"></a>
 
@@ -4858,7 +4858,7 @@ Operation error, since 1.0.0
 
 Message: `A picture lock (NoCrop, NoResize or NoChangeAspect) forbids the operation.`
 
-Remediation: _not written yet_
+Remediation: Repeat the operation with overrideLocks true if the change is intended, or clear the lock with setPictureLocks.
 
 Requirements: FR-IMG-669
 
@@ -4870,7 +4870,7 @@ Operation error, since 1.0.0
 
 Message: `The target has no SVG content.`
 
-Remediation: _not written yet_
+Remediation: Target a picture that has an SVG image, or leave the scope out to work on all pictures that have one.
 
 <a id="psa1411"></a>
 
@@ -4880,7 +4880,7 @@ Operation error, since 1.0.0
 
 Message: `The data URI is malformed.`
 
-Remediation: _not written yet_
+Remediation: Write data:, the media type, ;base64, and the base64 data, for example data:image/png;base64,iVBORw0KGgo=.
 
 <a id="psa1412"></a>
 
@@ -4890,7 +4890,7 @@ Operation error, since 1.0.0
 
 Message: `A compression parameter is out of range.`
 
-Remediation: _not written yet_
+Remediation: Give a value inside the range that `expected` states, or leave the parameter out for its default.
 
 <a id="psa1413"></a>
 
@@ -4910,7 +4910,7 @@ Operation error, since 1.0.0
 
 Message: `The image link is not an absolute file, http or https URI or a relative reference.`
 
-Remediation: _not written yet_
+Remediation: Give an absolute file, http or https address, a relative path, or null to remove the link.
 
 <a id="psa1415"></a>
 
@@ -4920,7 +4920,7 @@ Operation error, since 1.0.0
 
 Message: `The aspect ratio is outside [0.05, 20].`
 
-Remediation: _not written yet_
+Remediation: Give a ratio such as 16:9 or a number from 0.05 to 20, which is the width divided by the height.
 
 <a id="psl1401"></a>
 
@@ -4930,7 +4930,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Picture or picture fill without image data (dangling relationship, empty part, unresolvable link with no embedded copy).`
 
-Remediation: none (needs a new source)
+Remediation: Give the picture a new source with `replaceImage`, or delete it with `deleteElement`; the image data is not in the file.
 
 Requirements: FR-IMG-680, FR-IMG-681
 
@@ -4942,7 +4942,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Picture depends on a linked external image.`
 
-Remediation: embedLinkedImages on the picture
+Remediation: Embed the image with `embedLinkedImages`, so that the picture is still there on another computer.
 
 Requirements: FR-IMG-681
 
@@ -4966,7 +4966,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `SVG without a usable fallback (missing, 1×1, or smaller than half the displayed size at 96 DPI).`
 
-Remediation: refreshSvgFallbacks on the picture
+Remediation: Make the fallback picture again with `refreshSvgFallbacks`; programs without SVG support show the fallback.
 
 Requirements: FR-IMG-681
 
@@ -4990,7 +4990,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Image cannot be decoded.`
 
-Remediation: _not written yet_
+Remediation: Replace the image with `replaceImage` and a file that is not damaged; no viewer can show this one.
 
 <a id="psl1407"></a>
 
@@ -5168,7 +5168,7 @@ Operation error, since 1.0.0
 
 Message: `Unsupported or unrecognized media data.`
 
-Remediation: Lists recognized containers; suggests giving a content type
+Remediation: Give media that is not damaged, for example MP4, MP3 or WAV, and name its content type in the data URI when the bytes are not recognized.
 
 <a id="psa1502"></a>
 
@@ -5178,7 +5178,7 @@ Operation error, since 1.0.0
 
 Message: `Media or file source not found or not allowed.`
 
-Remediation: Names the source
+Remediation: Send the bytes as a dataUri, or name a blob or a path that the host of the session can read.
 
 <a id="psa1503"></a>
 
@@ -5188,7 +5188,7 @@ Operation error, since 1.0.0
 
 Message: `Time out of range (trim, fade or bookmark).`
 
-Remediation: Gives the media duration when known
+Remediation: Give times in milliseconds, 0 or more, that lie inside the duration of the media; the message has the duration when it is known.
 
 <a id="psa1504"></a>
 
@@ -5198,7 +5198,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid caption data.`
 
-Remediation: Gives the line number and expected syntax
+Remediation: Correct the captions at the line that the message names: each cue needs a start and an end time such as 00:01.000 --> 00:04.000, and a text.
 
 <a id="psa1505"></a>
 
@@ -5208,7 +5208,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid OLE source.`
 
-Remediation: Names the problem (empty data, unsupported document type)
+Remediation: Give the bytes of the document with its fileName or contentType; the message says what is wrong with the source.
 
 <a id="psa1506"></a>
 
@@ -5218,7 +5218,7 @@ Operation error, since 1.0.0
 
 Message: `Linked target not allowed (absolute local or UNC path).`
 
-Remediation: Suggests embedding, or the option that allows local links
+Remediation: Embed the file, or give an http or https address or a relative path. Set allowLocalLink only when the user wants a link to a file on this computer.
 
 <a id="psa1507"></a>
 
@@ -5228,7 +5228,7 @@ Operation error, since 1.0.0
 
 Message: `Zoom target not found.`
 
-Remediation: Lists nearby slides or sections
+Remediation: Take the ref of a slide or a section from a DeckView; the slide or section must exist before the zoom is added.
 
 <a id="psa1508"></a>
 
@@ -5238,7 +5238,7 @@ Operation error, since 1.0.0
 
 Message: `Summary zoom needs at least one section.`
 
-Remediation: _not written yet_
+Remediation: Name at least one section in sections, and add one with addSection first when the deck has none.
 
 <a id="psa1509"></a>
 
@@ -5248,7 +5248,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid ink data.`
 
-Remediation: Points at the trace and point
+Remediation: Correct the trace that the pointer names: every trace needs points with finite x and y.
 
 <a id="psa1510"></a>
 
@@ -5258,7 +5258,7 @@ Operation error, since 1.0.0
 
 Message: `ActiveX creation requires allowActiveX: true.`
 
-Remediation: _not written yet_
+Remediation: Set allowActiveX to true only when the user asked for the control; otherwise use addMedia, which plays without a control.
 
 <a id="psa1511"></a>
 
@@ -5268,7 +5268,7 @@ Operation error, since 1.0.0
 
 Message: `ActiveX control not editable or property unknown.`
 
-Remediation: Names the persistence kind
+Remediation: Only a control that is stored as a property bag can be edited, and only its known properties, which `expected` lists.
 
 <a id="psa1512"></a>
 
@@ -5278,7 +5278,7 @@ Operation error, since 1.0.0
 
 Message: `No caption generator configured.`
 
-Remediation: Names the PowerSharp.Ai registration
+Remediation: Give the captions yourself with addCaptions as WebVTT or SRT; generateCaptions works only when the host has set up a caption generator.
 
 <a id="psa1513"></a>
 
@@ -5288,7 +5288,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid glTF binary model.`
 
-Remediation: Names the failed check
+Remediation: Give a binary glTF 2.0 file (.glb) that is whole and carries its buffers and pictures in itself; the message names the failed check.
 
 <a id="psa1514"></a>
 
@@ -5298,7 +5298,7 @@ Operation error, since 1.0.0
 
 Message: `Target kind does not support the operation.`
 
-Remediation: Names the kind
+Remediation: Give the ref of a shape of the kind that `expected` names, and only the members that this kind has.
 
 <a id="psa1515"></a>
 
@@ -5308,7 +5308,7 @@ Operation error, since 1.0.0
 
 Message: `Legacy diagram kind cannot be converted to SmartArt.`
 
-Remediation: Suggests to: "group"
+Remediation: Use to: "group", which turns the diagram into shapes; this diagram has no nodes that SmartArt could take over.
 
 <a id="psa1516"></a>
 
@@ -5318,7 +5318,7 @@ Operation error, since 1.0.0
 
 Message: `A preview image cannot be generated; supply one (warning).`
 
-Remediation: _not written yet_
+Remediation: The object was added with a plain picture. Give the picture that shows it, as preview for an OLE object or as image for a zoom.
 
 <a id="psa1517"></a>
 
@@ -5358,7 +5358,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Media format with limited PowerPoint support across platforms (WMV, WMA, AVI, MIDI, QuickTime).`
 
-Remediation: No mechanical fix
+Remediation: Convert the media to MP4 with H.264 and AAC outside of the deck, then put it in with `replaceMedia`.
 
 <a id="psl1504"></a>
 
@@ -5368,7 +5368,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Video without a poster image.`
 
-Remediation: setPosterFrame
+Remediation: Give the video a picture for the time before it plays with `setPosterFrame`, for example one of its first frames.
 
 <a id="psl1505"></a>
 
@@ -5378,7 +5378,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Embedded media larger than the threshold (default 100 MB).`
 
-Remediation: No mechanical fix
+Remediation: Compress or shorten the media outside of the deck and put it in with `replaceMedia`, or link to the video on the web.
 
 <a id="psl1506"></a>
 
@@ -5388,7 +5388,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `ActiveX control present (unsupported in PowerPoint for the web and macOS).`
 
-Remediation: deleteElement
+Remediation: Replace the control with content that works everywhere, such as `addMedia` for a player, and remove it with `deleteElement`.
 
 <a id="psl1507"></a>
 
@@ -5408,7 +5408,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Zoom whose target is missing or hidden.`
 
-Remediation: setZoomTarget
+Remediation: Point the zoom to a slide or section that exists and is not hidden with `setZoomTarget`, or delete the zoom.
 
 <a id="psl1509"></a>
 
@@ -5418,7 +5418,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `3D model without a poster or with a stale poster.`
 
-Remediation: No mechanical fix without a 3D renderer
+Remediation: Add the model again with a poster picture; without one, programs that cannot draw 3D models show an empty frame.
 
 <a id="psl1510"></a>
 
@@ -5428,7 +5428,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Media trimmed below 1 second, or bookmarks outside the trimmed range.`
 
-Remediation: setMediaTrim, setMediaBookmarks
+Remediation: Trim less with `setMediaTrim`, or move the bookmarks into the part that plays with `setMediaBookmarks`.
 
 <a id="chapter-16"></a>
 
@@ -5792,7 +5792,7 @@ Operation error, since 1.0.0
 
 Message: `The number format code is invalid; the parser error is given.`
 
-Remediation: Use a number format code such as #,##0 or 0.0%.
+Remediation: Use a number format code as a spreadsheet has it, such as General, #,##0, 0.0% or yyyy-mm-dd.
 
 <a id="psa1609"></a>
 
@@ -5812,7 +5812,7 @@ Operation error, since 1.0.0
 
 Message: `The edit creates a circular reference; the cycle is given.`
 
-Remediation: Change a formula so that no cell depends on itself.
+Remediation: Change one of the formulas in the circle that the message names, so that no cell depends on itself.
 
 <a id="psa1611"></a>
 
@@ -5932,7 +5932,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Pie-family chart with negative values or a zero total.`
 
-Remediation: setChartType clusteredColumn
+Remediation: Use columns or bars, for example with `setChartType` and clusteredColumn; parts that do not add up to a whole do not suit this chart.
 
 Requirements: FR-CHM-432
 
@@ -5944,7 +5944,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Pie or doughnut with more than 7 slices.`
 
-Remediation: setChartType clusteredBar or barOfPie
+Remediation: Use bars with `setChartType` and clusteredBar, or gather the small slices with barOfPie.
 
 <a id="psl1603"></a>
 
@@ -5954,7 +5954,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `3D preset used where a 2D equivalent exists.`
 
-Remediation: setChartType with the 2D equivalent
+Remediation: Use the flat form of the same type with `setChartType`; depth makes values hard to compare.
 
 <a id="psl1604"></a>
 
@@ -5964,7 +5964,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Chart caches stale relative to the workbook.`
 
-Remediation: refreshChartData
+Remediation: Apply the suggested `refreshChartData`, so that the chart shows the values that its workbook has.
 
 <a id="psl1605"></a>
 
@@ -5974,7 +5974,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Chart linked to an external workbook.`
 
-Remediation: embedWorkbook
+Remediation: Embed the workbook with `embedWorkbook`, so that the data can be edited on another computer too.
 
 <a id="psl1606"></a>
 
@@ -5984,7 +5984,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Column or bar chart whose value axis minimum is set above zero (truncated baseline).`
 
-Remediation: setAxis min: "auto"
+Remediation: Let the value axis start at zero with `setAxis` and min "auto"; the length of a bar has to match its value.
 
 <a id="psl1607"></a>
 
@@ -5994,7 +5994,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Secondary value axis without axis titles on both value axes.`
 
-Remediation: setAxis title on both
+Remediation: Give both value axes a title with `setAxis`, so that readers know which series belongs to which axis.
 
 <a id="psl1608"></a>
 
@@ -6004,7 +6004,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Legend shown on a single-series chart that is not pie-family.`
 
-Remediation: setLegend visible: false
+Remediation: Hide the legend with `setLegend` and visible false, because the title already names the only series.
 
 <a id="psl1609"></a>
 
@@ -6024,7 +6024,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Series with no plottable value.`
 
-Remediation: deleteSeries
+Remediation: Remove the empty series with `deleteSeries`, or give it values with `setChartData`.
 
 <a id="psl1611"></a>
 
@@ -6044,7 +6044,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Plotted cells contain error values other than #N/A.`
 
-Remediation: none (hint names the cells)
+Remediation: Correct the cells of the workbook that the hint names, or write plain values with `setChartData`.
 
 <a id="psl1613"></a>
 
@@ -6064,7 +6064,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Workbook formulas use unsupported functions, so displayed values may be stale.`
 
-Remediation: none (hint lists the functions)
+Remediation: Replace the functions that the hint lists, or write the values themselves with `setChartData`.
 
 Requirements: FR-CHM-432
 
@@ -6362,7 +6362,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Values not plotted on a logarithmic axis (count).`
 
-Remediation: setAxis with linear scale
+Remediation: Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show.
 
 <a id="psl1712"></a>
 
@@ -6652,7 +6652,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown color style or quick style.`
 
-Remediation: expected lists the members
+Remediation: Use one of the names that `expected` lists, or leave the member out for the default look.
 
 <a id="psa1805"></a>
 
@@ -6662,7 +6662,7 @@ Operation error, since 1.0.0
 
 Message: `Node tree invalid (size, depth, text length, top-level assistant).`
 
-Remediation: Split content across diagrams or slides
+Remediation: Bring the tree within the limit that the message names: fewer nodes, fewer levels or shorter texts, or split the content over two diagrams.
 
 <a id="psa1806"></a>
 
@@ -6672,7 +6672,7 @@ Operation error, since 1.0.0
 
 Message: `A top-level node cannot be promoted.`
 
-Remediation: Use moveSmartArtNode to reorder
+Remediation: The node is on the top level already. Change its place among its siblings with moveSmartArtNode.
 
 <a id="psa1807"></a>
 
@@ -6682,7 +6682,7 @@ Operation error, since 1.0.0
 
 Message: `The node has no previous sibling to demote under.`
 
-Remediation: Move it after another node first
+Remediation: A node is demoted under the sibling before it, and this one is the first. Move it after another node with moveSmartArtNode first.
 
 <a id="psa1808"></a>
 
@@ -6692,7 +6692,7 @@ Operation error, since 1.0.0
 
 Message: `A node cannot move under itself or its descendants.`
 
-Remediation: Choose a parent outside the subtree
+Remediation: Choose a parent that is neither the node itself nor one of the nodes below it.
 
 <a id="psa1809"></a>
 
@@ -6702,7 +6702,7 @@ Operation error, since 1.0.0
 
 Message: `Position out of range.`
 
-Remediation: expected gives 0…count
+Remediation: Use a position from 0 to the number of siblings, as `expected` gives it, or leave it out to add at the end.
 
 <a id="psa1810"></a>
 
@@ -6736,7 +6736,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown presentation shape name for this node.`
 
-Remediation: expected lists the node's shape names
+Remediation: Use one of the shape names of the node that `expected` lists, or leave shape out for the main shape.
 
 <a id="psa1813"></a>
 
@@ -6746,7 +6746,7 @@ Operation error, since 1.0.0
 
 Message: `Duplicate node id in a node tree.`
 
-Remediation: Use each id once
+Remediation: Give every node of the tree an id of its own, or leave the ids out to have them assigned.
 
 <a id="psa1814"></a>
 
@@ -6756,7 +6756,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown geometry preset.`
 
-Remediation: expected lists preset names ([09])
+Remediation: Use the name of a preset geometry such as roundRect, ellipse or hexagon; `expected` lists close names.
 
 <a id="psa1815"></a>
 
@@ -6788,7 +6788,7 @@ Operation error, since 1.0.0
 
 Message: `The shape has no non-empty paragraphs to convert.`
 
-Remediation: Add text first with setText
+Remediation: Write the text into the shape with setText first, one paragraph for each node, or add an empty diagram with addSmartArt.
 
 Requirements: FR-SMA-320
 
@@ -6880,7 +6880,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Node text longer than the word limit (default 15 words).`
 
-Remediation: None (content decision)
+Remediation: Shorten the text of the node to a few words, and put the details into the notes or on another slide.
 
 <a id="psl1808"></a>
 
@@ -6890,7 +6890,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame).`
 
-Remediation: refreshSmartArtDrawing
+Remediation: Apply `refreshSmartArtDrawing` with the rendering package registered; other programs show an empty frame until then.
 
 <a id="psl1809"></a>
 
@@ -6910,7 +6910,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Branch style declared in a layout that ignores it.`
 
-Remediation: setOrgChartBranch null
+Remediation: Apply `setOrgChartBranch` with null, or choose a layout for organization charts, which uses the branch style.
 
 Requirements: FR-SMA-330
 
@@ -9546,7 +9546,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Colors and fonts use theme references that ODF output fixes to values.`
 
-Remediation: None needed; informs agents that later theme edits will not propagate
+Remediation: Nothing has to be done. In the ODF file the colors and fonts are fixed values, so change the theme before the export and not after it.
 
 <a id="psl2303"></a>
 
@@ -9948,7 +9948,7 @@ Operation error, since 1.0.0
 
 Message: `The raster size or scale is out of range or over the pixel limit.`
 
-Remediation: _not written yet_
+Remediation: Ask for a smaller width, height, scale or dpi; `expected` states the limits on a side and on all pixels.
 
 Requirements: FR-RAS-401
 
@@ -9960,7 +9960,7 @@ Operation error, since 1.0.0
 
 Message: `The pixel format is not valid for the format and strict conversion was requested.`
 
-Remediation: _not written yet_
+Remediation: Use one of the pixel formats that `expected` lists for the format, or choose a format that holds the pixel format.
 
 Requirements: FR-RAS-401
 
@@ -9972,7 +9972,7 @@ Operation error, since 1.0.0
 
 Message: `The compression is not valid for the format.`
 
-Remediation: _not written yet_
+Remediation: Leave tiffCompression out unless the format is TIFF, and use a compression that fits the pixel format.
 
 Requirements: FR-RAS-401
 
@@ -9984,7 +9984,7 @@ Operation error, since 1.0.0
 
 Message: `The background color is invalid.`
 
-Remediation: _not written yet_
+Remediation: Give backgroundColor as a color with r, g and b from 0 to 1, or choose another kind of background.
 
 Requirements: FR-RAS-401
 
@@ -12860,7 +12860,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB.`
 
-Remediation: compressImages
+Remediation: Apply `compressImages`, with the resolution that the deck is shown at.
 
 Requirements: FR-LOW-201
 
@@ -12872,7 +12872,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Embedded fonts not subset while the deck uses fewer than half of their characters.`
 
-Remediation: compressEmbeddedFonts
+Remediation: Apply `compressEmbeddedFonts`. People who edit the deck later can then type only the characters that are in it.
 
 <a id="psl3403"></a>
 
@@ -12882,7 +12882,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Estimated deck size above the threshold (default 100 MB).`
 
-Remediation: compressPresentation
+Remediation: Apply `compressPresentation`, which compresses images and fonts and removes what nothing uses.
 
 Requirements: FR-LOW-201
 
@@ -12924,7 +12924,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Deck is large for sharing.`
 
-Remediation: Compress media or link large videos
+Remediation: Apply `compressImages`, shorten or link large videos, or split the deck; many mail systems refuse a file of this size.
 
 Requirements: FR-NFR-302, TR-NFR-015
 
@@ -12942,7 +12942,7 @@ Operation error, since 1.0.0
 
 Message: `Requested format or feature is out of scope.`
 
-Remediation: Lists the register's alternatives, for example html5, gif or pdf instead of swf
+Remediation: Use a format or a way that is supported, which the hint names, for example html5, gif or pdf instead of swf.
 
 Requirements: FR-CMP-090, TR-CMP-003
 
@@ -12998,7 +12998,7 @@ Operation error, since 1.0.0
 
 Message: `An expectText or expectValue guard does not match the actual value.`
 
-Remediation: The actual value is in `found`.
+Remediation: The deck changed since it was read: `found` has the actual value. Read the element again, and repeat the operation with the new guard if the change is still wanted.
 
 Requirements: FR-AIX-033, FR-CHM-430
 
@@ -13010,7 +13010,7 @@ Operation error, since 1.0.0
 
 Message: `The target ref does not exist.`
 
-Remediation: _not written yet_
+Remediation: Take the ref from a fresh DeckView; the element may have been deleted, or it is made by a later operation of the batch.
 
 <a id="psa3804"></a>
 
@@ -13020,7 +13020,7 @@ Operation error, since 1.0.0
 
 Message: `The target ref has the wrong kind for the operation.`
 
-Remediation: _not written yet_
+Remediation: Give the ref of an element of a kind that `expected` names; `found` has the kind of the element that the ref leads to.
 
 <a id="psa3805"></a>
 
@@ -13030,7 +13030,7 @@ Operation error, since 1.0.0
 
 Message: `The operation does not match its schema: unknown or missing property, or wrong JSON type.`
 
-Remediation: Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.
+Remediation: Correct the member that the JSON Pointer names. The schema that get_schema returns for operations/ and the name of the operation has all its members.
 
 Requirements: FR-AIX-134
 
@@ -13042,7 +13042,7 @@ Operation error, since 1.0.0
 
 Message: `A value is out of range.`
 
-Remediation: _not written yet_
+Remediation: Give a value inside the range or from the list that `expected` states; `found` has the value that was sent.
 
 <a id="psa3807"></a>
 
@@ -13064,7 +13064,7 @@ Operation error, since 1.0.0
 
 Message: `The batch has more operations than MaxOperations or more bytes than MaxRequestBytes.`
 
-Remediation: Split the batch.
+Remediation: Split the batch into several requests, each below the limit that `expected` states, and send them one after the other.
 
 Requirements: FR-AIX-138
 
@@ -13076,7 +13076,7 @@ Operation error, since 1.0.0
 
 Message: `An unexpected exception occurred in an applier; the batch was rolled back.`
 
-Remediation: Report the correlation ID.
+Remediation: The deck is unchanged. Do not repeat the same operation; reach the goal in another way, and report the correlation ID to the maintainers.
 
 Requirements: FR-AIX-139
 
@@ -13088,7 +13088,7 @@ Operation error, since 1.0.0
 
 Message: `A batch-local alias is unknown or duplicated.`
 
-Remediation: _not written yet_
+Remediation: Define an alias once with as, in an operation before the first use, and write it as $ and the same name.
 
 Requirements: FR-AIX-137
 
@@ -13100,7 +13100,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Slide has no title (title placeholder empty or missing).`
 
-Remediation: _not written yet_
+Remediation: Write a short title that says what the slide shows into its title placeholder, for example with `setText`.
 
 Requirements: FR-DIA-090
 
@@ -13112,7 +13112,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Empty placeholder left on a slide.`
 
-Remediation: _not written yet_
+Remediation: Fill the placeholder with content, or delete it with `deleteElement`.
 
 Requirements: FR-AIX-052
 
@@ -13124,7 +13124,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Duplicate slide titles.`
 
-Remediation: _not written yet_
+Remediation: Give each slide a title of its own with `setText`; a number such as (2 of 3) is enough for a series.
 
 <a id="psl3810"></a>
 
@@ -13134,7 +13134,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).`
 
-Remediation: _not written yet_
+Remediation: Look at the graphic and say what it shows with `setAltText`, for a chart also with `applyChartSummary`, or mark it with `setDecorative` when it carries no meaning.
 
 Requirements: FR-AIX-052, FR-CHM-434, FR-SMA-273, FR-SMA-333, NFR-NFR-214
 
@@ -13168,7 +13168,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4).`
 
-Remediation: _not written yet_
+Remediation: Write a text that names the target of the link, such as "Report for 2026", in place of "click here" or a bare address.
 
 <a id="psl3814"></a>
 
@@ -13178,7 +13178,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Text without a language tag where the deck mixes languages (WCAG 3.1.2).`
 
-Remediation: _not written yet_
+Remediation: Give the text its language with `setLanguage` or `tagLanguages`, so that a screen reader pronounces it correctly.
 
 Requirements: NFR-NFR-214
 
@@ -13190,7 +13190,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Text overflows its shape or placeholder (amount in points and lines).`
 
-Remediation: _not written yet_
+Remediation: Shorten the text, make the shape larger with `setBounds`, or shrink the text with `fitText` while it stays readable.
 
 Requirements: FR-AIS-181, FR-AIX-052, FR-SCN-524
 
@@ -13202,7 +13202,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Shape fully or partly outside the slide.`
 
-Remediation: _not written yet_
+Remediation: Move the shape onto the slide with `setBounds`, or delete it if nobody should see it.
 
 Requirements: FR-AIX-052
 
@@ -13214,7 +13214,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Text shapes overlap.`
 
-Remediation: _not written yet_
+Remediation: Move one of the shapes with `setBounds`, or make them smaller, so that both texts can be read.
 
 <a id="psl3823"></a>
 
@@ -13236,7 +13236,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17.`
 
-Remediation: _not written yet_
+Remediation: Set a larger size with `formatText`, and shorten the text when it no longer fits.
 
 Requirements: FR-AIX-052, FR-CHR-178, FR-SMA-333
 
@@ -13248,7 +13248,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Elements nearly aligned (within 2 pt) but not aligned.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested operation, or `alignShapes`, which puts the edges on one line.
 
 Requirements: FR-SHP-238
 
@@ -13260,7 +13260,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Picture distorted (aspect ratio changed more than 2%).`
 
-Remediation: _not written yet_
+Remediation: Restore the proportions with `scalePicture`, or cut the picture to the frame with `cropImage`.
 
 Requirements: FR-AIX-052, FR-IMG-682
 
@@ -13272,7 +13272,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Picture effective resolution below 150 DPI at slide size.`
 
-Remediation: _not written yet_
+Remediation: Replace the picture with one of more pixels with `replaceImage`, or show it smaller with `setBounds`.
 
 Requirements: FR-IMG-682, FR-SCN-524
 
@@ -13284,7 +13284,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Too much text on a slide (configurable word count, default 120).`
 
-Remediation: _not written yet_
+Remediation: Keep the key points on the slide, and move the rest into the notes or onto another slide.
 
 <a id="psl3829"></a>
 
@@ -13294,7 +13294,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Font or color outside the theme (off-brand).`
 
-Remediation: _not written yet_
+Remediation: Use the colors and the fonts of the theme, for example with `convertColorsToTheme` and `replaceFont`.
 
 Requirements: FR-CORE-215
 
@@ -13464,7 +13464,7 @@ Operation error, since 1.0.0
 
 Message: `The Markdown cannot be parsed.`
 
-Remediation: The error carries line and column.
+Remediation: Correct the template at the line and column of the error: each block needs its end, and each expression its closing braces.
 
 <a id="psa4005"></a>
 

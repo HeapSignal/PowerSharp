@@ -38,6 +38,21 @@ public sealed partial class RegistryTests
     }
 
     [TestMethod]
+    [Requirement("FR-DIA-088")]
+    public void EveryOperationErrorAndLintRule_SaysHowToFixIt()
+    {
+        using var registry = JsonDocument.Parse(RegistryFiles.ReadText("eng/diagnostics/registry.json"));
+        using var debt = JsonDocument.Parse(RegistryFiles.ReadText("eng/diagnostics/remediation-debt.json"));
+        string[] without = [.. registry.RootElement.GetProperty("codes").EnumerateArray()
+            .Where(static code => code.GetProperty("kind").GetString() != "diagnostic" && code.GetProperty("status").GetString() == "active")
+            .Where(static code => code.GetProperty("remediation").GetString()!.Trim().Length < 40)
+            .Select(static code => code.GetProperty("code").GetString()!)];
+
+        Assert.IsEmpty(without, string.Join(' ', without));
+        Assert.AreEqual(0, debt.RootElement.GetProperty("codes").GetArrayLength(), "The list of the codes without a text stays empty.");
+    }
+
+    [TestMethod]
     [TestCategory(TestCategories.Schema)]
     [Requirement("SR-DIA-001")]
     [DataRow("\"code\": \"PS0411\"", "\"code\": \"PS0400\"", "does not match")]

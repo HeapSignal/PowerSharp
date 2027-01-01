@@ -34,4 +34,7 @@ internal static class ExportErrorCodes
 
     /// <summary>The host has nothing to sign with.</summary>
     internal const string NoSigning = "PSA2710";
+
+    /// <summary>A show would have more frames than the request or the format allows.</summary>
+    internal const string FrameLimit = "PSA3003";
 }

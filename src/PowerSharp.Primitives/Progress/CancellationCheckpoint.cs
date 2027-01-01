@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -45,6 +46,7 @@ namespace PowerSharp.Primitives.Progress;
 /// temporary files while the exception propagates (spec 05 section 6.7).
 /// </para>
 /// </remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public struct CancellationCheckpoint
 {
     /// <summary>The number of <see cref="Tick"/> calls between two looks at the signals when no interval is given (spec 05 section 3.4).</summary>

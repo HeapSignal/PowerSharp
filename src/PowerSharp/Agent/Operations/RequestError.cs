@@ -87,6 +87,20 @@ public sealed class RequestError
         Message = message;
     }
 
+    /// <summary>Creates an error with a hint of its own.</summary>
+    /// <param name="kind">What is wrong.</param>
+    /// <param name="pointer">The JSON Pointer of the value.</param>
+    /// <param name="operationIndex">The zero-based index of the operation, or a negative number when the error is outside of the operations.</param>
+    /// <param name="expected">What would be right.</param>
+    /// <param name="found">What the request has.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="hint">How to fix it, or <see langword="null"/> for the default hint of the code.</param>
+    internal RequestError(RequestErrorKind kind, string pointer, int operationIndex, IReadOnlyList<string> expected, string? found, string message, string? hint)
+        : this(kind, pointer, operationIndex, expected, found, message)
+    {
+        Hint = hint;
+    }
+
     /// <summary>Creates the error of a shared JSON value (a length, a color) that has its own code and hint.</summary>
     /// <param name="code">The code of the value, such as <c>PSA0401</c>.</param>
     /// <param name="pointer">The JSON Pointer.</param>

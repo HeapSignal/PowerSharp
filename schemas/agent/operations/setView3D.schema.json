@@ -54,7 +54,9 @@
       "minimum": 20,
       "maximum": 2000
     },
-    "heightPercent": {},
+    "heightPercent": {
+      "description": "The height in percent of the width, 5 to 500, or auto."
+    },
     "rightAngleAxes": {
       "type": [
         "boolean",

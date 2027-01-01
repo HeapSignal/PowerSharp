@@ -349,7 +349,10 @@ public static class RequestReader
                     -1,
                     [],
                     null,
-                    reason + " at " + position + (pointer.Length == 0 ? string.Empty : " (" + MessageText.Sanitize(pointer) + ")") + ".");
+                    reason + " at " + position + (pointer.Length == 0 ? string.Empty : " (" + MessageText.Sanitize(pointer) + ")") + ".",
+                    depth >= MaxDepth
+                        ? "Send a flatter request."
+                        : "Send one JSON object with the list ops. In a text, write a quotation mark as \\\" and a line break as \\n, close every bracket, and leave out comments and trailing commas.");
             }
 
             return operations > maxOperations ? TooMany(operations, maxOperations, complete: true) : null;
@@ -441,6 +444,8 @@ public static class RequestReader
         private bool _hasMoreErrors;
         private int _operationIndex = -1;
         private string? _operationName;
+        private OperationDescriptor? _descriptor;
+        private JsonElement _operation;
 
         public Walker(OperationRegistry registry)
         {
@@ -565,6 +570,7 @@ public static class RequestReader
                 _tracker.Pop();
                 _operationIndex = -1;
                 _operationName = null;
+                _descriptor = null;
                 index++;
             }
 
@@ -624,6 +630,8 @@ public static class RequestReader
 
             _tracker.Pop();
             _operationName = name;
+            _descriptor = descriptor;
+            _operation = element;
             int errors = _errors.Count;
             WalkObject(element, _options.GetTypeInfo(descriptor.OperationType), PolymorphicOperationResolver.DiscriminatorPropertyName, "The operation '" + name + "' at " + Where(_tracker.ToString()));
             if (_errors.Count > errors || _hasMoreErrors)
@@ -644,7 +652,8 @@ public static class RequestReader
                     _tracker.Pop(pushed);
                 }
 
-                Add(RequestErrorKind.InvalidValue, pointer, [], null, "The value at " + Where(pointer) + " does not convert to what operation '" + name + "' takes.");
+                AddUnconvertible(
+                    exception, pointer, RequestErrorKind.InvalidValue, [], null, "The value at " + Where(pointer) + " does not convert to what operation '" + name + "' takes.");
                 return null;
             }
         }
@@ -917,13 +926,81 @@ public static class RequestReader
 
                 string pointer = _tracker.ToString();
                 string name = expected ?? ContractName(info);
-                Add(
-                    expected is null && value.ValueKind == JsonValueKind.Null ? RequestErrorKind.WrongType : RequestErrorKind.InvalidValue,
-                    pointer,
-                    [name],
-                    KindName(value.ValueKind),
-                    "The " + KindName(value.ValueKind) + " at " + Where(pointer) + " is not a valid " + name + ".");
+                string found = KindName(value.ValueKind);
+                RequestErrorKind kind = expected is null && value.ValueKind == JsonValueKind.Null ? RequestErrorKind.WrongType : RequestErrorKind.InvalidValue;
+
+                if (type == typeof(Guid) && value.ValueKind == JsonValueKind.String)
+                {
+                    Add(kind, pointer, ["uuid"], found, "The string at " + Where(pointer) + " is not a UUID of 32 hexadecimal digits with hyphens and without braces, such as 6b1f3c1a-2a4e-4a57-9a1c-0d6f2f6b8d31.");
+                    return;
+                }
+
+                // The types of the forms are internal (their names end in Json) and say nothing to an agent.
+                if (expected is null && name.EndsWith("Json", StringComparison.Ordinal))
+                {
+                    AddUnconvertible(exception, pointer, kind, [], found, "The " + found + " at " + Where(pointer) + " does not have a form that this member takes.");
+                }
+                else if (expected is null)
+                {
+                    AddUnconvertible(exception, pointer, kind, [name], found, "The " + found + " at " + Where(pointer) + " is not a valid " + name + ".");
+                }
+                else
+                {
+                    Add(kind, pointer, [name], found, "The " + found + " at " + Where(pointer) + " is not a valid " + name + ".");
+                }
             }
+        }
+
+        // A value that its converter refuses. The converter only says that it failed; the schema of the operation knows the names, the
+        // members and the forms that the place takes, so its violations at the place and below it are the better errors. Where the schema
+        // has nothing to say, the text of the converter is the hint.
+        private void AddUnconvertible(JsonException exception, string pointer, RequestErrorKind kind, string[] expected, string? found, string message)
+        {
+            // The serializer writes the position after its own texts, which name CLR types; the converters of the operations do not.
+            string? own = exception.Message.Contains("LineNumber:", StringComparison.Ordinal) ? null : exception.Message;
+            bool any = false;
+            foreach (JsonSchemaViolation violation in Violations())
+            {
+                string place = violation.InstancePointer;
+                if (!place.StartsWith(pointer, StringComparison.Ordinal) || (place.Length > pointer.Length && place[pointer.Length] != '/'))
+                {
+                    continue;
+                }
+
+                any = true;
+                if (Full)
+                {
+                    _hasMoreErrors = true;
+                    return;
+                }
+
+                _errors.Add(new RequestError(violation.Code, place, _operationIndex, violation.Expected, violation.Found ?? found, violation.Message, (place.Length == pointer.Length ? own : null) ?? violation.Hint));
+            }
+
+            if (any)
+            {
+                return;
+            }
+
+            if (Full)
+            {
+                _hasMoreErrors = true;
+                return;
+            }
+
+            _errors.Add(new RequestError(kind, pointer, _operationIndex, expected, found, message, own ?? SchemaHint()));
+        }
+
+        private IReadOnlyList<JsonSchemaViolation> Violations()
+        {
+            return _descriptor is null ? [] : SchemaStage.TryGetViolations(_descriptor, _operation, _operationIndex);
+        }
+
+        private string? SchemaHint()
+        {
+            return _operationName is null
+                ? null
+                : "Correct the member that the JSON Pointer names. The schema operations/" + MessageText.Sanitize(_operationName) + " has all members of the operation.";
         }
 
         // A shared value (a length, a color) that does not parse: its own code and hint, the pointer of the offending part and the allowed forms.
@@ -1037,7 +1114,7 @@ public static class RequestReader
                 return;
             }
 
-            _errors.Add(new RequestError(kind, pointer, _operationIndex, expected, found, message));
+            _errors.Add(new RequestError(kind, pointer, _operationIndex, expected, found, message, SchemaHint()));
         }
     }
 }

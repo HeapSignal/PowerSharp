@@ -74,7 +74,7 @@ Remediation: Use the ref of an axis, such as .../chart/axis:value; setSeriesType
 - Severity: error
 - Raised by: the chart operations
 
-Remediation: Use a number format code such as #,##0 or 0.0%.
+Remediation: Use a number format code as a spreadsheet has it, such as General, #,##0, 0.0% or yyyy-mm-dd.
 
 ## PSA1609
 
@@ -92,7 +92,7 @@ Remediation: Correct the formula; write it as in a spreadsheet, with or without 
 - Severity: error
 - Raised by: the chart operations
 
-Remediation: Change a formula so that no cell depends on itself.
+Remediation: Change one of the formulas in the circle that the message names, so that no cell depends on itself.
 
 ## PSA1611
 

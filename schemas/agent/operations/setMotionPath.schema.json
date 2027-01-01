@@ -51,19 +51,25 @@
         "null"
       ]
     },
-    "path": {},
-    "trigger": {},
+    "path": {
+      "description": "{ preset, direction } or { segments: [ { cmd, points: [ { x, y } ] } ] }; the points are fractions of the slide."
+    },
+    "trigger": {
+      "description": "The trigger of a new effect, as in setAnimation."
+    },
     "editMode": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "relative or fixed."
     },
     "origin": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "parent or layout."
     },
     "reverse": {
       "type": [

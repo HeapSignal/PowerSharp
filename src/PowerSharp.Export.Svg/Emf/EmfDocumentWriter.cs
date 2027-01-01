@@ -78,6 +78,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         {
             ExportPageSource scene = writer._scene!;
             IReadOnlyList<PageRef> pages = scene.GetPages(ExportPageSelection.FromRefs([ElementRef.Of(slide)]) with { IncludeHidden = true }, ct);
+            ExportSupport.ReportMedia(presentation, [pages[0].Index], DiagnosticDescriptors.MediaNotEmbedded3, writer._reporter);
             return writer.WriteAlone(scene.Session.BuildPage(pages[0], ct).DisplayList, output, slide.GetTitle(), ct);
         });
     }
@@ -119,6 +120,7 @@ internal sealed class EmfDocumentWriter : IDisposable
                 SvgExportException.Throw(writer._reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export, or every selected slide is hidden.");
             }
 
+            ExportSupport.ReportMedia(presentation, ExportSupport.Slides(presentation, options.Pages, options.Emf.Rendering.IncludeHiddenSlides), DiagnosticDescriptors.MediaNotEmbedded3, writer._reporter);
             SvgDeckOptions naming = options.Names;
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var files = new List<string>(pages.Count);

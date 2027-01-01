@@ -7834,7 +7834,7 @@
       "severity": null,
       "category": null,
       "message": "A custom property name breaks the naming rules of FR-DOM-183.",
-      "remediation": "",
+      "remediation": "Give a name that is not empty, has at most 255 characters and is not already used by another custom property, comparing without case.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0701"
     },
@@ -7846,7 +7846,7 @@
       "severity": null,
       "category": null,
       "message": "A custom property value cannot be converted to the declared type.",
-      "remediation": "",
+      "remediation": "Give a value of the declared type: a number for numeric types, an ISO 8601 date and time for dates, true or false for yes-or-no, or declare the property as text.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0702"
     },
@@ -7858,7 +7858,7 @@
       "severity": null,
       "category": null,
       "message": "Statistics and the application version are read-only.",
-      "remediation": "",
+      "remediation": "Leave statistics and the application version out of setProperties; they are computed when the deck is saved.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0703"
     },
@@ -7870,7 +7870,7 @@
       "severity": null,
       "category": null,
       "message": "Exactly one of preset or width and height must be given for the slide size.",
-      "remediation": "",
+      "remediation": "Give either `preset`, or both `width` and `height`, and not a mixture of the two.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0704"
     },
@@ -7882,7 +7882,7 @@
       "severity": null,
       "category": null,
       "message": "The header item applies to notes and handouts only, or the layout lacks the requested header or footer item.",
-      "remediation": "",
+      "remediation": "Ask only for items that the page has: header text exists on notes and handouts only, and a slide shows a footer, number or date only when its layout has the placeholder. Choose another layout or leave the item out.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0705"
     },
@@ -7894,7 +7894,7 @@
       "severity": null,
       "category": null,
       "message": "The slide show range is invalid or names an unknown custom show.",
-      "remediation": "",
+      "remediation": "Give a range inside the slide count with the first slide not after the last, or name a custom show that exists.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0706"
     },
@@ -7906,7 +7906,7 @@
       "severity": null,
       "category": null,
       "message": "No custom show has this ID.",
-      "remediation": "",
+      "remediation": "Read the custom shows from the deck and use one of their IDs, or add the show first.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0707"
     },
@@ -7918,7 +7918,7 @@
       "severity": null,
       "category": null,
       "message": "Another custom show already has this name.",
-      "remediation": "",
+      "remediation": "Give the custom show a name that no other custom show has, or change the existing one.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0708"
     },
@@ -7930,7 +7930,7 @@
       "severity": null,
       "category": null,
       "message": "A tag name is empty or too long.",
-      "remediation": "",
+      "remediation": "Give a tag name that is not empty and within the length limit.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0709"
     },
@@ -7942,7 +7942,7 @@
       "severity": null,
       "category": null,
       "message": "The custom XML part is not well-formed.",
-      "remediation": "",
+      "remediation": "Give one well-formed XML document with a single root element; escape markup characters in text.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0710"
     },
@@ -7954,7 +7954,7 @@
       "severity": null,
       "category": null,
       "message": "Another custom XML part already has this item ID.",
-      "remediation": "",
+      "remediation": "Give an item ID that no other custom XML part has, or leave it out to have one assigned.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0711"
     },
@@ -7966,7 +7966,7 @@
       "severity": null,
       "category": null,
       "message": "No layout matches the request.",
-      "remediation": "The hint lists the available layout names and types.",
+      "remediation": "Use the name, the type or the ref of a layout that the deck has; the hint lists the names and the types.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0712"
     },
@@ -7978,7 +7978,7 @@
       "severity": null,
       "category": null,
       "message": "The layout has no placeholder with the requested role.",
-      "remediation": "",
+      "remediation": "Use one of the roles that the error lists for the layout, such as `title` or `body`, name a placeholder once, or choose a layout that has the role.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0713"
     },
@@ -7990,7 +7990,7 @@
       "severity": null,
       "category": null,
       "message": "The source of the slide import is not available.",
-      "remediation": "",
+      "remediation": "Make the source deck available to the batch under the name that the operation uses before the batch is applied.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0714"
     },
@@ -8002,7 +8002,7 @@
       "severity": null,
       "category": null,
       "message": "A ref of the slide import does not exist in the source.",
-      "remediation": "",
+      "remediation": "Take slide refs from a view of the source deck, not of the target deck.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0715"
     },
@@ -8014,7 +8014,7 @@
       "severity": null,
       "category": null,
       "message": "Both firstSlide and index were given for a new section.",
-      "remediation": "Give either `firstSlide` or `index`.",
+      "remediation": "Give the place of the section either as firstSlide or as index, and leave the other member out.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0716"
     },
@@ -8026,7 +8026,7 @@
       "severity": null,
       "category": null,
       "message": "The layout type token is unknown.",
-      "remediation": "",
+      "remediation": "Use a layout type token as a DeckView shows it, such as `obj`, `titleOnly` or `blank`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0717"
     },
@@ -8050,7 +8050,7 @@
       "severity": null,
       "category": null,
       "message": "The target of the placeholder operation is not a layout.",
-      "remediation": "",
+      "remediation": "Give the ref of a layout; the placeholders of slides and masters are changed with other operations.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0719"
     },
@@ -8062,7 +8062,7 @@
       "severity": null,
       "category": null,
       "message": "The comment anchor is not on the slide.",
-      "remediation": "",
+      "remediation": "Anchor the comment to a shape or text that is on the slide that holds the comment.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0720"
     },
@@ -8074,7 +8074,7 @@
       "severity": null,
       "category": null,
       "message": "The comment text is empty.",
-      "remediation": "",
+      "remediation": "Give a comment text that has at least one character that is not white space.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0721"
     },
@@ -8086,7 +8086,7 @@
       "severity": null,
       "category": null,
       "message": "A legacy comment cannot be resolved.",
-      "remediation": "Run `convertComments` first.",
+      "remediation": "Run `convertComments` first, then resolve the modern comment.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0722"
     },
@@ -8098,7 +8098,7 @@
       "severity": null,
       "category": null,
       "message": "The hyperlink scheme is unsafe and allowUnsafeScheme is not set.",
-      "remediation": "",
+      "remediation": "Use an https, http or mailto link, or set `allowUnsafeScheme` only when the user asked for the link as it is.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0723"
     },
@@ -8110,7 +8110,7 @@
       "severity": null,
       "category": null,
       "message": "The jump target of the hyperlink does not exist.",
-      "remediation": "",
+      "remediation": "Point the link to a slide or a custom show that exists, or add the slide or the show first.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0724"
     },
@@ -8122,7 +8122,7 @@
       "severity": null,
       "category": null,
       "message": "The hyperlink parameters do not fit the action.",
-      "remediation": "",
+      "remediation": "Give only the parameters that the action takes, such as a slide for a jump and a URL for a web link.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0725"
     },
@@ -8158,7 +8158,7 @@
       "severity": null,
       "category": null,
       "message": "The built-in theme name is unknown.",
-      "remediation": "The hint lists the available names.",
+      "remediation": "Use one of the names of the built-in themes that `expected` lists, or give the theme as blob or deck.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0802"
     },
@@ -8242,7 +8242,7 @@
       "severity": null,
       "category": null,
       "message": "The shape style index is past the end of the list.",
-      "remediation": "The hint gives the list sizes.",
+      "remediation": "Use an index inside the range that `expected` gives, where 0 means none.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa0809"
     },
@@ -9058,7 +9058,7 @@
       "severity": null,
       "category": null,
       "message": "The image header cannot be decoded.",
-      "remediation": "",
+      "remediation": "Give a PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF image that is not damaged; the bytes decide, not the file name.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1401"
     },
@@ -9070,7 +9070,7 @@
       "severity": null,
       "category": null,
       "message": "The image source cannot be resolved.",
-      "remediation": "Give the picture itself with dataUri, or a path that the host reads.",
+      "remediation": "Give the picture itself with dataUri, a path that the host reads, or the image: ref of a picture that the deck has.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1402"
     },
@@ -9082,7 +9082,7 @@
       "severity": null,
       "category": null,
       "message": "The image exceeds a resource limit.",
-      "remediation": "",
+      "remediation": "Scale the image down to the size at which the slide shows it, then add it again.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1403"
     },
@@ -9094,7 +9094,7 @@
       "severity": null,
       "category": null,
       "message": "The placeholder is not empty or cannot hold a picture.",
-      "remediation": "",
+      "remediation": "Target an empty picture, content or text placeholder, or give a slide as target together with bounds.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1404"
     },
@@ -9106,7 +9106,7 @@
       "severity": null,
       "category": null,
       "message": "The crop insets sum to at least 1, which would leave no visible area.",
-      "remediation": "",
+      "remediation": "Give insets as fractions of the picture, so that left plus right and top plus bottom are both less than 1.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1405"
     },
@@ -9118,7 +9118,7 @@
       "severity": null,
       "category": null,
       "message": "The focal point is outside [0, 1].",
-      "remediation": "",
+      "remediation": "Give x and y of the focal point from 0 (left or top edge) to 1 (right or bottom edge).",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1406"
     },
@@ -9130,7 +9130,7 @@
       "severity": null,
       "category": null,
       "message": "Exactly one source and one of target or placeholder, or exactly one crop form, must be given.",
-      "remediation": "",
+      "remediation": "Keep exactly one of the alternatives that the message names and leave the others out.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1407"
     },
@@ -9142,7 +9142,7 @@
       "severity": null,
       "category": null,
       "message": "The image ref is unknown.",
-      "remediation": "",
+      "remediation": "Read the image refs from the images field of a DeckView at detail level full, and use one of them.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1408"
     },
@@ -9154,7 +9154,7 @@
       "severity": null,
       "category": null,
       "message": "A picture lock (NoCrop, NoResize or NoChangeAspect) forbids the operation.",
-      "remediation": "",
+      "remediation": "Repeat the operation with overrideLocks true if the change is intended, or clear the lock with setPictureLocks.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1409"
     },
@@ -9166,7 +9166,7 @@
       "severity": null,
       "category": null,
       "message": "The target has no SVG content.",
-      "remediation": "",
+      "remediation": "Target a picture that has an SVG image, or leave the scope out to work on all pictures that have one.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1410"
     },
@@ -9178,7 +9178,7 @@
       "severity": null,
       "category": null,
       "message": "The data URI is malformed.",
-      "remediation": "",
+      "remediation": "Write data:, the media type, ;base64, and the base64 data, for example data:image/png;base64,iVBORw0KGgo=.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1411"
     },
@@ -9190,7 +9190,7 @@
       "severity": null,
       "category": null,
       "message": "A compression parameter is out of range.",
-      "remediation": "",
+      "remediation": "Give a value inside the range that `expected` states, or leave the parameter out for its default.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1412"
     },
@@ -9214,7 +9214,7 @@
       "severity": null,
       "category": null,
       "message": "The image link is not an absolute file, http or https URI or a relative reference.",
-      "remediation": "",
+      "remediation": "Give an absolute file, http or https address, a relative path, or null to remove the link.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1414"
     },
@@ -9226,7 +9226,7 @@
       "severity": null,
       "category": null,
       "message": "The aspect ratio is outside [0.05, 20].",
-      "remediation": "",
+      "remediation": "Give a ratio such as 16:9 or a number from 0.05 to 20, which is the width divided by the height.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1415"
     },
@@ -9238,7 +9238,7 @@
       "severity": null,
       "category": null,
       "message": "Unsupported or unrecognized media data.",
-      "remediation": "Lists recognized containers; suggests giving a content type",
+      "remediation": "Give media that is not damaged, for example MP4, MP3 or WAV, and name its content type in the data URI when the bytes are not recognized.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1501"
     },
@@ -9250,7 +9250,7 @@
       "severity": null,
       "category": null,
       "message": "Media or file source not found or not allowed.",
-      "remediation": "Names the source",
+      "remediation": "Send the bytes as a dataUri, or name a blob or a path that the host of the session can read.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1502"
     },
@@ -9262,7 +9262,7 @@
       "severity": null,
       "category": null,
       "message": "Time out of range (trim, fade or bookmark).",
-      "remediation": "Gives the media duration when known",
+      "remediation": "Give times in milliseconds, 0 or more, that lie inside the duration of the media; the message has the duration when it is known.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1503"
     },
@@ -9274,7 +9274,7 @@
       "severity": null,
       "category": null,
       "message": "Invalid caption data.",
-      "remediation": "Gives the line number and expected syntax",
+      "remediation": "Correct the captions at the line that the message names: each cue needs a start and an end time such as 00:01.000 --> 00:04.000, and a text.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1504"
     },
@@ -9286,7 +9286,7 @@
       "severity": null,
       "category": null,
       "message": "Invalid OLE source.",
-      "remediation": "Names the problem (empty data, unsupported document type)",
+      "remediation": "Give the bytes of the document with its fileName or contentType; the message says what is wrong with the source.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1505"
     },
@@ -9298,7 +9298,7 @@
       "severity": null,
       "category": null,
       "message": "Linked target not allowed (absolute local or UNC path).",
-      "remediation": "Suggests embedding, or the option that allows local links",
+      "remediation": "Embed the file, or give an http or https address or a relative path. Set allowLocalLink only when the user wants a link to a file on this computer.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1506"
     },
@@ -9310,7 +9310,7 @@
       "severity": null,
       "category": null,
       "message": "Zoom target not found.",
-      "remediation": "Lists nearby slides or sections",
+      "remediation": "Take the ref of a slide or a section from a DeckView; the slide or section must exist before the zoom is added.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1507"
     },
@@ -9322,7 +9322,7 @@
       "severity": null,
       "category": null,
       "message": "Summary zoom needs at least one section.",
-      "remediation": "",
+      "remediation": "Name at least one section in sections, and add one with addSection first when the deck has none.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1508"
     },
@@ -9334,7 +9334,7 @@
       "severity": null,
       "category": null,
       "message": "Invalid ink data.",
-      "remediation": "Points at the trace and point",
+      "remediation": "Correct the trace that the pointer names: every trace needs points with finite x and y.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1509"
     },
@@ -9346,7 +9346,7 @@
       "severity": null,
       "category": null,
       "message": "ActiveX creation requires allowActiveX: true.",
-      "remediation": "",
+      "remediation": "Set allowActiveX to true only when the user asked for the control; otherwise use addMedia, which plays without a control.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1510"
     },
@@ -9358,7 +9358,7 @@
       "severity": null,
       "category": null,
       "message": "ActiveX control not editable or property unknown.",
-      "remediation": "Names the persistence kind",
+      "remediation": "Only a control that is stored as a property bag can be edited, and only its known properties, which `expected` lists.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1511"
     },
@@ -9370,7 +9370,7 @@
       "severity": null,
       "category": null,
       "message": "No caption generator configured.",
-      "remediation": "Names the PowerSharp.Ai registration",
+      "remediation": "Give the captions yourself with addCaptions as WebVTT or SRT; generateCaptions works only when the host has set up a caption generator.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1512"
     },
@@ -9382,7 +9382,7 @@
       "severity": null,
       "category": null,
       "message": "Invalid glTF binary model.",
-      "remediation": "Names the failed check",
+      "remediation": "Give a binary glTF 2.0 file (.glb) that is whole and carries its buffers and pictures in itself; the message names the failed check.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1513"
     },
@@ -9394,7 +9394,7 @@
       "severity": null,
       "category": null,
       "message": "Target kind does not support the operation.",
-      "remediation": "Names the kind",
+      "remediation": "Give the ref of a shape of the kind that `expected` names, and only the members that this kind has.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1514"
     },
@@ -9406,7 +9406,7 @@
       "severity": null,
       "category": null,
       "message": "Legacy diagram kind cannot be converted to SmartArt.",
-      "remediation": "Suggests to: \"group\"",
+      "remediation": "Use to: \"group\", which turns the diagram into shapes; this diagram has no nodes that SmartArt could take over.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1515"
     },
@@ -9418,7 +9418,7 @@
       "severity": null,
       "category": null,
       "message": "A preview image cannot be generated; supply one (warning).",
-      "remediation": "",
+      "remediation": "The object was added with a plain picture. Give the picture that shows it, as preview for an OLE object or as image for a zoom.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1516"
     },
@@ -9526,7 +9526,7 @@
       "severity": null,
       "category": null,
       "message": "The number format code is invalid; the parser error is given.",
-      "remediation": "Use a number format code such as #,##0 or 0.0%.",
+      "remediation": "Use a number format code as a spreadsheet has it, such as General, #,##0, 0.0% or yyyy-mm-dd.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1608"
     },
@@ -9550,7 +9550,7 @@
       "severity": null,
       "category": null,
       "message": "The edit creates a circular reference; the cycle is given.",
-      "remediation": "Change a formula so that no cell depends on itself.",
+      "remediation": "Change one of the formulas in the circle that the message names, so that no cell depends on itself.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1610"
     },
@@ -9754,7 +9754,7 @@
       "severity": null,
       "category": null,
       "message": "Unknown color style or quick style.",
-      "remediation": "expected lists the members",
+      "remediation": "Use one of the names that `expected` lists, or leave the member out for the default look.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1804"
     },
@@ -9766,7 +9766,7 @@
       "severity": null,
       "category": null,
       "message": "Node tree invalid (size, depth, text length, top-level assistant).",
-      "remediation": "Split content across diagrams or slides",
+      "remediation": "Bring the tree within the limit that the message names: fewer nodes, fewer levels or shorter texts, or split the content over two diagrams.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1805"
     },
@@ -9778,7 +9778,7 @@
       "severity": null,
       "category": null,
       "message": "A top-level node cannot be promoted.",
-      "remediation": "Use moveSmartArtNode to reorder",
+      "remediation": "The node is on the top level already. Change its place among its siblings with moveSmartArtNode.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1806"
     },
@@ -9790,7 +9790,7 @@
       "severity": null,
       "category": null,
       "message": "The node has no previous sibling to demote under.",
-      "remediation": "Move it after another node first",
+      "remediation": "A node is demoted under the sibling before it, and this one is the first. Move it after another node with moveSmartArtNode first.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1807"
     },
@@ -9802,7 +9802,7 @@
       "severity": null,
       "category": null,
       "message": "A node cannot move under itself or its descendants.",
-      "remediation": "Choose a parent outside the subtree",
+      "remediation": "Choose a parent that is neither the node itself nor one of the nodes below it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1808"
     },
@@ -9814,7 +9814,7 @@
       "severity": null,
       "category": null,
       "message": "Position out of range.",
-      "remediation": "expected gives 0…count",
+      "remediation": "Use a position from 0 to the number of siblings, as `expected` gives it, or leave it out to add at the end.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1809"
     },
@@ -9850,7 +9850,7 @@
       "severity": null,
       "category": null,
       "message": "Unknown presentation shape name for this node.",
-      "remediation": "expected lists the node's shape names",
+      "remediation": "Use one of the shape names of the node that `expected` lists, or leave shape out for the main shape.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1812"
     },
@@ -9862,7 +9862,7 @@
       "severity": null,
       "category": null,
       "message": "Duplicate node id in a node tree.",
-      "remediation": "Use each id once",
+      "remediation": "Give every node of the tree an id of its own, or leave the ids out to have them assigned.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1813"
     },
@@ -9874,7 +9874,7 @@
       "severity": null,
       "category": null,
       "message": "Unknown geometry preset.",
-      "remediation": "expected lists preset names ([09])",
+      "remediation": "Use the name of a preset geometry such as roundRect, ellipse or hexagon; `expected` lists close names.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1814"
     },
@@ -9910,7 +9910,7 @@
       "severity": null,
       "category": null,
       "message": "The shape has no non-empty paragraphs to convert.",
-      "remediation": "Add text first with setText",
+      "remediation": "Write the text into the shape with setText first, one paragraph for each node, or add an empty diagram with addSmartArt.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa1817"
     },
@@ -10342,7 +10342,7 @@
       "severity": null,
       "category": null,
       "message": "The raster size or scale is out of range or over the pixel limit.",
-      "remediation": "",
+      "remediation": "Ask for a smaller width, height, scale or dpi; `expected` states the limits on a side and on all pixels.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa2501"
     },
@@ -10354,7 +10354,7 @@
       "severity": null,
       "category": null,
       "message": "The pixel format is not valid for the format and strict conversion was requested.",
-      "remediation": "",
+      "remediation": "Use one of the pixel formats that `expected` lists for the format, or choose a format that holds the pixel format.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa2502"
     },
@@ -10366,7 +10366,7 @@
       "severity": null,
       "category": null,
       "message": "The compression is not valid for the format.",
-      "remediation": "",
+      "remediation": "Leave tiffCompression out unless the format is TIFF, and use a compression that fits the pixel format.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa2503"
     },
@@ -10378,7 +10378,7 @@
       "severity": null,
       "category": null,
       "message": "The background color is invalid.",
-      "remediation": "",
+      "remediation": "Give backgroundColor as a color with r, g and b from 0 to 1, or choose another kind of background.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa2504"
     },
@@ -10978,7 +10978,7 @@
       "severity": null,
       "category": null,
       "message": "Requested format or feature is out of scope.",
-      "remediation": "Lists the register's alternatives, for example html5, gif or pdf instead of swf",
+      "remediation": "Use a format or a way that is supported, which the hint names, for example html5, gif or pdf instead of swf.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3701"
     },
@@ -11014,7 +11014,7 @@
       "severity": null,
       "category": null,
       "message": "An expectText or expectValue guard does not match the actual value.",
-      "remediation": "The actual value is in `found`.",
+      "remediation": "The deck changed since it was read: `found` has the actual value. Read the element again, and repeat the operation with the new guard if the change is still wanted.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3802"
     },
@@ -11026,7 +11026,7 @@
       "severity": null,
       "category": null,
       "message": "The target ref does not exist.",
-      "remediation": "",
+      "remediation": "Take the ref from a fresh DeckView; the element may have been deleted, or it is made by a later operation of the batch.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3803"
     },
@@ -11038,7 +11038,7 @@
       "severity": null,
       "category": null,
       "message": "The target ref has the wrong kind for the operation.",
-      "remediation": "",
+      "remediation": "Give the ref of an element of a kind that `expected` names; `found` has the kind of the element that the ref leads to.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3804"
     },
@@ -11050,7 +11050,7 @@
       "severity": null,
       "category": null,
       "message": "The operation does not match its schema: unknown or missing property, or wrong JSON type.",
-      "remediation": "Correct the member that the JSON Pointer names. The schema operations/<name> has all members of an operation.",
+      "remediation": "Correct the member that the JSON Pointer names. The schema that get_schema returns for operations/ and the name of the operation has all its members.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3805"
     },
@@ -11062,7 +11062,7 @@
       "severity": null,
       "category": null,
       "message": "A value is out of range.",
-      "remediation": "",
+      "remediation": "Give a value inside the range or from the list that `expected` states; `found` has the value that was sent.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3806"
     },
@@ -11086,7 +11086,7 @@
       "severity": null,
       "category": null,
       "message": "The batch has more operations than MaxOperations or more bytes than MaxRequestBytes.",
-      "remediation": "Split the batch.",
+      "remediation": "Split the batch into several requests, each below the limit that `expected` states, and send them one after the other.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3808"
     },
@@ -11098,7 +11098,7 @@
       "severity": null,
       "category": null,
       "message": "An unexpected exception occurred in an applier; the batch was rolled back.",
-      "remediation": "Report the correlation ID.",
+      "remediation": "The deck is unchanged. Do not repeat the same operation; reach the goal in another way, and report the correlation ID to the maintainers.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3809"
     },
@@ -11110,7 +11110,7 @@
       "severity": null,
       "category": null,
       "message": "A batch-local alias is unknown or duplicated.",
-      "remediation": "",
+      "remediation": "Define an alias once with as, in an operation before the first use, and write it as $ and the same name.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa3810"
     },
@@ -11194,7 +11194,7 @@
       "severity": null,
       "category": null,
       "message": "The Markdown cannot be parsed.",
-      "remediation": "The error carries line and column.",
+      "remediation": "Correct the template at the line and column of the error: each block needs its end, and each expression its closing braces.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa4004"
     },
@@ -11554,7 +11554,7 @@
       "severity": "info",
       "category": null,
       "message": "Layouts with no dependent slides and Preserve false.",
-      "remediation": "removeUnusedLayouts",
+      "remediation": "Apply `removeUnusedLayouts`, or keep a layout that people should be able to pick by setting it to be preserved.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0701"
     },
@@ -11566,7 +11566,7 @@
       "severity": "info",
       "category": null,
       "message": "Masters with no dependent slides and Preserve false.",
-      "remediation": "removeUnusedMasters",
+      "remediation": "Apply `removeUnusedMasters`; a preserved master is not reported.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0702"
     },
@@ -11578,7 +11578,7 @@
       "severity": "info",
       "category": null,
       "message": "Empty sections.",
-      "remediation": "deleteSection per section",
+      "remediation": "Apply `deleteSection` to each empty section, or move slides into it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0703"
     },
@@ -11590,7 +11590,7 @@
       "severity": "warning",
       "category": null,
       "message": "Core title empty (WCAG 2.4.2; accessible PDF needs it).",
-      "remediation": "setProperties with the first slide's title",
+      "remediation": "Apply `setProperties` with a title, for example the title of the first slide; readers of the PDF need it too.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0704"
     },
@@ -11602,7 +11602,7 @@
       "severity": "info",
       "category": null,
       "message": "Unresolved modern comments remain (count, refs).",
-      "remediation": "None (human decision)",
+      "remediation": "Answer and resolve the threads, or delete them. No fix is suggested, because a person decides.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0705"
     },
@@ -11614,7 +11614,7 @@
       "severity": "warning",
       "category": null,
       "message": "Internal hyperlink whose target slide or custom show is missing.",
-      "remediation": "setHyperlink null",
+      "remediation": "Apply the suggested `setHyperlink` with a null link, or point the link to a slide or show that exists.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0706"
     },
@@ -11650,7 +11650,7 @@
       "severity": "info",
       "category": null,
       "message": "Duplicate layout names within a master.",
-      "remediation": "renameLayout with a numbered suffix",
+      "remediation": "Apply the suggested `renameLayout`, so that a layout name picks one layout.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0709"
     },
@@ -11662,7 +11662,7 @@
       "severity": "warning",
       "category": null,
       "message": "Unsafe hyperlinks: javascript, vbscript or data schemes, program and macro actions, links to local files.",
-      "remediation": "setHyperlink null",
+      "remediation": "Apply the suggested `setHyperlink` with a null link, or replace the link with an https link.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0710"
     },
@@ -11686,7 +11686,7 @@
       "severity": "info",
       "category": null,
       "message": "Hidden slides present (count, refs).",
-      "remediation": "",
+      "remediation": "Check that the hidden slides are meant to stay in the file; delete them before sharing if not.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0712"
     },
@@ -11734,7 +11734,7 @@
       "severity": "info",
       "category": null,
       "message": "Literal colors within the threshold maxDeltaE (CIEDE2000, default 2) of a theme color.",
-      "remediation": "convertColorsToTheme",
+      "remediation": "Apply the suggested `convertColorsToTheme`, so that the colors follow the theme when it changes.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0804"
     },
@@ -11746,7 +11746,7 @@
       "severity": "info",
       "category": null,
       "message": "Slides use masters with more than one distinct theme.",
-      "remediation": "applyTheme with the most used theme",
+      "remediation": "Apply `applyTheme` with the theme that most slides use, unless the deck has several looks on purpose.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0805"
     },
@@ -11758,7 +11758,7 @@
       "severity": "info",
       "category": null,
       "message": "Theme overrides on slides or layouts.",
-      "remediation": "clearThemeOverride",
+      "remediation": "Apply the suggested `clearThemeOverride`, unless the page has colors or fonts of its own on purpose.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0806"
     },
@@ -11770,7 +11770,7 @@
       "severity": "info",
       "category": null,
       "message": "Shapes on one slide share a name, or a shape has an empty name.",
-      "remediation": "setShapeName with unique names",
+      "remediation": "Give each shape a name of its own with `setShapeName`, so that people and agents can tell the shapes apart.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0901"
     },
@@ -11782,7 +11782,7 @@
       "severity": "info",
       "category": null,
       "message": "Group with a single child.",
-      "remediation": "ungroup",
+      "remediation": "Apply the suggested `ungroup`; a group with one member only adds a level to every ref.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0902"
     },
@@ -11794,7 +11794,7 @@
       "severity": "info",
       "category": null,
       "message": "Connector end unattached but within 6 pt of a connection site.",
-      "remediation": "connectShapes with that site",
+      "remediation": "Attach the end with `connectShapes` to the site that the finding names, so that the connector follows the shape.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0903"
     },
@@ -11806,7 +11806,7 @@
       "severity": "warning",
       "category": null,
       "message": "Connector end references a missing shape or site.",
-      "remediation": "rerouteConnector, or connectShapes",
+      "remediation": "Attach the connector again with `connectShapes`, or let `rerouteConnector` find the sites of the shapes that exist.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0904"
     },
@@ -11818,7 +11818,7 @@
       "severity": "info",
       "category": null,
       "message": "Rotation within 1° of a multiple of 90° but not equal to it.",
-      "remediation": "setRotation to the multiple",
+      "remediation": "Apply the suggested `setRotation` with the exact multiple of 90 degrees, unless the slant is on purpose.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0905"
     },
@@ -11830,7 +11830,7 @@
       "severity": "warning",
       "category": null,
       "message": "Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path.",
-      "remediation": "deleteElement",
+      "remediation": "Delete the shape with `deleteElement`, or give it a width and a height with `setBounds` if it should be seen.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0906"
     },
@@ -11842,7 +11842,7 @@
       "severity": "info",
       "category": null,
       "message": "Exact duplicate shapes stacked (same kind, frame, geometry, formatting and text).",
-      "remediation": "deleteElement on the upper duplicate",
+      "remediation": "Delete the upper of the two shapes with `deleteElement`; nothing changes on the slide.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0907"
     },
@@ -11854,7 +11854,7 @@
       "severity": "info",
       "category": null,
       "message": "Upside-down text: text shape with flipV or rotation between 91° and 269° and horizontal text.",
-      "remediation": "setFlip or setRotation",
+      "remediation": "Turn the text upright with `setFlip` or `setRotation`, unless it stands on its head on purpose.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0908"
     },
@@ -11866,7 +11866,7 @@
       "severity": "info",
       "category": null,
       "message": "Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt.",
-      "remediation": "distributeShapes",
+      "remediation": "Apply the suggested `distributeShapes`, which makes the gaps between the shapes equal.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0909"
     },
@@ -11878,7 +11878,7 @@
       "severity": "info",
       "category": null,
       "message": "Groups nested deeper than 5 levels.",
-      "remediation": "ungroup on inner levels",
+      "remediation": "Dissolve the inner groups with `ungroup`; five levels or fewer are easier to select and to animate.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl0910"
     },
@@ -11902,7 +11902,7 @@
       "severity": "info",
       "category": null,
       "message": "Gradient whose stops all resolve to the same color.",
-      "remediation": "setFill solid with that color",
+      "remediation": "Set one solid color with `setFill`, or give the stops different colors if a gradient is wanted.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1001"
     },
@@ -11914,7 +11914,7 @@
       "severity": "warning",
       "category": null,
       "message": "Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame).",
-      "remediation": "deleteElement, or setLine",
+      "remediation": "Delete the shape with `deleteElement`, or give it a line with `setLine` or a fill with `setFill` if it should be seen.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1002"
     },
@@ -11926,7 +11926,7 @@
       "severity": "info",
       "category": null,
       "message": "Fill alpha below 5% on a shape without line and text.",
-      "remediation": "setFill \"none\"",
+      "remediation": "Remove the fill with `setFill` and \"none\", or lower the transparency if the fill should be seen.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1003"
     },
@@ -11938,7 +11938,7 @@
       "severity": "info",
       "category": null,
       "message": "Line thinner than 0.25 pt that is not a hairline (width > 0).",
-      "remediation": "setLine width 0.75 pt",
+      "remediation": "Make the line at least 0.75 pt wide with `setLine`; thinner lines vanish on projectors and in print.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1004"
     },
@@ -11950,7 +11950,7 @@
       "severity": "warning",
       "category": null,
       "message": "Stretched picture fill whose aspect ratio deviates more than 2% from the image.",
-      "remediation": "setFill picture mode: \"cover\"",
+      "remediation": "Set the picture fill again with `setFill` and the mode cover, which crops the picture instead of stretching it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1005"
     },
@@ -11962,7 +11962,7 @@
       "severity": "info",
       "category": null,
       "message": "Blur, glow or soft-edge radius above 25% of the shape's short side.",
-      "remediation": "setEffects with a smaller radius",
+      "remediation": "Give a smaller radius with `setEffects`, at most a quarter of the short side of the shape.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1006"
     },
@@ -11986,7 +11986,7 @@
       "severity": "warning",
       "category": null,
       "message": "Linked picture fill or background that cannot be resolved.",
-      "remediation": "setFill with an embedded image",
+      "remediation": "Set the fill again with `setFill` and an image that is embedded in the deck, or restore the linked file.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1008"
     },
@@ -11998,7 +11998,7 @@
       "severity": "info",
       "category": null,
       "message": "Picture fill or background image below 150 DPI at its displayed size.",
-      "remediation": "Replace the image (no mechanical fix)",
+      "remediation": "Replace the image with one of more pixels, or show it smaller. Enlarging the same image does not help.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1009"
     },
@@ -12010,7 +12010,7 @@
       "severity": "info",
       "category": null,
       "message": "More than three effects on one shape.",
-      "remediation": "setEffects removing the extra effects",
+      "remediation": "Keep the effect that carries meaning and leave the others out with `setEffects`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1010"
     },
@@ -12046,7 +12046,7 @@
       "severity": "info",
       "category": null,
       "message": "Bullet nesting deeper than the threshold maxLevel (default 3).",
-      "remediation": "setParagraphFormat with a smaller level",
+      "remediation": "Raise the deep paragraphs with `setParagraphFormat` and a smaller level, or split the list over two slides.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1103"
     },
@@ -12070,7 +12070,7 @@
       "severity": "info",
       "category": null,
       "message": "Four or more adjacent runs with formatting equal under section 6.7.",
-      "remediation": "normalizeRuns",
+      "remediation": "Apply the suggested `normalizeRuns`, which joins neighbouring runs of the same format and changes nothing that is seen.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1105"
     },
@@ -12082,7 +12082,7 @@
       "severity": "warning",
       "category": null,
       "message": "A bulleted paragraph contains two or more line breaks used as separate items.",
-      "remediation": "setText with paragraphs",
+      "remediation": "Write the lines as paragraphs of their own with `setText` and its paragraphs member, not with line breaks.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1106"
     },
@@ -12094,7 +12094,7 @@
       "severity": "info",
       "category": null,
       "message": "Declared normAutofit@fontScale below the threshold minScale (default 70 %): the text is too dense.",
-      "remediation": "Split the slide; shorten the text",
+      "remediation": "Shorten the text, or split the slide with `duplicateSlide` and `deleteParagraph`, so that the text needs less shrinking.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1107"
     },
@@ -12106,7 +12106,7 @@
       "severity": "warning",
       "category": null,
       "message": "A run's language disagrees with the dominant script of its text (for example en-US on Cyrillic).",
-      "remediation": "setLanguage",
+      "remediation": "Apply `setLanguage` with the language of the text, so that spelling checks and screen readers treat it correctly.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1108"
     },
@@ -12154,7 +12154,7 @@
       "severity": "warning",
       "category": null,
       "message": "An embedded font has restricted or bitmap-only embedding permissions (from the EOT header or font data).",
-      "remediation": "removeEmbeddedFont",
+      "remediation": "Remove the font with `removeEmbeddedFont`, and use one that may be embedded if the deck has to look the same everywhere.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1203"
     },
@@ -12166,7 +12166,7 @@
       "severity": "info",
       "category": null,
       "message": "More than MaxFontFamilies (default 3) distinct typefaces are used on slides, symbol fonts excluded.",
-      "remediation": "replaceFont",
+      "remediation": "Keep two or three typefaces and map the others to them with `replaceFont`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1204"
     },
@@ -12178,7 +12178,7 @@
       "severity": "info",
       "category": null,
       "message": "Bold or italic is synthesized because the family lacks that face.",
-      "remediation": "replaceFont",
+      "remediation": "Choose a typeface that has a bold and an italic face with `replaceFont`, or leave the emphasis out.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1205"
     },
@@ -12190,7 +12190,7 @@
       "severity": "warning",
       "category": null,
       "message": "Normal autofit cannot fit the text even at the minimum scale.",
-      "remediation": "fitText, split the slide",
+      "remediation": "Shorten the text or split it over two slides; `fitText` helps only when a smaller size is still readable.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1206"
     },
@@ -12202,7 +12202,7 @@
       "severity": "info",
       "category": null,
       "message": "embedTrueTypeFonts is set but some used typefaces are not embedded.",
-      "remediation": "embedFont",
+      "remediation": "Embed the typefaces that the finding names with `embedFont`, or replace them with embedded ones.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1207"
     },
@@ -12214,7 +12214,7 @@
       "severity": "info",
       "category": null,
       "message": "A word is broken inside because it is wider than its line.",
-      "remediation": "fitText, setTextBodyFormat",
+      "remediation": "Make the shape wider with `setBounds`, or the text smaller with `fitText`, so that the longest word fits on a line.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1208"
     },
@@ -12226,7 +12226,7 @@
       "severity": "warning",
       "category": null,
       "message": "Table whose cells are all empty.",
-      "remediation": "deleteElement",
+      "remediation": "Fill the cells with `setCells`, or delete the table with `deleteElement`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1301"
     },
@@ -12238,7 +12238,7 @@
       "severity": "info",
       "category": null,
       "message": "Merged cells in the header row, or merges crossing header and body rows (WCAG 1.3.1).",
-      "remediation": "splitCell",
+      "remediation": "Undo the merge with `splitCell` and repeat the text in each header cell, so that a screen reader can name the columns.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1302"
     },
@@ -12262,7 +12262,7 @@
       "severity": "warning",
       "category": null,
       "message": "Text clipped in a cell.",
-      "remediation": "autoFitTable with columns",
+      "remediation": "Apply `autoFitTable` with the mode columns, or shorten the text, so that the whole text of the cell is seen.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1304"
     },
@@ -12274,7 +12274,7 @@
       "severity": "warning",
       "category": null,
       "message": "Style reference to an unknown, non-built-in style.",
-      "remediation": "setTableStyle",
+      "remediation": "Choose a style that the deck or PowerPoint has with `setTableStyle`; the table is shown without a style now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1305"
     },
@@ -12298,7 +12298,7 @@
       "severity": "info",
       "category": null,
       "message": "Column narrower than 0.3 inch containing text.",
-      "remediation": "autoFitTable with columns",
+      "remediation": "Make the column wider with `autoFitTable` and the mode columns, or with `setColumnWidth`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1307"
     },
@@ -12310,7 +12310,7 @@
       "severity": "info",
       "category": null,
       "message": "More than 100 non-empty cells in one table on a slide.",
-      "remediation": "No mechanical fix (split the content)",
+      "remediation": "Keep the rows and columns that make the point, or split the table over several slides. There is no automatic fix.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1308"
     },
@@ -12322,7 +12322,7 @@
       "severity": "error",
       "category": null,
       "message": "Picture or picture fill without image data (dangling relationship, empty part, unresolvable link with no embedded copy).",
-      "remediation": "none (needs a new source)",
+      "remediation": "Give the picture a new source with `replaceImage`, or delete it with `deleteElement`; the image data is not in the file.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1401"
     },
@@ -12334,7 +12334,7 @@
       "severity": "warning",
       "category": null,
       "message": "Picture depends on a linked external image.",
-      "remediation": "embedLinkedImages on the picture",
+      "remediation": "Embed the image with `embedLinkedImages`, so that the picture is still there on another computer.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1402"
     },
@@ -12358,7 +12358,7 @@
       "severity": "warning",
       "category": null,
       "message": "SVG without a usable fallback (missing, 1×1, or smaller than half the displayed size at 96 DPI).",
-      "remediation": "refreshSvgFallbacks on the picture",
+      "remediation": "Make the fallback picture again with `refreshSvgFallbacks`; programs without SVG support show the fallback.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1404"
     },
@@ -12382,7 +12382,7 @@
       "severity": "error",
       "category": null,
       "message": "Image cannot be decoded.",
-      "remediation": "",
+      "remediation": "Replace the image with `replaceImage` and a file that is not damaged; no viewer can show this one.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1406"
     },
@@ -12442,7 +12442,7 @@
       "severity": "info",
       "category": null,
       "message": "Media format with limited PowerPoint support across platforms (WMV, WMA, AVI, MIDI, QuickTime).",
-      "remediation": "No mechanical fix",
+      "remediation": "Convert the media to MP4 with H.264 and AAC outside of the deck, then put it in with `replaceMedia`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1503"
     },
@@ -12454,7 +12454,7 @@
       "severity": "info",
       "category": null,
       "message": "Video without a poster image.",
-      "remediation": "setPosterFrame",
+      "remediation": "Give the video a picture for the time before it plays with `setPosterFrame`, for example one of its first frames.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1504"
     },
@@ -12466,7 +12466,7 @@
       "severity": "info",
       "category": null,
       "message": "Embedded media larger than the threshold (default 100 MB).",
-      "remediation": "No mechanical fix",
+      "remediation": "Compress or shorten the media outside of the deck and put it in with `replaceMedia`, or link to the video on the web.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1505"
     },
@@ -12478,7 +12478,7 @@
       "severity": "warning",
       "category": null,
       "message": "ActiveX control present (unsupported in PowerPoint for the web and macOS).",
-      "remediation": "deleteElement",
+      "remediation": "Replace the control with content that works everywhere, such as `addMedia` for a player, and remove it with `deleteElement`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1506"
     },
@@ -12502,7 +12502,7 @@
       "severity": "warning",
       "category": null,
       "message": "Zoom whose target is missing or hidden.",
-      "remediation": "setZoomTarget",
+      "remediation": "Point the zoom to a slide or section that exists and is not hidden with `setZoomTarget`, or delete the zoom.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1508"
     },
@@ -12514,7 +12514,7 @@
       "severity": "info",
       "category": null,
       "message": "3D model without a poster or with a stale poster.",
-      "remediation": "No mechanical fix without a 3D renderer",
+      "remediation": "Add the model again with a poster picture; without one, programs that cannot draw 3D models show an empty frame.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1509"
     },
@@ -12526,7 +12526,7 @@
       "severity": "info",
       "category": null,
       "message": "Media trimmed below 1 second, or bookmarks outside the trimmed range.",
-      "remediation": "setMediaTrim, setMediaBookmarks",
+      "remediation": "Trim less with `setMediaTrim`, or move the bookmarks into the part that plays with `setMediaBookmarks`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1510"
     },
@@ -12538,7 +12538,7 @@
       "severity": "warning",
       "category": null,
       "message": "Pie-family chart with negative values or a zero total.",
-      "remediation": "setChartType clusteredColumn",
+      "remediation": "Use columns or bars, for example with `setChartType` and clusteredColumn; parts that do not add up to a whole do not suit this chart.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1601"
     },
@@ -12550,7 +12550,7 @@
       "severity": "info",
       "category": null,
       "message": "Pie or doughnut with more than 7 slices.",
-      "remediation": "setChartType clusteredBar or barOfPie",
+      "remediation": "Use bars with `setChartType` and clusteredBar, or gather the small slices with barOfPie.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1602"
     },
@@ -12562,7 +12562,7 @@
       "severity": "info",
       "category": null,
       "message": "3D preset used where a 2D equivalent exists.",
-      "remediation": "setChartType with the 2D equivalent",
+      "remediation": "Use the flat form of the same type with `setChartType`; depth makes values hard to compare.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1603"
     },
@@ -12574,7 +12574,7 @@
       "severity": "warning",
       "category": null,
       "message": "Chart caches stale relative to the workbook.",
-      "remediation": "refreshChartData",
+      "remediation": "Apply the suggested `refreshChartData`, so that the chart shows the values that its workbook has.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1604"
     },
@@ -12586,7 +12586,7 @@
       "severity": "warning",
       "category": null,
       "message": "Chart linked to an external workbook.",
-      "remediation": "embedWorkbook",
+      "remediation": "Embed the workbook with `embedWorkbook`, so that the data can be edited on another computer too.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1605"
     },
@@ -12598,7 +12598,7 @@
       "severity": "info",
       "category": null,
       "message": "Column or bar chart whose value axis minimum is set above zero (truncated baseline).",
-      "remediation": "setAxis min: \"auto\"",
+      "remediation": "Let the value axis start at zero with `setAxis` and min \"auto\"; the length of a bar has to match its value.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1606"
     },
@@ -12610,7 +12610,7 @@
       "severity": "warning",
       "category": null,
       "message": "Secondary value axis without axis titles on both value axes.",
-      "remediation": "setAxis title on both",
+      "remediation": "Give both value axes a title with `setAxis`, so that readers know which series belongs to which axis.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1607"
     },
@@ -12622,7 +12622,7 @@
       "severity": "info",
       "category": null,
       "message": "Legend shown on a single-series chart that is not pie-family.",
-      "remediation": "setLegend visible: false",
+      "remediation": "Hide the legend with `setLegend` and visible false, because the title already names the only series.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1608"
     },
@@ -12646,7 +12646,7 @@
       "severity": "warning",
       "category": null,
       "message": "Series with no plottable value.",
-      "remediation": "deleteSeries",
+      "remediation": "Remove the empty series with `deleteSeries`, or give it values with `setChartData`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1610"
     },
@@ -12670,7 +12670,7 @@
       "severity": "error",
       "category": null,
       "message": "Plotted cells contain error values other than #N/A.",
-      "remediation": "none (hint names the cells)",
+      "remediation": "Correct the cells of the workbook that the hint names, or write plain values with `setChartData`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1612"
     },
@@ -12694,7 +12694,7 @@
       "severity": "warning",
       "category": null,
       "message": "Workbook formulas use unsupported functions, so displayed values may be stale.",
-      "remediation": "none (hint lists the functions)",
+      "remediation": "Replace the functions that the hint lists, or write the values themselves with `setChartData`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1614"
     },
@@ -12826,7 +12826,7 @@
       "severity": "warning",
       "category": null,
       "message": "Values not plotted on a logarithmic axis (count).",
-      "remediation": "setAxis with linear scale",
+      "remediation": "Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1711"
     },
@@ -12934,7 +12934,7 @@
       "severity": "info",
       "category": null,
       "message": "Node text longer than the word limit (default 15 words).",
-      "remediation": "None (content decision)",
+      "remediation": "Shorten the text of the node to a few words, and put the details into the notes or on another slide.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1807"
     },
@@ -12946,7 +12946,7 @@
       "severity": "info",
       "category": null,
       "message": "Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame).",
-      "remediation": "refreshSmartArtDrawing",
+      "remediation": "Apply `refreshSmartArtDrawing` with the rendering package registered; other programs show an empty frame until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1808"
     },
@@ -12970,7 +12970,7 @@
       "severity": "info",
       "category": null,
       "message": "Branch style declared in a layout that ignores it.",
-      "remediation": "setOrgChartBranch null",
+      "remediation": "Apply `setOrgChartBranch` with null, or choose a layout for organization charts, which uses the branch style.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1810"
     },
@@ -13318,7 +13318,7 @@
       "severity": "info",
       "category": null,
       "message": "Colors and fonts use theme references that ODF output fixes to values.",
-      "remediation": "None needed; informs agents that later theme edits will not propagate",
+      "remediation": "Nothing has to be done. In the ODF file the colors and fonts are fixed values, so change the theme before the export and not after it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl2302"
     },
@@ -13858,7 +13858,7 @@
       "severity": "info",
       "category": null,
       "message": "Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB.",
-      "remediation": "compressImages",
+      "remediation": "Apply `compressImages`, with the resolution that the deck is shown at.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3401"
     },
@@ -13870,7 +13870,7 @@
       "severity": "info",
       "category": null,
       "message": "Embedded fonts not subset while the deck uses fewer than half of their characters.",
-      "remediation": "compressEmbeddedFonts",
+      "remediation": "Apply `compressEmbeddedFonts`. People who edit the deck later can then type only the characters that are in it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3402"
     },
@@ -13882,7 +13882,7 @@
       "severity": "info",
       "category": null,
       "message": "Estimated deck size above the threshold (default 100 MB).",
-      "remediation": "compressPresentation",
+      "remediation": "Apply `compressPresentation`, which compresses images and fonts and removes what nothing uses.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3403"
     },
@@ -13918,7 +13918,7 @@
       "severity": "warning",
       "category": null,
       "message": "Deck is large for sharing.",
-      "remediation": "Compress media or link large videos",
+      "remediation": "Apply `compressImages`, shorten or link large videos, or split the deck; many mail systems refuse a file of this size.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3503"
     },
@@ -13930,7 +13930,7 @@
       "severity": "warning",
       "category": null,
       "message": "Slide has no title (title placeholder empty or missing).",
-      "remediation": "",
+      "remediation": "Write a short title that says what the slide shows into its title placeholder, for example with `setText`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3801"
     },
@@ -13942,7 +13942,7 @@
       "severity": "info",
       "category": null,
       "message": "Empty placeholder left on a slide.",
-      "remediation": "",
+      "remediation": "Fill the placeholder with content, or delete it with `deleteElement`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3802"
     },
@@ -13954,7 +13954,7 @@
       "severity": "info",
       "category": null,
       "message": "Duplicate slide titles.",
-      "remediation": "",
+      "remediation": "Give each slide a title of its own with `setText`; a number such as (2 of 3) is enough for a series.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3803"
     },
@@ -13966,7 +13966,7 @@
       "severity": "error",
       "category": null,
       "message": "Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1).",
-      "remediation": "",
+      "remediation": "Look at the graphic and say what it shows with `setAltText`, for a chart also with `applyChartSummary`, or mark it with `setDecorative` when it carries no meaning.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3810"
     },
@@ -14002,7 +14002,7 @@
       "severity": "warning",
       "category": null,
       "message": "Hyperlink text is not descriptive (\"click here\", bare URL) (WCAG 2.4.4).",
-      "remediation": "",
+      "remediation": "Write a text that names the target of the link, such as \"Report for 2026\", in place of \"click here\" or a bare address.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3813"
     },
@@ -14014,7 +14014,7 @@
       "severity": "info",
       "category": null,
       "message": "Text without a language tag where the deck mixes languages (WCAG 3.1.2).",
-      "remediation": "",
+      "remediation": "Give the text its language with `setLanguage` or `tagLanguages`, so that a screen reader pronounces it correctly.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3814"
     },
@@ -14026,7 +14026,7 @@
       "severity": "error",
       "category": null,
       "message": "Text overflows its shape or placeholder (amount in points and lines).",
-      "remediation": "",
+      "remediation": "Shorten the text, make the shape larger with `setBounds`, or shrink the text with `fitText` while it stays readable.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3820"
     },
@@ -14038,7 +14038,7 @@
       "severity": "warning",
       "category": null,
       "message": "Shape fully or partly outside the slide.",
-      "remediation": "",
+      "remediation": "Move the shape onto the slide with `setBounds`, or delete it if nobody should see it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3821"
     },
@@ -14050,7 +14050,7 @@
       "severity": "warning",
       "category": null,
       "message": "Text shapes overlap.",
-      "remediation": "",
+      "remediation": "Move one of the shapes with `setBounds`, or make them smaller, so that both texts can be read.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3822"
     },
@@ -14074,7 +14074,7 @@
       "severity": "info",
       "category": null,
       "message": "Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17.",
-      "remediation": "",
+      "remediation": "Set a larger size with `formatText`, and shorten the text when it no longer fits.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3824"
     },
@@ -14086,7 +14086,7 @@
       "severity": "info",
       "category": null,
       "message": "Elements nearly aligned (within 2 pt) but not aligned.",
-      "remediation": "",
+      "remediation": "Apply the suggested operation, or `alignShapes`, which puts the edges on one line.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3825"
     },
@@ -14098,7 +14098,7 @@
       "severity": "warning",
       "category": null,
       "message": "Picture distorted (aspect ratio changed more than 2%).",
-      "remediation": "",
+      "remediation": "Restore the proportions with `scalePicture`, or cut the picture to the frame with `cropImage`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3826"
     },
@@ -14110,7 +14110,7 @@
       "severity": "info",
       "category": null,
       "message": "Picture effective resolution below 150 DPI at slide size.",
-      "remediation": "",
+      "remediation": "Replace the picture with one of more pixels with `replaceImage`, or show it smaller with `setBounds`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3827"
     },
@@ -14122,7 +14122,7 @@
       "severity": "info",
       "category": null,
       "message": "Too much text on a slide (configurable word count, default 120).",
-      "remediation": "",
+      "remediation": "Keep the key points on the slide, and move the rest into the notes or onto another slide.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3828"
     },
@@ -14134,7 +14134,7 @@
       "severity": "info",
       "category": null,
       "message": "Font or color outside the theme (off-brand).",
-      "remediation": "",
+      "remediation": "Use the colors and the fonts of the theme, for example with `convertColorsToTheme` and `replaceFont`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl3829"
     },

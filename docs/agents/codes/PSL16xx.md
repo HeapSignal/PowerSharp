@@ -9,7 +9,7 @@ The structural lint rules of charts (spec 16 section 12.5, FR-CHM-435), in `src/
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: setChartType clusteredColumn
+Remediation: Use columns or bars, for example with `setChartType` and clusteredColumn; parts that do not add up to a whole do not suit this chart.
 
 ## PSL1602
 
@@ -18,7 +18,7 @@ Remediation: setChartType clusteredColumn
 - Severity: info
 - Raised by: `validate` and lint
 
-Remediation: setChartType clusteredBar or barOfPie
+Remediation: Use bars with `setChartType` and clusteredBar, or gather the small slices with barOfPie.
 
 ## PSL1603
 
@@ -27,7 +27,7 @@ Remediation: setChartType clusteredBar or barOfPie
 - Severity: info
 - Raised by: `validate` and lint
 
-Remediation: setChartType with the 2D equivalent
+Remediation: Use the flat form of the same type with `setChartType`; depth makes values hard to compare.
 
 ## PSL1604
 
@@ -36,7 +36,7 @@ Remediation: setChartType with the 2D equivalent
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: refreshChartData
+Remediation: Apply the suggested `refreshChartData`, so that the chart shows the values that its workbook has.
 
 ## PSL1605
 
@@ -45,7 +45,7 @@ Remediation: refreshChartData
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: embedWorkbook
+Remediation: Embed the workbook with `embedWorkbook`, so that the data can be edited on another computer too.
 
 ## PSL1606
 
@@ -54,7 +54,7 @@ Remediation: embedWorkbook
 - Severity: info
 - Raised by: `validate` and lint
 
-Remediation: setAxis min: "auto"
+Remediation: Let the value axis start at zero with `setAxis` and min "auto"; the length of a bar has to match its value.
 
 ## PSL1607
 
@@ -63,7 +63,7 @@ Remediation: setAxis min: "auto"
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: setAxis title on both
+Remediation: Give both value axes a title with `setAxis`, so that readers know which series belongs to which axis.
 
 ## PSL1608
 
@@ -72,7 +72,7 @@ Remediation: setAxis title on both
 - Severity: info
 - Raised by: `validate` and lint
 
-Remediation: setLegend visible: false
+Remediation: Hide the legend with `setLegend` and visible false, because the title already names the only series.
 
 ## PSL1609
 
@@ -90,7 +90,7 @@ Remediation: setChartTitle with the summary's subject
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: deleteSeries
+Remediation: Remove the empty series with `deleteSeries`, or give it values with `setChartData`.
 
 ## PSL1611
 
@@ -108,7 +108,7 @@ Remediation: setChartStyle with an accessible palette
 - Severity: error
 - Raised by: `validate` and lint
 
-Remediation: none (hint names the cells)
+Remediation: Correct the cells of the workbook that the hint names, or write plain values with `setChartData`.
 
 ## PSL1613
 
@@ -126,4 +126,4 @@ Remediation: setChartType with the clustered equivalent
 - Severity: warning
 - Raised by: `validate` and lint
 
-Remediation: none (hint lists the functions)
+Remediation: Replace the functions that the hint lists, or write the values themselves with `setChartData`.

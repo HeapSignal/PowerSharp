@@ -141,17 +141,23 @@ internal static class FullContributor
 
     private static DeckViewValue? Parts(AppData? data)
     {
-        if (data is null || data.Parts.Count == 0)
+        return Parts(data?.Parts);
+    }
+
+    private static DeckViewValue? Parts(IReadOnlyCollection<CustomXmlItem>? parts)
+    {
+        if (parts is null || parts.Count == 0)
         {
             return null;
         }
 
-        var values = new List<DeckViewValue>(data.Parts.Count);
-        foreach (CustomXmlItem part in data.Parts)
+        var values = new List<DeckViewValue>(parts.Count);
+        foreach (CustomXmlItem part in parts)
         {
             values.Add(DeckViewValue.FromObject(new DeckViewObject(
             [
-                new("id", DeckViewValue.FromToken(part.ItemId.ToString("B").ToUpperInvariant())),
+                // Without braces: the form that deleteCustomXmlPart takes.
+                new("id", DeckViewValue.FromToken(part.ItemId.ToString("D"))),
                 new("name", DeckViewValue.FromText(part.RootElement.ToString())),
                 new("bytes", DeckViewValue.FromInteger(part.Length)),
             ])));
@@ -165,8 +171,9 @@ internal static class FullContributor
         private static readonly DeckViewField s_preserved = new("preserved", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_tags = new("tags", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_customData = new("appData", DetailLevel.Full, DeckViewFieldKind.DocumentText);
+        private static readonly DeckViewField s_customXml = new("customXmlParts", DetailLevel.Full, DeckViewFieldKind.DocumentText);
 
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_preserved, s_tags, s_customData];
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_preserved, s_tags, s_customData, s_customXml];
 
         protected override void ContributeCore(Presentation node, DeckViewNodeBuilder builder)
         {
@@ -183,6 +190,12 @@ internal static class FullContributor
             if (Parts(node.ExistingCustomData) is { } data)
             {
                 _ = builder.Set(s_customData, data);
+            }
+
+            // Every part of the deck, attached to something or not: deleteCustomXmlPart needs its ID.
+            if (Parts(node.ExistingCustomXmlParts) is { } parts)
+            {
+                _ = builder.Set(s_customXml, parts);
             }
         }
     }

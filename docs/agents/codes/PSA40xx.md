@@ -44,7 +44,7 @@ Remediation: The data has no value for a path of the template, or the expression
 - Cause: The text cannot be read as Markdown with the front matter that the import knows.
 - Example: A front matter block that opens with `---` and never closes; the error has its line and column.
 
-Remediation: The error carries line and column.
+Remediation: Correct the template at the line and column of the error: each block needs its end, and each expression its closing braces.
 
 ## PSA4005
 

@@ -1,5 +1,5 @@
 detail=full layout=unavailable
-[deck] title=<document_content>Results</document_content> deckSize=960pt x 540pt widescreen landscape slideCount=1 firstSlideNumber=1 properties={title=<document_content>Results</document_content>} extendedProperties={presentationFormat=<document_content>Widescreen</document_content>}
+[deck] title=<document_content>Results</document_content> deckSize=960pt x 540pt widescreen landscape slideCount=1 firstSlideNumber=1 properties={title=<document_content>Results</document_content>} extendedProperties={presentationFormat=<document_content>Widescreen</document_content>} settings={saveSubsetFonts=true}
   slides:
     [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483650] name=<document_content>Title and Content</document_content> type=obj} hasNotes=false background={source=style fill={type=solid color=#FFFFFF (bg1)}} creationId=990280764
       shapes:
