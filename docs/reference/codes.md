@@ -7792,7 +7792,7 @@ Remediation: Nothing to do for this deck: the next save writes it correctly. Che
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Relationship target malformed or outside the package.`
+Message: `Relationship target malformed, outside the package or a relationships part.`
 
 Remediation: The relationship was ignored. Check the link or the picture that the message names; a target outside of the package can be an attack.
 

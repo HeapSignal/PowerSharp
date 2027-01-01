@@ -1894,13 +1894,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Duplicate relationship ID."),
         "ps2106"));
 
-    /// <summary>PS2107 warning: Relationship target malformed or outside the package.</summary>
+    /// <summary>PS2107 warning: Relationship target malformed, outside the package or a relationships part.</summary>
     public static DiagnosticDescriptor RelationshipTargetInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2107"),
         "RelationshipTargetInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Relationship target malformed or outside the package."),
+        CompositeFormatTemplate.Parse("Relationship target malformed, outside the package or a relationships part."),
         "ps2107"));
 
     /// <summary>PS2108 warning: Unexpected root element.</summary>

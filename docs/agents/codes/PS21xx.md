@@ -59,7 +59,7 @@ Remediation: Nothing to do for this deck: the next save writes it correctly. Che
 ## PS2107
 
 - Name: `RelationshipTargetInvalid`
-- Meaning: Relationship target malformed or outside the package.
+- Meaning: Relationship target malformed, outside the package or a relationships part.
 - Severity: warning
 - Raised by: reading or writing a file
 

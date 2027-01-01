@@ -54,7 +54,7 @@ internal static class RepairCatalog
         new(DiagnosticDescriptors.RelationshipTargetMissing, "Internal relationship target missing", "Drop the relationship; owners repair referencing elements", true),
         new(DiagnosticDescriptors.PartNameConflict, "Part names equal ignoring case", "Ignore the later part", true),
         new(DiagnosticDescriptors.RelationshipIdDuplicate, "Duplicate relationship ID", "Keep the first relationship", true),
-        new(DiagnosticDescriptors.RelationshipTargetInvalid, "Relationship target malformed or outside the package", "Drop the relationship", true),
+        new(DiagnosticDescriptors.RelationshipTargetInvalid, "Relationship target malformed, outside the package or a relationships part", "Drop the relationship", true),
         new(DiagnosticDescriptors.UnexpectedRootElement, "Unexpected root element", "Keep the part as an unknown part (fatal for the main part)", true),
         new(DiagnosticDescriptors.IdListDuplicate, "ID list entry repeats a target", "Keep the first entry", true),
         new(DiagnosticDescriptors.NonIgnorableUnknownContent, "Non-ignorable content in a non-understood namespace", "Preserve it", true),

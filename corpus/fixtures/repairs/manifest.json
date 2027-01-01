@@ -79,7 +79,7 @@
     },
     {
       "code": "PS2107",
-      "trigger": "Relationship target malformed or outside the package",
+      "trigger": "Relationship target malformed, outside the package or a relationships part",
       "strictFails": true,
       "fixtures": [
         "ps2107-relationship-target-invalid"

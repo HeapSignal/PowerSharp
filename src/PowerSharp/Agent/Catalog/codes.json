@@ -3801,7 +3801,7 @@
       "chapter": 21,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Relationship target malformed or outside the package.",
+      "message": "Relationship target malformed, outside the package or a relationships part.",
       "remediation": "The relationship was ignored. Check the link or the picture that the message names; a target outside of the package can be an attack.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2107"

@@ -84,7 +84,7 @@ internal static class RepairFixtureCatalog
         new("PS2104", "Internal relationship target missing", true),
         new("PS2105", "Part names equal ignoring case", true),
         new("PS2106", "Duplicate relationship ID", true),
-        new("PS2107", "Relationship target malformed or outside the package", true),
+        new("PS2107", "Relationship target malformed, outside the package or a relationships part", true),
         new("PS2108", "Unexpected root element", true),
         new("PS2109", "ID list entry repeats a target", true),
         new("PS2110", "Non-ignorable content in a non-understood namespace", true),
