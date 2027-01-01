@@ -1443,7 +1443,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.01 — ODF corpus
 
-- Status: todo
+- Status: in-progress (Windows PC, 2026-12-31)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-ODP-001

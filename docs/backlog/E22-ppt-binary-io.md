@@ -1600,7 +1600,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.01 — PPT corpus
 
-- Status: todo
+- Status: in-progress (Windows PC, 2026-12-31)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-PPT-001

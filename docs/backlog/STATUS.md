@@ -25,8 +25,8 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 1 | 1 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 113 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 2 | 2 | 223 |
-| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 119 | 1 | 0 | 200.3 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 3 | 2 | 223 |
+| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 119 | 2 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 156 | 2 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 87 | 6 | 0 | 180 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 217 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 2 | 253 |
-| **Total** | | 921 | 4847 | 4629 | 50 | 9 | 7121.5 |
+| **Total** | | 921 | 4847 | 4629 | 52 | 9 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
@@ -59,5 +59,5 @@ Requirements defined in the spec: 8817.
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.30.05 (M4, P1, XS) — Epic exit review
-- T22.26.01 (M5, P1, M) — PPT corpus
-- T23.25.01 (M5, P1, M) — ODF corpus
+- T23.25.04 (M5, P1, M) — Mapping-table fixtures
+- T33.10.03 (M5, P1, M) — Corpus and round-trip
