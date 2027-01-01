@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Unicode;
@@ -23,7 +22,10 @@ namespace PowerSharp.Text.Shaping;
 /// compatibility ideographs, U+212B ANGSTROM SIGN, U+2126 OHM SIGN and others) is not decomposed when the face maps it: composition
 /// never restores a singleton, and a font that encodes one means its own glyph.
 /// </description></item>
-/// <item><description>The NFC form of the cluster, for a font that maps a composite but not the intermediate composite that step 1 needs.</description></item>
+/// <item><description>
+/// The whole composition, as in NFC, for a font that maps a composite but not the intermediate composite that step 1 needs: a font embedded with the characters of
+/// a deck has U+D55C HAN but not the U+D558 HA on the way to it. It wins over the first also when the font has the parts, for it has fewer glyphs.
+/// </description></item>
 /// <item><description>The cluster as written.</description></item>
 /// </list>
 /// <para>
@@ -124,23 +126,27 @@ internal static class NormalizationStage
         }
 
         Normalizer.Reorder(work.Recomposed.Span);
-        work.Recomposed.Truncate(ComposeForFace(work.Recomposed.Span, work.Face));
+        work.Composed.Truncate(0);
+        foreach (int codePoint in work.Recomposed.Span)
+        {
+            work.Composed.Add(codePoint);
+        }
+
+        work.Recomposed.Truncate(Compose(work.Recomposed.Span, work.Face));
+        work.Composed.Truncate(Compose(work.Composed.Span, null));
         int missing = CountMissing(work.Recomposed.Span, work.Face);
-        if (missing == 0)
+        if (missing == 0 && work.Recomposed.Count <= work.Composed.Count)
         {
             return Add(buffer, work.Recomposed.Span, clusterIndex);
         }
 
-        // 2. NFC; 3. the cluster as written. Ties keep the earlier candidate.
+        // 2. The whole composition; 3. the cluster as written. Ties keep the earlier candidate, but of two that the face has the shorter one is better.
         ReadOnlySpan<int> best = work.Recomposed.Span;
-        if (TryComposeNfc(cluster, work))
+        int composedMissing = CountMissing(work.Composed.Span, work.Face);
+        if (composedMissing < missing || (composedMissing == 0 && work.Composed.Count < best.Length))
         {
-            int nfcMissing = CountMissing(work.Nfc.Span, work.Face);
-            if (nfcMissing < missing)
-            {
-                best = work.Nfc.Span;
-                missing = nfcMissing;
-            }
+            best = work.Composed.Span;
+            missing = composedMissing;
         }
 
         if (CountMissing(work.Original.Span, work.Face) < missing)
@@ -182,10 +188,10 @@ internal static class NormalizationStage
 
     /// <summary>
     /// Composes canonically ordered, decomposed characters in place by the composition algorithm of UAX #15, accepting a primary
-    /// composite only when the face maps it.
+    /// composite only when the face maps it, or every one without a face.
     /// </summary>
     /// <returns>The new length.</returns>
-    private static int ComposeForFace(Span<int> codePoints, FontFace face)
+    private static int Compose(Span<int> codePoints, FontFace? face)
     {
         int starter = -1;
         int length = 0;
@@ -197,7 +203,7 @@ internal static class NormalizationStage
             {
                 // Adjacent to the starter nothing blocks; otherwise a character of class 0 or of a class not lower than this one does.
                 bool blocked = length - 1 != starter && (combiningClass == 0 || UnicodeTables.GetCanonicalCombiningClass(codePoints[length - 1]) >= combiningClass);
-                if (!blocked && Normalizer.TryCompose(codePoints[starter], codePoint, out int composite) && face.TryGetGlyph(composite, out _))
+                if (!blocked && Normalizer.TryCompose(codePoints[starter], codePoint, out int composite) && (face is null || face.TryGetGlyph(composite, out _)))
                 {
                     codePoints[starter] = composite;
                     continue;
@@ -212,34 +218,6 @@ internal static class NormalizationStage
         }
 
         return length;
-    }
-
-    private static bool TryComposeNfc(ReadOnlySpan<char> cluster, Work work)
-    {
-        // NFC expands UTF-16 text at most three times (UAX #15, "Design goals": maximum expansion factors); TryNormalize says when it does not fit.
-        int capacity = (cluster.Length * 4) + 4;
-        char[] chars = ArrayPool<char>.Shared.Rent(capacity);
-        try
-        {
-            if (!Normalizer.TryNormalize(cluster, UnicodeNormalizationForm.Nfc, chars, out int written))
-            {
-                return false;
-            }
-
-            work.Nfc.Truncate(0);
-            ReadOnlySpan<char> normalized = chars.AsSpan(0, written);
-            for (int i = 0; i < normalized.Length;)
-            {
-                work.Nfc.Add(GraphemeEnumerator.Decode(normalized, i, out int length));
-                i += length;
-            }
-
-            return true;
-        }
-        finally
-        {
-            ArrayPool<char>.Shared.Return(chars);
-        }
     }
 
     /// <summary>Counts the characters the face has no glyph for, not counting default-ignorable ones.</summary>
@@ -265,7 +243,7 @@ internal static class NormalizationStage
             Face = face;
             Original = new PooledBuffer<int>(16);
             Recomposed = new PooledBuffer<int>(16);
-            Nfc = new PooledBuffer<int>(16);
+            Composed = new PooledBuffer<int>(16);
         }
 
         public FontFace Face { get; }
@@ -275,7 +253,7 @@ internal static class NormalizationStage
 
         public PooledBuffer<int> Recomposed;
 
-        public PooledBuffer<int> Nfc;
+        public PooledBuffer<int> Composed;
 
         public List<int> Decomposition { get; } = [];
 
@@ -283,7 +261,7 @@ internal static class NormalizationStage
         {
             Original.Dispose();
             Recomposed.Dispose();
-            Nfc.Dispose();
+            Composed.Dispose();
         }
     }
 }

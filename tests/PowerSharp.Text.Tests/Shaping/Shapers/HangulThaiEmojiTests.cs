@@ -68,6 +68,21 @@ public sealed class HangulThaiEmojiTests
 
     [TestMethod]
     [Requirement("FR-LYT-176")]
+    [Requirement("FR-LYT-141")]
+    public void Hangul_FaceOfACharacterSubset_KeepsTheSyllableWithoutTheOpenOneOnTheWay()
+    {
+        // A font embedded with the characters of a deck: U+D55C and its jamo, which another text of the deck has, but not U+D558.
+        FontFace face = JamoFace(new() { [0x1112] = Ka, [0x1161] = Kb, [0x11AB] = Kc, [0xD55C] = Ke });
+
+        ShapedText precomposed = Shape(face, "\uD55C", s_hangul);
+        ShapedText jamo = Shape(face, "\u1112\u1161\u11AB", s_hangul);
+
+        CollectionAssert.AreEqual(new[] { Ke }, precomposed.GlyphIds.ToArray());
+        CollectionAssert.AreEqual(new[] { Ke }, jamo.GlyphIds.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-176")]
     public void Hangul_FaceWithoutSyllables_AppliesEachFeatureToTheJamoOfItsClassOnly()
     {
         // The three jamo share one glyph; each feature's lookup turns that glyph into another, so a jamo that carried the mask of a
