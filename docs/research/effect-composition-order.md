@@ -116,5 +116,6 @@ mean).
 
 - Orders were compared one swap at a time, not all of the permutations.
 - The deck has one shape, one set of parameters and no text.
-- An overlay with the blend `over` and a color that is not opaque is drawn otherwise than in PowerPoint, with or without other effects; opaque ones and the other blends agree within a level or two. With b the color below, s that of the overlay and
-  a its alpha, PowerPoint gives 2b(1 − a + as) for b < 0.5 and 1 − 2(1 − b)(1 − as) for the others, within 3 levels of 255 on 18 combinations of two colors and an alpha; ours is (1 − a)b + a·overlay(b, s).
+- An overlay with the blend `over` is the W3C mode only when it and the fill are opaque. Measured again with PowerPoint 16.0 build 20729: two fills at alphas of 100, 50 and 25 % under two overlays at 100, 75, 50 and 25 %, over a
+  white and a black slide. The formula that the overlay of a picture has ([spec 10](../spec/10-fill-line-effects-3d.md) §6.14, P5) holds for shapes too, within 2 levels of 255 for opaque fills and 4 for the others, and so does its alpha:
+  the overlay shows where the fill is transparent. The scene computes it for an overlay of one color over a solid fill or a pattern. Gradients and pictures, as the fill or as the overlay, still have the W3C mode.

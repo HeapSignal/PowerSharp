@@ -33,11 +33,13 @@ internal static class PatternPaintMapper
     /// <param name="commandToPage">The matrix from the space of the drawing commands to the page.</param>
     /// <param name="mode">The mode of the path that is filled.</param>
     /// <param name="role">What the paint is used for.</param>
-    internal static Paint Map(PatternFill fill, PageBuildState page, EffectiveTheme colors, in Matrix3x2 commandToPage, PathFillMode mode = PathFillMode.Normal, PaintRole role = PaintRole.Fill)
+    /// <param name="overlay">The color that lies over the pattern with the blend <c>over</c>, or <see langword="null"/>.</param>
+    internal static Paint Map(PatternFill fill, PageBuildState page, EffectiveTheme colors, in Matrix3x2 commandToPage, PathFillMode mode = PathFillMode.Normal, PaintRole role = PaintRole.Fill, ColorF? overlay = null)
     {
         // The tile is kept for the page, so its colors are changed here and not when it is recorded.
         DisplayListColorFilter? filter = page.Builder.ColorFilter;
         ColorF background = PathFillModeColors.Apply(fill.Background is { } back ? colors.Resolve(back) : s_white, mode);
+        background = overlay is { } above ? FillOverlayEmitter.Mix(background, above) : background;
         background = filter?.Map(background, role) ?? background;
         if (PatternMasks.Find(fill.Pattern) is not { } mask)
         {
@@ -45,6 +47,7 @@ internal static class PatternPaintMapper
         }
 
         ColorF foreground = PathFillModeColors.Apply(fill.Foreground is { } front ? colors.Resolve(front) : s_black, mode);
+        foreground = overlay is { } over ? FillOverlayEmitter.Mix(foreground, over) : foreground;
         foreground = filter?.Map(foreground, role) ?? foreground;
         var key = new PatternTileKey(mask, foreground, background);
         if (!page.PatternTiles.TryGetValue(key, out SubListId tile))

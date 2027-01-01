@@ -31,6 +31,9 @@ internal sealed record FillArea(Fill Fill, Path Outline, SizeF Box, EffectiveThe
     /// <summary>Gets how the colors are changed for the path of a geometry; see <see cref="PathFillModeColors"/>.</summary>
     internal PathFillMode Mode { get; init; } = PathFillMode.Normal;
 
+    /// <summary>Gets the color that lies over a solid fill or a pattern with the blend <c>over</c>, or <see langword="null"/>; see <see cref="FillOverlayEmitter.Mix"/>.</summary>
+    internal SolidFill? Overlay { get; init; }
+
     /// <summary>Gets the matrix from the current space to the page, which a fill that does not turn with its shape needs.</summary>
     internal Matrix3x2 ToPage { get; init; } = Matrix3x2.Identity;
 

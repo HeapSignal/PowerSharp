@@ -208,6 +208,43 @@ public sealed class PicturePixelTests
         Assert.AreEqual((192, 0, 0, 255), At(pixels, 27, 65));
     }
 
+    /// <summary>
+    /// Measured in PowerPoint 16.0 build 20729 over a white slide: a translucent overlay with the blend <c>over</c> is not the W3C mode, and shows where the fill is transparent. A pattern of two equal
+    /// colors looks as a solid fill of that color.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-SCN-181")]
+    [DataRow(0x3C78B8, 100, 0xE04090, 50, 112, 149, 152)]
+    [DataRow(0x3C78B8, 100, 0x30F0A0, 75, 47, 229, 179)]
+    [DataRow(0x20A0F0, 100, 0x30F0A0, 25, 51, 108, 229)]
+    [DataRow(0x20A0F0, 50, 0xE04090, 75, 142, 125, 246)]
+    [DataRow(0x3C78B8, 25, 0xE04090, 50, 205, 155, 219)]
+    public void FillOverlay_TranslucentOver_IsThatOfPowerPoint(int fill, int fillAlpha, int overlay, int overlayAlpha, int red, int green, int blue)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        ColorSpec color = Color(fill, fillAlpha);
+        VectorShape solid = TestSceneEnvironment.AddBox(scene.Presentation.Slides[0].Shapes.Shapes, "solid", 30, 40, 100, 50);
+        solid.Format.Fill = Fill.Solid(color);
+        VectorShape pattern = TestSceneEnvironment.AddBox(scene.Presentation.Slides[0].Shapes.Shapes, "pattern", 30, 140, 100, 50);
+        pattern.Format.Fill = new PatternFill(PresetPattern.Horizontal, color, color);
+        solid.Format.Effects = pattern.Format.Effects = new EffectList(FillOverlay: new FillOverlay(Fill.Solid(Color(overlay, overlayAlpha)), Formatting.BlendMode.Over));
+
+        using RasterIsland pixels = Render(scene);
+
+        foreach (int y in new[] { 65, 165 })
+        {
+            (int r, int g, int b, _) = At(pixels, 80, y);
+            Assert.AreEqual(red, r, 4);
+            Assert.AreEqual(green, g, 4);
+            Assert.AreEqual(blue, b, 4);
+        }
+
+        static ColorSpec Color(int rgb, int percent)
+        {
+            return ColorSpec.FromSrgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb).WithAlpha(Ratio.FromPercent(percent));
+        }
+    }
+
     /// <summary>Measured in PowerPoint 16.0 build 20729: the inner shadow lies over the overlay and keeps its color, whatever the blend.</summary>
     [TestMethod]
     [Requirement("RR-FMT-032")]

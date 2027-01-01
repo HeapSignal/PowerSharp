@@ -5,7 +5,9 @@ using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Imaging;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
@@ -40,7 +42,8 @@ internal static class FillOverlayEmitter
     /// <param name="element">The element.</param>
     /// <param name="drawFill">Draws the fill.</param>
     /// <param name="drawOverlay">Draws the fill of the overlay in the same geometry.</param>
-    internal static void Draw(ElementContext element, Action drawFill, Action<Fill> drawOverlay)
+    /// <param name="drawMixed">Draws the fill with the colors that the blend <c>over</c> of one color gives (<see cref="Mix"/>), or <see langword="null"/> when the fill is not of single colors.</param>
+    internal static void Draw(ElementContext element, Action drawFill, Action<Fill> drawOverlay, Action<SolidFill>? drawMixed = null)
     {
         EffectList effects = IsDrawnWithFill(element.Shape) ? EffectDagMapper.ToList(element.Format.Effects.Value) : EffectList.Empty;
         DrawShaded(element, effects.InnerShadow, () =>
@@ -51,12 +54,32 @@ internal static class FillOverlayEmitter
                 return;
             }
 
+            if (drawMixed is not null && overlay is { Blend: Formatting.BlendMode.Over, Fill: SolidFill color })
+            {
+                drawMixed(color);
+                return;
+            }
+
             DisplayListBuilder builder = element.Builder;
             using BuilderScope both = builder.Layer(new LayerParams(1, isolated: true));
             drawFill();
             using BuilderScope blended = builder.Layer(new LayerParams(1, EffectStackMapper.MapOverlay(overlay.Blend), isolated: true));
             drawOverlay(overlay.Fill);
         });
+    }
+
+    /// <summary>Gives the color of a fill under an overlay with the blend <c>over</c>, as PowerPoint computes it (<see cref="PictureOverlay"/>): a translucent overlay is not the W3C mode.</summary>
+    /// <param name="fill">The color of the fill.</param>
+    /// <param name="overlay">The color of the overlay.</param>
+    internal static ColorF Mix(ColorF fill, ColorF overlay)
+    {
+        double alpha = overlay.A + (fill.A * (1.0 - overlay.A));
+        return alpha <= 0 ? fill : new ColorF(Channel(fill.R, overlay.R), Channel(fill.G, overlay.G), Channel(fill.B, overlay.B), (float)alpha);
+
+        float Channel(float below, float above)
+        {
+            return (float)(PictureOverlay.Blend((double)above * overlay.A, overlay.A, (double)below * fill.A, fill.A) / alpha);
+        }
     }
 
     /// <summary>Draws a fill, with its overlay, and its inner shadow.</summary>

@@ -1,12 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
@@ -51,7 +54,8 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
 
     private static void EmitWithEffects(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box, bool isOwn)
     {
-        FillOverlayEmitter.Draw(element, () => Emit(element, fill, boxToPage, box, isOwn), overlay => Emit(element, overlay, element.Transform, element.Size, true));
+        Action<SolidFill>? drawMixed = fill is SolidFill or PatternFill ? overlay => Emit(element, fill, boxToPage, box, isOwn, overlay) : null;
+        FillOverlayEmitter.Draw(element, () => Emit(element, fill, boxToPage, box, isOwn), overlay => Emit(element, overlay, element.Transform, element.Size, true), drawMixed);
     }
 
     /// <summary>Fills every path of the geometry of an element.</summary>
@@ -60,7 +64,8 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
     /// <param name="boxToPage">The matrix from the box of the fill to the page.</param>
     /// <param name="box">The size of the box of the fill.</param>
     /// <param name="isOwn">Whether the box is that of the element, not that of its group or of the page.</param>
-    internal static void Emit(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box, bool isOwn)
+    /// <param name="overlay">The color that lies over a fill of single colors with the blend <c>over</c>, or <see langword="null"/>.</param>
+    internal static void Emit(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box, bool isOwn, SolidFill? overlay = null)
     {
         IReadOnlyList<ShapePath> paths = element.Outline.Paths;
         int first = 0;
@@ -89,6 +94,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
                 FillRule = ShapeOutline.FillRule,
                 Shape = element.Shape,
                 Mode = path.Fill,
+                Overlay = overlay,
                 ToPage = element.Transform,
                 BoxToPage = boxToPage,
                 Boundary = isOwn ? element.Outline.Boundary : ShapeOutline.OfBox(box).Boundary,
@@ -110,15 +116,17 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
 
     public bool TryFill(PageBuildState page, FillArea area)
     {
+        ColorF? overlay = area.Overlay is { } above ? SolidPaintMapper.Map(above.Color, area.Colors, area.Mode).Color : null;
         switch (area.Fill)
         {
             case NoFill:
                 return true;
             case SolidFill solid:
-                Fill(page.Builder, area, SolidPaintMapper.Map(solid.Color, area.Colors, area.Mode));
+                SolidPaint paint = SolidPaintMapper.Map(solid.Color, area.Colors, area.Mode);
+                Fill(page.Builder, area, overlay is { } over ? new SolidPaint(FillOverlayEmitter.Mix(paint.Color, over)) : paint);
                 return true;
             case PatternFill pattern:
-                Fill(page.Builder, area, PatternPaintMapper.Map(pattern, page, area.Colors, area.ToPage, area.Mode));
+                Fill(page.Builder, area, PatternPaintMapper.Map(pattern, page, area.Colors, area.ToPage, area.Mode, overlay: overlay));
                 return true;
             case PictureFill picture when page.Components.PictureFill is { } pictures:
                 pictures.Fill(page, picture, area);
@@ -152,7 +160,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
         return element.Transform;
     }
 
-    private static void Fill(DisplayListBuilder builder, FillArea area, Graphics.Paints.Paint paint)
+    private static void Fill(DisplayListBuilder builder, FillArea area, Paint paint)
     {
         builder.FillPath(builder.AddPath(area.Outline), builder.AddPaint(paint), area.FillRule);
     }
