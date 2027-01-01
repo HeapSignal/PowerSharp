@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Geometry;
@@ -253,18 +254,23 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true, bool pdf
         }
     }
 
-    // Page space has its origin at the top, default user space at the bottom.
+    // Page space has its origin at the top, default user space at the bottom. The box encloses what is visible (ISO 32000-2, 14.8.5.4), so a place beyond the largest number of every version stands at that number.
     private static void WriteBounds(PdfValueWriter values, RectangleF box, double pageHeight)
     {
         BeginOwner(values, "Layout"u8);
         values.WriteName("BBox"u8);
         values.BeginArray();
-        values.WriteReal(box.Left);
-        values.WriteReal(pageHeight - box.Bottom);
-        values.WriteReal(box.Right);
-        values.WriteReal(pageHeight - box.Top);
+        WriteCoordinate(box.Left);
+        WriteCoordinate(pageHeight - box.Bottom);
+        WriteCoordinate(box.Right);
+        WriteCoordinate(pageHeight - box.Top);
         values.EndArray();
         values.EndDictionary();
+
+        void WriteCoordinate(double value)
+        {
+            values.WriteReal(Math.Clamp(value, -PdfContentWriterSettings.Pdf14MaxRealMagnitude, PdfContentWriterSettings.Pdf14MaxRealMagnitude));
+        }
     }
 
     private static void BeginAttributes(PdfValueWriter values, ReadOnlySpan<byte> owner)

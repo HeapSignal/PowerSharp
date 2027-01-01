@@ -39,6 +39,17 @@ public sealed class StructureAttributeWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-335")]
+    public void BoundingBox_FarOutsideThePage_StaysWithinTheNumbersOfEveryVersion()
+    {
+        var tag = new StructureTag(StructureRole.Figure, alternateText: "A mark", boundingBox: new RectangleF(-50_000, 20, 100_000, 80_000));
+
+        byte[] file = TaggedPdf.Export(TaggedPdf.Settings, page => TaggedPdf.Tag(page, tag, () => TaggedPdf.Rect(page, 10)));
+
+        Assert.Contains("/A<</O/Layout/BBox[-32767 -32767 32767 80]>>", TaggedPdf.Elements(file, "Figure")[0]);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-335")]
     public void TheDescriptionOfATable_IsItsSummary_AndNoReplacementOfItsCells()
     {
         var tag = new StructureTag(StructureRole.Table, alternateText: "Sales of two regions", boundingBox: new RectangleF(10, 20, 30, 40));
