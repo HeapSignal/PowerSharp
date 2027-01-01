@@ -28,7 +28,13 @@ internal sealed class PlaceholderFilter : IShapeFilter
             return NotesHeaderFooter.IsPlaceholderDrawn(generated.Type, master.HeaderFooter);
         }
 
-        return page.Options.RenderEmptyPlaceholders || !IsEmptyOnPage(shape, page) || HasLook(shape, page);
+        return page.Options.RenderEmptyPlaceholders || !IsUnseen(shape, page);
+    }
+
+    /// <summary>Tells whether a shape is an empty placeholder of a slide that has neither a fill nor a line, so that nothing of it is seen.</summary>
+    internal static bool IsUnseen(Shape shape, PageBuildState page)
+    {
+        return IsEmptyOnPage(shape, page) && !HasLook(shape, page);
     }
 
     /// <summary>Gets the text that a shape shows on a page: its own, or for an empty placeholder of a slide its prompt text.</summary>

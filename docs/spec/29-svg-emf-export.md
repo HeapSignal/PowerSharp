@@ -319,7 +319,7 @@ public static class SvgImageEmfExtensions                                   // F
 | FR-SVG-100 | `Shape.SaveAsSvg` and `Shape.SaveAsEmf` MUST render the shape alone (children, text, effects) through scene construction's shape page ([24](24-scene-construction.md)), with the `viewBox` (or EMF frame) equal to the shape's visual bounds including effects, or to its frame rectangle when `UseFrameSize` is true (content outside the frame clipped). | P1 | M3 | U, V |
 | FR-SVG-101 | With `UseFrameRotation = false`, the shape MUST be rendered without its rotation (flips kept); with true it MUST be rendered rotated as on the slide. | P1 | M3 | V |
 | FR-SVG-102 | Shape export MUST work for every shape kind (auto shapes, groups, pictures, tables, charts, SmartArt, OLE previews, media posters), resolving inheritance as on the slide. | P1 | M3 | V |
-| FR-SVG-103 | The root group of a shape export MUST carry the shape's ID and `data-ref`, and its callbacks MUST run as in a slide export. | P2 | M3 | U |
+| FR-SVG-103 | The root group of a shape export MUST carry the shape's ID and `data-ref`, also for an empty placeholder, which a slide leaves out (FR-SCN-044) and whose group is empty, and its callbacks MUST run as in a slide export. | P2 | M3 | U |
 
 ### 4.9 EMF and EMF+
 

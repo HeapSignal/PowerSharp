@@ -119,12 +119,15 @@ internal static class ShapeImagePageBuilder
         return area.Inflate(area.Width > 0 ? 0 : 0.5f, area.Height > 0 ? 0 : 0.5f);
     }
 
-    /// <summary>Draws the shape that was asked for also when it is hidden, as hidden slides are; its hidden descendants are left out.</summary>
+    /// <summary>
+    /// Draws the shape that was asked for also when it is hidden, as hidden slides are; its hidden descendants are left out. An empty placeholder without a look is a shape that draws nothing, so that
+    /// its export says which shape it is (FR-SVG-103).
+    /// </summary>
     private sealed class RootFilter(Shape root, IShapeFilter? next) : IShapeFilter
     {
         public bool IsDrawn(Shape shape, PageBuildState page)
         {
-            return (shape.IsHidden && ReferenceEquals(shape, root)) || next?.IsDrawn(shape, page) != false;
+            return (ReferenceEquals(shape, root) && (shape.IsHidden || PlaceholderFilter.IsUnseen(shape, page))) || next?.IsDrawn(shape, page) != false;
         }
     }
 }

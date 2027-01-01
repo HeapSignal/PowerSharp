@@ -108,6 +108,27 @@ public sealed class ShapeKindExportTests
     }
 
     [TestMethod]
+    [Requirement("FR-SVG-103")]
+    public void AnEmptyPlaceholder_ExportsAlone_AsAnEmptyGroup()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        Shape title = slide.Shapes.Shapes.First(static shape => shape.Placeholder is not null);
+        using var alone = new MemoryStream();
+        using var page = new MemoryStream();
+
+        _ = title.SaveAsSvg(alone);
+        _ = slide.SaveAsSvg(page);
+
+        alone.Position = 0;
+        page.Position = 0;
+        XElement group = XDocument.Load(alone).Descendants(s_svg + "g").Single(static e => e.Attribute("data-ref") is not null);
+        Assert.AreEqual(ElementRef.Of(title).ToString(), group.Attribute("data-ref")!.Value);
+        Assert.IsFalse(group.Descendants().Any(static e => e.Name == s_svg + "path" || e.Name == s_svg + "rect" || e.Name == s_svg + "text"));
+        Assert.IsFalse(XDocument.Load(page).Descendants().Any(e => e.Attribute("data-ref")?.Value == ElementRef.Of(title).ToString()), "A slide leaves the empty placeholder out.");
+    }
+
+    [TestMethod]
     [Requirement("FR-SVG-102")]
     [Requirement("FR-SVG-103")]
     public void AChart_ExportsAlone_WithItsIdentityAndCallback()
@@ -274,7 +295,8 @@ public sealed class ShapeKindExportTests
         return rgba;
     }
 
-    // Null when the shape draws nothing on its slide. The other shapes are hidden for the picture and shown again after it.
+    // Null when the shape draws nothing on its slide. The other shapes are hidden for the picture and shown again after it. The export begins at the corner of the shape, so the shape stands at a whole
+    // pixel of its slide for the picture: a picture with fine detail that is half a pixel off in both directions scores 0.94 against itself, and the nine positions of Align are whole pixels.
     private (double Score, int X, int Y)? Compare(Slide slide, Shape shape, (string Name, string Program) browser, string folder, string name)
     {
         const double Scale = 2;
@@ -282,6 +304,12 @@ public sealed class ShapeKindExportTests
         foreach (Shape other in others)
         {
             other.IsHidden = true;
+        }
+
+        DeclaredTransform? place = shape.Transform;
+        if (place?.Offset is { } corner)
+        {
+            shape.Transform = place with { Offset = new Point2D(Length.FromPoints(Math.Round(corner.X.ToPoints())), Length.FromPoints(Math.Round(corner.Y.ToPoints()))) };
         }
 
         bool masters = slide.DrawsMasterShapes;
@@ -332,6 +360,7 @@ public sealed class ShapeKindExportTests
                 other.IsHidden = false;
             }
 
+            shape.Transform = place;
             slide.DrawsMasterShapes = masters;
             slide.Background.Properties = background;
         }
