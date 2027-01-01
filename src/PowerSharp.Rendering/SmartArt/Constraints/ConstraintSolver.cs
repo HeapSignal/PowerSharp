@@ -575,7 +575,8 @@ internal sealed class ConstraintSolver
     {
         foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Height))
         {
-            if (bound.Declarer == declarer && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Width } && FindReference(bound) == item)
+            if (bound.Declarer == declarer && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Width } && FindReference(bound) is { } reference
+                && (reference == item || (declarer != item && reference.Parent == declarer)))
             {
                 return true;
             }
@@ -597,29 +598,52 @@ internal sealed class ConstraintSolver
         return false;
     }
 
-    /// <summary>Whether the list of an item itself bounds one of its two lengths by the other.</summary>
-    internal bool BoundsItself(LayoutItem item)
+    /// <summary>Gets the largest height that an item may have with a width: by an upper bound of the height or a lower bound of the width in its own list, or by a bound with the width of its composite.</summary>
+    internal double GetHeightLimit(LayoutItem item, double width)
     {
-        return HasOwn(Store.GetBounds(item, ConstraintType.Width)) || HasOwn(Store.GetBounds(item, ConstraintType.Height));
-
-        bool HasOwn(List<ConstraintBinding> bounds)
+        double limit = double.PositiveInfinity;
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Height))
         {
-            foreach (ConstraintBinding bound in bounds)
+            if (bound.Constraint is not { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Width })
             {
-                if (bound.Declarer == item && IsRatio(bound, item))
-                {
-                    return true;
-                }
+                continue;
             }
 
-            return false;
+            // The width of the container that declares the bound is the smaller one already.
+            LayoutItem? reference = FindReference(bound);
+            limit = bound.Declarer == item && reference == item ? Math.Min(limit, width * bound.Constraint.Factor)
+                : bound.Declarer != item && reference == bound.Declarer && reference == item.Parent ? Math.Min(limit, Get(reference, ConstraintType.Width) * bound.Constraint.Factor)
+                : limit;
         }
+
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Width))
+        {
+            limit = bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.GreaterThanOrEqual, Factor: > 0 } && IsRatio(bound, item) ? Math.Min(limit, width / bound.Constraint.Factor) : limit;
+        }
+
+        return limit;
     }
 
     /// <summary>Whether the list of an item itself gives it a height that is a part of its width.</summary>
     internal bool TakesHeightFromWidth(LayoutItem item)
     {
-        return Store.FindAssignment(item, ConstraintType.Height) is { Constraint.ReferenceType: ConstraintType.Width } assignment && assignment.Declarer == item && FindReference(assignment) == item;
+        // The height may take the way over free variables of the same list, each of them once.
+        ConstraintType type = ConstraintType.Height;
+        for (int i = 0; i <= ConstraintType.UserZ - ConstraintType.UserA + 1; i++)
+        {
+            if (Store.FindAssignment(item, type) is not { } assignment || assignment.Declarer != item || FindReference(assignment) != item)
+            {
+                return false;
+            }
+
+            type = assignment.Constraint.ReferenceType;
+            if (type is < ConstraintType.UserA or > ConstraintType.UserZ)
+            {
+                return type == ConstraintType.Width;
+            }
+        }
+
+        return false;
     }
 
     // Whether one of the bounds between the two lengths of an item is a lower one: then only the first of them counts.

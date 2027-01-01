@@ -93,6 +93,12 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets how much its width and height shrink because of a line in which a size refers to its own with <c>op="equ"</c>.</summary>
     internal (double X, double Y) Led { get; set; } = (1, 1);
 
+    /// <summary>Gets or sets the height that the item had before the container around its composite made that narrower.</summary>
+    internal double WholeHeight { get; set; }
+
+    /// <summary>Gets or sets the height that the content of the item needed before a container around it made it narrower.</summary>
+    internal double WholeExtent { get; set; }
+
     /// <summary>Gets or sets the size of the box that a composite gave to the item last, whatever its content needs of it.</summary>
     internal (double Width, double Height) Box { get; set; }
 

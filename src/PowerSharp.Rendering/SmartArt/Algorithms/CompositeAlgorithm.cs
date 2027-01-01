@@ -134,10 +134,10 @@ internal static class CompositeAlgorithm
     }
 
     // Whether a child gets lower with its width while the others keep the scale that they needed before: one that the list of the container says to be at most a part of its width high, or
-    // one that takes its height from its width itself, when a child has a rule for its height. A bound in the list of the child itself switches this off (Windows 16.0.20729).
+    // one that takes its height from its width itself, when a child has a rule for its height.
     private static bool FollowsWidth(LayoutPass pass, LayoutItem item, LayoutItem child, bool hasHeightRule)
     {
-        return !pass.Solver.BoundsItself(child) && (pass.Solver.IsFlat(child, item) || (hasHeightRule && pass.Solver.TakesHeightFromWidth(child)));
+        return pass.Solver.IsFlat(child, item) || (hasHeightRule && pass.Solver.TakesHeightFromWidth(child));
     }
 
     private static bool HasFollower(LayoutPass pass, LayoutItem item, bool hasHeightRule)
@@ -151,6 +151,32 @@ internal static class CompositeAlgorithm
         }
 
         return false;
+    }
+
+    // Gets the scale that the others keep: the one that the content needs while the child still has its height from before, as far as its own list allows that for the smaller width
+    // (Windows 16.0.20729).
+    private static double GetKeptScale(LayoutPass pass, LayoutItem item, LayoutSlot box, bool hasHeightRule)
+    {
+        double part = 0;
+        (double first, double last) = (double.PositiveInfinity, double.NegativeInfinity);
+        foreach (LayoutItem child in item.Children)
+        {
+            (double start, double height) = SolveVertical(pass, child, box.Height);
+            (first, last) = (Math.Min(first, start), Math.Max(last, start + height));
+            if (FollowsWidth(pass, item, child, hasHeightRule))
+            {
+                double before = Math.Min(child.WholeHeight, pass.Solver.GetHeightLimit(child, SolveHorizontal(pass, child, box.Width).Size));
+                part = Math.Max(part, child.WholeHeight - height > LayoutPass.Tolerance ? (before - height) / (child.WholeHeight - height) : 1);
+            }
+        }
+
+        if (part >= 1 || item.WholeExtent <= 0)
+        {
+            return item.WholeScale;
+        }
+
+        double extent = (last - first) + ((item.WholeExtent - (last - first)) * part);
+        return part <= 0 ? 1 : Math.Min(1, item.WholeScale * item.WholeExtent / extent);
     }
 
     private static bool HasHeightRule(LayoutItem item)
@@ -176,7 +202,7 @@ internal static class CompositeAlgorithm
         item.WholeWidth = isWhole ? box.Width : item.WholeWidth;
         item.WholeScale = isWhole ? 1 : item.WholeScale;
         bool hasHeightRule = item.WholeScale < 1 && HasHeightRule(item);
-        bool keepsScale = item.WholeScale < 1 && HasFollower(pass, item, hasHeightRule);
+        double keptScale = item.WholeScale < 1 && HasFollower(pass, item, hasHeightRule) ? GetKeptScale(pass, item, box, hasHeightRule) : 1;
         foreach (LayoutItem child in item.Children)
         {
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
@@ -185,8 +211,9 @@ internal static class CompositeAlgorithm
             bool isLeaf = child.Children.Count == 0;
             (double x, double width) = SolveHorizontal(pass, child, box.HasNoWidth && isLeaf ? 0 : box.Width);
             (double y, double height) = SolveVertical(pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height);
-            // A shape that is as high as its width allows got lower with it, and the others keep the scale that they needed before (Windows 16.0.20729, Horizontal Action List).
-            height *= keepsScale && !FollowsWidth(pass, item, child, hasHeightRule) ? item.WholeScale : 1;
+            // A shape that is as high as its width allows got lower with it, and the others keep the scale that they needed before (Windows 16.0.20729).
+            child.WholeHeight = isWhole ? height : child.WholeHeight;
+            height *= keptScale < 1 && !FollowsWidth(pass, item, child, hasHeightRule) ? keptScale : 1;
             (width, height) = (width * child.Led.X, height * child.Led.Y);
             if (item.ContentScale is { } content and not 1)
             {
@@ -212,6 +239,7 @@ internal static class CompositeAlgorithm
         }
 
         var bounds = BlockBounds.Of(placed);
+        item.WholeExtent = isWhole && scale == 1 ? bounds.Height : item.WholeExtent;
         // Content that is larger than the box with the aspect ratio may take the rest of the room (macOS 16.118.1, Picture Strips).
         // In a snake or a circle content is as high as it asks for when the composite has no height or a rule without an end for it, and the container shrinks with it (Windows
         // 16.0.20729, Meet the Team Card Vertical).
