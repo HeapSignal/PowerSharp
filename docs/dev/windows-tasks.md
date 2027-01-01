@@ -103,7 +103,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 
 | Task | Step | Left after it |
 |---|---|---|
-| `T07.16.07` | `comments` | The unit of `p188:pos` needs Microsoft 365: the 2019 version writes legacy comments only. By hand: comments on text, on a table cell and on a chart |
+| `T07.16.07` | `comments` | With Microsoft 365 the step makes modern comments and measures `p188:pos` (done, build 20729); the 2019 version writes legacy comments only. By hand: comments that a person adds on the text of a table cell and on a chart |
 | `T07.23.03` | `pictures` | Handouts come as PDF; `pdftoppm` on the Mac makes the pictures |
 | `T09.23.01` | `pictures` |  |
 | `T09.23.03` | `pictures` |  |
@@ -233,11 +233,12 @@ Open in `artifacts\windows\decks\features` the decks with media, embedded object
 
 In five decks of `artifacts\windows\decks\chart-workbooks`, right-click the chart, Edit Data, Edit Data in Excel. Note any message, and whether the cells are those of the chart.
 
-### Comments, ink and 3D models, Microsoft 365 only (`T07.16.07`, `T20.15.07`, `T20.15.08`)
+### Comments and ink, Microsoft 365 only (`T07.16.07`, `T20.15.08`)
 
-1. A deck with a modern comment on each of: a slide, a shape, words of a text, a table, a chart; one with two replies, one resolved. Save as `comments-modern.pptx`.
-2. Insert, 3D Models, Stock 3D Models: one model. Animations: a slide for each of Arrive, Turntable, Swing, Jump & Turn and Leave, and for each direction under Effect Options. Save as `model3d-<effect>.pptx`.
-3. Draw a few strokes with the pen. Animations: Replay on one slide, Rewind on another. Save as `ink-replay.pptx` and `ink-rewind.pptx`.
+1. A deck with a modern comment on the text of a table cell and one on a chart. Save as `comments-modern-by-hand.pptx`. The other anchors, replies and the status come from `corpus/fixtures/comments/New-CommentDecks.ps1`.
+2. Draw a few strokes with the pen. Animations: Replay on one slide, Rewind on another. Save as `ink-replay.pptx` and `ink-rewind.pptx`. The object model refuses these effects, and the gallery does not offer them for ink that a program wrote.
+
+The effects of 3D models (`T20.15.07`) need no hand: `corpus/animation/presets/New-Model3DDecks.ps1` makes them.
 
 ### Region maps (`T16.16.06`)
 

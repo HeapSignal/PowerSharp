@@ -74,6 +74,8 @@ internal static class PageRoundTrip
         switch (page)
         {
             case Slide slide:
+                // As the package saver does: the read drops the identifier of p188:commentRel, and the relationships of the part give it back.
+                CommentPartsWiring.SetCommentRelationship(slide, written.FirstOrDefault(static r => CommentPartsWiring.KindOf(r) == PartKind.ModernComments)?.Id);
                 SlidePartMapper.Write(slide, output, scope, name.Value, options);
                 break;
             case SlideLayout layout:

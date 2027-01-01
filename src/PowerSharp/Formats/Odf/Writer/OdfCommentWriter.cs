@@ -104,7 +104,7 @@ internal sealed class OdfCommentWriter
             _scope.Cancellation.ThrowIfCancellationRequested();
             IReadOnlyList<Comment> replies = comment.Replies;
             string? name = replies.Count > 0 ? AnnotationNamePrefix + comment.RefNumber.ToString(CultureInfo.InvariantCulture) : null;
-            WriteAnnotation(xml, comment, name, parentName: null, comment.Position);
+            WriteAnnotation(xml, comment, name, parentName: null, comment.SlidePosition);
             foreach (Comment reply in replies)
             {
                 WriteAnnotation(xml, reply, null, name, reply.Position);

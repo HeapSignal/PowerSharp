@@ -328,7 +328,7 @@ function Get-Steps {
     $steps += Step 'comments' 'The places of comments, and which kind this PowerPoint writes' 'T07.16.07' 'Windows PowerPoint' 2 {
         param($c)
         $folder = New-StepFolder (Join-Path $c.Additions 'comments')
-        $results = @(Invoke-OfficeScript $c 'PowerPoint' 'eng/windows/office/Measure-Comments.ps1' @($folder)) + @(Invoke-OfficeScript $c 'PowerPoint' 'corpus/fixtures/comments/New-CommentDecks.ps1' @($folder))
+        $results = @(Invoke-OfficeScript $c 'PowerPoint' 'eng/windows/office/Measure-Comments.ps1' @($folder))
         Publish-File $c (Join-Path $folder 'comments-positions.json') 'docs/research/windows/comments.json'
         Get-StepOutcome $results 'scripts' @($results | ForEach-Object { $_.output })
     }

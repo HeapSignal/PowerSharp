@@ -55,23 +55,6 @@ internal static class CommentAnnotationWriter
     // The position of the comment, else the upper right corner of the shape it is about, else the upper left corner of the slide.
     private static (double X, double Y) GetAnchor(Slide slide, Comment comment)
     {
-        if (comment.Position is { } position)
-        {
-            return (position.X.ToPoints(), position.Y.ToPoints());
-        }
-
-        uint? id = comment.Anchor switch
-        {
-            ShapeAnchor shape => shape.ShapeId,
-            TextRangeAnchor range => range.ShapeId,
-            _ => null,
-        };
-        if (id is { } shapeId && slide.Shapes.FindById(shapeId) is Shape anchored)
-        {
-            Rect2D bounds = anchored.GetSlideBounds();
-            return (bounds.X.ToPoints() + bounds.Width.ToPoints(), bounds.Y.ToPoints());
-        }
-
-        return (0, 0);
+        return comment.SlidePosition is { } position ? (position.X.ToPoints(), position.Y.ToPoints()) : (0, 0);
     }
 }

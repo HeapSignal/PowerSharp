@@ -136,7 +136,7 @@ internal static class DocumentSettingsWriter
             bool isModern = comment.Storage == CommentStorage.Modern;
             string text = isModern && !omitsReplies ? Quote(comment) : comment.Text;
             bool isQuoted = isModern && text.Length <= MaxCommentLength;
-            WriteComment(writer, comment, context.GetCommentIndex(comment), isQuoted ? text : comment.Text, comment.Position ?? default);
+            WriteComment(writer, comment, context.GetCommentIndex(comment), isQuoted ? text : comment.Text, comment.SlidePosition ?? default);
             if (isQuoted)
             {
                 continue;
@@ -144,7 +144,7 @@ internal static class DocumentSettingsWriter
 
             foreach (Comment reply in comment.Replies)
             {
-                WriteComment(writer, reply, context.GetCommentIndex(reply), reply.Text, comment.Position ?? default);
+                WriteComment(writer, reply, context.GetCommentIndex(reply), reply.Text, comment.SlidePosition ?? default);
             }
         }
     }

@@ -38,8 +38,8 @@ internal static class CommentCollector
         [
             .. slide.Comments
                 .Where(IsListed)
-                .OrderBy(static comment => (comment.Position?.Y ?? Length.Zero).Emu)
-                .ThenBy(static comment => (comment.Position?.X ?? Length.Zero).Emu)
+                .OrderBy(static comment => (comment.SlidePosition?.Y ?? Length.Zero).Emu)
+                .ThenBy(static comment => (comment.SlidePosition?.X ?? Length.Zero).Emu)
                 .ThenBy(static comment => comment.Created)
                 .Select((comment, index) => new CommentEntry(
                     comment,

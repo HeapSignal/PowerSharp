@@ -27,9 +27,8 @@ namespace PowerSharp;
 /// To legacy: each author gets a <see cref="Commenter.LegacyId"/> and each comment an index, <c>lastIdx + 1</c> of its
 /// author in document order (FR-DOM-169), if it has none. The creation time is written in UTC and the position in whole eighth
 /// points. The status, a shape or text range anchor, the rich body, the dates, the assignment, the completion and the title are
-/// dropped, and one <c>PS0721</c> per slide reports that it happened. Spec 07 section 6.8 also lets a shape anchor give the
-/// position of the anchored shape's top-left corner; shapes have no frame in the model yet, so the position the comment has is
-/// kept.
+/// dropped, and one <c>PS0721</c> per slide reports that it happened. The position of a comment on a shape, which is relative to the
+/// shape, becomes the same place on the slide (spec 07 section 6.8, SR-DOM-056).
 /// </para>
 /// </remarks>
 internal static class CommentStorageConverter
@@ -129,6 +128,11 @@ internal static class CommentStorageConverter
     {
         presentation.Commenters.EnsureLegacyId(comment.Author);
         comment.LegacyIdx ??= comment.Author.LegacyIndexes.Allocate();
+        if (comment.Parent is null)
+        {
+            comment.Position = comment.SlidePosition;
+        }
+
         return comment.SwitchToLegacy();
     }
 }

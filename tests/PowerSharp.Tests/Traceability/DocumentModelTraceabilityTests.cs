@@ -15,7 +15,6 @@ public sealed class DocumentModelTraceabilityTests
         ["FR-DOM-267"] = "No test of preserved recorded show data exists yet.",
         ["IR-DOM-006"] = "Typed methods do not yet run through the operations engine.",
         ["SR-DOM-029"] = "No test of preserved designer metadata exists yet.",
-        ["SR-DOM-056"] = "The unit of comment positions waits for TR-DOM-012.",
         ["SR-DOM-104"] = "No test of preserved recorded show data exists yet.",
     };
 

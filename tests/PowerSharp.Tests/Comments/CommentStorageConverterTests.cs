@@ -4,6 +4,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Comments;
@@ -210,20 +211,45 @@ public sealed class CommentStorageConverterTests
     }
 
     [TestMethod]
-    public void ToLegacy_KeepsThePositionOfAShapeAnchoredComment()
+    [Requirement("SR-DOM-056")]
+    public void ToLegacy_KeepsThePlaceOfACommentOnAShape()
     {
         using Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
-        var shape = new VectorShape();
-        slide.Shapes.Shapes.Add(shape);
+        VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, new Rect2D(MasterUnits.ToLength(800), MasterUnits.ToLength(400), MasterUnits.ToLength(1600), MasterUnits.ToLength(80)));
         Commenter ada = presentation.Commenters.Add("Ada", "A");
         Comment comment = slide.Comments.Add(ada, "t", new CommentOptions { Storage = CommentStorage.Modern, Position = new Point2D(MasterUnits.ToLength(8), MasterUnits.ToLength(16)) });
         comment.Anchor = new ShapeAnchor(shape.Id, null);
+        Comment text = slide.Comments.Add(ada, "no position", new CommentOptions { Storage = CommentStorage.Modern });
+        text.Anchor = new TextRangeAnchor(shape.Id, null, 0, 1);
+        Comment reply = text.AddReply(ada, "answer");
 
         Convert(presentation, CommentStorage.Legacy);
 
         Assert.IsInstanceOfType<SlideAnchor>(comment.Anchor);
-        Assert.AreEqual(new Point2D(MasterUnits.ToLength(8), MasterUnits.ToLength(16)), comment.Position);
+        Assert.AreEqual(new Point2D(MasterUnits.ToLength(808), MasterUnits.ToLength(416)), comment.Position);
+
+        // PowerPoint shows a comment without a position at the top-right corner of its shape.
+        Assert.AreEqual(new Point2D(MasterUnits.ToLength(2400), MasterUnits.ToLength(400)), text.Position);
+        Assert.IsNull(reply.Position);
+    }
+
+    [TestMethod]
+    [Requirement("SR-DOM-056")]
+    public void ThePlaceOnTheSlide_MovesWithTheShape()
+    {
+        using Presentation presentation = NewPresentation();
+        Slide slide = AddSlide(presentation);
+        VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, new Rect2D(new Length(1000), new Length(2000), new Length(300), new Length(400)));
+        var position = new Point2D(new Length(10), new Length(20));
+        Comment comment = slide.Comments.Add(presentation.Commenters.Add("Ada", "A"), "t", new CommentOptions { Storage = CommentStorage.Modern, Position = position });
+
+        Assert.AreEqual(position, comment.SlidePosition);
+        comment.Anchor = new ShapeAnchor(shape.Id, null);
+        Assert.AreEqual(new Point2D(new Length(1010), new Length(2020)), comment.SlidePosition);
+        shape.Transform = shape.Transform! with { Offset = new Point2D(new Length(5000), new Length(2000)) };
+        Assert.AreEqual(new Point2D(new Length(5010), new Length(2020)), comment.SlidePosition);
+        Assert.AreEqual(position, comment.Position);
     }
 
     [TestMethod]

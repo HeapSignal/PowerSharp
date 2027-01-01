@@ -25,8 +25,8 @@ public sealed record CommentOptions
     public DateTimeOffset? Created { get; init; }
 
     /// <summary>
-    /// Gets the position of the comment marker, relative to the top-left corner of the slide. <see langword="null"/> leaves the
-    /// comment without a position.
+    /// Gets the position of the comment marker, relative to the top-left corner of the slide, or of the shape once the comment is anchored to one (<see cref="Comment.Position"/>).
+    /// <see langword="null"/> leaves the comment without a position.
     /// </summary>
     public Point2D? Position { get; init; }
 }

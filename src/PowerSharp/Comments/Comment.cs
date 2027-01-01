@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 
 namespace PowerSharp;
 
@@ -129,9 +130,10 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     }
 
     /// <summary>
-    /// Gets or sets the position of the comment marker relative to the top-left corner of the slide, or <see langword="null"/>
-    /// when the comment has none. Legacy comments store it in eighth points ([MS-OI29500] 2.1.1136 and 2.1.1137, FR-DOM-175); the
-    /// model holds it as an exact length either way.
+    /// Gets or sets the position of the comment marker, or <see langword="null"/> when the comment has none. It is relative to the top-left corner of the slide, or to that
+    /// of the shape when <see cref="Anchor"/> is a <see cref="ShapeAnchor"/> or a <see cref="TextRangeAnchor"/> (SR-DOM-056). Without a position PowerPoint shows the marker
+    /// at the top-right corner. Legacy comments store it in eighth points ([MS-OI29500] 2.1.1136 and 2.1.1137, FR-DOM-175), modern ones in EMU; the model holds it as an
+    /// exact length either way.
     /// </summary>
     public Point2D? Position
     {
@@ -146,6 +148,30 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
             ModelProperty.WillSet(this, ref _position);
             _position = value;
             OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>
+    /// Gets the place of the marker on the slide: <see cref="Position"/> from the corner of the shape that the comment is anchored to, or the top-right corner of that shape
+    /// when the comment has no position, which is where PowerPoint shows it (SR-DOM-056). <see langword="null"/> without a position and without a shape.
+    /// </summary>
+    internal Point2D? SlidePosition
+    {
+        get
+        {
+            uint? id = Anchor switch
+            {
+                ShapeAnchor shape => shape.ShapeId,
+                TextRangeAnchor range => range.ShapeId,
+                _ => null,
+            };
+            if (id is not { } shapeId || Slide?.Shapes.FindById(shapeId) is not { } anchored)
+            {
+                return Position;
+            }
+
+            Rect2D frame = anchored.GetSlideBounds(BoundsKind.Frame);
+            return Position is { } position ? new Point2D(frame.X + position.X, frame.Y + position.Y) : new Point2D(frame.X + frame.Width, frame.Y);
         }
     }
 

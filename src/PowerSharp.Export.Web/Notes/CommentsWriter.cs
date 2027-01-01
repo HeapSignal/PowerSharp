@@ -62,7 +62,7 @@ internal sealed class CommentsWriter
         DeckSize size = _session.Presentation.DeckSize;
         foreach (CommentEntry entry in comments)
         {
-            if (entry.Comment.Position is not { } position)
+            if (entry.Comment.SlidePosition is not { } position)
             {
                 continue;
             }

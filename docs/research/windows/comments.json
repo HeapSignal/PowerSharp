@@ -1,76 +1,175 @@
 {
     "build":  "16.0.20729",
-    "modern":  false,
-    "asked":  [
-                  [
-                      0,
-                      0
-                  ],
-                  [
-                      72,
-                      36
-                  ],
-                  [
-                      300,
-                      200
-                  ],
-                  [
-                      500.5,
-                      100.25
-                  ]
-              ],
-    "read":  [
-                 {
-                     "text":  "Comment 1",
-                     "left":  0,
-                     "top":  0
-                 },
-                 {
-                     "text":  "Comment 2",
-                     "left":  72,
-                     "top":  36
-                 },
-                 {
-                     "text":  "Comment 3",
-                     "left":  300,
-                     "top":  200
-                 },
-                 {
-                     "text":  "Comment 4",
-                     "left":  500.5,
-                     "top":  100.25
-                 }
-             ],
-    "written":  [
-                    {
-                        "part":  "ppt/comments/comment1.xml",
-                        "element":  "p:pos",
-                        "x":  "0",
-                        "y":  "0"
-                    },
-                    {
-                        "part":  "ppt/comments/comment1.xml",
-                        "element":  "p:pos",
-                        "x":  "576",
-                        "y":  "288"
-                    },
-                    {
-                        "part":  "ppt/comments/comment1.xml",
-                        "element":  "p:pos",
-                        "x":  "576",
-                        "y":  "384"
-                    },
-                    {
-                        "part":  "ppt/comments/comment1.xml",
-                        "element":  "p:pos",
-                        "x":  "2400",
-                        "y":  "1600"
-                    },
-                    {
-                        "part":  "ppt/comments/comment1.xml",
-                        "element":  "p:pos",
-                        "x":  "4004",
-                        "y":  "802"
-                    }
-                ]
+    "modern":  true,
+    "comments":  [
+                     {
+                         "deck":  "comments-legacy",
+                         "slide":  1,
+                         "text":  "At 72 by 36 points",
+                         "left":  72,
+                         "top":  36,
+                         "written":  {
+                                         "element":  "p:pos",
+                                         "x":  "576",
+                                         "y":  "288",
+                                         "anchor":  null
+                                     }
+                     },
+                     {
+                         "deck":  "comments-legacy",
+                         "slide":  1,
+                         "text":  "Two\nlines",
+                         "left":  300,
+                         "top":  200,
+                         "written":  {
+                                         "element":  "p:pos",
+                                         "x":  "2400",
+                                         "y":  "1600",
+                                         "anchor":  null
+                                     }
+                     },
+                     {
+                         "deck":  "comments-threaded-legacy",
+                         "slide":  1,
+                         "text":  "Parent",
+                         "left":  72,
+                         "top":  36,
+                         "written":  {
+                                         "element":  "p:pos",
+                                         "x":  "576",
+                                         "y":  "288",
+                                         "anchor":  null
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  1,
+                         "text":  "Parent",
+                         "left":  72,
+                         "top":  36,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "914400",
+                                         "y":  "457200",
+                                         "anchor":  "pc:sldMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  1,
+                         "text":  "At 0 by 0 points",
+                         "left":  0,
+                         "top":  0,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "0",
+                                         "y":  "0",
+                                         "anchor":  "pc:sldMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  1,
+                         "text":  "At 300 by 200 points",
+                         "left":  300,
+                         "top":  200,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "3810000",
+                                         "y":  "2540000",
+                                         "anchor":  "pc:sldMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  1,
+                         "text":  "At 500.5 by 100.25 points",
+                         "left":  500.5,
+                         "top":  100.25,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "6356350",
+                                         "y":  "1273175",
+                                         "anchor":  "pc:sldMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "On the shape",
+                         "left":  220,
+                         "top":  160,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "254000",
+                                         "y":  "127000",
+                                         "anchor":  "ac:spMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "On words",
+                         "left":  220,
+                         "top":  160,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "254000",
+                                         "y":  "127000",
+                                         "anchor":  "ac:txMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "On the table",
+                         "left":  520,
+                         "top":  310,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "254000",
+                                         "y":  "127000",
+                                         "anchor":  "ac:graphicFrameMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "On the line",
+                         "left":  120,
+                         "top":  410,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "254000",
+                                         "y":  "127000",
+                                         "anchor":  "ac:cxnSpMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "Without a position",
+                         "left":  400,
+                         "top":  150,
+                         "written":  {
+                                         "element":  null,
+                                         "x":  null,
+                                         "y":  null,
+                                         "anchor":  "ac:spMk"
+                                     }
+                     },
+                     {
+                         "deck":  "comments-modern",
+                         "slide":  2,
+                         "text":  "Resolved",
+                         "left":  220,
+                         "top":  160,
+                         "written":  {
+                                         "element":  "p188:pos",
+                                         "x":  "254000",
+                                         "y":  "127000",
+                                         "anchor":  "ac:spMk"
+                                     }
+                     }
+                 ]
 }

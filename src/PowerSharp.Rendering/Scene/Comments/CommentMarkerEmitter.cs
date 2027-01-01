@@ -43,7 +43,7 @@ internal sealed class CommentMarkerEmitter : IPageStage
     /// <summary>Gets the anchor of a comment in points. One without a position is at the corner of the slide.</summary>
     internal static Vector2 GetCenter(Comment comment)
     {
-        Point2D position = comment.Position ?? new Point2D(Length.Zero, Length.Zero);
+        Point2D position = comment.SlidePosition ?? new Point2D(Length.Zero, Length.Zero);
         return new Vector2((float)position.X.ToPoints(), (float)position.Y.ToPoints());
     }
 }
