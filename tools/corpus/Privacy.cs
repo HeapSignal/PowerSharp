@@ -529,7 +529,8 @@ internal abstract class PrivacyXmlVisitor
 /// <item>PRV003 author name (<c>dc:creator</c> of OPC, <c>meta:initial-creator</c> of ODF, the Author property of a binary file); PRV004 last-modified-by name (<c>cp:lastModifiedBy</c>, ODF <c>dc:creator</c> of the meta part, LastAuthor, the user name of the <c>Current User</c> stream).</item>
 /// <item>PRV005 comment author or person list (<c>commentAuthors.xml</c>, <c>authors.xml</c>, <c>people.xml</c>, ODF annotations, the author of a binary comment); PRV006 company or manager.</item>
 /// <item>PRV007 custom (user-defined) properties, which include sensitivity labels; PRV008 local file path in a link or text; PRV009 thumbnail image.</item>
-/// <item>PRV010 content the scanner does not read: embedded objects, macros, custom XML data, digital signatures; PRV050 the file is encrypted; PRV090 part of the file could not be read; PRV099 findings omitted from the list.</item>
+/// <item>PRV011 path of a user folder and PRV012 a name that the caller gave, in any part or stream, packed ones included (<see cref="PrivacyLayers"/>).</item>
+/// <item>PRV010 content the scanner does not understand: embedded objects, macros, custom XML data, digital signatures; PRV050 the file is encrypted; PRV090 part of the file could not be read; PRV099 findings omitted from the list.</item>
 /// </list>
 /// <para>Findings that reject the file (errors): PRV020 a producer string (application, generator) of a producer that is not on the allow-list (<see cref="ProducerList"/>); PRV021 text or metadata with the evaluation mark of a product without a license.</para>
 /// </remarks>
@@ -551,36 +552,39 @@ internal static class PrivacyScanner
     /// <param name="path">The file.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
     /// <param name="producers">The producers whose files may enter the corpus, or <see langword="null"/> for the built-in list.</param>
+    /// <param name="names">Names to look for in every layer of the file, or <see langword="null"/> for none.</param>
     /// <returns>The result.</returns>
-    public static PrivacyScanResult ScanFile(string path, ScanLimits? limits = null, ProducerList? producers = null)
+    public static PrivacyScanResult ScanFile(string path, ScanLimits? limits = null, ProducerList? producers = null, IReadOnlyList<PrivacyName>? names = null)
     {
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.SequentialScan);
-        return Scan(stream, limits, producers);
+        return Scan(stream, limits, producers, names);
     }
 
     /// <summary>Scans a seekable stream from its start.</summary>
     /// <param name="stream">The stream; it is not closed.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the defaults.</param>
     /// <param name="producers">The producers whose files may enter the corpus, or <see langword="null"/> for the built-in list.</param>
+    /// <param name="names">Names to look for in every layer of the file, or <see langword="null"/> for none.</param>
     /// <returns>The result.</returns>
-    public static PrivacyScanResult Scan(Stream stream, ScanLimits? limits = null, ProducerList? producers = null)
+    public static PrivacyScanResult Scan(Stream stream, ScanLimits? limits = null, ProducerList? producers = null, IReadOnlyList<PrivacyName>? names = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ScanLimits effective = limits ?? ScanLimits.Default;
         ScanResult tags = Scanner.Scan(stream, effective);
         PrivacyCollector collector = new(producers);
         ScanContext context = new(effective);
+        PrivacyLayers layers = new(context, collector, names ?? []);
         stream.Position = 0;
         byte[] head = new byte[1024];
         int headLength = stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
         stream.Position = 0;
         if (headLength >= 4 && head[0] == 'P' && head[1] == 'K' && ((head[2] == 3 && head[3] == 4) || (head[2] == 5 && head[3] == 6)))
         {
-            ScanZip(stream, context, collector);
+            ScanZip(stream, context, collector, layers, string.Empty, 0);
         }
         else if (headLength >= s_cfbSignature.Length && head.AsSpan(0, s_cfbSignature.Length).SequenceEqual(s_cfbSignature))
         {
-            ScanCfb(stream, context, collector);
+            ScanCfb(stream, context, collector, layers, string.Empty, 0);
         }
         else if (LooksLikeXml(head.AsSpan(0, headLength)))
         {
@@ -605,12 +609,12 @@ internal static class PrivacyScanner
 
         if (tags.Tags.Contains("macros", StringComparer.Ordinal))
         {
-            collector.Add("PRV010", false, "(file)", "the file contains macros: code and comments can name their authors; the scanner does not read them");
+            collector.Add("PRV010", false, "(file)", "the file contains macros: code and comments can name their authors; the scanner looks only for user folders and given names in them");
         }
 
         if (tags.Tags.Contains("embedded", StringComparer.Ordinal))
         {
-            collector.Add("PRV010", false, "(file)", "the file contains embedded objects: the scanner does not open them; review their content");
+            collector.Add("PRV010", false, "(file)", "the file contains embedded objects: the scanner reads the properties of embedded packages and looks for user folders and given names; review the rest");
         }
     }
 
@@ -637,7 +641,14 @@ internal static class PrivacyScanner
         PrivacyXmlVisitor.Run(stream, context, visitor);
     }
 
-    private static void ScanZip(Stream stream, ScanContext context, PrivacyCollector collector)
+    /// <summary>Scans a package: the file itself, or one inside it.</summary>
+    /// <param name="stream">The package.</param>
+    /// <param name="context">The limits.</param>
+    /// <param name="collector">Receives the findings.</param>
+    /// <param name="layers">Searches the bytes of the parts.</param>
+    /// <param name="prefix">The place of the package, or nothing for the file itself.</param>
+    /// <param name="depth">How many layers are around the package.</param>
+    internal static void ScanZip(Stream stream, ScanContext context, PrivacyCollector collector, PrivacyLayers layers, string prefix, int depth)
     {
         ZipArchive? archive = null;
         ZipPackage? opened = null;
@@ -654,7 +665,8 @@ internal static class PrivacyScanner
             foreach (ZipArchiveEntry entry in package.Entries)
             {
                 ZipArchiveEntry current = entry;
-                context.Guard(() => ScanEntry(current, odf, context, collector));
+                context.Guard(() => ScanEntry(current, prefix, odf, context, collector));
+                context.Guard(() => layers.Scan(current, prefix + current.FullName, depth));
             }
         }
         finally
@@ -663,19 +675,20 @@ internal static class PrivacyScanner
         }
     }
 
-    private static void ScanEntry(ZipArchiveEntry entry, bool odf, ScanContext context, PrivacyCollector collector)
+    private static void ScanEntry(ZipArchiveEntry entry, string prefix, bool odf, ScanContext context, PrivacyCollector collector)
     {
         string name = entry.FullName;
+        string location = prefix + name;
         bool xml = name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
         if (odf)
         {
             if (name.StartsWith("Thumbnails/", StringComparison.OrdinalIgnoreCase))
             {
-                AddThumbnail(collector, name);
+                AddThumbnail(collector, location);
             }
             else if (xml && !string.Equals(name, "META-INF/manifest.xml", StringComparison.Ordinal))
             {
-                RunEntry(entry, context, new OdfVisitor(collector, name));
+                RunEntry(entry, context, new OdfVisitor(collector, location));
             }
 
             return;
@@ -683,47 +696,47 @@ internal static class PrivacyScanner
 
         if (name.StartsWith("docProps/thumbnail", StringComparison.OrdinalIgnoreCase))
         {
-            AddThumbnail(collector, name);
+            AddThumbnail(collector, location);
         }
         else if (name.StartsWith("ppt/embeddings/", StringComparison.OrdinalIgnoreCase) || name.StartsWith("_xmlsignatures/", StringComparison.OrdinalIgnoreCase))
         {
             string kind = name.StartsWith("ppt/embeddings/", StringComparison.OrdinalIgnoreCase) ? "embedded object" : "digital signature (names the signer)";
-            collector.Add("PRV010", false, name, kind + ": the scanner does not open it; review its content");
+            collector.Add("PRV010", false, location, kind + ": review its content");
             if (xml)
             {
-                RunEntry(entry, context, new GenericVisitor(collector, name));
+                RunEntry(entry, context, new GenericVisitor(collector, location));
             }
         }
         else if (name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
         {
-            RunEntry(entry, context, new RelationshipsVisitor(collector, name));
+            RunEntry(entry, context, new RelationshipsVisitor(collector, location));
         }
         else if (xml)
         {
             if (name.StartsWith("customXml/", StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(name).StartsWith("itemProps", StringComparison.OrdinalIgnoreCase))
             {
-                collector.Add("PRV010", false, name, "custom XML data (document management systems store user names and addresses here); review it");
+                collector.Add("PRV010", false, location, "custom XML data (document management systems store user names and addresses here); review it");
             }
 
-            RunEntry(entry, context, VisitorFor(name, collector));
+            RunEntry(entry, context, VisitorFor(name, location, collector));
         }
     }
 
-    private static PrivacyXmlVisitor VisitorFor(string name, PrivacyCollector collector)
+    private static PrivacyXmlVisitor VisitorFor(string name, string location, PrivacyCollector collector)
     {
         if (string.Equals(name, PartCore, StringComparison.OrdinalIgnoreCase))
         {
-            return new CorePropertiesVisitor(collector, name);
+            return new CorePropertiesVisitor(collector, location);
         }
 
         if (string.Equals(name, PartApp, StringComparison.OrdinalIgnoreCase))
         {
-            return new AppPropertiesVisitor(collector, name);
+            return new AppPropertiesVisitor(collector, location);
         }
 
         if (string.Equals(name, PartCustom, StringComparison.OrdinalIgnoreCase))
         {
-            return new CustomPropertiesVisitor(collector, name);
+            return new CustomPropertiesVisitor(collector, location);
         }
 
         string file = Path.GetFileName(name);
@@ -732,10 +745,10 @@ internal static class PrivacyScanner
                 || string.Equals(file, "authors.xml", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(file, "people.xml", StringComparison.OrdinalIgnoreCase)))
         {
-            return new AuthorsVisitor(collector, name);
+            return new AuthorsVisitor(collector, location);
         }
 
-        return new GenericVisitor(collector, name);
+        return new GenericVisitor(collector, location);
     }
 
     private static void AddThumbnail(PrivacyCollector collector, string name)
@@ -743,7 +756,14 @@ internal static class PrivacyScanner
         collector.Add("PRV009", false, name, "thumbnail image: it shows the first slide and can show personal data that the text scan cannot see; look at it");
     }
 
-    private static void ScanCfb(Stream stream, ScanContext context, PrivacyCollector collector)
+    /// <summary>Scans a compound file: the file itself, or one inside it.</summary>
+    /// <param name="stream">The compound file.</param>
+    /// <param name="context">The limits.</param>
+    /// <param name="collector">Receives the findings.</param>
+    /// <param name="layers">Searches the bytes of the streams.</param>
+    /// <param name="prefix">The place of the compound file, or nothing for the file itself.</param>
+    /// <param name="depth">How many layers are around the compound file.</param>
+    internal static void ScanCfb(Stream stream, ScanContext context, PrivacyCollector collector, PrivacyLayers layers, string prefix, int depth)
     {
         CfbFile? opened = null;
         if (!context.Guard(() => opened = CfbFile.Open(stream, context.Limits)))
@@ -752,21 +772,22 @@ internal static class PrivacyScanner
         }
 
         CfbFile file = opened!;
-        context.Guard(() => ScanPropertySet(file, collector, "\u0005SummaryInformation", summary: true));
-        context.Guard(() => ScanPropertySet(file, collector, "\u0005DocumentSummaryInformation", summary: false));
-        context.Guard(() => ScanCurrentUser(file, collector));
+        context.Guard(() => ScanPropertySet(file, collector, prefix, "\u0005SummaryInformation", summary: true));
+        context.Guard(() => ScanPropertySet(file, collector, prefix, "\u0005DocumentSummaryInformation", summary: false));
+        context.Guard(() => ScanCurrentUser(file, collector, prefix));
         context.Guard(() =>
         {
             CfbEntry? document = file.FindInRoot("PowerPoint Document");
             if (document is { Type: CfbEntryType.Stream })
             {
                 byte[] data = file.ReadStream(document, context.Limits.MaxStreamBytes);
-                new PptTextWalker(data, context, collector).Run();
+                new PptTextWalker(data, context, collector, layers, prefix + "PowerPoint Document", depth).Run();
             }
         });
+        layers.Scan(file, prefix, depth);
     }
 
-    private static void ScanCurrentUser(CfbFile file, PrivacyCollector collector)
+    private static void ScanCurrentUser(CfbFile file, PrivacyCollector collector, string prefix)
     {
         CfbEntry? entry = file.FindInRoot("Current User");
         if (entry is not { Type: CfbEntryType.Stream })
@@ -786,12 +807,12 @@ internal static class PrivacyScanner
             string name = Encoding.Latin1.GetString(data, 28, length).Trim('\0', ' ');
             if (name.Length > 0)
             {
-                collector.Add("PRV004", false, "Current User", "last-modified-by user name " + PrivacyText.MaskName(name));
+                collector.Add("PRV004", false, prefix + "Current User", "last-modified-by user name " + PrivacyText.MaskName(name));
             }
         }
     }
 
-    private static void ScanPropertySet(CfbFile file, PrivacyCollector collector, string streamName, bool summary)
+    private static void ScanPropertySet(CfbFile file, PrivacyCollector collector, string prefix, string streamName, bool summary)
     {
         CfbEntry? entry = file.FindInRoot(streamName);
         if (entry is not { Type: CfbEntryType.Stream })
@@ -799,7 +820,7 @@ internal static class PrivacyScanner
             return;
         }
 
-        string location = streamName[1..];
+        string location = prefix + streamName[1..];
         byte[] data = file.ReadStream(entry, MaxSmallStream);
         IReadOnlyList<OleProperty> properties = OlePropertySets.Read(data);
         int userDefined = properties.Count(static p => p.Set == 1 && p.Id > 1);
@@ -1127,14 +1148,14 @@ internal static class PrivacyScanner
     /// <c>TextBytesAtom</c> and the <c>CString</c> records (hyperlinks, names, comments); the author of a
     /// <c>Comment10</c> container is PRV005.
     /// </summary>
-    private sealed class PptTextWalker(byte[] data, ScanContext context, PrivacyCollector collector)
+    private sealed class PptTextWalker(byte[] data, ScanContext context, PrivacyCollector collector, PrivacyLayers layers, string location, int layer)
     {
         private const ushort RecordTextChars = 0x0FA0;
         private const ushort RecordTextBytes = 0x0FA8;
         private const ushort RecordCString = 0x0FBA;
         private const ushort RecordComment10 = 0x2EE0;
+        private const ushort RecordExOleObjStg = 0x1011;
         private const int MaxContainerDepth = 12;
-        private const string Location = "PowerPoint Document";
 
         private int _budget = context.Limits.MaxRecords;
 
@@ -1188,16 +1209,19 @@ internal static class PrivacyScanner
                     string text = Encoding.Unicode.GetString(data, body, length & ~1).Trim('\0', ' ', '\r', '\n');
                     if (type == RecordCString && parentType == RecordComment10 && instance == 0 && text.Length > 0)
                     {
-                        collector.Add("PRV005", false, Location, "comment author name " + PrivacyText.MaskName(text));
+                        collector.Add("PRV005", false, location, "comment author name " + PrivacyText.MaskName(text));
                     }
                     else
                     {
-                        PrivacyText.ScanText(collector, Location, text);
+                        PrivacyText.ScanText(collector, location, text);
                     }
 
                     break;
                 case RecordTextBytes:
-                    PrivacyText.ScanText(collector, Location, Encoding.Latin1.GetString(data, body, length).Trim('\0', ' ', '\r', '\n'));
+                    PrivacyText.ScanText(collector, location, Encoding.Latin1.GetString(data, body, length).Trim('\0', ' ', '\r', '\n'));
+                    break;
+                case RecordExOleObjStg:
+                    context.Guard(() => layers.ScanStorageRecord(data.AsMemory(body, length), isCompressed: instance == 1, location, layer));
                     break;
                 default:
                     break;

@@ -121,7 +121,7 @@ internal static class AddCommand
                 sha256 = Sha256Hex.OfFileAsync(full, CancellationToken.None).GetAwaiter().GetResult();
                 size = new FileInfo(full).Length;
                 scan = Scanner.ScanFile(full);
-                privacy = PrivacyScanner.ScanFile(full, producers: producers);
+                privacy = PrivacyScanner.ScanFile(full, producers: producers, names: options.PrivacyNames());
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

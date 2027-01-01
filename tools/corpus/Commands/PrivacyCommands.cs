@@ -15,10 +15,11 @@ internal static class PrivacyScanCommand
     /// <summary>Scans a file or a directory.</summary>
     /// <param name="target">The file or directory, absolute or relative to <paramref name="currentDirectory"/>.</param>
     /// <param name="currentDirectory">The directory relative paths are resolved against.</param>
+    /// <param name="names">The names to look for.</param>
     /// <param name="output">Standard output.</param>
     /// <param name="error">Standard error.</param>
     /// <returns>The exit code.</returns>
-    public static int Run(string target, string currentDirectory, TextWriter output, TextWriter error)
+    public static int Run(string target, string currentDirectory, IReadOnlyList<PrivacyName> names, TextWriter output, TextWriter error)
     {
         string full = Path.GetFullPath(target, currentDirectory);
         List<(string Display, string Path)> files = [];
@@ -59,7 +60,7 @@ internal static class PrivacyScanCommand
             PrivacyScanResult result;
             try
             {
-                result = PrivacyScanner.ScanFile(path, producers: producers);
+                result = PrivacyScanner.ScanFile(path, producers: producers, names: names);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -178,7 +179,7 @@ internal static class PrivacyReviewCommand
                 return Reject(output, [new Finding("PRV034", file, 0, FormattableString.Invariant($"the cached file of '{id}' has the sha256 {actual}, not {sha256}; run 'verify' and 'fetch'"))], "nothing was changed");
             }
 
-            result = PrivacyScanner.ScanFile(path, producers: producers);
+            result = PrivacyScanner.ScanFile(path, producers: producers, names: PrivacyName.OfThisComputer());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

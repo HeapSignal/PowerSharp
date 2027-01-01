@@ -70,6 +70,8 @@ dotnet run --project tools/corpus -c Release -- privacy-check
 | PRV008 | local file path or link to a local file | text and external relationships (`C:\...`, `\\server\...`, `file:///...`, `/Users/...`, `/home/...`) |
 | PRV009 | thumbnail | `docProps/thumbnail.*`, `Thumbnails/*` |
 | PRV010 | macros, embedded objects, custom XML parts | the file as a whole, `customXml/*` |
+| PRV011 | path of a user folder, which names an account | the bytes of every part and stream, packed ones included (`X:\Users\<account>\`, `/Users/<account>/`, `/home/<account>/`; not `Public`) |
+| PRV012 | a name that was searched for | the same bytes: the account name and the name of the computer that runs the tool, and each `--person <name>` |
 | PRV020 | unknown producer (rejects) | the producer fields above |
 | PRV021 | evaluation mark (rejects) | text and links |
 | PRV042 | `corpus/producers.json` is not valid (rejects) | the file of accepted producers |
@@ -79,7 +81,17 @@ dotnet run --project tools/corpus -c Release -- privacy-check
 
 Findings are sorted by code, then location, then message, and repeated findings are listed once, so the output is the same on every run and on every machine.
 
-The scanner uses `System.IO.Compression`, `System.Xml` and the CFB reader of the feature scanner. It sets the same limits as the feature scanner (`ScanLimits`) and does not resolve DTDs or external entities. It does not open embedded objects, macros or images: the findings PRV009 and PRV010 tell the reviewer to look at them.
+The scanner uses `System.IO.Compression`, `System.Xml` and the CFB reader of the feature scanner. It sets the same limits as the feature scanner (`ScanLimits`) and does not resolve DTDs or external entities. It does not understand embedded objects or macros and does not open images: the findings PRV009 and PRV010 tell the reviewer to look at them.
+
+PRV011 and PRV012 come from a search of the bytes at every depth: the entries of packages, packages embedded in them, compound files, the compressed streams of a VBA project and the compressed storages of a binary PPT (`ExOleObjStg`). The text is read as 8-bit text, UTF-8 and UTF-16. Office leaves names there that no program shows. A project with a form, for example, has the path of `MSForms.exd` in the temporary folder of the account in `VBA/dir` and `VBA/_VBA_PROJECT`, and the workbook of a chart has its own `docProps/core.xml`. An archive inside a compressed stream of another kind, a picture and an encrypted file are not searched.
+
+Run the scan on the computer that made the file, with the names of its user, before the file leaves it:
+
+```bash
+dotnet run --project tools/corpus -c Release -- privacy-scan deck.pptm --person "First Last" --person nickname
+```
+
+The findings never show the name. A name needs at least four characters. `add` takes the same option.
 
 ### Heuristics and false positives
 
@@ -88,7 +100,7 @@ The matching prefers a false alarm to a miss. Expect these:
 - **Phone numbers.** A run of digits with separators is reported when it has the shape of a phone number. Version strings (`16.0.17928.20114`), dates, plain digit runs without separators and prices are not reported, but a part number written as `555-123-4567` is.
 - **E-mail addresses.** Strings such as `icon@2x.png` are recognised as file names and skipped. Addresses at `example.com`, `example.org` and `example.net` are still reported: use them in a pull request description as an explanation, not as a reason to skip the review.
 - **Names.** The scanner does not guess names in slide text. Only the structured fields above are names, so a name typed into a slide, a note or an image is for the reviewer to find.
-- **Binary PPT.** Text in `PowerPoint Document` is scanned record by record (text characters, text bytes and comment strings); other records are not read.
+- **Binary PPT.** Text in `PowerPoint Document` is scanned record by record (text characters, text bytes and comment strings); other records are not read as text. PRV011 and PRV012 search all of the stream.
 
 If the scan reports something wrong or misses something, change the scanner and its tests (`tests/PowerSharp.Tools.Tests/Corpus/PrivacyScanTests.cs`) in the same pull request.
 

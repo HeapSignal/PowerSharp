@@ -50,11 +50,13 @@ internal static class Cli
           notices [--check]
                       Generate the notices of redistributed files whose licenses require attribution into the
                       marked block of THIRD-PARTY-NOTICES.md; --check only verifies that it is up to date (FR-TST-076).
-          privacy-scan <file|dir>
+          privacy-scan <file|dir> [--person <name> ...]
                       Print the privacy findings of a file, or of every file below a directory (needs no corpus
                       directory): e-mail addresses, phone numbers, author, last-modified-by and comment author
                       names, custom properties, local file paths, thumbnails; an unknown producer and an
-                      evaluation mark are errors
+                      evaluation mark are errors. It also looks into embedded packages, compound files, macro
+                      projects and the objects of a PPT, for paths of user folders, for the names of this account and
+                      computer, and for each --person, a name of four characters or more
                       (FR-TST-073, FR-TST-074).
           privacy-review <id> --reviewer <name> [--accept]
                       Scan the cached file of the entry and record privacyReview { reviewer, date } (today, UTC).
@@ -85,6 +87,7 @@ internal static class Cli
                --opens-without-repair <true|false>, --schema-valid <true|false> (default: true unless the scanner
                reports a problem), --redistributable, --notes <text>, --added <yyyy-MM-dd> (default: today, UTC).
           retire: --reason <text> (required).
+          privacy-scan and add: --person <name> (repeatable).
           privacy-review: --reviewer <name> (required), --accept. notices: --check.
           report: --format <markdown|text>. Default markdown. Subsets are corpus/subsets/<name>.txt, one id
                per line, '#' starts a comment.
@@ -108,7 +111,7 @@ internal static class Cli
         NOT002 notice markers damaged.
         privacy: PRV001 e-mail address, PRV002 phone number, PRV003 author, PRV004 last modified by, PRV005 comment
         author, PRV006 company or manager, PRV007 custom properties, PRV008 local file path, PRV009 thumbnail, PRV010
-        macros, embedded objects, custom XML, PRV020 unknown producer and PRV021 evaluation mark (errors), PRV031 to PRV036
+        macros, embedded objects, custom XML, PRV011 user folder, PRV012 searched name, PRV020 unknown producer and PRV021 evaluation mark (errors), PRV031 to PRV036
         privacy-review, PRV040 and PRV041 privacy-check, PRV042 corpus/producers.json invalid,
         PRV050 encrypted, PRV090 unreadable part, PRV099 more findings.
 
@@ -186,7 +189,7 @@ internal static class Cli
 
         if (positional is ["privacy-scan", var privacyTarget])
         {
-            return PrivacyScanCommand.Run(privacyTarget, currentDirectory, output, error);
+            return PrivacyScanCommand.Run(privacyTarget, currentDirectory, commandOptions.PrivacyNames(), output, error);
         }
 
         if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"] and not ["check-licenses"] and not ["notices"] and not ["privacy-review", _] and not ["privacy-check"])

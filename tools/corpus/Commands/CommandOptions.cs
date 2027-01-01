@@ -9,7 +9,7 @@ internal sealed class CommandOptions
     [
         "--group", "--name", "--license", "--source", "--attribution", "--producer", "--producer-version",
         "--producer-build", "--manual-tag", "--known-issue", "--opens-without-repair", "--schema-valid",
-        "--notes", "--added", "--reason", "--format", "--reviewer",
+        "--notes", "--added", "--reason", "--format", "--reviewer", "--person",
     ];
 
     /// <summary>Gets the <c>--group</c> value.</summary>
@@ -65,6 +65,9 @@ internal sealed class CommandOptions
 
     /// <summary>Gets the <c>--reviewer</c> value.</summary>
     public string? Reviewer { get; private set; }
+
+    /// <summary>Gets the values of <c>--person</c>: names that the privacy scan looks for.</summary>
+    public List<string> Persons { get; } = [];
 
     /// <summary>Gets a value that tells whether <c>--accept</c> was given (<c>privacy-review</c>).</summary>
     public bool Accept { get; private set; }
@@ -166,6 +169,14 @@ internal sealed class CommandOptions
             case "--reason":
                 Reason = value;
                 break;
+            case "--person":
+                if (value.Trim().Length < PrivacyName.MinLength)
+                {
+                    return FormattableString.Invariant($"{option} needs at least {PrivacyName.MinLength} characters");
+                }
+
+                Persons.Add(value.Trim());
+                break;
             case "--reviewer":
                 Reviewer = value;
                 break;
@@ -175,6 +186,13 @@ internal sealed class CommandOptions
         }
 
         return null;
+    }
+
+    /// <summary>Gets the names that the privacy scan looks for: those of this computer and those of <c>--person</c>.</summary>
+    /// <returns>The names.</returns>
+    public IReadOnlyList<PrivacyName> PrivacyNames()
+    {
+        return [.. PrivacyName.OfThisComputer(), .. Persons.Select(static (name, index) => new PrivacyName(FormattableString.Invariant($"--person number {index + 1}"), name))];
     }
 
     /// <summary>Parses <c>--added</c> or returns <paramref name="today"/>.</summary>

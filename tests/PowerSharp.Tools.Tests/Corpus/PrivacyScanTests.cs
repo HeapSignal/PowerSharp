@@ -163,8 +163,9 @@ public sealed class PrivacyScanTests
         Assert.AreEqual(1, result.Findings.Count(static f => f.Code == "PRV001"), Describe(result));
         Assert.AreEqual(1, result.Findings.Count(static f => f.Code == "PRV002"), Describe(result));
         Assert.AreEqual(2, result.Findings.Count(static f => f.Code == "PRV008"), Describe(result));
-        Assert.IsTrue(result.Findings.Where(static f => f.Code != "PRV010").All(static f => f.Location.StartsWith("ppt/slides/_rels/slide1.xml.rels#rId", StringComparison.Ordinal)), Describe(result));
+        Assert.IsTrue(result.Findings.Where(static f => f.Code is not ("PRV010" or "PRV011")).All(static f => f.Location.StartsWith("ppt/slides/_rels/slide1.xml.rels#rId", StringComparison.Ordinal)), Describe(result));
         Assert.AreEqual(1, result.Findings.Count(static f => f.Code == "PRV010"), "the oleObject link");
+        Assert.AreEqual("ppt/slides/_rels/slide1.xml.rels", Single(result, "PRV011").Location, "the user folder in the bytes of the part");
         AssertNoValue(result, "jdoe", "budget", "Client", "deck", "example.com/page");
     }
 
@@ -931,6 +932,163 @@ public sealed class PrivacyScanTests
         {
             Assert.Contains(text, output.ToString());
         }
+    }
+
+    // ----- what is packed inside -----
+
+    private static readonly IReadOnlyList<PrivacyName> s_marta = [new PrivacyName("--person number 1", "Marta Exempel"), new PrivacyName("--person number 2", "mexempel")];
+
+    private const string FormLibrary = @"*\G{CE3A2232-B9E5-459B-A1BB-6D7D85F703BA}#2.0#0#C:\Users\mexempel\AppData\Local\Temp\VBE\MSForms.exd#Forms";
+
+    /// <summary>A CompressedContainer of [MS-OVBA] 2.4.1 with literals only.</summary>
+    private static byte[] Compress(byte[] text)
+    {
+        List<byte> container = [1];
+        foreach (byte[] chunk in text.Chunk(2048))
+        {
+            byte[] tokens = [.. chunk.Chunk(8).SelectMany(static literals => literals.Prepend((byte)0))];
+            container.AddRange(BitConverter.GetBytes((ushort)(0xB000 | (tokens.Length - 1))));
+            container.AddRange(tokens);
+        }
+
+        return [.. container];
+    }
+
+    private static byte[] MacroProject()
+    {
+        CfbBuilder builder = new();
+        CfbEntrySpec vba = builder.Root.AddStorage("VBA");
+        vba.AddStream("dir", Compress(Encoding.Latin1.GetBytes(FormLibrary)));
+        vba.AddStream("Module1", [0x16, 1, 2, 3, .. Compress(Encoding.Latin1.GetBytes("' Written by MARTA EXEMPEL\r\n"))]);
+        vba.AddStream("_VBA_PROJECT", [0xCC, .. Encoding.Unicode.GetBytes(FormLibrary)]);
+        return builder.Build();
+    }
+
+    private static void AssertFound(PrivacyScanResult result, string code, string location, string message)
+    {
+        Assert.IsTrue(result.Findings.Any(f => f.Code == code && f.Location == location && f.Message.Contains(message, StringComparison.Ordinal)), code + " " + location + "\n" + Describe(result));
+    }
+
+    private static PrivacyScanResult ScanForMarta(byte[] file)
+    {
+        using MemoryStream stream = new(file);
+        PrivacyScanResult result = PrivacyScanner.Scan(stream, names: s_marta);
+        AssertNoValue(result, "Marta", "MARTA", "xempel");
+        return result;
+    }
+
+    private static byte[] PptxWith(string name, byte[] part)
+    {
+        ZipBuilder builder = new();
+        using System.IO.Compression.ZipArchive source = new(new MemoryStream(CorpusFixtures.Pptx("Hello")));
+        foreach (System.IO.Compression.ZipArchiveEntry entry in source.Entries)
+        {
+            using MemoryStream copy = new();
+            using Stream stream = entry.Open();
+            stream.CopyTo(copy);
+            builder.Add(entry.FullName, copy.ToArray());
+        }
+
+        builder.Add(name, part);
+        return builder.Build();
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-073")]
+    public void Pptx_PropertiesOfAnEmbeddedWorkbook_AreScanned()
+    {
+        byte[] workbook = new ZipBuilder().Add("docProps/core.xml", CorpusFixtures.Utf8(CorpusFixtures.Core("Marta Exempel", "Marta Exempel"))).Build();
+
+        PrivacyScanResult result = ScanForMarta(PptxWith("ppt/embeddings/Microsoft_Excel_Worksheet.xlsx", workbook));
+
+        const string Place = "ppt/embeddings/Microsoft_Excel_Worksheet.xlsx!/docProps/core.xml";
+        AssertFound(result, "PRV003", Place, "M*** E***");
+        AssertFound(result, "PRV004", Place, "M*** E***");
+        AssertFound(result, "PRV012", Place, "--person number 1");
+        Assert.IsFalse(result.Rejected, Describe(result));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-073")]
+    public void Pptx_CompressedStreamsOfAMacroProject_AreSearched()
+    {
+        PrivacyScanResult result = ScanForMarta(PptxWith("ppt/vbaProject.bin", MacroProject()));
+
+        AssertFound(result, "PRV011", "ppt/vbaProject.bin!/VBA/dir (decompressed)", "m***");
+        AssertFound(result, "PRV012", "ppt/vbaProject.bin!/VBA/dir (decompressed)", "--person number 2");
+        AssertFound(result, "PRV012", "ppt/vbaProject.bin!/VBA/Module1 (decompressed)", "--person number 1");
+        AssertFound(result, "PRV011", "ppt/vbaProject.bin!/VBA/_VBA_PROJECT", "m***");
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    [Requirement("FR-TST-073")]
+    public void Ppt_MacroProjectInAStorageRecord_IsSearched(bool isCompressed)
+    {
+        byte[] project = MacroProject();
+        byte[] content = project;
+        if (isCompressed)
+        {
+            using MemoryStream packed = new();
+            packed.Write(BitConverter.GetBytes(project.Length));
+            using (System.IO.Compression.ZLibStream deflater = new(packed, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+            {
+                deflater.Write(project);
+            }
+
+            content = packed.ToArray();
+        }
+
+        CfbBuilder builder = new();
+        builder.Root.AddStream("PowerPoint Document", [.. CorpusFixtures.Record(0xF, 0x03E8, []), .. CorpusFixtures.Record((ushort)(isCompressed ? 0x10 : 0), 0x1011, content)]);
+
+        PrivacyScanResult result = ScanForMarta(builder.Build());
+
+        AssertFound(result, "PRV011", "PowerPoint Document/ExOleObjStg!/VBA/dir (decompressed)", "m***");
+        AssertFound(result, "PRV012", "PowerPoint Document/ExOleObjStg!/VBA/Module1 (decompressed)", "--person number 1");
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-073")]
+    public void CompressedStream_WithCopyTokens_IsDecompressed()
+    {
+        // The example of [MS-OVBA] 3.2.2.
+        byte[] container = Convert.FromHexString("012FB000236161616263646582660070616768696A013808616B6C00306D6E6F700671027004107273747576107778797A003C");
+        CfbBuilder project = new();
+        project.Root.AddStorage("VBA").AddStream("dir", container);
+        using MemoryStream stream = new(PptxWith("ppt/vbaProject.bin", project.Build()));
+
+        PrivacyScanResult result = PrivacyScanner.Scan(stream, names: [new PrivacyName("the text", "#aaabcdefaaaaghijaaaaaklaaamnopqaaaaaaaaaaaarstuvwxyzaaa")]);
+
+        AssertFound(result, "PRV012", "ppt/vbaProject.bin!/VBA/dir (decompressed)", "the text");
+    }
+
+    [TestMethod]
+    [DataRow(@"C:\Users\Public\Documents\deck.pptx")]
+    [DataRow(@"C:\Windows\SysWOW64\stdole2.tlb")]
+    [DataRow(@"the users of this library")]
+    [Requirement("FR-TST-073")]
+    public void Paths_ThatNameNoAccount_AreNoUserFolder(string text)
+    {
+        PrivacyScanResult result = ScanForMarta(PptxWith("ppt/data.bin", Encoding.Unicode.GetBytes(text)));
+
+        Assert.IsFalse(result.Findings.Any(static f => f.Code is "PRV011" or "PRV012"), Describe(result));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-073")]
+    public void Command_Person_IsLookedForAndNotPrinted()
+    {
+        using CorpusRepo repo = new();
+        string file = repo.Incoming("deck.pptx", PptxWith("ppt/data.bin", Encoding.UTF8.GetBytes("Märta Exempel")));
+
+        ToolResult found = repo.Run("privacy-scan", file, "--person", "märta");
+        ToolResult tooShort = repo.Run("privacy-scan", file, "--person", "mar");
+
+        Assert.Contains("warning PRV012: ppt/data.bin: a name that was searched for: --person number 1", found.Output);
+        Assert.DoesNotContain("rta Exempel", found.Output);
+        Assert.AreEqual(Cli.UsageError, tooShort.ExitCode);
     }
 
     private static PrivacyScanResult Scan(byte[] file)
