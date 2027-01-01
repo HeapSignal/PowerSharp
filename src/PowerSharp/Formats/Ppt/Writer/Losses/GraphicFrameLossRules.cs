@@ -5,6 +5,7 @@ using System.Linq;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
+using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 
@@ -15,6 +16,10 @@ namespace PowerSharp.Formats.Ppt.Writer.Losses;
 /// <para>
 /// PS2244 <c>smartArt</c>, PS2245 <c>chart</c>, PS2260 <c>math</c>, PS2261 <c>ink</c>, PS2262 <c>zoom</c> and PS2263 for 3D models and all other frames: <see cref="FrameForms"/> says what
 /// stands in the file for them, the drawing shapes, a picture or text, and what is left out because there is no picture (FR-PPT-358, FR-PPT-359, FR-PPT-360, FR-PPT-366).
+/// </para>
+/// <para>
+/// PS0102 <c>picture.empty</c>: a picture without an image and without a link. PowerPoint writes a picture frame without a picture for it, as this library does, and reads that frame as an empty rectangle
+/// (measured with 16.0 build 20729), so the file cannot say that it was a picture.
 /// </para>
 /// <para>
 /// PS2246 <c>media.trim</c>, <c>media.fade</c> and <c>media.bookmarks</c>: the objects of the format play a sound or movie as a whole. The start, volume and other settings are in the timing.
@@ -36,6 +41,9 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
     /// <summary>The feature key of the direction of a table, which the group of its cells does not state.</summary>
     internal const string RightToLeftFeature = "table.rightToLeft";
 
+    /// <summary>The feature key of a picture that has no image.</summary>
+    internal const string EmptyPictureFeature = "picture.empty";
+
     /// <inheritdoc/>
     public void Plan(object element, PptLossRecorder recorder)
     {
@@ -47,6 +55,11 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
             {
                 recorder.Report(loss.Code, loss.Kind, loss.Severity, loss.Feature, loss.Action, loss.Occurrences);
             }
+        }
+
+        if (element is PictureShape { Fill.Blip: var blip } && IsEmpty(blip, recorder.Presentation))
+        {
+            recorder.Report("PS0102", ConversionLossKind.Approximated, LossSeverity.Minor, EmptyPictureFeature, "written as an empty shape: the picture has no image");
         }
 
         if (element is Table table)
@@ -68,6 +81,16 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
         if (element is Table { Options.RightToLeft: true, Columns.Count: > 1 } && !recorder.Options.WriteRoundTripRecords)
         {
             recorder.Report("PS2249", ConversionLossKind.Flattened, LossSeverity.Info, RightToLeftFeature, "written with the columns in the order in which they are seen, from the left");
+        }
+    }
+
+    private static bool IsEmpty(Blip blip, Presentation presentation)
+    {
+        return blip.Link is not { OriginalString.Length: > 0 } && !IsThere(blip.Image) && !IsThere(blip.SvgPicture);
+
+        bool IsThere(ImageReference? picture)
+        {
+            return picture is { } image && presentation.Images.FindForUse(image) is not null;
         }
     }
 

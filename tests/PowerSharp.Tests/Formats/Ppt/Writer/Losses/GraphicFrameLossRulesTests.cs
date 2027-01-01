@@ -512,6 +512,41 @@ public sealed class GraphicFrameLossRulesTests
         Assert.AreEqual(5, frame.Height.ToCentimeters(), 0.01);
     }
 
+    // ---- Pictures without an image ----
+
+    [TestMethod]
+    [Requirement("FR-PPT-366")]
+    public void Picture_WithoutAnImage_IsAnEmptyShapeAndReported()
+    {
+        Result result = Save(static slide => AddPicture(slide).Fill = new PictureFill(new Blip()), null);
+
+        result.Expect("PS0102", ConversionLossKind.Approximated, LossSeverity.Minor, "picture.empty");
+        ShapePlacement frame = result.Find<VectorShape>("Picture").GetEffectiveFrame().Value;
+        Assert.AreEqual(5, frame.Width.ToCentimeters(), 0.01);
+        Assert.AreEqual(5, frame.Height.ToCentimeters(), 0.01);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-366")]
+    public void Picture_WithAnImageOrALink_IsNoLoss()
+    {
+        Result embedded = Save(static slide => AddPicture(slide), null);
+        Result linked = Save(static slide => AddPicture(slide).Fill = new PictureFill(new Blip(null, new Uri("https://example.com/picture.png"))), null);
+
+        foreach (Result result in new[] { embedded, linked })
+        {
+            Assert.DoesNotContain(static loss => loss.Feature == "picture.empty", result.Report.Losses);
+            _ = result.Find<PictureShape>("Picture");
+        }
+    }
+
+    private static PictureShape AddPicture(Slide slide)
+    {
+        PictureShape picture = slide.Shapes.Shapes.AddPicture(slide.Presentation!.Images.Add(s_png).Reference, s_bounds);
+        picture.Name = "Picture";
+        return picture;
+    }
+
     private static Result Save(Action<Slide> change, LayoutServices? services, PptSaveOptions? options = null)
     {
         using var presentation = Presentation.Create();

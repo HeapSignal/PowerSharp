@@ -157,6 +157,21 @@ public sealed class DowngradedOoxmlTagReaderTests
     }
 
     [TestMethod]
+    public void PictureWithoutAnImage_ComesBackAsAPicture()
+    {
+        using var presentation = Presentation.Create();
+        PictureShape picture = AddSlide(presentation).Shapes.Shapes.AddPicture(presentation.Images.Add(PictureDeck.Png(1, 1)).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+        picture.Name = "Empty";
+        picture.Fill = new PictureFill(new Blip());
+
+        using Presentation read = Load(SaveFile(presentation), out _);
+
+        PictureShape found = Assert.IsInstanceOfType<PictureShape>(read.Slides[0].Shapes.Shapes.Single());
+        Assert.AreEqual("Empty", found.Name);
+        Assert.IsNull(found.Fill.Blip.Image);
+    }
+
+    [TestMethod]
     public void ShapeInAGroup_ComesBackInTheGroup_AndConnectorsStayGlued()
     {
         using var presentation = Presentation.Create();
