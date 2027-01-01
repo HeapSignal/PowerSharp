@@ -154,7 +154,7 @@ internal static partial class PlaygroundTwins
         return NumberOfShape().Replace(text, match => names.GetValueOrDefault(match.Value, match.Value));
     }
 
-    [GeneratedRegex("(?:\\[data-layer=\"[^\"]+\"\\]\\{[^}]*\\}\\s*)+")]
+    [GeneratedRegex("(?:(?:\\.ps-visual )?\\[data-layer=\"[^\"]+\"\\]\\{[^}]*\\}\\s*)+")]
     private static partial Regex LayerRules();
 
     [GeneratedRegex("(?<=\"initial\":\\[)\\{[^{}]*\\}(?:,\\{[^{}]*\\})+(?=\\])")]
