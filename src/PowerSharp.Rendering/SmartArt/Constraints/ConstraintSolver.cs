@@ -611,7 +611,7 @@ internal sealed class ConstraintSolver
 
             // The width of the container that declares the bound is the smaller one already.
             LayoutItem? reference = FindReference(bound);
-            limit = bound.Declarer == item && reference == item ? Math.Min(limit, width * bound.Constraint.Factor)
+            limit = bound.Declarer == item && reference == item && !HasPointType(bound.Constraint) ? Math.Min(limit, width * bound.Constraint.Factor)
                 : bound.Declarer != item && reference == bound.Declarer && reference == item.Parent ? Math.Min(limit, Get(reference, ConstraintType.Width) * bound.Constraint.Factor)
                 : limit;
         }
@@ -622,6 +622,23 @@ internal sealed class ConstraintSolver
         }
 
         return limit;
+    }
+
+    /// <summary>
+    /// Whether the list of an item itself says that it is at most a part of its width high, with a type of point in the constraint (<c>ptType</c> or
+    /// <c>refPtType</c>). Such a bound is no proportion of the item (Windows 16.0.20729).
+    /// </summary>
+    internal bool IsFlatByType(LayoutItem item)
+    {
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Height))
+        {
+            if (bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Width } && HasPointType(bound.Constraint) && FindReference(bound) == item)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether the list of an item itself gives it a height that is a part of its width.</summary>
@@ -694,7 +711,13 @@ internal sealed class ConstraintSolver
     private bool IsRatio(ConstraintBinding bound, LayoutItem item)
     {
         return (bound.Declarer == item || (bound.Declarer == item.Parent && item.Parent is { Algorithm: AlgorithmType.Composite })) && bound.Constraint is { Factor: > 0, Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height } constraint
-            && constraint.Type != constraint.ReferenceType && FindReference(bound) == item;
+            && constraint.Type != constraint.ReferenceType && !HasPointType(constraint) && FindReference(bound) == item;
+    }
+
+    // A constraint of an item for itself may name a type of point, for itself or for its reference. Only "all" says nothing.
+    private static bool HasPointType(Constraint constraint)
+    {
+        return constraint.For == ConstraintRelationship.Self && (constraint.PointType != ElementTypeFilter.All || constraint.ReferencePointType != ElementTypeFilter.All);
     }
 
     /// <summary>Gets the width that an item of a line is drawn with when it may not be wider than its height, or a part of it, says.</summary>

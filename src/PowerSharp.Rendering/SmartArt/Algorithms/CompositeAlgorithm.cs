@@ -137,7 +137,7 @@ internal static class CompositeAlgorithm
     // one that takes its height from its width itself, when a child has a rule for its height.
     private static bool FollowsWidth(LayoutPass pass, LayoutItem item, LayoutItem child, bool hasHeightRule)
     {
-        return pass.Solver.IsFlat(child, item) || (hasHeightRule && pass.Solver.TakesHeightFromWidth(child));
+        return pass.Solver.IsFlat(child, item) || pass.Solver.IsFlatByType(child) || (hasHeightRule && pass.Solver.TakesHeightFromWidth(child));
     }
 
     private static bool HasFollower(LayoutPass pass, LayoutItem item, bool hasHeightRule)
@@ -157,18 +157,21 @@ internal static class CompositeAlgorithm
     // (Windows 16.0.20729).
     private static double GetKeptScale(LayoutPass pass, LayoutItem item, LayoutSlot box, bool hasHeightRule)
     {
-        double part = 0;
+        (double part, double most) = (0, 1);
         (double first, double last) = (double.PositiveInfinity, double.NegativeInfinity);
         foreach (LayoutItem child in item.Children)
         {
             (double start, double height) = SolveVertical(pass, child, box.Height);
             (first, last) = (Math.Min(first, start), Math.Max(last, start + height));
-            if (FollowsWidth(pass, item, child, hasHeightRule))
-            {
-                double before = Math.Min(child.WholeHeight, pass.Solver.GetHeightLimit(child, SolveHorizontal(pass, child, box.Width).Size));
-                part = Math.Max(part, child.WholeHeight - height > LayoutPass.Tolerance ? (before - height) / (child.WholeHeight - height) : 1);
-            }
+            double limit = pass.Solver.GetHeightLimit(child, SolveHorizontal(pass, child, box.Width).Size);
+            double left = child.WholeHeight - height > LayoutPass.Tolerance ? (Math.Min(child.WholeHeight, limit) - height) / (child.WholeHeight - height) : 1;
+            part = FollowsWidth(pass, item, child, hasHeightRule) ? Math.Max(part, left) : part;
+
+            // The limit of any child counts, also of one that the others do not follow.
+            most = limit < child.WholeHeight ? Math.Min(most, left) : most;
         }
+
+        part = Math.Min(part, most);
 
         if (part >= 1 || item.WholeExtent <= 0)
         {
