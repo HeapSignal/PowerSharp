@@ -1148,7 +1148,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.01 — Reference renders and visual suite
 
-- Status: in-progress (references entered; 6 of 226 equations are below 0.95 against the pictures of 2026-12-30. The same PowerPoint drew 9 of 20 slides with larger delimiters a day later, and against those all 226 are at or above 0.95; PowerPoint for macOS agrees with the first. Missing: what decides between the two)
+- Status: in-progress (references entered; 6 of 226 equations are below 0.95, because our delimiters are one size too large there: the calibration of `DelimiterGlyphShortfallEm` has to allow what PowerPoint for macOS and for Windows at the screen of the computer do; over Remote Desktop PowerPoint draws larger ones, as we do)
 - Estimate: M
 - Depends on: none
 - Spec: TR-MTH-008

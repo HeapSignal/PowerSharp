@@ -33532,7 +33532,7 @@
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-31",
       "status": "active",
-      "notes": "Pictures of the slides of math-structures-1 to -3 by the same PowerPoint as math-windows-reference a day later, made twice with equal bytes: 9 of 20 slides have larger delimiters there than in math-windows-reference and in the PDF of PowerPoint for macOS. The cause is not known, so this is not the reference (T19.21.01)."
+      "notes": "Pictures of the slides of math-structures-1 to -3 by the same PowerPoint as math-windows-reference a day later, made twice with equal bytes: 9 of 20 slides have larger delimiters there than in math-windows-reference and in the PDF of PowerPoint for macOS. It was made over Remote Desktop, the other at the screen of the computer, so this is not the reference (T19.21.01)."
     },
     {
       "id": "team-authored/math-windows-reference",

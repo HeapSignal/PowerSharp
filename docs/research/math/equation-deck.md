@@ -39,5 +39,19 @@ draws something else today. Measured on 2026-12-31 on the same computer with the
 
 - The PDF that PowerPoint for macOS makes of the same decks has the heights of the old pictures within 0.3 pixels.
 
-So PowerPoint draws both heights, and what decides between them is not known. Until it is, the old pictures stay the reference, the new ones are `team-authored/math-windows-2-reference`, and the calibration stays as it is.
-Pictures of equations should be made twice and compared.
+PowerPoint draws both heights, and the session decides as far as it is known: every dated result fits. The font (`cambria.ttc` of 2024-04-01), the version of Office and the bytes of the decks are the same.
+
+| Made | Session | `d-asym` | `dv-sum` |
+|---|---|---|---|
+| 2026-12-30, the PDF | Remote Desktop | 59.7 pt | 88.5 pt |
+| 2026-12-30, the pictures | the screen of the computer | 47 pt | 71 pt |
+| 2026-12-31, the pictures | Remote Desktop, 192 dpi | 60.5 pt | 89 pt |
+| PowerPoint for macOS, the PDF | the screen of the computer | 47 pt | 71 pt |
+
+Not proved: nobody changed the session between two runs, and the resolution of the screen on 2026-12-30 is not known, so it can be the resolution and not the remote session. To prove it, export at the screen of the computer, and
+in a remote session of 96 dpi.
+
+The parentheses of Cambria Math at 24 pt are 39.6, 47.4, 61.2, 70.9, 89.2 and 104.1 pt high. The content of `d-asym` is 53 pt high. The remote session takes the first one that is higher than the content. The screen of the
+computer and macOS take the largest one below it, 5.6 pt short here and about 4 pt in `dv-sum`; our limit (`DelimiterGlyphShortfallEm`, 0.155 em) allows 3.7 pt.
+
+So the old pictures stay the reference, the calibration is at fault, and the new pictures are `team-authored/math-windows-2-reference`. Pictures of equations are not made over Remote Desktop.
