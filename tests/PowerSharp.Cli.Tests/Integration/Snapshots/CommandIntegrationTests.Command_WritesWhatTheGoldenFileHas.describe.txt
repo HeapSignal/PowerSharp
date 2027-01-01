@@ -18,6 +18,6 @@ detail=content layout=unavailable
             [slide:257/shape:2/text] role=textbox
               paragraphs:
                 [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide text 2</document_content>
-version=500 etag=447b27c733ea8a94-500
+version=501 etag=447b27c733ea8a94-501
 --- standard error
 --- new files

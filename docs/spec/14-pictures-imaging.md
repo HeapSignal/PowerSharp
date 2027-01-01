@@ -174,7 +174,7 @@ public sealed class ImageList : IReadOnlyList<PresentationImage>   // Presentati
 public sealed record AddImageOptions(
     bool ValidateHeader = true,                             // reject data the sniffer cannot identify
     SourceAccess Access = SourceAccess.LoadIntoMemory,      // chapter 05
-    string? FileNameHint = null,                            // used for format hints only, never trusted over bytes
+    string? FileNameHint = null,                            // never decides the format; the message of a refusal names its extension
     bool TranscodeForCompatibility = true)                  // WebP, AVIF, JPEG XL, HEIC become PNG or JPEG (section 6.2.7)
 {
     public IImageTranscoder? Transcoder { get; init; }      // without one the bytes are stored unchanged (FR-IMG-383)

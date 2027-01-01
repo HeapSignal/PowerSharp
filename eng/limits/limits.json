@@ -231,8 +231,8 @@
       "untrusted": 100000,
       "server": 1000000,
       "trustedDesktop": 10000000,
-      "actions": ["Fail"],
-      "defaultAction": "Fail",
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
       "owner": 24,
       "enforcedIn": [24]
     },
@@ -244,8 +244,8 @@
       "untrusted": 1,
       "server": 1,
       "trustedDesktop": 2,
-      "actions": ["Fail"],
-      "defaultAction": "Fail",
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
       "owner": 24,
       "enforcedIn": [24]
     },
@@ -543,8 +543,8 @@
       "untrusted": 100,
       "server": 1000,
       "trustedDesktop": 10000,
-      "actions": ["Fail"],
-      "defaultAction": "Fail",
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
       "owner": 18,
       "enforcedIn": [18]
     },

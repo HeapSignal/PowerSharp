@@ -132,14 +132,14 @@ public sealed partial record ResourceLimits
 
     /// <summary>Gets the most display-list commands that scene construction records for one page; content above it is left out (PS2409).</summary>
     /// <remarks>
-    /// Unit: commands. Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000. Actions: Fail.
+    /// Unit: commands. Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000. Actions: Clamp.
     /// Defined by chapter 24; enforced in chapter 24.
     /// </remarks>
     public long MaxSceneCommandsPerPage { get; init; } = 1_000_000L;
 
     /// <summary>Gets the deepest nesting of slides that zoom frames draw live.</summary>
     /// <remarks>
-    /// Unit: levels. Preset values: Untrusted 1, Server (default) 1, TrustedDesktop 2. Actions: Fail.
+    /// Unit: levels. Preset values: Untrusted 1, Server (default) 1, TrustedDesktop 2. Actions: Clamp.
     /// Defined by chapter 24; enforced in chapter 24.
     /// </remarks>
     public int MaxZoomDepth { get; init; } = 1;
@@ -300,7 +300,7 @@ public sealed partial record ResourceLimits
 
     /// <summary>Gets the most times that the rules of a SmartArt layout may lay one diagram out again.</summary>
     /// <remarks>
-    /// Unit: relayouts per layout. Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000. Actions: Fail.
+    /// Unit: relayouts per layout. Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000. Actions: Clamp.
     /// Defined by chapter 18; enforced in chapter 18.
     /// </remarks>
     public int SmartArtMaxRelayouts { get; init; } = 1_000;

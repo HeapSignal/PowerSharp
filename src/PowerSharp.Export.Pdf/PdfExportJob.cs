@@ -295,7 +295,7 @@ internal sealed class PdfExportJob : IDisposable
                 : null,
             IslandRenderer = new ManagedRasterBackend(
                 new RasterBackendOptions { Limits = RasterLimits.From(limits), ImageMaterializer = _session!.ImageMaterializer, Diagnostics = _sink }),
-            RasterIslandPixelLimit = limits.MaxRasterIslandPixels,
+            RasterIslandPixelLimit = Math.Max(limits.MaxRasterIslandPixels, IslandResolution.MinimumPixelLimit),
             InvisibleTextOverIslands = images.InvisibleTextOverIslands,
             Text = new PdfTextSettings
             {

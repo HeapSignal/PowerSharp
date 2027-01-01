@@ -671,8 +671,8 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxSlides | slides | 2,000 | 10,000 | 100,000 | Fail | 07, 21, 22, 23 |
 | MaxShapesPerSlide | shapes | 10,000 | 100,000 | 1,000,000 | Fail | 09 |
 | MaxGroupDepth | levels | 32 | 64 | 256 | Fail | 09 |
-| MaxSceneCommandsPerPage | commands | 100,000 | 1,000,000 | 10,000,000 | Fail | 24 |
-| MaxZoomDepth | levels | 1 | 1 | 2 | Fail | 24 |
+| MaxSceneCommandsPerPage | commands | 100,000 | 1,000,000 | 10,000,000 | Clamp | 24 |
+| MaxZoomDepth | levels | 1 | 1 | 2 | Clamp | 24 |
 | MaxGeometryGuides | guides per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
 | MaxGeometryPathCommands | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | 09 |
 | MaxGeometryPaths | paths per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
@@ -695,7 +695,7 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | SmartArtMaxPresentationPoints | presentation points per build | 10,000 | 100,000 | 1,000,000 | Fail | 18 |
 | SmartArtMaxIterationResults | points per iteration step | 5,000 | 10,000 | 100,000 | Fail | 18 |
 | SmartArtMaxConstraintEvaluations | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | 18 |
-| SmartArtMaxRelayouts | relayouts per layout | 100 | 1,000 | 10,000 | Fail | 18 |
+| SmartArtMaxRelayouts | relayouts per layout | 100 | 1,000 | 10,000 | Clamp | 18 |
 | MaxTimingNodes | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | 20 |
 | MaxAnimationFrames | frames per call | 10,000 | 100,000 | 1,000,000 | Clamp/Fail | 20 |
 | MaxRecordDepth | levels (binary records) | 32 | 64 | 256 | Fail | 22 |
@@ -713,6 +713,10 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxExternalResources | requests per operation | 100 | 1,000 | 10,000 | Fail | 05 |
 | MaxExternalResourceBytes | bytes per resource | 16 MiB | 256 MiB | 2 GiB | Fail | 05 |
 | MaxDuration | wall time per operation | 60 s | none | none | Fail | 05 |
+
+Clamp means for three of them: a page keeps what was drawn until `MaxSceneCommandsPerPage` (PS2409), a zoom beyond `MaxZoomDepth` keeps its stored picture (PS2408), and a SmartArt layout keeps its last result at `SmartArtMaxRelayouts` (PS1808).
+
+Every limit is read by the code of the chapter that its row names; a test of the architecture fails for a limit that nothing reads. Rendering, equations and exports use the limits of the operation (`ExportRuntimeOptions.Limits`, `RenderOptions.Limits`) and, without them, those that the presentation was loaded with. `MathMaxLatexLength` and `MathMaxMathMLLength` of the presentation bound the formulas of agent operations; for a direct call of `EquationItem.FromLatex` and its like, `MaxLength` of the read options counts.
 
 Limits registered by other chapters in their section 8 are part of the same catalog (FR-DIA-139). Their owning chapter states the default, which is the `Server` value; the other presets are set here.
 

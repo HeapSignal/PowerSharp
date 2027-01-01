@@ -470,6 +470,8 @@ An option of a library that is refused is a usage error (2); a name of an output
 | `MaxBatchInputs` | 100000 |
 | `MaxPerSlideOutputs` | `MaxSlides` (chapter 05) |
 
+The limits come from `ResourceLimits` (chapter 05); above one of them the operation throws `ResourceLimitExceededException` (PS0511). The limits of the options of the whole operation count: `MergeOptions.Load` for a merge, `ConvertOptions.Load` for a batch and its outputs. Without them the defaults count, and for `MaxPerSlideOutputs` the limits that the presentation was loaded with. The limits that a single source is loaded with bound only its loading. The CLI uses `ResourceLimits.Untrusted`: 100 sources of a merge and 10,000 inputs. `MaxPerSlideOutputs` counts files: a page of a handout is one file.
+
 ### 8.3 Security
 
 - Output names are sanitized: tokens are expanded and the result is rejected (`ArgumentException`, CLI exit code 7) if it contains a directory separator, `..`, a drive or root, characters invalid on any supported OS, or a reserved device name.

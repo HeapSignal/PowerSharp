@@ -832,7 +832,7 @@ This chapter enforces the chapter 05 catalog limits `MaxGroupDepth` and `MaxShap
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SCN-510 | Scene construction MUST enforce `MaxGroupDepth`, `MaxShapesPerSlide`, `MaxSceneCommandsPerPage` (default 1,000,000, the chapter 03 builder limit, checked before the builder would throw) and `MaxZoomDepth`, reporting `PS2409` or `PS2408`. | P0 | M2 | U |
+| FR-SCN-510 | Scene construction MUST enforce `MaxGroupDepth`, `MaxShapesPerSlide`, `MaxSceneCommandsPerPage` (default 1,000,000, the chapter 03 builder limit, checked before the builder would throw) and `MaxZoomDepth`, reporting `PS2409` or `PS2408`. `RenderOptions.Limits` that are not the default count; otherwise the limits of the export, and without them those that the presentation was loaded with. | P0 | M2 | U |
 | FR-SCN-511 | Scene construction MUST NOT throw for any model content a reader accepted; problems MUST become diagnostics and fallbacks. | P0 | M2 | U, F |
 | FR-SCN-512 | Exceptions from contributors and overlays MUST be caught per frame or page, reported with `PS2405`, and MUST NOT corrupt the builder state; any other exception while emitting one element MUST skip that element with `PS2414`. | P0 | M2 | U |
 | FR-SCN-513 | Scene construction MUST NOT perform I/O except through `RenderOptions.Resources` and the font provider. | P0 | M2 | A |

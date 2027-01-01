@@ -31,8 +31,8 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxSlides](#maxslides) | slides | 2,000 | 10,000 | 100,000 | Fail | [07](../spec/07-document-model.md), [21](../spec/21-pptx-io.md), [22](../spec/22-ppt-binary-io.md), [23](../spec/23-odp-io.md) |
 | [MaxShapesPerSlide](#maxshapesperslide) | shapes | 10,000 | 100,000 | 1,000,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGroupDepth](#maxgroupdepth) | levels | 32 | 64 | 256 | Fail | [09](../spec/09-shapes-geometry.md) |
-| [MaxSceneCommandsPerPage](#maxscenecommandsperpage) | commands | 100,000 | 1,000,000 | 10,000,000 | Fail | [24](../spec/24-scene-construction.md) |
-| [MaxZoomDepth](#maxzoomdepth) | levels | 1 | 1 | 2 | Fail | [24](../spec/24-scene-construction.md) |
+| [MaxSceneCommandsPerPage](#maxscenecommandsperpage) | commands | 100,000 | 1,000,000 | 10,000,000 | Clamp | [24](../spec/24-scene-construction.md) |
+| [MaxZoomDepth](#maxzoomdepth) | levels | 1 | 1 | 2 | Clamp | [24](../spec/24-scene-construction.md) |
 | [MaxGeometryGuides](#maxgeometryguides) | guides per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryPathCommands](#maxgeometrypathcommands) | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryPaths](#maxgeometrypaths) | paths per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
@@ -55,7 +55,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [SmartArtMaxPresentationPoints](#smartartmaxpresentationpoints) | presentation points per build | 10,000 | 100,000 | 1,000,000 | Fail | [18](../spec/18-smartart.md) |
 | [SmartArtMaxIterationResults](#smartartmaxiterationresults) | points per iteration step | 5,000 | 10,000 | 100,000 | Fail | [18](../spec/18-smartart.md) |
 | [SmartArtMaxConstraintEvaluations](#smartartmaxconstraintevaluations) | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | [18](../spec/18-smartart.md) |
-| [SmartArtMaxRelayouts](#smartartmaxrelayouts) | relayouts per layout | 100 | 1,000 | 10,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxRelayouts](#smartartmaxrelayouts) | relayouts per layout | 100 | 1,000 | 10,000 | Clamp | [18](../spec/18-smartart.md) |
 | [MaxTimingNodes](#maxtimingnodes) | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | [20](../spec/20-animation-transitions.md) |
 | [MaxAnimationFrames](#maxanimationframes) | frames per call | 10,000 | 100,000 | 1,000,000 | Clamp (default)/Fail | [20](../spec/20-animation-transitions.md) |
 | [MaxRecordDepth](#maxrecorddepth) | levels (binary records) | 32 | 64 | 256 | Fail | [22](../spec/22-ppt-binary-io.md) |
@@ -326,7 +326,7 @@ The most display-list commands that scene construction records for one page; con
 
 - Unit: commands
 - Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
-- Actions: Fail
+- Actions: Clamp
 - Defined by: [24](../spec/24-scene-construction.md)
 - Enforced in: [24](../spec/24-scene-construction.md)
 
@@ -338,7 +338,7 @@ The deepest nesting of slides that zoom frames draw live.
 
 - Unit: levels
 - Preset values: Untrusted 1, Server (default) 1, TrustedDesktop 2
-- Actions: Fail
+- Actions: Clamp
 - Defined by: [24](../spec/24-scene-construction.md)
 - Enforced in: [24](../spec/24-scene-construction.md)
 
@@ -614,7 +614,7 @@ The most times that the rules of a SmartArt layout may lay one diagram out again
 
 - Unit: relayouts per layout
 - Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000
-- Actions: Fail
+- Actions: Clamp
 - Defined by: [18](../spec/18-smartart.md)
 - Enforced in: [18](../spec/18-smartart.md)
 

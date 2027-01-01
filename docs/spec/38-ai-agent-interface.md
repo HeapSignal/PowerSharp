@@ -64,7 +64,7 @@ id         = 1*DIGIT                     ; file IDs: sldId, cNvPr@id, comment id
 index      = 1*DIGIT                     ; zero-based position
 ```
 
-Examples: `slide:257/shape:4/text/para:1`, `slide:257/shape:9/cell:r0c2`, `slide:258/shape:3/chart/series:1/point:4`, `slide:257/shape:4/text@10..25`.
+`text` and its steps are also valid under the `title` of a chart or an axis and under `point:<i>/dataLabels`, when the title or the label has text of its own. Examples: `slide:257/shape:4/text/para:1`, `slide:257/shape:9/cell:r0c2`, `slide:258/shape:3/chart/series:1/point:4`, `slide:257/shape:4/text@10..25`.
 
 Aliases accepted on input only: `slide#3` (third slide by position), `slide:257/shape#2` (second shape in z-order), `slide:257/shape[name="Title 1"]`, `…/node#3` (third SmartArt node in pre-order, [18]). Output always uses canonical IDs.
 

@@ -238,6 +238,7 @@ public sealed class WebExportPipeline
     public WebTemplateSet Templates { get; }                  // named templates (input)
     public WebOutput Output { get; }                          // files to produce
     public WebStorage Global { get; }                         // values shared by all templates
+    public WebValue CreateModel(Presentation presentation, HtmlExportOptions? html = null);  // the standard model with the options of the pipeline
     public ValueTask SaveAsync(IWebOutputSink sink, CancellationToken ct = default);
 }
 public sealed record WebPipelineOptions
@@ -632,7 +633,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-209 | Templates MUST be able to read `@global` and `@local` storage values; only code (hooks, engines, callers) can write storage. | P1 | M6 | U |
 | FR-WEB-210 | `WebOutputSinks.To(IExportOutput)` MUST write each file through the export output; custom sinks MUST receive every file exactly once. | P1 | M6 | U |
 | FR-WEB-211 | Custom `IWebTemplateEngine` implementations MUST be accepted by the typed API; templates supplied through agent requests MUST always use the safe engine. | P1 | M6 | U |
-| FR-WEB-212 | `EmbedImages`, `AnimateTransitions` and `AnimateShapes` MUST control resource embedding and timeline data in the standard model. | P2 | M6 | U |
+| FR-WEB-212 | `EmbedImages`, `AnimateTransitions` and `AnimateShapes` MUST control resource embedding and timeline data in the standard model. `WebExportPipeline.CreateModel` builds the model with the options of the pipeline. | P2 | M6 | U |
 
 ### 4.13 Markdown export
 
@@ -965,7 +966,7 @@ Transition visuals have one definition: `TransitionComposer.Compose` of [20](20-
 | PS3021 | error | The selection produces no pages |
 | PS3022 | info | Markdown flavor cannot express a construct ({construct}); fallback used |
 
-Limits: template limits (FR-WEB-206); `MaxEmbeddedBytes` for media and 64 MiB for other embedded resources (FR-WEB-113); `MaxFrames` (default 100,000); `ResourceLimits.MaxExportBytes` per file (default 256 MiB); inline Markdown results at most 1 MiB.
+Limits: template limits (FR-WEB-206); `MaxEmbeddedBytes` for media and 64 MiB for other embedded resources (FR-WEB-113); `MaxFrames` (default 100,000); `ResourceLimits.MaxExportBytes` per file (default 256 MiB), for HTML, HTML5 and Markdown with PS0511 and for GIF with PS3019; inline Markdown results at most 1 MiB.
 
 Security:
 

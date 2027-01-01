@@ -361,7 +361,7 @@ public sealed record MathLayoutContext(float FontSizePt, MathStyleLevel Style, I
 | FR-MTH-115 | Font commands (`\mathrm`, `\mathbf`, `\mathit`, `\boldsymbol`, `\bm`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathscr`, `\mathfrak`, `\mathbb`) MUST map to math style and script properties; each command makes a run of its own. | P1 | M4 | U |
 | FR-MTH-116 | `\text`, `\textrm`, `\textbf`, `\textit` and `\mbox` MUST map to normal-text runs with the matching style. | P1 | M4 | U |
 | FR-MTH-117 | Spacing commands MUST map to Unicode spaces (`\,` U+2009, `\:` and `\>` U+205F, `\;` U+2004, `\quad` U+2003, `\qquad` two U+2003, `~` U+00A0); `\!` MUST be dropped with a conversion warning. | P1 | M4 | U |
-| FR-MTH-118 | The body of a large operator without braces MUST extend to the next top-level relation or binary operator, or the end of the group (`NaryBodyRule.UntilRelationOrBinary`). | P1 | M4 | U |
+| FR-MTH-118 | The body of a large operator without braces MUST extend to the next top-level relation or binary operator, or the end of the group (`NaryBodyRule.UntilRelationOrBinary`). It is the only rule; `LatexReadOptions.NaryBody` is there for a later one. | P1 | M4 | U |
 | FR-MTH-119 | `\limits` and `\nolimits` MUST set the n-ary limit location. | P1 | M4 | U |
 | FR-MTH-120 | `\color{…}{…}` and `\textcolor{…}{…}` with CSS colour names or `[HTML]{RRGGBB}` MUST set the solid fill of the runs inside. | P2 | M4 | U |
 | FR-MTH-121 | Unicode characters MUST be accepted directly in LaTeX input. | P1 | M4 | U |
@@ -786,7 +786,7 @@ The rows come from the [MS-OI29500] entries of §22.1, which mostly describe Wor
 | `MathMaxMatrixCells` | 10,000 |
 | `MathMaxLatexLength` | 65,536 characters |
 | `MathMaxMathMLLength` | 1,048,576 characters |
-| `MathMaxAssemblyRepetitions` | 1,000 extender repetitions |
+| `MathMaxAssemblyRepetitions` | 1,000 extender repetitions, of the limits that the presentation was loaded with |
 
 The limits are in the catalog of chapter 05. A model holds at most these values, whoever builds it; a reader applies the limits of its operation where they are lower. `LatexReadOptions` and `MathMLReadOptions` set the lengths per call.
 

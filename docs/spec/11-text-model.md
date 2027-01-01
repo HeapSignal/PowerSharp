@@ -450,7 +450,7 @@ public sealed record TextOptions                               // on LoadOptions
 | FR-TXT-027 | `TextWarp` MUST hold any of the 41 `ST_TextShapeType` presets with its adjustment guides (`a:avLst/a:gd`); `textNoShape` MUST be distinguishable from an absent warp. | P0 | M1 | U |
 | FR-TXT-028 | `Rotation` MUST hold the additional text rotation (`rot`) in 60000ths of a degree without normalization, and `Upright` MUST be kept independently of the shape rotation. | P1 | M1 | U |
 | FR-TXT-029 | `Scene3D` and `Text3D` MUST use the 3D models of [10]; a text body MUST round-trip `a:scene3d`, `a:sp3d` and `a:flatTx` without loss. | P1 | M1 | R |
-| FR-TXT-030 | `FromWordArt`, `ForceAntialias`, `CompatibleLineSpacing` and `SpaceFirstLastParagraph` MUST be modelled and round-tripped; their layout meaning is specified in [12]. | P1 | M1 | R |
+| FR-TXT-030 | `FromWordArt`, `ForceAntialias`, `CompatibleLineSpacing` and `SpaceFirstLastParagraph` MUST be modelled and round-tripped; their layout meaning is specified in [12]. `CompatibleLineSpacing`, `ForceAntialias` and `FromWordArt` are kept and written again and do not change the layout. | P1 | M1 | R |
 
 ### 4.3 Paragraph properties
 
@@ -626,7 +626,7 @@ public sealed record TextOptions                               // on LoadOptions
 | FR-TXT-293 | Regex search MUST use `System.Text.RegularExpressions` with `RegexOptions.CultureInvariant`, `IgnoreCase` when `MatchCase` is false and the configured timeout, and MUST NOT use `RegexOptions.Compiled`. | P0 | M1 | U |
 | FR-TXT-294 | Matches MUST be found across run boundaries within a paragraph and MUST NOT span paragraphs; `\n` in a pattern MUST match a line break. | P0 | M1 | U |
 | FR-TXT-295 | Field cached text MUST be searched only with `IncludeFields`; math items MUST never match and MUST break matches. | P1 | M1 | U |
-| FR-TXT-296 | Scopes MUST cover slides, notes slides, layouts, masters, the notes master and the handout master, and within them grouped shapes, table cells, SmartArt text ([18]) and, with `IncludeCharts`, chart titles and data-label text ([16]). | P0 | M1 | U |
+| FR-TXT-296 | Scopes MUST cover slides, notes slides, layouts, masters, the notes master and the handout master, and within them grouped shapes, table cells, SmartArt text ([18]) and, with `IncludeCharts`, chart titles and data-label text ([16]). With `IncludeCharts` the titles of a chart and of its axes and the labels of points are searched as far as they have text of their own. Text from cells is changed in the data. | P0 | M1 | U |
 | FR-TXT-297 | `ReplaceText` MUST apply non-overlapping matches per paragraph from last to first, format each replacement like the run containing its match start, and treat `\n` in a replacement as a paragraph break and `\v` as a line break (section 6.8.3). | P0 | M1 | U |
 | FR-TXT-298 | Regex replacements MUST support `$n`, `${name}`, `$0` and `$$` substitutions. | P0 | M1 | U |
 | FR-TXT-299 | Matches that would split or partly cover a field, math item or preserved inline item MUST be skipped and reported in `Skipped` with the reason. | P0 | M1 | U |
