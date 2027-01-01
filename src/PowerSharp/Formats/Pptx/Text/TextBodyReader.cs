@@ -375,10 +375,7 @@ internal static class TextBodyReader
                 state.Settings.RequireItems(context, reader, items.Count);
 
                 // Each item counts as one known child of the paragraph, also when one a:r became several items.
-                for (int i = before; i < items.Count; i++)
-                {
-                    tracker.Add(index);
-                }
+                tracker.AddItems(index, items.Count - before);
 
                 alternates?.AfterElement(items, before);
                 TextReadSupport.FinishChild(reader, childDepth);

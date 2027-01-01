@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "text-body",
+  "kind": "UnexpectedException",
+  "signature": "e8f7c73b1b36ce07",
+  "exception": "PowerSharp.Fuzz.Targets.TextBodyTarget.SecondReadDiffersException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53072601625,
+  "firstSeen": "2027-01-01T07:38:49.3480309Z",
+  "lastSeen": "2027-01-01T07:38:49.3480309Z",
+  "message": "Unexpected PowerSharp.Fuzz.Targets.TextBodyTarget\u002BSecondReadDiffersException: Reading what the writer wrote gives another body. First read: p5:r[befoeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforb{00000000-0000-0000-0000-000000000000}eforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbeforbef..."
+}

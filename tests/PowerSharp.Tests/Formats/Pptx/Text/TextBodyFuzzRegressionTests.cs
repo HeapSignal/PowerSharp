@@ -92,6 +92,19 @@ public sealed class TextBodyFuzzRegressionTests
     }
 
     [TestMethod]
+    public void ElementBehindARunWithALineBreak_StaysBehindTheBreak()
+    {
+        const string Body = "<p:txBody xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">"
+            + "<a:bodyPr/><a:p><a:r><a:t>one&#10;two</a:t></a:r><fz:e xmlns:fz=\"urn:test:fz\"/><a:r><a:t>three</a:t></a:r></a:p></p:txBody>";
+        TextBody body = Read(Body, out TextBodyReadResult details);
+
+        string part = Write(body, details);
+
+        XElement paragraph = XDocument.Parse(part).Descendants(XName.Get("p", TextPropertiesWriteHarness.A)).Single();
+        Assert.AreEqual("r br r e r", string.Join(' ', paragraph.Elements().Select(static child => child.Name.LocalName)));
+    }
+
+    [TestMethod]
     public void PreservedElement_WithTheMcPrefixBoundToAnotherNamespace_IsWrittenWithItsOwnDeclaration()
     {
         // mc:Ignorable makes the writer declare the markup compatibility namespace on the root as mc. The preserved element binds the prefix mc to another namespace: it declares it

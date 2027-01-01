@@ -150,6 +150,16 @@ public sealed class TextBodyTargetTests
     }
 
     [TestMethod]
+    public void AlternateContentBehindARunWithALineBreak_KeepsItsPlace()
+    {
+        // Found by the campaign: the run becomes a run and a break, both of which stand in front of the block.
+        FuzzRunResult result = Run(Head + "<a:p><a:r><a:t>a&#10;</a:t></a:r><mc:AlternateContent><mc:Fallback><a:r><a:t>b</a:t></a:r></mc:Fallback></mc:AlternateContent></a:p></p:txBody>");
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(4, result.Elements);
+    }
+
+    [TestMethod]
     public void TheHyperlinkRelationships_AreNamedByTheInput()
     {
         // rId1 is an external hyperlink, and rId9 names nothing: both parts are written and read back without a difference.

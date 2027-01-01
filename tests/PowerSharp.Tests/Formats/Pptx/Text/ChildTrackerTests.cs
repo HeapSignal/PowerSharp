@@ -28,6 +28,22 @@ public sealed class ChildTrackerTests
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
+    public void Map_ChildrenThatBecameSeveralItems_CountsEachItem()
+    {
+        var tracker = new TextReadSupport.ChildTracker();
+        tracker.AddItems(0, 3);
+        tracker.AddItems(1, 0);
+        tracker.AddItems(2, 1);
+        tracker.AddItems(70, 2);
+
+        Assert.AreEqual((0, 3, 3, 4, 4, 6), (tracker.Map(0), tracker.Map(1), tracker.Map(2), tracker.Map(3), tracker.Map(70), tracker.Map(71)));
+
+        tracker.Clear();
+        Assert.AreEqual(0, tracker.Map(71));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
     public void Map_NothingMapped_IsZero()
     {
         var tracker = new TextReadSupport.ChildTracker();

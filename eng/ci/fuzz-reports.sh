@@ -61,7 +61,7 @@ case "${1:-}" in
           if [ -z "${ADVISORY_TOKEN:-}" ]; then
             # The name of the file is the target and the hash of the signature.
             finding="$(basename "$file" .json)"
-            echo "::error::The secret FUZZ_SECURITY_TOKEN is not set, so there is no advisory for the finding $finding, which can be a vulnerability. Its kind is in the log of the campaign; the target finds it again with the seed of this run ($GITHUB_RUN_NUMBER)."
+            echo "::error::The secret FUZZ_SECURITY_TOKEN is not set, so there is no advisory for the finding $finding, which can be a vulnerability. Its kind is in the log of the campaign; the target finds it again with the seed of this run ($GITHUB_RUN_ID)."
             failed=1
           else
             GH_TOKEN="$ADVISORY_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/security-advisories" --input "$FUZZ_DIR/issues/$file" --silent < /dev/null || failed=1

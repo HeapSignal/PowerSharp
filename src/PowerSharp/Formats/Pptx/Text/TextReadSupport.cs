@@ -304,6 +304,9 @@ internal static class TextReadSupport
         private ulong _bits;
         private List<int>? _further;
 
+        // The positions of the items after the first one of a child that became several: a bit counts once.
+        private List<int>? _repeated;
+
         public ChildTracker()
         {
             Mapping = Map;
@@ -317,6 +320,7 @@ internal static class TextReadSupport
         {
             _bits = 0;
             _further = null;
+            _repeated = null;
         }
 
         /// <summary>Gets the map of an element without children, in front of which nothing was mapped.</summary>
@@ -336,6 +340,22 @@ internal static class TextReadSupport
             }
         }
 
+        /// <summary>Records that the child at a position became several items of the model, each of which counts as a mapped child: a run whose text has line breaks.</summary>
+        /// <param name="index">The position of the child among the element children.</param>
+        /// <param name="count">The number of items, which can be zero.</param>
+        public void AddItems(int index, int count)
+        {
+            if (count > 0)
+            {
+                Add(index);
+            }
+
+            for (int i = 1; i < count; i++)
+            {
+                (_repeated ??= []).Add(index);
+            }
+        }
+
         /// <summary>Gives the anchor position of a child: the number of mapped children in front of it.</summary>
         /// <param name="childIndex">The position of the child among the element children.</param>
         /// <returns>The number of mapped children at smaller positions.</returns>
@@ -348,16 +368,21 @@ internal static class TextReadSupport
 
             if (childIndex < BitCount)
             {
-                return BitOperations.PopCount(_bits & ((1UL << childIndex) - 1));
+                return BitOperations.PopCount(_bits & ((1UL << childIndex) - 1)) + CountBefore(_repeated, childIndex);
             }
 
-            int further = 0;
-            while (_further is not null && further < _further.Count && _further[further] < childIndex)
+            return BitOperations.PopCount(_bits) + CountBefore(_further, childIndex) + CountBefore(_repeated, childIndex);
+        }
+
+        private static int CountBefore(List<int>? positions, int childIndex)
+        {
+            int count = 0;
+            while (positions is not null && count < positions.Count && positions[count] < childIndex)
             {
-                further++;
+                count++;
             }
 
-            return BitOperations.PopCount(_bits) + further;
+            return count;
         }
     }
 }
