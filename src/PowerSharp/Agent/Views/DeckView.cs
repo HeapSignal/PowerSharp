@@ -99,4 +99,11 @@ public sealed class DeckView
     {
         return JsonSerializer.Serialize(this, s_typeInfo.Value);
     }
+
+    /// <summary>Writes the bytes of <see cref="ToJson"/> to a writer of <see cref="DeckViewJsonContext.CreateWriter"/>.</summary>
+    /// <param name="writer">The writer.</param>
+    internal void WriteJson(Utf8JsonWriter writer)
+    {
+        JsonSerializer.Serialize(writer, this, s_typeInfo.Value);
+    }
 }

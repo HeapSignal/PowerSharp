@@ -25,7 +25,7 @@ internal sealed class FontFamilyRule : ILintRule
         }
 
         var allowed = new HashSet<string>(kit.AllowedFonts, StringComparer.OrdinalIgnoreCase);
-        foreach (Shape shape in BrandContent.Shapes(context.Slide))
+        foreach (Shape shape in BrandContent.Shapes(context, context.Slide))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             ElementRef shapeRef = shape.Id == 0 ? slide : slide.Append(RefStep.Shape(shape.Id));

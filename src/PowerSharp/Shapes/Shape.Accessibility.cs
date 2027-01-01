@@ -101,9 +101,9 @@ public abstract partial class Shape
     /// </remarks>
     public string GetAccessibleName()
     {
-        if (!string.IsNullOrWhiteSpace(_altTextTitle))
+        if (!string.IsNullOrWhiteSpace(AltTextTitle))
         {
-            return _altTextTitle;
+            return AltTextTitle;
         }
 
         if (!string.IsNullOrWhiteSpace(_altText))

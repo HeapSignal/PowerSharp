@@ -89,6 +89,12 @@ public sealed partial class ShapeTree : ModelNode
     /// </summary>
     public IReadOnlyList<PreservedPayload> RootProperties => _rootProperties;
 
+    /// <summary>Gives back the room that the reading of the tree left over.</summary>
+    internal void TrimExcess()
+    {
+        _ids.TrimExcess();
+    }
+
     /// <summary>
     /// Sets the <c>p:nvGrpSpPr</c> of the root as the reader found it (T09.02.03, FR-SHP-008, SR-SHP-001). The root ID is reserved in
     /// the ID allocator of the tree; the default ID 1 is released while no shape is in the tree yet, so that a shape of the file may

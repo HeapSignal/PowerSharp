@@ -24,7 +24,7 @@ internal static class CoreTableRules
     // The visible tables of the slide with their refs, those of groups too.
     internal static IEnumerable<(Table Table, ElementRef Reference)> Tables(LintContext context)
     {
-        foreach (Table table in ContentRules.Shapes(context.Slide).OfType<Table>())
+        foreach (Table table in ContentRules.Shapes(context, context.Slide).OfType<Table>())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (ElementRef.TryOf(table, out ElementRef? reference))

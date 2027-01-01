@@ -538,11 +538,14 @@ internal sealed class ShapeCloner
     {
         _nodes.Add((source, clone));
         _nodes.Add((source.Properties, clone.Properties));
-        _nodes.Add((source.ListStyle, clone.ListStyle));
-        AddParagraphProperties(source.ListStyle.DefaultLevel, clone.ListStyle.DefaultLevel);
-        for (int level = 0; level <= 8; level++)
+        if (source.ListStyleOrNull is { } styles)
         {
-            AddParagraphProperties(source.ListStyle.GetLevel(level), clone.ListStyle.GetLevel(level));
+            _nodes.Add((styles, clone.ListStyle));
+            AddParagraphProperties(styles.DefaultLevel, clone.ListStyle.DefaultLevel);
+            for (int level = 0; level <= 8; level++)
+            {
+                AddParagraphProperties(styles.GetLevel(level), clone.ListStyle.GetLevel(level));
+            }
         }
 
         for (int i = 0; i < source.Paragraphs.Count; i++)

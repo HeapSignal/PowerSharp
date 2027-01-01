@@ -26,7 +26,7 @@ internal sealed class LowResolutionFillRule : ILintRule
     {
         double minimum = context.GetThreshold(Minimum);
         Dictionary<ElementRef, Shape>? shapes = null;
-        foreach ((ElementRef target, Formatting.PictureFill fill, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, Formatting.PictureFill fill, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             // A tiled picture keeps its own resolution, and a picture frame is another rule's.
             if (frame is not null || fill.DrawnMode is Formatting.TileMode || fill.Blip.Image is not { } shown

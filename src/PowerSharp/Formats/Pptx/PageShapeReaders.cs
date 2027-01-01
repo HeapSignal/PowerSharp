@@ -61,7 +61,6 @@ internal sealed class PageShapeReaders
         static readers => readers.Seams.RegisterChild(ShapeElementKind.Sp, PageShapeWriters.TextBodyName, readers.ReadTextBody),
         static readers => ShapeStyleMapper.Register(readers.Seams),
         static readers => readers.Pictures.Register(readers.Seams),
-        static readers => readers.Media.Register(readers.Pictures),
         static readers => readers.Tables.Register(readers.Seams),
         static readers => readers.Ink.Register(readers.Seams),
         static readers => readers.Zooms.Register(readers.Seams),
@@ -74,10 +73,11 @@ internal sealed class PageShapeReaders
     ];
 
     private readonly IHyperlinkReadHost _hyperlinks;
+    private ShapeTreeSeams? _seams;
     private readonly ListStyleElementReader _listStyles;
     private readonly Dictionary<Shape, TextBodyReadResult> _textDetails = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Shape> _shapes = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Shape, (ExtensionListLayout? Extensions, bool DeclaredBackgroundFill)> _clones = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, (ExtensionListLayout? Extensions, bool DeclaredBackgroundFill)> _clones;
 
     /// <summary>Creates the readers of one page part.</summary>
     /// <param name="blips">What resolves the image relationships of the part.</param>
@@ -116,14 +116,27 @@ internal sealed class PageShapeReaders
         SmartArt = new SmartArtFrameReader(NonVisual, Transforms, diagrams);
         Charts = new ChartFrameReader(NonVisual, Transforms, charts);
         State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries, Carried = new CarriedShapes() };
-        foreach (Action<PageShapeReaders> register in s_registrations)
-        {
-            register(this);
-        }
+        Media.Register(Pictures);
     }
 
     /// <summary>Gets the seams of the shape-tree read with every reader of the table.</summary>
-    public ShapeTreeSeams Seams { get; } = new();
+    /// <remarks>They are made when something reads with them and let go in <see cref="Release"/>: a presentation keeps the readers of each page for what they kept, and the way to read is the same for all.</remarks>
+    public ShapeTreeSeams Seams
+    {
+        get
+        {
+            if (_seams is null)
+            {
+                _seams = new ShapeTreeSeams();
+                foreach (Action<PageShapeReaders> register in s_registrations)
+                {
+                    register(this);
+                }
+            }
+
+            return _seams;
+        }
+    }
 
     /// <summary>Gets what resolves the image relationships of the part.</summary>
     public IBlipReadHost Blips { get; }
@@ -271,7 +284,7 @@ internal sealed class PageShapeReaders
     internal void CopyToClone(Shape source, Shape clone, PagePartLayout layout, PageShapeReaders target)
     {
         CopyTables(source, clone, target);
-        target._clones[clone] = GetLists(source, layout);
+        target._clones.Set(clone, GetLists(source, layout));
     }
 
     /// <summary>Copies the state of a shape to the tables of a write (<see cref="CreateForWrite"/>).</summary>
@@ -335,6 +348,7 @@ internal sealed class PageShapeReaders
         foreach (Shape shape in page.Shapes.Descendants())
         {
             _ = _shapes.Add(shape);
+            shape.TrimPreserved();
             if (ShapeStyleReference.Of(shape) is { } style)
             {
                 Register(presentation, style);
@@ -371,6 +385,22 @@ internal sealed class PageShapeReaders
                     break;
             }
         }
+    }
+
+    /// <summary>Lets go of what only the reading of the page needs and gives back the room that the tables left over. A presentation keeps this object for what the tables hold, for as long as it lives.</summary>
+    /// <param name="page">The page, which is complete.</param>
+    internal void Release(SlideBase page)
+    {
+        _seams = null;
+        NonVisual.CustomDataReader = null;
+        Pictures.ReleaseSeams();
+        Ink.ReleaseSeams();
+        _shapes.TrimExcess();
+        _textDetails.TrimExcess();
+        NonVisual.TrimExcess();
+        Transforms.TrimExcess();
+        Geometries.TrimExcess();
+        page.Shapes.TrimExcess();
     }
 
     private static void RegisterHolders(Presentation presentation, Table table)
@@ -489,9 +519,9 @@ internal sealed class PageShapeReaders
     {
         Register(presentation, body);
         Register(presentation, body.PropertiesOrNull);
-        if (!body.ListStyle.IsEmpty)
+        if (!body.ListStyleForReading.IsEmpty)
         {
-            foreach (ModelNode node in ListStyleMapper.NodesOf(body.ListStyle))
+            foreach (ModelNode node in ListStyleMapper.NodesOf(body.ListStyleForReading))
             {
                 Register(presentation, node);
             }
@@ -547,6 +577,8 @@ internal sealed class PageShapeReaders
         {
             presentation.RegisterPreservedHolder(node);
         }
+
+        node?.TrimPreserved();
     }
 
     // p:txBody of p:sp.

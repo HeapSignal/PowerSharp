@@ -9,7 +9,7 @@ internal sealed class LinkedImageRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, Formatting.PictureFill fill, _) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, Formatting.PictureFill fill, _) in PictureUses.OfSlide(context))
         {
             if (fill.Blip.Link is not null)
             {

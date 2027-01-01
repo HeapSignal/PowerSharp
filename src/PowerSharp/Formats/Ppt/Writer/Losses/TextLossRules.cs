@@ -247,7 +247,7 @@ internal sealed class TextLossRules : IPptLossRule
             }
         }
 
-        ListStyle styles = body.ListStyle;
+        ListStyle styles = body.ListStyleForReading;
         CountLevel(styles.DefaultLevel, isWordArt, counts);
         for (int level = 0; level <= MaxLevel; level++)
         {

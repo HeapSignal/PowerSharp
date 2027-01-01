@@ -53,7 +53,7 @@ internal sealed class PptxReadContext
     private static readonly SafeXmlReaderOptions s_xmlOptions = SafeXmlReaderOptions.Default;
     private static readonly SafeXmlReaderOptions s_dtdIgnoringOptions = SafeXmlReaderOptions.Default with { Dtd = XmlDtdPolicy.Ignore };
 
-    private readonly SafeXmlReaderResources _xmlResources;
+    private SafeXmlReaderResources _xmlResources;
     private PptxReadContext? _nested;
 
     /// <summary>Initializes the context of a load.</summary>
@@ -136,6 +136,12 @@ internal sealed class PptxReadContext
     public XmlPartReadAhead ReadAhead(IReadOnlyList<OpcPart> parts, int workers, OperationScope packageScope)
     {
         return new XmlPartReadAhead(parts, _xmlResources, workers, packageScope, Scope.Cancellation);
+    }
+
+    /// <summary>Lets go of the names and the buffer of the parts that were read. A presentation keeps the context for the parts that it reads later, which fill new ones.</summary>
+    internal void Release()
+    {
+        _xmlResources = new SafeXmlReaderResources(Names.Table);
     }
 
     /// <summary>Opens the content of a part as a streaming reader.</summary>

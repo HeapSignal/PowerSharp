@@ -49,7 +49,7 @@ internal sealed class ObjectReadBindings(Presentation presentation, Func<PartNam
 internal sealed class KeptGraphicData<TState>
     where TState : class
 {
-    private readonly Dictionary<Shape, (PreservedPayload Payload, TState State)> _kept = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, (PreservedPayload Payload, TState State)> _kept;
     private readonly List<(UnknownGraphicShape Staging, GraphicShape Frame)> _frames = [];
     private readonly NonVisualPropertiesReader? _nonVisual;
     private readonly ShapeTransformTable? _transforms;
@@ -125,7 +125,7 @@ internal sealed class KeptGraphicData<TState>
         ArgumentNullException.ThrowIfNull(target);
         if (_kept.TryGetValue(from, out (PreservedPayload Payload, TState State) kept))
         {
-            target._kept[to] = kept;
+            target._kept.Set(to, kept);
         }
     }
 
@@ -135,7 +135,7 @@ internal sealed class KeptGraphicData<TState>
     /// <param name="state">The values as read.</param>
     public void Set(Shape frame, PreservedPayload payload, TState state)
     {
-        _kept[frame] = (payload, state);
+        _kept.Set(frame, (payload, state));
     }
 
     /// <summary>Gets what was kept for a frame.</summary>

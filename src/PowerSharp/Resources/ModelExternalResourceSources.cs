@@ -123,6 +123,11 @@ internal static class ModelExternalResourceSources
     // The linked pictures of the runs and of the picture bullets: the bullet holds the image alone, and the link stays with what the reader kept of the blip.
     private static void AddText(ModelNode host, ModelNode? fallback, List<ExternalResourceInfo> items)
     {
+        if (host is ITextBodyOwner { TextBody: var body } && (body is null || !RunImages.HasAny(body)))
+        {
+            return;
+        }
+
         foreach ((ParagraphProperties owner, _) in BulletImages.OfHost(host))
         {
             if (owner.Bullet is not Bullet.Picture { FormatState: PictureBulletState state })
@@ -193,6 +198,11 @@ internal static class ModelExternalResourceSources
 
     private static void AddHyperlinks(Shape shape, List<ExternalResourceInfo> items)
     {
+        if (!HyperlinkQuery.HasLink(shape))
+        {
+            return;
+        }
+
         foreach (HyperlinkUse use in HyperlinkQuery.OfShape(shape, null))
         {
             if (TargetOf(use.Value) is { } target && IsTarget(target))

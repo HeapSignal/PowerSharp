@@ -90,7 +90,7 @@ internal static class TextBodyWriter
             _ = emitter.Plan(bodyProperties);
         }
 
-        PlanListStyle(emitter, source.ListStyle);
+        PlanListStyle(emitter, source.ListStyleForReading);
         foreach (Paragraph paragraph in source.ParagraphNodes)
         {
             _ = emitter.Plan(paragraph);
@@ -148,7 +148,7 @@ internal static class TextBodyWriter
     {
         ArgumentNullException.ThrowIfNull(namespaces);
         ArgumentNullException.ThrowIfNull(source);
-        RegisterListStyle(namespaces, source.ListStyle);
+        RegisterListStyle(namespaces, source.ListStyleForReading);
         foreach (Paragraph paragraph in source.ParagraphNodes)
         {
             if (paragraph.PropertiesOrNull is { } declared)
@@ -233,11 +233,11 @@ internal static class TextBodyWriter
         BodyPropertiesWriter.Write(writer, source.Properties, emitter, prefix: prefix);
         if (listStyle is not null)
         {
-            listStyle(writer, emitter, prefix, source.ListStyle);
+            listStyle(writer, emitter, prefix, source.ListStyleForReading);
         }
         else
         {
-            WritePreservedListStyle(writer, emitter, prefix, source.ListStyle);
+            WritePreservedListStyle(writer, emitter, prefix, source.ListStyleForReading);
         }
 
         foreach (Paragraph paragraph in source.ParagraphNodes)

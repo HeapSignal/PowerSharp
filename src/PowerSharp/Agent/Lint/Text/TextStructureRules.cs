@@ -19,9 +19,9 @@ internal sealed partial class TypedNumberingRule : ILintRule
         var group = new List<(Paragraph Paragraph, Marker Marker)>();
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
-                Marker? found = TextRules.IsBulleted(paragraph) ? null : Marker.Of(paragraph.Text);
+                Marker? found = Marker.Of(paragraph.Text) is { } typed && !TextRules.IsBulleted(paragraph) ? typed : null;
                 if (found is { } marker)
                 {
                     if (group.Count > 0 && !group[^1].Marker.IsFollowedBy(marker))
@@ -87,6 +87,12 @@ internal sealed partial class TypedNumberingRule : ILintRule
 
         public static Marker? Of(string text)
         {
+            // What the pattern can start with. Nearly every text has an ASCII letter without a mark behind it.
+            if (text.Length < 2 || (char.IsAsciiLetter(text[0]) && text[1] is not ('.' or ')')))
+            {
+                return null;
+            }
+
             Match match = Prefix().Match(text);
             if (!match.Success)
             {
@@ -133,6 +139,11 @@ internal sealed class BreakListRule : ILintRule
             {
                 Paragraph paragraph = body.Paragraphs[index];
                 string text = paragraph.Text;
+                if (!text.Contains('\n', StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 string[] lines = text.Split('\n');
                 if (lines.Length < 3 || !TextRules.IsBulleted(paragraph) || Array.Exists(lines, string.IsNullOrWhiteSpace))
                 {

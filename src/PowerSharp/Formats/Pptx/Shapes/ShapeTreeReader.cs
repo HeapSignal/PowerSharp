@@ -734,7 +734,7 @@ internal sealed class ShapeTreeReader
 
     private void ReadRootHeader(ShapeTree tree, string localName)
     {
-        PreservedPayload payload = RecordDetached();
+        PreservedPayload payload = _reader.Share(RecordDetached());
         if (string.Equals(localName, NvGrpSpPr, StringComparison.Ordinal))
         {
             tree.SetRootNonVisualPropertiesFromFile(payload, TryReadRootId(payload));

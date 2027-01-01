@@ -129,6 +129,15 @@ public abstract class ModelNode
     /// <summary>Gets the preserved content if it was allocated, without allocating it.</summary>
     internal PreservedContent? PreservedOrNull => Volatile.Read(ref _preserved);
 
+    /// <summary>Lets go of a list of payloads that stayed empty. For a reader that has finished with the node, before anything else sees it.</summary>
+    internal void TrimPreserved()
+    {
+        if (_preserved is { } preserved && preserved.Trim())
+        {
+            _preserved = null;
+        }
+    }
+
     /// <summary>Gives the node, which has none yet, the list of the payloads that come with a deferred content, or takes an unfinished list away.</summary>
     /// <param name="preserved">The list, or <see langword="null"/>.</param>
     private protected void ReplacePreserved(PreservedContent? preserved)

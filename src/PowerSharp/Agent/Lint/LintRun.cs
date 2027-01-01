@@ -271,7 +271,11 @@ internal sealed class LintRun
             return;
         }
 
-        rule.Findings.AddRange(context.Findings);
+        if (context.Findings.Count > 0)
+        {
+            rule.Findings.AddRange(context.Findings);
+        }
+
         rule.Dropped += context.Dropped;
     }
 

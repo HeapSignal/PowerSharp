@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading;
 
 namespace PowerSharp.Packaging.Mce;
 
@@ -22,38 +23,38 @@ namespace PowerSharp.Packaging.Mce;
 /// </remarks>
 public sealed class McePartContext
 {
-    private readonly Values _ignorable = new();
-    private readonly Values _processContent = new();
-    private readonly Values _mustUnderstand = new();
-    private readonly Values _preserveElements = new();
-    private readonly Values _preserveAttributes = new();
+    private Values? _ignorable;
+    private Values? _processContent;
+    private Values? _mustUnderstand;
+    private Values? _preserveElements;
+    private Values? _preserveAttributes;
 
     internal McePartContext()
     {
     }
 
     /// <summary>Gets the prefixes of <c>mc:Ignorable</c> and the namespaces they name.</summary>
-    public IReadOnlyList<KeyValuePair<string, string>> Ignorable => _ignorable.View;
+    public IReadOnlyList<KeyValuePair<string, string>> Ignorable => Get(ref _ignorable).View;
 
     /// <summary>Gets the qualified names of <c>mc:ProcessContent</c> and the namespaces of their prefixes.</summary>
-    public IReadOnlyList<KeyValuePair<string, string>> ProcessContent => _processContent.View;
+    public IReadOnlyList<KeyValuePair<string, string>> ProcessContent => Get(ref _processContent).View;
 
     /// <summary>Gets the prefixes of <c>mc:MustUnderstand</c> and the namespaces they name.</summary>
-    public IReadOnlyList<KeyValuePair<string, string>> MustUnderstand => _mustUnderstand.View;
+    public IReadOnlyList<KeyValuePair<string, string>> MustUnderstand => Get(ref _mustUnderstand).View;
 
     /// <summary>Gets the qualified names of <c>mc:PreserveElements</c> and the namespaces of their prefixes.</summary>
-    public IReadOnlyList<KeyValuePair<string, string>> PreserveElements => _preserveElements.View;
+    public IReadOnlyList<KeyValuePair<string, string>> PreserveElements => Get(ref _preserveElements).View;
 
     /// <summary>Gets the qualified names of <c>mc:PreserveAttributes</c> and the namespaces of their prefixes.</summary>
-    public IReadOnlyList<KeyValuePair<string, string>> PreserveAttributes => _preserveAttributes.View;
+    public IReadOnlyList<KeyValuePair<string, string>> PreserveAttributes => Get(ref _preserveAttributes).View;
 
     /// <summary>Gets a value indicating whether the part has had no markup-compatibility value so far.</summary>
     public bool IsEmpty =>
-        _ignorable.View.Count == 0
-        && _processContent.View.Count == 0
-        && _mustUnderstand.View.Count == 0
-        && _preserveElements.View.Count == 0
-        && _preserveAttributes.View.Count == 0;
+        (_ignorable?.View.Count ?? 0) == 0
+        && (_processContent?.View.Count ?? 0) == 0
+        && (_mustUnderstand?.View.Count ?? 0) == 0
+        && (_preserveElements?.View.Count ?? 0) == 0
+        && (_preserveAttributes?.View.Count ?? 0) == 0;
 
     /// <summary>Records a resolved token; a pair already recorded is not added again.</summary>
     /// <param name="kind">The attribute the token came from.</param>
@@ -63,14 +64,20 @@ public sealed class McePartContext
     {
         Values values = kind switch
         {
-            MceAttributeKind.Ignorable => _ignorable,
-            MceAttributeKind.ProcessContent => _processContent,
-            MceAttributeKind.MustUnderstand => _mustUnderstand,
-            MceAttributeKind.PreserveElements => _preserveElements,
-            MceAttributeKind.PreserveAttributes => _preserveAttributes,
+            MceAttributeKind.Ignorable => Get(ref _ignorable),
+            MceAttributeKind.ProcessContent => Get(ref _processContent),
+            MceAttributeKind.MustUnderstand => Get(ref _mustUnderstand),
+            MceAttributeKind.PreserveElements => Get(ref _preserveElements),
+            MceAttributeKind.PreserveAttributes => Get(ref _preserveAttributes),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         values.Add(token, namespaceUri);
+    }
+
+    // Each part has one of these objects, and most have none or one of the attributes. The views are live, so asking for one makes it.
+    private static Values Get(ref Values? values)
+    {
+        return Volatile.Read(ref values) ?? Interlocked.CompareExchange(ref values, new Values(), null) ?? values;
     }
 
     // One list of distinct pairs in first-seen order, with a read-only view that callers cannot cast back to the list.

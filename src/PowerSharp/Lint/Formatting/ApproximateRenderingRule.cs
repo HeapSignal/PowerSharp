@@ -19,6 +19,11 @@ internal sealed class ApproximateRenderingRule : ILintRule
         foreach (Shape shape in StyleRules.Formatted(context))
         {
             EffectiveShapeFormat format = shape.GetEffectiveFormat();
+            if (format.Shape3D.Value is null && format.Scene3D.Value is null && format.Effects.Value is not EffectDag && format.Line.Sketch.Value is null)
+            {
+                continue;
+            }
+
             var reference = ElementRef.Of(shape);
             var kinds = new List<string>();
             var operations = new List<DeckOperation>();

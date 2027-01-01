@@ -17,6 +17,10 @@ internal sealed class DuplicateShapeRule : ILintRule
 
     public void Check(LintContext context)
     {
+        // One table serves every slide of the run.
+        Dictionary<(object?, ShapeKind, ShapePlacement, string), Shape> firsts = context.GetShared(
+            "duplicates", static () => new Dictionary<(object?, ShapeKind, ShapePlacement, string), Shape>());
+        firsts.Clear();
         var groups = new Dictionary<(object?, ShapeKind, ShapePlacement, string), List<Shape>>();
         foreach (Shape shape in ShapeRules.AllOf(context))
         {
@@ -26,9 +30,14 @@ internal sealed class DuplicateShapeRule : ILintRule
             }
 
             (object?, ShapeKind, ShapePlacement, string) key = (shape.Parent, shape.Kind, shape.GetEffectiveFrame().Value, ShapeRules.Text(shape));
+            if (firsts.TryAdd(key, shape))
+            {
+                continue;
+            }
+
             if (!groups.TryGetValue(key, out List<Shape>? same))
             {
-                groups.Add(key, same = []);
+                groups.Add(key, same = [firsts[key]]);
             }
 
             same.Add(shape);
@@ -37,11 +46,6 @@ internal sealed class DuplicateShapeRule : ILintRule
         Dictionary<ElementRef, DeckViewNode>? nodes = null;
         foreach (List<Shape> same in groups.Values)
         {
-            if (same.Count < 2)
-            {
-                continue;
-            }
-
             context.CancellationToken.ThrowIfCancellationRequested();
             nodes ??= Describe(context);
             var seen = new Dictionary<string, ElementRef>(StringComparer.Ordinal);

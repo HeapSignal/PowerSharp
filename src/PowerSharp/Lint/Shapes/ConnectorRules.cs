@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.AgentInterface.Lint.Shapes;
 
@@ -21,7 +23,7 @@ internal sealed class NearMissConnectorRule : ILintRule
     public void Check(LintContext context)
     {
         double limit = context.GetThreshold(Distance) * Length.EmuPerPoint;
-        List<Shape> shapes = ShapeRules.AllOf(context);
+        Shape[] shapes = ShapeRules.AllOf(context);
         ConnectorSites? sites = null;
         foreach (Shape shape in shapes)
         {
@@ -32,7 +34,7 @@ internal sealed class NearMissConnectorRule : ILintRule
             }
 
             context.CancellationToken.ThrowIfCancellationRequested();
-            sites ??= new ConnectorSites(shapes);
+            sites ??= ConnectorSites.Of(context);
             (ResolvedEnd start, ResolvedEnd end) = ConnectionResolver.Resolve(connector);
             ConnectorEndJson? glueStart = connector.Start is null ? sites.Nearest(start.X, start.Y, limit) : null;
             ConnectorEndJson? glueEnd = connector.End is null ? sites.Nearest(end.X, end.Y, limit) : null;
@@ -57,7 +59,7 @@ internal sealed class BrokenConnectorRule : ILintRule
 
     public void Check(LintContext context)
     {
-        List<Shape> shapes = ShapeRules.AllOf(context);
+        Shape[] shapes = ShapeRules.AllOf(context);
         ConnectorSites? sites = null;
         foreach (Shape shape in shapes)
         {
@@ -74,7 +76,7 @@ internal sealed class BrokenConnectorRule : ILintRule
             }
 
             context.CancellationToken.ThrowIfCancellationRequested();
-            sites ??= new ConnectorSites(shapes);
+            sites ??= ConnectorSites.Of(context);
             (ResolvedEnd start, ResolvedEnd end) = ConnectionResolver.Complete(
                 connector,
                 brokenStart ? null : ConnectionResolver.ResolveAttached(connector, isStart: true),
@@ -103,10 +105,11 @@ internal sealed class BrokenConnectorRule : ILintRule
 /// <summary>The connection sites of the shapes of a slide, in slide coordinates.</summary>
 internal sealed class ConnectorSites
 {
-    private readonly List<(Shape Shape, int Site, double X, double Y)> _sites = [];
+    private readonly List<(Shape Shape, int Site, double X, double Y)> _sites;
 
-    public ConnectorSites(List<Shape> shapes)
+    private ConnectorSites(Shape[] shapes, Dictionary<(PresetGeometry Geometry, Size2D Size), IReadOnlyList<EvaluatedConnectionSite>> known, List<(Shape Shape, int Site, double X, double Y)> sites)
     {
+        _sites = sites;
         foreach (Shape shape in shapes)
         {
             if (shape is Connector or ShapeGroup || shape.IsHidden)
@@ -114,12 +117,23 @@ internal sealed class ConnectorSites
                 continue;
             }
 
-            ResolvedEnd[] ends = ConnectionResolver.ResolveAll(shape);
-            for (int i = 0; i < ends.Length; i++)
+            (double X, double Y)[] places = ConnectionResolver.LocateAll(shape, known);
+            for (int i = 0; i < places.Length; i++)
             {
-                _sites.Add((shape, i, ends[i].X, ends[i].Y));
+                _sites.Add((shape, i, places[i].X, places[i].Y));
             }
         }
+    }
+
+    public static ConnectorSites Of(LintContext context)
+    {
+        // A rule looks at one slide after another, so one list serves them all.
+        List<(Shape Shape, int Site, double X, double Y)> sites = context.GetShared("connection.places", static () => new List<(Shape Shape, int Site, double X, double Y)>());
+        sites.Clear();
+        return new ConnectorSites(
+            ShapeRules.AllOf(context),
+            context.GetShared("connection.sites", static () => new Dictionary<(PresetGeometry Geometry, Size2D Size), IReadOnlyList<EvaluatedConnectionSite>>()),
+            sites);
     }
 
     public static bool IsBroken(Connector connector, ConnectionEnd? glue)

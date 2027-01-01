@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
@@ -28,26 +30,32 @@ public sealed partial class TextBodyProperties : ModelNode
     // The largest ST_Coordinate32 / ST_PositiveCoordinate32 value, in EMU.
     private const long MaxCoordinate32Emu = int.MaxValue;
 
-    private Angle? _rotation;
-    private bool? _spaceFirstLastParagraph;
-    private TextEnumSlot<TextVerticalOverflow>? _verticalOverflow;
-    private TextEnumSlot<TextHorizontalOverflow>? _horizontalOverflow;
-    private TextEnumSlot<VerticalTextKind>? _verticalType;
-    private TextEnumSlot<TextWrapping>? _wrap;
-    private Length? _insetLeft;
-    private Length? _insetTop;
-    private Length? _insetRight;
-    private Length? _insetBottom;
-    private int? _columnCount;
-    private Length? _columnSpacing;
-    private bool? _rightToLeftColumns;
-    private bool? _fromWordArt;
-    private TextEnumSlot<TextAnchor>? _anchor;
-    private bool? _anchorCenter;
-    private bool? _forceAntialias;
-    private bool? _upright;
-    private bool? _compatibleLineSpacing;
-    private TextWarp? _warp;
+    private const int InsetLeftPlace = 0;
+    private const int InsetTopPlace = 1;
+    private const int InsetRightPlace = 2;
+    private const int InsetBottomPlace = 3;
+    private const int ColumnSpacingPlace = 4;
+
+    private const int SpaceFirstLastParagraphPlace = 0;
+    private const int RightToLeftColumnsPlace = 1;
+    private const int FromWordArtPlace = 2;
+    private const int AnchorCenterPlace = 3;
+    private const int ForceAntialiasPlace = 4;
+    private const int UprightPlace = 5;
+    private const int CompatibleLineSpacingPlace = 6;
+
+    private const int VerticalOverflowPlace = 0;
+    private const int HorizontalOverflowPlace = 1;
+    private const int VerticalTypePlace = 2;
+    private const int WrapPlace = 3;
+    private const int AnchorPlace = 4;
+
+    // Every declared value but the references, in few bytes.
+    private PackedTextValues _bag;
+
+    // The warp and the three-dimensional formatting; null for nearly all text.
+    private BodyExtras? _extras;
+
     private Autofit? _autofit;
 
     /// <summary>Initializes body properties that declare nothing, which is <c>&lt;a:bodyPr/&gt;</c> (SR-TXT-001).</summary>
@@ -61,8 +69,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public Angle? Rotation
     {
-        get => _rotation;
-        set => ModelProperty.Set(this, ref _rotation, value);
+        get => _bag.Rotation;
+        set => Store(_bag.WithRotation(value));
     }
 
     /// <summary>
@@ -71,8 +79,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? SpaceFirstLastParagraph
     {
-        get => _spaceFirstLastParagraph;
-        set => ModelProperty.Set(this, ref _spaceFirstLastParagraph, value);
+        get => _bag.GetFlag(SpaceFirstLastParagraphPlace);
+        set => Store(_bag.WithFlag(SpaceFirstLastParagraphPlace, value));
     }
 
     /// <summary>
@@ -83,12 +91,12 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TextVerticalOverflow.Unknown"/>, which only a file token sets.</exception>
     public TextVerticalOverflow? VerticalOverflow
     {
-        get => _verticalOverflow?.Value;
-        set => ModelProperty.Set(this, ref _verticalOverflow, TextEnumSlot<TextVerticalOverflow>.FromValue(TextTokens.VerticalOverflow, value, nameof(value)));
+        get => (TextVerticalOverflow?)_bag.GetEnum(VerticalOverflowPlace);
+        set => Store(VerticalOverflowPlace, TextEnumSlot<TextVerticalOverflow>.FromValue(TextTokens.VerticalOverflow, value, nameof(value)));
     }
 
     /// <summary>Gets the token of a <see cref="VerticalOverflow"/> that is <see cref="TextVerticalOverflow.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? VerticalOverflowRawToken => _verticalOverflow?.RawToken;
+    public string? VerticalOverflowRawToken => _bag.GetToken(VerticalOverflowPlace);
 
     /// <summary>
     /// Gets or sets the declared <c>horzOverflow</c>: what happens to text that is wider than the body.
@@ -98,12 +106,12 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TextHorizontalOverflow.Unknown"/>, which only a file token sets.</exception>
     public TextHorizontalOverflow? HorizontalOverflow
     {
-        get => _horizontalOverflow?.Value;
-        set => ModelProperty.Set(this, ref _horizontalOverflow, TextEnumSlot<TextHorizontalOverflow>.FromValue(TextTokens.HorizontalOverflow, value, nameof(value)));
+        get => (TextHorizontalOverflow?)_bag.GetEnum(HorizontalOverflowPlace);
+        set => Store(HorizontalOverflowPlace, TextEnumSlot<TextHorizontalOverflow>.FromValue(TextTokens.HorizontalOverflow, value, nameof(value)));
     }
 
     /// <summary>Gets the token of a <see cref="HorizontalOverflow"/> that is <see cref="TextHorizontalOverflow.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? HorizontalOverflowRawToken => _horizontalOverflow?.RawToken;
+    public string? HorizontalOverflowRawToken => _bag.GetToken(HorizontalOverflowPlace);
 
     /// <summary>
     /// Gets or sets the declared <c>vert</c>: the direction of the text (FR-TXT-023). <see langword="null"/> when undeclared;
@@ -113,12 +121,12 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="VerticalTextKind.Unknown"/>, which only a file token sets.</exception>
     public VerticalTextKind? VerticalType
     {
-        get => _verticalType?.Value;
-        set => ModelProperty.Set(this, ref _verticalType, TextEnumSlot<VerticalTextKind>.FromValue(TextTokens.VerticalText, value, nameof(value)));
+        get => (VerticalTextKind?)_bag.GetEnum(VerticalTypePlace);
+        set => Store(VerticalTypePlace, TextEnumSlot<VerticalTextKind>.FromValue(TextTokens.VerticalText, value, nameof(value)));
     }
 
     /// <summary>Gets the token of a <see cref="VerticalType"/> that is <see cref="VerticalTextKind.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? VerticalTypeRawToken => _verticalType?.RawToken;
+    public string? VerticalTypeRawToken => _bag.GetToken(VerticalTypePlace);
 
     /// <summary>
     /// Gets or sets the declared <c>wrap</c>: whether lines break at the right edge. <see langword="null"/> when undeclared;
@@ -128,12 +136,12 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TextWrapping.Unknown"/>, which only a file token sets.</exception>
     public TextWrapping? Wrap
     {
-        get => _wrap?.Value;
-        set => ModelProperty.Set(this, ref _wrap, TextEnumSlot<TextWrapping>.FromValue(TextTokens.Wrapping, value, nameof(value)));
+        get => (TextWrapping?)_bag.GetEnum(WrapPlace);
+        set => Store(WrapPlace, TextEnumSlot<TextWrapping>.FromValue(TextTokens.Wrapping, value, nameof(value)));
     }
 
     /// <summary>Gets the token of a <see cref="Wrap"/> that is <see cref="TextWrapping.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? WrapRawToken => _wrap?.RawToken;
+    public string? WrapRawToken => _bag.GetToken(WrapPlace);
 
     /// <summary>
     /// Gets or sets the declared left inset (<c>lIns</c>). <see langword="null"/> when undeclared; the schema default is
@@ -142,8 +150,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value (FR-TXT-021).</exception>
     public Length? InsetLeft
     {
-        get => _insetLeft;
-        set => ModelProperty.Set(this, ref _insetLeft, CheckInset(value, nameof(value)));
+        get => _bag.GetLength(InsetLeftPlace);
+        set => Store(_bag.WithLength(InsetLeftPlace, CheckInset(value, nameof(value))));
     }
 
     /// <summary>
@@ -153,8 +161,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value (FR-TXT-021).</exception>
     public Length? InsetTop
     {
-        get => _insetTop;
-        set => ModelProperty.Set(this, ref _insetTop, CheckInset(value, nameof(value)));
+        get => _bag.GetLength(InsetTopPlace);
+        set => Store(_bag.WithLength(InsetTopPlace, CheckInset(value, nameof(value))));
     }
 
     /// <summary>
@@ -164,8 +172,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value (FR-TXT-021).</exception>
     public Length? InsetRight
     {
-        get => _insetRight;
-        set => ModelProperty.Set(this, ref _insetRight, CheckInset(value, nameof(value)));
+        get => _bag.GetLength(InsetRightPlace);
+        set => Store(_bag.WithLength(InsetRightPlace, CheckInset(value, nameof(value))));
     }
 
     /// <summary>
@@ -175,8 +183,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value (FR-TXT-021).</exception>
     public Length? InsetBottom
     {
-        get => _insetBottom;
-        set => ModelProperty.Set(this, ref _insetBottom, CheckInset(value, nameof(value)));
+        get => _bag.GetLength(InsetBottomPlace);
+        set => Store(_bag.WithLength(InsetBottomPlace, CheckInset(value, nameof(value))));
     }
 
     /// <summary>
@@ -186,7 +194,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 1 to 16.</exception>
     public int? ColumnCount
     {
-        get => _columnCount;
+        get => _bag.Small;
         set
         {
             if (value is { } count && (count < 1 || count > 16))
@@ -194,7 +202,7 @@ public sealed partial class TextBodyProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), count, "The number of text columns must be from 1 to 16.");
             }
 
-            ModelProperty.Set(this, ref _columnCount, value);
+            Store(_bag.WithSmall(value));
         }
     }
 
@@ -205,7 +213,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value.</exception>
     public Length? ColumnSpacing
     {
-        get => _columnSpacing;
+        get => _bag.GetLength(ColumnSpacingPlace);
         set
         {
             if (value is { } spacing && (spacing.Emu < 0 || spacing.Emu > MaxCoordinate32Emu))
@@ -213,7 +221,7 @@ public sealed partial class TextBodyProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), spacing, "The space between columns must be zero or more and fit in a signed 32-bit EMU value.");
             }
 
-            ModelProperty.Set(this, ref _columnSpacing, value);
+            Store(_bag.WithLength(ColumnSpacingPlace, value));
         }
     }
 
@@ -223,8 +231,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? RightToLeftColumns
     {
-        get => _rightToLeftColumns;
-        set => ModelProperty.Set(this, ref _rightToLeftColumns, value);
+        get => _bag.GetFlag(RightToLeftColumnsPlace);
+        set => Store(_bag.WithFlag(RightToLeftColumnsPlace, value));
     }
 
     /// <summary>
@@ -233,8 +241,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? FromWordArt
     {
-        get => _fromWordArt;
-        set => ModelProperty.Set(this, ref _fromWordArt, value);
+        get => _bag.GetFlag(FromWordArtPlace);
+        set => Store(_bag.WithFlag(FromWordArtPlace, value));
     }
 
     /// <summary>
@@ -246,12 +254,12 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TextAnchor.Unknown"/>, which only a file token sets.</exception>
     public TextAnchor? Anchor
     {
-        get => _anchor?.Value;
-        set => ModelProperty.Set(this, ref _anchor, TextEnumSlot<TextAnchor>.FromValue(TextTokens.Anchor, value, nameof(value)));
+        get => (TextAnchor?)_bag.GetEnum(AnchorPlace);
+        set => Store(AnchorPlace, TextEnumSlot<TextAnchor>.FromValue(TextTokens.Anchor, value, nameof(value)));
     }
 
     /// <summary>Gets the token of an <see cref="Anchor"/> that is <see cref="TextAnchor.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? AnchorRawToken => _anchor?.RawToken;
+    public string? AnchorRawToken => _bag.GetToken(AnchorPlace);
 
     /// <summary>
     /// Gets or sets the declared <c>anchorCtr</c>: whether the text block is centred horizontally (FR-TXT-024).
@@ -259,8 +267,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? AnchorCenter
     {
-        get => _anchorCenter;
-        set => ModelProperty.Set(this, ref _anchorCenter, value);
+        get => _bag.GetFlag(AnchorCenterPlace);
+        set => Store(_bag.WithFlag(AnchorCenterPlace, value));
     }
 
     /// <summary>
@@ -269,8 +277,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? ForceAntialias
     {
-        get => _forceAntialias;
-        set => ModelProperty.Set(this, ref _forceAntialias, value);
+        get => _bag.GetFlag(ForceAntialiasPlace);
+        set => Store(_bag.WithFlag(ForceAntialiasPlace, value));
     }
 
     /// <summary>
@@ -279,8 +287,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? Upright
     {
-        get => _upright;
-        set => ModelProperty.Set(this, ref _upright, value);
+        get => _bag.GetFlag(UprightPlace);
+        set => Store(_bag.WithFlag(UprightPlace, value));
     }
 
     /// <summary>
@@ -289,8 +297,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </summary>
     public bool? CompatibleLineSpacing
     {
-        get => _compatibleLineSpacing;
-        set => ModelProperty.Set(this, ref _compatibleLineSpacing, value);
+        get => _bag.GetFlag(CompatibleLineSpacingPlace);
+        set => Store(_bag.WithFlag(CompatibleLineSpacingPlace, value));
     }
 
     /// <summary>
@@ -303,8 +311,8 @@ public sealed partial class TextBodyProperties : ModelNode
     /// </remarks>
     public TextWarp? Warp
     {
-        get => _warp;
-        set => ModelProperty.Set(this, ref _warp, value);
+        get => _extras?.Warp;
+        set => Store((_extras ?? BodyExtras.None) with { Warp = value });
     }
 
     /// <summary>
@@ -323,7 +331,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetVerticalOverflowToken(string token)
     {
-        ModelProperty.Set(this, ref _verticalOverflow, TextEnumSlot<TextVerticalOverflow>.FromToken(TextTokens.VerticalOverflow, token, nameof(token)));
+        Store<TextVerticalOverflow>(VerticalOverflowPlace, TextEnumSlot<TextVerticalOverflow>.FromToken(TextTokens.VerticalOverflow, token, nameof(token)));
     }
 
     /// <summary>Sets <see cref="HorizontalOverflow"/> from a token of a file; see <see cref="SetVerticalOverflowToken"/>.</summary>
@@ -332,7 +340,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetHorizontalOverflowToken(string token)
     {
-        ModelProperty.Set(this, ref _horizontalOverflow, TextEnumSlot<TextHorizontalOverflow>.FromToken(TextTokens.HorizontalOverflow, token, nameof(token)));
+        Store<TextHorizontalOverflow>(HorizontalOverflowPlace, TextEnumSlot<TextHorizontalOverflow>.FromToken(TextTokens.HorizontalOverflow, token, nameof(token)));
     }
 
     /// <summary>Sets <see cref="VerticalType"/> from a token of a file; see <see cref="SetVerticalOverflowToken"/>.</summary>
@@ -341,7 +349,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetVerticalTypeToken(string token)
     {
-        ModelProperty.Set(this, ref _verticalType, TextEnumSlot<VerticalTextKind>.FromToken(TextTokens.VerticalText, token, nameof(token)));
+        Store<VerticalTextKind>(VerticalTypePlace, TextEnumSlot<VerticalTextKind>.FromToken(TextTokens.VerticalText, token, nameof(token)));
     }
 
     /// <summary>Sets <see cref="Wrap"/> from a token of a file; see <see cref="SetVerticalOverflowToken"/>.</summary>
@@ -350,7 +358,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetWrapToken(string token)
     {
-        ModelProperty.Set(this, ref _wrap, TextEnumSlot<TextWrapping>.FromToken(TextTokens.Wrapping, token, nameof(token)));
+        Store<TextWrapping>(WrapPlace, TextEnumSlot<TextWrapping>.FromToken(TextTokens.Wrapping, token, nameof(token)));
     }
 
     /// <summary>Sets <see cref="Anchor"/> from a token of a file; see <see cref="SetVerticalOverflowToken"/>.</summary>
@@ -359,7 +367,7 @@ public sealed partial class TextBodyProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetAnchorToken(string token)
     {
-        ModelProperty.Set(this, ref _anchor, TextEnumSlot<TextAnchor>.FromToken(TextTokens.Anchor, token, nameof(token)));
+        Store<TextAnchor>(AnchorPlace, TextEnumSlot<TextAnchor>.FromToken(TextTokens.Anchor, token, nameof(token)));
     }
 
     /// <summary>
@@ -377,26 +385,29 @@ public sealed partial class TextBodyProperties : ModelNode
         CheckCoordinate32(top, nameof(top));
         CheckCoordinate32(right, nameof(right));
         CheckCoordinate32(bottom, nameof(bottom));
-        if (_insetLeft == left && _insetTop == top && _insetRight == right && _insetBottom == bottom)
-        {
-            return;
-        }
-
-        ModelProperty.WillSet(this, ref _insetLeft);
-        ModelProperty.WillSet(this, ref _insetTop);
-        ModelProperty.WillSet(this, ref _insetRight);
-        ModelProperty.WillSet(this, ref _insetBottom);
-        _insetLeft = left;
-        _insetTop = top;
-        _insetRight = right;
-        _insetBottom = bottom;
-        OnChanged(ChangeKind.Property);
+        Store(_bag.WithLength(InsetLeftPlace, left).WithLength(InsetTopPlace, top).WithLength(InsetRightPlace, right).WithLength(InsetBottomPlace, bottom));
     }
 
     /// <inheritdoc/>
     internal override void BeforeChangeRecorded()
     {
         TextBody.MarkLayoutDirty(this);
+    }
+
+    private void Store<TEnum>(int place, TextEnumSlot<TEnum>? slot)
+        where TEnum : unmanaged, Enum
+    {
+        Store(_bag.WithEnum(place, slot));
+    }
+
+    private void Store(PackedTextValues next)
+    {
+        _ = ModelProperty.Set(this, ref _bag, next);
+    }
+
+    private void Store(BodyExtras next)
+    {
+        _ = ModelProperty.Set(this, ref _extras, next == BodyExtras.None ? null : next);
     }
 
     private static Length? CheckInset(Length? value, string paramName)
@@ -415,5 +426,10 @@ public sealed partial class TextBodyProperties : ModelNode
         {
             throw new ArgumentOutOfRangeException(paramName, length, "An inset must fit in a signed 32-bit EMU value.");
         }
+    }
+
+    private sealed record BodyExtras(TextWarp? Warp, Scene3D? Scene3D, Text3DSpec? Text3D, ThreeDReadDetails? SceneDetails, ThreeDReadDetails? ShapeDetails)
+    {
+        internal static BodyExtras None { get; } = new(null, null, null, null, null);
     }
 }

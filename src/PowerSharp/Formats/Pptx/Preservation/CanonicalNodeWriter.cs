@@ -57,7 +57,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
 
     private readonly StringBuilder _content = new();
     private readonly List<OpenElement> _open = [];
-    private readonly char[] _chunk = new char[256];
+    private char[]? _chunk;
     private readonly PageShapeReaders? _readers;
     private readonly OperationScope _owner;
     private readonly bool _isRead;
@@ -156,6 +156,16 @@ internal sealed class CanonicalNodeWriter : IDisposable
         _writer?.Dispose();
         _scope?.Dispose();
         _output.Dispose();
+
+        // The layout of a page refers to this writer for as long as the presentation lives.
+        _chunk = null;
+        _content.Clear();
+        _content.Capacity = 0;
+        _open.Clear();
+        _open.Capacity = 0;
+        _session = null;
+        _writer = null;
+        _scope = null;
     }
 
     private ReadOnlySpan<byte> Serialize(SlideBase page, ShapeTree tree, Shape shape)
@@ -337,9 +347,10 @@ internal sealed class CanonicalNodeWriter : IDisposable
 
     private void AppendValue(XmlReader reader)
     {
-        while (reader.ReadValueChunk(_chunk, 0, _chunk.Length) is > 0 and int read)
+        char[] chunk = _chunk ??= new char[256];
+        while (reader.ReadValueChunk(chunk, 0, chunk.Length) is > 0 and int read)
         {
-            _content.Append(_chunk, 0, read);
+            _content.Append(chunk, 0, read);
         }
     }
 

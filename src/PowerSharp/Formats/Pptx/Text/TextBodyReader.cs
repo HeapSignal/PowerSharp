@@ -32,9 +32,9 @@ internal delegate void ListStyleElementReader(PptxReadContext context, PptxPartR
 /// </summary>
 internal sealed class TextBodyReadResult
 {
-    private readonly PresentNodes _present;
+    private PresentNodes _present;
 
-    // Few texts have one.
+    // Null while no link has any, as in nearly all text.
     private Dictionary<RunProperties, RunPropertiesReadResult>? _hyperlinkExtensions;
 
     internal TextBodyReadResult(
@@ -46,13 +46,13 @@ internal sealed class TextBodyReadResult
     }
 
     /// <summary>Gets the result of a body that was not read: no element present in a source, no hyperlink extensions.</summary>
-    public static TextBodyReadResult None { get; } = new(new PresentNodes(), null);
+    public static TextBodyReadResult None { get; } = new(default, null);
 
     /// <summary>Creates the result of a body that is cloned, which <see cref="CopyNode"/> fills.</summary>
     /// <returns>An empty result.</returns>
     internal static TextBodyReadResult Create()
     {
-        return new TextBodyReadResult(new PresentNodes(), null);
+        return new TextBodyReadResult(default, null);
     }
 
     /// <summary>Takes over what another result holds for a node, for the clone of the node.</summary>
@@ -66,9 +66,9 @@ internal sealed class TextBodyReadResult
             _present.Add(clone);
         }
 
-        if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions is { } known && known.TryGetValue(from, out RunPropertiesReadResult extensions))
+        if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions is { } kept && kept.TryGetValue(from, out RunPropertiesReadResult extensions))
         {
-            (_hyperlinkExtensions ??= new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance))[to] = extensions;
+            (_hyperlinkExtensions ??= new(ReferenceEqualityComparer.Instance))[to] = extensions;
         }
     }
 
@@ -213,7 +213,8 @@ internal static class TextBodyReader
                 }
                 else if (TextReadSupport.IsDrawingMl(reader, LstStyle))
                 {
-                    if (state.Claim(ref hasListStyle))
+                    // Nearly every body has an empty one, for which it needs no object.
+                    if (state.Claim(ref hasListStyle) && !(reader.IsEmptyElement && !reader.HasAttributes))
                     {
                         ReadListStyle(context, reader, body.ListStyle, recorder, listStyle);
                     }
@@ -251,7 +252,8 @@ internal static class TextBodyReader
         body.SetReadParagraphs(paragraphs);
         MovePayloads(holder, body);
         body.MarkLayoutClean();
-        details = new TextBodyReadResult(state.Present, state.HyperlinkExtensions);
+        state.Present.TrimExcess();
+        details = state.Present.IsEmpty && state.HyperlinkExtensions is null ? TextBodyReadResult.None : new TextBodyReadResult(state.Present, state.HyperlinkExtensions);
         cache?.Return(state);
         return body;
     }
@@ -563,7 +565,7 @@ internal static class TextBodyReader
     // The segments after the first of a text with line-break characters: each becomes a line break and, when it is not empty, a run, with copies of the properties.
     private static void AddBreaks(ReadState state, List<InlineItem> items, List<string> segments, RunProperties properties)
     {
-        RunPropertiesReadResult extensions = state.HyperlinkExtensions is { } known && known.TryGetValue(properties, out RunPropertiesReadResult found) ? found : default;
+        RunPropertiesReadResult extensions = state.HyperlinkExtensions?.GetValueOrDefault(properties) ?? default;
         for (int i = 1; i < segments.Count; i++)
         {
             var lineBreak = new LineBreak(properties);
@@ -665,7 +667,7 @@ internal static class TextBodyReader
             return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty, ImageHost, CopyHyperlinkExtensions);
         }
 
-        public PresentNodes Present { get; private set; } = new();
+        public PresentNodes Present;
 
         // Few texts have one.
         public Dictionary<RunProperties, RunPropertiesReadResult>? HyperlinkExtensions { get; private set; }
@@ -685,7 +687,7 @@ internal static class TextBodyReader
             Paragraphs.Clear();
             BodyTracker.Clear();
             BodyHolder = Renew(BodyHolder);
-            Present = new PresentNodes();
+            Present = default;
             HyperlinkExtensions = null;
         }
 
@@ -745,7 +747,7 @@ internal static class TextBodyReader
         {
             if (!result.ClickExtensions.IsDefaultOrEmpty || !result.HoverExtensions.IsDefaultOrEmpty)
             {
-                (HyperlinkExtensions ??= new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance))[target] = result;
+                (HyperlinkExtensions ??= new(ReferenceEqualityComparer.Instance))[target] = result;
             }
         }
 

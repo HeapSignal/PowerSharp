@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations;
@@ -23,20 +24,28 @@ internal static class TextRules
     ]);
 
     // The visible text bodies of a slide, in groups and table cells too, without the footer placeholders.
-    internal static IEnumerable<(Shape Shape, TextBody Body)> Bodies(LintContext context)
+    internal static (Shape Shape, TextBody Body)[] Bodies(LintContext context)
     {
-        foreach (Shape shape in ContentRules.Shapes(context.Slide))
-        {
-            foreach (TextBody body in ContentRules.Bodies(shape))
+        return context.Lists.GetBodies(
+            context.Slide,
+            () =>
             {
-                yield return (shape, body);
-            }
-        }
+                var bodies = new List<(Shape Shape, TextBody Body)>();
+                foreach (Shape shape in ContentRules.Shapes(context, context.Slide))
+                {
+                    foreach (TextBody body in ContentRules.Bodies(shape))
+                    {
+                        bodies.Add((shape, body));
+                    }
+                }
+
+                return [.. bodies];
+            });
     }
 
     internal static bool IsBulleted(Paragraph paragraph)
     {
-        return paragraph.GetEffectiveBullet().IsVisible;
+        return BulletResolver.IsVisible(paragraph);
     }
 }
 
@@ -60,7 +69,7 @@ internal sealed class DenseBodyRule : ILintRule
         {
             int words = 0;
             int items = 0;
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
                 int count = ContentRules.CountWords(paragraph.Text);
                 words += count;
@@ -93,9 +102,15 @@ internal sealed class LongBulletRule : ILintRule
         double max = context.GetThreshold(Words);
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
                 string text = paragraph.Text;
+                if (text.Length <= max)
+                {
+                    // Each word has a character.
+                    continue;
+                }
+
                 int words = ContentRules.CountWords(text);
                 if (words <= max || !TextRules.IsBulleted(paragraph))
                 {
@@ -158,7 +173,7 @@ internal sealed class DeepBulletRule : ILintRule
         int max = (int)context.GetThreshold(Level);
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
                 if (paragraph.Level > max && paragraph.Text.Length > 0 && TextRules.IsBulleted(paragraph))
                 {

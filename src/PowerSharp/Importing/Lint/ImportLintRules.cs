@@ -70,7 +70,7 @@ internal sealed class ManyShapesRule : ILintRule
             return;
         }
 
-        int shapes = ContentRules.Shapes(context.Slide).Count();
+        int shapes = ContentRules.Shapes(context, context.Slide).Length;
         if (shapes > context.GetThreshold(MaxShapes))
         {
             context.Report(ElementRef.Of(context.Slide), "It holds {shapes}." + ImportLintRules.PageText(page), [new LintValue("shapes", shapes)]);
@@ -93,8 +93,13 @@ internal sealed class UnknownCharactersRule : ILintRule
         ImportProvenance? page = ImportLintRules.PdfPageOf(context.Slide);
         foreach ((Shape shape, TextBody body) in TextRules.Bodies(context))
         {
+            if (page is null && !ImportLintRules.IsFrom(shape, ImportSourceKind.Pdf))
+            {
+                continue;
+            }
+
             int characters = body.Paragraphs.SelectMany(static paragraph => paragraph.Runs).Sum(static run => Count(run.Text));
-            if (characters >= context.GetThreshold(MinCharacters) && (page is not null || ImportLintRules.IsFrom(shape, ImportSourceKind.Pdf)))
+            if (characters >= context.GetThreshold(MinCharacters))
             {
                 context.Report(ElementRef.Of(body), "There are {characters}." + ImportLintRules.PageText(page), [new LintValue("characters", characters)]);
             }
@@ -130,9 +135,9 @@ internal sealed class FragmentedTextRule : ILintRule
     {
         bool isPage = ImportLintRules.PdfPageOf(context.Slide) is not null;
         List<Line> lines = [];
-        foreach (Shape shape in ContentRules.Shapes(context.Slide))
+        foreach (Shape shape in ContentRules.Shapes(context, context.Slide))
         {
-            if (shape is VectorShape { IsTextBox: true, TextBody: { } body } box && LineOf(box, body) is { } line && (isPage || ImportLintRules.IsFrom(box, ImportSourceKind.Pdf)))
+            if (shape is VectorShape { IsTextBox: true, TextBody: { } body } box && (isPage || ImportLintRules.IsFrom(box, ImportSourceKind.Pdf)) && LineOf(box, body) is { } line)
             {
                 lines.Add(line);
             }
@@ -227,7 +232,7 @@ internal sealed class PictureWithoutTextRule : ILintRule
 
         DeckSize slide = context.Presentation.DeckSize;
         double least = LeastCover * slide.Width.ToPoints() * slide.Height.ToPoints();
-        foreach (Shape shape in ContentRules.Shapes(context.Slide))
+        foreach (Shape shape in ContentRules.Shapes(context, context.Slide))
         {
             if (shape is PictureShape && ImportLintRules.IsFrom(shape, ImportSourceKind.Pdf) && shape.GetEffectiveFrame().Value is var frame && frame.Width.ToPoints() * frame.Height.ToPoints() >= least)
             {
@@ -245,7 +250,7 @@ internal sealed class ChartWithoutWorkbookRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach (Shape shape in ContentRules.Shapes(context.Slide))
+        foreach (Shape shape in ContentRules.Shapes(context, context.Slide))
         {
             if (shape is ChartShape { Chart.Data.HasWorkbook: false } && ImportLintRules.IsFrom(shape, ImportSourceKind.Workbook))
             {

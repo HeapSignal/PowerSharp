@@ -31,7 +31,7 @@ internal sealed class PaletteRule : ILintRule
 
         EffectiveTheme theme = context.Slide.GetEffectiveTheme();
         var snapper = new ColorSnapper(kit, theme);
-        foreach (Shape shape in BrandContent.Shapes(context.Slide))
+        foreach (Shape shape in BrandContent.Shapes(context, context.Slide))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             ElementRef shapeRef = shape.Id == 0 ? slide : slide.Append(RefStep.Shape(shape.Id));

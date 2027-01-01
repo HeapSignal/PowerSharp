@@ -52,7 +52,7 @@ internal static class ContentRules
             {
                 counted = false;
             }
-            else if (CoreUnicode.GetScript(rune.Value) is UnicodeScript.Han or UnicodeScript.Hiragana or UnicodeScript.Katakana or UnicodeScript.Hangul
+            else if (!rune.IsAscii && CoreUnicode.GetScript(rune.Value) is UnicodeScript.Han or UnicodeScript.Hiragana or UnicodeScript.Katakana or UnicodeScript.Hangul
                 && Rune.IsLetter(rune))
             {
                 words++;
@@ -91,6 +91,14 @@ internal static class ContentRules
         }
     }
 
+    /// <summary>Gets the shapes of <see cref="Shapes(Slide)"/>, which a run lists once for all its rules.</summary>
+    /// <param name="context">The context of a rule.</param>
+    /// <param name="slide">A slide of the presentation.</param>
+    internal static Shape[] Shapes(LintContext context, Slide slide)
+    {
+        return context.Lists.Get(slide, LintShapeList.Content, static slide => [.. Shapes(slide)]);
+    }
+
     private static void Push(Stack<Shape> pending, ShapeList shapes)
     {
         var list = new List<Shape>(shapes);
@@ -100,25 +108,31 @@ internal static class ContentRules
         }
     }
 
-    internal static IEnumerable<TextBody> Bodies(Shape shape)
+    internal static TextBody[] Bodies(Shape shape)
     {
         if (shape is ITextBodyOwner { TextBody: { } body })
         {
-            yield return body;
+            return [body];
         }
-        else if (shape is Table table)
+
+        if (shape is not Table table)
         {
-            foreach (TableRow row in table.Rows)
+            return [];
+        }
+
+        var bodies = new List<TextBody>();
+        foreach (TableRow row in table.Rows)
+        {
+            foreach (TableCell cell in row.Cells)
             {
-                foreach (TableCell cell in row.Cells)
+                if (cell.TextBody is { } cellBody)
                 {
-                    if (cell.TextBody is { } cellBody)
-                    {
-                        yield return cellBody;
-                    }
+                    bodies.Add(cellBody);
                 }
             }
         }
+
+        return [.. bodies];
     }
 
     private sealed class TooMuchTextRule : ILintRule
@@ -131,13 +145,13 @@ internal static class ContentRules
         public void Check(LintContext context)
         {
             var text = new StringBuilder();
-            foreach (Shape shape in Shapes(context.Slide))
+            foreach (Shape shape in Shapes(context, context.Slide))
             {
                 foreach (TextBody body in Bodies(shape))
                 {
-                    foreach (Paragraph paragraph in body.Paragraphs)
+                    foreach (Paragraph paragraph in body.ParagraphNodes)
                     {
-                        foreach (InlineItem item in paragraph.Items)
+                        foreach (InlineItem item in paragraph.ItemNodes)
                         {
                             _ = text.Append(item switch
                             {
@@ -176,11 +190,18 @@ internal static class ContentRules
             }
 
             EffectiveTheme theme = slide.GetEffectiveTheme();
-            HashSet<string> themeFonts = ThemeFonts(theme);
+
+            // The slides of a master share its fonts.
+            Dictionary<ThemeFonts, HashSet<string>> known = context.GetShared("theme.fonts", static () => new Dictionary<ThemeFonts, HashSet<string>>(ReferenceEqualityComparer.Instance));
+            if (!known.TryGetValue(theme.FontsForReading, out HashSet<string>? themeFonts))
+            {
+                known.Add(theme.FontsForReading, themeFonts = ThemeFonts(theme));
+            }
+
             double maxDeltaE = context.GetThreshold("maxDeltaE");
             var fonts = new List<string>();
             var colors = new List<string>();
-            foreach (Shape shape in Shapes(slide))
+            foreach (Shape shape in Shapes(context, slide))
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
                 fonts.Clear();
@@ -194,15 +215,16 @@ internal static class ContentRules
 
                 foreach (TextBody body in Bodies(shape))
                 {
-                    foreach (Paragraph paragraph in body.Paragraphs)
+                    foreach (Paragraph paragraph in body.ParagraphNodes)
                     {
-                        foreach (InlineItem item in paragraph.Items)
+                        foreach (InlineItem item in paragraph.ItemNodes)
                         {
                             switch (item)
                             {
                                 case Run run:
-                                    CheckText(run.Text, run.GetEffective(), themeFonts, fonts);
-                                    CheckFill(run.Text.Length > 0 ? run.GetEffective().Fill : null, theme, maxDeltaE, colors);
+                                    EffectiveRunProperties values = RunChains.Read(run);
+                                    CheckText(run.Text, values, themeFonts, fonts);
+                                    CheckFill(run.Text.Length > 0 ? values.Fill : null, theme, maxDeltaE, colors);
                                     break;
                                 case TextField field:
                                     CheckText(field.CachedText, field.GetEffective(), themeFonts, fonts);
@@ -213,6 +235,11 @@ internal static class ContentRules
                             }
                         }
                     }
+                }
+
+                if (fonts.Count == 0 && colors.Count == 0)
+                {
+                    continue;
                 }
 
                 ElementRef target = shape.Id == 0 ? slideRef : slideRef.Append(RefStep.Shape(shape.Id));
@@ -231,7 +258,7 @@ internal static class ContentRules
         private static HashSet<string> ThemeFonts(EffectiveTheme theme)
         {
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            ThemeFonts scheme = theme.Fonts;
+            ThemeFonts scheme = theme.FontsForReading;
             foreach (ThemeFontList collection in (ReadOnlySpan<ThemeFontList>)[scheme.Major, scheme.Minor])
             {
                 _ = names.Add(collection.Latin.Typeface);
@@ -253,6 +280,11 @@ internal static class ContentRules
                 return;
             }
 
+            if (IsOfTheme(run.Latin.Typeface) && IsOfTheme(run.EastAsian.Typeface) && IsOfTheme(run.ComplexScript.Typeface))
+            {
+                return;
+            }
+
             var slots = new FontSlot[text.Length];
             CoreUnicode.ClassifyFontSlots(text, slots, run.Language, run.AlternateLanguage, run.Symbol is not null);
             for (int i = 0; i < text.Length; i++)
@@ -268,6 +300,11 @@ internal static class ContentRules
                 {
                     found.Add(typeface);
                 }
+            }
+
+            bool IsOfTheme(string typeface)
+            {
+                return typeface.Length == 0 || themeFonts.Contains(typeface);
             }
         }
 

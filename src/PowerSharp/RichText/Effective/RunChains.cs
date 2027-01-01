@@ -22,9 +22,23 @@ internal static class RunChains
             : ResolveAll(query);
     }
 
+    /// <summary>Gets the values of a run for a caller that reads them and asks for no explanation. A run that declares nothing has those of its level, and nothing is made for it.</summary>
+    /// <param name="run">The run.</param>
+    internal static EffectiveRunProperties Read(Run run)
+    {
+        return run.Paragraph is { PropertiesOrNull: var declared } paragraph && run.Properties.DeclaresNothing() && declared?.DefaultRunPropertiesOrNull is null && TextScope.Of(paragraph.Body) is { Stamp.InBatch: false } scope
+            ? scope.GetInheritedRun(paragraph.Level)
+            : run.GetEffective();
+    }
+
     // The chains again, from their first step, the item itself, to the values that the walk over the other steps gave for the level.
     private static EffectiveRunProperties ResolveOver(TextQuery query, EffectiveRunProperties inherited)
     {
+        if (query.RunProperties is not { } own || own.DeclaresNothing())
+        {
+            return new EffectiveRunProperties(query, inherited);
+        }
+
         Chains chains = s_chains.Value;
         LevelResult<TextFont?> symbol = chains.Symbol.OwnStep(query);
         return new EffectiveRunProperties(query)

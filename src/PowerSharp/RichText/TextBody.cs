@@ -37,6 +37,7 @@ public sealed partial class TextBody : ModelNode
 {
     private readonly ParagraphList _paragraphs;
     private TextBodyProperties? _properties;
+    private ListStyle? _listStyle;
     private bool _isLayoutDirty;
 
     // The mark that the ranges made since the last change hold, or null when there are none (IR-TXT-005). Any change drops it, undoing one included, so a stale range never matches
@@ -56,7 +57,6 @@ public sealed partial class TextBody : ModelNode
     /// <param name="isRead">Whether a reader gives the body its paragraphs with <see cref="SetReadParagraphs"/>, so that it gets no empty one, which would go at once.</param>
     internal TextBody(bool isRead)
     {
-        ListStyle = Adopt(new ListStyle());
         _paragraphs = new ParagraphList(this);
         if (!isRead)
         {
@@ -114,7 +114,13 @@ public sealed partial class TextBody : ModelNode
     /// body inherit from before the layout and master (FR-TXT-110). It exists from the creation of the body, is never replaced
     /// and declares nothing until a level is created.
     /// </summary>
-    public ListStyle ListStyle { get; }
+    public ListStyle ListStyle => Volatile.Read(ref _listStyle) ?? MakeListStyle();
+
+    /// <summary>Gets the list style when something asked for it or a file has one that declares something, else <see langword="null"/>: then nothing is declared.</summary>
+    internal ListStyle? ListStyleOrNull => Volatile.Read(ref _listStyle);
+
+    /// <summary>Gets the list style for a caller that only reads what it declares: one that all bodies without a list style share, which has no owner and must not be changed.</summary>
+    internal ListStyle ListStyleForReading => ListStyleOrNull ?? ListStyle.Nothing;
 
     /// <summary>Gets the paragraphs in document order. There is always at least one.</summary>
     public IReadOnlyList<Paragraph> Paragraphs => _paragraphs;
@@ -420,17 +426,20 @@ public sealed partial class TextBody : ModelNode
         return Interlocked.CompareExchange(ref _properties, created, null) ?? created;
     }
 
+    private ListStyle MakeListStyle()
+    {
+        ListStyle created = Adopt(new ListStyle());
+        return Interlocked.CompareExchange(ref _listStyle, created, null) ?? created;
+    }
+
     // The paragraphs are the only collection of the body. When the readers of S11.02 keep unknown children of txBody, the
     // anchors count a:p only unless they decide that a:bodyPr and a:lstStyle take part, in which case this body overrides
     // PreservedChildBase to place the paragraphs after them.
     private sealed class ParagraphList : ModelList<Paragraph>
     {
-        private readonly TextBody _body;
-
         internal ParagraphList(TextBody owner)
             : base(owner)
         {
-            _body = owner;
         }
 
         // A mutator marks the body itself; undoing its change reaches the list directly.
@@ -453,7 +462,7 @@ public sealed partial class TextBody : ModelNode
         {
             if (IsUndoing)
             {
-                _body.MarkEdited();
+                ((TextBody)Owner).MarkEdited();
             }
         }
     }

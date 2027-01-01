@@ -119,7 +119,7 @@ internal sealed class PicReader
 
     private readonly NonVisualPropertiesReader _nonVisual;
     private readonly KeptImageReadHost _blipHost;
-    private readonly Dictionary<Shape, PicPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, PicPreservation> _preservation;
     private ShapeTreeSeams? _seams;
 
     /// <summary>Initializes the reader of the pictures of one part.</summary>
@@ -139,6 +139,12 @@ internal sealed class PicReader
 
     /// <summary>Gets or sets what makes a camera-feed frame of a picture that is marked as one; it declines with <see langword="null"/>.</summary>
     public Func<PictureShape, PictureShape?>? CameraFeedFactory { get; set; }
+
+    /// <summary>Lets go of the seams when the page is read.</summary>
+    internal void ReleaseSeams()
+    {
+        _seams = null;
+    }
 
     /// <summary>Sets the picture factory of the seams to this reader, and takes the seams for the readers of <c>p:spPr</c> and <c>p:style</c> that others register for <c>p:pic</c>.</summary>
     /// <param name="seams">The seams of the shape-tree read.</param>
@@ -175,7 +181,7 @@ internal sealed class PicReader
     {
         if (_preservation.TryGetValue(from, out PicPreservation? kept))
         {
-            target._preservation[to] = kept;
+            target._preservation.Set(to, kept);
         }
     }
 
@@ -230,7 +236,7 @@ internal sealed class PicReader
             result = camera;
         }
 
-        _preservation[result] = preservation;
+        _preservation.Set(result, preservation);
 
         // The images that only the preserved content of the fill refers to are used by the frame (FR-IMG-047).
         _blipHost.RecordFor(result);

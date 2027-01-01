@@ -533,6 +533,24 @@ public sealed class PreservedPayload
         return new PreservedPayload(this, Kind == PreservedKind.Attribute ? Anchor : PreservedAnchor.PartLevel) { Element = new PreservedElement(path, position) };
     }
 
+    /// <summary>Returns whether <paramref name="other"/> is another payload of XML that is the same in every way. One with a markup-compatibility context or with relationships is not.</summary>
+    internal bool HasSameContent(PreservedPayload other)
+    {
+        return Format == other.Format
+            && Kind == other.Kind
+            && Anchor == other.Anchor
+            && Element == other.Element
+            && string.Equals(NamespaceUri, other.NamespaceUri, StringComparison.Ordinal)
+            && string.Equals(LocalName, other.LocalName, StringComparison.Ordinal)
+            && string.Equals(Prefix, other.Prefix, StringComparison.Ordinal)
+            && string.Equals(ExtensionUri, other.ExtensionUri, StringComparison.Ordinal)
+            && string.Equals(_text, other._text, StringComparison.Ordinal)
+            && _text is not null
+            && Mce is null && other.Mce is null
+            && _references.Length == 0 && other._references.Length == 0
+            && _namespaces.AsSpan().SequenceEqual(other._namespaces);
+    }
+
     /// <summary>Returns whether <paramref name="other"/> is this payload or a copy of it at another anchor.</summary>
     internal bool IsSameEntryAs(PreservedPayload other)
     {

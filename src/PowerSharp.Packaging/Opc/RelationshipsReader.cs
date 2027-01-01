@@ -210,7 +210,7 @@ public static class RelationshipsReader
             target = RepairTarget(context, reader, id, target, modeText is null && type.EndsWith("/hyperlink", StringComparison.Ordinal), ref mode);
         }
 
-        Relationship relationship = new(id, type, target, mode) { OriginalType = originalType };
+        Relationship relationship = new(id, SharedStrings.Get(type), target, mode) { OriginalType = originalType };
         if (mode == TargetMode.Internal)
         {
             if (context.Collection.TryResolveTarget(target, out PartName resolved, out string? fragment))

@@ -242,7 +242,7 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
     private void VisitBody(TextBody body)
     {
         _owner = body;
-        VisitListStyle(body.ListStyle);
+        VisitListStyle(body.ListStyleForReading);
         foreach (Paragraph paragraph in body.Paragraphs)
         {
             VisitParagraph(paragraph);

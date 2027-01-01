@@ -11,6 +11,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Vml;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
@@ -58,7 +59,7 @@ internal sealed class ActiveXControlMapping
 
     private readonly IBlipReadHost? _blips;
     private readonly ObjectReadBindings? _bindings;
-    private readonly Dictionary<ActiveXControl, ReadControl> _read = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<ActiveXControl, ReadControl> _read;
     private PreservedPayload? _payload;
 
     // The slide that was read; only its collection says which controls were removed.

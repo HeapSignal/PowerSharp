@@ -40,6 +40,9 @@ internal sealed partial class TextSourceEnumerator
     private readonly CancellationToken _cancellation;
     private readonly HashSet<string> _addresses = new(StringComparer.Ordinal);
 
+    // For the detectors of the library only, whose needs IsPlain knows.
+    private bool _skipsPlainShapes;
+
     private TextSourceEnumerator(Presentation presentation, ISmartArtLayoutService? layout, CancellationToken cancellationToken)
     {
         _presentation = presentation;
@@ -90,7 +93,7 @@ internal sealed partial class TextSourceEnumerator
     /// <param name="cancellationToken">Cancels the reading.</param>
     public static TextSourceEnumerator ReadPage(Presentation presentation, SlideBase page, CancellationToken cancellationToken)
     {
-        var enumerator = new TextSourceEnumerator(presentation, null, cancellationToken);
+        var enumerator = new TextSourceEnumerator(presentation, null, cancellationToken) { _skipsPlainShapes = true };
         enumerator.AddPage(page);
         return enumerator;
     }
@@ -177,6 +180,84 @@ internal sealed partial class TextSourceEnumerator
 
     private void AddShape(Shape shape, PiiPlace place, ElementRef? owner)
     {
+        if (_skipsPlainShapes && IsPlain(shape))
+        {
+            return;
+        }
+
+        AddShapeTexts(shape, place, owner);
+    }
+
+    // Whether a shape has nothing but names and runs in which no detector of the library finds anything. It is asked before anything is made for the shape, and nearly all are like that.
+    private static bool IsPlain(Shape shape)
+    {
+        if (shape is not (VectorShape or Connector) || shape.ClickAction is not null || shape.HoverAction is not null || shape.ExistingCustomData is not null
+            || MayHold(shape.Name) || MayHold(shape.AltText) || MayHold(shape.AltTextTitle))
+        {
+            return false;
+        }
+
+        if (shape is not ITextBodyOwner { TextBody: { } body })
+        {
+            return true;
+        }
+
+        return IsPlain(body);
+    }
+
+    private static bool IsPlain(TextBody body)
+    {
+        foreach (Paragraph paragraph in body.ParagraphNodes)
+        {
+            foreach (InlineItem item in paragraph.ItemNodes)
+            {
+                if (item is not Run)
+                {
+                    return false;
+                }
+            }
+
+            if (MayHold(paragraph.Text))
+            {
+                return false;
+            }
+        }
+
+        return !HyperlinkQuery.HasLink(body);
+    }
+
+    // An e-mail address has an at sign, an address of version 6 colons and one of version 4 four digits; numbers of telephones and cards have more digits, and an account number has 15 characters and begins with two letters and a digit.
+    private static bool MayHold(string? text)
+    {
+        if (text is null)
+        {
+            return false;
+        }
+
+        int digits = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c is '@' or '\uFF20' or ':')
+            {
+                return true;
+            }
+
+            if (char.IsAsciiDigit(c))
+            {
+                digits++;
+                if (digits == 4 || (i >= 2 && i + 13 <= text.Length && char.IsAsciiLetter(text[i - 1]) && char.IsAsciiLetter(text[i - 2])))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void AddShapeTexts(Shape shape, PiiPlace place, ElementRef? owner)
+    {
         ElementRef? reference = RefOf(shape, owner);
         Add(PiiPlace.AltText, reference, shape.AltText, text => shape.AltText = text);
         Add(PiiPlace.AltText, reference, shape.AltTextTitle, text => shape.AltTextTitle = text);
@@ -191,6 +272,11 @@ internal sealed partial class TextSourceEnumerator
                 {
                     foreach (TableCell cell in row.Cells)
                     {
+                        if (_skipsPlainShapes && (cell.TextBody is not { } cellBody || IsPlain(cellBody)))
+                        {
+                            continue;
+                        }
+
                         AddBody(cell.TextBody, PiiPlace.Table, RefOf(cell, reference), null);
                     }
                 }

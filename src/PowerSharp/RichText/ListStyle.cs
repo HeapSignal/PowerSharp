@@ -32,6 +32,9 @@ public sealed partial class ListStyle : ModelNode
     // The list styles without a level share an array that nothing writes to; most text bodies have such a one.
     private static readonly ParagraphProperties?[] s_noLevels = new ParagraphProperties?[LevelCount];
 
+    /// <summary>Gets a list style that declares nothing, for readers alone. Nothing may be changed in it.</summary>
+    internal static ListStyle Nothing { get; } = new();
+
     private ParagraphProperties?[] _levels = s_noLevels;
     private ParagraphProperties? _defaultLevel;
 

@@ -68,6 +68,19 @@ public static class AgentText
     public static string GetText(Paragraph paragraph)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
+
+        // Most paragraphs have one run, whose text is there already.
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        if (items.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        if (items is [Run only])
+        {
+            return only.Text;
+        }
+
         var builder = new StringBuilder();
         AppendText(builder, paragraph);
         return builder.ToString();

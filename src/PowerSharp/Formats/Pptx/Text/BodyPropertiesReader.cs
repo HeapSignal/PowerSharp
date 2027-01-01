@@ -375,7 +375,7 @@ internal static class BodyPropertiesReader
         }
         else if (TextReadSupport.IsDrawingMl(reader, "spAutoFit"))
         {
-            target.Autofit = new Autofit.Shape();
+            target.Autofit = Autofit.ToShape;
         }
         else
         {

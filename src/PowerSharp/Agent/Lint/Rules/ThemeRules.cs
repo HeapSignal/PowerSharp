@@ -134,7 +134,30 @@ internal static class ThemeRules
 
     private sealed class ScriptFontRule : ILintRule
     {
+        // The first character of the block Hebrew. Every script that ScriptOf knows lies behind it.
+        private const char FirstWithScript = '\u0590';
+
         public LintRuleDescriptor Descriptor { get; } = new("PSL0803", LintRuleTarget.Slide);
+
+        private static bool HasScript(Shape shape)
+        {
+            foreach (TextBody body in ContentRules.Bodies(shape))
+            {
+                foreach (Paragraph paragraph in body.ParagraphNodes)
+                {
+                    foreach (InlineItem item in paragraph.ItemNodes)
+                    {
+                        string? text = (item as Run)?.Text ?? (item as TextField)?.CachedText;
+                        if (text.AsSpan().IndexOfAnyInRange(FirstWithScript, char.MaxValue) >= 0)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
 
         public void Check(LintContext context)
         {
@@ -146,12 +169,23 @@ internal static class ThemeRules
 
             EffectiveTheme theme = slide.GetEffectiveTheme();
             var reported = new HashSet<(bool Major, string Script)>();
-            foreach (Shape shape in BrandContent.Shapes(slide))
+            foreach (Shape shape in BrandContent.Shapes(context, slide))
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
-                ElementRef shapeRef = shape.Id == 0 ? slideRef : slideRef.Append(RefStep.Shape(shape.Id));
-                foreach ((string text, EffectiveRunProperties run, ElementRef target, _) in BrandContent.Text(shape, shapeRef))
+                if (!HasScript(shape))
                 {
+                    continue;
+                }
+
+                ElementRef shapeRef = shape.Id == 0 ? slideRef : slideRef.Append(RefStep.Shape(shape.Id));
+                foreach ((string text, InlineItem item) in BrandContent.Items(shape))
+                {
+                    if (text.AsSpan().IndexOfAnyInRange(FirstWithScript, char.MaxValue) < 0)
+                    {
+                        continue;
+                    }
+
+                    EffectiveRunProperties run = BrandContent.EffectiveOf(item);
                     foreach (Rune rune in text.EnumerateRunes())
                     {
                         if (ScriptOf(rune.Value, run.Language, run.AlternateLanguage) is not { } script)
@@ -183,7 +217,7 @@ internal static class ThemeRules
                             ? [new SetThemeFontsOperation { Master = RefOf(master), Major = major ? set : null, Minor = major ? null : set }]
                             : [];
                         context.Report(
-                            target, "The theme has no {collection} font for the script {script}.",
+                            BrandContent.RefOf(item, shapeRef), "The theme has no {collection} font for the script {script}.",
                             [new LintValue("collection", major ? "major" : "minor"), new LintValue("script", script.Code)], fix);
                     }
                 }
@@ -235,7 +269,7 @@ internal static class ThemeRules
 
             double limit = context.GetThreshold("maxDeltaE");
             var converter = new ThemeColorConverter(slide.GetEffectiveTheme(), limit);
-            foreach (Shape shape in BrandContent.Shapes(slide))
+            foreach (Shape shape in BrandContent.Shapes(context, slide))
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
                 if (shape.Id != 0 && HasLiteral(converter, shape, slideRef))
@@ -266,7 +300,33 @@ internal static class ThemeRules
             return converter.Convert(fill) is not null
                 || converter.Convert(line?.Fill) is not null
                 || (shape is Table table && table.Rows.Any(row => row.Cells.Any(cell => converter.Convert(cell.FormatOrNull?.Fill) is not null)))
-                || BrandContent.Text(shape, slideRef).Any(part => converter.Convert((part.Item as Run)?.Properties.Fill ?? (part.Item as TextField)?.Properties.Fill) is not null);
+                || HasLiteralText(converter, shape);
+        }
+
+        private static bool HasLiteralText(ThemeColorConverter converter, Shape shape)
+        {
+            foreach (TextBody body in ContentRules.Bodies(shape))
+            {
+                foreach (Paragraph paragraph in body.ParagraphNodes)
+                {
+                    foreach (InlineItem item in paragraph.ItemNodes)
+                    {
+                        // An item without text shows no color.
+                        (string? text, Fill? fill) = item switch
+                        {
+                            Run run => (run.Text, run.Properties.Fill),
+                            TextField field => (field.CachedText, field.Properties.Fill),
+                            _ => (null, null),
+                        };
+                        if (fill is not null && !string.IsNullOrEmpty(text) && converter.Convert(fill) is not null)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
         }
     }
 

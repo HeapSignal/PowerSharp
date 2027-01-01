@@ -118,7 +118,7 @@ internal sealed class ReadingOrderRule : ILintRule
             return;
         }
 
-        bool rightToLeft = ReadingOrder.IsRightToLeft(slide);
+        bool rightToLeft = ReadingOrder.IsRightToLeft(slide, ContentRules.Shapes(context, slide));
         int title = shapes.FindIndex(ReadingOrder.IsTitle);
         var order = VisualReadingOrder.Arrange(boxes.ToArray(), rightToLeft, context.GetThreshold(RowOverlapPercent), context.CancellationToken, title);
         (long misordered, long comparable) = order.CountMisorderedPairs(context.CancellationToken);

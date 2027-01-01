@@ -42,6 +42,12 @@ internal sealed class ShapeIdAllocator
     // The IDs a file declares outside that range (0 and above MaxAllocatedId); created on first use.
     private HashSet<uint>? _outsideRange;
 
+    /// <summary>Gives back the room that the reading of a page left over.</summary>
+    internal void TrimExcess()
+    {
+        _ids.TrimExcess();
+    }
+
     /// <summary>Gets the number of IDs reserved or allocated so far, those outside the allocated range included.</summary>
     internal int Count => _ids.Count + (_outsideRange?.Count ?? 0);
 

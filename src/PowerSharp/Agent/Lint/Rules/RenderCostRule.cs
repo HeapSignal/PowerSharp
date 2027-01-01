@@ -38,7 +38,7 @@ internal sealed class RenderCostRule : ILintRule
         long shapes = 0;
         long points = 0;
         long effects = 0;
-        var presets = new Dictionary<PresetGeometry, long>();
+        Dictionary<PresetGeometry, long> presets = context.GetShared("preset.points", static () => new Dictionary<PresetGeometry, long>());
         var pending = new Stack<ShapeList>([context.Slide.Shapes.Shapes]);
         while (pending.TryPop(out ShapeList? collection))
         {
@@ -58,7 +58,7 @@ internal sealed class RenderCostRule : ILintRule
                 else if (shape is VectorShape or Connector or PictureShape)
                 {
                     points += Points(shape.CurrentGeometry, presets, context);
-                    if (shape.GetEffectiveFormat().Effects.Value is EffectList list)
+                    if (shape.GetEffectiveFormat().Effects.Value is EffectList { IsEmpty: false } list)
                     {
                         effects += Radii(list).Count(length => length.Emu > radius * Length.EmuPerPoint);
                     }

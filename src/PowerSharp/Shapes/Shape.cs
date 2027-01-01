@@ -33,7 +33,7 @@ public abstract partial class Shape : ModelNode
 {
     private uint _id;
     private bool _zeroIdFromFile;
-    private AlternateContentInfo? _alternateContent;
+    private ShapeExtras? _extras;
     private ShapeTree? _idTree;
 
     /// <summary>Initializes a detached shape without an ID. Only the shape kinds of the document model derive from this class.</summary>
@@ -119,6 +119,8 @@ public abstract partial class Shape : ModelNode
     /// </summary>
     public int ZIndex => ParentCollection?.IndexOf(this) ?? -1;
 
+    private ShapeExtras Extras => _extras ?? ShapeExtras.None;
+
     /// <summary>
     /// Gets the markup-compatibility block the shape was read from (<c>mc:AlternateContent</c>, FR-SHP-009), or
     /// <see langword="null"/> when the shape is a plain child of its tree or group. The shape models the selected branch;
@@ -126,16 +128,16 @@ public abstract partial class Shape : ModelNode
     /// </summary>
     public AlternateContentInfo? AlternateContent
     {
-        get => _alternateContent;
+        get => _extras?.AlternateContent;
         internal set
         {
-            if (ReferenceEquals(_alternateContent, value))
+            if (ReferenceEquals(_extras?.AlternateContent, value))
             {
                 return;
             }
 
-            ModelProperty.WillSet(this, ref _alternateContent);
-            _alternateContent = value;
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { AlternateContent = value };
             OnChanged(ChangeKind.Property);
         }
     }

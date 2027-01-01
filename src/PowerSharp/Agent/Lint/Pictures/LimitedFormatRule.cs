@@ -13,7 +13,7 @@ internal sealed class LimitedFormatRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, Formatting.PictureFill fill, _) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, Formatting.PictureFill fill, _) in PictureUses.OfSlide(context))
         {
             if (fill.Blip.Image is not { } shown || context.Presentation.Images.FindForUse(shown) is not { } image)
             {

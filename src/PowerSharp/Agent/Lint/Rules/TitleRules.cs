@@ -83,9 +83,9 @@ internal static class TitleRules
             return false;
         }
 
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 switch (item)
                 {
@@ -119,10 +119,10 @@ internal static class TitleRules
         var builder = new StringBuilder();
         bool pendingSpace = false;
         bool hasText = false;
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
             pendingSpace = builder.Length > 0;
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 switch (item)
                 {

@@ -275,7 +275,7 @@ internal static class ContentTypesReader
                 deduplicationKey: Key("Default", extension, lineInfo));
         }
 
-        if (!defaults.TryAdd(normalized, contentType))
+        if (!defaults.TryAdd(normalized, SharedStrings.Get(contentType)))
         {
             scope.Diagnostics.Report(
                 DiagnosticDescriptors.DuplicateContentTypeEntry,
@@ -310,7 +310,7 @@ internal static class ContentTypesReader
             return isPartial;
         }
 
-        if (overrides.TryAdd(part, contentType))
+        if (overrides.TryAdd(part, SharedStrings.Get(contentType)))
         {
             return true;
         }

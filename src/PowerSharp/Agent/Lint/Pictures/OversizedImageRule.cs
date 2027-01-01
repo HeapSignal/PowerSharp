@@ -24,7 +24,7 @@ internal sealed class OversizedImageRule : ILintRule
     public void Check(LintContext context)
     {
         double target = context.GetThreshold("targetPpi");
-        foreach ((ElementRef reference, _, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef reference, _, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             if (frame?.Image is not { } shown || context.Presentation.Images.FindForUse(shown) is not { } image)
             {

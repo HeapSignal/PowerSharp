@@ -155,8 +155,8 @@ internal sealed class InkContentPartMapping
     private readonly NonVisualPropertiesReader _nonVisual;
     private readonly ContentPartResolver _resolver;
     private readonly InkPartOpener _opener;
-    private readonly Dictionary<Shape, InkPartPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Shape, string> _written = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, InkPartPreservation> _preservation;
+    private SparseMap<Shape, string> _written;
     private ShapeTreeSeams? _seams;
     private bool _isCanonical;
 
@@ -180,6 +180,12 @@ internal sealed class InkContentPartMapping
 
     /// <summary>Gets or sets the limits of the InkML reader, or <see langword="null"/> for <see cref="InkMLLimits.Default"/>.</summary>
     internal InkMLLimits? Limits { get; set; }
+
+    /// <summary>Lets go of the seams when the page is read.</summary>
+    internal void ReleaseSeams()
+    {
+        _seams = null;
+    }
 
     /// <summary>Sets the content-part factory of the seams to this mapping and, when there is none, the resolver.</summary>
     /// <param name="seams">The seams of the shape-tree read.</param>
@@ -223,7 +229,7 @@ internal sealed class InkContentPartMapping
     /// <param name="relationshipId">The relationship in the part that is written.</param>
     internal void SetWrittenPart(InkShape ink, string relationshipId)
     {
-        _written[ink] = relationshipId;
+        _written.Set(ink, relationshipId);
     }
 
     /// <summary>Gets what the read of an ink content part kept besides its values.</summary>
@@ -262,7 +268,7 @@ internal sealed class InkContentPartMapping
     {
         if (_preservation.TryGetValue(from, out InkPartPreservation? kept))
         {
-            target._preservation[to] = ReferenceEquals(from, to) || from is not InkShape ink ? kept : kept.ForClone(ink.Target);
+            target._preservation.Set(to, ReferenceEquals(from, to) || from is not InkShape ink ? kept : kept.ForClone(ink.Target));
         }
     }
 
@@ -331,7 +337,7 @@ internal sealed class InkContentPartMapping
         };
         FillTiming(document, drawn, preservation);
         preservation.LacksProperties = !ReadElement(services, reader, part);
-        _preservation[part] = preservation;
+        _preservation.Set(part, preservation);
         return part;
     }
 

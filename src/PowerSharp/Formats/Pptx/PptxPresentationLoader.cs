@@ -655,34 +655,7 @@ internal sealed partial class PptxPresentationLoader
         }
 
         var hyperlinks = new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks);
-        var shapes = new PageShapeReaders(
-            _images!.CreateHost(part.Part.Relationships),
-            hyperlinks,
-            id => FindContentPart(part, id),
-            target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead(),
-            new Objects.ObjectReadBindings(
-                _presentation,
-                name => _content.Binaries!.TryGet(name, out RegisteredBinaryPart? binary) ? () => _content.Binaries!.GetBlobId(binary!) : null,
-                _source.Package.GetPart),
-            new SmartArt.DiagramPartResolver(
-                part.Part.Relationships,
-                _source.Package.GetPart,
-                new SmartArt.DataPartRelationships(_images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks)),
-                _lateDiagramReads,
-                _diagramClaims,
-                part.Name)
-            {
-                IdSeed = _presentation.Ids.Seed,
-            },
-            new Charts.ChartPartResolver(
-                part.Part.Relationships,
-                _source.Package.GetPart,
-                _images.CreateHost,
-                relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks),
-                _lateDiagramReads)
-            {
-                IsOffice2007 = () => _presentation.Properties.Extended.AppVersion?.StartsWith("12.", StringComparison.Ordinal) == true,
-            });
+        PageShapeReaders shapes = CreateShapeReaders(part, hyperlinks);
         _shapeReaders[part] = shapes;
         var customerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags);
         shapes.NonVisual.CustomDataReader = (services, reader, shape) =>
@@ -703,6 +676,39 @@ internal sealed partial class PptxPresentationLoader
         bool succeeded = _unreadable.TryRead(part, reader => read(reader, options), out result, out failure);
         Count(part);
         return succeeded;
+    }
+
+    // Apart from the read, because the presentation keeps these readers, and with them everything that a function made in the same method holds.
+    private PageShapeReaders CreateShapeReaders(PartGraphNode part, RelationshipHyperlinkHost hyperlinks)
+    {
+        return new PageShapeReaders(
+            _images!.CreateHost(part.Part.Relationships),
+            hyperlinks,
+            id => FindContentPart(part, id),
+            target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead(),
+            new Objects.ObjectReadBindings(
+                _presentation,
+                name => _content.Binaries!.TryGet(name, out RegisteredBinaryPart? binary) ? () => _content.Binaries!.GetBlobId(binary!) : null,
+                _source.Package.GetPart),
+            new SmartArt.DiagramPartResolver(
+                part.Part.Relationships,
+                _source.Package.GetPart,
+                new SmartArt.DataPartRelationships(_images!.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks)),
+                _lateDiagramReads,
+                _diagramClaims,
+                part.Name)
+            {
+                IdSeed = _presentation.Ids.Seed,
+            },
+            new Charts.ChartPartResolver(
+                part.Part.Relationships,
+                _source.Package.GetPart,
+                _images!.CreateHost,
+                relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks),
+                _lateDiagramReads)
+            {
+                IsOffice2007 = () => _presentation.Properties.Extended.AppVersion?.StartsWith("12.", StringComparison.Ordinal) == true,
+            });
     }
 
     // Looks at the root element with a reader of its own, because the mapper must start before the root: what markup compatibility hands out there is preserved. A part that is
@@ -753,6 +759,7 @@ internal sealed partial class PptxPresentationLoader
         PageShapeReaders shapes = _shapeReaders[part];
         shapes.Complete(page);
         shapes.Controls.Read(_context, page, part.Name.Value);
+        shapes.Release(page);
         _source.AddPage(page, new SourcePage(part, layout, shapes));
         _content.Tracker!.Register(page, part.Name);
     }
@@ -1147,6 +1154,7 @@ internal sealed partial class PptxPresentationLoader
         _load.ReportDroppedBinaries();
         ReportOptions();
         _progress!.Complete();
+        _context.Release();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetLoadReport(_report.Build());
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();

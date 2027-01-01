@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
@@ -152,6 +153,20 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
 
     /// <inheritdoc />
     public override bool IsEmptyElement => _inner.IsEmptyElement;
+
+    /// <summary>Gives the color that the load keeps for all colors equal to one (<see cref="PptxNameTable.Share(ColorSpec)"/>).</summary>
+    /// <param name="color">The color that was read.</param>
+    internal ColorSpec Share(ColorSpec color)
+    {
+        return _names.Share(color);
+    }
+
+    /// <summary>Gives the payload that the load keeps for all payloads with the same content as one (<see cref="PptxNameTable.Share(PreservedPayload)"/>).</summary>
+    /// <param name="payload">The payload that was read.</param>
+    internal PreservedPayload Share(PreservedPayload payload)
+    {
+        return _names.Share(payload);
+    }
 
     /// <summary>Gets the local name of the current node, as the instance of the load's name table.</summary>
     public override string LocalName => Atomize(_inner.LocalName, ref _localIn, ref _localOut);

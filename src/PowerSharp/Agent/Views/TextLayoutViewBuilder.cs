@@ -136,7 +136,7 @@ internal static class TextLayoutViewBuilder
 
         protected override void ContributeCore(TextBody node, DeckViewNodeBuilder builder)
         {
-            ListStyle style = node.ListStyle;
+            ListStyle style = node.ListStyleForReading;
             List<DeckViewValue> levels = [.. Enumerable.Range(0, ListStyle.LevelCount).Where(level => style.GetLevel(level) is not null).Select(static level => DeckViewValue.FromInteger(level))];
             if (levels.Count == 0 && style.DefaultLevel is null)
             {

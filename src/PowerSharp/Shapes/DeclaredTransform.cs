@@ -27,8 +27,13 @@ namespace PowerSharp.Shapes;
 /// </remarks>
 public sealed record DeclaredTransform
 {
-    private readonly Point2D? _offset;
-    private readonly Size2D? _extent;
+    // Bare numbers: a deck has one of these objects for nearly every shape. What is not declared is zero here, so that equal transforms have equal fields.
+    private readonly long _x;
+    private readonly long _y;
+    private readonly long _width;
+    private readonly long _height;
+    private readonly bool _hasOffset;
+    private readonly bool _hasExtent;
 
     /// <summary>Initializes a transform from its declared components.</summary>
     /// <param name="offset">The top-left corner of the frame (<c>a:off</c>), or <see langword="null"/> when not declared.</param>
@@ -42,8 +47,8 @@ public sealed record DeclaredTransform
     /// </exception>
     public DeclaredTransform(Point2D? offset, Size2D? extent, Angle? rotation, bool? flipHorizontal, bool? flipVertical)
     {
-        _offset = TransformValidation.CheckOffset(offset, nameof(offset));
-        _extent = TransformValidation.CheckExtent(extent, nameof(extent));
+        (_hasOffset, _x, _y) = Split(TransformValidation.CheckOffset(offset, nameof(offset)));
+        (_hasExtent, _width, _height) = Split(TransformValidation.CheckExtent(extent, nameof(extent)));
         Rotation = rotation;
         FlipHorizontal = flipHorizontal;
         FlipVertical = flipVertical;
@@ -53,16 +58,16 @@ public sealed record DeclaredTransform
     /// <exception cref="ArgumentOutOfRangeException">A coordinate is outside <c>ST_Coordinate</c> (setter).</exception>
     public Point2D? Offset
     {
-        get => _offset;
-        init => _offset = TransformValidation.CheckOffset(value, nameof(Offset));
+        get => _hasOffset ? new Point2D(new Length(_x), new Length(_y)) : null;
+        init => (_hasOffset, _x, _y) = Split(TransformValidation.CheckOffset(value, nameof(Offset)));
     }
 
     /// <summary>Gets the declared width and height (<c>a:ext</c>), or <see langword="null"/> when the element has none.</summary>
     /// <exception cref="ArgumentOutOfRangeException">An extent is negative or above <c>ST_PositiveCoordinate</c> (setter).</exception>
     public Size2D? Extent
     {
-        get => _extent;
-        init => _extent = TransformValidation.CheckExtent(value, nameof(Extent));
+        get => _hasExtent ? new Size2D(new Length(_width), new Length(_height)) : null;
+        init => (_hasExtent, _width, _height) = Split(TransformValidation.CheckExtent(value, nameof(Extent)));
     }
 
     /// <summary>Gets the declared rotation exactly as read (<c>rot</c>), or <see langword="null"/> when the attribute is absent.</summary>
@@ -76,6 +81,16 @@ public sealed record DeclaredTransform
 
     /// <summary>Gets a value indicating whether no component is declared (an empty <c>a:xfrm</c>).</summary>
     public bool IsEmpty => Offset is null && Extent is null && Rotation is null && FlipHorizontal is null && FlipVertical is null;
+
+    private static (bool IsDeclared, long X, long Y) Split(Point2D? point)
+    {
+        return point is { } value ? (true, value.X.Emu, value.Y.Emu) : default;
+    }
+
+    private static (bool IsDeclared, long Width, long Height) Split(Size2D? size)
+    {
+        return size is { } value ? (true, value.Width.Emu, value.Height.Emu) : default;
+    }
 }
 
 /// <summary>The checks shared by the transform value types (IR-SHP-011).</summary>

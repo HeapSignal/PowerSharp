@@ -15,26 +15,24 @@ internal static class BudgetedWriter
     // The tokens of the field name and the punctuation that join a node to its parent.
     private const int JoinCost = 4;
 
-    /// <summary>Returns a tree whose whole view, as <paramref name="write"/> writes it, fits the budget when its outline allows.</summary>
-    internal static DeckViewNode Fit(DeckViewNode deck, int maxTokens, ITokenEstimator estimator, IReadOnlyList<string>? omissionOrder, Func<DeckViewNode, string> write)
+    /// <summary>Returns a tree whose whole view, the JSON of what <paramref name="view"/> makes of it, fits the budget when its outline allows.</summary>
+    internal static DeckViewNode Fit(DeckViewNode deck, int maxTokens, ITokenEstimator estimator, IReadOnlyList<string>? omissionOrder, Func<DeckViewNode, DeckView> view)
     {
+        using var counter = new JsonTokenCounter(estimator);
         if (Fits(deck))
         {
             return deck;
         }
 
         // The details of animations give way before any text; effectCount and transition stay (spec 20 FR-ANI-903).
-        foreach (string name in (string[])["animation", "appearsAtStep", "hiddenAtStep"])
+        foreach (string name in (string[])["animation", "appearsAtStep", "hiddenAtStep", .. omissionOrder ?? []])
         {
-            deck = Without(deck, name);
-            if (Fits(deck))
+            // A tree that stays as it is does not fit either.
+            if (IsUnchangedWithout(deck, name))
             {
-                return deck;
+                continue;
             }
-        }
 
-        foreach (string name in omissionOrder ?? [])
-        {
             deck = Without(deck, name);
             if (Fits(deck))
             {
@@ -43,33 +41,34 @@ internal static class BudgetedWriter
         }
 
         // The parts are estimated one by one, which can be off by the joints; the target drops by what was too much until the whole fits.
-        int target = maxTokens - estimator.Count(write(new DeckViewNode(deck.Ref, [])));
+        int target = maxTokens - counter.Count(view(new DeckViewNode(deck.Ref, [])));
+        var root = Item.Tree(deck);
         while (true)
         {
-            DeckViewNode cut = Cut(deck, target, estimator);
-            int excess = estimator.Count(write(cut)) - maxTokens;
+            DeckViewNode cut = Cut(root, target, counter);
+            int excess = counter.Count(view(cut)) - maxTokens;
             if (excess <= 0 || target <= 0)
             {
                 return cut;
             }
 
             target -= excess;
+            root.Reset();
         }
 
         bool Fits(DeckViewNode tree)
         {
-            return estimator.Count(write(tree)) <= maxTokens;
+            return counter.Count(view(tree)) <= maxTokens;
         }
     }
 
-    private static DeckViewNode Cut(DeckViewNode deck, int budget, ITokenEstimator estimator)
+    private static DeckViewNode Cut(Item root, int budget, JsonTokenCounter counter)
     {
-        var root = Item.Tree(deck);
         long left = budget;
         var slides = new List<Item>();
         var others = new List<(Item Item, int Cost)>();
         root.Full = root.Kept = true;
-        left -= Cost(root, root.Source.Fields.Where(static field => !field.Key.HoldsNodes));
+        left -= ValuesCost(root);
         foreach (Item child in root.Children)
         {
             if (child.Under!.Name == "slides")
@@ -78,7 +77,7 @@ internal static class BudgetedWriter
             }
             else
             {
-                others.AddRange(child.PreOrder().Select(item => (item, Cost(item, item.Values()))));
+                others.AddRange(child.PreOrder().Select(item => (item, ValuesCost(item))));
             }
         }
 
@@ -87,7 +86,7 @@ internal static class BudgetedWriter
         long share = left;
         if (others.Sum(static other => (long)other.Cost) > left / 2)
         {
-            share = Math.Max(left / 2, left - slides.Sum(slide => (long)Cost(slide, slide.Outline())));
+            share = Math.Max(left / 2, left - slides.Sum(slide => (long)OutlineCost(slide)));
         }
 
         foreach ((Item item, int cost) in others)
@@ -103,7 +102,7 @@ internal static class BudgetedWriter
         // The outlines of the slides come first, in order.
         foreach (Item slide in slides)
         {
-            int cost = Cost(slide, slide.Outline());
+            int cost = OutlineCost(slide);
             if (cost > left)
             {
                 break;
@@ -133,7 +132,7 @@ internal static class BudgetedWriter
                 }
 
                 // A slide is there with its outline; its turn completes its fields.
-                int cost = next.Kept ? Cost(next, next.Values()) - Cost(next, next.Outline()) : Cost(next, next.Values());
+                int cost = next.Kept ? ValuesCost(next) - OutlineCost(next) : ValuesCost(next);
                 // A table that is larger than the share of its slide waits: it can give up rows, which other nodes cannot (FR-TBL-432).
                 if (TableViewContributor.RowsOf(next.Source) > 1 && cost > left / (tables.Count + queues.Count(static other => other.Count > 0)))
                 {
@@ -166,7 +165,7 @@ internal static class BudgetedWriter
         // Keeps as many of the first rows of a table as a number of tokens allows, and nothing of it without room for one row; returns what the node costs.
         int Shorten(Item item, long room)
         {
-            int whole = Cost(item, item.Values());
+            int whole = ValuesCost(item);
             if (whole <= room)
             {
                 item.Full = item.Kept = true;
@@ -178,7 +177,7 @@ internal static class BudgetedWriter
             while (fits + 1 < tooMany)
             {
                 int middle = fits + ((tooMany - fits) / 2);
-                if (Cost(item, Item.ValuesOf(TableViewContributor.WithRows(item.Source, middle))) <= room)
+                if (Cost(TableViewContributor.WithRows(item.Source, middle), static _ => true) <= room)
                 {
                     fits = middle;
                 }
@@ -194,13 +193,56 @@ internal static class BudgetedWriter
             }
 
             item.Shorten(TableViewContributor.WithRows(item.Source, fits));
-            return Cost(item, item.Values());
+            return ValuesCost(item);
         }
 
-        int Cost(Item item, IEnumerable<KeyValuePair<DeckViewField, DeckViewValue>> fields)
+        // A node costs the same in each round, so it is written once.
+        int ValuesCost(Item item)
         {
-            return estimator.Count(new DeckViewNode(item.Source.Ref, [.. fields]).ToString()) + JoinCost;
+            return item.ValuesCost ??= Cost(item.Source, static _ => true);
         }
+
+        int OutlineCost(Item item)
+        {
+            return item.OutlineCost ??= Cost(item.Source, static field => field.Level == DetailLevel.Outline);
+        }
+
+        int Cost(DeckViewNode node, Func<DeckViewField, bool> includes)
+        {
+            return counter.Count(node, field => !field.HoldsNodes && includes(field)) + JoinCost;
+        }
+    }
+
+    // Whether Without returns an equal tree: no node has the field, and each has its parts in the order in which Item.Build puts them, its values, then that it is cut, then its nodes.
+    private static bool IsUnchangedWithout(DeckViewNode deck, string name)
+    {
+        var pending = new Stack<DeckViewNode>();
+        pending.Push(deck);
+        while (pending.TryPop(out DeckViewNode? node))
+        {
+            int last = 0;
+            foreach ((DeckViewField field, DeckViewValue value) in node.Fields)
+            {
+                int part = field.HoldsNodes ? 2 : ReferenceEquals(field, DeckViewField.Truncated) ? 1 : 0;
+                if (part < last || field.Name == name)
+                {
+                    return false;
+                }
+
+                last = part;
+                if (!field.HoldsNodes)
+                {
+                    continue;
+                }
+
+                foreach (DeckViewValue child in value.Kind == DeckViewValueKind.Node ? [value] : value.AsArray())
+                {
+                    pending.Push(child.AsNode());
+                }
+            }
+        }
+
+        return true;
     }
 
     // The tree without the fields of one name; a node that had one says that it is cut.
@@ -221,10 +263,13 @@ internal static class BudgetedWriter
 
     private sealed class Item
     {
+        private readonly DeckViewNode _whole;
         private bool _isShortened;
+        private DeckViewNode? _built;
 
         private Item(DeckViewNode source, Item? parent, DeckViewField? under)
         {
+            _whole = source;
             Source = source;
             Parent = parent;
             Under = under;
@@ -244,6 +289,11 @@ internal static class BudgetedWriter
         internal bool Full { get; set; }
 
         internal string? Omitted { get; set; }
+
+        // What the value fields of the node and those of its outline cost, once they are counted.
+        internal int? ValuesCost { get; set; }
+
+        internal int? OutlineCost { get; set; }
 
         // Without recursion: the depth of a tree of grouped shapes is the file's choice.
         internal static Item Tree(DeckViewNode deck)
@@ -270,6 +320,21 @@ internal static class BudgetedWriter
             }
 
             return root;
+        }
+
+        // Takes back what was decided about the nodes, for another round.
+        internal void Reset()
+        {
+            foreach (Item item in PreOrder())
+            {
+                item.Full = item.Kept = false;
+                if (item._isShortened)
+                {
+                    item._isShortened = false;
+                    item.Source = item._whole;
+                    item.ValuesCost = null;
+                }
+            }
         }
 
         internal IEnumerable<Item> PreOrder()
@@ -318,68 +383,87 @@ internal static class BudgetedWriter
             }
         }
 
-        internal IEnumerable<KeyValuePair<DeckViewField, DeckViewValue>> Values()
-        {
-            return ValuesOf(Source);
-        }
-
-        internal static IEnumerable<KeyValuePair<DeckViewField, DeckViewValue>> ValuesOf(DeckViewNode node)
-        {
-            return node.Fields.Where(static field => !field.Key.HoldsNodes);
-        }
-
         // Takes a node with less in its value fields, which says that it is cut.
         internal void Shorten(DeckViewNode source)
         {
             Source = source;
             Full = Kept = true;
+            ValuesCost = null;
             _isShortened = true;
         }
 
-        internal IEnumerable<KeyValuePair<DeckViewField, DeckViewValue>> Outline()
-        {
-            return Values().Where(static field => field.Key.Level == DetailLevel.Outline);
-        }
-
+        // The node with what is kept of it. What is cut costs nothing: most of a large deck is.
         internal DeckViewNode Build()
         {
-            var built = new Dictionary<Item, DeckViewNode>(ReferenceEqualityComparer.Instance);
-            foreach (Item item in PreOrder().Reverse().ToList())
+            // Each node after the nodes that hold it.
+            var kept = new List<Item>();
+            var pending = new Stack<Item>();
+            pending.Push(this);
+            while (pending.TryPop(out Item? item))
             {
-                built.Add(item, item.BuildOne(built));
+                kept.Add(item);
+                foreach (Item child in item.Children)
+                {
+                    if (child.Kept)
+                    {
+                        pending.Push(child);
+                    }
+                }
             }
 
-            return built[this];
+            for (int i = kept.Count - 1; i >= 0; i--)
+            {
+                kept[i]._built = kept[i].BuildOne();
+            }
+
+            return _built!;
         }
 
-        private DeckViewNode BuildOne(Dictionary<Item, DeckViewNode> built)
+        private DeckViewNode BuildOne()
         {
-            var fields = new List<KeyValuePair<DeckViewField, DeckViewValue>>();
-            var lists = new List<KeyValuePair<DeckViewField, DeckViewValue>>();
+            var fields = new List<KeyValuePair<DeckViewField, DeckViewValue>>(Source.Fields.Count + 1);
+            List<KeyValuePair<DeckViewField, DeckViewValue>>? lists = null;
             bool cut = _isShortened;
+
+            // The children stand in the order of the fields that hold them.
+            int next = 0;
             foreach ((DeckViewField field, DeckViewValue value) in Source.Fields)
             {
                 if (ReferenceEquals(field, DeckViewField.Truncated))
                 {
                     cut = true;
+                    continue;
                 }
-                else if (field.Name == Omitted || (!field.HoldsNodes && !Full && field.Level != DetailLevel.Outline))
+
+                if (!field.HoldsNodes)
                 {
-                    cut = true;
-                }
-                else if (!field.HoldsNodes)
-                {
-                    fields.Add(new(field, value));
-                }
-                else
-                {
-                    var children = Children.Where(child => ReferenceEquals(child.Under, field)).ToList();
-                    var kept = children.Where(static child => child.Kept).Select(child => DeckViewValue.FromNode(built[child])).ToList();
-                    cut |= kept.Count < children.Count;
-                    if (kept.Count > 0 || children.Count == 0)
+                    if (field.Name == Omitted || (!Full && field.Level != DetailLevel.Outline))
                     {
-                        lists.Add(new(field, value.Kind == DeckViewValueKind.Node ? kept[0] : DeckViewValue.FromArray(kept)));
+                        cut = true;
                     }
+                    else
+                    {
+                        fields.Add(new(field, value));
+                    }
+
+                    continue;
+                }
+
+                int count = value.Kind == DeckViewValueKind.Node ? 1 : value.AsArray().Count;
+                var kept = new List<DeckViewValue>();
+                foreach (Item child in Children.GetRange(next, count))
+                {
+                    if (child.Kept)
+                    {
+                        kept.Add(DeckViewValue.FromNode(child._built!));
+                    }
+                }
+
+                next += count;
+                cut |= kept.Count < count || field.Name == Omitted;
+                if (field.Name != Omitted && (kept.Count > 0 || count == 0))
+                {
+                    (lists ??= []).Add(new(field, value.Kind == DeckViewValueKind.Node ? kept[0] : DeckViewValue.FromArray(kept)));
                 }
             }
 
@@ -388,7 +472,7 @@ internal static class BudgetedWriter
                 fields.Add(new(DeckViewField.Truncated, DeckViewValue.FromBoolean(true)));
             }
 
-            return new DeckViewNode(Source.Ref, [.. fields, .. lists]);
+            return new DeckViewNode(Source.Ref, [.. fields, .. lists ?? []]);
         }
     }
 }

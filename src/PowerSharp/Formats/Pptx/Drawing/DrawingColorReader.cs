@@ -190,7 +190,7 @@ internal static partial class DrawingColorReader
 
         ReadTransforms(reader, values, ref spec);
         FinishElement(reader, depth);
-        return spec;
+        return reader.Share(spec);
     }
 
     private static ColorSpec ReadSrgb(PptxPartReader reader, PptxValueReader values)

@@ -22,7 +22,7 @@ internal sealed class EffectClutterRule : ILintRule
         int maximum = (int)context.GetThreshold(Maximum);
         foreach (Shape shape in StyleRules.Formatted(context))
         {
-            if (shape.GetEffectiveFormat().Effects.Value is not EffectList list)
+            if (shape.GetEffectiveFormat().Effects.Value is not EffectList list || list.IsEmpty)
             {
                 continue;
             }

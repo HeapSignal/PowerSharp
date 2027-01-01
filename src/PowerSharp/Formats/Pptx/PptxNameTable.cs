@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Xml;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -215,9 +216,19 @@ internal sealed class PptxNameTable
 
     private static readonly FrozenDictionary<string, string> s_prefixes = CreatePrefixes();
 
+    // Far more colors than the theme and the palette of a presentation have; a file with more keeps one object for each of the rest.
+    private const int MaxSharedColors = 1024;
+    private const int MaxSharedPayloads = 16;
+    private const int MaxSharedPayloadLength = 1024;
+
     // Names that were looked up before, by the instance that the reader below gives; null when several threads use the table.
     private readonly (string Name, string Atom)[]? _known;
     private readonly XmlNameTable _table;
+
+    private readonly Dictionary<ColorSpec, ColorSpec> _colors = [];
+
+    // The properties of the root of a shape tree, which have the same few texts on nearly all pages.
+    private readonly Dictionary<string, PreservedPayload> _payloads = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a table with the names of <see cref="PptxNames"/>.</summary>
     /// <param name="additionalNames">More local names or namespace URIs that the mappers in use know, or <see langword="null"/>.</param>
@@ -251,6 +262,55 @@ internal sealed class PptxNameTable
 
     /// <summary>Gets the table, which the readers of a load report as their <see cref="XmlReader.NameTable"/>.</summary>
     public XmlNameTable Table => _table;
+
+    /// <summary>Returns a color that equals <paramref name="color"/>, the same object for all equal colors of the load. Colors do not change, and most shapes have the few colors of the theme.</summary>
+    /// <param name="color">The color that was read.</param>
+    /// <returns>The color to keep.</returns>
+    public ColorSpec Share(ColorSpec color)
+    {
+        ArgumentNullException.ThrowIfNull(color);
+        lock (_colors)
+        {
+            if (_colors.TryGetValue(color, out ColorSpec? known))
+            {
+                return known;
+            }
+
+            if (_colors.Count < MaxSharedColors)
+            {
+                _colors.Add(color, color);
+            }
+
+            return color;
+        }
+    }
+
+    /// <summary>Returns a payload with the content of <paramref name="payload"/>, the same object for the equal ones of the load. Payloads do not change, and the trees that PowerSharp makes share theirs too.</summary>
+    /// <param name="payload">The payload of an element, which no node holds.</param>
+    /// <returns>The payload to keep.</returns>
+    public PreservedPayload Share(PreservedPayload payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        if (payload.ByteSize > MaxSharedPayloadLength || payload.Text is not { } text)
+        {
+            return payload;
+        }
+
+        lock (_payloads)
+        {
+            if (_payloads.TryGetValue(text, out PreservedPayload? known))
+            {
+                return known.HasSameContent(payload) ? known : payload;
+            }
+
+            if (_payloads.Count < MaxSharedPayloads)
+            {
+                _payloads.Add(text, payload);
+            }
+
+            return payload;
+        }
+    }
 
     /// <summary>Returns the instance that the table holds for a name, adding the name when the table does not have it.</summary>
     /// <param name="name">The name: a local name, a prefix or a namespace URI.</param>

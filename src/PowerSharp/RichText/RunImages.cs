@@ -83,7 +83,7 @@ internal static class RunImages
     /// <returns><see langword="true"/> when <see cref="OfHost"/> or <see cref="BulletImages.OfHost"/> finds something in it.</returns>
     internal static bool HasAny(TextBody body)
     {
-        if (!body.ListStyle.IsEmpty)
+        if (!body.ListStyleForReading.IsEmpty)
         {
             // Nine levels at most; the walks look closer.
             return true;
@@ -115,7 +115,7 @@ internal static class RunImages
 
     private static IEnumerable<RunProperties> Of(TextBody body)
     {
-        foreach (RunProperties found in Of(body.ListStyle))
+        foreach (RunProperties found in Of(body.ListStyleForReading))
         {
             yield return found;
         }

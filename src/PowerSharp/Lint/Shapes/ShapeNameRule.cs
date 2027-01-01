@@ -21,9 +21,9 @@ internal static class ShapeRules
     ]);
 
     /// <summary>Every shape of the slide, groups before their shapes, in paint order.</summary>
-    internal static List<Shape> AllOf(LintContext context)
+    internal static Shape[] AllOf(LintContext context)
     {
-        return ShapeList.ListSubtrees([.. context.Slide.Shapes.Shapes]);
+        return context.Lists.Get(context.Slide, LintShapeList.All, static slide => [.. ShapeList.ListSubtrees([.. slide.Shapes.Shapes])]);
     }
 
     internal static bool IsLocked(Shape shape, ShapeLockFlags flag)
@@ -33,7 +33,9 @@ internal static class ShapeRules
 
     internal static string Text(Shape shape)
     {
-        return (shape as PowerSharp.RichText.ITextBodyOwner)?.TextBody is { } body ? string.Join('\n', body.Paragraphs.Select(static paragraph => paragraph.Text)) : string.Empty;
+        return (shape as PowerSharp.RichText.ITextBodyOwner)?.TextBody is { } body
+            ? body.Paragraphs is [var only] ? only.Text : string.Join('\n', body.Paragraphs.Select(static paragraph => paragraph.Text))
+            : string.Empty;
     }
 }
 
@@ -44,11 +46,16 @@ internal sealed class ShapeNameRule : ILintRule
 
     public void Check(LintContext context)
     {
-        List<Shape> shapes = ShapeRules.AllOf(context);
-        var taken = new HashSet<string>(StringComparer.Ordinal);
+        Shape[] shapes = ShapeRules.AllOf(context);
+        var taken = new HashSet<string>(shapes.Length, StringComparer.Ordinal);
         foreach (Shape shape in shapes)
         {
             _ = taken.Add(shape.Name);
+        }
+
+        if (taken.Count == shapes.Length && !taken.Contains(string.Empty))
+        {
+            return;
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);

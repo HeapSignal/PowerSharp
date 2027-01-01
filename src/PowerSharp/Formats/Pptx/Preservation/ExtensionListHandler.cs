@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using System.Xml;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
@@ -41,6 +42,9 @@ internal sealed class ExtensionListLayout
 {
     /// <summary>Gets the layout of a list without entries, which a node that was made in memory has.</summary>
     public static ExtensionListLayout Empty { get; } = new([]);
+
+    /// <summary>Gets or initializes a value indicating whether the layout is the one that all lists like it share.</summary>
+    internal bool IsShared { get; init; }
 
     /// <summary>Initializes a layout.</summary>
     /// <param name="entries">The entries in the order of the file.</param>
@@ -400,7 +404,8 @@ internal sealed class ExtensionListHandler
 
         public ExtensionListLayout ToLayout(string? modify)
         {
-            return new ExtensionListLayout([.. _entries], isDeclared: true, modify);
+            return (modify is null ? PptxExtensionRow.GetSharedLayout(CollectionsMarshal.AsSpan(_entries)) : null)
+                ?? new ExtensionListLayout([.. _entries], isDeclared: true, modify);
         }
 
         // The callback for the children of the list: the reader is on the start tag of the child, and the walk leaves it where the child ends.
@@ -418,14 +423,14 @@ internal sealed class ExtensionListHandler
                 && row.Read is { } read && !_taken.Contains(row))
             {
                 _taken.Add(row);
-                _entries.Add(new ExtensionListEntry(uri, null, row));
+                _entries.Add(new ExtensionListEntry(string.Equals(uri, row.Uri, StringComparison.Ordinal) ? row.Uri : uri, null, row));
                 _ = _recorder.RecordUnknownAttributes(static (namespaceUri, localName) => namespaceUri.Length == 0 && localName == "uri");
                 read(_context, reader, _owner);
                 return;
             }
 
             PreservedPayload payload = _recorder.RecordExtension();
-            _entries.Add(new ExtensionListEntry(uri, payload, row));
+            _entries.Add(new ExtensionListEntry(row is not null && string.Equals(uri, row.Uri, StringComparison.Ordinal) ? row.Uri : uri, payload, row));
         }
     }
 }

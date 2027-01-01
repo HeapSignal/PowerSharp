@@ -32,6 +32,14 @@ internal static class BrandContent
         }
     }
 
+    /// <summary>Gets the shapes of <see cref="Shapes(Slide)"/>, which a run lists once for all its rules.</summary>
+    /// <param name="context">The context of a rule.</param>
+    /// <param name="slide">A slide of the presentation.</param>
+    internal static Shape[] Shapes(LintContext context, Slide slide)
+    {
+        return context.Lists.Get(slide, LintShapeList.Visible, static slide => [.. Shapes(slide)]);
+    }
+
     // Whether the shape's locks forbid moving it.
     internal static bool IsPositionLocked(Shape shape)
     {
@@ -41,46 +49,45 @@ internal static class BrandContent
     // The runs and fields that have text, with the ref that a finding about them names: their own, else that of the shape.
     internal static IEnumerable<(string Text, EffectiveRunProperties Properties, ElementRef Ref, InlineItem Item)> Text(Shape shape, ElementRef shapeRef)
     {
-        foreach (TextBody body in Bodies(shape))
+        foreach ((string text, InlineItem item) in Items(shape))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            yield return (text, EffectiveOf(item), RefOf(item, shapeRef), item);
+        }
+    }
+
+    /// <summary>Gets the runs and fields of a shape that have text.</summary>
+    /// <param name="shape">The shape.</param>
+    internal static IEnumerable<(string Text, InlineItem Item)> Items(Shape shape)
+    {
+        foreach (TextBody body in ContentRules.Bodies(shape))
+        {
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
-                foreach (InlineItem item in paragraph.Items)
+                foreach (InlineItem item in paragraph.ItemNodes)
                 {
-                    (string Text, EffectiveRunProperties Properties)? part = item switch
+                    string? text = (item as Run)?.Text ?? (item as TextField)?.CachedText;
+                    if (!string.IsNullOrEmpty(text))
                     {
-                        Run run when run.Text.Length > 0 => (run.Text, run.GetEffective()),
-                        TextField field when field.CachedText.Length > 0 => (field.CachedText, field.GetEffective()),
-                        _ => null,
-                    };
-                    if (part is { } known)
-                    {
-                        yield return (known.Text, known.Properties, ElementRef.TryOf(item, out ElementRef? reference) ? reference : shapeRef, item);
+                        yield return (text, item);
                     }
                 }
             }
         }
     }
 
-    private static IEnumerable<TextBody> Bodies(Shape shape)
+    /// <summary>Gets the effective properties of a run or field of <see cref="Items"/>.</summary>
+    /// <param name="item">The run or field.</param>
+    internal static EffectiveRunProperties EffectiveOf(InlineItem item)
     {
-        if (shape is ITextBodyOwner { TextBody: { } body })
-        {
-            yield return body;
-        }
-        else if (shape is Table table)
-        {
-            foreach (TableRow row in table.Rows)
-            {
-                foreach (TableCell cell in row.Cells)
-                {
-                    if (cell.TextBody is { } cellBody)
-                    {
-                        yield return cellBody;
-                    }
-                }
-            }
-        }
+        return item is Run run ? run.GetEffective() : ((TextField)item).GetEffective();
+    }
+
+    /// <summary>Gets the ref that a finding about a run or field names: its own, else that of the shape.</summary>
+    /// <param name="item">The run or field.</param>
+    /// <param name="shapeRef">The ref of the shape.</param>
+    internal static ElementRef RefOf(InlineItem item, ElementRef shapeRef)
+    {
+        return ElementRef.TryOf(item, out ElementRef? reference) ? reference : shapeRef;
     }
 
     private static void Push(Stack<Shape> pending, ShapeList shapes)

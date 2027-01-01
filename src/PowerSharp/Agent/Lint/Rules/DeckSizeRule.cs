@@ -134,7 +134,7 @@ internal readonly struct DeckSizeEstimate(long fileBytes, long mediaBytes, long 
             foreach (TextBody body in ContentRules.Bodies(shape))
             {
                 // Text gets about three times smaller.
-                foreach (Paragraph paragraph in body.Paragraphs)
+                foreach (Paragraph paragraph in body.ParagraphNodes)
                 {
                     long characters = paragraph.Items.OfType<Run>().Sum(static run => (long)run.Text.Length);
                     bytes += characters == 0 ? 0 : ParagraphBytes + (characters / 3);

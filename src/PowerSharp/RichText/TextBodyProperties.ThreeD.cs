@@ -8,50 +8,44 @@ namespace PowerSharp.RichText;
 /// <content>The 3D slots (spec 11 section 3.3, FR-TXT-029).</content>
 public sealed partial class TextBodyProperties
 {
-    private Scene3D? _scene3D;
-    private Text3DSpec? _text3D;
-
-    // What the file had beyond the records, such as omitted attributes and unknown children; it goes when the member is removed.
-    private ThreeDReadDetails? _sceneDetails;
-    private ThreeDReadDetails? _shapeDetails;
-
     /// <summary>Gets or sets the 3D scene of the text (<c>a:scene3d</c>), or <see langword="null"/> to inherit it.</summary>
     public Scene3D? Scene3D
     {
-        get => _scene3D;
+        get => _extras?.Scene3D;
         set
         {
-            if (value is null && _sceneDetails is not null)
+            if (value is null && _extras?.SceneDetails is not null)
             {
-                _ = ModelProperty.Set(this, ref _sceneDetails, null);
+                Store((_extras ?? BodyExtras.None) with { SceneDetails = null });
             }
 
-            _ = ModelProperty.Set(this, ref _scene3D, value);
+            Store((_extras ?? BodyExtras.None) with { Scene3D = value });
         }
     }
 
     /// <summary>Gets or sets the 3D format of the text (<c>a:sp3d</c> or <c>a:flatTx</c>), or <see langword="null"/> to inherit it.</summary>
     public Text3DSpec? Text3D
     {
-        get => _text3D;
+        get => _extras?.Text3D;
         set
         {
-            if (value is not Text3DSpec.Extruded && _shapeDetails is not null)
+            if (value is not Text3DSpec.Extruded && _extras?.ShapeDetails is not null)
             {
-                _ = ModelProperty.Set(this, ref _shapeDetails, null);
+                Store((_extras ?? BodyExtras.None) with { ShapeDetails = null });
             }
 
-            _ = ModelProperty.Set(this, ref _text3D, value);
+            Store((_extras ?? BodyExtras.None) with { Text3D = value });
         }
     }
 
-    internal ThreeDReadDetails? SceneDetails => _sceneDetails;
+    // What the file had beyond the records, such as omitted attributes and unknown children; it goes when the member is removed.
+    internal ThreeDReadDetails? SceneDetails => _extras?.SceneDetails;
 
-    internal ThreeDReadDetails? ShapeDetails => _shapeDetails;
+    internal ThreeDReadDetails? ShapeDetails => _extras?.ShapeDetails;
 
     internal void SetThreeDDetails(ThreeDReadDetails? scene, ThreeDReadDetails? shape)
     {
-        _ = ModelProperty.Set(this, ref _sceneDetails, scene);
-        _ = ModelProperty.Set(this, ref _shapeDetails, shape);
+        Store((_extras ?? BodyExtras.None) with { SceneDetails = scene });
+        Store((_extras ?? BodyExtras.None) with { ShapeDetails = shape });
     }
 }

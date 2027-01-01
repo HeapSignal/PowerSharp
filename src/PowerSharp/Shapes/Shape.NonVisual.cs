@@ -12,12 +12,9 @@ public abstract partial class Shape
     // The name is a required attribute of p:cNvPr and an empty string is valid, so the default is "" and never null.
     private string _name = string.Empty;
     private string? _altText;
-    private string? _altTextTitle;
     private bool _isHidden;
     private bool _isPhoto;
     private bool _isUserDrawn;
-    private GrayscaleMode? _blackWhiteMode;
-    private string? _unknownBlackWhiteModeToken;
 
     /// <summary>
     /// Gets or sets the name of the shape (<c>p:cNvPr@name</c>, FR-SHP-020). It is never <see langword="null"/>; the empty
@@ -74,17 +71,17 @@ public abstract partial class Shape
     /// <exception cref="ArgumentException">The new value contains U+0000. Nothing changes.</exception>
     public string? AltTextTitle
     {
-        get => _altTextTitle;
+        get => _extras?.AltTextTitle;
         set
         {
             ThrowIfContainsNul(value);
-            if (string.Equals(_altTextTitle, value, StringComparison.Ordinal))
+            if (string.Equals(_extras?.AltTextTitle, value, StringComparison.Ordinal))
             {
                 return;
             }
 
-            ModelProperty.WillSet(this, ref _altTextTitle);
-            _altTextTitle = value;
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { AltTextTitle = value };
             OnChanged(ChangeKind.Property);
         }
     }
@@ -161,12 +158,12 @@ public abstract partial class Shape
     /// </exception>
     public GrayscaleMode? GrayscaleMode
     {
-        get => _blackWhiteMode;
+        get => _extras?.BlackWhiteMode;
         set
         {
             if (value is { } mode)
             {
-                if (mode == PowerSharp.Shapes.GrayscaleMode.Unknown && _blackWhiteMode == PowerSharp.Shapes.GrayscaleMode.Unknown)
+                if (mode == PowerSharp.Shapes.GrayscaleMode.Unknown && _extras?.BlackWhiteMode == PowerSharp.Shapes.GrayscaleMode.Unknown)
                 {
                     return;
                 }
@@ -180,15 +177,13 @@ public abstract partial class Shape
                 }
             }
 
-            if (_blackWhiteMode == value)
+            if (_extras?.BlackWhiteMode == value)
             {
                 return;
             }
 
-            ModelProperty.WillSet(this, ref _blackWhiteMode);
-            _blackWhiteMode = value;
-            ModelProperty.WillSet(this, ref _unknownBlackWhiteModeToken);
-            _unknownBlackWhiteModeToken = null;
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { BlackWhiteMode = value, UnknownBlackWhiteModeToken = null };
             OnChanged(ChangeKind.Property);
         }
     }
@@ -198,10 +193,10 @@ public abstract partial class Shape
     /// <c>ltGray</c>, the raw token of an unknown mode with the spelling the file used, or <see langword="null"/> when the
     /// shape declares no mode.
     /// </summary>
-    public string? BlackWhiteModeToken => _blackWhiteMode switch
+    public string? BlackWhiteModeToken => _extras?.BlackWhiteMode switch
     {
         null => null,
-        PowerSharp.Shapes.GrayscaleMode.Unknown => _unknownBlackWhiteModeToken ?? string.Empty,
+        PowerSharp.Shapes.GrayscaleMode.Unknown => _extras?.UnknownBlackWhiteModeToken ?? string.Empty,
         { } mode => BlackWhiteModeTokens.ToToken(mode),
     };
 
@@ -217,15 +212,13 @@ public abstract partial class Shape
     {
         GrayscaleMode mode = BlackWhiteModeTokens.Parse(token);
         string? raw = mode == PowerSharp.Shapes.GrayscaleMode.Unknown ? token : null;
-        if (_blackWhiteMode == mode && string.Equals(_unknownBlackWhiteModeToken, raw, StringComparison.Ordinal))
+        if (_extras?.BlackWhiteMode == mode && string.Equals(_extras?.UnknownBlackWhiteModeToken, raw, StringComparison.Ordinal))
         {
             return;
         }
 
-        ModelProperty.WillSet(this, ref _blackWhiteMode);
-        _blackWhiteMode = mode;
-        ModelProperty.WillSet(this, ref _unknownBlackWhiteModeToken);
-        _unknownBlackWhiteModeToken = raw;
+        ModelProperty.WillSet(this, ref _extras);
+        _extras = Extras with { BlackWhiteMode = mode, UnknownBlackWhiteModeToken = raw };
         OnChanged(ChangeKind.Property);
     }
 

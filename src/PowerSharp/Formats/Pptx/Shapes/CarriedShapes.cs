@@ -29,14 +29,14 @@ internal sealed class CarriedShape(ExtensionListLayout? extensions, bool declare
 /// <summary>The shapes of a part that is written that the part did not hold when it was read (<see cref="CarriedShape"/>).</summary>
 internal sealed class CarriedShapes
 {
-    private readonly Dictionary<Shape, CarriedShape> _shapes = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, CarriedShape> _shapes;
 
     /// <summary>Records a shape.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="carried">What the write needs to know.</param>
     public void Set(Shape shape, CarriedShape carried)
     {
-        _shapes[shape] = carried;
+        _shapes.Set(shape, carried);
     }
 
     /// <summary>Gets what is known about a shape.</summary>

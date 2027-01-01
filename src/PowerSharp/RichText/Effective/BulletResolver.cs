@@ -12,11 +12,12 @@ namespace PowerSharp.RichText;
 internal static class BulletResolver
 {
     /// <summary>Resolves the bullet of a paragraph.</summary>
-    internal static EffectiveBullet Resolve(Paragraph paragraph, TextQuery query)
+    internal static EffectiveBullet Resolve(Paragraph paragraph, TextQuery query, bool isOwnQuery = false)
     {
         RunProperties? first = null;
+        InlineItem? firstItem = null;
         bool hasText = false;
-        foreach (InlineItem item in paragraph.Items)
+        foreach (InlineItem item in paragraph.ItemNodes)
         {
             if (item.AgentLength == 0)
             {
@@ -32,24 +33,40 @@ internal static class BulletResolver
             };
             if (first is not null)
             {
+                firstItem = item;
                 break;
             }
         }
 
+        // The run keeps its values, which others ask for too. Only the look of a link is not that of the bullet.
+        if (isOwnQuery && firstItem is Run firstRun && RunChains.Read(firstRun) is { HasHyperlinkAppearance: false } known)
+        {
+            return Resolve(query, known, hasText);
+        }
+
         return Resolve(query, RunChains.Resolve(query.WithRun(first ?? paragraph.EndProperties)), hasText);
+    }
+
+    /// <summary>Gets <see cref="EffectiveBullet.IsVisible"/> of a paragraph without its other values.</summary>
+    /// <param name="paragraph">The paragraph.</param>
+    internal static bool IsVisible(Paragraph paragraph)
+    {
+        foreach (InlineItem item in paragraph.ItemNodes)
+        {
+            if (item.AgentLength != 0)
+            {
+                return OfficeDeviations.IsBulletVisible(KindOf(ParagraphChains.Bullet.Resolve(TextQuery.Of(paragraph, null)).Value), hasText: true);
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Resolves a bullet for text with the given formatting.</summary>
     internal static EffectiveBullet Resolve(TextQuery query, EffectiveRunProperties text, bool hasText)
     {
         Bullet bullet = ParagraphChains.Bullet.Resolve(query).Value;
-        BulletKind kind = bullet switch
-        {
-            Bullet.Character => BulletKind.Character,
-            Bullet.AutoNumber => BulletKind.AutoNumber,
-            Bullet.Picture => BulletKind.Picture,
-            _ => BulletKind.None,
-        };
+        BulletKind kind = KindOf(bullet);
         var color = ParagraphChains.BulletColor.Resolve(query).Value as BulletColor.Explicit;
         EffectiveValue<BulletTypeface> typeface = ParagraphChains.BulletFont.Resolve(query);
         var font = typeface.Value as BulletTypeface.Explicit;
@@ -67,6 +84,17 @@ internal static class BulletResolver
             Size = ParagraphChains.BulletSize.Resolve(query).Value is { } size and not BulletSize.FollowText ? size : SizeOf(text.Size),
             Font = font is null ? text.Latin : TextFontResolver.Resolve(font.Font, typeface.Source, query.Scope.Theme),
             FontFollowsText = font is null,
+        };
+    }
+
+    private static BulletKind KindOf(Bullet bullet)
+    {
+        return bullet switch
+        {
+            Bullet.Character => BulletKind.Character,
+            Bullet.AutoNumber => BulletKind.AutoNumber,
+            Bullet.Picture => BulletKind.Picture,
+            _ => BulletKind.None,
         };
     }
 

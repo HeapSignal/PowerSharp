@@ -22,9 +22,9 @@ internal sealed class LanguageMismatchRule : ILintRule
     {
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
-                foreach (InlineItem item in paragraph.Items)
+                foreach (InlineItem item in paragraph.ItemNodes)
                 {
                     if (item is Run run && run.Properties.Language is { } language && Script(run.Text) is { } script
                         && !Writes(language, script)
@@ -170,9 +170,9 @@ internal sealed class TitleOverrideRule : ILintRule
     private static bool[] Overrides(TextBody body)
     {
         bool[] result = new bool[s_properties.Length];
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 if (item is Run run)
                 {

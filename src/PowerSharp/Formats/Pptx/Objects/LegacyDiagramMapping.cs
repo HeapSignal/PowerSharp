@@ -34,8 +34,8 @@ internal sealed class LegacyDiagramMapping
 
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<object> _kept;
-    private readonly Dictionary<LegacyDiagramShape, (string ShapeId, PartName Part)> _sources = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<LegacyDiagramShape, LegacyDiagramMapping> _origins = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<LegacyDiagramShape, (string ShapeId, PartName Part)> _sources;
+    private SparseMap<LegacyDiagramShape, LegacyDiagramMapping> _origins;
     private readonly List<LegacyDiagramDrawing> _written = [];
     private PartName? _partName;
     private IBlipWriteHost? _page;
@@ -109,11 +109,11 @@ internal sealed class LegacyDiagramMapping
 
         if (ReferenceEquals(from, to))
         {
-            target._origins[copy] = this;
+            target._origins.Set(copy, this);
         }
         else if (ReferenceEquals(target, this))
         {
-            _sources[copy] = source;
+            _sources.Set(copy, source);
         }
         else
         {
@@ -157,7 +157,7 @@ internal sealed class LegacyDiagramMapping
             if (VmlElement.Find(context.Scope, name.Value, content, shapeId) is { } found && Recognize(found.Shape) is { } kind)
             {
                 var frame = new LegacyDiagramShape(found.Shape, found.ShapeTypes, kind);
-                _sources[frame] = (shapeId, name);
+                _sources.Set(frame, (shapeId, name));
 
                 // Media of its own says that the package is gone after the load.
                 if (_bindings.GetMedia is not null)

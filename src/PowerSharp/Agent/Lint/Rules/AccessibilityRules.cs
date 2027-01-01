@@ -178,7 +178,7 @@ internal static class AccessibilityRules
 
         public void Check(LintContext context)
         {
-            foreach (Table table in ContentRules.Shapes(context.Slide).OfType<Table>())
+            foreach (Table table in ContentRules.Shapes(context, context.Slide).OfType<Table>())
             {
                 if (table.Rows.Count > 1 && !table.Options.FirstRow && ElementRef.TryOf(table, out ElementRef? reference))
                 {
@@ -200,9 +200,9 @@ internal static class AccessibilityRules
 
         public void Check(LintContext context)
         {
-            foreach (Shape shape in ContentRules.Shapes(context.Slide))
+            foreach (Shape shape in ContentRules.Shapes(context, context.Slide))
             {
-                if (!ElementRef.TryOf(shape, out ElementRef? reference))
+                if (!HasLink(shape) || !ElementRef.TryOf(shape, out ElementRef? reference))
                 {
                     continue;
                 }
@@ -214,12 +214,18 @@ internal static class AccessibilityRules
             }
         }
 
+        // Asked first, because few shapes have one.
+        private static bool HasLink(Shape shape)
+        {
+            return shape is ITextBodyOwner { TextBody: { } body } ? HyperlinkQuery.HasLink(body) : shape is Table table && HyperlinkQuery.HasLink(table);
+        }
+
         private static void Check(LintContext context, Paragraph paragraph, ElementRef shape)
         {
             var text = new StringBuilder();
             Hyperlink? open = null;
             InlineItem? first = null;
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 (string part, RunProperties? properties) = TextOf(item);
                 Hyperlink? link = properties?.ClickHyperlink;
@@ -298,21 +304,27 @@ internal static class AccessibilityRules
             foreach (Shape shape in ContentRules.Shapes((Slide)page))
             {
                 string? sample = null;
-                foreach (InlineItem item in ContentRules.Bodies(shape).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items))
+                foreach (TextBody body in ContentRules.Bodies(shape))
                 {
-                    (string text, RunProperties? properties) = TextOf(item);
-                    if (!text.Any(char.IsLetter))
+                    foreach (Paragraph paragraph in body.ParagraphNodes)
                     {
-                        continue;
-                    }
+                        foreach (InlineItem item in paragraph.ItemNodes)
+                        {
+                            (string text, RunProperties? properties) = TextOf(item);
+                            if (!HasLetter(text))
+                            {
+                                continue;
+                            }
 
-                    if (properties?.Language is { Length: > 0 } language)
-                    {
-                        _ = languages.Add(language.Split('-', 2)[0].ToLowerInvariant());
-                    }
-                    else
-                    {
-                        sample ??= text;
+                            if (properties?.Language is { Length: > 0 } language)
+                            {
+                                _ = languages.Add(language.Split('-', 2)[0].ToLowerInvariant());
+                            }
+                            else
+                            {
+                                sample ??= text;
+                            }
+                        }
                     }
                 }
 
@@ -323,6 +335,19 @@ internal static class AccessibilityRules
             }
 
             return new PageLanguages([.. languages], [.. untagged]);
+        }
+
+        private static bool HasLetter(string text)
+        {
+            foreach (char c in text)
+            {
+                if (char.IsLetter(c))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private sealed class PageLanguages(string[] languages, (ElementRef Shape, string Text)[] untagged)

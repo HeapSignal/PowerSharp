@@ -19,7 +19,7 @@ internal static class SmartArtStructureRules
     // The diagrams of a slide with their refs, those of groups too.
     internal static IEnumerable<(DiagramShape Frame, ElementRef Reference)> Diagrams(LintContext context)
     {
-        foreach (DiagramShape frame in ContentRules.Shapes(context.Slide).OfType<DiagramShape>())
+        foreach (DiagramShape frame in ContentRules.Shapes(context, context.Slide).OfType<DiagramShape>())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (ElementRef.TryOf(frame, out ElementRef? reference))

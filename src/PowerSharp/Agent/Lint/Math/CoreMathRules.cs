@@ -34,9 +34,9 @@ internal static class CoreMathRules
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
-                foreach (InlineItem item in paragraph.Items)
+                foreach (InlineItem item in paragraph.ItemNodes)
                 {
                     if (item is EquationItem math)
                     {
@@ -85,7 +85,7 @@ internal static class CoreMathRules
 
         public void Check(LintContext context)
         {
-            foreach (PictureShape picture in ContentRules.Shapes(context.Slide).OfType<PictureShape>())
+            foreach (PictureShape picture in ContentRules.Shapes(context, context.Slide).OfType<PictureShape>())
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
                 if (picture is MediaShape or CameraFeedShape || (EquationText.Find(picture.AltText) ?? EquationText.Find(picture.Name)) is not { } latex)

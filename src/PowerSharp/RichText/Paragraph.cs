@@ -278,12 +278,9 @@ public sealed partial class Paragraph : ModelNode
     // paragraph overrides PreservedChildBase to place the items after a:pPr.
     private sealed class InlineItemList : ModelList<InlineItem>
     {
-        private readonly Paragraph _paragraph;
-
         internal InlineItemList(Paragraph owner)
             : base(owner)
         {
-            _paragraph = owner;
         }
 
         // A mutator marks the body itself; undoing its change reaches the list directly.
@@ -306,7 +303,7 @@ public sealed partial class Paragraph : ModelNode
         {
             if (IsUndoing)
             {
-                TextBody.MarkLayoutDirty(_paragraph);
+                TextBody.MarkLayoutDirty((Paragraph)Owner);
             }
         }
     }

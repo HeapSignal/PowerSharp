@@ -33,25 +33,25 @@ public sealed class ParagraphProperties : ModelNode
     private const long MaxMarginEmu = 51_206_400;
     private const long MaxCoordinate32Emu = int.MaxValue;
 
-    private int? _level;
-    private Length? _marginLeft;
-    private Length? _marginRight;
-    private Length? _indent;
-    private TextEnumSlot<ParagraphAlignment>? _alignment;
-    private Length? _defaultTabSize;
-    private bool? _rightToLeft;
-    private bool? _eastAsianLineBreak;
-    private bool? _latinLineBreak;
-    private bool? _hangingPunctuation;
-    private TextEnumSlot<TextLineAlignment>? _fontAlignment;
-    private TextSpacing? _lineSpacing;
-    private TextSpacing? _spaceBefore;
-    private TextSpacing? _spaceAfter;
-    private BulletColor? _bulletColor;
-    private BulletSize? _bulletSize;
-    private BulletTypeface? _bulletFont;
-    private Bullet? _bullet;
-    private TabStopList? _tabStops;
+    private const int MarginLeftPlace = 0;
+    private const int MarginRightPlace = 1;
+    private const int IndentPlace = 2;
+    private const int DefaultTabSizePlace = 3;
+
+    private const int RightToLeftPlace = 0;
+    private const int EastAsianLineBreakPlace = 1;
+    private const int LatinLineBreakPlace = 2;
+    private const int HangingPunctuationPlace = 3;
+
+    private const int AlignmentPlace = 0;
+    private const int FontAlignmentPlace = 1;
+
+    // The level, the lengths, the flags and the alignments, in few bytes.
+    private PackedTextValues _bag;
+
+    // The spacing, the bullet and the tab stops; null for the many paragraphs that declare none of them.
+    private ParagraphExtras? _extras;
+
     private RunProperties? _defaultRunProperties;
 
     /// <summary>Initializes paragraph properties that declare nothing, which is <c>&lt;a:pPr/&gt;</c>.</summary>
@@ -66,7 +66,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 0 to 8.</exception>
     public int? Level
     {
-        get => _level;
+        get => _bag.Small - 1;
         set
         {
             if (value is { } level && (level < 0 || level > 8))
@@ -74,13 +74,13 @@ public sealed class ParagraphProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), level, "A paragraph level must be from 0 to 8.");
             }
 
-            if ((value ?? 0) != (_level ?? 0) && Parent is Paragraph { Body: { } body } paragraph)
+            if ((value ?? 0) != (Level ?? 0) && Parent is Paragraph { Body: { } body } paragraph)
             {
                 ChangeLevel(body, paragraph, value);
                 return;
             }
 
-            ModelProperty.Set(this, ref _level, value);
+            Store(_bag.WithSmall(value + 1));
         }
     }
 
@@ -91,8 +91,8 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 0 to 51206400 EMU.</exception>
     public Length? MarginLeft
     {
-        get => _marginLeft;
-        set => ModelProperty.Set(this, ref _marginLeft, CheckMargin(value, nameof(value)));
+        get => _bag.GetLength(MarginLeftPlace);
+        set => Store(_bag.WithLength(MarginLeftPlace, CheckMargin(value, nameof(value))));
     }
 
     /// <summary>
@@ -102,8 +102,8 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 0 to 51206400 EMU.</exception>
     public Length? MarginRight
     {
-        get => _marginRight;
-        set => ModelProperty.Set(this, ref _marginRight, CheckMargin(value, nameof(value)));
+        get => _bag.GetLength(MarginRightPlace);
+        set => Store(_bag.WithLength(MarginRightPlace, CheckMargin(value, nameof(value))));
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside -51206400 to 51206400 EMU.</exception>
     public Length? Indent
     {
-        get => _indent;
+        get => _bag.GetLength(IndentPlace);
         set
         {
             if (value is { } indent && (indent.Emu < -MaxMarginEmu || indent.Emu > MaxMarginEmu))
@@ -121,7 +121,7 @@ public sealed class ParagraphProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), indent, "An indent must be from -51206400 to 51206400 EMU.");
             }
 
-            ModelProperty.Set(this, ref _indent, value);
+            Store(_bag.WithLength(IndentPlace, value));
         }
     }
 
@@ -133,12 +133,12 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="ParagraphAlignment.Unknown"/>, which only a file token sets.</exception>
     public ParagraphAlignment? Alignment
     {
-        get => _alignment?.Value;
-        set => ModelProperty.Set(this, ref _alignment, TextEnumSlot<ParagraphAlignment>.FromValue(TextTokens.Alignment, value, nameof(value)));
+        get => (ParagraphAlignment?)_bag.GetEnum(AlignmentPlace);
+        set => Store(AlignmentPlace, TextEnumSlot<ParagraphAlignment>.FromValue(TextTokens.Alignment, value, nameof(value)));
     }
 
     /// <summary>Gets the token of an <see cref="Alignment"/> that is <see cref="ParagraphAlignment.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? AlignmentRawToken => _alignment?.RawToken;
+    public string? AlignmentRawToken => _bag.GetToken(AlignmentPlace);
 
     /// <summary>
     /// Gets or sets the declared <c>defTabSz</c>: the distance of the default tab stops (FR-TXT-047). <see langword="null"/>
@@ -147,7 +147,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or larger than a 32-bit EMU value.</exception>
     public Length? DefaultTabSize
     {
-        get => _defaultTabSize;
+        get => _bag.GetLength(DefaultTabSizePlace);
         set
         {
             if (value is { } size && (size.Emu < 0 || size.Emu > MaxCoordinate32Emu))
@@ -155,7 +155,7 @@ public sealed class ParagraphProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), size, "The default tab size must be zero or more and fit in a signed 32-bit EMU value.");
             }
 
-            ModelProperty.Set(this, ref _defaultTabSize, value);
+            Store(_bag.WithLength(DefaultTabSizePlace, value));
         }
     }
 
@@ -165,8 +165,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public bool? RightToLeft
     {
-        get => _rightToLeft;
-        set => ModelProperty.Set(this, ref _rightToLeft, value);
+        get => _bag.GetFlag(RightToLeftPlace);
+        set => Store(_bag.WithFlag(RightToLeftPlace, value));
     }
 
     /// <summary>
@@ -175,8 +175,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public bool? EastAsianLineBreak
     {
-        get => _eastAsianLineBreak;
-        set => ModelProperty.Set(this, ref _eastAsianLineBreak, value);
+        get => _bag.GetFlag(EastAsianLineBreakPlace);
+        set => Store(_bag.WithFlag(EastAsianLineBreakPlace, value));
     }
 
     /// <summary>
@@ -185,8 +185,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public bool? LatinLineBreak
     {
-        get => _latinLineBreak;
-        set => ModelProperty.Set(this, ref _latinLineBreak, value);
+        get => _bag.GetFlag(LatinLineBreakPlace);
+        set => Store(_bag.WithFlag(LatinLineBreakPlace, value));
     }
 
     /// <summary>
@@ -195,8 +195,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public bool? HangingPunctuation
     {
-        get => _hangingPunctuation;
-        set => ModelProperty.Set(this, ref _hangingPunctuation, value);
+        get => _bag.GetFlag(HangingPunctuationPlace);
+        set => Store(_bag.WithFlag(HangingPunctuationPlace, value));
     }
 
     /// <summary>
@@ -207,12 +207,12 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="RichText.TextLineAlignment.Unknown"/>, which only a file token sets.</exception>
     public TextLineAlignment? TextLineAlignment
     {
-        get => _fontAlignment?.Value;
-        set => ModelProperty.Set(this, ref _fontAlignment, TextEnumSlot<TextLineAlignment>.FromValue(TextTokens.FontAlign, value, nameof(value)));
+        get => (TextLineAlignment?)_bag.GetEnum(FontAlignmentPlace);
+        set => Store(FontAlignmentPlace, TextEnumSlot<TextLineAlignment>.FromValue(TextTokens.FontAlign, value, nameof(value)));
     }
 
     /// <summary>Gets the token of a <see cref="TextLineAlignment"/> that is <see cref="RichText.TextLineAlignment.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? FontAlignmentRawToken => _fontAlignment?.RawToken;
+    public string? FontAlignmentRawToken => _bag.GetToken(FontAlignmentPlace);
 
     /// <summary>
     /// Gets or sets the declared <c>a:lnSpc</c>: the line spacing as a percentage or a distance in points, the declared form
@@ -220,8 +220,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public TextSpacing? LineSpacing
     {
-        get => _lineSpacing;
-        set => ModelProperty.Set(this, ref _lineSpacing, value);
+        get => _extras?.LineSpacing;
+        set => Store(Extras with { LineSpacing = value });
     }
 
     /// <summary>
@@ -230,8 +230,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public TextSpacing? SpaceBefore
     {
-        get => _spaceBefore;
-        set => ModelProperty.Set(this, ref _spaceBefore, value);
+        get => _extras?.SpaceBefore;
+        set => Store(Extras with { SpaceBefore = value });
     }
 
     /// <summary>
@@ -240,8 +240,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public TextSpacing? SpaceAfter
     {
-        get => _spaceAfter;
-        set => ModelProperty.Set(this, ref _spaceAfter, value);
+        get => _extras?.SpaceAfter;
+        set => Store(Extras with { SpaceAfter = value });
     }
 
     /// <summary>
@@ -250,8 +250,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public BulletColor? BulletColor
     {
-        get => _bulletColor;
-        set => ModelProperty.Set(this, ref _bulletColor, value);
+        get => _extras?.BulletColor;
+        set => Store(Extras with { BulletColor = value });
     }
 
     /// <summary>
@@ -260,8 +260,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public BulletSize? BulletSize
     {
-        get => _bulletSize;
-        set => ModelProperty.Set(this, ref _bulletSize, value);
+        get => _extras?.BulletSize;
+        set => Store(Extras with { BulletSize = value });
     }
 
     /// <summary>
@@ -270,8 +270,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public BulletTypeface? BulletFont
     {
-        get => _bulletFont;
-        set => ModelProperty.Set(this, ref _bulletFont, value);
+        get => _extras?.BulletFont;
+        set => Store(Extras with { BulletFont = value });
     }
 
     /// <summary>
@@ -280,8 +280,8 @@ public sealed class ParagraphProperties : ModelNode
     /// </summary>
     public Bullet? Bullet
     {
-        get => _bullet;
-        set => ModelProperty.Set(this, ref _bullet, value);
+        get => _extras?.Bullet;
+        set => Store(Extras with { Bullet = value });
     }
 
     /// <summary>
@@ -290,7 +290,7 @@ public sealed class ParagraphProperties : ModelNode
     /// not change; read the property again after a change. Change the tab stops with <see cref="SetTabStops"/>,
     /// <see cref="AddTabStop"/> and <see cref="RemoveTabStop"/>.
     /// </summary>
-    public IReadOnlyList<TabStop>? TabStops => _tabStops;
+    public IReadOnlyList<TabStop>? TabStops => _extras?.TabStops;
 
     /// <summary>
     /// Gets the default run properties of the paragraph (<c>a:defRPr</c>), which exist on every property set and take part in
@@ -341,7 +341,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentException">The list already holds 32 tab stops at other positions.</exception>
     public void AddTabStop(TabStop tabStop)
     {
-        ReplaceTabStops((_tabStops ?? TabStopList.Empty).With(tabStop));
+        ReplaceTabStops((TabStopsOrNull ?? TabStopList.Empty).With(tabStop));
     }
 
     /// <summary>
@@ -352,13 +352,13 @@ public sealed class ParagraphProperties : ModelNode
     /// <returns><see langword="true"/> when a tab stop was removed.</returns>
     public bool RemoveTabStop(Length position)
     {
-        if (_tabStops is null)
+        if (TabStopsOrNull is null)
         {
             return false;
         }
 
-        TabStopList without = _tabStops.Without(position);
-        if (ReferenceEquals(without, _tabStops))
+        TabStopList without = TabStopsOrNull.Without(position);
+        if (ReferenceEquals(without, TabStopsOrNull))
         {
             return false;
         }
@@ -373,7 +373,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetAlignmentToken(string token)
     {
-        ModelProperty.Set(this, ref _alignment, TextEnumSlot<ParagraphAlignment>.FromToken(TextTokens.Alignment, token, nameof(token)));
+        Store<ParagraphAlignment>(AlignmentPlace, TextEnumSlot<ParagraphAlignment>.FromToken(TextTokens.Alignment, token, nameof(token)));
     }
 
     /// <summary>Sets <see cref="TextLineAlignment"/> from a token of a file; see <see cref="SetAlignmentToken"/>.</summary>
@@ -382,7 +382,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
     internal void SetFontAlignmentToken(string token)
     {
-        ModelProperty.Set(this, ref _fontAlignment, TextEnumSlot<TextLineAlignment>.FromToken(TextTokens.FontAlign, token, nameof(token)));
+        Store<TextLineAlignment>(FontAlignmentPlace, TextEnumSlot<TextLineAlignment>.FromToken(TextTokens.FontAlign, token, nameof(token)));
     }
 
     /// <summary>
@@ -398,7 +398,7 @@ public sealed class ParagraphProperties : ModelNode
             throw new ArgumentOutOfRangeException(nameof(value), size, "The default tab size must fit in a signed 32-bit EMU value.");
         }
 
-        ModelProperty.Set(this, ref _defaultTabSize, value);
+        Store(_bag.WithLength(DefaultTabSizePlace, value));
     }
 
     /// <summary>
@@ -427,25 +427,8 @@ public sealed class ParagraphProperties : ModelNode
     {
         var copy = new ParagraphProperties
         {
-            _level = _level,
-            _marginLeft = _marginLeft,
-            _marginRight = _marginRight,
-            _indent = _indent,
-            _alignment = _alignment,
-            _defaultTabSize = _defaultTabSize,
-            _rightToLeft = _rightToLeft,
-            _eastAsianLineBreak = _eastAsianLineBreak,
-            _latinLineBreak = _latinLineBreak,
-            _hangingPunctuation = _hangingPunctuation,
-            _fontAlignment = _fontAlignment,
-            _lineSpacing = _lineSpacing,
-            _spaceBefore = _spaceBefore,
-            _spaceAfter = _spaceAfter,
-            _bulletColor = _bulletColor,
-            _bulletSize = _bulletSize,
-            _bulletFont = _bulletFont,
-            _bullet = _bullet,
-            _tabStops = _tabStops,
+            _bag = _bag,
+            _extras = _extras,
         };
         if (DefaultRunPropertiesOrNull is { } defaultRunProperties)
         {
@@ -467,6 +450,26 @@ public sealed class ParagraphProperties : ModelNode
         return copy;
     }
 
+    private TabStopList? TabStopsOrNull => _extras?.TabStops;
+
+    private ParagraphExtras Extras => _extras ?? ParagraphExtras.None;
+
+    private void Store<TEnum>(int place, TextEnumSlot<TEnum>? slot)
+        where TEnum : unmanaged, Enum
+    {
+        Store(_bag.WithEnum(place, slot));
+    }
+
+    private void Store(PackedTextValues next)
+    {
+        _ = ModelProperty.Set(this, ref _bag, next);
+    }
+
+    private void Store(ParagraphExtras next)
+    {
+        _ = ModelProperty.Set(this, ref _extras, next == ParagraphExtras.None ? null : next);
+    }
+
     private static Length? CheckMargin(Length? value, string paramName)
     {
         if (value is { } margin && (margin.Emu < 0 || margin.Emu > MaxMarginEmu))
@@ -479,17 +482,23 @@ public sealed class ParagraphProperties : ModelNode
 
     private void ReplaceTabStops(TabStopList? next)
     {
-        if (_tabStops is null ? next is null : next is not null && _tabStops.HasSameItems(next))
+        if (TabStopsOrNull is null ? next is null : next is not null && TabStopsOrNull.HasSameItems(next))
         {
             return;
         }
 
-        ModelProperty.Set(this, ref _tabStops, next);
+        Store(Extras with { TabStops = next });
     }
 
     // The closure of its own, so that a paragraph without a body makes none.
     private void ChangeLevel(TextBody body, Paragraph paragraph, int? value)
     {
-        body.ChangeLevel(paragraph, () => ModelProperty.Set(this, ref _level, value));
+        body.ChangeLevel(paragraph, () => Store(_bag.WithSmall(value + 1)));
+    }
+
+    private sealed record ParagraphExtras(
+        TextSpacing? LineSpacing, TextSpacing? SpaceBefore, TextSpacing? SpaceAfter, BulletColor? BulletColor, BulletSize? BulletSize, BulletTypeface? BulletFont, Bullet? Bullet, TabStopList? TabStops)
+    {
+        internal static ParagraphExtras None { get; } = new(null, null, null, null, null, null, null, null);
     }
 }

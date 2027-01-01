@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -30,6 +31,12 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 /// </remarks>
 internal sealed class NonVisualPreservation
 {
+    // More combinations than any program writes.
+    private const int MaxShared = 64;
+
+    // The objects without payloads, which differ only in the members of the key.
+    private static readonly ConcurrentDictionary<(NonVisualAttributes Attributes, ShapeLockFlags LockAttributes, bool HasLockElement, ExtensionListLayout? Extensions), NonVisualPreservation> s_shared = new(1, 7);
+
     /// <summary>
     /// Gets the boolean attributes of <c>p:cNvPr</c>, <c>p:cNvSpPr</c> and <c>p:nvPr</c> that the file declared, whatever their value, so that the writer puts back one that holds its default
     /// (<c>hidden="0"</c>) only where the file had it (T09.02.07).
@@ -77,6 +84,24 @@ internal sealed class NonVisualPreservation
 
     /// <summary>Gets what the read of <c>p:ph</c> kept; <see cref="PlaceholderPreservation.None"/> when the shape has no placeholder marker.</summary>
     public PlaceholderPreservation Placeholder { get; internal set; } = PlaceholderPreservation.None;
+
+    /// <summary>
+    /// Gets an object with the same members that all shapes alike share. Most shapes have kept only which attributes were there and that their extension list has a creation ID. Nothing changes the object
+    /// after the reading of the shape.
+    /// </summary>
+    /// <returns>The shared object, or this one when it has payloads or an extension list of its own.</returns>
+    internal NonVisualPreservation Share()
+    {
+        bool isPlain = (CommonPropertiesExtensions is null or { IsShared: true }) && Container.IsEmpty && CommonProperties.IsEmpty && ClickExtensions.IsEmpty && HoverExtensions.IsEmpty
+            && ShapeProperties.IsEmpty && ShapePropertiesExtensions is null && Locks.IsEmpty && LocksExtensions is null && Application.IsEmpty && ApplicationExtensions is null && Placeholder.IsEmpty;
+        if (!isPlain)
+        {
+            return this;
+        }
+
+        (NonVisualAttributes, ShapeLockFlags, bool, ExtensionListLayout?) key = (DeclaredAttributes, DeclaredLockAttributes, HasLockElement, CommonPropertiesExtensions);
+        return s_shared.TryGetValue(key, out NonVisualPreservation? known) ? known : s_shared.Count < MaxShared ? s_shared.GetOrAdd(key, this) : this;
+    }
 
     /// <summary>Gets a value indicating whether nothing was kept, which is the case for a shape that PowerSharp created.</summary>
     public bool IsEmpty =>
@@ -195,7 +220,7 @@ internal sealed class NonVisualPropertiesReader
 
     private readonly IHyperlinkReadHost? _hyperlinks;
     private readonly Dictionary<Shape, NonVisualPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Shape, string> _legacyMedia = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, string> _legacyMedia;
 
     /// <summary>Initializes the reader of the non-visual properties of the shapes of one part.</summary>
     /// <param name="hyperlinks">
@@ -262,7 +287,7 @@ internal sealed class NonVisualPropertiesReader
 
         if (_legacyMedia.Remove(from, out string? media))
         {
-            _legacyMedia[to] = media;
+            _legacyMedia.Set(to, media);
         }
     }
 
@@ -279,7 +304,7 @@ internal sealed class NonVisualPropertiesReader
 
         if (_legacyMedia.TryGetValue(from, out string? media))
         {
-            target._legacyMedia[to] = media;
+            target._legacyMedia.Set(to, media);
         }
     }
 
@@ -295,6 +320,12 @@ internal sealed class NonVisualPropertiesReader
     {
         ArgumentNullException.ThrowIfNull(shape);
         return _legacyMedia.TryGetValue(shape, out localName);
+    }
+
+    /// <summary>Gives back the room that the reading of the page left over.</summary>
+    internal void TrimExcess()
+    {
+        _preservation.TrimExcess();
     }
 
     /// <summary>Reads the non-visual container of a shape element.</summary>
@@ -326,12 +357,12 @@ internal sealed class NonVisualPropertiesReader
         read.Read();
         if (!read.Preservation.IsEmpty)
         {
-            _preservation[shape] = read.Preservation;
+            _preservation[shape] = read.Preservation.Share();
         }
 
         if (read.LegacyMediaElement is { } legacyMedia)
         {
-            _legacyMedia[shape] = legacyMedia;
+            _legacyMedia.Set(shape, legacyMedia);
         }
 
         return true;

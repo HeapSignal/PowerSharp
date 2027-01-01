@@ -66,12 +66,19 @@ internal sealed partial class DeckViewJsonContext : JsonSerializerContext
     internal static string Write(DeckViewValue value)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = s_encoder, MaxDepth = MaxDepth }))
+        using (Utf8JsonWriter writer = CreateWriter(buffer))
         {
             WriteValue(writer, value);
         }
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    /// <summary>Creates a writer with the settings of every view.</summary>
+    /// <param name="buffer">Where it writes.</param>
+    internal static Utf8JsonWriter CreateWriter(IBufferWriter<byte> buffer)
+    {
+        return new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = s_encoder, MaxDepth = MaxDepth });
     }
 
     /// <summary>Writes a value.</summary>
@@ -136,12 +143,18 @@ internal sealed partial class DeckViewJsonContext : JsonSerializerContext
     /// <summary>Writes a node: <c>ref</c>, then its fields in node order.</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="node">The node.</param>
-    internal static void WriteNode(Utf8JsonWriter writer, DeckViewNode node)
+    /// <param name="includes">Which fields to write; all without it.</param>
+    internal static void WriteNode(Utf8JsonWriter writer, DeckViewNode node, Func<DeckViewField, bool>? includes = null)
     {
         writer.WriteStartObject();
         writer.WriteString(s_ref, node.Ref.ToString());
         foreach (KeyValuePair<DeckViewField, DeckViewValue> field in node.Fields)
         {
+            if (includes?.Invoke(field.Key) == false)
+            {
+                continue;
+            }
+
             writer.WritePropertyName(field.Key.EncodedName);
             WriteValue(writer, field.Value);
         }

@@ -277,19 +277,19 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
 
     private void VisitBody(TextBody body, EffectiveTheme theme, ElementRef reference)
     {
-        AddListStyle(body.ListStyle, theme, reference);
-        foreach (Paragraph paragraph in body.Paragraphs)
+        AddListStyle(body.ListStyleForReading, theme, reference);
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
-            AddDeclared(paragraph.Properties.DefaultRunPropertiesOrNull, theme, reference);
+            AddDeclared(paragraph.PropertiesOrNull?.DefaultRunPropertiesOrNull, theme, reference);
             AddDeclared(paragraph.EndProperties, theme, reference);
             EffectiveRunProperties? first = null;
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 switch (item)
                 {
                     case Run run:
                         AddDeclared(run.Properties, theme, reference);
-                        EffectiveRunProperties effective = run.GetEffective();
+                        EffectiveRunProperties effective = RunChains.Read(run);
                         first ??= run.Text.Length > 0 ? effective : null;
                         AddText(run.Text, effective, theme, reference);
                         break;
@@ -321,29 +321,62 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             return;
         }
 
-        var slots = new FontSlot[text.Length];
+        Span<FontSlot> slots = text.Length <= 256 ? stackalloc FontSlot[text.Length] : new FontSlot[text.Length];
         CoreUnicode.ClassifyFontSlots(text, slots, run.Language, run.AlternateLanguage, run.Symbol is not null);
         UnicodeScript script = FirstScript(text);
+
+        // The typeface follows from the slot and the script, which most characters share with the one in front of them.
+        string? typeface = null;
+        FontSlot slot = default;
+        int count = 0;
         for (int i = 0; i < text.Length;)
         {
             _ = Rune.DecodeFromUtf16(text.AsSpan(i), out Rune rune, out int length);
-            script = CoreUnicode.GetScript(rune.Value) is var own && IsStrong(own) ? own : script;
-            ResolvedTextFont? font = slots[i] switch
+            UnicodeScript own = ScriptOf(rune);
+            bool isNext = IsStrong(own) && own != script;
+            if (isNext)
             {
-                FontSlot.EastAsian => run.EastAsian,
-                FontSlot.ComplexScript => run.ComplexScript,
-                FontSlot.Symbol => run.Symbol,
-                _ => run.Latin,
-            };
-            if (font is not null)
+                script = own;
+            }
+
+            if (i == 0 || isNext || slots[i] != slot)
             {
-                string typeface = GetTypeface(font, slots[i], script, run, theme);
-                Add(typeface, slots[i], 1, reference);
+                Flush();
+                slot = slots[i];
+                ResolvedTextFont? font = slot switch
+                {
+                    FontSlot.EastAsian => run.EastAsian,
+                    FontSlot.ComplexScript => run.ComplexScript,
+                    FontSlot.Symbol => run.Symbol,
+                    _ => run.Latin,
+                };
+                typeface = font is null ? null : GetTypeface(font, slot, script, run, theme);
+            }
+
+            if (typeface is not null)
+            {
+                count++;
                 AddCharacter(typeface, rune, run.Caps is TextCaps.All or TextCaps.Small);
             }
 
             i += length;
         }
+
+        Flush();
+
+        void Flush()
+        {
+            if (count > 0)
+            {
+                Add(typeface!, slot, count, reference);
+                count = 0;
+            }
+        }
+    }
+
+    private static UnicodeScript ScriptOf(Rune rune)
+    {
+        return rune.IsAscii ? char.IsAsciiLetter((char)rune.Value) ? UnicodeScript.Latin : UnicodeScript.Common : CoreUnicode.GetScript(rune.Value);
     }
 
     // The digits, spaces and marks of a text have the script of the letters in front of them, at its start that of the first ones.
@@ -351,7 +384,7 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
     {
         foreach (Rune rune in text.EnumerateRunes())
         {
-            if (CoreUnicode.GetScript(rune.Value) is var script && IsStrong(script))
+            if (ScriptOf(rune) is var script && IsStrong(script))
             {
                 return script;
             }
@@ -412,12 +445,12 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
     // A bullet is drawn only on a paragraph that has text; its characters are those of the label.
     private void AddBullet(Paragraph paragraph, EffectiveRunProperties? text, EffectiveTheme theme, ElementRef reference)
     {
-        if (paragraph.Properties.BulletFont is BulletTypeface.Explicit declared)
+        if (paragraph.PropertiesOrNull?.BulletFont is BulletTypeface.Explicit declared)
         {
             AddDeclaredFont(declared.Font, FontSlot.Latin, theme, reference);
         }
 
-        if (text is null)
+        if (text is null || !BulletResolver.IsVisible(paragraph))
         {
             return;
         }
@@ -523,7 +556,7 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
 
     private void AddDeclared(RunProperties? properties, EffectiveTheme? theme, ElementRef reference)
     {
-        if (properties is null)
+        if (properties is null || properties.DeclaresNothing())
         {
             return;
         }

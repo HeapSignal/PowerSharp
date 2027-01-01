@@ -35,7 +35,7 @@ internal sealed class SmartArtFrameReader
     private readonly KeptGraphicData<LoadedDiagram> _kept;
 
     // For the writer: the frames whose parts are in the save, with the relationships of the new ones.
-    private readonly Dictionary<Shape, DiagramRelationshipIds?> _written = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, DiagramRelationshipIds?> _written;
     private bool _isCanonical;
 
     /// <summary>Initializes the reader of one page.</summary>
@@ -145,7 +145,7 @@ internal sealed class SmartArtFrameReader
     /// <param name="ids">The relationships of the page to the parts that the save added: all four of a new diagram, or the missing definitions of one that was read; <see langword="null"/> for none.</param>
     public void SetWritten(Shape frame, DiagramRelationshipIds? ids)
     {
-        _written[frame] = ids;
+        _written.Set(frame, ids);
     }
 
     private bool Write(ShapeWriteServices services, Shape shape)

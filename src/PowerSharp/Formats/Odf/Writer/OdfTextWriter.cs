@@ -407,7 +407,7 @@ internal sealed class OdfTextWriter
     {
         int level = Math.Clamp(paragraph.Level, 0, OdfListStyleWriter.Levels - 1);
         var layers = new List<ParagraphProperties> { paragraph.Properties };
-        AddLevelLayers(layers, body.ListStyle, level);
+        AddLevelLayers(layers, body.ListStyleForReading, level);
         foreach (ListStyle inherited in context.Inherited)
         {
             AddLevelLayers(layers, inherited, level);

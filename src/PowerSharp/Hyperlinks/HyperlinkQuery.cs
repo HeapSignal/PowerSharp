@@ -180,6 +180,11 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
     {
         foreach (Shape shape in page.Shapes.Descendants())
         {
+            if (!HasLink(shape))
+            {
+                continue;
+            }
+
             foreach (HyperlinkUse use in OfShape(shape, trigger))
             {
                 yield return use;
@@ -477,6 +482,12 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
         }
 
         return false;
+    }
+
+    // Whether OfShape finds anything.
+    internal static bool HasLink(Shape shape)
+    {
+        return shape.ClickAction is not null || shape.HoverAction is not null || shape is Table || (shape is ITextBodyOwner { TextBody: { } body } && HasLink(body));
     }
 
     private static RunProperties? GetProperties(InlineItem item)

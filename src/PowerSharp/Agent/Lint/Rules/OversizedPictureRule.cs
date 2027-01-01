@@ -29,7 +29,7 @@ internal sealed class OversizedPictureRule : ILintRule
     {
         double maximum = context.GetThreshold("maxDpi");
         double pixels = context.GetThreshold("minMegapixels") * 1_000_000;
-        foreach ((ElementRef reference, _, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef reference, _, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (frame?.Image is not { IsDefault: false } shown

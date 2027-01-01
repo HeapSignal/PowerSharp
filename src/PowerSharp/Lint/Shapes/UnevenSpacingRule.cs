@@ -29,7 +29,10 @@ internal sealed class UnevenSpacingRule : ILintRule
     {
         double minimum = context.GetThreshold(Minimum) * Length.EmuPerPoint;
         double maximum = context.GetThreshold(Maximum) * Length.EmuPerPoint;
-        var boxes = new List<(Shape Shape, Rect2D Box)>();
+
+        // One list serves every slide of the run.
+        List<(Shape Shape, Rect2D Box)> boxes = context.GetShared("spacing", static () => new List<(Shape Shape, Rect2D Box)>());
+        boxes.Clear();
         foreach (Shape shape in context.Slide.Shapes.Shapes)
         {
             if (shape is not Connector && !shape.IsHidden && shape.GetEffectiveFrame().Value.Rotation.Units == 0)
@@ -51,16 +54,32 @@ internal sealed class UnevenSpacingRule : ILintRule
         bool across = direction == DistributeDirection.Horizontal;
 
         // A row holds shapes of one height at one height; a column, shapes of one width at one place.
-        foreach (IGrouping<(long, long), (Shape Shape, Rect2D Box)> line in boxes.GroupBy(item => across
-            ? (item.Box.Y.Emu / Length.EmuPerPoint, item.Box.Height.Emu / Length.EmuPerPoint)
-            : (item.Box.X.Emu / Length.EmuPerPoint, item.Box.Width.Emu / Length.EmuPerPoint)))
+        var places = new Dictionary<(long, long), int>(boxes.Count);
+        int[] keys = new int[boxes.Count];
+        int[] counts = new int[boxes.Count];
+        for (int i = 0; i < keys.Length; i++)
         {
-            (Shape Shape, Rect2D Box)[] row = [.. line.OrderBy(item => across ? item.Box.X.Emu : item.Box.Y.Emu)];
-            if (row.Length < 3)
+            Rect2D box = boxes[i].Box;
+            (long, long) key = across
+                ? (box.Y.Emu / Length.EmuPerPoint, box.Height.Emu / Length.EmuPerPoint)
+                : (box.X.Emu / Length.EmuPerPoint, box.Width.Emu / Length.EmuPerPoint);
+            if (!places.TryGetValue(key, out int place))
+            {
+                places.Add(key, place = places.Count);
+            }
+
+            keys[i] = place;
+            counts[place]++;
+        }
+
+        for (int line = 0; line < places.Count; line++)
+        {
+            if (counts[line] < 3)
             {
                 continue;
             }
 
+            (Shape Shape, Rect2D Box)[] row = [.. boxes.Where((_, i) => keys[i] == line).OrderBy(item => across ? item.Box.X.Emu : item.Box.Y.Emu)];
             long least = long.MaxValue;
             long most = long.MinValue;
             for (int i = 1; i < row.Length; i++)

@@ -57,7 +57,7 @@ internal sealed class OleObjectReader
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<Kept> _kept;
     private readonly ShapeTransformTable? _transforms;
-    private readonly Dictionary<Shape, string> _written = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, string> _written;
     private IBlipWriteHost? _images;
     private bool _isCanonical;
     private string? _pageName;
@@ -177,7 +177,7 @@ internal sealed class OleObjectReader
     /// <param name="relationshipId">The identifier in the part that is written.</param>
     public void SetWrittenPart(EmbeddedObjectShape frame, string relationshipId)
     {
-        _written[frame] = relationshipId;
+        _written.Set(frame, relationshipId);
     }
 
     /// <summary>Gets what the first bytes of an embedded part say it is.</summary>

@@ -52,6 +52,19 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         }
     }
 
+    /// <summary>Gives back the room that the payloads do not need.</summary>
+    /// <returns>Whether there is no payload, so that nothing needs this object.</returns>
+    internal bool Trim()
+    {
+        if (Volatile.Read(ref _deferred) is not null)
+        {
+            return false;
+        }
+
+        _payloads.TrimExcess();
+        return _payloads.Count == 0;
+    }
+
     /// <summary>Ends the wait for the deferred content: the payloads are here.</summary>
     internal void CompleteDeferred()
     {

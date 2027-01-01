@@ -16,7 +16,7 @@ internal sealed class SvgFallbackRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, _, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, _, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             // The collection is only asked about a picture that names an image: asking creates it.
             if (frame?.Fill.Blip.SvgPicture is not { } vector || context.Presentation.Images.FindForUse(vector) is not { } svg || PictureUses.DisplayedPixels(frame) is not { } shown)

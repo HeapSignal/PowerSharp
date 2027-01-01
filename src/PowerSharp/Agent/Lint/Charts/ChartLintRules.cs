@@ -50,7 +50,7 @@ internal static class ChartLintRules
 
         public void Check(LintContext context)
         {
-            foreach (ChartShape frame in Lint.Rules.ContentRules.Shapes(context.Slide!).OfType<ChartShape>())
+            foreach (ChartShape frame in Lint.Rules.ContentRules.Shapes(context, context.Slide).OfType<ChartShape>())
             {
                 Chart chart = frame.Chart;
                 if (chart.IsReadable)

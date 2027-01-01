@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Shapes.Geometry;
@@ -31,6 +32,11 @@ namespace PowerSharp.Shapes.Geometry;
 /// </remarks>
 public sealed partial record PresetGeometry : ShapeGeometry
 {
+    // More than the schema has presets.
+    private const int PlainCount = 256;
+
+    private static PresetGeometry?[]? s_plain;
+
     private readonly GeometryGuide[] _adjustments;
 
     /// <summary>Initializes preset geometry.</summary>
@@ -75,6 +81,19 @@ public sealed partial record PresetGeometry : ShapeGeometry
     public static PresetGeometry Create(PresetShape preset)
     {
         return new PresetGeometry(preset, []);
+    }
+
+    /// <summary>Gets a preset without adjustments of its own. It does not change, so the shapes of a file with the same preset share it.</summary>
+    /// <param name="preset">The preset, not <see cref="PresetShape.Unknown"/> with a token.</param>
+    internal static PresetGeometry GetPlain(PresetShape preset)
+    {
+        PresetGeometry?[] plain = LazyInitializer.EnsureInitialized(ref s_plain, static () => new PresetGeometry?[PlainCount]);
+        if ((uint)preset >= PlainCount)
+        {
+            return new PresetGeometry(preset, []);
+        }
+
+        return Volatile.Read(ref plain[(int)preset]) ?? LazyInitializer.EnsureInitialized(ref plain[(int)preset], () => new PresetGeometry(preset, []));
     }
 
     /// <summary>

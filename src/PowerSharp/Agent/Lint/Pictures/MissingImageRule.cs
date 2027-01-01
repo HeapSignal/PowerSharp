@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
@@ -18,7 +19,7 @@ internal sealed class MissingImageRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, PictureFill fill, _) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, PictureFill fill, _) in PictureUses.OfSlide(context))
         {
             Blip blip = fill.Blip;
 
@@ -42,27 +43,29 @@ internal static class PictureUses
 {
     internal static IEnumerable<(ElementRef Target, PictureFill Fill, PictureShape? Frame)> OfSlide(Slide slide)
     {
+        return Of(slide, Read(slide));
+    }
+
+    // Many rules ask for the pictures of a slide, and few shapes are one.
+    internal static IEnumerable<(ElementRef Target, PictureFill Fill, PictureShape? Frame)> OfSlide(LintContext context)
+    {
+        return Of(context.Slide, context.Lists.Get(context.Slide, LintShapeList.Pictured, Read));
+    }
+
+    private static Shape[] Read(Slide slide)
+    {
+        return [.. ShapeList.ListSubtrees([.. slide.Shapes.Shapes]).Where(static shape => shape is PictureShape || ImageUsageTracker.GetFormatFill(shape) is PictureFill)];
+    }
+
+    private static IEnumerable<(ElementRef Target, PictureFill Fill, PictureShape? Frame)> Of(Slide slide, Shape[] pictured)
+    {
         if (slide.BackgroundOrNull?.Properties?.Fill is PictureFill background)
         {
             yield return (ElementRef.Of(slide), background, null);
         }
 
-        var shapes = new Stack<Shape>();
-        for (int i = slide.Shapes.Shapes.Count - 1; i >= 0; i--)
+        foreach (Shape shape in pictured)
         {
-            shapes.Push(slide.Shapes.Shapes[i]);
-        }
-
-        while (shapes.TryPop(out Shape? shape))
-        {
-            if (shape is ShapeGroup group)
-            {
-                for (int i = group.Shapes.Count - 1; i >= 0; i--)
-                {
-                    shapes.Push(group.Shapes[i]);
-                }
-            }
-
             if (shape is PictureShape frame)
             {
                 yield return (ElementRef.Of(frame), frame.Fill, frame);

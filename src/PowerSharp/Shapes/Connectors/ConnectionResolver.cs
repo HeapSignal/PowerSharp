@@ -73,6 +73,46 @@ internal static class ConnectionResolver
         return (uint)siteIndex < (uint)sites.Length ? sites[siteIndex] : null;
     }
 
+    /// <summary>Gets the places of the connection sites of a shape on the slide, in the order of the geometry; none for a group.</summary>
+    /// <param name="target">The shape.</param>
+    /// <param name="known">The sites of the presets by size. Slides have many shapes that are alike, and the geometry of each kind is worked out once.</param>
+    internal static (double X, double Y)[] LocateAll(Shape target, Dictionary<(PresetGeometry Geometry, Size2D Size), IReadOnlyList<EvaluatedConnectionSite>> known)
+    {
+        if (target is ShapeGroup)
+        {
+            return [];
+        }
+
+        ShapeTransform transform = GetTransform(target);
+        IReadOnlyList<EvaluatedConnectionSite>? sites;
+        if (target.CurrentGeometry is PresetGeometry preset && SketchedGeometry.FindBent(target) is null)
+        {
+            if (!known.TryGetValue((preset, transform.LocalSize), out sites))
+            {
+                known.Add((preset, transform.LocalSize), sites = Evaluate(target, transform));
+            }
+        }
+        else
+        {
+            sites = Evaluate(target, transform);
+        }
+
+        var places = new (double X, double Y)[sites.Count];
+        for (int i = 0; i < places.Length; i++)
+        {
+            places[i] = transform.TransformPoint(sites[i].X, sites[i].Y);
+        }
+
+        return places;
+    }
+
+    private static IReadOnlyList<EvaluatedConnectionSite> Evaluate(Shape target, ShapeTransform transform)
+    {
+        // The index of an end counts the sites of the geometry in the file, which has others than the preset when PowerPoint sketched it.
+        ShapeGeometry geometry = SketchedGeometry.FindBent(target) ?? target.CurrentGeometry;
+        return GeometryEvaluator.Evaluate(geometry, transform.LocalSize.Width, transform.LocalSize.Height).ConnectionSites;
+    }
+
     /// <summary>Gets every connection site of a shape on the slide, in the order of the geometry; none for a group.</summary>
     public static ResolvedEnd[] ResolveAll(Shape target)
     {
@@ -82,10 +122,7 @@ internal static class ConnectionResolver
         }
 
         ShapeTransform transform = GetTransform(target);
-
-        // The index of an end counts the sites of the geometry in the file, which has others than the preset when PowerPoint sketched it.
-        ShapeGeometry geometry = SketchedGeometry.FindBent(target) ?? target.CurrentGeometry;
-        IReadOnlyList<EvaluatedConnectionSite> sites = GeometryEvaluator.Evaluate(geometry, transform.LocalSize.Width, transform.LocalSize.Height).ConnectionSites;
+        IReadOnlyList<EvaluatedConnectionSite> sites = Evaluate(target, transform);
         (double centerX, double centerY) = transform.TransformPoint(transform.LocalWidth / 2.0, transform.LocalHeight / 2.0);
         var box = new RouteBox(
             centerX - (transform.LocalWidth / 2.0),

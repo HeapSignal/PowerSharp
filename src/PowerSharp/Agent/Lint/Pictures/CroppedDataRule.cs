@@ -20,7 +20,7 @@ internal sealed class CroppedDataRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, _, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, _, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             if (frame?.Image is not { } shown
                 || frame.Fill.SourceRect is not { } crop

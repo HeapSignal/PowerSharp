@@ -204,7 +204,7 @@ internal abstract class ChartLayoutRule(string id, ILayoutMeasurement measuremen
         // Another service than that of this package has no charts, and the slide is then drawn with the fonts that the presentation was loaded with.
         using LayoutMeasurement? own = measurement is LayoutMeasurement ? null : new LayoutMeasurement();
         LayoutMeasurement layouts = measurement as LayoutMeasurement ?? own!;
-        foreach (ChartShape frame in ContentRules.Shapes(context.Slide).OfType<ChartShape>())
+        foreach (ChartShape frame in ContentRules.Shapes(context, context.Slide).OfType<ChartShape>())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (frame.Chart.IsReadable)

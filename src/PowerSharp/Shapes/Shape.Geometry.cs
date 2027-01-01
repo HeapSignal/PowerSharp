@@ -68,7 +68,17 @@ public abstract partial class Shape
     /// Gets or sets what the file has as the geometry of a shape with a sketched line, or <see langword="null"/> for a new shape and one without such a line. It only applies while the shape is as it was read
     /// (<see cref="Geometry.SketchedGeometry.IsCurrent"/>), so it is neither journaled nor versioned.
     /// </summary>
-    internal SketchedGeometry? SketchedGeometry { get; set; }
+    internal SketchedGeometry? SketchedGeometry
+    {
+        get => _extras?.SketchedGeometry;
+        set
+        {
+            if (!ReferenceEquals(SketchedGeometry, value))
+            {
+                _extras = Extras with { SketchedGeometry = value };
+            }
+        }
+    }
 
     // The connector ends that lose their site when the declared geometry becomes the given one, or null when none does.
     private List<(Connector Connector, bool IsStart)>? FindLostEnds(ShapeTree tree, ShapeGeometry? value)

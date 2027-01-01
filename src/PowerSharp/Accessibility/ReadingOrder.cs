@@ -42,7 +42,9 @@ internal static class ReadingOrder
     /// Whether the rows of a slide are read from right to left: in a presentation that is right to left, and on a slide where more letters belong to scripts that are written from right to left than to
     /// others. The letters decide and not the language tags, which often name the language of the program.
     /// </summary>
-    internal static bool IsRightToLeft(Slide slide)
+    /// <param name="slide">The slide.</param>
+    /// <param name="shapes">The shapes of <see cref="ContentRules.Shapes(Slide)"/> when they are known.</param>
+    internal static bool IsRightToLeft(Slide slide, IEnumerable<Shape>? shapes = null)
     {
         if (slide.Presentation?.Settings.EffectiveRightToLeft == true)
         {
@@ -50,7 +52,7 @@ internal static class ReadingOrder
         }
 
         long balance = 0;
-        foreach (Shape shape in ContentRules.Shapes(slide))
+        foreach (Shape shape in shapes ?? ContentRules.Shapes(slide))
         {
             foreach (TextBody body in ContentRules.Bodies(shape))
             {

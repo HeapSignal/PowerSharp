@@ -19,7 +19,7 @@ public sealed class LintContext
     private readonly Slide? _slide;
     private readonly Dictionary<string, object> _shared;
     private readonly int _capacity;
-    private readonly List<LintFinding> _findings = [];
+    private List<LintFinding>? _findings;
     private bool _isClosed;
 
     internal LintContext(
@@ -56,7 +56,7 @@ public sealed class LintContext
     public CancellationToken CancellationToken { get; }
 
     /// <summary>Gets the findings of this call that are kept.</summary>
-    internal IReadOnlyList<LintFinding> Findings => _findings;
+    internal IReadOnlyList<LintFinding> Findings => _findings ?? (IReadOnlyList<LintFinding>)[];
 
     /// <summary>Gets the number of findings of this call beyond the limit.</summary>
     internal long Dropped { get; private set; }
@@ -140,15 +140,18 @@ public sealed class LintContext
             return;
         }
 
-        if (_findings.Count >= _capacity)
+        if ((_findings?.Count ?? 0) >= _capacity)
         {
             Dropped++;
             return;
         }
 
         string message = MessageOf(detail, measured);
-        _findings.Add(new LintFinding(_rule.Descriptor.Id, _rule.Severity, target, message, measured, _rule.Thresholds, operations));
+        (_findings ??= []).Add(new LintFinding(_rule.Descriptor.Id, _rule.Severity, target, message, measured, _rule.Thresholds, operations));
     }
+
+    /// <summary>Gets the lists of shapes that the rules of the run share.</summary>
+    internal LintShapeLists Lists => GetShared("shapes", () => new LintShapeLists(Presentation));
 
     /// <summary>Gets what several rules of a run need and is expensive, which is made once in a run. The deck does not change during one.</summary>
     /// <typeparam name="T">The type.</typeparam>

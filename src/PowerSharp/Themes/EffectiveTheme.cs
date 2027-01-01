@@ -91,6 +91,9 @@ public sealed partial class EffectiveTheme : IColorContext
     /// <summary>Gets a copy of the effective font scheme.</summary>
     public ThemeFonts Fonts => _fonts.Clone();
 
+    /// <summary>Gets the fonts of <see cref="Fonts"/> without a copy, for callers that only read them.</summary>
+    internal ThemeFonts FontsForReading => _fonts;
+
     /// <summary>Gets where the font scheme comes from.</summary>
     public SourceLevel FontsSource { get; }
 

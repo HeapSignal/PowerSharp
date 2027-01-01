@@ -65,6 +65,12 @@ public sealed partial class RunProperties : ModelNode
     // Every declared value (NFR-TXT-003).
     private PropertyBag _bag;
 
+    /// <summary>Gets a value indicating whether nothing is declared.</summary>
+    internal bool DeclaresNothing()
+    {
+        return _bag.DeclaresNothing();
+    }
+
     /// <summary>Initializes character properties that declare nothing.</summary>
     public RunProperties()
     {

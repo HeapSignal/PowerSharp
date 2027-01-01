@@ -24,11 +24,16 @@ internal sealed class FragmentedRunsRule : ILintRule
         foreach ((_, TextBody body) in TextRules.Bodies(context))
         {
             int longest = 0;
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
+                if (paragraph.Items.Count < minimum)
+                {
+                    continue;
+                }
+
                 int length = 0;
                 Run? previous = null;
-                foreach (InlineItem item in paragraph.Items)
+                foreach (InlineItem item in paragraph.ItemNodes)
                 {
                     var run = item as Run;
                     length = run is null ? 0 : previous is not null && s_comparer.Equals(previous.Properties, run.Properties) ? length + 1 : 1;

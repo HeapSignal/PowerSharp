@@ -29,7 +29,7 @@ internal static class BulletImages
             yield break;
         }
 
-        foreach ((ParagraphProperties, ImageReference) found in Of(body.ListStyle))
+        foreach ((ParagraphProperties, ImageReference) found in Of(body.ListStyleForReading))
         {
             yield return found;
         }

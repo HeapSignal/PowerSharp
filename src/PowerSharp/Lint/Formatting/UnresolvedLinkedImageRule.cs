@@ -12,7 +12,7 @@ internal sealed class UnresolvedLinkedImageRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach ((ElementRef target, Formatting.PictureFill fill, PictureShape? frame) in PictureUses.OfSlide(context.Slide))
+        foreach ((ElementRef target, Formatting.PictureFill fill, PictureShape? frame) in PictureUses.OfSlide(context))
         {
             if (frame is null && fill.Blip.Link is not null && fill.Blip.Image is null)
             {

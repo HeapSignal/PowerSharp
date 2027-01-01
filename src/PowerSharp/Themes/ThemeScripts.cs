@@ -26,7 +26,7 @@ internal static class ThemeScripts
         if (slot == FontSlot.Latin && code is not null)
         {
             // An entry for the script comes before the Latin typeface; the other slots have entries only for a typeface that is empty.
-            ThemeFonts fonts = theme.Fonts;
+            ThemeFonts fonts = theme.FontsForReading;
             ThemeFontList collection = reference is ThemeFontRef.MajorLatin or ThemeFontRef.MajorEastAsian or ThemeFontRef.MajorComplexScript ? fonts.Major : fonts.Minor;
             if (collection.GetScriptFont(code) is { Length: > 0 } own)
             {

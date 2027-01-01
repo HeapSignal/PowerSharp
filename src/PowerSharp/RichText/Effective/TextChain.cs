@@ -17,7 +17,17 @@ internal sealed class TextScope
 {
     private static readonly EffectiveGroup<TextBody, TextScope> s_group = new("TextScope", Create);
 
-    private readonly EffectiveRunProperties?[] _inheritedRuns = new EffectiveRunProperties?[ListStyle.LevelCount];
+    // The scope of a text body of the page that has no style of its own, which most text boxes share.
+    private static readonly EffectiveGroup<SlideBase, TextScope> s_plainGroup = new("PlainTextScope", static page => new TextScope
+    {
+        MasterTextStyle = PlainStyles(page).MasterText,
+        DefaultTextStyle = PlainStyles(page).Default,
+        Theme = page.GetEffectiveTheme(),
+        Language = LanguageOf(page.HomePresentation),
+        Stamp = page.HomePresentation?.VersionStamp,
+    });
+
+    private EffectiveRunProperties?[]? _inheritedRuns;
 
     /// <summary>Gets the scope of text that is in no body: the built-in defaults only.</summary>
     internal static TextScope Empty { get; } = new();
@@ -48,6 +58,9 @@ internal sealed class TextScope
 
     internal bool IsTableCell { get; init; }
 
+    // The page when the body is that of a shape without placeholder, style and table, so that only its own list style comes before the styles of the page.
+    private SlideBase? PlainPage { get; init; }
+
     /// <summary>Gets the levels of the text of a chart, which take the place of the list styles, or <see langword="null"/>.</summary>
     internal Charts.ChartTextLevels? Chart { get; init; }
 
@@ -63,17 +76,24 @@ internal sealed class TextScope
     internal EffectiveRunProperties GetInheritedRun(int level)
     {
         // Inside a change batch the model changes and the version does not, so nothing may be kept.
-        if (Stamp is not { InBatch: false } || (uint)level >= (uint)_inheritedRuns.Length)
+        if (Stamp is not { InBatch: false } || (uint)level >= ListStyle.LevelCount)
         {
             return RunChains.ResolveAll(new TextQuery(this, level, null, null));
         }
 
+        // Nothing between the paragraph and the page declares anything for the level.
+        if (PlainPage is { } page && OwnStyle?.GetLevel(level) is null)
+        {
+            return s_plainGroup.Get(page).GetInheritedRun(level);
+        }
+
         // The values are immutable and equal whoever computes them, so two readers that meet here do no harm.
-        EffectiveRunProperties? known = Volatile.Read(ref _inheritedRuns[level]);
+        EffectiveRunProperties?[] runs = LazyInitializer.EnsureInitialized(ref _inheritedRuns, static () => new EffectiveRunProperties?[ListStyle.LevelCount]);
+        EffectiveRunProperties? known = Volatile.Read(ref runs[level]);
         if (known is null)
         {
             known = RunChains.ResolveAll(new TextQuery(this, level, null, null));
-            Volatile.Write(ref _inheritedRuns[level], known);
+            Volatile.Write(ref runs[level], known);
         }
 
         return known;
@@ -124,6 +144,13 @@ internal sealed class TextScope
         };
     }
 
+    private static (ListStyle? MasterText, ListStyle? Default) PlainStyles(SlideBase page)
+    {
+        TextStyleSelection selection = MasterStyleSelector.Select(page.Kind, null, isTableCell: false);
+        ListStyle? selected = MasterStyleSelector.GetStyle(page, selection);
+        return selection == TextStyleSelection.PresentationDefault ? (null, selected) : (selected, null);
+    }
+
     private static string LanguageOf(Presentation? presentation)
     {
         return presentation?.TextOptions.DefaultLanguage ?? TextDefaults.Language;
@@ -168,13 +195,16 @@ internal sealed class TextScope
             }
         }
 
+        TableTextLevel? table = (owner as ITableTextLevelProvider)?.GetTableTextLevel();
+        ShapeStyleTextLevel? shapeStyle = shape is null ? null : ShapeStyleTextLevel.Of(shape);
         return new TextScope
         {
-            OwnStyle = body.ListStyle,
-            Table = (owner as ITableTextLevelProvider)?.GetTableTextLevel(),
-            LayoutStyle = BodyOf(layout)?.ListStyle,
-            MasterStyle = BodyOf(master)?.ListStyle,
-            ShapeStyle = shape is null ? null : ShapeStyleTextLevel.Of(shape),
+            PlainPage = shape is { Placeholder: null } && table is null && shapeStyle is null ? page : null,
+            OwnStyle = body.ListStyleOrNull,
+            Table = table,
+            LayoutStyle = BodyOf(layout)?.ListStyleOrNull,
+            MasterStyle = BodyOf(master)?.ListStyleOrNull,
+            ShapeStyle = shapeStyle,
             MasterTextStyle = masterText,
             DefaultTextStyle = defaults,
             OwnBody = body.Properties,
@@ -206,6 +236,9 @@ internal sealed class TextQuery : ModelNode
         RunProperties = run;
     }
 
+    // The paragraph, for an explanation, which names its properties also when they declare nothing.
+    private Paragraph? Paragraph { get; init; }
+
     internal TextScope Scope { get; }
 
     internal int Level { get; }
@@ -227,12 +260,18 @@ internal sealed class TextQuery : ModelNode
     /// <summary>Makes the query of a paragraph, and of an item of it when <paramref name="run"/> is given.</summary>
     internal static TextQuery Of(Paragraph? paragraph, RunProperties? run)
     {
-        return new TextQuery(TextScope.Of(paragraph?.Body), paragraph?.Level ?? 0, paragraph?.Properties, run);
+        return new TextQuery(TextScope.Of(paragraph?.Body), paragraph?.Level ?? 0, paragraph?.PropertiesOrNull, run) { Paragraph = paragraph };
     }
 
     internal TextQuery WithRun(RunProperties? run)
     {
-        return new TextQuery(Scope, Level, ParagraphProperties, run);
+        return new TextQuery(Scope, Level, ParagraphProperties, run) { Paragraph = Paragraph };
+    }
+
+    /// <summary>Gets the query for an explanation: with the properties of the paragraph, which most paragraphs do not have until something asks for them.</summary>
+    internal TextQuery ForExplanation()
+    {
+        return ParagraphProperties is null && Paragraph is { } paragraph ? new TextQuery(Scope, Level, paragraph.Properties, RunProperties) : this;
     }
 
     /// <summary>Gets the properties of the level of this query in a list style.</summary>
@@ -277,6 +316,7 @@ internal sealed class TextPropertyChain<T>
     /// <summary>Explains the property. A declaration without effect follows the first step of its level, as <see cref="EffectiveStepState.Ignored"/>.</summary>
     internal EffectiveExplanation Explain(TextQuery query)
     {
+        query = query.ForExplanation();
         EffectiveExplanation explanation = _chain.Explain(query);
         if (query.Scope.Chart is not null)
         {

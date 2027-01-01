@@ -160,7 +160,7 @@ internal static class PresetGeometryReader
                 (geometryKept, listKept) = Split(content, before, _listStart, _listEnd);
             }
 
-            return new PresetGeometryRead(new PresetGeometry(preset, _guides, rawToken), geometryKept, listKept);
+            return new PresetGeometryRead(_guides.Count == 0 && rawToken is null ? PresetGeometry.GetPlain(preset) : new PresetGeometry(preset, _guides, rawToken), geometryKept, listKept);
         }
 
         private (PresetShape Preset, string? RawToken) ReadPreset()
@@ -358,7 +358,11 @@ internal static class PresetGeometryReader
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The geometry is on the shape; the members stay on the table, which is what the readers and writers of a part are given.")]
 internal sealed class ShapeGeometryTable
 {
-    private readonly Dictionary<Shape, ReadRecord> _reads = new(ReferenceEqualityComparer.Instance);
+    // The record of a p:spPr without geometry that kept nothing.
+    private static readonly ReadRecord s_empty = new(null, [], [], null, []);
+
+    // The geometry itself where p:spPr was read and kept nothing else, as nearly always, or a ReadRecord.
+    private readonly Dictionary<Shape, object> _reads = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets the number of shapes whose geometry or <c>p:spPr</c> was read.</summary>
     public int Count => _reads.Count;
@@ -369,6 +373,12 @@ internal sealed class ShapeGeometryTable
         _reads.Clear();
     }
 
+    /// <summary>Gives back the room that the reading of the page left over.</summary>
+    internal void TrimExcess()
+    {
+        _reads.TrimExcess();
+    }
+
     /// <summary>Stores the preset geometry that was read on the shape and records it as read.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="read">What the reader returned.</param>
@@ -377,10 +387,7 @@ internal sealed class ShapeGeometryTable
     {
         ArgumentNullException.ThrowIfNull(shape);
         shape.DeclaredGeometry = read.Geometry;
-        _reads[shape] = new ReadRecord(
-            read.Geometry,
-            read.Preserved.IsDefault ? [] : read.Preserved,
-            read.AdjustmentListPreserved.IsDefault ? [] : read.AdjustmentListPreserved);
+        _reads[shape] = new ReadRecord(read.Geometry, read.Preserved.IsDefault ? [] : read.Preserved, read.AdjustmentListPreserved.IsDefault ? [] : read.AdjustmentListPreserved);
     }
 
     /// <summary>Stores the custom geometry that was read on the shape and records it as read (<see cref="CustomGeometryReader"/>).</summary>
@@ -402,7 +409,7 @@ internal sealed class ShapeGeometryTable
     public bool TryGetCustomRead(Shape shape, out CustomGeometryRead read)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        if (_reads.TryGetValue(shape, out ReadRecord? record) && record.CustomRead is { } found)
+        if (_reads.TryGetValue(shape, out object? kept) && kept is ReadRecord { CustomRead: { } found })
         {
             read = found;
             return true;
@@ -423,7 +430,9 @@ internal sealed class ShapeGeometryTable
     {
         ArgumentNullException.ThrowIfNull(shape);
         ImmutableArray<PreservedPayload> own = preserved.IsDefault ? [] : preserved;
-        _reads[shape] = _reads.TryGetValue(shape, out ReadRecord? record) ? record with { PropertiesPreserved = own } : new ReadRecord(null, [], [], null, own);
+        ReadRecord read = _reads.TryGetValue(shape, out object? kept) ? Record(kept) : s_empty;
+        bool isPlain = own.IsEmpty && read is { Geometry: not null, CustomRead: null } && read.Preserved.IsEmpty && read.AdjustmentListPreserved.IsEmpty;
+        _reads[shape] = isPlain ? read.Geometry! : own.IsEmpty && read.Geometry is null ? s_empty : read with { PropertiesPreserved = own };
     }
 
     /// <summary>Sets the geometry of a shape, keeping what the read recorded for it.</summary>
@@ -455,12 +464,13 @@ internal sealed class ShapeGeometryTable
     {
         ArgumentNullException.ThrowIfNull(shape);
         ShapeGeometry? geometry = shape.DeclaredGeometry;
-        if (!_reads.TryGetValue(shape, out ReadRecord? read) && geometry is null)
+        if (!_reads.TryGetValue(shape, out object? kept) && geometry is null)
         {
             entry = null;
             return false;
         }
 
+        ReadRecord? read = kept is null ? null : Record(kept);
         entry = new Entry(geometry, read?.Geometry, read?.Preserved ?? [], read?.AdjustmentListPreserved ?? [], read?.CustomRead, read?.PropertiesPreserved ?? default);
         return true;
     }
@@ -484,9 +494,9 @@ internal sealed class ShapeGeometryTable
         from.DeclaredGeometry = null;
         to.SketchedGeometry = from.SketchedGeometry ?? to.SketchedGeometry;
         from.SketchedGeometry = null;
-        if (_reads.Remove(from, out ReadRecord? read))
+        if (_reads.Remove(from, out object? kept))
         {
-            _reads[to] = read;
+            _reads[to] = kept;
         }
     }
 
@@ -496,9 +506,9 @@ internal sealed class ShapeGeometryTable
     /// <param name="target">The table that gets the record.</param>
     internal void CopyRead(Shape from, Shape to, ShapeGeometryTable target)
     {
-        if (_reads.TryGetValue(from, out ReadRecord? read))
+        if (_reads.TryGetValue(from, out object? kept))
         {
-            target._reads[to] = read;
+            target._reads[to] = kept;
         }
     }
     /// <summary>The geometry of one shape with what the read of its elements recorded.</summary>
@@ -532,6 +542,11 @@ internal sealed class ShapeGeometryTable
         public CustomGeometryRead? CustomRead { get; } = customRead;
 
         public ImmutableArray<PreservedPayload> PropertiesPreserved { get; } = propertiesPreserved;
+    }
+
+    private static ReadRecord Record(object kept)
+    {
+        return kept as ReadRecord ?? new ReadRecord((ShapeGeometry)kept, [], [], null, []);
     }
 
     // What the read recorded for one shape: the members of Entry without the geometry that the shape has now.

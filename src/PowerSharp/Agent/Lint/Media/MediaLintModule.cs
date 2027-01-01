@@ -242,19 +242,11 @@ internal sealed class MediaLintModule : ILintRuleModule
 
         public void Check(LintContext context)
         {
-            Walk(context, context.Slide.Shapes.Shapes);
-        }
-
-        private void Walk(LintContext context, ShapeList shapes)
-        {
-            foreach (Shape shape in shapes)
+            context.CancellationToken.ThrowIfCancellationRequested();
+            foreach (Shape shape in Shapes.ShapeRules.AllOf(context))
             {
-                context.CancellationToken.ThrowIfCancellationRequested();
-                if (shape is ShapeGroup group)
-                {
-                    Walk(context, group.Shapes);
-                }
-                else if (!shape.IsHidden && ElementRef.TryOf(shape, out ElementRef? reference))
+                // None of the checks is about the first kinds, and they are nearly all shapes.
+                if (shape is not (VectorShape or Connector or ShapeGroup) && !shape.IsHidden && ElementRef.TryOf(shape, out ElementRef? reference))
                 {
                     check(context, shape, reference);
                 }

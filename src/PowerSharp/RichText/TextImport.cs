@@ -79,10 +79,10 @@ internal static class TextImport
             Adopt(paragraphs[i], destination);
         }
 
-        Adopt(body.ListStyle.DefaultLevel, destination);
+        Adopt(body.ListStyleForReading.DefaultLevel, destination);
         for (int level = 0; level < ListStyle.LevelCount; level++)
         {
-            Adopt(body.ListStyle.GetLevel(level), destination);
+            Adopt(body.ListStyleForReading.GetLevel(level), destination);
         }
     }
 

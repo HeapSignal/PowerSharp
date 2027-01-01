@@ -73,6 +73,12 @@ internal sealed class IdAllocator
     /// <summary>Gets the largest ID ever used, or <see langword="null"/> when none was.</summary>
     internal uint? Highest => _used.Count == 0 ? null : _highest;
 
+    /// <summary>Gives back the room that the reading of a file left over.</summary>
+    internal void TrimExcess()
+    {
+        _used.TrimExcess();
+    }
+
     /// <summary>Creates the allocator of slide IDs: 256 to 2,147,483,647 (<c>ST_SlideId</c>, INV-DOM-2).</summary>
     /// <returns>The allocator.</returns>
     internal static IdAllocator ForSlides()

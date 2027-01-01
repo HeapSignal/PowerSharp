@@ -127,6 +127,14 @@ public sealed class LintRuleDescriptor
     /// <returns>The position, or -1 when the rule does not declare the threshold.</returns>
     internal int IndexOfThreshold(string name)
     {
-        return Array.FindIndex(_thresholds, threshold => string.Equals(threshold.Name, name, StringComparison.Ordinal));
+        for (int i = 0; i < _thresholds.Length; i++)
+        {
+            if (string.Equals(_thresholds[i].Name, name, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 }

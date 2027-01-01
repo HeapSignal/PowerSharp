@@ -39,6 +39,12 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
         _values = values;
     }
 
+    // Each declared value sets a bit or a number.
+    internal bool DeclaresNothing()
+    {
+        return _bits == 0 && _numbers == 0;
+    }
+
     internal Length? Size => Number(0, 20, 0);
 
     internal Length? Spacing => Number(20, 21, SpacingOffset);

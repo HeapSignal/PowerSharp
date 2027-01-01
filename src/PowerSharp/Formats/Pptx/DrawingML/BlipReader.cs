@@ -678,6 +678,10 @@ internal static class BlipReader
         {
             bool isExtension = TextReadSupport.IsDrawingMl(reader, PptxNames.Ext);
             string? uri = isExtension ? reader.GetAttribute("uri") : null;
+            if (uri is not null && PptxExtensions.Default.TryGet(PptxNames.DrawingMl, BlipName, uri, out PptxExtensionRow? listed) && string.Equals(uri, listed.Uri, StringComparison.Ordinal))
+            {
+                uri = listed.Uri;
+            }
 
             // The raw XML of the input: the processed view does not move into the Office namespaces, which the reader may not understand (PS0653).
             string xml = reader.ReadRawElement(out _);

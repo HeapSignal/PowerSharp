@@ -25,9 +25,11 @@ internal static class StyleRules
     ]);
 
     /// <summary>Every shape of the slide with a fill, line and effects of its own: auto shapes, connectors and pictures.</summary>
-    internal static IEnumerable<Shape> Formatted(LintContext context)
+    internal static Shape[] Formatted(LintContext context)
     {
-        return ShapeList.ListSubtrees([.. context.Slide.Shapes.Shapes]).Where(static shape => shape is VectorShape or Connector or PictureShape && !shape.IsHidden);
+        return context.Lists.Get(
+            context.Slide, LintShapeList.Formatted,
+            static slide => [.. ShapeList.ListSubtrees([.. slide.Shapes.Shapes]).Where(static shape => shape is VectorShape or Connector or PictureShape && !shape.IsHidden)]);
     }
 
     internal static bool HasText(Shape shape)

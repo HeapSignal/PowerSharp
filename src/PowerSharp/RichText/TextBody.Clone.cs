@@ -39,7 +39,10 @@ public sealed partial class TextBody
             TextBodyPropertiesCloning.Copy(declared, copy.Properties, map);
         }
 
-        copy.ListStyle.CopyFrom(ListStyle, map);
+        if (ListStyleOrNull is { } styles)
+        {
+            copy.ListStyle.CopyFrom(styles, map);
+        }
 
         // The new body holds one empty paragraph that the first copy replaces.
         for (int i = 0; i < _paragraphs.Count; i++)

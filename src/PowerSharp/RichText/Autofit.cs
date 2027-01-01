@@ -75,4 +75,7 @@ public abstract record Autofit
 
     /// <summary>The shape grows or shrinks to fit the text (<c>a:spAutoFit</c>).</summary>
     public sealed record Shape : Autofit;
+
+    /// <summary>Gets the one of <see cref="Shape"/> that the bodies of a file share.</summary>
+    internal static Shape ToShape { get; } = new();
 }

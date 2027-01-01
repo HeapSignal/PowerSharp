@@ -21,7 +21,8 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The transform is on the shape; the members stay on the table, which is what the readers and writers of a part are given.")]
 internal sealed class ShapeTransformTable
 {
-    private readonly Dictionary<Shape, ReadRecord> _reads = new(ReferenceEqualityComparer.Instance);
+    // The transform itself where the element kept nothing else, as nearly all do, or a ReadRecord.
+    private readonly Dictionary<Shape, object> _reads = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets the number of shapes whose transform was read.</summary>
     public int Count => _reads.Count;
@@ -32,6 +33,12 @@ internal sealed class ShapeTransformTable
         _reads.Clear();
     }
 
+    /// <summary>Gives back the room that the reading of the page left over.</summary>
+    internal void TrimExcess()
+    {
+        _reads.TrimExcess();
+    }
+
     /// <summary>Stores the transform that was read on the shape and records it as read.</summary>
     /// <param name="shape">The shape, which is not a group.</param>
     /// <param name="read">What the reader returned.</param>
@@ -39,7 +46,7 @@ internal sealed class ShapeTransformTable
     {
         ArgumentNullException.ThrowIfNull(shape);
         shape.DeclaredTransform = read.Transform;
-        _reads[shape] = new ReadRecord(read.Transform, null, read.Preserved.IsDefault ? [] : read.Preserved);
+        _reads[shape] = read.Transform is { } only && read.Preserved.IsDefaultOrEmpty ? only : new ReadRecord(read.Transform, null, read.Preserved.IsDefault ? [] : read.Preserved);
     }
 
     /// <summary>Stores the transform that was read on the group and records it as read.</summary>
@@ -49,7 +56,7 @@ internal sealed class ShapeTransformTable
     {
         ArgumentNullException.ThrowIfNull(group);
         group.DeclaredGroupTransform = read.Transform;
-        _reads[group] = new ReadRecord(null, read.Transform, read.Preserved.IsDefault ? [] : read.Preserved);
+        _reads[group] = read.Transform is { } only && read.Preserved.IsDefaultOrEmpty ? only : new ReadRecord(null, read.Transform, read.Preserved.IsDefault ? [] : read.Preserved);
     }
 
     /// <summary>Sets the transform of a shape, keeping what the read recorded for it.</summary>
@@ -97,13 +104,15 @@ internal sealed class ShapeTransformTable
         ArgumentNullException.ThrowIfNull(shape);
         DeclaredTransform? transform = shape.DeclaredTransform;
         DeclaredGroupTransform? groupTransform = (shape as ShapeGroup)?.DeclaredGroupTransform;
-        if (!_reads.TryGetValue(shape, out ReadRecord? read) && transform is null && groupTransform is null)
+        if (!_reads.TryGetValue(shape, out object? read) && transform is null && groupTransform is null)
         {
             entry = null;
             return false;
         }
 
-        entry = new Entry(transform, groupTransform, read?.Transform, read?.GroupTransform, read?.Preserved ?? []);
+        entry = read is ReadRecord record
+            ? new Entry(transform, groupTransform, record.Transform, record.GroupTransform, record.Preserved)
+            : new Entry(transform, groupTransform, read as DeclaredTransform, read as DeclaredGroupTransform, []);
         return true;
     }
 
@@ -133,7 +142,7 @@ internal sealed class ShapeTransformTable
             from.DeclaredTransform = null;
         }
 
-        if (_reads.Remove(from, out ReadRecord? read))
+        if (_reads.Remove(from, out object? read))
         {
             _reads[to] = read;
         }
@@ -145,7 +154,7 @@ internal sealed class ShapeTransformTable
     /// <param name="target">The table that gets the record.</param>
     internal void CopyRead(Shape from, Shape to, ShapeTransformTable target)
     {
-        if (_reads.TryGetValue(from, out ReadRecord? read))
+        if (_reads.TryGetValue(from, out object? read))
         {
             target._reads[to] = read;
         }

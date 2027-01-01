@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using PowerSharp.Collections;
+using PowerSharp.Formats.Pptx.Preservation;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -55,6 +56,11 @@ internal readonly record struct PptxExtensionParent(string Namespace, string Loc
 /// </summary>
 internal sealed class PptxExtensionRow
 {
+    // More lists that begin with the same extension than programs write.
+    private const int MaxLayouts = 16;
+
+    private ImmutableArray<ExtensionListLayout> _layouts = [];
+
     /// <summary>Initializes a row.</summary>
     /// <param name="parents">The elements whose extension list holds the extension; at least one.</param>
     /// <param name="uri">The URI of the table, in any case and with or without braces; <see cref="Uri"/> holds it in the upper-case form with braces.</param>
@@ -108,6 +114,66 @@ internal sealed class PptxExtensionRow
         Read = read;
         Write = write;
         IsPresent = isPresent;
+    }
+
+    /// <summary>
+    /// Gets the layout of a list whose extensions all went to their owners. Nearly every shape has such a list, with its creation ID and maybe one extension more, so that equal lists share a layout.
+    /// </summary>
+    /// <param name="entries">The entries in the order of the file.</param>
+    /// <returns>The layout, or <see langword="null"/> when the list needs one of its own.</returns>
+    internal static ExtensionListLayout? GetSharedLayout(ReadOnlySpan<ExtensionListEntry> entries)
+    {
+        if (entries.IsEmpty)
+        {
+            return null;
+        }
+
+        foreach (ref readonly ExtensionListEntry entry in entries)
+        {
+            // The string itself: the URI is written in the form of the table.
+            if (!entry.IsHandedToOwner || entry.Row is not { } row || !ReferenceEquals(entry.Uri, row.Uri))
+            {
+                return null;
+            }
+        }
+
+        PptxExtensionRow first = entries[0].Row!;
+        ImmutableArray<ExtensionListLayout> known = first._layouts;
+        foreach (ExtensionListLayout layout in known)
+        {
+            if (HasRows(layout, entries))
+            {
+                return layout;
+            }
+        }
+
+        if (known.Length >= MaxLayouts)
+        {
+            return null;
+        }
+
+        // When two threads make one at the same time, one of them goes missing here and is only not shared further.
+        var created = new ExtensionListLayout([.. entries], isDeclared: true) { IsShared = true };
+        _ = ImmutableInterlocked.InterlockedCompareExchange(ref first._layouts, known.Add(created), known);
+        return created;
+    }
+
+    private static bool HasRows(ExtensionListLayout layout, ReadOnlySpan<ExtensionListEntry> entries)
+    {
+        if (layout.Entries.Length != entries.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (!ReferenceEquals(layout.Entries[i].Row, entries[i].Row))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Gets the elements whose extension list holds the extension.</summary>

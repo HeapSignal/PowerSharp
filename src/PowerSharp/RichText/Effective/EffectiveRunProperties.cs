@@ -27,6 +27,15 @@ public sealed record EffectiveRunProperties
         _source = new ExplanationSource(query);
     }
 
+    /// <summary>Creates the values of a run that declares nothing: those of its level, explained for the run.</summary>
+    /// <param name="query">The query of the run.</param>
+    /// <param name="inherited">The values of the level.</param>
+    internal EffectiveRunProperties(TextQuery query, EffectiveRunProperties inherited)
+        : this(inherited)
+    {
+        _source = new ExplanationSource(query);
+    }
+
     /// <summary>Gets the font size; 18 pt by default.</summary>
     public Length Size { get; internal init; }
 

@@ -91,7 +91,7 @@ internal sealed class MediaElementReader
     private readonly ShapeGeometryTable _geometries;
     private readonly DrawingML.IBlipReadHost _relationships;
     private readonly ObjectReadBindings? _bindings;
-    private readonly Dictionary<Shape, MediaRead> _reads = new(ReferenceEqualityComparer.Instance);
+    private SparseMap<Shape, MediaRead> _reads;
 
     /// <summary>Initializes the reader of one page.</summary>
     /// <param name="nonVisual">The reader of the non-visual properties, which keeps the media elements.</param>
@@ -142,7 +142,7 @@ internal sealed class MediaElementReader
         ArgumentNullException.ThrowIfNull(target);
         if (_reads.TryGetValue(from, out MediaRead? read))
         {
-            target._reads[to] = read;
+            target._reads.Set(to, read);
         }
     }
 

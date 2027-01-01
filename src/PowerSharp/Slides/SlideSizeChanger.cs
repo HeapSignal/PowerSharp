@@ -189,7 +189,7 @@ public sealed partial class Presentation
 
             foreach (TextBody body in TextScopeWalker.Bodies(page.Shapes.Shapes))
             {
-                ApplyTo(body.ListStyle);
+                ApplyTo(body.ListStyleForReading);
                 foreach (Paragraph paragraph in body.Paragraphs)
                 {
                     ApplyTo(paragraph.Properties.DefaultRunPropertiesOrNull);

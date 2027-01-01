@@ -24,8 +24,24 @@ public sealed class HeuristicTokenEstimator : ITokenEstimator
     {
         long wide = 0;
         long quarters = 0;
-        foreach (Rune rune in text.EnumerateRunes())
+        while (!text.IsEmpty)
         {
+            // ASCII, nearly all of the JSON of a view.
+            int ascii = 0;
+            while (ascii < text.Length && text[ascii] < 0x80)
+            {
+                char c = text[ascii++];
+                quarters += c is > ' ' and < (char)0x7F && !char.IsAsciiLetter(c) ? 2 : 1;
+            }
+
+            text = text[ascii..];
+            if (text.IsEmpty)
+            {
+                break;
+            }
+
+            _ = Rune.DecodeFromUtf16(text, out Rune rune, out int length);
+            text = text[length..];
             if (rune.Value >= 0x1100 && CoreUnicode.GetScript(rune.Value) is UnicodeScript.Han or UnicodeScript.Hiragana or UnicodeScript.Katakana or UnicodeScript.Hangul)
             {
                 wide++;

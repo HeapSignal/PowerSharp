@@ -30,7 +30,7 @@ internal sealed class EffectRadiusRule : ILintRule
         double maximum = context.GetThreshold(Maximum) / 100;
         foreach (Shape shape in StyleRules.Formatted(context))
         {
-            if (shape is Connector || shape.GetEffectiveFormat().Effects.Value is not EffectList list)
+            if (shape is Connector || shape.GetEffectiveFormat().Effects.Value is not EffectList list || (list.Blur is null && list.Glow is null && list.SoftEdge is null))
             {
                 continue;
             }

@@ -9,8 +9,6 @@ namespace PowerSharp.Shapes;
 // work of the format tasks (T07.07.05); the lookup of every use in a slide or presentation is T07.07.04.
 public abstract partial class Shape
 {
-    private Hyperlink? _clickAction;
-    private Hyperlink? _hoverAction;
 
     /// <summary>
     /// Gets or sets what happens when the shape is clicked (<c>p:cNvPr/a:hlinkClick</c>, FR-SHP-025), or <see langword="null"/>
@@ -28,11 +26,18 @@ public abstract partial class Shape
     /// </exception>
     public Hyperlink? ClickAction
     {
-        get => _clickAction;
+        get => _extras?.ClickAction;
         set
         {
             ThrowIfTargetIsForeign(value);
-            ModelProperty.Set(this, ref _clickAction, value);
+            if (Equals(ClickAction, value))
+            {
+                return;
+            }
+
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { ClickAction = value };
+            OnChanged(ChangeKind.Property);
         }
     }
 
@@ -47,11 +52,18 @@ public abstract partial class Shape
     /// </exception>
     public Hyperlink? HoverAction
     {
-        get => _hoverAction;
+        get => _extras?.HoverAction;
         set
         {
             ThrowIfTargetIsForeign(value);
-            ModelProperty.Set(this, ref _hoverAction, value);
+            if (Equals(HoverAction, value))
+            {
+                return;
+            }
+
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { HoverAction = value };
+            OnChanged(ChangeKind.Property);
         }
     }
 
@@ -75,22 +87,16 @@ public abstract partial class Shape
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        Hyperlink? click = RemapTarget(source._clickAction, mapTarget);
-        Hyperlink? hover = RemapTarget(source._hoverAction, mapTarget);
+        Hyperlink? click = RemapTarget(source.ClickAction, mapTarget);
+        Hyperlink? hover = RemapTarget(source.HoverAction, mapTarget);
         ThrowIfTargetIsForeign(click);
         ThrowIfTargetIsForeign(hover);
 
-        bool changed = !Equals(_clickAction, click) || !Equals(_hoverAction, hover);
+        bool changed = !Equals(ClickAction, click) || !Equals(HoverAction, hover);
         if (changed)
         {
-            ModelProperty.WillSet(this, ref _clickAction);
-            ModelProperty.WillSet(this, ref _hoverAction);
-        }
-
-        _clickAction = click;
-        _hoverAction = hover;
-        if (changed)
-        {
+            ModelProperty.WillSet(this, ref _extras);
+            _extras = Extras with { ClickAction = click, HoverAction = hover };
             OnChanged(ChangeKind.Property);
         }
     }
