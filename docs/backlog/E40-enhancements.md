@@ -391,7 +391,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.03 — Formatting filters
 
-- Status: review (ISO 4217 minor-unit table written from memory; check against the standard)
+- Status: done (2026-12-31: compared code by code with list one of the ISO 4217 maintenance agency, published 2026-09-17)
 - Estimate: M
 - Depends on: T40.06.02
 - Spec: FR-ENH-046
