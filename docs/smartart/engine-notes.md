@@ -104,6 +104,7 @@ The uniqueness rule explains two things that look like faults of an axis. `ch pr
 
 - **Where a format is.** Fill, line, effects and 3D of a shape are in the `spPr` of every point of the data that the shape shows: of the node, of each node whose text is in the shape, or of the transition for an arrow or a line. The presentation point has none. Only a shape that shows nothing, such as the plate behind the text in Hierarchy, has them on its presentation point. The angle and the scale (`custAng`, `custScaleX`, `custScaleY`) and the geometry are on the presentation point.
 - **The size of a text** sets `custT` on the node and not on the presentation point. The other nodes in the same shape get the size that they have at that moment as their own, without `custT`. In Basic Cycle PowerPoint writes 1 pt for them, although its drawing has 27 pt; PowerSharp takes the size of the drawing.
+- **A shape that shows a node with `custT`** keeps the sizes of all its texts and is in no group that shares a size. A text without a size of its own gets 36 pt there, whatever the constraints and rules say (Windows 16.0.20729, 22 small definitions).
 - **Another layout** keeps what is on the nodes and the transitions, and starts with new presentation points, also where the names are the same: the reversal, hanging branches, angles, scales, geometry and the format of a plate go. The text of a node that the new layout has no place for is not in the file.
 - **Another color style** takes fill, line, effects and the color of the text away from every point, arrows and plates too. Size and weight of the text, 3D, angle and scale stay. **Another quick style** does the same and takes the 3D too.
 - **Reversal, move, demote and add** change none of these.
@@ -294,7 +295,7 @@ A size that the root gives to a `composite` two levels down with `for="des"` and
 - `alignOff` of a `snake`: each line starts further along than the one before it, by this part of the length of the first shape and the gap after it. A negative value and `off="ctr"` count nothing. With `bkpt="endCnv"` all lines get the same number of shapes, the largest at which the last line still fits (`picAlignOff…`).
 - `begPad` and `endPad` take their length from the lines without a scale. The lines stay centered in the whole frame (`picBeginPad`, `picEndPad`, `picBothPads`).
 - With a negative `sp` the lines of a `snake` overlap, by a part that shrinks like the shapes (`picOverlap…`). One shape a line with `alignOff` and a negative `sp` gives the stairs of Step Down Process.
-- Everything that stands for a transition is a distance, also a container or a shape. A shape there is drawn in the line, but it is not moved with the lines when they are aligned in the frame and it stands at the end of a line, or with `endCnv` (`picGap…`).
+- Everything that stands for a transition is a distance, also a container or a shape. A shape there is drawn in the line, but it is moved with its line, when the lines are aligned in the frame, only if it stood between two shapes of a line at every scale that was tried. Otherwise it stays behind (`picGap…`).
 - A rule with a value for a length goes to its value in 32 equal steps in a `snake` and stops at the first step that is enough (`picRule…`). In a row a rule with a factor is halved until less than 0.001 of the factor is left (`picRowRule…`).
 - A `composite` in a `snake` or a `cycle` that has no height, or a rule for it with the value `INF`, is as high as its content, also when that is higher than the frame. The container shrinks with it (`picHigh…`, `picEndlessHeight`).
 - A part of a hierarchy counts with the bounds of its content, not with its box (`picTree…`).
@@ -331,7 +332,11 @@ A letter that is wider than its box makes the font smaller, like a word that wou
 
 Still different: with an `op` of `gte` or `equ` and without a rule the child has the height and the container has not, and a text with a rule for its height.
 
-**Sizes from above a `composite` on Windows** (16.0.20729; cases `nestedFar…` in `windows.json`). A width, height or place of a child of a `composite` has no effect when an item above the composite declares it with `for="des"`. It has one in two cases: the child has a constraint of its own for the same length, or the constraint has `op="equ"` and refers to the width or height of the item that declares it. Bounds (`lte`, `gte`) from above always count, and they also bound the size that a child without one gets. In a `composite` without a height a text has none, and it does not grow either (`nestedFlatText…`).
+**Sizes from above a `composite` on Windows** (16.0.20729; cases `nestedFar…` in `windows.json`). A width, height or place of a child of a `composite` has no effect when an item above the composite declares it with `for="des"`. It has one in two cases: the child has a constraint of its own for the same length, or the constraint has `op="equ"` and refers to the width or height of the item that declares it, and the composite has no such length of its own. What refers to a length without effect sees the whole box (`picNoEffect…`). Bounds (`lte`, `gte`) from above always count, and they also bound the size that a child without one gets. In a `composite` without a height a text has none, and it does not grow either (`nestedFlatText…`).
+
+When the row around the composites shrinks, one such constraint does count: `op="equ"` with a factor of the width or height of the composite itself. It holds for the size that the composite got from the row (cases `picEquShrunk…`). Before the row shrinks it has no effect. That is why one node and three nodes look different.
+
+Measured, but not built: a shape that takes its height from its own width keeps, in a row that shrinks, the height of the first layout. Built as a general rule it moves the shapes of Circle Accent Timeline, so a condition is missing.
 
 **Sizes in a row that shrinks on Windows** (16.0.20729; cases `nestedHeight…`, `nestedWidth…` and `nestedLine…`).
 
@@ -344,9 +349,10 @@ Still different: with an `op` of `gte` or `equ` and without a rule the child has
 
 Measured, but not built: a line without a height in a row gives the height 0 to everything that refers to it, except when it has a bound with `gte`. Our own definitions show it in every form that was tried. With this rule `hierarchy4` and `architecture` get shapes without a height, so a condition is missing, and no diagram of the corpus gets better.
 
-**Lengths with a bound on Windows** (16.0.20729; cases `nestedBound…` in `windows.json`). What refers to a width or height that has a bound (`lte`, `gte`) does not always see the bound.
+**Lengths with a bound on Windows** (16.0.20729; cases `nestedBound…` and `picBound…` in `windows.json`). A bound of a width or height counts only when it refers to a width or a height. One that refers to a place, a margin, a font size, a distance or a user variable has no effect, whether something sets that value or not. What refers to a width or height that has a bound (`lte`, `gte`) does not always see the bound.
 
 - In a line, an item beside the bounded one always gets the length without the bound.
+- A grid (`snake`) keeps these rules of a line, and its `sp` sees the sizes of its items without their bounds (`picBoundInGrid`, `picBoundRowInGrid`).
 - In a `composite`, items after the bounded one in the tree get the length with the bound, and items before it the length without. With `lte` and the same length of the container (a width bounded by a width) only the first item of the composite gets the length without the bound (tried only where the first item is also the first one that refers to it).
 - In a line, a bound from above has no effect when it refers to an item of that line, the bounded one included. One that refers to the line or to something around it has.
 - An item of a line can bound its own width by its own height (a circle that stays round). The height may follow the width: it follows the width without the bound. The bound holds again for the height that the line cuts: the shape gets narrower, but the line keeps its scale and the space beside the shape its length. When the height is bounded by the width as well, the width keeps its value (Sub-Step Process).

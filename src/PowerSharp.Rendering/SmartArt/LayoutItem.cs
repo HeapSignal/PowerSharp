@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
@@ -18,6 +19,7 @@ internal sealed class LayoutItem
         Parent = parent;
         Index = index;
         Depth = parent is null ? 0 : parent.Depth + 1;
+        KeepsTextSize = Custom?.CustomText == true || instance.PresentationOf.Any(static point => point.PropertySet?.CustomPlacement?.CustomText == true);
         foreach (Rule rule in instance.Rules)
         {
             if (rule.For == ConstraintRelationship.Self && (rule.Value > 0 || rule.Factor > 0))
@@ -51,6 +53,10 @@ internal sealed class LayoutItem
 
     internal PointCustomPlacement? Custom => Instance.Existing?.PropertySet?.CustomPlacement;
 
+    /// <summary>Gets a value indicating whether the text keeps the sizes that the user chose: a node that the item shows has <c>custT</c>, or its presentation point (FR-SMA-194).</summary>
+    /// <remarks>PowerPoint writes it on the node and never on the presentation point (Windows 16.0.20729).</remarks>
+    internal bool KeepsTextSize { get; }
+
     /// <summary>Gets a value indicating whether a rule of the item itself can make it higher.</summary>
     internal bool GrowsHigher { get; }
 
@@ -71,6 +77,9 @@ internal sealed class LayoutItem
 
     /// <summary>Gets or sets the size that the constraints and the scale of a flow gave to the item in the last layout; NaN means none.</summary>
     internal (double Width, double Height) Flowed { get; set; } = (double.NaN, double.NaN);
+
+    /// <summary>Gets or sets a value indicating whether the item stands between two shapes of a line of a grid at each scale that was tried.</summary>
+    internal bool StandsInLine { get; set; }
 
     /// <summary>Gets or sets how much the containers around the item shrank widths in it, 1 when all had room.</summary>
     internal double ScaleX { get; set; } = 1;

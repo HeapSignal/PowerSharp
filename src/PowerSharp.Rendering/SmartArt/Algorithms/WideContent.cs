@@ -70,7 +70,7 @@ internal static class WideContent
 
     private static List<LayoutBlock> FindTexts(LayoutPass pass, LayoutBlock block)
     {
-        return [.. block.SelfAndDescendants().Where(leaf => leaf.Item.Algorithm == AlgorithmType.Text && leaf.Item.Custom?.CustomText != true && pass.Text.HasText(leaf.Item))];
+        return [.. block.SelfAndDescendants().Where(leaf => leaf.Item.Algorithm == AlgorithmType.Text && !leaf.Item.KeepsTextSize && pass.Text.HasText(leaf.Item))];
     }
 
     private static void Settle(LayoutPass pass, List<ConstraintBinding> groups, List<Container> containers)

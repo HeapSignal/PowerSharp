@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.SmartArt;
@@ -54,7 +55,7 @@ internal static class ChildTextComposer
             for (int j = 0; j < source.Count; j++)
             {
                 bool isAligned = source[j].SourceIndex is var index && index >= 0 && index < text.Paragraphs.Count && text.Paragraphs[index].Properties.Alignment is not null;
-                paragraphs.Add(new ShownParagraph(source[j], points[i], j, level, level > 0, isAligned));
+                paragraphs.Add(new ShownParagraph(item.KeepsTextSize ? WithSizes(source[j], text) : source[j], points[i], j, level, level > 0, isAligned));
             }
         }
 
@@ -65,6 +66,34 @@ internal static class ChildTextComposer
     internal static float GetIndent(double sizePt)
     {
         return 4.5f * (sizePt < 12 ? 1 : sizePt < 16 ? 2 : sizePt < 20 ? 3 : sizePt < 28 ? 4 : 5);
+    }
+
+    // Text without a size of its own has the default one in a shape that keeps the sizes of the user, whatever the constraints and rules say (Windows 16.0.20729).
+    private static LayoutParagraph WithSizes(LayoutParagraph paragraph, TextBody text)
+    {
+        if (paragraph.SourceIndex < 0 || paragraph.SourceIndex >= text.Paragraphs.Count)
+        {
+            return paragraph;
+        }
+
+        IReadOnlyList<InlineItem> items = text.Paragraphs[paragraph.SourceIndex].Items;
+        bool isSized = items.Any(HasSize);
+        bool isMatched = items.Count == paragraph.Inlines.Count;
+        return paragraph with
+        {
+            Inlines = [.. paragraph.Inlines.Select((inline, i) => (isMatched ? HasSize(items[i]) : isSized) ? inline : inline with { Style = Resize(inline.Style) })],
+            EndStyle = isSized ? paragraph.EndStyle : Resize(paragraph.EndStyle),
+        };
+
+        static bool HasSize(InlineItem item)
+        {
+            return item is Run { Properties.Size: not null };
+        }
+
+        static LayoutRunStyle Resize(LayoutRunStyle style)
+        {
+            return style with { SizePt = (float)ConstraintSolver.DefaultPrimaryFontSize };
+        }
     }
 
     private static int DepthOf(SmartArtPoint point)

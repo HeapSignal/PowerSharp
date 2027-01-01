@@ -39,6 +39,35 @@ public sealed class SharedSizeTests
         Assert.IsTrue(diagram.Fit[1].Overflows);
     }
 
+    // PowerPoint writes custT on the node and not on the presentation point.
+    [TestMethod]
+    public void TextOfANodeWithASizeOfItsOwn_IsInNoGroup()
+    {
+        using TestDiagram diagram = Create();
+        KeepSize(diagram.Diagram.GetAllNodes()[1], 30);
+        _ = diagram.Run();
+        Assert.AreEqual("56 30 56", Sizes(diagram));
+    }
+
+    // Measured in PowerPoint for Windows 16.0.20729: beside a text with a size of its own, one without has 36 pt whatever the constraints say, and the shape is in no group.
+    [TestMethod]
+    public void TextBesideOneWithASizeOfItsOwn_HasTheDefaultSize()
+    {
+        using var diagram = new TestDiagram(
+            Row(Group, Shrinks).Replace("axis=\"self\"", "axis=\"desOrSelf\" ptType=\"node\"", StringComparison.Ordinal),
+            [new SmartArtNodeSpec("aaaa", [new SmartArtNodeSpec("bb"), new SmartArtNodeSpec("cc")]), new SmartArtNodeSpec("dddd")]);
+        KeepSize(diagram.Diagram.GetAllNodes()[1], 12);
+        IReadOnlyList<OutputShape> shapes = diagram.Run();
+        Assert.AreEqual("36 12 36", string.Join(' ', shapes[0].Text.Select(static paragraph => FormattableString.Invariant($"{paragraph.Source.Inlines[0].Style.SizePt}"))));
+        Assert.AreEqual("36 56", Sizes(diagram));
+    }
+
+    private static void KeepSize(SmartArtItem node, double size)
+    {
+        FitTestDeck.SetSize(node.Text, size);
+        (node.Point.PropertySet ??= new PointPropertySet()).CustomPlacement = new PointCustomPlacement { CustomText = true };
+    }
+
     private static TestDiagram Create()
     {
         return new TestDiagram(Row(Group, Shrinks), [new SmartArtNodeSpec("aaaa"), new SmartArtNodeSpec("bbbbbbbbbb"), new SmartArtNodeSpec("cc")]);

@@ -719,7 +719,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-191 | Text MUST count as fitting when all lines fit the text rectangle's height and no word is broken except a word longer than a line. | P1 | M4 | U |
 | FR-SMA-192 | `primFontSz` and `secFontSz` MUST shrink under their rules down to the rule floor until the text fits (section 6.7). | P1 | M4 | U |
 | FR-SMA-193 | Shapes linked by an `equ` font-size constraint MUST share one size: the smallest size at which every one of them fits. | P1 | M4 | U |
-| FR-SMA-194 | Shapes whose presentation point has `custT` MUST keep their declared size and MUST be excluded from shared-size groups. | P1 | M4 | U |
+| FR-SMA-194 | Shapes that show a node with `custT`, or whose presentation point has it, MUST keep the declared sizes and MUST be excluded from shared-size groups. Text without a size of its own in such a shape MUST get 36 pt, as in PowerPoint. | P1 | M4 | U |
 | FR-SMA-195 | Child text MUST get bullets and `secFontSz` from the second level on, and from the first when `stBulletLvl` is 1. `bulletEnabled` only says what a user may do and MUST NOT take the bullets away. | P1 | M4 | V |
 | FR-SMA-196 | Vertical text (`txBlDir` = `vert`) and automatic text rotation (`autoTxRot` = `upr` or `grav`) SHOULD follow section 6.7. | P2 | M4 | V |
 | FR-SMA-197 | The engine MUST report per text shape the fitted size and any overflow left after all rules (`SmartArtFitReport`). | P1 | M4 | U |
@@ -1036,7 +1036,7 @@ Custom placement has two parts, as measured with PowerPoint 16.0 build 20625 ([e
 For each text-bearing presentation node T, in presentation-tree order:
 
 1. Start from the constrained size: `primFontSz` for the node's own paragraphs, `secFontSz` for child text shown in the same shape (the levels with bullets, FR-SMA-195).
-2. If T's presentation point has `custT`, use the declared run sizes and skip to step 6.
+2. If a node that T shows has `custT`, or T's presentation point has it, use the declared run sizes (36 pt for a run without one) and skip to step 6.
 3. Lay out the text with [12] at the candidate size inside the text rectangle (shape text rectangle, margins `lMarg`, `rMarg`, `tMarg`, `bMarg`, and the `tx` parameters).
 4. While the text does not fit (FR-SMA-191), apply the rules of the node in document order. A rule for `primFontSz` or `secFontSz` takes the greatest whole number of points at which the text fits, or its floor when none does. Text without such a rule keeps its size.
 5. For each `equ` font-size group, set every member's size to the group minimum and lay out again.

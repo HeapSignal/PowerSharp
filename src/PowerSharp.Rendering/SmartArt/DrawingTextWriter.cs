@@ -6,6 +6,7 @@ using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Rendering.SmartArt.Algorithms;
+using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.SmartArt.TextFit;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
@@ -43,7 +44,7 @@ internal static class DrawingTextWriter
         var body = new TextBody();
         WriteProperties(body.Properties, frame, text3D);
         bool hasBullets = shape.Text.Any(static paragraph => paragraph.HasBullet);
-        bool keepsSizes = (shape.TextItem ?? shape.Item).Custom?.CustomText == true;
+        bool keepsSizes = (shape.TextItem ?? shape.Item).KeepsTextSize;
         foreach (ShownParagraph shown in shape.Text)
         {
             IReadOnlyList<Paragraph> source = shown.Point.TextOrEmpty.Paragraphs;
@@ -51,7 +52,7 @@ internal static class DrawingTextWriter
             Paragraph paragraph = index >= 0 && index < source.Count ? source[index].Clone() : new Paragraph();
             double fitted = shown.HasBullet ? shape.SecondaryPt : shape.PrimaryPt;
             WriteParagraph(paragraph, TextAlgorithm.GetStyle(shape.TextItem ?? shape.Item, shown, hasBullets, (float)fitted), shown.HasBullet, fitted);
-            WriteRuns(paragraph, keepsSizes ? shown.Source.EndStyle.SizePt : fitted);
+            WriteRuns(paragraph, keepsSizes ? ConstraintSolver.DefaultPrimaryFontSize : fitted);
             _ = body.AddParagraph(paragraph);
         }
 

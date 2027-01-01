@@ -274,7 +274,14 @@ internal static class CompositeAlgorithm
 
         double? Find(ConstraintType type)
         {
-            return pass.Solver.IsSet(child, type) && !pass.Solver.IsFromAfar(child, type) ? pass.Solver.Get(child, type) * pass.GetInheritedScale(child, child.Parent!, type, isWidth: sizeType == ConstraintType.Width) : null;
+            if (!pass.Solver.IsSet(child, type))
+            {
+                return null;
+            }
+
+            return pass.Solver.IsFromAfar(child, type)
+                ? pass.Solver.GetAfterShrinking(child, type)
+                : pass.Solver.Get(child, type) * pass.GetInheritedScale(child, child.Parent!, type, isWidth: sizeType == ConstraintType.Width);
         }
     }
 

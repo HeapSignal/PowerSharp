@@ -14,7 +14,9 @@ internal sealed class ConstraintSolver
     /// <summary>The size of an item that no constraint gives one.</summary>
     internal const double DefaultSize = 100;
 
-    private const double DefaultPrimaryFontSize = 36;
+    /// <summary>The primary font size without a constraint, in points.</summary>
+    internal const double DefaultPrimaryFontSize = 36;
+
     private const double SecondaryFontFactor = 0.78;
     private const double DefaultMarginFactor = 0.56;
     private const double DefaultPyramidRatio = 0.33;
@@ -211,12 +213,31 @@ internal sealed class ConstraintSolver
             && FindReference(assignment) is { } reference && reference.Parent == item.Parent;
     }
 
+    /// <summary>Gets a length that an item above a box sets for a child of it from the size of the box, or null when it has no effect.</summary>
+    /// <remarks>
+    /// With <c>op="equ"</c> it holds once the containers around the box shrank, for the size that the box got; before that it has no effect (Windows 16.0.20729).
+    /// </remarks>
+    internal double? GetAfterShrinking(LayoutItem item, ConstraintType type)
+    {
+        if (item.Parent is not { } box || (box.ScaleX == 1 && box.ScaleY == 1) || double.IsNaN(box.Flowed.Width) || double.IsNaN(box.Flowed.Height)
+            || Store.FindAssignment(item, type) is not { Constraint: { Operator: BoolOperator.Equal, ReferenceType: ConstraintType.Width or ConstraintType.Height } constraint } assignment
+            || FindReference(assignment)?.Name != box.Name)
+        {
+            return null;
+        }
+
+        return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * (constraint.ReferenceType == ConstraintType.Width ? box.Flowed.Width : box.Flowed.Height));
+    }
+
     /// <summary>Whether a length of a child of a <c>composite</c> comes from an item above that container, so that it has no effect there (Windows 16.0.20729).</summary>
-    /// <remarks>It has one when the child has a constraint of its own for the length, or when <c>op="equ"</c> refers to the width or height of the item that declares it.</remarks>
+    /// <remarks>
+    /// It has one when the child has a constraint of its own for the length, or when <c>op="equ"</c> refers to the width or height of the item that declares it and the container has
+    /// no such length of its own.
+    /// </remarks>
     internal bool IsFromAfar(LayoutItem item, ConstraintType type)
     {
         return !Store.TryGetReplaced(item, type, out _) && !Store.HasOwn(item, type) && Store.FindAssignment(item, type) is { Constraint: var constraint, Declarer: var declarer } && declarer != item && declarer != item.Parent
-            && constraint is not { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self, ReferenceType: ConstraintType.Width or ConstraintType.Height };
+            && (constraint is not { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self, ReferenceType: ConstraintType.Width or ConstraintType.Height } || (IsLength(type) && item.Parent is { } box && IsSet(box, type)));
     }
 
     // A length that follows a font size keeps to it: a bound that refers to an item further down or to a value of the definition does not hold for it, one that refers
@@ -323,7 +344,7 @@ internal sealed class ConstraintSolver
         double greatest = double.PositiveInfinity;
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
-            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual && HasReference(bound) ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
+            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual && HasReference(bound) && (!IsLength(type) || IsLength(bound.Constraint.ReferenceType)) ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
         }
 
         return greatest;
@@ -384,9 +405,11 @@ internal sealed class ConstraintSolver
     {
         ConstraintBinding? assignment = Store.FindAssignment(item, type);
         double value = Store.TryGetReplaced(item, type, out double replaced) ? replaced
+            // A length that has no effect is not there for a reference to it either (Windows 16.0.20729).
+            : assignment is not null && IsLength(type) && item.Parent is { Algorithm: AlgorithmType.Composite } && IsFromAfar(item, type) ? GetAfterShrinking(item, type) ?? GetDefault(item, type, inCycle: false)
             : assignment is not null && !IsOpen(assignment.Constraint) ? Evaluate(assignment, item)
             : GetDefault(item, type, inCycle: false);
-        if (IsLength(type) && item.Parent is { Algorithm: AlgorithmType.Linear })
+        if (IsLength(type) && IsFlow(item.Parent))
         {
             Store.SetBeforeBounds(item, type, value);
         }
@@ -411,11 +434,17 @@ internal sealed class ConstraintSolver
         return IsFontSize(type) ? Math.Clamp(Math.Round(LayoutUnits.Bound(value), MidpointRounding.AwayFromZero), 1, 4000) : LayoutUnits.Bound(value);
     }
 
+    // A grid keeps the rules of a line for the bounds of its items (Windows 16.0.20729).
+    private static bool IsFlow(LayoutItem? item)
+    {
+        return item is { Algorithm: AlgorithmType.Linear or AlgorithmType.Snake };
+    }
+
     // In a line a bound that refers to one of its items, the bounded one included, has no effect: only one that refers to the line or an item around it counts (Windows 16.0.20729,
     // Sub-Step Process, whose circles may not be wider than they are high).
     private bool IsInsideOfLine(ConstraintBinding bound, LayoutItem item)
     {
-        if (bound.Declarer == item || item.Parent is not { Algorithm: AlgorithmType.Linear } line || bound.Constraint is not { Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height }
+        if (bound.Declarer == item || item.Parent is not { } line || !IsFlow(line) || bound.Constraint is not { Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height }
             || FindReference(bound) is not { } reference)
         {
             return false;
@@ -437,8 +466,9 @@ internal sealed class ConstraintSolver
     {
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
-            // PowerPoint leaves out a bound that refers to a name that no item has.
-            if ((IsLength(type) && IsNested(item)) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsMutual(bound))
+            // PowerPoint leaves out a bound that refers to a name that no item has, and a bound of a width or height that refers to another kind of value, like a user variable or
+            // a margin (Windows 16.0.20729).
+            if ((IsLength(type) && (IsNested(item) || !IsLength(bound.Constraint.ReferenceType))) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsMutual(bound))
             {
                 continue;
             }
@@ -468,7 +498,7 @@ internal sealed class ConstraintSolver
     // In a line, an item whose width and height bound each other keeps its width (Windows 16.0.20729).
     private bool IsAnswered(ConstraintBinding bound, LayoutItem item)
     {
-        if (bound.Declarer != item || bound.Constraint is not { Type: ConstraintType.Width, ReferenceType: ConstraintType.Height } || item.Parent is not { Algorithm: AlgorithmType.Linear } || FindReference(bound) != item)
+        if (bound.Declarer != item || bound.Constraint is not { Type: ConstraintType.Width, ReferenceType: ConstraintType.Height } || !IsFlow(item.Parent) || FindReference(bound) != item)
         {
             return false;
         }
@@ -488,14 +518,16 @@ internal sealed class ConstraintSolver
     // knows them when the other item comes first; with lte and the same length of the container every item but the first one knows them.
     private bool IsBeforeBounds(Constraint constraint, LayoutItem reference, LayoutItem target)
     {
-        if (constraint is not { Operator: BoolOperator.None, Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height }
-            || reference.Parent is not { } parent || parent != target.Parent || Store.GetBounds(reference, constraint.ReferenceType) is not { Count: > 0 } bounds
+        // The distance of the lines of a grid does not know them either.
+        bool isDistance = constraint.Type == ConstraintType.Spacing && target.Algorithm == AlgorithmType.Snake && reference.Parent == target;
+        if (constraint is not { Operator: BoolOperator.None, Type: ConstraintType.Width or ConstraintType.Height or ConstraintType.Spacing, ReferenceType: ConstraintType.Width or ConstraintType.Height }
+            || reference.Parent is not { } parent || (isDistance ? target : target.Parent) != parent || (constraint.Type == ConstraintType.Spacing && !isDistance) || Store.GetBounds(reference, constraint.ReferenceType) is not { Count: > 0 } bounds
             || Store.TryGetReplaced(reference, constraint.ReferenceType, out _) || Store.TryGetShared(reference, constraint.ReferenceType, out _) || Store.TryGetFitted(reference, constraint.ReferenceType, out _))
         {
             return false;
         }
 
-        if (parent.Algorithm == AlgorithmType.Linear)
+        if (IsFlow(parent))
         {
             return true;
         }

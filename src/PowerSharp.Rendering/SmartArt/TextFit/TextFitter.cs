@@ -76,7 +76,7 @@ internal static class TextFitter
                     askedWidth = Math.Max(askedWidth, Step(width, rule.Value, new Trial(pass, item, double.NaN, height)));
                     width = Math.Max(width, Math.Min(askedWidth, goal));
                     break;
-                case ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize when item.Custom?.CustomText != true:
+                case ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize when !item.KeepsTextSize:
                     double current = solver.Get(item, rule.Type);
                     int least = Math.Max(1, (int)Math.Ceiling(Math.Min(goal, 4000)));
                     if (least < current)

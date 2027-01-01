@@ -164,7 +164,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             return known;
         }
 
-        bool keepsSizes = item.Custom?.CustomText == true;
+        bool keepsSizes = item.KeepsTextSize;
         IReadOnlyList<ShownParagraph> shown = GetParagraphs(item);
         TextForm form = keepsSizes ? default : GetForm(item, shown);
         SortedList<double, KnownWidth>? widths = null;

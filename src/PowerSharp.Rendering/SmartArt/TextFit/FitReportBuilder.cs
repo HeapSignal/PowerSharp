@@ -30,7 +30,7 @@ internal static class FitReportBuilder
 
             // A word that is broken has no height to tell, so the overflow is 0 there.
             double overflow = block.OverflowPt;
-            double size = block.Item.Custom?.CustomText == true ? DeclaredSize(text.GetParagraphs(block.Item)) ?? block.PrimaryPt : block.PrimaryPt;
+            double size = block.Item.KeepsTextSize ? DeclaredSize(text.GetParagraphs(block.Item)) ?? block.PrimaryPt : block.PrimaryPt;
             reports.Add(new SmartArtFitReport(
                 KeyOf(block.Item), block.Item.Name, (float)Math.Round(size, 2), overflow > 0, double.IsFinite(overflow) ? (float)Math.Round(overflow, 2) : 0));
             if (overflow > 0)

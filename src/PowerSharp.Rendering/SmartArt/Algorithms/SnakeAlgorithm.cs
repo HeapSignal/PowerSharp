@@ -133,6 +133,8 @@ internal static class SnakeAlgorithm
             lines = Break(pass, item, blocks, sizes, count, boxLength);
         }
 
+        MarkGaps(item, lines, isFirst: scale == 1);
+
         (double length, double thickness) = Measure(lines, between);
 
         List<PlacedBlock> placed = PlaceLines(pass, item, blocks, sizes, lines, isRow, length, thickness, between);
@@ -140,7 +142,7 @@ internal static class SnakeAlgorithm
         double top = Alignment.Vertical(item, slot.Height, isRow ? thickness : length);
         for (int i = 0; i < placed.Count; i++)
         {
-            placed[i] = IsLeftBehind(item, lines, i) ? placed[i] : placed[i].Move(left, top);
+            placed[i] = IsLeftBehind(item.Children[i]) ? placed[i] : placed[i].Move(left, top);
         }
 
         ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
@@ -235,21 +237,25 @@ internal static class SnakeAlgorithm
         return IsGap(item) && item.Algorithm != AlgorithmType.Connector && item.Instance.HasShape;
     }
 
-    // PowerPoint leaves a shape between two nodes where it was before the lines were aligned in the frame, except in a line with a fixed number of shapes (Windows 16.0.20729).
-    private static bool IsLeftBehind(LayoutItem item, List<SnakeLine> lines, int index)
+    // A shape between two nodes moves with its line into the frame when it stood between two shapes of a line at each scale that was tried. PowerPoint leaves any other one where it was
+    // before the lines were aligned (Windows 16.0.20729).
+    private static bool IsLeftBehind(LayoutItem child)
     {
-        if (!IsDrawnGap(item.Children[index]))
-        {
-            return false;
-        }
+        return IsDrawnGap(child) && !child.StandsInLine;
+    }
 
-        bool isInLine = false;
-        foreach (SnakeLine line in lines)
+    private static void MarkGaps(LayoutItem item, List<SnakeLine> lines, bool isFirst)
+    {
+        for (int i = 0; i < item.Children.Count; i++)
         {
-            isInLine |= index > line.First && index < line.Last;
-        }
+            bool isInLine = false;
+            foreach (SnakeLine line in lines)
+            {
+                isInLine |= i > line.First && i < line.Last;
+            }
 
-        return !isInLine || item.Parameters.GetEnum(ParameterId.Breakpoint, DiagramBreakpoint.EndOfCanvas) == DiagramBreakpoint.EndOfCanvas;
+            item.Children[i].StandsInLine = isInLine && (isFirst || item.Children[i].StandsInLine);
+        }
     }
 
     private static bool IsLineGap(LayoutItem item)

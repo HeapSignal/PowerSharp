@@ -2002,7 +2002,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.03 — Edit scenarios compared with PowerPoint
 
-- Status: in-progress (node edits, layout, colors, quick style, reversal and node formats give the same diagram as PowerPoint in all measured layouts; missing: `LayoutItem.Custom` must also read `custT` of the data point)
+- Status: done
 - Estimate: M
 - Depends on: T18.27.01
 - Spec: TR-SMA-007

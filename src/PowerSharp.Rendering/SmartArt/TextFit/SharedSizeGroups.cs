@@ -339,7 +339,7 @@ internal static class SharedSizeGroups
 
     private static bool IsAboveBound(ConstraintSolver solver, LayoutBlock block)
     {
-        return block.PrimaryPt > 0 && block.Item.Custom?.CustomText != true
+        return block.PrimaryPt > 0 && !block.Item.KeepsTextSize
             && (block.PrimaryPt > solver.GetGreatest(block.Item, ConstraintType.PrimaryFontSize) + RoundedPt || block.SecondaryPt > solver.GetGreatest(block.Item, ConstraintType.SecondaryFontSize) + RoundedPt);
     }
 
@@ -392,7 +392,7 @@ internal static class SharedSizeGroups
         // Text whose size the user chose decides nothing.
         double GetSize(LayoutBlock member)
         {
-            return member.Item.Custom?.CustomText == true ? 0 : group.Constraint.Type == ConstraintType.PrimaryFontSize ? member.PrimaryPt : member.SecondaryPt;
+            return member.Item.KeepsTextSize ? 0 : group.Constraint.Type == ConstraintType.PrimaryFontSize ? member.PrimaryPt : member.SecondaryPt;
         }
     }
 
@@ -408,7 +408,7 @@ internal static class SharedSizeGroups
         for (int i = 0; i < group.Targets.Count; i++)
         {
             LayoutItem target = group.Targets[i];
-            if (value is null || !ConstraintSolver.IsFontSize(group.Constraint.Type) || target.Custom?.CustomText != true)
+            if (value is null || !ConstraintSolver.IsFontSize(group.Constraint.Type) || !target.KeepsTextSize)
             {
                 solver.Store.Share(target, group.Constraint.Type, value * group.GetPart(target));
             }
