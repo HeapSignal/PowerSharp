@@ -5,6 +5,7 @@
 | Corpus deck | Content | Made with |
 |---|---|---|
 | `team-authored/model3d-views` | One cube (872 bytes of binary glTF, made by the team) twice: with the first view of PowerPoint, and turned by 30, 40 and 10 degrees | PowerPoint 16.0 build 20625, 32-bit, Office Home & Business 2019 retail installation (not a Microsoft 365 subscription) |
+| `team-authored/powersharp-model3d-lights-resaved` | A box of the team twice, with a perspective and an orthographic camera, and with ambient, point, spot, directional and unknown lights. PowerPoint kept them all and drew new posters | The markup of `MediaDecks.Models`, opened and saved again by PowerPoint 16.0 build 20729 |
 
 What PowerPoint wrote in that deck, and what the mapping relies on:
 

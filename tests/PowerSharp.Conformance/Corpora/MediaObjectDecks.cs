@@ -18,7 +18,8 @@ internal static class MediaObjectDecks
 
     private static readonly string[] s_persistence = ["persistPropertyBag", "persistStream", "persistStreamInit", "persistStorage"];
 
-    private static readonly string[] s_effects = ["bronze", "galaxy", "gold", "lava", "ocean", "rainbowGlitter", "roseGold", "silver"];
+    // The names as PowerPoint writes them. It does not open a deck whose ink has another one, a capital letter or "rainbowglitter" included.
+    private static readonly string[] s_effects = ["bronze", "galaxy", "gold", "lava", "ocean", "rainbow", "rosegold", "silver"];
 
     private static readonly string[] s_diagrams = ["orgchart", "cycle", "radial", "stacked", "venn", "bullseye"];
 
@@ -71,7 +72,16 @@ internal static class MediaObjectDecks
         }
 
         XElement[] traces = [.. root.Descendants(XName.Get("trace", Ink))];
-        tokens.Add(traces.Length == 0 ? "ink:actions" : "ink:pen");
+        if (traces.Length > 0)
+        {
+            tokens.Add("ink:pen");
+        }
+        else if (root.Elements().Any(static element => element.Name.LocalName != "definitions"))
+        {
+            // Ink with definitions alone is empty ink, which PowerPoint writes too.
+            tokens.Add("ink:actions");
+        }
+
         if (traces.Any(static trace => trace.Attribute("timeOffset") is not null))
         {
             tokens.Add("ink:recorded-times");
@@ -89,7 +99,7 @@ internal static class MediaObjectDecks
             {
                 "rasterOp=maskPen" => "ink:highlighter",
                 "tip=rectangle" => "ink:rectangle-tip",
-                _ when text.StartsWith("inkEffects=", StringComparison.Ordinal) => "ink:effect-" + s_effects.FirstOrDefault(effect => effect.Equals(text["inkEffects=".Length..], StringComparison.OrdinalIgnoreCase)),
+                _ when text.StartsWith("inkEffects=", StringComparison.Ordinal) => "ink:effect-" + text["inkEffects=".Length..],
                 _ => null,
             };
             if (token is not null)
@@ -189,13 +199,14 @@ internal static class MediaObjectDecks
             "http://schemas.openxmlformats.org/drawingml/2006/compatibility",
             "<com:legacyDrawing xmlns:com=\"http://schemas.openxmlformats.org/drawingml/2006/compatibility\" spid=\"_x0000_s" + FixtureDeck.Text(1026 + i) + "\"/>")));
         string drawing = "<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\">"
-            + string.Concat(s_diagrams.Select(static (kind, i) => "<v:group id=\"_x0000_s" + FixtureDeck.Text(1026 + i) + "\" editas=\"" + kind + "\" style=\"position:absolute;width:100;height:100\" coordsize=\"100,100\"><v:oval style=\"left:0;top:0;width:10;height:10\"/></v:group>")) + "</xml>";
+            + string.Concat(s_diagrams.Select(static (kind, i) => "<v:group id=\"_x0000_s" + FixtureDeck.Text(1026 + i) + "\" editas=\"" + kind + "\" style=\"position:absolute;width:100;height:100\" coordsize=\"100,100\"><v:oval style=\"left:30;top:0;width:40;height:40\"/><v:oval style=\"left:0;top:55;width:40;height:40\"/><v:oval style=\"left:60;top:55;width:40;height:40\"/></v:group>")) + "</xml>";
         var deck = new FixtureDeck();
         OpcPart slide = deck.Slide(shapes);
         deck.Attach(slide, "rIdVml", FixtureDeck.OfficeRelationship + "vmlDrawing", "/ppt/drawings/vmlDrawing1.vml", "application/vnd.openxmlformats-officedocument.vmlDrawing", Encoding.UTF8.GetBytes(drawing));
         return deck.Build();
     }
 
+    // Each zoom leads to slide 2, which is the first slide of the second section, and so do the fallbacks (SR-MED-063).
     private static byte[] Zooms()
     {
         const string Zoom = "http://schemas.microsoft.com/office/powerpoint/2016/";
@@ -226,7 +237,7 @@ internal static class MediaObjectDecks
         OpcPart slide = deck.Slide(shapes);
         slide.AddRelationship(FixtureDeck.OfficeRelationship + "slide", "slide2.xml", id: "rIdTarget");
         deck.Slide(FixtureDeck.Shape(2));
-        const string Sections = "<p:extLst><p:ext uri=\"{521415D9-36F7-43E2-AB2F-B90AF26B5E84}\"><p14:sectionLst xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"><p14:section name=\"All\" id=\"" + Section + "\"><p14:sldIdLst><p14:sldId id=\"256\"/><p14:sldId id=\"257\"/></p14:sldIdLst></p14:section></p14:sectionLst></p:ext></p:extLst>";
+        const string Sections = "<p:extLst><p:ext uri=\"{521415D9-36F7-43E2-AB2F-B90AF26B5E84}\"><p14:sectionLst xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"><p14:section name=\"Zooms\" id=\"{00000000-0000-4000-8000-000000000012}\"><p14:sldIdLst><p14:sldId id=\"256\"/></p14:sldIdLst></p14:section><p14:section name=\"Target\" id=\"" + Section + "\"><p14:sldIdLst><p14:sldId id=\"257\"/></p14:sldIdLst></p14:section></p14:sectionLst></p:ext></p:extLst>";
         deck.Replace(MinimalPptx.PresentationPartName, "</p:presentation>", Sections + "</p:presentation>");
         return deck.Build();
     }
@@ -260,7 +271,7 @@ internal static class MediaObjectDecks
             return "<inkml:trace contextRef=\"#ctx0\" brushRef=\"#br" + FixtureDeck.Text(brush) + "\"" + more + ">" + points + "</inkml:trace>";
         }
 
-        string effects = string.Concat(s_effects.Select(static (effect, i) => Brush(i, ("color", "#849398"), ("inkEffects", effect.ToLowerInvariant()), ("anchorX", "0"), ("anchorY", "0"), ("scaleFactor", "0.5"))));
+        string effects = string.Concat(s_effects.Select(static (effect, i) => Brush(i, ("color", "#849398"), ("inkEffects", effect), ("anchorX", "0"), ("anchorY", "0"), ("scaleFactor", "0.5"))));
         byte[][] parts =
         [
             Part("<inkml:definitions>" + Context(pressure: true) + Brush(0, ("color", "#E71224")) + Brush(1, ("color", "#FFFC00"), ("transparency", "127"), ("tip", "rectangle"), ("rasterOp", "maskPen"), ("ignorePressure", "1"), ("fitToCurve", "1")) + "</inkml:definitions>"

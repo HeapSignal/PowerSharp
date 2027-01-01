@@ -306,7 +306,8 @@ internal sealed class FeatureCorpus
             .ToDictionary(static pair => pair.Name, static pair => pair.Reason, StringComparer.Ordinal);
     }
 
-    // Two files for a case, those of the store first and among them the ones that hold the most cases, so that the list of files stays short.
+    // Two files for a case, those of the store first. Among them the decks that a program wrote on its own come before our markup that PowerPoint only opened and saved ("-resaved"), and then the ones that hold
+    // the most cases, so that the list of files stays short.
     private void Update()
     {
         lock (s_update)
@@ -329,7 +330,7 @@ internal sealed class FeatureCorpus
 
             string[] order =
             [
-                .. held.Keys.OrderBy(static id => id.StartsWith(GeneratedPrefix, StringComparison.Ordinal)).ThenByDescending(id => held[id].Count).ThenBy(static id => id, StringComparer.Ordinal),
+                .. held.Keys.OrderBy(static id => id.StartsWith(GeneratedPrefix, StringComparison.Ordinal)).ThenBy(static id => id.EndsWith("-resaved", StringComparison.Ordinal)).ThenByDescending(id => held[id].Count).ThenBy(static id => id, StringComparer.Ordinal),
             ];
             var used = new SortedSet<string>(StringComparer.Ordinal);
             StringBuilder text = new StringBuilder("{\n  \"description\": ").Append(Json((string)old["description"]!)).Append(",\n  \"files\": [\n");

@@ -5,6 +5,7 @@ The decks are in the corpus store, not in git. `corpus/manifest/team-authored.js
 | Entry | Purpose |
 |---|---|
 | `zoom-slide-section` | A slide zoom and a section zoom that PowerSharp wrote, opened and saved again by PowerPoint 16.0 build 20625 |
+| `powersharp-summary-zooms-resaved` | A slide zoom, a section zoom and summary zooms with `psuz:gridLayout` and `psuz:fixedLayout` of `MediaObjectDecks.Zooms`, opened and saved again by PowerPoint 16.0 build 20729 |
 
 ## Markup
 

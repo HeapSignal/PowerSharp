@@ -1088,6 +1088,17 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/hyperlink-url`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/numbering-labels`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/numbering-sequences`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powerpoint-media-cameo`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powerpoint-media-captions`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powerpoint-media-containers`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powerpoint-media-controls`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powerpoint-media-narration`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-ink-effects-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-legacy-diagrams-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-media-containers-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-media-recording-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-model3d-lights-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/powersharp-summary-zooms-resaved`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/properties`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/table-builtin-styles`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/theme-apply-design-1`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team

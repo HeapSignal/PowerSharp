@@ -68,7 +68,8 @@ internal static class MediaDecks
             tokens.Add("camera-feed:placeholder");
         }
 
-        if (tokens.Contains("p15:isNarration@val=1"))
+        // PowerPoint marks a film in the properties of its frame, and a sound in the timing.
+        if (tokens.Contains("p15:isNarration@val=1") || tokens.Contains("p:audio@isNarration=1"))
         {
             tokens.Add("recording:narration");
         }
@@ -183,19 +184,19 @@ internal static class MediaDecks
         return deck.Build();
     }
 
-    // The marker of [MS-PPTX] section 2.22 for a camera feed in a placeholder; no camera feed outside one is published.
+    // The marker of [MS-PPTX] section 2.22 for a camera feed in a placeholder, with the URI that PowerPoint writes; no camera feed outside one is published.
     private static byte[] CameraFeed()
     {
-        const string Marker = "<p:nvPr><p:ph type=\"body\" idx=\"10\"><p:extLst><p:ext uri=\"{00000000-0000-0000-0000-000000000232}\"><p232:phTypeExt xmlns:p232=\"http://schemas.microsoft.com/office/powerpoint/2023/02/main\"><p232:type><p232:cameo/></p232:type></p232:phTypeExt></p:ext></p:extLst></p:ph></p:nvPr>";
+        const string Marker = "<p:nvPr><p:ph type=\"media\" idx=\"10\"><p:extLst><p:ext uri=\"{56F484CC-4922-43CF-B6FB-B326C6A72FC8}\"><p232:phTypeExt xmlns:p232=\"http://schemas.microsoft.com/office/powerpoint/2023/02/main\"><p232:type><p232:cameo/></p232:type></p232:phTypeExt></p:ext></p:extLst></p:ph></p:nvPr>";
         var deck = new FixtureDeck();
         deck.Slide(PictureDecks.Picture(2, Poster, application: Marker));
         return deck.Build();
     }
 
-    // Narration, the trace of the laser pointer and the events of a recorded slide show.
+    // Narration, the trace of the laser pointer and the events of a recorded slide show. PowerPoint saves points that are a few EMU from the corner as 0, so they are further in.
     private static byte[] Recording()
     {
-        const string Events = "<p:extLst><p:ext uri=\"{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}\"><p14:laserTraceLst xmlns:p14=\"" + P14 + "\"><p14:tracePtLst><p14:tracePt t=\"100\" x=\"10\" y=\"20\"/><p14:tracePt t=\"140\" x=\"30\" y=\"40\"/></p14:tracePtLst></p14:laserTraceLst></p:ext>"
+        const string Events = "<p:extLst><p:ext uri=\"{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}\"><p14:laserTraceLst xmlns:p14=\"" + P14 + "\"><p14:tracePtLst><p14:tracePt t=\"100\" x=\"3048000\" y=\"1714500\"/><p14:tracePt t=\"140\" x=\"6096000\" y=\"3429000\"/></p14:tracePtLst></p14:laserTraceLst></p:ext>"
             + "<p:ext uri=\"{E180D4A7-C9FB-4DFB-919C-405C955672EB}\"><p14:showEvtLst xmlns:p14=\"" + P14 + "\"><p14:playEvt time=\"0\" objId=\"2\"/><p14:pauseEvt time=\"400\" objId=\"2\"/><p14:resumeEvt time=\"500\" objId=\"2\"/><p14:stopEvt time=\"900\" objId=\"2\"/></p14:showEvtLst></p:ext></p:extLst>";
         const string Narration = "<p:extLst><p:ext uri=\"{42D2F446-02D8-4167-A562-619A0277C38B}\"><p15:isNarration xmlns:p15=\"http://schemas.microsoft.com/office/powerpoint/2012/main\" val=\"1\"/></p:ext></p:extLst>";
         string media = Office("r:embed=\"rIdSoundData\"").Replace("</p:extLst>", Narration["<p:extLst>".Length..], StringComparison.Ordinal);
