@@ -19,3 +19,11 @@ POWERSHARP_UPDATE_SNAPSHOTS=1 dotnet test --project tests/PowerSharp.Conformance
 ```
 
 `PictureRoundTripTests` and `UndecodableImageRoundTripTests` run over the files. The deck of LibreOffice Impress, `team-authored/odp-pictures-objects`, is ODP and has no cases here.
+
+Three cases have only a generated file, because PowerPoint writes none of them (measured with PowerPoint 16.0 build 20729 on 2026-12-31):
+
+- `a:blip@cstate=none`: PowerPoint leaves the attribute out when it saves a deck that has it.
+- `parts:duplicate`: two parts with the same picture become one.
+- `fill:missing`: PowerPoint does not open a deck with a `p:pic` without `p:blipFill`.
+
+`eng/interop/libreoffice-odf.py pictures FOLDER` makes the decks of LibreOffice Impress.
