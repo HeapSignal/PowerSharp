@@ -292,6 +292,10 @@ Not the cause of the staircases of Step Up and Step Down Process: 45 definitions
 
 **A length equal to the one of a connector** (16.0.20729; cases `connectorEqual…` in `windows.json`, `lProcess1`). `h` or `w` with `op="equ"` that refers to a connector takes the place of the connector, not the shorter arrow that the paddings leave.
 
+**Text boxes of a pyramid on Windows** (16.0.20729; cases `pyramid…` in `windows.json`, `pyramid1` and `pyramid3`). A text beside the shape of a level has 65 % of the width of the level, in the middle, and its whole height; in the level with the point it has all of the width. A text beside the pyramid begins at the wide corner of its level. A level that is the text itself has the text rectangle of the trapezoid that is drawn, and the text is fitted into that one.
+
+A letter that is wider than its box makes the font smaller, like a word that would be divided.
+
 **Heights that follow a text that grew** (16.0.20729; cases `bracket…` in `windows.json`, Bracket List). A rule can make a text higher than its constraint says. A length with `op="gte"` or `op="equ"` that refers to the same length of that text grows with it.
 
 Still different: with an `op` of `gte` or `equ` and without a rule the child has the height and the container has not, and a text with a rule for its height.

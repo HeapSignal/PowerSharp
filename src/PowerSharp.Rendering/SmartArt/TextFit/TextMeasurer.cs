@@ -30,6 +30,8 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     // Heights of the same lines in two sizes, as parts of the size, differ only by the rounding of single precision.
     private const double SameHeight = 1e-5;
 
+    private const double EmuPerPoint = 12700;
+
     private const float Unlimited = 1_000_000;
 
     // Many items show the same text or one that differs only in its words.
@@ -80,7 +82,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
 
         double rotation = item.Instance.Shape?.Rotation.Degrees ?? 0;
         (width, height) = ShapeTurn.Fit(width, height, rotation);
-        RectangleF rectangle = GetRectangle(adjustments is null ? GetGeometry(item) : OutputGeometry.Get(item, adjustments), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
+        RectangleF rectangle = GetRectangle(item, adjustments is not null ? OutputGeometry.Get(item, adjustments) : item.Sloped is { } sloped ? sloped.Geometry : GetGeometry(item), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
         TextMargins margins = GetMargins(item);
         (float across, float down) = Math.Abs(TextAlgorithm.GetTurn(item, rotation + GetPathTurn(item))) == 90 ? (rectangle.Height, rectangle.Width) : (rectangle.Width, rectangle.Height);
         across -= margins.Left + margins.Right;
@@ -119,9 +121,15 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         return turn;
     }
 
-    /// <summary>Gets the text rectangle of a geometry in points.</summary>
-    internal RectangleF GetRectangle(ShapeGeometry? geometry, Length width, Length height)
+    /// <summary>Gets the text rectangle of an item in points: that of its geometry, unless a pyramid gives it another one.</summary>
+    internal RectangleF GetRectangle(LayoutItem item, ShapeGeometry? geometry, Length width, Length height)
     {
+        if (item.TextInset is { } inset)
+        {
+            double points = width.Emu / EmuPerPoint;
+            return new RectangleF((float)(points * inset), 0, (float)(points * (1 - (2 * inset))), (float)(height.Emu / EmuPerPoint));
+        }
+
         return TextRectangleProvider.Get(geometry, width, height, cancellationToken: cancellationToken);
     }
 
@@ -221,7 +229,9 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             Paragraphs = paragraphs,
         };
         TextLayout layout = _layouts.GetOrLayout(input, fonts(), cancellationToken: cancellationToken);
-        return new KnownWidth(layout.ContentBounds.Height, layout.Lines.Any(static line => line.EndReason == LineEndReason.Emergency), layout.Lines.Count <= shown.Count);
+        // A letter that is wider than the line cannot be divided and counts as broken too (Windows 16.0.20729).
+        bool isBroken = layout.Lines.Any(line => line.EndReason == LineEndReason.Emergency || line.Bounds.Width > width + TolerancePt);
+        return new KnownWidth(layout.ContentBounds.Height, isBroken, layout.Lines.Count <= shown.Count);
     }
 
     private static (double Height, bool Broken)? FindBetween(SortedList<double, KnownWidth> widths, double width)

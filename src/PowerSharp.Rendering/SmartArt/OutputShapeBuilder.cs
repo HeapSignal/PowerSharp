@@ -130,7 +130,7 @@ internal static class OutputShapeBuilder
             TextFrame = paragraphs.Count == 0
                 ? null
                 : TextAlgorithm.Place(
-                    item, bounds, degrees, text.GetRectangle(geometry, bounds.Width, bounds.Height), paragraphs.Any(static paragraph => paragraph.HasBullet), block.Margins ?? text.GetMargins(item)),
+                    item, bounds, degrees, text.GetRectangle(item, geometry, bounds.Width, bounds.Height), paragraphs.Any(static paragraph => paragraph.HasBullet), block.Margins ?? text.GetMargins(item)),
         };
     }
 

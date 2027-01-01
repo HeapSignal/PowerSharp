@@ -1092,6 +1092,31 @@
       {"geometry": "rect", "box": [4180000, 1947175, 1800000, 1439648], "font": 36.0},
       {"geometry": "rightArrow", "box": [4954030, 3386824, 251938, 503876], "rotation": 90},
       {"geometry": "rect", "box": [4180000, 3890701, 1800000, 1439648], "font": 36.0}
+    ]},
+    {"name": "pyramidOwnText", "size": [10160000, 5334000], "nodes": ["A", "B", "Alpha beta gamma delta epsilon zeta eta theta iota kappa"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"></alg><shape/><presOf/><constrLst><constr type=\"primFontSz\" for=\"ch\" forName=\"lv\" val=\"65\" /></constrLst><forEach name=\"e5\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"lv\"><alg type=\"tx\"></alg><shape type=\"trapezoid\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\"  val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [3945466, 0, 2269066, 1778000], "font": 35.0},
+      {"geometry": "trapezoid", "box": [2810933, 1778000, 4538133, 1778000], "font": 52.0},
+      {"geometry": "trapezoid", "box": [1676399, 3556000, 6807200, 1778000], "font": 29.0}
+    ]},
+    {"name": "pyramidOwnTextLongFirst", "size": [10160000, 5334000], "nodes": ["Alpha beta gamma delta epsilon zeta eta theta iota kappa", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"></alg><shape/><presOf/><constrLst><constr type=\"primFontSz\" for=\"ch\" forName=\"lv\" val=\"65\" /></constrLst><forEach name=\"e7\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"lv\"><alg type=\"tx\"></alg><shape type=\"trapezoid\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\"  val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [3945466, 0, 2269066, 1778000], "font": 10.0},
+      {"geometry": "trapezoid", "box": [2810933, 1778000, 4538133, 1778000], "font": 52.0},
+      {"geometry": "trapezoid", "box": [1676399, 3556000, 6807200, 1778000], "font": 56.0}
+    ]},
+    {"name": "pyramidOwnTextDown", "size": [10160000, 5334000], "nodes": ["Alpha beta gamma delta epsilon zeta eta theta iota kappa", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromT\"/></alg><shape/><presOf/><constrLst><constr type=\"primFontSz\" for=\"ch\" forName=\"lv\" val=\"65\" /></constrLst><forEach name=\"e23\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"lv\"><alg type=\"tx\"></alg><shape type=\"trapezoid\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\"  val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1676399, 0, 6807200, 1778000], "font": 29.0, "rotation": 180},
+      {"geometry": "trapezoid", "box": [2810933, 1778000, 4538133, 1778000], "font": 52.0, "rotation": 180},
+      {"geometry": "trapezoid", "box": [3945466, 3556000, 2269066, 1778000], "font": 36.0, "rotation": 180}
+    ]},
+    {"name": "pyramidTextBeside", "size": [10160000, 5334000], "nodes": ["Alpha beta gamma delta epsilon zeta eta theta iota kappa", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"></alg><shape/><presOf/><forEach name=\"e8\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"ct\"><alg type=\"composite\"></alg><shape/><presOf/><constrLst><constr type=\"primFontSz\" for=\"ch\" forName=\"lt\" val=\"65\" /></constrLst><layoutNode name=\"lv\"><alg type=\"sp\"></alg><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"lt\"><alg type=\"tx\"></alg><shape type=\"rect\" hideGeom=\"1\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\"  val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [3945466, 0, 2269066, 1778000], "font": 23.0},
+      {"geometry": "trapezoid", "box": [2810933, 1778000, 4538133, 1778000], "font": 63.0},
+      {"geometry": "trapezoid", "box": [1676399, 3556000, 6807200, 1778000], "font": 63.0}
+    ]},
+    {"name": "pyramidTextBesideDown", "size": [10160000, 5334000], "nodes": ["A", "B", "Alpha beta gamma delta epsilon zeta eta theta iota kappa"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromT\"/></alg><shape/><presOf/><forEach name=\"e22\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"ct\"><alg type=\"composite\"></alg><shape/><presOf/><constrLst><constr type=\"primFontSz\" for=\"ch\" forName=\"lt\" val=\"65\" /></constrLst><layoutNode name=\"lv\"><alg type=\"sp\"></alg><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"lt\"><alg type=\"tx\"></alg><shape type=\"rect\" hideGeom=\"1\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\"  val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1676399, 0, 6807200, 1778000], "font": 63.0},
+      {"geometry": "trapezoid", "box": [2810933, 1778000, 4538133, 1778000], "font": 63.0},
+      {"geometry": "trapezoid", "box": [3945466, 3556000, 2269066, 1778000], "font": 23.0}
     ]}
   ]
 }

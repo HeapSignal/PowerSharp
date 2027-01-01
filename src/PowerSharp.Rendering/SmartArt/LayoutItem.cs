@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt;
@@ -85,6 +86,12 @@ internal sealed class LayoutItem
 
     /// <summary>Gets or sets the angle by which a <c>cycle</c> with <c>rotPath</c> <c>alongPath</c> turns the item, in degrees.</summary>
     internal double PathTurn { get; set; }
+
+    /// <summary>Gets or sets the first adjustment of its geometry that a pyramid decides and the geometry with it, which gives the box of the text, or <see langword="null"/>.</summary>
+    internal (double Adjustment, PresetGeometry? Geometry)? Sloped { get; set; }
+
+    /// <summary>Gets or sets the part of its width that the text leaves free at each side, when a pyramid and not the geometry gives the box of the text, or <see langword="null"/>.</summary>
+    internal double? TextInset { get; set; }
 
     /// <summary>Gets or sets the scale of the content of a <c>composite</c> that may be wider than its box, or <see langword="null"/> when the content has to fit (<see cref="Algorithms.WideContent"/>).</summary>
     internal double? ContentScale { get; set; }

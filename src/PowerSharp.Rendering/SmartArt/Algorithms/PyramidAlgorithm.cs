@@ -17,6 +17,9 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// </remarks>
 internal static class PyramidAlgorithm
 {
+    // The text of a level has 65 % of its width, and all of it in the level with the point (Windows 16.0.20729).
+    private const double LevelTextInset = 0.175;
+
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
         return pass.Flow(item, slot, new Placer(pass, item, slot, item.Pyramid ??= new PyramidParts([.. item.Children.Where(static child => !SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })], PyramidAccents.Of(item))));
@@ -69,7 +72,7 @@ internal static class PyramidAlgorithm
             double x = pyramidLeft + ((width - levelWidth) / 2);
             double shorter = Math.Min(levelWidth, size);
             bool hasParts = hasAccents || levels[index].Children.Any(accents.IsLevel);
-            var level = new Level(levelWidth, size, shorter > 0 ? inset / shorter : 0, pointsDown);
+            var level = new Level(levelWidth, size, shorter > 0 ? inset / shorter : 0, pointsDown, pointsDown ? i == levels.Length - 1 : i == 0);
             placed[index] = new PlacedBlock(ArrangeLevel(pass, levels[index], slot, level, probe, hasParts ? accents : null, hasAccents ? x : 0, hasAccents ? whole : levelWidth, inset), left + (hasAccents ? 0 : x), top + from)
             {
                 Rotation = pointsDown && !hasParts && levels[index].Algorithm is AlgorithmType.Text or AlgorithmType.Space ? 180 : 0,
@@ -102,6 +105,7 @@ internal static class PyramidAlgorithm
                 double edge = accents.IsStacked && !isBackground ? whole * (accents.IsBefore ? ratio : 1 - ratio) : accents.IsBefore ? x + corner : x + level.Width - corner;
                 double start = accents.IsBefore ? 0 : Math.Min(edge, whole);
                 double width = accents.IsBefore ? Math.Max(0, edge) : whole - start;
+                part.TextInset = isBackground ? null : 0;
                 LayoutBlock block = pass.ArrangeChild(part, width, level.Height, slot with { Width = width, Height = level.Height }, probe);
                 blocks.Add(new PlacedBlock(isBackground ? Slope(pass, block, inset, level, accents.IsBefore) : block, start, 0) { Rotation = isBackground && IsTurned(part, level) ? 180 : 0 });
             }
@@ -111,6 +115,7 @@ internal static class PyramidAlgorithm
             }
             else
             {
+                part.TextInset = part.Algorithm != AlgorithmType.Text ? null : level.HasPoint ? 0 : LevelTextInset;
                 blocks.Add(new PlacedBlock(pass.ArrangeChild(part, level.Width, level.Height, slot with { Width = level.Width, Height = level.Height }, probe), x, 0));
             }
         }
@@ -143,20 +148,27 @@ internal static class PyramidAlgorithm
     // The shape of a level: a trapezoid gets the slope of the pyramid.
     private static LayoutBlock ArrangeShape(LayoutPass pass, LayoutItem item, Level level, bool probe)
     {
+        bool isSloped = item.Instance.Shape?.Type == "trapezoid";
+        List<double> adjustments = pass.Pool.Numbers(1);
+        adjustments[0] = level.Slope;
+        if (isSloped && item.Sloped?.Adjustment != level.Slope)
+        {
+            // The text has to fit into the trapezoid that is drawn, not into the one of the definition (Windows 16.0.20729).
+            item.Sloped = (level.Slope, OutputGeometry.Get(item, adjustments));
+        }
+
         LayoutBlock block = pass.Arrange(item, new LayoutSlot(level.Width, level.Height, level.Width, level.Height, probe));
-        if (item.Instance.Shape?.Type != "trapezoid")
+        if (!isSloped)
         {
             return block;
         }
 
-        List<double> adjustments = pass.Pool.Numbers(1);
-        adjustments[0] = level.Slope;
         LayoutBlock trapezoid = pass.Pool.Block(item, 0, 0, block.Width, block.Height, block.Children);
         (trapezoid.OverflowPt, trapezoid.PrimaryPt, trapezoid.SecondaryPt, trapezoid.Adjustments) = (block.OverflowPt, block.PrimaryPt, block.SecondaryPt, adjustments);
         return trapezoid;
     }
 
-    private readonly record struct Level(double Width, double Height, double Slope, bool PointsDown);
+    private readonly record struct Level(double Width, double Height, double Slope, bool PointsDown, bool HasPoint);
 
     private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, PyramidParts parts) : IPlacer
     {
