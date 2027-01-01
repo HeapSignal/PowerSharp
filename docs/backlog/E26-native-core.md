@@ -936,7 +936,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.04 — Apple static libraries and link requirements
 
-- Status: review (first run of the iOS simulator and of the link for iOS and tvOS)
+- Status: done (dispatched run with the weekly jobs: all seven libraries are built twice and are the same, a C program is linked with each of them, and 588 tests pass in the simulator of iOS: https://github.com/HeapSignal/PowerSharp/actions/runs/53160669089)
 - Estimate: M
 - Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-123, FR-NAT-126
@@ -1066,7 +1066,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.04 — AddressSanitizer and LeakSanitizer job
 
-- Status: review (native run 12 is green; missing is a branch that leaks one context and must fail with a report of LeakSanitizer)
+- Status: done (the job is green in native run 53124729460 of main; a branch that leaked one context failed with "LeakSanitizer: detected memory leaks" and the line of the test: https://github.com/HeapSignal/PowerSharp/actions/runs/53155243782)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006
@@ -1194,7 +1194,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.01 — Banned-crate policy and dependency register
 
-- Status: review (a branch that adds a banned crate and must fail)
+- Status: done (a branch that added rayon to ps-compose failed `cargo deny check`, "crate 'rayon = 1.12.0' is explicitly banned": https://github.com/HeapSignal/PowerSharp/actions/runs/53155110012)
 - Estimate: S
 - Depends on: T26.01.06
 - Spec: FR-NAT-210, FR-NAT-211, FR-NAT-212, TR-NAT-013

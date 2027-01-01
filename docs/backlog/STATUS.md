@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 5 | 10 | 9 | 0 | 0 | 11 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 12 | 77 | 48 | 5 | 0 | 99.3 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 12 | 77 | 49 | 5 | 0 | 99.3 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 93 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 74 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
@@ -29,7 +29,7 @@
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 119 | 2 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 156 | 2 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 89 | 5 | 0 | 180 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 92 | 5 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 142 | 0 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 48 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 217 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 2 | 253 |
-| **Total** | | 921 | 4847 | 4640 | 48 | 9 | 7121.5 |
+| **Total** | | 921 | 4847 | 4644 | 48 | 9 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
