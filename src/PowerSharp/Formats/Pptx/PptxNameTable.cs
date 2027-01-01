@@ -217,7 +217,7 @@ internal sealed class PptxNameTable
     private static readonly FrozenDictionary<string, string> s_prefixes = CreatePrefixes();
 
     // Far more colors than the theme and the palette of a presentation have; a file with more keeps one object for each of the rest.
-    private const int MaxSharedColors = 1024;
+    private const int MaxSharedColors = 400;
     private const int MaxSharedPayloads = 16;
     private const int MaxSharedPayloadLength = 1024;
 
@@ -225,7 +225,7 @@ internal sealed class PptxNameTable
     private readonly (string Name, string Atom)[]? _known;
     private readonly XmlNameTable _table;
 
-    private readonly Dictionary<ColorSpec, ColorSpec> _colors = [];
+    private readonly HashSet<ColorSpec> _colors = [];
 
     // The properties of the root of a shape tree, which have the same few texts on nearly all pages.
     private readonly Dictionary<string, PreservedPayload> _payloads = new(StringComparer.Ordinal);
@@ -278,7 +278,7 @@ internal sealed class PptxNameTable
 
             if (_colors.Count < MaxSharedColors)
             {
-                _colors.Add(color, color);
+                _ = _colors.Add(color);
             }
 
             return color;
