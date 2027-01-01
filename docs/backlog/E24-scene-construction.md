@@ -1927,7 +1927,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.02 — Slide scene benchmarks
 
-- Status: review (written; the budget has to be shown on a quiet computer)
+- Status: done (2027-01-01; quiet Mac, D-210: scene 0.54 ms of 3 and 465,977 bytes of 524,288, thumbnail 9.8 ms of 15, warping 0.18 ms of 5)
 - Estimate: M
 - Depends on: T24.27.01, T24.14.03, T24.03.08, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-001, NFR-SCN-006, NFR-SCN-007, TR-SCN-019
@@ -1937,7 +1937,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.03 — Notes and handout page benchmarks
 
-- Status: review (written; the budget has to be shown on a quiet computer)
+- Status: done (2027-01-01; quiet Mac, D-210: notes page 0.59 ms of 4, handout page 0.20 ms of 2)
 - Milestone: M3
 - Estimate: S
 - Depends on: T24.27.01, T24.09.05, T24.11.04, T35.02.03, T35.02.05, T35.02.06, T35.02.07
@@ -1958,7 +1958,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.05 — Parallel scaling
 
-- Status: review (written; the budget has to be shown on a quiet computer)
+- Status: review (quiet run of 2027-01-01: 13.9 ms of 300 with four threads, but only 1.2 times as fast as the 16.7 ms of one thread, 3 are asked for)
 - Estimate: M
 - Depends on: T24.27.01, T24.19.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-002

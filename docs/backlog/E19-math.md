@@ -1281,7 +1281,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.05 — Read equations within the budget
 
-- Status: review (written; the budget has to be shown on a quiet computer)
+- Status: review (quiet run of 2027-01-01: 54.9 ms of 50, writing 9.6)
 - Estimate: M
 - Depends on: T19.23.03
 - Spec: NFR-MTH-003

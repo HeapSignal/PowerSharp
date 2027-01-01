@@ -860,7 +860,7 @@
 
 #### T34.14.02 — Batch scaling benchmark
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: done (2027-01-01; quiet Mac, D-210: 8 workers are 6.9 times as fast as one, 6.4 are asked for)
 - Estimate: S
 - Depends on: T34.02.06
 - Spec: NFR-LOW-002
@@ -870,7 +870,7 @@
 
 #### T34.14.03 — Startup and compression throughput
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: done (2027-01-01; quiet Mac, D-210: inspect starts in 147 ms of 400 with JIT and 29 of 100 as NativeAOT, compression 145 megapixels a second of 50)
 - Estimate: S
 - Depends on: T34.14.01, T34.04.04
 - Spec: NFR-LOW-005, NFR-LOW-006

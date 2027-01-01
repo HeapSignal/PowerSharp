@@ -798,7 +798,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.13.01 — Theme benchmarks
 
-- Status: review (written and within budget under load; needs the numbers of a quiet run)
+- Status: review (quiet run of 2027-01-01: lookup 0.007 µs, composing 1.3 µs, 100,000 colors 0.21 ms, ApplyTheme 0.004 ms and parsing 0.27 ms of 2 are within; parsing makes 267,975 bytes of 262,144)
 - Estimate: S
 - Depends on: T08.06.03
 - Spec: NFR-THM-001..004

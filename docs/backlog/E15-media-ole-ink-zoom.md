@@ -1386,7 +1386,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.04 — Benchmarks
 
-- Status: review (written; the budget has to be shown on a quiet computer)
+- Status: done (2027-01-01; quiet Mac, D-210: probing 1.7 ms of 10, ink 19.6 ms of 50 and its scene 1.8 of 20, WebVTT 4.8 ms of 20, GLB 8.3 ms of 30, OLE info 0.16 ms of 2, 1 GB of media adds no memory)
 - Estimate: S
 - Depends on: T15.06.01, T15.12.03, T15.04.01, T15.13.02, T15.08.01
 - Spec: TR-MED-016, NFR-MED-001, NFR-MED-002, NFR-MED-003, NFR-MED-004, NFR-MED-005, NFR-MED-006

@@ -1688,7 +1688,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.03 — Layout and autofit benchmarks
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: done (2027-01-01; quiet Mac, D-210: a slide 0.73 ms of 1 and 48,768 bytes of 65,536, autofit 1.86 ms of 3)
 - Estimate: S
 - Depends on: T12.10.02, T12.24.06
 - Spec: NFR-LYT-005, NFR-LYT-007, TR-LYT-013
@@ -1698,7 +1698,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.04 — Discovery, subsetting and decoding benchmarks
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: done (2027-01-01; quiet Mac, D-210: discovery 40.2 ms of 400 and 28.8 of 50 with the index, subsetting 7.4 ms of 40, WOFF2 7.6 ms of 25.5, tables 373 KB of 614; MicroType Express misses by 2 %, T12.24.06)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.06.07, T12.06.05, T12.24.06
@@ -1719,7 +1719,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.06 — Text budgets that are missed
 
-- Status: in-progress (MicroType Express takes 5.46 ms under load for 194,700 bytes, 5.571 are allowed; missing: a quiet run of `FontPipeline_IsMeasured`)
+- Status: in-progress (quiet run of 2027-01-01: MicroType Express takes 5.70 ms of 5.571; all others are within)
 - Priority: P1
 - Estimate: L
 - Depends on: T12.24.01

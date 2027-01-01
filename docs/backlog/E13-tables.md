@@ -1066,7 +1066,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.01 — Model and mapping benchmarks
 
-- Status: review (NFR-TBL-001: loading takes 1.5 ms and saving 2.0 ms of 3; a quiet run has to confirm it)
+- Status: done (2027-01-01; quiet Mac, D-210: reading 1.07 ms and writing 1.75 ms of 3, edits at most 0.08 ms of 1)
 - Estimate: S
 - Depends on: T13.01.06
 - Spec: NFR-TBL-001, NFR-TBL-004, TR-TBL-013

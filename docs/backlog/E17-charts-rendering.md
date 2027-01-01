@@ -1810,7 +1810,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.01 — Pooled point geometry
 
-- Status: review (the allocation tests pass; the benchmark of the point count has to run on a quiet computer)
+- Status: done (2027-01-01; quiet Mac, D-210: the typical chart 0.58 ms of 2 and 250,864 bytes of 262,144)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-CHR-010
@@ -1820,7 +1820,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.02 — Deck-level chart cost
 
-- Status: review (chart.deck.50 gives the share of the chart layout, 9.6 % of 15 under load, NFR-CHR-011; perf-nightly.yml takes a profile when a budget of the charts is missed; missing: a quiet run)
+- Status: done (2027-01-01; quiet Mac, D-210: the charts take 11.8 % of 15 of the time of the deck)
 - Estimate: S
 - Depends on: T17.29.01
 - Spec: NFR-CHR-011

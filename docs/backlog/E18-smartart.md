@@ -2106,7 +2106,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.01 — Load, build and layout benchmarks
 
-- Status: review (BasicProcess with 50 nodes makes 5.9 MB of new objects instead of 14.1 and took 9 ms of 25 on a busy Mac; missing: a quiet run of smartart.layout.*)
+- Status: review (quiet run of 2027-01-01: load 1.07 ms of 3 and 0.87 MB of 1.05, build 0.30 ms of 2, layouts at most 10.9 ms of 25 and 103 of 150; missing: a load with its drawing makes 1.47 MB of 1.05)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-SMA-001, NFR-SMA-002, NFR-SMA-003, TR-SMA-019
@@ -2126,7 +2126,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.03 — Library memory and resource size
 
-- Status: review (all definitions keep 6.1 MB of 8; on a busy Mac the slowest first use is RadialCluster with 1.00 to 1.01 ms of 1; missing: a quiet run of smartart.definition.read)
+- Status: done (2027-01-01; quiet Mac, D-210: the slowest first use 0.997 ms of 1 in the test project and 0.86 in the harness, all definitions 6.4 MB of 8)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SMA-005
