@@ -22,7 +22,7 @@ internal sealed class ValidationResult
     /// <summary>Gets the findings in a deterministic order. The registry is valid when there are none.</summary>
     public List<ValidationFinding> Findings { get; } = [];
 
-    /// <summary>Gets what is not wrong enough to fail the run, such as a PS code without remediation; a run with only warnings passes.</summary>
+    /// <summary>Gets what is not wrong enough to fail the run, such as an entry of the debt list that is no longer needed; a run with only warnings passes.</summary>
     public List<string> Warnings { get; } = [];
 
     /// <summary>Gets what was checked and what could not be checked, for the report of a run that passes too.</summary>
@@ -41,7 +41,7 @@ internal sealed class ValidationResult
 /// <item><description>the code tables of <c>docs/spec/*.md</c> agree with the registry in code, owning chapter, name and severity (<see cref="SpecTable"/>);</description></item>
 /// <item><description>every code that any chapter of <c>docs/spec</c> mentions is registered once and for the chapter whose block holds it (FR-DIA-090; <see cref="SpecScan"/>);</description></item>
 /// <item><description>the sources under <c>src</c> raise only registered codes, and pass exactly the placeholders of the template (<see cref="UnregisteredRaise"/>, <see cref="RaiseArguments"/>);</description></item>
-/// <item><description>every active PSA and PSL code has remediation text of at least <see cref="MinimumRemediationLength"/> characters, and an active PS code without remediation is a warning (FR-DIA-088, T05.09.04; <see cref="Remediation"/>).</description></item>
+/// <item><description>every active PSA and PSL code has remediation text of at least <see cref="MinimumRemediationLength"/> characters, and every active PS code has some (FR-DIA-088, T05.09.04; <see cref="Remediation"/>).</description></item>
 /// </list>
 /// The remediation rule has a ratchet for the seed registry, whose text is written by milestone M2: the codes that are listed in
 /// <c>eng/diagnostics/remediation-debt.json</c> are counted and not reported, a code that is not listed and falls short is a finding, and an entry
@@ -473,7 +473,6 @@ internal static class RegistryValidator
     {
         HashSet<string> debt = ReadRemediationDebt(root, result);
         int owed = 0;
-        int withoutText = 0;
         foreach (RawCode code in registry.Codes.OrderBy(c => c.Code, StringComparer.Ordinal))
         {
             if (!string.Equals(code.Status, "active", StringComparison.Ordinal))
@@ -486,8 +485,7 @@ internal static class RegistryValidator
             {
                 if (length == 0)
                 {
-                    withoutText++;
-                    result.Warnings.Add(code.Code + " " + (code.Name ?? string.Empty) + " has no remediation text; a PS code should say how to avoid or fix what it reports (FR-DIA-088).");
+                    result.Findings.Add(new ValidationFinding(Remediation, code.Code + " " + (code.Name ?? string.Empty) + " has no remediation text; every active PS code has to say how to avoid or fix what it reports, or that nothing is to do (FR-DIA-088)."));
                 }
 
                 continue;
@@ -526,7 +524,7 @@ internal static class RegistryValidator
             }
         }
 
-        result.Notes.Add(Format($"Remediation: {owed} active PSA and PSL codes are still on the debt list {RemediationDebtPath} (due by milestone M2), {withoutText} active PS codes have no remediation text."));
+        result.Notes.Add(Format($"Remediation: {owed} active PSA and PSL codes are still on the debt list {RemediationDebtPath} (due by milestone M2)."));
     }
 
     private static HashSet<string> ReadRemediationDebt(string root, ValidationResult result)

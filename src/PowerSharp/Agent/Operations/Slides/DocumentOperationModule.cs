@@ -200,7 +200,10 @@ internal static class DocumentSchemaConstraints
             new(typeof(ResizeSlidesOperation), "mode", """{ "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow keeps text sizes and the distances to the slide edges, fits the text and warns with PSA4007 about shapes that then stand badly." }"""),
             Example(typeof(SetFirstSlideNumberOperation), """{ "op": "setFirstSlideNumber", "value": 0 }"""),
             new(typeof(SetFirstSlideNumberOperation), "value", """{ "minimum": 0, "maximum": 9999 }"""),
-            Example(typeof(SetPresentationSettingsOperation), """{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true }"""),
+            Example(typeof(SetPresentationSettingsOperation), """{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true, "print": { "what": "handouts3", "colorMode": "grayscale" } }"""),
+            new(typeof(SetPresentationSettingsOperation), "remove", """{ "description": "Settings to remove before the others are set." }"""),
+            new(typeof(SetPresentationSettingsOperation), "notesSize", """{ "description": "The size of notes pages and handouts, each side more than 0 and at most 56 inches. Their content is not scaled." }"""),
+            new(typeof(SetPresentationSettingsOperation), "kinsoku", """{ "description": "The characters that may not begin or end a line in the text of one language, such as ja-JP." }"""),
         ];
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);
     }

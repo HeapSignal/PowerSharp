@@ -77,6 +77,7 @@ One rule decides `{{#if path}}` for text, for shapes (`bind:if`) and for slides,
 | Any object, including `{}` | true |
 | `@index` | false at position 0, true after |
 | `@first`, `@last` | their boolean value |
+| `@value` | as the item, by the rows above |
 
 The decision for a number reads the digits of the JSON text, not a converted value, so `1e-400` (which a `double` cannot hold) is still true. A resolved `null` shadows a parent's value (resolution rule 6) and is therefore false.
 

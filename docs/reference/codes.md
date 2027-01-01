@@ -1604,7 +1604,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for the deck: the first slide keeps its ID, later duplicates have new ones, and a save writes them. Take slide IDs from `DeckView` after the load, not from the file or an earlier session.
 
 <a id="ps0702"></a>
 
@@ -1614,7 +1614,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Master or layout IDs collide or are below 2147483648.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the masters and layouts have new IDs, and a save writes them. Take references to layouts and masters from `DeckView` after the load.
 
 <a id="ps0703"></a>
 
@@ -1624,7 +1624,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `A hyperlink lost its target slide or custom show and was reset to None.`
 
-Remediation: _not written yet_
+Remediation: The link leads nowhere now. Set the target again with `setHyperlink`, or remove what is left of it with `removeHyperlinks`. When you delete a slide on purpose, look first for links that lead to it.
 
 Requirements: FR-DOM-024
 
@@ -1636,7 +1636,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A slide had no valid layout and was bound to the first layout of the first master.`
 
-Remediation: _not written yet_
+Remediation: Give the slide the layout it should have with `applyLayout`; `DeckView` lists the layouts of every master. Until then it takes its placeholders from the first layout.
 
 <a id="ps0705"></a>
 
@@ -1646,7 +1646,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Section lists were inconsistent (section 6.5).`
 
-Remediation: _not written yet_
+Remediation: Compare the sections with the slides: a slide that no section named, or that two named, has been put into one. Correct it with `moveSlidesToSection`, `moveSection` and `deleteSection`.
 
 <a id="ps0706"></a>
 
@@ -1656,7 +1656,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A custom show referenced missing slides, or a removed show was referenced.`
 
-Remediation: _not written yet_
+Remediation: Set the slides of the custom show again with `updateCustomShow`, or remove it with `deleteCustomShow`. When the slide show pointed at a missing custom show it now shows all slides; set `range` with `setSlideShowSettings`.
 
 Requirements: FR-DOM-263, SR-PPTX-024
 
@@ -1668,7 +1668,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `A comment referenced an unknown author; an author named "Unknown" was created.`
 
-Remediation: _not written yet_
+Remediation: The text of the comment is complete, only its author is lost and cannot be found again from the file. Leave the comment, or write it anew with `addComment` and the right author, then use `deleteComment`.
 
 <a id="ps0708"></a>
 
@@ -1678,7 +1678,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Duplicate legacy comment indexes were renumbered.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the comments have new numbers, and a save writes them. Nothing in their text or position changed.
 
 <a id="ps0709"></a>
 
@@ -1688,7 +1688,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A comment anchor pointed at a missing element and now anchors to the slide.`
 
-Remediation: _not written yet_
+Remediation: The comment stands at the slide now. When it still matters for a certain shape, add it again with `addComment` at that shape and remove the old one with `deleteComment`; otherwise answer or resolve it.
 
 Requirements: FR-DOM-168
 
@@ -1700,7 +1700,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `A placeholder bound by type fallback or has no parent.`
 
-Remediation: _not written yet_
+Remediation: The placeholder takes its position and format from a placeholder of the same type, or from none. Apply the fitting layout with `applyLayout`, or set position and format at the shape itself with `setBounds` and `formatText`.
 
 Requirements: FR-DOM-107
 
@@ -1712,7 +1712,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Notes slides existed without a notes master; the default was created.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for the notes: their text is unchanged. The default notes master decides how notes pages look; change that master when the pages need the look of a company.
 
 <a id="ps0712"></a>
 
@@ -1722,7 +1722,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `p:sldSz was outside ST_SlideSizeCoordinate and was clamped.`
 
-Remediation: _not written yet_
+Remediation: Set a size that the format allows with `setSlideSize` (1 to 56 inches for each side) and look at a rendering: the shapes were not scaled when the size was clamped.
 
 <a id="ps0713"></a>
 
@@ -1732,7 +1732,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A custom property used a variant type kept as raw XML.`
 
-Remediation: _not written yet_
+Remediation: Nothing is lost: the value is written back as it was read. To change it, replace the property with one of a simple type (text, number, boolean or date) with `setProperties`.
 
 Requirements: FR-DOM-185
 
@@ -1744,7 +1744,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Duplicate custom property names were found.`
 
-Remediation: _not written yet_
+Remediation: The first property of the name is used; a later one from a file is kept in the file and not in the model. Give properties names that differ in more than upper and lower case.
 
 Requirements: FR-DOM-190
 
@@ -1756,7 +1756,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A custom XML item had a duplicate ID or was not well-formed (kept as bytes).`
 
-Remediation: _not written yet_
+Remediation: Read the custom XML item: when it is not well-formed, replace it with `deleteCustomXmlPart` and `addCustomXmlPart`. When only its ID was a duplicate nothing is to do, but other programs that looked for the old ID have to use the new one.
 
 Requirements: FR-DOM-202
 
@@ -1768,7 +1768,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `DropEmbeddedBinaries removed OLE, ActiveX or VBA data (counts in the message).`
 
-Remediation: _not written yet_
+Remediation: This is what `LoadOptions.DropEmbeddedBinaries` asks for. Load the file without that option when the embedded objects, controls or macros are needed; a save of this presentation has lost them.
 
 Requirements: FR-DOM-302
 
@@ -1780,7 +1780,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `The importer reset a hyperlink to a slide outside the batch.`
 
-Remediation: _not written yet_
+Remediation: Import the target slide in the same batch as well, or set the target again after the import with `setHyperlink`.
 
 Requirements: FR-DOM-284
 
@@ -1792,7 +1792,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Imported content references macros that were not copied.`
 
-Remediation: _not written yet_
+Remediation: The imported shape calls a macro that this presentation does not have. Remove the call with `removeMacroReference`, or point it to a macro that exists with `setMacroReference`.
 
 Requirements: FR-DOM-286
 
@@ -1804,7 +1804,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `LoadOptions.Format differed from the detected format.`
 
-Remediation: _not written yet_
+Remediation: The detected format was used, so nothing is lost. Leave `LoadOptions.Format` out, or set it to the format in the message; when the content is no presentation at all, check that the right file was passed.
 
 Requirements: FR-DOM-301
 
@@ -1816,7 +1816,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A tag with an empty or duplicate name was dropped.`
 
-Remediation: _not written yet_
+Remediation: The first tag of the name is used and the other one is gone. Set the value you need with `setTags`, under a name that is not empty and differs from the others.
 
 <a id="ps0721"></a>
 
@@ -1826,7 +1826,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Converting comments to legacy storage dropped data.`
 
-Remediation: _not written yet_
+Remediation: Keep the modern storage when resolved states, anchors at shapes or text, or rich text of comments matter. Convert to legacy (`convertComments`) only for old readers, and work on a copy.
 
 <a id="ps0722"></a>
 
@@ -1836,7 +1836,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `A property-only update or save invalidated a digital signature.`
 
-Remediation: _not written yet_
+Remediation: Sign the file again after the last change with `signPresentation`. A signature covers the bytes of the file, so no change can keep it valid.
 
 <a id="ps0723"></a>
 
@@ -1846,7 +1846,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `More than one notes or handout master was referenced; extras are preserved but unused.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: a presentation uses one notes master and one handout master, which is the first. The others are written back and have no effect.
 
 <a id="psa0701"></a>
 
@@ -2252,7 +2252,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A master had no theme part; the default theme was used.`
 
-Remediation: _not written yet_
+Remediation: Apply the intended design with `applyTheme` or `applyDesign`; until then the master has the colors and fonts of the default theme.
 
 <a id="ps0802"></a>
 
@@ -2262,7 +2262,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Color slots were missing and filled from the default theme.`
 
-Remediation: _not written yet_
+Remediation: Set the missing colors with `setThemeColors`; the slots that the file did not have hold the colors of the default theme now.
 
 Requirements: FR-THM-024
 
@@ -2274,7 +2274,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Color-map attributes were missing or invalid; defaults were used.`
 
-Remediation: _not written yet_
+Remediation: Check the colors of text and background of the slides of this master, and set the mapping with `setColorMap` when they are not as intended. The usual mapping is used now.
 
 Requirements: FR-THM-125
 
@@ -2286,7 +2286,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A style matrix index was undefined or past the end of its list.`
 
-Remediation: _not written yet_
+Remediation: The style that the shape refers to does not exist. An index past the end of the list takes its last entry, an undefined one draws nothing. Give the shape a style that exists with `setShapeStyle`, or set its fill, line and effects directly.
 
 Requirements: FR-THM-143, SR-THM-042
 
@@ -2298,7 +2298,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A major or minor Latin typeface was missing.`
 
-Remediation: _not written yet_
+Remediation: Set the heading and body fonts with `setThemeFonts`; the fonts of the default theme stand in for the ones that were missing.
 
 Requirements: FR-THM-044
 
@@ -2310,7 +2310,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `A theme override part could not be parsed and was preserved unused.`
 
-Remediation: _not written yet_
+Remediation: The page draws with the theme of its master. When other colors or fonts were intended for it, set them with `setThemeOverride`; the unreadable part stays in the file unused.
 
 Requirements: SR-THM-021
 
@@ -2322,7 +2322,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A format-scheme list had fewer than three entries.`
 
-Remediation: _not written yet_
+Remediation: Apply a complete set of fills, lines and effects with `setThemeFormatStyle`. Shapes that refer to a missing entry take the last one of the list until then.
 
 Requirements: FR-THM-061
 
@@ -2334,7 +2334,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A script font used a code that is not a four-letter ISO 15924 code.`
 
-Remediation: _not written yet_
+Remediation: Use a four-letter ISO 15924 code such as `Jpan`, `Arab` or `Cyrl`. The entry with the other code is kept but selects no font.
 
 Requirements: FR-THM-042
 
@@ -2346,7 +2346,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `phClr was resolved without a placeholder color in scope.`
 
-Remediation: _not written yet_
+Remediation: Resolve the style through the shape that uses it, so that its reference color is known, or write a fixed color instead of `phClr`. Here `phClr` stands outside a style reference and has no color to take.
 
 Requirements: FR-THM-124
 
@@ -2358,7 +2358,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `One theme part was related from several masters and was split.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: every master has a copy of its own now. A change of one theme no longer changes the other masters, so repeat it for each master when all should change.
 
 <a id="psa0801"></a>
 
@@ -3410,7 +3410,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Text body without a:bodyPr or without a:p; repaired.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for text that was there: the missing element was added, and a save writes it. Check that a shape that looks empty was meant to be empty, and set its text with `setText` when it was not.
 
 Requirements: SR-TXT-001, SR-TXT-121
 
@@ -3422,7 +3422,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Paragraph level above 8; clamped to 8.`
 
-Remediation: _not written yet_
+Remediation: Use levels 0 to 8, which are the nine levels the format has. Check the indentation of the paragraph and set it with `setParagraphFormat`.
 
 Requirements: SR-TXT-041
 
@@ -3434,7 +3434,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid, duplicate-choice or out-of-range text value; clamped or ignored, original token kept for round-trip.`
 
-Remediation: _not written yet_
+Remediation: The message location names the value. Set the property again with `formatText`, `setParagraphFormat` or `setTextBodyFormat`; until then the nearest valid or inherited value is used. Invalid characters in ODF text became U+FFFD; replace them with `replaceText`.
 
 Requirements: FR-TXT-047, FR-TXT-344, SR-TXT-009, SR-TXT-024, SR-TXT-064, SR-TXT-100, SR-TXT-123, SR-TXT-162
 
@@ -3446,7 +3446,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `More than 32 tab stops in one a:tabLst.`
 
-Remediation: _not written yet_
+Remediation: Keep at most 32 tab stops in a paragraph: PowerPoint may refuse or cut a longer list. All of them are kept in the file until you set a shorter list with `setParagraphFormat`; use a table for data with that many columns.
 
 Requirements: SR-TXT-054
 
@@ -3458,7 +3458,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Line-break characters inside a:t; converted to line breaks.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the characters are ordinary line breaks now. In a program that writes such files use `a:br`, or a new paragraph, instead of a line feed in `a:t`.
 
 Requirements: SR-TXT-125
 
@@ -3470,7 +3470,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown field type; cached text used.`
 
-Remediation: _not written yet_
+Remediation: The text that was stored with the field is shown and will not change by itself. Replace the field with one of a known type with `insertField`, or with plain text with `setText`.
 
 <a id="ps1107"></a>
 
@@ -3480,7 +3480,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Missing or malformed field id; regenerated.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the field has a new ID, and a save writes it. Fields keep their type and text.
 
 Requirements: SR-TXT-128
 
@@ -3492,7 +3492,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Language tag not well-formed; preserved.`
 
-Remediation: _not written yet_
+Remediation: Set a valid BCP 47 tag such as `en-US` or `de` with `setLanguage`. Until then the tag is kept, but spelling, hyphenation and font choice do not know the language.
 
 <a id="ps1109"></a>
 
@@ -3502,7 +3502,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown enumeration token kept as Unknown (once per token per load).`
 
-Remediation: _not written yet_
+Remediation: Nothing is lost: the unknown value is written back unchanged and layout uses the default. Set a known value through an operation when the text looks wrong.
 
 Requirements: FR-TXT-070
 
@@ -3514,7 +3514,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Autofit values left stale at save because no text-fit service was available.`
 
-Remediation: _not written yet_
+Remediation: Save with layout services (`SaveOptions.Layout = LayoutServices.Create(fonts)`), or run `setAutofit` with `recompute` before. PowerPoint corrects the values when the text is edited, other readers show the old size.
 
 <a id="ps1111"></a>
 
@@ -3524,7 +3524,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Text limit exceeded (limit name and value in the diagnostic).`
 
-Remediation: _not written yet_
+Remediation: Shorten or split the text, or raise the limit that the message names in `ResourceLimits` when the document is trusted. Nothing beyond the limit is read or set.
 
 Requirements: FR-TXT-340
 
@@ -3536,7 +3536,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Markdown construct not supported by SetMarkdown; written as literal text.`
 
-Remediation: _not written yet_
+Remediation: The construct stands in the text as it was typed. Use the Markdown that `SetMarkdown` knows (bold, italic, strikethrough, code, links, lists), and add tables and pictures with `addTable` and `addPicture`.
 
 <a id="psa1101"></a>
 
@@ -3794,7 +3794,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped.`
 
-Remediation: _not written yet_
+Remediation: Replace the font file with an intact TrueType, OpenType or collection file, or remove it from `FontOptions.Sources`. Another font is used for its text meanwhile.
 
 Requirements: FR-LYT-028, FR-LYT-031, FR-LYT-043, FR-LYT-430
 
@@ -3806,7 +3806,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Font table fault repaired, or a broken table ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the text looks right. When glyphs, kerning or spacing are wrong, install a fresh copy of the font: the message names the table that is faulty.
 
 Requirements: FR-LYT-001, FR-LYT-004, FR-LYT-024, FR-LYT-031
 
@@ -3818,7 +3818,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Font substituted (requested, used, reason).`
 
-Remediation: _not written yet_
+Remediation: Provide the requested font through `FontOptions.Sources`, or choose a font that exists with `replaceFont`. Line breaks can differ from PowerPoint with a substitute, even with one of the same widths.
 
 <a id="ps1204"></a>
 
@@ -3830,7 +3830,7 @@ Message: `Glyph {codePoint} missing in every available face; .notdef drawn.`
 
 Arguments: `codePoint`
 
-Remediation: _not written yet_
+Remediation: Add a font that has the character to `FontOptions.Sources`, and a rule in `FontOptions.FallbackRules` when it has to be a certain one, or replace the character in the text. It is drawn as an empty box now.
 
 Requirements: RR-LYT-011
 
@@ -3842,7 +3842,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Font not embedded because of its fsType.`
 
-Remediation: _not written yet_
+Remediation: The license bits of the font forbid what was asked. Use a font that allows embedding (`replaceFont`), or accept that readers without the font see a substitute. Do not change the bits of the font.
 
 Requirements: FR-LYT-362
 
@@ -3854,7 +3854,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Embedded font data undecodable or missing; preserved, not used.`
 
-Remediation: _not written yet_
+Remediation: Embed the font again from its original file with `embedFont`, or remove the unusable data with `removeEmbeddedFont`. Until then the font has to be installed, or a substitute is used.
 
 Requirements: SR-LYT-005, SR-LYT-011
 
@@ -3868,7 +3868,7 @@ Message: `The {slot} font {used} has no matching bold or italic face for {reques
 
 Arguments: `slot`, `used`, `requested`
 
-Remediation: _not written yet_
+Remediation: Provide the bold or italic file of the family through `FontOptions.Sources` for the real shapes, or choose a family that has them with `replaceFont`. The regular shapes are made bolder or slanted until then.
 
 <a id="ps1208"></a>
 
@@ -3878,7 +3878,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Text of a script without a dedicated shaper shaped by the default shaper.`
 
-Remediation: _not written yet_
+Remediation: Reserved: no code raises it. The default shaper handles these scripts, and nothing is to do.
 
 <a id="ps1209"></a>
 
@@ -3888,7 +3888,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Font discovery stopped at Font.MaxFilesScanned.`
 
-Remediation: _not written yet_
+Remediation: Name the folders with the fonts you need in `FontOptions.Sources` instead of a large folder tree. At most 20,000 files are looked at; fonts beyond them are not found. The number is fixed.
 
 <a id="ps1210"></a>
 
@@ -3898,7 +3898,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Named instance of a variable font not found; default instance used.`
 
-Remediation: _not written yet_
+Remediation: Ask for an instance that the font has, or set the axis values. The default instance, mostly the regular weight, is drawn now.
 
 <a id="ps1211"></a>
 
@@ -3908,7 +3908,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Colour glyph format not supported by the target; monochrome outline used.`
 
-Remediation: _not written yet_
+Remediation: Set `RenderOptions.ColorGlyphs` to a mode other than `Never` to draw the glyphs in color. With `Never` the outline in the text color is what was asked for.
 
 <a id="ps1212"></a>
 
@@ -3918,7 +3918,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Bidi embedding depth above 125; overflow handled per UAX #9.`
 
-Remediation: _not written yet_
+Remediation: Remove nested directional control characters (U+202A to U+202E, U+2066 to U+2069) from the text; no real text needs 125 levels. Text beyond that depth is ordered as the Unicode algorithm says.
 
 <a id="ps1213"></a>
 
@@ -3928,7 +3928,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Emergency line break inside a word.`
 
-Remediation: _not written yet_
+Remediation: Make the box wider with `setBounds`, the font smaller with `formatText`, or put a soft hyphen (U+00AD) or a zero-width space into the word.
 
 Requirements: FR-LYT-195
 
@@ -3940,7 +3940,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Normal autofit reached its minimum scale and the text still overflows.`
 
-Remediation: _not written yet_
+Remediation: Shorten the text, make the shape larger with `setBounds`, or move a part to another slide. Autofit cannot shrink the text any further.
 
 <a id="ps1215"></a>
 
@@ -3950,7 +3950,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid kinsoku entry ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for text: the entry has no language, so no text uses it. The usual line-break rules of the language are in force, and the entry is written back.
 
 <a id="ps1216"></a>
 
@@ -3960,7 +3960,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `No system fonts can be read on this platform.`
 
-Remediation: _not written yet_
+Remediation: Pass the fonts yourself with `FontOptions.Sources`, and choose the default with `FontOptions.DefaultLatinFont`. On this platform, such as a browser, a library cannot read installed fonts.
 
 Requirements: FR-LYT-050
 
@@ -3972,7 +3972,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Embedded font subset not refreshed because the original font data is unavailable.`
 
-Remediation: _not written yet_
+Remediation: Embed the font again with `embedFont` and the bytes of the original file, or run `compressEmbeddedFonts` on a computer that has the font installed. New characters of the text are missing in the embedded subset until then.
 
 Requirements: FR-LYT-394
 
@@ -3984,7 +3984,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown text-warp preset; text laid out unwarped.`
 
-Remediation: _not written yet_
+Remediation: Reserved: no code raises it. An unknown text warp is reported as PS2412.
 
 <a id="ps1219"></a>
 
@@ -3996,7 +3996,7 @@ Message: `Fallback face {face} used for a cluster (script {script}, origin {orig
 
 Arguments: `face`, `script`, `origin`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the text looks right. To choose the font yourself, set one that has the script with `formatText`, or add a rule to `FontOptions.FallbackRules`.
 
 <a id="ps1220"></a>
 
@@ -4006,7 +4006,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Shaping operation limit exceeded; text shaped without layout features.`
 
-Remediation: _not written yet_
+Remediation: Split the text run, or use another font: its substitution rules multiply without end for this text. Ligatures, kerning and joined forms are missing in this run.
 
 Requirements: FR-LYT-153
 
@@ -4476,7 +4476,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Image relationship dangling or image part missing or empty.`
 
-Remediation: _not written yet_
+Remediation: Put the picture in again with `replaceImage`, or remove the shape with `deleteElement`. The file does not hold the image data, so they cannot be recovered from it.
 
 Requirements: SR-IMG-011
 
@@ -4488,7 +4488,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Image data truncated or corrupt; partial decode.`
 
-Remediation: _not written yet_
+Remediation: Replace the picture with an intact file with `replaceImage`. The part that could be decoded is drawn, and the bytes are kept as they are.
 
 Requirements: FR-IMG-193, FR-IMG-213, FR-IMG-254, FR-IMG-263, FR-IMG-291, FR-IMG-331, FR-IMG-349
 
@@ -4500,7 +4500,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `PNG chunk CRC mismatch.`
 
-Remediation: _not written yet_
+Remediation: Look at the picture: it was decoded in spite of the wrong checksum. When it is damaged, replace it with `replaceImage`; when it is right, encoding it again as PNG removes the message.
 
 Requirements: FR-IMG-212
 
@@ -4524,7 +4524,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Linked image could not be resolved.`
 
-Remediation: _not written yet_
+Remediation: Give a resolver that may read the target (`LoadOptions.Resources`, for example `ResourceResolvers.FileSystem`), then store the picture in the file with `embedLinkedImages`. Or point the link elsewhere with `setImageLink`.
 
 Requirements: FR-IMG-073, FR-SCN-365
 
@@ -4536,7 +4536,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Image could not be decoded at render time; placeholder drawn.`
 
-Remediation: _not written yet_
+Remediation: Replace the picture with a PNG or JPEG file with `replaceImage`. The bytes stay in the file; only the rendering shows a placeholder.
 
 Requirements: FR-IMG-635
 
@@ -4548,7 +4548,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `ICC profile invalid or unsupported; treated as sRGB.`
 
-Remediation: _not written yet_
+Remediation: The colors are read as sRGB. Convert the picture to sRGB and replace it with `replaceImage` when the colors have to be exact.
 
 Requirements: FR-IMG-260, FR-IMG-616
 
@@ -4560,7 +4560,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Malformed metafile record skipped.`
 
-Remediation: _not written yet_
+Remediation: Look at the drawing. When a part is missing, export it again from its source as SVG or PNG and use `replaceImage`; the rest of the records is drawn.
 
 Requirements: FR-IMG-391, FR-IMG-395
 
@@ -4574,7 +4574,7 @@ Message: `Unsupported metafile feature approximated or skipped: {feature}.`
 
 Arguments: `feature`
 
-Remediation: _not written yet_
+Remediation: Look at the rendering. When the difference matters, replace the metafile with an SVG or PNG form of the drawing with `replaceImage`; PowerPoint still plays the original.
 
 Requirements: FR-IMG-407, FR-IMG-408, FR-IMG-462, FR-IMG-463, FR-IMG-485
 
@@ -4586,7 +4586,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature).`
 
-Remediation: _not written yet_
+Remediation: Export the SVG again without the feature, for example with filters and embedded HTML turned into shapes or pixels, and use `replaceImage`. The rest of the drawing is shown.
 
 Requirements: FR-IMG-501, FR-IMG-508, FR-IMG-520, FR-IMG-523
 
@@ -4598,7 +4598,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `SVG reference cycle or self-reference.`
 
-Remediation: _not written yet_
+Remediation: Repair the SVG: an element refers to itself through `use`, `clip-path`, `mask`, a pattern or a gradient. The repeated reference is not drawn.
 
 Requirements: FR-IMG-522
 
@@ -4610,7 +4610,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `External resource blocked (no resolver, policy denial, linked ICC profile).`
 
-Remediation: _not written yet_
+Remediation: Put the resource into the file, for example as a data URI in the SVG or as an embedded picture. Where the caller trusts the source, pass an `IResourceResolver` that allows it in `RenderOptions.Resources` or `LoadOptions.Resources`.
 
 Requirements: FR-IMG-317
 
@@ -4622,7 +4622,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `SVG fallback could not be generated; 1×1 placeholder written.`
 
-Remediation: _not written yet_
+Remediation: Repair the SVG and run `refreshSvgFallbacks`, or replace it with `replaceImage` and a PNG. Programs that do not read SVG show an empty picture until then.
 
 Requirements: FR-IMG-093
 
@@ -4634,7 +4634,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Declared content type disagrees with the image bytes.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the format found in the bytes is used. In a program that writes such files give the part the content type of its data.
 
 Requirements: SR-IMG-022
 
@@ -4646,7 +4646,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `Value clamped (crop, DPI, zero-size inherited transform).`
 
-Remediation: _not written yet_
+Remediation: Check the picture: set the crop with `cropImage` or the size with `setBounds`. A crop beyond the picture, an impossible resolution or a size of zero was replaced by the nearest usable value.
 
 <a id="ps1416"></a>
 
@@ -4656,7 +4656,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Image limit reached; decode refused or interpretation truncated.`
 
-Remediation: _not written yet_
+Remediation: Use a smaller picture or a simpler drawing (`replaceImage`), or raise the limit in `ResourceLimits`, such as `MaxImagePixels`, `MaxSvgElements` or `MaxMetafileRecords`, when the source is trusted.
 
 Requirements: FR-IMG-700
 
@@ -4668,7 +4668,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Image format PowerPoint may not display, stored unchanged.`
 
-Remediation: _not written yet_
+Remediation: Convert the picture to PNG or JPEG: `compressImages` with `transcodeIncompatible` does it when a decoder for the format is present, or insert another file with `replaceImage`. Not every version of PowerPoint shows WebP, AVIF, JPEG XL or HEIC.
 
 Requirements: FR-IMG-383
 
@@ -4680,7 +4680,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `EMF+ playback failed; EMF records used instead.`
 
-Remediation: _not written yet_
+Remediation: Look at the rendering. The older records of the same file draw the picture with fewer colors, gradients and smooth edges; export the drawing again when that matters.
 
 Requirements: FR-IMG-452
 
@@ -4692,7 +4692,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Duplicate loaded image parts merged on save (Full deduplication).`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the pictures look the same and the file is smaller. Use `ImageDeduplication.PreserveParts` in the save options when every part has to stay.
 
 Requirements: SR-IMG-023
 
@@ -4704,7 +4704,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Save-time compression skipped: image processing service unavailable.`
 
-Remediation: _not written yet_
+Remediation: Save with `SaveOptions.Layout` that has an image service, as `LayoutServices.Create(fonts)` of PowerSharp.Rendering gives, or run `compressImages` before. The pictures were saved as they are.
 
 Requirements: FR-IMG-136
 
@@ -4716,7 +4716,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Alpha flattened while encoding JPEG.`
 
-Remediation: _not written yet_
+Remediation: Use PNG when transparency matters. With JPEG choose the background color that stands in for transparent pixels.
 
 Requirements: FR-IMG-274
 
@@ -4728,7 +4728,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `Image transcoded to PNG or JPEG on insertion for compatibility.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the picture looks the same and every version of PowerPoint shows it. Insert it without `TranscodeForCompatibility` when the original bytes have to be kept.
 
 Requirements: FR-IMG-383
 
@@ -4740,7 +4740,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Picture without p:blipFill repaired.`
 
-Remediation: _not written yet_
+Remediation: The frame had no picture. Give it one with `replaceImage`, or delete it with `deleteElement`.
 
 Requirements: SR-IMG-002
 
@@ -4754,7 +4754,7 @@ Message: `The image {image} was compressed from {before} bytes to {after} bytes.
 
 Arguments: `image`, `before`, `after`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. When the picture looks worse, undo the operation and run `compressImages` with a higher `targetPpi` or `jpegQuality`.
 
 Requirements: FR-IMG-664
 
@@ -4766,7 +4766,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.`
 
-Remediation: _not written yet_
+Remediation: When the hidden areas must not leave the house, give the picture a file of its own that is already cropped with `replaceImage`. For size alone nothing is to do: a cropped copy would be larger.
 
 Requirements: FR-IMG-133
 
@@ -5444,7 +5444,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A chart frame's relationship target is missing or is not a chart part.`
 
-Remediation: _not written yet_
+Remediation: The data of the chart are not in the file. Build the chart again with `addChart` and remove the frame with `deleteElement`; the frame is kept until then.
 
 Requirements: FR-CHM-906, SR-CHM-002, SR-CHM-003
 
@@ -5456,7 +5456,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `An attribute value is unparseable or out of range.`
 
-Remediation: _not written yet_
+Remediation: The message location names the element. Set the property again through the chart operations, such as `setAxis`, `setSeriesFormat` or `setChartOptions`; the default, or the nearest valid value, is used and the file keeps the original.
 
 Requirements: FR-CHM-102, FR-CHM-108, FR-CHM-182, SR-CHM-024, SR-CHM-025, SR-CHM-032, SR-CHM-034, SR-CHM-041, SR-CHM-050, SR-CHM-051, SR-CHM-055, SR-CHM-056, SR-CHM-061, SR-CHM-062, SR-CHM-064, SR-CHM-092, SR-CHM-100, SR-CHM-101, SR-CHM-110
 
@@ -5468,7 +5468,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Two series share c:idx.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the later series has a new index, and a save writes it. Check the automatic colors of the series, which follow the index.
 
 Requirements: FR-CHM-041, SR-CHM-035
 
@@ -5480,7 +5480,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A group or c:crossAx references a missing axis.`
 
-Remediation: _not written yet_
+Remediation: Look at the axes of the chart. A missing axis was added hidden; show it with `setAxis` and `visible` when it is needed.
 
 Requirements: FR-CHM-101, SR-CHM-033, SR-CHM-060, SR-CHM-062, SR-CHM-105
 
@@ -5492,7 +5492,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A point index is at or above ptCount, or duplicated.`
 
-Remediation: _not written yet_
+Remediation: Read the data of the chart and write them again with `setChartData`, or take them from the workbook with `refreshChartData`. Points outside the declared count, and repeated ones, are not drawn.
 
 Requirements: FR-CHM-061, FR-CHM-062, SR-CHM-046
 
@@ -5504,7 +5504,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A number cache holds non-numeric text.`
 
-Remediation: _not written yet_
+Remediation: Put numbers into the cells with `setWorkbookCells` and run `refreshChartData`. A value that is text counts as a blank.
 
 Requirements: FR-CHM-063, SR-CHM-043
 
@@ -5516,7 +5516,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `The embedded workbook is missing or unreadable.`
 
-Remediation: _not written yet_
+Remediation: The chart draws from its stored values. Write the data again with `setChartData`, or create a workbook from the stored values with `embedWorkbook`, so that people can edit the data in PowerPoint.
 
 Requirements: FR-CHM-272, FR-CHM-343, FR-CHM-906
 
@@ -5528,7 +5528,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `The workbook is Xlsb, legacy BIFF or encrypted.`
 
-Remediation: _not written yet_
+Remediation: Embed an unencrypted `.xlsx` workbook: `embedWorkbook` makes one for a linked chart, `setChartData` writes a new one. The chart draws from its stored values, and the old workbook is kept.
 
 Requirements: FR-CHM-343
 
@@ -5540,7 +5540,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `No resolver is configured or resolution failed.`
 
-Remediation: _not written yet_
+Remediation: Pass a resolver that may open the workbook (`LoadOptions.Resources`), correct the path with `linkExternalWorkbook`, or end the link with `embedWorkbook`. The stored values are shown until then.
 
 Requirements: FR-CHM-344, FR-CHM-345, FR-CHM-347, FR-CHM-902
 
@@ -5552,7 +5552,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Recalculation met a function outside the supported set.`
 
-Remediation: _not written yet_
+Remediation: Write the result of the formula into the cell with `setWorkbookCells`, or use functions that the message does not name. The cell keeps its last value, and Excel still calculates it.
 
 Requirements: FR-CHM-313
 
@@ -5564,7 +5564,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A cycle was found while ThrowOnCircularReference is false.`
 
-Remediation: _not written yet_
+Remediation: Change one of the cells that the message lists, so that no formula depends on its own result. Until then the cells keep their last values.
 
 Requirements: FR-CHM-321
 
@@ -5576,7 +5576,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Stale caches were written because RefreshStaleCaches is false.`
 
-Remediation: _not written yet_
+Remediation: Run `refreshChartData` before the save, or leave `ChartSaveOptions.RefreshStaleCaches` on. The chart shows old numbers until somebody edits its data.
 
 Requirements: FR-CHM-342
 
@@ -5588,7 +5588,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Chart and workbook date systems differ at load.`
 
-Remediation: _not written yet_
+Remediation: Look at the dates on the axis: they are about four years (1,462 days) off when the wrong system is used. Write the data again with `setChartData`, so that chart and workbook agree.
 
 Requirements: FR-CHM-348
 
@@ -5600,7 +5600,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `A format code cannot be parsed or exceeds limits.`
 
-Remediation: _not written yet_
+Remediation: Set a valid format code, such as `0.0%` or `#,##0`, with `setAxis`, `setDataLabels` or `setWorkbookCells` (`numberFormat`). Numbers are shown in the format `General` until then.
 
 Requirements: FR-CHM-274, FR-CHM-360, FR-CHM-909
 
@@ -5612,7 +5612,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `A chartEx was saved with its original fallback or a placeholder because no snapshot service was available.`
 
-Remediation: _not written yet_
+Remediation: Save with `SaveOptions.Layout` from `LayoutServices.Create(fonts)`, which draws the picture. Programs that do not know this kind of chart show the old picture or a placeholder; PowerPoint 2016 and later draw the chart.
 
 Requirements: SR-CHM-013
 
@@ -5624,7 +5624,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A cx:series@layoutId is not known.`
 
-Remediation: _not written yet_
+Remediation: The series is kept in the file and not drawn. Choose a kind that is known with `setChartType`, or leave it when only PowerPoint has to show the chart.
 
 Requirements: FR-CHM-213, SR-CHM-103
 
@@ -5636,7 +5636,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `c:dLblPos is not allowed for the group kind.`
 
-Remediation: _not written yet_
+Remediation: Set a position that the kind of chart allows with `setDataLabels`; for example, stacked columns have no `outsideEnd`. The default position is used until then.
 
 Requirements: FR-CHM-143, SR-CHM-053
 
@@ -5648,7 +5648,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `c:style or c14:style is outside its range.`
 
-Remediation: _not written yet_
+Remediation: Choose a style from 1 to 48 with `setChartStyle`. The chart uses style 2, the default, until then.
 
 Requirements: FR-CHM-004, SR-CHM-021
 
@@ -5660,7 +5660,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A workbook formula does not parse.`
 
-Remediation: _not written yet_
+Remediation: Write the formula again with `setWorkbookCells`. The cell shows the last value that was stored, and it does not follow changes of other cells.
 
 Requirements: FR-CHM-273
 
@@ -5672,7 +5672,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A data edit resized a table part.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the table in the workbook covers the new data. Check formulas and names that referred to the old range in the message.
 
 Requirements: FR-CHM-283
 
@@ -5684,7 +5684,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `The workbook requests iterative calculation.`
 
-Remediation: _not written yet_
+Remediation: Replace formulas that refer to themselves with values in `setWorkbookCells`. Repeated calculation is not done here, so such cells keep their last values; Excel still calculates them.
 
 Requirements: FR-CHM-271
 
@@ -5696,7 +5696,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `A c:legendEntry@idx lies beyond the entry enumeration.`
 
-Remediation: _not written yet_
+Remediation: Set the hidden legend entries again with `setLegend` and `hiddenEntries`. The entry hides nothing, because the chart has fewer series, points or trendlines than its index says.
 
 Requirements: SR-CHM-071
 
@@ -6096,7 +6096,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Inner plot-area iteration did not converge within MaxLayoutIterations.`
 
-Remediation: _not written yet_
+Remediation: Look at the chart. When labels and plot area touch, set a fixed area with `setChartLayout`, or make tick labels shorter or smaller with `setAxis`.
 
 Requirements: FR-CHR-019
 
@@ -6110,7 +6110,7 @@ Message: `{count} non-positive values on a logarithmic axis were not plotted.`
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Use a linear axis (`setAxis` without `logBase`), or correct the data with `setChartData`. Zero and negative numbers have no place on a logarithmic axis.
 
 Requirements: FR-CHR-041
 
@@ -6124,7 +6124,7 @@ Message: `{count} trendlines could not be computed (non-positive data for their 
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Choose another type with `setTrendline`, such as `linear`, or remove the line with `removeTrendline`. Logarithmic lines need x above 0, exponential and power lines need positive values, and a line needs at least two different x values.
 
 Requirements: FR-CHR-103, FR-CHR-104
 
@@ -6138,7 +6138,7 @@ Message: `An invalid layout input of the chart was normalized: {reason}.`
 
 Arguments: `reason`
 
-Remediation: _not written yet_
+Remediation: Correct what the message names, mostly `min`, `max`, `majorUnit` or `logBase`, with `setAxis`: `min` has to be below `max`, and units above 0.
 
 Requirements: FR-CHR-023, FR-CHR-037, FR-CHR-086
 
@@ -6150,7 +6150,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture.`
 
-Remediation: _not written yet_
+Remediation: Change the chart to a kind that is known with `setChartType` when it has to be drawn here. The file is unchanged, and PowerPoint draws it when it knows the kind.
 
 Requirements: FR-CHR-006
 
@@ -6162,7 +6162,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Region-map geometry unavailable; fallback picture or placeholder drawn.`
 
-Remediation: _not written yet_
+Remediation: Draw the chart once in PowerPoint and save it, which stores a picture that is then used, or show the data as a bar chart with `setChartType`. The outlines of the regions have no public description, and nothing is ever fetched.
 
 Requirements: FR-CHR-139
 
@@ -6176,7 +6176,7 @@ Message: `The chart has more content than a rendering limit lets through, and th
 
 Arguments: `limits`
 
-Remediation: _not written yet_
+Remediation: Plot fewer points, series, labels or legend entries: sum up the data or split the chart. Or raise the limit that the message names in `RenderOptions.ChartLimits`.
 
 <a id="ps1708"></a>
 
@@ -6186,7 +6186,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Rotation or flip on a chart frame ignored.`
 
-Remediation: _not written yet_
+Remediation: Set the rotation to 0 with `setRotation`, and no flip with `setFlip`. PowerPoint does not turn charts either, so the picture is right as it is.
 
 Requirements: RR-CHR-001
 
@@ -6198,7 +6198,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `The frame's fallback picture was drawn instead of the chart.`
 
-Remediation: _not written yet_
+Remediation: The picture shows the chart as it was at the last save in PowerPoint. After a change of data, open and save the deck there, or use a kind of chart that is drawn here with `setChartType`.
 
 <a id="ps1710"></a>
 
@@ -6210,7 +6210,7 @@ Message: `{count} values were skipped, because they are not finite, too large or
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Correct the values with `setChartData`. Treemaps and sunbursts need sizes above 0; other charts need finite numbers, and a gap is written as a blank.
 
 Requirements: FR-CHR-124
 
@@ -6222,7 +6222,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `3D view parameters clamped to their schema ranges.`
 
-Remediation: _not written yet_
+Remediation: Set angles and perspective within their ranges with `setView3D`. The nearest valid values are drawn.
 
 <a id="ps1712"></a>
 
@@ -6232,7 +6232,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Histogram bin count clamped to MaxHistogramBins.`
 
-Remediation: _not written yet_
+Remediation: Set a larger bin width or a smaller number of bins with `setChartExOptions` and `binning`, or raise `RenderOptions.ChartLimits.MaxHistogramBins`.
 
 Requirements: FR-CHR-129
 
@@ -6398,7 +6398,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Enhancement: readability score below MinReadabilityScore (60), with the factor breakdown.`
 
-Remediation: The fix of the highest-penalty factor's rule; setChartType to the top alternative of [16]'s ChartRecommender when it scores at least 15 points higher
+Remediation: Apply the fix of the rule whose factor costs the most points; the message lists them. Use setChartType with the best recommendation when that scores at least 15 points higher.
 
 Requirements: FR-CHR-202
 
@@ -8716,7 +8716,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element).`
 
-Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.
+Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.
 
 Requirements: FR-PPT-504
 
@@ -9548,7 +9548,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An element would be lost or approximated with severity Major or DataLoss when saved as ODF.`
 
-Remediation: Keep PPTX or accept; hint names the replacement
+Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.
 
 Requirements: FR-ODP-504
 
@@ -9570,7 +9570,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Chart type without an ODF chart class (written as a picture).`
 
-Remediation: Change the chart type with setChartType, or accept
+Remediation: Apply the suggested operations, which replace the chart, or accept that the chart becomes a picture.
 
 Requirements: FR-ODP-504
 
@@ -9588,7 +9588,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Layout or master missing; slide rendered without inherited content.`
 
-Remediation: _not written yet_
+Remediation: Give the slide a layout with `applyLayout`, so that background, placeholders and master shapes appear again. Only the content of the slide itself is drawn.
 
 Requirements: FR-SCN-049
 
@@ -9602,7 +9602,7 @@ Message: `Graphic data with an unknown URI and no fallback; nothing drawn. URI: 
 
 Arguments: `uri`
 
-Remediation: _not written yet_
+Remediation: Nothing of this frame can be drawn, but it is kept in the file. Add a picture of the content with `addPicture` when the output has to show it, or remove the frame with `deleteElement`.
 
 Requirements: FR-SCN-237
 
@@ -9614,7 +9614,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `3D effects approximated (once per page).`
 
-Remediation: _not written yet_
+Remediation: Compare the page with PowerPoint when depth, bevel or light carry meaning. Use a simple preset with `set3D`, or a picture of the shape, when the output has to be the same everywhere.
 
 Requirements: FR-SCN-186
 
@@ -9626,7 +9626,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Effect DAG approximated by an effect stack.`
 
-Remediation: _not written yet_
+Remediation: Replace the effects with a plain list (shadow, glow, soft edge, reflection) with `setEffects` when the output has to match. The nearest such list is drawn now.
 
 Requirements: FR-SCN-183
 
@@ -9640,7 +9640,7 @@ Message: `Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable 
 
 Arguments: `contributor`, `exception`
 
-Remediation: _not written yet_
+Remediation: Register what the message names, for example with `RenderOptions.Contributors`, when it is missing. When it names an error, look at the content of the element; the stored picture or a placeholder is drawn instead.
 
 Requirements: FR-SCN-148, FR-SCN-231, FR-SCN-512
 
@@ -9652,7 +9652,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Link to an excluded or missing slide dropped.`
 
-Remediation: _not written yet_
+Remediation: Include the target slide in the output: add it to the slides of the export, or set `RenderOptions.IncludeHiddenSlides` when it is hidden. Or give the link another target with `setHyperlink`.
 
 Requirements: FR-SCN-401
 
@@ -9664,7 +9664,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `Unsafe or unsupported link action dropped (script, program, macro, OLE verb).`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: output never runs programs or macros. Replace the action with a link to a web address or a slide with `setHyperlink` when a click has to do something.
 
 Requirements: FR-SCN-402
 
@@ -9676,7 +9676,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Zoom nesting cycle or depth limit cut.`
 
-Remediation: _not written yet_
+Remediation: Avoid slide zooms that lead back to a slide in which they stand, or change the target with `setZoomTarget`. The stored picture of the zoom is drawn; `ResourceLimits.MaxZoomDepth` allows deeper nesting.
 
 Requirements: FR-SCN-235, FR-SCN-510
 
@@ -9688,7 +9688,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Scene limit reached (group depth, shapes or commands per page); remaining content dropped.`
 
-Remediation: _not written yet_
+Remediation: Split the slide, flatten groups, or replace a large drawing by a picture. For trusted decks raise `MaxShapesPerSlide`, `MaxGroupDepth` or `MaxSceneCommandsPerPage` of `ResourceLimits`; the rest of the page is missing in the output.
 
 Requirements: FR-SCN-048, FR-SCN-510
 
@@ -9700,7 +9700,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid page size replaced or clamped.`
 
-Remediation: _not written yet_
+Remediation: Set a valid size with `setSlideSize`. Shapes keep their places, so look at a rendering afterwards.
 
 Requirements: FR-SCN-022
 
@@ -9712,7 +9712,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Notes text clipped on a notes page.`
 
-Remediation: _not written yet_
+Remediation: Shorten the notes with `setNotes`, or export the notes as text or Markdown, which have all of it. The page shows only what fits into its notes area.
 
 Requirements: FR-SCN-283
 
@@ -9724,7 +9724,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown warp preset; text drawn unwarped.`
 
-Remediation: _not written yet_
+Remediation: Choose a known warp with `setTextBodyFormat` and `warp`. The text is drawn straight until then, and the file keeps the original value.
 
 <a id="ps2413"></a>
 
@@ -9734,7 +9734,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Ink content not drawn (no ink renderer).`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for a still picture: these are recorded ink actions of a slide show and have no fixed look. They are kept in the file.
 
 <a id="ps2414"></a>
 
@@ -9744,7 +9744,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `An element could not be emitted because of an internal error; the element was skipped.`
 
-Remediation: _not written yet_
+Remediation: The element is missing in the output, and the file is unchanged. Report the fault with the deck, if you may share it; meanwhile replace the element with a simpler one or a picture.
 
 Requirements: FR-SCN-512
 
@@ -9860,7 +9860,7 @@ Message: `The output size {requested} pixels exceeds {limit} ({configured}); it 
 
 Arguments: `requested`, `limit`, `configured`, `used`
 
-Remediation: _not written yet_
+Remediation: Ask for a smaller size, or render parts with `RenderOptions.Crop`. Where memory allows it raise `MaxRenderDimension` or `MaxRenderPixels` of `ResourceLimits`.
 
 Requirements: FR-RAS-022
 
@@ -9874,7 +9874,7 @@ Message: `Layer or effect limit {limit} of {configured} reached (observed {obser
 
 Arguments: `limit`, `configured`, `observed`
 
-Remediation: _not written yet_
+Remediation: Use fewer nested transparent groups, smaller shadows and blurs, or a lower resolution. Or raise the limit that the message names in `ResourceLimits`.
 
 Requirements: FR-RAS-023, FR-RAS-239
 
@@ -9888,7 +9888,7 @@ Message: `Non-finite geometry skipped ({reason}).`
 
 Arguments: `reason`
 
-Remediation: _not written yet_
+Remediation: Look at the size, transform and gradient of the shape that is missing, and set them again with `setBounds` or `setFill`. Values that are not finite, or a size of almost nothing, cannot be drawn.
 
 Requirements: FR-RAS-044
 
@@ -9900,7 +9900,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Image materialization failed; placeholder drawn.`
 
-Remediation: _not written yet_
+Remediation: Replace the picture with `replaceImage`; its data cannot be decoded at the needed size. When the image is only too large, raise `ResourceLimits.MaxImagePixels`.
 
 Requirements: FR-RAS-178
 
@@ -9912,7 +9912,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Alpha flattened for an output without alpha.`
 
-Remediation: _not written yet_
+Remediation: Choose PNG, or another format that has transparency, or set `RasterOptions.BackgroundColor` to the color that should lie behind the page.
 
 Requirements: FR-RAS-321
 
@@ -9924,7 +9924,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Page converted to 1-bit for a CCITT compression.`
 
-Remediation: _not written yet_
+Remediation: Use `Lzw`, `Deflate` or another compression in `RasterOptions.TiffCompression` to keep grays and colors. CCITT stores black and white only.
 
 Requirements: FR-RAS-324
 
@@ -9938,7 +9938,7 @@ Message: `The format {format} does not hold {requested} pixels; {used} was used.
 
 Arguments: `format`, `requested`, `used`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the picture looks right. Otherwise choose an `RasterOptions.PixelFormat` that the format has, or another file format; the message names the one that was used.
 
 <a id="ps2509"></a>
 
@@ -10016,7 +10016,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Native library not found or failed to load (probed paths listed); managed backend used.`
 
-Remediation: _not written yet_
+Remediation: Nothing is wrong with the output: the managed renderer draws it, more slowly. For speed add the native package of this platform to the application; the message lists the places that were searched.
 
 Requirements: FR-NAT-093, FR-NAT-261, FR-RAS-353
 
@@ -10028,7 +10028,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Native ABI or display-list version mismatch; native disabled.`
 
-Remediation: _not written yet_
+Remediation: Use the native package with the same version as PowerSharp.Rendering. The managed renderer draws meanwhile, more slowly.
 
 Requirements: FR-NAT-093
 
@@ -10040,7 +10040,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Native context creation failed; managed backend used.`
 
-Remediation: _not written yet_
+Remediation: Nothing is wrong with the output: the managed renderer draws it. When it happens often, look at the memory of the process, and render fewer pages at a time.
 
 Requirements: FR-NAT-093
 
@@ -10052,7 +10052,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Native render failed for a page (status and message); page rendered by the managed backend.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this page: the managed renderer drew it. When the same page fails again, report it with the status in the message, or set `RasterOptions.Backend` to `Managed`.
 
 Requirements: FR-NAT-094
 
@@ -10064,7 +10064,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Native core not enabled for this RID or CPU by the gate; managed backend used.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the managed renderer is used, because the native one has not been measured as equal and faster on this platform. To use it all the same set `RasterOptions.Backend` to `Native`.
 
 Requirements: FR-NAT-261
 
@@ -12802,7 +12802,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Options for a format other than the target were supplied.`
 
-Remediation: _not written yet_
+Remediation: Remove the options of other formats from `ConvertOptions`, or set `Format` to the one you meant. They had no effect.
 
 Requirements: FR-LOW-026
 
@@ -12814,7 +12814,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `An image was skipped by the compressor (reason in the message).`
 
-Remediation: _not written yet_
+Remediation: Nothing to do in most cases: the message says why the image stays, such as a smaller original or a format that is not compressed. Replace the picture with `replaceImage` when its size matters.
 
 <a id="ps3403"></a>
 
@@ -12824,7 +12824,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `An embedded font could not be subset (permissions or format).`
 
-Remediation: _not written yet_
+Remediation: Use a font that allows subsets, or remove the embedded font with `removeEmbeddedFont` when the readers have it. It stays whole in the file, which is larger.
 
 <a id="ps3404"></a>
 
@@ -12834,7 +12834,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Imported slides were scaled because slide sizes differ.`
 
-Remediation: _not written yet_
+Remediation: Look at the merged slides: text and pictures were scaled to the size of the first deck. Give the sources the same size with `setSlideSize` before the merge, or choose another `MergeOptions.Scaling`.
 
 <a id="ps3405"></a>
 
@@ -12844,7 +12844,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `One input of a batch failed; the batch continued.`
 
-Remediation: _not written yet_
+Remediation: Look at the error of the item in the result, correct that input and convert it alone. The other files are complete.
 
 <a id="ps3406"></a>
 
@@ -12854,7 +12854,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Options required the model; the fast path was not used.`
 
-Remediation: _not written yet_
+Remediation: Nothing is wrong with the text: reading took longer because the whole deck was loaded. Leave out the options that need the model, such as comments, charts or SmartArt, when speed matters.
 
 <a id="psa3401"></a>
 

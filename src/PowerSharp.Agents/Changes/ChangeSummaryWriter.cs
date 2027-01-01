@@ -38,7 +38,7 @@ internal static class ChangeSummaryWriter
             + " applyChartSummary removeTrendline setWorkbookCells embedWorkbook linkExternalWorkbook",
         [ChangeKind.Formatting] = "formatText markText copyFormat setFill setLine setEffects set3D setView3D setGeometry setCustomGeometry setShapeStyle setParagraphFormat setBullets"
             + " fixContrast setTextBodyFormat setTextStyle setAutofit fitText setBackground resetSlide setImageEffects setPictureCorrections cropImage replaceFont applyTypography setMathFormat setBlackWhiteMode setBackgroundGraphicsVisible",
-        [ChangeKind.Design] = "applyLayout applyTheme applyDesign applyColorVariant applyBrandKit addLayout renameLayout deleteLayout deleteMaster removeUnusedLayouts removeUnusedMasters"
+        [ChangeKind.Design] = "applyLayout applyTheme applyDesign applyColorVariant applyBrandKit addLayout renameLayout setPreserve deleteLayout deleteMaster removeUnusedLayouts removeUnusedMasters"
             + " renameTheme setThemeColors setThemeFonts setThemeFormatStyle setThemeOverride clearThemeOverride setColorMap convertColorsToTheme",
         [ChangeKind.Animation] = "setAnimation animateIntent moveAnimation removeAnimation clearAnimations setAnimationTiming setEffectBehaviors setMotionPath setTextBuild"
             + " normalizeTiming setTransition removeTransition applyTransitionToAll",

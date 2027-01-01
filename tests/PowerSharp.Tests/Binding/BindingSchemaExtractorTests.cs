@@ -68,6 +68,18 @@ public sealed class BindingSchemaExtractorTests
     }
 
     [TestMethod]
+    public void TheItemItself_GivesTheTypeOfTheItems()
+    {
+        JsonElement texts = Extract("{{#each a}}{{@value}}{{/each}}");
+
+        Assert.AreEqual("a", Required(texts));
+        Assert.AreEqual("""["string","number","boolean"]""", texts.GetProperty("properties").GetProperty("a").GetProperty("items").GetProperty("type").GetRawText());
+        Assert.AreEqual("number", Extract("{{#each a}}{{@value | number(\"0\")}}{{/each}}").GetProperty("properties").GetProperty("a").GetProperty("items").GetProperty("type").GetString());
+        Assert.AreEqual("array", Extract("{{#each a}}{{#each @value}}{{@value}}{{/each}}{{/each}}").GetProperty("properties").GetProperty("a").GetProperty("items").GetProperty("type").GetString());
+        Assert.IsFalse(Extract("{{@value}}").TryGetProperty("properties", out _));
+    }
+
+    [TestMethod]
     public void OnlyPathsOutsideOfConditions_AreRequired()
     {
         Assert.AreEqual("a", Required(Extract("{{a}}{{#if b}}{{c}}{{else}}{{d}}{{/if}}")));

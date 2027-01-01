@@ -18,8 +18,8 @@ Data is a `System.Text.Json.JsonElement`. Resolution never reflects over CLR obj
 4. **`../` then fallback.** `../` only moves the start. If the first segment is not in that scope, lookup continues in the scopes above it as in rule 2.
 5. **Segment kinds.** A key segment applies to a JSON object and is case-sensitive; an index segment applies to a JSON array. Any other combination, a missing key and an index at or beyond the array length are unresolved. If an object has duplicate keys the last one wins.
 6. **Null.** JSON `null` is a resolved value (it shadows parents). Truthiness of `null` and of every other value is defined in [filters.md](filters.md#truthiness) (T40.06.04); `null` is false there. Filters and plain rendering of resolved values are defined in the same document (T40.06.03).
-7. **Loop variables.** `@index` (zero-based), `@first` and `@last` belong to the start scope. They are unresolved unless the start scope is an `#each` item scope. `../@index` is the position in the enclosing `#each`. Loop variables are not data keys: a data key named `@index` is written `{{["@index"]}}`.
+7. **Loop variables.** `@index` (zero-based), `@first`, `@last` and `@value` (the item itself, as in a list of texts) belong to the start scope. They are unresolved unless the start scope is an `#each` item scope. `../@index` is the position in the enclosing `#each`. Loop variables are not data keys: a data key named `@index` is written `{{["@index"]}}`.
 
 ## Result
 
-`PathResolver.Resolve` returns a `BindingValue`: unresolved, a JSON element, an index (`@index`) or a boolean (`@first`, `@last`). Unresolved is an ordinary value. The binder maps it to `BindOptions.Unresolved` (`Keep`, `Blank` or `Error`) and reports `PSA4003` for `Error` (FR-ENH-050); the resolver itself raises no diagnostics.
+`PathResolver.Resolve` returns a `BindingValue`: unresolved, a JSON element (also for `@value`), an index (`@index`) or a boolean (`@first`, `@last`). Unresolved is an ordinary value. The binder maps it to `BindOptions.Unresolved` (`Keep`, `Blank` or `Error`) and reports `PSA4003` for `Error` (FR-ENH-050); the resolver itself raises no diagnostics.

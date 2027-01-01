@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.Charts;
 using Members = System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, PowerSharp.AgentInterface.Views.DeckViewValue>>;
 
@@ -59,8 +60,7 @@ internal sealed partial class ChartViewBuilder
             members.Add(new("numberFormat", Object([new("code", DeckViewValue.FromText(format.FormatCode)), new("sourceLinked", DeckViewValue.FromBoolean(format.SourceLinked))])));
         }
 
-        members.Add(new("crosses", Token(axis.Crosses)));
-        Add(members, "crossesAt", axis.CrossesAt);
+        members.Add(new("crosses", axis is { Crosses: AxisCrosses.Value, CrossesAt: { } at } ? DeckViewValue.FromNumber(at) : DeckViewValue.FromToken(SetAxisOperations.CrossesName(axis.Crosses))));
         if (axis.DisplayUnits is { } units)
         {
             if (units.BuiltIn is { } builtIn)

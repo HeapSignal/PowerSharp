@@ -53,6 +53,9 @@ internal enum BindingLoopVariable
 
     /// <summary><c>@last</c>, true for the last item.</summary>
     Last,
+
+    /// <summary><c>@value</c>, the current item itself, which is how a list of texts, numbers or booleans is printed.</summary>
+    Value,
 }
 
 /// <summary>The kinds of filter argument.</summary>
@@ -322,7 +325,7 @@ internal sealed class BindingPathSegment
 
 /// <summary>
 /// A path: zero or more <c>../</c> parent steps, then either a loop variable (<c>@index</c>, <c>@first</c>,
-/// <c>@last</c>) or data segments such as <c>a.b[0]["x y"]</c>.
+/// <c>@last</c>, <c>@value</c>) or data segments such as <c>a.b[0]["x y"]</c>.
 /// </summary>
 internal sealed class BindingPath
 {
@@ -382,6 +385,9 @@ internal sealed class BindingPath
                 return;
             case BindingLoopVariable.Last:
                 builder.Append("@last");
+                return;
+            case BindingLoopVariable.Value:
+                builder.Append("@value");
                 return;
         }
 

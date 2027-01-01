@@ -63,11 +63,11 @@ internal static class FormattingSchemaConstraints
 
     private const string Fill = """
         {
-          "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+          "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
           "anyOf": [
             { "type": "string", "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name." },
             { "type": "object", "description": "A color object, or a fill object.", "properties": {
-              "type": { "type": "string", "description": "solid, gradient, pattern or picture." },
+              "type": { "type": "string", "description": "none, group, solid, gradient, pattern or picture." },
               "color": { "description": "solid: the color." },
               "kind": { "type": "string", "description": "gradient: linear (default), radial, rectangle or path." },
               "angle": { "type": "number", "description": "gradient linear: degrees clockwise; 90 runs from top to bottom." },

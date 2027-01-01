@@ -203,14 +203,14 @@ public sealed class SarifMapperTests
     [Requirement("SR-DIA-005")]
     public void Rule_WithoutRemediationText_PointsAtTheCatalog()
     {
-        PowerSharp.Diagnostics.CodeInfo? blank = PowerSharp.Diagnostics.CodeCatalog.All.FirstOrDefault(c => string.IsNullOrWhiteSpace(c.Remediation));
-        Assert.IsNotNull(blank, "The seed catalog is expected to hold codes whose remediation is still to be written (FR-DIA-088, due by M2).");
+        // No code of the catalog is without a text (FR-DIA-088), so one is emptied here.
+        Assert.IsFalse(PowerSharp.Diagnostics.CodeCatalog.All.Any(static c => !c.IsRetired && string.IsNullOrWhiteSpace(c.Remediation)));
+        PowerSharp.Diagnostics.CodeInfo blank = PowerSharp.Diagnostics.CodeCatalog.All[0] with { Remediation = " " };
 
-        using JsonDocument log = Map([Sample(blank.Code.Value)], null);
+        PowerSharp.Diagnostics.Sarif.SarifMultiformatMessage help = PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.HelpOf(blank);
 
-        JsonElement help = log.RootElement.GetProperty("runs")[0].GetProperty("tool").GetProperty("driver").GetProperty("rules")[0].GetProperty("help");
-        StringAssert.Contains(help.GetProperty("markdown").GetString(), "No remediation text has been written for this code yet. See the [code catalog](" + blank.HelpUrl + ").");
-        StringAssert.Contains(help.GetProperty("text").GetString(), blank.HelpUrl);
+        Assert.AreEqual("No remediation text has been written for this code yet. See the [code catalog](" + blank.HelpUrl + ").", help.Markdown);
+        StringAssert.Contains(help.Text, blank.HelpUrl);
     }
 
     [TestMethod]

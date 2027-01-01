@@ -38,12 +38,12 @@ internal interface IChangeJournal
     void OnSlotChanging<TChild>(ModelNode owner, ref TChild? slot, TChild?[]? slots, int index)
         where TChild : ModelNode;
 
-    /// <summary>Hears that a page slot of the presentation itself is about to change.</summary>
+    /// <summary>Hears that a slot of the presentation itself is about to change: a notes or handout master, or settings that it owns.</summary>
     /// <typeparam name="TPage">The type of the slot.</typeparam>
     /// <param name="presentation">The presentation.</param>
-    /// <param name="slot">The field of the presentation that holds the page.</param>
+    /// <param name="slot">The field of the presentation that holds the node.</param>
     void OnPageSlotChanging<TPage>(Presentation presentation, ref TPage? slot)
-        where TPage : SlideBase;
+        where TPage : ModelNode;
 
     /// <summary>Called after a structural change of a collection, before the change is recorded.</summary>
     /// <param name="edit">The change.</param>

@@ -147,6 +147,8 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         int errors = reader.Context.Errors.Count;
         FillRequest? request = (type.ValueKind == JsonValueKind.String ? type.GetString() : null) switch
         {
+            "none" => Plain(reader, value, pointer, PowerSharp.Formatting.Fill.None),
+            "group" when use == FillUse.Shape => Plain(reader, value, pointer, PowerSharp.Formatting.Fill.Group),
             "solid" => Solid(reader, value, pointer),
             "gradient" => Gradient(reader, value, pointer),
             "pattern" => Pattern(reader, value, pointer),
@@ -158,9 +160,16 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
 
     private static FillRequest? Unknown(SpecReader reader, JsonElement type, string pointer, FillUse use)
     {
-        string[] types = use is FillUse.Shape or FillUse.Background or FillUse.Text ? ["solid", "gradient", "pattern", "picture"] : ["solid", "gradient", "pattern"];
+        string[] types = use is FillUse.Shape or FillUse.Background or FillUse.Text ? ["none", "solid", "gradient", "pattern", "picture"] : ["none", "solid", "gradient", "pattern"];
         reader.Violation(pointer + "/type", "The fill has no such type here.", types, type.GetRawText(), "Use a type that expected lists.");
         return null;
+    }
+
+    // The object form of the words "none" and "group", as a view shows them.
+    private static FillRequest Plain(SpecReader reader, JsonElement value, string pointer, Fill fill)
+    {
+        _ = reader.Object(value, pointer, "type");
+        return new FillRequest(fill);
     }
 
     private static FillRequest? Solid(SpecReader reader, JsonElement value, string pointer)

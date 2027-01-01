@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setPreserve/1.0/setPreserve.schema.json",
+  "title": "setPreserve",
+  "description": "The Layouts operation setPreserve: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setPreserve",
+      "target": "master:2147483648",
+      "preserve": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setPreserve",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "preserve": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "preserve"
+  ]
+}

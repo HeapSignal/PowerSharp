@@ -313,11 +313,12 @@ internal sealed class BindingParser
                 "index" => BindingLoopVariable.Index,
                 "first" => BindingLoopVariable.First,
                 "last" => BindingLoopVariable.Last,
+                "value" => BindingLoopVariable.Value,
                 _ => BindingLoopVariable.None,
             };
             if (variable == BindingLoopVariable.None)
             {
-                throw Error("'@index', '@first' or '@last'");
+                throw Error("'@index', '@first', '@last' or '@value'");
             }
 
             Advance();
@@ -337,8 +338,8 @@ internal sealed class BindingParser
         else
         {
             throw Error(parents == 0
-                ? "a path (an identifier, '[', '../' or '@index', '@first', '@last')"
-                : "a path segment (an identifier, '[' or '@index', '@first', '@last')");
+                ? "a path (an identifier, '[', '../' or '@index', '@first', '@last', '@value')"
+                : "a path segment (an identifier, '[' or '@index', '@first', '@last', '@value')");
         }
 
         while (true)

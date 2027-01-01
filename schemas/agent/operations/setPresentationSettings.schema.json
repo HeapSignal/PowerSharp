@@ -8,7 +8,11 @@
   "examples": [
     {
       "op": "setPresentationSettings",
-      "removePersonalInfoOnSave": true
+      "removePersonalInfoOnSave": true,
+      "print": {
+        "what": "handouts3",
+        "colorMode": "grayscale"
+      }
     }
   ],
   "properties": {
@@ -53,6 +57,161 @@
         "null"
       ]
     },
+    "notesSize": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "description": "The size of notes pages and handouts, each side more than 0 and at most 56 inches. Their content is not scaled."
+    },
+    "print": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "what": {
+          "enum": [
+            "slides",
+            "handouts1",
+            "handouts2",
+            "handouts3",
+            "handouts4",
+            "handouts6",
+            "handouts9",
+            "notes",
+            "outline",
+            null
+          ]
+        },
+        "colorMode": {
+          "enum": [
+            "blackAndWhite",
+            "grayscale",
+            "color",
+            null
+          ]
+        },
+        "hiddenSlides": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scaleToFitPaper": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "frameSlides": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "photoAlbum": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "blackAndWhite": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "showCaptions": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "fitToSlide",
+            "onePicture",
+            "twoPictures",
+            "fourPictures",
+            "onePictureWithTitle",
+            "twoPicturesWithTitle",
+            "fourPicturesWithTitle",
+            null
+          ]
+        },
+        "frameShape": {
+          "enum": [
+            "frameStyle1",
+            "frameStyle2",
+            "frameStyle3",
+            "frameStyle4",
+            "frameStyle5",
+            "frameStyle6",
+            "frameStyle7",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "kinsoku": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invalidLineStartChars": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invalidLineEndChars": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "The characters that may not begin or end a line in the text of one language, such as ja-JP."
+    },
+    "remove": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "enum": [
+          "photoAlbum",
+          "kinsoku"
+        ]
+      },
+      "description": "Settings to remove before the others are set."
+    },
     "id": {
       "type": [
         "string",
@@ -68,5 +227,16 @@
   },
   "required": [
     "op"
-  ]
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
 }

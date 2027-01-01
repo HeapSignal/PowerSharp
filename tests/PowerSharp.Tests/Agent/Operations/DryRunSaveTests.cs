@@ -71,6 +71,7 @@ public sealed class DryRunSaveTests
         ["deleteCustomXmlPart"] = """{ "op": "deleteCustomXmlPart", "itemId": "6b1f3c1a-2a4e-4a57-9a1c-0d6f2f6b8d31" }""",
         ["addLayout"] = """{ "op": "addLayout", "master": "@M", "type": "blank", "name": "Extra", "as": "l" }""",
         ["renameLayout"] = """{ "op": "addLayout", "master": "@M", "type": "blank", "name": "Extra", "as": "l" }, { "op": "renameLayout", "layout": "$l", "name": "Other" }""",
+        ["setPreserve"] = """{ "op": "setPreserve", "target": "@M", "preserve": true }""",
         ["addPlaceholder"] = """{ "op": "addLayout", "master": "@M", "type": "blank", "name": "Extra", "as": "l" }, { "op": "addPlaceholder", "layout": "$l", "kind": "content", "bounds": { "x": 0, "y": 0, "width": 914400, "height": 914400 } }""",
         ["deleteLayout"] = """{ "op": "removeUnusedLayouts", "masters": [ "@M2" ] }, { "op": "addLayout", "master": "@M", "type": "blank", "name": "Extra", "as": "l" }, { "op": "addLayout", "master": "@M", "type": "blank", "name": "Stays" }, { "op": "deleteLayout", "layout": "$l" }""",
         ["removeUnusedLayouts"] = """{ "op": "removeUnusedLayouts" }""",

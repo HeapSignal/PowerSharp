@@ -9,7 +9,7 @@ The lint rules about binary PowerPoint files (spec 22). Every code is in the cod
 - Severity: warning
 - Raised by: lint
 
-Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.
+Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.
 
 ## PSL2202
 

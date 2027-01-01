@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -133,7 +134,7 @@ internal static class PictureViewContributor
                 var effects = new List<DeckViewValue>(blip.Effects.Count);
                 foreach (ImageEffect effect in blip.Effects)
                 {
-                    effects.Add(DeckViewValue.FromToken(CamelCase(effect.GetType().Name)));
+                    effects.Add(DeckViewValue.FromToken(ImageEffectRequest.TypeOf(effect)));
                 }
 
                 _ = builder.Set(s_effects, DeckViewValue.FromArray(effects));

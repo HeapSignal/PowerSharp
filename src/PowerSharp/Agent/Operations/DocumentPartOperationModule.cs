@@ -46,6 +46,7 @@ internal sealed class DocumentPartOperationModule : IOperationModule
         new OperationDescriptor<AddLayoutOperation>("addLayout", "Layouts", OperationFlags.None, DocumentPartJsonContext.Default.AddLayoutOperation, static () => Schema("addLayout"), LayoutOps.ValidateAdd, LayoutOps.ApplyAdd),
         new OperationDescriptor<DeleteLayoutOperation>("deleteLayout", "Layouts", OperationFlags.Destructive, DocumentPartJsonContext.Default.DeleteLayoutOperation, static () => Schema("deleteLayout"), LayoutOps.ValidateDelete, LayoutOps.ApplyDelete),
         new OperationDescriptor<RenameLayoutOperation>("renameLayout", "Layouts", OperationFlags.Idempotent, DocumentPartJsonContext.Default.RenameLayoutOperation, static () => Schema("renameLayout"), LayoutOps.ValidateRename, LayoutOps.ApplyRename),
+        new OperationDescriptor<SetPreserveOperation>("setPreserve", "Layouts", OperationFlags.Idempotent, DocumentPartJsonContext.Default.SetPreserveOperation, static () => Schema("setPreserve"), LayoutOps.ValidatePreserve, LayoutOps.ApplyPreserve),
         new OperationDescriptor<AddPlaceholderOperation>("addPlaceholder", "Layouts", OperationFlags.None, DocumentPartJsonContext.Default.AddPlaceholderOperation, static () => Schema("addPlaceholder"), LayoutOps.ValidatePlaceholder, LayoutOps.ApplyPlaceholder),
         new OperationDescriptor<RemoveUnusedLayoutsOperation>("removeUnusedLayouts", "Layouts", OperationFlags.Destructive | OperationFlags.Idempotent, DocumentPartJsonContext.Default.RemoveUnusedLayoutsOperation, static () => Schema("removeUnusedLayouts"), LayoutOps.ValidateRemoveUnusedLayouts, LayoutOps.ApplyRemoveUnusedLayouts),
         new OperationDescriptor<RemoveUnusedMastersOperation>("removeUnusedMasters", "Layouts", OperationFlags.Destructive | OperationFlags.Idempotent, DocumentPartJsonContext.Default.RemoveUnusedMastersOperation, static () => Schema("removeUnusedMasters"), LayoutOps.ValidateRemoveUnusedMasters, LayoutOps.ApplyRemoveUnusedMasters),
@@ -81,6 +82,7 @@ internal sealed class DocumentPartOperationModule : IOperationModule
 [JsonContract(typeof(AddLayoutOperation))]
 [JsonContract(typeof(DeleteLayoutOperation))]
 [JsonContract(typeof(RenameLayoutOperation))]
+[JsonContract(typeof(SetPreserveOperation))]
 [JsonContract(typeof(AddPlaceholderOperation))]
 [JsonContract(typeof(RemoveUnusedLayoutsOperation))]
 [JsonContract(typeof(RemoveUnusedMastersOperation))]
@@ -123,6 +125,7 @@ internal static class DocumentPartSchemaConstraints
             Example(typeof(AddLayoutOperation), """{ "op": "addLayout", "master": "master:2147483648", "type": "titleOnly", "name": "Heading only" }"""),
             Example(typeof(DeleteLayoutOperation), """{ "op": "deleteLayout", "layout": "layout:2147483650", "reassignTo": "layout:2147483649" }"""),
             Example(typeof(RenameLayoutOperation), """{ "op": "renameLayout", "layout": "layout:2147483649", "name": "Cover" }"""),
+            Example(typeof(SetPreserveOperation), """{ "op": "setPreserve", "target": "master:2147483648", "preserve": true }"""),
             Example(typeof(AddPlaceholderOperation), """{ "op": "addPlaceholder", "layout": "layout:2147483649", "kind": "content", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "4in" } }"""),
             Example(typeof(RemoveUnusedLayoutsOperation), """{ "op": "removeUnusedLayouts" }"""),
             Example(typeof(RemoveUnusedMastersOperation), """{ "op": "removeUnusedMasters" }"""),

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -48,6 +49,12 @@ internal static class DocumentModelViewBuilder
         }
 
         members.Add(new("bindingRule", Token(binding.Rule)));
+    }
+
+    // The type of a custom property as setProperties takes it. The kinds that only files have keep their own names.
+    internal static string TypeOf(PropertyValueKind kind)
+    {
+        return kind == PropertyValueKind.Boolean ? "bool" : JsonNamingPolicy.CamelCase.ConvertName(kind.ToString());
     }
 
     private static DeckViewValue Token<TEnum>(TEnum value)
@@ -134,11 +141,12 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_slideShow = new("slideShow", DetailLevel.Full);
         private static readonly DeckViewField s_customShows = new("customShows", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_print = new("print", DetailLevel.Full);
+        private static readonly DeckViewField s_kinsoku = new("kinsoku", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_photoAlbum = new("photoAlbum", DetailLevel.Full);
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
         [
-            s_properties, s_customProperties, s_masters, s_commentAuthors, s_extendedProperties, s_viewProperties, s_settings, s_slideShow, s_customShows, s_print, s_photoAlbum,
+            s_properties, s_customProperties, s_masters, s_commentAuthors, s_extendedProperties, s_viewProperties, s_settings, s_slideShow, s_customShows, s_print, s_photoAlbum, s_kinsoku,
         ];
 
         protected override void ContributeCore(Presentation node, DeckViewNodeBuilder builder)
@@ -168,7 +176,7 @@ internal static class DocumentModelViewBuilder
         private static DeckViewValue Property(CustomProperty property)
         {
             PropertyValue value = property.Value;
-            Members members = new Members().Add("name", DeckViewValue.FromText(property.Name)).Token<PropertyValueKind>("type", value.Kind);
+            Members members = new Members().Add("name", DeckViewValue.FromText(property.Name)).Add("type", DeckViewValue.FromToken(TypeOf(value.Kind)));
             if (value.TryGet(out string? text))
             {
                 return members.Add("value", DeckViewValue.FromText(text)).ToValue();
@@ -237,13 +245,24 @@ internal static class DocumentModelViewBuilder
             _ = Guides(viewMembers, "slideGuides", view.Slide);
             Guides(viewMembers, "notesGuides", view.Notes).SetOn(builder, s_viewProperties);
 
-            new Members().Flag("rtl", node.Settings.RightToLeft).Flag("removePersonalInfoOnSave", node.Settings.RemovePersonalInfoOnSave)
+            Members settings = new Members().Flag("rtl", node.Settings.RightToLeft).Flag("removePersonalInfoOnSave", node.Settings.RemovePersonalInfoOnSave)
                 .Flag("embedTrueTypeFonts", node.Settings.EmbedTrueTypeFonts).Flag("saveSubsetFonts", node.Settings.SaveSubsetFonts)
                 .Flag("autoCompressPictures", node.Settings.AutoCompressPictures)
-                .Flag("showSpecialPlaceholdersOnTitleSlide", node.Settings.ShowSpecialPlaceholdersOnTitleSlide).SetOn(builder, s_settings);
+                .Flag("showSpecialPlaceholdersOnTitleSlide", node.Settings.ShowSpecialPlaceholdersOnTitleSlide);
+            if (node.NotesSize != Presentation.DefaultNotesSize)
+            {
+                _ = settings.Add("notesSize", new Members().Number("width", node.NotesSize.Width.Emu).Number("height", node.NotesSize.Height.Emu).ToValue());
+            }
+
+            settings.SetOn(builder, s_settings);
+            if (node.Kinsoku is { } kinsoku)
+            {
+                new Members().Text("language", kinsoku.Language).Text("invalidLineStartChars", kinsoku.InvalidLineStartChars).Text("invalidLineEndChars", kinsoku.InvalidLineEndChars).SetOn(builder, s_kinsoku);
+            }
+
 
             ShowSettings show = node.SlideShowForReading;
-            Members showMembers = new Members().Token<SlideShowMode>("mode", show.Mode == SlideShowMode.Presenter ? null : show.Mode).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
+            Members showMembers = new Members().Token<ShowMode>("mode", show.Mode == SlideShowMode.Presenter ? null : PresentationPartOps.ModeOf(show.Mode)).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
                 .Flag("showAnimation", show.ShowAnimation).Flag("useTimings", show.UseTimings).Flag("showMediaControls", show.ShowMediaControls).Flag("showScrollbar", show.ShowScrollbar)
                 .Number("kioskRestartMs", show.KioskRestart is { } restart ? (long)restart.TotalMilliseconds : null);
             _ = show.Range.Kind switch
@@ -390,12 +409,18 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_name = new("name", DetailLevel.Layout, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_layouts = new("layouts", DetailLevel.Layout, DeckViewFieldKind.Nodes);
 
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_name, s_layouts];
+        private static readonly DeckViewField s_preserve = new("preserve", DetailLevel.Full);
+
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_name, s_layouts, s_preserve];
 
         protected override void ContributeCore(SlideMaster node, DeckViewNodeBuilder builder)
         {
             _ = builder.Set(s_name, DeckViewValue.FromText(node.Name ?? string.Empty));
             _ = builder.AddChildren(s_layouts, node.Layouts);
+            if (node.Preserve && builder.Includes(s_preserve))
+            {
+                _ = builder.Set(s_preserve, DeckViewValue.FromBoolean(true));
+            }
         }
     }
 
@@ -405,13 +430,19 @@ internal static class DocumentModelViewBuilder
         private static readonly DeckViewField s_type = new("type", DetailLevel.Layout);
         private static readonly DeckViewField s_placeholders = new("placeholders", DetailLevel.Layout, DeckViewFieldKind.DocumentText);
 
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_name, s_type, s_placeholders];
+        private static readonly DeckViewField s_preserve = new("preserve", DetailLevel.Full);
+
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_name, s_type, s_placeholders, s_preserve];
 
         protected override void ContributeCore(SlideLayout node, DeckViewNodeBuilder builder)
         {
             _ = builder.Set(s_name, DeckViewValue.FromText(node.Name ?? string.Empty));
             _ = builder.Set(s_type, TypeToken(node));
             _ = builder.Set(s_placeholders, DeckViewValue.FromArray(node.Shapes.Descendants().Where(static shape => shape.Placeholder is not null).Select(Describe)));
+            if (node.Preserve && builder.Includes(s_preserve))
+            {
+                _ = builder.Set(s_preserve, DeckViewValue.FromBoolean(true));
+            }
         }
 
         private static DeckViewValue Describe(Shape shape)

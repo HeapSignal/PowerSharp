@@ -76,13 +76,18 @@ public sealed class DeckViewLayoutFullTests
     [DataRow("""{"op":"setPresentationSettings","rtl":true,"removePersonalInfoOnSave":true,"autoCompressPictures":false}""", "\"autoCompressPictures\":false")]
     [DataRow("""{"op":"setViewProperties","guides":{"view":"slide","add":[{"orientation":"vertical","position":"3in"}]}}""", "\"slideGuides\":[{\"orientation\":\"vertical\",\"position\":2743200}]")]
     [DataRow("""{"op":"setSlideName","slides":["SLIDE"],"name":"Results"}""", "\"name\":\"Results")]
+    [DataRow("""{"op":"setPresentationSettings","notesSize":{"width":"7in","height":"10in"}}""", "\"notesSize\":{\"width\":6400800,\"height\":9144000}")]
+    [DataRow("""{"op":"setPresentationSettings","kinsoku":{"language":"ja-JP","invalidLineStartChars":")","invalidLineEndChars":"("}}""", "\"kinsoku\":{\"language\":\"ja-JP\",\"invalidLineStartChars\":\")\",\"invalidLineEndChars\":\"(\"}")]
+    [DataRow("""{"op":"setPresentationSettings","print":{"what":"handouts3","colorMode":"grayscale"}}""", "\"what\":\"handouts3\",\"colorMode\":\"grayscale\"")]
+    [DataRow("""{"op":"setSlideShowSettings","mode":"browse"}""", "\"mode\":\"browse\"")]
+    [DataRow("""{"op":"setPreserve","target":"MASTER","preserve":true}""", "\"preserve\":true")]
     [DataRow("""{"op":"addCustomXmlPart","itemId":"0f0e0d0c-0b0a-0908-0706-050403020100","xml":"<report xmlns=\"urn:example\"/>"}""", "{\"id\":\"0f0e0d0c-0b0a-0908-0706-050403020100\",\"name\":\"urn:example:report\"")]
     [DataRow("""{"op":"addShape","as":"t","parent":"SLIDE","kind":"textBox","text":"a","bounds":{"x":0,"y":0,"width":"1in","height":"1in"}},{"op":"setTextBodyFormat","target":"$t","verticalOverflow":"clip"}""", "\"verticalOverflow\":\"clip\"")]
     public void Full_ShowsWhatAnOperationSets(string operation, string expected)
     {
         using Presentation deck = ImportDecks.Create();
         string slide = "slide:" + deck.Slides[0].Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        ApplyResult result = new OperationEngine(OperationRegistry.Core).ApplyJson(deck, "{\"ops\":[" + operation.Replace("SLIDE", slide, StringComparison.Ordinal) + "]}");
+        ApplyResult result = new OperationEngine(OperationRegistry.Core).ApplyJson(deck, "{\"ops\":[" + operation.Replace("SLIDE", slide, StringComparison.Ordinal).Replace("MASTER", ElementRef.Of(deck.Masters[0]).ToString(), StringComparison.Ordinal) + "]}");
         Assert.IsEmpty(result.Errors, string.Join("; ", result.Errors));
 
         Assert.Contains(expected, Describe(deck, DetailLevel.Full).ToString()!);

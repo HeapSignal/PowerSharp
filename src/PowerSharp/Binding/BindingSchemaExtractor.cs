@@ -255,12 +255,18 @@ internal sealed class BindingSchemaExtractor
     /// <returns>The node of its value, or <see langword="null"/> when the path is not data.</returns>
     private DataNode? Use(Place place, BindingPath path)
     {
-        if (path.Variable != BindingLoopVariable.None || path.Parents >= place.Scopes.Count)
+        int scope = place.Scopes.Count - 1 - path.Parents;
+        if (path.Variable == BindingLoopVariable.Value)
+        {
+            // The item itself; outside the blocks there is none.
+            return scope > 0 ? place.Scopes[scope] : null;
+        }
+
+        if (path.Variable != BindingLoopVariable.None || scope < 0)
         {
             return null;
         }
 
-        int scope = place.Scopes.Count - 1 - path.Parents;
         DataNode node = place.Scopes[scope];
         for (int i = 0; i < path.Segments.Count && i < MaxLevels; i++)
         {

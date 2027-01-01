@@ -64,6 +64,16 @@ internal static class ImageEffectRequest
         ["tint"] = ["hue", "amount"],
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
+    /// <summary>Returns the name of the type of an effect, as operations take it and views show it.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <returns>The name, such as <c>grayscale</c>.</returns>
+    internal static string TypeOf(ImageEffect effect)
+    {
+        string name = effect.GetType().Name;
+        string suffix = name.EndsWith("ImageEffect", StringComparison.Ordinal) ? "ImageEffect" : "Effect";
+        return char.ToLowerInvariant(name[0]) + name[1..^suffix.Length];
+    }
+
     // The names of the artistic effects and corrections of a14:imgProps: the pixels are baked, so an edit would have to render them again.
     private static readonly FrozenSet<string> s_baked = Enum.GetNames<ArtisticEffectKind>()
         .Select(static name => "artistic" + name)

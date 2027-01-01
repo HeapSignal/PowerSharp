@@ -32,6 +32,22 @@ public sealed class ParagraphBlockTests
     }
 
     [TestMethod]
+    public void AListOfPlainValues_IsPrintedWithTheItemItself()
+    {
+        using Presentation deck = BindingDecks.Create();
+        VectorShape bullets = BindingDecks.AddText(deck, "{{#each points}}", "{{@index}} {{@value | upper}}", "{{/each}}");
+        VectorShape line = BindingDecks.AddText(deck, "{{#each numbers}}{{#if @value}}{{@value}}{{else}}-{{/if}}{{#if @last}}{{else}}, {{/if}}{{/each}}");
+        VectorShape nested = BindingDecks.AddText(deck, "{{#each rows}}", "{{#each @value}}{{@value}};{{/each}}", "{{/each}}");
+
+        _ = BindingDecks.Bind(deck, """{ "points": [ "Fast", "Safe" ], "numbers": [ 1, 0, 2.5, true ], "rows": [ [ "a", "b" ], [ "c" ] ] }""");
+
+        Assert.AreEqual("0 FAST/1 SAFE", BindingDecks.TextOf(bullets));
+        Assert.AreEqual("1, -, 2.5, " + BindingDecks.TextOf(line).Split(", ")[^1], BindingDecks.TextOf(line));
+        Assert.IsTrue(BindingDecks.TextOf(line).EndsWith("true", StringComparison.OrdinalIgnoreCase));
+        Assert.AreEqual("a;b;/c;", BindingDecks.TextOf(nested));
+    }
+
+    [TestMethod]
     public void TagsAtTheEdgesOfTheParagraphs_NeedNoParagraphOfTheirOwn()
     {
         Assert.AreEqual("0 a/-/1 b/-/2 c/-", Bound("{{#each items}}{{@index}} {{n}}", "-{{/each}}"));

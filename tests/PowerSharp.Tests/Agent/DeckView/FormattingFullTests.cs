@@ -34,7 +34,7 @@ public sealed class FormattingFullTests
 
         JsonElement shape = ViewJson.Shape(deck, "S", DetailLevel.Full);
 
-        Assert.AreEqual("alphaModulateFixedEffect", shape.GetProperty("fillImageEffects")[0].GetString());
+        Assert.AreEqual("alphaModulateFixed", shape.GetProperty("fillImageEffects")[0].GetString());
         StringAssert.StartsWith(shape.GetProperty("fill").GetProperty("picture").GetProperty("image").GetString(), "image:", StringComparison.Ordinal);
     }
 }

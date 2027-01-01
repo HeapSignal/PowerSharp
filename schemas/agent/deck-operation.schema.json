@@ -683,6 +683,9 @@
       "$ref": "#/$defs/operation-setPresentationSettings"
     },
     {
+      "$ref": "#/$defs/operation-setPreserve"
+    },
+    {
       "$ref": "#/$defs/operation-setProperties"
     },
     {
@@ -1808,7 +1811,7 @@
       ]
     },
     "fillSpec": {
-      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
       "anyOf": [
         {
           "type": "string",
@@ -1820,7 +1823,7 @@
           "properties": {
             "type": {
               "type": "string",
-              "description": "solid, gradient, pattern or picture."
+              "description": "none, group, solid, gradient, pattern or picture."
             },
             "color": {
               "description": "solid: the color."
@@ -21111,7 +21114,11 @@
       "examples": [
         {
           "op": "setPresentationSettings",
-          "removePersonalInfoOnSave": true
+          "removePersonalInfoOnSave": true,
+          "print": {
+            "what": "handouts3",
+            "colorMode": "grayscale"
+          }
         }
       ],
       "properties": {
@@ -21156,6 +21163,161 @@
             "null"
           ]
         },
+        "notesSize": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "height": {
+              "$ref": "#/$defs/lengthValue"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false,
+          "description": "The size of notes pages and handouts, each side more than 0 and at most 56 inches. Their content is not scaled."
+        },
+        "print": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "what": {
+              "enum": [
+                "slides",
+                "handouts1",
+                "handouts2",
+                "handouts3",
+                "handouts4",
+                "handouts6",
+                "handouts9",
+                "notes",
+                "outline",
+                null
+              ]
+            },
+            "colorMode": {
+              "enum": [
+                "blackAndWhite",
+                "grayscale",
+                "color",
+                null
+              ]
+            },
+            "hiddenSlides": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "scaleToFitPaper": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "frameSlides": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "photoAlbum": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "blackAndWhite": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "showCaptions": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "layout": {
+              "enum": [
+                "fitToSlide",
+                "onePicture",
+                "twoPictures",
+                "fourPictures",
+                "onePictureWithTitle",
+                "twoPicturesWithTitle",
+                "fourPicturesWithTitle",
+                null
+              ]
+            },
+            "frameShape": {
+              "enum": [
+                "frameStyle1",
+                "frameStyle2",
+                "frameStyle3",
+                "frameStyle4",
+                "frameStyle5",
+                "frameStyle6",
+                "frameStyle7",
+                null
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "kinsoku": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "invalidLineStartChars": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "invalidLineEndChars": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "The characters that may not begin or end a line in the text of one language, such as ja-JP."
+        },
+        "remove": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "photoAlbum",
+              "kinsoku"
+            ]
+          },
+          "description": "Settings to remove before the others are set."
+        },
         "id": {
           "type": [
             "string",
@@ -21174,6 +21336,49 @@
       ],
       "title": "setPresentationSettings",
       "description": "The Deck operation setPresentationSettings: idempotent."
+    },
+    "operation-setPreserve": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPreserve",
+          "target": "master:2147483648",
+          "preserve": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPreserve",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "preserve": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "preserve"
+      ],
+      "title": "setPreserve",
+      "description": "The Layouts operation setPreserve: idempotent."
     },
     "operation-setProperties": {
       "type": "object",

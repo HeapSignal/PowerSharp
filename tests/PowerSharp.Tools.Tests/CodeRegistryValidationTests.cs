@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using PowerSharp.CodeRegistry;
 using PowerSharp.Testing;
@@ -554,39 +555,32 @@ public sealed class CodeRegistryValidationTests
     }
 
     [TestMethod]
-    public void Validate_PsWithoutRemediation_WarnsAndPasses()
+    public void Validate_PsWithoutRemediation_FailsTheGate()
     {
         using var tree = ValidationTree.Create();
-        tree.SetRegistry(Mutate(BaseRegistry, "\"remediation\": \"Raise MaxTotal.\"", "\"remediation\": \"\""));
+        tree.SetRegistry(Mutate(BaseRegistry, "\"remediation\": \"Raise MaxTotal.\"", "\"remediation\": \" \""));
         Assert.AreEqual(0, tree.Generate().ExitCode);
 
         CliOutput result = tree.Validate();
 
-        Assert.AreEqual(0, result.ExitCode, result.Error);
-        StringAssert.Contains(result.Output, "warning: PS0502 TotalCapReached has no remediation text");
-        StringAssert.Contains(result.Output, "validate: passed.");
-        StringAssert.Contains(result.Output, "1 active PS codes have no remediation text");
-        Assert.IsFalse(result.Output.Contains("warning: PS0501", StringComparison.Ordinal), "A PS code with remediation text is not a warning.");
-        Assert.IsFalse(result.Output.Contains("warning: PS0503", StringComparison.Ordinal), "A retired code is not a warning.");
+        Assert.AreEqual(1, result.ExitCode, result.Output);
+        StringAssert.Contains(result.Error, "[remediation] PS0502 TotalCapReached has no remediation text");
+        Assert.IsFalse(result.Error.Contains("PS0501", StringComparison.Ordinal), "A PS code with remediation text is not a finding.");
+        Assert.IsFalse(result.Error.Contains("PS0503", StringComparison.Ordinal), "A retired code is not a finding.");
     }
 
     [TestMethod]
     public void Validate_ManyWarnings_AreSummarizedAfterTheFirstFive()
     {
         using var tree = ValidationTree.Create();
-        var extra = new StringBuilder();
-        for (int number = 10; number < 17; number++)
-        {
-            extra.Append("    {\"code\": \"PS05").Append(number).Append("\", \"name\": \"Extra").Append(number).Append("\", \"kind\": \"diagnostic\", \"chapter\": 5, \"severity\": \"info\", \"category\": \"Limits\", \"message\": \"Extra.\", \"remediation\": \"\", \"status\": \"active\", \"since\": \"1.0.0\", \"requirements\": []},\n");
-        }
-
-        tree.SetRegistry(Mutate(BaseRegistry, "\"codes\": [\n", "\"codes\": [\n" + extra));
+        string codes = string.Join(", ", Enumerable.Range(10, 7).Select(static number => string.Create(CultureInfo.InvariantCulture, $"\"PSA38{number}\"")));
+        tree.Write("eng/diagnostics/remediation-debt.json", "{\"schemaVersion\": 1, \"codes\": [" + codes + "]}\n");
         Assert.AreEqual(0, tree.Generate().ExitCode);
 
         CliOutput result = tree.Validate();
 
         Assert.AreEqual(0, result.ExitCode, result.Error);
-        Assert.AreEqual(5, result.Output.Split('\n').Count(line => line.Contains("validate: warning: PS05", StringComparison.Ordinal) && line.Contains("has no remediation text", StringComparison.Ordinal)));
+        Assert.AreEqual(5, result.Output.Split('\n').Count(line => line.Contains("validate: warning: PSA38", StringComparison.Ordinal) && line.Contains("is not an active PSA or PSL code", StringComparison.Ordinal)));
         StringAssert.Contains(result.Output, "validate: warning: 2 more warnings are not shown (7 in all).");
     }
 

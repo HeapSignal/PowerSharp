@@ -177,19 +177,12 @@ public static class DiagnosticSarifMapper
             return new SarifReportingDescriptor { Id = code };
         }
 
-        string remediation = info.Remediation.Trim();
         return new SarifReportingDescriptor
         {
             Id = code,
             Name = info.Name,
             ShortDescription = new SarifMultiformatMessage { Text = info.MessageTemplate },
-            Help = remediation.Length == 0
-                ? new SarifMultiformatMessage
-                {
-                    Text = MissingRemediation + " See the code catalog: " + info.HelpUrl,
-                    Markdown = MissingRemediation + " See the [code catalog](" + info.HelpUrl + ").",
-                }
-                : new SarifMultiformatMessage { Text = remediation.Replace("`", string.Empty, StringComparison.Ordinal), Markdown = remediation },
+            Help = HelpOf(info),
             HelpUri = info.HelpUrl,
             DefaultConfiguration = info.Severity is DiagnosticSeverity severity ? new SarifReportingConfiguration { Level = ToLevel(severity) } : null,
             Properties = new SarifRuleProperties
@@ -200,6 +193,19 @@ public static class DiagnosticSarifMapper
                 Retired = info.IsRetired ? true : null,
             },
         };
+    }
+
+    // A code of the catalog always has a text (FR-DIA-088); a blank one still gets help that leads on.
+    internal static SarifMultiformatMessage HelpOf(CodeInfo info)
+    {
+        string remediation = info.Remediation.Trim();
+        return remediation.Length == 0
+            ? new SarifMultiformatMessage
+            {
+                Text = MissingRemediation + " See the code catalog: " + info.HelpUrl,
+                Markdown = MissingRemediation + " See the [code catalog](" + info.HelpUrl + ").",
+            }
+            : new SarifMultiformatMessage { Text = remediation.Replace("`", string.Empty, StringComparison.Ordinal), Markdown = remediation };
     }
 
     private static SarifResult MapResult(Diagnostic diagnostic, string? sourcePath, int ruleIndex)

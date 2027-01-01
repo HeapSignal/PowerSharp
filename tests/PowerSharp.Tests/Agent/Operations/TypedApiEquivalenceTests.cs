@@ -42,6 +42,7 @@ public sealed class TypedApiEquivalenceTests
         ["moveSection"] = new("""{ "op": "moveSection", "section": "@2", "position": 0 }""", static deck => deck.Sections.Move(deck.Sections[1], 0)),
         ["moveSlidesToSection"] = new("""{ "op": "moveSlidesToSection", "slides": [ "@A" ], "section": "@2" }""", static deck => deck.Sections.MoveSlides([deck.Slides[0]], deck.Sections[1])),
         ["renameLayout"] = new("""{ "op": "renameLayout", "layout": "@Y", "name": "Cover" }""", static deck => deck.Masters[0].Layouts[0].Name = "Cover"),
+        ["setPreserve"] = new("""{ "op": "setPreserve", "target": "@Y", "preserve": true }""", static deck => deck.Masters[0].Layouts[0].Preserve = true),
         ["addLayout"] = new("""{ "op": "addLayout", "master": "@M", "type": "titleOnly", "name": "Heading" }""", static deck => deck.Masters[0].Layouts.Add(SlideLayoutKind.TitleOnly, "Heading")),
         ["addCustomShow"] = new("""{ "op": "addCustomShow", "name": "Short", "slides": [ "@A", "@C" ] }""", static deck => deck.CustomShows.Add("Short", [deck.Slides[0], deck.Slides[2]])),
         ["setTags"] = new("""{ "op": "setTags", "target": "@B", "set": { "kind": "cover" } }""", static deck => deck.Slides[1].AppData.Tags["kind"] = "cover"),

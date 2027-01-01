@@ -495,6 +495,17 @@ internal static class PresentationPartOps
         }
     }
 
+    /// <summary>The mode as operations take it and views show it.</summary>
+    public static ShowMode ModeOf(SlideShowMode mode)
+    {
+        return mode switch
+        {
+            SlideShowMode.Browsed => ShowMode.Browse,
+            SlideShowMode.Kiosk => ShowMode.Kiosk,
+            _ => ShowMode.Present,
+        };
+    }
+
     public static void ApplyShow(SetSlideShowSettingsOperation operation, ApplyContext context)
     {
         context.ReportChanging(ElementRef.Deck);

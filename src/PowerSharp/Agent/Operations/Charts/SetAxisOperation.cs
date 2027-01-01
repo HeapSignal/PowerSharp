@@ -577,6 +577,17 @@ internal static class SetAxisOperations
         }
     }
 
+    /// <summary>The name of a crossing, as the operation takes it and views show it.</summary>
+    internal static string CrossesName(AxisCrosses crosses)
+    {
+        return crosses switch
+        {
+            AxisCrosses.Maximum => "max",
+            AxisCrosses.Minimum => "min",
+            _ => "autoZero",
+        };
+    }
+
     private static bool EditCrossing(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
     {
         axis.CrossBetween = operation.CrossBetween ?? axis.CrossBetween;

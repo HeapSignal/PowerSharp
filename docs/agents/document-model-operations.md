@@ -81,10 +81,10 @@ Result:
 
 ### setPresentationSettings
 
-Changes settings that are saved with the deck; what is left out stays.
+Changes settings that are saved with the deck; what is left out stays. Besides the flags there are `notesSize`, `print`, `photoAlbum` and `kinsoku` (the characters that may not begin or end a line of one language), with the names that a full `DeckView` has; `remove` takes the photo album settings or the line-break characters away.
 
 ```json
-{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true, "autoCompressPictures": false }
+{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true, "autoCompressPictures": false, "print": { "what": "handouts3", "colorMode": "grayscale" } }
 ```
 
 Result:
@@ -475,6 +475,20 @@ Result:
 
 ```json result
 {"index":0,"op":"renameLayout","id":null,"status":"applied","created":[],"changed":["layout:2147483655"],"deleted":[],"diagnostics":[],"hasMoreDiagnostics":false,"data":null}
+```
+
+### setPreserve
+
+Keeps a master or layout that no slide uses (`preserve` true), or lets `removeUnusedMasters` and `removeUnusedLayouts` remove it. A full `DeckView` shows `preserve` where it is set.
+
+```json
+{ "op": "setPreserve", "target": "layout:2147483655", "preserve": true }
+```
+
+Result:
+
+```json result
+{"index":0,"op":"setPreserve","id":null,"status":"applied","created":[],"changed":["layout:2147483655"],"deleted":[],"diagnostics":[],"hasMoreDiagnostics":false,"data":null}
 ```
 
 ### deleteLayout

@@ -101,7 +101,30 @@ internal static class AnimationOperationSupport
 
     public static string ClassName(EffectClass effectClass)
     {
-        return effectClass == EffectClass.MotionRoute ? "path" : CamelCase(effectClass);
+        return effectClass switch
+        {
+            EffectClass.MotionRoute => "path",
+            EffectClass.MediaCall => "media",
+            EffectClass.OleVerb => "verb",
+            _ => CamelCase(effectClass),
+        };
+    }
+
+    /// <summary>The name of what happens after an effect, as operations take it and views show it.</summary>
+    public static string AfterName(AfterAnimationKind kind)
+    {
+        return kind == AfterAnimationKind.HideAfterAnimation ? "hideAfter" : CamelCase(kind);
+    }
+
+    /// <summary>The name of a text build, as operations take it and views show it; <c>custom</c> comes only from files.</summary>
+    public static string BuildName(TextBuildKind kind)
+    {
+        return kind switch
+        {
+            TextBuildKind.AsOneObject => "whole",
+            TextBuildKind.AllParagraphsAtOnce => "allParagraphs",
+            _ => CamelCase(kind),
+        };
     }
 
     public static EffectClass? ClassOf(string name)

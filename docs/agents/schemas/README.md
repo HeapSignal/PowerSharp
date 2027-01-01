@@ -264,6 +264,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setPointValue` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPointValue/1.0/setPointValue.schema.json` |
 | `operations/setPosterFrame` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json` |
 | `operations/setPresentationSettings` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPresentationSettings/1.0/setPresentationSettings.schema.json` |
+| `operations/setPreserve` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPreserve/1.0/setPreserve.schema.json` |
 | `operations/setProperties` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setProperties/1.0/setProperties.schema.json` |
 | `operations/setReadOnlyRecommended` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setReadOnlyRecommended/1.0/setReadOnlyRecommended.schema.json` |
 | `operations/setRotation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json` |
@@ -588,6 +589,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setPointValue`: The Charts operation setPointValue: it changes the presentation and is not idempotent.
 - `operations/setPosterFrame`: The Media operation setPosterFrame: idempotent.
 - `operations/setPresentationSettings`: The Deck operation setPresentationSettings: idempotent.
+- `operations/setPreserve`: The Layouts operation setPreserve: idempotent.
 - `operations/setProperties`: The Deck operation setProperties: idempotent.
 - `operations/setReadOnlyRecommended`: The Security operation setReadOnlyRecommended: idempotent.
 - `operations/setRotation`: The Shapes operation setRotation: it changes the presentation and is not idempotent.

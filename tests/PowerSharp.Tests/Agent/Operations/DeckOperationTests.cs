@@ -5,6 +5,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Operations.DocumentOps;
 
@@ -129,6 +130,55 @@ public sealed class DeckOperationTests
                 deck.Settings.AutoCompressPictures = false;
                 deck.Settings.ShowSpecialPlaceholdersOnTitleSlide = false;
             });
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void NotesPrintAlbumAndLineBreaks_AreAsTheTypedCalls()
+    {
+        _ = Same(
+            """
+            { "op": "setPresentationSettings", "notesSize": { "width": "7in", "height": 9144000 }, "print": { "what": "handouts4", "colorMode": "grayscale", "hiddenSlides": true, "scaleToFitPaper": false, "frameSlides": true }, "photoAlbum": { "blackAndWhite": true, "showCaptions": false, "layout": "twoPictures", "frameShape": "frameStyle3" }, "kinsoku": { "language": "ja-JP", "invalidLineStartChars": ")", "invalidLineEndChars": "(" } }
+            """,
+            static deck =>
+            {
+                deck.NotesSize = new Size2D(Length.FromInches(7), new Length(9144000));
+                deck.Print.What = PrintWhat.Handouts4;
+                deck.Print.ColorMode = PrintColorMode.Grayscale;
+                deck.Print.PrintHiddenSlides = true;
+                deck.Print.ScaleToFitPaper = false;
+                deck.Print.FrameSlides = true;
+                deck.PhotoAlbum = new PhotoAlbumSettings { BlackAndWhite = true, ShowCaptions = false, Layout = PhotoAlbumLayout.TwoPictures, FrameShape = PhotoAlbumFrameShape.FrameStyle3 };
+                deck.Kinsoku = new KinsokuSettings { Language = "ja-JP", InvalidLineStartChars = ")", InvalidLineEndChars = "(" };
+            });
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void ASettingThatIsRemoved_GoesBeforeTheOthersAreSet()
+    {
+        using Presentation deck = Deck();
+        deck.PhotoAlbum = new PhotoAlbumSettings { ShowCaptions = true };
+        deck.Kinsoku = new KinsokuSettings { Language = "ja-JP", InvalidLineStartChars = ")", InvalidLineEndChars = "(" };
+
+        ApplyResult result = deck.Apply([.. Read("""{ "op": "setPresentationSettings", "remove": [ "photoAlbum", "kinsoku" ], "kinsoku": { "language": "ko-KR", "invalidLineEndChars": "[" } }""")]);
+
+        Assert.IsTrue(result.Succeeded);
+        Assert.IsNull(deck.PhotoAlbum);
+        Assert.AreEqual("ko-KR", deck.Kinsoku!.Language);
+        Assert.AreEqual(string.Empty, deck.Kinsoku.InvalidLineStartChars);
+        Assert.AreEqual("[", deck.Kinsoku.InvalidLineEndChars);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DataRow("""{ "op": "setPresentationSettings", "notesSize": { "width": 0, "height": "10in" } }""", "PSA3806", "/notesSize/width")]
+    [DataRow("""{ "op": "setPresentationSettings", "notesSize": { "width": "10in", "height": 51206401 } }""", "PSA3806", "/notesSize/height")]
+    [DataRow("""{ "op": "setPresentationSettings", "kinsoku": { "invalidLineStartChars": ")" } }""", "PSA3806", "/kinsoku/language")]
+    [DataRow("""{ "op": "setPresentationSettings", "kinsoku": { "language": "not a tag" } }""", "PSA3806", "/kinsoku/language")]
+    public void SettingsOutOfTheRules_AreRefused(string json, string code, string path)
+    {
+        _ = Error(json, code, path);
     }
 
     [TestMethod]

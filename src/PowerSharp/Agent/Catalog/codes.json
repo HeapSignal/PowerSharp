@@ -1174,7 +1174,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs.",
-      "remediation": "",
+      "remediation": "Nothing to do for the deck: the first slide keeps its ID, later duplicates have new ones, and a save writes them. Take slide IDs from `DeckView` after the load, not from the file or an earlier session.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0701"
     },
@@ -1186,7 +1186,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Master or layout IDs collide or are below 2147483648.",
-      "remediation": "",
+      "remediation": "Nothing to do: the masters and layouts have new IDs, and a save writes them. Take references to layouts and masters from `DeckView` after the load.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0702"
     },
@@ -1198,7 +1198,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "A hyperlink lost its target slide or custom show and was reset to None.",
-      "remediation": "",
+      "remediation": "The link leads nowhere now. Set the target again with `setHyperlink`, or remove what is left of it with `removeHyperlinks`. When you delete a slide on purpose, look first for links that lead to it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0703"
     },
@@ -1210,7 +1210,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A slide had no valid layout and was bound to the first layout of the first master.",
-      "remediation": "",
+      "remediation": "Give the slide the layout it should have with `applyLayout`; `DeckView` lists the layouts of every master. Until then it takes its placeholders from the first layout.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0704"
     },
@@ -1222,7 +1222,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Section lists were inconsistent (section 6.5).",
-      "remediation": "",
+      "remediation": "Compare the sections with the slides: a slide that no section named, or that two named, has been put into one. Correct it with `moveSlidesToSection`, `moveSection` and `deleteSection`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0705"
     },
@@ -1234,7 +1234,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A custom show referenced missing slides, or a removed show was referenced.",
-      "remediation": "",
+      "remediation": "Set the slides of the custom show again with `updateCustomShow`, or remove it with `deleteCustomShow`. When the slide show pointed at a missing custom show it now shows all slides; set `range` with `setSlideShowSettings`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0706"
     },
@@ -1246,7 +1246,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "A comment referenced an unknown author; an author named \"Unknown\" was created.",
-      "remediation": "",
+      "remediation": "The text of the comment is complete, only its author is lost and cannot be found again from the file. Leave the comment, or write it anew with `addComment` and the right author, then use `deleteComment`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0707"
     },
@@ -1258,7 +1258,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Duplicate legacy comment indexes were renumbered.",
-      "remediation": "",
+      "remediation": "Nothing to do: the comments have new numbers, and a save writes them. Nothing in their text or position changed.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0708"
     },
@@ -1270,7 +1270,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A comment anchor pointed at a missing element and now anchors to the slide.",
-      "remediation": "",
+      "remediation": "The comment stands at the slide now. When it still matters for a certain shape, add it again with `addComment` at that shape and remove the old one with `deleteComment`; otherwise answer or resolve it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0709"
     },
@@ -1282,7 +1282,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "A placeholder bound by type fallback or has no parent.",
-      "remediation": "",
+      "remediation": "The placeholder takes its position and format from a placeholder of the same type, or from none. Apply the fitting layout with `applyLayout`, or set position and format at the shape itself with `setBounds` and `formatText`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0710"
     },
@@ -1294,7 +1294,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Notes slides existed without a notes master; the default was created.",
-      "remediation": "",
+      "remediation": "Nothing to do for the notes: their text is unchanged. The default notes master decides how notes pages look; change that master when the pages need the look of a company.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0711"
     },
@@ -1306,7 +1306,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "p:sldSz was outside ST_SlideSizeCoordinate and was clamped.",
-      "remediation": "",
+      "remediation": "Set a size that the format allows with `setSlideSize` (1 to 56 inches for each side) and look at a rendering: the shapes were not scaled when the size was clamped.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0712"
     },
@@ -1318,7 +1318,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A custom property used a variant type kept as raw XML.",
-      "remediation": "",
+      "remediation": "Nothing is lost: the value is written back as it was read. To change it, replace the property with one of a simple type (text, number, boolean or date) with `setProperties`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0713"
     },
@@ -1330,7 +1330,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Duplicate custom property names were found.",
-      "remediation": "",
+      "remediation": "The first property of the name is used; a later one from a file is kept in the file and not in the model. Give properties names that differ in more than upper and lower case.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0714"
     },
@@ -1342,7 +1342,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A custom XML item had a duplicate ID or was not well-formed (kept as bytes).",
-      "remediation": "",
+      "remediation": "Read the custom XML item: when it is not well-formed, replace it with `deleteCustomXmlPart` and `addCustomXmlPart`. When only its ID was a duplicate nothing is to do, but other programs that looked for the old ID have to use the new one.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0715"
     },
@@ -1354,7 +1354,7 @@
       "severity": "info",
       "category": "Security",
       "message": "DropEmbeddedBinaries removed OLE, ActiveX or VBA data (counts in the message).",
-      "remediation": "",
+      "remediation": "This is what `LoadOptions.DropEmbeddedBinaries` asks for. Load the file without that option when the embedded objects, controls or macros are needed; a save of this presentation has lost them.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0716"
     },
@@ -1366,7 +1366,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "The importer reset a hyperlink to a slide outside the batch.",
-      "remediation": "",
+      "remediation": "Import the target slide in the same batch as well, or set the target again after the import with `setHyperlink`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0717"
     },
@@ -1378,7 +1378,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Imported content references macros that were not copied.",
-      "remediation": "",
+      "remediation": "The imported shape calls a macro that this presentation does not have. Remove the call with `removeMacroReference`, or point it to a macro that exists with `setMacroReference`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0718"
     },
@@ -1390,7 +1390,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "LoadOptions.Format differed from the detected format.",
-      "remediation": "",
+      "remediation": "The detected format was used, so nothing is lost. Leave `LoadOptions.Format` out, or set it to the format in the message; when the content is no presentation at all, check that the right file was passed.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0719"
     },
@@ -1402,7 +1402,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A tag with an empty or duplicate name was dropped.",
-      "remediation": "",
+      "remediation": "The first tag of the name is used and the other one is gone. Set the value you need with `setTags`, under a name that is not empty and differs from the others.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0720"
     },
@@ -1414,7 +1414,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Converting comments to legacy storage dropped data.",
-      "remediation": "",
+      "remediation": "Keep the modern storage when resolved states, anchors at shapes or text, or rich text of comments matter. Convert to legacy (`convertComments`) only for old readers, and work on a copy.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0721"
     },
@@ -1426,7 +1426,7 @@
       "severity": "warning",
       "category": "Signature",
       "message": "A property-only update or save invalidated a digital signature.",
-      "remediation": "",
+      "remediation": "Sign the file again after the last change with `signPresentation`. A signature covers the bytes of the file, so no change can keep it valid.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0722"
     },
@@ -1438,7 +1438,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "More than one notes or handout master was referenced; extras are preserved but unused.",
-      "remediation": "",
+      "remediation": "Nothing to do: a presentation uses one notes master and one handout master, which is the first. The others are written back and have no effect.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0723"
     },
@@ -1450,7 +1450,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A master had no theme part; the default theme was used.",
-      "remediation": "",
+      "remediation": "Apply the intended design with `applyTheme` or `applyDesign`; until then the master has the colors and fonts of the default theme.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0801"
     },
@@ -1462,7 +1462,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Color slots were missing and filled from the default theme.",
-      "remediation": "",
+      "remediation": "Set the missing colors with `setThemeColors`; the slots that the file did not have hold the colors of the default theme now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0802"
     },
@@ -1474,7 +1474,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Color-map attributes were missing or invalid; defaults were used.",
-      "remediation": "",
+      "remediation": "Check the colors of text and background of the slides of this master, and set the mapping with `setColorMap` when they are not as intended. The usual mapping is used now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0803"
     },
@@ -1486,7 +1486,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A style matrix index was undefined or past the end of its list.",
-      "remediation": "",
+      "remediation": "The style that the shape refers to does not exist. An index past the end of the list takes its last entry, an undefined one draws nothing. Give the shape a style that exists with `setShapeStyle`, or set its fill, line and effects directly.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0804"
     },
@@ -1498,7 +1498,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A major or minor Latin typeface was missing.",
-      "remediation": "",
+      "remediation": "Set the heading and body fonts with `setThemeFonts`; the fonts of the default theme stand in for the ones that were missing.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0805"
     },
@@ -1510,7 +1510,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "A theme override part could not be parsed and was preserved unused.",
-      "remediation": "",
+      "remediation": "The page draws with the theme of its master. When other colors or fonts were intended for it, set them with `setThemeOverride`; the unreadable part stays in the file unused.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0806"
     },
@@ -1522,7 +1522,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A format-scheme list had fewer than three entries.",
-      "remediation": "",
+      "remediation": "Apply a complete set of fills, lines and effects with `setThemeFormatStyle`. Shapes that refer to a missing entry take the last one of the list until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0807"
     },
@@ -1534,7 +1534,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A script font used a code that is not a four-letter ISO 15924 code.",
-      "remediation": "",
+      "remediation": "Use a four-letter ISO 15924 code such as `Jpan`, `Arab` or `Cyrl`. The entry with the other code is kept but selects no font.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0808"
     },
@@ -1546,7 +1546,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "phClr was resolved without a placeholder color in scope.",
-      "remediation": "",
+      "remediation": "Resolve the style through the shape that uses it, so that its reference color is known, or write a fixed color instead of `phClr`. Here `phClr` stands outside a style reference and has no color to take.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0809"
     },
@@ -1558,7 +1558,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "One theme part was related from several masters and was split.",
-      "remediation": "",
+      "remediation": "Nothing to do: every master has a copy of its own now. A change of one theme no longer changes the other masters, so repeat it for each master when all should change.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps0810"
     },
@@ -1846,7 +1846,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Text body without a:bodyPr or without a:p; repaired.",
-      "remediation": "",
+      "remediation": "Nothing to do for text that was there: the missing element was added, and a save writes it. Check that a shape that looks empty was meant to be empty, and set its text with `setText` when it was not.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1101"
     },
@@ -1858,7 +1858,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Paragraph level above 8; clamped to 8.",
-      "remediation": "",
+      "remediation": "Use levels 0 to 8, which are the nine levels the format has. Check the indentation of the paragraph and set it with `setParagraphFormat`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1102"
     },
@@ -1870,7 +1870,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid, duplicate-choice or out-of-range text value; clamped or ignored, original token kept for round-trip.",
-      "remediation": "",
+      "remediation": "The message location names the value. Set the property again with `formatText`, `setParagraphFormat` or `setTextBodyFormat`; until then the nearest valid or inherited value is used. Invalid characters in ODF text became U+FFFD; replace them with `replaceText`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1103"
     },
@@ -1882,7 +1882,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "More than 32 tab stops in one a:tabLst.",
-      "remediation": "",
+      "remediation": "Keep at most 32 tab stops in a paragraph: PowerPoint may refuse or cut a longer list. All of them are kept in the file until you set a shorter list with `setParagraphFormat`; use a table for data with that many columns.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1104"
     },
@@ -1894,7 +1894,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Line-break characters inside a:t; converted to line breaks.",
-      "remediation": "",
+      "remediation": "Nothing to do: the characters are ordinary line breaks now. In a program that writes such files use `a:br`, or a new paragraph, instead of a line feed in `a:t`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1105"
     },
@@ -1906,7 +1906,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Unknown field type; cached text used.",
-      "remediation": "",
+      "remediation": "The text that was stored with the field is shown and will not change by itself. Replace the field with one of a known type with `insertField`, or with plain text with `setText`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1106"
     },
@@ -1918,7 +1918,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Missing or malformed field id; regenerated.",
-      "remediation": "",
+      "remediation": "Nothing to do: the field has a new ID, and a save writes it. Fields keep their type and text.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1107"
     },
@@ -1930,7 +1930,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Language tag not well-formed; preserved.",
-      "remediation": "",
+      "remediation": "Set a valid BCP 47 tag such as `en-US` or `de` with `setLanguage`. Until then the tag is kept, but spelling, hyphenation and font choice do not know the language.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1108"
     },
@@ -1942,7 +1942,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Unknown enumeration token kept as Unknown (once per token per load).",
-      "remediation": "",
+      "remediation": "Nothing is lost: the unknown value is written back unchanged and layout uses the default. Set a known value through an operation when the text looks wrong.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1109"
     },
@@ -1954,7 +1954,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Autofit values left stale at save because no text-fit service was available.",
-      "remediation": "",
+      "remediation": "Save with layout services (`SaveOptions.Layout = LayoutServices.Create(fonts)`), or run `setAutofit` with `recompute` before. PowerPoint corrects the values when the text is edited, other readers show the old size.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1110"
     },
@@ -1966,7 +1966,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Text limit exceeded (limit name and value in the diagnostic).",
-      "remediation": "",
+      "remediation": "Shorten or split the text, or raise the limit that the message names in `ResourceLimits` when the document is trusted. Nothing beyond the limit is read or set.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1111"
     },
@@ -1978,7 +1978,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Markdown construct not supported by SetMarkdown; written as literal text.",
-      "remediation": "",
+      "remediation": "The construct stands in the text as it was typed. Use the Markdown that `SetMarkdown` knows (bold, italic, strikethrough, code, links, lists), and add tables and pictures with `addTable` and `addPicture`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1112"
     },
@@ -1990,7 +1990,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped.",
-      "remediation": "",
+      "remediation": "Replace the font file with an intact TrueType, OpenType or collection file, or remove it from `FontOptions.Sources`. Another font is used for its text meanwhile.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1201"
     },
@@ -2002,7 +2002,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Font table fault repaired, or a broken table ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do when the text looks right. When glyphs, kerning or spacing are wrong, install a fresh copy of the font: the message names the table that is faulty.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1202"
     },
@@ -2014,7 +2014,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Font substituted (requested, used, reason).",
-      "remediation": "",
+      "remediation": "Provide the requested font through `FontOptions.Sources`, or choose a font that exists with `replaceFont`. Line breaks can differ from PowerPoint with a substitute, even with one of the same widths.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1203"
     },
@@ -2026,7 +2026,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Glyph {codePoint} missing in every available face; .notdef drawn.",
-      "remediation": "",
+      "remediation": "Add a font that has the character to `FontOptions.Sources`, and a rule in `FontOptions.FallbackRules` when it has to be a certain one, or replace the character in the text. It is drawn as an empty box now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1204"
     },
@@ -2038,7 +2038,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Font not embedded because of its fsType.",
-      "remediation": "",
+      "remediation": "The license bits of the font forbid what was asked. Use a font that allows embedding (`replaceFont`), or accept that readers without the font see a substitute. Do not change the bits of the font.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1205"
     },
@@ -2050,7 +2050,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Embedded font data undecodable or missing; preserved, not used.",
-      "remediation": "",
+      "remediation": "Embed the font again from its original file with `embedFont`, or remove the unusable data with `removeEmbeddedFont`. Until then the font has to be installed, or a substitute is used.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1206"
     },
@@ -2062,7 +2062,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.",
-      "remediation": "",
+      "remediation": "Provide the bold or italic file of the family through `FontOptions.Sources` for the real shapes, or choose a family that has them with `replaceFont`. The regular shapes are made bolder or slanted until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1207"
     },
@@ -2074,7 +2074,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Text of a script without a dedicated shaper shaped by the default shaper.",
-      "remediation": "",
+      "remediation": "Reserved: no code raises it. The default shaper handles these scripts, and nothing is to do.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1208"
     },
@@ -2086,7 +2086,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Font discovery stopped at Font.MaxFilesScanned.",
-      "remediation": "",
+      "remediation": "Name the folders with the fonts you need in `FontOptions.Sources` instead of a large folder tree. At most 20,000 files are looked at; fonts beyond them are not found. The number is fixed.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1209"
     },
@@ -2098,7 +2098,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Named instance of a variable font not found; default instance used.",
-      "remediation": "",
+      "remediation": "Ask for an instance that the font has, or set the axis values. The default instance, mostly the regular weight, is drawn now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1210"
     },
@@ -2110,7 +2110,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Colour glyph format not supported by the target; monochrome outline used.",
-      "remediation": "",
+      "remediation": "Set `RenderOptions.ColorGlyphs` to a mode other than `Never` to draw the glyphs in color. With `Never` the outline in the text color is what was asked for.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1211"
     },
@@ -2122,7 +2122,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Bidi embedding depth above 125; overflow handled per UAX #9.",
-      "remediation": "",
+      "remediation": "Remove nested directional control characters (U+202A to U+202E, U+2066 to U+2069) from the text; no real text needs 125 levels. Text beyond that depth is ordered as the Unicode algorithm says.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1212"
     },
@@ -2134,7 +2134,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Emergency line break inside a word.",
-      "remediation": "",
+      "remediation": "Make the box wider with `setBounds`, the font smaller with `formatText`, or put a soft hyphen (U+00AD) or a zero-width space into the word.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1213"
     },
@@ -2146,7 +2146,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Normal autofit reached its minimum scale and the text still overflows.",
-      "remediation": "",
+      "remediation": "Shorten the text, make the shape larger with `setBounds`, or move a part to another slide. Autofit cannot shrink the text any further.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1214"
     },
@@ -2158,7 +2158,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid kinsoku entry ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do for text: the entry has no language, so no text uses it. The usual line-break rules of the language are in force, and the entry is written back.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1215"
     },
@@ -2170,7 +2170,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "No system fonts can be read on this platform.",
-      "remediation": "",
+      "remediation": "Pass the fonts yourself with `FontOptions.Sources`, and choose the default with `FontOptions.DefaultLatinFont`. On this platform, such as a browser, a library cannot read installed fonts.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1216"
     },
@@ -2182,7 +2182,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Embedded font subset not refreshed because the original font data is unavailable.",
-      "remediation": "",
+      "remediation": "Embed the font again with `embedFont` and the bytes of the original file, or run `compressEmbeddedFonts` on a computer that has the font installed. New characters of the text are missing in the embedded subset until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1217"
     },
@@ -2194,7 +2194,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Unknown text-warp preset; text laid out unwarped.",
-      "remediation": "",
+      "remediation": "Reserved: no code raises it. An unknown text warp is reported as PS2412.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1218"
     },
@@ -2206,7 +2206,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Fallback face {face} used for a cluster (script {script}, origin {origin}).",
-      "remediation": "",
+      "remediation": "Nothing to do when the text looks right. To choose the font yourself, set one that has the script with `formatText`, or add a rule to `FontOptions.FallbackRules`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1219"
     },
@@ -2218,7 +2218,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Shaping operation limit exceeded; text shaped without layout features.",
-      "remediation": "",
+      "remediation": "Split the text run, or use another font: its substitution rules multiply without end for this text. Ligatures, kerning and joined forms are missing in this run.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1220"
     },
@@ -2314,7 +2314,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Image relationship dangling or image part missing or empty.",
-      "remediation": "",
+      "remediation": "Put the picture in again with `replaceImage`, or remove the shape with `deleteElement`. The file does not hold the image data, so they cannot be recovered from it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1401"
     },
@@ -2326,7 +2326,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Image data truncated or corrupt; partial decode.",
-      "remediation": "",
+      "remediation": "Replace the picture with an intact file with `replaceImage`. The part that could be decoded is drawn, and the bytes are kept as they are.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1402"
     },
@@ -2338,7 +2338,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "PNG chunk CRC mismatch.",
-      "remediation": "",
+      "remediation": "Look at the picture: it was decoded in spite of the wrong checksum. When it is damaged, replace it with `replaceImage`; when it is right, encoding it again as PNG removes the message.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1403"
     },
@@ -2362,7 +2362,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Linked image could not be resolved.",
-      "remediation": "",
+      "remediation": "Give a resolver that may read the target (`LoadOptions.Resources`, for example `ResourceResolvers.FileSystem`), then store the picture in the file with `embedLinkedImages`. Or point the link elsewhere with `setImageLink`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1405"
     },
@@ -2374,7 +2374,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Image could not be decoded at render time; placeholder drawn.",
-      "remediation": "",
+      "remediation": "Replace the picture with a PNG or JPEG file with `replaceImage`. The bytes stay in the file; only the rendering shows a placeholder.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1406"
     },
@@ -2386,7 +2386,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "ICC profile invalid or unsupported; treated as sRGB.",
-      "remediation": "",
+      "remediation": "The colors are read as sRGB. Convert the picture to sRGB and replace it with `replaceImage` when the colors have to be exact.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1407"
     },
@@ -2398,7 +2398,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Malformed metafile record skipped.",
-      "remediation": "",
+      "remediation": "Look at the drawing. When a part is missing, export it again from its source as SVG or PNG and use `replaceImage`; the rest of the records is drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1408"
     },
@@ -2410,7 +2410,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Unsupported metafile feature approximated or skipped: {feature}.",
-      "remediation": "",
+      "remediation": "Look at the rendering. When the difference matters, replace the metafile with an SVG or PNG form of the drawing with `replaceImage`; PowerPoint still plays the original.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1409"
     },
@@ -2422,7 +2422,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature).",
-      "remediation": "",
+      "remediation": "Export the SVG again without the feature, for example with filters and embedded HTML turned into shapes or pixels, and use `replaceImage`. The rest of the drawing is shown.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1410"
     },
@@ -2434,7 +2434,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "SVG reference cycle or self-reference.",
-      "remediation": "",
+      "remediation": "Repair the SVG: an element refers to itself through `use`, `clip-path`, `mask`, a pattern or a gradient. The repeated reference is not drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1411"
     },
@@ -2446,7 +2446,7 @@
       "severity": "info",
       "category": "Security",
       "message": "External resource blocked (no resolver, policy denial, linked ICC profile).",
-      "remediation": "",
+      "remediation": "Put the resource into the file, for example as a data URI in the SVG or as an embedded picture. Where the caller trusts the source, pass an `IResourceResolver` that allows it in `RenderOptions.Resources` or `LoadOptions.Resources`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1412"
     },
@@ -2458,7 +2458,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "SVG fallback could not be generated; 1×1 placeholder written.",
-      "remediation": "",
+      "remediation": "Repair the SVG and run `refreshSvgFallbacks`, or replace it with `replaceImage` and a PNG. Programs that do not read SVG show an empty picture until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1413"
     },
@@ -2470,7 +2470,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Declared content type disagrees with the image bytes.",
-      "remediation": "",
+      "remediation": "Nothing to do: the format found in the bytes is used. In a program that writes such files give the part the content type of its data.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1414"
     },
@@ -2482,7 +2482,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "Value clamped (crop, DPI, zero-size inherited transform).",
-      "remediation": "",
+      "remediation": "Check the picture: set the crop with `cropImage` or the size with `setBounds`. A crop beyond the picture, an impossible resolution or a size of zero was replaced by the nearest usable value.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1415"
     },
@@ -2494,7 +2494,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Image limit reached; decode refused or interpretation truncated.",
-      "remediation": "",
+      "remediation": "Use a smaller picture or a simpler drawing (`replaceImage`), or raise the limit in `ResourceLimits`, such as `MaxImagePixels`, `MaxSvgElements` or `MaxMetafileRecords`, when the source is trusted.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1416"
     },
@@ -2506,7 +2506,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Image format PowerPoint may not display, stored unchanged.",
-      "remediation": "",
+      "remediation": "Convert the picture to PNG or JPEG: `compressImages` with `transcodeIncompatible` does it when a decoder for the format is present, or insert another file with `replaceImage`. Not every version of PowerPoint shows WebP, AVIF, JPEG XL or HEIC.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1417"
     },
@@ -2518,7 +2518,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "EMF+ playback failed; EMF records used instead.",
-      "remediation": "",
+      "remediation": "Look at the rendering. The older records of the same file draw the picture with fewer colors, gradients and smooth edges; export the drawing again when that matters.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1418"
     },
@@ -2530,7 +2530,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Duplicate loaded image parts merged on save (Full deduplication).",
-      "remediation": "",
+      "remediation": "Nothing to do: the pictures look the same and the file is smaller. Use `ImageDeduplication.PreserveParts` in the save options when every part has to stay.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1419"
     },
@@ -2542,7 +2542,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Save-time compression skipped: image processing service unavailable.",
-      "remediation": "",
+      "remediation": "Save with `SaveOptions.Layout` that has an image service, as `LayoutServices.Create(fonts)` of PowerSharp.Rendering gives, or run `compressImages` before. The pictures were saved as they are.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1420"
     },
@@ -2554,7 +2554,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Alpha flattened while encoding JPEG.",
-      "remediation": "",
+      "remediation": "Use PNG when transparency matters. With JPEG choose the background color that stands in for transparent pixels.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1421"
     },
@@ -2566,7 +2566,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "Image transcoded to PNG or JPEG on insertion for compatibility.",
-      "remediation": "",
+      "remediation": "Nothing to do: the picture looks the same and every version of PowerPoint shows it. Insert it without `TranscodeForCompatibility` when the original bytes have to be kept.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1422"
     },
@@ -2578,7 +2578,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Picture without p:blipFill repaired.",
-      "remediation": "",
+      "remediation": "The frame had no picture. Give it one with `replaceImage`, or delete it with `deleteElement`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1423"
     },
@@ -2590,7 +2590,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "The image {image} was compressed from {before} bytes to {after} bytes.",
-      "remediation": "",
+      "remediation": "Nothing to do. When the picture looks worse, undo the operation and run `compressImages` with a higher `targetPpi` or `jpegQuality`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1424"
     },
@@ -2602,7 +2602,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.",
-      "remediation": "",
+      "remediation": "When the hidden areas must not leave the house, give the picture a file of its own that is already cropped with `replaceImage`. For size alone nothing is to do: a cropped copy would be larger.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1425"
     },
@@ -2758,7 +2758,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A chart frame's relationship target is missing or is not a chart part.",
-      "remediation": "",
+      "remediation": "The data of the chart are not in the file. Build the chart again with `addChart` and remove the frame with `deleteElement`; the frame is kept until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1601"
     },
@@ -2770,7 +2770,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "An attribute value is unparseable or out of range.",
-      "remediation": "",
+      "remediation": "The message location names the element. Set the property again through the chart operations, such as `setAxis`, `setSeriesFormat` or `setChartOptions`; the default, or the nearest valid value, is used and the file keeps the original.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1602"
     },
@@ -2782,7 +2782,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Two series share c:idx.",
-      "remediation": "",
+      "remediation": "Nothing to do: the later series has a new index, and a save writes it. Check the automatic colors of the series, which follow the index.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1603"
     },
@@ -2794,7 +2794,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A group or c:crossAx references a missing axis.",
-      "remediation": "",
+      "remediation": "Look at the axes of the chart. A missing axis was added hidden; show it with `setAxis` and `visible` when it is needed.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1604"
     },
@@ -2806,7 +2806,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A point index is at or above ptCount, or duplicated.",
-      "remediation": "",
+      "remediation": "Read the data of the chart and write them again with `setChartData`, or take them from the workbook with `refreshChartData`. Points outside the declared count, and repeated ones, are not drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1605"
     },
@@ -2818,7 +2818,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A number cache holds non-numeric text.",
-      "remediation": "",
+      "remediation": "Put numbers into the cells with `setWorkbookCells` and run `refreshChartData`. A value that is text counts as a blank.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1606"
     },
@@ -2830,7 +2830,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "The embedded workbook is missing or unreadable.",
-      "remediation": "",
+      "remediation": "The chart draws from its stored values. Write the data again with `setChartData`, or create a workbook from the stored values with `embedWorkbook`, so that people can edit the data in PowerPoint.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1607"
     },
@@ -2842,7 +2842,7 @@
       "severity": "info",
       "category": "Security",
       "message": "The workbook is Xlsb, legacy BIFF or encrypted.",
-      "remediation": "",
+      "remediation": "Embed an unencrypted `.xlsx` workbook: `embedWorkbook` makes one for a linked chart, `setChartData` writes a new one. The chart draws from its stored values, and the old workbook is kept.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1608"
     },
@@ -2854,7 +2854,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "No resolver is configured or resolution failed.",
-      "remediation": "",
+      "remediation": "Pass a resolver that may open the workbook (`LoadOptions.Resources`), correct the path with `linkExternalWorkbook`, or end the link with `embedWorkbook`. The stored values are shown until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1609"
     },
@@ -2866,7 +2866,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Recalculation met a function outside the supported set.",
-      "remediation": "",
+      "remediation": "Write the result of the formula into the cell with `setWorkbookCells`, or use functions that the message does not name. The cell keeps its last value, and Excel still calculates it.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1610"
     },
@@ -2878,7 +2878,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A cycle was found while ThrowOnCircularReference is false.",
-      "remediation": "",
+      "remediation": "Change one of the cells that the message lists, so that no formula depends on its own result. Until then the cells keep their last values.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1611"
     },
@@ -2890,7 +2890,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Stale caches were written because RefreshStaleCaches is false.",
-      "remediation": "",
+      "remediation": "Run `refreshChartData` before the save, or leave `ChartSaveOptions.RefreshStaleCaches` on. The chart shows old numbers until somebody edits its data.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1612"
     },
@@ -2902,7 +2902,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Chart and workbook date systems differ at load.",
-      "remediation": "",
+      "remediation": "Look at the dates on the axis: they are about four years (1,462 days) off when the wrong system is used. Write the data again with `setChartData`, so that chart and workbook agree.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1613"
     },
@@ -2914,7 +2914,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "A format code cannot be parsed or exceeds limits.",
-      "remediation": "",
+      "remediation": "Set a valid format code, such as `0.0%` or `#,##0`, with `setAxis`, `setDataLabels` or `setWorkbookCells` (`numberFormat`). Numbers are shown in the format `General` until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1614"
     },
@@ -2926,7 +2926,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "A chartEx was saved with its original fallback or a placeholder because no snapshot service was available.",
-      "remediation": "",
+      "remediation": "Save with `SaveOptions.Layout` from `LayoutServices.Create(fonts)`, which draws the picture. Programs that do not know this kind of chart show the old picture or a placeholder; PowerPoint 2016 and later draw the chart.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1615"
     },
@@ -2938,7 +2938,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A cx:series@layoutId is not known.",
-      "remediation": "",
+      "remediation": "The series is kept in the file and not drawn. Choose a kind that is known with `setChartType`, or leave it when only PowerPoint has to show the chart.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1616"
     },
@@ -2950,7 +2950,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "c:dLblPos is not allowed for the group kind.",
-      "remediation": "",
+      "remediation": "Set a position that the kind of chart allows with `setDataLabels`; for example, stacked columns have no `outsideEnd`. The default position is used until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1617"
     },
@@ -2962,7 +2962,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "c:style or c14:style is outside its range.",
-      "remediation": "",
+      "remediation": "Choose a style from 1 to 48 with `setChartStyle`. The chart uses style 2, the default, until then.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1618"
     },
@@ -2974,7 +2974,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A workbook formula does not parse.",
-      "remediation": "",
+      "remediation": "Write the formula again with `setWorkbookCells`. The cell shows the last value that was stored, and it does not follow changes of other cells.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1620"
     },
@@ -2986,7 +2986,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A data edit resized a table part.",
-      "remediation": "",
+      "remediation": "Nothing to do: the table in the workbook covers the new data. Check formulas and names that referred to the old range in the message.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1622"
     },
@@ -2998,7 +2998,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "The workbook requests iterative calculation.",
-      "remediation": "",
+      "remediation": "Replace formulas that refer to themselves with values in `setWorkbookCells`. Repeated calculation is not done here, so such cells keep their last values; Excel still calculates them.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1623"
     },
@@ -3010,7 +3010,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "A c:legendEntry@idx lies beyond the entry enumeration.",
-      "remediation": "",
+      "remediation": "Set the hidden legend entries again with `setLegend` and `hiddenEntries`. The entry hides nothing, because the chart has fewer series, points or trendlines than its index says.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1624"
     },
@@ -3046,7 +3046,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Inner plot-area iteration did not converge within MaxLayoutIterations.",
-      "remediation": "",
+      "remediation": "Look at the chart. When labels and plot area touch, set a fixed area with `setChartLayout`, or make tick labels shorter or smaller with `setAxis`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1701"
     },
@@ -3058,7 +3058,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "{count} non-positive values on a logarithmic axis were not plotted.",
-      "remediation": "",
+      "remediation": "Use a linear axis (`setAxis` without `logBase`), or correct the data with `setChartData`. Zero and negative numbers have no place on a logarithmic axis.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1702"
     },
@@ -3070,7 +3070,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "{count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit).",
-      "remediation": "",
+      "remediation": "Choose another type with `setTrendline`, such as `linear`, or remove the line with `removeTrendline`. Logarithmic lines need x above 0, exponential and power lines need positive values, and a line needs at least two different x values.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1703"
     },
@@ -3082,7 +3082,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "An invalid layout input of the chart was normalized: {reason}.",
-      "remediation": "",
+      "remediation": "Correct what the message names, mostly `min`, `max`, `majorUnit` or `logBase`, with `setAxis`: `min` has to be below `max`, and units above 0.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1704"
     },
@@ -3094,7 +3094,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture.",
-      "remediation": "",
+      "remediation": "Change the chart to a kind that is known with `setChartType` when it has to be drawn here. The file is unchanged, and PowerPoint draws it when it knows the kind.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1705"
     },
@@ -3106,7 +3106,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Region-map geometry unavailable; fallback picture or placeholder drawn.",
-      "remediation": "",
+      "remediation": "Draw the chart once in PowerPoint and save it, which stores a picture that is then used, or show the data as a bar chart with `setChartType`. The outlines of the regions have no public description, and nothing is ever fetched.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1706"
     },
@@ -3118,7 +3118,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}.",
-      "remediation": "",
+      "remediation": "Plot fewer points, series, labels or legend entries: sum up the data or split the chart. Or raise the limit that the message names in `RenderOptions.ChartLimits`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1707"
     },
@@ -3130,7 +3130,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Rotation or flip on a chart frame ignored.",
-      "remediation": "",
+      "remediation": "Set the rotation to 0 with `setRotation`, and no flip with `setFlip`. PowerPoint does not turn charts either, so the picture is right as it is.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1708"
     },
@@ -3142,7 +3142,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "The frame's fallback picture was drawn instead of the chart.",
-      "remediation": "",
+      "remediation": "The picture shows the chart as it was at the last save in PowerPoint. After a change of data, open and save the deck there, or use a kind of chart that is drawn here with `setChartType`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1709"
     },
@@ -3154,7 +3154,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "{count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive.",
-      "remediation": "",
+      "remediation": "Correct the values with `setChartData`. Treemaps and sunbursts need sizes above 0; other charts need finite numbers, and a gap is written as a blank.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1710"
     },
@@ -3166,7 +3166,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "3D view parameters clamped to their schema ranges.",
-      "remediation": "",
+      "remediation": "Set angles and perspective within their ranges with `setView3D`. The nearest valid values are drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1711"
     },
@@ -3178,7 +3178,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Histogram bin count clamped to MaxHistogramBins.",
-      "remediation": "",
+      "remediation": "Set a larger bin width or a smaller number of bins with `setChartExOptions` and `binning`, or raise `RenderOptions.ChartLimits.MaxHistogramBins`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1712"
     },
@@ -5362,7 +5362,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Layout or master missing; slide rendered without inherited content.",
-      "remediation": "",
+      "remediation": "Give the slide a layout with `applyLayout`, so that background, placeholders and master shapes appear again. Only the content of the slide itself is drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2401"
     },
@@ -5374,7 +5374,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Graphic data with an unknown URI and no fallback; nothing drawn. URI: {uri}.",
-      "remediation": "",
+      "remediation": "Nothing of this frame can be drawn, but it is kept in the file. Add a picture of the content with `addPicture` when the output has to show it, or remove the frame with `deleteElement`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2402"
     },
@@ -5386,7 +5386,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "3D effects approximated (once per page).",
-      "remediation": "",
+      "remediation": "Compare the page with PowerPoint when depth, bevel or light carry meaning. Use a simple preset with `set3D`, or a picture of the shape, when the output has to be the same everywhere.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2403"
     },
@@ -5398,7 +5398,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Effect DAG approximated by an effect stack.",
-      "remediation": "",
+      "remediation": "Replace the effects with a plain list (shadow, glow, soft edge, reflection) with `setEffects` when the output has to match. The nearest such list is drawn now.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2404"
     },
@@ -5410,7 +5410,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable or failed; fallback used. Contributor: {contributor}; error: {exception}.",
-      "remediation": "",
+      "remediation": "Register what the message names, for example with `RenderOptions.Contributors`, when it is missing. When it names an error, look at the content of the element; the stored picture or a placeholder is drawn instead.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2405"
     },
@@ -5422,7 +5422,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Link to an excluded or missing slide dropped.",
-      "remediation": "",
+      "remediation": "Include the target slide in the output: add it to the slides of the export, or set `RenderOptions.IncludeHiddenSlides` when it is hidden. Or give the link another target with `setHyperlink`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2406"
     },
@@ -5434,7 +5434,7 @@
       "severity": "info",
       "category": "Security",
       "message": "Unsafe or unsupported link action dropped (script, program, macro, OLE verb).",
-      "remediation": "",
+      "remediation": "Nothing to do: output never runs programs or macros. Replace the action with a link to a web address or a slide with `setHyperlink` when a click has to do something.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2407"
     },
@@ -5446,7 +5446,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Zoom nesting cycle or depth limit cut.",
-      "remediation": "",
+      "remediation": "Avoid slide zooms that lead back to a slide in which they stand, or change the target with `setZoomTarget`. The stored picture of the zoom is drawn; `ResourceLimits.MaxZoomDepth` allows deeper nesting.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2408"
     },
@@ -5458,7 +5458,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Scene limit reached (group depth, shapes or commands per page); remaining content dropped.",
-      "remediation": "",
+      "remediation": "Split the slide, flatten groups, or replace a large drawing by a picture. For trusted decks raise `MaxShapesPerSlide`, `MaxGroupDepth` or `MaxSceneCommandsPerPage` of `ResourceLimits`; the rest of the page is missing in the output.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2409"
     },
@@ -5470,7 +5470,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid page size replaced or clamped.",
-      "remediation": "",
+      "remediation": "Set a valid size with `setSlideSize`. Shapes keep their places, so look at a rendering afterwards.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2410"
     },
@@ -5482,7 +5482,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Notes text clipped on a notes page.",
-      "remediation": "",
+      "remediation": "Shorten the notes with `setNotes`, or export the notes as text or Markdown, which have all of it. The page shows only what fits into its notes area.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2411"
     },
@@ -5494,7 +5494,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Unknown warp preset; text drawn unwarped.",
-      "remediation": "",
+      "remediation": "Choose a known warp with `setTextBodyFormat` and `warp`. The text is drawn straight until then, and the file keeps the original value.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2412"
     },
@@ -5506,7 +5506,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Ink content not drawn (no ink renderer).",
-      "remediation": "",
+      "remediation": "Nothing to do for a still picture: these are recorded ink actions of a slide show and have no fixed look. They are kept in the file.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2413"
     },
@@ -5518,7 +5518,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "An element could not be emitted because of an internal error; the element was skipped.",
-      "remediation": "",
+      "remediation": "The element is missing in the output, and the file is unchanged. Report the fault with the deck, if you may share it; meanwhile replace the element with a simpler one or a picture.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2414"
     },
@@ -5530,7 +5530,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "The output size {requested} pixels exceeds {limit} ({configured}); it was scaled down to {used} pixels.",
-      "remediation": "",
+      "remediation": "Ask for a smaller size, or render parts with `RenderOptions.Crop`. Where memory allows it raise `MaxRenderDimension` or `MaxRenderPixels` of `ResourceLimits`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2501"
     },
@@ -5542,7 +5542,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Layer or effect limit {limit} of {configured} reached (observed {observed}); layer flattened or radius clamped.",
-      "remediation": "",
+      "remediation": "Use fewer nested transparent groups, smaller shadows and blurs, or a lower resolution. Or raise the limit that the message names in `ResourceLimits`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2502"
     },
@@ -5554,7 +5554,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Non-finite geometry skipped ({reason}).",
-      "remediation": "",
+      "remediation": "Look at the size, transform and gradient of the shape that is missing, and set them again with `setBounds` or `setFill`. Values that are not finite, or a size of almost nothing, cannot be drawn.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2503"
     },
@@ -5566,7 +5566,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Image materialization failed; placeholder drawn.",
-      "remediation": "",
+      "remediation": "Replace the picture with `replaceImage`; its data cannot be decoded at the needed size. When the image is only too large, raise `ResourceLimits.MaxImagePixels`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2504"
     },
@@ -5578,7 +5578,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Alpha flattened for an output without alpha.",
-      "remediation": "",
+      "remediation": "Choose PNG, or another format that has transparency, or set `RasterOptions.BackgroundColor` to the color that should lie behind the page.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2505"
     },
@@ -5590,7 +5590,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Page converted to 1-bit for a CCITT compression.",
-      "remediation": "",
+      "remediation": "Use `Lzw`, `Deflate` or another compression in `RasterOptions.TiffCompression` to keep grays and colors. CCITT stores black and white only.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2507"
     },
@@ -5602,7 +5602,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "The format {format} does not hold {requested} pixels; {used} was used.",
-      "remediation": "",
+      "remediation": "Nothing to do when the picture looks right. Otherwise choose an `RasterOptions.PixelFormat` that the format has, or another file format; the message names the one that was used.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2508"
     },
@@ -5626,7 +5626,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Native library not found or failed to load (probed paths listed); managed backend used.",
-      "remediation": "",
+      "remediation": "Nothing is wrong with the output: the managed renderer draws it, more slowly. For speed add the native package of this platform to the application; the message lists the places that were searched.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2601"
     },
@@ -5638,7 +5638,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Native ABI or display-list version mismatch; native disabled.",
-      "remediation": "",
+      "remediation": "Use the native package with the same version as PowerSharp.Rendering. The managed renderer draws meanwhile, more slowly.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2602"
     },
@@ -5650,7 +5650,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Native context creation failed; managed backend used.",
-      "remediation": "",
+      "remediation": "Nothing is wrong with the output: the managed renderer draws it. When it happens often, look at the memory of the process, and render fewer pages at a time.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2603"
     },
@@ -5662,7 +5662,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Native render failed for a page (status and message); page rendered by the managed backend.",
-      "remediation": "",
+      "remediation": "Nothing to do for this page: the managed renderer drew it. When the same page fails again, report it with the status in the message, or set `RasterOptions.Backend` to `Managed`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2604"
     },
@@ -5674,7 +5674,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Native core not enabled for this RID or CPU by the gate; managed backend used.",
-      "remediation": "",
+      "remediation": "Nothing to do: the managed renderer is used, because the native one has not been measured as equal and faster on this platform. To use it all the same set `RasterOptions.Backend` to `Native`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps2605"
     },
@@ -7438,7 +7438,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Options for a format other than the target were supplied.",
-      "remediation": "",
+      "remediation": "Remove the options of other formats from `ConvertOptions`, or set `Format` to the one you meant. They had no effect.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3401"
     },
@@ -7450,7 +7450,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "An image was skipped by the compressor (reason in the message).",
-      "remediation": "",
+      "remediation": "Nothing to do in most cases: the message says why the image stays, such as a smaller original or a format that is not compressed. Replace the picture with `replaceImage` when its size matters.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3402"
     },
@@ -7462,7 +7462,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "An embedded font could not be subset (permissions or format).",
-      "remediation": "",
+      "remediation": "Use a font that allows subsets, or remove the embedded font with `removeEmbeddedFont` when the readers have it. It stays whole in the file, which is larger.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3403"
     },
@@ -7474,7 +7474,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Imported slides were scaled because slide sizes differ.",
-      "remediation": "",
+      "remediation": "Look at the merged slides: text and pictures were scaled to the size of the first deck. Give the sources the same size with `setSlideSize` before the merge, or choose another `MergeOptions.Scaling`.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3404"
     },
@@ -7486,7 +7486,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "One input of a batch failed; the batch continued.",
-      "remediation": "",
+      "remediation": "Look at the error of the item in the result, correct that input and convert it alone. The other files are complete.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3405"
     },
@@ -7498,7 +7498,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Options required the model; the fast path was not used.",
-      "remediation": "",
+      "remediation": "Nothing is wrong with the text: reading took longer because the whole deck was loaded. Leave out the options that need the model, such as comments, charts or SmartArt, when speed matters.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps3406"
     },
@@ -12862,7 +12862,7 @@
       "severity": "info",
       "category": null,
       "message": "Enhancement: readability score below MinReadabilityScore (60), with the factor breakdown.",
-      "remediation": "The fix of the highest-penalty factor's rule; setChartType to the top alternative of [16]'s ChartRecommender when it scores at least 15 points higher",
+      "remediation": "Apply the fix of the rule whose factor costs the most points; the message lists them. Use setChartType with the best recommendation when that scores at least 15 points higher.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl1713"
     },
@@ -13282,7 +13282,7 @@
       "severity": "warning",
       "category": null,
       "message": "An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element).",
-      "remediation": "Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.",
+      "remediation": "Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl2201"
     },
@@ -13318,7 +13318,7 @@
       "severity": "warning",
       "category": null,
       "message": "An element would be lost or approximated with severity Major or DataLoss when saved as ODF.",
-      "remediation": "Keep PPTX or accept; hint names the replacement",
+      "remediation": "Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl2301"
     },
@@ -13342,7 +13342,7 @@
       "severity": "warning",
       "category": null,
       "message": "Chart type without an ODF chart class (written as a picture).",
-      "remediation": "Change the chart type with setChartType, or accept",
+      "remediation": "Apply the suggested operations, which replace the chart, or accept that the chart becomes a picture.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psl2303"
     },

@@ -8,7 +8,7 @@ namespace PowerSharp.Binding.Expressions;
 /// <summary>
 /// A scope of a binding run: the data a path resolves against (FR-ENH-042, T40.06.02). The root scope holds the
 /// whole data document. Every <c>#each</c> iteration pushes one item scope that knows the position of the item,
-/// so <c>@index</c>, <c>@first</c> and <c>@last</c> can be answered; <c>#if</c> does not introduce a scope.
+/// so <c>@index</c>, <c>@first</c>, <c>@last</c> and <c>@value</c> can be answered; <c>#if</c> does not introduce a scope.
 /// Scopes are immutable and cheap, so a binder creates one per iteration.
 /// </summary>
 internal sealed class BindingScope

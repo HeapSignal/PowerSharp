@@ -5,6 +5,7 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
 using PowerSharp.Formatting;
 using PowerSharp.Imaging;
@@ -39,6 +40,28 @@ public sealed class PictureCorrectionEditorTests
         + "PIK+UnmRrK79DFIgIsh1c1DoxDwxlU1GsfPIO8SdVzVifkzQLdPw==";
 
     private static readonly ApplyOptions s_services = new() { Layout = RenderingLayoutServices.Default };
+
+    [TestMethod]
+    [Requirement("FR-AIX-110")]
+    public void TheFullView_HasTheCorrectionsInTheUnitsOfTheOperation()
+    {
+        using var deck = new CompressionDeck();
+        PictureShape frame = Picture(deck, deck.Add(CompressionDeck.Png(40, 20)));
+        string target = ElementRef.Of(frame).ToString();
+        string View()
+        {
+            return deck.Presentation.Describe(new DescribeOptions(DetailLevel.Full, IncludeHidden: true)).Deck.ToString()!;
+        }
+
+        Assert.DoesNotContain("pictureCorrections", View());
+        ApplyResult result = new OperationEngine(OperationRegistry.Core).Apply(
+            deck.Presentation,
+            RequestReader.Read($$"""{ "ops": [ { "op": "setPictureCorrections", "target": "{{target}}", "brightness": 20, "contrast": -40, "saturation": 150, "temperature": 4700, "sharpness": 50 } ] }""", OperationRegistry.Core, null).Request!.Operations,
+            s_services);
+
+        Assert.IsEmpty(result.Errors, string.Join("; ", result.Errors));
+        Assert.Contains("\"pictureCorrections\":{\"brightness\":20,\"contrast\":-40,\"saturation\":150,\"temperature\":4700,\"sharpness\":50}", View());
+    }
 
     [TestMethod]
     public void Corrections_AreAppliedToTheOriginal_AndSurviveAFile()

@@ -29852,3 +29852,94 @@ override PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.GetHash
 override PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.ToString() -> string!
 static PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.NotesSize.get -> PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.NotesSize.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Print.get -> PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Print.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.PhotoAlbum.get -> PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.PhotoAlbum.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Kinsoku.get -> PowerSharp.AgentInterface.Operations.Deck.KinsokuJson?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Kinsoku.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Remove.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Deck.RemovableSetting>?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Remove.init -> void
+PowerSharp.AgentInterface.Operations.Deck.RemovableSetting
+PowerSharp.AgentInterface.Operations.Deck.RemovableSetting.PhotoAlbum = 0 -> PowerSharp.AgentInterface.Operations.Deck.RemovableSetting
+PowerSharp.AgentInterface.Operations.Deck.RemovableSetting.Kinsoku = 1 -> PowerSharp.AgentInterface.Operations.Deck.RemovableSetting
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson!
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Equals(PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.NotesSizeJson() -> void
+override PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson? left, PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson? left, PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Deck.NotesSizeJson.Height.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson!
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.Equals(PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.PrintSettingsJson() -> void
+override PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson? left, PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson? left, PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.What.get -> PowerSharp.PrintWhat?
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.What.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.ColorMode.get -> PowerSharp.PrintColorMode?
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.ColorMode.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.HiddenSlides.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.HiddenSlides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.ScaleToFitPaper.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.ScaleToFitPaper.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.FrameSlides.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.PrintSettingsJson.FrameSlides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson!
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.Equals(PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.PhotoAlbumJson() -> void
+override PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson? left, PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson? left, PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.BlackAndWhite.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.BlackAndWhite.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.ShowCaptions.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.ShowCaptions.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.Layout.get -> PowerSharp.PhotoAlbumLayout?
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.FrameShape.get -> PowerSharp.PhotoAlbumFrameShape?
+PowerSharp.AgentInterface.Operations.Deck.PhotoAlbumJson.FrameShape.init -> void
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.KinsokuJson!
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.Equals(PowerSharp.AgentInterface.Operations.Deck.KinsokuJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.KinsokuJson() -> void
+override PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.KinsokuJson? left, PowerSharp.AgentInterface.Operations.Deck.KinsokuJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.KinsokuJson? left, PowerSharp.AgentInterface.Operations.Deck.KinsokuJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.Language.init -> void
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.InvalidLineStartChars.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.InvalidLineStartChars.init -> void
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.InvalidLineEndChars.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.KinsokuJson.InvalidLineEndChars.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation
+override PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation!
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.SetPreserveOperation() -> void
+override PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation? left, PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation? left, PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Preserve.get -> bool
+PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Preserve.init -> void

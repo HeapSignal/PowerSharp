@@ -149,6 +149,9 @@ public sealed partial class Presentation
         }
     }
 
+    /// <summary>Gets the size of the notes pages of a new presentation.</summary>
+    internal static Size2D DefaultNotesSize => s_defaultNotesSize;
+
     /// <summary>
     /// Gets or sets the size of the notes pages and handouts (<c>p:notesSz</c>, FR-DOM-084): 6,858,000 × 9,144,000 EMU
     /// unless the presentation was loaded with another size. A size read from a file is kept as read. Changing it does not

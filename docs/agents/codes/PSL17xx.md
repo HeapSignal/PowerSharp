@@ -130,4 +130,4 @@ Remediation: Trendlines: setTrendline type linear or removeTrendline; others: no
 - Raised by: lint with `RenderingLintModule`
 - Example: Three series in one color over forty categories, with labels of 7 pt, on a chart 260 pt wide.
 
-Remediation: The fix of the rule of the factor that costs most; setChartType to the best recommendation when it scores at least 15 points higher
+Remediation: Apply the fix of the rule whose factor costs the most points; the message lists them. Use setChartType with the best recommendation when that scores at least 15 points higher.

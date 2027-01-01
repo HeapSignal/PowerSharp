@@ -120,7 +120,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL1710` PlottedValuesOutsideFixedAxisBounds (warning): setAxis with automatic minimum and maximum
 - `PSL1711` ValuesNotPlottedOnLogarithmicAxis (warning): Use a linear scale with `setAxis`, or remove the values of zero and below, which a logarithmic axis cannot show.
 - `PSL1712` ChartElementWasNotDrawn (info): Trendlines: setTrendline type linear or removeTrendline; others: none
-- `PSL1713` Enhancement (info): The fix of the highest-penalty factor's rule; setChartType to the top alternative of [16]'s ChartRecommender when it scores at least 15 points higher
+- `PSL1713` Enhancement (info): Apply the fix of the rule whose factor costs the most points; the message lists them. Use setChartType with the best recommendation when that scores at least 15 points higher.
 - `PSL1801` MoreTopLevelNodesThanLayout (warning): setSmartArtLayout to a same-category layout with higher capacity; duplicateSlide plus setSmartArtNodes to split
 - `PSL1802` HiddenNodes (warning): setSmartArtLayout to a layout whose displayedDepth shows them; promoteSmartArtNode per hidden node
 - `PSL1803` NodeWithEmptyText (info): setSmartArtNodeText, or deleteSmartArtNode
@@ -155,12 +155,12 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL2103` RepairsWereAppliedOnLoad (warning): Compare the parts that the message names with the source, and save the deck, which writes them correctly.
 - `PSL2104` StrictTargetWithContentStrictCannot (warning): Save with the save request of the message, which has the conformance `transitional`.
 - `PSL2105` ExternalRelationships (info): Check that the targets may be seen by those who get the deck. `sanitizeDocument` with `externalLinks` removes them.
-- `PSL2201` ElementWouldBeLostOrApproximated (warning): Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.
+- `PSL2201` ElementWouldBeLostOrApproximated (warning): Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.
 - `PSL2202` ParagraphLevelsDeeperThan5 (info): Reduce the level of the paragraphs with `setParagraphFormat`; the format has five.
 - `PSL2203` EmbeddedVideoOrNonWAVAudio (warning): Keep the PPTX, or let the host write the media files beside the presentation.
-- `PSL2301` ElementWouldBeLostOrApproximated2 (warning): Keep PPTX or accept; hint names the replacement
+- `PSL2301` ElementWouldBeLostOrApproximated2 (warning): Keep the PPTX, or accept the loss. The message has the feature and what is written in its place; the threshold `minSeverity` says from which severity losses are reported.
 - `PSL2302` ColorsAndFontsUseThemeReferences (info): Nothing has to be done. In the ODF file the colors and fonts are fixed values, so change the theme before the export and not after it.
-- `PSL2303` ChartTypeWithoutODFChartClass (warning): Change the chart type with setChartType, or accept
+- `PSL2303` ChartTypeWithoutODFChartClass (warning): Apply the suggested operations, which replace the chart, or accept that the chart becomes a picture.
 - `PSL2401` ElementAtLeast90Covered (warning): Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape.
 - `PSL2402` VisibleSlideThatDrawsNothing (info): Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is.
 - `PSL2403` HyperlinkToMissingOrHiddenSlide (warning): Apply the suggested operation: setSlideHidden with hidden false shows the target again, and setHyperlink with link null removes a link whose slide is gone. When the target is meant to stay hidden, remove the link.

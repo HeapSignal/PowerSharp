@@ -296,6 +296,7 @@ internal static class FormattingDescriber
         private static readonly DeckViewField s_effectDag = new("effectDag", DetailLevel.Full);
         private static readonly DeckViewField s_hidden = new("hiddenFormatting", DetailLevel.Full);
         private static readonly DeckViewField s_imageLayer = new("imageLayer", DetailLevel.Full);
+        private static readonly DeckViewField s_corrections = new("pictureCorrections", DetailLevel.Full);
         private static readonly DeckViewField s_svgImage = new("svgPicture", DetailLevel.Full);
         private static readonly DeckViewField s_fillEffects = new("fillImageEffects", DetailLevel.Full);
 
@@ -303,7 +304,7 @@ internal static class FormattingDescriber
         private static readonly ConcurrentDictionary<string, string> s_sourceNames = new(StringComparer.Ordinal);
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
-            [s_fill, s_line, s_effects, s_threeD, s_sources, s_effectDag, s_hidden, s_imageLayer, s_svgImage, s_fillEffects];
+            [s_fill, s_line, s_effects, s_threeD, s_sources, s_effectDag, s_hidden, s_imageLayer, s_corrections, s_svgImage, s_fillEffects];
 
         protected override void ContributeCore(Shape node, DeckViewNodeBuilder builder)
         {
@@ -428,6 +429,11 @@ internal static class FormattingDescriber
                     effect is ArtisticEffect artistic ? CamelCase(artistic.Kind.ToString()) : CamelCase(effect.GetType().Name)))]));
             }
 
+            if (node is PictureShape && fill.Blip.ImageLayer is not null)
+            {
+                Corrections(s_corrections, fill.Blip.GetPictureCorrections(), builder);
+            }
+
             if (fill.Blip.SvgPicture is { IsDefault: false })
             {
                 _ = builder.Set(s_svgImage, DeckViewValue.FromBoolean(true));
@@ -436,7 +442,36 @@ internal static class FormattingDescriber
             // The effects of a picture frame are in imageEffects of the picture fields.
             if (node is not PictureShape && fill.Blip.Effects.Count > 0)
             {
-                _ = builder.Set(s_fillEffects, DeckViewValue.FromArray([.. fill.Blip.Effects.Select(static effect => Token(CamelCase(effect.GetType().Name)))]));
+                _ = builder.Set(s_fillEffects, DeckViewValue.FromArray([.. fill.Blip.Effects.Select(static effect => Token(ImageEffectRequest.TypeOf(effect)))]));
+            }
+        }
+    }
+
+    // The values in the units of setPictureCorrections; what changes nothing is left out.
+    private static void Corrections(DeckViewField field, PictureCorrectionValues values, DeckViewNodeBuilder builder)
+    {
+        if (values.IsNeutral)
+        {
+            return;
+        }
+
+        var members = new List<KeyValuePair<string, DeckViewValue>>(5);
+        Add("brightness", values.Brightness, default);
+        Add("contrast", values.Contrast, default);
+        Add("saturation", values.Saturation ?? PictureCorrectionValues.Whole, PictureCorrectionValues.Whole);
+        if (values.Temperature is { } kelvin and not PictureCorrectionValues.NeutralTemperature)
+        {
+            members.Add(new("temperature", DeckViewValue.FromInteger(kelvin)));
+        }
+
+        Add("sharpness", values.Sharpness, default);
+        _ = builder.Set(field, Object(members));
+
+        void Add(string name, Ratio value, Ratio neutral)
+        {
+            if (value != neutral)
+            {
+                members.Add(new(name, DeckViewValue.FromNumber(value.Percent)));
             }
         }
     }

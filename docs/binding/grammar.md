@@ -13,6 +13,7 @@ The language is deliberately tiny. A template can read data and format it; it ca
 | Each block | `{{#each items}} … {{/each}}` | Repeat the enclosed content for every item of an array |
 | If block | `{{#if paid}} … {{else}} … {{/if}}` | Keep one of two alternatives (`else` is optional) |
 | Loop variables | `{{@index}}`, `{{@first}}`, `{{@last}}` | Position inside `#each` |
+| Current item | `{{@value}}` | The item of `#each` itself, for lists of plain values |
 | Parent scope | `{{../title}}` | Resolve against the scope one level up |
 | Escape | `\{{` | A literal `{{` in text |
 
@@ -41,7 +42,7 @@ value         = path , { ws , "|" , ws , filter } ;
 
 (* ---- paths ---- *)
 path          = { "../" , ws } , ( loop-variable | member-path ) ;
-loop-variable = "@index" | "@first" | "@last" ;
+loop-variable = "@index" | "@first" | "@last" | "@value" ;
 member-path   = ( identifier | bracket ) , { ws , ( "." , ws , identifier | bracket ) } ;
 bracket       = "[" , ws , ( index | string ) , ws , "]" ;
 index         = digit , { digit } ;           (* 0 to 2147483647 *)

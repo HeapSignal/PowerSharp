@@ -8,6 +8,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Values;
 using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
@@ -83,6 +86,105 @@ public sealed record SetPresentationSettingsOperation() : DeckOperation("setPres
 
     /// <summary>Gets a value indicating whether title slides show the footer, date and slide number.</summary>
     public bool? ShowSpecialPlaceholdersOnTitleSlide { get; init; }
+
+    /// <summary>Gets the size of the notes pages and handouts. Their content is not scaled.</summary>
+    public NotesSizeJson? NotesSize { get; init; }
+
+    /// <summary>Gets what the editor prints; a member that is left out stays.</summary>
+    public PrintSettingsJson? Print { get; init; }
+
+    /// <summary>Gets the settings of a photo album; a member that is left out stays.</summary>
+    public PhotoAlbumJson? PhotoAlbum { get; init; }
+
+    /// <summary>Gets the characters that may not begin or end a line in one language; a member that is left out stays.</summary>
+    public KinsokuJson? Kinsoku { get; init; }
+
+    /// <summary>Gets the settings to remove before the others are set.</summary>
+    public IReadOnlyList<RemovableSetting>? Remove { get; init; }
+}
+
+/// <summary>A setting of a presentation that <c>setPresentationSettings</c> can remove.</summary>
+[JsonConverter(typeof(RemovableSettingConverter))]
+public enum RemovableSetting
+{
+    /// <summary>The photo album settings; the presentation is an ordinary one then.</summary>
+    PhotoAlbum,
+
+    /// <summary>The line-break characters; the usual ones of each language apply then.</summary>
+    Kinsoku,
+}
+
+/// <summary>Writes <see cref="RemovableSetting"/> as its camel-case name.</summary>
+internal sealed class RemovableSettingConverter() : EnumNameConverter<RemovableSetting>(JsonNamingPolicy.CamelCase);
+
+/// <summary>The size of notes pages and handouts.</summary>
+public sealed record NotesSizeJson
+{
+    /// <summary>Gets the width, more than 0 and at most 56 inches.</summary>
+    public required LengthJson Width { get; init; }
+
+    /// <summary>Gets the height, more than 0 and at most 56 inches.</summary>
+    public required LengthJson Height { get; init; }
+}
+
+/// <summary>What the editor prints, with the names that a <c>DeckView</c> has.</summary>
+public sealed record PrintSettingsJson
+{
+    /// <summary>Gets what is printed: slides, handouts with a number of slides for each page, notes or the outline.</summary>
+    [JsonConverter(typeof(PrintWhatConverter))]
+    public PrintWhat? What { get; init; }
+
+    /// <summary>Gets the colors of the print.</summary>
+    [JsonConverter(typeof(PrintColorModeConverter))]
+    public PrintColorMode? ColorMode { get; init; }
+
+    /// <summary>Gets whether hidden slides are printed.</summary>
+    public bool? HiddenSlides { get; init; }
+
+    /// <summary>Gets whether the slides are scaled to the paper.</summary>
+    public bool? ScaleToFitPaper { get; init; }
+
+    /// <summary>Gets whether a frame is printed around each slide.</summary>
+    public bool? FrameSlides { get; init; }
+}
+
+internal sealed class PrintWhatConverter() : EnumNameConverter<PrintWhat>(JsonNamingPolicy.CamelCase);
+
+internal sealed class PrintColorModeConverter() : EnumNameConverter<PrintColorMode>(JsonNamingPolicy.CamelCase);
+
+/// <summary>The settings of a photo album, with the names that a <c>DeckView</c> has.</summary>
+public sealed record PhotoAlbumJson
+{
+    /// <summary>Gets whether the pictures are black and white.</summary>
+    public bool? BlackAndWhite { get; init; }
+
+    /// <summary>Gets whether captions stand below the pictures.</summary>
+    public bool? ShowCaptions { get; init; }
+
+    /// <summary>Gets how many pictures a slide has.</summary>
+    [JsonConverter(typeof(PhotoAlbumLayoutConverter))]
+    public PhotoAlbumLayout? Layout { get; init; }
+
+    /// <summary>Gets the shape of the frames.</summary>
+    [JsonConverter(typeof(PhotoAlbumFrameShapeConverter))]
+    public PhotoAlbumFrameShape? FrameShape { get; init; }
+}
+
+internal sealed class PhotoAlbumLayoutConverter() : EnumNameConverter<PhotoAlbumLayout>(JsonNamingPolicy.CamelCase);
+
+internal sealed class PhotoAlbumFrameShapeConverter() : EnumNameConverter<PhotoAlbumFrameShape>(JsonNamingPolicy.CamelCase);
+
+/// <summary>The characters that may not begin or end a line in the text of one language (kinsoku).</summary>
+public sealed record KinsokuJson
+{
+    /// <summary>Gets the language, such as <c>ja-JP</c>. Required unless the presentation has one; without it no text uses the characters.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>Gets the characters that may not begin a line.</summary>
+    public string? InvalidLineStartChars { get; init; }
+
+    /// <summary>Gets the characters that may not end a line.</summary>
+    public string? InvalidLineEndChars { get; init; }
 }
 
 /// <summary>Validates and applies the operations on the size, numbering and settings of the deck.</summary>
@@ -92,6 +194,7 @@ internal static class DeckOperations
 
     private static readonly Length s_minSize = new(914_400);
     private static readonly Length s_maxSize = new(51_206_400);
+    private static readonly Length s_minNotesSize = new(1);
 
     /// <summary>Checks <c>setSlideSize</c>.</summary>
     /// <param name="operation">The operation.</param>
@@ -164,11 +267,33 @@ internal static class DeckOperations
         context.ReportChanged(ElementRef.Deck);
     }
 
-    /// <summary>Accepts every <c>setPresentationSettings</c>; its schema says all there is to check.</summary>
+    /// <summary>Checks <c>setPresentationSettings</c>: the notes size, and the language and characters of the line breaks.</summary>
     /// <param name="operation">The operation.</param>
     /// <param name="context">The context.</param>
     public static void ValidateSettings(SetPresentationSettingsOperation operation, ValidationContext context)
     {
+        if (operation.NotesSize is { } size)
+        {
+            CheckNotesSide(size.Width, context, "/notesSize/width");
+            CheckNotesSide(size.Height, context, "/notesSize/height");
+        }
+
+        if (operation.Kinsoku is not { } kinsoku)
+        {
+            return;
+        }
+
+        string? present = operation.Remove?.Contains(RemovableSetting.Kinsoku) == true ? null : context.Presentation.Kinsoku?.Language;
+        string language = kinsoku.Language ?? present ?? string.Empty;
+        if (!LanguageTag.IsWellFormed(language))
+        {
+            context.Report(
+                PsaCodes.ValueOutOfRange, "/kinsoku/language", "The characters need the language whose text they are for.", null, ["a BCP 47 language tag such as ja-JP"],
+                language.Length == 0 ? "no language" : MessageText.Sanitize(language), "Give the language of the text, such as ja-JP, zh-CN or ko-KR.");
+        }
+
+        CheckLineCharacters(context, kinsoku.InvalidLineStartChars, "/kinsoku/invalidLineStartChars");
+        CheckLineCharacters(context, kinsoku.InvalidLineEndChars, "/kinsoku/invalidLineEndChars");
     }
 
     /// <summary>Applies <c>setPresentationSettings</c>.</summary>
@@ -184,7 +309,67 @@ internal static class DeckOperations
         settings.SaveSubsetFonts = operation.SaveSubsetFonts ?? settings.SaveSubsetFonts;
         settings.AutoCompressPictures = operation.AutoCompressPictures ?? settings.AutoCompressPictures;
         settings.ShowSpecialPlaceholdersOnTitleSlide = operation.ShowSpecialPlaceholdersOnTitleSlide ?? settings.ShowSpecialPlaceholdersOnTitleSlide;
+        if (operation.NotesSize is { } size)
+        {
+            context.Presentation.NotesSize = new Size2D(size.Width.Resolve(default), size.Height.Resolve(default));
+        }
+
+        foreach (RemovableSetting setting in operation.Remove ?? [])
+        {
+            if (setting == RemovableSetting.Kinsoku)
+            {
+                context.Presentation.Kinsoku = null;
+            }
+            else
+            {
+                context.Presentation.PhotoAlbum = null;
+            }
+        }
+
+        if (operation.Print is { } given)
+        {
+            PrintSettings print = context.Presentation.Print;
+            print.What = given.What ?? print.What;
+            print.ColorMode = given.ColorMode ?? print.ColorMode;
+            print.PrintHiddenSlides = given.HiddenSlides ?? print.PrintHiddenSlides;
+            print.ScaleToFitPaper = given.ScaleToFitPaper ?? print.ScaleToFitPaper;
+            print.FrameSlides = given.FrameSlides ?? print.FrameSlides;
+        }
+
+        if (operation.PhotoAlbum is { } photos)
+        {
+            PhotoAlbumSettings album = context.Presentation.PhotoAlbum ??= new PhotoAlbumSettings();
+            album.BlackAndWhite = photos.BlackAndWhite ?? album.BlackAndWhite;
+            album.ShowCaptions = photos.ShowCaptions ?? album.ShowCaptions;
+            album.Layout = photos.Layout ?? album.Layout;
+            album.FrameShape = photos.FrameShape ?? album.FrameShape;
+        }
+
+        if (operation.Kinsoku is { } characters)
+        {
+            KinsokuSettings kinsoku = context.Presentation.Kinsoku ??= new KinsokuSettings();
+            kinsoku.Language = characters.Language ?? kinsoku.Language;
+            kinsoku.InvalidLineStartChars = characters.InvalidLineStartChars ?? kinsoku.InvalidLineStartChars;
+            kinsoku.InvalidLineEndChars = characters.InvalidLineEndChars ?? kinsoku.InvalidLineEndChars;
+        }
+
         context.ReportChanged(ElementRef.Deck);
+    }
+
+    private static void CheckNotesSide(LengthJson side, ValidationContext context, string pointer)
+    {
+        if (side.TryResolve(context, pointer, null, out Length length))
+        {
+            _ = context.CheckRange(length, s_minNotesSize, s_maxSize, pointer);
+        }
+    }
+
+    private static void CheckLineCharacters(ValidationContext context, string? characters, string pointer)
+    {
+        if (characters is not null)
+        {
+            _ = Text.TextOperationErrors.CheckCharacters(context, characters, pointer, oneParagraph: true);
+        }
     }
 
     /// <summary>Checks one side of a slide size, which may be missing.</summary>

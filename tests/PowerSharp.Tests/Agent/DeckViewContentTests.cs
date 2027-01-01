@@ -74,7 +74,7 @@ public sealed class DeckViewContentTests
         Assert.AreEqual("Ada", node["properties"].AsObject()["author"].AsString());
         Assert.IsFalse(node["properties"].AsObject().TryGetValue("subject", out _));
         Assert.AreEqual(
-            """[{"name":"Text","type":"string","value":"x"},{"name":"Number","type":"int32","value":3},{"name":"Part","type":"double","value":1.5},{"name":"Yes","type":"boolean","value":true},{"name":"When","type":"dateTime","value":"2026-12-22T09:30:00Z"}]""",
+            """[{"name":"Text","type":"string","value":"x"},{"name":"Number","type":"int32","value":3},{"name":"Part","type":"double","value":1.5},{"name":"Yes","type":"bool","value":true},{"name":"When","type":"dateTime","value":"2026-12-22T09:30:00Z"}]""",
             node["customProperties"].ToString());
     }
 

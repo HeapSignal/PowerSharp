@@ -155,6 +155,7 @@ public sealed class BindingParserTests
     [DataRow("@index", "Index")]
     [DataRow("@first", "First")]
     [DataRow("@last", "Last")]
+    [DataRow("@value", "Value")]
     [DataRow("../@index", "Index")]
     public void Parse_LoopVariables_AreRecognised(string path, string expected)
     {
@@ -401,10 +402,10 @@ public sealed class BindingParserTests
     [DataRow("{{a[99999999999]}}", 4, "an index of at most 2147483647", "number '99999999999'")]
     [DataRow("{{a[\"x\"}}", 7, "']'", "'}}'")]
     [DataRow("{{a[0 1]}}", 6, "']'", "number '1'")]
-    [DataRow("{{../}}", 5, "a path segment (an identifier, '[' or '@index', '@first', '@last')", "'}}'")]
-    [DataRow("{{../.}}", 5, "a path segment (an identifier, '[' or '@index', '@first', '@last')", "'.'")]
-    [DataRow("{{@foo}}", 2, "'@index', '@first' or '@last'", "'@foo'")]
-    [DataRow("{{@Index}}", 2, "'@index', '@first' or '@last'", "'@Index'")]
+    [DataRow("{{../}}", 5, "a path segment (an identifier, '[' or '@index', '@first', '@last', '@value')", "'}}'")]
+    [DataRow("{{../.}}", 5, "a path segment (an identifier, '[' or '@index', '@first', '@last', '@value')", "'.'")]
+    [DataRow("{{@foo}}", 2, "'@index', '@first', '@last' or '@value'", "'@foo'")]
+    [DataRow("{{@Index}}", 2, "'@index', '@first', '@last' or '@value'", "'@Index'")]
     [DataRow("{{@index.x}}", 8, "'|' or '}}'", "'.'")]
     [DataRow("{{@first[0]}}", 8, "'|' or '}}'", "'['")]
     [DataRow("{{a | }}", 6, "a filter name", "'}}'")]
@@ -424,7 +425,7 @@ public sealed class BindingParserTests
     [DataRow("{{#else}}", 3, "'each' or 'if'", "identifier 'else'")]
     [DataRow("{{#Each a}}", 3, "'each' or 'if'", "identifier 'Each'")]
     [DataRow("{{# 1}}", 4, "'each' or 'if'", "number '1'")]
-    [DataRow("{{#each}}", 7, "a path (an identifier, '[', '../' or '@index', '@first', '@last')", "'}}'")]
+    [DataRow("{{#each}}", 7, "a path (an identifier, '[', '../' or '@index', '@first', '@last', '@value')", "'}}'")]
     [DataRow("{{#each a b}}", 10, "'.', '[' or '}}'", "identifier 'b'")]
     [DataRow("{{#each a | upper}}", 10, "'.', '[' or '}}'", "'|'")]
     [DataRow("{{#if @first x}}", 13, "'}}'", "identifier 'x'")]
@@ -642,7 +643,7 @@ public sealed class BindingParserTests
         string[] pieces =
         [
             "{{", "}}", "{", "}", "\\", "\\{{", "#", "/", "|", ".", "..", "../", "[", "]", "(", ")", ",", "@", "@index",
-            "@first", "@last", "each", "if", "else", "#each ", "#if ", "/each", "/if", "\"", "'", "\"x\"", "'y'", "0", "12",
+            "@first", "@last", "@value", "each", "if", "else", "#each ", "#if ", "/each", "/if", "\"", "'", "\"x\"", "'y'", "0", "12",
             "-3", "1.5", "a", "b2", "_c", " ", "\n", "\t", "x.y", "[0]", "[\"k\"]", "f(1)", "| upper", "\u00e9", "\ud800",
             "\U0001F600", "\0", "$", "=", "+", "?", "!",
         ];

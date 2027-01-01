@@ -32,6 +32,23 @@ public sealed class LayoutOperationTests
 
     [TestMethod]
     [Timeout(TestTimeouts.Slow)]
+    public void Preserve_IsSetAtMastersAndLayouts_AndIsInTheFullView()
+    {
+        using Presentation probe = Deck();
+        string layout = ElementRef.Of(probe.Masters[0].Layouts[0]).ToString();
+        _ = Same("""{ "op": "setPreserve", "target": "@M", "preserve": true }""", static deck => deck.Masters[0].Preserve = true);
+        _ = Same($$"""{ "op": "setPreserve", "target": "{{layout}}", "preserve": true }""", static deck => deck.Masters[0].Layouts[0].Preserve = true);
+        _ = Error("""{ "op": "setPreserve", "target": "@A", "preserve": true }""", "PSA0719", "/target");
+
+        (Presentation deck, _) = PartOps.Apply($$"""{ "op": "setPreserve", "target": "{{layout}}", "preserve": true }, { "op": "removeUnusedLayouts" }""");
+        using (deck)
+        {
+            Assert.IsTrue(deck.Masters[0].Layouts.Any(item => ElementRef.Of(item).ToString() == layout));
+        }
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void Delete_NeedsReassignment_AndMovesTheSlides()
     {
         using Presentation probe = Deck();

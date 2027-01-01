@@ -37,6 +37,7 @@ The report is a new deck, and the template stays as it is. With `BindOptions.InP
 | `{{#each items}}` … `{{/each}}` | Repeats what is between the tags for each item of an array. |
 | `{{#if paid}}` … `{{else}}` … `{{/if}}` | Keeps one of the parts. `{{else}}` can be left out. |
 | `{{@index}}`, `{{@first}}`, `{{@last}}` | The place of the item, counted from 0, and whether it is the first or the last one. |
+| `{{@value}}` | The item itself, for a list of plain values: `{{#each points}}{{@value}}{{/each}}` with `{ "points": ["Fast", "Safe"] }`. |
 | `{{../title}}` | A value of the scope around the item. |
 | `\{{` | The characters `{{`. |
 

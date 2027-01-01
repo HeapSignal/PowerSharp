@@ -594,10 +594,10 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setPresentationSettings
 
-`rtl` boolean, `removePersonalInfoOnSave` boolean, `embedTrueTypeFonts` boolean, `saveSubsetFonts` boolean, `autoCompressPictures` boolean, `showSpecialPlaceholdersOnTitleSlide` boolean.
+`rtl` boolean, `removePersonalInfoOnSave` boolean, `embedTrueTypeFonts` boolean, `saveSubsetFonts` boolean, `autoCompressPictures` boolean, `showSpecialPlaceholdersOnTitleSlide` boolean, `notesSize` object, `print` object, `photoAlbum` object, `kinsoku` object, `remove` list of (photoAlbum | kinsoku).
 
 ```json
-{"op":"setPresentationSettings","removePersonalInfoOnSave":true}
+{"op":"setPresentationSettings","removePersonalInfoOnSave":true,"print":{"what":"handouts3","colorMode":"grayscale"}}
 ```
 
 ### setProperties
@@ -812,6 +812,14 @@ No members of its own.
 
 ```json
 {"op":"renameLayout","layout":"layout:2147483649","name":"Cover"}
+```
+
+### setPreserve
+
+`target`* string, `preserve`* boolean.
+
+```json
+{"op":"setPreserve","target":"master:2147483648","preserve":true}
 ```
 
 ## Math

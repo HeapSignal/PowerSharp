@@ -948,7 +948,7 @@
       ]
     },
     "fillSpec": {
-      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
       "anyOf": [
         {
           "type": "string",
@@ -960,7 +960,7 @@
           "properties": {
             "type": {
               "type": "string",
-              "description": "solid, gradient, pattern or picture."
+              "description": "none, group, solid, gradient, pattern or picture."
             },
             "color": {
               "description": "solid: the color."

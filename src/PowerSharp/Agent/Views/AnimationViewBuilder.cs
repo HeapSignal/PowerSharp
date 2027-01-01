@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -97,7 +98,7 @@ internal static partial class AnimationViewBuilder
             members.Add(Member("preset", DeckViewValue.FromToken(preset.Name)));
         }
 
-        members.Add(Member("class", Token(key.Class)));
+        members.Add(Member("class", DeckViewValue.FromToken(AnimationOperationSupport.ClassName(key.Class))));
         if (subtype is { Name: not AnimationVariant.None })
         {
             members.Add(Member("subtype", Token(subtype.Name)));
@@ -147,7 +148,7 @@ internal static partial class AnimationViewBuilder
         TextBuild(effect, members);
         if (effect.AfterAnimation is { Kind: not AfterAnimationKind.None } after)
         {
-            var value = new List<KeyValuePair<string, DeckViewValue>> { Member("kind", Token(after.Kind)) };
+            var value = new List<KeyValuePair<string, DeckViewValue>> { Member("kind", DeckViewValue.FromToken(AnimationOperationSupport.AfterName(after.Kind))) };
             if (after.Color is { } color)
             {
                 value.Add(Member("color", DeckViewValue.FromToken(ColorValueJson.FromColor(color).ToString())));
@@ -251,7 +252,7 @@ internal static partial class AnimationViewBuilder
         var value = new List<KeyValuePair<string, DeckViewValue>>();
         if (build is not null)
         {
-            value.Add(Member("build", Token(build.Kind)));
+            value.Add(Member("build", DeckViewValue.FromToken(AnimationOperationSupport.BuildName(build.Kind))));
             if (build.Level is { } level)
             {
                 value.Add(Member("level", DeckViewValue.FromInteger(level)));

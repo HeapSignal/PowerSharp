@@ -47,6 +47,16 @@ public sealed record RenameLayoutOperation() : DeckOperation("renameLayout")
     public required string Name { get; init; }
 }
 
+/// <summary>Sets whether a master or layout stays when nothing uses it (<c>setPreserve</c>, FR-DOM-055).</summary>
+public sealed record SetPreserveOperation() : DeckOperation("setPreserve")
+{
+    /// <summary>Gets the ref of the master or layout.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets whether <c>removeUnusedMasters</c>, <c>removeUnusedLayouts</c> and PowerPoint keep it without slides.</summary>
+    public required bool Preserve { get; init; }
+}
+
 /// <summary>Adds a placeholder to a layout (<c>addPlaceholder</c>, FR-DOM-402); the same as <see cref="SlideLayout.AddPlaceholder"/>.</summary>
 public sealed record AddPlaceholderOperation() : DeckOperation("addPlaceholder")
 {
@@ -195,6 +205,31 @@ internal static class LayoutOps
         context.ReportChanging(ElementRef.Of(layout));
         layout.Name = operation.Name;
         context.ReportChanged(ElementRef.Of(layout));
+    }
+
+    public static void ValidatePreserve(SetPreserveOperation operation, ValidationContext context)
+    {
+        if (context.TryResolveTarget(operation.Target, "/target", out object? node) && node is not (SlideMaster or SlideLayout))
+        {
+            context.Report(NotLayoutCode, "/target", "Only masters and layouts can be preserved.", operation.Target, ["a master ref", "a layout ref"], node.GetType().Name, "Give a ref such as master:2147483648.");
+        }
+    }
+
+    public static void ApplyPreserve(SetPreserveOperation operation, ApplyContext context)
+    {
+        object node = context.ResolveTarget<object>(operation.Target);
+        ElementRef reference = node is SlideMaster one ? ElementRef.Of(one) : ElementRef.Of((SlideLayout)node);
+        context.ReportChanging(reference);
+        if (node is SlideMaster master)
+        {
+            master.Preserve = operation.Preserve;
+        }
+        else
+        {
+            ((SlideLayout)node).Preserve = operation.Preserve;
+        }
+
+        context.ReportChanged(reference);
     }
 
     public static void ValidatePlaceholder(AddPlaceholderOperation operation, ValidationContext context)

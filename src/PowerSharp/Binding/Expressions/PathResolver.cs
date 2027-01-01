@@ -131,8 +131,8 @@ internal readonly struct BindingValue
 /// <item>The first segment is looked up in that scope's item, then in each parent scope in turn. The nearest scope
 /// whose item has that segment decides: the remaining segments are resolved in it only, so a nearer key shadows a
 /// parent's key completely, and a failure later in the path is unresolved.</item>
-/// <item><c>@index</c>, <c>@first</c> and <c>@last</c> belong to the start scope and are unresolved unless it is an
-/// <c>#each</c> item scope.</item>
+/// <item><c>@index</c>, <c>@first</c>, <c>@last</c> and <c>@value</c> belong to the start scope and are unresolved unless it is an
+/// <c>#each</c> item scope. <c>@value</c> is the item itself.</item>
 /// <item>A key segment applies to a JSON object, an index segment to a JSON array; anything else is unresolved.
 /// JSON <c>null</c> is a resolved value.</item>
 /// </list>
@@ -198,6 +198,7 @@ internal static class PathResolver
             BindingLoopVariable.Index => BindingValue.FromIndex(scope.Index),
             BindingLoopVariable.First => BindingValue.FromBoolean(scope.IsFirst),
             BindingLoopVariable.Last => BindingValue.FromBoolean(scope.IsLast),
+            BindingLoopVariable.Value => BindingValue.FromElement(scope.Item),
             _ => BindingValue.Unresolved,
         };
     }

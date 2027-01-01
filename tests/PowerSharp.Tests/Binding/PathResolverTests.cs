@@ -330,6 +330,22 @@ public sealed class PathResolverTests
     }
 
     [TestMethod]
+    public void Resolve_Value_IsTheItemOfItsLoop()
+    {
+        using var document = JsonDocument.Parse("""{ "groups": [ [ "a", 2, true, null ], [] ], "value": "no" }""");
+        var root = BindingScope.CreateRoot(document.RootElement);
+        BindingScope outer = ItemScope(root, "groups", 0);
+
+        Assert.AreEqual(BindingValueKind.Json, Resolve("@value", outer).Kind);
+        Assert.AreEqual(JsonValueKind.Array, Resolve("@value", outer).Element.ValueKind);
+        string[] items = [.. Enumerable.Range(0, 4).Select(index => Resolve("@value", outer.CreateItemScope(outer.Item[index], index, 4)).Element.GetRawText())];
+        Assert.AreEqual("\"a\" 2 true null", string.Join(' ', items));
+        Assert.AreEqual(4, Resolve("../@value", outer.CreateItemScope(outer.Item[0], 0, 4)).Element.GetArrayLength());
+        Assert.IsFalse(Resolve("@value", root).IsResolved);
+        Assert.IsFalse(Resolve("../@value", outer).IsResolved);
+    }
+
+    [TestMethod]
     public void Resolve_SingleItemLoop_IsFirstAndLast()
     {
         using var document = JsonDocument.Parse(Data);
