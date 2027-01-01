@@ -1663,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.01 — Conformance viewer harness
 
-- Status: review (the job export-viewers compares pages; it was red on 30 December because of three faults of the XPS export, which are repaired; needs a green night)
+- Status: review (the job export-viewers is green for the scenes in nightly run 53120165859 of 2027-01-01; missing: the pages of the visual corpus, which the runner does not have, D-093)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001

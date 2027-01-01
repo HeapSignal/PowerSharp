@@ -1689,7 +1689,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.01 — Load test and memory limit
 
-- Status: in-progress (the thread check is repaired and finds planted leaks of three threads; the hour with it has not run, and on GitHub the working set grew by 19.2 %, 5 % allowed)
+- Status: in-progress (90 minutes with 200 workspaces and 50 runs passed in the workflow `soak`, run 53141113041 of 2027-01-01: 95,839 decks, 0 failures, no more handles or threads, working set 1,354 to 1,410 MB after the warm-up, 4.1 % of 5 % allowed; the managed heap still grows by about 0.8 MB a minute at the end, so what keeps it has to be found)
 - Estimate: L
 - Depends on: T35.10.01
 - Spec: NFR-AGT-006, TR-AGT-016

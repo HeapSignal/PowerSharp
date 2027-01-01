@@ -1076,7 +1076,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.05 — Miri job
 
-- Status: in-progress (cargo xtask test --miri runs each of the 257 units, 253 tests and 4 crates with doc tests, in a process of its own, four at a time, and native.yml gives them to eight jobs by measured processor time. All ran on an Apple silicon computer on 2026-12-29: 255 passed, the two others were repaired and passed when repeated. A planted read past the last row was refused there. Missing: a green run of the eight parts on GitHub, and the link of a branch with the planted read; the job `x64 kernels under Miri` plants the read past the last row in every run and requires that Miri refuses it)
+- Status: done
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006, FR-NAT-004
@@ -1204,7 +1204,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.02 — Notices and native SBOM
 
-- Status: review (first run of `cargo xtask pack` with cargo-about on GitHub)
+- Status: done
 - Estimate: S
 - Depends on: T26.16.01, T02.06.04
 - Spec: FR-NAT-214, FR-PLT-037
@@ -1309,7 +1309,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.05 — Platform smoke tests
 
-- Status: review (the app with the packed package passes native-render on osx-arm64, also with NativeAOT, and the browser host does; missing: win-x64, linux-x64, linux-musl-x64, Android, the simulator of iOS and Mac Catalyst, whose hosts were not even compiled with the library)
+- Status: review (native-render passes on win-x64, linux-x64, linux-musl-x64 and osx-arm64 in native run 53124729460 of 2027-01-01; missing: the android-x64 emulator, the simulator of iOS and Mac Catalyst)
 - Estimate: M
 - Depends on: T26.17.04, T02.04.03, T02.05.04, T02.05.05, T02.07.06, T26.12.02, T26.12.03, T26.12.04
 - Spec: TR-NAT-008, FR-PLT-015, TR-PLT-006
@@ -1319,7 +1319,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.06 — SIMD and thread-count equivalence through the binding
 
-- Status: in-progress (the job `surface hashes` compares the four platforms, needs its first run; the corpus pages need a corpus on the runners)
+- Status: in-progress (the job `surface hashes` found the four platforms equal in native run 53124729460 of 2027-01-01; missing: the 20 corpus pages, which need a corpus on the runners, D-093)
 - Estimate: S
 - Depends on: T26.17.04, T26.11.05, T26.10.05
 - Spec: TR-NAT-010, TR-NAT-011, RR-NAT-004

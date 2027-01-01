@@ -1709,7 +1709,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.05 — Soak, concurrency and stress
 
-- Status: in-progress (the soak of 10,000 slides passes; the ten-minute stress waits for the nightly job `reliability (text)`)
+- Status: review (the soak of 10,000 slides and the ten minutes of stress pass in the job `reliability (text)` of nightly run 53120165859; missing: the scaling to eight threads on a quiet computer)
 - Estimate: M
 - Depends on: T12.24.03
 - Spec: NFR-LYT-009, NFR-LYT-010, TR-LYT-014

@@ -587,7 +587,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.01 — Soak harness
 
-- Status: in-progress (the run of 30 minutes passed on a Mac on 29 December: 556 decks, 0 failures, working set 235 to 213 MB, 384 handles at both ends; missing: the 30 minutes in CI and the 24 hours)
+- Status: review (30 minutes passed on a Mac and in the workflow `soak`, run 53141113041 of 2027-01-01: 2,123 decks, 0 failures, working set 284 MB at both ends; missing: the 24 hours before the first release)
 - Estimate: M
 - Depends on: T35.03.02
 - Spec: NFR-NFR-150, TR-NFR-003
@@ -637,7 +637,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.06 — Native fallback test
 
-- Status: review (the cause is repaired since 067452e34: ElfFile refuses a cut-off library before the loader of Linux maps it. Missing: green parity jobs on linux-x64 and linux-arm64)
+- Status: done
 - Estimate: S
 - Depends on: S26.01
 - Spec: NFR-NFR-156
@@ -833,7 +833,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.01 — PDF/UA validation job
 
-- Status: review (needs a green night of the job `verapdf`)
+- Status: review (the job verapdf is green in nightly run 53120165859 of 2027-01-01 with 124 checks of built decks; missing: the accessible decks of the corpus, which the runner does not have, D-093)
 - Estimate: S
 - Depends on: S27.01, S36.05
 - Spec: NFR-NFR-211

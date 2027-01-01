@@ -850,7 +850,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.04 — Accessibility mapping
 
-- Status: review (needs a green night of the job `verapdf`)
+- Status: done
 - Estimate: M
 - Depends on: T36.14.02
 - Spec: FR-TST-344

@@ -996,7 +996,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.04 — Benchmarks
 
-- Status: review (NFR-SEC-002: decryption writes the package once and keeps one cipher, 590 to 650 MB/s instead of 420 to 540 on the Mac, with half of the bytes; the runner had 284 of 300 before, the next nightly run shows the new number)
+- Status: review (NFR-SEC-002: the hosted runner of nightly run 53120165859 decrypts 277 MB/s and encrypts 224 MB/s of 300 and misses NFR-SEC-001 by 0.5 ms of 80; the Mac decrypted 590 to 650 MB/s; the budgets hold for a reference computer, so a quiet run decides)
 - Estimate: S
 - Depends on: T32.01.07
 - Spec: NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004
