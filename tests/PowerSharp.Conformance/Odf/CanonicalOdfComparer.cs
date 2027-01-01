@@ -140,20 +140,19 @@ internal static partial class CanonicalOdfComparer
         root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.Name.NamespaceName == MarkerNamespace).Remove();
         Normalize(root);
 
-        // draw:id is the older name of xml:id, and the library writes both.
-        foreach (XAttribute old in root.Descendants().Attributes(s_draw + "id").ToArray())
+        // draw:id is the older name of xml:id, and the library writes both. Two values that are not the same stay, and are a difference.
+        foreach (XAttribute old in root.Descendants().Attributes(s_draw + "id").Where(static old => old.Parent!.Attribute(XNamespace.Xml + "id") is null).ToArray())
         {
             XElement element = old.Parent!;
-            string value = old.Value;
             old.Remove();
-            element.SetAttributeValue(XNamespace.Xml + "id", (string?)element.Attribute(XNamespace.Xml + "id") ?? value);
+            element.SetAttributeValue(XNamespace.Xml + "id", old.Value);
         }
 
         var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
         var references = root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName != "id").SelectMany(static attribute => attribute.Value.Split(' ', ';')).Select(static value => EventPattern().Replace(value.TrimStart('#'), "$1")).ToHashSet(StringComparer.Ordinal);
         foreach (XAttribute identifier in root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName == "id").ToArray())
         {
-            if (!references.Contains(identifier.Value))
+            if (!references.Contains(identifier.Value) && identifier.Parent!.Attributes().Count(static attribute => attribute.Name.LocalName == "id") == 1)
             {
                 identifier.Remove();
                 continue;
