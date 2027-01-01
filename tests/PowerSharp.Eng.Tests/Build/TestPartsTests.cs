@@ -11,6 +11,8 @@ namespace PowerSharp.Eng.Tests.Build;
 [TestClass]
 public sealed class TestPartsTests
 {
+    private static readonly string[] s_extensions = ["TrxReport", "CrashDump", "HangDump"];
+
     [TestMethod]
     public void Parts_AreTheFilesOfTheFolder()
     {
@@ -31,6 +33,24 @@ public sealed class TestPartsTests
 
         Assert.IsGreaterThan(40, expected.Length);
         Assert.AreEqual(string.Join('\n', expected), string.Join('\n', actual));
+    }
+
+    /// <summary>
+    /// The TRX report and the dumps of crashes and hangs (FR-TST-011, FR-PLT-053) come from tests/Directory.Build.props. A test project in another folder has them only
+    /// when it imports that file; the three that did not ran until the time limit of the whole job when a test hung, and left no dump.
+    /// </summary>
+    [TestMethod]
+    public void EveryTestProject_ReportsAndLeavesDumps()
+    {
+        string[] projects = [.. BuildPlan.TestParts.SelectMany(static part => Projects(part))];
+
+        string[] without = [.. projects.Where(static path =>
+        {
+            string packages = File.ReadAllText(RepoPaths.Combine([.. path.Split('/')[..^1], "packages.lock.json"]));
+            return s_extensions.Any(name => !packages.Contains($"\"Microsoft.Testing.Extensions.{name}\"", StringComparison.Ordinal));
+        })];
+
+        Assert.IsEmpty(without, string.Join(", ", without));
     }
 
     private static bool IsTestProject(string path)
