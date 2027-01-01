@@ -469,7 +469,7 @@ internal static partial class PresetSourceCompiler
             bool isScale = kind == "Scale";
             bool isCommand = kind == "Command";
             bool isHsl = kind == "Color" && Value(behavior, "by") is not null;
-            Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : Value(behavior, "frames") is { } numbers ? List(numbers.Split(' ').Select(NumericFrame)) : null);
+            Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : Value(behavior, "frames") is { } numbers ? "TemplateFrame.OfNumbers(" + List(numbers.Split(' ').Select(NumericFrame)) + ")" : null);
             Inline("From", isScale ? null : Placed("from"));
             Inline("To", isScale ? null : kind == "Set" && !Value(behavior, "to")!.Contains('{') ? "TemplateValue.OfText(" + Text(Value(behavior, "to")!) + ")" : Placed("to"));
             Inline("FromText", Value(behavior, "fromValue") is { } fromText ? Text(fromText) : null);
@@ -514,10 +514,11 @@ internal static partial class PresetSourceCompiler
                 return "new(" + (decimal.Parse(Value(frame, "at")!, CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", " + compiled + (Value(frame, "formula") is { } formula ? ", " + Text(formula) : null) + ")";
             }
 
+            // The time and the value: numbers alone are data of the assembly, where a keyframe made by code takes ten times the space (NFR-PLT-004).
             static string NumericFrame(string frame)
             {
                 string[] parts = frame.Split(':');
-                return "new(" + (decimal.Parse(parts[0], CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", TemplateValue.OfNumber(" + parts[1] + "))";
+                return (decimal.Parse(parts[0], CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", " + parts[1];
             }
 
             string? Placed(string name)

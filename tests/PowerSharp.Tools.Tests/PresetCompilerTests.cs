@@ -63,7 +63,7 @@ public sealed class PresetCompilerTests
 
         StringAssert.Contains(code, "IsFor3DModel = true,");
         StringAssert.Contains(code, "AttributeVariable = 0, AttributeSuffix = \".rotation.y\", Turn = TemplateValue.OfVariable(1)");
-        StringAssert.Contains(code, "Frames = [new(0, TemplateValue.OfNumber(-1)), new(3330, TemplateValue.OfNumber(0.5)), new(100000, TemplateValue.OfNumber(0))]");
+        StringAssert.Contains(code, "Frames = TemplateFrame.OfNumbers([0, -1, 3330, 0.5, 100000, 0])");
         StringAssert.Contains(code, "AttributeVariable = 0, Amount = 100");
         StringAssert.Contains(code, "Additive = BehaviorAdditive.Multiply");
         StringAssert.Contains(code, "Turn = TemplateValue.OfVariable(1), By = TemplateValue.OfParameter(TemplateValueKind.Angle)");

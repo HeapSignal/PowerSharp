@@ -183,6 +183,18 @@ internal readonly struct TemplateFrame(int time, TemplateValue value, string? fo
     public TemplateValue Value { get; } = value;
 
     public string? Formula { get; } = formula;
+
+    // The keyframes of a list of numbers: a time and a value for each.
+    public static TemplateFrame[] OfNumbers(ReadOnlySpan<double> timesAndValues)
+    {
+        var frames = new TemplateFrame[timesAndValues.Length / 2];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            frames[i] = new TemplateFrame((int)timesAndValues[2 * i], TemplateValue.OfNumber(timesAndValues[(2 * i) + 1]));
+        }
+
+        return frames;
+    }
 }
 
 internal enum TemplateValueKind
