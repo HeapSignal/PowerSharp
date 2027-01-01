@@ -549,7 +549,11 @@ internal sealed partial class PptxPresentationSaver
     private void ApplyMacroPolicy()
     {
         PartName main = _loaded.MainName ?? PartName.Parse(PptxPartTable.Get(PartKind.Presentation).NamePattern!);
-        PartName? source = _loaded.FindRelated(main, PartKind.MacroProject);
+        PartName? related = _loaded.FindRelated(main, PartKind.MacroProject);
+
+        // A damaged file can call any part its project. One that was read as something else, such as a slide master, stays what it is and loses only that relationship. A part of
+        // an unknown kind counts as the project, so that no macros stay in a file that may not have any.
+        PartName? source = related is { } target && _loaded.KindOf(target) is PartKind.MacroProject or PartKind.Unknown ? related : null;
         bool untouched = _presentation.IsVbaProjectUntouched;
         VbaSignatureRequest? signing = _isCopy || !_variant.IsMacroEnabled ? null : _options.Vba.Signature;
         bool dropsSignatures = !_isCopy && !_options.Vba.PreserveSignaturesWhenUnchanged;
@@ -562,7 +566,7 @@ internal sealed partial class PptxPresentationSaver
 
         // A project that is dropped is not parsed for it: a damaged one must not stop a save that leaves it out.
         MacroProject? project = untouched && signing is null && !_variant.IsMacroEnabled ? new MacroProject() : _presentation.MacroProject;
-        if (project is null && source is null)
+        if (project is null && related is null)
         {
             return;
         }

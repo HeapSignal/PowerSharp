@@ -49,6 +49,40 @@ public sealed class PptxPresentationSaverTests
     }
 
     [TestMethod]
+    [Requirement("FR-PPTX-074")]
+    [DataRow(DocumentFormat.Pptx)]
+    [DataRow(DocumentFormat.Pptm)]
+    public void Save_SourceThatCallsItsSlideMasterAMacroProject_KeepsTheMasterWithoutThatRelationship(DocumentFormat format)
+    {
+        const string Project = "http://schemas.microsoft.com/office/2006/relationships/vbaProject";
+        using var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        using var stream = new MemoryStream();
+        stream.Write(SavePptx(presentation));
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.GetEntry("ppt/_rels/presentation.xml.rels")!;
+            string relationships = Encoding.UTF8.GetString(ReadEntry(entry)).Replace(Odr + "slideMaster\"", Project + "\"", StringComparison.Ordinal);
+            Assert.Contains(Project, relationships);
+            entry.Delete();
+            using var writer = new StreamWriter(archive.CreateEntry("ppt/_rels/presentation.xml.rels").Open());
+            writer.Write(relationships);
+        }
+
+        using var loaded = Presentation.Load(stream.ToArray());
+        byte[] saved = Save(loaded, format);
+
+        using var package = new ZipArchive(new MemoryStream(saved));
+        string written = Encoding.UTF8.GetString(ReadEntry(package.GetEntry("ppt/_rels/presentation.xml.rels")!));
+        Assert.DoesNotContain(Project, written);
+        Assert.Contains(Odr + "slideMaster\"", written);
+        using var again = Presentation.Load(saved);
+        Assert.HasCount(1, again.Masters);
+        Assert.HasCount(1, again.Slides);
+        Assert.IsEmpty(again.LoadReport!.Repairs);
+    }
+
+    [TestMethod]
     [Requirement("FR-PKG-134")]
     public void Save_SourceWithAPartThatCannotBeRead_LeavesItsOverrideOut()
     {
