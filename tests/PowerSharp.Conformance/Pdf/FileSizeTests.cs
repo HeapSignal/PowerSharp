@@ -117,7 +117,7 @@ public sealed class FileSizeTests
         return PowerSharp.Testing.Visual.Thresholds.Median(ratios[platform]);
     }
 
-    /// <summary>The hash of the names and the unpacked content of the parts, those of the workbooks in the deck included. Of a PNG picture, whose pixels are packed, it takes only the header.</summary>
+    /// <summary>The hash of the names and the unpacked content of the parts, those of the workbooks in the deck included. Of a PNG picture, whose pixels are packed, it takes only the header. The properties of the document, which no page shows, are left out.</summary>
     private static string HashOf(byte[] file)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -129,6 +129,11 @@ public sealed class FileSizeTests
     {
         foreach ((string name, byte[] data) in DeflateNeutral.Parts(package))
         {
+            if (name.StartsWith("docProps/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             hash.AppendData(Encoding.UTF8.GetBytes(name));
             if (DeflateNeutral.IsZip(data))
             {
