@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Equations;
 
 namespace PowerSharp.Rendering.Equations.Layout;
@@ -32,7 +33,7 @@ internal sealed record MathLayoutCalibration
         InlineLimitsStandBeside = false,
         DisplayOperatorMinRatio = 0,
         DelimiterShortfallEm = 0,
-        DelimiterGlyphShortfallEm = 0,
+        DelimiterFactor = 1,
         OneSidedDelimiterExcessEm = 0,
         SubscriptsAreCramped = true,
         DividesDelimitersLikeContent = false,
@@ -89,14 +90,17 @@ internal sealed record MathLayoutCalibration
     /// </summary>
     public float DisplayOperatorMinRatio { get; init; } = 1.3f;
 
-    /// <summary>Gets how much lower than its content an assembled delimiter or a growing operator is, in em.</summary>
-    public float DelimiterShortfallEm { get; init; } = 0.1f;
+    /// <summary>
+    /// Gets how much lower than the height it has to cover a delimiter or a growing operator may be, in em. An assembly is exactly that much lower than the
+    /// height that covers its content evenly around the axis. In the slide export of PowerPoint the glyphs put the value between 0.304 and 0.319.
+    /// </summary>
+    public float DelimiterShortfallEm { get; init; } = 0.3125f;
 
     /// <summary>
-    /// Gets how much lower than the height it has to cover a delimiter may be, in em, when it is a glyph of the font. Letters from 24 to 90 pt in delimiters
-    /// of 24 pt put the value between 0.1525 and 0.1567.
+    /// Gets the part of the height it has to cover that a delimiter covers at least, which decides for low content, where <see cref="DelimiterShortfallEm"/>
+    /// would allow too much. The slide export of PowerPoint puts it between 0.8142 and 0.8170.
     /// </summary>
-    public float DelimiterGlyphShortfallEm { get; init; } = 0.155f;
+    public float DelimiterFactor { get; init; } = 0.8155f;
 
     /// <summary>
     /// Gets the largest height, symmetric around the axis and in em, that a delimiter has to cover; higher content only has to be covered by its own height.
@@ -171,4 +175,16 @@ internal sealed record MathLayoutCalibration
 
     /// <summary>Gets the indent of the continuation lines of a broken equation, in twips.</summary>
     public int ContinuationIndentTwips { get; init; }
+
+    /// <summary>
+    /// Gets the height that a delimiter needs for content: as in TeX the larger of a part of it (<see cref="DelimiterFactor"/>) and of what is left after a
+    /// fixed shortfall (<see cref="DelimiterShortfallEm"/>).
+    /// </summary>
+    /// <param name="height">The height to cover.</param>
+    /// <param name="size">The font size of the delimiter.</param>
+    /// <returns>The height, not negative.</returns>
+    public float GetDelimiterHeight(float height, float size)
+    {
+        return Math.Max(0, Math.Max(height * DelimiterFactor, height - (DelimiterShortfallEm * size)));
+    }
 }

@@ -432,11 +432,11 @@ BeginElement "slide:256/shape:18"
 EndElement
 BeginElement "slide:256/shape:19"
   PushTransform [1 0 0 1 7.2 273.6]
-    PushTransform [1 0 0 1 0 45.531]
+    PushTransform [1 0 0 1 0 46.0845]
       run40 = GlyphRun {
         face face1
         em 18
-        origin (0 2.0093)
+        origin (0 0.207)
         text "("
         glyph 3802 8.37 (0 0) 0 1
       }
@@ -462,7 +462,7 @@ BeginElement "slide:256/shape:19"
       run43 = GlyphRun {
         face face1
         em 18
-        origin (16.542 2.0093)
+        origin (16.542 0.207)
         text ")"
         glyph 3803 8.37 (0 0) 0 1
       }
@@ -668,15 +668,15 @@ BeginElement "slide:256/shape:27"
       run58 = GlyphRun {
         face face1
         em 18
-        origin (0 0.18)
+        origin (0 0.189)
         text "("
-        glyph 4137 10.314 (0 0) 0 1
+        glyph 4136 9.954 (0 0) 0 1
       }
       DrawGlyphRun run58 fill paint1
       run59 = GlyphRun {
         face face1
         em 18
-        origin (10.314 -19.278)
+        origin (9.954 -19.278)
         text "𝑎"
         glyph 2746 7.704 (0 0) 0 2
       }
@@ -684,7 +684,7 @@ BeginElement "slide:256/shape:27"
       run60 = GlyphRun {
         face face1
         em 18
-        origin (10.98 9.846)
+        origin (10.62 9.846)
         text "𝑐"
         glyph 2748 5.868 (0 0) 0 2
       }
@@ -692,7 +692,7 @@ BeginElement "slide:256/shape:27"
       run61 = GlyphRun {
         face face1
         em 18
-        origin (37.134 -19.278)
+        origin (36.774 -19.278)
         text "𝑏"
         glyph 2747 7.2 (0 0) 0 2
       }
@@ -700,17 +700,17 @@ BeginElement "slide:256/shape:27"
       run62 = GlyphRun {
         face face1
         em 18
-        origin (36.486 -0.594)
+        origin (36.126 -0.594)
         text "𝑑"
         glyph 2749 7.704 (0 0) 0 2
       }
       DrawGlyphRun run62 fill paint1
-      path8 = M 36.486 4.581 L 45.594 4.581 L 45.594 5.751 L 36.486 5.751 Z
+      path8 = M 36.126 4.581 L 45.234 4.581 L 45.234 5.751 L 36.126 5.751 Z
       FillPath path8 paint1 NonZero
       run63 = GlyphRun {
         face face1
         em 18
-        origin (36.855 22.446)
+        origin (36.495 22.446)
         text "2"
         glyph 19 8.37 (0 0) 0 1
       }
@@ -718,9 +718,9 @@ BeginElement "slide:256/shape:27"
       run64 = GlyphRun {
         face face1
         em 18
-        origin (45.594 0.18)
+        origin (45.234 0.189)
         text ")"
-        glyph 4145 10.314 (0 0) 0 1
+        glyph 4144 9.954 (0 0) 0 1
       }
       DrawGlyphRun run64 fill paint1
     PopTransform

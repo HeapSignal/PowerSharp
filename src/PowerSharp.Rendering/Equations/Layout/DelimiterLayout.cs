@@ -114,12 +114,13 @@ internal static class DelimiterLayout
             return matches && exact.Height > own.Height ? At(exact, (content.Ascent - content.Descent) / 2) : OnAxis(exact);
         }
 
-        // PowerPoint 16.0 takes the first glyph that covers the content, evenly around the axis when the content is low, and builds an assembly that is symmetric around
-        // the axis when no glyph is large enough.
-        float target = Math.Max(0, content.Height - (context.Calibration.DelimiterShortfallEm * size));
+        // PowerPoint 16.0 takes the first glyph that covers enough of the content, evenly around the axis when the content is low, and builds an assembly that covers
+        // enough on both sides of the axis when no glyph is large enough.
+        float target = context.Calibration.GetDelimiterHeight(symmetric, size);
         bool isLow = symmetric <= context.Calibration.SymmetricDelimiterMaxEm * size;
-        float covered = isLow ? symmetric : content.Height;
-        float needed = isAlone ? content.Height + (context.Calibration.OneSidedDelimiterExcessEm * size) : covered - (context.Calibration.DelimiterGlyphShortfallEm * size);
+        float needed = isAlone
+            ? content.Height + (context.Calibration.OneSidedDelimiterExcessEm * size)
+            : context.Calibration.GetDelimiterHeight(isLow ? symmetric : content.Height, size);
         if (own.Height >= needed)
         {
             return OnAxis(own);
@@ -127,7 +128,8 @@ internal static class DelimiterLayout
 
         bool isAssembled = needed > GetLargestVariant(context, character, size);
         MathLayoutBox stretched = StretchyGlyphs.Vertical(context, character, size, needed, target, format);
-        if (isAssembled || isLow)
+        bool coversBothSides = !isAlone && stretched.Height >= context.Calibration.GetDelimiterHeight(symmetric, size);
+        if (isAssembled || isLow || coversBothSides)
         {
             return OnAxis(stretched);
         }

@@ -664,19 +664,19 @@ BeginElement "slide:256/shape:26"
 EndElement
 BeginElement "slide:256/shape:27"
   PushTransform [1 0 0 1 547.2 363.6]
-    PushTransform [1 0 0 1 56.178 47.43]
+    PushTransform [1 0 0 1 56.52 47.43]
       run58 = GlyphRun {
         face face1
         em 18
-        origin (0 0.207)
+        origin (0 0.189)
         text "("
-        glyph 4135 9.63 (0 0) 0 1
+        glyph 4134 9.288 (0 0) 0 1
       }
       DrawGlyphRun run58 fill paint1
       run59 = GlyphRun {
         face face1
         em 18
-        origin (9.63 -15.138)
+        origin (9.288 -15.138)
         text "𝑎"
         glyph 2746 7.704 (0 0) 0 2
       }
@@ -684,7 +684,7 @@ BeginElement "slide:256/shape:27"
       run60 = GlyphRun {
         face face1
         em 18
-        origin (10.296 9.673)
+        origin (9.954 9.673)
         text "𝑐"
         glyph 2748 5.868 (0 0) 0 2
       }
@@ -692,7 +692,7 @@ BeginElement "slide:256/shape:27"
       run61 = GlyphRun {
         face face1
         em 18
-        origin (35.802 -15.138)
+        origin (35.46 -15.138)
         text "𝑏"
         glyph 2747 7.2 (0 0) 0 2
       }
@@ -700,17 +700,17 @@ BeginElement "slide:256/shape:27"
       run62 = GlyphRun {
         face face1
         em 14.4
-        origin (36.0647 1.0332)
+        origin (35.723 1.0332)
         text "𝑑"
         glyph 2749 6.163 (0 0) 0 2
       }
       DrawGlyphRun run62 fill paint1
-      path8 = M 36.0647 4.4082 L 43.3513 4.4082 L 43.3513 5.5781 L 36.0647 5.5781 Z
+      path8 = M 35.723 4.4082 L 43.0093 4.4082 L 43.0093 5.5781 L 35.723 5.5781 Z
       FillPath path8 paint1 NonZero
       run63 = GlyphRun {
         face face1
         em 14.4
-        origin (36.36 18.3132)
+        origin (36.018 18.3132)
         text "2"
         glyph 19 6.696 (0 0) 0 1
       }
@@ -718,9 +718,9 @@ BeginElement "slide:256/shape:27"
       run64 = GlyphRun {
         face face1
         em 18
-        origin (43.614 0.207)
+        origin (43.272 0.189)
         text ")"
-        glyph 4143 9.63 (0 0) 0 1
+        glyph 4142 9.288 (0 0) 0 1
       }
       DrawGlyphRun run64 fill paint1
     PopTransform

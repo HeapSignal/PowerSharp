@@ -92,6 +92,20 @@ public sealed class NaryLayoutTests
         Assert.Contains(item => item.Glyph == expected, Flatten(kit.Layout(true, sum)));
     }
 
+    /// <summary>The body is a at four times the size, 20.8 up: the sign is joined to the 36.6 around the axis less 3.125.</summary>
+    [TestMethod]
+    public void Grow_JoinsTheSignLikeADelimiter()
+    {
+        EquationRun body = Run("a");
+        body.GetOrCreateDrawingProperties().Size = PowerSharp.Primitives.Length.FromPoints(40);
+        EquationNary sum = With(new EquationNary { Operator = "\u2211", Grow = true, HideSubscript = true, HideSuperscript = true }, (static n => n.Base, body));
+        sum.ControlProperties!.Size = PowerSharp.Primitives.Length.FromPoints(Size);
+        MathLayoutTestKit kit = Kit();
+        kit.Assemblies[Text] = [(1, 0, 400, 440, false), (2, 400, 400, 480, true), (3, 400, 0, 520, false)];
+
+        Assert.AreEqual(36.6f - 3.125f, Flatten(kit.Layout(true, sum)).First(static item => item.Glyph == 1).Height, Tolerance);
+    }
+
     /// <summary>The upper limit is at least UpperLimitGapMin above the base, or UpperLimitBaselineRiseMin with its baseline.</summary>
     [TestMethod]
     public void LimitStructures_CenterTheLimit()

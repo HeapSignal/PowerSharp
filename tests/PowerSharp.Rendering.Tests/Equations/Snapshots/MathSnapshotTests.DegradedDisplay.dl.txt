@@ -429,7 +429,7 @@ EndElement
 BeginElement "slide:256/shape:19"
   PushTransform [1 0 0 1 7.2 273.6]
     PushTransform [1 0 0 1 0 47.034]
-      path7 = M 5.04 -20.862 C 0 -9.954 0 0.954 5.04 11.862 C 1.8 0.954 1.8 -9.954 5.04 -20.862 Z
+      path7 = M 5.04 -19.1836 C 0 -9.3945 0 0.3945 5.04 10.1836 C 1.8 0.3945 1.8 -9.3945 5.04 -19.1836 Z
       FillPath path7 paint1 NonZero
       run39 = GlyphRun {
         face face1
@@ -449,7 +449,7 @@ BeginElement "slide:256/shape:19"
         glyph 69 11.07 (0 0) 0 1
       }
       DrawGlyphRun run40 fill paint1
-      path9 = M 18.63 -20.862 C 23.67 -9.954 23.67 0.954 18.63 11.862 C 21.87 0.954 21.87 -9.954 18.63 -20.862 Z
+      path9 = M 18.63 -19.1836 C 23.67 -9.3945 23.67 0.3945 18.63 10.1836 C 21.87 0.3945 21.87 -9.3945 18.63 -19.1836 Z
       FillPath path9 paint1 NonZero
     PopTransform
   PopTransform
@@ -457,7 +457,7 @@ EndElement
 BeginElement "slide:256/shape:20"
   PushTransform [1 0 0 1 187.2 273.6]
     PushTransform [1 0 0 1 0 48.384]
-      path10 = M 4.32 -10.53 L 1.08 -10.53 L 1.08 1.53 L 4.32 1.53 L 4.32 0.18 L 2.43 0.18 L 2.43 -9.18 L 4.32 -9.18 Z
+      path10 = M 4.32 -11.9863 L 1.08 -11.9863 L 1.08 2.9863 L 4.32 2.9863 L 4.32 1.6362 L 2.43 1.6362 L 2.43 -10.6362 L 4.32 -10.6362 Z
       FillPath path10 paint1 NonZero
       run41 = GlyphRun {
         face face1
@@ -467,7 +467,7 @@ BeginElement "slide:256/shape:20"
         glyph 68 10.098 (0 0) 0 1
       }
       DrawGlyphRun run41 fill paint1
-      path11 = M 17.343 1.53 L 18.693 1.53 L 18.693 -10.53 L 17.343 -10.53 Z
+      path11 = M 17.343 2.9863 L 18.693 2.9863 L 18.693 -11.9863 L 17.343 -11.9863 Z
       FillPath path11 paint1 NonZero
       run42 = GlyphRun {
         face face1
@@ -477,7 +477,7 @@ BeginElement "slide:256/shape:20"
         glyph 69 11.07 (0 0) 0 1
       }
       DrawGlyphRun run42 fill paint1
-      path12 = M 32.688 -10.53 L 35.928 -10.53 L 35.928 1.53 L 32.688 1.53 L 32.688 0.18 L 34.578 0.18 L 34.578 -9.18 L 32.688 -9.18 Z
+      path12 = M 32.688 -11.9863 L 35.928 -11.9863 L 35.928 2.9863 L 32.688 2.9863 L 32.688 1.6362 L 34.578 1.6362 L 34.578 -10.6362 L 32.688 -10.6362 Z
       FillPath path12 paint1 NonZero
     PopTransform
   PopTransform
@@ -485,7 +485,7 @@ EndElement
 BeginElement "slide:256/shape:21"
   PushTransform [1 0 0 1 367.2 273.6]
     PushTransform [1 0 0 1 0 46.8]
-      path13 = M 7.2 -23.544 C 5.336 -23.544 3.825 -22.5366 3.825 -21.294 L 3.825 -6.75 C 3.825 -5.5073 2.9185 -4.5 1.8 -4.5 C 2.9185 -4.5 3.825 -3.4927 3.825 -2.25 L 3.825 12.294 C 3.825 13.5366 5.336 14.544 7.2 14.544 C 6.0815 14.544 5.175 13.5366 5.175 12.294 L 5.175 -2.25 C 5.175 -3.4927 3.664 -4.5 1.8 -4.5 C 3.664 -4.5 5.175 -5.5073 5.175 -6.75 L 5.175 -21.294 C 5.175 -22.5366 6.0815 -23.544 7.2 -23.544 Z
+      path13 = M 7.2 -21.6316 C 5.336 -21.6316 3.825 -20.624 3.825 -19.3816 L 3.825 -6.75 C 3.825 -5.5073 2.9185 -4.5 1.8 -4.5 C 2.9185 -4.5 3.825 -3.4927 3.825 -2.25 L 3.825 10.3816 C 3.825 11.624 5.336 12.6316 7.2 12.6316 C 6.0815 12.6316 5.175 11.624 5.175 10.3816 L 5.175 -2.25 C 5.175 -3.4927 3.664 -4.5 1.8 -4.5 C 3.664 -4.5 5.175 -5.5073 5.175 -6.75 L 5.175 -19.3816 C 5.175 -20.624 6.0815 -21.6316 7.2 -21.6316 Z
       FillPath path13 paint1 NonZero
       run43 = GlyphRun {
         face face1
@@ -605,7 +605,7 @@ EndElement
 BeginElement "slide:256/shape:27"
   PushTransform [1 0 0 1 547.2 363.6]
     PushTransform [1 0 0 1 0 46.8]
-      path17 = M 5.04 -32.787 C 0 -13.929 0 4.929 5.04 23.787 C 1.8 4.929 1.8 -13.929 5.04 -32.787 Z
+      path17 = M 5.04 -30.8745 C 0 -13.2915 0 4.2915 5.04 21.8745 C 1.8 4.2915 1.8 -13.2915 5.04 -30.8745 Z
       FillPath path17 paint1 NonZero
       run50 = GlyphRun {
         face face1
@@ -649,7 +649,7 @@ BeginElement "slide:256/shape:27"
         glyph 21 10.296 (0 0) 0 1
       }
       DrawGlyphRun run54 fill paint1
-      path19 = M 46.728 -32.787 C 51.768 -13.929 51.768 4.929 46.728 23.787 C 49.968 4.929 49.968 -13.929 46.728 -32.787 Z
+      path19 = M 46.728 -30.8745 C 51.768 -13.2915 51.768 4.2915 46.728 21.8745 C 49.968 4.2915 49.968 -13.2915 46.728 -30.8745 Z
       FillPath path19 paint1 NonZero
     PopTransform
   PopTransform

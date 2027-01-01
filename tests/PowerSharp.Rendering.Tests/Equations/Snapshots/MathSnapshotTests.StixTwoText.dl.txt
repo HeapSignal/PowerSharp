@@ -432,29 +432,29 @@ BeginElement "slide:256/shape:18"
 EndElement
 BeginElement "slide:256/shape:19"
   PushTransform [1 0 0 1 7.2 273.6]
-    PushTransform [1 0 0 1 71.2773 47.2222]
+    PushTransform [1 0 0 1 71.6914 46.142]
       run40 = GlyphRun {
         face face1
         em 18
         origin (0 0.216)
         text "("
-        glyph 1303 7.686 (0 0) 0 1
+        glyph 1302 7.272 (0 0) 0 1
       }
       DrawGlyphRun run40 fill paint1
       run41 = GlyphRun {
         face face1
         em 12.6
-        origin (7.686 -10.53)
+        origin (7.272 -10.53)
         text "𝑎"
         glyph 4421 7.6733 (0 0) 0 2
       }
       DrawGlyphRun run41 fill paint1
-      path5 = M 7.686 -5.256 L 15.3594 -5.256 L 15.3594 -4.032 L 7.686 -4.032 Z
+      path5 = M 7.272 -5.256 L 14.9453 -5.256 L 14.9453 -4.032 L 7.272 -4.032 Z
       FillPath path5 paint1 NonZero
       run42 = GlyphRun {
         face face1
         em 12.6
-        origin (7.7932 10.53)
+        origin (7.3792 10.53)
         text "𝑏"
         glyph 4422 7.4592 (0 0) 0 2
       }
@@ -462,9 +462,9 @@ BeginElement "slide:256/shape:19"
       run43 = GlyphRun {
         face face1
         em 18
-        origin (15.3594 0.216)
+        origin (14.9453 0.216)
         text ")"
-        glyph 1315 7.686 (0 0) 0 1
+        glyph 1314 7.272 (0 0) 0 1
       }
       DrawGlyphRun run43 fill paint1
     PopTransform

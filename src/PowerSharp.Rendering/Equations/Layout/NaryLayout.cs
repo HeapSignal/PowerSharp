@@ -57,9 +57,8 @@ internal static class NaryLayout
             return sign;
         }
 
-        float target = context.Calibration.DividesDelimitersLikeContent
-            ? body.Height - (context.Calibration.DelimiterShortfallEm * size)
-            : DelimiterLayout.GetSymmetricHeight(body, context.Get(MathConstant.AxisHeight, size));
+        float symmetric = DelimiterLayout.GetSymmetricHeight(body, context.Get(MathConstant.AxisHeight, size));
+        float target = context.Calibration.GetDelimiterHeight(symmetric, size);
         if (target <= sign.Height)
         {
             return sign;
