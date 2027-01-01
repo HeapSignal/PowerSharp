@@ -25,6 +25,11 @@ function Save-Visual($visual, [double]$width, [double]$height, [string]$path) {
     $context.Close()
     $bitmap.Render($paper)
     $bitmap.Render($visual)
+
+    # Nothing at all, not even the white paper, is what WPF draws in a session that nobody is connected to.
+    $corner = [byte[]]::new(4)
+    $bitmap.CopyPixels([System.Windows.Int32Rect]::new(0, 0, 1, 1), $corner, 4, 0)
+    if ($corner[3] -eq 0) { throw 'WPF drew nothing. It needs a session that somebody is connected to, at the PC or with Remote Desktop.' }
     $encoder = [System.Windows.Media.Imaging.PngBitmapEncoder]::new()
     $encoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
     $file = [System.IO.File]::Create($path)

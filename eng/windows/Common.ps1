@@ -126,7 +126,8 @@ function Stop-RestartedPowerPoint([DateTime] $Since) {
     }
 }
 
-# The session of this process: console (the screen of the PC), remote (Remote Desktop) or disconnected (neither), and the dots an inch of its main display. PowerPoint sizes the
+# The session of this process: console (the screen of the PC), remote (Remote Desktop) or disconnected (nobody is there, after
+# a Remote Desktop connection ended or while another person uses the screen), and the dots an inch of its main display. PowerPoint sizes the
 # delimiters of equations by it (docs/research/math/equation-deck.md).
 function Get-SessionInfo {
     if ($env:OS -ne 'Windows_NT') { return [pscustomobject]@{ session = 'none'; dpi = 0 } }
@@ -141,12 +142,22 @@ namespace PowerSharpKit
     {
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
         [DllImport("kernel32.dll")] static extern uint WTSGetActiveConsoleSessionId();
+        [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] static extern bool WTSQuerySessionInformation(IntPtr server, int session, int what, out IntPtr text, out int bytes);
+        [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr text);
         [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(long point, uint flags);
         [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
 
+        // A session that was remote still says so after its connection ended, so the state of the connection comes first.
         public static string Kind()
         {
+            IntPtr state; int bytes;
+            if (WTSQuerySessionInformation(IntPtr.Zero, -1, 8, out state, out bytes))   // WTSConnectState of this session
+            {
+                try { if (bytes >= 4 && Marshal.ReadInt32(state) == 4) { return "disconnected"; } }   // WTSDisconnected
+                finally { WTSFreeMemory(state); }
+            }
+
             if (GetSystemMetrics(0x1000) != 0) { return "remote"; }   // SM_REMOTESESSION
             return WTSGetActiveConsoleSessionId() == (uint)Process.GetCurrentProcess().SessionId ? "console" : "disconnected";
         }

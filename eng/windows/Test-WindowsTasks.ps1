@@ -115,6 +115,10 @@ try {
     $session = Get-SessionInfo
     Assert-Equal $true ($(if ($env:OS -eq 'Windows_NT') { 'console', 'remote', 'disconnected' } else { 'none' }) -contains $session.session) "the kind of the session: $($session.session)"
     Assert-Equal $true ($env:OS -ne 'Windows_NT' -or $session.dpi -ge 96) "the dots an inch of the session: $($session.dpi)"
+    if (Get-Command qwinsta.exe -ErrorAction SilentlyContinue) {
+        $state = @(qwinsta.exe | Where-Object { $_ -match '^>' })   # the line of this session; the words in it are in the language of Windows
+        Assert-Equal ($session.session -eq 'console') ($state[0] -match '^>console\s') 'qwinsta names the same session'
+    }
     $console = [pscustomobject]@{ id = 'a/1'; outcome = 'ok'; session = 'console'; dpi = 96; version = '16.0'; build = '1' }
     $remote = [pscustomobject]@{ id = 'a/2'; outcome = 'ok'; session = 'remote'; dpi = 192; version = '16.0'; build = '1' }
     $failed = [pscustomobject]@{ id = 'a/3'; outcome = 'timeout' }

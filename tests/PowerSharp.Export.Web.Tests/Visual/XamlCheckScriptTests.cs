@@ -14,7 +14,7 @@ namespace PowerSharp.Export.Web.Tests.Visual;
 
 /// <summary>
 /// The script of the Windows kit that compares XAML pages with XPS pages (T30.24.03). WPF lays the picture of a tile brush out in its layout queue, so a page that is drawn before the
-/// queue ran has no pattern fills.
+/// queue ran has no pattern fills. In a session that nobody is connected to it draws nothing at all, which the script reports and does not score.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
@@ -59,6 +59,13 @@ public sealed class XamlCheckScriptTests
         using var report = JsonDocument.Parse(File.ReadAllText(folder.GetPath("xaml.json")));
         JsonElement[] results = [.. report.RootElement.EnumerateArray()];
         Assert.HasCount(Pages + 1, results, report.RootElement.GetRawText());
+        string problem = results[0].GetProperty("error").GetString()!;
+        if (problem.StartsWith("WPF drew nothing in this session (disconnected", StringComparison.Ordinal))
+        {
+            Assert.IsTrue(results.All(static page => page.GetProperty("ssim").ValueKind == JsonValueKind.Null), "A page without a picture has no similarity. " + report.RootElement.GetRawText());
+            Assert.Inconclusive(problem);
+        }
+
         foreach (JsonElement page in results.Take(Pages))
         {
             Assert.IsGreaterThanOrEqualTo(0.97, Similarity(page), report.RootElement.GetRawText());

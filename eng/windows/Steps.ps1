@@ -481,6 +481,8 @@ function Get-Steps {
         $log = Join-Path $c.Out 'wpf.log.txt'
         $null = Invoke-Program (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'office\Check-Xaml.ps1'), '-JobsPath', (Join-Path $c.Out 'jobs.json'), '-Out', $c.Out) $log 1800
         $pages = @(Read-JsonFile (Join-Path $c.Out 'xaml.json') | ForEach-Object { $_ })
+        $blank = @($pages | Where-Object { $_.error -like 'WPF drew nothing*' } | ForEach-Object { $_.error } | Select-Object -First 1)
+        if ($blank) { return New-Outcome 'failed' $blank[0] }
         $good = @($pages | Where-Object { $_.loaded -and $_.ssim -ge 0.97 }).Count
         $status = if ($pages.Count -eq 0) { 'failed' } elseif ($good -eq $pages.Count -and $problems.Count -eq 0) { 'done' } else { 'partly' }
         New-Outcome $status "$good of $($pages.Count) pages load and are 0.97 or more like the XPS page" ([ordered]@{ notExported = $problems; low = @($pages | Where-Object { -not ($_.loaded -and $_.ssim -ge 0.97) }) })

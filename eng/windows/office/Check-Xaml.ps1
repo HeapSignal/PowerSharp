@@ -1,8 +1,10 @@
 # Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 # Loads XAML pages in WPF and compares them with the same pages of an XPS file (T30.24.03, RR-WEB-006). Run it in Windows PowerShell with -STA; it needs no Office.
+# A picture in which WPF drew nothing, as it does in a disconnected session, is an error of its page and has no similarity: two of them would be equal.
 # Jobs: { "name", "xaml": [<file of slide 1>, ...], "xps": <file> }. The report has for each page whether it loaded and the similarity (SSIM of the gray picture in windows of 8 pixels).
 param([Parameter(Mandatory)] [string] $JobsPath, [Parameter(Mandatory)] [string] $Out, [int] $Width = 960)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '../Common.ps1')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, ReachFramework, System.Printing
 Add-Type -TypeDefinition @'
 public static class Similarity
@@ -55,6 +57,11 @@ function ConvertTo-Bitmap($visual, [double] $visualWidth, [double] $visualHeight
     try { $encoder.Save($stream) } finally { $stream.Dispose() }
     $pixels = New-Object byte[] ($Width * $height * 4)
     $bitmap.CopyPixels($pixels, $Width * 4, 0)
+    # The white area is opaque, so a picture with a transparent corner has not even that.
+    if ($pixels[3] -eq 0) {
+        $session = Get-SessionInfo
+        throw "WPF drew nothing in this session ($($session.session), $($session.dpi) dpi). It needs a session that somebody is connected to: sign in at the PC or connect with Remote Desktop, and run it again."
+    }
     [pscustomobject]@{ Pixels = $pixels; Height = $height }
 }
 

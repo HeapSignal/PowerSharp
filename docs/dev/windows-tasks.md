@@ -44,7 +44,7 @@ The last line is the run. The numbers of minutes in the script add up to about 1
 - **Stopped or failed?** The same command goes on. Steps that are done are not done again (`-Again` does them again).
 - **One step or task:** `-Only smartart` or `-Only T17.07.01`. **Without a step:** `-Skip conversions`. **What there is:** `-List`.
 - **A question on the screen or a hang** ends after 120 seconds (`-Seconds`) for that file: the script ends the PowerPoint that it started and goes on with the next file.
-- **Remote Desktop:** the step `visual-corpus` stops in a session that is not that of the PC's own screen, because PowerPoint has drawn some brackets of equations larger there. Sign in at the PC, or ask for it with `-RemoteSession`; `made-with.json` beside the pictures names the session and its dots an inch.
+- **Remote Desktop:** the step `visual-corpus` stops in a session that is not that of the PC's own screen, because PowerPoint has drawn some brackets of equations larger there. Sign in at the PC, or ask for it with `-RemoteSession`; `made-with.json` beside the pictures names the session (console, remote or disconnected) and its dots an inch. In a session that was disconnected WPF draws nothing, so the step that compares XAML pages stops there too.
 - **Something is missing:** the step is `skipped`, with the reason. Install it and run again.
 
 The script installs nothing and changes no setting. It asks PowerPoint to leave personal information out of what it saves, takes the names of the account, the computer and the folders out of the logs, and scans the new files at the end (step `privacy`).
