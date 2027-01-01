@@ -54,4 +54,4 @@ in a remote session of 96 dpi.
 The parentheses of Cambria Math at 24 pt are 39.6, 47.4, 61.2, 70.9, 89.2 and 104.1 pt high. The content of `d-asym` is 53 pt high. The remote session takes the first one that is higher than the content. The screen of the
 computer and macOS take the largest one below it, 5.6 pt short here and about 4 pt in `dv-sum`; our limit then (`DelimiterGlyphShortfallEm`, 0.155 em) allowed 3.7 pt.
 
-So the old pictures stay the reference. The calibration was at fault and follows them since (chapter 19 §6.6): a glyph may be 0.3125 em or a fraction of 0.1845 shorter than the content, and all 226 equations are above 0.95. The new pictures are `team-authored/math-windows-2-reference`. Pictures of equations are not made over Remote Desktop.
+So the old pictures stay the reference. The calibration was at fault and follows them since (chapter 19 §6.6): a glyph may be shorter than the content by 0.3125 em or by 0.1845 of the height, whichever is less, and all 226 equations are above 0.95. The new pictures are `team-authored/math-windows-2-reference`. Pictures of equations are not made over Remote Desktop.
