@@ -69,6 +69,9 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets the size that the item had while its children were laid out the last time.</summary>
     internal (double Width, double Height) Arranged { get; set; } = (double.NaN, double.NaN);
 
+    /// <summary>Gets or sets the size that the constraints and the scale of a flow gave to the item in the last layout; NaN means none.</summary>
+    internal (double Width, double Height) Flowed { get; set; } = (double.NaN, double.NaN);
+
     /// <summary>Gets or sets how much the containers around the item shrank widths in it, 1 when all had room.</summary>
     internal double ScaleX { get; set; } = 1;
 

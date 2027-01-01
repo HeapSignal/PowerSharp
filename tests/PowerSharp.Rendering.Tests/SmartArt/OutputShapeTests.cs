@@ -88,17 +88,18 @@ public sealed class OutputShapeTests
         Assert.AreEqual(expected, Order(string.Empty, first, last));
     }
 
-    /// <summary>A shape that shows no node counts one place, one with a node or with an axis that found none two (macOS 16.118.1, docs/smartart/engine-notes.md).</summary>
+    /// <summary>A shape that shows no node counts one place, but two when its algorithm is tx (Windows 16.0.20729, docs/smartart/engine-notes.md).</summary>
     [TestMethod]
-    [DataRow("<presOf/>", "a c b")]
-    [DataRow("<presOf axis=\"des\" ptType=\"node\"/>", "a b c")]
-    [DataRow("<presOf axis=\"self\"/>", "a b c")]
-    public void ZOrder_CountsThePlacesOfAShape(string shows, string expected)
+    [DataRow("sp", "<presOf/>", "a c b")]
+    [DataRow("tx", "<presOf/>", "a b c")]
+    [DataRow("tx", "<presOf axis=\"des\" ptType=\"node\"/>", "a b c")]
+    [DataRow("tx", "<presOf axis=\"self\"/>", "a b c")]
+    public void ZOrder_CountsThePlacesOfAShape(string algorithm, string shows, string expected)
     {
         using var diagram = new TestDiagram(
             $"""
-            <layoutNode name="back"><alg type="lin"/><forEach axis="ch" ptType="node"><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode>
-            <layoutNode name="b"><alg type="tx"/><shape type="rect"/>{shows}</layoutNode><layoutNode name="c"><alg type="tx"/><shape type="rect" zOrderOff="-1"/></layoutNode></forEach></layoutNode>
+            <layoutNode name="back"><alg type="lin"/><constrLst><constr type="w" for="ch" refType="w" fact="0.3"/><constr type="h" for="ch" refType="h" fact="0.3"/></constrLst><forEach axis="ch" ptType="node"><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode>
+            <layoutNode name="b"><alg type="{algorithm}"/><shape type="rect"/>{shows}</layoutNode><layoutNode name="c"><alg type="tx"/><shape type="rect" zOrderOff="-1"/></layoutNode></forEach></layoutNode>
             """,
             TestDiagram.Nodes(1));
         Assert.AreEqual(expected, string.Join(' ', diagram.Run().Select(static output => output.Item.Name)));

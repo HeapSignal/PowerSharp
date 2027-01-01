@@ -20,6 +20,12 @@ internal static class RuleApplier
 {
     private const int LengthSteps = 12;
 
+    // The search for a factor ends when this much of it is left (Windows 16.0.20729).
+    private const double FactorPrecision = 0.001;
+
+    // In a snake a length goes to a value in equal steps, and stops at the first one that is enough (Windows 16.0.20729).
+    private const int ValueSteps = 32;
+
     // The change of a length for a flow ends when this much room is left, in millimeters.
     private const double EnoughSlack = 0.05;
 
@@ -177,9 +183,15 @@ internal static class RuleApplier
         // The least part of the way to the goal that is enough.
         internal LayoutBlock FindLength(LayoutBlock whole)
         {
+            if (_item.Algorithm == AlgorithmType.Snake ? double.IsFinite(_rule.Value) : _item.Algorithm == AlgorithmType.Cycle)
+            {
+                return FindStep(whole);
+            }
+
             PoolMark mark = _pass.Pool.Mark();
             (double low, double high) = (0, 1);
-            for (int i = 0; i < LengthSteps; i++)
+            double least = double.IsNaN(_rule.Value) ? GetLeastPart() : 0;
+            for (int i = 0; i < LengthSteps && high - low >= least; i++)
             {
                 double middle = (low + high) / 2;
                 if (TryPart(middle, mark, i) is not { } tried)
@@ -188,13 +200,44 @@ internal static class RuleApplier
                 }
 
                 (low, high) = tried.Fits ? (low, middle) : (middle, high);
-                if (tried.Fits && tried.Slack <= EnoughSlack)
+                if (least == 0 && tried.Fits && tried.Slack <= EnoughSlack)
                 {
                     break;
                 }
             }
 
             return TryPart(high, mark) ?? whole;
+        }
+
+        // The part of the way to a factor that changes it by no more than its precision.
+        private double GetLeastPart()
+        {
+            double way = 0;
+            for (int i = 0; i < Targets.Count; i++)
+            {
+                double unit = _pass.Solver.GetWithFactor(Targets[i], _rule.Type, 1);
+                way = unit == 0 ? way : Math.Max(way, Math.Abs((_goals[i] - _start[i]) / unit));
+            }
+
+            return way > 0 ? FactorPrecision / way : 1;
+        }
+
+        private LayoutBlock FindStep(LayoutBlock whole)
+        {
+            PoolMark mark = _pass.Pool.Mark();
+            (int low, int high) = (0, ValueSteps);
+            for (int i = 0; high - low > 1; i++)
+            {
+                int middle = (low + high) / 2;
+                if (TryPart((double)middle / ValueSteps, mark, i) is not { } tried)
+                {
+                    break;
+                }
+
+                (low, high) = tried.Fits ? (low, middle) : (middle, high);
+            }
+
+            return TryPart((double)high / ValueSteps, mark) ?? whole;
         }
 
         internal LayoutBlock? TryPart(double part, PoolMark? mark = null, int number = -1)

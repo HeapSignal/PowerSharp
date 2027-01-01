@@ -68,17 +68,22 @@ public sealed class LinearAlgorithmTests
         Assert.AreEqual(height, second[3], 0.2);
     }
 
-    /// <summary>A container without a width takes that of its content in a row (macOS 16.118.1, Table Hierarchy).</summary>
+    /// <summary>
+    /// A container without a width takes that of its content in a row (macOS 16.118.1, Table Hierarchy). Sizes that an item above the composite gives to the content have no effect, so
+    /// nothing is left to draw then (Windows 16.0.20729).
+    /// </summary>
     [TestMethod]
-    public void Row_GivesAContainerWithoutAWidthThatOfItsContent()
+    [DataRow("", "<constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/>", "50 40|80 40")]
+    [DataRow("<constr type=\"w\" for=\"des\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"des\" forName=\"a\" val=\"20\"/>", "", "")]
+    public void Row_GivesAContainerWithoutAWidthThatOfItsContent(string ofTheRoot, string ofTheGroup, string expected)
     {
         string[] shapes = TestDiagram.Lay(
-            """
-            <layoutNode name="root"><alg type="lin"/><constrLst><constr type="w" for="des" forName="a" val="30"/><constr type="h" for="des" forName="a" val="20"/></constrLst>
-            <forEach axis="ch" ptType="node"><layoutNode name="group"><alg type="composite"/><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></layoutNode></forEach></layoutNode>
+            $"""
+            <layoutNode name="root"><alg type="lin"/><constrLst>{ofTheRoot}</constrLst>
+            <forEach axis="ch" ptType="node"><layoutNode name="group"><alg type="composite"/><constrLst>{ofTheGroup}</constrLst><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></layoutNode></forEach></layoutNode>
             """,
             2);
-        Assert.AreEqual("50 40|80 40", Places(shapes));
+        Assert.AreEqual(expected, Places(shapes));
     }
 
     /// <summary>

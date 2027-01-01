@@ -108,7 +108,7 @@ internal static class OutputShapeBuilder
         }
 
         // PowerPoint draws only connectors of a transition of their own, and those that name both of their ends (Windows 16.0.20729, Vertical Curved List and Segmented Cycle).
-        if (item.Algorithm == AlgorithmType.Connector && !ConnectorAlgorithm.NamesBothEnds(item) && !(item.Instance.Context.IsTransition && item.Instance.PresentationOf.Contains(item.Instance.Context)))
+        if (item.Algorithm == AlgorithmType.Connector && !ConnectorAlgorithm.NamesBothEnds(item) && !ConnectorAlgorithm.IsOfItsTransition(item))
         {
             return null;
         }
@@ -275,11 +275,10 @@ internal static class OutputShapeBuilder
             return item.Instance.Shape?.ZOrderOffset ?? 0;
         }
 
-        // A shape that shows no node has no text and one place, unless it has the algorithm tx and a presOf with an axis that found nothing (macOS 16.118.1).
+        // A shape that shows no node has no text and one place, unless its algorithm is tx, with or without an axis in its presOf (our own definitions, Windows 16.0.20729).
         static bool HasText(OutputShape shape)
         {
-            return shape.Item.Instance.PresentationOf.Count > 0
-                || (shape.Item.Algorithm == AlgorithmType.Text && shape.Item.Instance.Selection is { Iteration.DeclaredAxis: not null });
+            return shape.Item.Instance.PresentationOf.Count > 0 || shape.Item.Algorithm == AlgorithmType.Text;
         }
     }
 

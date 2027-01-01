@@ -204,6 +204,21 @@ internal sealed class ConstraintSolver
         return IsSet(item, type) && Get(item, type) > 0;
     }
 
+    /// <summary>Whether a length of a child of a line is equal (<c>op="equ"</c>) to another kind of length of a child of the same line, whose scale it gets then (Windows 16.0.20729).</summary>
+    internal bool FollowsSibling(LayoutItem item, ConstraintType type, ConstraintType other)
+    {
+        return Store.FindAssignment(item, type) is { Constraint.Operator: BoolOperator.Equal } assignment && assignment.Constraint.ReferenceType == other
+            && FindReference(assignment) is { } reference && reference.Parent == item.Parent;
+    }
+
+    /// <summary>Whether a length of a child of a <c>composite</c> comes from an item above that container, so that it has no effect there (Windows 16.0.20729).</summary>
+    /// <remarks>It has one when the child has a constraint of its own for the length, or when <c>op="equ"</c> refers to the width or height of the item that declares it.</remarks>
+    internal bool IsFromAfar(LayoutItem item, ConstraintType type)
+    {
+        return !Store.TryGetReplaced(item, type, out _) && !Store.HasOwn(item, type) && Store.FindAssignment(item, type) is { Constraint: var constraint, Declarer: var declarer } && declarer != item && declarer != item.Parent
+            && constraint is not { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self, ReferenceType: ConstraintType.Width or ConstraintType.Height };
+    }
+
     // A length that follows a font size keeps to it: a bound that refers to an item further down or to a value of the definition does not hold for it, one that refers
     // to another length of the item itself does (Windows 16.0.20729, Vertical Box List, Accent Process and Continuous Arrow Process).
     private static bool IsLeftOut(ConstraintBinding bound, ConstraintBinding? assignment)
@@ -258,6 +273,13 @@ internal sealed class ConstraintSolver
         if (!Count())
         {
             return 0;
+        }
+
+        if (Store.GetBeforeBounds(item, type) is var before && !double.IsNaN(before) && Store.TryGetOpen(item, type, out int opened))
+        {
+            // The bound of a length may depend on the length itself: it sees the length without the bound (Windows 16.0.20729, Sub-Step Process).
+            _provisional = Math.Min(_provisional, opened);
+            return before;
         }
 
         if (_open >= MaxChain || !Store.TryOpen(item, type, _open))
@@ -364,17 +386,12 @@ internal sealed class ConstraintSolver
         double value = Store.TryGetReplaced(item, type, out double replaced) ? replaced
             : assignment is not null && !IsOpen(assignment.Constraint) ? Evaluate(assignment, item)
             : GetDefault(item, type, inCycle: false);
-        foreach (ConstraintBinding bound in Store.GetBounds(item, type))
+        if (IsLength(type) && item.Parent is { Algorithm: AlgorithmType.Linear })
         {
-            // PowerPoint leaves out a bound that refers to a name that no item has.
-            if ((IsLength(type) && IsNested(item)) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsMutual(bound))
-            {
-                continue;
-            }
-
-            double limit = Evaluate(bound, item);
-            value = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(value, limit) : Math.Max(value, limit);
+            Store.SetBeforeBounds(item, type, value);
         }
+
+        value = Bound(item, type, value, assignment);
 
         if (IsLength(type) && item.Parent is { Algorithm: AlgorithmType.Composite } container)
         {
@@ -394,6 +411,130 @@ internal sealed class ConstraintSolver
         return IsFontSize(type) ? Math.Clamp(Math.Round(LayoutUnits.Bound(value), MidpointRounding.AwayFromZero), 1, 4000) : LayoutUnits.Bound(value);
     }
 
+    // In a line a bound that refers to one of its items, the bounded one included, has no effect: only one that refers to the line or an item around it counts (Windows 16.0.20729,
+    // Sub-Step Process, whose circles may not be wider than they are high).
+    private bool IsInsideOfLine(ConstraintBinding bound, LayoutItem item)
+    {
+        if (bound.Declarer == item || item.Parent is not { Algorithm: AlgorithmType.Linear } line || bound.Constraint is not { Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height }
+            || FindReference(bound) is not { } reference)
+        {
+            return false;
+        }
+
+        for (LayoutItem? around = reference.Parent; around is not null; around = around.Parent)
+        {
+            if (around == line)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Applies the constraints with <c>lte</c> and <c>gte</c> to a value.</summary>
+    internal double Bound(LayoutItem item, ConstraintType type, double value, ConstraintBinding? assignment = null)
+    {
+        foreach (ConstraintBinding bound in Store.GetBounds(item, type))
+        {
+            // PowerPoint leaves out a bound that refers to a name that no item has.
+            if ((IsLength(type) && IsNested(item)) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsMutual(bound))
+            {
+                continue;
+            }
+
+            double limit = Evaluate(bound, item);
+            value = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(value, limit) : Math.Max(value, limit);
+        }
+
+        return value;
+    }
+
+    /// <summary>Gets the width that an item of a line is drawn with when it may not be wider than its height, or a part of it, says.</summary>
+    /// <remarks>The line counts with the whole width, also where the height was cut (Windows 16.0.20729).</remarks>
+    internal double GetDrawnWidth(LayoutItem item, double width, double height)
+    {
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Width))
+        {
+            if (bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Height } && FindReference(bound) == item && !IsAnswered(bound, item) && !IsNested(item))
+            {
+                width = Math.Min(width, LayoutUnits.Bound(bound.Constraint.Factor) * height);
+            }
+        }
+
+        return width;
+    }
+
+    // In a line, an item whose width and height bound each other keeps its width (Windows 16.0.20729).
+    private bool IsAnswered(ConstraintBinding bound, LayoutItem item)
+    {
+        if (bound.Declarer != item || bound.Constraint is not { Type: ConstraintType.Width, ReferenceType: ConstraintType.Height } || item.Parent is not { Algorithm: AlgorithmType.Linear } || FindReference(bound) != item)
+        {
+            return false;
+        }
+
+        foreach (ConstraintBinding other in Store.GetBounds(item, ConstraintType.Height))
+        {
+            if (other.Declarer == item && other.Constraint.ReferenceType == ConstraintType.Width && FindReference(other) == item)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A width or height that comes from the one of an item in the same container may not know the bounds of that one (Windows 16.0.20729). In a line it never does. In a composite it
+    // knows them when the other item comes first; with lte and the same length of the container every item but the first one knows them.
+    private bool IsBeforeBounds(Constraint constraint, LayoutItem reference, LayoutItem target)
+    {
+        if (constraint is not { Operator: BoolOperator.None, Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height }
+            || reference.Parent is not { } parent || parent != target.Parent || Store.GetBounds(reference, constraint.ReferenceType) is not { Count: > 0 } bounds
+            || Store.TryGetReplaced(reference, constraint.ReferenceType, out _) || Store.TryGetShared(reference, constraint.ReferenceType, out _) || Store.TryGetFitted(reference, constraint.ReferenceType, out _))
+        {
+            return false;
+        }
+
+        if (parent.Algorithm == AlgorithmType.Linear)
+        {
+            return true;
+        }
+
+        if (parent.Algorithm != AlgorithmType.Composite || reference.Index < target.Index)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < bounds.Count; i++)
+        {
+            if (bounds[i].Constraint is { Operator: BoolOperator.LessThanOrEqual } bound && bound.ReferenceType == bound.Type)
+            {
+                return target != reference && parent.Children[0] == target;
+            }
+        }
+
+        return true;
+    }
+
+    private double GetBeforeBounds(LayoutItem item, ConstraintType type)
+    {
+        if (_open >= MaxChain || !Count() || !Store.TryOpen(item, type, _open))
+        {
+            return Get(item, type);
+        }
+
+        _open++;
+        try
+        {
+            return Store.FindAssignment(item, type) is { } assignment && !IsOpen(assignment.Constraint) ? Evaluate(assignment, item) : GetDefault(item, type, inCycle: false);
+        }
+        finally
+        {
+            _open--;
+            Store.Close(item, type);
+        }
+    }
+
     private double Evaluate(ConstraintBinding binding, LayoutItem target)
     {
         Constraint constraint = binding.Constraint;
@@ -405,7 +546,8 @@ internal sealed class ConstraintSolver
 
         return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)
             : constraint.ReferenceType != ConstraintType.Unknown && FindReference(binding) is { } reference && (reference != target || constraint.ReferenceType != constraint.Type)
-                ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Get(reference, constraint.ReferenceType, asDeclared: reference != binding.Declarer))
+                ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * (binding.Declarer != reference && IsBeforeBounds(constraint, reference, target) ? GetBeforeBounds(reference, constraint.ReferenceType)
+                    : Get(reference, constraint.ReferenceType, asDeclared: reference != binding.Declarer)))
             // No item has the name, so what the constraints before this one say about the name counts.
             : _declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) declared) && FindReference(binding) is null
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(declared.Binding, target))

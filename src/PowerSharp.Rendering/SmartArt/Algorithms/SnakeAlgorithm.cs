@@ -16,13 +16,18 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// with the size that its content had without a scale, also for the constraints that refer to it: when the content did not fill it, the smaller box counts for the
 /// lines and for the places in the child, but not for the sizes in it. Whether the lines fit is decided with the distance <c>sp</c> of the unscaled sizes
 /// (macOS 16.118.1).
+/// <para>
+/// Measured in PowerPoint 16.0.20729: with <c>alignOff</c> each line starts further along than the one before it, and all lines get the same number of children.
+/// <c>begPad</c> and <c>endPad</c> take their length from the lines without a scale. Everything that stands for a transition is a distance, also a container or a
+/// shape. With a negative <c>sp</c> the lines overlap. Content of a child without a height may be higher than the frame; then the lines shrink with it.
+/// </para>
 /// </remarks>
 internal static class SnakeAlgorithm
 {
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
         // Every layout of the item has the same tiles; what an earlier one left in them is forgotten here.
-        item.Tiles ??= [.. item.Children.Where(static child => child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0).Select(static child => new SnakeTile(child))];
+        item.Tiles ??= [.. item.Children.Where(IsTile).Select(static child => new SnakeTile(child))];
         foreach (SnakeTile tile in item.Tiles)
         {
             tile.Reset(pass.Solver);
@@ -54,7 +59,9 @@ internal static class SnakeAlgorithm
         distances[0] = pass.Solver.Get(item, ConstraintType.Spacing);
         for (int i = 0; i < item.Children.Count; i++)
         {
-            distances[i + 1] = SpaceAlgorithm.IsGap(item.Children[i]) ? pass.Solver.Get(item.Children[i], ConstraintType.Width) : 0;
+            LayoutItem child = item.Children[i];
+            ConstraintType length = IsOpenGap(child) && !IsRow(item) ? ConstraintType.Height : ConstraintType.Width;
+            distances[i + 1] = IsLineGap(child) ? GetOverlap(pass, item, child) : IsGap(child) && (!IsOpenGap(child) || pass.Solver.IsSet(child, length)) ? pass.Solver.Get(child, length) : 0;
         }
 
         LayoutBlock whole = Place(pass, item, slot, scale, probe, distances, blocks);
@@ -69,49 +76,71 @@ internal static class SnakeAlgorithm
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, List<double> distances, List<LayoutBlock> blocks)
     {
         double declared = distances[0];
-        bool isRow = item.Parameters.GetEnum(ParameterId.FlowDirection, DiagramFlowDirection.Row) == DiagramFlowDirection.Row;
-        double boxLength = isRow ? slot.Width : slot.Height;
+        bool isRow = IsRow(item);
+        // The lines leave the room of begPad and endPad free, whatever their scale is (Windows 16.0.20729).
+        double boxLength = (isRow ? slot.Width : slot.Height) - Math.Max(0, pass.Solver.Get(item, ConstraintType.BeginPadding)) - Math.Max(0, pass.Solver.Get(item, ConstraintType.EndPadding));
         double boxThickness = isRow ? slot.Height : slot.Width;
         int count = 0;
         List<(double Length, double Thickness)> sizes = pass.Pool.Points(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
-            if (scale < 1 && SpaceAlgorithm.IsGap(child))
+            if (scale < 1 && child.Algorithm == AlgorithmType.Space && IsGap(child))
             {
                 // The space in a line shrinks from its full width, whatever became of the shapes that it follows (Windows 16.0.20729, Captioned Pictures).
                 width = distances[blocks.Count + 1] * scale;
             }
 
+            if (scale == 1 && IsTile(child))
+            {
+                // As in a line, a composite without a size has the room of the grid (Windows 16.0.20729).
+                width = pass.Solver.IsSet(child, ConstraintType.Width) ? width : slot.Width;
+                height = pass.Solver.IsSet(child, ConstraintType.Height) ? height : child.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0 ? 0 : slot.Height;
+            }
+
             LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
             blocks.Add(block);
-            bool countsBox = scale < 1 && child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0;
-            (width, height) = countsBox ? (Math.Max(width, block.Width), Math.Max(height, block.Height)) : (block.Width, block.Height);
-            sizes.Add(isRow ? (width, height) : (height, width));
-            count += SpaceAlgorithm.IsGap(child) ? 0 : 1;
+            (width, height) = scale < 1 && IsTile(child) ? (Math.Max(width, block.Width), Math.Max(height, block.Height)) : (block.Width, block.Height);
+            sizes.Add(IsOpenGap(child) || (IsLineGap(child) && distances[blocks.Count] < 0) ? (distances[blocks.Count] * scale, 0) : isRow ? (width, height) : (height, width));
+            count += IsGap(child) ? 0 : 1;
         }
 
         List<SnakeLine> lines = Break(pass, item, blocks, sizes, count, boxLength);
-        (double boxesLength, double boxesThickness) = Measure(lines, Math.Max(0, declared) * scale);
+        (double boxesLength, double boxesThickness) = Measure(lines, declared * scale);
 
         // PowerPoint keeps op="equ" up with the smaller sizes; without it the distance is that of the unscaled sizes.
         bool isKept = KeepsSpacing(pass.Solver, item);
-        double between = Math.Max(0, isKept ? pass.Solver.Get(item, ConstraintType.Spacing) : declared) * scale;
+        double between = (isKept ? pass.Solver.Get(item, ConstraintType.Spacing) : declared) * scale;
         for (int i = 0; i < blocks.Count; i++)
         {
-            sizes[i] = isRow ? (blocks[i].Width, blocks[i].Height) : (blocks[i].Height, blocks[i].Width);
+            if (IsLineGap(blocks[i].Item) && distances[i + 1] < 0)
+            {
+                sizes[i] = (distances[i + 1], 0);
+            }
+            else if (!IsOpenGap(blocks[i].Item))
+            {
+                sizes[i] = isRow ? (blocks[i].Width, blocks[i].Height) : (blocks[i].Height, blocks[i].Width);
+            }
         }
 
-        Fill(lines, blocks, sizes);
+        // The boxes decide whether the lines fit, and what is drawn in them how the lines break in the end (Windows 16.0.20729).
+        if (item.Tiles!.Any(static tile => tile.IsSqueezedAgain))
+        {
+            Fill(lines, blocks, sizes);
+        }
+        else
+        {
+            lines = Break(pass, item, blocks, sizes, count, boxLength);
+        }
 
         (double length, double thickness) = Measure(lines, between);
 
-        List<PlacedBlock> placed = PlaceLines(pass, item, blocks, lines, isRow, length, thickness, between);
+        List<PlacedBlock> placed = PlaceLines(pass, item, blocks, sizes, lines, isRow, length, thickness, between);
         double left = Alignment.Horizontal(item, slot.Width, isRow ? length : thickness);
         double top = Alignment.Vertical(item, slot.Height, isRow ? thickness : length);
         for (int i = 0; i < placed.Count; i++)
         {
-            placed[i] = placed[i].Move(left, top);
+            placed[i] = IsLeftBehind(item, lines, i) ? placed[i] : placed[i].Move(left, top);
         }
 
         ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
@@ -128,7 +157,7 @@ internal static class SnakeAlgorithm
         (double length, double thickness) = (0, 0);
         foreach (SnakeLine line in lines)
         {
-            (length, thickness) = (Math.Max(length, line.Length), thickness + line.Thickness);
+            (length, thickness) = (Math.Max(length, line.Shift + line.Length), thickness + line.Thickness);
         }
 
         return (length, (Math.Max(0, lines.Count - 1) * between) + thickness);
@@ -142,12 +171,33 @@ internal static class SnakeAlgorithm
             DiagramBreakpoint.Fixed => Math.Max(1, item.Parameters.GetInteger(ParameterId.BreakpointFixedValue, 2)),
             _ => 0,
         };
+        List<SnakeLine> lines = BreakAt(pass, item, blocks, sizes, perLine, boxLength);
+        if (perLine > 0 || GetOffset(pass, item) == 0)
+        {
+            return lines;
+        }
+
+        // Lines that start further and further along get the same number of shapes each, as many as the last of them has room for (Windows 16.0.20729).
+        for (int shapes = lines.Count > 0 ? lines[0].Count : 0; shapes > 0; shapes--)
+        {
+            lines = BreakAt(pass, item, blocks, sizes, shapes, boxLength);
+            if (Measure(lines, 0).Length <= boxLength + LayoutPass.FitTolerance)
+            {
+                break;
+            }
+        }
+
+        return lines;
+    }
+
+    private static List<SnakeLine> BreakAt(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, int perLine, double boxLength)
+    {
         List<SnakeLine> lines = pass.Pool.Lines(blocks.Count);
         double gap = 0;
         for (int i = 0; i < blocks.Count; i++)
         {
             double size = sizes[i].Length;
-            if (SpaceAlgorithm.IsGap(blocks[i].Item))
+            if (IsGap(blocks[i].Item))
             {
                 gap += size;
                 continue;
@@ -155,7 +205,7 @@ internal static class SnakeAlgorithm
 
             if (lines.Count == 0 || (perLine > 0 ? lines[^1].Count >= perLine : lines[^1].Length + gap + size > boxLength + LayoutPass.FitTolerance))
             {
-                lines.Add(new SnakeLine(i, 0, 0, 0, 0));
+                lines.Add(new SnakeLine(i, 0, 0, 0, 0, GetShift(pass, item, lines, blocks, sizes)));
                 gap = 0;
             }
 
@@ -168,6 +218,86 @@ internal static class SnakeAlgorithm
         return lines;
     }
 
+    // What stands for a transition is the distance of its neighbors, also a container or a shape, and so is a space without a shape (Windows 16.0.20729).
+    private static bool IsGap(LayoutItem item)
+    {
+        return item.Instance.Context.IsTransition || (SpaceAlgorithm.IsGap(item) && !(item.Algorithm == AlgorithmType.Space && item.Instance.HasShape));
+    }
+
+    // A composite between two nodes has the length of its constraint, which may be negative, whatever is in it.
+    private static bool IsOpenGap(LayoutItem item)
+    {
+        return item.Algorithm == AlgorithmType.Composite && IsGap(item);
+    }
+
+    private static bool IsDrawnGap(LayoutItem item)
+    {
+        return IsGap(item) && item.Algorithm != AlgorithmType.Connector && item.Instance.HasShape;
+    }
+
+    // PowerPoint leaves a shape between two nodes where it was before the lines were aligned in the frame, except in a line with a fixed number of shapes (Windows 16.0.20729).
+    private static bool IsLeftBehind(LayoutItem item, List<SnakeLine> lines, int index)
+    {
+        if (!IsDrawnGap(item.Children[index]))
+        {
+            return false;
+        }
+
+        bool isInLine = false;
+        foreach (SnakeLine line in lines)
+        {
+            isInLine |= index > line.First && index < line.Last;
+        }
+
+        return !isInLine || item.Parameters.GetEnum(ParameterId.Breakpoint, DiagramBreakpoint.EndOfCanvas) == DiagramBreakpoint.EndOfCanvas;
+    }
+
+    private static bool IsLineGap(LayoutItem item)
+    {
+        return item.Algorithm == AlgorithmType.Linear && IsGap(item);
+    }
+
+    // A line between two nodes with a space of a negative height lets the shapes of a column overlap by all of that height; only whether the lines fit is decided with the scaled
+    // one (Windows 16.0.20729, Step Up Process).
+    private static double GetOverlap(LayoutPass pass, LayoutItem item, LayoutItem gap)
+    {
+        return !IsRow(item) && gap.Children is [{ Algorithm: AlgorithmType.Space } space] && pass.Solver.IsSet(space, ConstraintType.Height) ? Math.Min(0, pass.Solver.Get(space, ConstraintType.Height)) : 0;
+    }
+
+    private static bool IsRow(LayoutItem item)
+    {
+        return item.Parameters.GetEnum(ParameterId.FlowDirection, DiagramFlowDirection.Row) == DiagramFlowDirection.Row;
+    }
+
+    private static bool IsTile(LayoutItem item)
+    {
+        return item is { Algorithm: AlgorithmType.Composite, Children.Count: > 0 } && !IsGap(item);
+    }
+
+    private static double GetOffset(LayoutPass pass, LayoutItem item)
+    {
+        return item.Parameters.GetEnum(ParameterId.Offset, DiagramOffset.Offset) == DiagramOffset.Center ? 0 : Math.Max(0, pass.Solver.Get(item, ConstraintType.AlignmentOffset));
+    }
+
+    // With alignOff each line starts further along than the one before it, by this part of the distance from the first shape to the next one (Windows 16.0.20729).
+    private static double GetShift(LayoutPass pass, LayoutItem item, List<SnakeLine> lines, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes)
+    {
+        double offset = GetOffset(pass, item);
+        if (lines.Count == 0 || offset == 0)
+        {
+            return 0;
+        }
+
+        int first = lines[0].First;
+        double gap = 0;
+        for (int i = first + 1; i < blocks.Count && IsGap(blocks[i].Item); i++)
+        {
+            gap += sizes[i].Length;
+        }
+
+        return lines[^1].Shift + (offset * (sizes[first].Length + gap));
+    }
+
     // The length and the thickness of each line from the sizes of its shapes and of the space between them.
     private static void Fill(List<SnakeLine> lines, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes)
     {
@@ -177,7 +307,7 @@ internal static class SnakeAlgorithm
             (double length, double thickness, double gap) = (0, double.NegativeInfinity, 0);
             for (int j = line.First; j <= line.Last; j++)
             {
-                if (SpaceAlgorithm.IsGap(blocks[j].Item))
+                if (IsGap(blocks[j].Item))
                 {
                     gap += sizes[j].Length;
                     continue;
@@ -190,7 +320,7 @@ internal static class SnakeAlgorithm
         }
     }
 
-    private static List<PlacedBlock> PlaceLines(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<SnakeLine> lines, bool isRow, double length, double thickness, double between)
+    private static List<PlacedBlock> PlaceLines(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, List<SnakeLine> lines, bool isRow, double length, double thickness, double between)
     {
         (bool fromRight, bool fromBottom) = Reversal.OfSnake(item);
         bool alternates = item.Parameters.GetEnum(ParameterId.ContinueDirection, DiagramContinueDirection.SameDirection) == DiagramContinueDirection.ReverseDirection;
@@ -199,22 +329,23 @@ internal static class SnakeAlgorithm
         foreach (LayoutBlock block in blocks)
         {
             // Space shows only through the distance of its neighbors.
-            placed.Add(SpaceAlgorithm.IsGap(block.Item) ? new PlacedBlock(pass.Pool.Block(block.Item, 0, 0, 0, block.Height), 0, 0) : new PlacedBlock(block, 0, 0));
+            placed.Add(IsGap(block.Item) && !IsDrawnGap(block.Item) ? new PlacedBlock(pass.Pool.Block(block.Item, 0, 0, 0, block.Height), 0, 0) : new PlacedBlock(block, 0, 0));
         }
 
         double start = 0;
         for (int i = 0; i < lines.Count; i++)
         {
             SnakeLine line = lines[i];
-            double indent = centersLast && i > 0 && i == lines.Count - 1 ? (length - line.Length) / 2 : 0;
+            double indent = centersLast && i > 0 && i == lines.Count - 1 ? (length - line.Length) / 2 : line.Shift;
             double offset = 0;
             double gap = 0;
-            for (int index = line.First; index <= line.Last; index++)
+            int end = i + 1 < lines.Count ? lines[i + 1].First : blocks.Count;
+            for (int index = line.First; index < end; index++)
             {
                 LayoutBlock block = blocks[index];
-                if (SpaceAlgorithm.IsGap(block.Item))
+                if (IsGap(block.Item) && !IsDrawnGap(block.Item))
                 {
-                    gap += isRow ? block.Width : block.Height;
+                    gap += sizes[index].Length;
                     continue;
                 }
 
@@ -261,7 +392,8 @@ internal static class SnakeAlgorithm
 /// <param name="Count">The number of its shapes, without the space.</param>
 /// <param name="Length">Its length.</param>
 /// <param name="Thickness">The thickness of its thickest shape.</param>
-internal readonly record struct SnakeLine(int First, int Last, int Count, double Length, double Thickness);
+/// <param name="Shift">How far along it starts.</param>
+internal readonly record struct SnakeLine(int First, int Last, int Count, double Length, double Thickness, double Shift);
 
 /// <summary>
 /// A container in the lines. When the lines have to shrink, its size becomes that of its content without a scale: the places in it follow the smaller box, and
@@ -269,14 +401,23 @@ internal readonly record struct SnakeLine(int First, int Last, int Count, double
 /// </summary>
 internal sealed class SnakeTile(LayoutItem item)
 {
-    private readonly List<(LayoutItem Item, ConstraintType Type, double Value, bool IsFixed)> _sizes = [];
+    private readonly List<(LayoutItem Item, ConstraintType Type, double Value, bool IsOwn)> _sizes = [];
     private (double Width, double Height)? _whole;
+    private bool _isShrunk;
     private double _squeeze = 1;
+
+    /// <summary>Gets a value indicating whether the content is squeezed again each time it is laid out.</summary>
+    internal bool IsSqueezedAgain => _squeeze < 1;
 
     internal void Reset(ConstraintSolver solver)
     {
-        solver.Store.Replace(item, ConstraintType.Width, null);
-        solver.Store.Replace(item, ConstraintType.Height, null);
+        if (_isShrunk)
+        {
+            solver.Store.Replace(item, ConstraintType.Width, null);
+            solver.Store.Replace(item, ConstraintType.Height, null);
+            _isShrunk = false;
+        }
+
         foreach ((LayoutItem child, ConstraintType type, _, _) in _sizes)
         {
             solver.Store.Fix(child, type, null);
@@ -284,6 +425,7 @@ internal sealed class SnakeTile(LayoutItem item)
 
         _sizes.Clear();
         _whole = null;
+        _squeeze = 1;
     }
 
     internal void Measure(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> blocks)
@@ -296,23 +438,25 @@ internal sealed class SnakeTile(LayoutItem item)
 
         double ratio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0);
         _whole = (block.Width, block.Height);
-        _squeeze = 1;
-        if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is > 0 and < 1 and var squeeze)
+        if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is < 1 and var squeeze)
         {
-            // The content was larger than the box with the aspect ratio: what it covers after it got smaller counts for the lines, and its sizes stay as small as they are (Windows 16.0.20729).
-            _squeeze = squeeze;
-            if (SnakeAlgorithm.KeepsSpacing(pass.Solver, item.Parent))
+            bool isHeightEqual = SnakeAlgorithm.KeepsSpacing(pass.Solver, item.Parent!) && pass.Solver.Store.FindAssignment(item.Parent!, ConstraintType.Spacing)?.Constraint.ReferenceType == ConstraintType.Height;
+            if (squeeze <= 0 || block.Squeeze.Y >= 1 || !isHeightEqual)
             {
-                // Every step of PowerPoint's search changes the boxes then, and the next ones too, so they are not even alike in one picture. The full size of the content, squeezed twice,
-                // comes close to the result (Picture Strips).
-                _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
-                _squeeze = squeeze * squeeze;
+                // Content that was larger than the box is laid out again from the constraints, in a box of the size that it got (Windows 16.0.20729).
+                return;
             }
+
+            // A distance of the lines with op="equ" to the height of the tile keeps what became of the content: its full size counts for the lines, and it is squeezed for the full
+            // box and again for the smaller one. PowerPoint squeezes it once to three times, not always as often in each tile; this is near when little is too much (macOS
+            // 16.118.1 and Windows 16.0.20729, Picture Strips in a flat frame).
+            _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
+            _squeeze = squeeze * squeeze;
         }
 
         (double width, double height) = pass.SizeOf(item, slot, 1, 1, cuts: false);
         (width, height) = FrameFitter.FitAspect(width, height, ratio);
-        pass.Solver.Give(item, width, height);
+        pass.Solver.Give(item, pass.Solver.IsSet(item, ConstraintType.Width) ? width : 0, pass.Solver.IsSet(item, ConstraintType.Height) ? height : 0);
         foreach (LayoutItem child in item.Children)
         {
             foreach (ConstraintType type in (ReadOnlySpan<ConstraintType>)[ConstraintType.Width, ConstraintType.Height])
@@ -321,7 +465,9 @@ internal sealed class SnakeTile(LayoutItem item)
                 bool isFittedAgain = !(ratio > 0) && (type == ConstraintType.Width ? block.Squeeze.X : block.Squeeze.Y) < 1;
                 if (!isFittedAgain && pass.Solver.IsSet(child, type))
                 {
-                    _sizes.Add((child, type, pass.Solver.Get(child, type), child.Algorithm == AlgorithmType.Text && pass.Solver.Store.FindAssignment(child, type)?.Constraint.ReferenceType == ConstraintType.None));
+                    // What an item around the tile declares is scaled when it is used.
+                    bool isOwn = pass.Solver.Store.FindAssignment(child, type) is not { } assignment || assignment.Declarer.Depth >= item.Depth;
+                    _sizes.Add((child, type, pass.Solver.Get(child, type), isOwn));
                 }
             }
         }
@@ -336,12 +482,12 @@ internal sealed class SnakeTile(LayoutItem item)
             return;
         }
 
+        _isShrunk = true;
         solver.Store.Replace(item, ConstraintType.Width, whole.Width);
         solver.Store.Replace(item, ConstraintType.Height, whole.Height);
-        foreach ((LayoutItem child, ConstraintType type, double value, bool isFixed) in _sizes)
+        foreach ((LayoutItem child, ConstraintType type, double value, bool isOwn) in _sizes)
         {
-            // A length of a text in millimeters stays as it is (Windows 16.0.20729, Icon Circle Label List and Meet the Team).
-            solver.Store.Fix(child, type, isFixed ? value : value * scale * _squeeze);
+            solver.Store.Fix(child, type, isOwn ? value * scale * _squeeze : value);
         }
     }
 }

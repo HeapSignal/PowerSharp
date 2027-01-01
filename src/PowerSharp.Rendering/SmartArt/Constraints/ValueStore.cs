@@ -41,10 +41,13 @@ internal sealed class ValueStore
             // Without a value it only names the distance that the connector finds itself.
             case BoolOperator.None when !hasReference && constraint.Type == ConstraintType.ConnectorDistance && constraint.Value == 0:
                 break;
-            case BoolOperator.Equal when hasReference && binding.Declarer == target:
+            case BoolOperator.Equal when hasReference && binding.Declarer == target
+                && (target.Parent is not { Algorithm: AlgorithmType.Linear } || constraint.ReferenceType is not (ConstraintType.Width or ConstraintType.Height)):
                 entry.Enforced = binding;
                 break;
             default:
+                entry.IsOwn |= binding.Declarer == target;
+
                 // The nearest ancestor wins, and the item itself comes last. In one list the later constraint wins.
                 // A value for a group gives way to the values of the same list for its members.
                 int least = constraint.Operator == BoolOperator.Equal ? 1 : 0;
@@ -61,6 +64,12 @@ internal sealed class ValueStore
     internal ConstraintBinding? FindAssignment(LayoutItem item, ConstraintType type)
     {
         return Find(item, type) is { } entry ? entry.Enforced ?? entry.Assignment : null;
+    }
+
+    /// <summary>Whether the item itself has a constraint that sets a value, also when one of an ancestor comes before it.</summary>
+    internal bool HasOwn(LayoutItem item, ConstraintType type)
+    {
+        return Find(item, type) is { IsOwn: true };
     }
 
     /// <summary>Gets the constraints that bound a value.</summary>
@@ -160,8 +169,20 @@ internal sealed class ValueStore
             return false;
         }
 
-        (entry.IsOpen, entry.OpenDepth) = (true, depth);
+        (entry.IsOpen, entry.OpenDepth, entry.BeforeBounds) = (true, depth, double.NaN);
         return true;
+    }
+
+    /// <summary>Keeps what a value is before its bounds while they are evaluated.</summary>
+    internal void SetBeforeBounds(LayoutItem item, ConstraintType type, double value)
+    {
+        GetEntry(item, type).BeforeBounds = value;
+    }
+
+    /// <summary>Gets what a value that is being computed is before its bounds, or NaN when it is not known yet.</summary>
+    internal double GetBeforeBounds(LayoutItem item, ConstraintType type)
+    {
+        return Find(item, type) is { IsOpen: true } entry ? entry.BeforeBounds : double.NaN;
     }
 
     /// <summary>Gets how many others were being computed when the computation of a value began.</summary>
@@ -224,6 +245,9 @@ internal sealed class ValueStore
         // op="equ" with a reference, of the item itself: PowerPoint keeps it whatever the parent says.
         internal ConstraintBinding? Enforced { get; set; }
 
+        // Whether the item itself sets the value.
+        internal bool IsOwn { get; set; }
+
         internal List<ConstraintBinding>? Bounds { get; set; }
 
         internal double? Replaced { get; set; }
@@ -242,5 +266,7 @@ internal sealed class ValueStore
         internal bool IsOpen { get; set; }
 
         internal int OpenDepth { get; set; }
+
+        internal double BeforeBounds { get; set; } = double.NaN;
     }
 }

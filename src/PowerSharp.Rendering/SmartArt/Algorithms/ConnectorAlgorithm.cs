@@ -169,19 +169,27 @@ internal static class ConnectorAlgorithm
             return (start, finish);
         }
 
-        if (!IsStop(placed[index]))
+        bool isStop = IsStop(placed[index]);
+        if (!isStop && !IsOfItsTransition(connector))
         {
             return null;
         }
 
-        // The connector itself is one, so there is always a last one and a first one.
+        // A connector that shows data is one itself, so there is always a last one and a first one. Another one without a neighbor stays where it is (Windows 16.0.20729).
         int before = FindStop(placed, index - 1, -1);
         int after = FindStop(placed, index + 1, 1);
-        ConnectorTarget from = Target(placed[before >= 0 ? before : isRing ? FindStop(placed, placed.Count - 1, -1) : index]);
-        ConnectorTarget to = Target(placed[after >= 0 ? after : FindStop(placed, 0, 1)]);
+        before = before >= 0 ? before : isRing ? FindStop(placed, placed.Count - 1, -1) : index;
+        after = after >= 0 ? after : isStop || isRing ? FindStop(placed, 0, 1) : index;
+        ConnectorTarget from = Target(placed[before >= 0 ? before : index]);
+        ConnectorTarget to = Target(placed[after >= 0 ? after : index]);
         if (FindParentAndChild(item, placed, connector) is { } family)
         {
             (from, to) = family;
+        }
+        else if (!isRing && GetChildOfTransition(connector) is { IsNode: true, Node.ParentNode: not null })
+        {
+            // The shapes may be in other containers. Without them the connector stays where it is (Windows 16.0.20729).
+            from = to = Target(placed[index]);
         }
 
         return (source ?? from, destination ?? to);
@@ -208,14 +216,18 @@ internal static class ConnectorAlgorithm
     // A connector for the transition from a parent goes from the shape of the parent to that of the child.
     private static (ConnectorTarget From, ConnectorTarget To)? FindParentAndChild(LayoutItem item, IReadOnlyList<PlacedBlock> placed, LayoutItem connector)
     {
-        if (connector.Instance.PresentationOf[0] is not { Type: PointType.ParentTransition, OwningConnection.Destination: { } child } || Find(child.ModelId) is not { } to)
+        if (GetChildOfTransition(connector) is not { } child || Find(child.ModelId) is not { } to)
         {
             return null;
         }
 
+        if (child.IsNode && child.Node.ParentNode is { } parent)
+        {
+            return Find(parent.ModelId) is { } from ? (from, to) : null;
+        }
+
         // A child of the document has no such shape; PowerPoint starts at the container.
-        ConnectorTarget? from = child.IsNode && child.Node.ParentNode is { } parent ? Find(parent.ModelId) : null;
-        return (from ?? new ConnectorTarget(new BlockBounds(0, 0, item.GivenWidth, item.GivenHeight), item), to);
+        return (new ConnectorTarget(new BlockBounds(0, 0, item.GivenWidth, item.GivenHeight), item), to);
 
         ConnectorTarget? Find(string modelId)
         {
@@ -230,6 +242,20 @@ internal static class ConnectorAlgorithm
 
             return null;
         }
+    }
+
+    /// <summary>Gets the node that the transition of a connector leads to from its parent, or <see langword="null"/> for a connector of another transition.</summary>
+    internal static SmartArtPoint? GetChildOfTransition(LayoutItem connector)
+    {
+        SmartArtPoint transition = connector.Instance.PresentationOf is [var first, ..] ? first : connector.Instance.Context;
+        return transition is { Type: PointType.ParentTransition, OwningConnection.Destination: { } child } ? child : null;
+    }
+
+    /// <summary>Whether a connector belongs to the transition that it was made for. It does not have to show it (Windows 16.0.20729, Sub-Step Process).</summary>
+    internal static bool IsOfItsTransition(LayoutItem connector)
+    {
+        PresentationInstance instance = connector.Instance;
+        return instance.Context.IsTransition && (instance.PresentationOf.Count == 0 || instance.PresentationOf.Contains(instance.Context));
     }
 
     /// <summary>Finds the shape that a connector names in the box next to it, on a circle anywhere.</summary>

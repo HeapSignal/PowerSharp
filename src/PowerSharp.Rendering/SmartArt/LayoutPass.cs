@@ -121,16 +121,21 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal LayoutBlock ArrangeChild(LayoutItem child, double width, double height, LayoutSlot parent, bool probe)
     {
         bool grows = child.Parent is { GrowsHigher: true };
+        return Arrange(child, Within(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText, parent.Unscaled), parent.IsInRow));
+    }
 
-        // A composite without a size, or a line without a width in a row, has the room of its container, but what is in it sees no size (Windows 16.0.20729).
-        bool isLine = parent.IsInRow && child is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 };
-        bool isOpen = child is { Algorithm: AlgorithmType.Composite, Children.Count: > 0, Parent.Algorithm: AlgorithmType.Linear or AlgorithmType.Cycle } && child.Parameters.GetDouble(ParameterId.AspectRatio, 0) <= 0;
-        return Arrange(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText, parent.Unscaled)
+    /// <summary>Gets the box of a child with what the child and the row that it is in say about it.</summary>
+    internal LayoutSlot Within(LayoutItem child, LayoutSlot slot, bool isInRow)
+    {
+        // A composite without a size, or a line without one in a row, has the room of its container, but what is in it sees no size (Windows 16.0.20729).
+        bool isLine = isInRow && child is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 };
+        bool isOpen = child is { Algorithm: AlgorithmType.Composite, Children.Count: > 0, Parent.Algorithm: AlgorithmType.Linear or AlgorithmType.Cycle or AlgorithmType.Snake } && child.Parameters.GetDouble(ParameterId.AspectRatio, 0) <= 0;
+        return slot with
         {
-            IsInRow = parent.IsInRow && child.Algorithm == AlgorithmType.Linear,
+            IsInRow = isInRow && child.Algorithm == AlgorithmType.Linear,
             HasNoWidth = (isOpen || isLine) && !solver.HasOwn(child, ConstraintType.Width),
             HasNoHeight = isOpen && !solver.IsSet(child, ConstraintType.Height),
-        });
+        };
     }
 
     /// <summary>Gets the size of a child in a container that lets its children flow, from the constraints and the scale of the container.</summary>
@@ -152,6 +157,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         }
 
         (child.ScaleX, child.ScaleY) = (container.ScaleX * scaleX, container.ScaleY * scaleY);
+        child.Flowed = (width, height);
         return CustomPlacementApplier.Resize(child, width, height, scaleX, scaleY);
     }
 
@@ -180,7 +186,10 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         bool cutsHeight = cuts && isRow != false;
         double full = solver.Get(child, ConstraintType.Width) * GetInheritedScale(child, container, ConstraintType.Width, isWidth: true);
         full = cutsWidth ? Cut(full, slot.Width) : full;
-        scaleY *= GetInheritedScale(child, container, ConstraintType.Height, isWidth: false);
+        double inherited = GetInheritedScale(child, container, ConstraintType.Height, isWidth: false);
+
+        // In a row that shrinks, a height that is equal to the width of a shape beside it shrinks like that width (Windows 16.0.20729, Alternating Process).
+        scaleY = inherited * (isRow == true && solver.FollowsSibling(child, ConstraintType.Height, ConstraintType.Width) ? scaleX : scaleY);
         double width = full * scaleX;
         double height = HeightFor(child, full);
         if (scaleX != 1 || scaleY != 1)

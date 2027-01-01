@@ -43,6 +43,7 @@ internal static class LinearAlgorithm
         double length = 0;
         double thickness = 0;
         double bound = 0;
+        double narrowed = 0;
 
         List<double> grown = lengths.Grown;
         for (int i = 0; i < item.Children.Count; i++)
@@ -52,15 +53,17 @@ internal static class LinearAlgorithm
             bool isContainer = child.Children.Count > 0 && !SpaceAlgorithm.IsGap(child) && child.Algorithm != AlgorithmType.Text;
             if (isContainer)
             {
-                // A container without a size of its own has all the room.
-                width = pass.Solver.IsSet(child, ConstraintType.Width) ? width : slot.Width;
-                height = pass.Solver.IsSet(child, ConstraintType.Height) ? height : slot.Height;
+                // A container without a size of its own has all the room, and so has a line in a row whose size comes from a container without one (Windows 16.0.20729).
+                bool isLine = child.Algorithm == AlgorithmType.Linear && room.IsInRow;
+                width = (isLine ? pass.Solver.HasOwn(child, ConstraintType.Width) : pass.Solver.IsSet(child, ConstraintType.Width)) ? width : slot.Width;
+                height = (isLine ? pass.Solver.HasOwn(child, ConstraintType.Height) : pass.Solver.IsSet(child, ConstraintType.Height)) ? height : slot.Height;
             }
 
             bool isFreeChild = isContainer && IsFree(pass, child, room.IsInRow);
             if (isFree && !isFreeChild)
             {
-                (width, height) = Follow(pass, item, child, width, height);
+                (width, height) = Follow(pass, item, child, width, height, scale);
+                width = !isRow && !probe ? LimitGrowing(pass, item, child, width) : width;
             }
 
             // A composite without a thickness is as thick as its content, which only a second layout of the line knows (Windows 16.0.20729).
@@ -69,6 +72,12 @@ internal static class LinearAlgorithm
             if (isFilled)
             {
                 (width, height) = isRow ? (width, lengths.Across[i]) : (lengths.Across[i], height);
+            }
+
+            if (child.Algorithm == AlgorithmType.Text && pass.Solver.GetDrawnWidth(child, width, height) is var drawn && drawn < width)
+            {
+                narrowed += isRow ? width - drawn : 0;
+                width = drawn;
             }
 
             LayoutBlock block;
@@ -88,7 +97,8 @@ internal static class LinearAlgorithm
             else if (scale < 1 && grown[i] > 0)
             {
                 (width, height) = isRow ? (grown[i] * scale, height) : (width, grown[i] * scale);
-                block = pass.Arrange(child, (isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe)) with { IsInRow = room.IsInRow && child.Algorithm == AlgorithmType.Linear });
+                LayoutSlot smaller = isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe);
+                block = pass.Arrange(child, child.Algorithm == AlgorithmType.Linear ? pass.Within(child, smaller, room.IsInRow) : smaller);
             }
             else if (isFilled)
             {
@@ -137,14 +147,14 @@ internal static class LinearAlgorithm
         }
 
         // Text that got smaller and gave back width still counts with all that it had.
-        double counted = lengths.Given.Count == 0 ? length : 0;
+        double counted = lengths.Given.Count == 0 ? length + narrowed : narrowed;
         for (int i = 0; i < lengths.Given.Count; i++)
         {
             counted += lengths.Given[i] > 0 ? lengths.Given[i] * scale : blocks[i].Width;
         }
 
         // What the line covers has to fit; the sum of the lengths tells how much room is left for text that grows (Windows 16.0.20729, hList9 and hProcess3).
-        double covered = GetExtent(blocks, isRow, 0, isReversed: false, lengths.Given, scale).Extent;
+        double covered = GetExtent(blocks, isRow, 0, isReversed: false, lengths.Given, scale).Extent + narrowed;
 
         // Shrinking the length alone cannot make the row thinner.
         bool fits = ((isFree && isRow) || covered <= boxLength + LayoutPass.FitTolerance) && ((isFree && !isRow) || bound <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
@@ -166,7 +176,9 @@ internal static class LinearAlgorithm
         }
 
         ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
-        LayoutBlock whole = pass.Pool.Block(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed);
+        LayoutBlock whole = isRow
+            ? pass.Pool.Block(item, left + first, top, extent, thickness, placed)
+            : pass.Pool.Block(item, left, top + first, thickness, extent, placed);
         (whole.Fits, whole.Slack) = (fits, boxLength - counted);
         return whole;
     }
@@ -192,9 +204,10 @@ internal static class LinearAlgorithm
     }
 
     // The width of a child of a free container is the one that it had at first, as small as the row around the container made it.
-    private static (double Width, double Height) Follow(LayoutPass pass, LayoutItem item, LayoutItem child, double width, double height)
+    private static (double Width, double Height) Follow(LayoutPass pass, LayoutItem item, LayoutItem child, double width, double height, double scale)
     {
-        if (item.ScaleX == 1 || double.IsNaN(child.FullWidth))
+        // Neither the scale of a column nor a height that followed a smaller shape changes it (Windows 16.0.20729, Alternating Process).
+        if ((item.ScaleX == 1 && scale == 1 && !pass.Solver.Store.TryGetFitted(child, ConstraintType.Height, out _)) || double.IsNaN(child.FullWidth))
         {
             child.FullWidth = width;
             return (width, height);
@@ -202,6 +215,26 @@ internal static class LinearAlgorithm
 
         double followed = child.FullWidth * item.ScaleX;
         return (followed, pass.HeightAt(child, followed, height));
+    }
+
+    // In the last layout of a column in a row that had no room, a text with a rule for a length of its own begins at the default width and not at a greater one (Windows
+    // 16.0.20729, Continuous Arrow Process with one shape).
+    private static double LimitGrowing(LayoutPass pass, LayoutItem item, LayoutItem child, double width)
+    {
+        if (width <= ConstraintSolver.DefaultSize || child.Algorithm != AlgorithmType.Text || (item.ScaleX == 1 && !pass.Solver.Store.TryGetReplaced(item, ConstraintType.Width, out _)))
+        {
+            return width;
+        }
+
+        foreach (Rule rule in child.Instance.Rules)
+        {
+            if (RuleApplier.IsUsable(rule) && rule is { For: ConstraintRelationship.Self, Type: ConstraintType.Width or ConstraintType.Height })
+            {
+                return ConstraintSolver.DefaultSize;
+            }
+        }
+
+        return width;
     }
 
     // A line in it that has a length of its own shrinks alone, and so does a hierarchy; one without has to be whole (Windows 16.0.20729).

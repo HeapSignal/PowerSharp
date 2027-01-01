@@ -162,19 +162,27 @@ internal static class SharedSizeGroups
     // own container made it smaller (macOS 16.118.1, the bands of Labeled Hierarchy).
     private static bool Follow(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
     {
-        // A container is not followed: what is in it got smaller, not its own size. Neither is a connector: its drawing is shorter than its place by the paddings (Windows 16.0.20729).
-        if (solver.FindReference(group) is not { Algorithm: not AlgorithmType.Connector } reference || reference.Children.Count > 0 || !IsBeforeAll(reference, group.Targets) || IsInSameTree(reference, group.Targets[0]) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        // A connector is not followed: its drawing is shorter than its place by the paddings (Windows 16.0.20729).
+        if (solver.FindReference(group) is not { Algorithm: not AlgorithmType.Connector } reference || !IsBeforeAll(reference, group.Targets) || IsInSameTree(reference, group.Targets[0]) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
         {
             return false;
         }
 
         ConstraintType type = group.Constraint.ReferenceType;
-        double size = type == ConstraintType.Height ? drawn.Height : drawn.Width;
+
+        // Of a container its own size counts, and not that of what is in it (Windows 16.0.20729).
+        (double width, double height) = reference.Children.Count == 0 ? (drawn.Width, drawn.Height) : reference.Flowed;
+        double size = type == ConstraintType.Height ? height : width;
 
         // The containers that both are in scale the target too, so their part does not count (Windows 16.0.20729, Process List and the arrows between shapes).
         LayoutItem first = group.Targets[0];
-        double scale = GetSharedScale(group.Declarer, reference, first, type == ConstraintType.Height);
+        double scale = GetSharedScale(group.Declarer, reference, first, group.Constraint.Type == ConstraintType.Height);
         size = scale > 0 && double.IsFinite(scale) ? size / scale : size;
+        if (double.IsNaN(size))
+        {
+            return false;
+        }
+
         if (reference.Algorithm == AlgorithmType.Text && type == group.Constraint.Type && size > solver.Get(reference, type) + LayoutPass.Tolerance)
         {
             return Grow(solver, group, blocks);

@@ -40,6 +40,22 @@ internal static class CompositeAlgorithm
         return moved;
     }
 
+    // A length that refers to another one keeps its value when the shape sets it itself, or when an item above the composite sets it with op="equ". Content with such a length does not
+    // shrink together: what does not fit is cut at the box (Windows 16.0.20729).
+    private static bool HasEqual(LayoutPass pass, LayoutItem item, ConstraintType type)
+    {
+        foreach (LayoutItem child in item.Children)
+        {
+            if (child.Children.Count == 0 && pass.Solver.Store.FindAssignment(child, type) is { Constraint.ReferenceType: not (ConstraintType.None or ConstraintType.Unknown) } assignment
+                && (assignment.Declarer == child || (assignment.Constraint.Operator == BoolOperator.Equal && assignment.Declarer != item)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
     {
         List<PlacedBlock> placed = pass.Pool.Placed(item.Children.Count);
@@ -70,40 +86,46 @@ internal static class CompositeAlgorithm
             (double customWidth, double customHeight) = CustomPlacementApplier.Resize(child, width, height, 1, 1);
             x -= (customWidth - width) / 2;
             y -= (customHeight - height) / 2;
-            placed.Add(new PlacedBlock(pass.ArrangeChild(child, customWidth, customHeight, box, probe), x, y));
+
+            // Nor does a text grow in a composite that has no height.
+            bool isFlat = box.HasNoHeight && isLeaf && customHeight <= 0;
+            placed.Add(new PlacedBlock(pass.ArrangeChild(child, customWidth, customHeight, isFlat ? box with { Height = 0, MaxHeight = 0 } : box, probe), x, y));
         }
 
         var bounds = BlockBounds.Of(placed);
         // Content that is larger than the box with the aspect ratio may take the rest of the room (macOS 16.118.1, Picture Strips).
-        double roomWidth = item.ContentScale is null ? room.Width : double.PositiveInfinity;
-        double roomHeight = item.ContentScale is null || pass.Solver.IsSet(item, ConstraintType.Height) ? room.Height : double.PositiveInfinity;
+        // In a snake or a circle content is as high as it asks for when the composite has no height or a rule without an end for it, and the container shrinks with it (Windows
+        // 16.0.20729, Meet the Team Card Vertical).
+        bool isInGrid = item.Parent is { Algorithm: AlgorithmType.Snake or AlgorithmType.Cycle };
+        bool isWideAsContent = item.ContentScale is not null || (isInGrid && (box.HasNoWidth || GrowsFreely(pass, item, ConstraintType.Width)));
+        double roomWidth = isWideAsContent ? double.PositiveInfinity : room.Width;
+        bool isHighAsContent = isInGrid ? box.HasNoHeight || GrowsFreely(pass, item, ConstraintType.Height) : item.ContentScale is not null && !pass.Solver.IsSet(item, ConstraintType.Height);
+        double roomHeight = isHighAsContent ? double.PositiveInfinity : room.Height;
         bool fits = bounds.Width <= roomWidth + LayoutPass.FitTolerance && bounds.Height <= roomHeight + LayoutPass.FitTolerance;
         double scaleX = bounds.Width > roomWidth ? roomWidth / bounds.Width : 1;
         double scaleY = bounds.Height > roomHeight ? roomHeight / bounds.Height : 1;
         bool hasBoxRatio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
-        if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio)
+        if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio && HasEqual(pass, item, scaleY < 1 ? ConstraintType.Height : ConstraintType.Width))
+        {
+            (scaleX, scaleY) = (scaleY < 1 ? scaleX : 1, 1);
+        }
+        else if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio)
         {
             // Only one direction is searched, heights first (Windows 16.0.20729).
             if (scaleY < 1)
             {
-                scaleY = FindScale(pass, item, placed, roomHeight, double.PositiveInfinity, isWidth: false) ?? scaleY;
+                scaleY = FindScale(pass, item, placed, roomHeight, isWidth: false) ?? scaleY;
             }
             else
             {
-                scaleX = FindScale(pass, item, placed, roomWidth, double.PositiveInfinity, isWidth: true) ?? scaleX;
+                scaleX = FindScale(pass, item, placed, roomWidth, isWidth: true) ?? scaleX;
             }
         }
 
         if (!fits && scale < 1 && item.ContentScale is null && hasBoxRatio)
         {
             // Content that is too large for all of the room keeps its shape and goes back into the box with the aspect ratio (Windows 16.0.20729).
-            scaleX = Math.Min(1, Math.Min(box.Width / bounds.Width, box.Height / bounds.Height));
-            bool isWidth = bounds.Height <= box.Height + LayoutPass.FitTolerance;
-            double found = (isWidth
-                ? FindScale(pass, item, placed, box.Width, roomHeight / box.Height, isWidth: true)
-                : FindScale(pass, item, placed, box.Height, roomWidth / box.Width, isWidth: false)) ?? scaleX;
-            scaleX = Math.Min(scaleX, found);
-            scaleY = scaleX;
+            scaleX = scaleY = GetCommonScale(placed, bounds, box, room);
             (roomWidth, roomHeight) = (box.Width, box.Height);
         }
 
@@ -155,10 +177,57 @@ internal static class CompositeAlgorithm
         return whole;
     }
 
+    private static bool GrowsFreely(LayoutPass pass, LayoutItem item, ConstraintType type)
+    {
+        foreach (Rule rule in item.Instance.Rules)
+        {
+            if (rule.Type == type && rule.For == ConstraintRelationship.Self && RuleApplier.IsUsable(rule) && double.IsPositiveInfinity(RuleApplier.GetGoal(pass.Solver, item, rule)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Content that is larger than the room shrinks in both directions together until it fits into the box with the aspect ratio. Before that the box grows while it is too small for
+    // the content, at most to the longer side of the room. The distances of the children grow with it and their sizes do not, and the scale is the one that this content needs
+    // (Windows 16.0.20729).
+    private static double GetCommonScale(List<PlacedBlock> placed, BlockBounds bounds, LayoutSlot box, LayoutSlot room)
+    {
+        if (box is not { Width: > 0, Height: > 0 })
+        {
+            return 0;
+        }
+
+        bool isTall = bounds.Height > room.Height + LayoutPass.FitTolerance;
+        bool canGrow = isTall ? room.Height <= box.Height + LayoutPass.FitTolerance : room.Width <= box.Width + LayoutPass.FitTolerance;
+        double growth = 1;
+        foreach (PlacedBlock child in placed)
+        {
+            double needed = isTall ? Divide(child.Block.Height, box.Height - (child.ContentTop - bounds.Top)) : Divide(child.Block.Width, box.Width - (child.ContentLeft - bounds.Left));
+            growth = canGrow ? Math.Max(growth, needed) : 1;
+        }
+
+        growth = Math.Min(growth, Math.Max(room.Width / box.Width, room.Height / box.Height));
+        (double width, double height) = (box.Width, box.Height);
+        foreach (PlacedBlock child in placed)
+        {
+            width = Math.Max(width, ((child.ContentLeft - bounds.Left) * growth) + child.Block.Width);
+            height = Math.Max(height, ((child.ContentTop - bounds.Top) * growth) + child.Block.Height);
+        }
+
+        return Math.Min(box.Width / width, box.Height / height);
+
+        static double Divide(double size, double available)
+        {
+            return available > 0 ? size / available : double.PositiveInfinity;
+        }
+    }
+
     // The scale at which the content fits when only the sizes get smaller and the places that refer to a length stay. All of the content then gets this scale, its places too, so a part of
-    // the room stays free (Windows 16.0.20729). Nothing when no scale is small enough. A box with an aspect ratio gets smaller as soon as the room in the other direction, which shrinks with the
-    // sizes, has no more place for it; spare is how many times the box fits into that room.
-    private static double? FindScale(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, double room, double spare, bool isWidth)
+    // the room stays free (Windows 16.0.20729). Nothing when no scale is small enough.
+    private static double? FindScale(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, double room, bool isWidth)
     {
         (double low, double high) = (0, 1);
         for (int i = 0; i < ScaleSteps; i++)
@@ -172,11 +241,10 @@ internal static class CompositeAlgorithm
         double GetExtent(double scale)
         {
             (double first, double last) = (double.PositiveInfinity, double.NegativeInfinity);
-            double boxScale = Math.Min(1, scale * spare);
             foreach (PlacedBlock child in placed)
             {
                 double start = isWidth ? child.ContentLeft : child.ContentTop;
-                start *= pass.Solver.ComesFrom(child.Block.Item, isWidth ? ConstraintType.Left : ConstraintType.Top, item, isWidth ? ConstraintType.Width : ConstraintType.Height) ? boxScale : scale;
+                start *= pass.Solver.ComesFrom(child.Block.Item, isWidth ? ConstraintType.Left : ConstraintType.Top, item, isWidth ? ConstraintType.Width : ConstraintType.Height) ? 1 : scale;
                 (first, last) = (Math.Min(first, start), Math.Max(last, start + ((isWidth ? child.Block.Width : child.Block.Height) * scale)));
             }
 
@@ -196,7 +264,7 @@ internal static class CompositeAlgorithm
             ?? (start is { } from && end is { } to ? to - from
                 : center is { } middle && (start ?? end) is { } edge ? 2 * Math.Abs(middle - edge)
                 : center is not null ? 0
-                : end ?? (available - Math.Max(0, start ?? 0)));
+                : end ?? (available > 0 ? pass.Solver.Bound(child, sizeType, available - Math.Max(0, start ?? 0)) : 0));
         size = Math.Max(0, size + pass.Solver.Get(child, sizeOffset));
         double place = start
             ?? (end is { } right ? right - size
@@ -206,7 +274,7 @@ internal static class CompositeAlgorithm
 
         double? Find(ConstraintType type)
         {
-            return pass.Solver.IsSet(child, type) ? pass.Solver.Get(child, type) * pass.GetInheritedScale(child, child.Parent!, type, isWidth: sizeType == ConstraintType.Width) : null;
+            return pass.Solver.IsSet(child, type) && !pass.Solver.IsFromAfar(child, type) ? pass.Solver.Get(child, type) * pass.GetInheritedScale(child, child.Parent!, type, isWidth: sizeType == ConstraintType.Width) : null;
         }
     }
 
