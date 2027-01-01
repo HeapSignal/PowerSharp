@@ -2302,7 +2302,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.06 — HTML snapshots and Excel fixture suites
 
-- Status: in-progress (the snapshots for HTML, the Excel fixtures and their suite exist; missing: the manual open check, chart images of Excel for SSIM, and fixtures for runs in a cell, defined names, chart sheets and the other chart types)
+- Status: in-progress (the snapshots for HTML, the Excel fixtures and their suite exist; runs, names, chart sheets, dates of 1904 and 80 chart types agree with Excel; SSIM 0.95 or more against its pictures for 67 types, 13 are named with reasons in `ExcelChartVisualTests`; missing: the manual open check)
 - Estimate: M
 - Depends on: T31.25.08
 - Spec: TR-IMP-012, TR-IMP-013, TR-IMP-014

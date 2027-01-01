@@ -1871,7 +1871,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.04 — Notes, handout and comments golden images
 
-- Status: in-progress (approved pictures for both placements of notes, both placements of comments on slides and notes pages, and all nine kinds of handout; missing: PowerPoint's print output of notes pages and handouts, and a review of the new pictures by a person. The deck is built by the test, so there is no `page-layouts.pptx`)
+- Status: in-progress (approved pictures for both placements of notes, both placements of comments on slides and notes pages, and all nine kinds of handout; what PowerPoint prints of notes pages and handouts agrees, upright and landscape, with SSIM 0.9859 or more; missing: a review of the new pictures by a person. The deck is built by the test, so there is no `page-layouts.pptx`)
 - Milestone: M3
 - Estimate: M
 - Depends on: T24.26.02, T24.09.05, T24.11.03, T24.10.02
