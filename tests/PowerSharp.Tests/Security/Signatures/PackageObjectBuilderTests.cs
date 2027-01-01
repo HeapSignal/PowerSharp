@@ -13,8 +13,8 @@ namespace PowerSharp.Tests.Security.Signatures;
 
 /// <summary>
 /// Tests of <see cref="PackageObjectBuilder"/> (T32.06.03, FR-SEC-142): the manifest of a signed package is compared with the parts, the relationship
-/// identifiers and hand-written canonical forms, then verified with <see cref="SignatureVerifier"/>. No PowerPoint-signed package is available, so the set
-/// of references is not compared with one.
+/// identifiers and hand-written canonical forms, then verified with <see cref="SignatureVerifier"/>. <c>PowerPointSignatureTests</c> compares the set of
+/// references with that of a deck that PowerPoint signed.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]

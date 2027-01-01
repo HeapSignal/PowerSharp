@@ -41,7 +41,8 @@ public sealed class OfficeSigningProfileTests
             + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(CanonicalRelationships))) + "</DigestValue></Reference>";
     }
 
-    private static DocumentSignature Verify(bool signRelationships = true, string? extraPart = null, bool extraRelationship = false, bool coreProperties = false)
+    private static DocumentSignature Verify(
+        bool signRelationships = true, string? extraPart = null, bool extraRelationship = false, bool coreProperties = false, string? extraPartType = null, bool alsoContent = false)
     {
         var signer = new TestSignatureBuilder();
         signer.ManifestReferences.Add(PresentationReference());
@@ -71,6 +72,15 @@ public sealed class OfficeSigningProfileTests
         if (extraPart is not null)
         {
             builder.AddPart(extraPart, "application/xml", "<a/>");
+            if (extraPartType is not null)
+            {
+                builder.AddPackageRelationship(extraPartType, extraPart[1..]);
+            }
+
+            if (alsoContent)
+            {
+                builder.AddPackageRelationship("urn:test:content", extraPart[1..]);
+            }
         }
 
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
@@ -107,6 +117,37 @@ public sealed class OfficeSigningProfileTests
 
         Assert.AreEqual("/docProps/core.xml", signature.UncoveredParts.Single());
         Assert.IsTrue(signature.CoversDocument, string.Join(", ", signature.Problems));
+    }
+
+    [TestMethod]
+    [DataRow("http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail")]
+    [DataRow("http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties")]
+    public void PropertiesThatPowerPointDoesNotSign_AreListedButExcludedByTheProfile(string type)
+    {
+        DocumentSignature signature = Verify(extraPart: "/docProps/extra.xml", extraPartType: type);
+
+        Assert.AreEqual("/docProps/extra.xml", signature.UncoveredParts.Single());
+        Assert.IsTrue(signature.CoversDocument, string.Join(", ", signature.Problems));
+    }
+
+    [TestMethod]
+    [DataRow(OfficeDocument)]
+    [DataRow("http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties")]
+    public void AnotherUnsignedPartOfThePackage_IsNotExcluded(string type)
+    {
+        Assert.IsFalse(Verify(extraPart: "/docProps/extra.xml", extraPartType: type).CoversDocument);
+    }
+
+    [TestMethod]
+    public void ContentThatIsCalledTheThumbnail_IsNotExcluded()
+    {
+        const string Thumbnail = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
+
+        // The part is the thumbnail of the package and, by another relationship, its content.
+        DocumentSignature signature = Verify(extraPart: "/ppt/slide.xml", extraPartType: Thumbnail, alsoContent: true);
+
+        Assert.AreEqual("/ppt/slide.xml", signature.UncoveredParts.Single());
+        Assert.IsFalse(signature.CoversDocument);
     }
 
     [TestMethod]

@@ -36,10 +36,10 @@ public sealed class SignedEncryptedTests
         using var loaded = Presentation.Load(saved, EncryptedSaveTests.Options(Password));
         AssertValid(loaded);
 
-        // The signing profile leaves out the core properties and nothing else (OfficeSigningProfile).
+        // The signing profile leaves out the properties and nothing else (OfficeSigningProfile).
         DocumentSignature outer = loaded.Security.Signatures.Verify(Trusting(RsaCertificate))[0];
         Assert.IsTrue(outer.CoversDocument);
-        Assert.AreEqual("/docProps/core.xml", Assert.ContainsSingle(outer.UncoveredParts));
+        CollectionAssert.AreEquivalent((string[])["/docProps/app.xml", "/docProps/core.xml"], outer.UncoveredParts.ToArray());
 
         // The signature covers the package that is encrypted, not the container.
         DocumentSignature inner = Assert.ContainsSingle(Verify(EncryptedSaveTests.Decrypt(saved), RsaCertificate));

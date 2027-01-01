@@ -24,9 +24,9 @@ namespace PowerSharp.Security.Signatures;
 /// (<see cref="SignatureProblemKind.IncompleteCoverage"/>). The <c>Current User</c> stream of a PPT file is hashed as empty (section 2.5.2.4).
 /// </para>
 /// <para>
-/// Open question: [MS-OFFCRYPTO] does not specify the form of the <c>URI</c> of a manifest reference to a stream, and no file signed this way has
-/// been available. A URI is read as the path of the stream: an optional leading slash, the storage names and the stream name separated by slashes,
-/// each percent-decoded. A reference with a transform is reported as unsupported, because no canonicalization of a stream is specified.
+/// [MS-OFFCRYPTO] does not specify the form of the <c>URI</c> of a manifest reference to a stream. PowerPoint 16.0 build 20729 writes <c>/Current User?ContentType=application/octet-stream</c>,
+/// with the names as they are. A URI is read as the path of the stream: an optional leading slash, the storage names and the stream name separated by slashes,
+/// each percent-decoded when the file has no stream of the literal name. A reference with a transform is reported as unsupported, because no canonicalization of a stream is specified.
 /// </para>
 /// </remarks>
 internal static class BinaryXmlSignatureReader

@@ -4,7 +4,7 @@
   "description": "The variants of encryption, protection against changes, signatures and sensitivity labels of which TR-SEC-001 and T32.15.01 want a file that PowerPoint wrote: which exist, and why the others are missing. The page docs/corpus/security.md explains the list. SecurityFixtureTests keeps it complete and loads each file.",
   "storage": "The files are not in git (FR-TST-040): they are in the corpus store, group team-authored. A variant names its files by corpus id. The files of build 20729 are described here, those of build 20625 in ooxml-agile/manifest.json and ppt-rc4/manifest.json.",
   "passwords": "The passwords are made-up test values that protect nothing (FR-TST-075).",
-  "generator": "eng/windows/office/New-ProtectionFixtures.ps1 and eng/interop/make-encryption-fixtures.ps1, run by the step \"protection\" of eng/windows/Run-WindowsTasks.ps1.",
+  "generator": "eng/windows/office/New-ProtectionFixtures.ps1 and eng/interop/make-encryption-fixtures.ps1, run by the step \"protection\" of eng/windows/Run-WindowsTasks.ps1. The signed files were made by hand on 2026-12-31.",
   "author": "PowerSharp team",
   "license": "MIT",
   "madeOn": "2026-12-30",
@@ -146,43 +146,45 @@
       "id": "signature-rsa-sha256",
       "kind": "signature",
       "what": "Signature with RSA PKCS #1 and SHA-256",
-      "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+      "fixtures": [
+        "team-authored/signature-rsa-sha256-pptx",
+        "team-authored/signature-rsa-sha256-ppt"
+      ]
     },
     {
       "id": "signature-rsa-sha384",
       "kind": "signature",
       "what": "Signature with RSA PKCS #1 and SHA-384",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand, with a certificate of this kind and the hash of the Office policy. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "signature-rsa-sha512",
       "kind": "signature",
       "what": "Signature with RSA PKCS #1 and SHA-512",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand, with a certificate of this kind and the hash of the Office policy. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "signature-ecdsa-p256-sha256",
       "kind": "signature",
       "what": "Signature with ECDSA on P-256 and SHA-256",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand, with a certificate of this kind and the hash of the Office policy. PowerPoint 16.0 build 20729 opened a deck that PowerSharp signed so and found its content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "signature-ecdsa-p384-sha384",
       "kind": "signature",
       "what": "Signature with ECDSA on P-384 and SHA-384",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand, with a certificate of this kind and the hash of the Office policy. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "signature-ecdsa-p521-sha512",
       "kind": "signature",
       "what": "Signature with ECDSA on P-521 and SHA-512",
       "fixtures": [],
-      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
+      "missing": "PowerPoint signs only with a certificate that a person chooses in its dialog, so this file is made by hand, with a certificate of this kind and the hash of the Office policy. PowerPoint 16.0 build 20729 opened decks that PowerSharp signed so and found their content valid (certificate not trusted), which is the other direction."
     },
     {
       "id": "label-info-part",
@@ -342,6 +344,34 @@
       "encryption": { "scheme": "rc4-cryptoapi", "keyBits": 128, "hash": "SHA1", "propertiesEncrypted": false },
       "writeProtection": null,
       "markedAsFinal": false
+    },
+    {
+      "corpusId": "team-authored/signature-rsa-sha256-pptx",
+      "sha256": "88fb4456257495d524c15fccfa8bd1b3b7ca05c6b091c6a8b814a4afc000e086",
+      "size": 39486,
+      "format": "pptx",
+      "slides": 1,
+      "purpose": "Signed by hand in PowerPoint with a throwaway self-signed certificate that is trusted nowhere. The manifest has 35 references; docProps/core.xml, docProps/app.xml and docProps/thumbnail.jpeg are not signed.",
+      "password": null,
+      "passwordToModify": null,
+      "encryption": { "scheme": "none" },
+      "writeProtection": null,
+      "markedAsFinal": false,
+      "signature": { "kind": "OpcXmlDsig", "algorithm": "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", "digest": "http://www.w3.org/2001/04/xmlenc#sha256", "signer": "CN=PowerSharp Test Signer", "covered": 35 }
+    },
+    {
+      "corpusId": "team-authored/signature-rsa-sha256-ppt",
+      "sha256": "44692e57cf83f06690c74959344237e2ec78943570cad951e5dd9600e7f262ac",
+      "size": 285184,
+      "format": "ppt",
+      "slides": 1,
+      "purpose": "The same for a PPT: an XML signature in the storage _xmlsignatures over the streams Current User (hashed as empty), Pictures and PowerPoint Document.",
+      "password": null,
+      "passwordToModify": null,
+      "encryption": { "scheme": "none" },
+      "writeProtection": null,
+      "markedAsFinal": false,
+      "signature": { "kind": "BinaryXmlDsig", "algorithm": "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", "digest": "http://www.w3.org/2001/04/xmlenc#sha256", "signer": "CN=PowerSharp Test Signer", "covered": 3 }
     }
   ]
 }

@@ -39,6 +39,9 @@ public sealed class SecurityFixtureTests
     /// <summary>Gets the corpus ids of the files that the manifest describes.</summary>
     public static IEnumerable<object[]> Files => s_manifest.GetProperty("files").EnumerateArray().Select(static file => new object[] { Text(file, "corpusId")! });
 
+    /// <summary>Gets the corpus ids of the files with a signature.</summary>
+    public static IEnumerable<object[]> SignedFiles => s_manifest.GetProperty("files").EnumerateArray().Where(static file => file.TryGetProperty("signature", out _)).Select(static file => new object[] { Text(file, "corpusId")! });
+
     [TestMethod]
     public void EveryRequiredVariant_HasFilesOrAReason()
     {
@@ -181,6 +184,28 @@ public sealed class SecurityFixtureTests
             using Presentation again = Load(saved.ToArray(), Text(file, "password"));
             Assert.IsTrue(again.Security.VerifyWriteProtectionPassword(right), format.ToString());
         }
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DynamicData(nameof(SignedFiles))]
+    [Requirement("TR-SEC-004")]
+    public void SignedFileOfPowerPoint_IsIntact(string id)
+    {
+        (JsonElement file, byte[] content) = Read(id);
+        JsonElement expected = file.GetProperty("signature");
+        using Presentation deck = Load(content, Text(file, "password"));
+
+        DocumentSignature signature = Assert.ContainsSingle(deck.Security.Signatures.Verify(new VerificationOptions { VerificationTime = new DateTimeOffset(2027, 1, 2, 0, 0, 0, TimeSpan.Zero) }));
+
+        Assert.AreEqual(Text(expected, "kind"), signature.Kind.ToString());
+        Assert.AreEqual(Text(expected, "algorithm"), signature.SignatureAlgorithm);
+        Assert.AreEqual(Text(expected, "digest"), signature.DigestAlgorithm);
+        Assert.AreEqual(Text(expected, "signer"), signature.Certificate!.Subject);
+        Assert.HasCount(expected.GetProperty("covered").GetInt32(), signature.CoveredParts);
+
+        // The certificate was made for the file and is in no store.
+        Assert.AreEqual(SignatureProblemKind.CertificateUntrusted, Assert.ContainsSingle(signature.Problems).Kind);
     }
 
     private static (JsonElement File, byte[] Content) Read(string id)

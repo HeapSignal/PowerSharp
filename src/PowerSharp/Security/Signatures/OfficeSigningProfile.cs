@@ -11,9 +11,9 @@ namespace PowerSharp.Security.Signatures;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The recorded profile excludes the signature structure and the core properties, which is the proposed default of open question 1 of spec 32.
-/// It is unverified: no PowerPoint-signed package has been available, and no specification consulted lists the exclusions for packages (the list
-/// of [MS-OFFCRYPTO] 2.5.2.4 is for binary documents). Excluded parts are still listed as uncovered.
+/// The profile is the one of PowerPoint, measured on a deck that PowerPoint 16.0 build 20729 signed (T32.06.07): the signature structure, the core properties, the extended
+/// properties and the thumbnail are left out, with the package relationships that lead to them, and everything else is signed. That deck has no custom properties, so what
+/// PowerPoint does with them is not known; they are content here. Excluded parts are still listed as uncovered.
 /// </para>
 /// <para>
 /// A relationships part is covered when it has a verified reference and its Relationships Transform selects every relationship of the part; a
@@ -22,6 +22,15 @@ namespace PowerSharp.Security.Signatures;
 /// </remarks>
 internal static class OfficeSigningProfile
 {
+    private static readonly string[] s_excludedRelationships =
+    [
+        "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties",
+        "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail",
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/metadata/core-properties",
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties",
+        "http://purl.oclc.org/ooxml/officeDocument/relationships/extendedProperties",
+    ];
+
     /// <summary>Decides whether the verified references of a manifest cover the document.</summary>
     /// <param name="package">The signed package.</param>
     /// <param name="structure">The parts of the signature structure.</param>
@@ -72,24 +81,52 @@ internal static class OfficeSigningProfile
         return true;
     }
 
-    /// <summary>Gets the parts that need not be covered: the signature structure and the core properties.</summary>
+    /// <summary>Gets the parts that need not be covered: the signature structure and the property parts that PowerPoint leaves out.</summary>
     /// <param name="package">The package.</param>
     /// <param name="structure">The parts of the signature structure.</param>
     /// <returns>The parts.</returns>
+    /// <remarks>Another relationship to such a part makes it content: nobody can take a slide out of the signature by naming it the thumbnail of the package.</remarks>
     internal static HashSet<PartName> ExcludedParts(OpcPackage package, HashSet<PartName> structure)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(structure);
-        var excluded = new HashSet<PartName>(structure);
+        var properties = new HashSet<PartName>();
+        var content = new HashSet<PartName>();
         foreach (Relationship relationship in package.Relationships)
         {
-            if (relationship.Type.EndsWith("/metadata/core-properties", StringComparison.Ordinal) && relationship.ResolvedTarget is { } core)
+            if (relationship.ResolvedTarget is { } target)
             {
-                excluded.Add(core);
+                (IsProperties(relationship.Type) ? properties : content).Add(target);
             }
         }
 
-        return excluded;
+        foreach (OpcPart part in package.Parts)
+        {
+            foreach (Relationship relationship in part.Relationships)
+            {
+                if (relationship.ResolvedTarget is { } target)
+                {
+                    content.Add(target);
+                }
+            }
+        }
+
+        properties.ExceptWith(content);
+        properties.UnionWith(structure);
+        return properties;
+    }
+
+    private static bool IsProperties(string type)
+    {
+        foreach (string excluded in s_excludedRelationships)
+        {
+            if (string.Equals(type, excluded, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Tells whether a relationship must be covered: every one but those that lead to an excluded part.</summary>
