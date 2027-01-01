@@ -355,12 +355,48 @@ internal static class SetZoomOptionsOperations
             }
         }
 
-        if (operation.RefreshImage == true)
+        if (operation.RefreshImage == true && !Refresh(zoom, operation.Item, context))
         {
             OleSources.WarnNoPreview(context);
         }
 
         context.ReportChanged(ElementRef.Of(zoom));
+    }
+
+    // Draws the previews with the renderer of the presentation (FR-MED-166). False when there is none, or a zoom has no target or size.
+    private static bool Refresh(Shape zoom, int? item, ApplyContext context)
+    {
+        if (context.Presentation.ZoomImageRenderer is null)
+        {
+            return false;
+        }
+
+        if (zoom is ZoomShape frame)
+        {
+            if (!frame.CanRefreshImage)
+            {
+                return false;
+            }
+
+            frame.RefreshImage();
+            return true;
+        }
+
+        var summary = (SummaryZoomShape)zoom;
+        bool areAllDrawn = true;
+        foreach (SummaryZoomItem part in item is { } index ? [summary.Items[index]] : summary.Items)
+        {
+            if (part.CanRefreshImage)
+            {
+                part.RefreshImage();
+            }
+            else
+            {
+                areAllDrawn = false;
+            }
+        }
+
+        return areAllDrawn;
     }
 }
 

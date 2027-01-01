@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using PowerSharp.Formats;
 using PowerSharp.Objects.Forms;
 using PowerSharp.Primitives.Blobs;
 
@@ -57,12 +58,14 @@ public sealed partial class ActiveXControl
     /// <summary>Sets, adds or (with a <see langword="null"/> value) removes a property of a property-bag control (FR-MED-131).</summary>
     /// <param name="name">The name, compared ordinally.</param>
     /// <param name="value">The value, or <see langword="null"/> to remove the property.</param>
-    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty, or the name or the value has a character that XML does not allow.</exception>
     /// <exception cref="InvalidOperationException">The control is not a property-bag control, or the property is read-only.</exception>
     /// <remarks>Maps to <c>ax:ocxPr</c> ([MS-OFFMACRO]).</remarks>
     public void SetProperty(string name, string? value)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
+        XmlText.ThrowIfInvalid(name, nameof(name));
+        XmlText.ThrowIfInvalid(value, nameof(value));
         if (Persistence != ActiveXPersistence.PropertyBag)
         {
             throw new InvalidOperationException("Only the properties of a property-bag control can be edited; this control has " + Persistence + " persistence.");

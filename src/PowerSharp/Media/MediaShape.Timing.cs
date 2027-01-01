@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Xml;
+using PowerSharp.Formats;
 
 namespace PowerSharp.Media;
 
@@ -80,10 +80,7 @@ public abstract partial class MediaShape
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentOutOfRangeException.ThrowIfLessThan(time, TimeSpan.Zero);
-        if (!IsXmlText(name))
-        {
-            throw new ArgumentException("The name has a character that a file cannot hold.", nameof(name));
-        }
+        XmlText.ThrowIfInvalid(name, nameof(name));
         if (KnownDuration is { } duration)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(time, duration);
@@ -124,18 +121,5 @@ public abstract partial class MediaShape
         }
 
         ModelProperty.Set(this, ref _bookmarks, new ReadOnlyCollection<MediaBookmark>(bookmarks));
-    }
-
-    private static bool IsXmlText(string text)
-    {
-        for (int i = 0; i < text.Length; i++)
-        {
-            if (!XmlConvert.IsXmlChar(text[i]) && !(i + 1 < text.Length && XmlConvert.IsXmlSurrogatePair(text[++i], text[i - 1])))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

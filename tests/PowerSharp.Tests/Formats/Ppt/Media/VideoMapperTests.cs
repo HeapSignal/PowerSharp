@@ -1,8 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO;
+using System.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Media;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Document;
 using PowerSharp.Tests.Formats.Ppt.Ole;
@@ -82,4 +86,28 @@ public sealed class VideoMapperTests
     {
         Assert.IsInstanceOfType<MissingMedia>(Load(Mci, 0, null).Source);
     }
+
+    [TestMethod]
+    public void SoundOnANotesPage_IsLoaded_WithoutPlayback()
+    {
+        using var presentation = Presentation.Create();
+        NotesPage notes = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).EnsureNotes();
+        var bounds = new Rect2D(new Length(0), new Length(0), new Length(914400), new Length(914400));
+        _ = notes.Shapes.Shapes.AddAudio(new EmbeddedWave(presentation.Media.Add(s_wave), "sound"), bounds);
+        using var file = new MemoryStream();
+        presentation.Save(file, DocumentFormat.Ppt);
+
+        using var again = Presentation.Load(file.ToArray());
+
+        AudioShape frame = again.Slides[0].Notes!.Shapes.Shapes.OfType<AudioShape>().Single();
+        Assert.AreEqual(MediaPlayback.Default, frame.Playback);
+        Assert.IsNull(again.Slides[0].Timing?.RootOrNull);
+    }
+
+    // Eight samples of silence at 8 kHz.
+    private static readonly byte[] s_wave =
+    [
+        .. "RIFF"u8, 44, 0, 0, 0, .. "WAVEfmt "u8, 16, 0, 0, 0, 1, 0, 1, 0, 0x40, 0x1F, 0, 0, 0x40, 0x1F, 0, 0, 1, 0, 8, 0, .. "data"u8, 8, 0, 0, 0,
+        0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80,
+    ];
 }

@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Xml;
+using PowerSharp.Formats;
 using PowerSharp.Media;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
@@ -52,7 +52,7 @@ internal static class SetMediaBookmarksOperations
         {
             MediaBookmarkJson bookmark = operation.Bookmarks[i];
             string pointer = "/bookmarks/" + i.ToString(CultureInfo.InvariantCulture);
-            if (bookmark.Name.Length is 0 or > MaxName || !IsXmlText(bookmark.Name) || !names.Add(bookmark.Name))
+            if (bookmark.Name.Length is 0 or > MaxName || !XmlText.IsValid(bookmark.Name) || !names.Add(bookmark.Name))
             {
                 MediaOperationErrors.OutOfRange(context, pointer + "/name", "A bookmark name is 1 to 255 characters that a file can hold, and unique.", "Give each bookmark a name of its own.");
             }
@@ -73,19 +73,6 @@ internal static class SetMediaBookmarksOperations
         foreach (MediaBookmarkJson bookmark in operation.Bookmarks)
         {
             _ = frame.AddBookmark(bookmark.Name, MediaTargets.Milliseconds(bookmark.Time));
-        }
-    }
-
-    private static bool IsXmlText(string text)
-    {
-        try
-        {
-            _ = XmlConvert.VerifyXmlChars(text);
-            return true;
-        }
-        catch (XmlException)
-        {
-            return false;
         }
     }
 }

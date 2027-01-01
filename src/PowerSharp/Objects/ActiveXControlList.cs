@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using PowerSharp.Formats;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
@@ -38,6 +39,7 @@ namespace PowerSharp.Objects
         public ActiveXControl AddWindowsMediaPlayer(Rect2D bounds, Uri url)
         {
             ArgumentNullException.ThrowIfNull(url);
+            XmlText.ThrowIfInvalid(url.OriginalString, nameof(url));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Width.Emu, nameof(bounds));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Height.Emu, nameof(bounds));
             Presentation presentation = ((SlideBase)Owner).HomePresentation;

@@ -116,7 +116,7 @@ internal sealed class MediaFrameMapper(RecordReader reader, ExternalObjectIndex 
         List<(MediaShape Frame, PptMediaFlags Flags, Slide Slide)> open = [];
         foreach ((MediaShape frame, PptMediaFlags flags, bool playsOnClick) in _frames)
         {
-            if (frame.HasId && (playsOnClick || flags != PptMediaFlags.None) && frame.FindAncestor<Slide>() is { } slide
+            if (frame.HasId && (playsOnClick || flags != PptMediaFlags.None) && frame.FindAncestor<SlideBase>() is Slide slide
                 && SlideTiming.Of(slide)?.RootOrNull is null)
             {
                 open.Add((frame, flags, slide));

@@ -28,7 +28,7 @@ internal static class SetPosterFrameOperations
     public static void Apply(SetPosterFrameOperation operation, ApplyContext context)
     {
         MediaShape frame = context.ResolveTarget<MediaShape>(operation.Target);
-        frame.SetPoster(MediaSources.AddPicture(context.Presentation, MediaSources.Take(operation.Image)));
+        frame.SetPoster(MediaSources.AddPicture(context, MediaSources.Take(operation.Image)).Reference);
         context.ReportChanged(ElementRef.Of(frame));
     }
 }

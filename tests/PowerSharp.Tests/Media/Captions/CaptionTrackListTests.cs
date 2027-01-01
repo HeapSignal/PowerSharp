@@ -1,10 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using System.Text;
 using PowerSharp.Media;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Objects;
 
 namespace PowerSharp.Tests.Media.Captions;
 
@@ -81,5 +85,24 @@ public sealed class CaptionTrackListTests
 
         Assert.AreEqual(frame.Captions[0].Data, copy.Captions.Single().Data);
         Assert.AreEqual("English", copy.Captions[0].Label);
+    }
+
+    [TestMethod]
+    public void BytesInMemory_GiveTheTracksOfAStream()
+    {
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.Plain(out _, out _));
+        VideoShape video = presentation.Slides[0].Shapes.Shapes.AddVideo(new byte[] { 1 }, new Rect2D(Length.Zero, Length.Zero, new Length(1), new Length(1)), "video/mp4");
+        byte[] vtt = "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n"u8.ToArray();
+        byte[] srt = "1\n00:00:01,000 --> 00:00:02,000\nHello\n"u8.ToArray();
+
+        CaptionTrack first = video.Captions.AddWebVtt(vtt, "A", "en");
+        CaptionTrack second = video.Captions.AddSrt(srt, "B");
+
+        Assert.AreEqual("A,B", string.Join(',', video.Captions.Select(static track => track.Label)));
+        Assert.AreEqual("en", first.Language);
+        Assert.IsNull(second.Language);
+        _ = Assert.ThrowsExactly<ArgumentException>(() => video.Captions.AddWebVtt(srt, "C"));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => video.Captions.AddWebVtt(vtt, "a\u0001"));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => first.Label = "a\u0001");
     }
 }

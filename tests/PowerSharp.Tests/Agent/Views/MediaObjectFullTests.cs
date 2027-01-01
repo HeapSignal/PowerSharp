@@ -3,9 +3,13 @@
 using System;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Formatting;
 using PowerSharp.Media;
+using PowerSharp.Objects;
+using PowerSharp.Pictures;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Lint.Media;
+using PowerSharp.Tests.Agent.Operations.Objects;
 using static PowerSharp.Tests.Agent.Views.MediaObjectDescriberTests;
 
 namespace PowerSharp.Tests.Agent.Views;
@@ -54,5 +58,21 @@ public sealed class MediaObjectFullTests
         Assert.Contains("\"zoomOptions\":{\"imageKind\":", Describe(zoom, DetailLevel.Full));
         Assert.Contains("\"controlProperties\":[[{\"name\":", Describe(control, DetailLevel.Full));
         Assert.Contains("\"modelView\":{\"cameraPosition\":[", Describe(model, DetailLevel.Full));
+    }
+
+    [TestMethod]
+    public void SummaryZoom_HasItsOptionsAndTheImagesOfItsItems()
+    {
+        using Presentation presentation = MediaLintDecks.Zoom(hidden: false);
+        SummaryZoomShape zoom = presentation.Slides[0].Shapes.Shapes.AddSummaryZoom([.. presentation.Sections], MediaLintDecks.Box);
+        zoom.Items[1].ReturnToParent = true;
+        PresentationImage image = presentation.Images.Add(Convert.FromBase64String(ObjectFixture.Png));
+        zoom.Items[1].Image = new PictureFill(new Blip(image.Reference));
+
+        string full = Describe(presentation, DetailLevel.Full);
+
+        Assert.Contains("\"zoomOptions\":{\"layout\":\"grid\",\"items\":[{\"imageKind\":\"preview\",\"returnToParent\":false,", full);
+        Assert.Contains("\"zoomImages\":[{\"item\":1,\"image\":\"" + image.Ref + "\"}]", full);
+        Assert.DoesNotContain("\"zoomImages\"", Describe(presentation, DetailLevel.Content));
     }
 }

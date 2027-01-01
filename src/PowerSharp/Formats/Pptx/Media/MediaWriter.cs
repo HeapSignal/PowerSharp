@@ -256,7 +256,8 @@ internal sealed class MediaWriter
             element.SetAttributeValue(XName.Get(isWave ? "embed" : "link", R), id);
             if (isWave)
             {
-                element.SetAttributeValue("name", ((EmbeddedWave)frame.Source).Name);
+                // A name of a PPT file can hold any character.
+                element.SetAttributeValue("name", ((EmbeddedWave)frame.Source).Name is { } title ? XmlText.Clean(title) : null);
             }
         }
 

@@ -112,6 +112,7 @@ internal sealed class MediaPlaybackTiming : IMediaTimingService
         if (playback with { Start = MediaPlayback.Default.Start } == MediaPlayback.Default
             || frame.Presentation?.MediaTimingService is null
             || PageOf(frame) is not { } page
+            || page is not (Slide or SlideLayout or SlideMaster)
             || SlideTiming.Of(page) is { IsReadOnly: true })
         {
             return;

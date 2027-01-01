@@ -40,10 +40,7 @@ internal static class SetActiveXPropertiesOperations
         }
 
         string[] known = [.. control.Properties.Where(static property => !property.IsReadOnly).Select(static property => property.Name)];
-        foreach (string name in operation.Properties.Keys.Where(name => !known.Contains(name, StringComparer.Ordinal)).Order(StringComparer.Ordinal))
-        {
-            ObjectOperationSupport.Report(context, ObjectOperationSupport.ActiveXNotEditable, "/properties", "The control has no editable property of that name.", operation.Target, known, MessageText.Sanitize(name));
-        }
+        AddActiveXControlOperations.CheckProperties(operation.Properties, known, operation.Target, context);
     }
 
     internal static void Apply(SetActiveXPropertiesOperation operation, ApplyContext context)

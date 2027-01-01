@@ -106,6 +106,14 @@ public sealed class PictureMaintenanceOperationTests
     }
 
     [TestMethod]
+    public void EmbedLinkedImages_WithoutLinks_NeedsNoResolver()
+    {
+        using Presentation presentation = Deck();
+
+        Assert.IsTrue(presentation.Apply([new EmbedLinkedImagesOperation()]).Succeeded);
+    }
+
+    [TestMethod]
     public void RemoveUnusedImages_RemovesOnlyWhatNothingUses()
     {
         using Presentation presentation = Deck();

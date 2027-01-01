@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using PowerSharp.Formats;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Values;
 
@@ -36,6 +37,7 @@ public sealed class CaptionTrack : ModelNode
         set
         {
             ArgumentException.ThrowIfNullOrEmpty(value);
+            XmlText.ThrowIfInvalid(value, nameof(value));
             ModelProperty.Set(this, ref _label, value);
         }
     }

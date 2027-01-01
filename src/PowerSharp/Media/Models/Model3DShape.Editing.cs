@@ -45,6 +45,16 @@ public sealed partial class Model3DShape
         MarkPosterStale();
     }
 
+    /// <summary>Puts another model from bytes in memory into the frame; see <see cref="ReplaceModel(Stream)"/>.</summary>
+    /// <param name="glb">The bytes of a binary glTF 2.0 file.</param>
+    /// <exception cref="ArgumentException">The data is not a binary glTF 2.0 file.</exception>
+    /// <exception cref="InvalidOperationException">The frame is not in a presentation.</exception>
+    public void ReplaceModel(ReadOnlyMemory<byte> glb)
+    {
+        using var content = new MemoryStream(glb.ToArray(), writable: false);
+        ReplaceModel(content);
+    }
+
     /// <summary>Stores a model after checking its container.</summary>
     /// <param name="presentation">The presentation whose store gets the bytes.</param>
     /// <param name="glb">The model.</param>

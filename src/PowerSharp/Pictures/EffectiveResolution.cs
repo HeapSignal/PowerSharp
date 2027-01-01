@@ -18,15 +18,23 @@ namespace PowerSharp.Pictures;
 /// <param name="Distortion">The distortion as a fraction, positive when the picture is wider than the image, or <see langword="null"/> when the natural size or the region is unknown.</param>
 internal readonly record struct EffectiveResolution(double? Ppi, double? Distortion)
 {
-    /// <summary>Measures a picture frame; reads only the header of its image.</summary>
+    /// <summary>
+    /// Measures a picture frame; reads only the header of its image. The scale of its groups counts for the resolution. The distortion is that of the frame itself, which a crop can repair.
+    /// </summary>
     /// <param name="frame">The frame.</param>
     /// <returns>The measures; both <see langword="null"/> when the frame has no image of its presentation.</returns>
     internal static EffectiveResolution Of(PictureShape frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        return FindImage(frame) is { } image
-            ? Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.DrawnMode, frame.FrameExtent)
-            : default;
+        if (FindImage(frame) is not { } image)
+        {
+            return default;
+        }
+
+        EffectiveResolution ofFrame = Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.DrawnMode, frame.FrameExtent);
+        return frame.ContainingGroup is null
+            ? ofFrame
+            : ofFrame with { Ppi = Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.DrawnMode, frame.DisplayedExtent).Ppi };
     }
 
     /// <summary>Measures a picture that is stretched over a region whose size is known from its drawing, which counts the scale of its groups.</summary>

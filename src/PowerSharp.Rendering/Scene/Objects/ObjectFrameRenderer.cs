@@ -81,7 +81,16 @@ internal sealed class ObjectFrameRenderer : IElementPart
     // The controls of a page are not in its shape tree; PowerPoint keeps their pictures beside it.
     internal static void EmitControls(PageBuildState page)
     {
-        if (page.Request.Source is not SlideBase { ControlsOrNull: { } controls } source || page.Request.Page.Kind == ScenePageKind.ShapeImage)
+        if (page.Request.Source is SlideBase source && page.Request.Page.Kind != ScenePageKind.ShapeImage)
+        {
+            EmitControls(source, page, isInherited: false);
+        }
+    }
+
+    /// <summary>Draws the controls of a page. Those that a page shows of its master or layout are repeated content like the shapes beside them, so they are not tagged.</summary>
+    internal static void EmitControls(SlideBase source, PageBuildState page, bool isInherited)
+    {
+        if (source.ControlsOrNull is not { } controls)
         {
             return;
         }
@@ -98,7 +107,11 @@ internal sealed class ObjectFrameRenderer : IElementPart
             Matrix3x2 transform = page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
             var element = new ElementContext(page, shape, page.PageElement, transform, size);
             using var scope = EmissionScope.Open(page.Builder);
-            ObjectStructureTagger.Open(element, control.Name);
+            if (!isInherited)
+            {
+                ObjectStructureTagger.Open(element, control.Name);
+            }
+
             if (!TryPicture(element, control.Fallback))
             {
                 ObjectPlaceholders.Control(element, control.Name);

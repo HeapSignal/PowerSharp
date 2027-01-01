@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
@@ -49,18 +50,10 @@ internal static class RefreshSvgFallbacksOperations
         }
         else
         {
-            foreach (Slide slide in context.Presentation.Slides)
+            // The slides come first, then the pages that they share, the notes and the handout master.
+            foreach (SlideBase page in context.Presentation.Slides.Concat(context.Presentation.GetPages().Where(static page => page is not Slide)))
             {
-                Collect(slide, frames);
-            }
-
-            foreach (SlideMaster master in context.Presentation.Masters)
-            {
-                Collect(master, frames);
-                foreach (SlideLayout layout in master.Layouts)
-                {
-                    Collect(layout, frames);
-                }
+                Collect(page, frames);
             }
         }
 

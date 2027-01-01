@@ -54,6 +54,9 @@ internal sealed class ImagePartWriter
     private readonly ImageDeduplication _mode;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly bool _writesLayers;
+
+    // Not in a small package: it brings the content of a part back when its file is loaded, and a picture must not have gained an image then.
+    private readonly bool _addsSvgFallbacks;
     private readonly IReadOnlyDictionary<PresentationImage, RecompressedImage> _recompressed;
     private readonly IReadOnlyDictionary<PictureShape, RecroppedPicture> _recropped;
 
@@ -96,6 +99,7 @@ internal sealed class ImagePartWriter
         _writesLayers = writesLayers;
         _recompressed = (compressed ?? CompressedOutput.None).Images;
         _recropped = (compressed ?? CompressedOutput.None).Frames;
+        _addsSvgFallbacks = plansUsedImages;
 
         if (!plansUsedImages)
         {
@@ -149,7 +153,7 @@ internal sealed class ImagePartWriter
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> is <see langword="null"/>.</exception>
     public RelationshipBlipWriteHost CreateHost(RelationshipList relationships)
     {
-        return new RelationshipBlipWriteHost(relationships, GetPart, GetContentType, _writesLayers, GetCompression, GetFrameFill);
+        return new RelationshipBlipWriteHost(relationships, GetPart, GetContentType, _writesLayers, GetCompression, GetFrameFill, _addsSvgFallbacks ? GetSvgFallback : null);
     }
 
     /// <summary>Gets the part that an image handle is written to, and plans it when no handle asked for it before.</summary>
@@ -247,6 +251,17 @@ internal sealed class ImagePartWriter
         _croppedParts[id] = AddGenerated(recropped.Image.Data, recropped.Image.Format);
         var reference = new ImageReference(id, ImageSniffer.GetContentType(recropped.Image.Format));
         return frame.Fill with { Blip = frame.Fill.Blip with { Image = reference, Compression = recropped.Image.State }, SourceRect = recropped.SourceRect };
+    }
+
+    // The fallback of an SVG image that a blip names alone: the one that the image was added with, or else a transparent pixel (SR-IMG-026, FR-IMG-093).
+    private PartName? GetSvgFallback(ImageReference svg)
+    {
+        if (_presentation.Images.FindForUse(svg) is not { } image)
+        {
+            return null;
+        }
+
+        return _presentation.Images.FindSvgFallback(image) is { } fallback ? Plan(fallback, null) : AddGenerated(ImageList.TransparentPixel);
     }
 
     private PartName AddGenerated(ReadOnlyMemory<byte> data, ImageFormat format)

@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using System.Text.Json;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.Media;
@@ -78,5 +81,20 @@ public sealed class SetMediaPlaybackOperationTests
         Film(presentation).FindAncestor<Slide>()!.SetTiming(new PowerSharp.Animation.SlideTiming { IsReadOnly = true });
 
         Assert.AreEqual("PSA3806", Error(presentation, new SetMediaPlaybackOperation { Target = Ref(Film(presentation)), Loop = true }).Code);
+    }
+
+    /// <summary>A notes page can hold media, but it has no timing to hold the playback.</summary>
+    [TestMethod]
+    public void PlaybackOnANotesPage_IsRefused()
+    {
+        using Presentation presentation = Deck();
+        string notes = ElementRef.Of(presentation.Slides[0].EnsureNotes()).ToString();
+        string source = "data:audio/wav;base64," + Convert.ToBase64String(Wave());
+        var add = new AddMediaOperation { Parent = notes, Kind = AddMediaKind.Audio, Source = new MediaSourceSpecJson { DataUri = source }, Bounds = Objects.ObjectFixture.Box(0, 0, 900_000, 900_000) };
+
+        Assert.AreEqual("PSA1514", Error(presentation, add with { Playback = new MediaPlaybackJson { Loop = true } }).Code);
+        _ = Kit.Apply(presentation, add).Applied();
+        string target = ElementRef.Of(presentation.Slides[0].Notes!.Shapes.Shapes.OfType<AudioShape>().Single()).ToString();
+        Assert.AreEqual("PSA1514", Error(presentation, new SetMediaPlaybackOperation { Target = target, Loop = true }).Code);
     }
 }

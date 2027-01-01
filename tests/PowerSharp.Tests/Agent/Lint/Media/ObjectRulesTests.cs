@@ -2,13 +2,17 @@
 
 using System;
 using System.Linq;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.AgentInterface.Operations.Objects;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Media;
+using PowerSharp.Objects;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations.Media;
+using PowerSharp.Tests.Formats.Pptx.Objects;
 using static PowerSharp.Tests.Agent.Lint.Media.MediaLintDecks;
 
 namespace PowerSharp.Tests.Agent.Lint.Media;
@@ -80,5 +84,34 @@ public sealed class ObjectRulesTests
         var operation = (SetMediaBookmarksOperation)Findings(presentation, "PSL1510").Single().SuggestedOps.Single();
 
         Assert.AreEqual("late", operation.Bookmarks.Single().Name);
+    }
+
+    [TestMethod]
+    public void Control_OfALayoutOrMaster_IsReportedOnce()
+    {
+        using var presentation = Presentation.Create();
+        SlideLayout layout = presentation.Masters[0].Layouts[0];
+        _ = presentation.Slides.Add(layout);
+        _ = presentation.Slides.Add(layout);
+        _ = layout.Controls.AddWindowsMediaPlayer(Box, new Uri("a.wmv", UriKind.Relative));
+        _ = layout.Master!.Controls.AddWindowsMediaPlayer(Box, new Uri("a.wmv", UriKind.Relative));
+
+        string[] targets = [.. Findings(presentation, "PSL1506").Select(static finding => finding.Ref.ToString())];
+
+        Assert.AreSequenceEqual([ElementRef.Of(layout.Master!) + "/control:1", ElementRef.Of(layout) + "/control:1"], targets);
+    }
+
+    /// <summary>A zoom that was saved without its target is an unknown frame when it is loaded, and it is still reported.</summary>
+    [TestMethod]
+    public void Psl1508_ReportsAZoomThatWasLoadedWithoutItsTarget()
+    {
+        using Presentation presentation = Zoom(hidden: false);
+        Slide target = presentation.Slides[0].Shapes.Shapes.OfType<SlideZoomShape>().Single().Target;
+        presentation.Slides.Remove(target);
+
+        using Presentation again = ObjectDecks.Load(ObjectDecks.Save(presentation));
+
+        _ = Assert.ContainsSingle(again.Slides[0].Shapes.Shapes.OfType<UnknownGraphicShape>());
+        Assert.IsEmpty(Findings(again, "PSL1508").Single().SuggestedOps);
     }
 }

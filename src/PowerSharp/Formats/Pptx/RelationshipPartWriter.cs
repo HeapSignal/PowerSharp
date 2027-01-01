@@ -3,7 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
@@ -186,11 +188,38 @@ internal static class RelationshipPartWriter
         ArgumentNullException.ThrowIfNull(relationship);
         if (relationship.TargetMode != TargetMode.Internal || relationship.ResolvedTarget is not { } target || target == default)
         {
-            return relationship.Target;
+            return Escape(relationship.Target);
         }
 
         string path = (source ?? s_packageRoot).MakeRelative(target);
         return relationship.Fragment is null ? path : string.Concat(path, "#", relationship.Fragment);
+    }
+
+    // A character that XML forbids, which the address of a link in a PPT file can have, is written as a URI escapes it: the percent-encoded bytes of its UTF-8 form (RFC 3986).
+    private static string Escape(string target)
+    {
+        if (XmlText.IsValid(target))
+        {
+            return target;
+        }
+
+        var escaped = new StringBuilder(target.Length + 8);
+        Span<byte> bytes = stackalloc byte[4];
+        foreach (Rune rune in target.EnumerateRunes())
+        {
+            if (XmlText.IsValid(rune.ToString()))
+            {
+                _ = escaped.Append(rune);
+                continue;
+            }
+
+            foreach (byte value in bytes[..rune.EncodeToUtf8(bytes)])
+            {
+                _ = escaped.Append('%').Append(value.ToString("X2", CultureInfo.InvariantCulture));
+            }
+        }
+
+        return escaped.ToString();
     }
 
     // "rId" followed by one or more decimal digits and nothing else; the digits are returned without their leading zeros.

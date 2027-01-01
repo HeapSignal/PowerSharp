@@ -281,6 +281,36 @@ internal static class MediaObjectDescriber
         ]);
     }
 
+    private static DeckViewValue ZoomOptions(SummaryZoomShape summary)
+    {
+        return Object(
+        [
+            Member("layout", Token(summary.Layout)),
+            Member("items", DeckViewValue.FromArray(summary.Items.Select(static item => Object(
+            [
+                Member("imageKind", Token(item.ImageKind)),
+                Member("returnToParent", DeckViewValue.FromBoolean(item.ReturnToParent)),
+                Member("showBackground", DeckViewValue.FromBoolean(item.ShowBackground)),
+                Member("transitionDuration", Seconds(item.TransitionDuration)),
+            ])))),
+        ]);
+    }
+
+    // The images of the items, by the index that setZoomOptions takes; an item without an image is left out.
+    private static DeckViewValue? ZoomImages(SummaryZoomShape summary)
+    {
+        var images = new List<DeckViewValue>();
+        for (int i = 0; i < summary.Items.Count; i++)
+        {
+            if (summary.Items[i].Image?.Blip.Image is { IsDefault: false } used && summary.Presentation?.ImagesOrNull?.FindForUse(used) is { } found)
+            {
+                images.Add(Object([Member("item", DeckViewValue.FromInteger(i)), Member("image", DeckViewValue.FromToken(found.Ref))]));
+            }
+        }
+
+        return images.Count == 0 ? null : DeckViewValue.FromArray(images);
+    }
+
     private static DeckViewValue Ink(InkShape ink)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>
@@ -358,6 +388,7 @@ internal static class MediaObjectDescriber
         private static readonly DeckViewField s_poster = new("posterImage", DetailLevel.Style);
         private static readonly DeckViewField s_preview = new("previewImage", DetailLevel.Style);
         private static readonly DeckViewField s_zoomImage = new("zoomImage", DetailLevel.Style);
+        private static readonly DeckViewField s_zoomImages = new("zoomImages", DetailLevel.Style);
         private static readonly DeckViewField s_playback = new("mediaPlayback", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_oleDetails = new("oleDetails", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_zoomOptions = new("zoomOptions", DetailLevel.Full);
@@ -366,7 +397,7 @@ internal static class MediaObjectDescriber
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
         [
-            s_media, s_ole, s_zoom, s_ink, s_model, s_diagram, s_cameraFeed, s_poster, s_preview, s_zoomImage, s_playback, s_oleDetails, s_zoomOptions, s_brushes,
+            s_media, s_ole, s_zoom, s_ink, s_model, s_diagram, s_cameraFeed, s_poster, s_preview, s_zoomImage, s_zoomImages, s_playback, s_oleDetails, s_zoomOptions, s_brushes,
             s_modelView,
         ];
 
@@ -395,6 +426,12 @@ internal static class MediaObjectDescriber
                     break;
                 case SummaryZoomShape summary:
                     Set(builder, s_zoom, () => Zoom(summary, builder));
+                    if (builder.Includes(s_zoomImages) && ZoomImages(summary) is { } images)
+                    {
+                        _ = builder.Set(s_zoomImages, images);
+                    }
+
+                    Set(builder, s_zoomOptions, () => ZoomOptions(summary));
                     break;
                 case InkShape ink:
                     Set(builder, s_ink, () => Ink(ink));

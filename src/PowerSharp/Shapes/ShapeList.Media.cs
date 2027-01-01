@@ -148,8 +148,8 @@ public sealed partial class ShapeList
     private TFrame AddMedia<TFrame>(TFrame frame, Presentation presentation, DeclaredTransform transform, ImageReference? picture, string fallback, string name)
         where TFrame : MediaShape
     {
-        ImageReference image = picture ?? presentation.Images.Add(Convert.FromBase64String(fallback)).Reference;
-        frame.Fill = new PictureFill(new Blip { Image = image }, mode: new StretchMode(RelativeRect.None));
+        PresentationImage image = (picture is { } given ? presentation.Images.FindForUse(given) : null) ?? presentation.Images.Add(Convert.FromBase64String(fallback));
+        frame.Fill = new PictureFill(presentation.Images.CreateBlip(image) with { UseLocalDpi = null }, mode: new StretchMode(RelativeRect.None));
         frame.Locks = new PictureLocks(NoChangeAspect: true);
         frame.ClickAction = Hyperlink.StartStopMedia;
         frame.DeclaredTransform = transform;

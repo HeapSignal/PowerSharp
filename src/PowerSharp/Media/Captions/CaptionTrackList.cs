@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using PowerSharp.Formats;
 
 namespace PowerSharp.Media;
 
@@ -12,6 +13,8 @@ namespace PowerSharp.Media;
 /// <remarks>Maps to <c>p173:tracksInfo</c> ([MS-PPTX]).</remarks>
 public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
 {
+    private const string TooLarge = "The file is larger than the caption limit of 10 MiB.";
+
     private readonly VideoShape _video;
 
     internal CaptionTrackList(VideoShape owner)
@@ -20,7 +23,7 @@ public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
         _video = owner;
     }
 
-#pragma warning disable RS0026 // The two factories of spec 15 section 3.2.
+#pragma warning disable RS0026 // The factories of spec 15 section 3.2, each for a stream and for bytes (IR-MED-004).
 
     /// <summary>Adds a WebVTT file as a track (FR-MED-061).</summary>
     /// <param name="webVtt">The file, read from its position to its end; the stream is not disposed.</param>
@@ -30,8 +33,21 @@ public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
     /// <exception cref="ArgumentException">The file is not valid WebVTT (the message gives the lines), is too large, or the label or language is bad.</exception>
     public CaptionTrack AddWebVtt(Stream webVtt, string label, string? language = null)
     {
-        CheckArguments(webVtt, label, language);
-        byte[] content = ReadBounded(webVtt, nameof(webVtt));
+        ArgumentNullException.ThrowIfNull(webVtt);
+        CheckArguments(label, language);
+        return AddWebVtt(ReadBounded(webVtt, nameof(webVtt)), label, language);
+    }
+
+    /// <summary>Adds a WebVTT file as a track (FR-MED-061).</summary>
+    /// <param name="webVtt">The bytes of the file.</param>
+    /// <param name="label">The label.</param>
+    /// <param name="language">The BCP 47 language, or <see langword="null"/>.</param>
+    /// <returns>The track.</returns>
+    /// <exception cref="ArgumentException">The file is not valid WebVTT (the message gives the lines), is too large, or the label or language is bad.</exception>
+    public CaptionTrack AddWebVtt(ReadOnlyMemory<byte> webVtt, string label, string? language = null)
+    {
+        CheckArguments(label, language);
+        byte[] content = Copy(webVtt, nameof(webVtt));
         var document = WebVttDocument.Parse(content);
         if (!document.IsValid)
         {
@@ -55,8 +71,21 @@ public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
     /// <exception cref="ArgumentException">The file cannot be converted (the message gives the line), is too large, or the label or language is bad.</exception>
     public CaptionTrack AddSrt(Stream srt, string label, string? language = null)
     {
-        CheckArguments(srt, label, language);
+        ArgumentNullException.ThrowIfNull(srt);
+        CheckArguments(label, language);
         return AddContent(label, language, SrtConverter.Convert(ReadBounded(srt, nameof(srt))));
+    }
+
+    /// <summary>Converts a SubRip file to WebVTT and adds it as a track (FR-MED-064).</summary>
+    /// <param name="srt">The bytes of the file.</param>
+    /// <param name="label">The label.</param>
+    /// <param name="language">The BCP 47 language, or <see langword="null"/>.</param>
+    /// <returns>The track.</returns>
+    /// <exception cref="ArgumentException">The file cannot be converted (the message gives the line), is too large, or the label or language is bad.</exception>
+    public CaptionTrack AddSrt(ReadOnlyMemory<byte> srt, string label, string? language = null)
+    {
+        CheckArguments(label, language);
+        return AddContent(label, language, SrtConverter.Convert(Copy(srt, nameof(srt))));
     }
 
 #pragma warning restore RS0026
@@ -92,11 +121,16 @@ public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
         return new Guid(SHA256.HashData(data).AsSpan(0, 16));
     }
 
-    private static void CheckArguments(Stream data, string label, string? language)
+    private static void CheckArguments(string label, string? language)
     {
-        ArgumentNullException.ThrowIfNull(data);
         ArgumentException.ThrowIfNullOrEmpty(label);
+        XmlText.ThrowIfInvalid(label, nameof(label));
         CaptionTrack.CheckLanguage(language, nameof(language));
+    }
+
+    private static byte[] Copy(ReadOnlyMemory<byte> source, string name)
+    {
+        return source.Length <= WebVttParser.MaxBytes ? source.ToArray() : throw new ArgumentException(TooLarge, name);
     }
 
     private static byte[] ReadBounded(Stream source, string name)
@@ -108,7 +142,7 @@ public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
         {
             if (content.Length + read > WebVttParser.MaxBytes)
             {
-                throw new ArgumentException("The file is larger than the caption limit of 10 MiB.", name);
+                throw new ArgumentException(TooLarge, name);
             }
 
             content.Write(buffer, 0, read);

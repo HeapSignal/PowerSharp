@@ -6,7 +6,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
+using PowerSharp.Formats;
 using PowerSharp.Objects;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Serialization;
 
@@ -22,10 +24,10 @@ public enum ActiveXControlKind
 
 internal sealed class ActiveXControlKindConverter() : EnumNameConverter<ActiveXControlKind>(JsonNamingPolicy.CamelCase);
 
-/// <summary><c>addActiveXControl</c>: adds a Windows Media Player control to a slide (spec 15 section 12.3). The file can carry active content, so <see cref="AllowActiveX"/> must be true. Nothing is run.</summary>
+/// <summary><c>addActiveXControl</c>: adds a Windows Media Player control to a slide, layout, master or notes page (spec 15 section 12.3). The file can carry active content, so <see cref="AllowActiveX"/> must be true. Nothing is run.</summary>
 public sealed record AddActiveXControlOperation() : DeckOperation("addActiveXControl")
 {
-    /// <summary>Gets the slide the control goes on.</summary>
+    /// <summary>Gets the slide, layout, master or notes page the control goes on.</summary>
     public required string Parent { get; init; }
 
     /// <summary>Gets the kind.</summary>
@@ -52,21 +54,43 @@ internal static class AddActiveXControlOperations
             ObjectOperationSupport.Report(context, ObjectOperationSupport.ActiveXNotAllowed, "/allowActiveX", "Set allowActiveX to true when the user wants a file with an ActiveX control.", null, ["true"]);
         }
 
-        if (context.TryResolveTarget(operation.Parent, "/parent", out object? parent) && parent is not Slide)
+        if (context.TryResolveTarget(operation.Parent, "/parent", out object? parent) && parent is not SlideBase)
         {
-            ObjectOperationSupport.Report(context, ObjectOperationSupport.WrongKind, "/parent", "Give the ref of a slide.", operation.Parent, ["a slide"], parent.GetType().Name);
+            ObjectOperationSupport.Report(context, ObjectOperationSupport.WrongKind, "/parent", "Give the ref of a slide, layout, master or notes page.", operation.Parent, ["a slide", "a layout", "a master", "a notes page"], parent.GetType().Name);
+        }
+
+        CheckProperties(operation.Properties, WindowsMediaPlayerTemplate.PropertyNames, operation.Parent, context);
+        if (operation.Properties?.GetValueOrDefault(Url) is { } url && !Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out _))
+        {
+            ObjectOperationSupport.Report(context, ObjectOperationSupport.ActiveXNotEditable, "/properties", "The value of URL is no address.", operation.Parent, ["an address"], MessageText.Sanitize(url));
         }
 
         _ = ObjectOperationSupport.ResolveBounds(operation.Bounds, context, out _);
     }
 
+    /// <summary>Checks the names and the values that a property-bag control gets: names that the control has, and texts that its part can hold.</summary>
+    internal static void CheckProperties(IReadOnlyDictionary<string, string?>? properties, IReadOnlyList<string> known, string target, ValidationContext context)
+    {
+        foreach ((string name, string? value) in (properties ?? new Dictionary<string, string?>()).OrderBy(static pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (!known.Contains(name, StringComparer.Ordinal))
+            {
+                ObjectOperationSupport.Report(context, ObjectOperationSupport.ActiveXNotEditable, "/properties", "The control has no editable property of that name.", target, known, MessageText.Sanitize(name));
+            }
+            else if (!XmlText.IsValid(value))
+            {
+                ObjectOperationSupport.Report(context, ObjectOperationSupport.ActiveXNotEditable, "/properties", "The value of " + name + " has a character that a file cannot hold.", target, null, MessageText.Sanitize(value!));
+            }
+        }
+    }
+
     internal static void Apply(AddActiveXControlOperation operation, ApplyContext context)
     {
-        Slide slide = context.ResolveReference<Slide>(operation.Parent);
+        SlideBase page = context.ResolveReference<SlideBase>(operation.Parent);
         Rect2D bounds = ObjectOperationSupport.Bounds(context, operation.Bounds);
-        context.ReportChanging(ElementRef.Of(slide));
+        context.ReportChanging(ElementRef.Of(page));
         string url = operation.Properties?.GetValueOrDefault(Url) ?? string.Empty;
-        ActiveXControl control = slide.Controls.AddWindowsMediaPlayer(bounds, new Uri(url, UriKind.RelativeOrAbsolute));
+        ActiveXControl control = page.Controls.AddWindowsMediaPlayer(bounds, new Uri(url, UriKind.RelativeOrAbsolute));
         foreach ((string name, string? value) in (operation.Properties ?? new Dictionary<string, string?>()).Where(static pair => pair.Key != Url).OrderBy(static pair => pair.Key, StringComparer.Ordinal))
         {
             control.SetProperty(name, value);

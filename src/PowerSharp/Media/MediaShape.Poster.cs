@@ -23,11 +23,11 @@ public abstract partial class MediaShape
     /// <remarks>Maps to <c>p:pic/p:blipFill</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public void SetPoster(ImageReference image)
     {
-        if (image.IsDefault || (Presentation ?? (Tree?.Parent as SlideBase)?.HomePresentation) is not { } presentation || presentation.Images.FindForUse(image) is null)
+        if (image.IsDefault || (Presentation ?? (Tree?.Parent as SlideBase)?.HomePresentation) is not { } presentation || presentation.Images.FindForUse(image) is not { } picture)
         {
             throw new ArgumentException("The picture is not an image of the presentation. Add it to Presentation.Images first.", nameof(image));
         }
 
-        Fill = new PictureFill(new Blip { Image = image }, mode: new StretchMode(RelativeRect.None));
+        Fill = new PictureFill(presentation.Images.CreateBlip(picture) with { UseLocalDpi = null }, mode: new StretchMode(RelativeRect.None));
     }
 }

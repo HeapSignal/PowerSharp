@@ -91,6 +91,7 @@ internal static class SetMediaPlaybackOperations
         if (MediaTargets.TryFrame(context, operation.Target, out MediaShape? frame))
         {
             Check(context, operation.ToSettings(), frame.MediaKind, string.Empty);
+            CheckPage(context, frame, string.Empty);
             if (frame.FindAncestor<SlideBase>() is { } page && Animation.SlideTiming.Of(page) is { IsReadOnly: true })
             {
                 MediaOperationErrors.OutOfRange(context, string.Empty, "The timing of the slide is beyond a limit of the library and kept as the file has it, so the playback cannot be changed.", "Leave the playback of this frame as it is.");
@@ -103,6 +104,15 @@ internal static class SetMediaPlaybackOperations
         MediaShape frame = context.ResolveTarget<MediaShape>(operation.Target);
         context.ReportChanged(ElementRef.Of(frame));
         MediaPlaybackApplier.Apply(frame, ChangeOf(operation.ToSettings()));
+    }
+
+    /// <summary>Reports settings for media on a page that has no timing to hold them: a notes page and the masters of the notes and the handout.</summary>
+    public static void CheckPage(ValidationContext context, ModelNode node, string pointer)
+    {
+        if ((node as SlideBase ?? node.FindAncestor<SlideBase>()) is { } page and not (Slide or SlideLayout or SlideMaster))
+        {
+            MediaOperationErrors.Report(context, MediaOperationErrors.UnsupportedTarget, pointer, "Media plays on a slide; this page has no timing.", ElementRef.Of(page).ToString(), ["slide", "layout", "master"], page.GetType().Name);
+        }
     }
 
     public static void Check(ValidationContext context, MediaPlaybackJson settings, MediaKind kind, string pointer)

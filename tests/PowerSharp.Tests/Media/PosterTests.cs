@@ -41,4 +41,23 @@ public sealed class PosterTests
 
         _ = Assert.ThrowsExactly<ArgumentException>(() => video.SetPoster(default));
     }
+
+    [TestMethod]
+    public void AnSvgPoster_GetsARasterPictureBesideIt()
+    {
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.Plain(out _, out _));
+        var bounds = new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(4), Length.FromInches(2));
+        var svg = SvgPicture.FromText("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"2\"/>");
+        SvgImagePair pair = presentation.Images.AddSvg(svg, new AddSvgOptions(Fallback: ObjectDecks.Png));
+
+        VideoShape added = presentation.Slides[0].Shapes.Shapes.AddVideo(new byte[] { 1 }, bounds, "video/mp4", pair.Svg.Reference);
+        VideoShape changed = presentation.Slides[0].Shapes.Shapes.AddVideo(new byte[] { 1 }, bounds, "video/mp4");
+        changed.SetPoster(pair.Svg.Reference);
+
+        foreach (VideoShape video in new[] { added, changed })
+        {
+            Assert.AreEqual(pair.Fallback.Reference, video.Image);
+            Assert.AreEqual(pair.Svg.Reference, video.Fill.Blip.SvgPicture);
+        }
+    }
 }

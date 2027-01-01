@@ -173,6 +173,9 @@ public partial class PictureShape : Shape
         set => ModelProperty.Set(this, ref _frameExtent, value);
     }
 
+    /// <summary>Gets the size that the frame has on the page, which is its extent times the scale of its groups, or <see langword="null"/> when the extent is not known.</summary>
+    internal Size2D? DisplayedExtent => FrameExtent is { } extent ? ContainingGroup is null ? extent : GetLocalToSlideTransform().LocalSize : null;
+
     /// <summary>
     /// Creates a detached picture frame with the defaults PowerPoint writes for an inserted picture (FR-IMG-009):
     /// <see cref="PictureLocks.NoChangeAspect"/> set, <see cref="PreferRelativeResize"/> set, and a fill that stretches the image

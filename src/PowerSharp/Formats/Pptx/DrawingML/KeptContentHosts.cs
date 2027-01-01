@@ -143,6 +143,12 @@ internal abstract class ForwardingBlipWriteHost : IBlipWriteHost
     }
 
     /// <inheritdoc/>
+    public string? AddSvgFallback(ImageReference svg)
+    {
+        return Part.AddSvgFallback(svg);
+    }
+
+    /// <inheritdoc/>
     public string AddLinkRelationship(Uri link)
     {
         return Part.AddLinkRelationship(link);

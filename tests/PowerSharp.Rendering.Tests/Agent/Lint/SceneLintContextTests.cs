@@ -103,7 +103,7 @@ public sealed class SceneLintContextTests
         Assert.AreEqual(144, picture.Destination.Height, 0.01);
         Assert.AreEqual((200, 200), (picture.SourcePixelWidth, picture.SourcePixelHeight));
         StringAssert.Contains(Findings(deck, measurement, "PSL3827").Single().Message, "100 pixels per inch", System.StringComparison.Ordinal);
-        Assert.IsEmpty(Findings(deck, null, "PSL3827"));
+        StringAssert.Contains(Findings(deck, null, "PSL3827").Single().Message, "100 pixels per inch", System.StringComparison.Ordinal);
     }
 
     /// <summary>A crop cannot make up for a group that is wider than its content, so none is suggested.</summary>

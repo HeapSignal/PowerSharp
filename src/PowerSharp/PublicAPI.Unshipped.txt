@@ -15433,7 +15433,9 @@ PowerSharp.Media.CaptionTrack.OpenRead() -> System.IO.Stream!
 PowerSharp.Media.CaptionTrack.Parse() -> PowerSharp.Media.WebVttDocument!
 PowerSharp.Media.CaptionTrackList
 PowerSharp.Media.CaptionTrackList.AddSrt(System.IO.Stream! srt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
+PowerSharp.Media.CaptionTrackList.AddSrt(System.ReadOnlyMemory<byte> srt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
 PowerSharp.Media.CaptionTrackList.AddWebVtt(System.IO.Stream! webVtt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
+PowerSharp.Media.CaptionTrackList.AddWebVtt(System.ReadOnlyMemory<byte> webVtt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
 PowerSharp.Media.CaptionTrackList.Remove(PowerSharp.Media.CaptionTrack! track) -> void
 PowerSharp.Media.VideoShape.Captions.get -> PowerSharp.Media.CaptionTrackList!
 PowerSharp.Media.WebVttCue
@@ -17199,7 +17201,9 @@ static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator !
 static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? left, PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? right) -> bool
 PowerSharp.Objects.Model3DShape.IsPosterStale.get -> bool
 PowerSharp.Objects.Model3DShape.ReplaceModel(System.IO.Stream! glb) -> void
+PowerSharp.Objects.Model3DShape.ReplaceModel(System.ReadOnlyMemory<byte> glb) -> void
 PowerSharp.Shapes.ShapeList.AddModel3D(System.IO.Stream! glb, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Formatting.PictureFill? poster = null) -> PowerSharp.Objects.Model3DShape!
+PowerSharp.Shapes.ShapeList.AddModel3D(System.ReadOnlyMemory<byte> glb, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Formatting.PictureFill? poster = null) -> PowerSharp.Objects.Model3DShape!
 override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation!
 override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Equals(object? obj) -> bool
 override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.GetHashCode() -> int

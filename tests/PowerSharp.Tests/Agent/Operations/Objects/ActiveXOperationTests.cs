@@ -94,4 +94,44 @@ public sealed class ActiveXOperationTests
         _ = rejected.Presentation.Images.Add(WindowsMediaPlayerTemplate.CreatePicture());
         _ = Kit.RollsBack(rejected.Presentation, Add(rejected), Add(rejected) with { AllowActiveX = false });
     }
+
+    [TestMethod]
+    [DataRow("layout")]
+    [DataRow("master")]
+    [DataRow("notes")]
+    public void Add_TakesEveryKindOfPage(string kind)
+    {
+        var deck = new ObjectFixture();
+        SlideBase page = kind switch
+        {
+            "layout" => deck.Deck.Layout,
+            "master" => deck.Deck.Layout.Master!,
+            _ => deck.Slide.EnsureNotes(),
+        };
+
+        _ = Kit.Apply(deck.Presentation, Add(deck) with { Parent = ElementRef.Of(page).ToString() }).Applied();
+
+        Assert.AreEqual(ElementRef.Of(page) + "/control:1", ElementRef.Of(page.Controls[0]).ToString());
+        Assert.AreEqual("clip.wmv", Value(page.Controls[0], "URL"));
+        Assert.AreEqual("PSA1514", deck.SingleError(Add(deck) with { Parent = ObjectFixture.SectionRef(1) }).Code);
+    }
+
+    [TestMethod]
+    [DataRow("URL", "http://[bad")]
+    [DataRow("uiMode", "a\u0001b")]
+    [DataRow("nothing", "1")]
+    [DataRow("", "1")]
+    public void AddAndSet_RejectWhatTheControlCannotHold(string name, string value)
+    {
+        var deck = new ObjectFixture();
+        var properties = new Dictionary<string, string?> { [name] = value };
+
+        Assert.AreEqual("PSA1511", deck.SingleError(Add(deck) with { Properties = properties }).Code);
+        Assert.AreEqual(0, deck.Slide.Controls.Count);
+        if (name != "URL")
+        {
+            string target = Added(deck);
+            Assert.AreEqual("PSA1511", deck.SingleError(new SetActiveXPropertiesOperation { Target = target, Properties = properties }).Code);
+        }
+    }
 }

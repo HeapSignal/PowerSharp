@@ -79,7 +79,7 @@ internal static class LinkOperations
         }
 
         // In an atomic batch one link that does not resolve fails the operation; otherwise the applier warns and goes on with the others.
-        if (context.IsAtomic)
+        if (context.IsAtomic && slots.Count > 0)
         {
             CheckResolvable(context, slots);
         }

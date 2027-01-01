@@ -336,4 +336,16 @@ public sealed class RelationshipPartWriterTests
         Assert.ThrowsExactly<ArgumentNullException>(() => RelationshipPartWriter.Write([], null, null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => RelationshipPartWriter.Write([null!], null, output));
     }
+
+    [TestMethod]
+    public void AnExternalTarget_EscapesTheCharactersThatXmlForbids()
+    {
+        var relationships = new RelationshipList();
+        _ = relationships.Add("urn:type", "a b\u0001\uFFFF.mp4", TargetMode.External);
+        using var output = new MemoryStream();
+
+        Assert.IsTrue(RelationshipPartWriter.Write(relationships, null, output));
+
+        Assert.Contains("Target=\"a b%01%EF%BF%BF.mp4\"", System.Text.Encoding.UTF8.GetString(output.ToArray()));
+    }
 }

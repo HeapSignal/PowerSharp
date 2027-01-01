@@ -13,7 +13,7 @@ internal static class RequiredSize
 {
     /// <summary>
     /// Gets the pixels that the whole image needs so that the part that a frame shows has the target resolution, or <see langword="null"/> when the displayed size is not
-    /// known here: a frame without an extent or in a group, a tiled picture and a picture whose fill rectangle is not the frame.
+    /// known: a frame without an extent. A tiled picture has none either, because the size of its tiles comes from the pixels of the image.
     /// </summary>
     /// <param name="frame">The frame.</param>
     /// <param name="crop">The crop that counts, which is that of the frame unless the cropped pixels are deleted.</param>
@@ -21,15 +21,14 @@ internal static class RequiredSize
     /// <returns>The required width and height in pixels.</returns>
     internal static (long Width, long Height)? OfFrame(PictureShape frame, RelativeRect crop, int ppi)
     {
-        if (frame.FrameExtent is not { } extent
-            || frame.ContainingGroup is not null
-            || frame.Fill.DrawnMode is TileMode
-            || (frame.Fill.Mode is StretchMode { FillRect: { } fillRect } && fillRect != RelativeRect.None))
+        if (frame.DisplayedExtent is not { } extent || frame.Fill.DrawnMode is TileMode)
         {
             return null;
         }
 
-        return GetPixels(extent.Width, crop.Left, crop.Right, ppi) is { } width && GetPixels(extent.Height, crop.Top, crop.Bottom, ppi) is { } height ? (width, height) : null;
+        RelativeRect fill = (frame.Fill.Mode as StretchMode)?.FillRect ?? RelativeRect.None;
+        return GetPixels(extent.Width, fill.Left, fill.Right, crop.Left, crop.Right, ppi) is { } width
+            && GetPixels(extent.Height, fill.Top, fill.Bottom, crop.Top, crop.Bottom, ppi) is { } height ? (width, height) : null;
     }
 
     /// <summary>Gets the larger of two requirements in each direction; unknown when either is.</summary>
@@ -59,16 +58,17 @@ internal static class RequiredSize
             : null;
     }
 
-    // ceil(ppi * inches / visible fraction), without rounding errors; null when the crop leaves nothing visible.
-    private static long? GetPixels(Length size, Ratio near, Ratio far, int ppi)
+    // ceil(ppi * inches / visible fraction), without rounding errors; null when the crop leaves nothing visible or the insets of the fill rectangle leave no room.
+    private static long? GetPixels(Length size, Ratio fillNear, Ratio fillFar, Ratio cropNear, Ratio cropFar, int ppi)
     {
-        long visible = Ratio.UnitsPerWhole - (long)near.Units - far.Units;
-        if (visible <= 0 || size.Emu <= 0)
+        long filled = Ratio.UnitsPerWhole - (long)fillNear.Units - fillFar.Units;
+        long visible = Ratio.UnitsPerWhole - (long)cropNear.Units - cropFar.Units;
+        if (filled <= 0 || visible <= 0 || size.Emu <= 0)
         {
             return null;
         }
 
-        Int128 numerator = (Int128)ppi * size.Emu * Ratio.UnitsPerWhole;
+        Int128 numerator = (Int128)ppi * size.Emu * filled;
         Int128 denominator = (Int128)Length.EmuPerInch * visible;
         return (long)Int128.Min((numerator + denominator - 1) / denominator, long.MaxValue);
     }

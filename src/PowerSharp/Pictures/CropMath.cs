@@ -43,10 +43,12 @@ internal static class CropMath
         return new CropInsets(side, Ratio.Zero, side, Ratio.Zero);
     }
 
-    // Each inset from -1 to under 1, and opposite insets under 1 together.
+    // Each inset from -1 to under 1, and opposite insets under 1 together, also after they are rounded to the units of the file.
     internal static bool IsValid(double left, double top, double right, double bottom)
     {
-        return left is >= -1 and < 1 && top is >= -1 and < 1 && right is >= -1 and < 1 && bottom is >= -1 and < 1 && left + right < 1 && top + bottom < 1;
+        return left is >= -1 and < 1 && top is >= -1 and < 1 && right is >= -1 and < 1 && bottom is >= -1 and < 1 && left + right < 1 && top + bottom < 1
+            && (long)Round(left).Units + Round(right).Units < Ratio.UnitsPerWhole && (long)Round(top).Units + Round(bottom).Units < Ratio.UnitsPerWhole
+            && Round(left).Units < Ratio.UnitsPerWhole && Round(top).Units < Ratio.UnitsPerWhole && Round(right).Units < Ratio.UnitsPerWhole && Round(bottom).Units < Ratio.UnitsPerWhole;
     }
 
     /// <summary>Rounds a fraction to the nearest 1/100,000, halves away from zero.</summary>

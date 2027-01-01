@@ -706,4 +706,19 @@ public sealed class SvgBlipTests
             return Deck.Pack(part, images.Entries.Select(entry => (entry.Name.Value, entry.Part.ContentType, Content(entry.Name))));
         }
     }
+
+    /// <summary>An SVG image that a blip names as its image gets a raster picture in the file (SR-IMG-026, FR-IMG-093).</summary>
+    [TestMethod]
+    public void NewBlip_WithAnSvgImageAsItsImage_IsWrittenAsTwoParts()
+    {
+        using var deck = Deck.Build();
+        ImageReference svg = deck.Presentation.Images.Add(s_svg).Reference;
+        deck.Slide.Shapes.Shapes.Add(new PictureShape { Fill = new PictureFill(new Blip(svg)) });
+
+        Saved saved = deck.Save();
+
+        XElement written = saved.Blips.Single();
+        saved.AssertRelationship((string?)written.Attribute(s_r + "embed"), ImageType, Media + "image2.png", "image/png", ImageList.TransparentPixel.ToArray());
+        saved.AssertRelationship((string?)written.Descendants(s_asvg + "svgBlip").Single().Attribute(s_r + "embed"), ImageType, Media + "image1.svg", "image/svg+xml", s_svg);
+    }
 }

@@ -59,10 +59,10 @@ internal sealed record PictureRequest(
         PresentationImage image = ImageSourceResolver.Add(context, ImageSourceResolver.Take(Source));
         PictureFill fill = Mode switch
         {
-            "tile" => new PictureFill(new Blip(image.Reference), Crop, Tile ?? TileMode.Default),
+            "tile" => new PictureFill(context.Presentation.Images.CreateBlip(image) with { UseLocalDpi = null }, Crop, Tile ?? TileMode.Default),
             "cover" when Fits(image, box) => PictureFill.Cover(image, box!.Value, Focus),
             "contain" when Fits(image, box) => PictureFill.Contain(image, box!.Value),
-            _ => new PictureFill(new Blip(image.Reference), Crop, new StretchMode(RelativeRect.None)),
+            _ => new PictureFill(context.Presentation.Images.CreateBlip(image) with { UseLocalDpi = null }, Crop, new StretchMode(RelativeRect.None)),
         };
         if (Transparency is { } transparency && transparency != Ratio.Zero)
         {

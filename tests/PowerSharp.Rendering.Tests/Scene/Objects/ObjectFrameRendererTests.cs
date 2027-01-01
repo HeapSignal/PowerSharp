@@ -81,4 +81,22 @@ public sealed class ObjectFrameRendererTests
         json = [.. json, .. Enumerable.Repeat((byte)' ', (4 - (json.Length % 4)) % 4)];
         return [.. "glTF"u8, .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(20 + json.Length), .. BitConverter.GetBytes(json.Length), .. "JSON"u8, .. json];
     }
+
+    /// <summary>The controls of the master and the layout show on the slides that use them, below the slide's own and only while the slide shows their pages (RR-MED-005, FR-SCN-040).</summary>
+    [TestMethod]
+    public void Controls_OfTheMasterAndTheLayout_AreDrawnOnTheSlide()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1) { Fonts = TestFonts.Provider };
+        Slide slide = scene.Presentation.Slides[0];
+        SlideLayout layout = slide.Layout!;
+        foreach (SlideBase page in new SlideBase[] { slide, layout, layout.Master! })
+        {
+            page.Controls.AddWindowsMediaPlayer(TestSceneEnvironment.Box(10, 20, 200, 100), ObjectTestScene.Link).Fallback = ObjectTestScene.Picture(scene);
+        }
+
+        Assert.AreEqual(3, ObjectTestScene.Count(scene.BuildSlide(0), Opcode.DrawImage));
+
+        slide.DrawsMasterShapes = false;
+        Assert.AreEqual(1, ObjectTestScene.Count(scene.BuildSlide(0), Opcode.DrawImage));
+    }
 }

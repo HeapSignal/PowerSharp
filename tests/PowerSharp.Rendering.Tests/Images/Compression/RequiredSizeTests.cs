@@ -68,4 +68,27 @@ public sealed class RequiredSizeTests
 
         Assert.IsEmpty(CompressionPlanner.Plan(deck.Presentation, new PictureCompressionOptions(), new ImageProcessingService(), [selected], default));
     }
+
+    /// <summary>The displayed region counts the scale of the groups and the fill rectangle (spec 14 sections 6.1 and 6.5.1); the size of a tile comes from the pixels, so a tiled picture has none.</summary>
+    [TestMethod]
+    public void OfFrame_CountsGroupsAndTheFillRectangle()
+    {
+        using var deck = new CompressionDeck();
+        PresentationImage image = deck.Add(CompressionDeck.Png(800, 400));
+        PictureShape frame = deck.Picture(image, 4 * CompressionDeck.Inch, 2 * CompressionDeck.Inch);
+        PictureShape other = deck.Picture(image, 4 * CompressionDeck.Inch, 2 * CompressionDeck.Inch);
+        ShapeGroup group = deck.Presentation.Slides[0].Shapes.Group([frame, other]);
+        Size2D extent = group.Transform!.Extent!.Value;
+        group.Transform = group.Transform with { Extent = new Size2D(extent.Width / 2, extent.Height / 4) };
+
+        Assert.AreEqual((300L, 75L), RequiredSize.OfFrame(frame, RelativeRect.None, 150));
+        Assert.AreEqual(400, EffectiveResolution.Of(frame).Ppi!.Value, 0.01);
+
+        var quarter = Ratio.FromPercent(25);
+        frame.Fill = frame.Fill with { Mode = new StretchMode(new RelativeRect(quarter, Ratio.Zero, quarter, Ratio.Zero)) };
+        Assert.AreEqual((150L, 75L), RequiredSize.OfFrame(frame, RelativeRect.None, 150));
+
+        frame.Fill = frame.Fill with { Mode = null };
+        Assert.IsNull(RequiredSize.OfFrame(frame, RelativeRect.None, 150));
+    }
 }

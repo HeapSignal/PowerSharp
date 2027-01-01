@@ -60,7 +60,7 @@ internal static class ObjectOperationSupport
     {
         return source is null
             ? null
-            : new PictureFill(new Blip(MediaSources.AddPicture(context.Presentation, MediaSources.Take(source))), null, new StretchMode(null));
+            : new PictureFill(context.Presentation.Images.CreateBlip(MediaSources.AddPicture(context, MediaSources.Take(source))) with { UseLocalDpi = null }, null, new StretchMode(null));
     }
 
     // Resolves a ref without reporting, so that each operation reports its own code.

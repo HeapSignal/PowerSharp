@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Media;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -188,13 +189,28 @@ internal static class MediaSources
 
     public static bool IsPicture(ValidationContext context, ResolvedSource source, string pointer)
     {
-        if (ImageSniffer.DetectFormat(Head(context.Presentation, source.Blob)) != ImageFormat.Unknown)
+        ImageFormat format = ImageSniffer.DetectFormat(Head(context.Presentation, source.Blob));
+        if (format != ImageFormat.Unknown && (format != ImageFormat.Svg || IsSvg(Read(context.Presentation, source.Blob, int.MaxValue))))
         {
             return true;
         }
 
         MediaOperationErrors.Report(context, MediaOperationErrors.UnrecognizedMedia, pointer, "The data is not a picture that is recognized.");
         return false;
+    }
+
+    // The header alone does not tell whether an SVG image can be read.
+    private static bool IsSvg(byte[] content)
+    {
+        try
+        {
+            _ = SvgPicture.FromBytes(content);
+            return true;
+        }
+        catch (PowerSharpException)
+        {
+            return false;
+        }
     }
 
     public static MediaAsset Embed(Presentation presentation, ResolvedSource source, MediaKind kind)
@@ -204,16 +220,25 @@ internal static class MediaSources
         return presentation.Media.Add(content, declared, kind);
     }
 
-    public static PowerSharp.Pictures.ImageReference AddPicture(Presentation presentation, ResolvedSource source)
+    /// <summary>Adds the picture of a source. An SVG picture gets a raster fallback, as <c>addPicture</c> makes one (FR-IMG-091).</summary>
+    public static PresentationImage AddPicture(ApplyContext context, ResolvedSource source)
     {
-        using Stream content = presentation.Blobs.Get(source.Blob).OpenRead();
-        return presentation.Images.Add(content).Reference;
+        ImageList images = context.Presentation.Images;
+        byte[] content = Read(context.Presentation, source.Blob, int.MaxValue);
+        return ImageSniffer.DetectFormat(content) == ImageFormat.Svg
+            ? images.AddSvg(SvgPicture.FromBytes(content), new AddSvgOptions(Service: context.IsDryRun ? null : context.Layout.Images)).Svg
+            : images.Add(content);
     }
 
     private static byte[] Head(Presentation presentation, BlobId blob)
     {
+        return Read(presentation, blob, 64 * 1024);
+    }
+
+    private static byte[] Read(Presentation presentation, BlobId blob, int most)
+    {
         using Stream content = presentation.Blobs.Get(blob).OpenRead();
-        byte[] head = new byte[(int)Math.Min(content.Length, 64 * 1024)];
+        byte[] head = new byte[(int)Math.Min(content.Length, most)];
         content.ReadExactly(head);
         return head;
     }

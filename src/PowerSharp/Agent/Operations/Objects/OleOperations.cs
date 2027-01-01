@@ -273,14 +273,14 @@ internal static class OleSources
         {
             Report(context, pointer + "/fileName", "a file needs fileName", source.FileName);
         }
-        else if (!isFile && ExtensionOf(source.ContentType) is null)
+        else if (!isFile && OoxmlEmbedding.ExtensionOf(source.ContentType) is null)
         {
             Report(context, pointer + "/contentType", "a document needs the content type of an OOXML document", source.ContentType);
         }
         else if (resolved is { Link: null })
         {
             byte[] data = Content(context.Presentation, resolved);
-            bool isDocument = OoxmlEmbedding.Detect(data, NativeDataName(source) ?? "document" + ExtensionOf(source.ContentType), source.ContentType) is not null;
+            bool isDocument = OoxmlEmbedding.Detect(data, NativeDataName(source) ?? "document." + OoxmlEmbedding.ExtensionOf(source.ContentType), source.ContentType) is not null;
             if (data.Length == 0)
             {
                 Report(context, pointer, "the data is empty", null);
@@ -308,7 +308,7 @@ internal static class OleSources
     {
         return source.File is { } file
             ? new OleEmbeddingRequest(ObjectOperationSupport.Read(context, file), source.FileName!, source.ProgId)
-            : new OleEmbeddingRequest(ObjectOperationSupport.Read(context, source.Document!), "document" + ExtensionOf(source.ContentType), source.ProgId, source.ContentType);
+            : new OleEmbeddingRequest(ObjectOperationSupport.Read(context, source.Document!), "document." + OoxmlEmbedding.ExtensionOf(source.ContentType), source.ProgId, source.ContentType);
     }
 
     private static void Report(ValidationContext context, string pointer, string problem, string? found)
@@ -319,17 +319,6 @@ internal static class OleSources
     private static string? NativeDataName(OleSourceJson source)
     {
         return source.File is not null && !string.IsNullOrWhiteSpace(source.FileName) ? source.FileName : null;
-    }
-
-    private static string? ExtensionOf(string? contentType)
-    {
-        return contentType switch
-        {
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => ".xlsx",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => ".docx",
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation" => ".pptx",
-            _ => null,
-        };
     }
 
     // A web address or a relative path: no file scheme, drive, root or UNC path.

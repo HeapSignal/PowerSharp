@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Objects;
@@ -28,6 +29,9 @@ internal static class WindowsMediaPlayerTemplate
     {
         return Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNIAAAAYgBhHBADfwAAAABJRU5ErkJggg==");
     }
+
+    /// <summary>Gets the names of the properties of a new control.</summary>
+    internal static string[] PropertyNames => [.. s_defaults.Select(static property => property.Name), "_cx", "_cy"];
 
     /// <summary>Gives the properties of a new control.</summary>
     /// <param name="url">The media that the control plays.</param>

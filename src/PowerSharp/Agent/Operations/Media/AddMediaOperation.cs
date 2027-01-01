@@ -89,7 +89,7 @@ internal static class AddMediaOperations
     public static void Validate(AddMediaOperation operation, ValidationContext context)
     {
         Presentation presentation = context.Presentation;
-        _ = AddShapeOperations.CheckParent(operation.Parent, "/parent", context);
+        ShapeList? parent = AddShapeOperations.CheckParent(operation.Parent, "/parent", context);
         _ = operation.Bounds.TryResolve(context, "/bounds", presentation.DeckSize, out _);
         MediaKind kind = KindOf(operation.Kind);
         SourceUse use = kind == MediaKind.Audio ? SourceUse.Audio : SourceUse.Video;
@@ -107,6 +107,10 @@ internal static class AddMediaOperations
         if (operation.Playback is { } playback)
         {
             SetMediaPlaybackOperations.Check(context, playback, kind, "/playback");
+            if (parent?.Owner is ModelNode owner)
+            {
+                SetMediaPlaybackOperations.CheckPage(context, owner, "/playback");
+            }
         }
 
         TimeSpan? duration = source is null ? null : MediaSources.DurationOf(presentation, source);
@@ -124,7 +128,7 @@ internal static class AddMediaOperations
         MediaKind kind = KindOf(operation.Kind);
         ResolvedSource resolved = MediaSources.Take(operation.Source);
         MediaSource source = resolved.Link is { } link ? new LinkedMedia(link) : new EmbeddedMedia(MediaSources.Embed(presentation, resolved, kind));
-        PowerSharp.Pictures.ImageReference? poster = operation.Poster is { } image ? MediaSources.AddPicture(presentation, MediaSources.Take(image)) : null;
+        PowerSharp.Pictures.ImageReference? poster = operation.Poster is { } image ? MediaSources.AddPicture(context, MediaSources.Take(image)).Reference : null;
         MediaShape frame = kind == MediaKind.Audio ? parent.AddAudio(source, bounds, poster) : parent.AddVideo(source, bounds, poster);
         if (operation.Name is { } name)
         {

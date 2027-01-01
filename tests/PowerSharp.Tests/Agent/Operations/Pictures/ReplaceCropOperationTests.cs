@@ -85,6 +85,8 @@ public sealed class ReplaceCropOperationTests
         Assert.AreEqual("PSA1407", Code(crop with { Mode = CropMode.Fill, Crop = new CropJson() }));
         Assert.AreEqual("PSA1405", Code(crop with { Crop = new CropJson { Left = 0.5, Right = 0.5 } }));
         Assert.AreEqual("PSA1405", Code(crop with { Crop = new CropJson { Top = -1.5 } }));
+        Assert.AreEqual("PSA1405", Code(crop with { Crop = new CropJson { Left = 0.999999 } }), "The file has five digits, and this one is all of the picture.");
+        Assert.AreEqual("PSA1405", Code(crop with { Crop = new CropJson { Left = 0.499996, Right = 0.499996 } }));
         Assert.AreEqual("PSA1415", Code(crop with { AspectRatio = Json.Aspect("21") }));
         Assert.AreEqual("PSA1415", Code(crop with { AspectRatio = Json.Aspect("\"wide\"") }));
         Assert.AreEqual("PSA1413", Code(crop with { Mode = CropMode.Fill, DeleteCroppedAreas = true }));

@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
 using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Objects;
 using PowerSharp.Objects;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Operations.Objects.ObjectFixture;
 using static PowerSharp.Tests.Agent.Operations.Objects.ObjectKit;
@@ -128,5 +130,48 @@ public sealed class ZoomOperationTests
         DryRunUndoAndRollback(static deck => new SetZoomOptionsOperation { Target = Added<SlideZoomShape>(deck, ZoomKind.Slide), ReturnToParent = true });
         DryRunUndoAndRollback(static deck => new SetZoomTargetOperation { Target = Added<SectionZoomShape>(deck, ZoomKind.Section), Section = SectionRef(1) });
         DryRunUndoAndRollback(static deck => new SetSummaryZoomSectionsOperation { Target = Added<SummaryZoomShape>(deck, ZoomKind.Summary), Sections = [SectionRef(2), SectionRef(1)] });
+    }
+
+    [TestMethod]
+    [DataRow(ZoomKind.Slide, 1)]
+    [DataRow(ZoomKind.Section, 1)]
+    [DataRow(ZoomKind.Summary, 2)]
+    public void Options_RefreshImage_DrawsWithTheRendererOfThePresentation(ZoomKind kind, int images)
+    {
+        var deck = new ObjectFixture();
+        var renderer = new CountingRenderer();
+        deck.Presentation.ZoomImageRenderer = renderer;
+        _ = Kit.Apply(deck.Presentation, Add(deck, kind)).Applied();
+        Shape zoom = deck.Slide.Shapes.Shapes[^1];
+
+        ApplyResult result = Kit.Apply(deck.Presentation, new SetZoomOptionsOperation { Target = ElementRef.Of(zoom).ToString(), RefreshImage = true }).Applied().Result;
+
+        Assert.IsEmpty(result.Operations[0].Diagnostics);
+        Assert.AreEqual(images, renderer.Count);
+        Assert.IsTrue(zoom is SummaryZoomShape summary ? summary.Items.All(static item => item.Image is not null) : ((ZoomShape)zoom).Image is not null);
+    }
+
+    [TestMethod]
+    public void Options_RefreshImage_WarnsWhenATargetIsGone()
+    {
+        var deck = new ObjectFixture();
+        deck.Presentation.ZoomImageRenderer = new CountingRenderer();
+        string target = Added<SlideZoomShape>(deck, ZoomKind.Slide);
+        deck.Presentation.Slides.Remove(deck.Other);
+
+        ApplyResult result = Kit.Apply(deck.Presentation, new SetZoomOptionsOperation { Target = target, RefreshImage = true }).Applied().Result;
+
+        Assert.AreEqual("PSA1516", result.Operations[0].Diagnostics.Single().Code);
+    }
+
+    private sealed class CountingRenderer : IZoomImageRenderer
+    {
+        public int Count { get; private set; }
+
+        public ReadOnlyMemory<byte> RenderImage(ZoomImageRequest request)
+        {
+            Count++;
+            return Convert.FromBase64String(Png);
+        }
     }
 }

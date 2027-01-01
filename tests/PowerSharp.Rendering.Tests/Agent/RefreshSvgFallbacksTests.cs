@@ -64,4 +64,20 @@ public sealed class RefreshSvgFallbacksTests
         frame.Fill = frame.Fill with { Blip = deck.Presentation.Images.CreateBlip(pair.Svg) };
         return frame;
     }
+
+    [TestMethod]
+    public void WithoutAScope_ThePicturesOfTheNotesAreRefreshedToo()
+    {
+        using var deck = new CompressionDeck();
+        PictureShape frame = AddSvg(deck);
+        NotesPage notes = deck.Presentation.Slides[0].EnsureNotes();
+        PictureShape shown = notes.Shapes.Shapes.AddPicture(frame.Image!.Value);
+        shown.Fill = frame.Fill;
+
+        ApplyResult result = deck.Presentation.Apply([new RefreshSvgFallbacksOperation()], s_services);
+
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(frame.Image, shown.Image);
+        Assert.HasCount(2, result.Operations[0].Changed);
+    }
 }

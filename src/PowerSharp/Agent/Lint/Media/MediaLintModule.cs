@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.AgentInterface.Operations.Objects;
 using PowerSharp.AgentInterface.Operations.Shapes;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Shapes;
@@ -157,6 +158,10 @@ internal sealed class MediaLintModule : ILintRuleModule
                 }
 
                 break;
+            // A slide or section zoom whose target was missing when the file was read has no typed frame, so no operation can set its target.
+            case UnknownGraphicShape { GraphicDataUri: GraphicDataUriTable.SlideZoomUri or GraphicDataUriTable.SectionZoomUri }:
+                Report(context, target, null, null, null);
+                break;
             default:
                 break;
         }
@@ -257,21 +262,46 @@ internal sealed class MediaLintModule : ILintRuleModule
         }
     }
 
-    // PSL1506: the controls of a slide are not in its shape tree.
+    // PSL1506: the controls of a page are not in its shape tree.
     private sealed class ControlRule : ILintRule
     {
         public LintRuleDescriptor Descriptor { get; } = new("PSL1506", LintRuleTarget.Slide);
 
         public void Check(LintContext context)
         {
-            if (context.Slide.ControlsOrNull is not { Count: > 0 } controls || !ElementRef.TryOf(context.Slide, out ElementRef? slide))
+            Slide slide = context.Slide;
+            Check(context, slide);
+
+            // The controls of a layout and its master show on every slide that uses them; the first such slide reports them.
+            if (slide.Layout is { } layout)
+            {
+                if (IsFirst(slide, other => ReferenceEquals(other.Layout, layout)))
+                {
+                    Check(context, layout);
+                }
+
+                if (layout.Master is { } master && IsFirst(slide, other => ReferenceEquals(other.Layout?.Master, master)))
+                {
+                    Check(context, master);
+                }
+            }
+        }
+
+        private static bool IsFirst(Slide slide, Func<Slide, bool> uses)
+        {
+            return slide.Presentation is { } presentation && ReferenceEquals(presentation.Slides.FirstOrDefault(uses), slide);
+        }
+
+        private static void Check(LintContext context, SlideBase page)
+        {
+            if (page.ControlsOrNull is not { Count: > 0 } controls || !ElementRef.TryOf(page, out ElementRef? reference))
             {
                 return;
             }
 
             for (int i = 0; i < controls.Count; i++)
             {
-                ElementRef target = slide.Append(RefStep.WithId(RefStepKind.Control, (uint)i + 1));
+                ElementRef target = reference.Append(RefStep.WithId(RefStepKind.Control, (uint)i + 1));
                 context.Report(target, suggestedOps: [new DeleteElementOperation { Targets = [target.ToString()] }]);
             }
         }

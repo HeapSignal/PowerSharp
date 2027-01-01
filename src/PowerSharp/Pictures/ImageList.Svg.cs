@@ -113,6 +113,16 @@ public sealed partial class ImageList
         return rendered;
     }
 
+    /// <summary>Gets a PNG image of one transparent pixel, the fallback where none can be made (FR-IMG-093).</summary>
+    internal static ReadOnlyMemory<byte> TransparentPixel => s_transparentPixel;
+
+    /// <summary>Gets the fallback that an SVG image was added with, or <see langword="null"/>.</summary>
+    /// <param name="svg">The SVG image.</param>
+    internal PresentationImage? FindSvgFallback(PresentationImage svg)
+    {
+        return GetFallback(svg)?.Fallback;
+    }
+
     private (PresentationImage Fallback, bool IsPlaceholder)? GetFallback(PresentationImage image)
     {
         lock (_gate)

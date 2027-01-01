@@ -38,13 +38,18 @@ namespace PowerSharp.Objects
         /// <remarks>Maps to <c>zmPr/p166:blipFill</c> of the zoom object ([MS-PPTX]).</remarks>
         public void RefreshImage()
         {
-            Image = ZoomImages.Draw(Presentation, this switch
-            {
-                SlideZoomShape { IsStale: false } zoom => zoom.Target,
-                SectionZoomShape { IsStale: false, Target.Slides: [var first, ..] } => first,
-                _ => null,
-            }, ZoomImages.SizeOf(this), ShowBackground);
+            Image = ZoomImages.Draw(Presentation, ShownSlide, ZoomImages.SizeOf(this), ShowBackground);
         }
+
+        /// <summary>Gets whether there is a slide and a size to draw an image from.</summary>
+        internal bool CanRefreshImage => ShownSlide is not null && ZoomImages.HasArea(ZoomImages.SizeOf(this));
+
+        private Slide? ShownSlide => this switch
+        {
+            SlideZoomShape { IsStale: false } zoom => zoom.Target,
+            SectionZoomShape { IsStale: false, Target.Slides: [var first, ..] } => first,
+            _ => null,
+        };
     }
 
     /// <content>The refresh of the preview image of a summary zoom item.</content>
@@ -57,8 +62,13 @@ namespace PowerSharp.Objects
         /// <remarks>Maps to <c>zmPr/p166:blipFill</c> of the zoom object ([MS-PPTX]).</remarks>
         public void RefreshImage()
         {
-            Image = ZoomImages.Draw(Presentation, !IsStale && Target.Slides is [var first, ..] ? first : null, Bounds.Size, ShowBackground);
+            Image = ZoomImages.Draw(Presentation, ShownSlide, Bounds.Size, ShowBackground);
         }
+
+        /// <summary>Gets whether there is a slide and a size to draw an image from.</summary>
+        internal bool CanRefreshImage => ShownSlide is not null && ZoomImages.HasArea(Bounds.Size);
+
+        private Slide? ShownSlide => !IsStale && Target.Slides is [var first, ..] ? first : null;
     }
 
     internal static class ZoomImages
@@ -68,10 +78,15 @@ namespace PowerSharp.Objects
             return zoom.Transform is { Extent: { } extent } ? extent : default;
         }
 
+        internal static bool HasArea(Size2D size)
+        {
+            return size.Width.Emu > 0 && size.Height.Emu > 0;
+        }
+
         /// <summary>Tells whether a zoom shows a preview that nobody drew yet, and has a size to draw it at.</summary>
         internal static bool IsMissing(ZoomImageKind kind, PowerSharp.Formatting.PictureFill? image, Size2D size)
         {
-            return kind == ZoomImageKind.Preview && image is null or { Blip: { Image: null, Link: null } } && size.Width.Emu > 0 && size.Height.Emu > 0;
+            return kind == ZoomImageKind.Preview && image is null or { Blip: { Image: null, Link: null } } && HasArea(size);
         }
 
         internal static PowerSharp.Formatting.PictureFill Draw(PowerSharp.Presentation? presentation, Slide? target, Size2D size, bool showBackground)
@@ -81,7 +96,7 @@ namespace PowerSharp.Objects
                 throw new InvalidOperationException("No zoom image renderer is registered; set Presentation.ZoomImageRenderer.");
             }
 
-            if (target is null || size.Width.Emu <= 0 || size.Height.Emu <= 0)
+            if (target is null || !HasArea(size))
             {
                 throw new InvalidOperationException("The zoom has no target slide or no size.");
             }

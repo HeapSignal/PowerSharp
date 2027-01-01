@@ -100,6 +100,17 @@ internal interface IBlipWriteHost
         return null;
     }
 
+    /// <summary>
+    /// Adds, or finds, the relationship to the raster picture that stands in for an SVG image without one: an SVG image is written as two parts, or an application that knows no SVG shows nothing
+    /// (spec 14 SR-IMG-026, FR-IMG-093).
+    /// </summary>
+    /// <param name="svg">The handle of the SVG image.</param>
+    /// <returns>The identifier, or <see langword="null"/> when the save writes no such picture.</returns>
+    string? AddSvgFallback(ImageReference svg)
+    {
+        return null;
+    }
+
     /// <summary>Gets the image that a relationship of kept content refers to now (<see cref="KeptImageWriteHost"/>).</summary>
     /// <param name="relationshipId">The identifier in the kept content.</param>
     /// <param name="read">The image that it led to when the content was read.</param>
@@ -136,6 +147,7 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     private readonly Func<PartName, string?>? _contentTypeOfPart;
     private readonly Func<ImageReference, BlipCompression?>? _compressionOfImage;
     private readonly Func<PictureShape, PictureFill?>? _replacementOfFrame;
+    private readonly Func<ImageReference, PartName?>? _fallbackOfSvg;
 
     /// <summary>Initializes the host of one part.</summary>
     /// <param name="relationships">The relationships of the part that is written.</param>
@@ -144,6 +156,7 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     /// <param name="writesImageLayers">Whether the save writes image layers (<see cref="IBlipWriteHost.WritesImageLayers"/>).</param>
     /// <param name="compressionOfImage">Gives the compression state of an image that the save recompressed (<see cref="IBlipWriteHost.GetCompression"/>), or <see langword="null"/> when it recompresses none.</param>
     /// <param name="replacementOfFrame">Gives the fill that the save writes for a picture in place of its own (<see cref="IBlipWriteHost.GetReplacement"/>), or <see langword="null"/> when it replaces none.</param>
+    /// <param name="fallbackOfSvg">Gives the part of the raster picture that stands in for an SVG image without one (<see cref="IBlipWriteHost.AddSvgFallback"/>), or <see langword="null"/> to write none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="partOfImage"/> is <see langword="null"/>.</exception>
     public RelationshipBlipWriteHost(
         RelationshipList relationships,
@@ -151,7 +164,8 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         Func<PartName, string?>? contentTypeOfPart = null,
         bool writesImageLayers = true,
         Func<ImageReference, BlipCompression?>? compressionOfImage = null,
-        Func<PictureShape, PictureFill?>? replacementOfFrame = null)
+        Func<PictureShape, PictureFill?>? replacementOfFrame = null,
+        Func<ImageReference, PartName?>? fallbackOfSvg = null)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(partOfImage);
@@ -161,6 +175,13 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         WritesImageLayers = writesImageLayers;
         _compressionOfImage = compressionOfImage;
         _replacementOfFrame = replacementOfFrame;
+        _fallbackOfSvg = fallbackOfSvg;
+    }
+
+    /// <inheritdoc/>
+    public string? AddSvgFallback(ImageReference svg)
+    {
+        return _fallbackOfSvg?.Invoke(svg) is { } part ? AddRelationship(ImageRelationshipType, part) : null;
     }
 
     /// <inheritdoc/>
@@ -189,6 +210,11 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         string type = role == BlipImageRole.ImageLayer && string.Equals(_contentTypeOfPart?.Invoke(part) ?? image.ContentType, HdPhotoContentType, StringComparison.OrdinalIgnoreCase)
             ? HdPhotoRelationshipType
             : ImageRelationshipType;
+        return AddRelationship(type, part);
+    }
+
+    private string AddRelationship(string type, PartName part)
+    {
         foreach (Relationship existing in _relationships.GetByType(type))
         {
             if (existing.TargetMode == TargetMode.Internal && existing.ResolvedTarget == part)
@@ -304,6 +330,7 @@ internal static class BlipWriter
     private const string UseLocalDpiElement = "a14:useLocalDpi";
     private const string ImagePropertiesElement = "a14:imgProps";
     private const string SvgBlipElement = "asvg:svgBlip";
+    private const string SvgContentType = "image/svg+xml";
 
     private static readonly PptxAttributeOrder s_blipFillOrder = new("dpi", "rotWithShape");
     private static readonly PptxAttributeOrder s_blipOrder = new("r:embed", "r:link", "cstate");
@@ -340,8 +367,8 @@ internal static class BlipWriter
         ArgumentNullException.ThrowIfNull(namespaces);
         ArgumentNullException.ThrowIfNull(fill);
         _ = namespaces.UseKnown("a");
-        Blip blip = fill.Blip;
         BlipReadDetails? read = details?.Blip;
+        Blip blip = fill.Blip;
         if (blip.Image is not null || blip.Link is not null || read?.DanglingEmbedId is not null || read?.DanglingLinkId is not null)
         {
             _ = namespaces.UseKnown("r");
@@ -357,7 +384,7 @@ internal static class BlipWriter
             _ = namespaces.UseKnown("r");
         }
 
-        if (blip.SvgPicture is not null)
+        if (blip.SvgPicture is not null || TakesFallback(blip, read))
         {
             _ = namespaces.UseKnown("r");
             _ = namespaces.UseKnown("asvg");
@@ -510,13 +537,20 @@ internal static class BlipWriter
     private static void WriteBlip(PptxXmlWriter writer, Blip blip, IBlipWriteHost host, FillReadDetails details, string prefix)
     {
         BlipReadDetails? read = details.Blip;
+        string? fallbackId = null;
+        if (TakesFallback(blip, read) && blip.Image is { } svg && host.AddSvgFallback(svg) is { } added)
+        {
+            fallbackId = added;
+            blip = blip with { Image = null, SvgPicture = svg };
+        }
+
         writer.StartElement(prefix, BlipName, s_blipOrder);
 
         // SR-FMT-114: an embedded image is r:embed; a linked-only image keeps r:link alone. An identifier that led nowhere is kept, while the blip has no image, when the host
         // says that it is safe.
-        string? embedId = blip.Image is { } image
+        string? embedId = fallbackId ?? (blip.Image is { } image
             ? host.AddImageRelationship(image, BlipImageRole.Image)
-            : read?.DanglingEmbedId is { } danglingEmbed ? host.KeepUnresolvedRelationship(danglingEmbed) : null;
+            : read?.DanglingEmbedId is { } danglingEmbed ? host.KeepUnresolvedRelationship(danglingEmbed) : null);
         if (embedId is not null)
         {
             writer.WriteAttribute("r:embed", embedId);
@@ -543,6 +577,13 @@ internal static class BlipWriter
         BlipEffectMapping.WriteEffects(writer, blip.Effects, read, host, prefix);
         WriteExtensions(writer, blip, host, read, prefix);
         writer.EndElement();
+    }
+
+    // An SVG image that a caller or another file format gave as the image itself: a:blip names raster pictures, and the SVG image goes to the extension (SR-IMG-013, SR-IMG-026). What a file had stays,
+    // and so does a blip that names an SVG image without a raster picture, because that is how a file had it that went through another format.
+    private static bool TakesFallback(Blip blip, BlipReadDetails? read)
+    {
+        return read is null && blip is { Image.ContentType: SvgContentType, SvgPicture: null };
     }
 
     private static string GetCompressionToken(BlipCompression compression)

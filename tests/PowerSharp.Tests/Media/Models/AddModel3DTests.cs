@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Text;
 using System.Xml.Linq;
 using PowerSharp.Objects;
@@ -121,5 +122,20 @@ public sealed class AddModel3DTests
 
         var timing = XName.Get("timing", "http://schemas.openxmlformats.org/presentationml/2006/main");
         Assert.AreEqual(ObjectDecks.Canonical(deck, ObjectDecks.Slide1, timing), ObjectDecks.Canonical(saved, ObjectDecks.Slide1, timing));
+    }
+
+    [TestMethod]
+    public void BytesInMemory_GiveTheModelOfAStream()
+    {
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.Plain(out _, out _));
+        ReadOnlyMemory<byte> glb = Glb("0,0,0", "1,1,1");
+
+        Model3DShape frame = presentation.Slides[0].Shapes.Shapes.AddModel3D(glb, new Rect2D(Length.Zero, Length.Zero, new Length(914400), new Length(914400)));
+        PowerSharp.Primitives.Blobs.BlobId model = frame.Model;
+        frame.ReplaceModel(Glb("0,0,0", "2,1,1").AsMemory());
+
+        Assert.AreNotEqual(model, frame.Model);
+        Assert.IsTrue(frame.IsPosterStale);
+        _ = Assert.ThrowsExactly<ArgumentException>(() => frame.ReplaceModel(new byte[] { 1 }));
     }
 }

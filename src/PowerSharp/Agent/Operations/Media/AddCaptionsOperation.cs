@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Formats;
 using PowerSharp.Media;
 using PowerSharp.Serialization;
 
@@ -89,7 +90,7 @@ internal static class AddCaptionsOperations
 
     public static void CheckTrack(ValidationContext context, string label, string? language)
     {
-        if (label.Length is 0 or > MaxLabel)
+        if (label.Length is 0 or > MaxLabel || !XmlText.IsValid(label))
         {
             MediaOperationErrors.OutOfRange(context, "/label", "A label has 1 to 255 characters.", "Name the track, for example by its language.");
         }

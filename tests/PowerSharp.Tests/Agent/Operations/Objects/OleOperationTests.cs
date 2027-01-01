@@ -150,4 +150,17 @@ public sealed class OleOperationTests
             return new SetOleDisplayOperation { Target = ElementRef.Of(deck.Single<EmbeddedObjectShape>()).ToString(), DisplayAsIcon = false, Label = "x" };
         });
     }
+
+    [TestMethod]
+    [DataRow("application/vnd.ms-excel.sheet.macroEnabled.12", "Excel.SheetMacroEnabled.12")]
+    [DataRow("application/vnd.ms-word.document.macroEnabled.12", "Word.DocumentMacroEnabled.12")]
+    [DataRow("application/vnd.ms-powerpoint.presentation.macroEnabled.12", "PowerPoint.ShowMacroEnabled.12")]
+    public void Add_TakesADocumentWithMacros(string contentType, string progId)
+    {
+        var deck = new ObjectFixture();
+
+        _ = Kit.Apply(deck.Presentation, Add(deck, new OleSourceJson { Document = TextSource("PK\u0003\u0004"), ContentType = contentType })).Applied();
+
+        Assert.AreEqual(progId, deck.Single<EmbeddedObjectShape>().ProgId);
+    }
 }
