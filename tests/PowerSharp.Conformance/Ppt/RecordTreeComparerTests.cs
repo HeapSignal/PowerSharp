@@ -77,6 +77,25 @@ public sealed class RecordTreeComparerTests
         Assert.AreEqual(hasEnd, RecordTreeComparer.Compare(free, Save(presentation)).Any(static difference => difference.Path.Contains("OfficeArtSolverContainer", StringComparison.Ordinal)));
     }
 
+    /// <summary>A Boolean of a group counts only with its use bit (FR-PPT-138): LibreOffice writes values without it for extruded shapes.</summary>
+    [TestMethod]
+    [DataRow("BF02 0B000E00", "BF02 0A000E00", true, DisplayName = "the light on the front face, which has no use bit")]
+    [DataRow("FF02 1E000700", "FF02 06000700", true, DisplayName = "the axes of the rotation, which have no use bit")]
+    [DataRow("BF02 0B000F00", "BF02 0A000F00", false, DisplayName = "the light on the front face with its use bit")]
+    [DataRow("FF02 1E001F00", "FF02 06001F00", false, DisplayName = "the axes of the rotation with their use bits")]
+    public void Boolean_WithoutItsUseBit_IsNoDifference(string first, string second, bool isSame)
+    {
+        Assert.AreEqual(isSame, Table(first).AsSpan().SequenceEqual(Table(second)));
+
+        static byte[] Table(string entry)
+        {
+            var shape = new RecordTreeComparer.Node(0xF004, 0, [], []);
+            shape.Children.Add(new RecordTreeComparer.Node(0xF00B, 1, Convert.FromHexString(entry.Replace(" ", string.Empty, StringComparison.Ordinal)), []));
+            PropertyTable.Normalize(shape);
+            return shape.Children[0].Data;
+        }
+    }
+
     private static byte[] Input(string id)
     {
         CorpusFile file = CorpusApi.Default.Get(id);

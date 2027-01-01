@@ -113,7 +113,6 @@ Each file is read and saved again, and the records or the XML are compared (`Ppt
 | `libreoffice-smartart-missing-bullet-powerpoint-ppt` (8) | The notes master names a slide, which PowerSharp does not write, and the presentation gets the records of PowerPoint 2002 for a font that only they name. |
 | `built-backgrounds-powerpoint-ppt` (2) | A slide that says in a record of its own that it has the color mapping of its master loses that record, and its flag for the colors of the master is set. The colors are the same. |
 | `built-comments-legacy-libreoffice-ppt` (5), `comments-legacy-libreoffice-ppt` (1), `comments-threaded-legacy-libreoffice-ppt` (1) | LibreOffice writes the list of the authors of comments into a place that the standard does not name; PowerSharp writes it where the standard has it. The comments get other numbers. |
-| `built-shapes-effects-libreoffice-ppt` (62) | Flags of extruded shapes: the light on the front face, and that the center and the axes of the rotation are fixed. |
 | `built-shapes-presets-powerpoint-ppt` (1) | A rule that only says that a shape is a callout (`OfficeArtFCalloutRule`) is not written. The shape has the outline of a callout. |
 | `conformance-text-transitional-libreoffice-ppt` (1) | The defaults for the text of new shapes that only the extension of PowerPoint 2000 has are not kept. |
 | `embedded-font-full-powerpoint-ppt` (2), `embedded-font-subset-powerpoint-ppt` (1) | The data of embedded fonts is only written when the option to embed fonts is set. |

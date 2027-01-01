@@ -877,7 +877,7 @@ Documented normalizations of the record comparison (`RecordTreeComparer`):
 | The use bit `fBid` of complex properties | It has no meaning for a property whose value is not a picture index |
 | `lTxid` (0x080) | A memory address of the program that wrote the file |
 | A property with the default value of the format, when the shape has no `hspMaster` (0x301) | Leaving it out says the same (FR-PPT-322) |
-| The value of a Boolean whose use bit is not set | The value counts only with the use bit |
+| The value of a Boolean whose use bit is not set | The value counts only with the use bit ([MS-ODRAW], for example 2.3.15.15 and 2.3.16.28) |
 | A property table that says nothing, and a BLIP store without an entry | It is the same as none |
 | The length of an array property that leaves out the six bytes in front of the elements | LibreOffice and older programs state it so; the bytes are there |
 | The bytes of a ZIP payload and of an XML record | They are compared part by part and as XML; the compression and the order of the parts are free (FR-PPT-332) |

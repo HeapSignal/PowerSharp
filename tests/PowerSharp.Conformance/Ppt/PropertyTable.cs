@@ -82,7 +82,7 @@ internal static class PropertyTable
         [0x304] = 1,
     };
 
-    // The Boolean groups: the bits that are on when no table states them. Bits that are not known here stay in the comparison.
+    // The Boolean groups: the bits that are on when no table states them. Bits that are not known here stay in the comparison when they have their use bit.
     private static readonly Dictionary<int, (uint Known, uint On)> s_booleans = new()
     {
         [0x07F] = (0x01FF, 0),
@@ -92,6 +92,11 @@ internal static class PropertyTable
         [0x1BF] = (0x007F, 0x001C),
         [0x1FF] = (0x007F, 0x002C),
         [0x23F] = (0x0003, 0),
+
+        // [MS-ODRAW] 2.3.15.15 and 2.3.16.28: a value MUST be ignored when its fUse bit is 0. What is stated with its bit stays in the comparison, also a default.
+        [0x2BF] = (0, 0),
+        [0x2FF] = (0, 0),
+
         [0x33F] = (0x0009, 0),
         [0x3BF] = (0x0003, 0x0001),
     };
