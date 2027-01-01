@@ -89,6 +89,17 @@ internal sealed class PdfPictureWriter
         return true;
     }
 
+    /// <summary>Registers the tile of a repeated picture, which is never too small: a texture whose tiles are smaller than a pixel still fills its shape.</summary>
+    /// <param name="outer">The matrix from the current space to the space of the page.</param>
+    /// <param name="image">The picture.</param>
+    /// <param name="transform">The matrix from the unit square to the current space.</param>
+    /// <returns>The object number of the image.</returns>
+    public int UseTile(in PdfMatrix outer, ImageResource image, Matrix3x2 transform)
+    {
+        (double Width, double Height) inches = ResolutionPolicy.PlacedInches(PdfMatrix.From(transform).Then(outer), UserUnit);
+        return Registry.Use(image, ResolutionPolicy.Needed(inches, new RectangleF(0f, 0f, 1f, 1f), Registry.Settings.Resolution ?? 300f), ImageInterpolation.Bilinear, PageIndex);
+    }
+
     private void ReportTooSmall()
     {
         DiagnosticsReporter? reporter = Registry.Settings.Diagnostics;

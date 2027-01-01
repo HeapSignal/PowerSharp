@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -102,6 +103,7 @@ internal static class CmykJpegPolicy
     private const byte StartOfScan = 0xDA;
     private const byte EndOfImage = 0xD9;
     private const byte Adobe = 0xEE;
+    private const byte ProfileSegment = 0xE2;
 
     /// <summary>
     /// Reads the marker segments of a JPEG stream up to its first scan: the frame header (component count, precision, coding process) and the
@@ -207,6 +209,19 @@ internal static class CmykJpegPolicy
     public static CmykJpegDecision Resolve(in CmykJpegInfo info, ReadOnlySpan<byte> iccProfile, bool pdfA, ColorSpaceRegistry registry, DiagnosticLocation? location = null)
     {
         ArgumentNullException.ThrowIfNull(registry);
+        CmykJpegDecision decision = Decide(info, !iccProfile.IsEmpty && info.IsCmyk && registry.IsUsable(iccProfile, 4, location), pdfA);
+        return decision is { Action: CmykJpegAction.PassThrough, ColorSpace: null }
+            ? decision with { ColorSpace = registry.GetIccBased(iccProfile, 4, location) }
+            : decision;
+    }
+
+    /// <summary>Tells how a JPEG is embedded without writing its profile: the color space of the decision is <see langword="null"/> for one that passes through with the profile.</summary>
+    /// <param name="info">The facts of <see cref="Inspect(ReadOnlySpan{byte})"/>.</param>
+    /// <param name="hasProfile">Whether the image has a profile that the document can use.</param>
+    /// <param name="pdfA">Whether the document conforms to PDF/A.</param>
+    /// <returns>The decision.</returns>
+    public static CmykJpegDecision Decide(in CmykJpegInfo info, bool hasProfile, bool pdfA)
+    {
         if (!info.IsCmyk)
         {
             return new CmykJpegDecision(CmykJpegAction.NotCmyk, CmykJpegReason.None, null, false);
@@ -223,13 +238,9 @@ internal static class CmykJpegPolicy
             return new CmykJpegDecision(CmykJpegAction.Decode, CmykJpegReason.AmbiguousAdobeTransform, null, inverted);
         }
 
-        if (!iccProfile.IsEmpty)
+        if (hasProfile)
         {
-            PdfColorSpace profiled = registry.GetIccBased(iccProfile, 4, location);
-            if (!profiled.IsDevice)
-            {
-                return new CmykJpegDecision(CmykJpegAction.PassThrough, CmykJpegReason.None, profiled, inverted);
-            }
+            return new CmykJpegDecision(CmykJpegAction.PassThrough, CmykJpegReason.None, null, inverted);
         }
 
         return pdfA
@@ -255,6 +266,46 @@ internal static class CmykJpegPolicy
         }
 
         writer.EndArray();
+    }
+
+    /// <summary>Gets the ICC profile that the APP2 segments of <paramref name="jpeg"/> carry (ICC.1 annex B.4), which PDF readers do not look for in a DCTDecode stream.</summary>
+    /// <param name="jpeg">The encoded stream.</param>
+    /// <returns>The bytes of the profile, or none. Parts that are missing are left out, so that the check of the profile finds it damaged.</returns>
+    public static byte[] ReadIccProfile(ReadOnlySpan<byte> jpeg)
+    {
+        ReadOnlySpan<byte> signature = "ICC_PROFILE\0"u8;
+        var parts = new SortedDictionary<byte, (int Start, int Length)>();
+        int position = 2;
+        for (int segment = 0; segment < MaxSegments && TryNextMarker(jpeg, ref position, out byte marker) && marker is not (StartOfScan or EndOfImage); segment++)
+        {
+            if (marker == 0x01 || marker is >= 0xD0 and <= 0xD8)
+            {
+                continue;
+            }
+
+            int length = position + 2 > jpeg.Length ? 0 : BinaryPrimitives.ReadUInt16BigEndian(jpeg[position..]);
+            if (length < 2 || position + length > jpeg.Length)
+            {
+                break;
+            }
+
+            // The signature, the number of the part and the number of parts come before the bytes of the profile.
+            int header = signature.Length + 2;
+            if (marker == ProfileSegment && length - 2 > header && jpeg.Slice(position + 2, length - 2).StartsWith(signature))
+            {
+                _ = parts.TryAdd(jpeg[position + 2 + signature.Length], (position + 2 + header, length - 2 - header));
+            }
+
+            position += length;
+        }
+
+        var profile = new List<byte>();
+        foreach ((int start, int length) in parts.Values)
+        {
+            profile.AddRange(jpeg.Slice(start, length));
+        }
+
+        return [.. profile];
     }
 
     // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC).

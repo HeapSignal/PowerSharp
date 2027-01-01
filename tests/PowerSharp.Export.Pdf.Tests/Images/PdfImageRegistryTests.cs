@@ -55,6 +55,74 @@ public sealed class PdfImageRegistryTests
         CollectionAssert.AreEqual(jpeg, data);
     }
 
+    /// <summary>Readers take the samples of a DCTDecode stream as they are: without the profile, photos of phones would be pale.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-082")]
+    [Requirement("FR-PDF-085")]
+    public void JpegWithAProfile_IsPassedThroughInTheSpaceOfTheProfile()
+    {
+        using var pictures = new PictureDeck();
+        ImageResource first = pictures.Add(WithProfile(Photo(30), 2), ImageFormat.Jpeg, 64, 32);
+        ImageResource second = pictures.Add(WithProfile(Photo(60), 2), ImageFormat.Jpeg, 64, 32);
+        pictures.Decoding = false;
+
+        byte[] file = PictureDeck.ExportTogether(pictures.Settings(300f), first, second);
+
+        string text = TestDeck.ExportedPdfText(file);
+        string space = Regex.Match(text, @"(\d+) 0 obj\n\[/ICCBased \d+ 0 R\]").Groups[1].Value;
+        Assert.HasCount(2, Regex.Matches(text, "/ColorSpace " + space + " 0 R/BitsPerComponent 8/Interpolate true/Filter/DCTDecode"));
+        Assert.HasCount(1, Regex.Matches(text, "/N 3/Alternate/DeviceRGB"));
+        ReachabilityCheck.AssertAllReachable(file);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-082")]
+    [DataRow(2, "/Filter/DCTDecode", 1)]
+    [DataRow(4, "/ColorSpace/DeviceRGB", 0)]
+    public void PdfA1_PassesOnlyProfilesOfVersion2Through(int version, string expected, int profiles)
+    {
+        using var pictures = new PictureDeck();
+        ImageResource image = pictures.Add(WithProfile(Photo(30), (byte)version), ImageFormat.Jpeg, 64, 32);
+
+        byte[] file = PictureDeck.ExportTogether(pictures.Settings(72f) with { MinorVersion = 4, Xmp = new Pdf.Metadata.XmpMetadata { Identification = new Pdf.Metadata.XmpIdentification { PdfAPart = 1, PdfAConformance = "B" } } }, image);
+
+        string text = TestDeck.ExportedPdfText(file);
+        Assert.Contains(expected, text);
+        Assert.HasCount(profiles, Regex.Matches(text, "/ICCBased"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-045")]
+    [Requirement("FR-PDF-148")]
+    public void ProfileOfAPictureThatIsEncodedAgain_IsNotInTheFile()
+    {
+        using var pictures = new PictureDeck();
+        byte[] flat = PictureDeck.Encode(64, 32, static (_, _) => (200, 40, 40, 255), new Imaging.JpegEncoderOptions(90));
+        ImageResource image = pictures.Add(WithProfile(flat, 2), ImageFormat.Jpeg, 64, 32);
+
+        byte[] file = PictureDeck.ExportTogether(pictures.Settings(300f, new PdfImageSettings { Compression = PdfImageCompression.Smallest }), image);
+
+        Assert.DoesNotContain("/ICCBased", TestDeck.ExportedPdfText(file));
+        ReachabilityCheck.AssertAllReachable(file);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SCN-364")]
+    [DataRow(true, 0)]
+    [DataRow(false, 1)]
+    public void JpegThatAsksToBeTurned_IsPassedThroughOnlyWithoutOrientation(bool applyOrientation, int passed)
+    {
+        using var pictures = new PictureDeck();
+
+        // An Exif segment with the orientation 3, which keeps the width and the height.
+        byte[] exif = [.. "Exif\0\0II*\0"u8, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
+        ImageResource image = pictures.Add(WithSegment(Photo(30), 0xE1, exif), ImageFormat.Jpeg, 64, 32);
+
+        byte[] file = PictureDeck.ExportTogether(pictures.Settings(300f, new PdfImageSettings { ApplyOrientation = applyOrientation, Compression = PdfImageCompression.Lossless }), image);
+
+        Assert.HasCount(passed, Regex.Matches(TestDeck.ExportedPdfText(file), "/DCTDecode"));
+    }
+
     [TestMethod]
     [Requirement("FR-PDF-144")]
     [Requirement("FR-PDF-145")]
@@ -88,5 +156,30 @@ public sealed class PdfImageRegistryTests
         {
             Assert.DoesNotContain(key, dictionary);
         }
+    }
+
+    private static byte[] Photo(int blue)
+    {
+        return PictureDeck.Encode(64, 32, (x, y) => ((byte)(4 * x), (byte)(8 * y), (byte)blue, 255), new Imaging.JpegEncoderOptions(90));
+    }
+
+    // Puts the sRGB profile with the primaries of red and green exchanged into the file.
+    private static byte[] WithProfile(byte[] jpeg, byte version)
+    {
+        byte[] profile = Pdf.Color.SrgbProfileGenerator.Profile.ToArray();
+        int red = profile.AsSpan().IndexOf("rXYZ"u8);
+        int green = profile.AsSpan().IndexOf("gXYZ"u8);
+        "gXYZ"u8.CopyTo(profile.AsSpan(red));
+        "rXYZ"u8.CopyTo(profile.AsSpan(green));
+        profile[8] = version;
+
+        // Two parts, the second one first.
+        return WithSegment(WithSegment(jpeg, 0xE2, [.. "ICC_PROFILE\0"u8, 1, 2, .. profile[..1000]]), 0xE2, [.. "ICC_PROFILE\0"u8, 2, 2, .. profile[1000..]]);
+    }
+
+    private static byte[] WithSegment(byte[] jpeg, byte marker, byte[] body)
+    {
+        int length = body.Length + 2;
+        return [.. jpeg[..2], 0xFF, marker, (byte)(length >> 8), (byte)length, .. body, .. jpeg[2..]];
     }
 }

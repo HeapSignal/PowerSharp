@@ -15,6 +15,8 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Export;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
@@ -137,6 +139,60 @@ public sealed class PdfUaProfileTests
         int start = text.IndexOf("/P -", StringComparison.Ordinal) + 3;
         int value = int.Parse(text[start..text.IndexOfAny(['/', '>'], start)], System.Globalization.CultureInfo.InvariantCulture);
         Assert.AreEqual(512, value & 512);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-305")]
+    [Requirement("FR-SCN-407")]
+    [DataRow("described")]
+    [DataRow("decorative")]
+    [DataRow("hidden")]
+    [DataRow("in a described group")]
+    public void TextInAGroupThatIsOneThing_NeedsNoElement(string kind)
+    {
+        using Presentation deck = Deck();
+        ShapeTree tree = deck.Slides[0].Shapes;
+        ShapeList shapes = tree.Shapes;
+        VectorShape list = shapes.AddTextBox(TestDeck.Box(10, 150, 200, 60), "One\nTwo");
+        list.TextBody!.Paragraphs[0].Properties.Bullet = new Bullet.Character("-");
+        ShapeGroup group = tree.Group([list, shapes.AddTextBox(TestDeck.Box(10, 220, 200, 30), "Three")]);
+        switch (kind)
+        {
+            case "decorative":
+                group.IsDecorative = true;
+                break;
+            case "hidden":
+                group.IsHidden = true;
+                break;
+            case "described":
+                group.AltText = "Two and one";
+                break;
+            default:
+                tree.Group([group, shapes.AddTextBox(TestDeck.Box(10, 260, 200, 30), "Four")]).AltText = "Three and one";
+                break;
+        }
+
+        (byte[] file, _) = TestDeck.Export(deck, Options("pdfua-1"));
+
+        ProfileFile.AssertPdfUa1(file);
+    }
+
+    /// <summary>Paragraphs that the box cuts off, or that show nothing, have no element, and none is missing.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-305")]
+    [DataRow(TextVerticalOverflow.Clip, "One\nTwo\nThree\nFour")]
+    [DataRow(TextVerticalOverflow.Ellipsis, "One\nTwo\nThree\nFour")]
+    [DataRow(TextVerticalOverflow.Overflow, "One\n\u200B\nTwo")]
+    public void ParagraphsThatAreNotDrawn_NeedNoElement(TextVerticalOverflow overflow, string text)
+    {
+        using Presentation deck = Deck();
+        VectorShape box = deck.Slides[0].Shapes.Shapes.AddTextBox(TestDeck.Box(10, 150, 200, 50), text);
+        box.TextBody!.Properties.VerticalOverflow = overflow;
+        box.TextBody.Properties.Autofit = new Autofit.None();
+
+        (byte[] file, _) = TestDeck.Export(deck, Options("pdfua-1"));
+
+        ProfileFile.AssertPdfUa1(file);
     }
 
     private static PdfExportOptions Options(string compliance)

@@ -217,11 +217,36 @@ internal sealed class ColorSpaceRegistry
     public PdfColorSpace GetIccBased(ReadOnlySpan<byte> profile, int componentCount, DiagnosticLocation? location = null)
     {
         var fallback = PdfColorSpace.ForComponents(componentCount);
+        if (GetEntry(profile, componentCount, location) is not { } entry)
+        {
+            return fallback;
+        }
+
+        if (entry.ArrayObject == 0)
+        {
+            WriteProfile(entry);
+        }
+
+        return new PdfColorSpace(PdfColorSpaceKind.IccBased, entry.Components, entry.ArrayObject, entry.StreamObject);
+    }
+
+    /// <summary>Tells whether <see cref="GetIccBased"/> gives an <c>ICCBased</c> space, without writing it, so that a profile that no image uses is not in the file.</summary>
+    /// <param name="profile">The bytes of the ICC profile as the image carried them.</param>
+    /// <param name="componentCount">The number of components of the image samples: 1, 3 or 4.</param>
+    /// <param name="location">Where the image is, for <c>PS2709</c>, or <see langword="null"/>.</param>
+    /// <returns><see langword="false"/> when the profile is dropped.</returns>
+    public bool IsUsable(ReadOnlySpan<byte> profile, int componentCount, DiagnosticLocation? location = null)
+    {
+        return GetEntry(profile, componentCount, location) is not null;
+    }
+
+    private ProfileEntry? GetEntry(ReadOnlySpan<byte> profile, int componentCount, DiagnosticLocation? location)
+    {
         ulong hash = Hash(profile, FnvOffset);
         if (profile.Length > _maxProfileBytes)
         {
             Drop("the profile is larger than the limit", hash, componentCount, location);
-            return fallback;
+            return null;
         }
 
         ProfileEntry? entry = FindProfile(hash, profile);
@@ -240,21 +265,16 @@ internal sealed class ColorSpaceRegistry
         if (entry.Problem is not null)
         {
             Drop(entry.Problem, hash, componentCount, location);
-            return fallback;
+            return null;
         }
 
         if (entry.Components != componentCount)
         {
             Drop("the profile has " + entry.Components.ToString(CultureInfo.InvariantCulture) + " components and the image has " + componentCount.ToString(CultureInfo.InvariantCulture), hash, componentCount, location);
-            return fallback;
+            return null;
         }
 
-        if (entry.ArrayObject == 0)
-        {
-            WriteProfile(entry);
-        }
-
-        return new PdfColorSpace(PdfColorSpaceKind.IccBased, entry.Components, entry.ArrayObject, entry.StreamObject);
+        return entry;
     }
 
     /// <summary>Gets the <c>Indexed</c> space of a palette over a base space, writing it on the first request.</summary>

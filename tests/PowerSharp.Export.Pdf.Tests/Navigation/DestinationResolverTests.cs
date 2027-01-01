@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf.Navigation;
+using PowerSharp.Rendering;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -22,6 +25,24 @@ public sealed class DestinationResolverTests
         Assert.IsTrue(destinations.TryGetPage(7, out int second));
         Assert.IsFalse(destinations.TryGetPage(1, out _));
         Assert.AreEqual((0, 1), (first, second));
+    }
+
+    /// <summary>The last page of a handout is seldom full, and pages with comments come after it.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-253")]
+    [DataRow(HandoutKind.NineHorizontal, 10, false, "0 0 0 0 0 0 0 0 0 1")]
+    [DataRow(HandoutKind.SixVertical, 8, false, "0 0 0 0 0 0 1 1")]
+    [DataRow(HandoutKind.Three, 4, true, "0 0 0 1")]
+    public void OutlineOfAHandout_LeadsToThePageThatShowsTheSlide(HandoutKind kind, int slides, bool comments, string pages)
+    {
+        using Presentation deck = TestDeck.Create(slides);
+        _ = deck.Slides[0].Comments.Add(deck.Commenters.Add("Ada", "A"), "A comment");
+
+        (byte[] file, _) = TestDeck.Export(deck, TestDeck.Plain with { Layout = new HandoutPageLayout { Kind = kind, IncludeCommentPages = comments } });
+
+        string text = TestDeck.ExportedPdfText(file);
+        string[] kids = [.. Regex.Match(text, @"/Kids\[([^\]]*)\]").Groups[1].Value.Split(" 0 R", StringSplitOptions.RemoveEmptyEntries).Select(static kid => kid.Trim())];
+        Assert.AreEqual(pages, string.Join(' ', Regex.Matches(text, @"/Title\(Slide \d+\)[^\n]*?/Dest\[(\d+) 0 R").Select(match => Array.IndexOf(kids, match.Groups[1].Value))));
     }
 
     [TestMethod]

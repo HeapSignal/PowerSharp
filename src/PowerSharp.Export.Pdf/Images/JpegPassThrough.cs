@@ -3,6 +3,8 @@
 using System;
 using PowerSharp.Export.Pdf.Color;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Primitives.Imaging;
+using ImageFormat = PowerSharp.Graphics.Images.ImageFormat;
 
 namespace PowerSharp.Export.Pdf.Images;
 
@@ -22,9 +24,18 @@ internal static class JpegPassThrough
             return false;
         }
 
-        // CmykJpegPolicy decides about CMYK files (FR-PDF-084); the flag of the resource leaves them out as a color conversion.
+        // CmykJpegPolicy decides about CMYK files (FR-PDF-084), and other files keep their profile (FR-PDF-082); the flag of the resource leaves both out
+        // as a color conversion.
         return image.IsPassThroughEligible
-            || (image.ColorSpace == ImageColorSpace.Cmyk && image.Crop == new Primitives.Geometry.RectangleF(0f, 0f, 1f, 1f));
+            || (image.ColorSpace is ImageColorSpace.Cmyk or ImageColorSpace.ProfiledRgb && image.Crop == new Primitives.Geometry.RectangleF(0f, 0f, 1f, 1f));
+    }
+
+    /// <summary>Tells whether the Exif data of a file ask for a turned or mirrored picture.</summary>
+    /// <param name="jpeg">The file.</param>
+    /// <returns>Whether the samples are not in the order in which the picture is seen.</returns>
+    public static bool IsTurned(ReadOnlySpan<byte> jpeg)
+    {
+        return ImageSniffer.TryIdentify(jpeg, out ImageInfo? info) && info.Orientation > ExifOrientation.Normal;
     }
 
     /// <summary>Reads the frame of a file.</summary>

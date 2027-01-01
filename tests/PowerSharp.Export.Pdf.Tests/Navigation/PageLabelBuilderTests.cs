@@ -40,6 +40,19 @@ public sealed class PageLabelBuilderTests
         Assert.Contains("<</S/D/St 10>>", text);
     }
 
+    /// <summary>PowerPoint can count slides from 0, which no range of page labels can.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-260")]
+    public void Export_LabelsTheSlideWithTheNumberZero()
+    {
+        using Presentation deck = TestDeck.Create(3);
+        deck.FirstSlideNumber = 0;
+
+        (byte[] file, _) = TestDeck.Export(deck);
+
+        Assert.Contains("0<</P(0)>>1<</S/D/St 1>>]", TestDeck.ExportedPdfText(file));
+    }
+
     /// <summary>Long notes take several pages of a slide.</summary>
     [TestMethod]
     [Requirement("FR-PDF-260")]

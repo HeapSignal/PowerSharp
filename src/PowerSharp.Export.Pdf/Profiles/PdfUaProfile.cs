@@ -125,8 +125,8 @@ internal static class PdfUaProfile
     /// <param name="slide">The slide.</param>
     /// <param name="compliance">The compliance.</param>
     /// <param name="reporter">Receives the error.</param>
-    /// <param name="shown">The state of the animations that the page shows, or <see langword="null"/> when it shows the slide as declared.</param>
-    public static void CheckSlide(IReadOnlyCollection<PdfStructureElement> elements, Slide slide, PdfStandard compliance, DiagnosticsReporter? reporter, SlideAnimationState? shown = null)
+    /// <param name="state">The state of the animations that the page shows, or <see langword="null"/> when it shows the slide as declared.</param>
+    public static void CheckSlide(IReadOnlyCollection<PdfStructureElement> elements, Slide slide, PdfStandard compliance, DiagnosticsReporter? reporter, SlideAnimationState? state = null)
     {
         int titles = 0;
         int bullets = 0;
@@ -134,8 +134,8 @@ internal static class PdfUaProfile
         int tables = 0;
         foreach (Shape shape in slide.Shapes.Descendants())
         {
-            // Decorative shapes, footers and the like are artifacts, and what an animation took away has no element.
-            if (shape.IsHidden || shape.IsDecorative || (shown is not null && ExportPageSource.HidesPart(shown, shape))
+            // Decorative shapes, footers and the like are artifacts, the parts of some groups have no elements, and what an animation took away has no element.
+            if (shape.IsHidden || shape.IsDecorative || IsPartOfGroup(shape) || (state is not null && ExportPageSource.HidesPart(state, shape))
                 || shape.Placeholder is { Type: PlaceholderRole.Header or PlaceholderRole.Footer or PlaceholderRole.DateTime or PlaceholderRole.SlideNumber })
             {
                 continue;
@@ -147,17 +147,22 @@ internal static class PdfUaProfile
                 continue;
             }
 
-            int before = paragraphs;
+            int shown = 0;
+            int marked = 0;
             foreach (Paragraph paragraph in body.Paragraphs)
             {
-                if (!string.IsNullOrWhiteSpace(paragraph.Text))
+                if (TextStructureTagger.IsVisible(paragraph.Text))
                 {
-                    paragraphs++;
-                    bullets += paragraph.GetEffective().Bullet.IsVisible ? 1 : 0;
+                    shown++;
+                    marked += paragraph.GetEffective().Bullet.IsVisible ? 1 : 0;
                 }
             }
 
-            titles += paragraphs > before && shape.Placeholder?.Type is PlaceholderRole.Title or PlaceholderRole.CenteredTitle ? 1 : 0;
+            // Text that a body cuts off is not on the page, so all that is certain is that one paragraph is.
+            bool isCut = body.GetEffective().VerticalOverflow is TextVerticalOverflow.Clip or TextVerticalOverflow.Ellipsis;
+            paragraphs += isCut ? Math.Min(shown, 1) : shown;
+            bullets += isCut && marked < shown ? 0 : marked;
+            titles += shown > 0 && shape.Placeholder?.Type is PlaceholderRole.Title or PlaceholderRole.CenteredTitle ? 1 : 0;
         }
 
         string? gap = null;
@@ -182,6 +187,20 @@ internal static class PdfUaProfile
         {
             Refuse(compliance, "in the structure of slide " + Number(slide.Number) + " " + gap + ", which this version cannot tag yet", reporter);
         }
+    }
+
+    // A group that has a description is one figure, a decorative one is an artifact and a hidden one is not drawn (FR-SCN-405, FR-SCN-407).
+    private static bool IsPartOfGroup(Shape shape)
+    {
+        for (ShapeGroup? group = shape.ContainingGroup; group is not null; group = group.ContainingGroup)
+        {
+            if (group.IsHidden || group.IsDecorative || !string.IsNullOrWhiteSpace(group.AltText) || !string.IsNullOrWhiteSpace(group.AltTextTitle))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string Number(int number)

@@ -47,6 +47,9 @@ internal sealed record PdfImageSettings
 
     /// <summary>Gets the file of a picture, or <see langword="null"/> when it cannot be read; without it no file is passed through.</summary>
     public Func<BlobId, IBlobSource?>? Files { get; init; }
+
+    /// <summary>Gets a value that tells whether the materializer turns pictures as their Exif data ask (FR-SCN-364); a file that asks for it is not passed through then.</summary>
+    public bool ApplyOrientation { get; init; }
 }
 
 /// <summary>
@@ -64,7 +67,6 @@ internal sealed class PdfImageRegistry
     private readonly PageTransparencyTracker? _transparency;
     private readonly Dictionary<(ImageResource Image, bool Smooth), Entry> _entries = [];
     private readonly List<Entry> _order = [];
-    private ColorSpaceRegistry? _colorSpaces;
     private int _written;
 
     public PdfImageRegistry(PdfObjectWriter objects, PdfStreamWriter streams, IImageMaterializer materializer, PdfImageSettings settings, PageTransparencyTracker? transparency)
@@ -77,6 +79,8 @@ internal sealed class PdfImageRegistry
     }
 
     public PdfImageSettings Settings { get; }
+
+    private ColorSpaceRegistry ColorSpaces => field ??= new ColorSpaceRegistry(_objects, _streams, Settings.Diagnostics);
 
     /// <summary>Gets the number of images, without soft masks.</summary>
     public int ImageCount => _order.Count;
@@ -149,51 +153,60 @@ internal sealed class PdfImageRegistry
         bool reduced = target.Width < source.Width || target.Height < source.Height;
         DownsampledCount += reduced ? 1 : 0;
 
-        ReadOnlyMemory<byte> file = default;
-        CmykJpegInfo jpeg = default;
-        CmykJpegDecision cmyk = default;
-        bool canPass = false;
-        if (Settings.PassThroughJpeg && target == source && JpegPassThrough.IsCandidate(image) && Read(image.Source) is { Length: > 0 } bytes)
-        {
-            if (JpegPassThrough.TryRead(image, bytes.Span, out jpeg))
-            {
-                file = bytes;
-                canPass = true;
-                if (jpeg.IsCmyk)
-                {
-                    ReadOnlyMemory<byte> profile = image.IccProfile is { } icc ? Read(icc) : default;
-                    if (profile.Length > 8 && profile.Span[8] > (Settings.PdfAPart == 1 ? 2 : 4))
-                    {
-                        // PDF 1.4 and PDF/A-1 know version 2 of ICC profiles, later files version 4 (ISO 32000-1 Table 67).
-                        profile = default;
-                    }
-
-                    cmyk = CmykJpegPolicy.Resolve(jpeg, profile.Span, pdfA, _colorSpaces ??= new ColorSpaceRegistry(_objects, _streams, Settings.Diagnostics));
-                    canPass = cmyk.Action == CmykJpegAction.PassThrough;
-                }
-                else
-                {
-                    canPass = image.ColorSpace != ImageColorSpace.Cmyk;
-                }
-            }
-            else if (jpeg.IsReadable && !jpeg.IsDctDecodeFrame)
-            {
-                Report(DiagnosticDescriptors.JPEGVariantCannotPassThrough, entry);
-            }
-        }
-
+        SourceJpeg? copy = Settings.PassThroughJpeg && target == source ? FindCopy(entry) : null;
         bool jpegSource = image.Format == ImageFormat.Jpeg;
-        ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, jpegSource, canPass, jpegSource && image.Effects.IsEmpty);
-        if (candidates == ImageEncodings.PassThrough)
+        ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, jpegSource, copy is not null, jpegSource && image.Effects.IsEmpty);
+        if (copy is not null && candidates == ImageEncodings.PassThrough)
         {
-            WritePassThrough(entry, file.Span, jpeg, cmyk);
+            WritePassThrough(entry, copy);
             return;
         }
 
-        Encode(entry, source, target, canPass, file, jpeg, cmyk, ct);
+        Encode(entry, source, target, copy, ct);
     }
 
-    private void Encode(Entry entry, Size2I source, Size2I target, bool canPass, ReadOnlyMemory<byte> file, in CmykJpegInfo jpeg, in CmykJpegDecision cmyk, CancellationToken ct)
+    // The file of a JPEG picture that can be in the document as it is, or null.
+    private SourceJpeg? FindCopy(Entry entry)
+    {
+        ImageResource image = entry.Image;
+        if (!JpegPassThrough.IsCandidate(image) || Read(image.Source) is not { Length: > 0 } file)
+        {
+            return null;
+        }
+
+        if (!JpegPassThrough.TryRead(image, file.Span, out CmykJpegInfo jpeg))
+        {
+            if (jpeg.IsReadable && !jpeg.IsDctDecodeFrame)
+            {
+                Report(DiagnosticDescriptors.JPEGVariantCannotPassThrough, entry);
+            }
+
+            return null;
+        }
+
+        // PDF readers draw the samples as they are stored.
+        if (Settings.ApplyOrientation && JpegPassThrough.IsTurned(file.Span))
+        {
+            return null;
+        }
+
+        // FR-PDF-082: a reader does not look for the profile in the file of the picture.
+        ReadOnlyMemory<byte> profile = image.IccProfile is { } icc ? Read(icc) : CmykJpegPolicy.ReadIccProfile(file.Span);
+
+        // PDF/A-1 knows version 2 of ICC profiles, later files version 4 (ISO 32000-1 Table 67).
+        bool isTooNew = Settings.PdfAPart == 1 && profile.Length > 8 && profile.Span[8] > 2;
+        bool hasProfile = !isTooNew && !profile.IsEmpty
+            && ColorSpaces.IsUsable(profile.Span, jpeg.ComponentCount, new DiagnosticLocation(PageIndex: entry.PageIndex));
+        var copy = new SourceJpeg(file, jpeg, hasProfile ? profile : default);
+        if (jpeg.IsCmyk)
+        {
+            return CmykJpegPolicy.Decide(jpeg, hasProfile, Settings.PdfAPart > 0).Action == CmykJpegAction.PassThrough ? copy : null;
+        }
+
+        return image.ColorSpace != ImageColorSpace.Cmyk && !isTooNew ? copy : null;
+    }
+
+    private void Encode(Entry entry, Size2I source, Size2I target, SourceJpeg? copy, CancellationToken ct)
     {
         ImageResource image = entry.Image;
         using MaterializedImage materialized = _materializer.Materialize(image, target, ct);
@@ -246,16 +259,16 @@ internal sealed class PdfImageRegistry
             }
 
             CompressionLevel level = ImageCompressionPolicy.Level(Settings.Compression, Settings.Level);
-            ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, image.Format == ImageFormat.Jpeg, canPass, mask is null);
+            ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, image.Format == ImageFormat.Jpeg, copy is not null, mask is null);
             ImageSamples samples = FlateImageEncoder.Pack(rgb, width, height, keepDirect: key is not null);
             byte[]? flate = (candidates & ImageEncodings.Flate) != 0 ? FlateImageEncoder.Encode(samples, width, height, level) : null;
             bool gray = samples is { Colors: 1, Palette: null };
             byte[]? encoded = (candidates & ImageEncodings.Jpeg) != 0 ? EncodeJpeg(rgb, width, height, gray, ct) : null;
             ImageEncodings chosen = ImageCompressionPolicy.Smallest(
-                flate?.Length, encoded?.Length, (candidates & ImageEncodings.PassThrough) != 0 ? file.Length : null);
+                flate?.Length, encoded?.Length, (candidates & ImageEncodings.PassThrough) != 0 ? copy!.File.Length : null);
             if (chosen == ImageEncodings.PassThrough)
             {
-                WritePassThrough(entry, file.Span, jpeg, cmyk);
+                WritePassThrough(entry, copy!);
                 return;
             }
 
@@ -336,19 +349,21 @@ internal sealed class PdfImageRegistry
         return output.ToArray();
     }
 
-    private void WritePassThrough(Entry entry, ReadOnlySpan<byte> file, in CmykJpegInfo jpeg, in CmykJpegDecision cmyk)
+    private void WritePassThrough(Entry entry, SourceJpeg copy)
     {
         PassedThroughCount++;
+        CmykJpegInfo jpeg = copy.Info;
+        PdfColorSpace? space = !copy.Profile.IsEmpty ? ColorSpaces.GetIccBased(copy.Profile.Span, jpeg.ComponentCount) : null;
         int[]? ranges = Settings.TransparentColor is { } key && !jpeg.IsCmyk ? ImageDictionaryPolicy.ColorKey(key, jpeg.ComponentCount) : null;
         var dictionary = new Dictionary(entry.Image.PixelSize.Width, entry.Image.PixelSize.Height, jpeg.ComponentCount, 8)
         {
             Jpeg = true,
             ColorKey = ranges,
             Interpolate = ImageDictionaryPolicy.Interpolate(entry.Interpolation, Settings.PdfAPart > 0),
-            Space = jpeg.IsCmyk ? cmyk.ColorSpace : null,
-            Inverted = jpeg.IsCmyk && cmyk.NeedsDecodeArray,
+            Space = space,
+            Inverted = jpeg.IsInverted,
         };
-        _ = _streams.Write(entry.Number, file, PdfStreamFilter.None, dictionary, WriteEntries);
+        _ = _streams.Write(entry.Number, copy.File.Span, PdfStreamFilter.None, dictionary, WriteEntries);
     }
 
     private ReadOnlyMemory<byte> Read(BlobId id)
@@ -505,6 +520,9 @@ internal sealed class PdfImageRegistry
 
         public bool Interpolate { get; init; }
     }
+
+    // A JPEG file that the document can hold as it is, with its ICC profile when the document can use it.
+    private sealed record SourceJpeg(ReadOnlyMemory<byte> File, CmykJpegInfo Info, ReadOnlyMemory<byte> Profile);
 
     private sealed class Entry(ImageResource image, int number, ImageInterpolation interpolation, int pageIndex)
     {

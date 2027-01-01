@@ -170,11 +170,7 @@ internal sealed class ImagePaintWriter
                 else
                 {
                     var unit = new RectangleF(0f, 0f, 1f, 1f);
-                    if (!pictures.TryUse(current, image, cell * toCurrent, unit, ImageInterpolation.Bilinear, out key))
-                    {
-                        return null;
-                    }
-
+                    key = pictures.UseTile(current, image, cell * toCurrent);
                     copies.Add((inside.Use(PdfResourceKind.Image, key), ImagePlacementWriter.Matrix(cell, unit)));
                 }
             }

@@ -82,14 +82,29 @@ public sealed class ImagePaintWriterTests
         Assert.Contains("/ca 1", text);
     }
 
-    private static byte[] Fill(PictureDeck pictures, ImageTileMode mode)
+    /// <summary>A tile of 0.75 points is less than a pixel at 72 dpi, but the shape is not empty for that.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-133")]
+    [Requirement("FR-PDF-158")]
+    public void TextureOfOnePixel_FillsItsShapeAtAnyResolution()
+    {
+        using var pictures = new PictureDeck();
+
+        byte[] file = Fill(pictures, ImageTileMode.Tile, 1, 72f);
+
+        string text = TestDeck.ExportedPdfText(file);
+        Assert.Contains("/PatternType 1", text);
+        Assert.Contains("/Width 1/Height 1/", text);
+    }
+
+    private static byte[] Fill(PictureDeck pictures, ImageTileMode mode, int size = 10, float? resolution = null)
     {
         var builder = new DisplayListBuilder(new SizeF(200, 200));
-        ImageId image = builder.AddImage(pictures.Png(10, 10, static (x, y) => ((byte)(25 * x), (byte)(25 * y), 0, 255)));
+        ImageId image = builder.AddImage(pictures.Png(size, size, static (x, y) => ((byte)(25 * x), (byte)(25 * y), 0, 255)));
         PaintId paint = builder.AddPaint(new ImagePaint(image, mode));
         PathId path = builder.AddPath(new PathBuilder().MoveTo(new Vector2(20, 20)).LineTo(new Vector2(120, 20)).LineTo(new Vector2(120, 90)).Close().ToPath());
         builder.FillPath(path, paint);
-        return ExportedPdf.Export([builder.Build()], pictures.Settings(null));
+        return ExportedPdf.Export([builder.Build()], pictures.Settings(resolution));
     }
 }
 

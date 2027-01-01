@@ -103,6 +103,20 @@ internal sealed class TextStructureTagger
         return body.Paragraphs.Any(IsVisible);
     }
 
+    /// <summary>Tells whether characters show more than white space. A zero-width space is no white space for .NET.</summary>
+    internal static bool IsVisible(string text)
+    {
+        foreach (char character in text)
+        {
+            if (!char.IsWhiteSpace(character) && character is not ('\u200B' or '\u2060' or '\uFEFF'))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Gets the tag of a text that is one element, or <see langword="null"/> when its paragraphs have elements of their own.</summary>
     internal static StructureTag? GetWholeTag(ElementContext element, TextBody body)
     {
@@ -257,20 +271,6 @@ internal sealed class TextStructureTagger
             LineBreak => false,
             _ => true,
         };
-    }
-
-    // A zero-width space is no white space for .NET.
-    private static bool IsVisible(string text)
-    {
-        foreach (char character in text)
-        {
-            if (!char.IsWhiteSpace(character) && character is not ('\u200B' or '\u2060' or '\uFEFF'))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>A list that is open.</summary>

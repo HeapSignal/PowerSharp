@@ -1,13 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Globalization;
 using PowerSharp.Export.Pdf.Writer;
 
 namespace PowerSharp.Export.Pdf.Navigation;
 
 /// <summary>A range of page labels.</summary>
 /// <param name="FirstPage">The zero-based index of its first page.</param>
-/// <param name="Start">The number of that page.</param>
+/// <param name="Start">The number of that page, at least 1, or 0 for a page whose label is the prefix alone.</param>
 /// <param name="Prefix">What stands before the number, or <see langword="null"/>.</param>
 internal readonly record struct PageLabelRange(int FirstPage, int Start, string? Prefix);
 
@@ -25,7 +26,12 @@ internal static class PageLabelBuilder
         for (int page = 0; page < numbers.Count; page++)
         {
             isPosition &= numbers[page] == page + 1;
-            if (page == 0 || numbers[page] != numbers[page - 1] + 1)
+            if (numbers[page] < 1)
+            {
+                // ISO 32000-2 Table 161: the numbers of a range start at 1 or above, so the number 0 is a label without one.
+                ranges.Add(new PageLabelRange(page, 0, prefix + numbers[page].ToString(CultureInfo.InvariantCulture)));
+            }
+            else if (page == 0 || numbers[page - 1] < 1 || numbers[page] != numbers[page - 1] + 1)
             {
                 ranges.Add(new PageLabelRange(page, numbers[page], prefix));
             }
@@ -47,17 +53,24 @@ internal static class PageLabelBuilder
         return NumberTreeWriter.WriteNumberTree<PageLabelRange>(objects, entries, static (values, range) =>
         {
             values.BeginDictionary();
-            values.WriteName("S"u8);
-            values.WriteName("D"u8);
+            if (range.Start > 0)
+            {
+                values.WriteName("S"u8);
+                values.WriteName("D"u8);
+            }
+
             if (range.Prefix is { } before)
             {
                 values.WriteName("P"u8);
                 values.WriteTextString(before);
             }
 
-            // ISO 32000-2 Table 161: /St is at least 1.
-            values.WriteName("St"u8);
-            values.WriteInteger(System.Math.Max(1, range.Start));
+            if (range.Start > 0)
+            {
+                values.WriteName("St"u8);
+                values.WriteInteger(range.Start);
+            }
+
             values.EndDictionary();
         });
     }

@@ -32,21 +32,26 @@ internal sealed class PdfNavigation
     /// <param name="presentation">The presentation.</param>
     /// <param name="pages">The pages of the export.</param>
     /// <param name="slides">The zero-based indices of the exported slides.</param>
+    /// <param name="slidesPerPage">The slots of a handout page, and 1 for other pages.</param>
     /// <param name="options">The options.</param>
     /// <param name="reporter">The reporter.</param>
-    public PdfNavigation(Presentation presentation, IReadOnlyList<PageRef> pages, IReadOnlyList<int> slides, PdfNavigationOptions options, DiagnosticsReporter reporter)
+    public PdfNavigation(
+        Presentation presentation,
+        IReadOnlyList<PageRef> pages,
+        IReadOnlyList<int> slides,
+        int slidesPerPage,
+        PdfNavigationOptions options,
+        DiagnosticsReporter reporter)
     {
         _presentation = presentation;
         _pages = pages;
         _slides = slides;
         _options = options;
         _reporter = reporter;
-        int handouts = pages.Count > 0 && pages[0].Kind == ScenePageKind.HandoutPage ? pages.Count : 0;
+        bool isHandout = pages.Count > 0 && pages[0].Kind == ScenePageKind.HandoutPage;
 
-        // Handout pages are filled in order, so the slots of a page follow from the number of pages and slides.
-        int perPage = handouts == 0 ? 1 : (slides.Count + handouts - 1) / handouts;
-        // Long notes can take several pages.
-        _destinations = new DestinationResolver(handouts == 0 ? [.. pages.Select(static page => page.Index)] : slides, perPage);
+        // Long notes can take several pages. Handout pages are filled in order, and pages with only comments come after them.
+        _destinations = new DestinationResolver(isHandout ? slides : [.. pages.Select(static page => page.Index)], slidesPerPage);
     }
 
     /// <summary>Gets the number of link annotations written.</summary>

@@ -51,8 +51,8 @@ namespace PowerSharp.Export.Pdf.Reuse;
 /// and a vector image as its Form XObject, which the box clips. The tile source of the key is the number of that object.
 /// </para>
 /// <para>
-/// <b>What is not drawn.</b> A matrix that is not invertible once rounded draws nothing (FR-DLS-037), nor does an image tile smaller than a
-/// pixel (<c>PS2715</c>), and <see cref="TryUse"/> says so. A tile that rounds to no width or height throws
+/// <b>What is not drawn.</b> A matrix that is not invertible once rounded draws nothing (FR-DLS-037), and <see cref="TryUse"/>
+/// says so. A tile that rounds to no width or height throws
 /// <see cref="NotSupportedException"/>; the <see cref="PatternIslandWriter"/> of the document draws such fills before they get here. So does an image tile in a document without a materializer. A tile sub-list
 /// that paints with a pattern whose tile is itself, directly or through other patterns, is damaged and throws <see cref="InvalidOperationException"/>.
 /// </para>
@@ -130,7 +130,7 @@ internal sealed class TilingPatternWriter
     /// <param name="ct">Checked between the commands of the tile.</param>
     /// <param name="name">Receives the resource name for <c>scn</c>, such as <c>P1</c>, or <see langword="null"/> when nothing is drawn.</param>
     /// <param name="placement">Where the content stream that names the pattern is, or <see langword="null"/> when that is not known.</param>
-    /// <returns><see langword="true"/> when the pattern is written and <paramref name="name"/> names it; <see langword="false"/> when the paint draws nothing, because the matrix cannot be inverted or an image tile is missing or too small to be seen.</returns>
+    /// <returns><see langword="true"/> when the pattern is written and <paramref name="name"/> names it; <see langword="false"/> when the paint draws nothing, because the matrix cannot be inverted or an image tile is missing.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/>, <paramref name="paint"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Tile content nests deeper than <see cref="PdfPageEmitter.MaxSubListDepth"/>.</exception>
     /// <exception cref="InvalidOperationException">Another object is open, or the tile of a pattern paints with itself.</exception>
@@ -205,11 +205,7 @@ internal sealed class TilingPatternWriter
         else
         {
             var unit = new RectangleF(0f, 0f, 1f, 1f);
-            if (!pictures.TryUse(matrix, image, cell, unit, ImageInterpolation.Bilinear, out tile))
-            {
-                return false;
-            }
-
+            tile = pictures.UseTile(matrix, image, cell);
             tileName = inside.Use(PdfResourceKind.Image, tile);
             placement = ImagePlacementWriter.Matrix(cell, unit);
         }

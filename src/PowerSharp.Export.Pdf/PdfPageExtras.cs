@@ -17,10 +17,10 @@ namespace PowerSharp.Export.Pdf;
 /// <param name="presentation">The presentation.</param>
 /// <param name="pages">The pages of the export.</param>
 /// <param name="slides">The zero-based indices of the exported slides.</param>
+/// <param name="slidesPerPage">The slots of a handout page, and 1 for other pages.</param>
 /// <param name="options">The effective options.</param>
-internal sealed class PdfPageExtras(Presentation presentation, IReadOnlyList<PageRef> pages, IReadOnlyList<int> slides, PdfExportOptions options)
+internal sealed class PdfPageExtras(Presentation presentation, IReadOnlyList<PageRef> pages, IReadOnlyList<int> slides, int slidesPerPage, PdfExportOptions options)
 {
-    private readonly int _handouts = pages.Count(static page => page.Kind == ScenePageKind.HandoutPage);
     private EmbeddedFilesWriter? _files;
 
     /// <summary>Gives the writer the annotations and files of the next page.</summary>
@@ -68,7 +68,7 @@ internal sealed class PdfPageExtras(Presentation presentation, IReadOnlyList<Pag
         writer.NextPageMarkups = annotations;
     }
 
-    // Handout pages are filled in order, so the slides of a page follow from the numbers of pages and slides.
+    // Handout pages are filled in order. The pages with comments that can follow them show no slides.
     private IEnumerable<int> GetSlides(int pageIndex)
     {
         PageRef page = pages[pageIndex];
@@ -78,8 +78,6 @@ internal sealed class PdfPageExtras(Presentation presentation, IReadOnlyList<Pag
             return page.Kind is ScenePageKind.Slide or ScenePageKind.NotesPage ? [page.Index] : [];
         }
 
-        int perPage = (slides.Count + _handouts - 1) / _handouts;
-        int first = pages.Take(pageIndex).Count(static other => other.Kind == ScenePageKind.HandoutPage) * perPage;
-        return slides.Skip(first).Take(perPage);
+        return slides.Skip(pageIndex * slidesPerPage).Take(slidesPerPage);
     }
 }

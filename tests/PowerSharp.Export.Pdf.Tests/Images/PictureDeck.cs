@@ -82,6 +82,18 @@ internal sealed class PictureDeck : IImageMaterializer, IDisposable
         return ExportedPdf.Export(pages, Settings(resolution));
     }
 
+    /// <summary>Exports one page of 200 x 200 points with the pictures side by side.</summary>
+    public static byte[] ExportTogether(PdfDocumentWriterSettings settings, params ImageResource[] images)
+    {
+        var builder = new DisplayListBuilder(new SizeF(200, 200));
+        for (int i = 0; i < images.Length; i++)
+        {
+            builder.DrawImage(builder.AddImage(images[i]), new Matrix3x2(64, 0, 0, 32, 64 * i, 0), new RectangleF(0, 0, 1, 1));
+        }
+
+        return ExportedPdf.Export([builder.Build()], settings);
+    }
+
     public void Dispose()
     {
         _store.Dispose();

@@ -105,8 +105,9 @@ internal sealed class PdfExportJob : IDisposable
         _source = new PdfPageSource(_scene, _options, _reporter, _ct);
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
         PdfMediaPolicy.Report(_presentation, slides, _reporter);
-        _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, _options), _ct);
-        _navigation = new PdfNavigation(_presentation, _source.Pages, slides, _options.Navigation, _reporter);
+        int perPage = _options.Layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1;
+        _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, perPage, _options), _ct);
+        _navigation = new PdfNavigation(_presentation, _source.Pages, slides, perPage, _options.Navigation, _reporter);
 
         ResourceLimits limits = _options.Runtime.Limits ?? ResourceLimits.Server;
         _planner = new PlannerOptions { IslandDpi = _options.Images.RasterIslandDpi, Limits = limits, Diagnostics = _reporter, BackendName = "pdf" };
@@ -314,6 +315,7 @@ internal sealed class PdfExportJob : IDisposable
                 MaxPixels = Math.Min(limits.MaxImagePixels, limits.MaxRenderPixels),
                 MaxSide = limits.MaxImageDimension,
                 Files = _session.FindBlob,
+                ApplyOrientation = _options.Rendering.ApplyImageOrientation,
             },
             MetafileRasterDpi = images.MetafilesAsPng ? images.MetafileRasterDpi : null,
             Tagged = _options.Accessibility.Tagged,
