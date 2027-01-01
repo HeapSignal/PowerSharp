@@ -3,7 +3,7 @@
 T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 section 5.6](../spec/21-pptx-io.md#56-extension-table), which `PptxExtensionTable` holds in code, against two sources:
 
 1. **The published section.** The pages of [MS-PPTX] and [MS-ODRAWXML] on Microsoft Learn were read on 2026-12-22 and searched for the URI, its parent and its child element. "Element only" means that the page defines the element and not the URI; the URI is then known only from files that PowerPoint wrote ("observed").
-2. **A file that PowerPoint wrote.** The named corpus file holds the URI at the parent, in the named part. The files were saved by PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail), not by a Microsoft 365 subscription, except `comments-modern` (Microsoft 365, build 20729).
+2. **A file that PowerPoint wrote.** The named corpus file holds the URI at the parent, in the named part. The files were saved by PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail), not by a Microsoft 365 subscription, except `comments-modern` and the files whose names begin with `powerpoint-media` or `powersharp-media` (Microsoft 365, build 20729).
 
 `ExtensionTableCorpusTests` repeats the second check with the corpus: the URI is in the named part at the parent, with the element, and a row marked "not in the corpus" is in none of its PowerPoint files.
 
@@ -29,11 +29,12 @@ T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 s
 | `p:showPr` | `{F99C55AA-B7CB-42B0-86F8-08522FDF87E8}` | `p14:browseMode` | [MS-PPTX] 2.2.6 | `team-authored/extension-table-properties`, `ppt/presProps.xml` |
 | `p:showPr` | `{EC167BDD-8182-4AB7-AECC-EB403E3ABB37}` | `p14:laserClr` | [MS-PPTX] 2.2.6 | `team-authored/extension-table-properties`, `ppt/presProps.xml` |
 | `p:showPr` | `{2FDB2607-1784-4EEB-B798-7EB5836EED8A}` | `p14:showMediaCtrls` | [MS-PPTX] 2.2.4 | `team-authored/extension-table-properties`, `ppt/presProps.xml` |
-| `p:sld` | `{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}` | `p14:laserTraceLst` | [MS-PPTX] 2.2.6 | not in the corpus |
-| `p:sld` | `{E180D4A7-C9FB-4DFB-919C-405C955672EB}` | `p14:showEvtLst` | [MS-PPTX] 2.2.6 | not in the corpus |
+| `p:sld` | `{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}` | `p14:laserTraceLst` | [MS-PPTX] 2.2.6 | `team-authored/powersharp-media-recording-resaved`, `ppt/slides/slide1.xml` |
+| `p:sld` | `{E180D4A7-C9FB-4DFB-919C-405C955672EB}` | `p14:showEvtLst` | [MS-PPTX] 2.2.6 | `team-authored/powersharp-media-recording-resaved`, `ppt/slides/slide1.xml` |
 | `p:nvPr` | `{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}` | `p14:media` | [MS-PPTX] 2.2.4 | `team-authored/extension-table-properties`, `ppt/slides/slide1.xml` |
 | `p14:media` | `{3AFAAA56-56D3-431D-BCD4-E75A35582382}` | `tracksInfo` | [MS-PPTX] 2.2.4.1 | `team-authored/powersharp-captions-resaved`, `ppt/slides/slide1.xml` |
-| `p:nvPr` | `{42D2F446-02D8-4167-A562-619A0277C38B}` | `p15:isNarration` | [MS-PPTX] 2.2.14 | not in the corpus |
+| `p:nvPr` | `{42D2F446-02D8-4167-A562-619A0277C38B}` | `p15:isNarration` | [MS-PPTX] 2.2.14 | `team-authored/powerpoint-media-narration`, `ppt/slides/slide2.xml` |
+| `p:ph` | `{56F484CC-4922-43CF-B6FB-B326C6A72FC8}` | `p232:phTypeExt` | [MS-PPTX] 2.22 (element only) | `team-authored/powerpoint-media-cameo`, `ppt/slides/slide1.xml` |
 | `p:nvPr` | `{386F3935-93C4-4BCD-93E2-E3B085C9AB24}` | `designElem` | [MS-PPTX] 2.2.17 | not in the corpus |
 | `p:nvPr` | `{1162E1C5-73C7-4A58-AE30-91384D911F3F}` | `classification` | [MS-PPTX] 2.2.18 | not in the corpus |
 | `p:nvPr` | `{E7BDC344-281C-4309-B0C6-D0EE65EED2A8}` | `designPr` | [MS-PPTX] 2.2.19 | not in the corpus |
@@ -63,4 +64,4 @@ T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 s
 
 ## Rows without a file
 
-17 rows have no PowerPoint-written file in the corpus, so the rule of TR-PPTX-008 is met for them by the published section alone. For the rows marked "element only" nothing here confirms the URI. The two `extension-table` files hold what a few calls of the object model gave; a comment added with a provider and a user id was saved without `p15:presenceInfo`, and setting `ReadOnlyRecommended` failed. Designer, classification, narration, captions, recordings and modern comments were not tried. A file that has one joins the corpus and its row here; the test names the row as soon as that happens.
+14 rows have no PowerPoint-written file in the corpus, so the rule of TR-PPTX-008 is met for them by the published section alone. For the rows marked "element only" nothing here confirms the URI. The two `extension-table` files hold what a few calls of the object model gave; a comment added with a provider and a user id was saved without `p15:presenceInfo`, and setting `ReadOnlyRecommended` failed. Designer and classification were not tried. The laser trace and the events of a recorded show are our markup, which PowerPoint read and wrote again; nothing was recorded. A file that has one joins the corpus and its row here; the test names the row as soon as that happens.

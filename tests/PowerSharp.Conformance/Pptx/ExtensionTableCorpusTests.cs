@@ -35,7 +35,7 @@ public sealed partial class ExtensionTableCorpusTests
 
         string[] expected = [.. RowUri().Matches(section).Select(static m => m.Value)];
 
-        Assert.HasCount(43, expected);
+        Assert.HasCount(44, expected);
         CollectionAssert.AreEqual(expected, s_rows.Value.Select(static r => "`" + r.Uri + "`").ToArray());
     }
 

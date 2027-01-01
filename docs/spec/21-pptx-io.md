@@ -408,6 +408,7 @@ URIs below are confirmed in the cited specification section unless marked "obser
 | `p:nvPr` | `{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}` | `p14:media` | [MS-PPTX] 2.2.4 | 15 |
 | `p14:media` | `{3AFAAA56-56D3-431D-BCD4-E75A35582382}` | tracks information (captions) | [MS-PPTX] 2.2.4.1 | 15 |
 | `p:nvPr` | `{42D2F446-02D8-4167-A562-619A0277C38B}` | `p15:isNarration` | [MS-PPTX] 2.2.14 | 07, 15 |
+| `p:ph` | `{56F484CC-4922-43CF-B6FB-B326C6A72FC8}` | `p232:phTypeExt` (camera placeholder) | Observed; element in [MS-PPTX] 2.22 | 15 |
 | `p:nvPr` | `{386F3935-93C4-4BCD-93E2-E3B085C9AB24}` | designer `designElem` | [MS-PPTX] 2.2.17 | 07 |
 | `p:nvPr` | `{1162E1C5-73C7-4A58-AE30-91384D911F3F}` | placeholder `classification` | [MS-PPTX] 2.2.18 | 07 |
 | `p:nvPr` | `{E7BDC344-281C-4309-B0C6-D0EE65EED2A8}` | designer `designPr` | [MS-PPTX] 2.2.19 | 07 |

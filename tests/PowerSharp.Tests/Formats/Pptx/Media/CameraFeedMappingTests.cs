@@ -88,7 +88,7 @@ public sealed class CameraFeedMappingTests
     internal static string Picture(string type)
     {
         return "<p:pic><p:nvPicPr><p:cNvPr id=\"20\" name=\"Camera\"/><p:cNvPicPr/><p:nvPr><p:ph type=\"body\" idx=\"10\"><p:extLst>"
-            + "<p:ext uri=\"{00000000-0000-0000-0000-000000000232}\"><p232:phTypeExt xmlns:p232=\"" + s_p232.NamespaceName + "\"><p232:type><p232:" + type + "/></p232:type></p232:phTypeExt></p:ext>"
+            + "<p:ext uri=\"{56F484CC-4922-43CF-B6FB-B326C6A72FC8}\"><p232:phTypeExt xmlns:p232=\"" + s_p232.NamespaceName + "\"><p232:type><p232:" + type + "/></p232:type></p232:phTypeExt></p:ext>"
             + "</p:extLst></p:ph></p:nvPr></p:nvPicPr><p:blipFill><a:blip/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
             + "<p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"914400\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"ellipse\"><a:avLst/></a:prstGeom></p:spPr></p:pic>";
     }

@@ -353,6 +353,7 @@ internal static class PptxExtensions
     private static readonly ImmutableArray<PptxExtensionParent> s_handoutMaster = [new(P, "handoutMaster")];
     private static readonly ImmutableArray<PptxExtensionParent> s_cSld = [new(P, "cSld")];
     private static readonly ImmutableArray<PptxExtensionParent> s_nvPr = [new(P, "nvPr")];
+    private static readonly ImmutableArray<PptxExtensionParent> s_ph = [new(P, "ph")];
     private static readonly ImmutableArray<PptxExtensionParent> s_sld = [new(P, "sld")];
     private static readonly ImmutableArray<PptxExtensionParent> s_cm = [new(P, "cm")];
     private static readonly ImmutableArray<PptxExtensionParent> s_cmAuthor = [new(P, "cmAuthor")];
@@ -501,6 +502,7 @@ internal static class PptxExtensions
         Confirmed(s_nvPr, "{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}", "p14:media", MsPptx + "2.2.4", 15),
         Confirmed(s_p14Media, "{3AFAAA56-56D3-431D-BCD4-E75A35582382}", "tracks information (captions)", MsPptx + "2.2.4.1", 15),
         Confirmed(s_nvPr, "{42D2F446-02D8-4167-A562-619A0277C38B}", "p15:isNarration", MsPptx + "2.2.14", 7, 15),
+        Observed(s_ph, "{56F484CC-4922-43CF-B6FB-B326C6A72FC8}", "p232:phTypeExt", MsPptx + "2.22", 15),
 
         // Designer
         Confirmed(s_nvPr, "{386F3935-93C4-4BCD-93E2-E3B085C9AB24}", "designer designElem", MsPptx + "2.2.17", 7),

@@ -22,8 +22,9 @@ namespace PowerSharp.Conformance.Pptx;
 /// <c>source</c> it is a relationship of the package.
 /// </para>
 /// <para>
-/// <b>What they are not.</b> The markup is written by hand from the published schemas that <c>spec</c> names; PowerPoint did not make it and has not opened it. The extension URIs of the cameo placeholder and
-/// of the live feed are not published, so those in <c>cameo.xml</c> are stand-ins, and Loop components are missing because no public document describes them.
+/// <b>What they are not.</b> The markup is written by hand from the published schemas that <c>spec</c> names; PowerPoint did not make it and has not opened it. The extension URI of the cameo placeholder is the
+/// one that PowerPoint 16.0 build 20729 writes (<c>team-authored/powerpoint-media-cameo</c>). That of the live feed is not published, so the one in <c>cameo.xml</c> is a stand-in, and Loop components are missing
+/// because no public document describes them.
 /// </para>
 /// </remarks>
 [TestClass]
