@@ -373,6 +373,11 @@
       "attributes": { "showComments": "boolean" }
     },
     {
+      "source": "[MS-PPTX] CT_Comment and CT_CommentReply, spec 07 SR-DOM-057: PowerPoint writes the time of UTC without a zone",
+      "elements": ["p188:cm", "p188:reply"],
+      "attributes": { "created": "utcDateTime", "startDate": "utcDateTime", "dueDate": "utcDateTime" }
+    },
+    {
       "source": "shared-documentPropertiesExtended.xsd xsd:boolean",
       "elements": ["ep:HyperlinksChanged", "ep:LinksUpToDate", "ep:ScaleCrop", "ep:SharedDoc"],
       "text": "boolean"

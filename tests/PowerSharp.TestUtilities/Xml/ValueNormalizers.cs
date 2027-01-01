@@ -40,6 +40,9 @@ public enum XmlValueKind
     /// <summary><c>ST_Guid</c>: a GUID in braces.</summary>
     Guid,
 
+    /// <summary><c>xsd:dateTime</c> that is UTC also when it names no zone: trailing zeros of the fraction and the <c>Z</c> do not count. Another offset is compared as written.</summary>
+    UtcDateTime,
+
     /// <summary><c>ST_RelationshipId</c>: compared through the relationship mapping, never as written.</summary>
     RelationshipId,
 
@@ -89,8 +92,20 @@ public static class ValueNormalizers
             XmlValueKind.HexColor => text.Length == 6 && IsHex(text) ? text.ToUpperInvariant() : value,
             XmlValueKind.HexBinary => text.Length % 2 == 0 && IsHex(text) ? text.ToUpperInvariant() : value,
             XmlValueKind.Guid => IsGuid(text) ? text.ToUpperInvariant() : value,
+            XmlValueKind.UtcDateTime => UtcDateTime(text) ?? value,
             _ => value,
         };
+    }
+
+    private static string? UtcDateTime(string text)
+    {
+        string time = text.EndsWith('Z') ? text[..^1] : text;
+        int point = time.IndexOf('.', StringComparison.Ordinal);
+        string seconds = point < 0 ? time : time[..point];
+        string fraction = point < 0 ? "0" : time[(point + 1)..];
+        return DateTime.TryParseExact(seconds, "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) && fraction.Length > 0 && fraction.All(char.IsAsciiDigit)
+            ? (seconds + "." + fraction).TrimEnd('0').TrimEnd('.') + "Z"
+            : null;
     }
 
     /// <summary>

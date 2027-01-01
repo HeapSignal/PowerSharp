@@ -46,6 +46,8 @@ public sealed class ValueNormalizerTests
     [DataRow(XmlValueKind.HexColor, "ff00Aa", "FF00AA")]
     [DataRow(XmlValueKind.HexBinary, "020f0502020204030204", "020F0502020204030204")]
     [DataRow(XmlValueKind.Guid, "{5c22544a-7ee6-4342-b048-85bdc9fd1c3a}", "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T03:19:12.846", "2027-01-01T03:19:12.846Z")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T03:19:10", "2027-01-01T03:19:10.000Z")]
     public void Normalize_FormsOfOneValue_AreEqual(XmlValueKind kind, string one, string other)
     {
         Assert.IsTrue(Same(kind, one, other));
@@ -68,6 +70,10 @@ public sealed class ValueNormalizerTests
     [DataRow(XmlValueKind.Double, "INF", "-INF")]
     [DataRow(XmlValueKind.Percentage, "50", "50%", DisplayName = "an integer counts thousandths of a percent")]
     [DataRow(XmlValueKind.Percentage, "33333", "33.3333%", DisplayName = "nothing is rounded")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T03:19:10", "2027-01-01T03:19:01Z")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T03:19:12.846", "2027-01-01T03:19:12.84Z")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T03:19:12", "2027-01-01T03:19:12+01:00", DisplayName = "a time without a zone is not that of another zone")]
+    [DataRow(XmlValueKind.UtcDateTime, "2027-01-01T25:19:12", "2027-01-01T25:19:12Z", DisplayName = "a time that does not exist is not made valid")]
     [DataRow(XmlValueKind.Percentage, "50000", "+50%", DisplayName = "the pattern of ST_Percentage has no plus sign")]
     [DataRow(XmlValueKind.HexColor, "FF0000", "FF0001")]
     [DataRow(XmlValueKind.HexColor, "ff", "FF", DisplayName = "two digits are not a colour")]

@@ -240,7 +240,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | FR-TST-110 | The diff MUST parse both documents with the safe XML reader and compare elements by expanded name (namespace URI and local name), ignoring prefixes and where namespaces are declared. | P0 | M0 | U |
 | FR-TST-111 | Attributes MUST be compared as sets keyed by expanded name; an attribute whose value equals its schema default MUST count as absent when the owning chapter's defaults table lists it. | P0 | M1 | U |
 | FR-TST-112 | Child order MUST be significant except under elements whose content model is `xsd:all` or that the owning chapter lists as unordered. | P0 | M1 | U |
-| FR-TST-113 | Values whose simple type is known MUST be compared after type-aware normalization: booleans ("1" and "true"), integers (leading zeros, '+'), decimals ("1.0" and "1"), percentages (Transitional integers and Strict strings), hex colors (case) and GUIDs (case). | P0 | M1 | U |
+| FR-TST-113 | Values whose simple type is known MUST be compared after type-aware normalization: booleans ("1" and "true"), integers (leading zeros, '+'), decimals ("1.0" and "1"), percentages (Transitional integers and Strict strings), hex colors (case), GUIDs (case) and times that are UTC with or without a zone (the comments of SR-DOM-057). | P0 | M1 | U |
 | FR-TST-114 | Whitespace-only text MUST be ignored between elements of element-only content and kept in mixed content, in text elements such as `a:t`, and under `xml:space="preserve"`. | P0 | M0 | U |
 | FR-TST-115 | Comments, processing instructions and the XML declaration's encoding and standalone values MUST be ignored. | P0 | M0 | U |
 | FR-TST-116 | Attributes of relationship-ID type (`r:id`, `r:embed`, `r:link`, `r:pict` and the others the owning chapters list) MUST be compared through the relationship mapping of FR-TST-091, not literally. | P0 | M1 | U |
@@ -457,7 +457,7 @@ Generic rules owned by this chapter (`NR-36-nn`); area chapters add rules with t
 | NR-36-01 | Namespace prefixes and the placement of namespace declarations |
 | NR-36-02 | Attribute order |
 | NR-36-03 | Attributes equal to their schema default present on one side only, where the owning chapter lists the default |
-| NR-36-04 | Lexically different forms of the same typed value (booleans, integers, decimals, percentage syntaxes, hex case) |
+| NR-36-04 | Lexically different forms of the same typed value (booleans, integers, decimals, percentage syntaxes, hex case, times of UTC with and without `Z`) |
 | NR-36-05 | Relationship IDs that differ but map to the same source, type and target |
 | NR-36-06 | Child order under `xsd:all` content models and elements listed as unordered |
 | NR-36-07 | `mc:Ignorable` prefix order and prefix names for the same namespaces |
