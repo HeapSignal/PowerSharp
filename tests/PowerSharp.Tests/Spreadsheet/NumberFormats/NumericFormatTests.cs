@@ -610,6 +610,7 @@ public sealed class NumericFormatTests
 
     [TestMethod]
     [Requirement("IR-CHM-006")]
+    [DoNotParallelize]
     public void TryFormat_DoesNotAllocate()
     {
         string[] codes = ["General", "0", "0.00", "#,##0.00", "0.0%", "#,##0,", "0;(0);\"-\"", "[Red]0.0;[Blue]-0.0", "[>100]0;0.0", "[>5]0", "000-00-0000", "0.0,,\"M\"", "?.??", "\"x\"0\"y\"0"];

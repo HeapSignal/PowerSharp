@@ -653,6 +653,7 @@ public sealed class RoundingAndGeneralTests
     [TestMethod]
     [Requirement("FR-CHM-366")]
     [Requirement("FR-CHM-367")]
+    [DoNotParallelize]
     public void TryFormat_DoesNotAllocate()
     {
         char[] buffer = new char[GeneralFormatter.MaxLength];
