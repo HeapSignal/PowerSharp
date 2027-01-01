@@ -923,7 +923,7 @@ Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`. A sessio
 
 | Rule | Severity | Checks | Fix |
 |---|---|---|---|
-| PSL2201 | warning | An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element) | Keep PPTX, or accept; hint names the replacement written |
+| PSL2201 | warning | An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element) | Keep PPTX, or accept the loss. The message has the feature and what is written in its place; `minSeverity` says from which severity losses are reported |
 | PSL2202 | info | Paragraph levels deeper than 5 (threshold configurable) | Reduce the level; hint gives the count |
 | PSL2203 | warning | Embedded video or non-WAV audio would become a poster frame | Configure media links on the host, or keep PPTX |
 

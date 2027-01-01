@@ -1003,7 +1003,7 @@ Exit criteria for E10:
 |---|---|
 | `Outline`, `Content`, `Layout` | None |
 | `Style` | Per shape: `fill` {type, color {theme, spec, hex, alpha, nearest, explain}, gradient {kind, angle, stops [{position, color}]}, pattern {preset, foreground, background}, picture {image (`image:` ref), mode, crop}}; `line` {visible (only when false), type, width (pt), color, dash, cap, compound, head, tail, sketch; values that are the usual ones (solid dash, flat cap, single compound, no ends) are left out}; `effects` [{type and key parameters}]; `threeD` summary {camera, bevelTop, extrusion (pt), material}. Per slide: `background` {source (own, layout, master, style), fill summary} |
-| `Full` | `formatSources` (source level of each property, left out when only the shape style gives values), `effectDag` flag, `hiddenFormatting` kinds, `imageLayer` (correction and artistic effect names), `svgPicture` flag, image-effect list |
+| `Full` | `formatSources` (source level of each property, left out when only the shape style gives values), `effectDag` flag, `hiddenFormatting` kinds, `imageLayer` (correction and artistic effect names), `svgPicture` flag, `pictureCorrections` {brightness, contrast, saturation, temperature, sharpness} in the units of `setPictureCorrections`, neutral values left out, image-effect list with the type names of `setImageEffects` |
 
 Colors always appear as the theme slot name (when any) plus the resolved hex value and alpha, as [38](38-ai-agent-interface.md) §5.1 requires for `Style`.
 

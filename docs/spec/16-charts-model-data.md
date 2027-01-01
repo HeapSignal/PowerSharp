@@ -4368,7 +4368,7 @@ The chart AI surface plugs into the agent interface of [38](38-ai-agent-interfac
 | Content | `chart.shapes[]` | The user shapes, each with `ref`, `name`, `text`, `from` {`x`, `y`} and `to` {`x`, `y`}, or `width` and `height` (EMU) for an anchor of a fixed size |
 | Layout | `chart.legend` | `visible`, `position`, `overlay` |
 | Layout | `chart.plotArea`, `chart.titleLayout` | Declared manual layouts (fractions, mode, target). The layout of the title is its own member, because `chart.title` is a string at every level |
-| Layout | `chart.axes[]` | Declared `min`, `max`, `majorUnit`, `minorUnit`, `logBase`, `reversed`, `numberFormat`, `crosses`, `displayUnits`, `tickLabelRotation`, `tickLabelSkip`, `deleted`. Computed values are added by [17] as `chart.layout` |
+| Layout | `chart.axes[]` | Declared `min`, `max`, `majorUnit`, `minorUnit`, `logBase`, `reversed`, `numberFormat`, `crosses`, `displayUnits`, `tickLabelRotation`, `tickLabelSkip`, `deleted`. `crosses` is `autoZero`, `min`, `max` or the number of the value at which the axis crosses, as `setAxis` takes it. Computed values are added by [17] as `chart.layout` |
 | Style | `chart.style`, `chart.palette` | Style number, palette name |
 | Style | `chart.series[].fill`, `.line`, `.effects`, `.marker` | Effective colors as hex and theme slot, line width in points, the effects when there are any, marker symbol and size |
 | Style | `chart.points[]` | Only points with overrides: `ref`, effective fill and declared effects |

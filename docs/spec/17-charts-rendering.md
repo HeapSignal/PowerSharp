@@ -1637,7 +1637,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 | PSL1710 | warning | Plotted values outside fixed axis bounds are clipped (count) | `setAxis` with automatic minimum and maximum |
 | PSL1711 | warning | Values not plotted on a logarithmic axis (count) | `setAxis` with linear scale |
 | PSL1712 | info | A chart element was not drawn (PS1703, PS1705, PS1706, PS1707), with the reason | Trendlines: `setTrendline` type `linear` or `removeTrendline`; others: none |
-| PSL1713 | info | Enhancement: readability score below `MinReadabilityScore` (60), with the factor breakdown | The fix of the highest-penalty factor's rule; `setChartType` to the top alternative of [16]'s `ChartRecommender` when it scores at least 15 points higher |
+| PSL1713 | info | Enhancement: readability score below `MinReadabilityScore` (60), with the factor breakdown | Apply the fix of the rule whose factor costs the most points; the message lists them. `setChartType` with the best recommendation when that scores at least 15 points higher |
 
 ## 13. Open questions
 

@@ -885,9 +885,9 @@ Active when `LintOptions.TargetFormats` contains `Odp`, `Otp` or `Fodp`.
 
 | Rule | Severity | Checks | Fix |
 |---|---|---|---|
-| PSL2301 | warning | An element would be lost or approximated with severity Major or DataLoss when saved as ODF | Keep PPTX or accept; hint names the replacement |
+| PSL2301 | warning | An element would be lost or approximated with severity Major or DataLoss when saved as ODF | Keep PPTX, or accept the loss. The message has the feature and what is written in its place; `minSeverity` says from which severity losses are reported |
 | PSL2302 | info | Colors and fonts use theme references that ODF output fixes to values | None needed; informs agents that later theme edits will not propagate |
-| PSL2303 | warning | Chart type without an ODF chart class (written as a picture) | Replace the chart by one of the nearest type (`addChart`, `deleteElement`), or accept |
+| PSL2303 | warning | Chart type without an ODF chart class (written as a picture) | The suggested operations, which replace the chart, or accept that it becomes a picture |
 
 ### 12.4 Requirements
 

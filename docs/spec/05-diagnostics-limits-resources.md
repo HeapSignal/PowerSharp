@@ -384,7 +384,7 @@ public enum StreamAccess
 | FR-DIA-085 | The registry tool MUST generate `codes.json`, the agent catalog of spec 38 §11, embedded in the `PowerSharp` package and published with the schemas, with name, kind, severity, message template and remediation for every code. | P0 | M1 | C |
 | FR-DIA-086 | CI MUST fail when a code is malformed or duplicated, a name is duplicated, a code lies in a block its chapter does not own, a generated file is stale, a code table in a spec chapter differs from the registry, or source code raises a code that is not registered. | P0 | M0 | C |
 | FR-DIA-087 | The registry tool MUST check that each raise site passes exactly the placeholders of its code's message template. | P1 | M1 | C |
-| FR-DIA-088 | Every active PSA and PSL code MUST have remediation text written for an agent that states what was expected and how to fix it (FR-AIX-091). | P0 | M2 | C |
+| FR-DIA-088 | Every active PS, PSA and PSL code MUST have remediation text written for an agent that states what was expected and how to fix or avoid it (FR-AIX-091), or that nothing is to do. Registry validation MUST fail for an active code without it. | P0 | M2 | C |
 | FR-DIA-089 | `PowerSharp` MUST expose `CodeCatalog.TryGet(DiagnosticCode, out CodeInfo)` over the embedded agent catalog. | P1 | M1 | U |
 | FR-DIA-090 | A test MUST scan every chapter in `docs/spec/*.md` for PS, PSA and PSL codes (four-digit forms such as PS0301, PS4020 and PSL3801) and fail when a code is missing from the registry, registered twice, or registered for a chapter other than the one whose block contains it. | P0 | M0 | C |
 
