@@ -63,7 +63,7 @@ public sealed class VbaRoundTripTests
             CollectionAssert.AreEqual(project, Presentation.Load(Save(again, DocumentFormat.Pptm)).MacroProject!.ToBinary(), format + " to PPTM changed the project.");
         }
 
-        foreach (DocumentFormat format in new[] { DocumentFormat.Pptx, DocumentFormat.Ppsx, DocumentFormat.Potx, DocumentFormat.Odp })
+        foreach (DocumentFormat format in new[] { DocumentFormat.Pptx, DocumentFormat.Ppsx, DocumentFormat.Potx, DocumentFormat.PptxFlatXml, DocumentFormat.Odp })
         {
             var sink = new CollectingDiagnosticsSink();
             Assert.ThrowsExactly<FeatureNotSupportedException>(() => Save(source, format, new SaveOptions { Vba = new VbaWriteOptions { OnMacroFreeFormat = VbaRemovalPolicy.Fail } }), format.ToString());
@@ -71,6 +71,12 @@ public sealed class VbaRoundTripTests
             Assert.AreEqual(1, sink.Diagnostics.Count(static diagnostic => diagnostic.Code.ToString() == "PS3306"), format.ToString());
             using var clean = Presentation.Load(saved);
             Assert.IsNull(clean.MacroProject, format.ToString());
+            if (format == DocumentFormat.PptxFlatXml)
+            {
+                Assert.IsFalse(System.Text.Encoding.UTF8.GetString(saved).Contains("vbaProject", StringComparison.OrdinalIgnoreCase), format + " has a part of the project.");
+                continue;
+            }
+
             using var zip = new ZipArchive(new MemoryStream(saved));
             Assert.IsFalse(zip.Entries.Any(static entry => entry.FullName.Contains("vba", StringComparison.OrdinalIgnoreCase)), format + " has a part of the project.");
         }

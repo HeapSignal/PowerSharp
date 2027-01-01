@@ -484,7 +484,7 @@ public sealed class PptxPresentationSaverTests
             int[] shapes = [.. presentation.Slides.Select(static slide => slide.Shapes.Descendants().Count())];
             AddBox(presentation.Slides[0], "Edited");
 
-            // An edit drops the signatures of a deck (FR-SEC-140); what it may not lose is compared with the deck without them.
+            // An edit drops the signatures of a deck (FR-SEC-160); what it may not lose is compared with the deck without them.
             byte[] edited = Save(presentation);
             package = Parts(package).Keys.Any(static name => name.StartsWith("/_xmlsignatures/", StringComparison.Ordinal)) ? PowerPointSignatureTests.WithoutSignature(package) : package;
             failures.AddRange(Differences(package, edited, Parts(package).ContainsKey(MinimalPptx.ExtendedPropertiesPartName) ? [part, MinimalPptx.ExtendedPropertiesPartName] : [part]).Select(difference => deck.Id + " edited: " + difference));

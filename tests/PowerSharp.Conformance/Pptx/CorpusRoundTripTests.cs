@@ -60,7 +60,7 @@ public sealed class CorpusRoundTripTests
             static input => Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Pptx }),
             (presentation, output) => presentation.Save(output, presentation.SourceFormat ?? DocumentFormat.Pptx, options));
         RoundTripFileResult result = forceRewrite
-            ? ChartEqualForms.Run(subject, id, file.ReadAllBytes())
+            ? ChartEqualForms.Run(subject, id, DroppedParts.WithoutSignatures(file.ReadAllBytes()))
             : new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, file.ReadAllBytes());
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {result.Outcome}, {result.Failures.Count} differences; accepted {string.Join(' ', result.AcceptedCounts.Keys)}"));

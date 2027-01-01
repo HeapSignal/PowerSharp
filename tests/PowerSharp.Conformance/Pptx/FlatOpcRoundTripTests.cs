@@ -34,7 +34,7 @@ public sealed class FlatOpcRoundTripTests
 
         DocumentFormat variant = Enum.Parse<DocumentFormat>(file.Format, ignoreCase: true);
         IRoundTripSubject subject = RoundTripSubject.Create(file.Format, ThroughFlatXml, (presentation, output) => presentation.Save(output, variant));
-        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, file.ReadAllBytes());
+        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, DroppedParts.WithoutSignaturesAndMacros(file.ReadAllBytes()));
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {result.Outcome}, {result.Failures.Count} differences"));
         if (KnownIssueList.Load(CorpusApi.Default.RepositoryRoot).Suppresses("roundtrip-pptx", result))

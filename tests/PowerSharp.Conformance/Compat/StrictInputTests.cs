@@ -54,7 +54,7 @@ public sealed partial class StrictInputTests
         {
             try
             {
-                (byte[] transitional, byte[] strict) = BothForms(deck.ReadAllBytes());
+                (byte[] transitional, byte[] strict) = BothForms(DroppedParts.WithoutSignatures(deck.ReadAllBytes()));
                 string expected = Describe(transitional, OoxmlConformance.Transitional, deck.Id);
                 string actual = Describe(strict, OoxmlConformance.Strict, deck.Id);
                 if (!string.Equals(expected, actual, StringComparison.Ordinal))

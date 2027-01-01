@@ -196,11 +196,18 @@ public sealed class OleWriterTests
         using Presentation presentation = CreateSlide(out Slide slide);
         _ = slide.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(CreateZip(), "book.xlsx"), Box);
         presentation.EnsureVbaProject().Modules.AddStandardModule("Module1").SourceCode = Code;
+        presentation.ViewSettings.Sorter = new SorterViewSettings { ShowFormatting = false };
+        presentation.AppData.Tags["NAME"] = "value";
 
         var written = WrittenPpt.Write(presentation, new PptSaveOptions { CompressEmbeddedStorages = isCompressed });
 
         Assert.IsEmpty(written.ReadCodes, string.Join('\n', written.ReadMessages));
         Assert.AreEqual(1u, written.Document.All.Single(static record => record.Type == RecordType.VbaInfoAtom).Number(4));
+        RecordType[] information = written.Document[RecordType.List].ChildTypes;
+        int project = Array.IndexOf(information, RecordType.VbaInfo);
+        Assert.AreEqual(information.Length - 2, project, string.Join(' ', information));
+        Assert.AreEqual(RecordType.ProgTags, information[^1]);
+        Assert.IsGreaterThan(0, project);
         Assert.HasCount(2, written.Records.Where(static record => record.Type == RecordType.ExternalOleObjectStg).ToArray());
         Assert.IsTrue(VbaStorageLocator.HasMacros(written.Presentation));
         MacroModule module = written.Presentation.MacroProject!.Modules.Single();

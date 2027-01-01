@@ -54,7 +54,7 @@ public sealed class DocumentModelRoundTripTests
             Assert.Inconclusive(id + " is not in the cache; run: " + CorpusApi.FetchCommand);
         }
 
-        RoundTripFileResult result = new RoundTripHarness(s_touched, PptxNormalizations.Profile).RunFile(id, ChartEqualForms.WithStrictFallbacks(file.ReadAllBytes()));
+        RoundTripFileResult result = new RoundTripHarness(s_touched, PptxNormalizations.Profile).RunFile(id, ChartEqualForms.WithStrictFallbacks(DroppedParts.WithoutSignatures(file.ReadAllBytes())));
         var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);
         if (known.Suppresses("roundtrip-pptx", result))
         {

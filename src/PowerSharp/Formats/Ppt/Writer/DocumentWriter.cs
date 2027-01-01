@@ -221,8 +221,9 @@ internal static class DocumentWriter
     {
         Presentation presentation = context.Presentation;
         writer.BeginContainer((ushort)RecordType.List);
-        context.Stage.WriteInformation(writer);
+        // The order of PowerPoint: the views, the macro project, the tags (FR-PPT-334).
         DocumentSettingsWriter.WriteViews(writer, presentation.ViewPropertiesForReading, presentation.PptRecords);
+        context.Stage.WriteInformation(writer);
         byte[] tag12 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
             if (context.Plan.WritesRoundTripRecords)
