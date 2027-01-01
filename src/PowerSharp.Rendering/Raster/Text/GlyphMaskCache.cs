@@ -231,6 +231,10 @@ internal sealed class GlyphMaskCache
     private const int MaxBuckets = 1 << 16;
     private const long BytesPerBucket = 256;
 
+    // The table is made in parts when a glyph needs one: 65,536 buckets in one array are half a megabyte in the large object heap for each export (NFR-NFR-105).
+    private const int PartBits = 10;
+    private const int PartMask = (1 << PartBits) - 1;
+
     private static readonly Counter<long> s_evictions = PowerSharpTelemetry.Meter.CreateCounter<long>(
         EvictionsInstrumentName,
         unit: "{eviction}",
@@ -242,7 +246,7 @@ internal sealed class GlyphMaskCache
     private readonly int _bucketMask;
     private readonly object _gate = new();
     private readonly List<(long Tick, GlyphMask Mask)> _scratch = [];
-    private Node?[]? _buckets;
+    private Node?[]?[]? _buckets;
     private long _bytes;
     private int _count;
     private long _clock;
@@ -314,10 +318,10 @@ internal sealed class GlyphMaskCache
             return false;
         }
 
-        Node?[]? buckets = Volatile.Read(ref _buckets);
-        if (buckets is not null)
+        int index = key.Hash & _bucketMask;
+        if (Volatile.Read(ref _buckets) is { } parts && Volatile.Read(ref parts[index >> PartBits]) is { } buckets)
         {
-            for (Node? node = Volatile.Read(ref buckets[key.Hash & _bucketMask]); node is not null; node = node.Next)
+            for (Node? node = Volatile.Read(ref buckets[index & PartMask]); node is not null; node = node.Next)
             {
                 if (node.Mask.Key.Equals(key))
                 {
@@ -353,8 +357,10 @@ internal sealed class GlyphMaskCache
 
         lock (_gate)
         {
-            Node?[] buckets = Volatile.Read(ref _buckets) ?? CreateBuckets();
-            int index = mask.Key.Hash & _bucketMask;
+            Node?[]?[] parts = Volatile.Read(ref _buckets) ?? CreateBuckets();
+            int bucket = mask.Key.Hash & _bucketMask;
+            Node?[] buckets = Volatile.Read(ref parts[bucket >> PartBits]) ?? CreatePart(parts, bucket >> PartBits);
+            int index = bucket & PartMask;
             for (Node? node = Volatile.Read(ref buckets[index]); node is not null; node = node.Next)
             {
                 if (node.Mask.Key.Equals(mask.Key))
@@ -365,7 +371,7 @@ internal sealed class GlyphMaskCache
 
             if (_bytes + cost > _capacityBytes)
             {
-                Trim(buckets, cost);
+                Trim(parts, cost);
             }
 
             mask.Tick = Interlocked.Increment(ref _clock);
@@ -385,25 +391,35 @@ internal sealed class GlyphMaskCache
     }
 
     // Allocates the table on the first insertion; called under the lock.
-    private Node?[] CreateBuckets()
+    private Node?[]?[] CreateBuckets()
     {
-        var buckets = new Node?[_bucketMask + 1];
-        Volatile.Write(ref _buckets, buckets);
+        var parts = new Node?[]?[(_bucketMask >> PartBits) + 1];
+        Volatile.Write(ref _buckets, parts);
+        return parts;
+    }
+
+    private Node?[] CreatePart(Node?[]?[] parts, int part)
+    {
+        var buckets = new Node?[Math.Min(PartMask, _bucketMask) + 1];
+        Volatile.Write(ref parts[part], buckets);
         return buckets;
     }
 
     // Evicts the least recently used entries until the entries and an incoming one of the given cost take at most 7/8 of the capacity;
     // called under the lock. The chains of the buckets that lose an entry are rebuilt without it and published with a compare-and-swap, so a
     // reader that is walking the old chain still sees a complete one.
-    private void Trim(Node?[] buckets, long incoming)
+    private void Trim(Node?[]?[] parts, long incoming)
     {
         _scratch.Clear();
-        for (int i = 0; i < buckets.Length; i++)
+        foreach (Node?[]? buckets in parts)
         {
-            for (Node? node = buckets[i]; node is not null; node = node.Next)
+            foreach (Node? head in buckets ?? [])
             {
-                // Readers move the tick of a mask on without the lock, and a sort needs keys that stand still.
-                _scratch.Add((node.Mask.Tick, node.Mask));
+                for (Node? node = head; node is not null; node = node.Next)
+                {
+                    // Readers move the tick of a mask on without the lock, and a sort needs keys that stand still.
+                    _scratch.Add((node.Mask.Tick, node.Mask));
+                }
             }
         }
 
@@ -421,7 +437,9 @@ internal sealed class GlyphMaskCache
 
         for (int i = 0; i < evicted; i++)
         {
-            int index = _scratch[i].Mask.Key.Hash & _bucketMask;
+            int bucket = _scratch[i].Mask.Key.Hash & _bucketMask;
+            Node?[] buckets = parts[bucket >> PartBits]!;
+            int index = bucket & PartMask;
             while (true)
             {
                 Node? head = Volatile.Read(ref buckets[index]);

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -26,7 +27,9 @@ internal sealed class TextLayoutCache
 
     private readonly Lock _gate = new();
     private readonly int _maxEntries;
-    private readonly Dictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _table = [];
+
+    // Read without the gate and changed under it, because the threads that build pages ask for every text (NFR-NFR-122).
+    private readonly ConcurrentDictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _table = new(concurrencyLevel: 1, capacity: 31);
     private readonly LinkedList<(Key Key, TextLayout Layout)> _order = new();
     private readonly Dictionary<Key, LineLayouts> _lines = [];
 
@@ -50,7 +53,7 @@ internal sealed class TextLayoutCache
         {
             lock (_gate)
             {
-                return _table.Count;
+                return _order.Count;
             }
         }
     }
@@ -60,15 +63,27 @@ internal sealed class TextLayoutCache
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(fonts);
         var key = new Key(input, fonts, fonts.Version, options ?? TextLayoutOptions.Default);
-        lock (_gate)
+        if (_table.TryGetValue(key, out LinkedListNode<(Key Key, TextLayout Layout)>? found))
         {
-            if (_table.TryGetValue(key, out LinkedListNode<(Key Key, TextLayout Layout)>? found))
+            // A reader does not wait to say that the layout was used: when another thread is in the list, the order stays as it is.
+            if (_gate.TryEnter())
             {
-                _order.Remove(found);
-                _order.AddFirst(found);
-                _metrics.AddHit();
-                return found.Value.Layout;
+                try
+                {
+                    if (found.List is not null && found != _order.First)
+                    {
+                        _order.Remove(found);
+                        _order.AddFirst(found);
+                    }
+                }
+                finally
+                {
+                    _gate.Exit();
+                }
             }
+
+            _metrics.AddHit();
+            return found.ValueRef.Layout;
         }
 
         _metrics.AddMiss();
@@ -78,10 +93,10 @@ internal sealed class TextLayoutCache
         {
             if (_maxEntries > 0 && !_table.ContainsKey(key))
             {
-                _table.Add(key, _order.AddFirst((key, layout)));
-                if (_table.Count > _maxEntries)
+                _table[key] = _order.AddFirst((key, layout));
+                if (_order.Count > _maxEntries)
                 {
-                    _table.Remove(_order.Last!.Value.Key);
+                    _ = _table.TryRemove(_order.Last!.Value.Key, out _);
                     _order.RemoveLast();
                 }
             }

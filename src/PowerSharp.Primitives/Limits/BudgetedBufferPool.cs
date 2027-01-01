@@ -2,7 +2,6 @@
 
 using System;
 using System.Buffers;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -49,8 +48,12 @@ public sealed class BudgetedBufferPool
 
     private readonly ResourceBudget _budget;
     private readonly bool _captureStacks;
-    private readonly ConcurrentDictionary<long, IRentalRecord> _outstanding = new();
-    private long _nextSequence;
+
+    // The arrays that are out, as a list through the records themselves: a page rents thousands of small arrays, and a table made an object for each and took two locks.
+    private readonly Lock _gate = new();
+    private IRentalRecord? _first;
+    private IRentalRecord? _last;
+    private int _count;
     private long _outstandingBytes;
 
     /// <summary>Initializes a pool that charges the given budget.</summary>
@@ -72,7 +75,7 @@ public sealed class BudgetedBufferPool
     }
 
     /// <summary>Gets the number of buffers that were rented and not returned.</summary>
-    public int OutstandingCount => _outstanding.Count;
+    public int OutstandingCount => Volatile.Read(ref _count);
 
     /// <summary>Gets the bytes of the buffers that were rented and not returned.</summary>
     public long OutstandingBytes => Interlocked.Read(ref _outstandingBytes);
@@ -116,11 +119,9 @@ public sealed class BudgetedBufferPool
                 chargedBytes = actualBytes;
             }
 
-            long sequence = Interlocked.Increment(ref _nextSequence);
             string? stack = _captureStacks ? new StackTrace(1, fNeedFileInfo: true).ToString() : null;
-            var buffer = new RentedBuffer<T>(this, array, minimumLength, sequence, chargedBytes, clearOnReturn, stack);
-            _ = Interlocked.Add(ref _outstandingBytes, chargedBytes);
-            _outstanding[sequence] = buffer;
+            var buffer = new RentedBuffer<T>(this, array, minimumLength, chargedBytes, clearOnReturn, stack);
+            Register(buffer, chargedBytes);
             rented = true;
             return buffer;
         }
@@ -145,12 +146,7 @@ public sealed class BudgetedBufferPool
     /// <returns>A snapshot; empty when every buffer was returned.</returns>
     public IReadOnlyList<OutstandingBuffer> GetOutstanding()
     {
-        return
-        [
-            .. _outstanding.Values
-                .OrderBy(static record => record.Sequence)
-                .Select(static record => new OutstandingBuffer(record.ElementType, record.Bytes, record.AllocationStack)),
-        ];
+        return [.. Records().Select(static record => new OutstandingBuffer(record.ElementType, record.Bytes, record.AllocationStack))];
     }
 
     /// <summary>
@@ -162,9 +158,9 @@ public sealed class BudgetedBufferPool
     public int ReturnOutstanding()
     {
         int returned = 0;
-        foreach (IRentalRecord record in _outstanding.Values.OrderBy(static record => record.Sequence).ToArray())
+        foreach (IRentalRecord record in Records())
         {
-            if (_outstanding.ContainsKey(record.Sequence))
+            if (record.IsOut)
             {
                 record.ReturnToPool();
                 returned++;
@@ -202,12 +198,76 @@ public sealed class BudgetedBufferPool
     }
 
     /// <summary>Forgets a returned rental and releases its bytes; called by <see cref="RentedBuffer{T}"/> before the array goes back.</summary>
-    internal void Return(long sequence, long bytes)
+    internal void Return(IRentalRecord record)
     {
-        if (_outstanding.TryRemove(sequence, out _))
+        lock (_gate)
         {
-            _ = Interlocked.Add(ref _outstandingBytes, -bytes);
-            _budget.Release(LimitIds.MemoryBudgetBytes, bytes);
+            if (!record.IsOut)
+            {
+                return;
+            }
+
+            if (record.Previous is { } previous)
+            {
+                previous.Next = record.Next;
+            }
+            else
+            {
+                _first = record.Next;
+            }
+
+            if (record.Next is { } next)
+            {
+                next.Previous = record.Previous;
+            }
+            else
+            {
+                _last = record.Previous;
+            }
+
+            record.Previous = null;
+            record.Next = null;
+            record.IsOut = false;
+            _count--;
+            _outstandingBytes -= record.Bytes;
+        }
+
+        _budget.Release(LimitIds.MemoryBudgetBytes, record.Bytes);
+    }
+
+    private void Register(IRentalRecord record, long bytes)
+    {
+        lock (_gate)
+        {
+            record.Previous = _last;
+            if (_last is { } last)
+            {
+                last.Next = record;
+            }
+            else
+            {
+                _first = record;
+            }
+
+            _last = record;
+            record.IsOut = true;
+            _count++;
+            _outstandingBytes += bytes;
+        }
+    }
+
+    // In the order in which they were rented.
+    private List<IRentalRecord> Records()
+    {
+        lock (_gate)
+        {
+            var records = new List<IRentalRecord>(_count);
+            for (IRentalRecord? record = _first; record is not null; record = record.Next)
+            {
+                records.Add(record);
+            }
+
+            return records;
         }
     }
 

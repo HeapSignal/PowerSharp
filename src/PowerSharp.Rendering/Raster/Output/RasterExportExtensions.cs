@@ -19,8 +19,8 @@ public static class RasterExportExtensions
     /// <summary>Saves every slide as an image file, in slide order (FR-RAS-327).</summary>
     /// <remarks>
     /// Hidden slides are left out unless <see cref="RenderOptions.IncludeHiddenSlides"/> is set. Up to
-    /// <see cref="RenderOptions.MaxDegreeOfParallelism"/> slides are rendered ahead, while the streams are asked for and written one after the
-    /// other on the calling thread.
+    /// <see cref="RenderOptions.MaxDegreeOfParallelism"/> slides are rendered at the same time and at most twice as many are ahead, while the
+    /// streams are asked for and written one after the other on the calling thread.
     /// </remarks>
     /// <param name="presentation">The presentation. It must not change during the call.</param>
     /// <param name="output">Gives the stream for a page. The stream is written and flushed and stays open: it belongs to the caller.</param>
@@ -56,7 +56,7 @@ public static class RasterExportExtensions
 
         // Pages that render at the same time are also encoded at the same time: the file of a PNG takes longer than its pixels.
         bool isAhead = PageScheduler.EffectiveDegree(export.Session.Options.MaxDegreeOfParallelism, selected.Count) > 1;
-        PageScheduler.Run(
+        PageScheduler.RunFiles(
             selected.Count,
             export.Session.Options.MaxDegreeOfParallelism,
             index =>
@@ -83,6 +83,7 @@ public static class RasterExportExtensions
             (index, page) =>
             {
                 using (page.Image)
+                using (page.File)
                 {
                     Stream stream = output(selected[index])
                         ?? throw new InvalidOperationException(FormattableString.Invariant($"No stream was given for page {selected[index].Index}."));
@@ -100,7 +101,11 @@ public static class RasterExportExtensions
 
                 Report(export, selected, index);
             },
-            static page => page.Image.Dispose(),
+            static page =>
+            {
+                page.File?.Dispose();
+                page.Image.Dispose();
+            },
             ct);
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using PowerSharp.Primitives.Threading;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering.Raster.Output;
 
@@ -28,9 +29,15 @@ namespace PowerSharp.Rendering.Raster.Output;
 /// exist at any time. When a page of a batch fails, the pages of that batch that did render are discarded and the exception of the page
 /// with the lowest index is thrown, which is the exception that sequential rendering would have thrown; the same holds for cancellation.
 /// </para>
+/// <para>
+/// Pages that are files of their own need no batches: <see cref="RunFiles{TPage}"/> lets <see cref="PagesAhead{T}"/> run them.
+/// </para>
 /// </remarks>
 internal static class PageScheduler
 {
+    /// <summary>The files of pages that are made or wait for each thread in <see cref="RunFiles{TPage}"/>.</summary>
+    internal const int FilesPerThread = 2;
+
     /// <summary>
     /// Computes how many pages are rendered at the same time: the requested degree, one when <see cref="ParallelismPolicy"/> forbids
     /// parallelism, and never more than the number of pages.
@@ -100,6 +107,47 @@ internal static class PageScheduler
 
             RenderBatch(new ArraySegment<int>(batch, 0, count), degree, render, pages, rendered, failures, discard, cancellationToken);
             DeliverBatch(first, count, deliver, discard, pages, rendered, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Renders pages that are files of their own and delivers them in page order on the calling thread. There are no batches: a thread goes on with the next page while a slow one before it is still
+    /// rendered (NFR-NFR-121), and what was rendered before a page that fails is delivered, as sequential rendering does it.
+    /// </summary>
+    /// <typeparam name="TPage">The rendered page. Up to <see cref="FilesPerThread"/> times the degree of them exist at a time, so it should be the file and not the surface.</typeparam>
+    /// <param name="pageCount">The number of pages; page indexes run from 0 to <paramref name="pageCount"/> − 1.</param>
+    /// <param name="maxDegreeOfParallelism">The requested maximum degree of parallelism, or <see langword="null"/> for the default of <see cref="ParallelismPolicy"/>.</param>
+    /// <param name="render">Renders one page. It may run on another thread when the effective degree is above 1, so it must touch only state of its own page.</param>
+    /// <param name="deliver">Receives a rendered page and takes over its ownership, on the calling thread and in page order.</param>
+    /// <param name="discard">Releases a rendered page that is not delivered, on the calling thread; <see langword="null"/> when pages need no release.</param>
+    /// <param name="cancellationToken">Stops the run before the next page starts and before the next page is delivered.</param>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    internal static void RunFiles<TPage>(
+        int pageCount,
+        int? maxDegreeOfParallelism,
+        Func<int, TPage> render,
+        Action<int, TPage> deliver,
+        Action<TPage>? discard,
+        CancellationToken cancellationToken)
+    {
+        int degree = EffectiveDegree(maxDegreeOfParallelism, pageCount);
+        if (degree == 1)
+        {
+            Run(pageCount, 1, render, deliver, discard, cancellationToken);
+            return;
+        }
+
+        using var ahead = new PagesAhead<TPage>(pageCount, degree, degree * FilesPerThread, render, discard, cancellationToken);
+        for (int page = 0; page < pageCount; page++)
+        {
+            TPage rendered = ahead.Take(page);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                discard?.Invoke(rendered);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            deliver(page, rendered);
         }
     }
 

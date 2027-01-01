@@ -74,6 +74,9 @@ internal sealed class BoundsTracker
     // Glyph runs with up to this many glyphs place their origins on the stack.
     private const int StackGlyphs = 64;
 
+    // The places for the boxes of the glyphs of a run. The letters of a script lie side by side in a font, so their IDs seldom meet in one place.
+    private const int KnownGlyphs = 64;
+
     // Positions and sizes beyond this magnitude are treated as unbounded instead of being placed by GlyphRunGeometry, whose
     // matrices must stay in the float range.
     private const double PlacementLimit = 1e30;
@@ -372,13 +375,24 @@ internal sealed class BoundsTracker
             GlyphRunGeometry.CopyGlyphTransforms(run, style, matrices);
             double boldReach = style.BoldWidth * 0.5;
             IFontFaceRef face = run.Face;
+
+            // A line repeats its letters, and the outline comes from a cache that all threads use: the boxes of the last glyphs are kept here, each at the place of its ID.
+            Span<(uint Glyph, bool IsKnown, bool IsEmpty, Box Box)> known = stackalloc (uint, bool, bool, Box)[KnownGlyphs];
+            known.Clear();
             for (int i = 0; i < count; i++)
             {
-                Path outline = face.GetOutline(run.GetGlyphId(i));
-                if (!outline.IsEmpty)
+                uint glyph = run.GetGlyphId(i);
+                ref (uint Glyph, bool IsKnown, bool IsEmpty, Box Box) entry = ref known[(int)(glyph % KnownGlyphs)];
+                if (!entry.IsKnown || entry.Glyph != glyph)
                 {
                     // An emboldened glyph grows by half the bold width on every side, in em units (the stroke has round joins).
-                    box = Box.Union(box, Box.Of(outline.Bounds).Inflate(boldReach).Transform(matrices[i]));
+                    Path outline = face.GetOutline(glyph);
+                    entry = (glyph, true, outline.IsEmpty, outline.IsEmpty ? Box.Empty : Box.Of(outline.Bounds).Inflate(boldReach));
+                }
+
+                if (!entry.IsEmpty)
+                {
+                    box = Box.Union(box, entry.Box.Transform(matrices[i]));
                 }
             }
 

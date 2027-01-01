@@ -29,17 +29,15 @@ public sealed class RentedBuffer<T> : IDisposable, IRentalRecord
     private readonly BudgetedBufferPool _pool;
     private readonly bool _clearOnReturn;
     private readonly T[] _array;
-    private readonly long _sequence;
     private readonly long _bytes;
     private readonly string? _allocationStack;
     private int _returned;
 
-    internal RentedBuffer(BudgetedBufferPool pool, T[] array, int length, long sequence, long bytes, bool clearOnReturn, string? allocationStack)
+    internal RentedBuffer(BudgetedBufferPool pool, T[] array, int length, long bytes, bool clearOnReturn, string? allocationStack)
     {
         _pool = pool;
         _array = array;
         Length = length;
-        _sequence = sequence;
         _bytes = bytes;
         _clearOnReturn = clearOnReturn;
         _allocationStack = allocationStack;
@@ -85,7 +83,13 @@ public sealed class RentedBuffer<T> : IDisposable, IRentalRecord
     public bool IsReturned => Volatile.Read(ref _returned) != 0;
 
     /// <inheritdoc />
-    long IRentalRecord.Sequence => _sequence;
+    IRentalRecord? IRentalRecord.Previous { get; set; }
+
+    /// <inheritdoc />
+    IRentalRecord? IRentalRecord.Next { get; set; }
+
+    /// <inheritdoc />
+    bool IRentalRecord.IsOut { get; set; }
 
     /// <inheritdoc />
     long IRentalRecord.Bytes => _bytes;
@@ -113,7 +117,7 @@ public sealed class RentedBuffer<T> : IDisposable, IRentalRecord
             return;
         }
 
-        _pool.Return(_sequence, _bytes);
+        _pool.Return(this);
         BudgetedBufferPool.GiveBack(_array, _clearOnReturn);
     }
 
@@ -126,7 +130,13 @@ public sealed class RentedBuffer<T> : IDisposable, IRentalRecord
 /// <summary>What the pool needs to know about a rental of any element type.</summary>
 internal interface IRentalRecord
 {
-    long Sequence { get; }
+    /// <summary>Gets or sets the rental before this one in the list of the pool, which alone uses it, like the next two.</summary>
+    IRentalRecord? Previous { get; set; }
+
+    IRentalRecord? Next { get; set; }
+
+    /// <summary>Gets or sets whether the rental is in the list.</summary>
+    bool IsOut { get; set; }
 
     long Bytes { get; }
 

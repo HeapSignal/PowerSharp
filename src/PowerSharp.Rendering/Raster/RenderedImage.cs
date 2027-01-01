@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Raster.Backends;
+using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
 
@@ -94,10 +95,19 @@ public sealed class RenderedImage : IDisposable
     {
         // The formats without compression need the size of their pixels, the others much less.
         long pixels = (long)Width * Height;
-        var content = new MemoryStream((int)Math.Min((format == RasterFormat.Bmp ? pixels * 4 : pixels / 4) + 4096, int.MaxValue / 2));
-        var reported = new CollectingDiagnosticsSink();
-        Save(content, format, new DiagnosticsReporter(reported));
-        return new EncodedPage(content, reported.Diagnostics);
+        long expected = format == RasterFormat.Bmp ? pixels * (_format is RasterPixelFormat.Rgb24 ? 3 : 4) : pixels / 4;
+        var content = new EncodedPageStream((int)Math.Min(expected + 4096, int.MaxValue / 2));
+        try
+        {
+            var reported = new CollectingDiagnosticsSink();
+            Save(content, format, new DiagnosticsReporter(reported));
+            return new EncodedPage(content, reported.Diagnostics);
+        }
+        catch
+        {
+            content.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Writes a file that <see cref="EncodePage"/> made, and reports what its writer reported.</summary>
@@ -111,7 +121,7 @@ public sealed class RenderedImage : IDisposable
             reporter.Report(diagnostic);
         }
 
-        output.Write(page.Content.GetBuffer(), 0, (int)page.Content.Length);
+        output.Write(page.Content.Written);
     }
 
     private void Save(Stream output, RasterFormat? format, DiagnosticsReporter reporter)
@@ -168,7 +178,14 @@ public sealed class RenderedImage : IDisposable
     }
 }
 
-/// <summary>The file of a page in memory.</summary>
+/// <summary>The file of a page in memory, whose buffer goes back to the pool when it is disposed.</summary>
 /// <param name="Content">The bytes.</param>
 /// <param name="Diagnostics">What the writer of the file reported.</param>
-internal readonly record struct EncodedPage(MemoryStream Content, IReadOnlyList<Diagnostic> Diagnostics);
+internal readonly record struct EncodedPage(EncodedPageStream Content, IReadOnlyList<Diagnostic> Diagnostics) : IDisposable
+{
+    /// <summary>Gives the buffer back.</summary>
+    public void Dispose()
+    {
+        Content.Dispose();
+    }
+}

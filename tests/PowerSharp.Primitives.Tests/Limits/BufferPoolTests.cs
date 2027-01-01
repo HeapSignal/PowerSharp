@@ -225,6 +225,34 @@ public sealed class BufferPoolTests
         }
     }
 
+    // What does not fit goes to the garbage collector, and comes from there again as long as it is not collected.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_AfterAnArrayWasDropped_TakesItUntilItIsCollected()
+    {
+        (ResourceBudget budget, _) = Create();
+        int count = (int)(LargeArrayStore.MaxIdleBytes / (4 * 1024 * 1024)) + 2;
+        long allocated = 0;
+        for (int round = 0; round < 3; round++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            RentedBuffer<byte>[] all = [.. Enumerable.Range(0, count).Select(_ => budget.Buffers.Rent<byte>(4 * 1024 * 1024))];
+            Assert.HasCount(count, all.Select(static buffer => buffer.Array).Distinct().ToArray());
+            foreach (RentedBuffer<byte> buffer in all)
+            {
+                buffer.Dispose();
+            }
+
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            if (allocated < 1024 * 1024)
+            {
+                break;
+            }
+        }
+
+        Assert.IsLessThan(1024 * 1024, allocated, "No round without a collection between its arrays took all of them again.");
+    }
+
     // An array that nobody asks for any more makes room after some time, however small it is.
     [TestMethod]
     [DoNotParallelize]

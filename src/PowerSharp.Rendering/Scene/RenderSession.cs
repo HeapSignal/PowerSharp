@@ -265,7 +265,7 @@ public sealed class RenderSession : IDisposable
 
     /// <summary>
     /// Builds the pages of a selection and yields them in page order (FR-SCN-470). Up to <see cref="RenderOptions.MaxDegreeOfParallelism"/> pages
-    /// (by default the number of processors) are built at a time on the thread pool, and no more finished pages wait than that. With a degree of 1,
+    /// (by default the number of processors) are built at a time on the thread pool, and at most eight times as many are finished and wait. With a degree of 1,
     /// and on platforms without threads, each page is built on the calling thread when it is asked for. The pages are the same whatever the degree.
     /// </summary>
     /// <remarks><see cref="RenderOptions.Progress"/> is told of each page before it is yielded, on the thread that enumerates the pages.</remarks>

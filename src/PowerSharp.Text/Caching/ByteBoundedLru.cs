@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -20,7 +21,10 @@ internal sealed class ByteBoundedLru<TKey, TValue>
     where TKey : notnull
 {
     private readonly Lock _gate = new();
-    private readonly Dictionary<TKey, LinkedListNode<Entry>> _table = [];
+
+    // Read without the gate and changed under it. The outlines of all threads that render come from one of these caches, glyph by glyph (NFR-NFR-122).
+    private readonly ConcurrentDictionary<TKey, LinkedListNode<Entry>> _table = new(concurrencyLevel: 1, capacity: 31);
+
     private readonly LinkedList<Entry> _order = new();
     private readonly TextCacheMetrics _metrics;
     private long _bytes;
@@ -55,7 +59,7 @@ internal sealed class ByteBoundedLru<TKey, TValue>
         {
             lock (_gate)
             {
-                return _table.Count;
+                return _order.Count;
             }
         }
     }
@@ -80,19 +84,31 @@ internal sealed class ByteBoundedLru<TKey, TValue>
     /// <summary>Finds an entry and makes it the most recently used, without counting.</summary>
     internal bool TryPeek(TKey key, out TValue value)
     {
-        lock (_gate)
+        if (!_table.TryGetValue(key, out LinkedListNode<Entry>? node))
         {
-            if (_table.TryGetValue(key, out LinkedListNode<Entry>? node))
+            value = default!;
+            return false;
+        }
+
+        // A reader does not wait to say that the entry was used: when another thread is in the list, the order stays as it is.
+        if (_gate.TryEnter())
+        {
+            try
             {
-                _order.Remove(node);
-                _order.AddFirst(node);
-                value = node.Value.Value;
-                return true;
+                if (node.List is not null && node != _order.First)
+                {
+                    _order.Remove(node);
+                    _order.AddFirst(node);
+                }
+            }
+            finally
+            {
+                _gate.Exit();
             }
         }
 
-        value = default!;
-        return false;
+        value = node.ValueRef.Value;
+        return true;
     }
 
     /// <summary>Adds an entry and evicts the least recently used ones until the bounds hold.</summary>
@@ -112,13 +128,13 @@ internal sealed class ByteBoundedLru<TKey, TValue>
                 return value;
             }
 
-            _table.Add(key, _order.AddFirst(new Entry(key, value, bytes)));
+            _table[key] = _order.AddFirst(new Entry(key, value, bytes));
             _bytes += bytes;
-            while (_bytes > CapacityBytes || _table.Count > MaxEntries)
+            while (_bytes > CapacityBytes || _order.Count > MaxEntries)
             {
                 Entry last = _order.Last!.Value;
                 _order.RemoveLast();
-                _ = _table.Remove(last.Key);
+                _ = _table.TryRemove(last.Key, out _);
                 _bytes -= last.Bytes;
             }
         }

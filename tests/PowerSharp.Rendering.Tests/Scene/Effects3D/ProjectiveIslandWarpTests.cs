@@ -1,12 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Numerics;
+using System.Runtime.InteropServices;
 using PowerSharp.Formatting;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Pictures;
@@ -157,6 +162,88 @@ public sealed class ProjectiveIslandWarpTests
         }
 
         Assert.IsNull(ProjectiveMap.FromCorners(new SizeF(50, 40), new(0, 0), new(1, 1), new(2, 2), new(3, 3)));
+    }
+
+    // Pieces of one color are filled without looking at each pixel (NFR-FMT-008), which gives the same pixels as looking at each.
+    [TestMethod]
+    public void Warp_OfFillsEdgesAndSinglePixels_IsTheMeanOfFourPointsInEachPixel()
+    {
+        const int Width = 400;
+        const int Height = 220;
+        using var budget = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
+        RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(Width * Height * 4);
+        buffer.Span.Clear();
+        Span<uint> source = MemoryMarshal.Cast<byte, uint>(buffer.Span);
+        var random = new Random(7);
+        for (int y = 15; y < Height - 10; y++)
+        {
+            for (int x = 20; x < Width; x++)
+            {
+                source[(y * Width) + x] = x < 200 ? 0xFF2040C0 : x < 300 ? 0x80102040 : 0xFF00FF00;
+            }
+        }
+
+        for (int i = 0; i < 60; i++)
+        {
+            source[random.Next(source.Length)] = 0xFFFFFFFF;
+        }
+
+        using var island = new RasterIsland(new MaterializedImage(buffer, new Size2I(Width, Height), Width * 4), new RectangleF(0, 0, Width, Height), 72);
+        ProjectiveMap view = ProjectiveMap.FromCorners(new SizeF(Width, Height), new(12, 5), new(390, 40), new(360, 190), new(-8, 230))!.Value;
+        ProjectiveMap back = view.Invert()!.Value;
+
+        (RasterImage pixels, RectangleF place, _) = ProjectiveIslandWarp.Warp(island, view, 1_000_000, CancellationToken.None)!.Value;
+
+        using (pixels)
+        {
+            for (int y = 0; y < pixels.Height; y++)
+            {
+                ReadOnlySpan<byte> row = pixels.GetRowSpan(y);
+                for (int x = 0; x < pixels.Width; x++)
+                {
+                    uint expected = GetMean(island.Image, back, place.X + x, place.Y + y);
+                    Assert.AreEqual(expected, MemoryMarshal.Read<uint>(row[(x * 4)..]), $"{x}, {y}");
+                }
+            }
+        }
+    }
+
+    private static uint GetMean(MaterializedImage image, ProjectiveMap back, double x, double y)
+    {
+        Vector4 sum = default;
+        foreach ((double along, double down) in ((double, double)[])[(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)])
+        {
+            if (back.TryMap(x + along, y + down, out (double X, double Y) from))
+            {
+                double column = Math.Floor(from.X - 0.5);
+                double row = Math.Floor(from.Y - 0.5);
+                float right = (float)(from.X - 0.5 - column);
+                float below = (float)(from.Y - 0.5 - row);
+                sum += Vector4.Lerp(
+                    Vector4.Lerp(Read(image, column, row), Read(image, column + 1, row), right),
+                    Vector4.Lerp(Read(image, column, row + 1), Read(image, column + 1, row + 1), right),
+                    below);
+            }
+        }
+
+        if (sum.W < 2)
+        {
+            return 0;
+        }
+
+        Vector4 color = Vector4.Min(sum / sum.W * 255, new Vector4(255)) + new Vector4(0.5f);
+        return (byte)color.X | ((uint)(byte)color.Y << 8) | ((uint)(byte)color.Z << 16) | ((uint)(byte)((sum.W / 4) + 0.5f) << 24);
+    }
+
+    private static Vector4 Read(MaterializedImage image, double column, double row)
+    {
+        if (column < 0 || row < 0 || column >= image.Size.Width || row >= image.Size.Height)
+        {
+            return default;
+        }
+
+        ReadOnlySpan<byte> pixel = image.Pixels[(((int)row * image.Stride) + ((int)column * 4))..];
+        return new Vector4(pixel[0], pixel[1], pixel[2], pixel[3]);
     }
 
     private static Vector2[] GetCorners(PresetCamera camera, SizeF size)

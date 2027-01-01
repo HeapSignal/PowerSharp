@@ -3,18 +3,23 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
 using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Builds pages concurrently and yields them in page order (FR-SCN-470, FR-SCN-471): no more than the degree of parallelism are built or wait to be
-/// taken at a time, so a slow consumer holds the builds back. With a degree of 1, which is the only one on browser-wasm
+/// Builds pages concurrently and yields them in page order (FR-SCN-470, FR-SCN-471): no more than the degree of parallelism are built at a time, and no more than
+/// <see cref="PagesAheadOfAThread"/> times as many are built or wait to be taken, so a slow consumer holds the builds back. With a degree of 1, which is the only one on browser-wasm
 /// (<see cref="PowerSharp.Primitives.Threading.ParallelismPolicy"/>), every page is built on the calling thread when it is asked for.
 /// </summary>
+/// <remarks>
+/// Pages differ much: one with a diagram takes 1 ms and one with a title 0.01 ms (NFR-SCN-002). With no more pages ahead than threads, all threads waited for the slowest page most of the time.
+/// </remarks>
 internal static class ParallelPageBuilder
 {
+    /// <summary>The pages that are built or wait for each thread.</summary>
+    internal const int PagesAheadOfAThread = 8;
+
     /// <summary>Builds the pages of a list.</summary>
     /// <param name="pages">The pages.</param>
     /// <param name="degree">The largest number of builds at a time; at least 1.</param>
@@ -23,6 +28,7 @@ internal static class ParallelPageBuilder
     /// Is told of each page when it is done and all pages before it are, on the thread that takes the pages (FR-SCN-474); <see langword="null"/> for nobody.
     /// </param>
     /// <param name="ct">A token that cancels the builds. After it nothing is reported.</param>
+    /// <returns>The pages in the order of the list.</returns>
     internal static IEnumerable<ScenePage> Build(IReadOnlyList<PageRef> pages, int degree, Func<PageRef, ScenePage> build, IProgress<ProgressInfo>? progress, CancellationToken ct)
     {
         int done = 0;
@@ -37,30 +43,11 @@ internal static class ParallelPageBuilder
             yield break;
         }
 
-        var pending = new Queue<Task<ScenePage>>();
-        try
+        // The builds that still run end before the session is disposed; nobody wants their pages and failures.
+        using var ahead = new PagesAhead<ScenePage>(pages.Count, degree, (int)Math.Min((long)degree * PagesAheadOfAThread, int.MaxValue), index => build(pages[index]), null, ct);
+        for (int i = 0; i < pages.Count; i++)
         {
-            int next = 0;
-            while (next < pages.Count || pending.Count > 0)
-            {
-                while (next < pages.Count && pending.Count < degree)
-                {
-                    PageRef page = pages[next++];
-                    pending.Enqueue(Task.Run(() => build(page), ct));
-                }
-
-                yield return Complete(pending.Dequeue().GetAwaiter().GetResult());
-            }
-        }
-        finally
-        {
-            // Builds that still run end before the session is disposed; nobody wants their pages and failures.
-            if (pending.Count > 0)
-            {
-                Task all = Task.WhenAll(pending);
-                ((IAsyncResult)all).AsyncWaitHandle.WaitOne();
-                _ = all.Exception;
-            }
+            yield return Complete(ahead.Take(i));
         }
 
         ScenePage Complete(ScenePage page)

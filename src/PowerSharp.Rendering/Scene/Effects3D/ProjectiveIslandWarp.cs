@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Equations;
 using PowerSharp.Formatting;
@@ -33,6 +34,10 @@ internal static class ProjectiveIslandWarp
     private const float Dpi = 300;
 
     private const float LeastDpi = 1;
+
+    // The pixels of a row that are looked at together, and the most pixels of the island that are compared for them.
+    private const int OneColorPixels = 32;
+    private const int MostChecked = 1024;
 
     /// <summary>Draws the picture of a shape.</summary>
     /// <param name="element">The shape.</param>
@@ -166,8 +171,22 @@ internal static class ProjectiveIslandWarp
     {
         ReadOnlySpan<double> places = [0.25, 0.75];
         double perPoint = island.Dpi / 72.0;
-        for (int column = 0; column * 4 < row.Length; column++)
+        int columns = row.Length / 4;
+        int checkedTo = 0;
+        for (int column = 0; column < columns; column++)
         {
+            if (column == checkedTo)
+            {
+                // Most pixels lie in the middle of a fill or beside the shape (NFR-FMT-008).
+                checkedTo = Math.Min(column + OneColorPixels, columns);
+                if (TryGetOneColor(island, back, startX + column, startX + checkedTo, y, pixels, out uint color))
+                {
+                    MemoryMarshal.Cast<byte, uint>(row[(column * 4)..(checkedTo * 4)]).Fill(color);
+                    column = checkedTo - 1;
+                    continue;
+                }
+            }
+
             Vector4 sum = default;
             foreach (double down in places)
             {
@@ -184,13 +203,55 @@ internal static class ProjectiveIslandWarp
             float alpha = sum.W / 4;
             if (alpha >= 0.5f)
             {
-                var color = Vector4.Min(sum / sum.W * 255, new Vector4(255));
-                row[column * 4] = (byte)(color.X + 0.5f);
-                row[(column * 4) + 1] = (byte)(color.Y + 0.5f);
-                row[(column * 4) + 2] = (byte)(color.Z + 0.5f);
+                var mean = Vector4.Min(sum / sum.W * 255, new Vector4(255));
+                row[column * 4] = (byte)(mean.X + 0.5f);
+                row[(column * 4) + 1] = (byte)(mean.Y + 0.5f);
+                row[(column * 4) + 2] = (byte)(mean.Z + 0.5f);
                 row[(column * 4) + 3] = (byte)(alpha + 0.5f);
             }
         }
+    }
+
+    // Whether all pixels of a piece of a row come from pixels of one color, of which the mean is that color itself: an opaque one, or none at all.
+    private static bool TryGetOneColor(RasterIsland island, in ProjectiveMap back, double startX, double endX, double y, double pixels, out uint color)
+    {
+        color = 0;
+        if (!back.TryMap((startX + 0.25) / pixels, (y + 0.25) / pixels, out (double X, double Y) a) || !back.TryMap((endX - 0.25) / pixels, (y + 0.25) / pixels, out (double X, double Y) b)
+            || !back.TryMap((startX + 0.25) / pixels, (y + 0.75) / pixels, out (double X, double Y) c) || !back.TryMap((endX - 0.25) / pixels, (y + 0.75) / pixels, out (double X, double Y) d))
+        {
+            return false;
+        }
+
+        // The view keeps lines straight, so everything between the four points comes from between them; half a pixel more on each side is what the interpolation reads and what the numbers are rounded by.
+        const double Reach = 0.01;
+        MaterializedImage image = island.Image;
+        double perPoint = island.Dpi / 72.0;
+        double left = ((Math.Min(Math.Min(a.X, b.X), Math.Min(c.X, d.X)) - island.Placement.X) * perPoint) - 0.5 - Reach;
+        double top = ((Math.Min(Math.Min(a.Y, b.Y), Math.Min(c.Y, d.Y)) - island.Placement.Y) * perPoint) - 0.5 - Reach;
+        double right = ((Math.Max(Math.Max(a.X, b.X), Math.Max(c.X, d.X)) - island.Placement.X) * perPoint) + 0.5 + Reach;
+        double bottom = ((Math.Max(Math.Max(a.Y, b.Y), Math.Max(c.Y, d.Y)) - island.Placement.Y) * perPoint) + 0.5 + Reach;
+        if (!(left >= 0 && top >= 0 && right < image.Size.Width && bottom < image.Size.Height) || (right - left) * (bottom - top) > MostChecked)
+        {
+            return false;
+        }
+
+        int first = (int)left;
+        int count = (int)right - first + 1;
+        color = MemoryMarshal.Read<uint>(image.Pixels[(((int)top * image.Stride) + (first * 4))..]);
+        if (color != 0 && image.Pixels[((int)top * image.Stride) + (first * 4) + 3] != 255)
+        {
+            return false;
+        }
+
+        for (int line = (int)top; line <= (int)bottom; line++)
+        {
+            if (MemoryMarshal.Cast<byte, uint>(image.Pixels.Slice((line * image.Stride) + (first * 4), count * 4)).ContainsAnyExcept(color))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static Vector4 Sample(MaterializedImage image, double x, double y)

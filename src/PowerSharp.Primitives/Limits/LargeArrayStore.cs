@@ -14,6 +14,8 @@ namespace PowerSharp.Primitives.Limits;
 /// time (NFR-NFR-123). Here the limit is one for the process (<see cref="MaxIdleBytes"/>). When it is reached, the array that has taken the most room for the
 /// longest time goes to the garbage collector: its size times the arrays that came back since it did. So a surface does not drive out the small arrays that
 /// each page needs again, and a large array of an earlier operation does not take the place of the surfaces in use.
+/// What goes to the garbage collector can still be taken until it is collected: only weak references to it are kept, so it holds no memory that the collector wants. Without that, eight
+/// pages at a time made 900 MB of new arrays for a deck of 50 slides, and a collection of generation 2 every few pages (NFR-NFR-105, NFR-NFR-121).
 /// </remarks>
 internal static class LargeArrayStore
 {
@@ -23,11 +25,18 @@ internal static class LargeArrayStore
     /// <summary>The most bytes that wait here in the whole process, whatever the number of threads: 32 MiB, two surfaces of 1920 x 1080.</summary>
     internal const long MaxIdleBytes = 32L * 1024 * 1024;
 
+    // The arrays that are followed after they were dropped; 64 of 8 MiB are more than 16 pages at a time need.
+    private const int MaxDropped = 64;
+
     private static readonly Lock s_gate = new();
 
     // In the order in which they came back. An array has 1 MiB or more, so that there are never more than 32.
     private static readonly List<(Array Array, long Bytes, long Time)> s_idle = [];
 
+    // The references are used again, and a length of 0 says that there is no array.
+    private static readonly (WeakReference<Array>? Array, int Length)[] s_dropped = new (WeakReference<Array>?, int)[MaxDropped];
+
+    private static int s_nextDropped;
     private static long s_idleBytes;
     private static long s_returns;
 
@@ -63,6 +72,11 @@ internal static class LargeArrayStore
                     return (T[])idle;
                 }
             }
+
+            if (TakeDropped<T>(length) is { } dropped)
+            {
+                return dropped;
+            }
         }
 
         return GC.AllocateUninitializedArray<T>(length);
@@ -92,12 +106,61 @@ internal static class LargeArrayStore
             {
                 int dropped = FindDropped();
                 s_idleBytes -= s_idle[dropped].Bytes;
+                Follow(s_idle[dropped].Array);
                 s_idle.RemoveAt(dropped);
             }
 
             s_idle.Add((array, bytes, s_returns));
             s_idleBytes += bytes;
         }
+    }
+
+    // The newest first: the older ones were collected more likely.
+    private static T[]? TakeDropped<T>(int length)
+    {
+        for (int i = 1; i <= MaxDropped; i++)
+        {
+            ref (WeakReference<Array>? Array, int Length) slot = ref s_dropped[(s_nextDropped - i + MaxDropped) % MaxDropped];
+            if (slot.Length != length)
+            {
+                continue;
+            }
+
+            if (!slot.Array!.TryGetTarget(out Array? array))
+            {
+                slot.Length = 0;
+            }
+            else if (array.GetType() == typeof(T[]))
+            {
+                slot.Length = 0;
+                return (T[])array;
+            }
+        }
+
+        return null;
+    }
+
+    // Takes a free place, or that of the oldest array.
+    private static void Follow(Array array)
+    {
+        int index = s_nextDropped;
+        for (int i = 0; i < MaxDropped && s_dropped[index].Length != 0; i++)
+        {
+            index = (index + 1) % MaxDropped;
+        }
+
+        ref (WeakReference<Array>? Array, int Length) slot = ref s_dropped[index];
+        if (slot.Array is null)
+        {
+            slot.Array = new WeakReference<Array>(array);
+        }
+        else
+        {
+            slot.Array.SetTarget(array);
+        }
+
+        slot.Length = array.Length;
+        s_nextDropped = (index + 1) % MaxDropped;
     }
 
     // The array with the largest product of size and waiting time; of equal ones that which came back first.
