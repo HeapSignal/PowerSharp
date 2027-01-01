@@ -11,7 +11,7 @@
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 90 | 89 | 1 | 0 | 138 |
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 146 | 1 | 0 | 200.3 |
-| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 67 | 0 | 0 | 75.5 |
+| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 68 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 159 | 0 | 0 | 186 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 141 | 0 | 0 | 170 |
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 136 | 0 | 0 | 188.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 217 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 2 | 253 |
-| **Total** | | 921 | 4847 | 4663 | 46 | 9 | 7121.5 |
+| **Total** | | 921 | 4847 | 4664 | 46 | 9 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
