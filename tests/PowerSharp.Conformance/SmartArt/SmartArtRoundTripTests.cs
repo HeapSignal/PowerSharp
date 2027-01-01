@@ -67,6 +67,7 @@ public sealed partial class SmartArtRoundTripTests
 
     /// <summary>TR-SMA-002: at least 300 diagrams over 60 layouts.</summary>
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void Corpus_HasDiagramsWithADrawingAndAllDefinitions()
     {
         CorpusFile[] decks = [.. Files().Select(CorpusApi.Default.Get).Where(static file => file.IsCached)];

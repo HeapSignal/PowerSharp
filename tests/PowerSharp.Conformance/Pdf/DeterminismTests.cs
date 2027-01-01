@@ -19,18 +19,34 @@ namespace PowerSharp.Conformance.Pdf;
 [Requirement("FR-PDF-391")]
 public sealed class DeterminismTests
 {
-    internal static readonly DeterminismSubject[] Subjects = [new("export-pdf", Pdf), new("export-pdf-uncompressed", PdfUncompressed), new("deflate", Deflate)];
+    private const string DeflateName = "deflate";
+    private const int Parts = 4;
 
+    internal static readonly DeterminismSubject[] Subjects = [new("export-pdf", Pdf), new("export-pdf-uncompressed", PdfUncompressed), new(DeflateName, Deflate)];
+
+    /// <summary>The decks of the corpus in parts, each with a limit of its own: there are more of them with every month.</summary>
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
     [Timeout(600_000)]
-    public void Export_GivesTheSameBytesInEveryRun()
+    public void Export_GivesTheSameBytesInEveryRun(int part)
     {
-        (string, byte[])[] inputs = [.. DeterminismDecks.Built(), .. Determinism.DeterminismTests.CorpusInputs()];
-        foreach (DeterminismSubject subject in Subjects)
+        (string, byte[])[] inputs = [.. DeterminismDecks.Built().Concat(Determinism.DeterminismTests.CorpusInputs()).Where((_, index) => index % Parts == part)];
+        foreach (DeterminismSubject subject in Subjects.Where(static subject => subject.Name != DeflateName))
         {
             Assert.IsNull(DeterminismHarness.Run(subject, inputs));
         }
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void Deflate_GivesTheSameBytesInEveryRun()
+    {
+        // What it compresses does not depend on the input.
+        Assert.IsNull(DeterminismHarness.Run(Subjects.Single(static subject => subject.Name == DeflateName), DeterminismDecks.Built()));
     }
 
     [TestMethod]

@@ -184,8 +184,15 @@ public sealed class InitialCorpusTests
                 .Order(StringComparer.Ordinal),
         ];
 
-        // A published file, which is for tests only, may be damaged as well.
-        string[] members = [.. CorpusApi.Open(RepositoryRoot()).Files.Where(f => f.Group == group && !f.HasTag("license:non-embeddable")).Select(static f => f.Sha256).Order(StringComparer.Ordinal)];
+        // A published file, or one that an application wrote with a fault of its own, may be damaged as well.
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "corpus", "manifest", group + ".json")));
+        string[] members =
+        [
+            .. manifest.RootElement.GetProperty("entries").EnumerateArray()
+                .Where(static entry => entry.GetProperty("status").GetString() == "active" && entry.GetProperty("producer").GetProperty("application").GetString() == "PowerSharp generator")
+                .Select(static entry => entry.GetProperty("sha256").GetString()!)
+                .Order(StringComparer.Ordinal),
+        ];
 
         CollectionAssert.AreEqual(expected, members);
     }
