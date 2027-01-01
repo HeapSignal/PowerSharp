@@ -663,6 +663,132 @@
       ]
     },
     {
+      "id": "team-authored/animations-model3d-arrive",
+      "sha256": "d9403b9df6323488aa0e0f4e28b75a658a3352ad12056a4d5db4dff4dfbbcd93",
+      "script": "corpus/animation/presets/New-Model3DDecks.ps1",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "application": "PowerPoint 16.0 build 20729",
+      "date": "2026-12-31",
+      "features": [
+        "preset:entr 60/1024",
+        "preset:entr 60/128",
+        "preset:entr 60/16",
+        "preset:entr 60/2",
+        "preset:entr 60/2048",
+        "preset:entr 60/256",
+        "preset:entr 60/32",
+        "preset:entr 60/4",
+        "preset:entr 60/4096",
+        "preset:entr 60/512",
+        "preset:entr 60/64",
+        "preset:entr 60/8",
+        "trigger:clickEffect"
+      ]
+    },
+    {
+      "id": "team-authored/animations-model3d-jump",
+      "sha256": "d3089aa2694fb51d6a29d92193a95e4721ec129c650d77ec2b10da7f3e8a8ed3",
+      "script": "corpus/animation/presets/New-Model3DDecks.ps1",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "application": "PowerPoint 16.0 build 20729",
+      "date": "2026-12-31",
+      "features": [
+        "preset:emph 39/1024",
+        "preset:emph 39/128",
+        "preset:emph 39/16",
+        "preset:emph 39/2",
+        "preset:emph 39/2048",
+        "preset:emph 39/256",
+        "preset:emph 39/32",
+        "preset:emph 39/4",
+        "preset:emph 39/4096",
+        "preset:emph 39/512",
+        "preset:emph 39/64",
+        "preset:emph 39/8",
+        "trigger:clickEffect"
+      ]
+    },
+    {
+      "id": "team-authored/animations-model3d-leave",
+      "sha256": "f00de03e9720a2a97396988b537c89fd5e3268087a90312233866aa191bbb347",
+      "script": "corpus/animation/presets/New-Model3DDecks.ps1",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "application": "PowerPoint 16.0 build 20729",
+      "date": "2026-12-31",
+      "features": [
+        "preset:exit 60/1024",
+        "preset:exit 60/128",
+        "preset:exit 60/16",
+        "preset:exit 60/2",
+        "preset:exit 60/2048",
+        "preset:exit 60/256",
+        "preset:exit 60/32",
+        "preset:exit 60/4",
+        "preset:exit 60/4096",
+        "preset:exit 60/512",
+        "preset:exit 60/64",
+        "preset:exit 60/8",
+        "trigger:clickEffect"
+      ]
+    },
+    {
+      "id": "team-authored/animations-model3d-swing",
+      "sha256": "0fed9929655be71448e1967469f470516537b63b39a2d47b25554d49176c7b50",
+      "script": "corpus/animation/presets/New-Model3DDecks.ps1",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "application": "PowerPoint 16.0 build 20729",
+      "date": "2026-12-31",
+      "features": [
+        "preset:emph 38/1024",
+        "preset:emph 38/128",
+        "preset:emph 38/16",
+        "preset:emph 38/2",
+        "preset:emph 38/2048",
+        "preset:emph 38/256",
+        "preset:emph 38/32",
+        "preset:emph 38/4",
+        "preset:emph 38/4096",
+        "preset:emph 38/512",
+        "preset:emph 38/64",
+        "preset:emph 38/8",
+        "timing:accel",
+        "timing:decel",
+        "timing:repeatCount",
+        "trigger:clickEffect"
+      ]
+    },
+    {
+      "id": "team-authored/animations-model3d-turntable",
+      "sha256": "b03d8241d128bdbeb0047aa6e1e065805e1cd9f824356b2666c9b31ed7c1e020",
+      "script": "corpus/animation/presets/New-Model3DDecks.ps1",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "application": "PowerPoint 16.0 build 20729",
+      "date": "2026-12-31",
+      "features": [
+        "preset:emph 37/1024",
+        "preset:emph 37/128",
+        "preset:emph 37/16",
+        "preset:emph 37/2",
+        "preset:emph 37/2048",
+        "preset:emph 37/256",
+        "preset:emph 37/32",
+        "preset:emph 37/4",
+        "preset:emph 37/4096",
+        "preset:emph 37/512",
+        "preset:emph 37/64",
+        "preset:emph 37/8",
+        "timing:accel",
+        "timing:decel",
+        "timing:repeatCount",
+        "trigger:clickEffect"
+      ]
+    },
+    {
       "id": "team-authored/animations-paragraphs",
       "sha256": "eb346e7c6f329ee095a9fc18696335b3722d01dfa7fcb4f18ff59d30786dca21",
       "script": "corpus/animation/timing/New-PlaybackDecks.ps1",
@@ -1126,7 +1252,7 @@
     },
     {
       "features": [],
-      "reason": "Effects of 3D models and of ink have no published description. PowerSharp keeps them as they are and reports PS2018; no deck of the team has them."
+      "reason": "The effects of ink (Replay and Rewind) have no published description, and the object model of PowerPoint refuses them. PowerSharp keeps them as they are and reports PS2018; no deck of the team has them."
     }
   ]
 }

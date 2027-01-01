@@ -3,7 +3,7 @@
 T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 section 5.6](../spec/21-pptx-io.md#56-extension-table), which `PptxExtensionTable` holds in code, against two sources:
 
 1. **The published section.** The pages of [MS-PPTX] and [MS-ODRAWXML] on Microsoft Learn were read on 2026-12-22 and searched for the URI, its parent and its child element. "Element only" means that the page defines the element and not the URI; the URI is then known only from files that PowerPoint wrote ("observed").
-2. **A file that PowerPoint wrote.** The named corpus file holds the URI at the parent, in the named part. The files were saved by PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail), not by a Microsoft 365 subscription.
+2. **A file that PowerPoint wrote.** The named corpus file holds the URI at the parent, in the named part. The files were saved by PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail), not by a Microsoft 365 subscription, except `comments-modern` (Microsoft 365, build 20729).
 
 `ExtensionTableCorpusTests` repeats the second check with the corpus: the URI is in the named part at the parent, with the element, and a row marked "not in the corpus" is in none of its PowerPoint files.
 
@@ -18,7 +18,7 @@ T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 s
 | `p:handoutMaster` | `{56416CCD-93CA-4268-BC5B-53C4BB910035}` | `p15:sldGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/extension-table-properties`, `ppt/handoutMasters/handoutMaster1.xml` |
 | `p:cSld` | `{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}` | `p14:creationId` | [MS-PPTX] 2.2.9 | `team-authored/extension-table-properties`, `ppt/slides/slide1.xml` |
 | `p:nvPr` | `{D42A27DB-BD31-4B8C-83A1-F6EECF244321}` | `p14:modId` | [MS-PPTX] 2.2.9 | `team-authored/conformance-text-strict`, `ppt/slides/slide2.xml` |
-| `p:sld` | `{6950BFC3-D8DA-4A85-94F7-54DA5524770B}` | `p188:commentRel` | [MS-PPTX] 2.2.10 | not in the corpus |
+| `p:sld` | `{6950BFC3-D8DA-4A85-94F7-54DA5524770B}` | `p188:commentRel` | [MS-PPTX] 2.2.10 | `team-authored/comments-modern`, `ppt/slides/slide1.xml` |
 | `p:cm` | `{C676402C-5697-4E1C-873F-D02D1690AC5C}` | `p15:threadingInfo` | [MS-PPTX] 2.2.10 | `team-authored/extension-table-properties`, `ppt/comments/comment1.xml` |
 | `p:cmAuthor` | `{19B8F6BF-5375-455C-9EA6-DF929625EA0E}` | `p15:presenceInfo` | [MS-PPTX] 2.2.10 | not in the corpus |
 | `p:presentationPr` | `{E76CE94A-603C-4142-B9EB-6D1370010A27}` | `p14:discardImageEditData` | [MS-PPTX] 2.2.7 | `team-authored/extension-table-properties`, `ppt/presProps.xml` |

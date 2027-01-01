@@ -1030,6 +1030,11 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/animations-entrance`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-exit`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-media-verbs`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-model3d-arrive`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-model3d-jump`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-model3d-leave`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-model3d-swing`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-model3d-turntable`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-paragraphs`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-paths`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-paths-all`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
@@ -1039,6 +1044,7 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/animations-shape-edits`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-structures`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/comments-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/comments-modern`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/comments-threaded-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/docmodel-16x9-to-4x3-1`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/docmodel-4x3-to-16x9-1`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
