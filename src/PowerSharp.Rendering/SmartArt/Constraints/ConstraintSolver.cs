@@ -468,7 +468,7 @@ internal sealed class ConstraintSolver
         {
             // PowerPoint leaves out a bound that refers to a name that no item has, and a bound of a width or height that refers to another kind of value, like a user variable or
             // a margin (Windows 16.0.20729).
-            if ((IsLength(type) && (IsNested(item) || !IsLength(bound.Constraint.ReferenceType))) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsMutual(bound))
+            if ((IsLength(type) && (IsNested(item) || !IsLength(bound.Constraint.ReferenceType))) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsLeftOutInGrid(bound, item) || IsMutual(bound))
             {
                 continue;
             }
@@ -486,7 +486,8 @@ internal sealed class ConstraintSolver
     {
         foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Width))
         {
-            if (bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Height } && FindReference(bound) == item && !IsAnswered(bound, item) && !IsNested(item))
+            if (bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Height } && FindReference(bound) == item && !IsAnswered(bound, item) && !IsNested(item)
+                && (item.Parent is not { Algorithm: AlgorithmType.Snake } || IsFirstBound(bound, item)))
             {
                 width = Math.Min(width, LayoutUnits.Bound(bound.Constraint.Factor) * height);
             }
@@ -495,10 +496,39 @@ internal sealed class ConstraintSolver
         return width;
     }
 
+    // A container in a grid that bounds its own height by its width, or its own width by its height after another bound of either, is laid out as without the bound. One that has only
+    // the bound of its width follows it, but not when the height is that of its content, because the grid had to shrink: then only what is drawn gets narrower, see GetDrawnWidth
+    // (Windows 16.0.20729).
+    private bool IsLeftOutInGrid(ConstraintBinding bound, LayoutItem item)
+    {
+        return bound.Declarer == item && item is { Parent.Algorithm: AlgorithmType.Snake, Children.Count: > 0 } && IsLength(bound.Constraint.Type) && IsLength(bound.Constraint.ReferenceType)
+            && bound.Constraint.Type != bound.Constraint.ReferenceType && FindReference(bound) == item && (!IsFirstBound(bound, item) || Store.TryGetReplaced(item, ConstraintType.Width, out _));
+    }
+
+    private bool IsFirstBound(ConstraintBinding bound, LayoutItem item)
+    {
+        return bound.Constraint.Type == ConstraintType.Width && IsBeforeAll(bound, item, Store.GetBounds(item, ConstraintType.Width)) && IsBeforeAll(bound, item, Store.GetBounds(item, ConstraintType.Height));
+    }
+
+    private static bool IsBeforeAll(ConstraintBinding bound, LayoutItem item, List<ConstraintBinding> others)
+    {
+        List<Constraint> own = item.Instance.Constraints;
+        foreach (ConstraintBinding other in others)
+        {
+            if (other.Constraint != bound.Constraint && (other.Declarer != item || own.IndexOf(other.Constraint) < own.IndexOf(bound.Constraint)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // In a line, an item whose width and height bound each other keeps its width (Windows 16.0.20729).
     private bool IsAnswered(ConstraintBinding bound, LayoutItem item)
     {
-        if (bound.Declarer != item || bound.Constraint is not { Type: ConstraintType.Width, ReferenceType: ConstraintType.Height } || !IsFlow(item.Parent) || FindReference(bound) != item)
+        if (bound.Declarer != item || bound.Constraint is not { Type: ConstraintType.Width, ReferenceType: ConstraintType.Height } || !IsFlow(item.Parent) || FindReference(bound) != item
+            || item is { Parent.Algorithm: AlgorithmType.Snake, Children.Count: > 0 })
         {
             return false;
         }
@@ -574,6 +604,13 @@ internal sealed class ConstraintSolver
         {
             // With op="equ" the circle that was drawn counts, not the diameter that its constraint gives (Windows 16.0.20729).
             return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * ring.Diameter);
+        }
+
+        // A reference to a child reads what the list says about the child, also when a value of the same list for des came before it (Windows 16.0.20729).
+        if (_declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) said) && FindReference(binding) is { } child
+            && Store.FindAssignment(child, constraint.ReferenceType) is { } assigned && ValueStore.IsForAll(assigned, said.Binding))
+        {
+            return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(said.Binding, child));
         }
 
         return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)

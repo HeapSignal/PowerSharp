@@ -75,12 +75,20 @@ internal static class ConstraintCollector
             }
 
             if ((string.IsNullOrEmpty(name) || string.Equals(item.Name, name, StringComparison.Ordinal))
-                && (IterationSelector.Passes(item.Instance.Context, filter) || (countsShown && item.Instance.PresentationOf.Any(point => IterationSelector.Passes(point, filter)))))
+                && (filter == ElementTypeFilter.All || IsOfType(item, filter, countsShown)))
             {
                 found.Add(item);
             }
         }
 
         return found;
+    }
+
+    // For a length, an item without a shape or without a shown point of the type is not found, whatever point it was made for (Windows 16.0.20729).
+    private static bool IsOfType(LayoutItem item, ElementTypeFilter filter, bool countsShown)
+    {
+        bool isMadeFor = IterationSelector.Passes(item.Instance.Context, filter);
+        bool isShown = item.Instance.PresentationOf.Any(point => IterationSelector.Passes(point, filter));
+        return countsShown ? isMadeFor || isShown : isMadeFor && isShown && item.Instance.HasShape;
     }
 }

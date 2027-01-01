@@ -42,7 +42,7 @@ internal sealed class ValueStore
             case BoolOperator.None when !hasReference && constraint.Type == ConstraintType.ConnectorDistance && constraint.Value == 0:
                 break;
             case BoolOperator.Equal when hasReference && binding.Declarer == target
-                && (target.Parent is not { Algorithm: AlgorithmType.Linear } || constraint.ReferenceType is not (ConstraintType.Width or ConstraintType.Height)):
+                && (target.Parent is not { Algorithm: AlgorithmType.Linear or AlgorithmType.Snake } || constraint.ReferenceType is not (ConstraintType.Width or ConstraintType.Height)):
                 entry.Enforced = binding;
                 break;
             default:
@@ -51,7 +51,7 @@ internal sealed class ValueStore
                 // The nearest ancestor wins, and the item itself comes last. In one list the later constraint wins.
                 // A value for a group gives way to the values of the same list for its members.
                 int least = constraint.Operator == BoolOperator.Equal ? 1 : 0;
-                if (entry.Assignment is not { } existing || Rank(binding.Declarer, target) + least <= Rank(existing.Declarer, target))
+                if (entry.Assignment is not { } existing || IsForAll(binding, existing) || (Rank(binding.Declarer, target) + least <= Rank(existing.Declarer, target) && !IsForAll(existing, binding)))
                 {
                     entry.Assignment = binding;
                 }
@@ -231,6 +231,13 @@ internal sealed class ValueStore
         }
 
         return (_entries[item.Index] ??= new Entry?[TypeCount])[(int)type] ??= new Entry();
+    }
+
+    /// <summary>Whether a width or height for <c>des</c> meets one for <c>ch</c> in the same list. The one for <c>des</c> counts, whatever their order is (Windows 16.0.20729).</summary>
+    internal static bool IsForAll(ConstraintBinding binding, ConstraintBinding other)
+    {
+        return binding.Declarer == other.Declarer && binding.Constraint is { For: ConstraintRelationship.Descendant, Type: ConstraintType.Width or ConstraintType.Height }
+            && other.Constraint.For == ConstraintRelationship.Child;
     }
 
     private static int Rank(LayoutItem declarer, LayoutItem target)

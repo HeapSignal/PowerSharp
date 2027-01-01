@@ -15,9 +15,9 @@ public sealed class ConstraintCollectorTests
     // root > a, b, g for each node, and in every a an inner b.
     private const string Tree = """
         <layoutNode name="root"><alg type="lin"/><constrLst>{0}</constrLst><forEach axis="ch" ptType="node">
-        <layoutNode name="a"><alg type="lin"/><presOf/><layoutNode name="b"><alg type="tx"/><presOf axis="self"/></layoutNode></layoutNode>
-        <layoutNode name="b"><alg type="tx"/><presOf axis="self"/></layoutNode>
-        <forEach axis="followSib" ptType="sibTrans" cnt="1"><layoutNode name="g"><alg type="sp"/></layoutNode></forEach></forEach></layoutNode>
+        <layoutNode name="a"><alg type="lin"/><presOf/><layoutNode name="b"><alg type="tx"/><shape type="rect"/><presOf axis="self"/></layoutNode></layoutNode>
+        <layoutNode name="b"><alg type="tx"/><shape type="rect"/><presOf axis="self"/></layoutNode>
+        <forEach axis="followSib" ptType="sibTrans" cnt="1"><layoutNode name="g"><alg type="tx"/><shape type="rect"/><presOf axis="self"/></layoutNode></forEach></forEach></layoutNode>
         """;
 
     [TestMethod]
@@ -28,7 +28,9 @@ public sealed class ConstraintCollectorTests
     [DataRow("for=\"des\"", "a b b g a b b")]
     [DataRow("for=\"des\" forName=\"b\"", "b b b b")]
     [DataRow("for=\"ch\" ptType=\"sibTrans\"", "g")]
-    [DataRow("for=\"ch\" ptType=\"node\"", "a b a b")]
+    [DataRow("for=\"ch\" ptType=\"node\"", "b b")]
+    [DataRow("for=\"des\" ptType=\"node\"", "b b b b")]
+    [DataRow("for=\"ch\" forName=\"a\" ptType=\"node\"", "")]
     [DataRow("for=\"ch\" forName=\"g\" ptType=\"node\"", "")]
     [DataRow("for=\"ch\" forName=\"B\"", "")]
     public void Collect_FindsTheTargets(string selection, string expected)
@@ -36,6 +38,13 @@ public sealed class ConstraintCollectorTests
         ConstraintBinding binding = Collect($"<constr type=\"w\" {selection} val=\"1\"/>", int.MaxValue).Single();
         Assert.AreEqual(expected, string.Join(' ', binding.Targets.Select(static target => target.Name)));
         Assert.AreEqual("root", binding.Declarer.Name);
+    }
+
+    [TestMethod]
+    public void Collect_FindsAnItemWithoutAShapeForAFontSize()
+    {
+        ConstraintBinding binding = Collect("<constr type=\"primFontSz\" for=\"ch\" ptType=\"node\" val=\"1\"/>", int.MaxValue).Single();
+        Assert.AreEqual("a b a b", string.Join(' ', binding.Targets.Select(static target => target.Name)));
     }
 
     [TestMethod]
