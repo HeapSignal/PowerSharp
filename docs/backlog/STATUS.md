@@ -17,13 +17,13 @@
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 135 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 151 | 3 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
-| [E14](E14-pictures-imaging.md) | Pictures and imaging | 31 | 169 | 161 | 2 | 0 | 286.8 |
+| [E14](E14-pictures-imaging.md) | Pictures and imaging | 31 | 169 | 163 | 2 | 0 | 286.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 114 | 3 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 205 | 202 | 1 | 0 | 353.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 164 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 189 | 2 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
-| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 1 | 317.3 |
+| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 1 | 1 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 113 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 3 | 0 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 119 | 1 | 0 | 200.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 217 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 921 | 4847 | 4627 | 50 | 1 | 7121.5 |
+| **Total** | | 921 | 4847 | 4629 | 51 | 1 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
@@ -59,5 +59,5 @@ Requirements defined in the spec: 8817.
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.30.05 (M4, P1, XS) — Epic exit review
-- T20.15.07 (M4, P1, L) — 3D-model effects from current PowerPoint
 - T32.04.02 (M5, P0, S) — Legacy modifyVerifier verification
+- T22.24.04 (M5, P1, XS) — No-execution audit and Macintosh files

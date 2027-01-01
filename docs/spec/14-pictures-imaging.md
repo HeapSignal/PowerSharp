@@ -926,7 +926,7 @@ Chapter 10 maps the `a:blip` element and its attributes to the `Blip` record (SR
 | SR-IMG-023 | `PptxSaveOptions.ImageDeduplication = PreserveParts` (default) MUST write each loaded reference to its source part and deduplicate only images added or replaced in the session; `Full` MUST write one part per `BlobId` and report `PS1419` for each merge of loaded parts. | P0 | M1 | R |
 | SR-IMG-024 | Images without usages MUST NOT be written. | P0 | M1 | R |
 | SR-IMG-025 | Image relationships MUST be created from the part that contains the referencing element (slide, layout, master, notes, notes master, handout master, chart, chart user shapes, diagram data, diagram drawing). | P0 | M1 | R |
-| SR-IMG-026 | An SVG reference MUST be written as two parts (fallback raster and SVG), each with its own relationship from the referencing part. | P0 | M1 | R |
+| SR-IMG-026 | An SVG reference MUST be written as two parts (fallback raster and SVG), each with its own relationship from the referencing part. This holds for every blip whose image is an SVG image: poster frames, OLE icons and previews, zoom images and picture fills too; without a fallback of its own it gets a transparent PNG of one pixel. A blip that a file had with an SVG image alone stays as it is, also after a way through PPT or ODP. | P0 | M1 | R |
 | SR-IMG-027 | Linked references MUST be written as image relationships with `TargetMode="External"` and the stored target, sharing one relationship per distinct target within a part. | P0 | M1 | R |
 
 ### 5.4 Presentation-level image settings
@@ -1023,7 +1023,7 @@ Effective resolution for lint and compression: with crop fractions l, r, t, b, i
 
 ### 6.5 Picture compression
 
-**6.5.1 Required size.** For target T PPI and each usage u with displayed region F_w,u × F_h,u inches and crop fractions, required width R_w = max over u of ⌈T × F_w,u ÷ (1 − l_u − r_u)⌉ and required height R_h likewise. Scale s = max(R_w ÷ w, R_h ÷ h). The image is downsampled only when s × `ThresholdFactor` < 1, to ⌈s × w⌉ × ⌈s × h⌉ with Lanczos3 in premultiplied, gamma-encoded RGBA.
+**6.5.1 Required size.** For target T PPI and each usage u with displayed region F_w,u × F_h,u inches and crop fractions, required width R_w = max over u of ⌈T × F_w,u ÷ (1 − l_u − r_u)⌉ and required height R_h likewise. Scale s = max(R_w ÷ w, R_h ÷ h). The image is downsampled only when s × `ThresholdFactor` < 1, to ⌈s × w⌉ × ⌈s × h⌉ with Lanczos3 in premultiplied, gamma-encoded RGBA. The displayed region counts the scale of the groups of the frame and its fill rectangle.
 
 **6.5.2 Cropped areas.** When `DeleteCroppedAreas` is set, each frame with a positive crop gets its own cropped image first (frames sharing an image and crop share the result); the remaining crop fractions are recomputed so the visible region is unchanged; then 6.5.1 runs on the new images.
 
@@ -1371,7 +1371,7 @@ Common parameters: `target` (ref), `overrideLocks` (bool, default false). Source
 | `embedLinkedImages` | `scope`; `keepLink` (default false) | unresolvable links reported per image (PSA1402, operation continues for the others unless `Atomic`) |
 | `setImageLink` | `target`; `link` (URI or null) | absolute `file`, `http`, `https` URI or relative reference only (PSA1414) |
 | `removeUnusedImages` | none | none |
-| `refreshSvgFallbacks` | `scope`; `scale` (0.5–4, default 2) | target without SVG (PSA1410); service (PSA1413) |
+| `refreshSvgFallbacks` | `scope` (default: every page of the deck, notes pages, notes master and handout master included); `scale` (0.5–4, default 2) | target without SVG (PSA1410); service (PSA1413) |
 | `convertSvgToShapes` | `target` (picture with SVG); `keepPicture` (default false); `textAsShapes` (default false) | no SVG or conversion failure (PSA1410); service (PSA1413); result: created group ref |
 
 Error codes: PSA1401 image data invalid or format unsupported; PSA1402 source not resolvable or denied; PSA1403 image over limits; PSA1404 placeholder not empty or cannot hold a picture; PSA1405 crop invalid; PSA1406 focal point out of range; PSA1407 conflicting or missing parameters; PSA1408 unknown image ref; PSA1409 picture lock prevents the change; PSA1410 SVG missing or conversion failed; PSA1411 malformed data URI; PSA1412 compression parameter out of range; PSA1413 image processing service unavailable; PSA1414 link not allowed; PSA1415 aspect ratio invalid. Each error carries `expected`, `found` and a `hint` per chapter 38 §6.3.
@@ -1401,7 +1401,7 @@ This chapter also defines the measurements of PSL3826 (distortion, section 6.1) 
 | FR-IMG-653 | `DeckView` MUST NOT contain image bytes; agents obtain pixels through vision renders or the export tools of chapter 39. | P0 | M1 | U |
 | FR-IMG-660 | `addPicture` MUST implement section 12.3 with the typed-API semantics of FR-IMG-118 and FR-IMG-119, returning the created picture and image refs. | P0 | M1 | U |
 | FR-IMG-661 | `replaceImage` MUST implement section 12.3 with the semantics of FR-IMG-049 and FR-IMG-117. | P0 | M1 | U |
-| FR-IMG-662 | `cropImage` MUST implement section 12.3 with the semantics of FR-IMG-110..114 and FR-IMG-133. | P0 | M1 | U |
+| FR-IMG-662 | `cropImage` MUST implement section 12.3 with the semantics of FR-IMG-110..114 and FR-IMG-133. The insets are checked after they are rounded to the 1/100,000 of the file. | P0 | M1 | U |
 | FR-IMG-663 | `scalePicture` and `setPictureLocks` MUST implement section 12.3 with the semantics of FR-IMG-115, FR-IMG-116 and FR-IMG-020. | P1 | M1 | U |
 | FR-IMG-664 | `compressImages` MUST implement section 12.3 with the semantics of FR-IMG-130..137 and report bytes before and after per image. | P1 | M2 | U |
 | FR-IMG-665 | `embedLinkedImages`, `setImageLink` and `removeUnusedImages` MUST implement section 12.3 with the semantics of FR-IMG-074, FR-IMG-075 and FR-IMG-048. | P1 | M1 | U |

@@ -2379,6 +2379,8 @@ cx:chartSpace
 | `cx:spPr`, `cx:txPr` | `ChartAxis.Format`, `ChartAxis.TextFormat` | |
 | `cx:axis/cx:extLst` | preserved | |
 
+`cx:axis` has no logarithmic base, orientation, crossing, side, label interval or date kind, and `cx:legend` and `cx:title` have no manual layout and no hidden entries. The operations refuse these members on an extended chart with PSA1617, and the renderer does not apply a logarithmic or reversed scale to it.
+
 **Table 5.11.6: title, legend, data labels and data points.**
 
 | Element or attribute | Model member | Default and notes |
@@ -2965,6 +2967,7 @@ Matching rules:
    - line, scatter, bubble: Center, Left, Right, Top, Bottom
    - pie, also in 3D, and of-pie: BestFit, Center, InsideEnd, OutsideEnd (measured in PowerPoint 16.0)
    - area, doughnut, radar, surface, the other 3D kinds and extended charts: none, so the label sits at the default position (verified by TR-CHM-007).
+5. A surface or contour series has neither data labels nor point formats, because `CT_SurfaceSer` has no element for them. A type change to such a type reports them in `ChartTypeChangeResult.DroppedProperties`, the writer leaves out labels that were set, and `setDataLabels` and `setPointFormat` refuse the target with PSA1606.
 
 ### 6.5 Combination rules and axis groups
 
@@ -4355,7 +4358,10 @@ The chart AI surface plugs into the agent interface of [38](38-ai-agent-interfac
 | Style | `chart.points[]` | Only points with overrides: `ref`, effective fill and declared effects |
 | Style | `chart.axes[].line`, `.majorGridlines`, `.minorGridlines` | Only lines that the chart declares: effective color and width in points |
 | Style | `chart.font` | Effective chart text font family, size and color |
-| Full | `chart.dataLabels`, `chart.trendlines[]`, `chart.errorBars[]` | Effective label settings per series; trendline type, order, period and display flags; error-bar settings |
+| Full | `chart.dataLabels`, `chart.trendlines[]`, `chart.errorBars[]` | Effective label settings per series; trendline type, order, period, `forward`, `backward`, `intercept` and display flags; error-bar settings with `noEndCap` |
+| Full | `chart.options` | `emptyCellsAs`, `plotVisibleOnly` (only false), `roundedCorners`, `showDataLabelsOverMax`, `groups[]` (`group` with the members of setChartOptions and setChartLines that the kind has), `dataTable`, `view3D`, `titleFont` and `legendFont` when they are not the font of the chart, `hiddenEntries` |
+| Full | `chart.axes[]` | `position`, `font` when it is not the one of the chart, and when they are not the usual ones `tickLabelPosition`, `majorTickMark`, `minorTickMark`, `tickMarkSkip`, `baseTimeUnit` |
+| Full | `chart.series[]` | `smooth`, `invertIfNegative`, `invertedFill`, `explosion`, when they are not the usual ones |
 | Full | `chart.workbook` | `format`, `sheets`, `dataRange`, `formulaCount`, `unsupportedFunctions`, `externalLink`, `recovered` |
 | Full | `chart.staleCaches`, `chart.notes` | Stale-cache flag; informational notes (rule-violating combinations, recovered data) |
 | Full | `chart.extended` | Extended settings (binning, quartile method, parent labels, subtotals, region map settings) |
@@ -4415,15 +4421,15 @@ Common rules:
 | `deleteSeries` | `target` (series); `clearCells` (default false) | PSA1604 |
 | `moveSeries` | `target` (series); `position` (0 to count − 1) | PSA1604 |
 | `setChartTitle` | `target` (chart or axis); `text` (string, runs [{`text`, `bold`, `italic`, `size`, `color`}], null to remove, or `auto`); `overlay`; `fontSize` (1–400); `bold`; `color` | PSA3804, PSA3806 |
-| `setLegend` | `target` (chart); `visible`; `position`; `overlay`; `fontSize`; `hiddenEntries` and `shownEntries` (entry indices) | PSA1604 |
-| `setAxis` | `target` (axis); `visible`; `title`; `min`, `max` (number or `auto`); `majorUnit`, `minorUnit` (greater than 0 or `auto`); `logBase` (2–1000 or null); `reversed`; `numberFormat` {`code`, `sourceLinked`}; `tickLabelPosition`; `majorTickMark`, `minorTickMark`; `line` (the line of the axis, as in `setLine`); `majorGridlines`, `minorGridlines` (bool, or a line as in `setLine`, which also shows them); `crosses` (autoZero, max, min or a number); `displayUnits` (none, a built-in name or a number greater than 0); `labelRotation` (−90–90); `tickLabelSkip`, `tickMarkSkip` (at least 1 or `auto`); `categoryType` (text, date, auto); `baseTimeUnit`; `position`; `fontSize` | PSA1606, PSA1607, PSA1608, PSA3806 |
-| `setDataLabels` | `target` (chart, series or point); `show` {`value`, `categoryName`, `seriesName`, `percentage`, `bubbleSize`, `legendKey`, `valueFromCells`}; `position`; `numberFormat`; `separator`; `leaderLines`; `fontSize`; `color`; `valueFromCellsRange` (formula); `text` (point only: string or runs with fields); `delete` | PSA1606, PSA1608, PSA1609, PSA1613 |
+| `setLegend` | `target` (chart); `visible`; `position`; `overlay`; `fontSize`; `hiddenEntries` and `shownEntries` (entry indices) | PSA1604, PSA1617 |
+| `setAxis` | `target` (axis); `visible`; `title`; `min`, `max` (number or `auto`); `majorUnit`, `minorUnit` (greater than 0 or `auto`); `logBase` (2–1000 or null); `reversed`; `numberFormat` {`code`, `sourceLinked`}; `tickLabelPosition`; `majorTickMark`, `minorTickMark`; `line` (the line of the axis, as in `setLine`); `majorGridlines`, `minorGridlines` (bool, or a line as in `setLine`, which also shows them); `crosses` (autoZero, max, min or a number); `displayUnits` (none, a built-in name or a number greater than 0); `labelRotation` (−90–90); `tickLabelSkip`, `tickMarkSkip` (at least 1 or `auto`); `categoryType` (text, date, auto); `baseTimeUnit`; `position`; `fontSize` | PSA1606, PSA1607, PSA1608, PSA3806, PSA1617 |
+| `setDataLabels` | `target` (chart, series or point); `show` {`value`, `categoryName`, `seriesName`, `percentage`, `bubbleSize`, `legendKey`, `valueFromCells`}; `position`; `numberFormat`; `separator`; `leaderLines`; `fontSize`; `color`; `valueFromCellsRange` (formula); `text` (point only: string or runs with fields); `delete` | PSA1606, PSA1608, PSA1609, PSA1613, PSA1617 |
 | `setSeriesFormat` | `target` (series); `fill` (color, `none`, or gradient {`stops`, `angle`}); `line` {`color`, `width` (0–1584), `dash`, `none`}; `effects` (as in `setEffects`; those that are not named stay); `marker` {`symbol`, `size` (2–72), `fill`, `line`}; `smooth`; `invertIfNegative`; `invertedFill`; `explosion` (0–400); `shape` | PSA1009, PSA1606, PSA3806 |
 | `setPointFormat` | `target` (point); the fields of `setSeriesFormat` that apply to points; `isSubtotal` (waterfall); `clear` (bool) | PSA1009, PSA1604, PSA1606 |
 | `setChartStyle` | `target` (chart); `style` (1–48); `palette` (catalog name, including the accessible palettes); `keepOverrides` (default false) | PSA1620 |
-| `setChartLayout` | `target` (plot area, chart or axis title, legend, data label, trendline label); `layout` {`x`, `y`, `width`, `height` (finite fractions), `mode` (factor or edge), `target` (inner or outer)} or `auto` | PSA1614 |
+| `setChartLayout` | `target` (plot area, chart or axis title, legend, data label, trendline label); `layout` {`x`, `y`, `width`, `height` (finite fractions), `mode` (factor or edge), `target` (inner or outer)} or `auto` | PSA1614, PSA1617 |
 | `setChartText` | `target` (chart or a text-bearing element); `fontFamily`; `fontSize` (1–400); `color`; `bold`; `italic`; `clearOverrides` | PSA3806 |
-| `setChartOptions` | `target` (chart); `group` (index, default 0); `emptyCellsAs`; `plotVisibleOnly`; `roundedCorners`; `showDataLabelsOverMax`; `varyColors`; `gapWidth` (0–500); `overlap` (−100–100); `gapDepth` (0–500); `holeSize` (1–90); `firstSliceAngle` (0–360); `bubbleScale` (0–300); `showNegativeBubbles`; `sizeRepresents`; `ofPie` {`type`, `splitType`, `splitPosition`, `customPoints`, `secondPieSize` (5–200)}; `radarStyle`; `scatterStyle`; `wireframe` | PSA1604, PSA1606, PSA3806 |
+| `setChartOptions` | `target` (chart); `group` (index, default 0); `emptyCellsAs`; `plotVisibleOnly`; `roundedCorners`; `showDataLabelsOverMax`; `varyColors`; `gapWidth` (0–500); `overlap` (−100–100); `gapDepth` (0–500); `holeSize` (1–90); `firstSliceAngle` (0–360); `bubbleScale` (0–300); `showNegativeBubbles`; `sizeRepresents`; `ofPie` {`type`, `splitType`, `splitPosition`, `customPoints`, `secondPieSize` (5–200)}; `radarStyle`; `scatterStyle`; `wireframe` | PSA1604, PSA1606, PSA3806, PSA1617 |
 | `addTrendline`, `setTrendline`, `removeTrendline` | `target` (series, or trendline for set and remove); `type`; `order` (2–6); `period` (2–255); `forward`, `backward` (0 or more); `intercept`; `displayEquation`; `displayRSquared`; `name`; `line` | PSA1604, PSA1606, PSA3806 |
 | `setErrorBars` | `target` (series); `direction` (x or y); `type` (both, minus, plus); `valueType` (fixed, percentage, standardDeviation, standardError, custom); `value` (0 or more); `plus`, `minus` (number arrays or a formula); `noEndCap`; `line`; `remove` | PSA1606, PSA1609, PSA3806 |
 | `setChartLines` | `target` (chart); `group`; `dropLines`, `highLowLines`, `seriesLines` (bool or line); `upDownBars` {`visible`, `gapWidth`, `upFill`, `downFill`} | PSA1606 |

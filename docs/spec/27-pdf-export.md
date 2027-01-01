@@ -1072,7 +1072,7 @@ The reference for appearance is the managed rasterizer rendering the same displa
 | PS2702 | info | Automatic adjustment applied (setting and value named) |
 | PS2703 | error | Page size outside 3–14,400 pt and `/UserUnit` not available |
 | PS2704 | error | The selection produces no pages |
-| PS2705 | error | Export resource limit reached (pages, objects, buffered signing size) |
+| PS2705 | error | Export resource limit reached (pages, objects, buffered signing size). Never a diagnostic: `ResourceLimitExceededException` stands for it (section 8), and the export tool reports it as PSA2709 |
 | PS2706 | warning | Value clamped to an implementation limit |
 | PS2707 | warning | Nesting limit reached; subtree rasterized |
 | PS2708 | warning | Display-list resource missing or invalid; command skipped |

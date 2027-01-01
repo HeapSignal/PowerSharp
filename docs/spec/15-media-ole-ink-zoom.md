@@ -406,7 +406,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-MED-130 | `Slide.Controls` MUST model every `p:control` with name, class ID, persistence kind, properties, binary data, frame and fallback picture. | P0 | M4 | R |
+| FR-MED-130 | `Controls` of every page (`SlideBase.Controls`) MUST model every `p:control` with name, class ID, persistence kind, properties, binary data, frame and fallback picture. | P0 | M4 | R |
 | FR-MED-131 | Property-bag controls MUST expose their `ax:ocxPr` name/value pairs (including font and picture properties) as editable properties. | P0 | M4 | R |
 | FR-MED-132 | Stream, stream-init and storage persistence MUST be preserved byte for byte; for Microsoft Forms 2.0 class IDs the persisted properties MUST be decoded read-only per [MS-OFORMS]. | P1 | M4 | U |
 | FR-MED-133 | The control frame MUST come from the fallback picture, else the VML shape referenced by `spid`; changing it MUST update both. | P0 | M4 | R |
@@ -432,7 +432,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-161 | Section zoom frames MUST model the target section with the same options. | P1 | M4 | R |
 | FR-MED-162 | Summary zoom frames MUST model their layout and one item per section with title, description, options, image and bounds. | P1 | M4 | R |
 | FR-MED-163 | New zoom frames MUST be written in `mc:AlternateContent` with a fallback picture carrying a hyperlink to the target (slide jump or first slide of the section), as PowerPoint does. | P1 | M4 | R |
-| FR-MED-164 | Deleting a target slide or section MUST keep the zoom, report it stale (`PS1508`) and render its stored image. The slide ID of a missing target MUST stay reserved, so that no new slide becomes the target. | P1 | M4 | U |
+| FR-MED-164 | Deleting a target slide or section MUST keep the zoom, report it stale (`PS1508`) and render its stored image. The slide ID of a missing target MUST stay reserved, so that no new slide becomes the target. A slide or section zoom that is loaded without its target is kept as an `UnknownGraphicShape` with its content unchanged, because a typed zoom always has a target; its fallback picture is rendered. | P1 | M4 | U |
 | FR-MED-165 | Moving slides between sections MUST keep section zoom targets by section identity. | P1 | M4 | U |
 | FR-MED-166 | Enhancement: `RefreshImage` MUST regenerate a zoom's preview image by rendering its target (without the background when `ShowBackground` is false) through a renderer registered by the rendering package (`Presentation.ZoomImageRenderer`, `ZoomImageRenderer.Instance`). When a renderer is set, a save MUST draw the image of each preview that has none, because PowerPoint for Windows shows an error text for a zoom without an image. | P2 | M4 | V |
 | FR-MED-167 | Enhancement: render options MUST allow live previews (rendering the target at render time) instead of the stored image. | P2 | M4 | V |
@@ -648,7 +648,7 @@ All placeholders are team-authored vector drawings scaled to the frame: video (d
 | RR-MED-002 | Video frames without a poster and audio frames without an icon MUST render the placeholders of section 6.13. | P0 | M4 | V |
 | RR-MED-003 | Media with `HideWhenNotPlaying` MUST be omitted only when rendering with slide-show semantics (`RenderOptions.SlideShowSemantics`, [24](24-scene-construction.md)); other renders show them. | P1 | M4 | V |
 | RR-MED-004 | OLE frames MUST render their preview stretched to the frame, else the OLE placeholder. | P0 | M4 | V |
-| RR-MED-005 | ActiveX controls MUST render their fallback picture, else the control placeholder. | P0 | M4 | V |
+| RR-MED-005 | ActiveX controls MUST render their fallback picture, else the control placeholder. The controls of a layout and its master are drawn on the slides that use them, below the shapes of the slide, and only while the slide shows the shapes of its master (`DrawsMasterShapes`). | P0 | M4 | V |
 | RR-MED-006 | Legacy diagrams MUST render their converted group (section 6.9). The lines of its shapes lie wholly outside of their fill (measured with PowerPoint 16.0 build 20729 at 0.75 pt). | P2 | M4 | V |
 | RR-MED-007 | Slide and section zooms MUST render their image with its declared fill mode (tiled when none is declared, SR-FMT-037; measured in PowerPoint 16 for macOS), clipped to the zoom geometry, with the frame's outline and effects ([10](10-fill-line-effects-3d.md)). The outline lies wholly outside of the image, as that of a picture does (measured with PowerPoint 16.0 build 20729). | P1 | M4 | V |
 | RR-MED-008 | Summary zooms MUST render each item's image at its bounds, with the outline outside of it as RR-MED-007 says. | P1 | M4 | V |
@@ -788,8 +788,8 @@ Exit criteria for E15:
 | `Outline` | None |
 | `Content` | Media: `media` {kind, source (`embedded` with content type and size, `linked` with target, `cd`), duration (when probed), captions [{label, language}], bookmark names}; OLE: `ole` {progId, kind (only what a `.ppt` file states, FR-PPT-238; missing after the data was replaced), displayAsIcon, fileName, linked target}; ActiveX: `control` {name, classId}; zoom: `zoom` {kind, target refs, items}; ink: `ink` {traces, colors, highlighter}; 3D: `model3d` {generator, meshes, size}; legacy diagram: `diagram` {kind}; camera feed: `cameraFeed`. Caption text appears in `text` fields when `IncludeNotes`-style options request media text |
 | `Layout` | Frame fields of [09](09-shapes-geometry.md) |
-| `Style` | Poster, preview and zoom images as `image:` refs |
-| `Full` | Playback settings, trim, fade, bookmark times, narration and recording origin, OLE class and package details, ActiveX properties, zoom options, ink brush details, 3D view parameters |
+| `Style` | Poster, preview and zoom images as `image:` refs; of a summary zoom `zoomImages` [{item, image}] |
+| `Full` | Playback settings, trim, fade, bookmark times, narration and recording origin, OLE class and package details, ActiveX properties, zoom options (of a summary zoom {layout, items}, with the options of each item), ink brush details, 3D view parameters |
 
 ### 12.2 Element addressing
 
@@ -801,8 +801,8 @@ Frames are shapes (`shape:` steps). This chapter proposes these steps for [38](3
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `addMedia` | `parent`; `kind`: `audio` \| `video`; `source`: `MediaSourceSpec`; `bounds`; `poster`: `ImageSource`; `playback`; `trim` {start, end}; `fade` {in, out}; `name`; `altText`; `allowLocalLink` | `PSA1501`; `PSA1502`; `PSA1506` |
-| `setMediaPlayback` | `target`; `start`: `inClickSequence` \| `automatically` \| `whenClicked`; `volume`: 0–1 or `mute` \| `low` \| `medium` \| `loud`; `loop`; `rewind`; `hideWhenNotPlaying`; `playAcrossSlides` (≥ 1 or `"all"`); `fullScreen` (video) | `PSA1514`; `PSA3806` |
+| `addMedia` | `parent`; `kind`: `audio` \| `video`; `source`: `MediaSourceSpec`; `bounds`; `poster`: `ImageSource`; `playback`; `trim` {start, end}; `fade` {in, out}; `name`; `altText`; `allowLocalLink` | `PSA1501`; `PSA1502`; `PSA1506`; `PSA1514` for playback settings on a notes page, whose part has no timing |
+| `setMediaPlayback` | `target`; `start`: `inClickSequence` \| `automatically` \| `whenClicked`; `volume`: 0–1 or `mute` \| `low` \| `medium` \| `loud`; `loop`; `rewind`; `hideWhenNotPlaying`; `playAcrossSlides` (≥ 1 or `"all"`); `fullScreen` (video) | `PSA1514`; `PSA3806`; `PSA1514` also for a notes page, whose part has no timing |
 | `setMediaTrim` | `target`; `start`; `end`; `fadeIn`; `fadeOut` | `PSA1503`; `PSA1514` |
 | `setMediaBookmarks` | `target`; `bookmarks` [{name, time}] (replaces the list) | `PSA1503`; `PSA1514` |
 | `setPosterFrame` | `target`; `image`: `ImageSource` | `PSA1514`; picture errors of [14](14-pictures-imaging.md) |
@@ -814,12 +814,12 @@ Frames are shapes (`shape:` steps). This chapter proposes these steps for [38](3
 | `replaceOleData` | `target`; `source`; `preview`: `keep` \| `icon` \| `image`; `image` | `PSA1505`; warning `PSA1516` |
 | `setOleDisplay` | `target`; `displayAsIcon`; `label`; `icon` | Warning `PSA1516` when a content preview cannot be produced |
 | `addZoom` | `parent`; `kind`: `slide` \| `section` \| `summary`; `target` (slide ref, section ref, or section refs for summary); `bounds`; `imageKind`: `preview` \| `cover`; `image`; `returnToParent`; `showBackground`; `transitionDuration`; `layout`: `grid` \| `fixed` (summary) | `PSA1507`; `PSA1508` |
-| `setZoomOptions` | `target` (zoom, or zoom plus `item` index); `imageKind`; `image`; `returnToParent`; `showBackground`; `transitionDuration`; `refreshImage` | `PSA1514`; `PSA1516` when refresh needs rendering services |
+| `setZoomOptions` | `target` (zoom, or zoom plus `item` index); `imageKind`; `image`; `returnToParent`; `showBackground`; `transitionDuration`; `refreshImage` | `PSA1514`; `PSA1516` when `refreshImage` finds no renderer, or the target of the zoom is gone |
 | `setZoomTarget` | `target`; `slide` or `section` | `PSA1507`; `PSA1514` |
 | `setSummaryZoomSections` | `target`; `sections` (refs, in order) | `PSA1507`; `PSA1508` |
 | `addInk` | `parent`; `traces` [{`points` [[x, y, pressure?]], `brush`}]; `units` (Length unit for points); `bounds` | `PSA1509` |
 | `setInkBrush` | `target` (ink); `trace` (index, or all); `brush` {color, width, height, tip, transparency, highlighter, effect} | `PSA1509`; `PSA1514` |
-| `addActiveXControl` | `parent` (slide); `kind`: `windowsMediaPlayer`; `bounds`; `properties`; `allowActiveX`: must be true | `PSA1510`; `PSA1511` |
+| `addActiveXControl` | `parent` (slide, layout, master, notes page, notes master or handout master); `kind`: `windowsMediaPlayer`; `bounds`; `properties`; `allowActiveX`: must be true | `PSA1510`; `PSA1511`; `PSA1514` for a parent that is no page |
 | `setActiveXProperties` | `target` (control); `properties` {name: value or null} | `PSA1511` |
 | `convertLegacyDiagram` | `target`; `to`: `group` \| `smartArt` | `PSA1515`; `PSA1514` |
 | `addModel3D` | `parent`; `source` (GLB); `bounds`; `poster`; `view` | `PSA1513`; `PSA1502` |
@@ -856,9 +856,9 @@ Frames are shapes (`shape:` steps). This chapter proposes these steps for [38](3
 | PSL1503 | info | core | Media format with limited PowerPoint support across platforms (WMV, WMA, AVI, MIDI, QuickTime) | No mechanical fix |
 | PSL1504 | info | core | Video without a poster image | `setPosterFrame` |
 | PSL1505 | info | core | Embedded media larger than the threshold (default 100 MB) | No mechanical fix |
-| PSL1506 | warning | core | ActiveX control present (unsupported in PowerPoint for the web and macOS) | `deleteElement` |
+| PSL1506 | warning | core | ActiveX control present (unsupported in PowerPoint for the web and macOS) on a slide, or on the layout or master that it uses (reported once, at the first slide that uses the page) | `deleteElement` |
 | PSL1507 | warning | core | OLE object shown as content without a preview image | `replaceOleData` with a preview, or `setOleDisplay` as icon |
-| PSL1508 | warning | core | Zoom whose target is missing or hidden | `setZoomTarget` |
+| PSL1508 | warning | core | Zoom whose target is missing or hidden, also one that was loaded without its target (without a suggested operation, because no operation takes an unknown frame) | `setZoomTarget` |
 | PSL1509 | info | core | 3D model without a poster or with a stale poster | No mechanical fix without a 3D renderer |
 | PSL1510 | info | core | Media trimmed below 1 second, or bookmarks outside the trimmed range | `setMediaTrim`, `setMediaBookmarks` |
 

@@ -334,7 +334,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setPointFormat
 
-`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `clear` boolean, `expectValue` guardValue.
+`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `isSubtotal` boolean, `clear` boolean, `expectValue` guardValue.
 
 ```json
 {"op":"setPointFormat","target":"slide:256/shape:4/chart/series:0/point:1","fill":"#C00000"}
