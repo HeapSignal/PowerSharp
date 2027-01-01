@@ -147,6 +147,20 @@ public sealed class OperationsWriterTests
     }
 
     [TestMethod]
+    public void BoxAndWhiskerChart_HasNoOptionThatItsFileCannotHold()
+    {
+        PlaygroundTwin twin = Twin(static slide =>
+        {
+            Chart chart = slide.Shapes.Shapes.AddChart(ChartVariant.BoxAndWhisker, Box(60, 60, 600, 300), new NewChartData(["a", "a", "a", "b", "b", "b"], [new NewChartSeries("Minutes", [1, 2, 4, 3, 5, 9])])).Chart;
+            chart.RemoveTitle();
+            chart.HideLegend();
+        });
+
+        AssertEqual(twin);
+        Assert.DoesNotContain("varyColors", twin.Operations);
+    }
+
+    [TestMethod]
     public void Chart_KeepsTheLinesOfItsAxes_TheEffectsOfItsSeries_AndHasNoTitle()
     {
         PlaygroundTwin twin = Twin(static slide =>

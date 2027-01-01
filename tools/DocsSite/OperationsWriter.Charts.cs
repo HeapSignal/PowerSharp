@@ -202,9 +202,10 @@ internal static partial class OperationsWriter
             }
         }
 
+        // The file of an extended chart has none of these options, and the operation refuses them.
         private static JsonObject OptionsOf(Chart chart, Chart own)
         {
-            return Obj(
+            return chart.Kind == ChartKind.Extended ? [] : Obj(
                 ("emptyCellsAs", chart.EmptyCellsAs == own.EmptyCellsAs ? null : Camel(chart.EmptyCellsAs)), ("plotVisibleOnly", chart.PlotVisibleOnly == own.PlotVisibleOnly ? null : chart.PlotVisibleOnly),
                 ("roundedCorners", chart.RoundedCorners == own.RoundedCorners ? null : chart.RoundedCorners));
         }
@@ -224,7 +225,7 @@ internal static partial class OperationsWriter
 
             static JsonObject Members(ChartGroup group)
             {
-                JsonObject members = Obj(("varyColors", group.VaryColors));
+                JsonObject members = Obj(("varyColors", group is ExtendedChartGroup ? null : group.VaryColors));
                 Append(members, group switch
                 {
                     BarChartGroup bars => [("gapWidth", bars.GapWidth), ("overlap", bars.Overlap), ("gapDepth", bars.Is3D ? bars.GapDepth : null)],

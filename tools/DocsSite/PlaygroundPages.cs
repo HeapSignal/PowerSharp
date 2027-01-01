@@ -163,7 +163,8 @@ internal sealed class PlaygroundPages(string repository, string output)
 
         // The batch is a file of its own, because some are long and the page has all examples.
         PlaygroundTwin twin = compare();
-        problems.AddRange(twin.Differences.Select(problem => $"docs/site/playground/{example.File}: as operations: {problem}"));
+        string reason = twin.Problems.Count == 0 ? "" : " (" + string.Join("; ", twin.Problems) + ")";
+        problems.AddRange(twin.Differences.Select(problem => $"docs/site/playground/{example.File}: as operations: {problem}{reason}"));
         string address = $"playground/operations/{example.Id}.json";
         File.WriteAllText(Path.Combine(output, address), twin.Operations);
         return (data, data with { Kind = "operations", Text = "", Source = address, About = FirstSentence(example.About) + " These operations make the same deck as the C# code.", Deck = null });
