@@ -34,9 +34,9 @@ internal sealed class OffSlideMotionRule : ILintRule
             return;
         }
 
-        IReadOnlyList<AnimationEffect> main = timing.MainSequence.Effects;
+        AnimationSequence[] sequences = [timing.MainSequence, .. timing.InteractiveSequences];
         var moved = new HashSet<uint>();
-        foreach (AnimationSequence sequence in timing.InteractiveSequences.Prepend<AnimationSequence>(timing.MainSequence))
+        foreach (AnimationSequence sequence in sequences)
         {
             foreach (AnimationEffect effect in sequence.Effects)
             {
@@ -56,14 +56,13 @@ internal sealed class OffSlideMotionRule : ILintRule
         DeckSize size = context.Presentation.DeckSize;
         double allowed = context.GetThreshold("maxOutsidePercent") / 100;
         var outside = new SortedDictionary<uint, double>();
-        for (int step = 0; step <= timeline.ClickCount; step++)
+        foreach (AnimationPassage passage in AnimationPassage.Of(timeline, timing, MaxSeconds))
         {
-            double seconds = Math.Min(timeline.GetStepDuration(step).Time?.TotalSeconds ?? MaxSeconds, MaxSeconds);
-            int count = (int)Math.Ceiling(seconds * SamplesPerSecond);
+            int count = (int)Math.Ceiling(passage.Seconds * SamplesPerSecond);
             for (int sample = 0; sample <= count; sample++)
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
-                SlideAnimationState state = timeline.Evaluate(new TimelinePosition(step, TimeSpan.FromSeconds(Math.Min(seconds, (double)sample / SamplesPerSecond))));
+                SlideAnimationState state = passage.Evaluate(timeline, Math.Min(passage.Seconds, (double)sample / SamplesPerSecond));
                 foreach (uint id in moved)
                 {
                     if (slide.Shapes.FindById(id) is not { } shape || !state.Shapes.TryGetValue(id, out TargetAnimationState? now) || !now.IsVisible)
@@ -86,13 +85,17 @@ internal sealed class OffSlideMotionRule : ILintRule
         {
             Shape shape = slide.Shapes.FindById(id)!;
             var operations = new List<DeckOperation>();
-            for (int i = 0; i < main.Count; i++)
+            foreach (AnimationSequence sequence in sequences)
             {
-                if (main[i].Target is ShapeTarget { ShapeId: var target } && target == id
-                    && main[i].Behaviors.OfType<AnimateMotionBehavior>().FirstOrDefault()?.Path is { } path
-                    && Fitted(path, Fractions(shape, size), allowed) is { } fitted)
+                IReadOnlyList<AnimationEffect> effects = sequence.Effects;
+                for (int i = 0; i < effects.Count; i++)
                 {
-                    operations.Add(new SetMotionPathOperation { Effect = AnimationRefSteps.Of(timing.MainSequence, timing, i).ToString(), Path = fitted });
+                    if (effects[i].Target is ShapeTarget { ShapeId: var target } && target == id
+                        && effects[i].Behaviors.OfType<AnimateMotionBehavior>().FirstOrDefault()?.Path is { } path
+                        && Fitted(path, Fractions(shape, size), allowed) is { } fitted)
+                    {
+                        operations.Add(new SetMotionPathOperation { Effect = AnimationRefSteps.Of(sequence, timing, i).ToString(), Path = fitted });
+                    }
                 }
             }
 

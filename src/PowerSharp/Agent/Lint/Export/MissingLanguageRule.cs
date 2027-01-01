@@ -51,8 +51,9 @@ internal sealed class MissingLanguageRule : ILintRule
     private static string? FirstLanguage(Presentation presentation)
     {
         return presentation.Slides
-            .SelectMany(static slide => slide.Shapes.Descendants().OfType<VectorShape>())
-            .SelectMany(static shape => shape.TextBody?.Paragraphs.SelectMany(static paragraph => paragraph.Runs) ?? [])
+            .SelectMany(static slide => TextScopeWalker.Bodies(slide.Shapes.Shapes, includeSmartArt: false))
+            .SelectMany(static body => body.Paragraphs)
+            .SelectMany(static paragraph => paragraph.Runs)
             .Select(static run => run.Properties.Language)
             .FirstOrDefault(static language => !string.IsNullOrEmpty(language));
     }

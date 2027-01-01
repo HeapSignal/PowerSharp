@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
@@ -94,7 +95,13 @@ internal static class TextWarpEngine
         var links = TextLinkEmitter.Of(page, text);
         if (markers?.Units is not null)
         {
-            EmitUnits(bent, frame, markers, links, toBox);
+            EmitUnits(bent, frame, text, markers, links, toBox);
+            return true;
+        }
+
+        if (element.Structure == ElementStructure.Blocks)
+        {
+            EmitBlocks(bent, frame, text, markers, links, toBox);
             return true;
         }
 
@@ -152,7 +159,7 @@ internal static class TextWarpEngine
                 // A picture cannot be bent; picture bullets are left out. They were not measured in PowerPoint.
                 foreach (PositionedGlyphRun run in layout.Bullets[nextBullet].GlyphRuns)
                 {
-                    AddRun(run);
+                    AddRun(run, isLabel: true);
                 }
             }
 
@@ -182,7 +189,7 @@ internal static class TextWarpEngine
             {
                 foreach (PositionedGlyphRun run in bullets[line].SelectMany(static bullet => bullet.GlyphRuns))
                 {
-                    AddRun(run);
+                    AddRun(run, isLabel: true);
                 }
 
                 foreach (TextSegment segment in units.GetSegments(layout, line, runs[line], [], parts[line]))
@@ -214,9 +221,9 @@ internal static class TextWarpEngine
             }
         }
 
-        void AddRun(PositionedGlyphRun run, TextSegment? segment = null)
+        void AddRun(PositionedGlyphRun run, TextSegment? segment = null, bool isLabel = false)
         {
-            Add(new Piece(run.LineIndex, Text3DApproximator.GetOutline(run), paints[run.Style.StyleKey]) { Run = run, Segment = segment });
+            Add(new Piece(run.LineIndex, Text3DApproximator.GetOutline(run), paints[run.Style.StyleKey]) { Run = run, Segment = segment, IsLabel = isLabel });
         }
 
         void Add(Piece piece)
@@ -434,15 +441,25 @@ internal static class TextWarpEngine
     }
 
     /// <summary>Draws the runs, words or letters one after the other, each in its marker with its outlines, invisible glyphs and links.</summary>
-    private static void EmitUnits(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers markers, TextLinkEmitter links, in Matrix3x2 toBox)
+    private static void EmitUnits(List<Piece> pieces, in TextLineFrame frame, SceneText text, TextElementMarkers markers, TextLinkEmitter links, in Matrix3x2 toBox)
     {
         DisplayListBuilder builder = frame.Element.Builder;
+        using var flow = TextFlow.Of(frame.Element, text);
         for (int next = 0; next < pieces.Count;)
         {
             int paragraph = pieces[next].Paragraph;
-            using BuilderScope around = builder.Element(markers.GetParagraph(paragraph));
+            flow.Enter(paragraph);
+            while (next < pieces.Count && pieces[next] is { IsLabel: true } && pieces[next].Paragraph == paragraph)
+            {
+                List<Piece> label = pieces.GetRange(next++, 1);
+                using EmissionScope around = flow.OpenLabel();
+                EmitArtwork(label, frame, null);
+                InvisibleTextEmitter.Emit(builder, label, null);
+            }
+
+            flow.BeginText();
             using var scope = new TextUnitScope(builder, markers, paragraph);
-            while (next < pieces.Count && pieces[next].Paragraph == paragraph)
+            while (next < pieces.Count && pieces[next].Paragraph == paragraph && !pieces[next].IsLabel)
             {
                 TextSegment? segment = pieces[next].Segment;
                 int end = pieces.FindIndex(next, piece => !ReferenceEquals(piece.Segment, segment));
@@ -455,7 +472,7 @@ internal static class TextWarpEngine
 
                 if (own.Exists(static piece => piece.Blank is null))
                 {
-                    Emit(own, frame, null);
+                    EmitArtwork(own, frame, null);
                 }
 
                 InvisibleTextEmitter.Emit(builder, own, null);
@@ -468,6 +485,48 @@ internal static class TextWarpEngine
                 next = end;
             }
         }
+    }
+
+    /// <summary>
+    /// Draws text whose paragraphs have structure elements of their own. Effects join the outlines of several lines, so all of them come first and are artwork; the
+    /// invisible glyph runs above them are what the elements hold.
+    /// </summary>
+    private static void EmitBlocks(List<Piece> pieces, in TextLineFrame frame, SceneText text, TextElementMarkers? markers, TextLinkEmitter links, in Matrix3x2 toBox)
+    {
+        EmitArtwork(pieces, frame, markers);
+        DisplayListBuilder builder = frame.Element.Builder;
+        ILookup<int, Piece> lines = pieces.Where(static piece => piece.Run is not null).ToLookup(static piece => piece.Line);
+        using var flow = TextFlow.Of(frame.Element, text);
+        for (int line = 0; line < text.Layout.Lines.Count; line++)
+        {
+            flow.Enter(text.Layout.Lines[line].ParagraphIndex);
+            Piece[] label = [.. lines[line].Where(static piece => piece.IsLabel)];
+            if (label.Length > 0)
+            {
+                using EmissionScope around = flow.OpenLabel();
+                InvisibleTextEmitter.Emit(builder, label, null);
+            }
+
+            flow.BeginText();
+            InvisibleTextEmitter.Emit(builder, [.. lines[line].Where(static piece => !piece.IsLabel)], null);
+            if (links.HasLinks)
+            {
+                using BuilderScope box = builder.Transform(toBox);
+                links.Emit(line);
+            }
+        }
+    }
+
+    /// <summary>Draws outlines, as artwork when the paragraphs have elements of their own: those hold the glyph runs.</summary>
+    private static void EmitArtwork(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers? markers)
+    {
+        using var artifact = EmissionScope.Open(frame.Element.Builder);
+        if (frame.Element.Structure == ElementStructure.Blocks)
+        {
+            frame.Element.Builder.BeginArtifact(ArtifactKind.Layout);
+        }
+
+        Emit(pieces, frame, markers);
     }
 
     private static void Emit(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers? markers)
@@ -634,6 +693,9 @@ internal sealed record Piece(int Line, Path Outline, TextPaintSource Source)
 
     /// <summary>Gets the decoration, or <see langword="null"/>.</summary>
     internal TextDecoration? Decoration { get; init; }
+
+    /// <summary>Gets a value indicating whether the glyphs are those of a bullet or a number.</summary>
+    internal bool IsLabel { get; init; }
 
     /// <summary>Gets the run, word or letter that it is a part of, when these are marked.</summary>
     internal TextSegment? Segment { get; init; }

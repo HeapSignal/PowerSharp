@@ -6,6 +6,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Disclosure;
 using PowerSharp.Inspection;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Tests.SecurityScanning;
 
@@ -44,6 +45,18 @@ public sealed class AiDisclosureRuleTests
         Assert.IsEmpty(Find(deck, s_visible));
         text.IsHidden = true;
         Assert.HasCount(1, Find(deck, s_visible));
+    }
+
+    [TestMethod]
+    public void TextInATable_IsADisclosure()
+    {
+        using Presentation deck = ProvenanceDecks.Generated();
+        Table table = deck.Slides[0].Shapes.Shapes.AddTable(1, 1, ScanDecks.Box);
+        Assert.HasCount(1, Find(deck, s_visible));
+
+        table[0, 0].TextBody!.SetText("Contains AI-generated content.");
+
+        Assert.IsEmpty(Find(deck, s_visible));
     }
 
     [TestMethod]

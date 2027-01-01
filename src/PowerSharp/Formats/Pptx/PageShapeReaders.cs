@@ -3,11 +3,13 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Charts;
+using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Objects;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -517,6 +519,11 @@ internal sealed class PageShapeReaders
                 if (properties is not null)
                 {
                     Register(presentation, properties);
+                }
+
+                if (item is EquationItem equation)
+                {
+                    MathWriter.Visit(equation.Content, node => Register(presentation, node));
                 }
             }
 

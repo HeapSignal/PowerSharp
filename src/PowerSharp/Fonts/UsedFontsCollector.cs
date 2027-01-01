@@ -10,6 +10,7 @@ using PowerSharp.Equations;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 using PowerSharp.Themes;
 
@@ -20,7 +21,7 @@ namespace PowerSharp;
 /// <param name="Slot">The font slot that names the typeface.</param>
 /// <param name="CharacterCount">
 /// The number of characters (code points) of runs, fields, bullets and math that this typeface formats in this slot; 0 for a typeface that is only declared, such as an
-/// unused theme font or list style level.
+/// unused theme font or list style level. Each typeface of a chart counts the names and categories of the chart once, whichever of its elements shows them.
 /// </param>
 /// <param name="Refs">
 /// The elements that refer to the typeface, without duplicates, in the order met: shapes, pages (for their list styles and theme fonts) and the deck (for the default text style).
@@ -31,8 +32,8 @@ public sealed record UsedFont(string Typeface, FontSlot Slot, int CharacterCount
 public sealed partial class PresentationFonts
 {
     /// <summary>
-    /// Lists every typeface that the text, fields, bullets, math, list styles and theme fonts of the presentation refer to (slides, layouts, masters, notes and
-    /// handout), per font slot (FR-LYT-390). No font has to be installed.
+    /// Lists every typeface that the text, fields, bullets, math, list styles and theme fonts of the presentation refer to (slides with their charts and SmartArt, layouts,
+    /// masters, notes and handout), per font slot (FR-LYT-390). No font has to be installed.
     /// </summary>
     /// <returns>The typefaces, ordered by name (ignoring case) and then by slot.</returns>
     public IReadOnlyList<UsedFont> GetUsedFonts()
@@ -185,18 +186,30 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
                     }
                 }
             }
-            else if (characters is not null && shape is ChartShape { Chart: { IsReadable: true } chart })
+            else if (shape is ChartShape { Chart: { IsReadable: true } chart })
             {
                 AddChart(chart, theme ??= page.GetEffectiveTheme(), shapeRef);
+            }
+            else if (shape is DiagramShape diagram)
+            {
+                foreach (SmartArtItem node in diagram.Diagram.GetAllNodes())
+                {
+                    if (node.Point.TextBody is { } nodeBody)
+                    {
+                        VisitBody(nodeBody, theme ??= page.GetEffectiveTheme(), shapeRef);
+                        AddDiagramBullet(nodeBody, theme);
+                    }
+                }
             }
         }
     }
 
     // A subset without the letters of a chart would show boxes in it. The names, categories and numbers of a chart are not text bodies, and which of its elements shows which of them depends on
-    // its options, so every font of the chart gets all of them.
+    // its options, so every font of the chart gets all of them, and counts them once.
     private void AddChart(Chart chart, EffectiveTheme theme, ElementRef reference)
     {
-        var texts = new HashSet<string>(StringComparer.Ordinal) { FieldText, NumberMarks };
+        HashSet<string> texts = characters is null ? new(StringComparer.Ordinal) : new(StringComparer.Ordinal) { FieldText, NumberMarks };
+        var counted = new HashSet<(string?, string?, string?)>();
         foreach (ChartElement holder in ChartReferences.GetAll(chart))
         {
             if (holder is ChartText { Rich: null } text)
@@ -208,7 +221,10 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
                 ChartValueContent content = values.Content;
                 texts.UnionWith(content.Levels.SelectMany(static level => level).OfType<string>());
                 texts.UnionWith((content.NonNumericTexts ?? new Dictionary<int, string>()).Values);
-                _ = texts.Add(content.FormatCode ?? string.Empty);
+                if (characters is not null)
+                {
+                    _ = texts.Add(content.FormatCode ?? string.Empty);
+                }
             }
         }
 
@@ -222,9 +238,15 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             else if (format.IsPresent || ReferenceEquals(format, chart.TextFormat))
             {
                 EffectiveRunProperties run = format.GetEffective();
-                foreach (string text in texts)
+
+                // A chart that shows only numbers refers to its font all the same.
+                Add(GetTypeface(run.Latin, FontSlot.Latin, UnicodeScript.Common, run, theme), FontSlot.Latin, 0, reference);
+                if (characters is not null || counted.Add((run.Latin?.Typeface, run.EastAsian?.Typeface, run.ComplexScript?.Typeface)))
                 {
-                    AddText(text, run, theme, reference);
+                    foreach (string text in texts)
+                    {
+                        AddText(text, run, theme, reference);
+                    }
                 }
             }
         }
@@ -235,6 +257,21 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             {
                 VisitBody(body, theme, reference);
             }
+        }
+    }
+
+    // The layout gives nodes of deeper levels a bullet that is not in their text.
+    private void AddDiagramBullet(TextBody body, EffectiveTheme theme)
+    {
+        if (characters is null)
+        {
+            return;
+        }
+
+        foreach (Run run in body.Paragraphs.SelectMany(static paragraph => paragraph.Runs))
+        {
+            EffectiveRunProperties effective = run.GetEffective();
+            AddCharacter(GetTypeface(effective.Latin, FontSlot.Latin, UnicodeScript.Common, effective, theme), new Rune('\u2022'), capitals: false);
         }
     }
 

@@ -47,6 +47,45 @@ public sealed class AnimationRenderingRuleTests
         FixedPoint(presentation, "PSL2011", findings);
     }
 
+    /// <summary>Effects that a click on a shape starts are checked like those of the main sequence, also after the first click and after the main sequence.</summary>
+    [TestMethod]
+    [DataRow(false, 100, 1)]
+    [DataRow(false, 600, 0)]
+    [DataRow(true, 100, 1)]
+    public void Flash_CountsWhatAClickOnAShapeStarts(bool isSecondClick, int delay, int findings)
+    {
+        using var presentation = Presentation.Create();
+        VectorShape shape = Add(presentation, new Rect2D(new Length(0), new Length(0), new Length(9000000), new Length(5000000)));
+        SlideTiming timing = shape.FindAncestor<Slide>()!.GetOrCreateTiming();
+        InteractiveSequence sequence = timing.AddInteractiveSequence(shape);
+        if (isSecondClick)
+        {
+            _ = sequence.AddEffect(shape, Key("spin", EffectClass.Emphasis), EffectTrigger.OnClick);
+        }
+
+        for (int i = 0; i < 10; i++)
+        {
+            AnimationEffect effect = sequence.AddEffect(
+                shape, Key("appear", i % 2 == 0 ? EffectClass.Entrance : EffectClass.Exit), i == 0 ? EffectTrigger.OnClick : EffectTrigger.AfterPrevious);
+            effect.Timing.Delay = System.TimeSpan.FromMilliseconds(delay);
+        }
+
+        FixedPoint(presentation, "PSL2006", findings);
+    }
+
+    [TestMethod]
+    [DataRow("M 0 0 L 0.9 0", 1)]
+    [DataRow("M 0 0 L 0.2 0", 0)]
+    public void OffSlide_MeasuresThePathThatAClickOnAShapeStarts(string path, int findings)
+    {
+        using var presentation = Presentation.Create();
+        VectorShape shape = Add(presentation, new Rect2D(new Length(914400), new Length(914400), new Length(914400), new Length(914400)));
+        _ = shape.FindAncestor<Slide>()!.GetOrCreateTiming().AddInteractiveSequence(shape)
+            .AddEffect(shape, Key("motionUser", EffectClass.MotionRoute), EffectTrigger.OnClick, new EffectOptions { Path = MotionRoute.Parse(path) });
+
+        FixedPoint(presentation, "PSL2011", findings);
+    }
+
     private static void FixedPoint(Presentation presentation, string rule, int findings)
     {
         LintFinding[] found = Run(presentation, rule);

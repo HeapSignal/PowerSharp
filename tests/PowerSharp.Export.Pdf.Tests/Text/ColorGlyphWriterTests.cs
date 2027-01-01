@@ -29,6 +29,7 @@ public sealed class ColorGlyphWriterTests
 
     /// <summary>The layers are filled paths in the colors of the palette; an invisible text of the font makes them searchable.</summary>
     [TestMethod]
+    [Requirement("RR-LYT-009")]
     [Requirement("FR-PDF-202")]
     public void Layers_AreFilledPaths()
     {
@@ -57,6 +58,7 @@ public sealed class ColorGlyphWriterTests
     }
 
     [TestMethod]
+    [Requirement("RR-LYT-010")]
     [Requirement("FR-PDF-202")]
     public void Bitmaps_AreImages()
     {

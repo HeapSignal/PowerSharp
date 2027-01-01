@@ -5,7 +5,10 @@ using System.Linq;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Animation;
 using PowerSharp.RichText;
+using PowerSharp.Tables;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Views;
+using PowerSharp.Tests.SecurityScanning;
 using PowerSharp.Transitions;
 
 namespace PowerSharp.Tests.Agent.Lint.Animations;
@@ -34,5 +37,23 @@ public sealed class TransitionRuleTests
         deck.Slide.Transition!.AdvanceAfter = TimeSpan.FromSeconds(seconds);
 
         Assert.HasCount(findings, AnimationLints.Run(deck.Presentation, "PSL2004"));
+    }
+
+    /// <summary>A table of four cells with ten words each needs more than the ten seconds that the slide stays.</summary>
+    [TestMethod]
+    [Requirement("FR-ANI-950")]
+    public void ReadingTime_CountsTheCellsOfATable()
+    {
+        using var deck = new AnimationViewDeck();
+        deck.Slide.Transition!.AdvanceAfter = TimeSpan.FromSeconds(10);
+        Assert.IsEmpty(AnimationLints.Run(deck.Presentation, "PSL2004"));
+
+        Table table = deck.Slide.Shapes.Shapes.AddTable(2, 2, ScanDecks.Box);
+        foreach (TableCell cell in table.Rows.SelectMany(static row => row.Cells))
+        {
+            cell.TextBody!.SetText(string.Join(' ', Enumerable.Repeat("word", 10)));
+        }
+
+        Assert.HasCount(1, AnimationLints.Run(deck.Presentation, "PSL2004"));
     }
 }

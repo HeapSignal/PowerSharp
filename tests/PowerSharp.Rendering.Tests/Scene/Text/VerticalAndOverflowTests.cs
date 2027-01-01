@@ -25,6 +25,7 @@ public sealed class VerticalAndOverflowTests
 
     /// <summary>In every mode the column is found by its direction on the page; ideographs and stacked letters stand upright.</summary>
     [TestMethod]
+    [Requirement("RR-LYT-006")]
     [Requirement("FR-SCN-132")]
     [DataRow(VerticalTextKind.Horizontal, true, true)]
     [DataRow(VerticalTextKind.Vertical, false, false)]
@@ -52,6 +53,7 @@ public sealed class VerticalAndOverflowTests
 
     /// <summary>Ideographs, and Latin letters that lie on their side, are centered on one line, whatever their sizes are.</summary>
     [TestMethod]
+    [Requirement("RR-LYT-006")]
     [Requirement("FR-SCN-132")]
     public void EastAsianVertical_CentersEveryRunOnTheColumn()
     {
@@ -126,14 +128,40 @@ public sealed class VerticalAndOverflowTests
         Assert.AreEqual(overflow == TextVerticalOverflow.Overflow, text.EndsWith("tango", StringComparison.Ordinal), text);
     }
 
+    /// <summary>Glyphs are where the layout has them: a shift of a part of a pixel shifts them by that part, and text of twice the size has twice the distances (both sizes are kerned).</summary>
+    [TestMethod]
+    [Requirement("RR-LYT-003")]
+    public void Glyphs_AreNotMovedToAGrid()
+    {
+        PlacedGlyph[] glyphs = Place(100, 14.1);
+        PlacedGlyph[] shifted = Place(100.3, 14.1);
+        PlacedGlyph[] large = Place(100, 28.2);
+
+        for (int i = 0; i < glyphs.Length; i++)
+        {
+            Assert.AreEqual(0.3f, shifted[i].Origin.X - glyphs[i].Origin.X, 1e-3f);
+            Assert.AreEqual(0f, shifted[i].Origin.Y - glyphs[i].Origin.Y, 1e-3f);
+            Assert.AreEqual(2 * (glyphs[i].Origin.X - glyphs[0].Origin.X), large[i].Origin.X - large[0].Origin.X, 1e-2f);
+        }
+
+        static PlacedGlyph[] Place(double x, double size)
+        {
+            using TestSceneEnvironment scene = NewScene();
+            TextBody body = AddText(scene, 400, 50, x);
+            body.Paragraphs[0].Properties.Alignment = ParagraphAlignment.Left;
+            _ = body.Paragraphs[0].AppendRun("alpha bravo", Format(size));
+            return GetGlyphs(scene.BuildSlide(0));
+        }
+    }
+
     private static TestSceneEnvironment NewScene()
     {
         return new TestSceneEnvironment(slides: 1) { Fonts = TestFonts.Provider };
     }
 
-    private static TextBody AddText(TestSceneEnvironment scene, double width, double height)
+    private static TextBody AddText(TestSceneEnvironment scene, double width, double height, double x = 100)
     {
-        VectorShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddGeometry(PresetShape.Rectangle, TestSceneEnvironment.Box(100, 50, width, height), "x");
+        VectorShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddGeometry(PresetShape.Rectangle, TestSceneEnvironment.Box(x, 50, width, height), "x");
         shape.TextBody!.Paragraphs[0].RemoveItemAt(0);
         shape.TextBody.Properties.Anchor = TextAnchor.Top;
         return shape.TextBody;

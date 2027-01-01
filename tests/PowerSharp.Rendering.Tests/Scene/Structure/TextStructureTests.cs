@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.RegularExpressions;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Rendering.Tests.Scene.Tables;
@@ -9,6 +10,7 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
+using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
 
 namespace PowerSharp.Rendering.Tests.Scene.Tagging;
@@ -43,6 +45,49 @@ public sealed class TextStructureTests
         Assert.AreEqual(
             "Sect title=\"Slide 1\"\n  P lang=\"en-US\" [One]\n  Artifact Layout\n  Artifact Layout\n  P lang=\"en-US\" [Two]\n  P lang=\"en-US\" [Three]\n",
             Dump(scene, s_tagged));
+    }
+
+    /// <summary>The outlines are artwork; the invisible glyph runs are in the elements of their paragraphs, each with what it says.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-404")]
+    [Requirement("FR-SCN-406")]
+    [DataRow(ElementMarkerLevel.Shape)]
+    [DataRow(ElementMarkerLevel.Paragraph)]
+    [DataRow(ElementMarkerLevel.Word)]
+    public void BentTextOfSeveralParagraphs_HasAnElementForEach(ElementMarkerLevel markers)
+    {
+        using TestSceneEnvironment scene = NewScene();
+        VectorShape shape = AddText(scene, "Two");
+        AddParagraph(shape, "a", 0);
+        AddParagraph(shape, "b", 1);
+        AddParagraph(shape, "c", 0);
+        AddParagraph(shape, "Three");
+        shape.TextBody!.Properties.Warp = new TextWarp(TextWarpPreset.Wave1);
+
+        // A glyph run stands on the line of what was opened last, which can be the artifact of its outlines.
+        string elements = Regex.Replace(Dump(scene, s_tagged with { ElementMarkers = markers }), "\n *Artifact Layout", string.Empty);
+        Assert.AreEqual(
+            """
+            Sect title="Slide 1"
+              P actual="Two" lang="en-US" [Two]
+              L
+                LI
+                  Lbl [-]
+                  LBody lang="en-US"
+                    Span actual="a" [a]
+                    L
+                      LI
+                        Lbl [-]
+                        LBody lang="en-US"
+                          Span actual="b" [b]
+                LI
+                  Lbl [-]
+                  LBody lang="en-US"
+                    Span actual="c" [c]
+              P actual="Three" lang="en-US" [Three]
+
+            """.ReplaceLineEndings("\n"),
+            elements);
     }
 
     [TestMethod]

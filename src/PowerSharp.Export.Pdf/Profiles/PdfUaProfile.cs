@@ -160,9 +160,12 @@ internal static class PdfUaProfile
 
             // Text that a body cuts off is not on the page, so all that is certain is that one paragraph is.
             bool isCut = body.GetEffective().VerticalOverflow is TextVerticalOverflow.Clip or TextVerticalOverflow.Ellipsis;
-            paragraphs += isCut ? Math.Min(shown, 1) : shown;
-            bullets += isCut && marked < shown ? 0 : marked;
-            titles += shown > 0 && shape.Placeholder?.Type is PlaceholderRole.Title or PlaceholderRole.CenteredTitle ? 1 : 0;
+
+            // A title is one heading, whatever its paragraphs are (spec 24 section 6.17).
+            bool isTitle = shape.Placeholder?.Type is PlaceholderRole.Title or PlaceholderRole.CenteredTitle;
+            paragraphs += isCut || isTitle ? Math.Min(shown, 1) : shown;
+            bullets += isTitle || (isCut && marked < shown) ? 0 : marked;
+            titles += shown > 0 && isTitle ? 1 : 0;
         }
 
         string? gap = null;

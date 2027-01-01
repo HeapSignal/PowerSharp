@@ -5,10 +5,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
+using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
+using PowerSharp.Tables;
 using PowerSharp.Transitions;
 
 namespace PowerSharp.AgentInterface.Lint.Animations;
@@ -49,6 +52,17 @@ internal static class TransitionRules
 
     private sealed class ReadingTime : ILintRule
     {
+        // What a viewer reads: the cells that a table shows and the nodes that a diagram shows too.
+        private static IEnumerable<TextBody> ShownBodies(Shape shape)
+        {
+            return shape switch
+            {
+                Table table => TableText.CellsWithText(table, includeContinuations: false).Select(static cell => cell.TextBody!),
+                DiagramShape frame => SmartArtTextScope.Nodes(frame.Diagram, includeHidden: false).Select(static node => node.Point.TextBody).OfType<TextBody>(),
+                _ => ContentRules.Bodies(shape),
+            };
+        }
+
         public LintRuleDescriptor Descriptor { get; } = new("PSL2004", LintRuleTarget.Slide,
         [
             new LintThreshold("wordsPerSecond", 3, 0.1, 100, "The words that are read in a second."),
@@ -64,12 +78,9 @@ internal static class TransitionRules
             }
 
             int words = 0;
-            foreach (Shape shape in slide.Shapes.Descendants())
+            foreach (TextBody body in ContentRules.Shapes(slide).SelectMany(ShownBodies))
             {
-                if (shape is VectorShape { TextBody: { } body, IsHidden: false })
-                {
-                    words += body.Paragraphs.Sum(static one => one.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length);
-                }
+                words += body.Paragraphs.Sum(static one => one.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length);
             }
 
             double needed = (words / context.GetThreshold("wordsPerSecond")) + context.GetThreshold("extraSeconds");

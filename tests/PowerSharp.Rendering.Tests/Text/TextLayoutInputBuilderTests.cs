@@ -446,6 +446,7 @@ public sealed class TextLayoutInputBuilderTests
     }
 
     [TestMethod]
+    [Requirement("SR-LYT-013")]
     public void Build_ThemeFonts_CarryTheScriptFontsOfTheirCollection()
     {
         var deck = new Deck();

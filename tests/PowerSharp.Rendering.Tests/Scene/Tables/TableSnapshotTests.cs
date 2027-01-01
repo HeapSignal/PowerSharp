@@ -91,6 +91,7 @@ public sealed class TableSnapshotTests
     }
 
     [TestMethod]
+    [Requirement("RR-TBL-010")]
     public void VerticalText_EveryDirection()
     {
         Check("vertical", static deck =>

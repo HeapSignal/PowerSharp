@@ -29,21 +29,21 @@ internal static class SceneBenchmarkDecks
 
     /// <summary>One typical slide of spec 35 section 3.1: 40 shapes, two images and 500 glyphs.</summary>
     public static SceneBenchmarkDeck Typical { get; } = new(
-        "scene/typical-1.pptx", 1, "c84779600a14d4a26a710081248e84215ce969535efd2fb4ac7d3039be63edbb", static () => CorpusGenerator.Create(SizeClass.XS));
+        "scene/typical-1.pptx", 1, "fa43f32ace74a630f64f5c55513722c0c31c4648253df2c3e1846affaa04761e", static () => CorpusGenerator.Create(SizeClass.XS));
 
     /// <summary>100 slides with one master and three layouts: opening slides, text, and typical slides with pictures, tables, charts and diagrams.</summary>
     public static SceneBenchmarkDeck Hundred { get; } = new(
-        "scene/hundred-1.pptx", 100, "5e83bec8e6330a8aba221572ea4acd808624f297580573726a2271da1a60a94d", static () => Mixed(100, SlideLayoutKind.Title, SlideLayoutKind.SingleObject, SlideLayoutKind.TitleOnly));
+        "scene/hundred-1.pptx", 100, "f459ac7ffb1583f4be8fc497eda7785008f40db4c08fc732d301b2cae27e5594", static () => Mixed(100, SlideLayoutKind.Title, SlideLayoutKind.SingleObject, SlideLayoutKind.TitleOnly));
 
     /// <summary>50 slides of one layout, whose master and layout content is built once (NFR-SCN-004).</summary>
     public static SceneBenchmarkDeck SingleLayout { get; } = new(
-        "scene/single-layout-1.pptx", 50, "500512032a4045d598d155543988360416ef8d4c5aa5c0bafcdeba6ff0d7ae06", static () => Mixed(50, SlideLayoutKind.SingleObject));
+        "scene/single-layout-1.pptx", 50, "21e8036dedc9d079fc3f24eee39a4dfa09615ba9efb3908f4cfdff2c70652dd1", static () => Mixed(50, SlideLayoutKind.SingleObject));
 
     /// <summary>20 text slides with a page of notes each (NFR-SCN-003).</summary>
-    public static SceneBenchmarkDeck Notes { get; } = new("scene/notes-1.pptx", 20, "c11670c2a02de8b9ee8c41951c93e5b9b19060fda4811b78819fc8d695bbf970", CreateNotes);
+    public static SceneBenchmarkDeck Notes { get; } = new("scene/notes-1.pptx", 20, "dcf6ebe7603d26bf36fc7d50a25516d5f5a3a96ddbbb2dc713820ae5b74fc980", CreateNotes);
 
     /// <summary>One slide with 100 glyphs on an arch (NFR-SCN-007).</summary>
-    public static SceneBenchmarkDeck Warped { get; } = new("scene/warped-1.pptx", 1, "c56acb975072321ab76c46d73a5207bd2013bb96ddbb1b5d77a32e079a341e1d", CreateWarped);
+    public static SceneBenchmarkDeck Warped { get; } = new("scene/warped-1.pptx", 1, "c331d2a8d458ec308db78a87557e41a18bcd911320931769afa07147b11f570e", CreateWarped);
 
     public static IReadOnlyList<SceneBenchmarkDeck> All { get; } = [Typical, Hundred, SingleLayout, Notes, Warped];
 

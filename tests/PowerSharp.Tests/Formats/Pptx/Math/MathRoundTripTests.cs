@@ -48,6 +48,38 @@ public sealed class MathRoundTripTests
         AssertRoundTrip(MathFixtures.Paragraph);
     }
 
+    /// <summary>What mc:Ignorable names comes back at its place from an equation that was edited, and the saved part names the prefix again.</summary>
+    [TestMethod]
+    [Requirement("SR-MTH-011")]
+    [Requirement("FR-MTH-012")]
+    [DataRow("<m:oMath><v:before a=\"1\"><v:in/></v:before><m:r><m:t>x</m:t></m:r><v:after/></m:oMath>")]
+    [DataRow("<m:oMath v:id=\"7\"><m:f v:id=\"8\"><m:fPr><m:type m:val=\"bar\"/><v:more/></m:fPr><m:num><m:r><m:t>1</m:t></m:r></m:num><m:den><v:in/><m:r v:id=\"9\"><m:t>2</m:t><v:end/></m:r></m:den></m:f></m:oMath>")]
+    public void IgnorableContent_ComesBackFromAnEditedEquation(string math)
+    {
+        const string Mce = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        foreach (bool isOutside in (bool[])[true, false])
+        {
+            string declarations = " xmlns:v=\"urn:test:v\" xmlns:mc=\"" + Mce + "\" mc:Ignorable=\"v\"";
+            string source = "<a14:m" + OmmlReadHarness.Declarations + (isOutside ? "" : declarations) + ">" + math + "</a14:m>";
+            string shape = MathDeck.Shape(source);
+            using Presentation deck = MathDeck.Load(isOutside ? shape.Insert(shape.IndexOf('>', StringComparison.Ordinal), declarations) : shape, out _);
+            MathDeck.Items(deck).Single().MarkContentEdited();
+            deck.Slides[0].Name = "changed";
+
+            var tree = XElement.Parse(MathDeck.PartText(MathDeck.Save(deck), "ppt/slides/slide1.xml"));
+
+            XElement written = tree.Descendants(XName.Get("m", OmmlReadHarness.A14)).Single();
+            XElement expected = MathDeck.Parse("<a14:m xmlns:v=\"urn:test:v\">" + math + "</a14:m>");
+            Assert.AreEqual(
+                string.Join(' ', expected.DescendantsAndSelf().Select(static one => one.Name.LocalName + "(" + string.Join(',', one.Attributes().Where(static a => !a.IsNamespaceDeclaration).Select(static a => a.Name.LocalName + "=" + a.Value)) + ")")),
+                string.Join(' ', written.DescendantsAndSelf().Select(static one => one.Name.LocalName + "(" + string.Join(',', one.Attributes().Where(static a => !a.IsNamespaceDeclaration && a.Name.NamespaceName != Mce).Select(static a => a.Name.LocalName + "=" + a.Value)) + ")")));
+            Assert.Contains(
+                "urn:test:v",
+                tree.DescendantsAndSelf().Where(static one => one.Attribute(XName.Get("Ignorable", Mce)) is not null)
+                    .SelectMany(static one => one.Attribute(XName.Get("Ignorable", Mce))!.Value.Split(' ').Select(prefix => one.GetNamespaceOfPrefix(prefix)?.NamespaceName)).ToArray());
+        }
+    }
+
     private static void AssertRoundTrip(string math)
     {
         string source = "<a14:m" + OmmlReadHarness.Declarations + ">" + math + "</a14:m>";

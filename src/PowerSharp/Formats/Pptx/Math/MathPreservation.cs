@@ -32,7 +32,7 @@ internal readonly struct GridKept(PreservedPayload payload, int row, int cells)
 /// <b>Payloads.</b> An element is read as raw XML of the part reader and an attribute as its value, both through <see cref="McePreservationAdapter"/>, the sink that the other
 /// PPTX readers use: the payload carries the namespace declarations it needs from outside its text and the markup-compatibility context where it goes back, and counts against
 /// <c>MaxPreservedBytesPerPart</c>. Each is reported once for a part and a name with PS1901 (SR-MTH-011). Attributes and elements in a namespace that markup compatibility
-/// ignores are not in the processed view that the readers see: they are only in the element that the <see cref="EquationItem"/> keeps.
+/// ignores are kept like the others: <see cref="MathReader"/> has the reader show them.
 /// </para>
 /// <para>
 /// <b>Anchors.</b> The known children of a node are those that its writer writes in schema order, as <see cref="PreservedAnchor"/> counts them.

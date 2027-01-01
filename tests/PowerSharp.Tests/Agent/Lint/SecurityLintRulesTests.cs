@@ -2,8 +2,11 @@
 
 using System.Text;
 using PowerSharp.Agent.TestKit;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formats;
+using PowerSharp.Objects;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
@@ -138,6 +141,26 @@ public sealed class SecurityLintRulesTests
             Negative = static () => ScanDecks.WithFile("plain text"u8.ToArray(), "notes.txt"),
             SuggestsFix = true,
         });
+    }
+
+    /// <summary>An object on a layout, a master or a notes page is found as one on a slide, and the suggested operation takes it away.</summary>
+    [TestMethod]
+    [DataRow("layout")]
+    [DataRow("master")]
+    [DataRow("notes")]
+    public void Psl3205_LooksAtEveryPage(string page)
+    {
+        using Presentation deck = ScanDecks.Create();
+        SlideBase holder = page switch { "layout" => deck.Slides[0].Layout!, "master" => deck.Masters[0], _ => deck.Slides[0].EnsureNotes() };
+        EmbeddedObjectShape frame = holder.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest("MZ-program"u8.ToArray(), "setup.exe"), ScanDecks.Box);
+        LintOptions options = new LintOptions { OnlyEnabledRules = true }.WithRule("PSL3205", new LintRuleSettings { Enabled = true });
+
+        LintFinding finding = new DeckLinter().Lint(deck, options).Findings.Single();
+
+        Assert.AreEqual(ElementRef.Of(frame).ToString(), finding.Ref.ToString());
+        ApplyResult result = deck.Apply(finding.SuggestedOps, new ApplyOptions());
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.IsEmpty(new DeckLinter().Lint(deck, options).Findings);
     }
 
     [TestMethod]

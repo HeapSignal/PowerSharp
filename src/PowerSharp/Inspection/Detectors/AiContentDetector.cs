@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.Disclosure;
 using PowerSharp.Shapes;
 
@@ -62,10 +63,8 @@ internal static class AiContentDetector
     // Also a text that a person wrote counts. A hidden one does not: nobody sees it.
     private static bool HasText(Slide slide, string text)
     {
-        return slide.Shapes.Descendants().Any(shape => shape is VectorShape { TextBody: { } body }
-            && !IsHidden(shape)
-            && body.GetPlainText() is { } content
-            && (content.Contains(text, StringComparison.OrdinalIgnoreCase) || (DisclosureStamper.IsStamp(shape) && !string.IsNullOrWhiteSpace(content))));
+        return slide.Shapes.Descendants().Any(shape => !IsHidden(shape) && ContentRules.Bodies(shape).Any(body => body.GetPlainText() is { } content
+            && (content.Contains(text, StringComparison.OrdinalIgnoreCase) || (DisclosureStamper.IsStamp(shape) && !string.IsNullOrWhiteSpace(content)))));
     }
 
     private static bool IsHidden(Shape shape)

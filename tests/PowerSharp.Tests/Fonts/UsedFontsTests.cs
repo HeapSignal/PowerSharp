@@ -8,6 +8,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
+using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Refs;
 using PowerSharp.Themes;
@@ -154,5 +155,29 @@ public sealed class UsedFontsTests
         SortedSet<int> characters = presentation.Fonts.GetUsedCharacters()["Contoso Chart"];
 
         CollectionAssert.IsSubsetOf((int[])[0xE9, 0xFC, '0', '9', '%'], characters.ToArray());
+
+        // Each typeface counts the two names once.
+        UsedFont font = Find(presentation, "Contoso Chart", FontSlot.Latin)!;
+        Assert.AreEqual(2, font.CharacterCount);
+        Assert.AreEqual(ElementRef.Of(frame), font.Refs.Single());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-390")]
+    [Requirement("FR-LYT-394")]
+    public void TheTextOfSmartArt_CountsForItsFonts()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        DiagramShape frame = slide.Shapes.Shapes.AddSmartArt(
+            new Rect2D(Length.Zero, Length.Zero, Length.FromInches(4), Length.FromInches(3)), options: new SmartArtCreateOptions { Nodes = [new("\u00E9a"), new("b")] });
+        frame.Diagram.GetAllNodes()[0].Text.Paragraphs[0].Runs.First().Properties.Latin = new TextFont("Contoso Node");
+
+        SortedSet<int> characters = presentation.Fonts.GetUsedCharacters()["Contoso Node"];
+
+        CollectionAssert.AreEquivalent((int[])[0xE9, 'a', 0x2022], characters.ToArray());
+        UsedFont font = Find(presentation, "Contoso Node", FontSlot.Latin)!;
+        Assert.AreEqual(2, font.CharacterCount);
+        Assert.AreEqual(ElementRef.Of(frame), font.Refs.Single());
     }
 }

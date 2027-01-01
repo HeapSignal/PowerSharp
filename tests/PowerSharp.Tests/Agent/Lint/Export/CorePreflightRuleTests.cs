@@ -11,6 +11,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Media;
 using static PowerSharp.Tests.Agent.Lint.DocumentLintDecks;
@@ -113,6 +114,20 @@ public sealed class CorePreflightRuleTests
             Negative = static () => InLanguages("en-US", null),
             Options = s_accessible,
         });
+    }
+
+    [TestMethod]
+    public void TheLanguageOfATable_IsALanguageOfTheDeck()
+    {
+        using Presentation presentation = InLanguages(null, null);
+        TextBody body = presentation.Slides[0].Shapes.Shapes.AddTable(1, 1, s_box)[0, 0].TextBody!;
+        body.SetText("Bonjour");
+        body.Paragraphs[0].Runs.Single().Properties.Language = null;
+        Assert.HasCount(1, Find(presentation, "PSL2706", s_accessible));
+
+        body.Paragraphs[0].Runs.Single().Properties.Language = "fr-FR";
+
+        Assert.IsEmpty(Find(presentation, "PSL2706", s_accessible));
     }
 
     [TestMethod]

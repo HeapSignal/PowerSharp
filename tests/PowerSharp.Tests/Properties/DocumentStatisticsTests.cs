@@ -169,6 +169,25 @@ public sealed class DocumentStatisticsTests
         Assert.AreEqual(2, statistics.Words);
     }
 
+    /// <summary>The notes that are counted are the slides with a notes page that has text (spec 07 section 6.9).</summary>
+    [TestMethod]
+    public void Compute_CountsTheSlidesWithNotes()
+    {
+        using var presentation = Presentation.Create();
+        for (int i = 0; i < 3; i++)
+        {
+            _ = presentation.Slides.Add(presentation.Layouts[0]);
+        }
+
+        presentation.Slides[0].EnsureNotes().NotesText!.SetText("Say hello");
+        _ = presentation.Slides[1].EnsureNotes();
+
+        var statistics = DocumentStatistics.Compute(presentation);
+
+        Assert.AreEqual(1, statistics.Notes);
+        Assert.AreEqual(0, statistics.Words);
+    }
+
     [TestMethod]
     public void Compute_DoesNotCountNotesLayoutsOrMasters()
     {
@@ -186,7 +205,7 @@ public sealed class DocumentStatisticsTests
 
         Assert.AreEqual(1, statistics.Paragraphs);
         Assert.AreEqual(2, statistics.Words);
-        Assert.IsNull(statistics.Notes);
+        Assert.AreEqual(0, statistics.Notes);
     }
 
     [TestMethod]
@@ -394,7 +413,7 @@ public sealed class DocumentStatisticsTests
         Assert.AreEqual(2, computed.Paragraphs);
         Assert.AreEqual(2 + 3, computed.Words);
         Assert.AreEqual(0, computed.MultimediaClips);
-        Assert.AreEqual(950, computed.Notes, "The model cannot count notes yet, so the count of the file stays.");
+        Assert.AreEqual(0, computed.Notes);
         Assert.AreEqual(901, computed.Characters);
         Assert.AreEqual(902, computed.CharactersWithSpaces);
         Assert.AreEqual(903, computed.Lines);

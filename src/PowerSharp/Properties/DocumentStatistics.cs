@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -200,12 +201,10 @@ internal sealed class DocumentStatistics
         target.SetTitlesOfParts(TitlesOfParts);
     }
 
-    // A slide has no link to its notes slide yet (T07.11.01), so the notes cannot be counted and the notes count of the file stays.
-    // Counting them then is this method: the notes slides with non-empty text (section 6.9).
-    private static int? CountNotes(Presentation presentation)
+    // The notes slides with non-empty text (section 6.9).
+    private static int CountNotes(Presentation presentation)
     {
-        _ = presentation;
-        return null;
+        return presentation.Slides.Count(static slide => slide.Notes?.NotesText is { } text && text.Paragraphs.Any(static paragraph => paragraph.Items.Count > 0 && AgentText.GetText(paragraph).Length > 0));
     }
 
     /// <summary>

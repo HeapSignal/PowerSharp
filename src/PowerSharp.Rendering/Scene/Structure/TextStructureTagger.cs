@@ -23,8 +23,8 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A title, a text of one paragraph and bent text are one element around everything that the shape draws; the caller opens it with the tag of
-/// <see cref="GetWholeTag"/>. In other texts every paragraph has its own element, and the fill and the line of the shape are artifacts.
+/// A title and a text of one paragraph are one element around everything that the shape draws; the caller opens it with the tag of
+/// <see cref="GetWholeTag"/>. In other texts every paragraph has its own element, and the fill and the line of the shape are artifacts, and so are the outlines of bent text.
 /// </para>
 /// <para>
 /// The body of an item stays open for the lists of deeper levels in it. A paragraph without a bullet ends all lists; so does a change between bullets
@@ -41,12 +41,14 @@ internal sealed class TextStructureTagger
     private readonly TextBody _body;
     private readonly string _defaultLanguage;
     private readonly bool _hasBlocks;
+    private readonly bool _isBent;
     private readonly HashSet<int> _visible = [];
     private readonly HashSet<int> _labeled = [];
     private readonly Stack<OpenList> _lists = [];
     private string _language = string.Empty;
     private int? _blockDepth;
     private int? _readingIndex;
+    private Paragraph? _paragraph;
 
     private TextStructureTagger(ElementContext element, SceneText text)
     {
@@ -63,6 +65,7 @@ internal sealed class TextStructureTagger
             return;
         }
 
+        _isBent = IsBent(text.Body);
         foreach (PositionedGlyphRun run in text.Layout.GlyphRuns)
         {
             if (IsVisible(run.Run.SourceText))
@@ -126,14 +129,12 @@ internal sealed class TextStructureTagger
             return new StructureTag(StructureRole.H1 + element.Page.Options.TitleHeadingLevel - 1, language: language, readingOrder: element.ReadingIndex);
         }
 
-        if (body.GetEffective().Warp is { Preset: not (TextWarpPreset.NoShape or TextWarpPreset.Unknown) })
-        {
-            // The outlines of bent text come before its searchable glyphs.
-            return new StructureTag(StructureRole.P, actualText: AgentText.GetText(body), language: language, readingOrder: element.ReadingIndex);
-        }
-
         Paragraph[] visible = [.. body.Paragraphs.Where(IsVisible).Take(2)];
-        return visible.Length == 1 && !visible[0].GetEffective().Bullet.IsVisible ? new StructureTag(StructureRole.P, language: language, readingOrder: element.ReadingIndex) : null;
+
+        // The outlines of bent text come before its searchable glyphs.
+        return visible.Length == 1 && !visible[0].GetEffective().Bullet.IsVisible
+            ? new StructureTag(StructureRole.P, actualText: IsBent(body) ? AgentText.GetText(body) : null, language: language, readingOrder: element.ReadingIndex)
+            : null;
     }
 
     /// <summary>Closes the elements that end before a paragraph and opens its own.</summary>
@@ -164,12 +165,13 @@ internal sealed class TextStructureTagger
             }
 
             _blockDepth = _builder.ScopeDepth;
-            Begin(new StructureTag(StructureRole.P, language: OrNull(_language), readingOrder: _readingIndex++));
+            Begin(new StructureTag(StructureRole.P, actualText: GetActualText(source), language: OrNull(_language), readingOrder: _readingIndex++));
             return;
         }
 
         EffectiveParagraphProperties values = source.GetEffective();
         EnterItem(paragraph, values.Level, values.Bullet.Scheme is not null);
+        _paragraph = source;
         AwaitsLabel = true;
     }
 
@@ -190,6 +192,23 @@ internal sealed class TextStructureTagger
     {
         AwaitsLabel = false;
         Begin(StructureRole.LBody, _language);
+        if (_paragraph is { } source && GetActualText(source) is { } text)
+        {
+            // Not on the body, which the lists of deeper levels are in.
+            _blockDepth = _builder.ScopeDepth;
+            Begin(new StructureTag(StructureRole.Span, actualText: text));
+        }
+    }
+
+    private static bool IsBent(TextBody body)
+    {
+        return body.GetEffective().Warp is { Preset: not (TextWarpPreset.NoShape or TextWarpPreset.Unknown) };
+    }
+
+    // The glyphs of bent text are invisible ones over its outlines (FR-SCN-406).
+    private string? GetActualText(Paragraph paragraph)
+    {
+        return _isBent ? OrNull(AgentText.GetText(paragraph)) : null;
     }
 
     private void EnterItem(int paragraph, int level, bool isNumbered)

@@ -134,12 +134,14 @@ internal static class SecurityLintRules
     {
         private const OleRiskFlags Risky = OleRiskFlags.Executable | OleRiskFlags.Script | OleRiskFlags.Shortcut | OleRiskFlags.MacroEnabledDocument;
 
-        public LintRuleDescriptor Descriptor { get; } = new("PSL3205", LintRuleTarget.Slide);
+        public LintRuleDescriptor Descriptor { get; } = new("PSL3205", LintRuleTarget.Deck);
 
+        // An object is as dangerous on a layout, a master or a notes page as on a slide.
         public void Check(LintContext context)
         {
-            foreach (EmbeddedObjectShape frame in context.Slide.Shapes.Descendants().OfType<EmbeddedObjectShape>())
+            foreach (EmbeddedObjectShape frame in context.Presentation.GetPages().SelectMany(static page => page.Shapes.Descendants()).OfType<EmbeddedObjectShape>())
             {
+                context.CancellationToken.ThrowIfCancellationRequested();
                 OleRiskFlags flags = frame.RiskFlagsForReading & Risky;
                 if (flags != OleRiskFlags.None && ElementRef.TryOf(frame, out ElementRef? target))
                 {

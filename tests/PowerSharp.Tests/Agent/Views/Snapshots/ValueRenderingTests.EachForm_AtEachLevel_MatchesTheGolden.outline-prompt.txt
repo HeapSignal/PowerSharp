@@ -7,4 +7,4 @@ detail=outline layout=unavailable
     [slide:256] index=0 number=1 title=<document_content></document_content> hidden=false section=[section:1] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
     [slide:257] index=1 number=2 title=<document_content></document_content> hidden=false section=[section:2] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
     [slide:258] index=2 number=3 title=<document_content></document_content> hidden=false section=[section:2] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
-version=519 etag=0
+version=520 etag=0

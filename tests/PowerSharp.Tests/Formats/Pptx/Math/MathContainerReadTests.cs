@@ -191,7 +191,10 @@ public sealed class MathContainerReadTests
     }
 
     [TestMethod]
-    public void IgnorablePrefixesWhereThePayloadWasRead_StayIgnorable()
+    [Requirement("SR-MTH-011")]
+    [DataRow("<a14:m><m:oMath><w14:extra/><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>", "extra|EquationRun")]
+    [DataRow("<a14:m><w14:beside/><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>", "EquationRun")]
+    public void IgnorableContent_IsKeptAtItsPlaceAndReported(string xml, string nodes)
     {
         PreservedNamespace[] outside = [new("a14", A14), new("m", M), new("w14", "urn:test:w14")];
         var payload = PreservedPayload.CreateXml(
@@ -200,7 +203,7 @@ public sealed class MathContainerReadTests
             PreservedAnchor.BeforeChild(0),
             A14,
             "m",
-            "<a14:m><m:oMath><w14:extra/><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>",
+            xml,
             "a14",
             outside,
             new PreservedMceContext(ignorable: ["w14"]));
@@ -211,9 +214,9 @@ public sealed class MathContainerReadTests
             item = MathReader.Read(new PptxReadContext(scope), payload, NewHost(), PartPath);
         }
 
-        // The ignorable element is left out of the processed view, so it is not a node. It stays in the element that the item keeps, but an edit of the equation loses it, which is reported.
+        // What stands beside the math is in no node: it stays in the element that the item keeps, but an edit of the equation loses it.
         _ = sink.Only("PS1901");
-        Assert.AreEqual("EquationRun", Names(((EquationZone)((EquationItem)item).Content).Nodes));
+        Assert.AreEqual(nodes, Names(((EquationZone)((EquationItem)item).Content).Nodes));
     }
 
     [TestMethod]

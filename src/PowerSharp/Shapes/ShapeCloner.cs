@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Charts;
+using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formatting;
@@ -558,11 +560,35 @@ internal sealed class ShapeCloner
         }
     }
 
+    // Only the nodes of an equation that keep content are of interest. The clone has the same nodes in the same order.
+    private void AddMath(EquationItem source, EquationItem clone)
+    {
+        var nodes = new List<ModelNode>();
+        MathWriter.Visit(source.Content, nodes.Add);
+        if (!nodes.Exists(static node => node.HasPreserved))
+        {
+            return;
+        }
+
+        int next = 0;
+        MathWriter.Visit(clone.Content, node =>
+        {
+            ModelNode from = nodes[next++];
+            if (from.HasPreserved)
+            {
+                _nodes.Add((from, node));
+            }
+        });
+    }
+
     private void AddItem(InlineItem source, InlineItem clone)
     {
         _nodes.Add((source, clone));
         switch (source, clone)
         {
+            case (EquationItem from, EquationItem to):
+                AddMath(from, to);
+                break;
             case (Run from, Run to):
                 _nodes.Add((from.Properties, to.Properties));
                 break;

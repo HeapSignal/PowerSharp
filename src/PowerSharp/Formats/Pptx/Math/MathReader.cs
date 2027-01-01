@@ -50,7 +50,8 @@ internal enum MathReadOutcome
 /// <para>
 /// <b>Reader.</b> The element is read again from its text with a part reader of its own: the namespace declarations it relies on from outside are declared on a
 /// wrapper element, the prefixes of <c>mc:Ignorable</c> in effect where it was read are ignorable there as well, and the math namespaces and <c>a14</c> are understood,
-/// so the markup-compatibility reader does not report them again. Strict names arrive Transitional through that stack (SR-MTH-057). <see cref="ReadContent"/> reads
+/// so the markup-compatibility reader does not report them again. So are the ignorable namespaces that the element uses: their elements and attributes reach the readers as
+/// other unknown content does, which keeps them at their places (SR-MTH-011). Strict names arrive Transitional through that stack (SR-MTH-057). <see cref="ReadContent"/> reads
 /// from any part reader that is on an <c>a14:m</c> start tag.
 /// </para>
 /// <para>
@@ -72,8 +73,8 @@ internal enum MathReadOutcome
 /// </para>
 /// <para>
 /// <b>Unknown content (SR-MTH-011, FR-MTH-012).</b> <see cref="MathPreservation"/> keeps the elements and attributes that the readers do not read on the node of their
-/// element, with PS1901, at the anchor that describes where they were; the attributes and elements of namespaces that markup compatibility ignores are not in the view that the
-/// readers see, and are only in the element that the item keeps for the writer.
+/// element, with PS1901, at the anchor that describes where they were, those of namespaces that markup compatibility ignores too. Of the latter, what stands beside the math in
+/// <c>a14:m</c> and what <c>mc:ProcessContent</c> covers is only in the element that the item keeps for the writer.
 /// </para>
 /// <para>
 /// <b>Control properties.</b> <see cref="ReadControlProperties"/> reads the <c>a:rPr</c> of <c>m:ctrlPr</c> through the run property reader of chapter 11; a second one
@@ -143,6 +144,12 @@ internal static class MathReader
         }
 
         MceOptions options = ReferenceEquals(context.Mce, PptxUnderstoodNamespaces.MceOptions) ? DefaultOptions : WithMathNamespaces(context.Mce);
+        string[] ignorable = IgnorableNamespacesOf(element, options.Understood);
+        if (ignorable.Length > 0)
+        {
+            options = options with { Understood = options.Understood.With(ignorable) };
+        }
+
         PptxReadContext payloadContext = context.WithMce(options);
         MathContent? content = null;
         MathReadOutcome outcome = MathReadOutcome.OtherContent;
@@ -152,7 +159,7 @@ internal static class MathReader
             using PptxPartReader reader = OpenPayload(payloadContext, bytes, length, partName);
             if (reader.NodeType == XmlNodeType.Element)
             {
-                content = ReadContent(payloadContext, reader, host, out outcome, images, keepLinks);
+                content = ReadContent(payloadContext, reader, host, out outcome, images, keepLinks, ignorable);
             }
 
             // A deck can have thousands of equations, each with a reader of its own.
@@ -176,6 +183,7 @@ internal static class MathReader
     /// <param name="outcome">What the element holds.</param>
     /// <param name="images">The part that holds the element, for the pictures in its run properties, or <see langword="null"/>.</param>
     /// <param name="keepLinks">Receives what the hyperlinks of run properties in the math hold beyond the model, or <see langword="null"/>.</param>
+    /// <param name="ignorable">The ignorable namespaces that the reader shows. Their content beside the math does not make it other content.</param>
     /// <returns>The detached content when <paramref name="outcome"/> is <see cref="MathReadOutcome.Math"/>, otherwise <see langword="null"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
@@ -185,7 +193,8 @@ internal static class MathReader
         IHyperlinkReadHost host,
         out MathReadOutcome outcome,
         IBlipReadHost? images = null,
-        Action<RunProperties, RunPropertiesReadResult>? keepLinks = null)
+        Action<RunProperties, RunPropertiesReadResult>? keepLinks = null,
+        ReadOnlySpan<string> ignorable = default)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -200,6 +209,7 @@ internal static class MathReader
         DiagnosticLocation location = reader.CurrentLocation();
         MathContent? content = null;
         bool other = false;
+        bool hasIgnored = false;
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         while (!isEmpty && reader.Read())
@@ -221,7 +231,11 @@ internal static class MathReader
             }
 
             int childDepth = reader.Depth;
-            if (content is not null || other || state.Exceeded)
+            if (ignorable.Contains(reader.NamespaceURI))
+            {
+                hasIgnored = true;
+            }
+            else if (content is not null || other || state.Exceeded)
             {
                 other = true;
             }
@@ -242,7 +256,7 @@ internal static class MathReader
         }
 
         state.Complete();
-        if (state.HasIgnoredContent)
+        if (hasIgnored || state.HasIgnoredContent)
         {
             // Written back only while the equation is not edited (SR-MTH-011).
             context.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownOMMLElementOrAttributePreserved, location, default, "a14:m ignorable");
@@ -627,6 +641,64 @@ internal static class MathReader
                     break;
             }
         });
+    }
+
+    // The namespaces that mc:Ignorable names around or inside the element, that the element uses and that no reader knows. mc:ProcessContent asks for the content of an ignored element, which only
+    // the processed view shows, so with it they stay ignored.
+    private static string[] IgnorableNamespacesOf(PreservedPayload element, UnderstoodNamespaces understood)
+    {
+        string text = element.Text!;
+        if (element.Mce is { ProcessContent.Count: > 0 } || text.Contains(":ProcessContent", StringComparison.Ordinal))
+        {
+            return [];
+        }
+
+        List<string>? found = null;
+        foreach (string prefix in element.Mce?.Ignorable ?? [])
+        {
+            if (prefix.Length > 0 && text.Contains(prefix + ":", StringComparison.Ordinal))
+            {
+                foreach (PreservedNamespace declaration in element.Namespaces)
+                {
+                    if (string.Equals(declaration.Prefix, prefix, StringComparison.Ordinal))
+                    {
+                        Add(declaration.NamespaceUri);
+                    }
+                }
+            }
+        }
+
+        if (text.Contains(":Ignorable", StringComparison.Ordinal))
+        {
+            byte[] bytes = Encode(element, out int length);
+            try
+            {
+                using var reader = XmlReader.Create(new MemoryStream(bytes, 0, length, writable: false), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+                while (reader.Read())
+                {
+                    foreach (string prefix in reader.NodeType == XmlNodeType.Element
+                        ? reader.GetAttribute("Ignorable", MceNamespace)?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? []
+                        : [])
+                    {
+                        Add(reader.LookupNamespace(prefix));
+                    }
+                }
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(bytes);
+            }
+        }
+
+        return found?.ToArray() ?? [];
+
+        void Add(string? name)
+        {
+            if (!string.IsNullOrEmpty(name) && !understood.IsUnderstood(name) && found?.Contains(name) != true)
+            {
+                (found ??= []).Add(name);
+            }
+        }
     }
 
     // Writes the text of the element inside a wrapper that declares what the text needs from outside. The array comes from the shared pool.

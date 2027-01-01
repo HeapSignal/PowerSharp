@@ -54,6 +54,34 @@ public sealed class PdfUaProfileTests
     }
 
     [TestMethod]
+    [Requirement("FR-PDF-305")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void BentTextAndTitlesOfSeveralParagraphs_AreTagged(bool isTitle)
+    {
+        using Presentation deck = Deck();
+        VectorShape shape = deck.Slides[0].Shapes.Shapes.AddTextBox(TestDeck.Box(10, 200, 300, 100), "Curved first");
+        foreach (string text in (string[])["Curved second", "Curved third"])
+        {
+            _ = shape.TextBody!.AddParagraph().AppendRun(text);
+        }
+
+        if (isTitle)
+        {
+            shape.Placeholder = new Placeholder(PlaceholderRole.Title);
+        }
+        else
+        {
+            shape.TextBody!.Paragraphs[2].Properties.Bullet = new PowerSharp.RichText.Bullet.Character("-");
+            shape.TextBody.Properties.Warp = new PowerSharp.RichText.TextWarp(PowerSharp.RichText.TextWarpPreset.Wave1);
+        }
+
+        (byte[] file, _) = TestDeck.Export(deck, Options("pdfua-1"));
+
+        ProfileFile.AssertPdfUa1(file);
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-341")]
     public void WithoutAnyTitle_ItFails()
     {

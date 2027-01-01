@@ -90,22 +90,7 @@ internal static partial class TimingMaintenance
         {
             ParallelTimeNode copy = TimingWriter.Copy(entry.Effect);
             uint shape = EffectNodes.ShapeOf(copy)!.Value;
-            foreach (TimeNode node in EffectNodes.NodesOf(copy))
-            {
-                if (EffectNodes.ShapeOf(EffectNodes.TargetOf(node)) is not { } target)
-                {
-                    continue;
-                }
-
-                if (ids.TryGetValue(target, out uint id))
-                {
-                    EffectNodes.SetTargetOf(node, EffectNodes.TargetOf(node) is ShapeTarget old ? old with { ShapeId = id } : new InkTarget(id));
-                }
-                else
-                {
-                    EffectNodes.Detach(node);
-                }
-            }
+            Retarget(copy, ids);
 
             if (copy.Timing.GroupId is { } group)
             {
@@ -116,6 +101,7 @@ internal static partial class TimingMaintenance
                     if (source.BuildsOrNull?.Find(shape, group) is { } build && BuildListReader.Read(new TimingElement(Renamed(build, ids[shape], added)), TimingReadContext.Again, deep: false) is { } entryCopy)
                     {
                         entryCopy.ReadSource = default;
+                        CopyTemplates(build, entryCopy, ids, prepare);
                         _ = BuildListMaintenance.GetOrAdd(timing, ids[shape], added, (_, _) => entryCopy);
                     }
                 }
@@ -126,14 +112,65 @@ internal static partial class TimingMaintenance
             copies.Add(new GroupBuilder.Entry(copy, entry.Trigger));
         }
 
-        foreach (Primitives.Blobs.BlobId sound in copies.SelectMany(static entry => EffectNodes.NodesOf(entry.Effect)).Select(EffectNodes.TargetOf).OfType<SoundTarget>().Select(static target => target.Sound))
+        foreach (GroupBuilder.Entry entry in copies)
         {
-            prepare(sound);
+            PrepareSounds(entry.Effect, prepare);
         }
 
         var main = new GroupBuilder(CanonicalNodes.MainSequence(timing));
         main.Entries.AddRange(copies);
         main.Apply();
+    }
+
+    // The effects that paragraphs which are added later get, for the copy of their shape.
+    private static void CopyTemplates(BuildEntry source, BuildEntry copy, IReadOnlyDictionary<uint, uint> ids, Action<Primitives.Blobs.BlobId> prepare)
+    {
+        if (source is not ParagraphBuild { Templates.Count: > 0 } from || copy is not ParagraphBuild to)
+        {
+            return;
+        }
+
+        foreach (ParagraphBuildTemplate template in from.Templates)
+        {
+            TimeNode effect = TimingWriter.Copy(template.Effect);
+            if (EffectNodes.ShapeOf(EffectNodes.TargetOf(effect)) is { } target && !ids.ContainsKey(target))
+            {
+                continue;
+            }
+
+            Retarget(effect, ids);
+            PrepareSounds(effect, prepare);
+            to.Templates.Add(new ParagraphBuildTemplate(effect, template.Level));
+        }
+    }
+
+    // Points the nodes of a copied effect at the copies of the shapes, and takes those out that act on a shape without one.
+    private static void Retarget(TimeNode effect, IReadOnlyDictionary<uint, uint> ids)
+    {
+        foreach (TimeNode node in EffectNodes.NodesOf(effect))
+        {
+            if (EffectNodes.ShapeOf(EffectNodes.TargetOf(node)) is not { } target)
+            {
+                continue;
+            }
+
+            if (ids.TryGetValue(target, out uint id))
+            {
+                EffectNodes.SetTargetOf(node, EffectNodes.TargetOf(node) is ShapeTarget old ? old with { ShapeId = id } : new InkTarget(id));
+            }
+            else
+            {
+                EffectNodes.Detach(node);
+            }
+        }
+    }
+
+    private static void PrepareSounds(TimeNode effect, Action<Primitives.Blobs.BlobId> prepare)
+    {
+        foreach (SoundTarget target in EffectNodes.NodesOf(effect).Select(EffectNodes.TargetOf).OfType<SoundTarget>())
+        {
+            prepare(target.Sound);
+        }
     }
 
     private static System.Xml.Linq.XElement Renamed(BuildEntry build, uint shape, uint group)

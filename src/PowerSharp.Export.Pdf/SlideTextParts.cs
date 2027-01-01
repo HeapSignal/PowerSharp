@@ -1,30 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Export.Pdf;
 
-/// <summary>Reads the text of shapes, in groups too.</summary>
+/// <summary>Reads the text of shapes, in groups and table cells too.</summary>
 internal static class SlideTextParts
 {
     public static IEnumerable<Run> GetRuns(ShapeTree shapes)
     {
-        foreach (Shape shape in shapes.Descendants())
-        {
-            if ((shape as VectorShape)?.TextBody is not { } body)
-            {
-                continue;
-            }
-
-            foreach (Paragraph paragraph in body.Paragraphs)
-            {
-                foreach (Run run in paragraph.Runs)
-                {
-                    yield return run;
-                }
-            }
-        }
+        return TextScopeWalker.Bodies(shapes.Shapes, includeSmartArt: false).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Runs);
     }
 }

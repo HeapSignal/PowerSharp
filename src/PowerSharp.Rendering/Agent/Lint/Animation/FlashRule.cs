@@ -20,7 +20,8 @@ namespace PowerSharp.Rendering.Lint;
 /// </summary>
 /// <remarks>
 /// The brightness of a shape is taken as its animated color, or dark when nothing colors it, mixed with a white background by its opacity.
-/// A flash is a pair of opposite changes of at least 10 percent. Each click step is sampled 60 times a second, up to <see cref="MaxSeconds"/>.
+/// A flash is a pair of opposite changes of at least 10 percent. Each click step, and each click on a shape that triggers effects, is sampled 60 times a second, up to
+/// <see cref="MaxSeconds"/>.
 /// </remarks>
 internal sealed class FlashRule : ILintRule
 {
@@ -61,14 +62,13 @@ internal sealed class FlashRule : ILintRule
         var timeline = SlideTimeline.Compile(slide);
         int limit = (int)context.GetThreshold("maxFlashes");
         var flashing = new SortedSet<uint>();
-        for (int step = 0; step <= timeline.ClickCount; step++)
+        foreach (AnimationPassage passage in AnimationPassage.Of(timeline, slide.Timing, MaxSeconds))
         {
-            double seconds = Math.Min(timeline.GetStepDuration(step).Time?.TotalSeconds ?? MaxSeconds, MaxSeconds);
             var last = new Dictionary<uint, (double Extreme, int Direction, Queue<int> Changes)>();
-            for (int sample = 0; sample <= (int)Math.Ceiling(seconds * SamplesPerSecond); sample++)
+            for (int sample = 0; sample <= (int)Math.Ceiling(passage.Seconds * SamplesPerSecond); sample++)
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
-                SlideAnimationState state = timeline.Evaluate(new TimelinePosition(step, TimeSpan.FromSeconds((double)sample / SamplesPerSecond)));
+                SlideAnimationState state = passage.Evaluate(timeline, (double)sample / SamplesPerSecond);
                 foreach (uint id in large)
                 {
                     double now = Brightness(state.Shapes.GetValueOrDefault(id));

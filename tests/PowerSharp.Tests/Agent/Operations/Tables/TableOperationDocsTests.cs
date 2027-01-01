@@ -16,6 +16,8 @@ namespace PowerSharp.Tests.Agent.Operations.Tables;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-AIX-092")]
+[Requirement("FR-TBL-400")]
+[Requirement("TR-TBL-008")]
 public sealed partial class TableOperationDocsTests
 {
     private static readonly string s_page = File.ReadAllText(RepositoryFiles.Path("docs/agents/operations/tables.md")).ReplaceLineEndings("\n");

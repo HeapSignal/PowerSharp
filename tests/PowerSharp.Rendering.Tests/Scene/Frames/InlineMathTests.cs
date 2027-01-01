@@ -19,6 +19,7 @@ namespace PowerSharp.Rendering.Tests.Scene.Frames;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-SCN-148")]
+[Requirement("RR-LYT-013")]
 public sealed class InlineMathTests
 {
     private const string Equation = "<a14:m xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\"><m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>";
