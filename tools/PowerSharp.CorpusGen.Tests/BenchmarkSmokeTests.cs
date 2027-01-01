@@ -14,57 +14,37 @@ namespace PowerSharp.CorpusGen.Tests;
 [TestClass]
 public sealed class BenchmarkSmokeTests
 {
-    // How many benchmarks run that may share the process, or -1 while one runs that measures the whole process.
-    private static readonly Lock s_gate = new();
-    private static int s_running;
-
     private static readonly string[] s_small = ["none", "XS", "S", "M"];
 
     private static readonly IReadOnlyList<IBenchmark> s_benchmarks = HarnessCatalog.Create();
 
-    // Those that run alone come last, so that they do not wait on the threads that the others need.
-    public static IEnumerable<object[]> Small => s_benchmarks
-        .Where(static benchmark => s_small.Contains(benchmark.Descriptor.SizeClass))
-        .Select(static benchmark => benchmark.Descriptor.Id)
-        .OrderBy(MeasuresTheProcess)
-        .Select(static id => new object[] { id });
+    public static IEnumerable<object[]> Small => SmallOnes(measureTheProcess: false);
+
+    public static IEnumerable<object[]> SmallOfTheProcess => SmallOnes(measureTheProcess: true);
 
     [TestMethod]
     [DynamicData(nameof(Small))]
     public void Benchmark_OneIteration_Runs(string id)
     {
-        IBenchmark benchmark = s_benchmarks.Single(candidate => candidate.Descriptor.Id == id);
-        bool isAlone = MeasuresTheProcess(id);
-        while (!TryEnter(isAlone))
-        {
-            Thread.Sleep(5);
-        }
-
-        try
-        {
-            RunOnce(benchmark);
-        }
-        finally
-        {
-            lock (s_gate)
-            {
-                s_running = isAlone ? 0 : s_running - 1;
-            }
-        }
+        RunOnce(s_benchmarks.Single(candidate => candidate.Descriptor.Id == id));
     }
 
-    private static bool TryEnter(bool isAlone)
+    /// <summary>They run alone, because every other test of the process counts in what they measure.</summary>
+    [TestMethod]
+    [DoNotParallelize]
+    [DynamicData(nameof(SmallOfTheProcess))]
+    public void BenchmarkOfTheProcess_OneIteration_Runs(string id)
     {
-        lock (s_gate)
-        {
-            if (isAlone ? s_running != 0 : s_running < 0)
-            {
-                return false;
-            }
+        RunOnce(s_benchmarks.Single(candidate => candidate.Descriptor.Id == id));
+    }
 
-            s_running = isAlone ? -1 : s_running + 1;
-            return true;
-        }
+    private static IEnumerable<object[]> SmallOnes(bool measureTheProcess)
+    {
+        return s_benchmarks
+            .Where(static benchmark => s_small.Contains(benchmark.Descriptor.SizeClass))
+            .Select(static benchmark => benchmark.Descriptor.Id)
+            .Where(id => MeasuresTheProcess(id) == measureTheProcess)
+            .Select(static id => new object[] { id });
     }
 
     // The heap of the process, a time with a limit, or the events of the runtime: several listeners that begin and end at the same time can wait for each other for ever.
