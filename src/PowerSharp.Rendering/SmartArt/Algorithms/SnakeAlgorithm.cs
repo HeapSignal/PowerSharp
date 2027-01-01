@@ -95,7 +95,7 @@ internal static class SnakeAlgorithm
         (double boxesLength, double boxesThickness) = Measure(lines, Math.Max(0, declared) * scale);
 
         // PowerPoint keeps op="equ" up with the smaller sizes; without it the distance is that of the unscaled sizes.
-        bool isKept = pass.Solver.Store.FindAssignment(item, ConstraintType.Spacing)?.Constraint.Operator == BoolOperator.Equal;
+        bool isKept = KeepsSpacing(pass.Solver, item);
         double between = Math.Max(0, isKept ? pass.Solver.Get(item, ConstraintType.Spacing) : declared) * scale;
         for (int i = 0; i < blocks.Count; i++)
         {
@@ -240,6 +240,12 @@ internal static class SnakeAlgorithm
         return placed;
     }
 
+    // The distance of the lines stays equal to another length in every step of the search.
+    internal static bool KeepsSpacing(ConstraintSolver solver, LayoutItem item)
+    {
+        return solver.Store.FindAssignment(item, ConstraintType.Spacing)?.Constraint.Operator == BoolOperator.Equal;
+    }
+
     private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> distances) : IPlacer
     {
         public LayoutBlock Place(double scale, bool probe)
@@ -293,9 +299,15 @@ internal sealed class SnakeTile(LayoutItem item)
         _squeeze = 1;
         if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is > 0 and < 1 and var squeeze)
         {
-            // The content was larger than the box with the aspect ratio. Its full size counts for the lines, and it is squeezed for the full box and again for the smaller one.
-            _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
-            _squeeze = squeeze * squeeze;
+            // The content was larger than the box with the aspect ratio: what it covers after it got smaller counts for the lines, and its sizes stay as small as they are (Windows 16.0.20729).
+            _squeeze = squeeze;
+            if (SnakeAlgorithm.KeepsSpacing(pass.Solver, item.Parent))
+            {
+                // Every step of PowerPoint's search changes the boxes then, and the next ones too, so they are not even alike in one picture. The full size of the content, squeezed twice,
+                // comes close to the result (Picture Strips).
+                _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
+                _squeeze = squeeze * squeeze;
+            }
         }
 
         (double width, double height) = pass.SizeOf(item, slot, 1, 1, cuts: false);
@@ -305,7 +317,9 @@ internal sealed class SnakeTile(LayoutItem item)
         {
             foreach (ConstraintType type in (ReadOnlySpan<ConstraintType>)[ConstraintType.Width, ConstraintType.Height])
             {
-                if (pass.Solver.IsSet(child, type))
+                // Without an aspect ratio, content that had to get smaller is fitted into the smaller box once more, and its sizes follow that box (Windows 16.0.20729).
+                bool isFittedAgain = !(ratio > 0) && (type == ConstraintType.Width ? block.Squeeze.X : block.Squeeze.Y) < 1;
+                if (!isFittedAgain && pass.Solver.IsSet(child, type))
                 {
                     _sizes.Add((child, type, pass.Solver.Get(child, type), child.Algorithm == AlgorithmType.Text && pass.Solver.Store.FindAssignment(child, type)?.Constraint.ReferenceType == ConstraintType.None));
                 }
