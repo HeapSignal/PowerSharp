@@ -1771,7 +1771,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.01 — Picture corpus
 
-- Status: in-progress (67 of the 70 cases have a file of PowerPoint, 3 only a generated one; more decks of LibreOffice are missing)
+- Status: in-progress (67 of the 70 cases have a file of PowerPoint, which does not write the other 3; six decks of LibreOffice are in the store; missing: a PPT loses a picture without an image and does not report it)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-014

@@ -1636,7 +1636,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.04 — Visual fixtures for colour, variable fonts and scripts
 
-- Status: in-progress (scripts, variable fonts and color fonts pass against PowerPoint, color fonts for Windows since 2026-12-30; Han, Kana and Hangul need a deck with fonts that PowerPoint embeds)
+- Status: in-progress (all scripts, variable fonts and color fonts pass against PowerPoint; missing: NanumGothic from its official source with its license in the store, without which the deck `east-asian-scripts` is compared only where the font is installed)
 - Estimate: M
 - Depends on: T12.23.03
 - Spec: TR-LYT-008
