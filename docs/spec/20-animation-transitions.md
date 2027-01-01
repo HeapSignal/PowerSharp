@@ -730,7 +730,7 @@ public static class TransitionComposer
 |---|---|---|---|---|
 | FR-ANI-250 | Deleting a shape through the typed API MUST remove the effects that target it or its descendants, behavior and media nodes that target it, and its build entries, and MUST report the number of removed effects (PS2019). The effects of other shapes in interactive sequences that it triggers MUST move to the end of the main sequence as click effects, as in PowerPoint. | P0 | M4 | U |
 | FR-ANI-251 | Cloning a slide MUST clone its timing and transition with shape IDs and time node IDs remapped to the clone's IDs and sound blobs shared by content hash; importing into another presentation MUST also remap media relationships (01 §6.1). | P0 | M4 | U |
-| FR-ANI-252 | Copying a shape to another slide MUST NOT copy its effects unless `ShapeCopyOptions.IncludeAnimations` is set, passed to `ShapeList.InsertCopy`, in which case its effects in the main sequence MUST be appended to the destination's main sequence with their triggers. Effects in interactive sequences are not copied, as in PowerPoint. The settings of the media node go with the copy (FR-MED-040). | P1 | M4 | U |
+| FR-ANI-252 | Copying a shape to another slide MUST NOT copy its effects unless `ShapeCopyOptions.IncludeAnimations` is set, passed to `ShapeList.InsertCopy`, in which case its effects in the main sequence MUST be appended to the destination's main sequence with their triggers. Effects in interactive sequences are not copied, as in PowerPoint. The settings of the media node go with the copy (FR-MED-040). The templates of a paragraph build go with its effects, with their targets changed to the copy. | P1 | M4 | U |
 | FR-ANI-253 | Renumbering shape IDs (duplicate repair, PS0902) MUST leave every target and condition that names the ID on the first shape that has it, which keeps the ID (FR-SHP-272). | P0 | M4 | U |
 | FR-ANI-254 | Grouping or ungrouping shapes MUST remove the effects that target the grouped shapes or the group and report them (PS2019), and treat interactive sequences as FR-ANI-250 does; observed in PowerPoint (`corpus/animation/edits/README.md`). The settings of the media node stay (FR-MED-040). | P1 | M4 | U |
 | FR-ANI-255 | Changing a chart's series or categories or a SmartArt tree MUST keep effects whose targets still resolve and report the ones that became dangling (lint PSL2005). | P1 | M4 | U |
@@ -1460,7 +1460,7 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 | PSL2001 | info | core | More than 15 effects on one slide | none (advisory) |
 | PSL2002 | info | core | Slide's timed animation longer than 20 s, or more than 10 click steps | `setAnimationTiming` with shorter durations |
 | PSL2003 | info | core | Deck uses more than 3 distinct transition kinds, or mixes transitions with slides that have none | `applyTransitionToAll` from the most common transition |
-| PSL2004 | warning | core | Auto-advance (`AdvanceAfter`) shorter than reading time: words ÷ 3 words per second + 2 s (configurable) | `setTransition` with `advanceAfterMs` raised to the reading time |
+| PSL2004 | warning | core | Auto-advance (`AdvanceAfter`) shorter than reading time: words ÷ 3 words per second + 2 s (configurable). The words are those of shapes, table cells and SmartArt nodes; hidden shapes and date, footer and slide-number placeholders do not count | `setTransition` with `advanceAfterMs` raised to the reading time |
 | PSL2005 | error | core | Effect, trigger or build target does not resolve (dangling, PS2001). A build entry (`p:bldLst`) whose shape is gone is a finding on the slide without a suggestion | `removeAnimation` on the effect |
 | PSL2006 | error | rendering | Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1) | `setAnimationTiming` with longer duration or fewer repeats, or `removeAnimation` |
 | PSL2007 | warning | core | Morph transition where `MorphMatcher` finds no matched pair with the previous slide, or the slide is the first | `setTransition` kind `fade` |
@@ -1471,6 +1471,8 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 | PSL2012 | info | core | Effect duration below 100 ms or above 10 s (excluding repeats) | `setAnimationTiming` with 500 ms |
 | PSL2013 | info | core | Slide with timed auto-advance and indefinite repetitions (`untilEndOfSlide`) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2) | `setAnimationTiming` with a finite repeat; `setTransition` with sound `none` for a looping sound |
 | PSL2014 | info | core | Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2) | `moveAnimation` to reading order |
+
+PSL2006 and PSL2011 also play every interactive sequence, click after click: once before the first step of the main sequence and once after its last step.
 
 ### 12.5 Requirements
 

@@ -544,7 +544,7 @@ Security operations handle secrets and trust, so they follow three rules: secret
 | PSL3202 | warning | A signature is broken (content changed, wrong value, malformed, revoked), or pending changes will invalidate it at save. A certificate that this computer does not trust, or an expired one, is no finding: it depends on the computer, and `security.signatures[].problems` of the view has it | Re-sign with `signPresentation` after edits, or `removeSignatures` |
 | PSL3203 | error | No sensitivity label although `LintOptions.Security.RequiredLabelSiteId` is set | `setSensitivityLabel` with the configured default label |
 | PSL3204 | info | Labels exist only as legacy `MSIP_Label_*` properties | Saving writes `LabelInfo` automatically; no operation needed |
-| PSL3205 | warning | An OLE object carries `Executable`, `Script`, `Shortcut` or `MacroEnabledDocument` flags | `deleteElement` on the object (suggested, destructive) |
+| PSL3205 | warning | An OLE object of a slide, layout, master, notes page, notes master or handout master carries `Executable`, `Script`, `Shortcut` or `MacroEnabledDocument` flags | `deleteElement` on the object (suggested, destructive) |
 | PSL3206 | info | Write protection uses SHA-1 or the legacy form | `setWriteProtection` with SHA-512 |
 
 ### 12.4 Requirements
