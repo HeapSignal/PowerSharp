@@ -129,7 +129,7 @@ internal static class DowngradedDocumentTag
     private static XElement? ListTextBoxes(Presentation presentation)
     {
         var list = new XElement("textBoxes");
-        foreach ((string kind, int index, SlideBase page) in GetPages(presentation))
+        foreach ((string kind, string index, SlideBase page) in GetPages(presentation))
         {
             string shapes = string.Join(' ', page.Shapes.Descendants().OfType<VectorShape>().Where(static shape => shape is { IsTextBox: true, Placeholder: not null, HasId: true })
                 .Select(static shape => shape.Id.ToString(CultureInfo.InvariantCulture)));
@@ -142,16 +142,22 @@ internal static class DowngradedDocumentTag
         return list.HasElements ? list : null;
     }
 
-    private static IEnumerable<(string Kind, int Index, SlideBase Page)> GetPages(Presentation presentation)
+    // A file without the round-trip records has other layouts, so the index of a layout says how many its master has.
+    private static IEnumerable<(string Kind, string Index, SlideBase Page)> GetPages(Presentation presentation)
     {
         for (int i = 0; i < presentation.Masters.Count; i++)
         {
-            yield return ("master", i, presentation.Masters[i]);
+            SlideMaster master = presentation.Masters[i];
+            yield return ("master", i.ToString(CultureInfo.InvariantCulture), master);
+            for (int k = 0; k < master.Layouts.Count; k++)
+            {
+                yield return ("layout", string.Create(CultureInfo.InvariantCulture, $"{i}:{k}/{master.Layouts.Count}"), master.Layouts[k]);
+            }
         }
 
         for (int i = 0; i < presentation.Slides.Count; i++)
         {
-            yield return ("slide", i, presentation.Slides[i]);
+            yield return ("slide", i.ToString(CultureInfo.InvariantCulture), presentation.Slides[i]);
         }
     }
 
@@ -186,9 +192,9 @@ internal static class DowngradedDocumentTag
             }
 
             ILookup<(string LocalName, string?), string?> shapes = list.Elements().ToLookup(static element => (element.Name.LocalName, (string?)element.Attribute("index")), static element => (string?)element.Attribute("shapes"));
-            foreach ((string kind, int index, SlideBase page) in GetPages(presentation))
+            foreach ((string kind, string index, SlideBase page) in GetPages(presentation))
             {
-                foreach (string item in shapes[(kind, index.ToString(CultureInfo.InvariantCulture))].SelectMany(static ids => (ids ?? string.Empty).Split(' ')))
+                foreach (string item in shapes[(kind, index)].SelectMany(static ids => (ids ?? string.Empty).Split(' ')))
                 {
                     if (uint.TryParse(item, NumberStyles.None, CultureInfo.InvariantCulture, out uint id) && page.Shapes.FindById(id) is VectorShape { Placeholder: not null } shape)
                     {

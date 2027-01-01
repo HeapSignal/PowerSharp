@@ -156,6 +156,26 @@ public sealed class DowngradedOoxmlTagReaderTests
         Assert.HasCount(3, saved.Slides[0].Shapes.Shapes);
     }
 
+    // The format has no form for a GIF, and nothing here converts it. What a picture loses is known when its own slide is written, not when the first one is.
+    [TestMethod]
+    public void PicturesWithoutABinaryForm_ComeBackOnEverySlide()
+    {
+        using var presentation = Presentation.Create();
+        for (byte i = 1; i <= 3; i++)
+        {
+            byte[] image = [.. "GIF89a"u8, 1, 0, 1, 0, 0x80, 0, 0, i, 0, 0, 0xFF, 0xFF, 0xFF, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B];
+            _ = AddSlide(presentation).Shapes.Shapes.AddPicture(presentation.Images.Add(image).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+        }
+
+        using Presentation read = Load(SaveFile(presentation), out _);
+
+        for (int i = 0; i < 3; i++)
+        {
+            PictureShape picture = Assert.IsInstanceOfType<PictureShape>(read.Slides[i].Shapes.Shapes.Single(), "slide " + (i + 1));
+            Assert.AreEqual(i + 1, read.Images.FindForUse(picture.Fill.Blip.Image!.Value)!.ReadAllBytes().Span[13], "slide " + (i + 1));
+        }
+    }
+
     [TestMethod]
     public void PictureWithoutAnImage_ComesBackAsAPicture()
     {
@@ -340,12 +360,16 @@ public sealed class DowngradedOoxmlTagReaderTests
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts.First(static layout => layout.Shapes.Descendants().Any(static shape => shape.Placeholder?.Type == PlaceholderRole.Title)));
         PlaceholdersOf(slide)[0].IsTextBox = true;
         PlaceholdersOf(presentation.Masters[0])[1].IsTextBox = true;
+        SlideLayout[] layouts = [.. presentation.Masters[0].Layouts];
+        PlaceholdersOf(layouts[1])[1].IsTextBox = true;
+        PlaceholdersOf(layouts[^1])[^1].IsTextBox = true;
 
         byte[] file = SaveFile(presentation);
         using Presentation read = Load(file, out string[] codes);
 
         CollectionAssert.AreEqual(KindsOf(slide), KindsOf(read.Slides[0]));
         CollectionAssert.AreEqual(KindsOf(presentation.Masters[0]), KindsOf(read.Masters[0]));
+        CollectionAssert.AreEqual(layouts.SelectMany(KindsOf).ToArray(), read.Masters[0].Layouts.SelectMany(KindsOf).ToArray());
         Assert.DoesNotContain("PS2211", codes);
         using Presentation again = Load(SaveFile(read), out _);
         CollectionAssert.AreEqual(KindsOf(slide), KindsOf(again.Slides[0]));

@@ -97,7 +97,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     private MemoryStream? _file;
     private OpcPackage? _package;
     private OpcPart? _main;
-    private HashSet<object>? _imageUsers;
+    private ILookup<object, PresentationImage>? _images;
     private Dictionary<Slide, PartName> _slides = [];
 
     /// <summary>Initializes the writer of one save.</summary>
@@ -194,22 +194,13 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         return PageAnimationMapper.TimingOf(slide) is { HasRoot: true } && slide.Shapes.Descendants().Any(shape => !_context.FileShapeIds.ContainsKey(shape));
     }
 
-    // The losses of an image are recorded for the image, which several shapes can show.
+    // The losses of an image are recorded for the image, which several shapes can show, and not before the first page that shows it is written: so the losses are asked for at every page.
     private bool UsesDowngradedImage(Shape shape)
     {
-        if (_imageUsers is null)
-        {
-            _imageUsers = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            foreach (PresentationImage image in _context.Presentation.Images)
-            {
-                if (_context.Losses.IsDowngraded(image))
-                {
-                    _imageUsers.UnionWith(image.Usages.Select(static usage => usage.Node));
-                }
-            }
-        }
-
-        return _imageUsers.Contains(shape);
+        _images ??= _context.Presentation.Images
+            .SelectMany(static image => image.Usages.Select(usage => (Image: image, usage.Node)))
+            .ToLookup(static use => (object)use.Node, static use => use.Image, ReferenceEqualityComparer.Instance);
+        return _images[shape].Any(_context.Losses.IsDowngraded);
     }
 
     // ---- the records --------------------------------------------------------------------------------------------------------------------------------------------------------
