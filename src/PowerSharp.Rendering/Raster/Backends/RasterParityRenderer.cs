@@ -101,8 +101,8 @@ public static class RasterParityRenderer
         }
     }
 
-    // Takes over the engine and disposes it.
-    private static (RasterImage Surface, RenderedImage Image) Render(DisplayList page, RasterOptions options, IRasterEngine engine, RasterBackendOptions backend, bool verify, CancellationToken ct)
+    // Takes over the engine and disposes it. The parity tests call it once for each engine when a page is so large that a 32-bit process has no room for the result of both.
+    internal static (RasterImage Surface, RenderedImage Image) Render(DisplayList page, RasterOptions options, IRasterEngine engine, RasterBackendOptions backend, bool verify, CancellationToken ct)
     {
         using (engine)
         {

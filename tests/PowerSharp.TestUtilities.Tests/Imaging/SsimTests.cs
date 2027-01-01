@@ -83,6 +83,42 @@ public sealed class SsimTests
         Assert.IsLessThan(0.5, Ssim.Compute(opaque, holes, 0));
     }
 
+    /// <summary>The rows of an image are composited and weighted one by one, which gives the value of the whole planes to the last bit.</summary>
+    [TestMethod]
+    [DataRow(255)]
+    [DataRow(0)]
+    public void Images_GiveTheValueOfTheirPlanes(int background)
+    {
+        RgbaImage expected = Color(static (x, y) => (Texture(x, y), x * 4, Disc(x, y, 32)));
+        RgbaImage actual = Color(static (x, y) => (Texture(x, y), Math.Min((x * 4) + 6, 255), Disc(x, y, 34)));
+        for (int i = 3; i < actual.Pixels.Length; i += 4)
+        {
+            actual.Pixels[i] = (byte)(i % 251);
+        }
+
+        double planes = Ssim.Compute(Ssim.Luma(expected.Over((byte)background)), Ssim.Luma(actual.Over((byte)background)), Width, Height);
+
+        Assert.AreEqual(planes, Ssim.Compute(expected, actual, (byte)background));
+        Assert.IsLessThan(0.9, planes);
+    }
+
+    [TestMethod]
+    public void PremultipliedImages_GiveTheValueOfTheirStraightOnes()
+    {
+        RgbaImage expected = Color(static (x, y) => (Texture(x, y) / 2, x, y));
+        RgbaImage actual = Color(static (x, y) => (Texture(x, y) / 2, x, Math.Min(y + 9, 127)));
+        for (int i = 3; i < actual.Pixels.Length; i += 4)
+        {
+            expected.Pixels[i] = (byte)(128 + (i % 127));
+            actual.Pixels[i] = (byte)(128 + (i % 113));
+        }
+
+        double straight = Ssim.Compute(RgbaImage.FromPremultiplied(Width, Height, expected.Pixels), RgbaImage.FromPremultiplied(Width, Height, actual.Pixels));
+
+        Assert.AreEqual(straight, Ssim.ComputePremultiplied(expected, actual));
+        Assert.IsLessThan(1.0, straight);
+    }
+
     [TestMethod]
     public void WrongSizes_AreRefused()
     {

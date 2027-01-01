@@ -44,7 +44,20 @@ public static class Ssim
     {
         ImageComparer.RequireSameSize(expected, actual);
         RgbaImage masked = mask is null ? actual : mask.Apply(expected, actual);
-        return Compute(Luma(expected.Over(background)), Luma(masked.Over(background)), expected.Width, expected.Height);
+        return Compute(new Rows(expected, background, premultiplied: false), new Rows(masked, background, premultiplied: false), expected.Width, expected.Height);
+    }
+
+    /// <summary>The same for two images with premultiplied colors, without a copy of either.</summary>
+    public static double ComputePremultiplied(RgbaImage expected, RgbaImage actual, byte background = 255)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(actual);
+        if (expected.Width != actual.Width || expected.Height != actual.Height)
+        {
+            throw new ArgumentException($"The sizes differ: {expected.Width} x {expected.Height} and {actual.Width} x {actual.Height}.", nameof(actual));
+        }
+
+        return Compute(new Rows(expected, background, premultiplied: true), new Rows(actual, background, premultiplied: true), expected.Width, expected.Height);
     }
 
     /// <summary>Computes the index of two planes, for callers that have luma or coverage values and no images.</summary>
@@ -56,14 +69,19 @@ public static class Ssim
     /// <exception cref="ArgumentException">A plane has a wrong length or is smaller than the window.</exception>
     public static double Compute(ReadOnlySpan<double> expected, ReadOnlySpan<double> actual, int width, int height)
     {
+        if (width >= WindowSize && height >= WindowSize && (expected.Length != (long)width * height || actual.Length != expected.Length))
+        {
+            throw new ArgumentException($"A plane of {width} x {height} needs {(long)width * height} values.", nameof(actual));
+        }
+
+        return Compute(new Rows(expected, width), new Rows(actual, width), width, height);
+    }
+
+    private static double Compute(Rows expected, Rows actual, int width, int height)
+    {
         if (width < WindowSize || height < WindowSize)
         {
             throw new ArgumentException($"SSIM needs at least {WindowSize} x {WindowSize} pixels; the image has {width} x {height}.", nameof(width));
-        }
-
-        if (expected.Length != (long)width * height || actual.Length != expected.Length)
-        {
-            throw new ArgumentException($"A plane of {width} x {height} needs {(long)width * height} values.", nameof(actual));
         }
 
         // Five blurred planes: x, y, x², y², xy. The rows blurred across are kept in a ring of 11; each output row then blurs down.
@@ -74,13 +92,11 @@ public static class Ssim
         double total = 0;
         for (int y = 0; y < height; y++)
         {
-            ReadOnlySpan<double> x0 = expected.Slice(y * width, width);
-            ReadOnlySpan<double> y0 = actual.Slice(y * width, width);
-            x0.CopyTo(line[0]);
-            y0.CopyTo(line[1]);
-            Multiply(x0, x0, line[2]);
-            Multiply(y0, y0, line[3]);
-            Multiply(x0, y0, line[4]);
+            expected.Read(y, line[0]);
+            actual.Read(y, line[1]);
+            Multiply(line[0], line[0], line[2]);
+            Multiply(line[1], line[1], line[3]);
+            Multiply(line[0], line[1], line[4]);
             for (int plane = 0; plane < 5; plane++)
             {
                 BlurAcross(line[plane], ring[(plane * WindowSize) + (y % WindowSize)]);
@@ -213,6 +229,47 @@ public static class Ssim
         for (int i = targets.Length * Vector<double>.Count; i < result.Length; i++)
         {
             result[i] += (a[i] + b[i]) * factor;
+        }
+    }
+
+    /// <summary>The values of an image or of a plane, a row at a time: both planes of a page of 116 million pixels take 1.9 GB, which a 32-bit process does not have.</summary>
+    private readonly ref struct Rows
+    {
+        private readonly RgbaImage? _image;
+        private readonly byte _background;
+        private readonly bool _premultiplied;
+        private readonly ReadOnlySpan<double> _plane;
+        private readonly int _width;
+
+        public Rows(RgbaImage image, byte background, bool premultiplied)
+        {
+            _image = image;
+            _background = background;
+            _premultiplied = premultiplied;
+            _width = image.Width;
+        }
+
+        public Rows(ReadOnlySpan<double> plane, int width)
+        {
+            _plane = plane;
+            _width = width;
+        }
+
+        public void Read(int y, Span<double> row)
+        {
+            if (_image is null)
+            {
+                _plane.Slice(y * _width, _width).CopyTo(row);
+                return;
+            }
+
+            RgbaImage line = _image.Crop(0, y, _width, 1);
+            if (_premultiplied)
+            {
+                line = RgbaImage.FromPremultiplied(_width, 1, line.Pixels);
+            }
+
+            Luma(line.Over(_background)).CopyTo(row);
         }
     }
 }

@@ -95,7 +95,8 @@ Two builds of one RID from different checkout paths must produce byte-identical 
 - Symbol files (PDB, `.dwp`, `.dSYM`) are not part of this check; only the shipped asset is compared. `cargo xtask repro-check`
   compares them too. `/Brepro` does not cover the PDB: the linker writes the paths of its inputs, its command line and the random name of the
   temporary folder of rustc into it, and no option changes that. `cargo xtask build` therefore writes the PDB anew without them
-  (`xtask/src/pdb.rs`); its GUID, functions, types and lines stay.
+  (`xtask/src/pdb.rs`); its GUID, functions, types and lines stay. It also links with `/PDBTHREADS:1`, because several threads merge the types in
+  another order each time.
 
 ```bash
 dotnet run --project tools/PowerSharp.Eng -c Release -- native-double-build --rid linux-x64
