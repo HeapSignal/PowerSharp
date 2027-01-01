@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 using static PowerSharp.Testing.Fonts.ColorTestFont;
 
@@ -29,6 +30,19 @@ public sealed class SvgGlyphTests
         Assert.AreEqual((255, 0, 0), scene.At(45, -15));
         Assert.AreEqual((255, 255, 255), scene.At(15, 35));
         Assert.AreEqual((255, 255, 255), scene.At(55, 25));
+    }
+
+    /// <summary>A compressed document is read within the limits of the presentation.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-500")]
+    [DataRow(1_000_000, 255, 0, 0)]
+    [DataRow(100, 255, 255, 255)]
+    public void CompressedDocument_HasTheLimitsOfThePresentation(int bytes, int red, int green, int blue)
+    {
+        string svg = Start + "<rect id='glyph4' y='-1000' width='1000' height='1000' fill='#f00'/></svg>";
+        using ColorGlyphScene scene = Draw(svg, compressed: true, new ResourceLimits { MaxTotalUncompressedBytes = bytes });
+
+        Assert.AreEqual((red, green, blue), scene.At(50, 50));
     }
 
     /// <summary>The text is green. The palette is red, green, blue and white; entry 9 does not exist.</summary>
@@ -76,7 +90,7 @@ public sealed class SvgGlyphTests
         Assert.AreEqual((255, 255, 255), scene.At(50, 50));
     }
 
-    private static ColorGlyphScene Draw(string svg, bool compressed = false)
+    private static ColorGlyphScene Draw(string svg, bool compressed = false, ResourceLimits? limits = null)
     {
         byte[] data = Encoding.UTF8.GetBytes(svg);
         if (compressed)
@@ -90,7 +104,7 @@ public sealed class SvgGlyphTests
             data = stream.ToArray();
         }
 
-        return new ColorGlyphScene(ColorGlyphScene.Blank, [("SVG ", Table(data))]);
+        return new ColorGlyphScene(ColorGlyphScene.Blank, [("SVG ", Table(data))], limits: limits);
     }
 
     private static byte[] Table(byte[] document)

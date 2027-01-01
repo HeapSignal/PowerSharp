@@ -125,7 +125,7 @@ internal sealed class Html5Show
         SizeF page = slide.Scene.DisplayList.PageSize;
         foreach (uint id in _triggers.Shapes)
         {
-            if (slide.Entry.Slide.Shapes.FindById(id) is not { } shape)
+            if (slide.Entry.Slide.Shapes.FindById(id) is not { } shape || !IsDrawn(shape))
             {
                 continue;
             }
@@ -141,11 +141,52 @@ internal sealed class Html5Show
                 null,
                 ContinuesPrevious: false);
             string name = HtmlExportSession.OneLine(shape.GetAccessibleName());
+            List<string> layers = GetLayersAround(slide, shape);
+            foreach (string layer in layers)
+            {
+                // Each one hides what is in it, as the groups of the drawing do, and nothing else: the button does not move with the shape.
+                _ = writer.StartElement("span").Attribute("data-seen", layer);
+            }
+
             _ = writer.StartElement("button").Attribute("type", "button").Attribute("class", "ps-trigger").Attribute("id", TimelineBuilder.GetTriggerId(slide.Entry.Position, id));
             _ = writer.Attribute("aria-label", name.Length == 0 ? "Start animation" : name).BooleanAttribute("hidden");
             _session.WriteStyleAttribute(writer, LinkOverlayWriter.GetPosition(place));
             _ = writer.EndElement();
+            for (int i = 0; i < layers.Count; i++)
+            {
+                _ = writer.EndElement();
+            }
         }
+    }
+
+    // A shape that is hidden in the deck, or in a group that is, never shows.
+    private static bool IsDrawn(Shape shape)
+    {
+        for (ModelNode? node = shape; node is not null; node = node.Parent)
+        {
+            if (node is Shape { IsHidden: true })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The layers that show or hide a shape, the outermost first.
+    private List<string> GetLayersAround(RenderedSlide slide, Shape shape)
+    {
+        var names = new List<string>();
+        for (ModelNode? node = shape; node is not null && _layers.Count > 0; node = node.Parent)
+        {
+            if (node is Shape around)
+            {
+                names.AddRange(new[] { AnimatedPart.Background, AnimatedPart.Shape }.Select(part => LayerSplitter.GetName(slide.Entry.Position, new EffectPart(around.Id, part))).Where(_layers.Contains));
+            }
+        }
+
+        names.Reverse();
+        return names;
     }
 
     // The names and values are made by the export, never by the deck.

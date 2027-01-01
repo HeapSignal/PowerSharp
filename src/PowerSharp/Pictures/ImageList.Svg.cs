@@ -104,7 +104,7 @@ public sealed partial class ImageList
     internal PresentationImage? RefreshSvgFallback(PresentationImage svg, double scale, IImageProcessingService service, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (Render(service, svg, SvgPicture.FromBytes(svg.ReadAllBytes()), scale) is not { } rendered)
+        if (Render(service, svg, SvgPicture.FromBytes(svg.ReadAllBytes(), new SvgSourceOptions(Limits: svg.Owner.Presentation.Slides.Limits)), scale) is not { } rendered)
         {
             return null;
         }

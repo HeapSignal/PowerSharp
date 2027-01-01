@@ -18,6 +18,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Rendering.SvgConversion;
 using PowerSharp.Shapes;
@@ -28,17 +29,18 @@ namespace PowerSharp.Rendering.Images;
 /// <summary>The image processing service of this package, over the codecs of <c>PowerSharp.Imaging</c> (spec 14 section 3.3, IR-IMG-007). Decoding stays within the default image limits.</summary>
 /// <param name="fonts">The fonts of the text of SVG images, or <see langword="null"/> for those of the system.</param>
 /// <param name="decoders">The decoders of bytes that come without a presentation, or <see langword="null"/> for those of the library. An image is read with those of its presentation.</param>
-internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageDecoderSet? decoders = null) : IImageProcessingService, ICroppingDownsampler, IDecoderBinding<IImageProcessingService>
+/// <param name="limits">The limits for compressed SVG images that come without a presentation, or <see langword="null"/> for <see cref="ResourceLimits.Server"/>.</param>
+internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageDecoderSet? decoders = null, ResourceLimits? limits = null) : IImageProcessingService, ICroppingDownsampler, IDecoderBinding<IImageProcessingService>
 {
-    public IImageProcessingService With(IImageDecoders decoders)
+    public IImageProcessingService With(IImageDecoders? other, ResourceLimits limits)
     {
-        return new ImageProcessingService(fonts, ImageDecoderSet.Of(decoders));
+        return new ImageProcessingService(fonts, other is null ? decoders : ImageDecoderSet.Of(other), limits);
     }
 
     public ReadOnlyMemory<byte> RenderSvgFallback(PresentationImage svg, int pixelWidth, int pixelHeight, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(svg);
-        return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, ImagePixels.DecodersOf(svg), cancellationToken);
+        return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, ImagePixels.DecodersOf(svg), ImagePixels.LimitsOf(svg), cancellationToken);
     }
 
     public ShapeGroup? ConvertSvgToShapes(PresentationImage svg, ShapeList shapes, Rect2D bounds, RelativeRect crop, bool textAsShapes, CancellationToken cancellationToken)
@@ -46,7 +48,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageD
         ArgumentNullException.ThrowIfNull(svg);
         try
         {
-            ShapeGroup group = SvgToShapes.Convert(SvgPicture.FromBytes(svg.ReadAllBytes()), shapes, bounds, new SvgToShapesOptions { TextAsShapes = textAsShapes, Fonts = fonts }, cancellationToken, crop);
+            ShapeGroup group = SvgToShapes.Convert(SvgPicture.FromBytes(svg.ReadAllBytes(), new SvgSourceOptions(Limits: ImagePixels.LimitsOf(svg))), shapes, bounds, new SvgToShapesOptions { TextAsShapes = textAsShapes, Fonts = fonts }, cancellationToken, crop);
             if (group.Shapes.Count > 0)
             {
                 return group;
@@ -72,7 +74,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageD
     {
         if (ImageSniffer.DetectFormat(data.Span) == ImageFormat.Svg)
         {
-            _ = SvgFallbackRenderer.Load(data, cancellationToken);
+            _ = SvgFallbackRenderer.Load(data, limits ?? ResourceLimits.Server, cancellationToken);
         }
         else if (ImageSniffer.DetectFormat(data.Span) is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict)
         {

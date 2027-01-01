@@ -37,6 +37,29 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // It changes the environment of the process.
+    [Timeout(SlowTimeout)] // It runs MSBuild in processes of their own, which takes most of the default limit on a busy machine.
+    [DataRow("PowerSharpReleaseTag", "v7.8.9-rc.1")]
+    [DataRow("PowerSharpRunNumber", "42")]
+    [DataRow("PowerSharpSourceRevision", "0123abcdef")]
+    public void EnvironmentOfAReleaseWorkflow_DoesNotReachTheTests(string variable, string value)
+    {
+        string? before = Environment.GetEnvironmentVariable(variable);
+        Environment.SetEnvironmentVariable(variable, value);
+        try
+        {
+            Dictionary<string, string> p = MSBuildRunner.GetProperties(Project, [.. s_properties, variable], []);
+            Assert.AreEqual("0.1.0-dev", p["Version"]);
+            Assert.AreEqual("0.1.0.0", p["FileVersion"]);
+            Assert.AreNotEqual(value, p[variable]);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, before);
+        }
+    }
+
+    [TestMethod]
     [TestCategory(TestCategories.Slow)] // It starts the SDK.
     [Timeout(TestTimeouts.Slow)]
     [DataRow("v1.2.3", "1.2.3", "1.0.0.0", "1.2.3.0")]

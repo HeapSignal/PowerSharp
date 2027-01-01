@@ -32,6 +32,10 @@ const find = part => {
         .filter(element => !!element.closest("[data-text]") === (part.on === "text") && getComputedStyle(element)[part.property] !== "none");
     }
     elements.forEach(placeOver);
+    // The button of a trigger is there when its shape is. It takes nothing else of the shape.
+    if (part.property === "visibility") {
+      elements.push(...stage.querySelectorAll("[data-seen=\"" + part.target + "\"]"));
+    }
     found.set(key, elements);
   }
   return elements;

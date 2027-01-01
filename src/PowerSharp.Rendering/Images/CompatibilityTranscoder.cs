@@ -9,6 +9,7 @@ using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Rendering.Images;
 
@@ -18,9 +19,9 @@ internal sealed class CompatibilityTranscoder(ImageDecoderSet? decoders = null) 
 {
     private const int JpegQuality = 92;
 
-    public IImageTranscoder With(IImageDecoders decoders)
+    public IImageTranscoder With(IImageDecoders? other, ResourceLimits limits)
     {
-        return new CompatibilityTranscoder(ImageDecoderSet.Of(decoders));
+        return other is null ? this : new CompatibilityTranscoder(ImageDecoderSet.Of(other));
     }
 
     public ReadOnlyMemory<byte>? Transcode(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)

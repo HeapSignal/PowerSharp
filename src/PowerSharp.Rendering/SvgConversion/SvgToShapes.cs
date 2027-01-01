@@ -27,6 +27,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Shapes;
 using PowerSharp.Text;
@@ -107,14 +108,17 @@ internal sealed class SvgToShapes
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Width.Emu, nameof(bounds));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Height.Emu, nameof(bounds));
 
-        var document = SvgDocument.Load(svg.Data.Span, new SvgLoadOptions(), cancellationToken);
+        // The image and the compressed images in it share the limits of the presentation.
+        Presentation? presentation = shapes.FindPresentation();
+        var inflation = new SvgInflation(presentation?.Slides.Limits ?? ResourceLimits.Server);
+        var document = SvgDocument.Load(svg.Data.Span, new SvgLoadOptions { Inflation = inflation }, cancellationToken);
         (double width, double height) = SvgImageElement.GetIntrinsicSize(document);
         using var blobs = new BlobStore();
         var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
         var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
 
         // Without a resolver the source reads data URIs only: no file and no address is opened (section 6.9.11).
-        var source = new SvgImageSource(new SvgImageOptions { Decoders = ImageDecoderSet.Of(shapes.FindPresentation()?.ImageDecoders) }, reporter);
+        var source = new SvgImageSource(new SvgImageOptions { Decoders = ImageDecoderSet.Of(presentation?.ImageDecoders), Inflation = inflation }, reporter);
 
         // What a crop leaves is the page of the display list, and its clip cuts the rest off.
         RectangleF? shown = crop == RelativeRect.None ? null : Visible(width, height, crop);

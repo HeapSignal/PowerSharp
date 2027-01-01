@@ -25,8 +25,12 @@ namespace PowerSharp.Mcp.Hosting;
 /// <see cref="IMcpServerCore"/> on the official C# SDK (decision D-012). The low-level handlers of the SDK are used, not its attributes or its tool
 /// classes, so nothing here needs reflection and the results have exactly the form of the specification.
 /// </summary>
-internal sealed class SdkServerCore : IMcpServerCore
+/// <param name="answerTime">How long requests may still run after the client closed its side, or <see langword="null"/> for 30 seconds.</param>
+internal sealed class SdkServerCore(TimeSpan? answerTime = null) : IMcpServerCore
 {
+    // A server is to exit soon after its input closes. One with nothing to answer does so at once, and a client in a hurry ends the process.
+    private static readonly TimeSpan s_answerTime = TimeSpan.FromSeconds(30);
+
     // A change says only that something is to be read again, so a client that reads slowly loses nothing when the oldest ones go.
     private static readonly BoundedChannelOptions s_changes = new(1024) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true };
 
@@ -55,7 +59,7 @@ internal sealed class SdkServerCore : IMcpServerCore
         });
         Connect(options.Handlers, application, principal, legacy, changes.Writer);
         options.RequestHandlers = TaskHandlers(application, principal);
-        var transport = new StreamServerTransport(input, output, application.Info.Name);
+        var transport = new AnsweringTransport(input, output, application.Info.Name);
         await using (transport.ConfigureAwait(false))
         {
             var server = McpServer.Create(transport, options);
@@ -65,7 +69,18 @@ internal sealed class SdkServerCore : IMcpServerCore
                 Task sending = SendLegacyChangesAsync(server, changes.Reader, stop.Token);
                 try
                 {
-                    await server.RunAsync(cancellationToken).ConfigureAwait(false);
+                    Task running = server.RunAsync(stop.Token);
+                    if (await Task.WhenAny(running, transport.Ended).ConfigureAwait(false) != running)
+                    {
+                        // The server ends by itself when it has answered what it was asked before.
+                        stop.CancelAfter(answerTime ?? s_answerTime);
+                    }
+
+                    await running.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && stop.IsCancellationRequested)
+                {
+                    // The client is gone, and the time for the last answers is over.
                 }
                 finally
                 {

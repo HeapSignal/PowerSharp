@@ -31,12 +31,15 @@ internal static class ProcessRunner
     private static readonly string[] s_removedVariables =
     [
         "CI", "GITHUB_ACTIONS", "GITHUB_RUN_NUMBER", "TF_BUILD",
+
+        // The inputs of eng/Versioning.targets, which a release workflow sets for all of its steps.
+        "PowerSharpReleaseTag", "PowerSharpRunNumber", "PowerSharpSourceRevision",
         "MSBUILD_EXE_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILDENABLEALLPROPERTYFUNCTIONS",
     ];
 
     /// <summary>
     /// Runs <paramref name="fileName"/>. The environment is the one of the test process without the CI
-    /// variables and the MSBuild locations of an outer dotnet host, plus <paramref name="environment"/>
+    /// variables, the version of a release and the MSBuild locations of an outer dotnet host, plus <paramref name="environment"/>
     /// (a null value removes a variable). A coverage run measures only a child process that runs an assembly of this repository,
     /// which is one that gets its path.
     /// </summary>

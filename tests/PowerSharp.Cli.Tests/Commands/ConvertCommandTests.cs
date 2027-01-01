@@ -190,6 +190,74 @@ public sealed class ConvertCommandTests
     }
 
     [TestMethod]
+    [Requirement("FR-LOW-158")]
+    [DataRow("html", "--page-layout slide-show", """{"html":{"layout":"slideShow"}}""")]
+    [DataRow("html", "--page-layout slide-per-file", """{"html":{"layout":"slidePerFile"}}""")]
+    [DataRow("html", "--linked-files --notes aside", """{"html":{"slideEmbedding":"external","notes":"aside"}}""")]
+    [DataRow("html5", "--linked-files", """{"html5":{"resources":"link"}}""")]
+    [DataRow("html5", "--no-animations --notes below --comments below", """{"html5":{"animateShapes":false,"animateTransitions":false,"notes":"below","comments":"below"}}""")]
+    [DataRow("markdown", "--flavor github --notes none --comments below", """{"markdown":{"flavor":"github","includeNotes":false,"includeComments":true}}""")]
+    [DataRow("markdown", "--profile llm-friendly --content text-only", """{"markdown":{"profile":"llmFriendly","exportType":"textOnly"}}""")]
+    [DataRow("markdown", "--content visual --images-folder pictures", """{"markdown":{"exportType":"visual","imagesFolder":"pictures"}}""")]
+    public void OptionsOfHtmlAndMarkdown_DoWhatTheirMembersOfTheFileDo(string format, string options, string file)
+    {
+        using var cli = new CliRunner();
+        string deck = WebDeck(cli);
+        string[] byOption = Write("a", options.Split(' '));
+        string[] byFile = Write("b", ["--options", cli.Write("o.json", file)]);
+        CollectionAssert.AreEqual(byFile, byOption);
+        CollectionAssert.AreNotEqual(Write("plain", []), byOption, "The options change something.");
+
+        string[] Write(string folder, string[] arguments)
+        {
+            CliRun run = cli.Run(["convert", deck, "--to", format, "-o", cli[folder] + "/", .. arguments]);
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            return [.. Directory.EnumerateFiles(cli[folder], "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
+                .Select(path => Path.GetRelativePath(cli[folder], path) + " " + System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))))];
+        }
+    }
+
+    [TestMethod]
+    public void OptionsOfMarkdown_ComeBeforeThoseOfTheFile()
+    {
+        using var cli = new CliRunner();
+        string options = cli.Write("o.json", """{"markdown":{"includeNotes":false,"showSlideNumbers":true,"slideNumberFormat":"Page {0}"},"pdf":{"language":"de"}}""");
+        CliRun run = cli.Run("convert", WebDeck(cli), "-o", cli["deck.md"], "--notes", "below", "--options", options);
+        Assert.AreEqual(2, run.ExitCode, "The member pdf is for another format.");
+        options = cli.Write("o.json", """{"markdown":{"includeNotes":false,"showSlideNumbers":true,"slideNumberFormat":"Page {0}"}}""");
+        run = cli.Run("convert", cli["web.pptx"], "-o", cli["deck.md"], "--notes", "below", "--options", options);
+        Assert.AreEqual(0, run.ExitCode, run.Error);
+        string text = File.ReadAllText(cli["deck.md"]);
+        Assert.Contains("Say hello", text);
+        Assert.Contains("Page 1", text);
+    }
+
+    [TestMethod]
+    [DataRow("pdf", "--flavor github", "--flavor is for markdown, and the format is pdf")]
+    [DataRow("html", "--no-animations", "--no-animations is for html5, and the format is html")]
+    [DataRow("png", "--notes below", "--notes is for html and html5 and markdown, and the format is png")]
+    [DataRow("markdown", "--notes aside", "--notes for markdown is one of: none, below")]
+    [DataRow("markdown", "--flavor word", "--flavor is one of: default, commonmark")]
+    [DataRow("html", "--page-layout", "--page-layout")]
+    public void OptionsOfHtmlAndMarkdown_AreRefusedWhereTheyDoNothing(string format, string options, string message)
+    {
+        using var cli = new CliRunner();
+        CliRun run = cli.Run(["convert", cli.Deck(), "--to", format, .. options.Split(' ')]);
+        Assert.AreEqual(2, run.ExitCode, run.Error);
+        Assert.Contains(message, run.Error);
+        CliRunner.AssertList(cli.Files, "deck.pptx");
+    }
+
+    private static string WebDeck(CliRunner cli)
+    {
+        return cli.Deck("web.pptx", change: static deck =>
+        {
+            deck.Slides[0].EnsureNotes().Text = "Say hello";
+            _ = deck.Slides[0].Comments.Add(deck.Commenters.Add("Ann", "A"), "Why?", new CommentOptions { Created = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero) });
+        });
+    }
+
+    [TestMethod]
     public void TheNativeRenderer_FallsBackWithANote()
     {
         using var cli = new CliRunner();

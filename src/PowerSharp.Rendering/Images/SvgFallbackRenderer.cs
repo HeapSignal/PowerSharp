@@ -10,6 +10,7 @@ using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Text;
 using PowerSharp.Text.Fonts;
@@ -23,11 +24,12 @@ internal static class SvgFallbackRenderer
 
     /// <summary>Reads an SVG image.</summary>
     /// <param name="data">The bytes, plain or compressed.</param>
+    /// <param name="limits">The limits of the presentation or the operation, for compressed data.</param>
     /// <param name="cancellationToken">Cancels the reading.</param>
     /// <returns>The document.</returns>
-    internal static SvgDocument Load(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+    internal static SvgDocument Load(ReadOnlyMemory<byte> data, ResourceLimits limits, CancellationToken cancellationToken)
     {
-        return SvgDocument.Load(data.Span, new SvgLoadOptions(), cancellationToken);
+        return Load(data, new SvgInflation(limits), cancellationToken);
     }
 
     /// <summary>Draws an SVG image at a size in pixels.</summary>
@@ -36,15 +38,16 @@ internal static class SvgFallbackRenderer
     /// <param name="pixelHeight">The height, 1 to 4096.</param>
     /// <param name="fonts">The fonts of text, or <see langword="null"/> for those of the system.</param>
     /// <param name="decoders">The decoders of the pictures in it.</param>
+    /// <param name="limits">The limits of the presentation or the operation, which the image and the compressed images in it share.</param>
     /// <param name="cancellationToken">Cancels the drawing.</param>
     /// <returns>A PNG image.</returns>
-    internal static byte[] Render(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, CancellationToken cancellationToken)
+    internal static byte[] Render(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, ResourceLimits limits, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelWidth, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelWidth, MaxSide);
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelHeight, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelHeight, MaxSide);
-        using RasterImage drawn = Draw(data, pixelWidth, pixelHeight, fonts, decoders, cancellationToken);
+        using RasterImage drawn = Draw(data, pixelWidth, pixelHeight, fonts, decoders, limits, cancellationToken);
         using RasterImage straight = PixelConverter.Convert(drawn, PixelFormat.Rgba32);
         using var output = new MemoryStream();
         straight.Encode(output, new PngEncoderOptions(), cancellationToken);
@@ -57,14 +60,21 @@ internal static class SvgFallbackRenderer
     /// <param name="pixelHeight">The height.</param>
     /// <param name="fonts">The fonts of text, or <see langword="null"/> for those of the system.</param>
     /// <param name="decoders">The decoders of the pictures in it.</param>
+    /// <param name="limits">The limits of the presentation or the operation, which the image and the compressed images in it share.</param>
     /// <param name="cancellationToken">Cancels the drawing.</param>
     /// <returns>The picture, which the caller disposes.</returns>
-    internal static RasterImage Draw(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, CancellationToken cancellationToken)
+    internal static RasterImage Draw(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, ResourceLimits limits, CancellationToken cancellationToken)
     {
-        SvgDocument document = Load(data, cancellationToken);
+        var inflation = new SvgInflation(limits);
+        SvgDocument document = Load(data, inflation, cancellationToken);
         using var blobs = new BlobStore();
         var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs) with { KeepsStrokeWidths = true });
-        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Decoders = decoders, Rasterizer = backend }, cancellationToken);
+        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Decoders = decoders, Rasterizer = backend, Inflation = inflation }, cancellationToken);
         return backend.Rasterize(vector.Content, new PixelSize(pixelWidth, pixelHeight), cancellationToken);
+    }
+
+    private static SvgDocument Load(ReadOnlyMemory<byte> data, SvgInflation inflation, CancellationToken cancellationToken)
+    {
+        return SvgDocument.Load(data.Span, new SvgLoadOptions { Inflation = inflation }, cancellationToken);
     }
 }

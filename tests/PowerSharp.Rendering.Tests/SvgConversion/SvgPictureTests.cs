@@ -126,7 +126,7 @@ public sealed class SvgPictureTests
         int pixelHeight = (int)(slideHeight / CompressionDeck.Px);
         int across = (int)(bounds.Width.Emu / CompressionDeck.Px);
         int down = (int)(bounds.Height.Emu / CompressionDeck.Px);
-        using RasterImage expected = SvgFallbackRenderer.Draw(image.Data, across, down, provider, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, default);
+        using RasterImage expected = SvgFallbackRenderer.Draw(image.Data, across, down, provider, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, PowerSharp.Primitives.Limits.ResourceLimits.Server, default);
         using RenderedImage actual = deck.Slide.RenderToImage(new RasterOptions { Width = pixelWidth, Height = pixelHeight, Backend = RasterBackendKind.Managed }, new RenderOptions { Fonts = fonts });
         if (Environment.GetEnvironmentVariable("POWERSHARP_SVG_OUT") is { Length: > 0 } folder)
         {

@@ -49,6 +49,7 @@ public sealed class PowerSharpMcpServer : IDisposable
     internal PowerSharpMcpServerOptions Options { get; }
 
     /// <summary>Serves one client until its input ends or the server is stopped. Several clients can be served at the same time.</summary>
+    /// <remarks>Requests that came before the end of the input are still answered, for at most 30 seconds. A stop ends them at once.</remarks>
     /// <param name="input">The messages of the client, one JSON object on each line.</param>
     /// <param name="output">Receives the messages of the server.</param>
     /// <param name="principal">
@@ -69,7 +70,10 @@ public sealed class PowerSharpMcpServer : IDisposable
     /// <summary>Serves the client that started this process, over standard input and output, until the input closes (FR-AIS-120).</summary>
     /// <param name="cancellationToken">Stops the server.</param>
     /// <returns>A task that ends with the client; the process should end then too.</returns>
-    /// <remarks>Standard output belongs to the protocol. While the server runs, <see cref="Console.Out"/> writes to standard error.</remarks>
+    /// <remarks>
+    /// Standard output belongs to the protocol. While the server runs, <see cref="Console.Out"/> writes to standard error. Requests that came before the input closed are still
+    /// answered, for at most 30 seconds.
+    /// </remarks>
     public Task RunStdioAsync(CancellationToken cancellationToken = default)
     {
         return Transports.StdioTransport.RunAsync((input, output, stop) => RunAsync(input, output, LocalPrincipal, stop), cancellationToken);

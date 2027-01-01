@@ -102,7 +102,7 @@ public sealed class SvgFilterInputTests
     private static RasterImage Draw(string body)
     {
         byte[] svg = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\">" + body + "</svg>");
-        using RasterImage drawn = SvgFallbackRenderer.Draw(svg, 100, 100, null, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, default);
+        using RasterImage drawn = SvgFallbackRenderer.Draw(svg, 100, 100, null, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, PowerSharp.Primitives.Limits.ResourceLimits.Server, default);
         return PixelConverter.Convert(drawn, PixelFormat.Rgba32);
     }
 

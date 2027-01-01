@@ -20,7 +20,7 @@ internal static class SvgGlyphRenderer
     /// <summary>Reads a glyph, or <see langword="null"/> when the face has no SVG form of it that draws something.</summary>
     internal static ColorGlyphContent? Read(PageBuildState page, in ColorGlyphKey key)
     {
-        if (key.Face.GetSvgGlyphDocument(key.GlyphId) is not { } data || page.Request.Caches.ColorGlyphs.Documents.Get(data, page.CancellationToken) is not { } document)
+        if (key.Face.GetSvgGlyphDocument(key.GlyphId) is not { } data || page.Request.Caches.ColorGlyphs.Documents.Get(data, page.Snapshot.Presentation.Slides.Limits, page.CancellationToken) is not { } document)
         {
             return null;
         }
@@ -51,13 +51,15 @@ internal sealed class SvgGlyphDocuments
     private const int Capacity = 64;
 
     private readonly ConcurrentDictionary<ReadOnlyMemory<byte>, Lazy<SvgDocument?>> _documents = [];
+    private SvgInflation? _inflation;
 
-    /// <summary>Gets a document, or <see langword="null"/> when it cannot be read.</summary>
-    internal SvgDocument? Get(ReadOnlyMemory<byte> data, CancellationToken ct)
+    /// <summary>Gets a document, or <see langword="null"/> when it cannot be read. The compressed documents share the limits of the presentation.</summary>
+    internal SvgDocument? Get(ReadOnlyMemory<byte> data, ResourceLimits limits, CancellationToken ct)
     {
         if (!_documents.TryGetValue(data, out Lazy<SvgDocument?>? entry))
         {
-            entry = new Lazy<SvgDocument?>(() => Load(data, ct), LazyThreadSafetyMode.ExecutionAndPublication);
+            SvgInflation inflation = LazyInitializer.EnsureInitialized(ref _inflation, () => new SvgInflation(limits));
+            entry = new Lazy<SvgDocument?>(() => Load(data, inflation, ct), LazyThreadSafetyMode.ExecutionAndPublication);
             if (_documents.Count < Capacity)
             {
                 entry = _documents.GetOrAdd(data, entry);
@@ -79,9 +81,10 @@ internal sealed class SvgGlyphDocuments
     internal void Clear()
     {
         _documents.Clear();
+        _inflation = null;
     }
 
-    private static SvgDocument? Load(ReadOnlyMemory<byte> data, CancellationToken ct)
+    private static SvgDocument? Load(ReadOnlyMemory<byte> data, SvgInflation inflation, CancellationToken ct)
     {
         if (data.Length > ResourceLimits.Server.MaxXmlPartBytes)
         {
@@ -90,7 +93,7 @@ internal sealed class SvgGlyphDocuments
 
         try
         {
-            return SvgDocument.Load(data.Span, new SvgLoadOptions(), ct);
+            return SvgDocument.Load(data.Span, new SvgLoadOptions { Inflation = inflation }, ct);
         }
         catch (Exception exception) when (exception is ImageDecodeException or ResourceLimitExceededException)
         {

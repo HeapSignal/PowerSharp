@@ -41,6 +41,7 @@ internal static class ConvertCommand
             new("name-pattern", "The names of files with one slide each: {name}, {number}, {index}, {id} and {ext}.", "pattern"),
             new("parallel", "How many inputs are converted at the same time; for one input, how many slides.", "n"),
             new("recursive", "Read the folders in input folders too."),
+            .. WebOptions.Specs,
         ],
         Run);
 
@@ -159,6 +160,8 @@ internal static class ConvertCommand
             throw new UsageException("Only an export, such as pdf or png, can be written to a ZIP file.");
         }
 
+        WebOptions.Check(context.Line, format);
+
         // Names of images that do not have the name of the input are the same for every input of a folder.
         bool sharesNames = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide && !settings.NamePattern.Contains("{name", StringComparison.Ordinal);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -246,8 +249,12 @@ internal static class ConvertCommand
 
     private static Result Export(CommandContext context, Settings settings, Job job, ExportFormatEntry format, CollectingDiagnosticsSink sink, int parallel)
     {
+        IReadOnlyDictionary<string, JsonElement> exports = WebOptions.Apply(context.Line, format, settings.Exports);
+
         // A format with several files gets a folder, unless the user wants them in one ZIP file.
-        bool oneFile = job.IsZip || !(format.MultiFile || job.Format is ExportFormat.Markdown or ExportFormat.Xaml);
+        bool hasFolder = format.MultiFile || job.Format is ExportFormat.Markdown or ExportFormat.Xaml
+            || ExportOperations.HasFilesBesideThePage(job.Format, exports.TryGetValue(format.Name, out JsonElement own) ? own : null);
+        bool oneFile = job.IsZip || !hasFolder;
         string name = Path.GetFileName(job.Output);
         if (oneFile)
         {
@@ -266,7 +273,7 @@ internal static class ConvertCommand
         JsonElement answer;
         try
         {
-            answer = ExportOperations.ExecuteAsync(presentation, settings.ToRequest(format.Name, name, context.Options.Overwrite), host, execution, context.Token).AsTask().GetAwaiter().GetResult();
+            answer = ExportOperations.ExecuteAsync(presentation, (settings with { Exports = exports }).ToRequest(format.Name, name, context.Options.Overwrite), host, execution, context.Token).AsTask().GetAwaiter().GetResult();
         }
         catch (ArgumentException exception) when (files is not null)
         {
@@ -325,7 +332,7 @@ internal static class ConvertCommand
     private sealed record Settings
     {
         // Members of the options file that only exports have; ExportOperations checks what is in them.
-        private static readonly string[] s_exportMembers = ["layout", "slideFrame", "pdf"];
+        private static readonly string[] s_exportMembers = ["layout", "slideFrame", "pdf", "html", "html5", "markdown"];
 
         public ExportFormat? Format { get; init; }
 

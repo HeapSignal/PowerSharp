@@ -11,6 +11,7 @@ using PowerSharp.Imaging.Codecs;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Images;
 using PowerSharp.Text.Fonts;
 
@@ -59,7 +60,7 @@ public sealed class OleIconRenderer : IOleIconRenderer
         // The picture fills the frame, so it has the proportions of the frame.
         double scale = Math.Min(PixelsPerPoint, MaxPixels / Math.Max(width, height));
         string svg = Draw(request.Label, width, height);
-        return SvgFallbackRenderer.Render(Encoding.UTF8.GetBytes(svg), Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)), _fonts, ImageDecoderSet.Default, default);
+        return SvgFallbackRenderer.Render(Encoding.UTF8.GetBytes(svg), Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)), _fonts, ImageDecoderSet.Default, ResourceLimits.Server, default);
     }
 
     /// <summary>Breaks a label into lines. What does not fit is replaced by an ellipsis in the middle, because the end of a file name says what it is.</summary>

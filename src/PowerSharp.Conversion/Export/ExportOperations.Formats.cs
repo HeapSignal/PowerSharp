@@ -117,6 +117,28 @@ public sealed partial class ExportOperations
         }
     }
 
+    /// <summary>Tells whether the options of a web page ask for files beside it or for several pages, so that its output is a folder or a ZIP file.</summary>
+    /// <param name="format">The format.</param>
+    /// <param name="options">The member of the format in the request, or <see langword="null"/>. What is wrong in it is an error of the request, not of this question.</param>
+    internal static bool HasFilesBesideThePage(ExportFormat format, JsonElement? options)
+    {
+        var errors = new List<OpError>();
+        bool needsFiles = false;
+        switch (format)
+        {
+            case ExportFormat.Html:
+                _ = WebRequestMapper.MapHtml(options, new HtmlNotesOptions(), out needsFiles, errors);
+                break;
+            case ExportFormat.Html5:
+                _ = WebRequestMapper.MapHtml5(options, new HtmlNotesOptions(), out needsFiles, errors);
+                break;
+            default:
+                break;
+        }
+
+        return needsFiles && errors.Count == 0;
+    }
+
     // Some web formats have an option of their own for hidden slides (spec 30 section 12.1); the slides are selected before the options are read.
     private static bool AsksForHiddenSlides(ExportRequest request)
     {

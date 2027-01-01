@@ -238,7 +238,7 @@ internal sealed record SvgSuiteReport(int Cases, int Excluded, IReadOnlyList<str
         RgbaImage expected = OnPage(OnWhite(reference));
         try
         {
-            using RasterImage drawn = SvgFallbackRenderer.Draw(beside.Prepare(name, expected.Width, expected.Height), expected.Width, expected.Height, beside.FontsOf(drawing), PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, default);
+            using RasterImage drawn = SvgFallbackRenderer.Draw(beside.Prepare(name, expected.Width, expected.Height), expected.Width, expected.Height, beside.FontsOf(drawing), PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, PowerSharp.Primitives.Limits.ResourceLimits.Server, default);
             RgbaImage actual = OnWhite(drawn);
             if (output is not null)
             {

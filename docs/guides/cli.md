@@ -79,10 +79,28 @@ The inputs are presentations. To make a deck from Markdown, HTML or a workbook, 
 | `--parallel <n>` | Inputs converted at the same time; for one input, slides. |
 | `--recursive` | Read the folders inside input folders. |
 
+These options are for HTML and Markdown. With another format they are refused.
+
+| Option | Formats | Meaning |
+|---|---|---|
+| `--page-layout <name>` | html | `document`, one page with all slides (the default); `slide-show`, a page that shows one slide at a time; or `slide-per-file`, a page for each slide. |
+| `--linked-files` | html, html5 | Files next to the page in place of one large page: the pictures of the slides with `html`, all resources with `html5`. |
+| `--no-animations` | html5 | No animations and transitions. |
+| `--notes <place>` | html, html5, markdown | Speaker notes: `none` (the default), `below` or `aside`; in Markdown `none` or `below` (the default). |
+| `--comments <place>` | html, html5, markdown | Comments: `none` (the default), `below` or `aside`; in Markdown `none` or `below`. |
+| `--flavor <name>` | markdown | The dialect: `default`, `commonmark`, `github`, `gitlab`, `pandoc` or `multimarkdown`. |
+| `--profile <name>` | markdown | `standard`, `llm-friendly` for language models, or `round-trip` for the Markdown import of PowerSharp. |
+| `--content <name>` | markdown | `sequential`, text and pictures (the default); `text-only`; or `visual`, a picture of each slide with its text. |
+| `--images-folder <name>` | markdown | The folder of the pictures, seen from the Markdown file; `images` by default. |
+
+The file of `--options` has the other options of these formats in its members `html`, `html5` and `markdown`, as `pdf` has those of PDF files: for example `{"html5": {"player": {"autoPlay": true, "loop": true}}}`. The members are those of the [schemas of export requests](../agents/schemas/README.md).
+
 ```shell
 powersharp convert deck.pptx -o deck.pdf
 powersharp convert deck.pptx --to png --slides 1-2 -o images
 powersharp convert deck.pptx -o text.md --options options.json
+powersharp convert deck.pptx -o github.md --flavor github --content text-only
+powersharp convert deck.pptx --to html5 -o show.html --notes below --no-animations
 powersharp convert decks --recursive --to pdf -o out --parallel 2
 ```
 

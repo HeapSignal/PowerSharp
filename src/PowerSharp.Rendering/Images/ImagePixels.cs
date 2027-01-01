@@ -8,6 +8,7 @@ using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Images;
@@ -29,7 +30,7 @@ internal static class ImagePixels
         {
             case ImageFormat.Svg:
                 PixelSize size = vectorSize(Aspect(image));
-                return SvgFallbackRenderer.Draw(data, size.Width, size.Height, fonts: null, decoders, cancellationToken);
+                return SvgFallbackRenderer.Draw(data, size.Width, size.Height, fonts: null, decoders, LimitsOf(image), cancellationToken);
             case ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict:
                 VectorImage vector = MetafileInterpreter.Interpret(data.Span, new MetafileOptions { Decoders = decoders }, cancellationToken);
                 return new ManagedRasterBackend().Rasterize(vector.Content, vectorSize(Aspect(image)), cancellationToken);
@@ -42,6 +43,12 @@ internal static class ImagePixels
     internal static ImageDecoderSet DecodersOf(PresentationImage image)
     {
         return ImageDecoderSet.Of(image.Owner.Presentation.ImageDecoders);
+    }
+
+    /// <summary>Gets the limits of the presentation that an image belongs to.</summary>
+    internal static ResourceLimits LimitsOf(PresentationImage image)
+    {
+        return image.Owner.Presentation.Slides.Limits;
     }
 
     /// <summary>Gets the size with a given long side for an aspect ratio.</summary>

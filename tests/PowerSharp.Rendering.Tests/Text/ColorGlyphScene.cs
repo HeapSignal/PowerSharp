@@ -11,6 +11,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
@@ -36,11 +37,12 @@ internal sealed class ColorGlyphScene : IDisposable
     private readonly RenderSession _session;
     private readonly RasterIsland _pixels;
 
-    internal ColorGlyphScene(string text, (string Tag, byte[] Data)[] tables, ColorGlyphMode mode = ColorGlyphMode.PowerPoint, Action<RunProperties>? format = null)
+    internal ColorGlyphScene(string text, (string Tag, byte[] Data)[] tables, ColorGlyphMode mode = ColorGlyphMode.PowerPoint, Action<RunProperties>? format = null, ResourceLimits? limits = null)
     {
         _fonts = FontProvider.Create(new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false } })
             .WithDocumentFonts(FontFace.Load(ColorTestFont.Create(tables)));
         _scene = new TestSceneEnvironment(slides: 1) { Fonts = _fonts };
+        _scene.Presentation.Slides.Limits = limits ?? _scene.Presentation.Slides.Limits;
         VectorShape shape = _scene.Presentation.Slides[0].Shapes.Shapes.AddGeometry(PresetShape.Rectangle, TestSceneEnvironment.Box(0, 0, 600, 300), "text");
         shape.Format.Fill = Fill.None;
         shape.Format.Line = new LineProperties(fill: Fill.None);

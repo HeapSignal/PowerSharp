@@ -184,6 +184,70 @@ public sealed class PlayerStepTests
 
     [TestMethod]
     [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-166")]
+    [DataRow(false, DisplayName = "The shape")]
+    [DataRow(true, DisplayName = "A group around it")]
+    public async Task ATriggerOnAHiddenShape_IsNotThereUntilTheShapeIs(bool isInGroup)
+    {
+        using Presentation deck = Html5Deck.Create(3);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        Shape trigger = shapes[0];
+        Shape target = shapes[1];
+        string shown = Opacity(deck, 0, 1);
+        Shape moving = isInGroup ? deck.Slides[0].Shapes.Group([shapes[0], shapes[2]]) : trigger;
+        SlideTiming timing = deck.Slides[0].GetOrCreateTiming();
+        EffectOptions half = new() { Duration = TimeSpan.FromMilliseconds(500) };
+        _ = timing.MainSequence.AddEffect(moving, Html5Deck.FadeIn, EffectTrigger.OnClick, half with { Delay = TimeSpan.FromMilliseconds(400) });
+        _ = timing.MainSequence.AddEffect(moving, Html5Deck.FadeOut, EffectTrigger.OnClick, half);
+        _ = timing.AddInteractiveSequence(trigger).AddEffect(target, Html5Deck.FadeIn, EffectTrigger.OnClick, half);
+        await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { Controls = false } }), Ct);
+
+        // What a click at the middle of the shape, at (150, 130), would meet, and whether the button takes the focus.
+        const string Button = "(b=>{b.focus();const at=document.elementFromPoint(150,130);const r=(at===b)+' '+(document.activeElement===b);b.blur();document.querySelector('.ps-show').focus();return r})(document.querySelector('.ps-trigger'))";
+        Assert.AreEqual("false false", await page.EvalAsync(Button, Ct));
+
+        // A click there is one on the slide: it takes the next step. The button comes with the shape, not with the step.
+        await page.ClickAsync(150, 130, Ct);
+        await page.TickAsync(200, Ct);
+        Assert.AreEqual("false false", await page.EvalAsync(Button, Ct));
+        await page.TickAsync(300, Ct);
+        Assert.AreEqual("true true", await page.EvalAsync(Button, Ct));
+        await page.TickAsync(500, Ct);
+        Assert.AreEqual("true true slide=1&step=1", await page.EvalAsync(Button + "+' '+" + Place, Ct));
+
+        // Now the click starts what the shape starts.
+        await page.ClickAsync(150, 130, Ct);
+        await page.TickAsync(600, Ct);
+        Assert.AreEqual("1 slide=1&step=1", await page.EvalAsync(shown + "+' '+" + Place, Ct));
+
+        // The shape goes, and comes again with a step back.
+        await page.KeyAsync("ArrowRight", Ct);
+        await page.TickAsync(600, Ct);
+        Assert.AreEqual("false false slide=1&step=2", await page.EvalAsync(Button + "+' '+" + Place, Ct));
+        await page.KeyAsync("ArrowLeft", Ct);
+        await page.TickAsync(100, Ct);
+        Assert.AreEqual("true true slide=1&step=1", await page.EvalAsync(Button + "+' '+" + Place, Ct));
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-166")]
+    public void ATriggerThatIsHiddenInTheDeck_HasNoButton()
+    {
+        using Presentation deck = Html5Deck.Create(2);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        _ = deck.Slides[0].GetOrCreateTiming().AddInteractiveSequence(shapes[0]).AddEffect(shapes[1], Html5Deck.FadeIn, EffectTrigger.OnClick);
+        Assert.IsTrue(HasButton());
+        shapes[0].IsHidden = true;
+        Assert.IsFalse(HasButton());
+
+        bool HasButton()
+        {
+            return Html5Deck.Export(deck).Contains("class=\"ps-trigger\"", StringComparison.Ordinal);
+        }
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
     [Requirement("FR-WEB-180")]
     public async Task Links_MoveTheShow()
     {
@@ -276,9 +340,9 @@ public sealed class PlayerStepTests
         var output = new MemoryExportOutput();
         WebExportResult result = deck.SaveAsHtml5(output, new Html5ExportOptions { Rendering = HtmlDeck.Hermetic(), Player = new Html5PlayerOptions { ExternalScript = true } });
 
-        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.4.js"], result.Files.ToArray());
+        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.5.js"], result.Files.ToArray());
         string markup = Encoding.UTF8.GetString(output.Files["index.html"].Span);
-        Assert.Contains("<script src=\"assets/powersharp-player-1.0.4.js\"></script>", markup);
+        Assert.Contains("<script src=\"assets/powersharp-player-1.0.5.js\"></script>", markup);
         Assert.Contains("script-src 'self'", result.ContentSecurityPolicy);
         await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, files: new Dictionary<string, string> { [result.Files[1]] = Encoding.UTF8.GetString(output.Files[result.Files[1]].Span) });
         await page.KeyAsync("ArrowRight", Ct);
@@ -298,7 +362,7 @@ public sealed class PlayerStepTests
             Assert.DoesNotContain(forbidden, PlayerScript.Text);
         }
 
-        Assert.AreEqual("1.0.4 ebad8e69ffa5f0df", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
+        Assert.AreEqual("1.0.5 c50aee37164476c4", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
     }
 
     [TestMethod]
