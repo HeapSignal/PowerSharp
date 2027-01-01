@@ -463,6 +463,89 @@ namespace PowerSharp {
     [int] $document.PageCount
 }
 
+function Initialize-PictureTest {
+    if ('PowerSharpKit.PictureTest' -as [type]) { return }
+    Add-Type -AssemblyName System.Drawing
+    Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+namespace PowerSharpKit
+{
+    public static class PictureTest
+    {
+        private static byte[] Read(string path, out int width, out int height)
+        {
+            using (var picture = new Bitmap(path))
+            {
+                width = picture.Width;
+                height = picture.Height;
+                BitmapData data = picture.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+                var bytes = new byte[width * 3 * height];
+                for (int y = 0; y < height; y++) { Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), bytes, y * width * 3, width * 3); }
+                picture.UnlockBits(data);
+                return bytes;
+            }
+        }
+
+        public static bool IsOneColour(string path)
+        {
+            int width, height;
+            byte[] bytes = Read(path, out width, out height);
+            for (int i = 3; i < bytes.Length; i++) { if (bytes[i] != bytes[i - 3]) { return false; } }
+            return true;
+        }
+
+        // The mean difference of the samples, from 0 to 255; 255 for pictures of different sizes.
+        public static double Difference(string one, string other)
+        {
+            int width, height, width2, height2;
+            byte[] a = Read(one, out width, out height), b = Read(other, out width2, out height2);
+            if (width != width2 || height != height2) { return 255; }
+            long sum = 0;
+            for (int i = 0; i < a.Length; i++) { sum += Math.Abs(a[i] - b[i]); }
+            return (double)sum / a.Length;
+        }
+    }
+
+    public static class Session
+    {
+        [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool WTSQuerySessionInformationW(IntPtr server, int session, int kind, out IntPtr buffer, out int bytes);
+        [DllImport("wtsapi32.dll")]
+        private static extern void WTSFreeMemory(IntPtr buffer);
+
+        private static int Get(int kind, int size)
+        {
+            IntPtr buffer;
+            int bytes;
+            if (!WTSQuerySessionInformationW(IntPtr.Zero, -1, kind, out buffer, out bytes)) { return -1; }
+            int value = size == 2 ? Marshal.ReadInt16(buffer) : Marshal.ReadInt32(buffer);
+            WTSFreeMemory(buffer);
+            return value;
+        }
+
+        // WTSConnectState and WTSClientProtocolType of the session in which this runs.
+        public static string Describe()
+        {
+            // Windows names the console as the client of every session that is not connected, so the kind of the last client is not known then.
+            int state = Get(8, 4);
+            return state == 4 ? "disconnected" : (state == 0 ? "connected" : "state " + state) + ", " + (Get(16, 2) == 2 ? "Remote Desktop" : "console");
+        }
+    }
+}
+'@
+}
+
+# PowerPoint and WPF can draw nothing in a session that nobody looks at.
+function Test-OneColour([string] $Path) { Initialize-PictureTest; [PowerSharpKit.PictureTest]::IsOneColour($Path) }
+
+function Measure-PictureDifference([string] $One, [string] $Other) { Initialize-PictureTest; [PowerSharpKit.PictureTest]::Difference($One, $Other) }
+
+# The kind of the session, such as "disconnected" or "connected, Remote Desktop". A reference says it, because PowerPoint draws some things, such as the delimiters of equations, in another way there.
+function Get-SessionKind { Initialize-PictureTest; [PowerSharpKit.Session]::Describe() }
+
 function New-ZipFile([string] $Folder, [string] $Path) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path }

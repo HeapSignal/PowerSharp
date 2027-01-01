@@ -3,8 +3,13 @@
 
   python3 libreoffice-odf.py open [--password P] FILE...            loads each file without repair and lists its pages; exit code 1 when one does not load
   python3 libreoffice-odf.py signatures FILE...                     lists the document signatures of each file as LibreOffice judges them; exit code 1 for an invalid one
+  python3 libreoffice-odf.py batch [--odf-version N] JOBS LOG       loads each file of a list and stores it in the forms of the list, in one LibreOffice
   python3 libreoffice-odf.py save --as odp|fodp|otp|pptx|ppt [--password P] [--odf-version N] IN OUT   loads a file and stores it again, encrypted when there is a password
   python3 libreoffice-odf.py pictures FOLDER                       makes the picture decks of the corpus (T14.25.01), each as ODP and as PPTX
+
+JOBS of `batch` is a JSON array: {"id", "source", "targets": [{"format", "path"}]}, where a format is one of `save` or pdf, which has the hidden slides too. LOG gets a JSON line for each
+file when it is done, {"id", "outcome": "ok"|"failed", "slides", "error"}. A file that has a line is left out the next time, and so is the one at which LibreOffice ended: it gets the
+outcome `crashed`.
 
 The script starts soffice with a profile of its own in a temporary folder, into which it copies itself as a user script, and soffice runs that script in its own Python. So no Python of
 LibreOffice has to be started, which macOS does not allow. Documents are loaded without macros and without links.
@@ -22,7 +27,7 @@ import zlib
 from pathlib import Path
 
 FILTERS = {'odp': 'impress8', 'fodp': 'OpenDocument Presentation Flat XML', 'otp': 'impress8_template',
-           'pptx': 'Impress MS PowerPoint 2007 XML', 'ppt': 'MS PowerPoint 97'}
+           'pptx': 'Impress MS PowerPoint 2007 XML', 'ppt': 'MS PowerPoint 97', 'pps': 'MS PowerPoint 97 AutoPlay', 'pot': 'MS PowerPoint 97 Vorlage'}
 JOB = 'POWERSHARP_LIBREOFFICE_JOB'
 TIMEOUT = 1800
 SETTINGS = ('<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema">'
@@ -276,6 +281,52 @@ def uno_any(properties):
     return uno.Any('[]com.sun.star.beans.PropertyValue', properties)
 
 
+def read_log(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8') as lines_of_log:
+        return [json.loads(line) for line in lines_of_log if line.strip()]
+
+
+def append_log(path, entry):
+    with open(path, 'a', encoding='utf-8') as log:
+        log.write(json.dumps(entry) + '\n')
+
+
+def batch(office, arguments):
+    import uno
+    with open(arguments.jobs, encoding='utf-8-sig') as file:
+        jobs = json.load(file)
+    started = arguments.log + '.started'
+    done = {entry['id'] for entry in read_log(arguments.log)}
+    failures = 0
+    for job in jobs:
+        if job['id'] in done:
+            continue
+        Path(started).write_text(job['id'], 'utf-8')
+        entry = {'id': job['id'], 'outcome': 'ok'}
+        try:
+            document = office.load(job['source'])
+            try:
+                entry['slides'] = document.DrawPages.Count
+                for target in job['targets']:
+                    os.makedirs(os.path.dirname(os.path.abspath(target['path'])), exist_ok=True)
+                    properties = [value('FilterName', 'impress_pdf_Export' if target['format'] == 'pdf' else FILTERS[target['format']]), value('Overwrite', True)]
+                    if target['format'] == 'pdf':
+                        properties.append(value('FilterData', uno.Any('[]com.sun.star.beans.PropertyValue', (value('ExportHiddenSlides', True),))))
+                    document.storeToURL(url(target['path']), tuple(properties))
+            finally:
+                document.close(True)
+        except Exception as error:
+            failures += 1
+            entry['outcome'] = 'failed'
+            entry['error'] = getattr(error, 'Message', '') or str(error)
+        append_log(arguments.log, entry)
+        os.remove(started)
+    print_line(str(len(jobs)) + ' files, ' + str(failures) + ' failed in this run')
+    return failures
+
+
 def parse(arguments):
     parser = argparse.ArgumentParser(prog='libreoffice-odf.py')
     parser.add_argument('--soffice', default=os.environ.get('SOFFICE', 'soffice'))
@@ -288,6 +339,11 @@ def parse(arguments):
     checking.add_argument('--version', default='1.3')
     checking.add_argument('files', nargs='+')
     checking.set_defaults(run=signatures)
+    many = commands.add_parser('batch')
+    many.add_argument('--odf-version', type=int, help='as for save')
+    many.add_argument('jobs')
+    many.add_argument('log')
+    many.set_defaults(run=batch)
     storing = commands.add_parser('save')
     storing.add_argument('--as', dest='format', choices=sorted(FILTERS), required=True)
     storing.add_argument('--password')
@@ -322,6 +378,9 @@ g_exportedScripts = (powersharp,)
 
 def main():
     arguments = parse(sys.argv[1:])
+    if arguments.run is batch and os.path.exists(arguments.log + '.started'):
+        append_log(arguments.log, {'id': Path(arguments.log + '.started').read_text('utf-8'), 'outcome': 'crashed'})
+        os.remove(arguments.log + '.started')
     folder = Path(tempfile.mkdtemp(prefix='powersharp-lo-'))
     try:
         scripts = folder / 'profile' / 'user' / 'Scripts' / 'python'

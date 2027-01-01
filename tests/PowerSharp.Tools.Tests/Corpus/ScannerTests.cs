@@ -239,6 +239,24 @@ public sealed class ScannerTests
 
     [TestMethod]
     [Requirement("FR-TST-044")]
+    [Requirement("TR-ODP-001")]
+    public void Scan_FlatOdp_TagsWhatOnlyAttributesSay()
+    {
+        static string[] Tags(string attributes, string page)
+        {
+            byte[] file = Utf8($"""
+                <office:document xmlns:office="{OfficeNs}" xmlns:draw="{DrawNs}" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:smil="urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0" office:mimetype="{OdfPresentation}"><style:drawing-page-properties {page}/><draw:enhanced-geometry {attributes}/></office:document>
+                """);
+            return [.. Scanner.Scan(new MemoryStream(file)).Tags.Where(static tag => tag.StartsWith("odf:", StringComparison.Ordinal))];
+        }
+
+        Assert.AreSequenceEqual(["odf:extrusion", "odf:fontwork", "odf:transition"], Tags("draw:text-path=\"true\" draw:extrusion=\"true\"", "smil:type=\"fade\""));
+        Assert.AreSequenceEqual(["odf:transition"], Tags("draw:text-path=\"false\"", "presentation:transition-style=\"dissolve\""));
+        Assert.IsEmpty(Tags("draw:extrusion=\"false\"", "presentation:transition-style=\"none\""));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-044")]
     public void Scan_PptCompoundFile_FindsFormatMacrosEmbeddedObjectsAndEncryption()
     {
         byte[] vbaInfo = Record(0xF, 0x03FF, Record(0, 0x0400, UInt32s(1, 1, 2)));

@@ -13,6 +13,9 @@ internal static class OdfScanner
     private const string OfficeNamespace = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
     private const string ManifestNamespace = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
     private const string DrawNamespace = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
+    private const string StyleNamespace = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
+    private const string PresentationNamespace = "urn:oasis:names:tc:opendocument:xmlns:presentation:1.0";
+    private const string SmilNamespace = "urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0";
     private const string OpenOfficeNamespace = "http://openoffice.org/2004/office";
     private const string MimeTypePrefix = "application/vnd.oasis.opendocument.";
     private const string ManifestPart = "META-INF/manifest.xml";
@@ -190,6 +193,27 @@ internal static class OdfScanner
                 break;
             case DrawNamespace when reader.LocalName == "object":
                 tags.Add("embedded:odf-object");
+                break;
+
+            // What only an attribute says.
+            case DrawNamespace when reader.LocalName == "enhanced-geometry":
+                if (reader.GetAttribute("text-path", DrawNamespace) == "true")
+                {
+                    tags.Add("odf:fontwork");
+                }
+
+                if (reader.GetAttribute("extrusion", DrawNamespace) == "true")
+                {
+                    tags.Add("odf:extrusion");
+                }
+
+                break;
+            case StyleNamespace when reader.LocalName == "drawing-page-properties":
+                if (reader.GetAttribute("type", SmilNamespace) is not null || reader.GetAttribute("transition-style", PresentationNamespace) is not (null or "none"))
+                {
+                    tags.Add("odf:transition");
+                }
+
                 break;
             case OpenOfficeNamespace when reader.LocalName == "libraries":
                 tags.Add("macro:basic");
