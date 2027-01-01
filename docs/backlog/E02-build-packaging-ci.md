@@ -243,7 +243,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.04 — Test results, coverage and dumps
 
-- Status: review (hang-dump artifact from a deliberately hanging test on a branch, after the first GitHub run)
+- Status: done (a branch with a test that never ends left PowerSharp.Soak.Tests_3534_hang.dmp in the artifact test-results-linux-x64-tools, and the log names the test: https://github.com/HeapSignal/PowerSharp/actions/runs/53173423353; the first try, https://github.com/HeapSignal/PowerSharp/actions/runs/53159419733, left nothing, because the tests of three tools had no dumps)
 - Estimate: S
 - Depends on: T02.03.01, T36.01.01
 - Spec: FR-PLT-053

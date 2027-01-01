@@ -1160,7 +1160,7 @@
     "id": "T02.03.04",
     "title": "Test results, coverage and dumps",
     "parent": "S02.03",
-    "status": "review",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
