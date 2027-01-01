@@ -39,7 +39,7 @@ public sealed partial class Chart : ChartElement
     private ChartProtection? _protection;
     private bool _date1904;
     private string? _editingLanguage;
-    private bool _roundedCorners = true;
+    private bool _roundedCorners;
     private bool _plotVisibleOnly = true;
     private BlanksDisplay _displayBlanksAs;
     private bool _showDataLabelsOverMaximum;
@@ -50,6 +50,9 @@ public sealed partial class Chart : ChartElement
     internal Chart(ChartKind kind = ChartKind.Classic)
     {
         Kind = kind;
+
+        // A classic part without c:roundedCorners has them, and an extended part has no element for them.
+        _roundedCorners = kind == ChartKind.Classic;
         PlotArea = Adopt(new PlotArea());
         Data = Adopt(new ChartData());
     }

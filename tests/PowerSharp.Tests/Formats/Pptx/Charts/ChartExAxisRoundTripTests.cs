@@ -61,6 +61,13 @@ public sealed class ChartExAxisRoundTripTests
     }
 
     [TestMethod]
+    public void ALoadedChart_HasTheOptionsOfANewOne()
+    {
+        Chart chart = ChartExText.RoundTrip(Space("<cx:axis id=\"0\"><cx:catScaling/></cx:axis>"));
+        Assert.AreEqual((false, true, BlanksDisplay.Gap, false), (chart.RoundedCorners, chart.PlotVisibleOnly, chart.EmptyCellsAs, chart.ShowLabelsAboveMaximum));
+    }
+
+    [TestMethod]
     public void AnAxisThatIsMissing_IsReportedAndKept()
     {
         string space = Space("<cx:axis id=\"3\"><cx:catScaling/></cx:axis>");

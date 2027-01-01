@@ -1677,7 +1677,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 |---|---|---|
 | `c:date1904@val` | `Chart.Date1904` | Absent, or without `val`: true (1904 date system; measured, PowerPoint 16.118.1 for macOS). Absent in a file of Office 2007 (AppVersion 12): false; this is the rule of SR-CHM-130, and a test deck that only claimed that version showed 1904 on macOS. Always written. Agreement with the workbook date system: section 5.13 |
 | `c:lang@val` (`ST_TextLanguageID`) | `Chart.EditingLanguage` | Absent: null. Text kept verbatim |
-| `c:roundedCorners@val` | `Chart.RoundedCorners` | Absent: true (observed Office behaviour, table 5.14.1). Always written |
+| `c:roundedCorners@val` | `Chart.RoundedCorners` | Absent: true (observed Office behaviour, table 5.14.1); false for an extended chart, which has no element for it. Always written |
 | `mc:AlternateContent/mc:Choice[@Requires="c14"]/c14:style@val` | `Chart.Style` (`Number` = `val` − 100) | 101..148. Written by Office 2010 and later |
 | `c:style@val` (`ST_Style`, 1..48), alone or in `mc:Fallback` | `Chart.Style` | Used when no understood choice holds `c14:style`. Absent: 2 (`ChartStyle.Default`) |
 | `c:clrMapOvr` (`bg1`, `tx1`, `bg2`, `tx2`, `accent1` … `accent6`, `hlink`, `folHlink`, child `a:extLst`) | `Chart.ColorMapOverride` ([08](08-themes-styles.md)) | Absent: null; the color map of the page that holds the frame applies |
