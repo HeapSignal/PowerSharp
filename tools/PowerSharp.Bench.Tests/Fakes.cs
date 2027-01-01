@@ -29,12 +29,15 @@ internal sealed class FakeClock : TimeProvider
     }
 }
 
-/// <summary>A benchmark whose operation takes what the test says; setup takes long and must not be counted.</summary>
+/// <summary>A benchmark whose operation takes what the test says; its setup and teardown take time too, which must not be counted.</summary>
 internal sealed class FakeBenchmark(FakeClock clock, Func<int, double> milliseconds, string id = "fake.one") : IBenchmark
 {
     private int _runs;
 
     public BenchmarkDescriptor Descriptor { get; init; } = new(id, "fake", "S", "input-1", "aa", ["NFR-NFR-001"]);
+
+    /// <summary>How long the setup and the teardown of a round take, each.</summary>
+    public double SetupMs { get; init; } = 4;
 
     public int Runs => _runs;
 
@@ -49,7 +52,7 @@ internal sealed class FakeBenchmark(FakeClock clock, Func<int, double> milliseco
 
     public void IterationSetup(int worker)
     {
-        clock.Advance(1000);
+        clock.Advance(SetupMs);
     }
 
     public void Run(int worker)
@@ -60,7 +63,7 @@ internal sealed class FakeBenchmark(FakeClock clock, Func<int, double> milliseco
 
     public void IterationTeardown(int worker)
     {
-        clock.Advance(1000);
+        clock.Advance(SetupMs);
     }
 
     public void Teardown()

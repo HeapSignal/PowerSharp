@@ -49,12 +49,16 @@ public sealed class BudgetCoverageCheckTests
         FakeClock clock = new();
         RunnerOptions options = new() { Clock = clock, IterationTime = TimeSpan.Zero, MinWarmupTime = TimeSpan.Zero, MinMeasureTime = TimeSpan.Zero };
         BenchmarkRunner runner = new(options, () => Fake.Environment);
-        IBenchmark[] benchmarks = [new FakeBenchmark(clock, _ => 1, "a"), new FakeBenchmark(clock, _ => 1, "b")];
+        IBenchmark[] benchmarks = [new FakeBenchmark(clock, _ => 1, "a") { SetupMs = 1000 }, new FakeBenchmark(clock, _ => 1, "b")];
+        List<int> started = [];
+        List<int> saved = [];
 
-        CatalogRun run = BenchmarkCatalog.Run(benchmarks, runner, TimeSpan.FromSeconds(1), clock);
+        CatalogRun run = BenchmarkCatalog.Run(benchmarks, runner, TimeSpan.FromSeconds(1), clock, started.Add, soFar => saved.Add(soFar.Results.Count));
 
         Assert.AreEqual("a", run.Run.Results.Single().Id);
         CollectionAssert.AreEqual(new[] { "b" }, run.Skipped.ToArray());
+        CollectionAssert.AreEqual(new[] { 0 }, started);
+        CollectionAssert.AreEqual(new[] { 1 }, saved);
         Assert.AreEqual(TimeSpan.FromSeconds(5), BenchmarkCatalog.Quick(new RunnerOptions()).MinWarmupTime);
     }
 }

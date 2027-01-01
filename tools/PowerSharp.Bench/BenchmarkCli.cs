@@ -218,7 +218,14 @@ public static class BenchmarkCli
         {
             RunnerOptions runner = new() { DegreeOfParallelism = degree };
             IReadOnlyList<IBenchmark> here = GCSettings.IsServerGC ? selected : [.. selected.Where(static benchmark => !benchmark.Descriptor.ServerGc)];
-            run = BenchmarkCatalog.Run(here, new BenchmarkRunner(quick ? BenchmarkCatalog.Quick(runner) : runner), quick ? BenchmarkCatalog.QuickDeadline : null);
+
+            // A whole run takes hours: it says where it is, and what it has measured is in the folder when it is stopped.
+            run = BenchmarkCatalog.Run(
+                here,
+                new BenchmarkRunner(quick ? BenchmarkCatalog.Quick(runner) : runner),
+                quick ? BenchmarkCatalog.QuickDeadline : null,
+                starting: i => error.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[{i + 1}/{here.Count}] {here[i].Descriptor.Id}")),
+                finished: soFar => ResultWriter.Write(soFar, folder));
             string[] scaling = [.. selected.Except(here).Select(static benchmark => benchmark.Descriptor.Id)];
             if (scaling.Length > 0)
             {

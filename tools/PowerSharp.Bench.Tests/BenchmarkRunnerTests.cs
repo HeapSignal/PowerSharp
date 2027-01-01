@@ -42,6 +42,21 @@ public sealed class BenchmarkRunnerTests
     }
 
     [TestMethod]
+    public void Run_ShortOperationWithALongSetup_EndsAfterTenTimesTheTimesWithTheSetup()
+    {
+        FakeClock clock = new();
+        FakeBenchmark benchmark = new(clock, _ => 0.01) { SetupMs = 2 };
+
+        BenchmarkResult result = Runner(clock).Run(benchmark);
+
+        // An iteration ends after 1 s with the setup, which are 250 rounds and 2.5 ms of the operation. By the time of the operation alone it would be 10,000 rounds.
+        Assert.AreEqual(50, result.WarmupIterations);
+        Assert.AreEqual(15, result.Iterations);
+        Assert.AreEqual((50 + 15) * 250, benchmark.Runs, 65);
+        Assert.AreEqual(0.01, result.MedianMs, 1e-9);
+    }
+
+    [TestMethod]
     public void Run_SlowStart_DoesNotMeasureTheWarmup()
     {
         FakeClock clock = new();

@@ -46,7 +46,8 @@ Results go to `artifacts/perf/results.json` (schema `schemas/perf/benchmark-resu
 4. Per-iteration setup (opening the input, allocating the output stream) is not timed.
 
 One iteration repeats the operation until 100 ms of measured time have passed, at least once, and records the mean time of one operation.
-Warm-up does not end as stable before 5 seconds of measured time.
+Warm-up does not end as stable before 5 seconds of measured time. Each of these times is also over when ten times as much has passed with the
+setup of the repetitions, so an operation of microseconds whose setup takes milliseconds needs a minute or two and not hours.
 
 ### Why 5 seconds: tiered compilation
 

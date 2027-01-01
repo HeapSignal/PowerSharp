@@ -78,7 +78,15 @@ public sealed class BenchmarkCatalog
     }
 
     /// <summary>Runs the benchmarks one after another. After <paramref name="deadline"/> no further benchmark starts.</summary>
-    public static CatalogRun Run(IReadOnlyList<IBenchmark> benchmarks, IBenchmarkRunner runner, TimeSpan? deadline = null, TimeProvider? clock = null)
+    /// <param name="starting">Is told the number of each benchmark, from 0, before it starts.</param>
+    /// <param name="finished">Is given the results so far after each benchmark.</param>
+    public static CatalogRun Run(
+        IReadOnlyList<IBenchmark> benchmarks,
+        IBenchmarkRunner runner,
+        TimeSpan? deadline = null,
+        TimeProvider? clock = null,
+        Action<int>? starting = null,
+        Action<BenchmarkRun>? finished = null)
     {
         ArgumentNullException.ThrowIfNull(benchmarks);
         ArgumentNullException.ThrowIfNull(runner);
@@ -86,15 +94,18 @@ public sealed class BenchmarkCatalog
         long start = clock.GetTimestamp();
         List<BenchmarkResult> results = [];
         List<string> skipped = [];
-        foreach (IBenchmark benchmark in benchmarks)
+        for (int i = 0; i < benchmarks.Count; i++)
         {
+            IBenchmark benchmark = benchmarks[i];
             if (deadline is { } limit && clock.GetElapsedTime(start) >= limit)
             {
                 skipped.Add(benchmark.Descriptor.Id);
                 continue;
             }
 
+            starting?.Invoke(i);
             results.Add(runner.Run(benchmark));
+            finished?.Invoke(new BenchmarkRun(BenchmarkRun.CurrentSchemaVersion, [.. results]));
         }
 
         return new CatalogRun(new BenchmarkRun(BenchmarkRun.CurrentSchemaVersion, results), skipped);

@@ -28,6 +28,12 @@ public sealed record RunnerOptions
     /// <summary>The least total measured time.</summary>
     public TimeSpan MinMeasureTime { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// Each of the times above is also over when this many times as much has passed with the setup of the rounds. An operation of microseconds with a setup of milliseconds
+    /// would otherwise take hours: its setup runs once for each round.
+    /// </summary>
+    public int SetupAllowance { get; init; } = 10;
+
     /// <summary>The number of workers that run the operation at the same time.</summary>
     public int DegreeOfParallelism { get; init; } = 1;
 
@@ -48,6 +54,7 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
         _options = options ?? new RunnerOptions();
         ArgumentOutOfRangeException.ThrowIfLessThan(_options.DegreeOfParallelism, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(_options.MinIterations, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(_options.SetupAllowance, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(_options.MaxWarmupIterations);
         _environment = environment ?? EnvironmentProbe.Capture;
     }
@@ -70,7 +77,8 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
             memory.Begin();
             List<double> samples = [];
             TimeSpan measured = TimeSpan.Zero;
-            while (samples.Count < _options.MinIterations || measured < _options.MinMeasureTime)
+            long start = _options.Clock.GetTimestamp();
+            while (samples.Count < _options.MinIterations || !IsOver(measured, start, _options.MinMeasureTime))
             {
                 (double perRound, TimeSpan total) = Iterate(workers);
                 samples.Add(perRound);
@@ -119,6 +127,7 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
     {
         Queue<double> last = new();
         TimeSpan spent = TimeSpan.Zero;
+        long start = _options.Clock.GetTimestamp();
         for (int i = 1; i <= _options.MaxWarmupIterations; i++)
         {
             (double perRound, TimeSpan total) = Iterate(workers);
@@ -129,12 +138,12 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
                 last.Dequeue();
             }
 
-            if (last.Count == WarmupWindow && spent >= _options.MinWarmupTime && Statistics.CoefficientOfVariation(last) <= _options.WarmupVariation)
+            if (last.Count == WarmupWindow && IsOver(spent, start, _options.MinWarmupTime) && Statistics.CoefficientOfVariation(last) <= _options.WarmupVariation)
             {
                 return (i, "stable");
             }
 
-            if (last.Count == WarmupWindow && spent >= _options.MaxWarmupTime)
+            if (last.Count == WarmupWindow && IsOver(spent, start, _options.MaxWarmupTime))
             {
                 return (i, "max-time");
             }
@@ -146,15 +155,22 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
     private (double PerRoundMs, TimeSpan Total) Iterate(Workers workers)
     {
         TimeSpan total = TimeSpan.Zero;
+        long start = _options.Clock.GetTimestamp();
         int rounds = 0;
         do
         {
             total += workers.Round();
             rounds++;
         }
-        while (total < _options.IterationTime);
+        while (!IsOver(total, start, _options.IterationTime));
 
         return (total.TotalMilliseconds / rounds, total);
+    }
+
+    // Divided, because MaxWarmupTime can be the greatest time that there is.
+    private bool IsOver(TimeSpan measured, long start, TimeSpan time)
+    {
+        return measured >= time || _options.Clock.GetElapsedTime(start) / _options.SetupAllowance >= time;
     }
 
     /// <summary>Runs rounds: one operation on each worker, timed from the release of the workers to the end of the last one.</summary>
