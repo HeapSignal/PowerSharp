@@ -162,11 +162,12 @@ internal sealed class SemanticLayerBuilder
             return;
         }
 
-        if (isStart)
+        // The shape is looked up only for a hook that gets it.
+        if (isStart && _session.Hooks.HasShapeStart)
         {
             _session.Hooks.StartShape(writer, slide, Resolve(shape) as Shape, shape);
         }
-        else
+        else if (!isStart && _session.Hooks.HasShapeEnd)
         {
             _session.Hooks.EndShape(writer, slide, Resolve(shape) as Shape, shape);
         }

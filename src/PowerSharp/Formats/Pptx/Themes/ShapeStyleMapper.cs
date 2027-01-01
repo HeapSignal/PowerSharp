@@ -190,7 +190,7 @@ internal static class ShapeStyleMapper
             _ = _reader.MoveToElement();
             // The style is a property of the shape, not a node of the shape list: a block around it stays one of the shape, which is why the
             // alternate-content preserver of the shape list is not entered.
-            using (_recorder.Enter(_style, _tracker.KnownBefore))
+            using (_recorder.Enter(_style, _tracker))
             {
                 _ = _recorder.RecordUnknownAttributes(static (_, _) => false);
                 _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, s_owner, OnChild);

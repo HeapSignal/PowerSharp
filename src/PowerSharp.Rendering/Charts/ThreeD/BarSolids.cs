@@ -127,6 +127,13 @@ internal static class BarSolids
         return sum.Dot(sum) is > 1e-30 and < double.PositiveInfinity ? sum.Normalize() : null;
     }
 
+    /// <summary>Gets the normal of a triangle, or <see langword="null"/> when it has no area.</summary>
+    internal static ScenePoint? GetNormal(ScenePoint a, ScenePoint b, ScenePoint c)
+    {
+        ScenePoint sum = (b - a).Cross(c - a);
+        return sum.Dot(sum) is > 1e-30 and < double.PositiveInfinity ? sum.Normalize() : null;
+    }
+
     // The front comes first, and the side at the right after it.
     private static (double Across, double Z)[] GetRing(bool isRound, int segments)
     {

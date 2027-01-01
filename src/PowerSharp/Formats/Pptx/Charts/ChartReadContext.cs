@@ -197,7 +197,7 @@ internal sealed class ChartReadContext
     {
         _nodes.Add(node);
         var tracker = new ShapeChildTracker();
-        using (Recorder.Enter(node, tracker.KnownBefore))
+        using (Recorder.Enter(node, tracker))
         {
             _ = Recorder.RecordUnknownAttributes(isKnownAttribute);
             _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, node, (in child, reader) =>

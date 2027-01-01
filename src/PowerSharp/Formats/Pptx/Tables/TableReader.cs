@@ -611,7 +611,7 @@ internal sealed class TableReader
             int depth = _reader.Depth;
             var parent = new TextReadSupport.ParentElement(A, GraphicDataName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.GraphicData, tracker.Mapping);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.GraphicData, tracker);
             _ = _recorder.RecordUnknownAttributes(s_isKnownGraphicDataAttribute);
             for (int index = 0; FillReader.NextChild(_reader, depth); index++)
             {
@@ -641,7 +641,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, TableName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.TableElement, tracker.Mapping);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.TableElement, tracker);
             _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -690,7 +690,7 @@ internal sealed class TableReader
             TableElementNode node = _kept.Properties;
             var parent = new TextReadSupport.ParentElement(A, PropertiesName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(node, tracker.Mapping);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(node, tracker);
             _ = _recorder.RecordUnknownAttributes(s_isKnownPropertiesAttribute);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -778,7 +778,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, GridName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.Grid, tracker.Mapping);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.Grid, tracker);
             _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -804,7 +804,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, ColumnName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(column, tracker.Mapping);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(column, tracker);
             _ = _recorder.RecordUnknownAttributes(s_isKnownColumnAttribute);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -827,7 +827,7 @@ internal sealed class TableReader
             TextReadSupport.ChildTracker tracker = _rowTracker;
             tracker.Clear();
             bool hasExtraCells = false;
-            using (_recorder.Enter(row, tracker.Mapping))
+            using (_recorder.Enter(row, tracker))
             {
                 _ = _recorder.RecordUnknownAttributes(s_isKnownRowAttribute);
                 for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
@@ -888,7 +888,7 @@ internal sealed class TableReader
             tracker.Clear();
             bool hasTextBody = false;
             bool hasFormat = false;
-            using (_recorder.Enter(cell, tracker.Mapping))
+            using (_recorder.Enter(cell, tracker))
             {
                 _ = _recorder.RecordUnknownAttributes(s_isKnownCellAttribute);
                 for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)

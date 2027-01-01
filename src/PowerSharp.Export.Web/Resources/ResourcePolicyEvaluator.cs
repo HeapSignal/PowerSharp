@@ -40,6 +40,19 @@ internal sealed class ResourcePolicyEvaluator
     /// <summary>Gets a value indicating whether the caller decides about resources.</summary>
     public bool HasPolicy => _options.ResourcePolicy is not null;
 
+    /// <summary>Gets a value indicating whether every resource becomes a data URI: there is no policy, and the export is one file.</summary>
+    public bool AlwaysEmbeds => !HasPolicy && !_registry.CanLink;
+
+    /// <summary>Does what embedding a resource does, but for its data URI.</summary>
+    /// <param name="resource">The resource.</param>
+    /// <param name="directive">The directive of the content security policy that it falls under.</param>
+    /// <param name="limit">The most bytes that one resource may have.</param>
+    public void AllowEmbedded(WebResource resource, CspDirective directive, long limit = MaxEmbeddedBytes)
+    {
+        RequireEmbeddable(resource, _registry.GetLength(resource), limit);
+        _csp.Allow(directive, CspSource.Data);
+    }
+
     /// <summary>Gets the decision about a resource. An address that the URL policy refuses makes it <see cref="HtmlResourceDecisionKind.Ignore"/>.</summary>
     /// <param name="resource">The resource.</param>
     /// <returns>The decision; <see cref="HtmlResourceDecision.Url"/> is only set for <see cref="HtmlResourceDecisionKind.Link"/>.</returns>
@@ -92,9 +105,7 @@ internal sealed class ResourcePolicyEvaluator
 
         if (embed || !_registry.CanLink)
         {
-            RequireEmbeddable(resource, _registry.GetLength(resource), limit);
-
-            _csp.Allow(directive, CspSource.Data);
+            AllowEmbedded(resource, directive, limit);
             return _registry.GetDataUri(resource);
         }
 

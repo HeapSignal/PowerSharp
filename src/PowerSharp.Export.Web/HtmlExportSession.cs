@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Xml;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Svg.Images;
@@ -212,37 +211,29 @@ internal sealed class HtmlExportSession : IDisposable
     }
 
     // What an SVG picture or an equation inside the page needs from the policy. The markup is that of our own writers, so it is well-formed.
-    public void AllowStyles(string markup)
+    public void AllowStyles(ReadOnlySpan<char> markup)
     {
-        using var text = new StringReader(markup);
-        using var reader = XmlReader.Create(text, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
-        while (reader.Read())
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> known = _styles.GetAlternateLookup<ReadOnlySpan<char>>();
+        var reader = new MarkupStyleReader(markup);
+        while (true)
         {
-            if (reader.NodeType != XmlNodeType.Element)
+            switch (reader.Read())
             {
-                continue;
-            }
-
-            bool isStyle = reader.LocalName == "style";
-            while (reader.MoveToNextAttribute())
-            {
-                if (reader.Name == "style")
-                {
-                    if (_styles.Add(reader.Value))
+                case MarkupStyleKind.Attribute:
+                    if (known.Add(reader.Value))
                     {
-                        _ = Csp.AddStyleAttribute(reader.Value);
+                        _ = Csp.AddStyleAttribute(reader.Value.ToString());
                     }
-                }
-                else if (reader.LocalName == "href" && reader.Value.StartsWith("data:", StringComparison.Ordinal))
-                {
-                    Csp.Allow(CspDirective.Image, CspSource.Data);
-                }
-            }
 
-            _ = reader.MoveToElement();
-            if (isStyle && !reader.IsEmptyElement && reader.Read() && reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
-            {
-                _ = Csp.AddInlineStyle(reader.Value);
+                    break;
+                case MarkupStyleKind.Element:
+                    _ = Csp.AddInlineStyle(reader.Value.ToString());
+                    break;
+                case MarkupStyleKind.DataReference:
+                    Csp.Allow(CspDirective.Image, CspSource.Data);
+                    break;
+                default:
+                    return;
             }
         }
     }

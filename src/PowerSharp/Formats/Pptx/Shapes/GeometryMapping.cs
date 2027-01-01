@@ -410,6 +410,11 @@ internal static class GeometryMapping
         // element go to the node that owns that element, so they are not taken for attributes of p:spPr.
         private void CollectIgnoredAttributes()
         {
+            if (!_services.Recorder.HoldsAttributes)
+            {
+                return;
+            }
+
             var scratch = new ShapeGroup();
             using (_services.Recorder.Enter(scratch))
             {

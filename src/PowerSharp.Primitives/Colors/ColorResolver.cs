@@ -135,14 +135,19 @@ public static class ColorResolver
 
         public RunningColor ResolveSpec(ColorSpec spec, int depth)
         {
-            if (depth > MaxDepth || IsOnStack(spec, depth))
+            if (depth > MaxDepth || (spec.Kind == ColorKind.Scheme && IsOnStack(spec, depth)))
             {
                 Raise(DiagnosticDescriptors.ColorResolutionCycle);
                 RecordBase(depth, s_black);
                 return s_black;
             }
 
-            _stack[depth] = spec;
+            if (spec.Kind == ColorKind.Scheme)
+            {
+                // Only such a color leads to another one.
+                _stack[depth] = spec;
+            }
+
             RunningColor start = ResolveBase(spec, depth, out bool fromSlot);
             if (!fromSlot)
             {
@@ -282,26 +287,21 @@ public static class ColorResolver
 
         private RunningColor ApplyTransforms(ColorSpec spec, RunningColor start, int depth)
         {
-            IReadOnlyList<ColorTransform> list = spec.Transforms;
-            int total = list.Count;
-            if (total == 0)
+            ReadOnlySpan<ColorTransform> transforms = spec.TransformSpan;
+            if (transforms.IsEmpty)
             {
                 return start;
             }
 
-            int count = total > MaxTransforms ? MaxTransforms : total;
-            if (total > MaxTransforms)
+            if (transforms.Length > MaxTransforms)
             {
                 Raise(DiagnosticDescriptors.TooManyColorTransforms);
+                transforms = transforms[..MaxTransforms];
             }
 
-            Span<ColorTransform> transforms = count <= 32 ? stackalloc ColorTransform[32] : new ColorTransform[count];
-            transforms = transforms[..count];
             bool changesColor = false;
-            for (int i = 0; i < count; i++)
+            foreach (ColorTransform transform in transforms)
             {
-                ColorTransform transform = list[i];
-                transforms[i] = transform;
                 changesColor |= !AlphaTransforms.IsAlphaKind(transform.Kind);
                 if (!transform.IsInSchemaRange)
                 {
@@ -313,7 +313,7 @@ public static class ColorResolver
             RunningColor unrounded = start;
             if (changesColor)
             {
-                start = start.ToLinearUnits();
+                start = start.ByteColorToLinearUnits();
             }
 
             if (_steps is null)
@@ -322,10 +322,10 @@ public static class ColorResolver
             }
 
             // Explain: the engine keeps the color after each step, so that the last one is exactly the color that Resolve computes.
-            var results = new RunningColor[count];
+            var results = new RunningColor[transforms.Length];
             TransformEngine.Apply(start, transforms, results);
             bool changed = false;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < transforms.Length; i++)
             {
                 // A step is the color of the list up to it, and a list that changes only alpha rounds nothing.
                 changed |= !AlphaTransforms.IsAlphaKind(transforms[i].Kind);

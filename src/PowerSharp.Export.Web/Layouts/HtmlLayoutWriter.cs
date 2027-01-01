@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -88,7 +87,7 @@ internal sealed class HtmlLayoutWriter
     /// <param name="write">Writes it.</param>
     internal static WebValue Markup(Action<HtmlWriter> write)
     {
-        using var output = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        using var output = new PooledTextWriter();
         using (var writer = new HtmlWriter(output))
         {
             write(writer);

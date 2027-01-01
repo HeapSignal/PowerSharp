@@ -521,7 +521,7 @@ internal sealed class NonVisualPropertiesReader
 
         public void Read()
         {
-            using (Recorder.Enter(_shape, _tracker.KnownBefore))
+            using (Recorder.Enter(_shape, _tracker))
             {
                 _ = Recorder.RecordUnknownAttributes(s_noKnownAttributes);
                 _ = s_noRows.ReadChildren(_services.Context, _reader, PartKind.Unknown, _shape, OnChild);
@@ -586,7 +586,7 @@ internal sealed class NonVisualPropertiesReader
             bool clickSeen = false;
             bool hoverSeen = false;
             bool extensionsSeen = false;
-            using (Recorder.Enter(_shape, tracker.KnownBefore))
+            using (Recorder.Enter(_shape, tracker))
             {
                 _ = Recorder.RecordUnknownAttributes(s_isKnownCommonAttribute);
                 _ = s_noRows.ReadChildren(
@@ -705,7 +705,7 @@ internal sealed class NonVisualPropertiesReader
             bool endSeen = false;
             ConnectionEnd? start = null;
             ConnectionEnd? end = null;
-            using (Recorder.Enter(_shape, tracker.KnownBefore))
+            using (Recorder.Enter(_shape, tracker))
             {
                 _ = Recorder.RecordUnknownAttributes(isKnown);
                 _ = s_noRows.ReadChildren(
@@ -808,7 +808,7 @@ internal sealed class NonVisualPropertiesReader
             bool mediaSeen = false;
             bool customDataSeen = false;
             bool extensionsSeen = false;
-            using (Recorder.Enter(_shape, tracker.KnownBefore))
+            using (Recorder.Enter(_shape, tracker))
             {
                 _ = Recorder.RecordUnknownAttributes(s_isKnownApplicationAttribute);
                 _ = s_noRows.ReadChildren(

@@ -426,7 +426,7 @@ internal static class CustomGeometryReader
             }
             else
             {
-                using (_recorder.Enter(_recorder.Target, container.Tracker.KnownBefore))
+                using (_recorder.Enter(_recorder.Target, container.Tracker))
                 {
                     _ = _recorder.RecordUnknownAttributes(KnownAttributesOf(kind));
                     _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, s_owner, OnChild);

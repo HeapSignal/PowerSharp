@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -27,6 +28,16 @@ internal readonly record struct SurfacePiece(int Band, SurfacePoint[] Points, in
     }
 }
 
+/// <summary>Gets the pieces of triangles.</summary>
+internal interface ISurfacePieceSink
+{
+    /// <summary>Takes a piece.</summary>
+    /// <param name="band">The band.</param>
+    /// <param name="points">The corners in order, which are gone after the call.</param>
+    /// <param name="diagonal">The index of the corner from which an edge goes along the inner side of the cell, or -1.</param>
+    void Add(int band, ReadOnlySpan<SurfacePoint> points, int diagonal);
+}
+
 /// <summary>Cuts the cells of a value grid at the bounds of bands (T17.13.02, RR-CHR-120).</summary>
 /// <param name="bounds">The values between two bands, ascending. The first band has no lower end and the last one no upper end.</param>
 internal sealed class MarchingTriangles(double[] bounds)
@@ -47,7 +58,16 @@ internal sealed class MarchingTriangles(double[] bounds)
     /// <remarks>The common side joins the two opposite corners with the larger sum, as measured in PowerPoint.</remarks>
     internal static (SurfacePoint[] First, SurfacePoint[] Second) Split(SurfacePoint a, SurfacePoint b, SurfacePoint c, SurfacePoint d)
     {
-        return (a.Value / 2) + (c.Value / 2) >= (b.Value / 2) + (d.Value / 2) ? ([a, b, c], [a, c, d]) : ([b, c, d], [b, d, a]);
+        Span<SurfacePoint> corners = stackalloc SurfacePoint[6];
+        Split(a, b, c, d, corners);
+        return ([.. corners[..3]], [.. corners[3..]]);
+    }
+
+    /// <summary>Splits a cell into two triangles of three corners each.</summary>
+    internal static void Split(SurfacePoint a, SurfacePoint b, SurfacePoint c, SurfacePoint d, Span<SurfacePoint> corners)
+    {
+        bool isFirst = (a.Value / 2) + (c.Value / 2) >= (b.Value / 2) + (d.Value / 2);
+        (corners[0], corners[1], corners[2], corners[3], corners[4], corners[5]) = isFirst ? (a, b, c, a, c, d) : (b, c, d, b, d, a);
     }
 
     /// <summary>Gets the number of pieces that a triangle has at most.</summary>
@@ -71,21 +91,31 @@ internal sealed class MarchingTriangles(double[] bounds)
     internal void Cut(ReadOnlySpan<SurfacePoint> triangle, int diagonal, List<SurfacePiece> pieces)
     {
         ArgumentNullException.ThrowIfNull(pieces);
+        var sink = new ListSink(pieces);
+        Cut(triangle, diagonal, ref sink);
+    }
 
+    /// <summary>Cuts a triangle without an array for each piece.</summary>
+    /// <param name="triangle">The corners.</param>
+    /// <param name="diagonal">The side, by its first corner, that is inside of the cell.</param>
+    /// <param name="sink">Gets the pieces, from the lowest band to the highest.</param>
+    internal void Cut<TSink>(ReadOnlySpan<SurfacePoint> triangle, int diagonal, ref TSink sink)
+        where TSink : struct, ISurfacePieceSink
+    {
         // All points of the outline are computed once, so that the pieces on both sides of a bound have the same.
-        List<(SurfacePoint Point, int Side)> outline = _outline;
-        outline.Clear();
+        _outline.Clear();
         int least = int.MaxValue;
         int most = 0;
         for (int side = 0; side < triangle.Length; side++)
         {
             SurfacePoint from = triangle[side];
-            outline.Add((from, side));
-            AddCrossings(from, triangle[(side + 1) % triangle.Length], side, outline);
+            _outline.Add((from, side));
+            AddCrossings(from, triangle[side + 1 == triangle.Length ? 0 : side + 1], side, _outline);
             int band = GetBand(from.Value);
             (least, most) = (Math.Min(least, band), Math.Max(most, band));
         }
 
+        ReadOnlySpan<(SurfacePoint Point, int Side)> outline = CollectionsMarshal.AsSpan(_outline);
         for (int band = least; band <= most; band++)
         {
             double low = band == 0 ? double.NegativeInfinity : bounds[band - 1];
@@ -93,7 +123,7 @@ internal sealed class MarchingTriangles(double[] bounds)
             List<SurfacePoint> points = _corners;
             points.Clear();
             int inner = -1;
-            for (int i = 0; i < outline.Count; i++)
+            for (int i = 0; i < outline.Length; i++)
             {
                 (SurfacePoint point, int side) = outline[i];
                 if (point.Value < low || point.Value > high)
@@ -101,14 +131,14 @@ internal sealed class MarchingTriangles(double[] bounds)
                     continue;
                 }
 
-                SurfacePoint next = outline[(i + 1) % outline.Count].Point;
+                SurfacePoint next = outline[i + 1 == outline.Length ? 0 : i + 1].Point;
                 inner = side == diagonal && next.Value >= low && next.Value <= high ? points.Count : inner;
                 points.Add(point);
             }
 
             if (points.Count > 2)
             {
-                pieces.Add(new SurfacePiece(band, [.. points], inner));
+                sink.Add(band, CollectionsMarshal.AsSpan(points), inner);
             }
         }
     }
@@ -126,6 +156,14 @@ internal sealed class MarchingTriangles(double[] bounds)
             double bound = bounds[isRising ? first + i : last - i];
             double share = ((bound / 2) - (low.Value / 2)) / ((high.Value / 2) - (low.Value / 2));
             outline.Add((new SurfacePoint(low.X + ((high.X - low.X) * share), low.Y + ((high.Y - low.Y) * share), bound), side));
+        }
+    }
+
+    private readonly struct ListSink(List<SurfacePiece> pieces) : ISurfacePieceSink
+    {
+        public void Add(int band, ReadOnlySpan<SurfacePoint> points, int diagonal)
+        {
+            pieces.Add(new SurfacePiece(band, [.. points], diagonal));
         }
     }
 }

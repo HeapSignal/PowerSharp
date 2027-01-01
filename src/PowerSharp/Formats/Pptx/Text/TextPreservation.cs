@@ -201,7 +201,7 @@ internal static class TextPreservation
     internal sealed class ParagraphAlternates
     {
         private readonly ModelNode _holder;
-        private readonly List<AlternateBinding> _bindings = [];
+        private List<AlternateBinding>? _bindings;
         private int _known;
         private AlternateBinding? _open;
         private int _remaining;
@@ -251,7 +251,7 @@ internal static class TextPreservation
                 if (elements > 0)
                 {
                     var binding = new AlternateBinding(payload, elements);
-                    _bindings.Add(binding);
+                    (_bindings ??= []).Add(binding);
                     _open = binding;
                     _remaining = elements;
                 }
@@ -330,6 +330,11 @@ internal static class TextPreservation
         public void Complete()
         {
             RemoveDropped();
+            if (_bindings is null)
+            {
+                return;
+            }
+
             foreach (AlternateBinding binding in _bindings)
             {
                 if (binding.IsTracked && binding.Items.Count > 0)

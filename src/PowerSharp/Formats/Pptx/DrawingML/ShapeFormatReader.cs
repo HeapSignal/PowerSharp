@@ -296,7 +296,7 @@ internal sealed class ShapeFormatReader
             }
 
             // The formatting is not bound to an mc:AlternateContent block: a block holds the group, not the formatting.
-            using (_services.Recorder.Enter(_format, _tracker.KnownBefore))
+            using (_services.Recorder.Enter(_format, _tracker))
             {
                 if (reader.GetAttribute(BwMode) is { } token)
                 {

@@ -81,6 +81,7 @@
 //   6.12e-17, not 0); exact results at multiples of 90 degrees are the job of Angle.SinCos (FR-CORE-044), which
 //   checks the integer units first.
 using System;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.Primitives.Geometry;
 
@@ -168,20 +169,15 @@ public static partial class DeterministicMath
     /// </returns>
     public static double Sin(double radians)
     {
-        if (radians == 0.0)
-        {
-            return radians;
-        }
-
         double ax = Math.Abs(radians);
-        if (!(ax <= double.MaxValue))
-        {
-            return double.NaN;
-        }
-
         if (ax < TinyArgument)
         {
             return radians;
+        }
+
+        if (!(ax <= double.MaxValue))
+        {
+            return double.NaN;
         }
 
         int n = Reduce(ax, out double y, out double yLo);
@@ -361,6 +357,7 @@ public static partial class DeterministicMath
     /// <param name="y">The high part of the reduced argument.</param>
     /// <param name="yLo">The low part of the reduced argument, at most 2^-52 of <paramref name="y"/>.</param>
     /// <returns>The integer n modulo 4 (the full n for the Cody-Waite tier).</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int Reduce(double ax, out double y, out double yLo)
     {
         if (ax <= NoReductionLimit)
@@ -375,7 +372,11 @@ public static partial class DeterministicMath
             return ReduceCodyWaite(ax, out y, out yLo);
         }
 
-        return ReducePayneHanek(ax, out y, out yLo);
+        // Locals of their own, so that y and yLo stay in registers on the paths above, which are nearly all.
+        int n = ReducePayneHanek(ax, out double high, out double low);
+        y = high;
+        yLo = low;
+        return n;
     }
 
     /// <summary>Cody-Waite reduction for 0 &lt; ax &lt; 2^20; see the file header.</summary>
@@ -383,12 +384,22 @@ public static partial class DeterministicMath
     /// <param name="y">The high part of the reduced argument.</param>
     /// <param name="yLo">The low part of the reduced argument.</param>
     /// <returns>The nearest integer to ax * 2/pi.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int ReduceCodyWaite(double ax, out double y, out double yLo)
     {
         int n = (int)((ax * TwoOverPi) + 0.5);
         double nd = n;
         double t = ax - (nd * PiOver2Part1);
         double a2 = nd * PiOver2Part2;
+        if (Math.Abs(t) > FastReductionLimit)
+        {
+            // Every sum has its larger term first: a2 is below 2^-13, a3 below 2^-48 and lo smaller still.
+            double f = FastTwoSum(t, -a2, out double f1);
+            double f2 = FastTwoSum(f, -(nd * PiOver2Part3), out double g2);
+            y = FastTwoSum(f2, (f1 + g2) - (nd * PiOver2Part4), out yLo);
+            return n;
+        }
+
         double s = TwoSum(t, -a2, out double e1);
         double a3 = nd * PiOver2Part3;
         double s2 = TwoSum(s, -a3, out double e2);
@@ -478,6 +489,7 @@ public static partial class DeterministicMath
     }
 
     /// <summary>Returns 2^k exactly for k in [-1022, 1023].</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double PowerOfTwo(int k)
     {
         return BitConverter.UInt64BitsToDouble((ulong)(k + 1023) << 52);
@@ -486,6 +498,7 @@ public static partial class DeterministicMath
     // ---- Kernels ------------------------------------------------------------------------------------------------
 
     /// <summary>sin(y + yLo) for |y| at most 0.79.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double SinKernel(double y, double yLo)
     {
         double z = y * y;
@@ -494,6 +507,7 @@ public static partial class DeterministicMath
     }
 
     /// <summary>cos(y + yLo) for |y| at most 0.79.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double CosKernel(double y, double yLo)
     {
         double z = y * y;
@@ -610,6 +624,7 @@ public static partial class DeterministicMath
     // ---- Error-free transformations -----------------------------------------------------------------------------
 
     /// <summary>Knuth's TwoSum: returns fl(a + b) and sets <paramref name="err"/> so that the sum is exact.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double TwoSum(double a, double b, out double err)
     {
         double s = a + b;
@@ -619,9 +634,22 @@ public static partial class DeterministicMath
     }
 
     /// <summary>
+    /// Dekker's sum: what <see cref="TwoSum"/> gives, with the same bits and half the operations, when the exponent of <paramref name="a"/> is not below
+    /// that of <paramref name="b"/> or <paramref name="a"/> is zero.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double FastTwoSum(double a, double b, out double err)
+    {
+        double s = a + b;
+        err = b - (s - a);
+        return s;
+    }
+
+    /// <summary>
     /// Dekker's product: returns fl(a * b) and sets <paramref name="err"/> so that the product is exact, without a
     /// fused multiply-add. The operands must be below 2^996 in magnitude and their product above 2^-900.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double TwoProd(double a, double b, out double err)
     {
         double p = a * b;
@@ -632,6 +660,19 @@ public static partial class DeterministicMath
         double bh = cb - (cb - b);
         double bl = b - bh;
         err = ((((ah * bh) - p) + (ah * bl)) + (al * bh)) + (al * bl);
+        return p;
+    }
+
+    /// <summary>What <see cref="TwoProd"/> gives for a * a, with the same bits.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double TwoSquare(double a, out double err)
+    {
+        double p = a * a;
+        double ca = SplitFactor * a;
+        double ah = ca - (ca - a);
+        double al = a - ah;
+        double cross = ah * al;
+        err = ((((ah * ah) - p) + cross) + cross) + (al * al);
         return p;
     }
 }

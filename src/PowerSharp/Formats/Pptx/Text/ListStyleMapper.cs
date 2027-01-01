@@ -42,6 +42,8 @@ internal static class ListStyleMapper
     // The nodes whose element was in the file, with the hyperlink extensions of run properties. The key lives as long as the node does.
     private static readonly ConditionalWeakTable<ModelNode, ReadState> s_read = [];
 
+    private static readonly ReadState s_plain = new(default(RunPropertiesReadResult));
+
     /// <summary>Gives the reader of <c>a:lstStyle</c> for <see cref="TextBodyReader"/>.</summary>
     /// <param name="hyperlinks">The part that is read, for the hyperlinks of <c>a:defRPr</c>, or <see langword="null"/>.</param>
     /// <param name="images">The part that is read, for the images of picture bullets, or <see langword="null"/>.</param>
@@ -78,6 +80,21 @@ internal static class ListStyleMapper
         IBlipReadHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(reader);
+        _ = reader.MoveToElement();
+        if (reader.NodeType == XmlNodeType.Element && reader.IsEmptyElement && (recorder is null || recorder.HasNothingToKeep(static (_, _) => false)))
+        {
+            // Nearly every a:lstStyle of a text.
+            MarkRead(target);
+            return;
+        }
+
+        ReadContent(context, reader, target, recorder, hyperlinks, images);
+    }
+
+    private static void ReadContent(PptxReadContext context, PptxPartReader reader, ListStyle target, PreservedXmlRecorder? recorder, IHyperlinkReadHost? hyperlinks, IBlipReadHost? images)
+    {
         RunPropertiesElementReader readRun = (runContext, runReader, runRecorder, properties) =>
             MarkRead(properties, RunPropertiesReader.ReadOrKeepLinks(runContext, runReader, properties, hyperlinks, runRecorder, images));
         int seen = 0;
@@ -197,7 +214,7 @@ internal static class ListStyleMapper
     /// <param name="hyperlinkExtensions">The extensions of the hyperlinks of run properties that the model does not hold.</param>
     internal static void MarkRead(ModelNode node, RunPropertiesReadResult hyperlinkExtensions = default)
     {
-        s_read.AddOrUpdate(node, new ReadState(hyperlinkExtensions));
+        s_read.AddOrUpdate(node, hyperlinkExtensions == default ? s_plain : new ReadState(hyperlinkExtensions));
     }
 
     /// <summary>Forgets that the element of a node was in the file, for content that is read to be used elsewhere.</summary>
@@ -279,7 +296,7 @@ internal static class ListStyleMapper
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
 
         var tracker = new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Mapping);
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker);
         _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
         int index = 0;
         while (!isEmpty && reader.Read())

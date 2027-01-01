@@ -105,8 +105,14 @@ internal sealed class FaceShading
     {
         ArgumentNullException.ThrowIfNull(resolve);
         ColorF plain = resolve(color);
-        var lit = ColorSpec.FromSrgb(Channel(plain.R), Channel(plain.G), Channel(plain.B));
+        var lit = ColorSpec.FromSrgb(Shade(plain, light));
         return plain.A >= 1 ? lit : lit.WithAlpha(Ratio.FromFraction(plain.A));
+    }
+
+    /// <summary>Gets what a color looks like in a light, without its alpha.</summary>
+    internal static Rgb24 Shade(ColorF plain, FaceLight light)
+    {
+        return new Rgb24(Channel(plain.R), Channel(plain.G), Channel(plain.B));
 
         byte Channel(float value)
         {

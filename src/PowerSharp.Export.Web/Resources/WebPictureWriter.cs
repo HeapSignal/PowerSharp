@@ -81,6 +81,13 @@ internal sealed class WebPictureWriter
     /// <returns>Whether it was written.</returns>
     public bool TryWrite(HtmlWriter writer, RenderedSlide slide, WebPicture picture, string alternateText, bool isUnseen, CancellationToken ct)
     {
+        if (isUnseen && _session.Policy.AlwaysEmbeds)
+        {
+            // What follows, without the text of a data URI that nobody reads.
+            _session.Policy.AllowEmbedded(picture.Resource, CspDirective.Image);
+            return false;
+        }
+
         if (_session.Policy.Resolve(picture.Resource, embed: false, HtmlExportSession.PagePath, CspDirective.Image, ct) is not { } url
             // A data URI of a layer that nobody sees would only be a second copy of the bytes, which the slide has already.
             || (isUnseen && url.StartsWith("data:", StringComparison.Ordinal)))

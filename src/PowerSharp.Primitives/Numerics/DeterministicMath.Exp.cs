@@ -6,7 +6,8 @@
 // The rules of DeterministicMath.Trig.cs apply: only IEEE 754 basic operations (+, -, *, /, comparison, conversion
 // between double and integers), bit manipulation through BitConverter and integer arithmetic. No transcendental
 // function of Math or MathF, no Math.FusedMultiplyAdd, no Math.Sqrt, no vector code. Exact products come from
-// Dekker's algorithm (TwoProd) and exact sums from Knuth's TwoSum, both in DeterministicMath.Trig.cs. NaN results are
+// Dekker's algorithm (TwoProd) and exact sums from Knuth's TwoSum, or FastTwoSum where the
+// larger term is known, all in DeterministicMath.Trig.cs. NaN results are
 // the constant double.NaN.
 //
 // ALGORITHMS AND ERROR BOUNDS (U = unit in the last place of the exact result; the measured maxima are in the test
@@ -53,9 +54,17 @@
 //   is below 746 on every path that reaches the exponential; ExpCore takes the double-double v and its reduction
 //   adds the low part to r. The error of v becomes a relative error of the result of at most 2^-57.5 (0.03 U).
 //   |v| above the thresholds of Exp returns +infinity or +0 without computing the product exactly.
+//   That is PowGeneral, and it defines the bits. PowQuick finds the same bits sooner for |y| <= 16 and |v| <= 16. Its products are exact in the
+//   leading 24 to 26 bits of both factors and take the rest in double, it leaves out the low part of rh^2 and the last term of P, and its
+//   polynomials are evaluated in pairs. Both end with T + t, where t = TLo + T (e^r - 1) is below 2^-7 and T is in [1, 2). Their t differ by
+//     at most 8 2^-53 |t| from roundings: of e^r - 1, of its product with T and of the sum with TLo in both, of r = rh + rl in PowQuick, and of the
+//       margin that is added to t here;
+//     at most 1.3 2^-62 from all else: T times 2^-67 |v| for log|x| in PowGeneral, T times 2^-69 |y| in PowQuick, and terms below 2^-69.
+//   So PowGeneral rounds a value within the margin 8.2 2^-53 |t| + 2^-61 of T + t. When both ends of the margin give the same double, every value
+//   between them does, because rounding is monotonic, and that is the result. Otherwise (2 % of the calls) PowGeneral decides.
 //
 // COST (x64, tier-1 JIT, measured with a Stopwatch loop): Exp 13 ns (Math.Exp 5 ns), Log 21 ns (Math.Log 8 ns),
-// Pow 39 to 46 ns (Math.Pow 22 to 23 ns).
+// Pow 39 to 46 ns by PowGeneral (Math.Pow 22 to 23 ns). On arm64 PowQuick takes two thirds of the time of PowGeneral.
 //
 // SPECIAL VALUES (IEEE 754 section 9.2 and ISO C Annex F)
 //   exp(+-0) = 1, exp(+infinity) = +infinity, exp(-infinity) = +0, exp(NaN) = NaN.
@@ -77,6 +86,7 @@
 //   project recomputes every table entry with its own BigInteger reference (HighPrecisionExp) and compares. The
 //   decimal literals have 21 significant digits, so each parses to the exact double that was derived.
 using System;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.Primitives.Geometry;
 
@@ -135,6 +145,61 @@ public static partial class DeterministicMath
     /// exponent, and the signed zeros and infinities of the C standard for zero and infinite operands.
     /// </returns>
     public static double Pow(double x, double y)
+    {
+        // Nearly every call: a positive normal base and a small exponent, neither of which has a special value.
+        ulong bits = BitConverter.DoubleToUInt64Bits(x);
+        return bits - MinNormalBits < InfinityBits - MinNormalBits && Math.Abs(y) <= QuickPowBound ? PowQuick(x, bits, y) : PowGeneral(x, y);
+    }
+
+    // The same steps as in PowGeneral with about half the operations, and a proof that the result has the same bits; see the file header.
+    private static double PowQuick(double x, ulong bits, double y)
+    {
+        ulong t = bits - LogOffsetBits;
+        int i = (int)((t >> 45) & 127UL);
+        ulong zBits = bits - (t & 0xFFF0000000000000UL);
+        double z = BitConverter.UInt64BitsToDouble(zBits);
+
+        // r = z c - 1: the product of the leading bits is exact, and the others are small.
+        double c = LogInvC[i];
+        double zHi = BitConverter.UInt64BitsToDouble(zBits & 0xFFFFFFFFF8000000UL);
+        double cHi = (float)c;
+        double rest = ((z - zHi) * c) + (zHi * (c - cHi));
+        double r = FastTwoSum((zHi * cHi) - 1.0, rest, out double rLo);
+
+        double k = (int)((long)t >> 52);
+        double s1 = FastTwoSum(k * Ln2Hi, LogCHi[i], out double e1);
+        double s2 = FastTwoSum(s1, r, out double e2);
+        double sq = r * r;
+        double s3 = FastTwoSum(s2, -0.5 * sq, out double e3);
+        double poly = (LogP3 + (r * LogP4)) + (sq * ((LogP5 + (r * LogP6)) + (sq * (LogP7 + (r * LogP8)))));
+        double small = (((k * Ln2Lo) + LogCLo[i]) + ((e1 + e2) + (e3 + rLo))) + ((r * sq) * poly);
+
+        // v = y log x, again with an exact product of the leading bits.
+        double logHi = (float)s3;
+        double yHi = (float)y;
+        double vHi = yHi * logHi;
+        double vLo = ((y - yHi) * logHi) + (y * ((s3 - logHi) + small));
+        if (!(Math.Abs(vHi) <= QuickPowBound))
+        {
+            return PowGeneral(x, y);
+        }
+
+        double scaled = vHi * InvLn2By128;
+        int n = (int)(scaled < 0.0 ? scaled - 0.5 : scaled + 0.5);
+        double nd = n;
+        double f = (vHi - (nd * Ln2By128Hi)) + (vLo - (nd * Ln2By128Lo));
+        double f2 = f * f;
+        double expm1 = f + (f2 * ((0.5 + (f * ExpC3)) + (f2 * ((ExpC4 + (f * ExpC5)) + (f2 * ExpC6)))));
+        int j = n & 127;
+        double tHi = ExpTableHi[j];
+        double tail = ExpTableLo[j] + (tHi * expm1);
+        double margin = (Math.Abs(tail) * QuickPowRelativeError) + QuickPowAbsoluteError;
+        double low = tHi + (tail - margin);
+        return low == tHi + (tail + margin) ? low * PowerOfTwo(n >> 7) : PowGeneral(x, y);
+    }
+
+    /// <summary><see cref="Pow"/> for all arguments; the other way is only a faster one to the same bits.</summary>
+    internal static double PowGeneral(double x, double y)
     {
         if (y == 0.0 || x == 1.0)
         {
@@ -222,14 +287,15 @@ public static partial class DeterministicMath
 
         // r = z c - 1 exactly as rh + rl.
         double p = TwoProd(z, LogInvC[i], out double pe);
-        double rh = TwoSum(p - 1.0, pe, out double rl);
+        double rh = FastTwoSum(p - 1.0, pe, out double rl);
 
-        // The large terms, summed exactly.
+        // The large terms, summed exactly. Each sum has its larger term first, or a zero: p - 1 is a multiple of 2^-53 and pe at most 2^-54; k ln 2 is above
+        // log(1/c); and where k and log(1/c) are not both zero, their sum is above |r|, which is above r^2/2.
         double kd = k;
-        double s1 = TwoSum(kd * Ln2Hi, LogCHi[i], out double e1);
-        double s2 = TwoSum(s1, rh, out double e2);
-        double sq = TwoProd(rh, rh, out double sqLo);
-        double s3 = TwoSum(s2, -0.5 * sq, out double e3);
+        double s1 = FastTwoSum(kd * Ln2Hi, LogCHi[i], out double e1);
+        double s2 = FastTwoSum(s1, rh, out double e2);
+        double sq = TwoSquare(rh, out double sqLo);
+        double s3 = FastTwoSum(s2, -0.5 * sq, out double e3);
 
         // The small terms: r^3 P(r), the low parts and the rounding errors of the sums.
         double poly = LogP3 + (rh * (LogP4 + (rh * (LogP5 + (rh * (LogP6 + (rh * (LogP7 + (rh * (LogP8 + (rh * LogP9)))))))))));
@@ -311,8 +377,20 @@ public static partial class DeterministicMath
     /// <summary>Exponents below this give +0 directly (e^-746 is below half the smallest subnormal).</summary>
     internal const double ExpUnderflowBound = -746.0;
 
+    /// <summary>The largest exponent y, and the largest y log x, for which the short way of <see cref="Pow"/> has its error bound.</summary>
+    internal const double QuickPowBound = 16.0;
+
+    /// <summary>8.2 2^-53: more than what the roundings of the two ways of <see cref="Pow"/> come to, relative to what is added to the table value.</summary>
+    internal const double QuickPowRelativeError = 9.10382880192628425E-16;
+
+    /// <summary>2^-61: more than all other errors of the two ways come to, for a result in [1, 2).</summary>
+    internal const double QuickPowAbsoluteError = 4.33680868994201774E-19;
+
     /// <summary>The bit pattern of the smallest positive normal double, 2^-1022.</summary>
     internal const ulong MinNormalBits = 0x0010000000000000UL;
+
+    /// <summary>The bit pattern of positive infinity.</summary>
+    internal const ulong InfinityBits = 0x7FF0000000000000UL;
 
     /// <summary>2^54, the exact scale of subnormal arguments of the logarithm.</summary>
     internal const double TwoTo54 = 18014398509481984.0;

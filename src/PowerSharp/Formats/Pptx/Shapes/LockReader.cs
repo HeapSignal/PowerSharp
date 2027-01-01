@@ -204,7 +204,7 @@ internal static class LockReader
         int before = content.Count;
         var tracker = new ShapeChildTracker();
         ExtensionListLayout? layout = null;
-        using (recorder.Enter(shape, tracker.KnownBefore))
+        using (recorder.Enter(shape, tracker))
         {
             _ = recorder.RecordUnknownAttributes((namespaceUri, name) => IsKnownAttribute(owner, namespaceUri, name));
             _ = s_noRows.ReadChildren(

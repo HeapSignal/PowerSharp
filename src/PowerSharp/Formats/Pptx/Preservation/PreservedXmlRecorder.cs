@@ -29,7 +29,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// <see cref="Complete"/> after the last node of the part.
 /// </para>
 /// <para>
-/// <b>Targets and frames.</b> Payloads go to the model node of the current frame. The part reader enters a frame (<see cref="Enter"/>) for each
+/// <b>Targets and frames.</b> Payloads go to the model node of the current frame. The part reader enters a frame (<see cref="Enter(ModelNode, Func{int, int}?, bool)"/>) for each
 /// container whose children it dispatches and for each model node that owns an element, while the reader is on the start tag of that element,
 /// and ends the frame when it leaves the element; the frame before it is current again. The recorder starts with one frame, for the node given to
 /// the constructor.
@@ -144,7 +144,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _isUnderstood = IsUnderstood;
         _keepPath = () => _pendingPath = _reader.Path.GetSteps(1);
         _adapter = new McePreservationAdapter(reader.Mce, target, scope, reader.PartName);
-        Frame frame = Rent(target, null, 1);
+        Frame frame = Rent(target, null, null, 1);
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         UnhandledChild = OnUnhandledChild;
@@ -193,6 +193,21 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     /// <exception cref="InvalidOperationException">The recorder is complete.</exception>
     public FrameScope Enter(ModelNode target, Func<int, int>? childIndexMap = null, bool isForParent = false)
     {
+        return Enter(target, childIndexMap, null, isForParent);
+    }
+
+    /// <summary>Enters a frame as <see cref="Enter(ModelNode, Func{int, int}?, bool)"/> does, with the map of a tracker of the children.</summary>
+    /// <param name="target">The node that takes what is preserved.</param>
+    /// <param name="positions">The children of the element, which the reader adds while the frame is open.</param>
+    /// <returns>The frame; dispose it at the end of the element.</returns>
+    public FrameScope Enter(ModelNode target, IChildPositions positions)
+    {
+        ArgumentNullException.ThrowIfNull(positions);
+        return Enter(target, null, positions, isForParent: false);
+    }
+
+    private FrameScope Enter(ModelNode target, Func<int, int>? childIndexMap, IChildPositions? positions, bool isForParent)
+    {
         ArgumentNullException.ThrowIfNull(target);
         ThrowIfCompleted();
 
@@ -203,7 +218,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
-        Frame frame = Rent(target, childIndexMap, Math.Max(1, isForParent ? _reader.Path.Depth - 1 : _reader.Path.Depth));
+        Frame frame = Rent(target, childIndexMap, positions, Math.Max(1, isForParent ? _reader.Path.Depth - 1 : _reader.Path.Depth));
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         if (forNewTarget)
@@ -462,10 +477,10 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _adapter.SetTarget(current.Target, current.MapDelivery);
     }
 
-    private Frame Rent(ModelNode target, Func<int, int>? map, int level)
+    private Frame Rent(ModelNode target, Func<int, int>? map, IChildPositions? positions, int level)
     {
         Frame frame = _free.TryPop(out Frame? ended) ? ended : new Frame();
-        frame.Start(target, map, level);
+        frame.Start(target, map, positions, level);
         return frame;
     }
 
@@ -731,7 +746,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     }
 
     /// <summary>
-    /// Tells whether <see cref="Enter"/> and <see cref="RecordUnknownAttributes"/> would keep nothing of the element the reader is on, attributes that the processed view hides included,
+    /// Tells whether <see cref="Enter(ModelNode, Func{int, int}?, bool)"/> and <see cref="RecordUnknownAttributes"/> would keep nothing of the element the reader is on, attributes that the processed view hides included,
     /// so that the reader of an element without children can leave both out.
     /// </summary>
     /// <param name="isKnown">Tells, from the namespace URI (empty for none) and the local name, whether the mapper reads the attribute.</param>
@@ -766,6 +781,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _ = view.MoveToElement();
         return !isKept;
     }
+
+    /// <summary>Gets a value indicating whether attributes that markup compatibility left out wait for the node that they go to.</summary>
+    internal bool HoldsAttributes => _pending.Count > 0;
 
     /// <summary>Tells whether nothing that stood before the attributes of the element the reader is on has to be kept with it. The attributes are not looked at.</summary>
     internal bool KeepsNothingYet()
@@ -864,6 +882,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     {
         private readonly List<int> _recorded = [];
         private Func<int, int>? _map;
+        private IChildPositions? _positions;
         private int _containerDepth = -1;
 
         public Frame()
@@ -879,11 +898,12 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         // The map that the adapter applies to the child index of what markup compatibility leaves out.
         public Func<int, int> MapDelivery { get; }
 
-        public void Start(ModelNode target, Func<int, int>? map, int level)
+        public void Start(ModelNode target, Func<int, int>? map, IChildPositions? positions, int level)
         {
             Target = target;
             Level = level;
             _map = map;
+            _positions = positions;
             _recorded.Clear();
             _containerDepth = -1;
         }
@@ -898,7 +918,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
                 _containerDepth = containerDepth;
             }
 
-            int position = _map is null ? childIndex - _recorded.Count : _map(childIndex);
+            int position = _positions?.KnownBefore(childIndex) ?? _map?.Invoke(childIndex) ?? childIndex - _recorded.Count;
             _recorded.Add(childIndex);
             return position;
         }
@@ -906,9 +926,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         // The position among the known children of a child index of the processed view: through the map, or less the unknown children in front.
         private int MapIndex(int childIndex)
         {
-            if (_map is not null)
+            if ((_positions?.KnownBefore(childIndex) ?? _map?.Invoke(childIndex)) is { } position)
             {
-                return _map(childIndex);
+                return position;
             }
 
             int before = 0;

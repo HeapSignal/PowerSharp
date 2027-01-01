@@ -52,6 +52,12 @@ internal sealed class HtmlHookInvoker
         Invoke(_hooks.SlideEnd, writer, slide, null, slide.Reference);
     }
 
+    /// <summary>Gets a value indicating whether there is a hook before the text of a shape.</summary>
+    public bool HasShapeStart => _hooks.ShapeStart is not null;
+
+    /// <summary>Gets a value indicating whether there is a hook after the text of a shape.</summary>
+    public bool HasShapeEnd => _hooks.ShapeEnd is not null;
+
     /// <summary>Calls the hook before the text of a shape.</summary>
     public void StartShape(HtmlWriter writer, SlideEntry slide, Shape? shape, string reference)
     {

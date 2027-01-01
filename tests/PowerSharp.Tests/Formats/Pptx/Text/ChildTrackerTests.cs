@@ -50,6 +50,6 @@ public sealed class ChildTrackerTests
 
         Assert.AreEqual(0, tracker.Map(63));
         Assert.AreEqual(0, tracker.Map(1000));
-        Assert.AreEqual(0, TextReadSupport.ChildTracker.Empty(5));
+        Assert.AreEqual(0, TextReadSupport.ChildTracker.None.Map(5));
     }
 }

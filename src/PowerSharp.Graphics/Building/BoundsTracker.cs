@@ -4,7 +4,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
-using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Layers.Reference;
@@ -79,7 +79,10 @@ internal sealed class BoundsTracker
     private const double PlacementLimit = 1e30;
 
     private readonly PooledBuffer<RectangleF> _bounds = new();
-    private readonly List<Frame> _frames = [];
+    private readonly List<LayerFrame> _layers = [];
+    private Frame[] _frames = new Frame[8];
+    private int _depth;
+    private (Path? Path, Matrix3x2 Transform, Box Box) _lastPath;
     private Box _clip = Box.Unbounded;
     private Box _rootPaint = Box.Empty;
     private Box _rootMarks = Box.Empty;
@@ -117,7 +120,9 @@ internal sealed class BoundsTracker
     internal void Clear()
     {
         _bounds.Clear();
-        _frames.Clear();
+        _layers.Clear();
+        _depth = 0;
+        _lastPath = default;
         _clip = Box.Unbounded;
         _rootPaint = Box.Empty;
         _rootMarks = Box.Empty;
@@ -129,7 +134,7 @@ internal sealed class BoundsTracker
     {
         var clipped = Box.Intersect(box, _clip);
         _bounds.Add(clipped.ToRectangle());
-        if (_frames.Count == 0)
+        if (_depth == 0)
         {
             _rootPaint = Box.Union(_rootPaint, clipped);
         }
@@ -145,7 +150,7 @@ internal sealed class BoundsTracker
     internal void Mark(Box box)
     {
         _bounds.Add(box.ToRectangle());
-        if (_frames.Count == 0)
+        if (_depth == 0)
         {
             _rootMarks = Box.Union(_rootMarks, box);
         }
@@ -159,7 +164,7 @@ internal sealed class BoundsTracker
     /// <summary>Opens a scope that neither clips nor composites: a transform, tag, artifact or element scope.</summary>
     internal void OpenScope()
     {
-        Open(FrameKind.Plain, _clip, null, Box.Unbounded, Box.Unbounded);
+        Open(_clip, -1);
     }
 
     /// <summary>Opens a clip scope: the commands inside are intersected with the bounds of the clip.</summary>
@@ -167,7 +172,7 @@ internal sealed class BoundsTracker
     internal void OpenClip(Box clip)
     {
         Box saved = _clip;
-        Open(FrameKind.Plain, saved, null, Box.Unbounded, Box.Unbounded);
+        Open(saved, -1);
         _clip = Box.Intersect(saved, clip);
     }
 
@@ -178,7 +183,8 @@ internal sealed class BoundsTracker
     internal void OpenLayer(LayerParams parameters, Box layerClip, Matrix3x2 transform)
     {
         Box saved = _clip;
-        Open(FrameKind.Layer, saved, parameters, layerClip, parameters.Bounds is { } hint ? Box.Of(hint).Transform(transform) : Box.Unbounded);
+        Open(saved, _layers.Count);
+        _layers.Add(new LayerFrame(parameters, layerClip, parameters.Bounds is { } hint ? Box.Of(hint).Transform(transform) : Box.Unbounded));
         if (parameters.Effects is { IsEmpty: false })
         {
             _clip = Box.Unbounded;
@@ -188,15 +194,20 @@ internal sealed class BoundsTracker
     /// <summary>Closes the innermost scope after its closing command was recorded, and stores the scope bounds for both commands.</summary>
     internal void Close()
     {
-        Frame frame = _frames[^1];
-        _frames.RemoveAt(_frames.Count - 1);
+        ref Frame frame = ref _frames[--_depth];
         _clip = frame.SavedClip;
-        Box paint = frame.Kind == FrameKind.Layer ? LayerResult(frame) : frame.Paint;
-        Box erased = frame.Kind == FrameKind.Layer ? LayerErasure(frame) : frame.Erased;
+        (Box paint, Box erased) = (frame.Paint, frame.Erased);
+        if (frame.Layer >= 0)
+        {
+            LayerFrame layer = _layers[frame.Layer];
+            _layers.RemoveAt(frame.Layer);
+            (paint, erased) = (LayerResult(frame, layer), LayerErasure(frame, layer));
+        }
+
         RectangleF bounds = Box.Union(Box.Union(paint, erased), frame.Marks).ToRectangle();
         _bounds[frame.OpeningIndex] = bounds;
         _bounds.Add(bounds);
-        if (_frames.Count == 0)
+        if (_depth == 0)
         {
             _rootPaint = Box.Union(_rootPaint, Box.Union(paint, erased));
             _rootMarks = Box.Union(_rootMarks, frame.Marks);
@@ -214,7 +225,20 @@ internal sealed class BoundsTracker
     /// <param name="path">The path.</param>
     /// <param name="transform">The current transform.</param>
     /// <returns>The tight bounds of the transformed path; empty for a path without verbs.</returns>
-    internal static Box OfPath(Path path, Matrix3x2 transform)
+    internal Box OfPath(Path path, Matrix3x2 transform)
+    {
+        // Most shapes are filled and then stroked. Compared as bits, because 0 and -0 are not the same place.
+        if (ReferenceEquals(path, _lastPath.Path) && Unsafe.BitCast<Matrix3x2, (ulong, ulong, ulong)>(transform) == Unsafe.BitCast<Matrix3x2, (ulong, ulong, ulong)>(_lastPath.Transform))
+        {
+            return _lastPath.Box;
+        }
+
+        Box box = Compute(path, transform);
+        _lastPath = (path, transform, box);
+        return box;
+    }
+
+    private static Box Compute(Path path, Matrix3x2 transform)
     {
         if (path.IsEmpty)
         {
@@ -238,7 +262,7 @@ internal sealed class BoundsTracker
     /// <param name="stroke">The stroke style.</param>
     /// <param name="transform">The current transform.</param>
     /// <returns>The path bounds grown by the reach of the stroke; see the remarks of <see cref="BoundsTracker"/>.</returns>
-    internal static Box OfStroke(Path path, StrokeStyle stroke, Matrix3x2 transform)
+    internal Box OfStroke(Path path, StrokeStyle stroke, Matrix3x2 transform)
     {
         Box box = OfPath(path, transform);
         return stroke.IsHairline ? box.Inflate(HairlineReach) : box.Inflate(StrokeReach(stroke) * LargestStretch(transform));
@@ -397,81 +421,67 @@ internal sealed class BoundsTracker
         return box;
     }
 
-    private void Open(FrameKind kind, Box savedClip, LayerParams? parameters, Box layerClip, Box hint)
+    // Written in place: a scatter chart opens a scope for each of its points.
+    private void Open(Box savedClip, int layer)
     {
-        _frames.Add(new Frame(kind, _bounds.Count, savedClip, parameters ?? default, layerClip, hint));
+        if (_depth == _frames.Length)
+        {
+            Array.Resize(ref _frames, 2 * _depth);
+        }
+
+        ref Frame frame = ref _frames[_depth++];
+        frame.OpeningIndex = _bounds.Count;
+        frame.Layer = layer;
+        frame.SavedClip = savedClip;
+        frame.Paint = Box.Empty;
+        frame.Erased = Box.Empty;
+        frame.Marks = Box.Empty;
         _bounds.Add(default);
     }
 
     private ref Frame Innermost()
     {
-        return ref CollectionsMarshal.AsSpan(_frames)[^1];
+        return ref _frames[_depth - 1];
     }
 
     // The bounds of a closed layer: its content within the bounds hint, grown by the effects, within the layer clip and the outer clips.
-    private static Box LayerResult(Frame frame)
+    private static Box LayerResult(in Frame frame, in LayerFrame layer)
     {
-        var content = Box.Intersect(frame.Paint, frame.Hint);
-        LayerParams parameters = frame.Parameters;
+        var content = Box.Intersect(frame.Paint, layer.Hint);
+        LayerParams parameters = layer.Parameters;
         if (parameters.Effects is { IsEmpty: false } effects && !content.IsEmpty)
         {
             content = content.IsUnbounded ? Box.Unbounded : Box.OfRounded(EffectBounds.Compute(content.ToRectangle(), effects));
         }
 
-        return Box.Intersect(Box.Intersect(content, frame.LayerClip), frame.SavedClip);
+        return Box.Intersect(Box.Intersect(content, layer.Clip), frame.SavedClip);
     }
 
     // What a closed layer may erase below it. An operator that is not bound to its source changes the backdrop also where the layer has no
     // content, over the whole layer (its bounds hint and clips). An erasure inside an isolated layer ends there: it takes away content of
     // that layer only, which the bounds count already.
-    private static Box LayerErasure(Frame frame)
+    private static Box LayerErasure(in Frame frame, in LayerFrame layer)
     {
-        LayerParams parameters = frame.Parameters;
+        LayerParams parameters = layer.Parameters;
         Box region = !Compositor.KeepsBackdropWhereSourceIsTransparent(parameters.Composite) ? Box.Unbounded : parameters.Isolated ? Box.Empty : frame.Erased;
-        return Box.Intersect(Box.Intersect(Box.Intersect(region, frame.Hint), frame.LayerClip), frame.SavedClip);
-    }
-
-    private enum FrameKind
-    {
-        Plain,
-        Layer,
+        return Box.Intersect(Box.Intersect(Box.Intersect(region, layer.Hint), layer.Clip), frame.SavedClip);
     }
 
     // An open scope: where its opening command is, the clip that was current before it, and what was recorded inside it so far.
     private struct Frame
     {
-        public Frame(FrameKind kind, int openingIndex, Box savedClip, LayerParams parameters, Box layerClip, Box hint)
-        {
-            Kind = kind;
-            OpeningIndex = openingIndex;
-            SavedClip = savedClip;
-            Parameters = parameters;
-            LayerClip = layerClip;
-            Hint = hint;
-            Paint = Box.Empty;
-            Erased = Box.Empty;
-            Marks = Box.Empty;
-        }
+        public int OpeningIndex;
 
-        public FrameKind Kind { get; }
-
-        public int OpeningIndex { get; }
-
-        public Box SavedClip { get; }
-
-        public LayerParams Parameters { get; }
-
-        public Box LayerClip { get; }
-
-        // The bounds hint of a layer in the space of the builder.
-        public Box Hint { get; }
-
-        public Box Paint { get; set; }
-
-        public Box Erased { get; set; }
-
-        public Box Marks { get; set; }
+        // The position in _layers, or -1 for a scope that composites nothing.
+        public int Layer;
+        public Box SavedClip;
+        public Box Paint;
+        public Box Erased;
+        public Box Marks;
     }
+
+    // What a scope of a layer has besides. The bounds hint is in the space of the builder.
+    private readonly record struct LayerFrame(LayerParams Parameters, Box Clip, Box Hint);
 
     /// <summary>
     /// An axis-aligned box in <see cref="double"/> precision. <see cref="Empty"/> contains nothing and is the identity of

@@ -296,7 +296,7 @@ internal static class TextReadSupport
     /// The positions of the children of one element that a reader mapped into the model: <see cref="Map"/> turns the position of a child among the element children into
     /// the number of mapped children in front of it, which is the <c>BeforeChild</c> anchor of what is preserved there (see the remarks of <see cref="TextReadSupport"/>).
     /// </summary>
-    internal sealed class ChildTracker
+    internal sealed class ChildTracker : IChildPositions
     {
         private const int BitCount = 64;
 
@@ -307,14 +307,6 @@ internal static class TextReadSupport
         // The positions of the items after the first one of a child that became several: a bit counts once.
         private List<int>? _repeated;
 
-        public ChildTracker()
-        {
-            Mapping = Map;
-        }
-
-        /// <summary>Gets <see cref="Map"/> as the function that a preservation frame takes.</summary>
-        public Func<int, int> Mapping { get; }
-
         /// <summary>Forgets the children, so that the next element can use the tracker.</summary>
         public void Clear()
         {
@@ -323,8 +315,8 @@ internal static class TextReadSupport
             _repeated = null;
         }
 
-        /// <summary>Gets the map of an element without children, in front of which nothing was mapped.</summary>
-        public static Func<int, int> Empty { get; } = static _ => 0;
+        /// <summary>Gets the positions of an element without children. Nothing is added to it.</summary>
+        public static ChildTracker None { get; } = new();
 
         /// <summary>Records that the child at a position was mapped into the model. Positions arrive in ascending order.</summary>
         /// <param name="index">The position of the child among the element children.</param>
@@ -372,6 +364,11 @@ internal static class TextReadSupport
             }
 
             return BitOperations.PopCount(_bits) + CountBefore(_further, childIndex) + CountBefore(_repeated, childIndex);
+        }
+
+        int IChildPositions.KnownBefore(int childIndex)
+        {
+            return Map(childIndex);
         }
 
         private static int CountBefore(List<int>? positions, int childIndex)

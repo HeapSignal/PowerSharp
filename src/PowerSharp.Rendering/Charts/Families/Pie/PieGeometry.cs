@@ -147,9 +147,14 @@ internal static class PieGeometry
     /// <summary>Makes the outline of a slice.</summary>
     internal static Path ToPath(PieSlice slice)
     {
+        return ToPath(slice, new PathBuilder());
+    }
+
+    private static Path ToPath(PieSlice slice, PathBuilder path)
+    {
         var center = new Vector2((float)slice.CenterX, (float)slice.CenterY);
         var outer = new Vector2((float)slice.Radius);
-        var path = new PathBuilder();
+        _ = path.Clear();
         if (slice.Hole > 0)
         {
             return path
@@ -172,10 +177,11 @@ internal static class PieGeometry
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(slices);
+        var path = new PathBuilder();
         foreach (PieSlice slice in slices)
         {
             scene.CancellationToken.ThrowIfCancellationRequested();
-            scene.Paint(ToPath(slice), scene.Formats.Get(series, slice.Point).Style);
+            scene.Paint(ToPath(slice, path), scene.Formats.Get(series, slice.Point).Style);
         }
     }
 

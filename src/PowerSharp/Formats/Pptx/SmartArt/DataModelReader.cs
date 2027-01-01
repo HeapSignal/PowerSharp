@@ -20,6 +20,9 @@ internal sealed class DataModelReader
     private readonly SmartArtDataModel _model;
     private readonly int _maxItems;
     private readonly long _maxNodes;
+    private readonly DiagramContentReader.ChildReader _readPointChild;
+    private SmartArtPoint? _point;
+    private bool _hasPointExtensions;
     private int _items;
     private int _nodes;
     private bool _hasBackground;
@@ -32,6 +35,7 @@ internal sealed class DataModelReader
         _model = model;
         _maxItems = content.Context.Scope.Limits.SmartArtMaxPoints;
         _maxNodes = content.Context.Scope.Limits.MaxSmartArtNodes;
+        _readPointChild = ReadPointChild;
     }
 
     /// <summary>Reads the element that the reader is on.</summary>
@@ -109,29 +113,9 @@ internal sealed class DataModelReader
 
         DiagramAttributes values = _content.GetAttributes();
         var point = new SmartArtPoint(values.RequiredString("modelId"), values.String("type")) { ConnectionId = values.String("cxnId") };
-        bool hasExtensions = false;
-        _content.ReadElement(point, values.IsRead, (childNamespace, child) =>
-        {
-            switch (child)
-            {
-                case "prSet" when childNamespace == Dgm && point.PropertySet is null:
-                    point.PropertySet = PropertySetReader.Read(_content);
-                    return ChildResult.Read;
-                case "spPr" when childNamespace == Dgm && point.ShapeProperties is null:
-                    point.ShapeProperties = _content.ReadShapeProperties();
-                    return ChildResult.Read;
-                case "t" when childNamespace == Dgm && point.TextBody is null:
-                    point.SetTextBody(_content.ReadText(out TextBodyReadResult details));
-                    point.TextDetails = details;
-                    return ChildResult.Read;
-                case "extLst" when childNamespace == Dgm && !hasExtensions:
-                    hasExtensions = true;
-                    _content.ReadExtensions(point, Dgm, "pt");
-                    return ChildResult.Uncounted;
-                default:
-                    return ChildResult.Unread;
-            }
-        });
+        _point = point;
+        _hasPointExtensions = false;
+        _content.ReadElement(point, values.IsRead, _readPointChild);
         if (point.Type is PointType.Node or PointType.Assistant)
         {
             _nodes++;
@@ -139,6 +123,31 @@ internal sealed class DataModelReader
 
         _model.PointList.Items.AttachLastForRead(point);
         return ChildResult.Read;
+    }
+
+    // The child of the point that is being read. A point has no point in it, so one function serves them all.
+    private ChildResult ReadPointChild(string childNamespace, string child)
+    {
+        SmartArtPoint point = _point!;
+        switch (child)
+        {
+            case "prSet" when childNamespace == Dgm && point.PropertySet is null:
+                point.PropertySet = PropertySetReader.Read(_content);
+                return ChildResult.Read;
+            case "spPr" when childNamespace == Dgm && point.ShapeProperties is null:
+                point.ShapeProperties = _content.ReadShapeProperties();
+                return ChildResult.Read;
+            case "t" when childNamespace == Dgm && point.TextBody is null:
+                point.SetTextBody(_content.ReadText(out TextBodyReadResult details));
+                point.TextDetails = details;
+                return ChildResult.Read;
+            case "extLst" when childNamespace == Dgm && !_hasPointExtensions:
+                _hasPointExtensions = true;
+                _content.ReadExtensions(point, Dgm, "pt");
+                return ChildResult.Uncounted;
+            default:
+                return ChildResult.Unread;
+        }
     }
 
     private ChildResult ReadConnection(string namespaceUri, string name)

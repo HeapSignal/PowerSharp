@@ -233,7 +233,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
-        BoundsTracker.Box clip = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
+        BoundsTracker.Box clip = _bounds.OfPath(_resources.PathAt(path), _currentTransform);
         if (!TakeRoom(opensScope: true))
         {
             OpenDropped(Opcode.PushClip);
@@ -318,7 +318,7 @@ public sealed partial class DisplayListBuilder
         }
 
         BoundsTracker.Box layerClip = parameters.ClipPathId is { } clipPath
-            ? BoundsTracker.OfPath(_resources.PathAt(clipPath), _currentTransform)
+            ? _bounds.OfPath(_resources.PathAt(clipPath), _currentTransform)
             : BoundsTracker.Box.Unbounded;
         if (!TakeRoom(opensScope: true))
         {
@@ -640,7 +640,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
-        BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
+        BoundsTracker.Box bounds = _bounds.OfPath(_resources.PathAt(path), _currentTransform);
         if (!TakeRoom(opensScope: false))
         {
             _noOps.Drop();
@@ -681,7 +681,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
-        BoundsTracker.Box bounds = BoundsTracker.OfStroke(_resources.PathAt(path), _resources.StrokeAt(stroke), _currentTransform);
+        BoundsTracker.Box bounds = _bounds.OfStroke(_resources.PathAt(path), _resources.StrokeAt(stroke), _currentTransform);
         if (!TakeRoom(opensScope: false))
         {
             _noOps.Drop();
@@ -846,7 +846,7 @@ public sealed partial class DisplayListBuilder
         EnsureRecording();
         BuilderValidation.RequirePath(_resources, region, nameof(region));
         BuilderValidation.RequireLink(_resources, target, nameof(target));
-        BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(region), _currentTransform);
+        BoundsTracker.Box bounds = _bounds.OfPath(_resources.PathAt(region), _currentTransform);
         if (!TakeRoom(opensScope: false))
         {
             _noOps.Drop();

@@ -75,19 +75,31 @@ internal delegate PartReference? ContentPartResolver(string relationshipId);
 /// (spec 01 section 6.4). The shape-tree reader adds one entry for each child element of a container, in document order, and the recorder asks, for the
 /// child it is about to keep, how many known children precede it.
 /// </summary>
-internal sealed class ShapeChildTracker
+internal sealed class ShapeChildTracker : IChildPositions
 {
-    // _prefix[i] is the number of known children among the first i children.
-    private readonly List<int> _prefix = [0];
+    // The positions of the children that are not known, in order: nearly every element has none.
+    private List<int>? _unknown;
 
     /// <summary>Gets the number of children added.</summary>
-    public int Count => _prefix.Count - 1;
+    public int Count { get; private set; }
+
+    /// <summary>Forgets the children, so that the next element can use the tracker.</summary>
+    public void Clear()
+    {
+        Count = 0;
+        _unknown?.Clear();
+    }
 
     /// <summary>Records the child that was just dispatched.</summary>
     /// <param name="known"><see langword="true"/> when the model holds the child (a shape of a group, or a child that a registered reader read).</param>
     public void Add(bool known)
     {
-        _prefix.Add(_prefix[^1] + (known ? 1 : 0));
+        if (!known)
+        {
+            (_unknown ??= []).Add(Count);
+        }
+
+        Count++;
     }
 
     /// <summary>Gives the number of known children in front of the child at <paramref name="childIndex"/>; a position beyond the children added counts all of them.</summary>
@@ -100,7 +112,14 @@ internal sealed class ShapeChildTracker
             return 0;
         }
 
-        return _prefix[Math.Min(childIndex, _prefix.Count - 1)];
+        int before = Math.Min(childIndex, Count);
+        if (_unknown is null)
+        {
+            return before;
+        }
+
+        int unknown = _unknown.BinarySearch(before);
+        return before - (unknown < 0 ? ~unknown : unknown);
     }
 }
 
@@ -138,7 +157,7 @@ internal sealed class ShapeReadServices
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(tracker);
-        return Preserver is null ? Recorder.Enter(node, tracker.KnownBefore) : Preserver.Enter(node, tracker.KnownBefore);
+        return Preserver is null ? Recorder.Enter(node, tracker) : Preserver.Enter(node, tracker);
     }
 }
 

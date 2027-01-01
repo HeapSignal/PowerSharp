@@ -15,8 +15,6 @@ namespace PowerSharp.Primitives.Colors.Spaces;
 /// <param name="A">The straight alpha.</param>
 internal readonly record struct RunningColor(double R, double G, double B, double A)
 {
-    private const double LinearUnits = 100_000.0;
-
     /// <summary>Widens a resolved color without changing any value.</summary>
     /// <param name="color">The color.</param>
     /// <returns>The running color.</returns>
@@ -93,6 +91,13 @@ internal readonly record struct RunningColor(double R, double G, double B, doubl
         return new RunningColor(ToLinearUnits(R), ToLinearUnits(G), ToLinearUnits(B), A);
     }
 
+    /// <summary>What <see cref="ToLinearUnits()"/> gives, for a color that most likely comes from bytes, as those of a theme do.</summary>
+    /// <returns>The color.</returns>
+    public RunningColor ByteColorToLinearUnits()
+    {
+        return new RunningColor(LinearUnitTable.ConvertByte(R), LinearUnitTable.ConvertByte(G), LinearUnitTable.ConvertByte(B), A);
+    }
+
     /// <summary>Clamps the color and narrows each component to <see cref="float"/> with round-to-nearest-even (spec 04 section 6.9 step 4).</summary>
     /// <returns>The resolved color.</returns>
     public ColorF ToColorF()
@@ -109,7 +114,7 @@ internal readonly record struct RunningColor(double R, double G, double B, doubl
 
     private static double ToLinearUnits(double encoded)
     {
-        return SrgbTransfer.Encode(Math.Round(SrgbTransfer.Decode(encoded) * LinearUnits, MidpointRounding.AwayFromZero) / LinearUnits);
+        return LinearUnitTable.Convert(encoded);
     }
 
     private static double Clamp01(double value)

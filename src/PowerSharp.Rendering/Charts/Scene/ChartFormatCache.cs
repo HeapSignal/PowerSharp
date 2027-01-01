@@ -14,16 +14,15 @@ namespace PowerSharp.Rendering.Charts;
 internal sealed class ChartFormatCache
 {
     private readonly Dictionary<(PlottedSeries Series, int Point), (ChartElementStyle Style, PlottedMarker? Marker)> _points = new(new SeriesPointComparer());
+    private readonly Dictionary<(PlottedSeries Series, int Color), ChartElementStyle> _palettes = new(new SeriesPointComparer());
     private readonly Dictionary<Type, object> _paths = [];
 
     /// <summary>Gets the formatting of a point: every property is that of the point, else that of the series, else the automatic one.</summary>
     internal static (ChartElementStyle Style, PlottedMarker? Marker) Resolve(PlottedSeries series, int point)
     {
         ArgumentNullException.ThrowIfNull(series);
-        int color = point < series.PaletteIndexes.Length ? series.PaletteIndexes[point] : point;
-        ChartElementStyle style = series.Palette.IsDefaultOrEmpty ? series.Style : series.Palette[color % series.Palette.Length].With(series.Declared);
-        return series.Points.TryGetValue(point, out PlottedPointFormat? own) ? (style.With(own.Style), own.Marker)
-            : (style, series.MarkerPalette.IsDefaultOrEmpty ? series.Marker : series.MarkerPalette[point % series.MarkerPalette.Length]);
+        ChartElementStyle style = series.Palette.IsDefaultOrEmpty ? series.Style : series.Palette[GetColor(series, point)].With(series.Declared);
+        return series.Points.TryGetValue(point, out PlottedPointFormat? own) ? (style.With(own.Style), own.Marker) : (style, GetMarker(series, point));
     }
 
     /// <summary>Gets the formatting of a point, resolved once.</summary>
@@ -31,10 +30,21 @@ internal sealed class ChartFormatCache
     {
         ArgumentNullException.ThrowIfNull(series);
 
-        // Most points have no format of their own, and need no entry.
-        if (series.Palette.IsDefaultOrEmpty && !series.Points.ContainsKey(point))
+        // Most points have no format of their own, and need no entry: they look like the series or like all points with their color.
+        if (!series.Points.ContainsKey(point))
         {
-            return (series.Style, series.Marker);
+            if (series.Palette.IsDefaultOrEmpty)
+            {
+                return (series.Style, series.Marker);
+            }
+
+            int color = GetColor(series, point);
+            if (!_palettes.TryGetValue((series, color), out ChartElementStyle? style))
+            {
+                _palettes.Add((series, color), style = series.Palette[color].With(series.Declared));
+            }
+
+            return (style, GetMarker(series, point));
         }
 
         if (!_points.TryGetValue((series, point), out (ChartElementStyle, PlottedMarker?) resolved))
@@ -76,6 +86,16 @@ internal sealed class ChartFormatCache
     {
         ArgumentNullException.ThrowIfNull(scene);
         scene.PaintAt(path, position, style);
+    }
+
+    private static int GetColor(PlottedSeries series, int point)
+    {
+        return (point < series.PaletteIndexes.Length ? series.PaletteIndexes[point] : point) % series.Palette.Length;
+    }
+
+    private static PlottedMarker? GetMarker(PlottedSeries series, int point)
+    {
+        return series.MarkerPalette.IsDefaultOrEmpty ? series.Marker : series.MarkerPalette[point % series.MarkerPalette.Length];
     }
 
     // A series is a record with large arrays: it is compared as an object.

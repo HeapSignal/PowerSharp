@@ -87,6 +87,7 @@ public sealed partial class TextBody : ModelNode
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">There are more than <c>Text.MaxParagraphsPerBody</c>.</exception>
     internal void SetReadParagraphs(List<Paragraph> paragraphs)
     {
+        _paragraphs.Reserve(Math.Max(1, paragraphs.Count));
         foreach (Paragraph paragraph in paragraphs)
         {
             TextLimits.RequireParagraphRoom(this);

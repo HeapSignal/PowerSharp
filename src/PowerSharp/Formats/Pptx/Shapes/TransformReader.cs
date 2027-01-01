@@ -218,7 +218,7 @@ internal static class TransformReader
             {
                 PreservedContent content = _recorder.Target.Preserved;
                 int before = content.Count;
-                using (_recorder.Enter(_recorder.Target, _tracker.KnownBefore))
+                using (_recorder.Enter(_recorder.Target, _tracker))
                 {
                     _ = _recorder.RecordUnknownAttributes(s_isKnownAttribute);
                     _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, s_owner, OnChild);

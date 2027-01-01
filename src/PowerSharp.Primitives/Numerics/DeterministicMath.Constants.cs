@@ -92,6 +92,9 @@ public static partial class DeterministicMath
     /// <summary>Cody-Waite handles arguments below 2^20 (n * Pk stays exact); Payne-Hanek takes the rest.</summary>
     internal const double MediumReductionLimit = 1048576.0;
 
+    /// <summary>2^-10: a first remainder above it is larger than everything that Cody-Waite reduction subtracts from it.</summary>
+    internal const double FastReductionLimit = 9.765625E-4;
+
     /// <summary>Below 2^-27 sin x and tan x round to x and cos x rounds to 1.</summary>
     internal const double TinyArgument = 7.450580596923828125E-09;
 

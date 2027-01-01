@@ -81,7 +81,7 @@ internal sealed class ExtensionListLayout
 /// <remarks>
 /// <para>
 /// <b>Reading.</b> <see cref="Read"/> takes the reader on the <c>extLst</c> element and the recorder of the part, with the frame of the node that owns the list
-/// entered (<see cref="PreservedXmlRecorder.Enter"/>), because the preserved extensions go to the current target of the recorder. Each <c>ext</c> child is looked up by
+/// entered (<see cref="PreservedXmlRecorder.Enter(ModelNode, Func{int, int}?, bool)"/>), because the preserved extensions go to the current target of the recorder. Each <c>ext</c> child is looked up by
 /// its <c>uri</c> attribute under the parent element, ignoring case and braces (FR-PPTX-103). A row with a read delegate takes the extension once; a row without one
 /// (a placeholder), a URI that the table does not list under the parent, an <c>ext</c> without <c>uri</c> and a repeated URI are preserved, so that no content is lost.
 /// An element of the list that is not an <c>ext</c> in the namespace of the list is not content of the schema and is dropped.

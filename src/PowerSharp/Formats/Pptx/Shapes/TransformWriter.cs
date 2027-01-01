@@ -26,6 +26,12 @@ internal sealed class ShapeTransformTable
     /// <summary>Gets the number of shapes whose transform was read.</summary>
     public int Count => _reads.Count;
 
+    /// <summary>Forgets all shapes, for a table that serves one shape after the other.</summary>
+    public void Clear()
+    {
+        _reads.Clear();
+    }
+
     /// <summary>Stores the transform that was read on the shape and records it as read.</summary>
     /// <param name="shape">The shape, which is not a group.</param>
     /// <param name="read">What the reader returned.</param>

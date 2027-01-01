@@ -33,24 +33,26 @@ internal delegate void ListStyleElementReader(PptxReadContext context, PptxPartR
 internal sealed class TextBodyReadResult
 {
     private readonly PresentNodes _present;
-    private readonly Dictionary<RunProperties, RunPropertiesReadResult> _hyperlinkExtensions;
+
+    // Few texts have one.
+    private Dictionary<RunProperties, RunPropertiesReadResult>? _hyperlinkExtensions;
 
     internal TextBodyReadResult(
         PresentNodes present,
-        Dictionary<RunProperties, RunPropertiesReadResult> hyperlinkExtensions)
+        Dictionary<RunProperties, RunPropertiesReadResult>? hyperlinkExtensions)
     {
         _present = present;
         _hyperlinkExtensions = hyperlinkExtensions;
     }
 
     /// <summary>Gets the result of a body that was not read: no element present in a source, no hyperlink extensions.</summary>
-    public static TextBodyReadResult None { get; } = new(new PresentNodes(), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+    public static TextBodyReadResult None { get; } = new(new PresentNodes(), null);
 
     /// <summary>Creates the result of a body that is cloned, which <see cref="CopyNode"/> fills.</summary>
     /// <returns>An empty result.</returns>
     internal static TextBodyReadResult Create()
     {
-        return new TextBodyReadResult(new PresentNodes(), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+        return new TextBodyReadResult(new PresentNodes(), null);
     }
 
     /// <summary>Takes over what another result holds for a node, for the clone of the node.</summary>
@@ -64,9 +66,9 @@ internal sealed class TextBodyReadResult
             _present.Add(clone);
         }
 
-        if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions.TryGetValue(from, out RunPropertiesReadResult extensions))
+        if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions is { } known && known.TryGetValue(from, out RunPropertiesReadResult extensions))
         {
-            _hyperlinkExtensions[to] = extensions;
+            (_hyperlinkExtensions ??= new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance))[to] = extensions;
         }
     }
 
@@ -87,7 +89,7 @@ internal sealed class TextBodyReadResult
     /// <returns>The extensions, or <see langword="default"/>.</returns>
     public RunPropertiesReadResult HyperlinkExtensionsOf(RunProperties properties)
     {
-        return _hyperlinkExtensions.TryGetValue(properties, out RunPropertiesReadResult result) ? result : default;
+        return _hyperlinkExtensions is not null && _hyperlinkExtensions.TryGetValue(properties, out RunPropertiesReadResult result) ? result : default;
     }
 }
 
@@ -149,6 +151,7 @@ internal static class TextBodyReader
     /// <param name="recorder">The recorder of the part, which keeps what no mapper reads, or <see langword="null"/> to drop it.</param>
     /// <param name="listStyle">The reader of <c>a:lstStyle</c>, or <see langword="null"/> to keep its content as raw XML.</param>
     /// <param name="imageHost">The part that holds the body, for the images of its picture bullets (<c>a:buBlip</c>), or <see langword="null"/> to keep <c>a:buBlip</c> as raw XML (see <see cref="ParagraphPropertiesReader"/>).</param>
+    /// <param name="cache">What the reads of the texts of one part share, or <see langword="null"/>.</param>
     /// <returns>The body, detached and not layout-dirty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="reader"/> or <paramref name="host"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
@@ -160,7 +163,8 @@ internal static class TextBodyReader
         out TextBodyReadResult details,
         PreservedXmlRecorder? recorder = null,
         ListStyleElementReader? listStyle = null,
-        IBlipReadHost? imageHost = null)
+        IBlipReadHost? imageHost = null,
+        Cache? cache = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -171,19 +175,19 @@ internal static class TextBodyReader
             throw new ArgumentException("The reader must be on the start tag of a text body.", nameof(reader));
         }
 
-        var state = new ReadState(context, reader, host, recorder, imageHost);
+        ReadState state = cache?.Take(context, reader, host, recorder, imageHost) ?? new ReadState(context, reader, host, recorder, imageHost);
         var body = new TextBody(isRead: true);
-        var paragraphs = new List<Paragraph>();
+        List<Paragraph> paragraphs = state.Paragraphs;
 
         // The payloads of the body are kept on a holder until the paragraphs are in place: attaching a paragraph would move the anchors of payloads recorded behind it.
-        var holder = new PayloadHolder();
+        PayloadHolder holder = state.BodyHolder;
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
-        var tracker = new TextReadSupport.ChildTracker();
+        TextReadSupport.ChildTracker tracker = state.BodyTracker;
         bool hasBodyPr = false;
         bool hasListStyle = false;
-        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Mapping))
+        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker))
         {
             _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
             int index = 0;
@@ -248,6 +252,7 @@ internal static class TextBodyReader
         MovePayloads(holder, body);
         body.MarkLayoutClean();
         details = new TextBodyReadResult(state.Present, state.HyperlinkExtensions);
+        cache?.Return(state);
         return body;
     }
 
@@ -299,15 +304,15 @@ internal static class TextBodyReader
         List<InlineItem> items = state.TakeItems();
 
         // As for the body: the payloads of the paragraph wait on a holder until the items are attached.
-        var holder = new PayloadHolder();
+        PayloadHolder holder = state.TakeParagraphHolder();
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
-        var tracker = new TextReadSupport.ChildTracker();
+        TextReadSupport.ChildTracker tracker = state.TakeParagraphTracker();
         bool hasProperties = false;
         bool hasEndProperties = false;
         TextPreservation.ParagraphAlternates? alternates = null;
-        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Mapping))
+        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker))
         {
             _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
 
@@ -558,7 +563,7 @@ internal static class TextBodyReader
     // The segments after the first of a text with line-break characters: each becomes a line break and, when it is not empty, a run, with copies of the properties.
     private static void AddBreaks(ReadState state, List<InlineItem> items, List<string> segments, RunProperties properties)
     {
-        RunPropertiesReadResult extensions = state.HyperlinkExtensions.TryGetValue(properties, out RunPropertiesReadResult found) ? found : default;
+        RunPropertiesReadResult extensions = state.HyperlinkExtensions is { } known && known.TryGetValue(properties, out RunPropertiesReadResult found) ? found : default;
         for (int i = 1; i < segments.Count; i++)
         {
             var lineBreak = new LineBreak(properties);
@@ -586,14 +591,36 @@ internal static class TextBodyReader
         }
     }
 
+    /// <summary>Keeps what the read of a text body needs for the next one of the same part, for a part with many short texts.</summary>
+    internal sealed class Cache
+    {
+        private ReadState? _free;
+
+        // A text that is read while another one is, which only happens through an extension of the part, gets a state of its own.
+        internal ReadState? Take(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, PreservedXmlRecorder? recorder, IBlipReadHost? imageHost)
+        {
+            ReadState? state = _free;
+            _free = null;
+            return state is not null && state.Serves(context, reader, host, recorder, imageHost) ? state : null;
+        }
+
+        internal void Return(ReadState state)
+        {
+            state.Reset();
+            _free = state;
+        }
+    }
+
     // Holds the payloads of a body or a paragraph while its children are read.
-    private sealed class PayloadHolder : ModelNode;
+    internal sealed class PayloadHolder : ModelNode;
 
     // The state of the read of one body: the services, what the result keeps and the length of the text so far.
-    private sealed class ReadState
+    internal sealed class ReadState
     {
         private readonly IHyperlinkReadHost _host;
         private long _textLength;
+        private readonly TextReadSupport.ChildTracker _paragraphTracker = new();
+        private PayloadHolder _paragraphHolder = new();
         private List<InlineItem>? _items = [];
         private TextReadSupport.ChildTracker? _tracker;
         private Func<string, int, TextReadSupport.ChildTracker, bool>? _runChildReader;
@@ -613,6 +640,13 @@ internal static class TextBodyReader
             Settings = TextReaderSettings.For(context);
         }
 
+        // The paragraphs that were read, until the body has them.
+        public List<Paragraph> Paragraphs { get; } = [];
+
+        public TextReadSupport.ChildTracker BodyTracker { get; } = new();
+
+        public PayloadHolder BodyHolder { get; private set; } = new();
+
         public PptxReadContext Context { get; }
 
         public TextReaderSettings Settings { get; }
@@ -631,9 +665,46 @@ internal static class TextBodyReader
             return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty, ImageHost, CopyHyperlinkExtensions);
         }
 
-        public PresentNodes Present { get; } = new();
+        public PresentNodes Present { get; private set; } = new();
 
-        public Dictionary<RunProperties, RunPropertiesReadResult> HyperlinkExtensions { get; } = new(ReferenceEqualityComparer.Instance);
+        // Few texts have one.
+        public Dictionary<RunProperties, RunPropertiesReadResult>? HyperlinkExtensions { get; private set; }
+
+        public bool Serves(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, PreservedXmlRecorder? recorder, IBlipReadHost? imageHost)
+        {
+            return ReferenceEquals(Context, context) && ReferenceEquals(Reader, reader) && ReferenceEquals(_host, host) && ReferenceEquals(Recorder, recorder)
+                && ReferenceEquals(ImageHost, imageHost);
+        }
+
+        // Makes the state that of a new one, for the next body of the part. What the result of the last one holds stays with it.
+        public void Reset()
+        {
+            _textLength = 0;
+            _run = null;
+            _runText = null;
+            Paragraphs.Clear();
+            BodyTracker.Clear();
+            BodyHolder = Renew(BodyHolder);
+            Present = new PresentNodes();
+            HyperlinkExtensions = null;
+        }
+
+        // A paragraph has no other one in it, so the paragraphs of a body use the same two after each other.
+        public PayloadHolder TakeParagraphHolder()
+        {
+            return _paragraphHolder = Renew(_paragraphHolder);
+        }
+
+        public TextReadSupport.ChildTracker TakeParagraphTracker()
+        {
+            _paragraphTracker.Clear();
+            return _paragraphTracker;
+        }
+
+        private static PayloadHolder Renew(PayloadHolder holder)
+        {
+            return holder.PreservedOrNull is null ? holder : new PayloadHolder();
+        }
 
         // The list in which a paragraph collects its items. The paragraphs of a body use the same one after each other.
         public List<InlineItem> TakeItems()
@@ -674,7 +745,7 @@ internal static class TextBodyReader
         {
             if (!result.ClickExtensions.IsDefaultOrEmpty || !result.HoverExtensions.IsDefaultOrEmpty)
             {
-                HyperlinkExtensions[target] = result;
+                (HyperlinkExtensions ??= new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance))[target] = result;
             }
         }
 
@@ -700,7 +771,7 @@ internal static class TextBodyReader
             // The frame of the element is over when the tracker goes to the next element.
             TextReadSupport.ChildTracker tracker = _tracker ?? new TextReadSupport.ChildTracker();
             _tracker = null;
-            using (PreservedXmlRecorder.FrameScope frame = Recorder is null ? default : Recorder.Enter(node, tracker.Mapping))
+            using (PreservedXmlRecorder.FrameScope frame = Recorder is null ? default : Recorder.Enter(node, tracker))
             {
                 _ = Recorder?.RecordUnknownAttributes(isKnownAttribute);
                 int index = 0;

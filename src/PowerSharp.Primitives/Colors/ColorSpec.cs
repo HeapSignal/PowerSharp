@@ -78,6 +78,9 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
     /// <summary>Gets the transforms in document order; the same kind may occur more than once (FR-CORE-131).</summary>
     public IReadOnlyList<ColorTransform> Transforms => _transformsView;
 
+    /// <summary>Gets <see cref="Transforms"/> for code that reads them for each color of a page.</summary>
+    internal ReadOnlySpan<ColorTransform> TransformSpan => _transforms;
+
     /// <summary>Gets the unrecognized child elements with their position among the transforms, in document order.</summary>
     public IReadOnlyList<OpaqueChild> OpaqueChildren => _childrenView;
 

@@ -725,7 +725,7 @@ internal sealed class AlternateContentLayout
 /// <b>Step 3.</b> The preserver stands between the markup-compatibility reader and the part's <see cref="PreservedXmlRecorder"/>: it is the preservation sink
 /// of the reader and passes every delivery on to the recorder, which keeps the block as a payload of kind <see cref="PreservedKind.AlternateContent"/> at its
 /// anchor. What the selected branch then produces at the level of the block is bound to it: the nodes that the mappers announce (<see cref="Bind"/>, or
-/// <see cref="Enter"/> in place of <see cref="PreservedXmlRecorder.Enter"/>), the unknown children that reach the recorder through <see cref="UnhandledChild"/>
+/// <see cref="Enter(ModelNode, Func{int, int}?)"/> in place of <see cref="PreservedXmlRecorder.Enter(ModelNode, Func{int, int}?, bool)"/>), the unknown children that reach the recorder through <see cref="UnhandledChild"/>
 /// (in place of <see cref="PreservedXmlRecorder.UnhandledChild"/>), ignored content and nested blocks. <see cref="Complete"/> keeps the items whose parent or
 /// holder is the node of the block and computes their canonical content hash: SHA-256 over the canonical serialization of each node (the
 /// <see cref="PptxNodeContentWriter"/> of the part writer, as spec 07 section 6.7 defines the canonical content hash), the text of each payload and the items
@@ -799,7 +799,7 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
         return true;
     }
 
-    /// <summary>Binds a node (<see cref="Bind"/>) and enters a frame of the recorder for it (<see cref="PreservedXmlRecorder.Enter"/>).</summary>
+    /// <summary>Binds a node (<see cref="Bind"/>) and enters a frame of the recorder for it (<see cref="PreservedXmlRecorder.Enter(ModelNode, Func{int, int}?, bool)"/>).</summary>
     /// <param name="target">The node.</param>
     /// <param name="childIndexMap">The child-index map of the frame, or <see langword="null"/>.</param>
     /// <returns>The frame.</returns>
@@ -809,6 +809,16 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
     {
         _ = Bind(target);
         return _recorder.Enter(target, childIndexMap);
+    }
+
+    /// <summary>Binds a node and enters a frame for it, with the map of a tracker of its children.</summary>
+    /// <param name="target">The node.</param>
+    /// <param name="positions">The children of its element.</param>
+    /// <returns>The frame.</returns>
+    public PreservedXmlRecorder.FrameScope Enter(ModelNode target, IChildPositions positions)
+    {
+        _ = Bind(target);
+        return _recorder.Enter(target, positions);
     }
 
     /// <summary>

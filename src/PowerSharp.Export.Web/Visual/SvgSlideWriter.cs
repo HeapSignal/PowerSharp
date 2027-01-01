@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -17,6 +18,9 @@ internal sealed class SvgSlideWriter
     private const string RootStart = "<svg ";
 
     private readonly HtmlExportSession _session;
+
+    // That of the slide before: the slides of a deck are about equally long.
+    private int _capacity;
 
     /// <summary>Creates the writer of an export.</summary>
     /// <param name="session">The export.</param>
@@ -91,19 +95,30 @@ internal sealed class SvgSlideWriter
     // Has IDs of its own and the fonts of the page.
     private void WriteInline(HtmlWriter writer, RenderedSlide slide, CancellationToken ct)
     {
-        using var document = new MemoryStream();
+        using var document = new MemoryStream(_capacity);
         string prefix = FormattableString.Invariant($"s{slide.Entry.Position}-");
         _ = _session.Svg.WritePage(slide.Scene, document, slide.Entry.Title, slide.Entry.Slide.Number, declaration: false, ct, _session.Fonts.Faces, prefix, layers: _session.Player?.GetLayers(slide), pageImages: _session.PageImages);
         _session.Fonts.CollectSlide();
         _session.Policy.RequireEmbeddable(null, document.Length);
-        string text = Encoding.UTF8.GetString(document.GetBuffer(), 0, (int)document.Length);
-        _session.AllowStyles(text);
-        if (_session.Options.SemanticLayer != HtmlSemanticLayer.None && text.StartsWith(RootStart, StringComparison.Ordinal))
+        _capacity = document.Capacity;
+        ReadOnlySpan<byte> bytes = document.GetBuffer().AsSpan(0, (int)document.Length);
+        char[] rented = ArrayPool<char>.Shared.Rent(bytes.Length);
+        try
         {
-            text = string.Concat(RootStart, "aria-hidden=\"true\" focusable=\"false\" ", text.AsSpan(RootStart.Length));
-        }
+            ReadOnlySpan<char> text = rented.AsSpan(0, Encoding.UTF8.GetChars(bytes, rented));
+            _session.AllowStyles(text);
+            if (_session.Options.SemanticLayer != HtmlSemanticLayer.None && text.StartsWith(RootStart, StringComparison.Ordinal))
+            {
+                _ = writer.Raw(RootStart).Raw("aria-hidden=\"true\" focusable=\"false\" ");
+                text = text[RootStart.Length..];
+            }
 
-        _ = writer.Raw(text);
+            _ = writer.Raw(text);
+        }
+        finally
+        {
+            ArrayPool<char>.Shared.Return(rented);
+        }
     }
 
     // Refers to an SVG document which needs nothing else.

@@ -154,6 +154,12 @@ public sealed partial class EffectiveTheme : IColorContext
     {
         ArgumentNullException.ThrowIfNull(spec);
 
+        // Nothing to look up and nothing to report. Shading makes thousands of such colors, each for one shape.
+        if (spec is { Kind: ColorKind.Srgb, Transforms.Count: 0 })
+        {
+            return ColorResolver.Resolve(spec, this);
+        }
+
         // A deck uses few colors many times, and neither the snapshot nor a color ever changes. A color that may be reported is resolved every time.
         ref ResolvedColor? slot = ref _resolved[(uint)RuntimeHelpers.GetHashCode(spec) % ResolvedCount];
         if (Volatile.Read(ref slot) is { } known && ReferenceEquals(known.Spec, spec))

@@ -74,6 +74,11 @@ internal static class HslTransforms
     /// <returns>The hue in [0, 360).</returns>
     internal static double NormalizeHue(double degrees)
     {
+        if (degrees >= 0.0 && degrees < FullTurn)
+        {
+            return degrees;
+        }
+
         if (!double.IsFinite(degrees))
         {
             return 0.0;

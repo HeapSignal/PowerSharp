@@ -114,7 +114,7 @@ internal static class ParagraphPropertiesReader
         ReadAttributes(context, reader, values, target);
 
         TextReadSupport.ChildTracker? tracker = isEmpty ? null : new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker is null ? TextReadSupport.ChildTracker.Empty : tracker.Mapping);
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker ?? TextReadSupport.ChildTracker.None);
         _ = recorder?.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && s_attributes.Contains(local));
         if (tracker is null)
         {

@@ -151,7 +151,7 @@ internal static class PresetGeometryReader
                 PreservedContent content = _recorder.Target.Preserved;
                 int before = content.Count;
                 _listStart = _listEnd = -1;
-                using (_recorder.Enter(_recorder.Target, _tracker.KnownBefore))
+                using (_recorder.Enter(_recorder.Target, _tracker))
                 {
                     _ = _recorder.RecordUnknownAttributes(s_isKnownGeometryAttribute);
                     _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, s_owner, OnChild);
@@ -212,7 +212,7 @@ internal static class PresetGeometryReader
 
             PreservedContent content = _recorder.Target.Preserved;
             _listStart = content.Count;
-            using (_recorder.Enter(_recorder.Target, _guideTracker.KnownBefore))
+            using (_recorder.Enter(_recorder.Target, _guideTracker))
             {
                 _ = _recorder.RecordUnknownAttributes(s_isKnownListAttribute);
                 _ = s_noRows.ReadChildren(_context, _reader, PartKind.Unknown, s_owner, OnListChild);
@@ -362,6 +362,12 @@ internal sealed class ShapeGeometryTable
 
     /// <summary>Gets the number of shapes whose geometry or <c>p:spPr</c> was read.</summary>
     public int Count => _reads.Count;
+
+    /// <summary>Forgets all shapes, for a table that serves one shape after the other.</summary>
+    public void Clear()
+    {
+        _reads.Clear();
+    }
 
     /// <summary>Stores the preset geometry that was read on the shape and records it as read.</summary>
     /// <param name="shape">The shape.</param>

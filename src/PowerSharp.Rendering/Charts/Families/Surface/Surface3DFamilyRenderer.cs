@@ -10,6 +10,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Charts.Axes;
 
 namespace PowerSharp.Rendering.Charts;
@@ -19,7 +20,7 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Points">The corners.</param>
 /// <param name="Lines">The sides that are lines of the grid or between two bands.</param>
 /// <param name="Normal">The normal of its triangle.</param>
-internal readonly record struct PlottedSurfacePiece(int Band, ImmutableArray<ScenePoint> Points, ImmutableArray<bool> Lines, ScenePoint Normal);
+internal readonly record struct PlottedSurfacePiece(int Band, ArraySegment<ScenePoint> Points, ArraySegment<bool> Lines, ScenePoint Normal);
 
 /// <summary>A surface from the back to the front.</summary>
 internal sealed record PlottedSurface(ChartSpace Space, ImmutableArray<PlottedSurfacePiece> Pieces, bool IsReduced);
@@ -52,24 +53,23 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
         }
 
         ChartSpace space = grid.Space;
-        bool isWireframe = context.Group.Options is ThreeDGroupOptions { IsWireframe: true };
-        MarchingTriangles cutter = grid.CreateCutter();
-        var cells = new List<SceneCell>();
-        for (int row = 0; row + 1 < grid.Rows.Length; row++)
+        int width = grid.Columns.Length - 1;
+        var cells = new SceneCell[(grid.Rows.Length - 1) * width];
+        for (int i = 0; i < cells.Length; i++)
         {
-            for (int column = 0; column + 1 < grid.Columns.Length; column++)
-            {
-                (SurfacePoint near, SurfacePoint far) = (grid.GetPoint(row, column), grid.GetPoint(row + 1, column + 1));
-                cells.Add(new SceneCell(Math.Min(near.X, far.X), Math.Max(near.X, far.X), 0, space.Box.Height, Math.Min(near.Y, far.Y), Math.Max(near.Y, far.Y)));
-            }
+            (int row, int column) = (i / width, i % width);
+            (SurfacePoint near, SurfacePoint far) = (grid.GetPoint(row, column), grid.GetPoint(row + 1, column + 1));
+            cells[i] = new SceneCell(Math.Min(near.X, far.X), Math.Max(near.X, far.X), 0, space.Box.Height, Math.Min(near.Y, far.Y), Math.Max(near.Y, far.Y));
         }
 
-        ImmutableArray<PlottedSurfacePiece>.Builder pieces = ImmutableArray.CreateBuilder<PlottedSurfacePiece>();
-        var parts = new List<SurfacePiece>();
-        int width = grid.Columns.Length - 1;
+        MarchingTriangles cutter = grid.CreateCutter();
+        var pieces = new PieceSink(grid, context.Group.Options is ThreeDGroupOptions { IsWireframe: true });
+        Span<SurfacePoint> corners = stackalloc SurfacePoint[6];
         foreach (int cell in FaceOrdering.GetOrder(cells, space.Projection))
         {
-            (SurfacePoint[] first, SurfacePoint[] second) = grid.GetCell(cell / width, cell % width);
+            grid.GetCell(cell / width, cell % width, corners);
+            Span<SurfacePoint> first = corners[..3];
+            Span<SurfacePoint> second = corners[3..];
             bool isFirstNear = GetDepth(first) < GetDepth(second);
             Add(isFirstNear ? second : first, isFirstNear ? 0 : 2);
             Add(isFirstNear ? first : second, isFirstNear ? 2 : 0);
@@ -77,7 +77,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
 
         return new PlottedSurface(space, pieces.ToImmutable(), grid.IsReduced);
 
-        double GetDepth(SurfacePoint[] triangle)
+        double GetDepth(ReadOnlySpan<SurfacePoint> triangle)
         {
             double sum = 0;
             foreach (SurfacePoint point in triangle)
@@ -88,29 +88,12 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
             return sum;
         }
 
-        ScenePoint[] ToSpace(SurfacePoint[] points)
+        void Add(ReadOnlySpan<SurfacePoint> triangle, int diagonal)
         {
-            var places = new ScenePoint[points.Length];
-            for (int i = 0; i < places.Length; i++)
+            if (BarSolids.GetNormal(grid.ToSpace(triangle[0]), grid.ToSpace(triangle[1]), grid.ToSpace(triangle[2])) is { } normal)
             {
-                places[i] = grid.ToSpace(points[i]);
-            }
-
-            return places;
-        }
-
-        void Add(SurfacePoint[] triangle, int diagonal)
-        {
-            if (BarSolids.GetNormal(ToSpace(triangle)) is not { } normal)
-            {
-                return;
-            }
-
-            parts.Clear();
-            cutter.Cut(triangle, diagonal, parts);
-            foreach (SurfacePiece part in parts)
-            {
-                pieces.Add(new PlottedSurfacePiece(part.Band, ImmutableCollectionsMarshal.AsImmutableArray(ToSpace(part.Points)), grid.GetLines(part, isWireframe, part.Band), normal));
+                pieces.Normal = normal;
+                cutter.Cut(triangle, diagonal, ref pieces);
             }
         }
     }
@@ -139,6 +122,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
             var path = new PathBuilder();
             var lines = new PathBuilder();
             var fills = new Dictionary<(int Band, FaceLight Light), ChartElementStyle>();
+            var plainFills = new Dictionary<(int Band, Rgb24 Color), ChartElementStyle>();
             var edges = new ChartElementStyle?[group.BandStyles.Length];
             (int Band, FaceLight Light)? last = null;
             ChartElementStyle? style = null;
@@ -153,26 +137,21 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
                     {
                         Flush();
                         last = (piece.Band, light);
-                        if (!fills.TryGetValue((piece.Band, light), out style))
-                        {
-                            Fill? fill = FaceShading.Shade(band.Fill, light, shapes.Resolve);
-                            style = new ChartElementStyle(fill, fill is SolidFill solid && shapes.Resolve(solid.Color).A >= 1 ? new LineProperties(Length.FromPoints(SeamWidth)) { Fill = fill } : null);
-                            fills.Add((piece.Band, light), style);
-                        }
+                        style = GetFill(piece.Band, band, light);
                     }
 
                     Add(path, painter, piece.Points);
                 }
 
-                if (band.Line is { Fill: not (null or NoFill) } && piece.Lines.Contains(true))
+                if (band.Line is { Fill: not (null or NoFill) } && piece.Lines.AsSpan().Contains(true))
                 {
                     Flush();
                     last = null;
-                    for (int i = 0; i < piece.Points.Length; i++)
+                    for (int i = 0; i < piece.Points.Count; i++)
                     {
                         if (piece.Lines[i])
                         {
-                            _ = lines.MoveTo(painter.ToVector(piece.Points[i])).LineTo(painter.ToVector(piece.Points[(i + 1) % piece.Points.Length]));
+                            _ = lines.MoveTo(painter.ToVector(piece.Points[i])).LineTo(painter.ToVector(piece.Points[(i + 1) % piece.Points.Count]));
                         }
                     }
 
@@ -182,6 +161,33 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
             }
 
             Flush();
+
+            // Most triangles have a light of their own, but many of them the same color in the end.
+            ChartElementStyle GetFill(int index, ChartElementStyle band, FaceLight light)
+            {
+                if (band.Fill is SolidFill plain && shapes.Resolve(plain.Color) is { A: >= 1 } color)
+                {
+                    Rgb24 lit = FaceShading.Shade(color, light);
+                    if (!plainFills.TryGetValue((index, lit), out ChartElementStyle? known))
+                    {
+                        plainFills.Add((index, lit), known = Create(new SolidFill(ColorSpec.FromSrgb(lit))));
+                    }
+
+                    return known;
+                }
+
+                if (!fills.TryGetValue((index, light), out ChartElementStyle? made))
+                {
+                    fills.Add((index, light), made = Create(FaceShading.Shade(band.Fill, light, shapes.Resolve)));
+                }
+
+                return made;
+            }
+
+            ChartElementStyle Create(Fill? fill)
+            {
+                return new ChartElementStyle(fill, fill is SolidFill solid && shapes.Resolve(solid.Color).A >= 1 ? new LineProperties(Length.FromPoints(SeamWidth)) { Fill = fill } : null);
+            }
 
             void Flush()
             {
@@ -195,7 +201,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
         });
     }
 
-    private static void Add(PathBuilder path, SolidPainter painter, ImmutableArray<ScenePoint> points)
+    private static void Add(PathBuilder path, SolidPainter painter, ReadOnlySpan<ScenePoint> points)
     {
         for (int i = 0; i < points.Length; i++)
         {
@@ -204,6 +210,44 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
         }
 
         _ = path.Close();
+    }
+
+    /// <summary>Collects the pieces. Their corners are parts of a few arrays, because a steep surface has many thousand pieces.</summary>
+    private struct PieceSink(SurfaceGrid grid, bool isWireframe) : ISurfacePieceSink
+    {
+        // Small enough for the heap of short-lived objects.
+        private const int ChunkLength = 2048;
+
+        private readonly ImmutableArray<PlottedSurfacePiece>.Builder _pieces = ImmutableArray.CreateBuilder<PlottedSurfacePiece>(grid.PieceCount);
+        private ScenePoint[] _points = [];
+        private bool[] _lines = [];
+        private int _used;
+
+        /// <summary>Gets or sets the normal of the triangle that is cut.</summary>
+        internal ScenePoint Normal { get; set; }
+
+        public void Add(int band, ReadOnlySpan<SurfacePoint> points, int diagonal)
+        {
+            if (_points.Length - _used < points.Length)
+            {
+                int length = Math.Max(ChunkLength, points.Length);
+                (_points, _lines, _used) = (new ScenePoint[length], new bool[length], 0);
+            }
+
+            for (int i = 0; i < points.Length; i++)
+            {
+                _points[_used + i] = grid.ToSpace(points[i]);
+                _lines[_used + i] = grid.IsLine(points, i, diagonal, isWireframe, band);
+            }
+
+            _pieces.Add(new PlottedSurfacePiece(band, new ArraySegment<ScenePoint>(_points, _used, points.Length), new ArraySegment<bool>(_lines, _used, points.Length), Normal));
+            _used += points.Length;
+        }
+
+        internal readonly ImmutableArray<PlottedSurfacePiece> ToImmutable()
+        {
+            return _pieces.DrainToImmutable();
+        }
     }
 }
 
@@ -246,6 +290,9 @@ internal sealed class SurfaceGrid
     /// <summary>Gets a value indicating whether points were left out.</summary>
     internal bool IsReduced { get; private set; }
 
+    /// <summary>Gets the most pieces that the cells have.</summary>
+    internal int PieceCount { get; private set; }
+
     /// <summary>Creates the grid, which needs two series and two categories.</summary>
     internal static SurfaceGrid? Create(ChartFamilyContext context, SurfaceBands bands)
     {
@@ -264,8 +311,9 @@ internal sealed class SurfaceGrid
         for (int step = 1; ; step++)
         {
             (Rows, Columns, IsReduced) = (Take(rows, step), Take(columns, step), step > 1);
-            if (((long)Rows.Length - 1) * (Columns.Length - 1) <= maxCells && CountPieces() <= maxPieces)
+            if (((long)Rows.Length - 1) * (Columns.Length - 1) <= maxCells && CountPieces() is var pieces && pieces <= maxPieces)
             {
+                PieceCount = (int)pieces;
                 return true;
             }
 
@@ -278,12 +326,13 @@ internal sealed class SurfaceGrid
         long CountPieces()
         {
             long count = 0;
+            Span<SurfacePoint> corners = stackalloc SurfacePoint[6];
             for (int row = 0; row + 1 < Rows.Length; row++)
             {
                 for (int column = 0; column + 1 < Columns.Length; column++)
                 {
-                    (SurfacePoint[] first, SurfacePoint[] second) = GetCell(row, column);
-                    count += cutter.CountPieces(first) + cutter.CountPieces(second);
+                    GetCell(row, column, corners);
+                    count += cutter.CountPieces(corners[..3]) + cutter.CountPieces(corners[3..]);
                 }
             }
 
@@ -300,6 +349,12 @@ internal sealed class SurfaceGrid
     internal (SurfacePoint[] First, SurfacePoint[] Second) GetCell(int row, int column)
     {
         return MarchingTriangles.Split(GetPoint(row, column), GetPoint(row, column + 1), GetPoint(row + 1, column + 1), GetPoint(row + 1, column));
+    }
+
+    /// <summary>Gets the corners of the two triangles of a cell, one after the other.</summary>
+    internal void GetCell(int row, int column, Span<SurfacePoint> corners)
+    {
+        MarchingTriangles.Split(GetPoint(row, column), GetPoint(row, column + 1), GetPoint(row + 1, column + 1), GetPoint(row + 1, column), corners);
     }
 
     /// <summary>Gets a point of the grid. A blank is 0.</summary>
@@ -322,16 +377,27 @@ internal sealed class SurfaceGrid
     /// </summary>
     internal ImmutableArray<bool> GetLines(SurfacePiece piece, bool isWireframe, int band)
     {
-        double low = band <= 0 ? double.NaN : _bounds[Math.Min(band, _bounds.Length - 1)];
         ImmutableArray<bool>.Builder lines = ImmutableArray.CreateBuilder<bool>(piece.Points.Length);
         for (int i = 0; i < piece.Points.Length; i++)
         {
-            SurfacePoint from = piece.Points[i];
-            SurfacePoint to = piece.Points[(i + 1) % piece.Points.Length];
-            lines.Add(i != piece.Diagonal && !(isWireframe && from.Value == low && to.Value == low && from.X != to.X && from.Y != to.Y));
+            lines.Add(IsLine(piece.Points, i, piece.Diagonal, isWireframe, band));
         }
 
         return lines.MoveToImmutable();
+    }
+
+    /// <summary>Tells whether the side of a piece that starts at a corner is a line.</summary>
+    internal bool IsLine(ReadOnlySpan<SurfacePoint> points, int index, int diagonal, bool isWireframe, int band)
+    {
+        if (index == diagonal)
+        {
+            return false;
+        }
+
+        double low = band <= 0 ? double.NaN : _bounds[Math.Min(band, _bounds.Length - 1)];
+        SurfacePoint from = points[index];
+        SurfacePoint to = points[index + 1 == points.Length ? 0 : index + 1];
+        return !(isWireframe && from.Value == low && to.Value == low && from.X != to.X && from.Y != to.Y);
     }
 
     private double GetShare(double value)

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
@@ -33,6 +34,11 @@ internal sealed class DiagramContentReader
     private readonly IBlipReadHost _images;
     private readonly ListStyleElementReader _listStyles;
     private readonly ShapeFormatReader _formats;
+    private readonly Stack<ContentWalk> _walks = new();
+    private readonly TextBodyReader.Cache _texts = new();
+    private readonly ShapeTransformTable _transforms = new();
+    private readonly ShapeGeometryTable _geometries = new();
+    private ShapeChildReader? _propertiesReader;
     private DiagramAttributes? _attributes;
 
     public DiagramContentReader(PptxReadContext context, PptxPartReader reader, ModelNode root, IBlipReadHost images, IHyperlinkReadHost hyperlinks)
@@ -137,26 +143,18 @@ internal sealed class DiagramContentReader
 
     private void ReadContent(ModelNode node, Func<string, string, bool> isKnownAttribute, ChildReader readChild, Func<int, int>? countBefore)
     {
-        var tracker = new ShapeChildTracker();
-        using (Recorder.Enter(node, countBefore ?? tracker.KnownBefore))
+        // A diagram has hundreds of elements with content, and one is over before the next begins, but for those around it.
+        ContentWalk walk = _walks.TryPop(out ContentWalk? ended) ? ended : new ContentWalk(this);
+        walk.ReadChild = readChild;
+        using (countBefore is null ? Recorder.Enter(node, walk.Tracker) : Recorder.Enter(node, countBefore))
         {
             _ = Recorder.RecordUnknownAttributes(isKnownAttribute);
-            _ = s_noRows.ReadChildren(
-                Context,
-                Reader,
-                PartKind.Unknown,
-                node,
-                (in child, reader) =>
-                {
-                    ChildResult result = readChild(child.Namespace, child.LocalName);
-                    if (result == ChildResult.Unread)
-                    {
-                        Recorder.OnUnhandledChild(in child, reader);
-                    }
-
-                    tracker.Add(result == ChildResult.Read);
-                });
+            _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, node, walk.OnChild);
         }
+
+        walk.Tracker.Clear();
+        walk.ReadChild = null;
+        _walks.Push(walk);
     }
 
     /// <summary>Keeps the element that the reader is on as it is, without attaching it to a node.</summary>
@@ -191,18 +189,19 @@ internal sealed class DiagramContentReader
 
         // The mapping of chapters 09 and 10 fills a shape and the tables of its part, so it fills one that only lives for this read.
         var shape = new VectorShape();
-        var transforms = new ShapeTransformTable();
-        var geometries = new ShapeGeometryTable();
-        _ = GeometryMapping.CreatePropertiesReader(ShapeElementKind.Sp, transforms, geometries, _formats.CreateChildReader(geometries), reportMissingTransform: false)(_services, Reader, shape);
+        _propertiesReader ??= GeometryMapping.CreatePropertiesReader(ShapeElementKind.Sp, _transforms, _geometries, _formats.CreateChildReader(_geometries), reportMissingTransform: false);
+        _ = _propertiesReader(_services, Reader, shape);
         var properties = new SmartArtShapeProperties
         {
             Transform = shape.DeclaredTransform,
             Geometry = shape.DeclaredGeometry,
             BlackWhiteModeToken = shape.BlackWhiteModeToken,
             ReadDetails = new SmartArtShapeReadDetails(
-                transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? transform) ? transform : null,
-                geometries.TryGetEntry(shape, out ShapeGeometryTable.Entry? geometry) ? geometry : null),
+                _transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? transform) ? transform : null,
+                _geometries.TryGetEntry(shape, out ShapeGeometryTable.Entry? geometry) ? geometry : null),
         };
+        _transforms.Clear();
+        _geometries.Clear();
         if (shape.FormatOrNull is { } format)
         {
             properties.Format.CopyStateFrom(format);
@@ -241,7 +240,7 @@ internal sealed class DiagramContentReader
     /// <returns>The body.</returns>
     public TextBody ReadText(out TextBodyReadResult details)
     {
-        return TextBodyReader.Read(Context, Reader, _hyperlinks, out details, Recorder, _listStyles, _images);
+        return TextBodyReader.Read(Context, Reader, _hyperlinks, out details, Recorder, _listStyles, _images, _texts);
     }
 
     /// <summary>Reads a hyperlink element.</summary>
@@ -263,4 +262,33 @@ internal sealed class DiagramContentReader
 
     /// <summary>A node that holds kept content until the node that owns it exists.</summary>
     internal sealed class Holder : ModelNode;
+
+    // What the read of the children of one element needs.
+    private sealed class ContentWalk
+    {
+        private readonly DiagramContentReader _content;
+
+        public ContentWalk(DiagramContentReader content)
+        {
+            _content = content;
+            OnChild = ReadNext;
+        }
+
+        public ShapeChildTracker Tracker { get; } = new();
+
+        public ChildReader? ReadChild { get; set; }
+
+        public PptxUnhandledChildHandler OnChild { get; }
+
+        private void ReadNext(in PptxUnhandledChild child, PptxPartReader reader)
+        {
+            ChildResult result = ReadChild!(child.Namespace, child.LocalName);
+            if (result == ChildResult.Unread)
+            {
+                _content.Recorder.OnUnhandledChild(in child, reader);
+            }
+
+            Tracker.Add(result == ChildResult.Read);
+        }
+    }
 }

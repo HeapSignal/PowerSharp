@@ -162,8 +162,25 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
         ParentLabelLayout parents = (source.Extended as TreemapSettings)?.ParentLabelLayout ?? ParentLabelLayout.None;
         var levels = source.HierarchyFormats.ToList().Where(static level => level.Label is not null).ToDictionary(static level => (level.PointIndex, level.Level), static level => level.Label);
         string? code = source.Sizes?.FormatCode;
+        var textColors = new Dictionary<int, ColorSpec?>();
         nodes = WithLabels(source, nodes, Enumerable.Range(0, tree.Nodes.Length).Where(node => tree.GetSize(node) > 0).Select(Mark).OfType<ChartExLabelMark>());
         return raw with { Series = [nodes], Options = new HierarchyOptions(tree, parents) };
+
+        // All nodes of a branch have one color, but for those with a format of their own.
+        ColorSpec? GetTextColor(int index, int branch)
+        {
+            bool isOwn = nodes.Points.ContainsKey(index);
+            if (isOwn || !textColors.TryGetValue(branch, out ColorSpec? color))
+            {
+                color = ChartExLabelAdapter.GetTextColor(appearance, ChartFormatCache.Resolve(nodes, index).Style.Fill);
+                if (!isOwn)
+                {
+                    textColors.Add(branch, color);
+                }
+            }
+
+            return color;
+        }
 
         ChartExLabelMark? Mark(int index)
         {
@@ -180,7 +197,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             return new ChartExLabelMark(index, new DataLabelMark(node.Name ?? string.Empty, isLeaf ? tree.GetSize(index) : null, code, own), null)
             {
                 HasInvalidPosition = ChartExLabelAdapter.GetPosition(isTreemap ? ExtendedChartLayout.Treemap : ExtendedChartLayout.Sunburst, source.DataLabels, own).IsInvalid,
-                TextColor = isTreemap ? null : ChartExLabelAdapter.GetTextColor(appearance, ChartFormatCache.Resolve(nodes, index).Style.Fill),
+                TextColor = isTreemap ? null : GetTextColor(index, node.Branch),
                 Alignment = isTreemap ? ParagraphAlignment.Left : ParagraphAlignment.Center,
             };
         }

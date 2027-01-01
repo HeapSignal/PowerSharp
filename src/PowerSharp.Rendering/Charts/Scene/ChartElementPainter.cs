@@ -23,6 +23,7 @@ internal sealed class ChartElementPainter(ElementContext element)
     // Neighboring points mostly share their format, so the last few are kept as what they are drawn with.
     private readonly PlainFormat?[] _plain = new PlainFormat?[4];
     private readonly PageBuildState _page = element.Page;
+    private (LineProperties Line, StrokeStyle Style)? _lastStroke;
     private int _next;
 
     /// <summary>Draws a path.</summary>
@@ -78,20 +79,28 @@ internal sealed class ChartElementPainter(ElementContext element)
             }
         }
 
+        SolidPaint? area = style.Fill is SolidFill fill ? SolidPaintMapper.Map(fill.Color, theme) : null;
         var format = new PlainFormat(
             style,
             theme,
-            style.Fill is SolidFill fill ? SolidPaintMapper.Map(fill.Color, theme) : null,
-            style.Line?.Fill is SolidFill line ? SolidPaintMapper.Map(line.Color, theme) : null,
+            area,
+            style.Line?.Fill is not SolidFill line ? null : area is not null && ReferenceEquals(line, style.Fill) ? area : SolidPaintMapper.Map(line.Color, theme),
             style.Line is { Fill: SolidFill } stroked ? MapStroke(stroked) : null);
         _plain[_next] = format;
         _next = (_next + 1) % _plain.Length;
         return format;
     }
 
-    private static StrokeStyle MapStroke(LineProperties line)
+    // The faces of a surface have lines that differ in their colors only, and share one style.
+    private StrokeStyle MapStroke(LineProperties line)
     {
-        return StrokeStyleMapper.Map(line.Width is null ? line with { Width = LineDefaults.Width } : line);
+        if (_lastStroke is not var (known, style) || known.Width != line.Width || known.Cap != line.Cap || known.Alignment != line.Alignment || !Equals(known.Join, line.Join) || !Equals(known.Dash, line.Dash))
+        {
+            style = StrokeStyleMapper.Map(line.Width is null ? line with { Width = LineDefaults.Width } : line);
+            _lastStroke = (line, style);
+        }
+
+        return style;
     }
 
     private void PaintInBox(Path path, ChartElementStyle style, Matrix3x2 toPage, FillRule fillRule)

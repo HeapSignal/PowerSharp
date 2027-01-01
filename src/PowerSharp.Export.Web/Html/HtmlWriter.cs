@@ -33,7 +33,7 @@ namespace PowerSharp.Export.Web.Html;
 /// elements are refused there. JSON data goes through <see cref="JsonScript"/>, which escapes it with <see cref="HtmlEscaper.HardenJson"/>.
 /// </para>
 /// <para>
-/// <b>Trust.</b> <see cref="Raw"/> writes markup unchanged and exists for markup that PowerSharp itself produced (slide SVG, the semantic layer, the
+/// <b>Trust.</b> <see cref="Raw(string)"/> writes markup unchanged and exists for markup that PowerSharp itself produced (slide SVG, the semantic layer, the
 /// player). <see cref="UrlAttribute"/> encodes a URL but does not check its scheme; the URL policy does that before.
 /// </para>
 /// <para>The writer is not thread-safe. <see cref="Dispose"/> flushes it and leaves a stream that it was given open. Elements that are still open at that point are not closed.</para>
@@ -188,6 +188,14 @@ internal sealed class HtmlWriter : IDisposable
     public HtmlWriter Raw(string trustedHtml)
     {
         ArgumentNullException.ThrowIfNull(trustedHtml);
+        return Raw(trustedHtml.AsSpan());
+    }
+
+    /// <summary>Writes markup as it is, without making a string of it.</summary>
+    /// <param name="trustedHtml">The markup, which the exporters themselves have made.</param>
+    /// <returns>This writer.</returns>
+    public HtmlWriter Raw(ReadOnlySpan<char> trustedHtml)
+    {
         FlushStartTag();
         RequireContentAllowed("markup");
         _text.Write(trustedHtml);
