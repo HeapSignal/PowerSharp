@@ -367,7 +367,8 @@ internal sealed class ConstraintSolver
             if (found < 0)
             {
                 // The text that the others refer to shares the size too: it gets smaller with the smallest of them (Windows 16.0.20729, Nested Target and Interconnected Block Process).
-                groups.Add(reference is null || constraint.Factor != 1 || binding.Targets.Contains(reference) ? binding : binding with { Targets = [reference, .. binding.Targets] });
+                // One that got its size from a list nearer to it keeps that size (Windows 16.0.20729).
+                groups.Add(reference is null || constraint.Factor != 1 || binding.Targets.Contains(reference) || (Store.FindAssignment(reference, constraint.Type) is { } nearer && nearer.Declarer != binding.Declarer) ? binding : binding with { Targets = [reference, .. binding.Targets] });
             }
             else
             {
@@ -606,9 +607,11 @@ internal sealed class ConstraintSolver
             return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * ring.Diameter);
         }
 
-        // A reference to a child reads what the list says about the child, also when a value of the same list for des came before it (Windows 16.0.20729).
+        // A reference to an item further down reads what the list says about that item: also when a value of the same list for des came before it, and when a list nearer to the
+        // item gives it another value. One to the item of the list itself reads the value that the item got, which a list around it may set (Windows 16.0.20729, Process 7).
         if (_declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) said) && FindReference(binding) is { } child
-            && Store.FindAssignment(child, constraint.ReferenceType) is { } assigned && ValueStore.IsForAll(assigned, said.Binding))
+            && Store.FindAssignment(child, constraint.ReferenceType) is { } assigned
+            && (ValueStore.IsForAll(assigned, said.Binding) || (constraint.ReferenceFor != ConstraintRelationship.Self && assigned.Declarer != binding.Declarer)))
         {
             return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(said.Binding, child));
         }

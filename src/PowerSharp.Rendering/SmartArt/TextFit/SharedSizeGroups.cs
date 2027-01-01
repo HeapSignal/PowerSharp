@@ -36,6 +36,10 @@ internal static class SharedSizeGroups
         foreach (ConstraintBinding group in groups)
         {
             SetShared(solver, group, null);
+            if (!ConstraintSolver.IsFontSize(group.Constraint.Type))
+            {
+                SetFollowed(solver, group, null);
+            }
         }
 
         foreach (ConstraintBinding follower in followers)
@@ -83,7 +87,7 @@ internal static class SharedSizeGroups
                 }
                 else
                 {
-                    changed |= Share(pass, group, blocks);
+                    changed |= Share(pass, group, blocks) || Shrink(solver, group, blocks);
                 }
             }
 
@@ -138,6 +142,60 @@ internal static class SharedSizeGroups
 
         SetShared(pass.Solver, group, shared);
         return true;
+    }
+
+    // When the container of a member made it smaller, the members in other containers that have their whole size get the smallest drawn one, whichever comes first (Windows 16.0.20729).
+    private static bool Shrink(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
+    {
+        ConstraintType type = group.Constraint.Type;
+        bool isHeight = type == ConstraintType.Height;
+        LayoutItem? smallest = null;
+        double least = double.PositiveInfinity;
+        for (int i = 0; i < group.Targets.Count; i++)
+        {
+            LayoutItem target = group.Targets[i];
+            if (IsSetBy(solver, group, target) && GetDrawn(target, blocks, isHeight) is > 0 and var drawn && drawn < least && drawn < solver.Get(target, type) - LayoutPass.Tolerance)
+            {
+                (smallest, least) = (target, drawn);
+            }
+        }
+
+        bool changed = false;
+        for (int i = 0; smallest is not null && i < group.Targets.Count; i++)
+        {
+            LayoutItem target = group.Targets[i];
+            double drawn = GetDrawn(target, blocks, isHeight);
+
+            // The containers that both are in scale the target too, so their part does not count. One that follows already stays as it is.
+            double scale = target.Parent == smallest.Parent || !IsSetBy(solver, group, target) || solver.Store.TryGetFitted(target, type, out _) ? 0 : GetSharedScale(group.Declarer, smallest, target, isHeight);
+            if (scale > 0 && double.IsFinite(scale) && double.IsFinite(drawn) && least / scale < solver.Get(smallest, type) - LayoutPass.Tolerance && drawn > least + LayoutPass.Tolerance && drawn / scale >= solver.Get(target, type) - LayoutPass.Tolerance)
+            {
+                solver.Store.Fit(target, type, least / scale);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
+    // A list nearer to a member can give it another size than the group has.
+    private static bool IsSetBy(ConstraintSolver solver, ConstraintBinding group, LayoutItem member)
+    {
+        return solver.Store.FindAssignment(member, group.Constraint.Type) is { } assignment && assignment.Declarer == group.Declarer && assignment.Constraint == group.Constraint
+            && !(member.Parent is { Algorithm: AlgorithmType.Composite } && solver.IsFromAfar(member, group.Constraint.Type));
+    }
+
+    // Of a container its own size counts, and not that of what is in it.
+    private static double GetDrawn(LayoutItem member, Dictionary<LayoutItem, LayoutBlock> blocks, bool isHeight)
+    {
+        if (!blocks.TryGetValue(member, out LayoutBlock? block))
+        {
+            return double.PositiveInfinity;
+        }
+
+        (double width, double height) = member.Children.Count == 0 ? (block.Width, block.Height) : member.Flowed;
+        double size = isHeight ? height : width;
+        return double.IsNaN(size) ? double.PositiveInfinity : size;
     }
 
     private static bool HasTextAboveBound(ConstraintSolver solver, LayoutBlock block)
