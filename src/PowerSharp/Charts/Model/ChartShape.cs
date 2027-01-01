@@ -15,10 +15,12 @@ namespace PowerSharp.Charts;
 public sealed class ChartShape : GraphicShape, IPreviewImageOwner
 {
     private readonly Lock _gate = new();
+    private readonly ChartKind _kind;
     private Func<ChartShape, Chart>? _read;
     private Chart? _chart;
     private PictureFill? _preview;
     private bool _isFallbackRedacted;
+    private bool _isRebuilt;
 
     /// <summary>Initializes a frame whose chart is read later.</summary>
     /// <param name="graphicDataUri">The <c>a:graphicData@uri</c>.</param>
@@ -27,7 +29,7 @@ public sealed class ChartShape : GraphicShape, IPreviewImageOwner
     internal ChartShape(string graphicDataUri, ChartKind kind, Func<ChartShape, Chart> read)
         : base(graphicDataUri)
     {
-        ChartKind = kind;
+        _kind = kind;
         _read = read;
     }
 
@@ -37,7 +39,7 @@ public sealed class ChartShape : GraphicShape, IPreviewImageOwner
     internal ChartShape(string graphicDataUri, Chart chart)
         : base(graphicDataUri)
     {
-        ChartKind = chart.Kind;
+        _kind = chart.Kind;
         _chart = Adopt(chart);
     }
 
@@ -45,7 +47,7 @@ public sealed class ChartShape : GraphicShape, IPreviewImageOwner
     public override ShapeKind Kind => ShapeKind.Chart;
 
     /// <summary>Gets the kind of the chart without reading its part.</summary>
-    public ChartKind ChartKind { get; }
+    public ChartKind ChartKind => ChartIfRead?.Kind ?? _kind;
 
     /// <summary>Gets the chart, which the frame owns for its whole life.</summary>
     public Chart Chart
@@ -92,6 +94,18 @@ public sealed class ChartShape : GraphicShape, IPreviewImageOwner
         set => ModelProperty.Set(this, ref _isFallbackRedacted, value);
     }
 
+    /// <summary>Gets a value indicating whether the chart became one of another kind or layout (FR-CHM-233), so that the frame does not go on with the part and the <c>mc:AlternateContent</c> block that it was read with.</summary>
+    internal bool IsRebuilt => _isRebuilt;
+
+    private protected override string? ContentUri => _isRebuilt ? ChartFactory.GetGraphicDataUri(ChartKind) : null;
+
+    /// <summary>Lets the frame get a new part with the next save.</summary>
+    internal void SetRebuilt()
+    {
+        AlternateContent = null;
+        _ = ModelProperty.Set(this, ref _isRebuilt, true);
+    }
+
     /// <summary>Copies the frame with its chart. A chart that was not read yet is read by each copy on its own.</summary>
     /// <param name="cloner">What the copy of the chart translates, or <see langword="null"/> for a copy in the same presentation.</param>
     /// <param name="onTextCloned">Gets each text of the chart with its copy.</param>
@@ -109,7 +123,7 @@ public sealed class ChartShape : GraphicShape, IPreviewImageOwner
             }
         }
 
-        var copy = new ChartShape(GraphicDataUri, (cloner ?? new ChartCloner(onTextCloned: onTextCloned)).Clone(Chart)) { _isFallbackRedacted = _isFallbackRedacted };
+        var copy = new ChartShape(GraphicDataUri, (cloner ?? new ChartCloner(onTextCloned: onTextCloned)).Clone(Chart)) { _isFallbackRedacted = _isFallbackRedacted, _isRebuilt = _isRebuilt };
         if (cloner is null && OdfDocument is not null && !Chart.IsChanged)
         {
             // Within the presentation the document and the picture are the same files.

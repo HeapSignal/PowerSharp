@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Globalization;
+using System.Linq;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
@@ -39,27 +42,36 @@ internal static class SetChartTypeOperations
     {
         if (TryPath(context, operation.Target) is { } path && Is<Chart>(context, path, operation.Target, "a chart"))
         {
-            _ = Trial(context, path, operation.Target, (chart, _, fault) => Change(operation, chart, fault));
+            _ = Trial(context, path, operation.Target, (chart, at, fault) => _ = Change(operation, chart, fault));
         }
     }
 
     public static void Apply(SetChartTypeOperation operation, ApplyContext context)
     {
-        _ = Run(context, operation.Target, (chart, _, fault) => Change(operation, chart, fault));
+        ChartTypeChangeResult? result = null;
+        _ = Run(context, operation.Target, (chart, _, fault) => result = Change(operation, chart, fault));
+        if (result is { Dropped: { Count: > 0 } dropped })
+        {
+            string lost = string.Join(", ", dropped.GroupBy(static item => item.Property, StringComparer.Ordinal).Select(static item =>
+                item.Any(static one => one.SeriesIndex is null) ? item.Key : item.Key + " of series " + string.Join(" and ", item.Select(static one => one.SeriesIndex!.Value.ToString(CultureInfo.InvariantCulture)))));
+            context.ReportWarning(ChartErrorCodes.NotSupportedByKind, "/type", "The chart lost what the type " + result.Current + " does not support: " + lost + ".", operation.Target, null, lost);
+        }
     }
 
-    private static void Change(SetChartTypeOperation operation, Chart chart, ChartFault fault)
+    private static ChartTypeChangeResult? Change(SetChartTypeOperation operation, Chart chart, ChartFault fault)
     {
         if (SetChartDataOperations.TryType(operation.Type, "/type", fault, out ChartVariant? type))
         {
-            if (ChartTypes.GetTraits(type!.Value).IsExtended || chart.Kind == ChartKind.Extended)
+            if (ChartPresets.Find(type!.Value) is { } preset && ChartRebuilder.LacksCategories(chart, preset))
             {
-                fault(ChartErrorCodes.ExtendedNotSupported, "/type", "A chart cannot be changed to or from an extended type.", "a classic chart type", operation.Type);
-                return;
+                fault(ChartErrorCodes.DataShapeInvalid, "/type", "This type needs categories, and the chart has none.", "a chart with categories", operation.Type);
+                return null;
             }
 
-            _ = chart.SetType(type.Value, new ChartTypeChangeOptions { KeepFormatting = operation.KeepFormatting ?? true });
+            return chart.SetType(type.Value, new ChartTypeChangeOptions { KeepFormatting = operation.KeepFormatting ?? true });
         }
+
+        return null;
     }
 }
 

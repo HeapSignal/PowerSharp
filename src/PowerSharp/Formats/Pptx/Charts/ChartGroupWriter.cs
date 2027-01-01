@@ -42,9 +42,19 @@ internal static class ChartGroupWriter
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(group);
 
-        // A stock chart has three or four series (CT_StockChart). With another number the group is the line chart with high-low lines that it looks like. One that a file has stays as it is.
-        ChartGroupKind kind = group is StockChartGroup stock && group.SeriesList.Count is not (3 or 4) && group.SeriesList.Count != stock.ReadCount ? ChartGroupKind.Line : group.Kind;
+        ChartGroupKind kind = IsWrittenAsLines(group) ? ChartGroupKind.Line : group.Kind;
         children.Element(ChartGroupReader.GetElementName(kind), group, GetSchema(kind), own => AddContent(own, group, kind));
+    }
+
+    /// <summary>
+    /// Tells whether a stock group has another number of series than the three or four of <c>CT_StockChart</c>. It is written as the line chart with high-low lines that it looks like, which PS1626 reports. One that a file has
+    /// stays as it is.
+    /// </summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The answer.</returns>
+    public static bool IsWrittenAsLines(ChartGroup group)
+    {
+        return group is StockChartGroup stock && group.SeriesList.Count is not (3 or 4) && group.SeriesList.Count != stock.ReadCount;
     }
 
     /// <summary>Adds the element of drop lines, high-low lines, series lines or gridlines.</summary>

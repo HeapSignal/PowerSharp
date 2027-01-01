@@ -21,7 +21,9 @@ namespace PowerSharp.Charts;
 /// </remarks>
 public sealed partial class Chart : ChartElement
 {
+    private ChartKind _kind;
     private bool _isChanged;
+    private Formats.Pptx.Charts.ChartPartSet? _parts;
     private ChartHeading? _title;
     private bool _autoTitleDeleted;
     private Legend? _legend;
@@ -49,7 +51,7 @@ public sealed partial class Chart : ChartElement
     /// <param name="kind">The kind.</param>
     internal Chart(ChartKind kind = ChartKind.Classic)
     {
-        Kind = kind;
+        _kind = kind;
 
         // A classic part without c:roundedCorners has them, and an extended part has no element for them.
         _roundedCorners = kind == ChartKind.Classic;
@@ -62,7 +64,7 @@ public sealed partial class Chart : ChartElement
     public ChartShape Frame => Parent as ChartShape ?? throw new InvalidOperationException("The chart is not in a frame.");
 
     /// <summary>Gets the kind of part that the chart is stored in.</summary>
-    public ChartKind Kind { get; }
+    public ChartKind Kind => _kind;
 
     /// <summary>
     /// Gets the type of the chart: the common type of its plotted series, <see cref="ChartVariant.Combination"/> when they differ, or <see cref="ChartVariant.Unknown"/> for a chart without series and for a configuration that no
@@ -236,7 +238,11 @@ public sealed partial class Chart : ChartElement
     internal bool IsChanged => _isChanged;
 
     /// <summary>Gets or sets the parts of the file that the chart was read from, or <see langword="null"/>.</summary>
-    internal Formats.Pptx.Charts.ChartPartSet? Parts { get; set; }
+    internal Formats.Pptx.Charts.ChartPartSet? Parts
+    {
+        get => _parts;
+        set => _parts = value;
+    }
 
     /// <summary>Gets or sets the nodes that hold preserved content since the read, for the inventory of the presentation.</summary>
     internal ImmutableArray<ModelNode> PreservedHolders { get; set; } = [];
@@ -404,6 +410,30 @@ public sealed partial class Chart : ChartElement
         }
     }
 
+    /// <summary>Empties the chart for groups of a kind (FR-CHM-233). The workbook, the date system, the style number, the color map and the theme override stay, and nothing of what the part of the old kind has.</summary>
+    /// <param name="kind">The kind.</param>
+    internal void Reset(ChartKind kind)
+    {
+        _ = ModelProperty.Set(this, ref _kind, kind);
+        SetPart(ref _title, null);
+        SetPart(ref _legend, null);
+        _ = Remove3D();
+        SetPart(ref _format, null);
+        SetPart(ref _textFormat, null);
+        SetPart(ref _userShapes, null);
+        SetPart(ref _stylePart, null);
+        SetPart(ref _colorStylePart, null);
+        Protection = kind == ChartKind.Classic ? Protection : null;
+        ShowLabelsAboveMaximum = false;
+        DisplayNotAvailableAsBlank = null;
+        ExtendedData.DetachAll();
+        PlotArea.Reset();
+        DropKept();
+        Data.DropKept();
+        _ = ModelProperty.Set(this, ref _parts, null);
+        (Parent as ChartShape)?.SetRebuilt();
+    }
+
     internal override ChartElement Copy(ChartCloner cloner)
     {
         var copy = new Chart(Kind, cloner.Clone(PlotArea), cloner.Clone(Data))
@@ -453,7 +483,7 @@ public sealed partial class Chart : ChartElement
 
     private Chart(ChartKind kind, PlotArea plotArea, ChartData data)
     {
-        Kind = kind;
+        _kind = kind;
         PlotArea = Adopt(plotArea);
         Data = Adopt(data);
     }

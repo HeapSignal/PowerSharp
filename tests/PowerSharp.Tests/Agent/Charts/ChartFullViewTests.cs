@@ -52,4 +52,45 @@ public sealed class ChartFullViewTests
         Assert.AreEqual(0, options.GetProperty("hiddenEntries")[0].GetInt32());
         Assert.IsTrue(options.GetProperty("dataTable").GetProperty("legendKeys").GetBoolean());
     }
+
+    [TestMethod]
+    public void Full_ShowsDatesLocksAndTheUnitsOfADateAxis()
+    {
+        using Presentation deck = ChartOps.Load(ChartOps.Package());
+        ApplyResult result = ChartOps.Apply(
+            deck,
+            """{ "op": "setChartOptions", "target": "@", "date1904": true, "notAvailableAsBlank": true, "protection": { "data": true } }, { "op": "setAxis", "target": "@/axis:category", "categoryType": "date", "majorUnit": 2, "majorTimeUnit": "months", "labelOffset": 50 }, { "op": "setAxis", "target": "@/axis:value", "crossBetween": "midpointOfCategory", "displayUnits": "thousands", "showDisplayUnitsLabel": false }""");
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, ChartOps.Errors(result));
+
+        JsonElement view = ChartViewJson.Of(ChartOps.ChartOf(deck), DetailLevel.Full);
+
+        JsonElement options = view.GetProperty("options");
+        Assert.IsTrue(options.GetProperty("date1904").GetBoolean());
+        Assert.IsTrue(options.GetProperty("notAvailableAsBlank").GetBoolean());
+        Assert.AreEqual("{\"data\":true}", options.GetProperty("protection").GetRawText());
+        JsonElement dates = Axis("category");
+        Assert.AreEqual(("months", 50), (dates.GetProperty("majorTimeUnit").GetString(), dates.GetProperty("labelOffset").GetInt32()));
+        JsonElement values = Axis("value");
+        Assert.AreEqual(("midpointOfCategory", false), (values.GetProperty("crossBetween").GetString(), values.GetProperty("showDisplayUnitsLabel").GetBoolean()));
+
+        JsonElement Axis(string role)
+        {
+            return view.GetProperty("axes").EnumerateArray().Single(axis => axis.GetProperty("role").GetString() == role);
+        }
+    }
+
+    [TestMethod]
+    public void Full_ShowsTheShapeOfColumnsAndLeaderLines()
+    {
+        using Presentation deck = ChartOps.Load(ChartOps.Package(ChartVariant.ClusteredColumn3D));
+        ApplyResult result = ChartOps.Apply(deck, """{ "op": "setSeriesFormat", "target": "@/series:1", "shape": "cone" }""");
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, ChartOps.Errors(result));
+        JsonElement[] series = [.. ChartViewJson.Of(ChartOps.ChartOf(deck), DetailLevel.Full).GetProperty("series").EnumerateArray()];
+        Assert.AreEqual("False cone", series[0].TryGetProperty("shape", out _) + " " + series[1].GetProperty("shape").GetString());
+
+        using Presentation pie = ChartOps.Load(ChartOps.Package(ChartVariant.Pie));
+        ApplyResult labels = ChartOps.Apply(pie, """{ "op": "setDataLabels", "target": "@/series:0", "show": { "value": true }, "leaderLines": true }""");
+        Assert.AreEqual(ApplyStatus.Applied, labels.Status, ChartOps.Errors(labels));
+        StringAssert.Contains(ChartViewJson.Of(ChartOps.ChartOf(pie), DetailLevel.Full).GetProperty("dataLabels").GetRawText(), "\"leaderLines\":true", StringComparison.Ordinal);
+    }
 }

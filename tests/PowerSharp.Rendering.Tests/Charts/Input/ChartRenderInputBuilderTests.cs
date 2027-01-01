@@ -2,6 +2,8 @@
 
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Tests.Text;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts.Input;
 
@@ -235,6 +237,59 @@ public sealed class ChartRenderInputBuilderTests
         _ = chart.ShowAutomaticTitle();
 
         Assert.AreEqual("Diagrammtitel", ChartRenderInputBuilder.Build(chart, new ChartStrings { ChartHeading = "Diagrammtitel" }).Title!.Text.Text);
+    }
+
+    // A date axis linked to its source took the format of the values, so that a day was shown as 4504700.0%.
+    [TestMethod]
+    [DataRow(AxisKind.Date)]
+    [DataRow(AxisKind.Category)]
+    [Requirement("FR-CHR-050")]
+    public void Build_AxisOfDates_HasTheFormatOfTheCategories(AxisKind kind)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.Slide.Shapes.Shapes.AddChart(ChartVariant.Line, FitTestDeck.Bounds(0, 0, 400, 300), new NewChartData([new("Share", [0.1, 0.2])]) { Levels = [["a", "b"]] }).Chart;
+        DataSeries series = chart.Series[0];
+        series.Values.SetContent(Numbers("0.0%", 0.1, 0.2));
+        series.Categories.SetContent(Numbers("m/d/yyyy", 45047, 45048));
+        ChartAxis axis = chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)!;
+        axis.SetCategoryKind(kind);
+        axis.NumberFormat = new AxisNumberFormat("General", SourceLinked: true);
+
+        ChartRenderInput input = ChartRenderInputBuilder.Build(chart);
+
+        Assert.AreEqual("m/d/yyyy", input.Axes.Single(static item => item.Role == AxisRole.PrimaryCategory).FormatCode);
+        Assert.AreEqual("0.0%", input.Axes.Single(static item => item.Role == AxisRole.PrimaryValue).FormatCode);
+
+        static ChartValueContent Numbers(string format, double first, double second)
+        {
+            var numbers = new NumericValueStore();
+            _ = numbers.TryAdd(0, first);
+            _ = numbers.TryAdd(1, second);
+            return ChartValueContent.OfNumbers("Sheet1!$A$2:$A$3", format, 2, numbers);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHR-050")]
+    public void Build_NewStockChart_ShowsItsDates()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.Slide.Shapes.Shapes.AddChart(ChartVariant.HighLowClose, FitTestDeck.Bounds(0, 0, 400, 300)).Chart;
+        string? dates = chart.Series[0].Categories.FormatCode;
+
+        Assert.AreNotEqual(chart.Series[0].Values.FormatCode, dates);
+        Assert.AreEqual(dates, ChartRenderInputBuilder.Build(chart).Axes.Single(static axis => axis.Role == AxisRole.PrimaryCategory).FormatCode);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHR-050")]
+    public void Build_HiddenAxisOfAnExtendedChart_IsNotDrawn()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = ChartEx.ExtendedTestChart.AddWhole(deck, ChartVariant.Waterfall, [new NewChartSeries("Values", [1, 2])], ["a", "b"]);
+        chart.PlotArea.GetAxis(AxisRole.PrimaryValue)!.IsHidden = true;
+
+        Assert.AreEqual("PrimaryValue", string.Join(' ', ChartRenderInputBuilder.Build(chart).Axes.Where(static axis => axis.IsDeleted).Select(static axis => axis.Role)));
     }
 
     private static Chart NewChart(ChartGroup group, out ChartGroup added)

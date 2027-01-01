@@ -103,7 +103,7 @@ public sealed class ChartTypeTraitsTests
                 (features.HasFlag(ChartSeriesFeatures.Trendlines), features.HasFlag(ChartSeriesFeatures.Marker), features.HasFlag(ChartSeriesFeatures.DataTable), features.HasFlag(ChartSeriesFeatures.SecondaryAxis)),
                 (traits.SupportsTrendlines, traits.SupportsMarkers, traits.SupportsDataTable, traits.SupportsSecondaryAxis),
                 traits.Type.ToString());
-            CollectionAssert.AreEqual(ChartKindCapabilities.GetLabelPositions(traits.GroupKind, traits.IsStacked).ToArray(), traits.AllowedLabelPositions.ToArray());
+            CollectionAssert.AreEqual(ChartKindCapabilities.GetLabelPositions(traits.GroupKind, traits.IsStacked, ChartPresets.Find(traits.Type)?.Layout).ToArray(), traits.AllowedLabelPositions.ToArray());
             Assert.AreEqual(traits.AllowedLabelPositions.Count > 0, traits.SupportsDataLabelPositions);
         }
 

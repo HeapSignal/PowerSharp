@@ -190,7 +190,7 @@ internal static class ChartLintRules
 
     private static void SecondaryAxisTitles(LintContext context, Chart chart, ElementRef target)
     {
-        if (chart.PlotArea.GetAxis(AxisRole.SecondaryValue) is not { IsDeleted: false } secondary)
+        if (chart.PlotArea.GetAxis(AxisRole.SecondaryValue) is not { IsDeleted: false, IsHidden: false } secondary)
         {
             return;
         }
@@ -198,7 +198,7 @@ internal static class ChartLintRules
         List<DeckOperation> fixes = [];
         foreach ((ChartAxis? axis, AxisGroup side) in new[] { (chart.PlotArea.GetAxis(AxisRole.PrimaryValue), AxisGroup.Primary), (secondary, AxisGroup.Secondary) })
         {
-            if (axis is { IsDeleted: false, Title: null })
+            if (axis is { IsDeleted: false, IsHidden: false, Title: null })
             {
                 string title = chart.PlotArea.Groups.Where(group => group.AxisGroup == side).SelectMany(static group => group.Series).FirstOrDefault()?.GetEffectiveName() is { Length: > 0 } name ? name : "Value";
                 fixes.Add(new SetAxisOperation { Target = ElementRef.Of(axis).ToString(), Title = Text(title) });

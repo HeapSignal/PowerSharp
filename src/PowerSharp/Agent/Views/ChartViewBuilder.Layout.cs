@@ -75,6 +75,6 @@ internal sealed partial class ChartViewBuilder
 
         Add(members, "tickLabelRotation", axis.TickLabelRotation?.Degrees);
         Add(members, "tickLabelSkip", axis.TickLabelSkip);
-        Add(members, "deleted", axis.IsDeleted);
+        Add(members, "deleted", axis.IsDeleted || axis.IsHidden);
     }
 }

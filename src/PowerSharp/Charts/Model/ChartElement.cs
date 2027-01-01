@@ -20,6 +20,9 @@ public abstract class ChartElement : ModelNode
     private static readonly Dictionary<string, KeptChartContent> s_noKeptChildren = [];
 
     private Dictionary<string, KeptChartContent>? _keptChildren;
+    private ImmutableArray<string> _readChildren = [];
+    private ImmutableArray<string> _readExtensions = [];
+    private ImmutableArray<string> _readAttributes = [];
 
     private protected ChartElement()
     {
@@ -54,13 +57,25 @@ public abstract class ChartElement : ModelNode
     /// Gets or sets the local names of the child elements that the file had, in file order, which the writer needs for the elements that are only written when they were read (SR-CHM-132). It is empty for an element
     /// that was not read. Children that no mapper reads yet are in <see cref="ModelNode.Preserved"/> as well.
     /// </summary>
-    internal ImmutableArray<string> ReadChildren { get; set; } = [];
+    internal ImmutableArray<string> ReadChildren
+    {
+        get => _readChildren;
+        set => _readChildren = value;
+    }
 
     /// <summary>Gets or sets the URIs of the extensions of the element in the order of the file, with an empty text for each that has no mapping and is preserved content.</summary>
-    internal ImmutableArray<string> ReadExtensions { get; set; } = [];
+    internal ImmutableArray<string> ReadExtensions
+    {
+        get => _readExtensions;
+        set => _readExtensions = value;
+    }
 
     /// <summary>Gets or sets the names of the attributes that the element of an extended chart had in the file and that a reader took. An absent one can mean the same as a value.</summary>
-    internal ImmutableArray<string> ReadAttributes { get; set; } = [];
+    internal ImmutableArray<string> ReadAttributes
+    {
+        get => _readAttributes;
+        set => _readAttributes = value;
+    }
 
     /// <summary>Gets what the file keeps beside the values that this element took from children without a node of their own, by the local name of the child. Most elements have none.</summary>
     internal IReadOnlyDictionary<string, KeptChartContent> KeptChildren => _keptChildren ?? s_noKeptChildren;
@@ -116,6 +131,25 @@ public abstract class ChartElement : ModelNode
         {
             KeepChild(name, cloner.Clone(content));
         }
+    }
+
+    /// <summary>Forgets what the file has beside the values of the model, because the element goes to a part of the other kind, whose schema does not know it.</summary>
+    internal void DropKept()
+    {
+        if (HasPreserved)
+        {
+            Preserved.Clear();
+        }
+
+        ModelProperty.WillSet(this, ref _keptChildren);
+        _keptChildren = null;
+        ModelProperty.WillSet(this, ref _readChildren);
+        _readChildren = [];
+        ModelProperty.WillSet(this, ref _readExtensions);
+        _readExtensions = [];
+        ModelProperty.WillSet(this, ref _readAttributes);
+        _readAttributes = [];
+        OnChanged(ChangeKind.Property);
     }
 
     internal override void BeforeChangeRecorded()

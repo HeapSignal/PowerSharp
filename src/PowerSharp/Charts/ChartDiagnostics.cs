@@ -20,7 +20,7 @@ namespace PowerSharp.Charts;
 /// </para>
 /// <para>
 /// The codes of the workbook model and the formula engine (PS1610, PS1611, PS1614, PS1620, PS1622 and PS1623) are gathered by
-/// <c>SpreadsheetDiagnostics</c>, which T16.19.01 added; they are not repeated here. PS1619, PS1621 and PS1626 to PS1699 are reserved for the chapter
+/// <c>SpreadsheetDiagnostics</c>, which T16.19.01 added; they are not repeated here. PS1619, PS1621 and PS1627 to PS1699 are reserved for the chapter
 /// and are not registered yet.
 /// </para>
 /// </remarks>
@@ -45,6 +45,7 @@ internal static class ChartDiagnostics
         DiagnosticDescriptors.StyleOutOfRange,
         DiagnosticDescriptors.LegendEntryIndexOutOfRange,
         DiagnosticDescriptors.ChartLimitExceeded,
+        DiagnosticDescriptors.StockSeriesCount,
     ];
 
     /// <summary>Gets PS1601: a chart frame's relationship target is missing or is not a chart part (FR-CHM-906). The frame is kept with its graphic data.</summary>
@@ -98,7 +99,10 @@ internal static class ChartDiagnostics
     /// <summary>Gets PS1625: a chart has more content than a limit allows (FR-CHM-900). The chart stays unread, and its part is kept.</summary>
     internal static DiagnosticDescriptor ChartLimitExceeded => DiagnosticDescriptors.ChartLimitExceeded;
 
-    /// <summary>Gets the descriptors of the seventeen codes of the chart model in the order of their numbers.</summary>
+    /// <summary>Gets PS1626: a stock group has neither three nor four series (FR-CHM-030). It is written as a line group with the same lines.</summary>
+    internal static DiagnosticDescriptor StockSeriesCount => DiagnosticDescriptors.StockSeriesCount;
+
+    /// <summary>Gets the descriptors of the eighteen codes of the chart model in the order of their numbers.</summary>
     internal static IReadOnlyList<DiagnosticDescriptor> Descriptors => s_descriptors;
 
     /// <summary>

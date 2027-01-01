@@ -29813,3 +29813,42 @@ PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.IsSubtotal.g
 PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.IsSubtotal.init -> void
 PowerSharp.AgentInterface.Operations.Charts.ChartOfPieJson.CustomPoints.get -> System.Collections.Generic.IReadOnlyList<int>?
 PowerSharp.AgentInterface.Operations.Charts.ChartOfPieJson.CustomPoints.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.CrossBetween.get -> PowerSharp.Charts.CrossBetween?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.CrossBetween.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelAlignment.get -> PowerSharp.Charts.LabelAlignment?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelAlignment.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelOffset.get -> int?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.LabelOffset.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MajorTimeUnit.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.MinorTimeUnit.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.NoMultiLevelLabels.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.NoMultiLevelLabels.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.ShowDisplayUnitsLabel.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.ShowDisplayUnitsLabel.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.Date1904.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.Date1904.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.NotAvailableAsBlank.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.NotAvailableAsBlank.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.Protection.get -> PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson?
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.Protection.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.ChartProtectionJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.ChartObject.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.ChartObject.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Data.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Data.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Formatting.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Formatting.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Selection.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Selection.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.UserInterface.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.UserInterface.init -> void
+override PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartProtectionJson? right) -> bool

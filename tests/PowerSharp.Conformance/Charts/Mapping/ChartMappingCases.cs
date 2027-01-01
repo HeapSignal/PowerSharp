@@ -247,7 +247,7 @@ internal static class ChartMappingCases
 
         // 5.11.6: title, legend, labels and points of extended charts.
         new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: cx:dataLabels/cx:dataLabel@idx", "extended/waterfall", "cx:dataLabels/cx:dataLabel@idx", "1", "Series[0].DataLabels.Labels[0].Index", "1", Setting: MemberSetting.ReadOnly),
-        new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: @pos", "extended/waterfall", "cx:dataLabels/cx:dataLabel@pos", "ctr", "Series[0].DataLabels.Labels[Index=0].Position", "Center", Setting: MemberSetting.Refused),
+        new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: @pos", "extended/waterfall", "cx:dataLabels/cx:dataLabel@pos", "ctr", "Series[0].DataLabels.Labels[Index=0].Position", "Center"),
         new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: cx:numFmt", "extended/waterfall", "cx:dataLabels/cx:dataLabel/cx:numFmt@formatCode", "0.000", "Series[0].DataLabels.Labels[Index=0].NumberFormat.FormatCode", "0.000"),
         new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: cx:spPr", "extended/waterfall", "cx:dataLabels/cx:dataLabel/cx:spPr/a:ln@w", "9525", "Series[0].DataLabels.Labels[Index=0].Format.Line.Width", "9525"),
         new("5.11.6", "cx:dataLabels/cx:dataLabel@idx: cx:txPr", "extended/waterfall", "cx:dataLabels/cx:dataLabel/cx:txPr/a:p/a:pPr/a:defRPr@sz", "2400", "Series[0].DataLabels.Labels[Index=0].TextFormat.DefaultRun.Size", "304800"),
@@ -261,9 +261,9 @@ internal static class ChartMappingCases
         new("5.11.6", "cx:dataLabels/cx:separator", "extended/waterfall", "cx:dataLabels/cx:separator", " | ", "Series[0].DataLabels.Separator", " | "),
         new("5.11.6", "cx:dataLabels/cx:spPr: cx:dataLabels/cx:spPr", "extended/waterfall", "cx:dataLabels/cx:spPr/a:ln@w", "9525", "Series[0].DataLabels.Format.Line.Width", "9525"),
         new("5.11.6", "cx:dataLabels/cx:spPr: cx:txPr", "extended/waterfall", "cx:dataLabels/cx:txPr/a:p/a:pPr/a:defRPr@sz", "2400", "Series[0].DataLabels.TextFormat.DefaultRun.Size", "304800"),
-        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "ctr", "Series[0].DataLabels.Position", "Center", Setting: MemberSetting.Refused),
-        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "inBase", "Series[0].DataLabels.Position", "InsideBase", Setting: MemberSetting.Refused),
-        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "inEnd", "Series[0].DataLabels.Position", "InsideEnd", Setting: MemberSetting.Refused),
+        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "ctr", "Series[0].DataLabels.Position", "Center"),
+        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "inBase", "Series[0].DataLabels.Position", "InsideBase"),
+        new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "inEnd", "Series[0].DataLabels.Position", "InsideEnd"),
         new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "l", "Series[0].DataLabels.Position", "Left", Setting: MemberSetting.Refused),
         new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "r", "Series[0].DataLabels.Position", "Right", Setting: MemberSetting.Refused),
         new("5.11.6", "cx:dataLabels@pos", "extended/waterfall", "cx:dataLabels@pos", "t", "Series[0].DataLabels.Position", "Top", Setting: MemberSetting.Refused),

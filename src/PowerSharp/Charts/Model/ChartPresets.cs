@@ -382,8 +382,10 @@ internal static class ChartPresets
         }
     }
 
-    // Tiles, rings and stages have no axis that names them or tells their values.
-    private static void ShowLabels(Chart chart, ChartVariant type)
+    /// <summary>Shows the labels of tiles, rings and stages, which have no axis that names them or tells their values.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="type">Its type.</param>
+    public static void ShowLabels(Chart chart, ChartVariant type)
     {
         bool showsNames = type is ChartVariant.Treemap or ChartVariant.Sunburst;
         if (!showsNames && type is not (ChartVariant.Waterfall or ChartVariant.Funnel))

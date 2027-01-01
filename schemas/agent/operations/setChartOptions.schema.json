@@ -51,6 +51,60 @@
         "null"
       ]
     },
+    "date1904": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Counts the dates of the chart and its workbook from 1904; the stored numbers stay."
+    },
+    "protection": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "chartObject": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "data": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "formatting": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "selection": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "userInterface": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Locks for the user interface of programs; operations still edit the chart."
+    },
+    "notAvailableAsBlank": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Cells with the error #N/A show what blank cells do."
+    },
     "varyColors": {
       "type": [
         "boolean",

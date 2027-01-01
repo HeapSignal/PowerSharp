@@ -113,15 +113,6 @@ public sealed class ChartTypeChangeTests
         }
     }
 
-    [TestMethod]
-    public void ExtendedCharts_AreNotConvertedYet()
-    {
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => DataCharts.New().SetType(ChartVariant.Waterfall));
-        Chart extended = ChartFixtures.NewChart(ChartKind.Extended);
-        _ = extended.AddGroup(new ExtendedChartGroup(ExtendedChartLayout.Funnel)).AddSeries(0);
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => extended.SetType(ChartVariant.Line));
-    }
-
     private static Chart Formatted()
     {
         Chart chart = DataCharts.New(ChartVariant.LineWithMarkers);

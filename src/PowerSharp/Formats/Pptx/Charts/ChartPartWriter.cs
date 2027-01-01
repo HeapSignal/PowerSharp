@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -50,6 +52,14 @@ internal static class ChartPartWriter
         }
         else
         {
+            foreach (ChartGroup group in chart.PlotArea.Groups.Where(ChartGroupWriter.IsWrittenAsLines))
+            {
+                scope.Diagnostics.Report(
+                    ChartDiagnostics.StockSeriesCount,
+                    ChartDiagnostics.CreateLocation(part.Value, "/c:chartSpace/c:chart/c:plotArea/c:lineChart"),
+                    [new("count", group.SeriesList.Count.ToString(CultureInfo.InvariantCulture))]);
+            }
+
             ChartSpaceWriter.Write(xml, chart, workbookRelationship, newDrawingRelationship);
         }
 

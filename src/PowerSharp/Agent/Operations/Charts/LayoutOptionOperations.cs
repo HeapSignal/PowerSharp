@@ -69,6 +69,15 @@ public sealed record SetChartOptionsOperation() : DeckOperation("setChartOptions
     /// <summary>Gets a value indicating whether labels of values beyond the axis maximum show.</summary>
     public bool? ShowDataLabelsOverMax { get; init; }
 
+    /// <summary>Gets a value indicating whether the dates of the chart and its workbook count from 1904 in place of 1900.</summary>
+    public bool? Date1904 { get; init; }
+
+    /// <summary>Gets the locks for the user interface of programs. They do not stop operations.</summary>
+    public ChartProtectionJson? Protection { get; init; }
+
+    /// <summary>Gets a value indicating whether cells with the error <c>#N/A</c> show what blank cells do.</summary>
+    public bool? NotAvailableAsBlank { get; init; }
+
     /// <summary>Gets a value indicating whether the points have colors of their own.</summary>
     public bool? VaryColors { get; init; }
 
@@ -110,6 +119,25 @@ public sealed record SetChartOptionsOperation() : DeckOperation("setChartOptions
 
     /// <summary>Gets a value indicating whether a surface is a wireframe.</summary>
     public bool? Wireframe { get; init; }
+}
+
+/// <summary>The locks of a chart. A member that is left out stays as it is; without any lock the chart has no protection.</summary>
+public sealed record ChartProtectionJson
+{
+    /// <summary>Gets a value indicating whether the chart object is locked.</summary>
+    public bool? ChartObject { get; init; }
+
+    /// <summary>Gets a value indicating whether the data is locked.</summary>
+    public bool? Data { get; init; }
+
+    /// <summary>Gets a value indicating whether the formatting is locked.</summary>
+    public bool? Formatting { get; init; }
+
+    /// <summary>Gets a value indicating whether the selection is locked.</summary>
+    public bool? Selection { get; init; }
+
+    /// <summary>Gets a value indicating whether the user interface is locked.</summary>
+    public bool? UserInterface { get; init; }
 }
 
 /// <summary>The settings of the second plot of a pie of pie or bar of pie.</summary>
@@ -334,6 +362,9 @@ internal static class LayoutOptionOperations
             { PlotVisibleOnly: not null } => "/plotVisibleOnly",
             { RoundedCorners: not null } => "/roundedCorners",
             { ShowDataLabelsOverMax: not null } => "/showDataLabelsOverMax",
+            { NotAvailableAsBlank: not null } => "/notAvailableAsBlank",
+            { Date1904: not null } => "/date1904",
+            { Protection: not null } => "/protection",
             { VaryColors: not null } => "/varyColors",
             _ => null,
         };
@@ -347,6 +378,15 @@ internal static class LayoutOptionOperations
         chart.PlotVisibleOnly = operation.PlotVisibleOnly ?? chart.PlotVisibleOnly;
         chart.RoundedCorners = operation.RoundedCorners ?? chart.RoundedCorners;
         chart.ShowLabelsAboveMaximum = operation.ShowDataLabelsOverMax ?? chart.ShowLabelsAboveMaximum;
+        chart.DisplayNotAvailableAsBlank = operation.NotAvailableAsBlank ?? chart.DisplayNotAvailableAsBlank;
+        chart.Date1904 = operation.Date1904 ?? chart.Date1904;
+        if (operation.Protection is { } locks)
+        {
+            ChartProtection own = chart.Protection ?? new ChartProtection();
+            own = new ChartProtection(
+                locks.ChartObject ?? own.ChartObject, locks.Data ?? own.Data, locks.Formatting ?? own.Formatting, locks.Selection ?? own.Selection, locks.UserInterface ?? own.UserInterface);
+            chart.Protection = own == new ChartProtection() ? null : own;
+        }
 
         bool needsGroup = operation.VaryColors is not null || operation.GapWidth is not null || operation.Overlap is not null || operation.GapDepth is not null || operation.HoleSize is not null
             || operation.FirstSliceAngle is not null || operation.BubbleScale is not null || operation.ShowNegativeBubbles is not null || operation.SizeRepresents is not null
@@ -364,8 +404,10 @@ internal static class LayoutOptionOperations
 
         ChartGroup group = chart.PlotArea.Groups[operation.Group];
         group.VaryColors = operation.VaryColors ?? group.VaryColors;
+        ChartAxis? bins = group is ExtendedChartGroup ? chart.PlotArea.GetAxis(AxisRole.PrimaryCategory) : null;
         _ = Number(operation.GapWidth, 0, 500, "/gapWidth", fault, group switch
         {
+            ExtendedChartGroup when bins is not null => value => bins.CategoryGapWidth = value,
             BarChartGroup bar => value => bar.GapWidth = value,
             OfPieChartGroup ofPie => value => ofPie.GapWidth = value,
             _ => null,

@@ -29,7 +29,7 @@ A chart frame has a `chart` object. What is in it depends on the detail level.
 | Outline | the frame only, with its `ref` |
 | Content | `type`, `family`, `title`, `categories` or `categoryLevels` with their `counts`, `series` (each with `ref`, `name`, `values`, `xValues`, `sizes` or `bubbleSizes`, `points` and `truncated` when cut), `legend` (`visible`, `position`, `overlay`), `axes` (`ref`, `role`, `title`, `min`, `max`), `dataSource` (`workbook`, `externalLink`, `header`, `sheets`, `rows`, `formulaCount`, `unsupportedFunctions`, `staleCaches`, `recovered`, `protected`, `pivotChart`), `summary` (with `applyChartSummary` to write it), `shapes` (the shapes drawn on the chart, each with `ref`, `name`, `text` and its corners `from` and `to` as fractions of the chart; one of a fixed size has `width` and `height` in place of `to`), `extended` |
 | Layout | what Content has, and `position`, `size`, `width`, `height`, `layout`, `titleLayout` |
-| Full | what Layout has, and `style`, `color`, `fill`, `line`, `effects`, `majorGridlines`, `minorGridlines`, `font`, `format`, `marker`, `dataLabels` (`show`, `position`, `numberFormat`, `separator`, `valueFromCells`), `options` (what setChartOptions, setChartLines, setDataTable and setView3D change, by the names of their members; `groups` has those of each chart group; `titleFont`, `legendFont` and `hiddenEntries` are of the title and the legend), the tick marks and the tick label position of an axis when they are not the usual ones, `smooth`, `explosion` and `invertIfNegative` of a series, `trendlines` (`order`, `period`, `forward`, `backward`, `intercept`, `displayEquation`, `displayRSquared`), `errorBars`, `minorUnit`, `majorUnit`, `logBase`, `reversed`, `crosses`, `crossesAt`, `tickLabelRotation`, `tickLabelSkip`, `displayUnits`, `deleted`, `axisGroup`, `binning` (`binCount`, `binWidth`), `parentLabelLayout`, `quartileMethod`, `regionLabels`, `projection`, `subtotals`, `notes`, `preserved` |
+| Full | what Layout has, and `style`, `color`, `fill`, `line`, `effects`, `majorGridlines`, `minorGridlines`, `font`, `format`, `marker`, `dataLabels` (`show`, `position`, `numberFormat`, `separator`, `valueFromCells`, `leaderLines`), `options` (what setChartOptions, setChartLines, setDataTable and setView3D change, by the names of their members; `groups` has those of each chart group; `titleFont`, `legendFont` and `hiddenEntries` are of the title and the legend), the tick marks and the tick label position of an axis when they are not the usual ones, `smooth`, `explosion`, `invertIfNegative` and `shape` of a series, `trendlines` (`order`, `period`, `forward`, `backward`, `intercept`, `displayEquation`, `displayRSquared`), `errorBars`, `minorUnit`, `majorUnit`, `logBase`, `reversed`, `crosses`, `crossesAt`, `tickLabelRotation`, `tickLabelSkip`, `displayUnits`, `showDisplayUnitsLabel`, `baseTimeUnit`, `majorTimeUnit`, `minorTimeUnit`, `crossBetween`, `noMultiLevelLabels`, `labelAlignment`, `labelOffset`, `deleted`, `axisGroup`, `binning` (`binCount`, `binWidth`, `intervalClosed`, `underflow`, `overflow`), `parentLabelLayout`, `quartileMethod`, `showMeanLine`, `showMeanMarkers`, `showInnerPoints`, `showOutliers`, `showConnectorLines`, `regionLabels`, `projection`, `subtotals`, `notes`, `preserved` |
 
 At the detail level Layout, `layoutAvailable` tells whether a layout engine was given in `DescribeOptions.Layout`. If it is true, `layout` holds what the engine computed: where the parts of the chart are and which labels were left out. If it is false, nothing is known about the drawn chart, which does not mean that it is empty.
 
@@ -39,7 +39,7 @@ At the detail level Layout, `layoutAvailable` tells whether a layout engine was 
 { "chart": { "type": "clusteredColumn", "title": "Sales", "categories": ["Q1", "Q2"], "series": [ { "ref": "slide:256/shape:4/chart/series:0", "name": "North", "values": [1, 2] } ] } }
 ```
 
-All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `axes`, `axisGroup`, `backward`, `baseTimeUnit`, `binCount`, `binning`, `binWidth`, `bold`, `bubbleScale`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `color`, `count`, `counts`, `crosses`, `crossesAt`, `dataLabels`, `dataRange`, `dataSource`, `dataTable`, `deleted`, `depthPercent`, `displayEquation`, `displayRSquared`, `displayUnits`, `dropLines`, `effects`, `emptyCellsAs`, `errorBars`, `errors`, `explosion`, `extended`, `externalLink`, `family`, `fill`, `firstSliceAngle`, `font`, `format`, `formulaCount`, `forward`, `from`, `gapDepth`, `gapWidth`, `group`, `groups`, `header`, `height`, `heightPercent`, `hiddenEntries`, `highLowLines`, `holeSize`, `horizontalBorder`, `intercept`, `invertedFill`, `invertIfNegative`, `italic`, `kind`, `layout`, `legend`, `legendFont`, `legendKeys`, `line`, `logBase`, `majorGridlines`, `majorTickMark`, `majorUnit`, `marker`, `max`, `min`, `minorGridlines`, `minorTickMark`, `minorUnit`, `name`, `noEndCap`, `notes`, `numberFormat`, `ofPie`, `options`, `order`, `outline`, `overlap`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `perspective`, `pivotChart`, `plotArea`, `plotVisibleOnly`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `quartileMethod`, `radarStyle`, `recovered`, `ref`, `regionLabels`, `reversed`, `rightAngleAxes`, `role`, `rotX`, `rotY`, `roundedCorners`, `rows`, `scatterStyle`, `secondPieSize`, `separator`, `series`, `seriesLines`, `shapes`, `sheets`, `show`, `showDataLabelsOverMax`, `showNegativeBubbles`, `size`, `sizeRepresents`, `sizes`, `smooth`, `spec`, `splitPosition`, `splitType`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `text`, `tickLabelPosition`, `tickLabelRotation`, `tickLabelSkip`, `tickMarkSkip`, `title`, `titleFont`, `titleLayout`, `to`, `trend`, `trendlines`, `truncated`, `type`, `unsupportedFunctions`, `upDownBars`, `value`, `valueFromCells`, `values`, `varyColors`, `verticalBorder`, `view3D`, `visible`, `width`, `wireframe`, `workbook`, `x`, `xValues`, `y`.
+All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `autoUpdate`, `axes`, `axisGroup`, `backward`, `baseTimeUnit`, `binCount`, `binning`, `binWidth`, `bold`, `bubbleScale`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `chartObject`, `color`, `count`, `counts`, `crossBetween`, `crosses`, `crossesAt`, `data`, `dataLabels`, `dataRange`, `dataSource`, `dataTable`, `date1904`, `deleted`, `depthPercent`, `displayEquation`, `displayRSquared`, `displayUnits`, `dropLines`, `effects`, `emptyCellsAs`, `errorBars`, `errors`, `explosion`, `extended`, `externalLink`, `family`, `fill`, `firstSliceAngle`, `font`, `format`, `formatting`, `formulaCount`, `forward`, `from`, `gapDepth`, `gapWidth`, `group`, `groups`, `header`, `height`, `heightPercent`, `hiddenEntries`, `highLowLines`, `holeSize`, `horizontalBorder`, `intercept`, `intervalClosed`, `invertedFill`, `invertIfNegative`, `italic`, `kind`, `labelAlignment`, `labelOffset`, `layout`, `leaderLines`, `legend`, `legendFont`, `legendKeys`, `line`, `logBase`, `majorGridlines`, `majorTickMark`, `majorTimeUnit`, `majorUnit`, `marker`, `max`, `min`, `minorGridlines`, `minorTickMark`, `minorTimeUnit`, `minorUnit`, `name`, `noEndCap`, `noMultiLevelLabels`, `notAvailableAsBlank`, `notes`, `numberFormat`, `ofPie`, `options`, `order`, `outline`, `overflow`, `overlap`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `perspective`, `pivotChart`, `plotArea`, `plotVisibleOnly`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `protection`, `quartileMethod`, `radarStyle`, `recovered`, `ref`, `regionLabels`, `reversed`, `rightAngleAxes`, `role`, `rotX`, `rotY`, `roundedCorners`, `rows`, `scatterStyle`, `secondPieSize`, `selection`, `separator`, `series`, `seriesLines`, `shape`, `shapes`, `sheets`, `show`, `showConnectorLines`, `showDataLabelsOverMax`, `showDisplayUnitsLabel`, `showInnerPoints`, `showMeanLine`, `showMeanMarkers`, `showNegativeBubbles`, `showOutliers`, `size`, `sizeRepresents`, `sizes`, `smooth`, `spec`, `splitPosition`, `splitType`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `text`, `tickLabelPosition`, `tickLabelRotation`, `tickLabelSkip`, `tickMarkSkip`, `title`, `titleFont`, `titleLayout`, `to`, `trend`, `trendlines`, `truncated`, `type`, `underflow`, `unsupportedFunctions`, `upDownBars`, `userInterface`, `value`, `valueFromCells`, `values`, `varyColors`, `verticalBorder`, `view3D`, `visible`, `width`, `wireframe`, `workbook`, `x`, `xValues`, `y`.
 
 ## Operations
 
@@ -261,6 +261,8 @@ The Charts operation setChartType: it changes the presentation and is not idempo
 | `id` | string or null | no |  |
 | `as` | string or null | no |  |
 
+A change between classic and extended types (such as `waterfall` or `treemap`) keeps the data, the names and the texts of the titles and gives the chart the default formatting of the type. A type with one series hides the others until the type changes again. What the chart lost is in a warning `PSA1606`.
+
 A valid batch:
 
 ```json
@@ -384,11 +386,18 @@ The Charts operation setAxis: it changes the presentation and is not idempotent.
 | `minorGridlines` | any | no | `true`, `false` or a line as in `setLine`, which also shows them |
 | `crosses` | any | no |  |
 | `displayUnits` | any | no |  |
+| `showDisplayUnitsLabel` | boolean or null | no | `false` hides the name of the display unit |
 | `labelRotation` | number or null | no | at least -90; at most 90 |
 | `tickLabelSkip` | any | no |  |
 | `tickMarkSkip` | any | no |  |
 | `categoryType` | string or null | no |  |
 | `baseTimeUnit` | any | no | `days`, `months`, `years`, `` |
+| `majorTimeUnit` | any | no | `days`, `months`, `years`, ``; what `majorUnit` counts on a date axis |
+| `minorTimeUnit` | any | no | `days`, `months`, `years`, ``; what `minorUnit` counts on a date axis |
+| `crossBetween` | any | no | `between`, `midpointOfCategory`, ``; for a value axis |
+| `noMultiLevelLabels` | boolean or null | no | `true` joins the levels of the categories into one label |
+| `labelAlignment` | any | no | `center`, `left`, `right`, ``; for a category axis |
+| `labelOffset` | integer or null | no | at least 0; at most 1000; percent of the usual distance |
 | `position` | any | no | `bottom`, `left`, `right`, `top`, `` |
 | `fontSize` | number or null | no | at least 1; at most 400 |
 | `id` | string or null | no |  |
@@ -994,6 +1003,9 @@ The Charts operation setChartOptions: it changes the presentation and is not ide
 | `radarStyle` | any | no | `standard`, `marker`, `filled`, `` |
 | `scatterStyle` | any | no | `none`, `line`, `lineMarker`, `marker`, `smooth`, `smoothMarker`, `` |
 | `wireframe` | boolean or null | no |  |
+| `date1904` | boolean or null | no | `true` counts the dates from 1904 |
+| `protection` | object or null | no | `chartObject`, `data`, `formatting`, `selection`, `userInterface`: locks for the user interface of programs |
+| `notAvailableAsBlank` | boolean or null | no | `true` draws `#N/A` as a blank cell |
 | `id` | string or null | no |  |
 | `as` | string or null | no |  |
 

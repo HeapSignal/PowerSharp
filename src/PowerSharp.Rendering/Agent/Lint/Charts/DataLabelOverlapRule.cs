@@ -120,7 +120,7 @@ internal sealed class DataLabelOverlapRule(ILayoutMeasurement measurement) : Cha
 
     private static bool Allows(DataSeries series, DataLabelPosition position)
     {
-        return series.Group is { } group && ChartKindCapabilities.GetLabelPositions(group.Kind, ChartKindCapabilities.IsStacked(group)).Contains(position);
+        return series.Group is { } group && ChartKindCapabilities.GetLabelPositions(group).Contains(position);
     }
 
     private static SetDataLabelsOperation? MoveAside(DataSeries series, ElementRef target)

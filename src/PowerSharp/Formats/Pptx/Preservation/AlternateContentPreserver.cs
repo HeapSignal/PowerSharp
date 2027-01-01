@@ -1252,7 +1252,8 @@ internal sealed class AlternateContentSave
     {
         if (item.Node is { } node)
         {
-            return ReferenceEquals(node.Parent, item.Container);
+            // A chart that changed its kind is not what the block holds any more; the frame is written without it.
+            return ReferenceEquals(node.Parent, item.Container) && node is not PowerSharp.Charts.ChartShape { IsRebuilt: true };
         }
 
         if (item.Payload is { } payload)

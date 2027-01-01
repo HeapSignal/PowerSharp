@@ -222,7 +222,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setAxis
 
-`target`* string, `visible` boolean, `title` any value, `min` any value, `max` any value, `majorUnit` any value, `minorUnit` any value, `logBase` any value, `reversed` boolean, `numberFormat` object, `tickLabelPosition` (high | low | nextTo | none), `majorTickMark` (cross | inside | none | outside), `minorTickMark` (cross | inside | none | outside), `line` lineSpec, `majorGridlines` any value, `minorGridlines` any value, `crosses` any value, `displayUnits` any value, `labelRotation` number, `tickLabelSkip` any value, `tickMarkSkip` any value, `categoryType` string, `baseTimeUnit` (days | months | years), `position` (bottom | left | right | top), `fontSize` number.
+`target`* string, `visible` boolean, `title` any value, `min` any value, `max` any value, `majorUnit` any value, `minorUnit` any value, `logBase` any value, `reversed` boolean, `numberFormat` object, `tickLabelPosition` (high | low | nextTo | none), `majorTickMark` (cross | inside | none | outside), `minorTickMark` (cross | inside | none | outside), `line` lineSpec, `majorGridlines` any value, `minorGridlines` any value, `crosses` any value, `displayUnits` any value, `showDisplayUnitsLabel` boolean, `labelRotation` number, `tickLabelSkip` any value, `tickMarkSkip` any value, `categoryType` string, `baseTimeUnit` (days | months | years), `majorTimeUnit` (days | months | years), `minorTimeUnit` (days | months | years), `crossBetween` (between | midpointOfCategory), `noMultiLevelLabels` boolean, `labelAlignment` (center | left | right), `labelOffset` integer, `position` (bottom | left | right | top), `fontSize` number.
 
 ```json
 {"op":"setAxis","target":"slide:256/shape:4/chart/axis:value","min":0,"max":"auto","line":"none","majorGridlines":{"width":"0.5pt","color":"bg2"},"numberFormat":{"code":"#,##0"}}
@@ -262,7 +262,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setChartOptions
 
-`target`* string, `group` integer, `emptyCellsAs` (gap | span | zero), `plotVisibleOnly` boolean, `roundedCorners` boolean, `showDataLabelsOverMax` boolean, `varyColors` boolean, `gapWidth` integer, `overlap` integer, `gapDepth` integer, `holeSize` integer, `firstSliceAngle` integer, `bubbleScale` integer, `showNegativeBubbles` boolean, `sizeRepresents` (area | width), `ofPie` object, `radarStyle` (standard | marker | filled), `scatterStyle` (none | line | lineMarker | marker | smooth | smoothMarker), `wireframe` boolean.
+`target`* string, `group` integer, `emptyCellsAs` (gap | span | zero), `plotVisibleOnly` boolean, `roundedCorners` boolean, `showDataLabelsOverMax` boolean, `date1904` boolean, `protection` object, `notAvailableAsBlank` boolean, `varyColors` boolean, `gapWidth` integer, `overlap` integer, `gapDepth` integer, `holeSize` integer, `firstSliceAngle` integer, `bubbleScale` integer, `showNegativeBubbles` boolean, `sizeRepresents` (area | width), `ofPie` object, `radarStyle` (standard | marker | filled), `scatterStyle` (none | line | lineMarker | marker | smooth | smoothMarker), `wireframe` boolean.
 
 ```json
 {"op":"setChartOptions","target":"slide:256/shape:4/chart","gapWidth":60,"overlap":-10}

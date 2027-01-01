@@ -265,7 +265,7 @@ internal static class AddChartOperations
 
         foreach (ChartGroup group in chart.PlotArea.Groups)
         {
-            IReadOnlyList<DataLabelPosition> allowed = ChartKindCapabilities.GetLabelPositions(group.Kind, ChartKindCapabilities.IsStacked(group));
+            IReadOnlyList<DataLabelPosition> allowed = ChartKindCapabilities.GetLabelPositions(group);
             if (!allowed.Contains(position))
             {
                 string names = string.Join(", ", allowed);

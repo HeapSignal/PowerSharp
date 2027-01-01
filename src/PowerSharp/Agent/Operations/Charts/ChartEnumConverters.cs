@@ -19,6 +19,10 @@ internal sealed class ChartTickMarkConverter() : EnumNameConverter<TickMark>(Jso
 
 internal sealed class ChartTimeUnitConverter() : EnumNameConverter<TimeUnit>(JsonNamingPolicy.CamelCase);
 
+internal sealed class ChartCrossBetweenConverter() : EnumNameConverter<CrossBetween>(JsonNamingPolicy.CamelCase);
+
+internal sealed class ChartLabelAlignmentConverter() : EnumNameConverter<LabelAlignment>(JsonNamingPolicy.CamelCase);
+
 internal sealed class ChartAxisPositionConverter() : EnumNameConverter<AxisPosition>(JsonNamingPolicy.CamelCase);
 
 internal sealed class ChartMarkerSymbolConverter() : EnumNameConverter<MarkerSymbol>(JsonNamingPolicy.CamelCase);

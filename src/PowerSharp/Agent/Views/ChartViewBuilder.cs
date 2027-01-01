@@ -110,7 +110,7 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartShape>
         ];
         AddCategories(members, chart, series, points);
         members.Add(new("series", DeckViewValue.FromArray(series.Select(item => Series(chart, item, type == ChartVariant.Combination, detail)))));
-        members.Add(new("axes", DeckViewValue.FromArray(chart.PlotArea.Axes.Where(static axis => !axis.IsDeleted || axis.Title is not null).Select(axis => Axis(chart, axis, detail)))));
+        members.Add(new("axes", DeckViewValue.FromArray(chart.PlotArea.Axes.Where(static axis => !(axis.IsDeleted || axis.IsHidden) || axis.Title is not null).Select(axis => Axis(chart, axis, detail)))));
         members.Add(new("dataSource", DeckViewValue.FromToken(data.SourceKind switch
         {
             ChartDataSourceKind.EmbeddedWorkbook => "embedded",

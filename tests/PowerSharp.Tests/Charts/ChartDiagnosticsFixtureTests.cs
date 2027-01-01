@@ -55,6 +55,7 @@ public sealed partial class ChartDiagnosticsFixtureTests
         ["PS1623"] = static () => Open(static file => Edit(file, "xl/workbook.xml", static text => text.Replace("</workbook>", "<calcPr iterate=\"1\"/></workbook>", StringComparison.Ordinal))),
         ["PS1624"] = static () => Read(new ChartDeck { Space = "<c:chart><c:plotArea>" + new ChartDeck().PlotArea + "</c:plotArea><c:legend><c:legendPos val=\"r\"/><c:legendEntry><c:idx val=\"9\"/><c:delete val=\"1\"/></c:legendEntry></c:legend></c:chart>" }),
         ["PS1625"] = static () => Read(Bars("<c:ser><c:idx val=\"1\"/><c:order val=\"1\"/></c:ser>"), new LoadOptions { Limits = ResourceLimits.Server with { MaxChartSeries = 1 } }),
+        ["PS1626"] = static () => SaveStock(2),
     };
 
     [GeneratedRegex("<workbookPr[^>]*/>")]
@@ -153,6 +154,28 @@ public sealed partial class ChartDiagnosticsFixtureTests
         Chart chart = DataCharts.Small();
         chart.Data.GetWorkbook().Worksheets[0][1, 1].SetValue(10.0);
         return Save(chart.Presentation!, new ChartSaveOptions { RefreshStaleCaches = false });
+    }
+
+    [TestMethod]
+    [DataRow(2, "A stock chart with 2 series was written as a line chart with the same lines, because a stock chart has three or four.")]
+    [DataRow(3, null)]
+    [DataRow(4, null)]
+    [Requirement("FR-CHM-030")]
+    public void AStockGroup_TellsWhenItsSeriesAreTooFewOrTooMany(int count, string? message)
+    {
+        Assert.AreEqual(message, SaveStock(count).SingleOrDefault(static diagnostic => diagnostic.Code.Value == "PS1626")?.Message);
+    }
+
+    private static IReadOnlyList<Diagnostic> SaveStock(int count)
+    {
+        Chart chart = DataCharts.New(ChartVariant.OpenHighLowClose);
+        while (chart.Series.Count > count)
+        {
+            chart.Data.RemoveSeries(chart.Series[^1]);
+        }
+
+        Assert.AreEqual(count, chart.Series.Count);
+        return Save(chart.Presentation!, new ChartSaveOptions());
     }
 
     private static IReadOnlyList<Diagnostic> SaveExtended()

@@ -127,6 +127,12 @@
     "displayUnits": {
       "description": "none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."
     },
+    "showDisplayUnitsLabel": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "labelRotation": {
       "type": [
         "number",
@@ -155,6 +161,56 @@
         "years",
         null
       ]
+    },
+    "majorTimeUnit": {
+      "enum": [
+        "days",
+        "months",
+        "years",
+        null
+      ],
+      "description": "What majorUnit counts on a date axis."
+    },
+    "minorTimeUnit": {
+      "enum": [
+        "days",
+        "months",
+        "years",
+        null
+      ],
+      "description": "What minorUnit counts on a date axis."
+    },
+    "crossBetween": {
+      "enum": [
+        "between",
+        "midpointOfCategory",
+        null
+      ],
+      "description": "Where a value axis crosses the categories: between two of them, or in the middle of one."
+    },
+    "noMultiLevelLabels": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Draws the levels of the categories as one label."
+    },
+    "labelAlignment": {
+      "enum": [
+        "center",
+        "left",
+        "right",
+        null
+      ]
+    },
+    "labelOffset": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "The distance of the labels from the axis in percent of the usual one."
     },
     "position": {
       "enum": [

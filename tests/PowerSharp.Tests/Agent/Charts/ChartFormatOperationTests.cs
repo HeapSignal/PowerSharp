@@ -113,4 +113,117 @@ public sealed class ChartFormatOperationTests
             static chart => chart.Series[0].Trendlines[0].GetOrCreateLabel().TextFormat.DefaultRun.Bold = true,
             prepare: static chart => chart.Series[0].AddTrendline(TrendlineKind.Linear).DisplayEquation = true);
     }
+
+    [TestMethod]
+    [Requirement("FR-CHM-107")]
+    public void SetAxis_SetsTheUnitsOfADateAxis()
+    {
+        ChartOps.Same(
+            """{ "op": "setAxis", "target": "@/axis:category", "categoryType": "date", "baseTimeUnit": "days", "majorUnit": 3, "majorTimeUnit": "months", "minorTimeUnit": "days" }""",
+            static chart =>
+            {
+                ChartAxis axis = chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)!;
+                axis.SetCategoryKind(AxisKind.Date);
+                axis.BaseTimeUnit = TimeUnit.Days;
+                (axis.MajorUnit, axis.MajorTimeUnit) = (3, TimeUnit.Months);
+                (axis.MinorUnit, axis.MinorTimeUnit) = (1, TimeUnit.Days);
+            });
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:category", "categoryType": "date", "majorUnit": "auto", "majorTimeUnit": "months" }""", "PSA3806", "/majorTimeUnit");
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:category", "majorTimeUnit": "months" }""", "PSA1606", "/majorTimeUnit");
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:value", "minorTimeUnit": "months" }""", "PSA1606", "/minorTimeUnit");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetAxis_SetsTheLabelsOfTheCategories()
+    {
+        ChartOps.Same(
+            """{ "op": "setAxis", "target": "@/axis:category", "noMultiLevelLabels": true, "labelAlignment": "left", "labelOffset": 250 }""",
+            static chart =>
+            {
+                ChartAxis axis = chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)!;
+                axis.NoMultiLevelLabels = true;
+                axis.LabelAlignment = LabelAlignment.Left;
+                axis.LabelOffset = 250;
+            });
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:category", "labelOffset": 1001 }""", "PSA3806", "/labelOffset");
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:value", "labelAlignment": "left" }""", "PSA1606", "/labelAlignment");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetAxis_SetsWhereTheValueAxisCrosses()
+    {
+        ChartOps.Same("""{ "op": "setAxis", "target": "@/axis:value", "crossBetween": "midpointOfCategory" }""", static chart => chart.PlotArea.GetAxis(AxisRole.PrimaryValue)!.CrossBetween = CrossBetween.MidpointOfCategory, ChartVariant.Line);
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:category", "crossBetween": "between" }""", "PSA1606", "/crossBetween");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetAxis_NamesTheDisplayUnitOrNot()
+    {
+        ChartOps.Same(
+            """{ "op": "setAxis", "target": "@/axis:value", "displayUnits": "thousands", "showDisplayUnitsLabel": false }""",
+            static chart => chart.PlotArea.GetAxis(AxisRole.PrimaryValue)!.DisplayUnits = new DisplayUnits(BuiltInDisplayUnit.Thousands, showLabel: false));
+        _ = ChartOps.Refused("""{ "op": "setAxis", "target": "@/axis:value", "showDisplayUnitsLabel": true }""", "PSA1606", "/showDisplayUnitsLabel");
+    }
+
+    // The part of an extended chart has hidden axes, not deleted ones, so the change was lost with the save.
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetAxis_HidesAnAxisOfAnExtendedChart()
+    {
+        ChartOps.Same("""{ "op": "setAxis", "target": "@/axis:value", "visible": false }""", static chart => chart.PlotArea.GetAxis(AxisRole.PrimaryValue)!.IsHidden = true, ChartVariant.BoxAndWhisker);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetChartOptions_SetsDatesLocksAndErrors()
+    {
+        ChartOps.Same("""{ "op": "setChartOptions", "target": "@", "date1904": true }""", static chart => chart.Date1904 = true);
+        ChartOps.Same("""{ "op": "setChartOptions", "target": "@", "notAvailableAsBlank": true }""", static chart => chart.DisplayNotAvailableAsBlank = true);
+        ChartOps.Same(
+            """{ "op": "setChartOptions", "target": "@", "protection": { "data": true, "formatting": false } }""",
+            static chart => chart.Protection = new ChartProtection(Data: true, Selection: true),
+            prepare: static chart => chart.Protection = new ChartProtection(Formatting: true, Selection: true));
+        ChartOps.Same("""{ "op": "setChartOptions", "target": "@", "protection": { "data": false } }""", static chart => chart.Protection = null, prepare: static chart => chart.Protection = new ChartProtection(Data: true));
+        foreach (string member in new[] { "\"date1904\": true", "\"protection\": { \"data\": true }", "\"notAvailableAsBlank\": true" })
+        {
+            _ = ChartOps.Refused("{ \"op\": \"setChartOptions\", \"target\": \"@\", " + member + " }", "PSA1617", "/" + member.Split('"')[1], ChartVariant.Waterfall);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-427")]
+    public void SetChartOptions_SetsTheGapOfAnExtendedChart()
+    {
+        ChartOps.Same("""{ "op": "setChartOptions", "target": "@", "gapWidth": 80 }""", static chart => chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)!.CategoryGapWidth = 80, ChartVariant.Waterfall);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-143")]
+    [DataRow(ChartVariant.Waterfall)]
+    [DataRow(ChartVariant.Histogram)]
+    [DataRow(ChartVariant.Pareto)]
+    public void SetDataLabels_PlacesTheLabelsOfExtendedColumns(ChartVariant type)
+    {
+        foreach ((string name, DataLabelPosition position) in new[] { ("center", DataLabelPosition.Center), ("insideEnd", DataLabelPosition.InsideEnd), ("insideBase", DataLabelPosition.InsideBase), ("outsideEnd", DataLabelPosition.OutsideEnd) })
+        {
+            using Presentation deck = ChartOps.Load(ChartOps.Package(type));
+            ApplyResult result = ChartOps.Apply(deck, "{ \"op\": \"setDataLabels\", \"target\": \"@/series:0\", \"show\": { \"value\": true }, \"position\": \"" + name + "\" }");
+
+            Assert.AreEqual(ApplyStatus.Applied, result.Status, ChartOps.Errors(result));
+            using Presentation saved = ChartOps.Load(Formats.Pptx.Charts.ChartDeck.Save(deck));
+            Assert.AreEqual(position, ChartOps.ChartOf(saved).Series[0].DataLabels!.Position);
+        }
+
+        _ = ChartOps.Refused("""{ "op": "setDataLabels", "target": "@/series:0", "position": "left" }""", "PSA1613", "/position", type);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-143")]
+    public void SetDataLabels_HasNoPositionsForATreemap()
+    {
+        _ = ChartOps.Refused("""{ "op": "setDataLabels", "target": "@/series:0", "position": "center" }""", "PSA1613", "/position", ChartVariant.Treemap);
+    }
 }

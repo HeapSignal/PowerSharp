@@ -96,6 +96,9 @@ public sealed record SetAxisOperation() : DeckOperation("setAxis")
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public JsonElement DisplayUnits { get; init; }
 
+    /// <summary>Gets a value indicating whether the axis names its display unit; <see langword="true"/> for a unit that <see cref="DisplayUnits"/> sets when left out.</summary>
+    public bool? ShowDisplayUnitsLabel { get; init; }
+
     /// <summary>Gets the rotation of the tick labels in degrees from -90 to 90.</summary>
     public double? LabelRotation { get; init; }
 
@@ -113,6 +116,28 @@ public sealed record SetAxisOperation() : DeckOperation("setAxis")
     /// <summary>Gets the base unit of a date axis.</summary>
     [JsonConverter(typeof(ChartTimeUnitConverter))]
     public TimeUnit? BaseTimeUnit { get; init; }
+
+    /// <summary>Gets what the major unit of a date axis counts. An axis whose major unit is automatic gets one of 1.</summary>
+    [JsonConverter(typeof(ChartTimeUnitConverter))]
+    public TimeUnit? MajorTimeUnit { get; init; }
+
+    /// <summary>Gets what the minor unit of a date axis counts. An axis whose minor unit is automatic gets one of 1.</summary>
+    [JsonConverter(typeof(ChartTimeUnitConverter))]
+    public TimeUnit? MinorTimeUnit { get; init; }
+
+    /// <summary>Gets where a value axis crosses the categories: between two of them, or in the middle of one.</summary>
+    [JsonConverter(typeof(ChartCrossBetweenConverter))]
+    public CrossBetween? CrossBetween { get; init; }
+
+    /// <summary>Gets a value indicating whether the levels of the categories are drawn as one label.</summary>
+    public bool? NoMultiLevelLabels { get; init; }
+
+    /// <summary>Gets the alignment of the labels of a category axis that have several lines.</summary>
+    [JsonConverter(typeof(ChartLabelAlignmentConverter))]
+    public LabelAlignment? LabelAlignment { get; init; }
+
+    /// <summary>Gets the distance of the labels of a category axis from it, from 0 to 1000 percent of the usual one.</summary>
+    public int? LabelOffset { get; init; }
 
     /// <summary>Gets the side of the plot area the axis is on.</summary>
     [JsonConverter(typeof(ChartAxisPositionConverter))]
@@ -219,7 +244,15 @@ internal static class SetAxisOperations
 
         if (operation.Visible is { } visible)
         {
-            axis.IsDeleted = !visible;
+            // The file of an extended chart has hidden axes in place of deleted ones.
+            if (chart.Kind == ChartKind.Extended)
+            {
+                axis.IsHidden = !visible;
+            }
+            else
+            {
+                axis.IsDeleted = !visible;
+            }
         }
 
         if (operation.Title is { ValueKind: JsonValueKind.Null })
@@ -295,6 +328,12 @@ internal static class SetAxisOperations
             { TickLabelSkip.ValueKind: JsonValueKind.Number } => "/tickLabelSkip",
             { TickMarkSkip.ValueKind: JsonValueKind.Number } => "/tickMarkSkip",
             { BaseTimeUnit: not null } => "/baseTimeUnit",
+            { MajorTimeUnit: not null } => "/majorTimeUnit",
+            { MinorTimeUnit: not null } => "/minorTimeUnit",
+            { CrossBetween: not null } => "/crossBetween",
+            { NoMultiLevelLabels: not null } => "/noMultiLevelLabels",
+            { LabelAlignment: not null } => "/labelAlignment",
+            { LabelOffset: not null } => "/labelOffset",
             { CategoryType: "date" } => "/categoryType",
             { DisplayUnits.ValueKind: JsonValueKind.Number } => "/displayUnits",
             _ => null,
@@ -307,8 +346,39 @@ internal static class SetAxisOperations
         return pointer is null;
     }
 
+    // What the element of the axis in the file has no place for would be lost with the save (spec 16 table 5.7.2).
+    private static bool CheckKind(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
+    {
+        bool isCategory = axis.Kind == AxisKind.Category;
+        bool isDate = axis.Kind == AxisKind.Date;
+        foreach ((bool isGiven, string pointer, bool fits, string expected) in new[]
+        {
+            (operation.BaseTimeUnit is not null, "/baseTimeUnit", isDate, "a date axis, which categoryType makes"),
+            (operation.MajorTimeUnit is not null, "/majorTimeUnit", isDate, "a date axis, which categoryType makes"),
+            (operation.MinorTimeUnit is not null, "/minorTimeUnit", isDate, "a date axis, which categoryType makes"),
+            (operation.CrossBetween is not null, "/crossBetween", axis.Kind == AxisKind.Value, "a value axis"),
+            (operation.NoMultiLevelLabels is not null, "/noMultiLevelLabels", isCategory, "a category axis with texts"),
+            (operation.LabelAlignment is not null, "/labelAlignment", isCategory, "a category axis with texts"),
+            (operation.LabelOffset is not null, "/labelOffset", isCategory || isDate, "a category or date axis"),
+        })
+        {
+            if (isGiven && !fits)
+            {
+                fault(ChartErrorCodes.NotSupportedByKind, pointer, "The property does not apply to this kind of axis.", expected, axis.Kind.ToString());
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool EditScale(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
     {
+        if (!EditCategoryType(operation, axis, fault) || !CheckKind(operation, axis, fault))
+        {
+            return false;
+        }
+
         bool isValue = axis.Kind is AxisKind.Value or AxisKind.Date;
         foreach ((JsonElement given, string pointer, bool wantsValue) in new[]
         {
@@ -395,7 +465,7 @@ internal static class SetAxisOperations
             axis.MinorUnit = minor;
         }
 
-        return EditSkips(operation, axis, fault) && EditCrossing(operation, axis, fault) && EditUnits(operation, axis, fault);
+        return EditTimeUnits(operation, axis, fault) && EditSkips(operation, axis, fault) && EditLabels(operation, axis, fault) && EditCrossing(operation, axis, fault) && EditUnits(operation, axis, fault);
     }
 
     private static bool EditSkips(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
@@ -428,11 +498,66 @@ internal static class SetAxisOperations
             }
         }
 
-        if (operation.BaseTimeUnit is { } unit)
+        return true;
+    }
+
+    private static bool EditLabels(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
+    {
+        if (operation.LabelOffset is { } offset)
         {
-            axis.BaseTimeUnit = unit;
+            if (offset is < 0 or > 1000)
+            {
+                fault(ChartErrorCodes.OutOfRange, "/labelOffset", "The distance of the labels is from 0 to 1000 percent.", "0 to 1000", Say($"{offset}"));
+                return false;
+            }
+
+            axis.LabelOffset = offset;
         }
 
+        axis.LabelAlignment = operation.LabelAlignment ?? axis.LabelAlignment;
+        axis.NoMultiLevelLabels = operation.NoMultiLevelLabels ?? axis.NoMultiLevelLabels;
+        return true;
+    }
+
+    // A time unit says what a unit counts, so an automatic unit has none (FR-CHM-104).
+    private static bool EditTimeUnits(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
+    {
+        foreach ((JsonElement unit, TimeUnit? given, string pointer) in new[] { (operation.MajorUnit, operation.MajorTimeUnit, "/majorTimeUnit"), (operation.MinorUnit, operation.MinorTimeUnit, "/minorTimeUnit") })
+        {
+            if (unit.ValueKind == JsonValueKind.String && given is not null)
+            {
+                fault(ChartErrorCodes.OutOfRange, pointer, "An automatic unit has no time unit.", "a number as the unit, or no time unit", given.ToString());
+                return false;
+            }
+        }
+
+        axis.BaseTimeUnit = operation.BaseTimeUnit ?? axis.BaseTimeUnit;
+        if (operation.MajorTimeUnit is { } major)
+        {
+            axis.MajorUnit ??= 1;
+            axis.MajorTimeUnit = major;
+        }
+        else if (axis.Kind == AxisKind.Date && axis.MajorUnit is null)
+        {
+            axis.MajorTimeUnit = null;
+        }
+
+        if (operation.MinorTimeUnit is { } minor)
+        {
+            axis.MinorUnit ??= 1;
+            axis.MinorTimeUnit = minor;
+        }
+        else if (axis.Kind == AxisKind.Date && axis.MinorUnit is null)
+        {
+            axis.MinorTimeUnit = null;
+        }
+
+        return true;
+    }
+
+    // Comes first, because units are for a date axis and skips for one with texts.
+    private static bool EditCategoryType(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
+    {
         switch (operation.CategoryType)
         {
             case null:
@@ -454,6 +579,7 @@ internal static class SetAxisOperations
 
     private static bool EditCrossing(SetAxisOperation operation, ChartAxis axis, ChartFault fault)
     {
+        axis.CrossBetween = operation.CrossBetween ?? axis.CrossBetween;
         JsonElement given = operation.Crosses;
         if (given.ValueKind == JsonValueKind.Undefined)
         {
@@ -486,12 +612,26 @@ internal static class SetAxisOperations
         JsonElement given = operation.DisplayUnits;
         if (given.ValueKind == JsonValueKind.Undefined)
         {
+            if (operation.ShowDisplayUnitsLabel is not { } shows)
+            {
+                return true;
+            }
+
+            if (axis.DisplayUnits is not { } units)
+            {
+                fault(ChartErrorCodes.NotSupportedByKind, "/showDisplayUnitsLabel", "The axis has no display unit to name.", "displayUnits in the same operation", null);
+                return false;
+            }
+
+            units.ShowLabel = shows;
             return true;
         }
 
+        bool names = operation.ShowDisplayUnitsLabel ?? true;
+
         if (given.ValueKind == JsonValueKind.Number && given.GetDouble() > 0 && double.IsFinite(given.GetDouble()))
         {
-            axis.DisplayUnits = new DisplayUnits(given.GetDouble(), showLabel: true);
+            axis.DisplayUnits = new DisplayUnits(given.GetDouble(), names);
             return true;
         }
 
@@ -506,7 +646,7 @@ internal static class SetAxisOperations
 
             if (name.Length > 0 && char.IsAsciiLetter(name[0]) && !name.Contains(',', StringComparison.Ordinal) && Enum.TryParse(name, ignoreCase: true, out BuiltInDisplayUnit unit))
             {
-                axis.DisplayUnits = new DisplayUnits(unit, showLabel: true);
+                axis.DisplayUnits = new DisplayUnits(unit, names);
                 return true;
             }
         }

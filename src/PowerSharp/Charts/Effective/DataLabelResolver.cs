@@ -95,7 +95,7 @@ internal readonly struct DataLabelResolver
     {
         get
         {
-            if (_series.GroupOrNull is not { } group || ChartKindCapabilities.GetLabelPositions(group.Kind, ChartKindCapabilities.IsStacked(group)) is not { Length: > 0 } allowed)
+            if (_series.GroupOrNull is not { } group || ChartKindCapabilities.GetLabelPositions(group) is not { Length: > 0 } allowed)
             {
                 return null;
             }
@@ -109,7 +109,7 @@ internal readonly struct DataLabelResolver
             }
 
             return ChartKindCapabilities.IsPieFamily(group.Kind) ? DataLabelPosition.BestFit
-                : group is not BarChartGroup ? DataLabelPosition.Right
+                : group is not (BarChartGroup or ExtendedChartGroup) ? DataLabelPosition.Right
                 : allowed.Contains(DataLabelPosition.OutsideEnd) ? DataLabelPosition.OutsideEnd
                 : DataLabelPosition.Center;
         }

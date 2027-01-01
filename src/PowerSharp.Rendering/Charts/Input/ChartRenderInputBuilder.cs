@@ -695,8 +695,10 @@ internal sealed class ChartRenderInputBuilder
     {
         bool isPercent = axis.Kind == AxisKind.Value && _chart.PlotArea.Groups.Any(group => group is ExtendedChartGroup extended ? extended.Layout == ExtendedChartLayout.Pareto && axis.Role == AxisRole.SecondaryValue : group.Axes.Contains(axis) && IsPercent(group));
 
-        // The bins of a histogram are counted, whatever the format of the values.
-        string? source = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis) && !IsCounted(series))?.Values.FormatCode;
+        // The bins of a histogram are counted, whatever the format of the values. Dates and X values have the format of their own cells.
+        bool isOfCategories = axis.Kind == AxisKind.Date || axis.Role is AxisRole.PrimaryCategory or AxisRole.SecondaryCategory;
+        DataSeries? first = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis) && !IsCounted(series));
+        string? source = (isOfCategories ? first?.Categories : first?.Values)?.FormatCode;
 
         // The file of an extended chart has neither a logarithmic nor a reversed scale (spec 16 table 5.11.5), so the chart is drawn as it is saved.
         bool isExtended = _appearance.Layout is not null;
@@ -706,7 +708,7 @@ internal sealed class ChartRenderInputBuilder
             Kind = axis.Kind,
             // The names of the rows are beside the chart, whatever the file says about their axis.
             Position = axis.Role == AxisRole.Series ? AxisPosition.Right : GetPosition(axis),
-            IsDeleted = axis.IsDeleted,
+            IsDeleted = axis.IsDeleted || (isExtended && axis.IsHidden),
             Options = new AxisScaleOptions
             {
                 Minimum = axis.Scaling.Minimum,

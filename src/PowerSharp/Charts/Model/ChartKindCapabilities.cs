@@ -69,16 +69,26 @@ internal static class ChartKindCapabilities
     /// <summary>Gets the label positions of a kind (spec 16 section 6.4, matching rule 4). A kind without any puts its labels at a position of its own.</summary>
     /// <param name="kind">The kind.</param>
     /// <param name="isStacked">Whether the series are stacked.</param>
+    /// <param name="layout">The layout of an extended group, whose bars have the positions of clustered ones, or <see langword="null"/>.</param>
     /// <returns>The positions.</returns>
-    public static ImmutableArray<DataLabelPosition> GetLabelPositions(ChartGroupKind kind, bool isStacked)
+    public static ImmutableArray<DataLabelPosition> GetLabelPositions(ChartGroupKind kind, bool isStacked, ExtendedChartLayout? layout = null)
     {
         return kind switch
         {
             ChartGroupKind.Bar => isStacked ? s_stackedBar : s_clusteredBar,
             ChartGroupKind.Line or ChartGroupKind.Scatter or ChartGroupKind.Bubble or ChartGroupKind.Stock => s_point,
             ChartGroupKind.Pie or ChartGroupKind.Pie3D or ChartGroupKind.OfPie => s_pie,
+            ChartGroupKind.Extended when layout is ExtendedChartLayout.Waterfall or ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto => s_clusteredBar,
             _ => [],
         };
+    }
+
+    /// <summary>Gets the label positions that a group allows.</summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The positions.</returns>
+    public static ImmutableArray<DataLabelPosition> GetLabelPositions(ChartGroup group)
+    {
+        return GetLabelPositions(group.Kind, IsStacked(group), (group as ExtendedChartGroup)?.Layout);
     }
 
     /// <summary>Gets the number of axes that a group of a kind references.</summary>
@@ -131,7 +141,7 @@ internal static class ChartKindCapabilities
             return;
         }
 
-        IReadOnlyList<DataLabelPosition> allowed = GetLabelPositions(group.Kind, IsStacked(group));
+        IReadOnlyList<DataLabelPosition> allowed = GetLabelPositions(group);
         foreach (DataLabelPosition candidate in allowed)
         {
             if (candidate == value)

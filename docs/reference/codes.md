@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1196 codes in 39 chapters.
+1197 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -22,7 +22,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
 | [Chapter 14](#chapter-14) | 48 | [spec 14](../spec/14-pictures-imaging.md) |
 | [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
-| [Chapter 16](#chapter-16) | 58 | [spec 16](../spec/16-charts-model-data.md) |
+| [Chapter 16](#chapter-16) | 59 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
 | [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
@@ -5713,6 +5713,20 @@ Arguments: `limit`, `value`
 Remediation: Raise the limit in `ResourceLimits` when the source is trusted.
 
 Requirements: FR-CHM-900
+
+<a id="ps1626"></a>
+
+### PS1626 StockSeriesCount
+
+Diagnostic, severity warning, category Compatibility, since 1.0.0
+
+Message: `A stock chart with {count} series was written as a line chart with the same lines, because a stock chart has three or four.`
+
+Arguments: `count`
+
+Remediation: Give the stock group three series (high, low, close) or four (open, high, low, close), or change the type of the chart.
+
+Requirements: FR-CHM-030
 
 <a id="psa1601"></a>
 

@@ -28,6 +28,19 @@ internal sealed partial class ChartViewBuilder
 
         Flag(options, "roundedCorners", chart.RoundedCorners);
         Flag(options, "showDataLabelsOverMax", chart.ShowLabelsAboveMaximum);
+        Flag(options, "notAvailableAsBlank", chart.DisplayNotAvailableAsBlank == true);
+        Flag(options, "date1904", chart.Date1904);
+        if (chart.Protection is { } locks)
+        {
+            Members locked = [];
+            Flag(locked, "chartObject", locks.ChartObject);
+            Flag(locked, "data", locks.Data);
+            Flag(locked, "formatting", locks.Formatting);
+            Flag(locked, "selection", locks.Selection);
+            Flag(locked, "userInterface", locks.UserInterface);
+            options.Add(new("protection", Object(locked)));
+        }
+
         List<DeckViewValue> groups = [];
         for (int i = 0; i < chart.PlotArea.Groups.Count; i++)
         {
@@ -90,6 +103,9 @@ internal sealed partial class ChartViewBuilder
 
         switch (group)
         {
+            case ExtendedChartGroup:
+                Add(members, "gapWidth", group.Chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)?.CategoryGapWidth);
+                break;
             case BarChartGroup bar:
                 Add(members, "gapWidth", bar.GapWidth);
                 if (is3D)
@@ -156,6 +172,11 @@ internal sealed partial class ChartViewBuilder
 
     private static void AddAxisOptions(Members members, Chart chart, ChartAxis axis)
     {
+        if (axis.DisplayUnits is { ShowLabel: false })
+        {
+            members.Add(new("showDisplayUnitsLabel", DeckViewValue.FromBoolean(false)));
+        }
+
         members.Add(new("position", Token(axis.Position)));
         AddFont(members, "font", chart, axis.TextFormat);
         if (axis.TickLabelPosition != TickLabelPosition.NextTo)
@@ -174,9 +195,31 @@ internal sealed partial class ChartViewBuilder
         }
 
         Add(members, "tickMarkSkip", axis.TickMarkSkip);
-        if (axis.BaseTimeUnit is { } unit)
+        foreach ((string name, TimeUnit? given) in new[] { ("baseTimeUnit", axis.BaseTimeUnit), ("majorTimeUnit", axis.MajorTimeUnit), ("minorTimeUnit", axis.MinorTimeUnit) })
         {
-            members.Add(new("baseTimeUnit", Token(unit)));
+            if (axis.Kind == AxisKind.Date && given is { } unit)
+            {
+                members.Add(new(name, Token(unit)));
+            }
+        }
+
+        if (axis is { Kind: AxisKind.Value, CrossBetween: { } between } && chart.PlotArea.Groups.FirstOrDefault(group => group.Axes.Contains(axis)) is { } user && between != ChartPresets.GetCrossBetween(user.Kind))
+        {
+            members.Add(new("crossBetween", Token(between)));
+        }
+
+        if (axis.Kind == AxisKind.Category && chart.Kind == ChartKind.Classic)
+        {
+            Flag(members, "noMultiLevelLabels", axis.NoMultiLevelLabels);
+            if (axis.LabelAlignment != LabelAlignment.Center)
+            {
+                members.Add(new("labelAlignment", Token(axis.LabelAlignment)));
+            }
+        }
+
+        if (axis.Kind is AxisKind.Category or AxisKind.Date && axis.LabelOffset != 100)
+        {
+            Add(members, "labelOffset", axis.LabelOffset);
         }
     }
 
@@ -192,6 +235,11 @@ internal sealed partial class ChartViewBuilder
         if (series.Explosion != 0)
         {
             Add(members, "explosion", series.Explosion);
+        }
+
+        if (series.Group is BarChartGroup { Is3D: true } bars && (series.Shape ?? bars.Shape) is var shape and not BarShape.Box)
+        {
+            members.Add(new("shape", Token(shape)));
         }
     }
 

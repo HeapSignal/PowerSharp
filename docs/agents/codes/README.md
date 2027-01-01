@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1196 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1197 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -262,6 +262,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1623](../../reference/codes.md#ps1623) | warning | The workbook requests iterative calculation. | _not written yet_ |
 | [PS1624](../../reference/codes.md#ps1624) | warning | A c:legendEntry@idx lies beyond the entry enumeration. | _not written yet_ |
 | [PS1625](../../reference/codes.md#ps1625) | warning | The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept. | Raise the limit in `ResourceLimits` when the source is trusted. |
+| [PS1626](../../reference/codes.md#ps1626) | warning | A stock chart with {count} series was written as a line chart with the same lines, because a stock chart has three or four. | Give the stock group three series (high, low, close) or four (open, high, low, close), or change the type of the chart. |
 | [PS1701](../../reference/codes.md#ps1701) | info | Inner plot-area iteration did not converge within MaxLayoutIterations. | _not written yet_ |
 | [PS1702](../../reference/codes.md#ps1702) | warning | {count} non-positive values on a logarithmic axis were not plotted. | _not written yet_ |
 | [PS1703](../../reference/codes.md#ps1703) | warning | {count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit). | _not written yet_ |

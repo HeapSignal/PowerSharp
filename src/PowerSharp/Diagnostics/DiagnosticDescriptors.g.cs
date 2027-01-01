@@ -1426,6 +1426,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept."),
         "ps1625"));
 
+    /// <summary>PS1626 warning: A stock chart with {count} series was written as a line chart with the same lines, because a stock chart has three or four.</summary>
+    public static DiagnosticDescriptor StockSeriesCount => field ?? Publish(ref field, new DiagnosticDescriptor(
+        DiagnosticCode.Parse("PS1626"),
+        "StockSeriesCount",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("A stock chart with {count} series was written as a line chart with the same lines, because a stock chart has three or four."),
+        "ps1626"));
+
     /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicShape; an unreadable drawing or definition is missing from the diagram. The parts are preserved.</summary>
     public static DiagnosticDescriptor DiagramPartIsMissingUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1801"),

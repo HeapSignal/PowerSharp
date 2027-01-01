@@ -15089,6 +15089,12 @@
         "displayUnits": {
           "description": "none, hundreds, thousands, tenThousands, hundredThousands, millions, tenMillions, hundredMillions, billions, trillions, percentage, or a number above 0."
         },
+        "showDisplayUnitsLabel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "labelRotation": {
           "type": [
             "number",
@@ -15117,6 +15123,56 @@
             "years",
             null
           ]
+        },
+        "majorTimeUnit": {
+          "enum": [
+            "days",
+            "months",
+            "years",
+            null
+          ],
+          "description": "What majorUnit counts on a date axis."
+        },
+        "minorTimeUnit": {
+          "enum": [
+            "days",
+            "months",
+            "years",
+            null
+          ],
+          "description": "What minorUnit counts on a date axis."
+        },
+        "crossBetween": {
+          "enum": [
+            "between",
+            "midpointOfCategory",
+            null
+          ],
+          "description": "Where a value axis crosses the categories: between two of them, or in the middle of one."
+        },
+        "noMultiLevelLabels": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Draws the levels of the categories as one label."
+        },
+        "labelAlignment": {
+          "enum": [
+            "center",
+            "left",
+            "right",
+            null
+          ]
+        },
+        "labelOffset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "The distance of the labels from the axis in percent of the usual one."
         },
         "position": {
           "enum": [
@@ -16584,6 +16640,60 @@
             "boolean",
             "null"
           ]
+        },
+        "date1904": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Counts the dates of the chart and its workbook from 1904; the stored numbers stay."
+        },
+        "protection": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "chartObject": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "data": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "formatting": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "selection": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "userInterface": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "Locks for the user interface of programs; operations still edit the chart."
+        },
+        "notAvailableAsBlank": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Cells with the error #N/A show what blank cells do."
         },
         "varyColors": {
           "type": [

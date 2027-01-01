@@ -50,7 +50,7 @@ public static class ChartTypes
         ChartGroupKind kind = preset.Kind;
         bool isStacked = preset.BarGrouping is BarGrouping.Stacked or BarGrouping.PercentStacked || preset.LineGrouping is LineGrouping.Stacked or LineGrouping.PercentStacked;
         ChartSeriesFeatures features = ChartKindCapabilities.GetFeatures(kind, isStacked);
-        ImmutableArray<DataLabelPosition> positions = ChartKindCapabilities.GetLabelPositions(kind, isStacked);
+        ImmutableArray<DataLabelPosition> positions = ChartKindCapabilities.GetLabelPositions(kind, isStacked, preset.Layout);
         bool isXy = kind is ChartGroupKind.Scatter or ChartGroupKind.Bubble;
         bool isHierarchy = preset.Layout is ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst;
         (int minimum, int maximum) = GetSeriesLimits(preset);

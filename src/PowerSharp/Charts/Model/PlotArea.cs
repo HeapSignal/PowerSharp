@@ -132,6 +132,18 @@ public sealed class PlotArea : ChartElement
         return null;
     }
 
+    /// <summary>Removes the groups, the axes and everything else.</summary>
+    internal void Reset()
+    {
+        GroupList.DetachAll();
+        AxisList.DetachAll();
+        Layout = null;
+        SetPart(ref _format, null);
+        SetPart(ref _surfaceFormat, null);
+        SetPart(ref _dataTable, null);
+        DropKept();
+    }
+
     internal override ChartElement Copy(ChartCloner cloner)
     {
         var copy = new PlotArea { _layout = _layout };

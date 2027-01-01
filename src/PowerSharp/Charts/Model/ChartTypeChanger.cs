@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Charts;
@@ -14,12 +13,16 @@ public sealed partial class Chart
     /// <summary>
     /// Changes the type of the whole chart (FR-CHM-232). Data, names, titles, axes and the explicit formats of series and points stay as far as the type supports them.
     /// </summary>
+    /// <remarks>
+    /// A change between classic and extended types, or from one extended type to another, builds the chart anew (FR-CHM-233): it keeps the data, the names, the workbook and the texts of the titles and has the default
+    /// formatting of the type. Its groups, axes and series are new objects then; take them from <see cref="PlotArea"/> and <see cref="Series"/> again. A type with one series hides the others.
+    /// </remarks>
     /// <param name="type">The type.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <returns>What the chart lost.</returns>
     /// <exception cref="ArgumentException"><paramref name="type"/> is <see cref="ChartVariant.Combination"/> or <see cref="ChartVariant.Unknown"/>.</exception>
-    /// <exception cref="InvalidOperationException">The chart has another number of series than a stock chart needs.</exception>
-    /// <exception cref="FeatureNotSupportedException">The chart or the type is an extended one.</exception>
+    /// <exception cref="InvalidOperationException">The chart has another number of series than a stock chart needs, or no categories for a treemap, sunburst or map.</exception>
+    /// <exception cref="FeatureNotSupportedException">The chart shows a pivot table or could not be read, and the change needs a part of another kind.</exception>
     public ChartTypeChangeResult SetType(ChartVariant type, ChartTypeChangeOptions? options = null)
     {
         return ChartTypeChanger.Change(this, type, options ?? new ChartTypeChangeOptions());
@@ -50,10 +53,6 @@ internal static class ChartTypeChanger
     {
         ModelProperty.ThrowIfUndefined(type, nameof(type));
         ChartPreset preset = ChartPresets.Find(type) ?? throw new ArgumentException("A chart cannot be given the type " + type + ".", nameof(type));
-        if (chart.Kind == ChartKind.Extended || preset.Kind == ChartGroupKind.Extended)
-        {
-            Refuse(chart, "Changing between classic and extended chart types is not implemented yet (spec 16, FR-CHM-233).");
-        }
 
         PlotArea plotArea = chart.PlotArea;
         List<DataSeries> series = [.. plotArea.GroupList.SelectMany(static group => group.SeriesList).OrderBy(static item => item.Order)];
@@ -64,6 +63,11 @@ internal static class ChartTypeChanger
         }
 
         ChartVariant previous = chart.Type;
+        if (chart.Kind == ChartKind.Extended || preset.Kind == ChartGroupKind.Extended)
+        {
+            return previous == type ? new ChartTypeChangeResult(previous, type, []) : ChartRebuilder.Rebuild(chart, preset, previous, series);
+        }
+
         List<DroppedChartProperty> dropped = [];
         using var batch = ChangeBatch.Begin(chart);
         ChartGroup[] old = [.. plotArea.GroupList];
@@ -141,12 +145,5 @@ internal static class ChartTypeChanger
                 ChartPresets.ApplyTo(item, look, isClose: index == items.Count - 1);
             }
         }
-    }
-
-    private static void Refuse(Chart chart, string message)
-    {
-        chart.Data.Reporter.ReportAndThrow(
-            new Diagnostic { Code = FormatErrorCodes.Write, Severity = DiagnosticSeverity.Error, Category = DiagnosticCategory.Compatibility, Message = message },
-            new FeatureNotSupportedException(FormatErrorCodes.Write, message));
     }
 }

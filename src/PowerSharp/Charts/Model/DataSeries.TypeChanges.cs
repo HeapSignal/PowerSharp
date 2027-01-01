@@ -160,7 +160,7 @@ internal static class ChartSeriesAdapter
             return;
         }
 
-        IReadOnlyList<DataLabelPosition> allowed = ChartKindCapabilities.GetLabelPositions(target.Kind, ChartKindCapabilities.IsStacked(target));
+        IReadOnlyList<DataLabelPosition> allowed = ChartKindCapabilities.GetLabelPositions(target);
         foreach (DataLabelProperties label in labels.LabelList.All.Cast<DataLabelProperties>().Prepend(labels))
         {
             if (label.Position is { } position && !allowed.Contains(position))

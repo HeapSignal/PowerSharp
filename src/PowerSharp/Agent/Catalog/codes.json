@@ -3027,6 +3027,18 @@
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1625"
     },
     {
+      "code": "PS1626",
+      "name": "StockSeriesCount",
+      "kind": "diagnostic",
+      "chapter": 16,
+      "severity": "warning",
+      "category": "Compatibility",
+      "message": "A stock chart with {count} series was written as a line chart with the same lines, because a stock chart has three or four.",
+      "remediation": "Give the stock group three series (high, low, close) or four (open, high, low, close), or change the type of the chart.",
+      "status": "active",
+      "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1626"
+    },
+    {
       "code": "PS1701",
       "name": "InnerPlotAreaIterationDid",
       "kind": "diagnostic",

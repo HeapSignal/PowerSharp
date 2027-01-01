@@ -145,7 +145,8 @@ internal sealed class KeptGraphicData<TState>
     /// <returns><see langword="true"/> when the frame was read.</returns>
     public bool TryGet(Shape frame, [NotNullWhen(true)] out PreservedPayload? payload, [NotNullWhen(true)] out TState? state)
     {
-        bool found = _kept.TryGetValue(frame, out (PreservedPayload Payload, TState State) kept);
+        (PreservedPayload Payload, TState State) kept = default;
+        bool found = !IsRebuilt(frame) && _kept.TryGetValue(frame, out kept);
         payload = found ? kept.Payload : null;
         state = found ? kept.State : null;
         return found;
@@ -160,11 +161,17 @@ internal sealed class KeptGraphicData<TState>
         ArgumentNullException.ThrowIfNull(tree);
         foreach (Shape shape in tree.Descendants())
         {
-            if (_kept.TryGetValue(shape, out (PreservedPayload Payload, TState State) kept))
+            if (!IsRebuilt(shape) && _kept.TryGetValue(shape, out (PreservedPayload Payload, TState State) kept))
             {
                 _ = emitter.Plan(kept.Payload);
             }
         }
+    }
+
+    // A chart of another kind than in the file gets a new part.
+    private static bool IsRebuilt(Shape frame)
+    {
+        return frame is PowerSharp.Charts.ChartShape { IsRebuilt: true };
     }
 }
 

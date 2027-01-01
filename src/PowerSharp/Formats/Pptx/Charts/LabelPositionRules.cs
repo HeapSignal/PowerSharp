@@ -16,7 +16,7 @@ internal static class LabelPositionRules
     /// <returns><see langword="true"/> when it does.</returns>
     public static bool IsAllowed(ChartGroup? group, DataLabelPosition position)
     {
-        return group is null || ChartKindCapabilities.GetLabelPositions(group.Kind, ChartKindCapabilities.IsStacked(group)).Contains(position);
+        return group is null || ChartKindCapabilities.GetLabelPositions(group).Contains(position);
     }
 
     /// <summary>Gets the position that labels have: the first that is declared and allowed, from the point to the series to the group.</summary>

@@ -17,6 +17,8 @@ namespace PowerSharp.Shapes;
 [ModelHierarchy]
 public abstract class GraphicShape : Shape
 {
+    private string _graphicDataUri;
+
     /// <summary>Initializes a detached graphic frame whose content has the URI <paramref name="graphicDataUri"/>.</summary>
     /// <param name="graphicDataUri">The <c>a:graphicData@uri</c> of the frame.</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphicDataUri"/> is <see langword="null"/>.</exception>
@@ -24,7 +26,7 @@ public abstract class GraphicShape : Shape
     private protected GraphicShape(string graphicDataUri)
     {
         ArgumentException.ThrowIfNullOrEmpty(graphicDataUri);
-        GraphicDataUri = graphicDataUri;
+        _graphicDataUri = graphicDataUri;
     }
 
     /// <summary>
@@ -32,7 +34,14 @@ public abstract class GraphicShape : Shape
     /// <c>http://schemas.openxmlformats.org/drawingml/2006/table</c> for a table, exactly as read or as the owning chapter
     /// writes it.
     /// </summary>
-    public string GraphicDataUri { get; private protected set; }
+    public string GraphicDataUri
+    {
+        get => ContentUri ?? _graphicDataUri;
+        private protected set => _graphicDataUri = value;
+    }
+
+    /// <summary>Gets the URI of content that has changed its kind since the frame was made, or <see langword="null"/>.</summary>
+    private protected virtual string? ContentUri => null;
 }
 
 /// <summary>

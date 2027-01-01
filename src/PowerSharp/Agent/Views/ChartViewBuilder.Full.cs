@@ -130,6 +130,11 @@ internal sealed partial class ChartViewBuilder
             item.Add(new("separator", DeckViewValue.FromText(separator)));
         }
 
+        if (settings.ShowLeaderLines == true)
+        {
+            item.Add(new("leaderLines", DeckViewValue.FromBoolean(true)));
+        }
+
         return Object(item);
     }
 
@@ -158,6 +163,10 @@ internal sealed partial class ChartViewBuilder
         if (data.ExternalWorkbook is { } link)
         {
             members.Add(new("externalLink", DeckViewValue.FromText(link.OriginalString)));
+            if (data.AutoUpdate)
+            {
+                members.Add(new("autoUpdate", DeckViewValue.FromBoolean(true)));
+            }
         }
 
         return Object(members);
@@ -181,17 +190,23 @@ internal sealed partial class ChartViewBuilder
         switch (series.Extended)
         {
             case HistogramBinning binning:
-                members.Add(new("binning", Token(binning.Mode)));
-                Add(members, "binWidth", binning.BinWidth);
-                Add(members, "binCount", binning.BinCount);
+                AddBins(members, binning);
+                break;
+            case ParetoSettings { Binning: { } bins }:
+                AddBins(members, bins);
                 break;
             case BoxWhiskerSettings box:
                 members.Add(new("quartileMethod", Token(box.QuartileMethod)));
+                members.Add(new("showMeanLine", DeckViewValue.FromBoolean(box.ShowMeanLine)));
+                members.Add(new("showMeanMarkers", DeckViewValue.FromBoolean(box.ShowMeanMarkers)));
+                members.Add(new("showInnerPoints", DeckViewValue.FromBoolean(box.ShowInnerPoints)));
+                members.Add(new("showOutliers", DeckViewValue.FromBoolean(box.ShowOutliers)));
                 break;
             case TreemapSettings treemap:
                 members.Add(new("parentLabelLayout", Token(treemap.ParentLabelLayout)));
                 break;
             case WaterfallSettings waterfall:
+                members.Add(new("showConnectorLines", DeckViewValue.FromBoolean(waterfall.ShowConnectorLines)));
                 members.Add(new("subtotals", DeckViewValue.FromArray(waterfall.Subtotals.Select(static index => DeckViewValue.FromInteger(index)))));
                 break;
             case RegionMapSettings map:
@@ -204,5 +219,29 @@ internal sealed partial class ChartViewBuilder
         }
 
         return Object(members);
+    }
+
+    // The names and values of setChartExOptions.
+    private static void AddBins(Members members, HistogramBinning bins)
+    {
+        members.Add(new("binning", Token(bins.Mode)));
+        Add(members, "binWidth", bins.BinWidth);
+        Add(members, "binCount", bins.BinCount);
+        if (bins.Closure != BinIntervalClosure.Right)
+        {
+            members.Add(new("intervalClosed", Token(bins.Closure)));
+        }
+
+        foreach ((string name, BinLimit limit) in new[] { ("underflow", bins.Underflow), ("overflow", bins.Overflow) })
+        {
+            if (limit.Kind == BinLimitKind.Value)
+            {
+                Add(members, name, limit.Value);
+            }
+            else if (limit.Kind == BinLimitKind.Automatic)
+            {
+                members.Add(new(name, DeckViewValue.FromToken("auto")));
+            }
+        }
     }
 }
