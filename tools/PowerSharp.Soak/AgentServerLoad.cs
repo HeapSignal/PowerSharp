@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -204,6 +205,20 @@ internal sealed class AgentServerLoad : IAsyncDisposable
             throw new InvalidOperationException("There are more workers than workspaces.");
         }
 
+        try
+        {
+            await WorkAsync(desk, round);
+            return "done";
+        }
+        finally
+        {
+            // A round that failed gives its workspace back too, or each later round would fail for want of one.
+            _free.Enqueue(desk);
+        }
+    }
+
+    private async Task WorkAsync(Desk desk, long round)
+    {
         string address = "/api/v1/workspaces/" + desk.Workspace;
         JsonElement thread = await CallAsync(desk.Person, HttpMethod.Post, address + "/threads");
         string threadId = thread.GetProperty("id").GetString()!;
@@ -223,16 +238,13 @@ internal sealed class AgentServerLoad : IAsyncDisposable
         await end.CancelAsync();
         await watching;
         _ = await CallAsync(desk.Person, HttpMethod.Delete, address + "/threads/" + threadId);
-        _free.Enqueue(desk);
-        return "done";
     }
 
     private async Task RunAsync(Desk desk, string thread, string run, bool goesAway)
     {
         string input = JsonSerializer.Serialize(
             new SoakRunInput(thread, run, new SoakEmpty(), [new SoakMessage("message-of-" + run, "user", ScriptedModel.Ask(desk.Shape, run))], [], [], new SoakEmpty()), SoakJsonContext.Default.SoakRunInput);
-        using HttpRequestMessage request = Request(desk.Person, HttpMethod.Post, "/agui", new StringContent(input, Encoding.UTF8, "application/json"));
-        using HttpResponseMessage response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        using HttpResponseMessage response = await StartRunAsync(desk.Person, input);
         if (response.StatusCode != HttpStatusCode.OK)
         {
             throw new InvalidOperationException("A run was refused: " + await response.Content.ReadAsStringAsync());
@@ -271,6 +283,25 @@ internal sealed class AgentServerLoad : IAsyncDisposable
         if (!isFinished)
         {
             throw new InvalidOperationException("The stream of a run ended before the run.");
+        }
+    }
+
+    // The server counts a run until its request has ended, which is a moment after the run when the client has gone. There are as many workers as runs, so the next run can meet that moment and is
+    // refused; it asks again, as a client should. A run that the server never stops counting is refused for longer than the patience, and the round fails.
+    private async Task<HttpResponseMessage> StartRunAsync(string person, string input)
+    {
+        long start = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            using HttpRequestMessage request = Request(person, HttpMethod.Post, "/agui", new StringContent(input, Encoding.UTF8, "application/json"));
+            HttpResponseMessage response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            if (response.StatusCode != HttpStatusCode.TooManyRequests || Stopwatch.GetElapsedTime(start) > s_patience)
+            {
+                return response;
+            }
+
+            response.Dispose();
+            await Task.Delay(20);
         }
     }
 
