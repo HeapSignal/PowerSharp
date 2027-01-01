@@ -98,6 +98,10 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 
 `Store` is the corpus store; `Corpus`, `Build` and `Decks` are made by the first three steps. `VbaTrust` and `Escrow` are prepared by hand, below.
 
+## The corpora of old formats
+
+`eng/windows/Old-Formats.ps1` makes the PPT and ODF files of the corpus with the PPTX files and the pictures that belong to them ([ppt](../corpus/ppt.md), [odf](../corpus/odf.md)). It is no step of the run: it needs LibreOffice and `pdftoppm` beside PowerPoint and takes about five hours, in which others can use PowerPoint in between. The head of the script says what its stages do. Each goes on where it stopped.
+
 ## Task, step and what is left
 
 73 tasks have a step. The last column says what the step does not do; where it is empty, the step gives everything that Windows has to give.
@@ -146,9 +150,9 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T19.21.01` | `visual-corpus` | Done 2026-12-31 |
 | `T19.21.02` | `pictures` | Done 2026-12-30 |
 | `T21.14.04` | `protection`, `security-tests` | Standard encryption needs PowerPoint 2007 |
-| `T22.26.01` | `conversions` | Only 22 PPT files are there; 400 are asked for |
+| `T22.26.01` | `Old-Formats.ps1` | Files of PowerPoint 97 to 2010 and of PowerPoint for Mac: only a computer that has the version can write them |
 | `T22.26.03` | `open`, `animations` |  |
-| `T22.27.01` | `visual-corpus` | Only 22 PPT files are there; 400 are asked for by the corpus task |
+| `T22.27.01` | `visual-corpus`, `Old-Formats.ps1` |  |
 | `T22.28.03` | `ink` | The strokes of 2026-12-31 gave the Huffman tables. A deck of PowerPoint 2003, below |
 | `T23.22.03` | `open` | The CI job |
 | `T23.25.03` | `conversions` | Done 2026-12-31 |
