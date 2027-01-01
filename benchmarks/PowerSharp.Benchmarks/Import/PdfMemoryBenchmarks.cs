@@ -42,7 +42,14 @@ internal static class PdfMemoryBenchmarks
         long before = RetainedMemory.Read();
         var peak = new Peak();
         PdfImportBenchmarks.Import(file, Options(degree) with { Progress = peak }, Pages);
-        long most = peak.Bytes - before;
+
+        if (peak.Bytes == 0)
+        {
+            throw new InvalidOperationException("The import reported no progress at which its memory could be read.");
+        }
+
+        // The buffers that earlier rounds left in the pools are in the first reading and are let go of during the import, so the smaller of the two readings is the process without it.
+        long most = peak.Bytes - Math.Min(before, RetainedMemory.Read());
         return most <= Budget
             ? new Dictionary<string, double>(StringComparer.Ordinal) { ["peakImportBytes"] = most }
             : throw new InvalidOperationException(FormattableString.Invariant($"The import keeps {most} bytes, more than the {Budget} of NFR-IMP-004."));
@@ -50,14 +57,16 @@ internal static class PdfMemoryBenchmarks
 
     private sealed class Peak : IProgress<ProgressInfo>
     {
-        private int _calls;
+        private long _next = PagesPerReading;
 
         public long Bytes { get; private set; }
 
         public void Report(ProgressInfo value)
         {
-            if (++_calls % PagesPerReading == 0)
+            // Progress is reported at intervals of time and not for every page, so the pages are what counts here and not the calls.
+            if (value.Completed >= _next)
             {
+                _next = value.Completed + PagesPerReading;
                 Bytes = Math.Max(Bytes, RetainedMemory.Read());
             }
         }
