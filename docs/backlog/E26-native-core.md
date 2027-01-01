@@ -1096,7 +1096,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.07 — ABI tests under the sanitizers of NFR-NFR-178
 
-- Status: review (jobs, sanitizers.md and the gate of the release were there already, nothing was changed; missing: a green dispatched run, the branch with a planted out-of-bounds read, a dry-run release without the record)
+- Status: review (the job `address sanitizer` passed with every step in the push run 53124729460 of main; the same steps failed for a branch whose ABI test read past the end of a display list, with "heap-buffer-overflow" and the line of the test: https://github.com/HeapSignal/PowerSharp/actions/runs/53166731450; missing: a dry-run release without the record, which must fail)
 - Estimate: S
 - Depends on: T26.14.04, T26.14.05
 - Spec: NFR-NFR-178, TR-NAT-006
@@ -1214,7 +1214,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.03 — Reproducibility double build for every RID
 
-- Status: review (native.yml, which a release calls, builds each of its libraries twice more and compares them; two builds were the same on a Mac for browser-wasm, osx-arm64 and osx-x64; missing: the other RIDs on GitHub and the branch with an unremapped path)
+- Status: review (two builds are the same on GitHub for every RID but win-arm64: https://github.com/HeapSignal/PowerSharp/actions/runs/53160669089; a branch that put the folder of its sources into the version text failed in both checks, with "the artifact contains the checkout path": https://github.com/HeapSignal/PowerSharp/actions/runs/53164473176; missing: win-arm64, whose PDB differed in the list of the visualizers, and a dry-run release)
 - Estimate: M
 - Depends on: T26.12.02, T26.12.03, T26.12.04
 - Spec: FR-NAT-213, TR-NAT-007, FR-PLT-033
