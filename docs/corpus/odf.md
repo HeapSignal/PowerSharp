@@ -94,6 +94,25 @@ Each file is read and saved again, and the records or the XML are compared (`Odp
 | `table-layout-and-borders-libreoffice-odp` (6) | A table that is turned loses its angle, because the model has none for a table. PowerPoint cannot turn a table either. |
 | `table-layout-and-borders-powerpoint-odp` (1) | PowerPoint writes no list of fonts in `content.xml`. PowerSharp writes one. |
 
+## Differences of the pictures
+
+`OdfCorpusVisualTests` draws the 1,435 slides and compares them with the pictures of LibreOffice 26.8 (RR-ODP-004). **The test fails.** Measured on 2027-01-01:
+
+| | Slides | Median SSIM | 5th percentile | Below 0.90 |
+|---|---:|---:|---:|---:|
+| Wanted | | 0.95 | 0.90 | |
+| All | 1,435 | 0.983 | 0.750 | 230 |
+| Files with `chart` in their name | 336 | 0.904 | 0.685 | 162 |
+| The others | 1,099 | 0.989 | 0.885 | 68 |
+
+Most of the distance comes from charts. An ODF chart without a place for its plot area, legend and titles leaves the layout to the program, and LibreOffice chooses other places, sizes and steps of an axis than PowerPoint, which PowerSharp follows. Known causes besides:
+
+- LibreOffice draws 3D charts with right angles, and its rounded shapes and arcs have other outlines.
+- LibreOffice gives the cells of PowerPoint's tables bullets and another size of text (`built-tables-styles-powerpoint-odp`).
+- PowerPoint writes `presentation:background-visible="false"` beside the fill of a background. LibreOffice leaves the background white; PowerSharp draws the fill, which the deck had in PowerPoint (`frames-transitions-3-powerpoint-odp`).
+- A chart with bars and an area: the two programs take the list of categories from different places (`drawing-order-powerpoint-odp`).
+- Not done in PowerSharp: shapes inside a chart document, minor grid lines without `chart:interval-minor-divisor`, the colors of the sides of extruded shapes.
+
 ## Making the files again
 
 `eng/windows/Old-Formats.ps1` makes them, see [windows-tasks.md](../dev/windows-tasks.md). It leaves out files in which the privacy scan finds a name or a path, and files of more than 12 MB: an FODP file holds its charts and pictures without compression. To add a file of another program, such as Apache OpenOffice:
