@@ -65,6 +65,12 @@ internal static class SnakeAlgorithm
         }
 
         LayoutBlock whole = Place(pass, item, slot, tiles, scale, probe, distances, blocks);
+        if (FillTiles(pass, tiles, blocks))
+        {
+            blocks = pass.Pool.Blocks(item.Children.Count);
+            whole = Place(pass, item, slot, tiles, scale, probe, distances, blocks);
+        }
+
         foreach (SnakeTile tile in tiles)
         {
             tile.Measure(pass, slot, blocks);
@@ -76,6 +82,42 @@ internal static class SnakeAlgorithm
         }
 
         return whole;
+    }
+
+    // When one op="equ" gives all containers their height, only the first of those with the highest content is squeezed: into the box, or into the height of the highest one before it when that
+    // is larger. The others are as high as their content (Windows 16.0.20729).
+    private static bool FillTiles(LayoutPass pass, SnakeTile[] tiles, List<LayoutBlock> blocks)
+    {
+        (int highest, double most, bool isSqueezed) = (-1, 0, false);
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            LayoutBlock block = tiles[i].FindBlock(blocks);
+            if (!tiles[i].SharesHeight(pass.Solver, tiles) || block.Squeeze.Y <= 0 || pass.Solver.Get(tiles[i].Item, ConstraintType.Height) <= 0)
+            {
+                return false;
+            }
+
+            double height = tiles[i].GetContentHeight(pass.Solver, block);
+            isSqueezed |= block.Squeeze.Y < 1;
+            (highest, most) = height > most + LayoutPass.Tolerance ? (i, height) : (highest, most);
+        }
+
+        if (!isSqueezed)
+        {
+            return false;
+        }
+
+        double before = 0;
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            LayoutBlock block = tiles[i].FindBlock(blocks);
+            double height = tiles[i].GetContentHeight(pass.Solver, block);
+            double box = pass.Solver.Get(tiles[i].Item, ConstraintType.Height);
+            tiles[i].Fill(pass.Solver, i == highest ? Math.Max(box, before) : height, height / box);
+            before = Math.Max(before, height);
+        }
+
+        return true;
     }
 
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, double scale, bool probe, List<double> distances, List<LayoutBlock> blocks)
@@ -109,7 +151,7 @@ internal static class SnakeAlgorithm
             double drawn = tile?.GetDrawnWidth(pass, slot, tiles, scale, width, height) ?? width;
             LayoutBlock block = pass.ArrangeChild(child, drawn, height, slot, probe);
             blocks.Add(block);
-            (width, height) = tile is not null ? (Math.Max(width, block.Width), tile.FollowsFirst ? block.Height : Math.Max(height, block.Height)) : (block.Width, block.Height);
+            (width, height) = tile is not null ? (Math.Max(width, block.Width), tile.Filled > 0 ? tile.Filled * scale : tile.FollowsFirst ? block.Height : Math.Max(height, block.Height)) : (block.Width, block.Height);
             sizes.Add(IsOpenGap(child) || (IsLineGap(child) && distances[blocks.Count] < 0) ? (distances[blocks.Count] * scale, 0) : isRow ? (width, height) : (height, width));
             count += IsGap(child) ? 0 : 1;
         }
@@ -133,10 +175,9 @@ internal static class SnakeAlgorithm
         }
 
         // A length of the grid that one of its children refers to with op="equ" shrinks with it: the lines break again in what is left of it, and are aligned there (Windows 16.0.20729).
-        // Lines that go back over each other follow another rule, which is not known yet.
-        bool shrinks = scale < 1 && declared >= 0;
-        double boxWidth = slot.Width * (shrinks ? pass.Solver.GetLeftPart(item, ConstraintType.Width, blocks) : 1);
-        double boxHeight = slot.Height * (shrinks ? pass.Solver.GetLeftPart(item, ConstraintType.Height, blocks) : 1);
+        bool shrinks = scale < 1;
+        double boxWidth = slot.Width * (shrinks ? GetLeftPart(pass, item, tiles, blocks, ConstraintType.Width) : 1);
+        double boxHeight = slot.Height * (shrinks ? GetLeftPart(pass, item, tiles, blocks, ConstraintType.Height) : 1);
 
         // The boxes decide whether the lines fit, and what is drawn in them how the lines break in the end (Windows 16.0.20729).
         if (item.Tiles!.Any(static tile => tile.IsSqueezedAgain))
@@ -152,12 +193,34 @@ internal static class SnakeAlgorithm
 
         (double length, double thickness) = Measure(lines, between);
 
-        List<PlacedBlock> placed = PlaceLines(pass, item, blocks, sizes, lines, isRow, length, thickness, between);
+        int stop = shrinks && (boxWidth < slot.Width || boxHeight < slot.Height) ? FindStop(blocks, sizes, lines, between, isRow ? boxWidth : boxHeight, isRow ? boxHeight : boxWidth) : blocks.Count;
+        List<PlacedBlock> placed = PlaceLines(pass, item, blocks, sizes, lines, isRow, length, thickness, between, stop);
+        if (stop < blocks.Count)
+        {
+            List<SnakeLine> tried = Break(pass, item, blocks, sizes, count, boxLength * scale / GetLastTry(scale));
+            PlaceLeft(item, blocks, sizes, lines, tried, placed, isRow, between, stop, scale);
+        }
+
         double left = Alignment.Horizontal(item, boxWidth, isRow ? length : thickness);
 
         // Lines that go back over each other by more than their thickness are aligned by all that they cover (Windows 16.0.20729).
         (double first, double last) = isRow ? GetExtent(lines, between) : (0, length);
         double top = Alignment.Vertical(item, boxHeight, last - first) + (Reversal.OfSnake(item).FromBottom ? last - (isRow ? thickness : length) : -first);
+        if (stop < blocks.Count)
+        {
+            (double Left, double Top, double Right, double Bottom) all = (double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
+            foreach (PlacedBlock tile in placed)
+            {
+                if (!IsGap(tile.Block.Item))
+                {
+                    (double x, double y) = (tile.X + tile.Block.X, tile.Y + tile.Block.Y);
+                    all = (Math.Min(all.Left, x), Math.Min(all.Top, y), Math.Max(all.Right, x + tile.Block.Width), Math.Max(all.Bottom, y + tile.Block.Height));
+                }
+            }
+
+            (left, top) = (Alignment.Horizontal(item, boxWidth, all.Right - all.Left) - all.Left, Alignment.Vertical(item, boxHeight, all.Bottom - all.Top) - all.Top);
+        }
+
         for (int i = 0; i < placed.Count; i++)
         {
             placed[i] = IsLeftBehind(item.Children[i]) ? placed[i] : placed[i].Move(left, top);
@@ -170,6 +233,46 @@ internal static class SnakeAlgorithm
         // Full lines do not end the search: with other breaks a larger scale can fit.
         whole.Slack = boxThickness - boxesThickness;
         return whole;
+    }
+
+    // Content that is too large for its container counts with the length that it has before it is squeezed, and the last container decides (Windows 16.0.20729).
+    private static double GetLeftPart(LayoutPass pass, LayoutItem item, SnakeTile[] tiles, List<LayoutBlock> blocks, ConstraintType type)
+    {
+        double left = pass.Solver.GetLeftPart(item, type, blocks);
+        if (left >= 1 || tiles.Length == 0)
+        {
+            return left;
+        }
+
+        (double x, double y) = tiles[^1].Fullness;
+        return Math.Min(1, left * (type == ConstraintType.Width ? x : y));
+    }
+
+    // Finds the last shape that is placed: the first one that goes over the end of the box, or the last one of the first line that goes over its other edge.
+    private static int FindStop(List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, List<SnakeLine> lines, double between, double boxLength, double boxThickness)
+    {
+        double start = 0;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            double end = lines[i].Shift;
+            for (int index = lines[i].First; index <= lines[i].Last; index++)
+            {
+                end += sizes[index].Length;
+                if (!IsGap(blocks[index].Item) && end > boxLength + LayoutPass.FitTolerance)
+                {
+                    return index;
+                }
+            }
+
+            if (start + lines[i].Thickness > boxThickness + LayoutPass.FitTolerance)
+            {
+                return lines[i].Last;
+            }
+
+            start += lines[i].Thickness + between;
+        }
+
+        return blocks.Count;
     }
 
     private static (double First, double Last) GetExtent(List<SnakeLine> lines, double between)
@@ -355,9 +458,12 @@ internal static class SnakeAlgorithm
         }
     }
 
-    private static List<PlacedBlock> PlaceLines(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, List<SnakeLine> lines, bool isRow, double length, double thickness, double between)
+    private static List<PlacedBlock> PlaceLines(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, List<SnakeLine> lines, bool isRow, double length, double thickness, double between, int stop)
     {
-        (bool fromRight, bool fromBottom) = Reversal.OfSnake(item);
+        // When a shape goes over the edge of what is left of the box, PowerPoint places none after it. What comes after the placing is left out too: the lines are not turned around and not
+        // made columns, and the last one is not centered (Windows 16.0.20729).
+        bool isStopped = stop < blocks.Count;
+        (bool fromRight, bool fromBottom) = isStopped ? (false, false) : Reversal.OfSnake(item);
         bool alternates = item.Parameters.GetEnum(ParameterId.ContinueDirection, DiagramContinueDirection.SameDirection) == DiagramContinueDirection.ReverseDirection;
         bool centersLast = item.Parameters.GetEnum(ParameterId.Offset, DiagramOffset.Offset) == DiagramOffset.Center;
         List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
@@ -371,7 +477,7 @@ internal static class SnakeAlgorithm
         for (int i = 0; i < lines.Count; i++)
         {
             SnakeLine line = lines[i];
-            double indent = centersLast && i > 0 && i == lines.Count - 1 ? (length - line.Length) / 2 : line.Shift;
+            double indent = centersLast && !isStopped && i > 0 && i == lines.Count - 1 ? (length - line.Length) / 2 : line.Shift;
             double offset = 0;
             double gap = 0;
             int end = i + 1 < lines.Count ? lines[i + 1].First : blocks.Count;
@@ -394,7 +500,7 @@ internal static class SnakeAlgorithm
                 }
 
                 double across = start + Alignment.Across(item, isRow, line.Thickness, isRow ? block.Height : block.Width);
-                (double x, double y) = isRow ? (along, across) : (across, along);
+                (double x, double y) = isRow || isStopped ? (along, across) : (across, along);
                 x = fromRight ? (isRow ? length : thickness) - x - block.Width : x;
                 y = fromBottom ? (isRow ? thickness : length) - y - block.Height : y;
                 placed[index] = new PlacedBlock(block, x - block.X, y - block.Y);
@@ -404,6 +510,48 @@ internal static class SnakeAlgorithm
         }
 
         return placed;
+    }
+
+    // PowerPoint halves the range of the scale until it is a 1024th, and below a half a 2048th. An even part is the lower end of a range whose upper end was tried last (Windows 16.0.20729).
+    private static double GetLastTry(double scale)
+    {
+        double parts = scale < 0.5 ? 2048 : 1024;
+        double part = Math.Floor((scale * parts) + 1e-6);
+        return (part % 2 == 0 ? part + 1 : part) / parts;
+    }
+
+    // A shape that is not placed any more keeps the place that it had with the full sizes in the lines of the last scale that was tried, and a container that of the first shape.
+    private static void PlaceLeft(LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, List<SnakeLine> lines, List<SnakeLine> tried, List<PlacedBlock> placed, bool isRow, double between, int stop, double scale)
+    {
+        bool alternates = item.Parameters.GetEnum(ParameterId.ContinueDirection, DiagramContinueDirection.SameDirection) == DiagramContinueDirection.ReverseDirection;
+        double length = Measure(tried, between).Length;
+        double start = 0;
+        for (int i = 0; i < tried.Count; i++)
+        {
+            SnakeLine line = tried[i];
+            double offset = line.Shift;
+            for (int index = line.First; index <= line.Last; index++)
+            {
+                LayoutBlock block = blocks[index];
+                double size = isRow ? block.Height : block.Width;
+                if (index > stop && !IsGap(block.Item))
+                {
+                    double along = alternates && i % 2 == 1 ? length - offset - sizes[index].Length : offset;
+                    double across = start + Alignment.Across(item, isRow, line.Thickness, size);
+                    (double x, double y) = isRow ? (along / scale, across / scale) : (across / scale, along / scale);
+                    if (block.Item.Children.Count > 0)
+                    {
+                        (x, y) = (0, Alignment.Across(item, isRow, item.Tiles is [{ Filled: > 0 }, ..] ? lines[0].Thickness : line.Thickness, size));
+                    }
+
+                    placed[index] = new PlacedBlock(block, x - block.X, y - block.Y);
+                }
+
+                offset += sizes[index].Length;
+            }
+
+            start += line.Thickness + between;
+        }
     }
 
     // The distance of the lines stays equal to another length in every step of the search.
@@ -444,6 +592,12 @@ internal sealed class SnakeTile(LayoutItem item)
     /// <summary>Gets the container.</summary>
     internal LayoutItem Item => item;
 
+    /// <summary>Gets how much of its box the content takes before it is squeezed.</summary>
+    internal (double X, double Y) Fullness { get; private set; } = (1, 1);
+
+    /// <summary>Gets the height that counts for the lines when the container is as high as its content, or 0.</summary>
+    internal double Filled { get; private set; }
+
     /// <summary>Gets a value indicating whether it has the height of the first tile. Whether the lines fit is decided with its own content then.</summary>
     internal bool FollowsFirst { get; private set; }
 
@@ -467,12 +621,39 @@ internal sealed class SnakeTile(LayoutItem item)
         _sizes.Clear();
         _whole = null;
         _squeeze = 1;
+        Filled = 0;
         FollowsFirst = false;
+    }
+
+    internal LayoutBlock FindBlock(List<LayoutBlock> blocks)
+    {
+        return blocks[item.Parent!.Children.IndexOf(item)];
+    }
+
+    /// <summary>Gets the height that the content needs; squeezed content can fill only a part of the box.</summary>
+    internal double GetContentHeight(ConstraintSolver solver, LayoutBlock block)
+    {
+        return block.Squeeze.Y < 1 ? solver.Get(item, ConstraintType.Height) / block.Squeeze.Y : block.Height;
+    }
+
+    /// <summary>Whether one <c>op="equ"</c> above the containers gives all of them their height.</summary>
+    internal bool SharesHeight(ConstraintSolver solver, SnakeTile[] tiles)
+    {
+        return !(item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0) && FindFirst(solver, tiles, ConstraintType.Height) == tiles[0];
+    }
+
+    /// <summary>Makes the container as high as its content.</summary>
+    internal void Fill(ConstraintSolver solver, double height, double fullness)
+    {
+        _isShrunk = true;
+        Filled = height;
+        Fullness = (1, fullness);
+        solver.Store.Replace(item, ConstraintType.Height, height);
     }
 
     internal void Measure(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> blocks)
     {
-        LayoutBlock block = blocks[item.Parent!.Children.IndexOf(item)];
+        LayoutBlock block = FindBlock(blocks);
         if (block is not { Width: > 0, Height: > 0 })
         {
             return;
@@ -480,6 +661,7 @@ internal sealed class SnakeTile(LayoutItem item)
 
         double ratio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0);
         _whole = (block.Width, block.Height);
+        Fullness = Filled > 0 ? Fullness : (block.Squeeze.X > 0 ? 1 / block.Squeeze.X : 1, block.Squeeze.Y > 0 ? 1 / block.Squeeze.Y : 1);
         if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is < 1 and var squeeze)
         {
             bool isHeightEqual = SnakeAlgorithm.KeepsSpacing(pass.Solver, item.Parent!) && pass.Solver.Store.FindAssignment(item.Parent!, ConstraintType.Spacing)?.Constraint.ReferenceType == ConstraintType.Height;
