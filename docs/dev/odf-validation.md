@@ -42,8 +42,10 @@ The tests write their files to a folder when `POWERSHARP_ODP_OUTPUT` names one. 
 ```bash
 export POWERSHARP_ODP_OUTPUT="$PWD/artifacts/odp"
 dotnet test tests/PowerSharp.Conformance -c Release -- --filter "FullyQualifiedName~OdfSchemaValidationTests"
-eng/interop/odp-open-in-libreoffice.sh "$POWERSHARP_ODP_OUTPUT/corpus"
+eng/interop/odp-open-in-libreoffice.sh "$POWERSHARP_ODP_OUTPUT"
 ```
+
+The folder `corpus` has the decks of the corpus that are in the cache, the folder `built` those that the tests make themselves, which the nightly job opens without a corpus.
 
 `eng/interop/libreoffice-odf.py` has more commands: `signatures` lists the document signatures as LibreOffice judges them, and `save` stores a file again, with a password and as an older
 edition when asked. `pictures` makes the decks with pictures of the corpus: crops, turned and recolored pictures, links, and the kinds of pictures and uses that Impress has, each as ODP and as PPTX. Neither the library nor a test starts LibreOffice.

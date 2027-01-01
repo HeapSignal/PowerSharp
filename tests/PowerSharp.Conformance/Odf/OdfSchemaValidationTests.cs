@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Conformance.Determinism;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Odf;
@@ -34,6 +35,21 @@ public sealed class OdfSchemaValidationTests
         return CorpusApi.Query("format:pptx and not hostile and not malformed").Select(static file => file.Id);
     }
 
+    /// <summary>The same with the decks that the tests make, for a computer without the corpus, where LibreOffice opens the files as well.</summary>
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void BuiltDecks_AreValidInEveryEdition()
+    {
+        OdfSchemaValidation.RequireSchemas();
+        (string Name, byte[] Data)[] decks = DeterminismDecks.Built();
+
+        Assert.IsNotEmpty(decks);
+        foreach ((string name, byte[] data) in decks)
+        {
+            CheckEveryEdition("built", name, data);
+        }
+    }
+
     [TestMethod]
     [DynamicData(nameof(Files))]
     [Timeout(300_000, CooperativeCancellation = true)]
@@ -46,7 +62,12 @@ public sealed class OdfSchemaValidationTests
             Assert.Inconclusive(id + " is not in the cache; run: " + CorpusApi.FetchCommand);
         }
 
-        using var presentation = Presentation.Load(file.ReadAllBytes(), new LoadOptions { Format = DocumentFormat.Pptx });
+        CheckEveryEdition("corpus", id, file.ReadAllBytes());
+    }
+
+    private static void CheckEveryEdition(string folder, string id, byte[] deck)
+    {
+        using var presentation = Presentation.Load(deck, new LoadOptions { Format = DocumentFormat.Pptx });
         var errors = new SortedSet<string>(StringComparer.Ordinal);
         foreach (OdfVersion version in Enum.GetValues<OdfVersion>())
         {
@@ -57,7 +78,7 @@ public sealed class OdfSchemaValidationTests
                 {
                     using var output = new MemoryStream();
                     presentation.Save(output, format, new SaveOptions { Odp = options });
-                    OdfInteropOutput.Keep("corpus", $"{id}-{version}-{(extensions == OdfExtensions.None ? "strict" : "extended")}.{(format == DocumentFormat.Fodp ? "fodp" : "odp")}", output.ToArray());
+                    OdfInteropOutput.Keep(folder, $"{id}-{version}-{(extensions == OdfExtensions.None ? "strict" : "extended")}.{(format == DocumentFormat.Fodp ? "fodp" : "odp")}", output.ToArray());
                     errors.UnionWith(OdfSchemaValidation.Validate(output.ToArray(), extensions == OdfExtensions.None).Select(error => $"{version} {extensions} {format} {error}"));
                 }
             }
