@@ -101,7 +101,10 @@ internal static class LinearAlgorithm
 
             if (scale == 1 && !hugs)
             {
-                lengths.Across[i] = !isOpen ? 0 : isRow ? block.Height : block.Width;
+                // Content that had to get smaller to fit had all of the room, also where it leaves a part free.
+                double squeeze = isRow ? block.Squeeze.Y : block.Squeeze.X;
+                double filled = isRow ? block.Height : block.Width;
+                lengths.Across[i] = !isOpen ? 0 : squeeze is > 0 and < 1 ? Math.Min(filled / squeeze, isRow ? slot.Height : slot.Width) : filled;
 
                 // A child that shares the length of one that grew has it already and does not grow itself.
                 bool grew = isRow
@@ -111,7 +114,7 @@ internal static class LinearAlgorithm
                 grew |= isContainer && !isUniform && !pass.Solver.IsSet(child, isRow ? ConstraintType.Width : ConstraintType.Height);
 
                 // So is a composite whose content does not fill its box: what is in it counts, and not the box (Windows 16.0.20729, Vertical Picture List and Alternating Flow).
-                grew |= isContainer && !isUniform && child.Algorithm == AlgorithmType.Composite && (isRow ? block.Width : block.Height) is var filled && filled > 0 && filled < (isRow ? width : height) - LayoutPass.FitTolerance;
+                grew |= isContainer && !isUniform && child.Algorithm == AlgorithmType.Composite && (isRow ? block.Width : block.Height) is var used && used > 0 && used < (isRow ? width : height) - LayoutPass.FitTolerance;
                 grown[i] = !grew ? 0 : isRow ? block.Width : block.Height;
             }
 

@@ -14,11 +14,14 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// </remarks>
 internal static class CompositeAlgorithm
 {
+    private const int ScaleSteps = 16;
+
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
         (double boxWidth, double boxHeight) = FrameFitter.FitAspect(slot.Width, slot.Height, item.Parameters.GetDouble(ParameterId.AspectRatio, 0));
-        double left = (slot.Width - boxWidth) / 2;
-        double top = (slot.Height - boxHeight) / 2;
+        // The box goes to the edge that the alignment names (Windows 16.0.20729).
+        double left = Alignment.KeepsHorizontal(item) ? (slot.Width - boxWidth) / 2 : Alignment.Horizontal(item, slot.Width, boxWidth);
+        double top = Alignment.KeepsVertical(item) ? (slot.Height - boxHeight) / 2 : Alignment.Vertical(item, slot.Height, boxHeight);
         LayoutSlot box = slot with { Width = boxWidth, Height = boxHeight };
         if (left != 0 || top != 0)
         {
@@ -77,6 +80,32 @@ internal static class CompositeAlgorithm
         bool fits = bounds.Width <= roomWidth + LayoutPass.FitTolerance && bounds.Height <= roomHeight + LayoutPass.FitTolerance;
         double scaleX = bounds.Width > roomWidth ? roomWidth / bounds.Width : 1;
         double scaleY = bounds.Height > roomHeight ? roomHeight / bounds.Height : 1;
+        bool hasBoxRatio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
+        if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio)
+        {
+            // Only one direction is searched, heights first (Windows 16.0.20729).
+            if (scaleY < 1)
+            {
+                scaleY = FindScale(pass, item, placed, roomHeight, double.PositiveInfinity, isWidth: false) ?? scaleY;
+            }
+            else
+            {
+                scaleX = FindScale(pass, item, placed, roomWidth, double.PositiveInfinity, isWidth: true) ?? scaleX;
+            }
+        }
+
+        if (!fits && scale < 1 && item.ContentScale is null && hasBoxRatio)
+        {
+            // Content that is too large for all of the room keeps its shape and goes back into the box with the aspect ratio (Windows 16.0.20729).
+            scaleX = Math.Min(1, Math.Min(box.Width / bounds.Width, box.Height / bounds.Height));
+            bool isWidth = bounds.Height <= box.Height + LayoutPass.FitTolerance;
+            double found = (isWidth
+                ? FindScale(pass, item, placed, box.Width, roomHeight / box.Height, isWidth: true)
+                : FindScale(pass, item, placed, box.Height, roomWidth / box.Width, isWidth: false)) ?? scaleX;
+            scaleX = Math.Min(scaleX, found);
+            scaleY = scaleX;
+            (roomWidth, roomHeight) = (box.Width, box.Height);
+        }
 
         // Without an alignment the coordinates count from the corner of the box, and what is still outside after the scaling is cut off.
         double keepX = Alignment.KeepsHorizontal(item) ? Math.Max(0, bounds.Left) * scaleX : 0;
@@ -91,6 +120,13 @@ internal static class CompositeAlgorithm
                 double y = (old.ContentTop - bounds.Top) * scaleY;
                 double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, roomWidth - (Math.Max(0, bounds.Left) * scaleX) - x));
                 double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, roomHeight - (Math.Max(0, bounds.Top) * scaleY) - y));
+                if (pass.Solver.IsSquare(old.Block.Item))
+                {
+                    // op="equ" holds for the smaller sizes too (Windows 16.0.20729).
+                    (x, y) = (x + (Math.Max(0, width - height) / 2), y + (Math.Max(0, height - width) / 2));
+                    width = height = Math.Min(width, height);
+                }
+
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
@@ -117,6 +153,35 @@ internal static class CompositeAlgorithm
         LayoutBlock whole = pass.Pool.Block(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed);
         (whole.Fits, whole.Slack, whole.Squeeze) = (fits, 0, isSqueezed ? (scaleX, scaleY) : (1, 1));
         return whole;
+    }
+
+    // The scale at which the content fits when only the sizes get smaller and the places that refer to a length stay. All of the content then gets this scale, its places too, so a part of
+    // the room stays free (Windows 16.0.20729). Nothing when no scale is small enough. A box with an aspect ratio gets smaller as soon as the room in the other direction, which shrinks with the
+    // sizes, has no more place for it; spare is how many times the box fits into that room.
+    private static double? FindScale(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, double room, double spare, bool isWidth)
+    {
+        (double low, double high) = (0, 1);
+        for (int i = 0; i < ScaleSteps; i++)
+        {
+            double middle = (low + high) / 2;
+            (low, high) = GetExtent(middle) <= room ? (middle, high) : (low, middle);
+        }
+
+        return low > 0 ? low : null;
+
+        double GetExtent(double scale)
+        {
+            (double first, double last) = (double.PositiveInfinity, double.NegativeInfinity);
+            double boxScale = Math.Min(1, scale * spare);
+            foreach (PlacedBlock child in placed)
+            {
+                double start = isWidth ? child.ContentLeft : child.ContentTop;
+                start *= pass.Solver.ComesFrom(child.Block.Item, isWidth ? ConstraintType.Left : ConstraintType.Top, item, isWidth ? ConstraintType.Width : ConstraintType.Height) ? boxScale : scale;
+                (first, last) = (Math.Min(first, start), Math.Max(last, start + ((isWidth ? child.Block.Width : child.Block.Height) * scale)));
+            }
+
+            return last - first;
+        }
     }
 
     // The start and the size of a child in one direction. A start and a size win over an end; a center gives the size only together with an edge.

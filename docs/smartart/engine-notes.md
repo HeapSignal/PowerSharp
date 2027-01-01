@@ -294,6 +294,19 @@ Not the cause of the staircases of Step Up and Step Down Process: 45 definitions
 
 **Lines to an ellipse** (16.0.20729; cases `line…Ellipse` in `windows.json`, Radial List). A line with `auto` ends at the outline of an ellipse only when the item is not a space. An ellipse with `alg="sp"` counts as its box, drawn or hidden.
 
+**Content that is larger than a box with an aspect ratio on Windows** (16.0.20729; cases `ratio…` in `windows.json`). A `composite` with `ar` may use all the room around its box. Content that is too large for that room too goes back into the box with the aspect ratio, and both directions get the same scale: content that is 2 % too high stays as it is, content that is 6 % too high is drawn smaller than it would have to be (Increasing Arrows Process, Circle Process). With `horzAlign` or `vertAlign` the box itself goes to that edge (`ratioAligned…`).
+
+**How far content that is too large shrinks on Windows** (16.0.20729; cases `search…` and `ratioSearch…` in `windows.json`). The factor of a `composite` is not the room divided by the content. PowerPoint looks for the largest factor at which the content fits when only the *sizes* of the children are multiplied with it, while a start that comes from the length of the `composite` in the same direction stays (`l` from `w`, `t` from `h`; also through the same length of another child). Then the sizes and the places get this factor, so a part of the room stays free.
+
+- A child of half the height that stands out by 10 % at the top gives 0.9 and not 1/1.1; one that stands out by 10 % at the bottom gives 0.8.
+- Starts that are values or come from the length in the other direction, and places that come from `b`, `r` or a center, shrink with the sizes: the factor is the exact one. So it is when no factor is small enough; the search goes down to 0.01 at least.
+- Without `ar` only one direction is searched: the height when it is too large, else the width. The other one gets its exact factor.
+- With `ar` both directions get the factor found. Places stay only while the box still fits into the room, whose other direction shrinks with the sizes: for a box of 800 x 381 in 800 x 420 places shrink with `min(1, factor x 420 / 381)`. When the content is too large for the room in one direction and fits the box in it, the exact factor of the box holds.
+- A child whose width is `op="equ"` to its own height, or the other way round, keeps both equal when one of them gets smaller (`searchKeepsSquare`).
+- A container without a thickness in a line, whose content had to get smaller, counts with all the room there was and not with what the content covers (`hProcess10`).
+
+Seen in Circle Process, Ascending Picture Accent Process, Bullet Timeline and Name and Title Organizational Chart. Open: one case with `ar` 2.2 whose content stands out at the left and the top differs by 0.3 %.
+
 **Text boxes of a pyramid on Windows** (16.0.20729; cases `pyramid…` in `windows.json`, `pyramid1` and `pyramid3`). A text beside the shape of a level has 65 % of the width of the level, in the middle, and its whole height; in the level with the point it has all of the width. A text beside the pyramid begins at the wide corner of its level. A level that is the text itself has the text rectangle of the trapezoid that is drawn, and the text is fitted into that one.
 
 A letter that is wider than its box makes the font smaller, like a word that would be divided.

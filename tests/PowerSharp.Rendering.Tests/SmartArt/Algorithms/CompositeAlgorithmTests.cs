@@ -54,7 +54,7 @@ public sealed class CompositeAlgorithmTests
     [TestMethod]
     [Requirement("FR-SMA-182")]
     [DataRow(100, "a 0 20 60 60", DisplayName = "the frame has room for more than the box")]
-    [DataRow(45, "a 0 0 60 45", DisplayName = "the frame is lower than the content")]
+    [DataRow(45, "a 15 7.5 30 30", DisplayName = "the frame is lower than the content, which goes back into the box (Windows 16.0.20729)")]
     public void AspectRatio_LetsTheContentUseTheRestOfTheFrame(double height, string expected)
     {
         Assert.AreEqual(expected, TestDiagram.Lay(

@@ -166,6 +166,38 @@ internal sealed class ConstraintSolver
         return Store.TryGetReplaced(item, type, out _) || (Store.FindAssignment(item, type) is { } assignment && !IsOpen(assignment.Constraint));
     }
 
+    /// <summary>Whether a value comes from a length of a container: it refers to that length, or to the same length of an item that gets it from there.</summary>
+    internal bool ComesFrom(LayoutItem item, ConstraintType type, LayoutItem container, ConstraintType length)
+    {
+        for (int i = 0; i <= container.Children.Count; i++)
+        {
+            if (Store.FindAssignment(item, type) is not { } assignment || assignment.Constraint.ReferenceType != length || FindReference(assignment) is not { } reference)
+            {
+                return false;
+            }
+
+            if (reference == container)
+            {
+                return true;
+            }
+
+            (item, type) = (reference, length);
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether the width and the height of an item are equal by a constraint with <c>op="equ"</c>.</summary>
+    internal bool IsSquare(LayoutItem item)
+    {
+        return IsEqual(ConstraintType.Width, ConstraintType.Height) || IsEqual(ConstraintType.Height, ConstraintType.Width);
+
+        bool IsEqual(ConstraintType type, ConstraintType other)
+        {
+            return Store.FindAssignment(item, type) is { Constraint: { Operator: BoolOperator.Equal, Factor: 1 } constraint } assignment && constraint.ReferenceType == other && FindReference(assignment) == item;
+        }
+    }
+
     /// <summary>Whether an item has a length of its own: one that comes from a container without a length is none (Windows 16.0.20729).</summary>
     internal bool HasOwn(LayoutItem item, ConstraintType type)
     {
