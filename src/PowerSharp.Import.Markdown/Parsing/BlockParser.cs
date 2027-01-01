@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Import.Markdown.Syntax;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -128,12 +129,14 @@ internal sealed partial class BlockParser
     /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
     /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
     /// <param name="math">Whether formulas between two pairs of dollar signs are blocks, which CommonMark does not know.</param>
+    /// <param name="cancellationToken">Cancels the parser.</param>
     /// <returns>The block tree and the link reference definitions.</returns>
     /// <exception cref="ResourceLimitExceededException">
     /// The source is longer than <see cref="MarkdownLimits.MaxInputLength"/>, or block containers nest deeper than
     /// <see cref="MarkdownLimits.MaxBlockDepth"/>.
     /// </exception>
-    public static BlockParseResult Parse(string markdown, MarkdownLimits? limits = null, DiagnosticsReporter? diagnostics = null, bool math = false)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public static BlockParseResult Parse(string markdown, MarkdownLimits? limits = null, DiagnosticsReporter? diagnostics = null, bool math = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(markdown);
         limits ??= MarkdownLimits.Default;
@@ -143,7 +146,7 @@ internal sealed partial class BlockParser
             diagnostics.ThrowLimitExceeded(new LimitId(MarkdownLimits.InputLengthLimitName), limits.MaxInputLength, markdown.Length);
         }
 
-        return new BlockParser(markdown, limits, diagnostics, math).Run();
+        return new BlockParser(markdown, limits, diagnostics, math).Run(cancellationToken);
     }
 
     private static bool IsSpaceOrTab(char c)
@@ -176,10 +179,11 @@ internal sealed partial class BlockParser
         return c is '#' or '$' or '`' or '~' or '*' or '+' or '_' or '=' or '<' or '>' or '-' or '|' or ':' or (>= '0' and <= '9');
     }
 
-    private BlockParseResult Run()
+    private BlockParseResult Run(CancellationToken cancellationToken)
     {
         while (_reader.TryReadLine(out SourceLine line))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             IncorporateLine(line);
         }
 

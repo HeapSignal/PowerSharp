@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Markdown.Parsing;
@@ -20,22 +21,25 @@ internal static class MarkdownParser
     /// The reporter that receives PS0511 before a limit exception is thrown (FR-DIA-112), or <see langword="null"/> for a
     /// reporter of default options, whose diagnostics nobody collects.
     /// </param>
+    /// <param name="cancellationToken">Cancels the parser.</param>
     /// <returns>The document, whose paragraphs, headings and table cells now have their inline children, and the link reference definitions.</returns>
     /// <exception cref="ResourceLimitExceededException">
     /// The source is longer than <see cref="MarkdownLimits.MaxInputLength"/>, block containers nest deeper than
     /// <see cref="MarkdownLimits.MaxBlockDepth"/>, or inline containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.
     /// </exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     public static BlockParseResult Parse(
         string markdown,
         MarkdownLimits? limits = null,
         InlineExtensions extensions = InlineExtensions.All,
-        DiagnosticsReporter? diagnostics = null)
+        DiagnosticsReporter? diagnostics = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(markdown);
         limits ??= MarkdownLimits.Default;
         diagnostics ??= DiagnosticsOptions.Default.CreateReporter();
-        BlockParseResult result = BlockParser.Parse(markdown, limits, diagnostics, (extensions & InlineExtensions.MathBlocks) != 0);
-        InlineParser.ParseDocument(result.Document, result.References, extensions, limits, diagnostics);
+        BlockParseResult result = BlockParser.Parse(markdown, limits, diagnostics, (extensions & InlineExtensions.MathBlocks) != 0, cancellationToken);
+        InlineParser.ParseDocument(result.Document, result.References, extensions, limits, diagnostics, cancellationToken);
         return result;
     }
 }

@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using PowerSharp.Import.Markdown.Syntax;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -369,13 +370,16 @@ internal sealed partial class InlineParser
     /// <param name="extensions">The GFM inline extensions to recognize.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
     /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
+    /// <param name="cancellationToken">Cancels the parser.</param>
     /// <exception cref="ResourceLimitExceededException">Inline containers nest deeper than <see cref="MarkdownLimits.MaxInlineDepth"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     public static void ParseDocument(
         DocumentNode document,
         LinkReferenceMap references,
         InlineExtensions extensions,
         MarkdownLimits? limits = null,
-        DiagnosticsReporter? diagnostics = null)
+        DiagnosticsReporter? diagnostics = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(references);
@@ -392,6 +396,7 @@ internal sealed partial class InlineParser
 
         foreach (InlineContentBlockNode block in blocks)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Parse(block, references, extensions, limits, diagnostics);
         }
     }

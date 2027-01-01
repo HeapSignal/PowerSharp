@@ -97,7 +97,7 @@ internal sealed class OutlineMapper
         mapper._notes.AddRange(front.Problems.Select(static problem => new OutlineNote(problem.Line, problem.Message)));
 
         InlineExtensions extensions = InlineExtensions.All | InlineExtensions.MathBlocks | (options.EnableInlineMath ? InlineExtensions.InlineMath : InlineExtensions.None);
-        DocumentNode document = MarkdownParser.Parse(front.Body, MarkdownLimits.From(options.Limits), extensions).Document;
+        DocumentNode document = MarkdownParser.Parse(front.Body, MarkdownLimits.From(options.Limits), extensions, cancellationToken: cancellationToken).Document;
         IReadOnlyList<SlideChunk> chunks = SlideSplitter.Split(document, options.SplitOn);
         var slides = new List<OutlineSlide>();
         foreach (SlideChunk chunk in chunks)
