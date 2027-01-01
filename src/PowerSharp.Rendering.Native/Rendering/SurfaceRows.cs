@@ -4,9 +4,9 @@ using System;
 using System.Threading;
 using PowerSharp.Primitives.Threading;
 
-namespace PowerSharp.Rendering.Raster.Surfaces;
+namespace PowerSharp.Rendering.Native.Rendering;
 
-/// <summary>Divides the rows of a surface between threads (NFR-NAT-002).</summary>
+/// <summary>Divides the rows of a surface between threads (NFR-NAT-002). The raster namespace has none within a page (FR-RAS-350), so it asks the surface.</summary>
 internal static class SurfaceRows
 {
     /// <summary>The least pixels for which another thread is worth the time that it takes to wake.</summary>

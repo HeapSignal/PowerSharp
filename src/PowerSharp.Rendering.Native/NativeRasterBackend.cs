@@ -518,6 +518,12 @@ internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface, IT
         Threads = Math.Clamp(most, 1, _mostThreads);
     }
 
+    /// <inheritdoc/>
+    public void ForRows(Action<int, int> work, CancellationToken ct)
+    {
+        SurfaceRows.ForEach(Width, Height, Threads, work, ct);
+    }
+
     public void Fill(uint pixel)
     {
         SurfaceRows.ForEach(

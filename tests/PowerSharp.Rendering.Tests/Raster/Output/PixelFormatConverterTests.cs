@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Threading;
+using System.Threading.Tasks;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -159,6 +160,11 @@ public sealed class PixelFormatConverterTests
 
         public void AllowThreads(int most)
         {
+        }
+
+        public void ForRows(Action<int, int> work, CancellationToken ct)
+        {
+            _ = Parallel.For(0, threads, new ParallelOptions { CancellationToken = ct }, i => work(Height * i / threads, Height * (i + 1) / threads));
         }
 
         public Span<byte> GetRow(int y)

@@ -9,7 +9,6 @@ using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Imaging;
-using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Svg.Emf;
 

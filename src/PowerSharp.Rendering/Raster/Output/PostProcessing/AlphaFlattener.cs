@@ -17,24 +17,37 @@ internal static class AlphaFlattener
     /// <returns>Whether any pixel was transparent or translucent.</returns>
     internal static bool Flatten(IRasterSurface surface, Rgba32 onto)
     {
-        bool changed = false;
-        SurfaceRows.ForEach(
-            surface.Width,
-            surface.Height,
-            (surface as IThreadedSurface)?.Threads ?? 1,
+        if (surface is not IThreadedSurface { Threads: > 1 } threaded)
+        {
+            return FlattenRows(surface, onto, 0, surface.Height);
+        }
+
+        int changed = 0;
+        threaded.ForRows(
             (first, end) =>
             {
-                for (int y = first; y < end; y++)
+                if (FlattenRows(surface, onto, first, end))
                 {
-                    Span<byte> row = surface.GetRow(y);
-                    if (!IsOpaque(row))
-                    {
-                        Flatten(row, onto);
-                        Volatile.Write(ref changed, true);
-                    }
+                    _ = Interlocked.Exchange(ref changed, 1);
                 }
             },
             CancellationToken.None);
+        return changed != 0;
+    }
+
+    private static bool FlattenRows(IRasterSurface surface, Rgba32 onto, int first, int end)
+    {
+        bool changed = false;
+        for (int y = first; y < end; y++)
+        {
+            Span<byte> row = surface.GetRow(y);
+            if (!IsOpaque(row))
+            {
+                Flatten(row, onto);
+                changed = true;
+            }
+        }
+
         return changed;
     }
 

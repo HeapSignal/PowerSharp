@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Rendering.Export;
+using PowerSharp.Graphics.Images;
 
-namespace PowerSharp.Rendering.Tests.Export;
+namespace PowerSharp.Graphics.Tests.Images;
 
 [TestClass]
 public sealed class AlphaScanTests

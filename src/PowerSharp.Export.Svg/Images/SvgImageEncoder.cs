@@ -11,7 +11,6 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
-using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Svg.Images;
 

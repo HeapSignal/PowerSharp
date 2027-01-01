@@ -31,9 +31,9 @@ internal static class PixelFormatConverter
         var image = RasterImage.Create(surface.Width, surface.Height, format, dpiX, dpiY, budget);
         try
         {
-            if (surface is IThreadedSurface { Threads: > 1 and var threads })
+            if (surface is IThreadedSurface { Threads: > 1 } threaded)
             {
-                SurfaceRows.ForEach(surface.Width, surface.Height, threads, (first, end) => ConvertRows(surface, source, image, first, end, ct), ct);
+                threaded.ForRows((first, end) => ConvertRows(surface, source, image, first, end, ct), ct);
             }
             else
             {
@@ -63,8 +63,14 @@ internal static class PixelFormatConverter
         PixelFormat source = opaque ? PixelFormat.Rgba32 : PixelFormat.Rgba32Premultiplied;
         if (source != format)
         {
-            int threads = (surface as IThreadedSurface)?.Threads ?? 1;
-            SurfaceRows.ForEach(surface.Width, surface.Height, threads, (first, end) => ConvertInPlace(surface, source, format, first, end, ct), ct);
+            if (surface is IThreadedSurface { Threads: > 1 } threaded)
+            {
+                threaded.ForRows((first, end) => ConvertInPlace(surface, source, format, first, end, ct), ct);
+            }
+            else
+            {
+                ConvertInPlace(surface, source, format, 0, surface.Height, ct);
+            }
         }
 
         ct.ThrowIfCancellationRequested();

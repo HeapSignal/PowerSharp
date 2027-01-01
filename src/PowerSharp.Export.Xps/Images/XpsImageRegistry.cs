@@ -20,7 +20,6 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
-using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Xps.Images;
 

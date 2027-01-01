@@ -65,6 +65,23 @@ public sealed partial class MediaTests
     }
 
     [TestMethod]
+    [Requirement("FR-WEB-093")]
+    public void CaptionsWithoutALabel_HaveNoEmptyOne_AndTwoOfALanguageDiffer()
+    {
+        using Presentation deck = CreateDeck(out VideoShape video);
+        foreach (string language in (string[])["en", "en", "de"])
+        {
+            _ = video.Captions.AddWebVtt(new MemoryStream(Encoding.UTF8.GetBytes(Captions)), " ", language);
+        }
+
+        string page = HtmlDeck.Export(deck, With(new HtmlMediaOptions()), out _);
+
+        Assert.AreEqual(3, page.Split("<track ").Length - 1);
+        Assert.DoesNotContain("label=\"\"", page);
+        Assert.AreEqual(1, page.Split("label=\"2\"").Length - 1);
+    }
+
+    [TestMethod]
     [Requirement("FR-WEB-091")]
     public void OneFile_HoldsMediaAndCaptions_UpToTheLimit()
     {

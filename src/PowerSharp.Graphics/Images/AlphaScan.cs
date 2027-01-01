@@ -4,7 +4,7 @@ using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace PowerSharp.Rendering.Export;
+namespace PowerSharp.Graphics.Images;
 
 /// <summary>Looks at the alpha of pixels of four bytes, the alpha last, for the writers that choose the form of a picture by it.</summary>
 internal static class AlphaScan

@@ -31,9 +31,24 @@ internal sealed class CaptionTrackWriter
     /// <param name="ct">Cancels the writing of files.</param>
     public void Write(HtmlWriter writer, VideoShape video, string reference, CancellationToken ct)
     {
+        var withoutLabel = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int number = 0;
         foreach ((CaptionTrack track, string url) in GetTracks(video, reference, ct))
         {
-            _ = writer.StartElement("track").Attribute("kind", "captions").Attribute("label", HtmlExportSession.OneLine(track.Label));
+            number++;
+            _ = writer.StartElement("track").Attribute("kind", "captions");
+            string label = HtmlExportSession.OneLine(track.Label);
+            if (label.Length == 0 && !withoutLabel.Add(track.Language ?? string.Empty))
+            {
+                // HTML allows one track of a language without a label, and no empty one: the others get their number.
+                label = number.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (label.Length > 0)
+            {
+                _ = writer.Attribute("label", label);
+            }
+
             ResourcePolicyEvaluator.WriteUrl(writer, "src", url);
             if (!string.IsNullOrEmpty(track.Language))
             {
