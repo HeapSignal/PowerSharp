@@ -37,6 +37,7 @@ public sealed class ThumbnailVisualTests
         .Where(static tag => tag.StartsWith("feature:", StringComparison.Ordinal) && tag.EndsWith("-reference", StringComparison.Ordinal))
         .Select(static tag => tag["feature:".Length..^"-reference".Length])
         .Where(static feature => !CorpusApi.Query("feature:" + feature).Any(static file => file.Format == "unknown")) // An archive of several decks has tests of its own.
+        .Where(static feature => feature is not ("ppt-corpus" or "odf-corpus")) // So have the collections of old files (OldFormatPictures).
         .Select(static feature => new object[] { feature });
 
     /// <summary>The first slide of a deck against PowerPoint's picture of it.</summary>
