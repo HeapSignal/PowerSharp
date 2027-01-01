@@ -287,7 +287,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                 _ = _shapes.TryAdd(source.ShapeId, shape);
             }
 
-            page.HomePresentation.PptRecords?.AddShape(shape, reader, source, hasOwnId, shape is ShapeGroup ? null : groupContainer, Group.Blips);
+            page.HomePresentation.PptRecords?.AddShape(shape, reader, source, hasOwnId, shape is ShapeGroup ? null : groupContainer, Group.Blips, contents.Placeholder);
             if (contents.ExternalObjectId is { } objectId)
             {
                 page.HomePresentation.PptRecords?.AddObject(shape, objectId);

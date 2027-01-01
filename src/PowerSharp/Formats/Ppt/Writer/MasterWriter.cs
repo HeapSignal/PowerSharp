@@ -50,12 +50,24 @@ internal static class MasterWriter
         var master = (SlideMaster)page.Styles.Page;
         TextStyleLevels styles = context.GetStyles(page);
         writer.BeginContainer((ushort)RecordType.MainMaster);
-        SlideWriter.WriteSlideAtom(writer, PptSlideGeometry.TitleBody, MasterPlaceholders, 0, 0, FollowsScheme);
-        if (context.FindRecord(page, RecordType.ColorSchemeAtom, ListSchemeInstance) is { Length: > 0 } list)
+        if (context.Plan is { HasOldMasters: true } && context.FindRecord(page, RecordType.SlideAtom, 0) is { Length: > 0 } atom)
+        {
+            // LibreOffice lists no placeholders here.
+            writer.WriteRecord(atom);
+        }
+        else
+        {
+            SlideWriter.WriteSlideAtom(writer, PptSlideGeometry.TitleBody, MasterPlaceholders, 0, 0, FollowsScheme);
+        }
+
+        // The schemes that a user of PowerPoint 97 to 2003 could choose from.
+        int schemes = 0;
+        for (; context.FindRecord(page, RecordType.ColorSchemeAtom, ListSchemeInstance, schemes) is { Length: > 0 } list; schemes++)
         {
             writer.WriteRecord(list);
         }
-        else
+
+        if (schemes == 0)
         {
             PptColorScheme.Create(master.GetEffectiveTheme()).Write(writer, ListSchemeInstance);
         }
@@ -114,8 +126,9 @@ internal static class MasterWriter
         {
             writer.WriteRecord(kept);
         }
-        else
+        else if (context.Plan is not { HasOldMasters: true })
         {
+            // An old file without the record stays without it: the load would take the name for the one of the master, which has none.
             // The number counts the content masters of the main master, and not its layouts (measured).
             string name = GetName(master);
             ProgTagWriter.WriteString(writer, TemplateNameInstance, page.LayoutNumber == 0 ? name : page.ContentNumber.ToString(CultureInfo.InvariantCulture) + "_" + name);

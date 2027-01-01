@@ -93,8 +93,14 @@ internal sealed class PptShapeRecords(ushort shapeType, OfficeArtShapeFlags flag
     /// <summary>Gets a value indicating whether the shape has a text box. One that stands as a picture for a shape with text has none.</summary>
     internal bool HasTextBox { get; init; }
 
+    /// <summary>Gets the placeholder atom of the shape, or <see langword="null"/>.</summary>
+    internal PptPlaceholderAtom? Placeholder { get; init; }
+
     /// <summary>Gets a value indicating whether the shape has client data, which can be empty.</summary>
     internal bool HasClientData { get; init; }
+
+    /// <summary>Gets a value indicating whether the shape shows an object or a control of the file.</summary>
+    internal bool HasObject { get; init; }
 
     /// <summary>Gets a value indicating whether the softness of the shadow stood in the primary property table.</summary>
     internal bool HasSoftnessInPrimary { get; init; }
@@ -139,6 +145,7 @@ internal sealed class PptSourceRecords
     private readonly Dictionary<Shape, PptShapeRecords> _shapes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, PptShapeRecords> _backgrounds = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Shape, uint> _shapeIds = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<SlideBase, uint> _backgroundIds = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, uint> _drawings = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<SlideLayout> _titleMasters = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Slide, (SlideLayout? Layout, SlideAtom Atom)> _slides = new(ReferenceEqualityComparer.Instance);
@@ -158,6 +165,12 @@ internal sealed class PptSourceRecords
     private readonly SortedDictionary<uint, byte[]> _unusedLinks = [];
     private readonly Dictionary<uint, (uint Sound, int Milliseconds)> _lengths = [];
     private readonly HashSet<ModelNode> _changedTables = [];
+    private readonly Dictionary<SlideBase, bool> _otherData = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<int, byte[]> _documentSettings = [];
+    private readonly Dictionary<SlideBase, byte[]> _pageSettings = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<SlideBase, byte[]> _showInfos = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<SlideBase> _shownPages = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<Shape> _shownItems = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<SlideBase> _touched = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<ModelNode> _changed = new(ReferenceEqualityComparer.Instance);
 
@@ -166,6 +179,9 @@ internal sealed class PptSourceRecords
 
     /// <summary>Gets or sets a value indicating whether the masters of the file have no records of PowerPoint 2007 and later.</summary>
     internal bool IsOldFile { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the document has the flags of PowerPoint 2007 and later.</summary>
+    internal bool HasDocumentFlags { get; set; }
 
     /// <summary>Gets the fonts of the file.</summary>
     internal FontTable? Fonts { get; init; }
@@ -221,7 +237,7 @@ internal sealed class PptSourceRecords
             _styles[page] = styles;
         }
 
-        if (Copy(reader, container, static type => type is RecordType.ColorSchemeAtom or RecordType.CString or RecordType.SlideShowSlideInfoAtom) is { Length: > 0 } others)
+        if (Copy(reader, container, static type => type is RecordType.SlideAtom or RecordType.NotesAtom or RecordType.ColorSchemeAtom or RecordType.CString or RecordType.SlideShowSlideInfoAtom) is { Length: > 0 } others)
         {
             _pages[page] = others;
         }
@@ -393,7 +409,8 @@ internal sealed class PptSourceRecords
     /// <param name="hasOwnId">Whether a record says which identifier the shape has in DrawingML.</param>
     /// <param name="group">The container of the group that the source is the first shape of, when it stands for one shape, or <see langword="null"/>.</param>
     /// <param name="pictures">Gives the pictures of the file.</param>
-    internal void AddShape(Shape shape, RecordReader reader, OfficeArtShape source, bool hasOwnId, RecordEntry? group, BlipStoreReader pictures)
+    /// <param name="placeholder">The placeholder atom, or <see langword="null"/>.</param>
+    internal void AddShape(Shape shape, RecordReader reader, OfficeArtShape source, bool hasOwnId, RecordEntry? group, BlipStoreReader pictures, PptPlaceholderAtom? placeholder)
     {
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(reader);
@@ -422,6 +439,8 @@ internal sealed class PptSourceRecords
             Pictures = blips,
             HasTextBox = source.ClientTextbox is not null,
             HasClientData = source.ClientData is not null,
+            Placeholder = placeholder,
+            HasObject = source.Properties.Has(PropertyIds.PictureId),
             HasSoftnessInPrimary = source.Properties.HasSoftnessInPrimary,
             Group = group is { IsClamped: false } container ? ReadGroup(reader, container, pictures) : null,
         };
@@ -447,6 +466,11 @@ internal sealed class PptSourceRecords
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(source);
+        if (source.ShapeId != 0)
+        {
+            _ = _backgroundIds.TryAdd(page, source.ShapeId);
+        }
+
         byte[] properties = source.Properties.Encode(static id => id != PropertyIds.TextId);
         var blips = new List<(int, uint, ImageReference)>();
         if (ReadPictures(properties, pictures, blips))
@@ -540,6 +564,118 @@ internal sealed class PptSourceRecords
         return _titleMasters.Contains(layout);
     }
 
+    /// <summary>Notes what the list of the document says about a page: whether it has data that is no text of the outline. The programs do not agree on what that is.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="hasOtherData">The flag <c>fNonOutlineData</c>.</param>
+    internal void AddOtherData(SlideBase page, bool hasOtherData)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        _otherData[page] = hasOtherData;
+    }
+
+    /// <summary>Finds what the list of the document said about a page on which nothing has changed.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The flag, or <see langword="null"/>.</returns>
+    internal bool? FindOtherData(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return IsCurrent && !_touched.Contains(page) && _otherData.TryGetValue(page, out bool hasOtherData) ? hasOtherData : null;
+    }
+
+    /// <summary>Notes the settings of the headers and footers of the document.</summary>
+    /// <param name="reader">The reader of the document.</param>
+    /// <param name="document">The document container.</param>
+    internal void AddDocumentSettings(RecordReader reader, in RecordEntry document)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        foreach (RecordEntry child in reader.Children(document))
+        {
+            if (child is { IsClamped: false, Header.Type: (ushort)RecordType.HeadersFooters })
+            {
+                _ = _documentSettings.TryAdd(child.Header.Instance, RecordOf(reader, child));
+            }
+        }
+    }
+
+    /// <summary>Notes the settings of the headers and footers of a slide or a notes page, and of a slide the settings of its show.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="reader">The reader of the container.</param>
+    /// <param name="container">The container.</param>
+    internal void AddSettings(SlideBase page, RecordReader reader, in RecordEntry container)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(reader);
+        _ = _shownPages.Add(page);
+        foreach (RecordEntry child in reader.Children(container))
+        {
+            if (child.IsClamped)
+            {
+                continue;
+            }
+
+            if (child.Header is { Type: (ushort)RecordType.HeadersFooters, Instance: 0 })
+            {
+                _ = _pageSettings.TryAdd(page, RecordOf(reader, child));
+            }
+            else if (page is Slide && child is { Header.Type: (ushort)RecordType.SlideShowSlideInfoAtom, BodyLength: 16 })
+            {
+                _showInfos[page] = RecordOf(reader, child);
+            }
+        }
+    }
+
+    /// <summary>Notes a shape that the load made because the settings of the headers and footers show it, and that the drawing of the page does not have.</summary>
+    /// <param name="shape">The shape.</param>
+    internal void AddShownItem(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        _ = _shownItems.Add(shape);
+    }
+
+    /// <summary>Tells whether the settings of the headers and footers still say which items a page shows: nothing on it has changed.</summary>
+    /// <param name="page">A slide or a notes page.</param>
+    /// <returns><see langword="false"/> for a page that says it itself.</returns>
+    internal bool HasSettings(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return IsCurrent && !_touched.Contains(page) && _shownPages.Contains(page);
+    }
+
+    /// <summary>Tells whether a shape is there only because the settings of the headers and footers show it.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> for a shape that the drawing in the file did not have.</returns>
+    internal bool IsShownItem(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return _shownItems.Contains(shape);
+    }
+
+    /// <summary>Finds the settings of the headers and footers.</summary>
+    /// <param name="page">A page that <see cref="HasSettings"/>.</param>
+    /// <returns>The container with its header, or nothing for a page that has those of the document.</returns>
+    internal ReadOnlySpan<byte> FindSettings(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return IsCurrent ? _pageSettings.GetValueOrDefault(page) : null;
+    }
+
+    /// <summary>Finds the settings of the headers and footers that count for all slides or all notes pages.</summary>
+    /// <param name="instance"><see cref="HeadersFooters.SlidesInstance"/> or <see cref="HeadersFooters.NotesInstance"/>.</param>
+    /// <returns>The container with its header, or nothing.</returns>
+    internal ReadOnlySpan<byte> FindDocumentSettings(int instance)
+    {
+        return IsCurrent ? _documentSettings.GetValueOrDefault(instance) : null;
+    }
+
+    /// <summary>Finds the settings of the show of a slide on which nothing has changed.</summary>
+    /// <param name="page">The slide.</param>
+    /// <returns>The <c>SlideShowSlideInfoAtom</c> with its header, or nothing.</returns>
+    internal ReadOnlySpan<byte> FindShowInfo(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return IsCurrent && !_touched.Contains(page) ? _showInfos.GetValueOrDefault(page) : null;
+    }
+
     /// <summary>Notes the layout and the <c>SlideAtom</c> of a slide.</summary>
     /// <param name="slide">The slide, with its layout.</param>
     /// <param name="atom">The atom.</param>
@@ -619,6 +755,19 @@ internal sealed class PptSourceRecords
         return FindShape(shape) is { Group: { } group } && !_changedTables.Contains(shape) ? group : null;
     }
 
+    /// <summary>
+    /// Tells whether what the file had for a shape still stands for it, such as the picture that PowerPoint writes for SmartArt and for a text with an equation. It is then written again, and not
+    /// another form that this library would give the shape.
+    /// </summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> for a shape on which nothing has changed, and nothing in it.</returns>
+    internal bool StandsFor(Shape shape)
+    {
+        return FindShape(shape) is { HasObject: false } records
+            && (FindGroup(shape) is not null
+                || ((records.Flags & OfficeArtShapeFlags.Group) == 0 && (records.Flags & OfficeArtShapeFlags.Child) != 0 == shape.Parent is ShapeGroup));
+    }
+
     /// <summary>Finds what the binary form of a shape says that is still the same.</summary>
     /// <param name="shape">The shape.</param>
     /// <returns>The records, or <see langword="null"/>.</returns>
@@ -648,17 +797,18 @@ internal sealed class PptSourceRecords
 
     /// <summary>Finds a record that a master, or the content master of a layout, had itself.</summary>
     /// <param name="page">The page.</param>
-    /// <param name="type"><c>ColorSchemeAtom</c>, <c>CString</c> or <c>SlideShowSlideInfoAtom</c>.</param>
+    /// <param name="type"><c>SlideAtom</c>, <c>NotesAtom</c>, <c>ColorSchemeAtom</c>, <c>CString</c> or <c>SlideShowSlideInfoAtom</c>.</param>
     /// <param name="instance">The instance.</param>
+    /// <param name="number">Which of several records with the type and the instance, from 0.</param>
     /// <returns>The record with its header, or nothing.</returns>
-    internal ReadOnlySpan<byte> FindRecord(SlideBase page, RecordType type, int instance)
+    internal ReadOnlySpan<byte> FindRecord(SlideBase page, RecordType type, int instance, int number = 0)
     {
         ArgumentNullException.ThrowIfNull(page);
         ReadOnlySpan<byte> records = IsCurrent ? _pages.GetValueOrDefault(page) : null;
         while (records.Length >= RecordHeader.Size)
         {
             int length = RecordHeader.Size + BinaryPrimitives.ReadInt32LittleEndian(records[sizeof(uint)..]);
-            if (BinaryPrimitives.ReadUInt16LittleEndian(records[sizeof(ushort)..]) == (ushort)type && BinaryPrimitives.ReadUInt16LittleEndian(records) >> 4 == instance)
+            if (BinaryPrimitives.ReadUInt16LittleEndian(records[sizeof(ushort)..]) == (ushort)type && BinaryPrimitives.ReadUInt16LittleEndian(records) >> 4 == instance && number-- == 0)
             {
                 return records[..length];
             }
@@ -722,6 +872,15 @@ internal sealed class PptSourceRecords
     {
         ArgumentNullException.ThrowIfNull(shape);
         return _shapeIds.GetValueOrDefault(shape);
+    }
+
+    /// <summary>Finds the identifier that the background shape of a page had in the file.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The identifier, or 0.</returns>
+    internal uint FindBackgroundId(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _backgroundIds.GetValueOrDefault(page);
     }
 
     private static byte[] Copy(RecordReader reader, in RecordEntry container, Func<RecordType, bool> selects)
@@ -840,6 +999,11 @@ internal sealed class PptSourceRecords
         return buffer.WrittenSpan.ToArray();
     }
 
+    private static byte[] RecordOf(RecordReader reader, in RecordEntry record)
+    {
+        return reader.Tail(record.Offset).Slice(0, RecordHeader.Size + (int)record.BodyLength).ToArray();
+    }
+
     private static void Append(ArrayBufferWriter<byte> buffer, RecordReader reader, in RecordEntry record)
     {
         int length = RecordHeader.Size + (int)record.BodyLength;
@@ -913,6 +1077,15 @@ internal sealed class PptSourceRecords
                 {
                     AddTable(row);
                 }
+
+                // A shape of the drawing of a diagram, or of its picture, belongs to the diagram.
+                for (ModelNode? owner = page.Parent; owner is not null and not SlideBase; owner = owner.Parent)
+                {
+                    if (owner is Shape and not ShapeGroup)
+                    {
+                        _ = _changed.Add(owner);
+                    }
+                }
             }
         }
         else if (page is not null || kind == ChangeKind.Property || node is not Slide)
@@ -946,6 +1119,12 @@ internal sealed class PptSourceRecords
         _pages.Clear();
         _timings.Clear();
         _touched.Clear();
+        _otherData.Clear();
+        _documentSettings.Clear();
+        _pageSettings.Clear();
+        _showInfos.Clear();
+        _shownPages.Clear();
+        _shownItems.Clear();
         _changed.Clear();
         _changedTables.Clear();
         Defaults = null;

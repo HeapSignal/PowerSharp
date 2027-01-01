@@ -13,6 +13,8 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Ppt.Slides;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
 
@@ -198,6 +200,23 @@ public sealed class MasterWriterTests
 
         Assert.AreEqual(expected, read.Masters[0].Name);
         Assert.AreEqual(theme, read.Masters[0].Theme.Name);
+    }
+
+    // As LibreOffice writes its masters. The name of the theme that the load makes up is no name of the master.
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
+    public void Save_OldMasterWithoutATemplateName_StaysWithoutOne()
+    {
+        var deck = new PptDeck();
+        deck.AddSlide(256, PptDeck.SlideAtom(0x10, PptDeck.MasterId, 7));
+        using Presentation presentation = deck.Load();
+
+        var written = WrittenPpt.Write(presentation);
+
+        Assert.IsNull(presentation.Masters[0].Name);
+        Assert.IsNull(written.Presentation.Masters[0].Name);
+        Assert.IsFalse(written.MainMasters[0].All.Any(static record => record.Type == RecordType.CString));
+        written.Presentation.Dispose();
     }
 
     private static Presentation SaveAndLoad(Presentation presentation)

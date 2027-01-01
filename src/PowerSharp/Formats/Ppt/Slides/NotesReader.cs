@@ -22,6 +22,7 @@ internal static class NotesReader
     {
         MasterTextStyleSet styles = StylesOf(context);
         styles.Apply(PptTextType.Notes, master.NotesStyle, context.Text, context.Defaults.Pictures);
+        context.Presentation.PptRecords?.AddStyles(master, reader, container);
         master.Name = PageRecords.ReadName(reader, container);
         var records = RoundTripRecordSet.Read(reader, container);
         if (context.RoundTrip is { } payloads)
@@ -71,6 +72,7 @@ internal static class NotesReader
         }
 
         sink.DropInheritedFrames();
+        context.Presentation.PptRecords?.AddSettings(notes, reader, container);
         HeadersFootersMapper.Apply(settings, notes.HeaderFooter, notes);
 
         // The private copy of what the binary format cannot hold counts before the records, as on a slide.

@@ -38,10 +38,13 @@ internal sealed class RecordTreeComparer
     private const int HeaderSize = 8;
     private const int DocumentAtom = 0x03E9;
     private const int SlidePersistAtom = 0x03F3;
+    private const int DocumentInformation = 0x07D0;
+    private const int VbaInfo = 0x03FF;
     private const int VbaInfoAtom = 0x0400;
     private const int ExternalOleObjectAtom = 0x0FC3;
     private const int ExternalOleControl = 0x0FFB;
     private const int ExternalOleObjectStg = 0x1011;
+    private const int BlipStore = 0xF001;
     private const int DrawingGroup = 0xF006;
     private const int BlipStoreEntry = 0xF007;
     private const int GroupContainer = 0xF003;
@@ -56,6 +59,9 @@ internal sealed class RecordTreeComparer
     private const int MediaAtom = 0x1004;
     private const int EmbeddedWave = 0x100F;
     private const int EmbeddedWaveAtom = 0x1013;
+    private const int InteractiveInfo = 0x0FF2;
+    private const int ClientTextbox = 0xF00D;
+    private const int TextHeader = 0x0F9F;
     private const byte HasOtherData = 4;
 
     private static readonly Lazy<Dictionary<int, string>> s_names = new(ReadNames);
@@ -339,6 +345,28 @@ internal sealed class RecordTreeComparer
                 {
                     PropertyTable.Normalize(node);
                 }
+                else if (type == BlipStore && node.Children.Count == 0)
+                {
+                    _ = parent.Children.Remove(node);
+                }
+                else if (type == InteractiveInfo && node is { Instance: 1, Children: [{ Type: InteractiveInfo, Data: var hover }] } && !hover.AsSpan().ContainsAnyExcept((byte)0))
+                {
+                    // LibreOffice writes this behind every action: no action for the pointer, in a record of the wrong type.
+                    _ = parent.Children.Remove(node);
+                }
+                else if (type == ClientTextbox && node.Children is [{ Type: TextHeader }])
+                {
+                    // The header of a text that is not there. LibreOffice leaves it out.
+                    node.Children.Clear();
+                }
+                else if (type == DocumentInformation)
+                {
+                    // A list without an order. LibreOffice has an entry for the macros also in a file without any.
+                    _ = node.Children.RemoveAll(static child => child.Type == VbaInfo && child.Children is [{ Data: [0, 0, 0, 0, 0, 0, 0, 0, ..] }]);
+                    List<Node> sorted = [.. node.Children.OrderBy(static child => child.Type).ThenBy(static child => child.Instance)];
+                    node.Children.Clear();
+                    node.Children.AddRange(sorted);
+                }
 
                 return end;
             }
@@ -358,13 +386,19 @@ internal sealed class RecordTreeComparer
                     break;
                 case ExternalOleObjectAtom or ExternalOleControl:
                     Reference(node, 16);
+                    if (node is { Type: ExternalOleObjectAtom, Data.Length: 24 })
+                    {
+                        // [MS-PPT]: unused, which a reader ignores. LibreOffice leaves any number there.
+                        node.Data.AsSpan(20, 4).Clear();
+                    }
+
                     break;
                 case Drawing:
                     node.Data.AsSpan().Clear();
                     break;
                 case BlipStoreEntry when node.Data.Length >= 36:
-                    // The size, the number of the users and the place in the Pictures stream; the hash of the picture stays.
-                    node.Data.AsSpan(20, 12).Clear();
+                    // The tag, which is a mark of the program itself, the size, the number of the users and the place in the Pictures stream; the hash of the picture stays.
+                    node.Data.AsSpan(18, 14).Clear();
                     break;
                 case ExternalOleObjectStg:
                     parent.Children[^1] = node with { Data = StorageContent.Read(node.Data, isCompressed: node.Instance == 1) };

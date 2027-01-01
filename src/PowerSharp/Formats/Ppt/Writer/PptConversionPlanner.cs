@@ -81,7 +81,7 @@ internal sealed class PptLossRecorder
 
     internal PptLossRecorder(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, FrameForms? forms = null)
     {
-        Forms = forms ?? new FrameForms(presentation, null, options.LossPolicy, CancellationToken.None);
+        Forms = forms ?? new FrameForms(presentation, null, options.LossPolicy, CancellationToken.None, options.WriteRoundTripRecords);
         Presentation = presentation;
         Options = options;
         TargetFormat = targetFormat;
@@ -447,7 +447,7 @@ internal sealed class PptConversionPlanner
         options.Validate();
         long version = presentation.Version;
         IReadOnlyList<Slide> slides = Select(presentation, save?.Slides);
-        var forms = new FrameForms(presentation, save?.Layout, options.LossPolicy, cancellationToken);
+        var forms = new FrameForms(presentation, save?.Layout, options.LossPolicy, cancellationToken, options.WriteRoundTripRecords);
         var recorder = new PptLossRecorder(presentation, options, targetFormat, forms);
         int elements = 0;
         if (_writes && BinarySignaturePolicy.FindUnchangedFile(presentation, (save ?? new SaveOptions()) with { Ppt = options }) is { } unchanged)

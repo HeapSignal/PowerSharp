@@ -182,6 +182,11 @@ internal static class PlaceholderDrawing
         _ = PlaceholderMap.TryGetPlacementId(marker.Type, marker.Orientation, page.Role == PptPageRole.ContentMaster ? PageKind.Master : page.Page.Kind, out byte placement);
         if (isPage && IsHeaderFooterItem(marker.Type))
         {
+            if (context.FindSettings(page.Page) is { } source && source.IsShownItem(shape))
+            {
+                return;
+            }
+
             // Without round-trip records the settings of a slide say what it shows. A notes page has no such settings, so its items stay as plain text.
             bool isMarked = context.Plan.WritesRoundTripRecords;
             if (isMarked || page.Role == PptPageRole.Notes)
@@ -192,7 +197,8 @@ internal static class PlaceholderDrawing
             return;
         }
 
-        int position = page.Role != PptPageRole.Slide ? target.FindAll(static drawn => drawn.PlacementId != 0).Count
+        int position = page.Role != PptPageRole.Slide && context.FindShape(shape)?.Placeholder is { } known && known.PlacementId == placement ? known.Position
+            : page.Role != PptPageRole.Slide ? target.FindAll(static drawn => drawn.PlacementId != 0).Count
             : context.Plan.HasOldMasters ? TakePosition(target, context.Presentation.PptRecords!.FindSlideAtom((Slide)page.Page)!.PlaceholderTypes, placement)
             : context.Plan.WritesRoundTripRecords ? -1
             : TakePosition(target, SlideWriter.GetLayoutRow((Slide)page.Page).Placeholders.AsSpan(), placement);
@@ -255,7 +261,11 @@ internal static class PlaceholderDrawing
         writer.BeginAtom((ushort)RecordType.PlaceholderAtom);
         writer.WriteInt32(drawn.Position);
         writer.WriteByte(isNew ? ObjectPlacement : drawn.PlacementId);
-        writer.WriteByte(PlaceholderMap.FromSize(drawn.Shape?.Placeholder?.Size ?? PlaceholderExtent.Full));
+
+        // The placeholder of a slide can have another size than that of its layout, which is the one that the model states.
+        writer.WriteByte(drawn.Shape is { } shape && context.FindShape(shape)?.Placeholder is { } known && known.PlacementId == drawn.PlacementId
+            ? known.Size
+            : PlaceholderMap.FromSize(drawn.Shape?.Placeholder?.Size ?? PlaceholderExtent.Full));
         writer.WriteUInt16(0);
         writer.EndAtom();
         if (isNew && context.Plan.WritesRoundTripRecords)

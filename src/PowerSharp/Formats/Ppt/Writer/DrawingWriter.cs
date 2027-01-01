@@ -81,12 +81,16 @@ internal static class DrawingWriter
             wanted[i] = order[i] is { HasId: true } shape ? context.Presentation.PptRecords?.FindShapeId(shape) is > 0 and uint known ? known : shape.Id : inner.GetValueOrDefault(i);
         }
 
-        DrawingShapeIds ids = context.ShapeIds.Allocate(page.DrawingNumber, wanted);
+        DrawingShapeIds ids = context.ShapeIds.Allocate(page.DrawingNumber, wanted, context.Presentation.PptRecords?.FindBackgroundId(page.Page) ?? 0);
         for (int i = 0; i < wanted.Length; i++)
         {
             if (order[i] is { } known)
             {
                 context.FileShapeIds[known] = ids.Shapes[i];
+                if (ids.Shapes[i] == wanted[i] && context.Presentation.PptRecords?.FindShapeId(known) == wanted[i])
+                {
+                    _ = context.KeptShapeIds.Add(wanted[i]);
+                }
             }
         }
 
@@ -138,7 +142,7 @@ internal static class DrawingWriter
     {
         ArgumentNullException.ThrowIfNull(context);
         return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is VectorShape or Connector or PictureShape or ShapeGroup or Table or InkShape { BinaryForm: not null } || GetPreview(shape) is not null
-            || IsUnreadable(shape, context);
+            || IsUnreadable(shape, context) || context.Forms.IsKept(shape);
     }
 
     // An object whose data is damaged or over a limit stays as its picture, or as an empty frame when it has none.
@@ -212,7 +216,7 @@ internal static class DrawingWriter
             return;
         }
 
-        if (shape is Table table)
+        if (shape is Table table && !context.Forms.IsKept(table))
         {
             order.AddRange(new Shape?[context.GetTable(table).Parts.Count]);
         }
@@ -237,7 +241,7 @@ internal static class DrawingWriter
     // (measured with PowerPoint 16). Every master has the shape.
     private static void WriteBackground(RecordWriter writer, PptPageEntry page, FormatPropertyWriter format, uint id, PptShapeRecords? source, PptContentStage stage)
     {
-        if (page.Role is PptPageRole.Slide or PptPageRole.Notes && page.Page.BackgroundOrNull is null)
+        if (source is null && page.Role is PptPageRole.Slide or PptPageRole.Notes && page.Page.BackgroundOrNull is null)
         {
             return;
         }

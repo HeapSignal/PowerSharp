@@ -61,8 +61,8 @@ internal static class DocumentWriter
         WriteDrawingGroup(writer, context, preserved);
         WriteList(writer, context, MasterList, context.Plan.Of(PptPageRole.MainMaster, PptPageRole.TitleMaster));
         WriteInformation(writer, context, preserved);
-        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.SlidesInstance, presentation.Masters.Count > 0 ? presentation.Masters[0] : null);
-        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.NotesInstance, presentation.NotesMaster);
+        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.SlidesInstance, presentation.Masters.Count > 0 ? presentation.Masters[0] : null, context.FindDocumentSettings(HeadersFooters.SlidesInstance));
+        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.NotesInstance, presentation.NotesMaster, context.FindDocumentSettings(HeadersFooters.NotesInstance));
         WriteList(writer, context, SlideList, context.Plan.Of(PptPageRole.Slide, PptPageRole.Slide));
         WriteList(writer, context, NotesList, context.Plan.Of(PptPageRole.Notes, PptPageRole.Notes));
         DocumentSettingsWriter.WriteShows(writer, context);
@@ -209,6 +209,11 @@ internal static class DocumentWriter
     // no placeholders (measured). A medium or an object without data is a picture in the file.
     private static bool HasOtherData(PptPageEntry page, PptWriteContext context)
     {
+        if (page.Role != PptPageRole.ContentMaster && context.Presentation.PptRecords?.FindOtherData(page.Page) is { } known)
+        {
+            return known || (page.Role == PptPageRole.Slide && page.Page.Shapes.Shapes.Any(shape => shape is MediaShape or EmbeddedObjectShape && context.Stage.AddObject(shape) == 0));
+        }
+
         return page.Role switch
         {
             PptPageRole.Slide => page.Page.Shapes.Shapes.Any(shape => !(shape is MediaShape or EmbeddedObjectShape && context.Stage.AddObject(shape) != 0) && shape.Placeholder?.Type is not PlaceholderRole.Title),
@@ -226,7 +231,8 @@ internal static class DocumentWriter
         context.Stage.WriteInformation(writer);
         byte[] tag12 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
-            if (context.Plan.WritesRoundTripRecords)
+            // A file without this record stays one while the flag has its default.
+            if (context.Plan.WritesRoundTripRecords && !(context.Plan.HasOldMasters && presentation is { Settings.EffectiveAutoCompressPictures: true, PptRecords.HasDocumentFlags: false }))
             {
                 data.WriteAtom((ushort)RecordType.RoundTripDocFlags12Atom, [ToByte(presentation.Settings.EffectiveAutoCompressPictures)]);
             }

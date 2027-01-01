@@ -192,6 +192,7 @@ internal sealed class PptPresentationLoader
         info.ApplyTo(_presentation);
         var sourceRecords = new PptSourceRecords { Fonts = info.Fonts };
         sourceRecords.SetLists(document.Reader, info.ExternalObjects, info.Sounds);
+        sourceRecords.AddDocumentSettings(document.Reader, document.Record);
         _presentation.PptRecords = sourceRecords;
         SlideLists lists = SlideListReader.Read(ppt.Store, document, _reporter);
         var report = PptLoadReportBuilder.For(_format, _options.Ppt);
@@ -301,7 +302,8 @@ internal sealed class PptPresentationLoader
 
         if (info.DocInfo.FindTag(DocumentTagName)?.Data is { } data)
         {
-            RoundTripStylesReader.ApplyDocumentFlags(document.Reader, RoundTripRecordSet.Read(document.Reader, data), _presentation.Settings);
+            bool hasFlags = RoundTripStylesReader.ApplyDocumentFlags(document.Reader, RoundTripRecordSet.Read(document.Reader, data), _presentation.Settings);
+            _presentation.PptRecords?.HasDocumentFlags = hasFlags;
         }
     }
 
@@ -575,6 +577,7 @@ internal sealed class PptPresentationLoader
             bool exists = context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.MainMaster, out PersistObject item);
             PptMaster read = exists ? MainMasterReader.Read(context, item.Reader, item.Record, master) : new PptMaster(master, context.Defaults.Styles);
             context.AddMaster(entry.MasterId, new PptMasterTarget(read, null, read.Scheme));
+            _presentation.PptRecords?.AddOtherData(master, entry.NonOutlineData);
             if (exists)
             {
                 ContentMasterReader.AddLayouts(context, read, item, contents);
@@ -591,7 +594,12 @@ internal sealed class PptPresentationLoader
             {
                 if (context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.Slide, out PersistObject item))
                 {
-                    context.AddMaster(entry.MasterId, TitleMasterReader.Read(context, item.Reader, item.Record));
+                    PptMasterTarget target = TitleMasterReader.Read(context, item.Reader, item.Record);
+                    context.AddMaster(entry.MasterId, target);
+                    if (target.TitleLayout is { } layout)
+                    {
+                        _presentation.PptRecords?.AddOtherData(layout, entry.NonOutlineData);
+                    }
                 }
 
                 progress.Advance();
@@ -625,6 +633,7 @@ internal sealed class PptPresentationLoader
             if (context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.Slide, out PersistObject item))
             {
                 SlideReader.Read(context, item.Reader, item.Record, entry, slides[i]);
+                _presentation.PptRecords?.AddOtherData(slides[i], entry.NonOutlineData);
             }
             else
             {
@@ -636,6 +645,7 @@ internal sealed class PptPresentationLoader
             {
                 _ = _presentation.EnsureNotesMaster();
                 NotesReader.Read(context, notesItem.Reader, notesItem.Record, slides[i]);
+                _presentation.PptRecords?.AddOtherData(slides[i].Notes!, notes.NonOutlineData);
             }
 
             progress.Advance();

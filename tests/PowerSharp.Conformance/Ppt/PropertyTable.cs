@@ -96,6 +96,9 @@ internal static class PropertyTable
         [0x3BF] = (0x0003, 0x0001),
     };
 
+    // The properties that hold an IMsoArray.
+    private static readonly HashSet<int> s_arrays = [0x145, 0x146, 0x151, 0x152, 0x155, 0x156, 0x157, 0x197, 0x1CF, 0x383];
+
     /// <summary>Gets whether a record is a property table.</summary>
     /// <param name="type">Its type.</param>
     /// <returns><see langword="true"/> for the primary, the secondary and the tertiary table.</returns>
@@ -104,7 +107,7 @@ internal static class PropertyTable
         return type is 0xF00B or 0xF121 or 0xF122;
     }
 
-    /// <summary>Replaces the tables of a shape by their properties in the order of the identifiers. A tertiary table that says nothing is taken away.</summary>
+    /// <summary>Replaces the tables of a shape by their properties in the order of the identifiers. A table that says nothing is taken away.</summary>
     /// <param name="shape">The container of the shape.</param>
     public static void Normalize(Node shape)
     {
@@ -125,7 +128,7 @@ internal static class PropertyTable
                 }
             }
 
-            if (table.Count == 0 && shape.Children[i].Type != 0xF00B)
+            if (table.Count == 0)
             {
                 shape.Children.RemoveAt(i);
             }
@@ -145,6 +148,11 @@ internal static class PropertyTable
         string[] left = Encoding.UTF8.GetString(expected).Split('\n');
         string[] right = Encoding.UTF8.GetString(actual).Split('\n');
         return "-" + string.Join(" -", left.Except(right).Select(Shorten)) + " +" + string.Join(" +", right.Except(left).Select(Shorten));
+    }
+
+    private static uint SizeOf(int element)
+    {
+        return element == 0xFFF0 ? 4u : (uint)element;
     }
 
     private static string Shorten(string line)
@@ -172,6 +180,13 @@ internal static class PropertyTable
             if ((raw & 0x8000) != 0)
             {
                 int length = (int)Math.Min(value, (uint)(data.Length - complex));
+                if (s_arrays.Contains(id) && complex + 6 <= data.Length
+                    && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(complex)) * SizeOf(BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(complex + 4))) == value)
+                {
+                    // LibreOffice states the length of the elements without the six bytes in front of them, which are there.
+                    length = Math.Min(length + 6, data.Length - complex);
+                }
+
                 byte[] content = data[complex..(complex + length)];
                 table[id] = PackageContent.TryRead(content, out byte[]? package) ? package : content;
                 complex += length;

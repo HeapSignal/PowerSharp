@@ -224,14 +224,14 @@ internal sealed class OfficeArtPropertyWriter
         {
             if (properties.Has(id))
             {
-                if (value == 0)
-                {
-                    return null;
-                }
-
                 if (id == PropertyIds.MasterShape && keepsMaster is not null && properties._entries[id].Value is var known && known != value && keepsMaster(known))
                 {
                     continue;
+                }
+
+                if (value == 0)
+                {
+                    return null;
                 }
 
                 properties.Set(id, value);

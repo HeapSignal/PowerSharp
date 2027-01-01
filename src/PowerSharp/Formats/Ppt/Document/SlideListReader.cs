@@ -24,9 +24,12 @@ namespace PowerSharp.Formats.Ppt.Document;
 /// <see langword="true"/> when the persist object is a <c>SlideContainer</c> (a title master) and <see langword="false"/> for a
 /// <c>MainMasterContainer</c>.
 /// </param>
+/// <param name="nonOutlineData">The flag <c>fNonOutlineData</c>.</param>
 /// <param name="offset">The offset of the atom in the stream.</param>
-internal sealed class MasterListEntry(int index, uint persistIdRef, uint masterId, bool isTitleMaster, long offset)
+internal sealed class MasterListEntry(int index, uint persistIdRef, uint masterId, bool isTitleMaster, bool nonOutlineData, long offset)
 {
+    public bool NonOutlineData { get; } = nonOutlineData;
+
     public int Index { get; } = index;
 
     public uint PersistIdRef { get; } = persistIdRef;
@@ -62,9 +65,12 @@ internal sealed class OutlineTextBlock(int index, uint textType, long startOffse
 /// <param name="persistIdRef">The persist identifier of the notes object.</param>
 /// <param name="notesId">The <c>notesId</c> of the atom, which a <c>SlideAtom.notesIdRef</c> names.</param>
 /// <param name="slideIdRef"><c>NotesAtom.slideIdRef</c> of the notes object: the slide identifier it names, 0 for none.</param>
+/// <param name="nonOutlineData">The flag <c>fNonOutlineData</c>.</param>
 /// <param name="offset">The offset of the atom in the stream.</param>
-internal sealed class NotesListEntry(int index, uint persistIdRef, uint notesId, uint slideIdRef, long offset)
+internal sealed class NotesListEntry(int index, uint persistIdRef, uint notesId, uint slideIdRef, bool nonOutlineData, long offset)
 {
+    public bool NonOutlineData { get; } = nonOutlineData;
+
     public int Index { get; } = index;
 
     public uint PersistIdRef { get; } = persistIdRef;
@@ -369,7 +375,7 @@ internal static class SlideListReader
                 continue;
             }
 
-            masters.Add(new MasterListEntry(position, atom.PersistIdRef, atom.Id, master.Kind == PersistObjectRecordKind.Slide, child.Offset));
+            masters.Add(new MasterListEntry(position, atom.PersistIdRef, atom.Id, master.Kind == PersistObjectRecordKind.Slide, (atom.Flags & NonOutlineDataFlag) != 0, child.Offset));
         }
 
         return masters;
@@ -403,7 +409,7 @@ internal static class SlideListReader
                 slideIdRef = DocumentReports.ReadUInt32(body, NotesAtomSlideIdRefOffset);
             }
 
-            notes.Add(new NotesListEntry(position, atom.PersistIdRef, atom.Id, slideIdRef, child.Offset));
+            notes.Add(new NotesListEntry(position, atom.PersistIdRef, atom.Id, slideIdRef, (atom.Flags & NonOutlineDataFlag) != 0, child.Offset));
         }
 
         return notes;

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Buffers;
+using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Text;
@@ -128,6 +129,22 @@ internal static class HeadersFootersMapper
     /// <param name="target">The items of the page.</param>
     /// <param name="page">The page: a slide or a notes page.</param>
     internal static void Apply(HeadersFooters settings, SlideHeaderFooter target, SlideBase page)
+    {
+        var before = new HashSet<Shape>(page.Shapes.Shapes, ReferenceEqualityComparer.Instance);
+        Show(settings, target, page);
+        if (page.HomePresentation.PptRecords is { } records)
+        {
+            foreach (Shape shape in page.Shapes.Shapes)
+            {
+                if (!before.Contains(shape))
+                {
+                    records.AddShownItem(shape);
+                }
+            }
+        }
+    }
+
+    private static void Show(HeadersFooters settings, SlideHeaderFooter target, SlideBase page)
     {
         if (settings.HasSlideNumber && CanShow(page, PlaceholderRole.SlideNumber))
         {

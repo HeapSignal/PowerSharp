@@ -82,15 +82,19 @@ internal sealed class ShapeIdAllocator
     /// <summary>Gives the shapes of a drawing their identifiers.</summary>
     /// <param name="drawing">The number of the drawing, from 1.</param>
     /// <param name="wanted">The identifier that each shape has in the file that was read or in the model, or 0; group shapes count too, the one around the drawing and the background do not.</param>
+    /// <param name="background">The identifier that the background has in the file that was read, or 0.</param>
     /// <returns>The identifiers.</returns>
-    internal DrawingShapeIds Allocate(int drawing, ReadOnlySpan<uint> wanted)
+    internal DrawingShapeIds Allocate(int drawing, ReadOnlySpan<uint> wanted, uint background = 0)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(drawing, 1);
         int first = _claims.TryGetValue(drawing, out int claimed) ? claimed : FindFree(0);
         var own = new List<int> { first };
         var taken = new Dictionary<int, BitArray> { [first] = new BitArray(ClusterSize) };
         taken[first][0] = true;
-        taken[first][1] = true;
+
+        // PowerPoint gives the background the second identifier, and LibreOffice the last one.
+        int behind = (background / ClusterSize) - 1L == first && background % ClusterSize != 0 ? (int)(background % ClusterSize) : 1;
+        taken[first][behind] = true;
         Use(first, drawing);
         int count = (int)(((long)wanted.Length + Reserved + ClusterSize - 1) / ClusterSize);
         int beyond = first;
@@ -123,7 +127,7 @@ internal sealed class ShapeIdAllocator
         }
 
         int at = 0;
-        int next = Reserved;
+        int next = 1;
         for (int i = 0; i < ids.Length; i++)
         {
             if (ids[i] != 0)
@@ -156,7 +160,7 @@ internal sealed class ShapeIdAllocator
 
         _drawings++;
         _shapes += ids.Length + 1L;
-        return new DrawingShapeIds(ToId(first, 0), ToId(first, 1), ids, last);
+        return new DrawingShapeIds(ToId(first, 0), ToId(first, behind), ids, last);
 
         void Add(int cluster)
         {

@@ -84,7 +84,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             return;
         }
 
-        if (drawn.Shape is Table table)
+        if (drawn.Shape is Table table && !context.Forms.IsKept(table))
         {
             WriteTable(writer, drawn, table, id, isChild);
             return;
@@ -237,6 +237,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         // The picture of a text with math is no title or body, because it has no text. That of ink reaches beyond the points of the strokes.
         DrawnShape drawn = source.Shape is VectorShape or InkShape && context.Forms.Get(source.Shape)?.Picture is { } standing
             ? source with { PlacementId = 0, HeaderFooterId = 0, Frame = standing.GetFrame(source.Frame) }
+            : source.Shape is VectorShape math && context.Forms.IsKept(math) && context.FindShape(math) is { Placeholder: null } ? source with { PlacementId = 0, HeaderFooterId = 0 }
             : source;
         context.Losses.Element = (object?)drawn.Shape ?? drawn.Control ?? (object)page.Page;
         FrameForm? form = drawn.Shape is { } shown ? context.Forms.Get(shown) : null;
@@ -285,7 +286,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             WriteGroupSpace(writer, group, frame);
         }
-        else if (drawn.Shape is Table grid)
+        else if (drawn.Shape is Table grid && !context.Forms.IsKept(grid))
         {
             writer.BeginAtom((ushort)RecordType.OfficeArtFSPGR, version: 1);
             context.GetTable(grid).WriteSpace(writer);
@@ -395,7 +396,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
     {
         properties = context.Options.LossPolicy != ConversionLossPolicy.DropAndReport && context.FindShape(shape) is { } records && (records.Flags & OfficeArtShapeFlags.Child) != 0 == isChild
             && ((records.Flags & OfficeArtShapeFlags.Group) == 0 || shape is ShapeGroup or Table)
-            ? OfficeArtPropertyWriter.Create(records, masterId, objectId, context.Stage.AddPicture, context.Plan.HasOldMasters ? context.ShapeIds.TryReserve : null)
+            ? OfficeArtPropertyWriter.Create(records, masterId, objectId, context.Stage.AddPicture, context.Plan.HasOldMasters ? id => context.KeptShapeIds.Contains(id) || context.ShapeIds.TryReserve(id) : null)
             : null;
         return properties is null ? null : context.FindShape(shape);
     }
@@ -692,13 +693,23 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 WriteObjectReference(data, objectId);
             }
 
+            // PowerPoint writes the tags behind the placeholder, and before the record of a date, a footer or a number, which stands in place of the placeholder (measured).
+            bool tagsAreFirst = shape.HeaderFooterId != 0;
+            if (tagsAreFirst)
+            {
+                WriteTags(data);
+            }
+
             PlaceholderDrawing.WritePlaceholder(data, shape, context);
             if (shape.Shape is not null)
             {
                 WritePreservedRecords(data, shape.Shape);
             }
 
-            PlaceholderDrawing.WriteTags(data, shape.Shape, text, context.Plan.WritesRoundTripRecords && shape.Shape is { } described && !MetroBlobWriter.CanWrite(described, context));
+            if (!tagsAreFirst)
+            {
+                WriteTags(data);
+            }
 
             // The private copies of downgraded shapes name them by their IDs too.
             if (statesId && (context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id && !IsStandIn(known))
@@ -711,6 +722,11 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         if (records.Length == 0 && !writesEmpty)
         {
             return;
+        }
+
+        void WriteTags(RecordWriter data)
+        {
+            PlaceholderDrawing.WriteTags(data, shape.Shape, text, context.Plan.WritesRoundTripRecords && shape.Shape is { } described && !MetroBlobWriter.CanWrite(described, context));
         }
 
         writer.BeginContainer((ushort)RecordType.OfficeArtClientData);

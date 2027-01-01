@@ -84,13 +84,21 @@ internal static class RoundTripStylesReader
     /// <param name="reader">The reader of the stream.</param>
     /// <param name="records">The records in the tag of the document.</param>
     /// <param name="settings">The settings of the presentation.</param>
-    internal static void ApplyDocumentFlags(RecordReader reader, RoundTripRecordSet records, PresentationSettings settings)
+    /// <returns>Whether the document has the flags.</returns>
+    internal static bool ApplyDocumentFlags(RecordReader reader, RoundTripRecordSet records, PresentationSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        if (ReadByte(reader, records, RecordType.RoundTripDocFlags12Atom) is { } flags && (flags & 1) == 0)
+        if (ReadByte(reader, records, RecordType.RoundTripDocFlags12Atom) is not { } flags)
+        {
+            return false;
+        }
+
+        if ((flags & 1) == 0)
         {
             settings.AutoCompressPictures = false;
         }
+
+        return true;
     }
 
     /// <summary>Reads the table styles of the document.</summary>

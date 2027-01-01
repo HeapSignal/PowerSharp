@@ -878,11 +878,15 @@ Documented normalizations of the record comparison (`RecordTreeComparer`):
 | `lTxid` (0x080) | A memory address of the program that wrote the file |
 | A property with the default value of the format, when the shape has no `hspMaster` (0x301) | Leaving it out says the same (FR-PPT-322) |
 | The value of a Boolean whose use bit is not set | The value counts only with the use bit |
-| A tertiary property table that says nothing | It is the same as no table |
+| A property table that says nothing, and a BLIP store without an entry | It is the same as none |
+| The length of an array property that leaves out the six bytes in front of the elements | LibreOffice and older programs state it so; the bytes are there |
 | The bytes of a ZIP payload and of an XML record | They are compared part by part and as XML; the compression and the order of the parts are free (FR-PPT-332) |
 | The bytes of `ExOleObjStg` | It is decompressed and compared stream by stream with its class identifiers; the compression level, the order of the sectors and the times of the storages are free (FR-PPT-235) |
 | A sound without `RT_SoundDataBlob`, the `ExternalWavAudioEmbedded` that plays only it, the references of shapes to that object, and the flag `fNonOutlineData` of their slides | PowerPoint asks to repair a file with such a sound (measured), so it is not written. The shape is then a picture, which is data that the outline does not have (FR-PPT-230) |
 | The clusters at the end of `OfficeArtFDGGBlock` of drawings that the file does not have | PowerPoint leaves them there for the layouts of a master; the block is counted anew |
+| The order of the records in `DocInfoListContainer`, and a `VBAInfoContainer` that names no project and has no macros | The list has no order, and LibreOffice writes the entry into every file |
+| A `MouseOverInteractiveInfoContainer` with no action in a record of the wrong type, and a `TextHeaderAtom` alone in a text box | LibreOffice writes the first behind every action, and no header for an empty text |
+| The `tag` of `OfficeArtFBSE` and the `unused` field of `ExOleObjAtom` | The one is a mark of the program itself and the other is ignored by a reader; LibreOffice writes 0 and any number there, PowerPoint 0xFF and 0 |
 
 ## 11. Public types
 

@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Media;
 using PowerSharp.Objects;
@@ -48,7 +49,7 @@ internal sealed record FrameForm(ShapeGroup? Group, FramePicture? Picture, bool 
 /// The plan of a save and its writers ask the same instance, so the report says what is written, and a service draws a shape once.
 /// </para>
 /// <para>
-/// <b>Order.</b> SmartArt is the group of its current drawing, one that the layout service makes, the drawing from before the last change, or the picture that the file has for other programs. Charts
+/// <b>Order.</b> What the binary file that was read had for a shape stays while the shape is the same. SmartArt is the group of its current drawing, one that the layout service makes, the drawing from before the last change, or the picture that the file has for other programs. Charts
 /// and math are the picture of the save-time service, or that of the file as long as its equations were not edited; math without a picture is linear text. Ink that a
 /// binary file brought and nobody edited has records; other ink is the picture of the file, or one that the save-time service draws. The others are their preview or the picture
 /// of the file. What has none of these is left out, a loss of data.
@@ -61,6 +62,7 @@ internal sealed class FrameForms
     private readonly Presentation _presentation;
     private readonly LayoutServices _services;
     private readonly bool _drops;
+    private readonly PptSourceRecords? _records;
     private readonly CancellationToken _cancellation;
     private readonly Dictionary<Shape, FrameForm?> _forms = new(ReferenceEqualityComparer.Instance);
 
@@ -69,13 +71,15 @@ internal sealed class FrameForms
     /// <param name="services">Has the services that draw; a missing one leaves the picture of the file.</param>
     /// <param name="policy">With <see cref="ConversionLossPolicy.DropAndReport"/> nothing stands for a shape.</param>
     /// <param name="cancellation">Cancels the drawing.</param>
-    internal FrameForms(Presentation presentation, LayoutServices? services, ConversionLossPolicy policy, CancellationToken cancellation)
+    /// <param name="keepsRecords">Whether a shape that has not changed keeps what the binary file that was read had for it.</param>
+    internal FrameForms(Presentation presentation, LayoutServices? services, ConversionLossPolicy policy, CancellationToken cancellation, bool keepsRecords = false)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         _presentation = presentation;
         _services = services ?? LayoutServices.None;
         _drops = policy == ConversionLossPolicy.DropAndReport;
         _cancellation = cancellation;
+        _records = keepsRecords && !_drops ? presentation.PptRecords : null;
     }
 
     /// <summary>Gets the services that draw.</summary>
@@ -83,13 +87,13 @@ internal sealed class FrameForms
 
     /// <summary>Gives what stands for a shape.</summary>
     /// <param name="shape">The shape.</param>
-    /// <returns>The form, or <see langword="null"/> when the format has records for the shape.</returns>
+    /// <returns>The form, or <see langword="null"/> when the format has records for the shape, or the file that was read had some that still count.</returns>
     internal FrameForm? Get(Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
         if (!_forms.TryGetValue(shape, out FrameForm? form))
         {
-            form = Find(shape);
+            form = IsKept(shape) ? null : Find(shape);
             if (_drops && form is { IsOwn: false })
             {
                 form = form with { Group = null, Picture = null };
@@ -99,6 +103,21 @@ internal sealed class FrameForms
         }
 
         return form;
+    }
+
+    /// <summary>Tells whether the records of the file that was read stand for a shape that the format has no form for.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when they are written again.</returns>
+    internal bool IsKept(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return _records is { } records && shape is not (Connector or PictureShape or ShapeGroup or EmbeddedObjectShape or MediaShape or CameraFeedShape or InkShape) && records.StandsFor(shape)
+            && shape switch
+            {
+                VectorShape => MathShapeWrapperReader.GetMath(shape).Any(),
+                Table => records.FindGroup(shape) is null,
+                _ => true,
+            };
     }
 
     /// <summary>Gives the text of an equation that is written in the text around it.</summary>

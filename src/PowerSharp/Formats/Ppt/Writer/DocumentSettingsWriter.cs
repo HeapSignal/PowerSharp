@@ -56,11 +56,28 @@ internal static class DocumentSettingsWriter
     /// <param name="writer">The writer, in the document container.</param>
     /// <param name="instance"><see cref="HeadersFooters.SlidesInstance"/> or <see cref="HeadersFooters.NotesInstance"/>.</param>
     /// <param name="master">The first master of the slides, or the notes master; its date has the format of the document (measured).</param>
-    internal static void WriteHeadersFooters(RecordWriter writer, int instance, SlideBase? master)
+    /// <param name="source">The settings of a file whose pages have them still, or nothing.</param>
+    internal static void WriteHeadersFooters(RecordWriter writer, int instance, SlideBase? master, ReadOnlySpan<byte> source = default)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        if (!source.IsEmpty)
+        {
+            writer.WriteRecord(source);
+            return;
+        }
+
         writer.BeginContainer((ushort)RecordType.HeadersFooters, (ushort)instance);
         WriteHeadersFootersAtom(writer, GetDateFormat(master), TodayFlag);
+        writer.EndContainer();
+    }
+
+    /// <summary>Writes the <c>HeadersFooters</c> container of a page that has its items itself, for a document whose settings show some.</summary>
+    /// <param name="writer">The writer, in the page.</param>
+    internal static void WriteNoHeadersFooters(RecordWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.BeginContainer((ushort)RecordType.HeadersFooters);
+        WriteHeadersFootersAtom(writer, 0, TodayFlag);
         writer.EndContainer();
     }
 
@@ -274,7 +291,7 @@ internal static class DocumentSettingsWriter
             foreach (ReadOnlyMemory<byte> record in PreservedRecords.Split(own))
             {
                 if (!source.IsClamped && PreservedRecords.GetType(record.Span) == (RecordType)source.Header.Type
-                    && BinaryPrimitives.ReadUInt16LittleEndian(record.Span) >> 4 == source.Header.Instance)
+                    && (BinaryPrimitives.ReadUInt16LittleEndian(record.Span) >> 4 == source.Header.Instance || source.Header.Type == (ushort)RecordType.OutlineViewInfo))
                 {
                     records.AddSetting(record, reader.Tail(source.Offset).Slice(0, RecordHeader.Size + (int)source.BodyLength).ToArray());
                 }

@@ -49,7 +49,7 @@ internal sealed class PptWriteContext : IDisposable
         Stage = stage;
         Services = services ?? LayoutServices.None;
         Losses = losses ?? new PptWriteLosses(scope.Diagnostics);
-        Forms = forms ?? new FrameForms(presentation, services, options.LossPolicy, scope.Cancellation);
+        Forms = forms ?? new FrameForms(presentation, services, options.LossPolicy, scope.Cancellation, plan.WritesRoundTripRecords);
         Keeper = new RoundTripKeeper(scope);
         var converter = new TextValueConverter(Fonts, stage.GetBulletPicture, options.LossPolicy == ConversionLossPolicy.DropAndReport);
         Text = new PptTextWriter(converter, stage, Forms.GetText)
@@ -152,11 +152,38 @@ internal sealed class PptWriteContext : IDisposable
     /// <param name="page">The page.</param>
     /// <param name="type">The type of the record.</param>
     /// <param name="instance">The instance.</param>
+    /// <param name="number">Which of several records with the type and the instance, from 0.</param>
     /// <returns>The record with its header, or nothing.</returns>
-    internal ReadOnlySpan<byte> FindRecord(PptPageEntry page, RecordType type, int instance)
+    internal ReadOnlySpan<byte> FindRecord(PptPageEntry page, RecordType type, int instance, int number = 0)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return _records is { } records ? records.FindRecord(page.Page, type, instance) : default;
+        return _records is { } records ? records.FindRecord(page.Page, type, instance, number) : default;
+    }
+
+    /// <summary>Finds the records of a file that is written the way PowerPoint 97 to 2003 did, in which settings say which headers and footers a page shows.</summary>
+    /// <param name="page">A slide or a notes page.</param>
+    /// <returns>The records, or <see langword="null"/> when the page says it itself.</returns>
+    internal PptSourceRecords? FindSettings(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _records is { } records && Plan.HasOldMasters && records.HasSettings(page) ? records : null;
+    }
+
+    /// <summary>Finds the settings of the headers and footers of the document for such a file.</summary>
+    /// <param name="instance"><see cref="Slides.HeadersFooters.SlidesInstance"/> or <see cref="Slides.HeadersFooters.NotesInstance"/>.</param>
+    /// <returns>The container with its header, or nothing.</returns>
+    internal ReadOnlySpan<byte> FindDocumentSettings(int instance)
+    {
+        return _records is { } records && Plan.HasOldMasters ? records.FindDocumentSettings(instance) : default;
+    }
+
+    /// <summary>Finds the settings of the show of a slide on which nothing has changed.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The record with its header, or nothing.</returns>
+    internal ReadOnlySpan<byte> FindShowInfo(PptPageEntry page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _records is { } records ? records.FindShowInfo(page.Page) : default;
     }
 
     /// <summary>Finds what a shape said in the file that was read, if it still says the same.</summary>
@@ -193,6 +220,9 @@ internal sealed class PptWriteContext : IDisposable
 
     /// <summary>Gets the identifiers that the shapes of the pages have in the file. The drawing of a page fills them in.</summary>
     internal Dictionary<Shape, uint> FileShapeIds { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Gets the identifiers of shapes that have the same one as in the file that was read. A placeholder of LibreOffice names a shape of any master, and not of its own.</summary>
+    internal HashSet<uint> KeptShapeIds { get; } = [];
 
     /// <summary>Gets the identifiers of the shapes that show the controls of the slides.</summary>
     internal Dictionary<ActiveXControl, uint> FileControlIds { get; } = new(ReferenceEqualityComparer.Instance);

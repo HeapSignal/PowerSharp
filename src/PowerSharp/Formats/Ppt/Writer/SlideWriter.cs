@@ -31,6 +31,8 @@ internal static class SlideWriter
     private const ushort SchemeInstance = 1;
     private const ushort NameInstance = 3;
     private const int ShowInfoLength = 16;
+    private const int ShowInfoSound = 4;
+    private const int ShowInfoEffect = 8;
     private const int ShowInfoFlags = 10;
     private const byte ManualAdvance = 1;
     private const byte HiddenFlag = 4;
@@ -82,6 +84,10 @@ internal static class SlideWriter
         {
             DocumentSettingsWriter.WritePageHeadersFooters(writer, slide.HeaderFooter);
         }
+        else
+        {
+            WriteSettings(writer, page, context);
+        }
 
         WriteContent(writer, page, context);
         if (isBlank)
@@ -121,6 +127,11 @@ internal static class SlideWriter
         if (page.Page is NotesPage notes)
         {
             WriteNotesAtom(writer, context.Plan.Find(notes.Slide)?.RecordId ?? 0, GetFlags(page, notes.DrawsMasterShapes));
+            WriteSettings(writer, page, context);
+        }
+        else if (!isHandout && context.Plan.HasOldMasters && context.FindRecord(page, RecordType.NotesAtom, 0) is { Length: > 0 } atom)
+        {
+            writer.WriteRecord(atom);
         }
         else if (!isHandout)
         {
@@ -186,16 +197,26 @@ internal static class SlideWriter
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(page);
-        if (context.FindRecord(page, RecordType.SlideShowSlideInfoAtom, 0) is { Length: > 0 } kept)
+        if (context.FindRecord(page, RecordType.SlideShowSlideInfoAtom, 0) is { Length: > 0 } record)
         {
-            writer.WriteRecord(kept);
+            writer.WriteRecord(record);
             return;
         }
 
         Span<byte> body = stackalloc byte[ShowInfoLength];
         body.Clear();
         body[ShowInfoFlags] = (byte)(ManualAdvance | (isHidden ? HiddenFlag : 0));
-        if (context.Stage.FillShowInfo(body, page) || isHidden)
+        bool isNeeded = context.Stage.FillShowInfo(body, page) || isHidden;
+        if (context.FindShowInfo(page) is { Length: RecordHeader.Size + ShowInfoLength } source && (!body[ShowInfoSound..ShowInfoEffect].ContainsAnyExcept((byte)0)
+            == !source.Slice(RecordHeader.Size + ShowInfoSound, ShowInfoEffect - ShowInfoSound).ContainsAnyExcept((byte)0)))
+        {
+            // The same settings, with a time or a sound that does not count, as LibreOffice writes them. The sound has the number of this save.
+            Span<byte> kept = stackalloc byte[RecordHeader.Size + ShowInfoLength];
+            source.CopyTo(kept);
+            body[ShowInfoSound..ShowInfoEffect].CopyTo(kept[(RecordHeader.Size + ShowInfoSound)..]);
+            writer.WriteRecord(kept);
+        }
+        else if (isNeeded)
         {
             writer.WriteAtom((ushort)RecordType.SlideShowSlideInfoAtom, body);
         }
@@ -334,6 +355,22 @@ internal static class SlideWriter
     }
 
     // Bit 0: the shapes of the master show; bit 1: the color scheme is that of the master; bit 2: so is the background.
+    // Where the settings of the document show items, a page that has changed says that it has its own.
+    private static void WriteSettings(RecordWriter writer, PptPageEntry page, PptWriteContext context)
+    {
+        if (context.FindSettings(page.Page) is { } source)
+        {
+            if (source.FindSettings(page.Page) is { Length: > 0 } settings)
+            {
+                writer.WriteRecord(settings);
+            }
+        }
+        else if (context.FindDocumentSettings(page.Page is NotesPage ? HeadersFooters.NotesInstance : HeadersFooters.SlidesInstance).Length > 0)
+        {
+            DocumentSettingsWriter.WriteNoHeadersFooters(writer);
+        }
+    }
+
     private static ushort GetFlags(PptPageEntry page, bool showsMasterShapes)
     {
         SlideBase? master = page.Page switch
