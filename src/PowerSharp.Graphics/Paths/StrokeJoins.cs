@@ -29,6 +29,9 @@ internal static class StrokeJoins
     // An arc of at most 90° is split into at most 2^MaxArcDepth chords.
     private const int MaxArcDepth = 12;
 
+    // Arcs of fewer halvings are not looked at: their points cost less than the look.
+    private const int LeastDepth = 3;
+
     /// <summary>Adds what one side of the outline does at a vertex: the end of the incoming offset, the join, and the start of the outgoing offset.</summary>
     /// <param name="sink">Receives the points.</param>
     /// <param name="vertex">The vertex.</param>
@@ -130,7 +133,8 @@ internal static class StrokeJoins
     /// The arc is bisected k times, giving 2^k chords, with the smallest k whose chord sagitta r·(1 − cos(β/2)) is within the
     /// tolerance; the cosines of the halved angles come from cos(β/2) = √((1 + cos β)/2), and the points from normalized sums
     /// of unit vectors, so no transcendental function is needed. The end point is computed exactly as the caller computes
-    /// it, so the polygon meets the next offset without a gap.
+    /// it, so the polygon meets the next offset without a gap. A part of the arc whose points are all the same for the sink is not
+    /// bisected further, which changes no point that the sink keeps.
     /// </remarks>
     internal static void Arc(OutlineSink sink, double cx, double cy, double radius, double u0x, double u0y, double u1x, double u1y, double tolerance)
     {
@@ -152,7 +156,12 @@ internal static class StrokeJoins
 
     private static void Subdivide(OutlineSink sink, double cx, double cy, double radius, double u0x, double u0y, double u1x, double u1y, int depth)
     {
-        if (depth == 0)
+        if (sink.IsFull)
+        {
+            return;
+        }
+
+        if (depth == 0 || (depth >= LeastDepth && sink.IsOnePoint(cx, cy, radius, u0x, u0y, u1x, u1y)))
         {
             sink.Add(cx + (u1x * radius), cy + (u1y * radius));
             return;

@@ -10,6 +10,8 @@
 //! A stroke of width 0 is a hairline (FR-DLS-028), which has no outline in user space: [`Stroker::hairline`] makes a band of one
 //! pixel in device space.
 
+use core::sync::atomic::{AtomicI32, Ordering};
+
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::caps;
@@ -22,6 +24,9 @@ use crate::path::{Point, Segment};
 
 /// The most lines of one curve of a centerline.
 const MAX_STEPS: u32 = 4096;
+
+/// A stroke looks at its limits once per this many points, which take less than a tenth of a millisecond.
+pub const POINTS_PER_POLL: u64 = 4096;
 
 /// The corner of a stroke.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +88,50 @@ pub struct Hairline<'a> {
     pub tolerance: f32,
 }
 
+/// What a stroke may use: the memory of its context, until the call is cancelled.
+#[derive(Debug, Clone, Copy)]
+pub struct Work<'a> {
+    budget: &'a Budget,
+    cancel_flag: Option<&'a AtomicI32>,
+}
+
+impl<'a> Work<'a> {
+    /// A stroke that ends once the flag is not 0.
+    #[must_use]
+    pub const fn new(budget: &'a Budget, cancel_flag: Option<&'a AtomicI32>) -> Self {
+        Self {
+            budget,
+            cancel_flag,
+        }
+    }
+
+    /// Looks at the cancel flag and at the memory. The points that were left out because they repeat the last one count as if
+    /// they were kept.
+    fn check(&self, left_out: u64) -> Result<(), StrokeError> {
+        if self
+            .cancel_flag
+            .is_some_and(|flag| flag.load(Ordering::Relaxed) != 0)
+        {
+            return Err(StrokeError::Cancelled);
+        }
+        let bytes = left_out.saturating_mul(size_of::<Point>() as u64);
+        let (requested, allowed) = (
+            self.budget.used().saturating_add(bytes),
+            self.budget.limit(),
+        );
+        if requested > allowed {
+            return Err(BudgetError::Limit { requested, allowed }.into());
+        }
+        Ok(())
+    }
+}
+
+impl<'a> From<&'a Budget> for Work<'a> {
+    fn from(budget: &'a Budget) -> Self {
+        Self::new(budget, None)
+    }
+}
+
 /// Why a stroke has no outline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StrokeError {
@@ -90,6 +139,8 @@ pub enum StrokeError {
     Budget(BudgetError),
     /// A point of the outline is beyond the range of `f32`; the managed stroker refuses it too.
     TooLarge,
+    /// The call was cancelled.
+    Cancelled,
 }
 
 impl From<BudgetError> for StrokeError {
@@ -108,7 +159,7 @@ pub(crate) struct Geometry {
 }
 
 impl Geometry {
-    fn new(style: &StrokeStyle, tolerance: f32) -> Self {
+    pub(crate) fn new(style: &StrokeStyle, tolerance: f32) -> Self {
         let miter_limit = f64::from(style.miter_limit);
         Self {
             half_width: f64::from(style.width) * 0.5,
@@ -185,18 +236,43 @@ pub(crate) struct OutlineSink<'a> {
     outline: &'a mut Outline,
     /// The first point of the open contour.
     first: usize,
-    budget: &'a Budget,
+    work: Work<'a>,
+    /// The points that were added and those of them that repeat the last one.
+    added: u64,
+    left_out: u64,
 }
 
-impl OutlineSink<'_> {
+impl<'a> OutlineSink<'a> {
+    pub(crate) fn new(outline: &'a mut Outline, work: Work<'a>) -> Self {
+        Self {
+            outline,
+            first: 0,
+            work,
+            added: 0,
+            left_out: 0,
+        }
+    }
+
+    /// The points that were added, with those that repeat the last one.
+    #[cfg(test)]
+    pub(crate) const fn added(&self) -> u64 {
+        self.added
+    }
+
     pub(crate) fn add(&mut self, point: Vector) -> Result<(), StrokeError> {
         let point = point.map(|value| value as f32);
         if !point.iter().all(|value| value.is_finite()) {
             return Err(StrokeError::TooLarge);
         }
+        self.added += 1;
+        if self.added.is_multiple_of(POINTS_PER_POLL) {
+            self.work.check(self.left_out)?;
+        }
         let contour = self.outline.points.get(self.first..).unwrap_or_default();
         if contour.last() != Some(&point) {
-            self.outline.points.push(self.budget, point)?;
+            self.outline.points.push(self.work.budget, point)?;
+        } else {
+            self.left_out += 1;
         }
         Ok(())
     }
@@ -217,7 +293,7 @@ impl OutlineSink<'_> {
             return Ok(());
         }
         let count = u32::try_from(count).map_err(|_| BudgetError::Overflow)?;
-        self.outline.contours.push(self.budget, count)?;
+        self.outline.contours.push(self.work.budget, count)?;
         self.first = self.outline.points.len();
         Ok(())
     }
@@ -315,21 +391,23 @@ impl Stroker {
         self.dash.release(budget);
     }
 
-    /// Replaces `outline` by that of a path under a style. `tolerance` is positive. The result tells whether dashes outside the
+    /// Replaces `outline` by that of a path under a style. `tolerance` is positive, and `work` is the budget of the context,
+    /// alone or with the cancel flag ([`Work`]). The result tells whether dashes outside the
     /// clip were left out, so that the outline holds for this clip only.
     ///
     /// # Errors
     ///
     /// [`StrokeError`]; the outline is incomplete then.
-    pub fn stroke(
+    pub fn stroke<'a>(
         &mut self,
         path: impl IntoIterator<Item = Segment> + Clone,
         style: &StrokeStyle,
         dash: Option<&DashStyle<'_>>,
         tolerance: f32,
         outline: &mut Outline,
-        budget: &Budget,
+        work: impl Into<Work<'a>>,
     ) -> Result<bool, StrokeError> {
+        let work = work.into();
         // The outline of a dash reaches half the width from its path, and further at a miter or at the corner of a square cap.
         let reach = f64::from(style.width) * 0.5 * f64::from(style.miter_limit).max(1.5);
         let reach = reach + f64::from(tolerance);
@@ -340,13 +418,13 @@ impl Stroker {
         let half = tolerance * 0.5;
         let tolerance = if half > 0.0 { half } else { tolerance };
         let geometry = Geometry::new(style, tolerance);
-        self.corners.collect(path.clone(), &geometry, budget)?;
+        self.corners.collect(path.clone(), &geometry, work.budget)?;
         let ends = Ends {
             cap: style.cap,
             dash: dash.as_ref(),
             transform: &Matrix::IDENTITY,
         };
-        self.run(Some(()), geometry, ends, outline, budget)
+        self.run(Some(()), geometry, ends, outline, work)
             .path(path, tolerance)
     }
 
@@ -355,12 +433,12 @@ impl Stroker {
     /// # Errors
     ///
     /// As [`Stroker::stroke`].
-    pub fn hairline(
+    pub fn hairline<'a>(
         &mut self,
         path: impl IntoIterator<Item = Segment>,
         hairline: &Hairline<'_>,
         outline: &mut Outline,
-        budget: &Budget,
+        work: impl Into<Work<'a>>,
     ) -> Result<bool, StrokeError> {
         let Hairline {
             transform,
@@ -381,7 +459,7 @@ impl Stroker {
             transform: &transform,
         };
         // Every vertex is a corner, also between the lines of a curve.
-        let mut run = self.run(None, geometry, ends, outline, budget);
+        let mut run = self.run(None, geometry, ends, outline, work.into());
         if dash.is_some() {
             return run.path(path, tolerance);
         }
@@ -403,7 +481,7 @@ impl Stroker {
         geometry: Geometry,
         ends: Ends<'a>,
         outline: &'a mut Outline,
-        budget: &'a Budget,
+        work: Work<'a>,
     ) -> Run<'a> {
         outline.clear();
         self.polyline.clear();
@@ -415,14 +493,10 @@ impl Stroker {
             contour: Contour {
                 corners: has_corners.map(|()| &self.corners),
                 geometry,
-                sink: OutlineSink {
-                    outline,
-                    first: 0,
-                    budget,
-                },
+                sink: OutlineSink::new(outline, work),
             },
             has_left_out: false,
-            budget,
+            budget: work.budget,
         }
     }
 }
@@ -620,4 +694,42 @@ fn walk_closed(
         (vertex, line) = (next, after);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How many times the same point can be added, and the error that ends it.
+    fn repeat(work: Work<'_>) -> (u64, StrokeError) {
+        let mut outline = Outline::new();
+        let mut sink = OutlineSink::new(&mut outline, work);
+        loop {
+            if let Err(error) = sink.add([1.0, 2.0]) {
+                return (sink.added(), error);
+            }
+        }
+    }
+
+    #[test]
+    fn points_that_are_left_out_count_against_the_budget() {
+        // The third poll sees 12,287 points of 8 bytes that were left out, next to the 4 KB of the buffer.
+        let budget = Budget::new(100_000);
+
+        let (added, error) = repeat((&budget).into());
+
+        assert_eq!(added, 3 * POINTS_PER_POLL);
+        assert!(
+            matches!(error, StrokeError::Budget(BudgetError::Limit { requested, allowed: 100_000 }) if requested > 100_000)
+        );
+    }
+
+    #[test]
+    fn a_cancelled_stroke_ends_at_the_next_poll() {
+        let (budget, flag) = (Budget::new(1 << 20), AtomicI32::new(1));
+
+        let (added, error) = repeat(Work::new(&budget, Some(&flag)));
+
+        assert_eq!((added, error), (POINTS_PER_POLL, StrokeError::Cancelled));
+    }
 }

@@ -9,12 +9,13 @@ use ps_geom::bounds::{BoundsBuilder, path_bounds};
 use ps_geom::glyph_transform::GlyphPlacement;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::{Point, Segment};
-use ps_geom::stroke::{StrokeError, stroke_tolerance};
+use ps_geom::stroke::{StrokeError, Work, stroke_tolerance};
 use ps_raster::glyph_mask_cache::{GlyphKey, GlyphMask};
 use ps_raster::hairline::reach;
 use ps_raster::span::{draw_coverage, draw_span};
 use ps_raster::{
-    BYTES_PER_PIXEL, FillOptions, FillRule, PathCoverage, PixelBox, RasterError, Source, Span,
+    BYTES_PER_PIXEL, Cancelled, FillOptions, FillRule, PathCoverage, PixelBox, RasterError, Source,
+    Span,
 };
 
 use crate::draw::{Canvas, Parts, parts};
@@ -408,10 +409,12 @@ impl<'a> Executor<'a, '_, '_> {
         };
         let (stroker, outline) = (&mut self.scratch.stroker, &mut self.scratch.outline);
         let dash = pen.dash.as_ref();
-        match stroker.stroke(path, &pen.style, dash, tolerance, outline, budget) {
+        let work = Work::new(budget, self.execution.cancel.flag());
+        match stroker.stroke(path, &pen.style, dash, tolerance, outline, work) {
             Ok(_) => self.fill_outline(None, &transform, region, &paint),
             Err(StrokeError::TooLarge) => Ok(()),
             Err(StrokeError::Budget(error)) => Err(error.into()),
+            Err(StrokeError::Cancelled) => Err(Cancelled.into()),
         }
     }
 }

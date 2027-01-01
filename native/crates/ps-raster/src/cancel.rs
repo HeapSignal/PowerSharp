@@ -4,7 +4,8 @@
 //!
 //! - before and after every callback, and between commands: [`Cancel::check`];
 //! - in loops over the rows of a surface, every [`ROWS_PER_POLL`] rows: [`Cancel::check_row`];
-//! - between the passes of a blur and before each band or tile: [`Cancel::check`].
+//! - between the passes of a blur and before each band or tile: [`Cancel::check`];
+//! - in a stroke, every [`ps_geom::stroke::POINTS_PER_POLL`] points of its outline: [`Cancel::flag`].
 //!
 //! A poll is one relaxed load. The flag publishes no other memory, so nothing has to be ordered against it.
 
@@ -46,6 +47,12 @@ impl<'a> Cancel<'a> {
         // SAFETY: not null, and aligned, readable and not from a shared reference by the contract; `AtomicI32` has the layout of `i32`, and
         // only relaxed loads are made through the reference.
         Self(Some(unsafe { &*flag.cast::<AtomicI32>() }))
+    }
+
+    /// The flag, for the strokes of `ps_geom`, which is below this crate.
+    #[must_use]
+    pub const fn flag(self) -> Option<&'a AtomicI32> {
+        self.0
     }
 
     /// Whether the flag is set.

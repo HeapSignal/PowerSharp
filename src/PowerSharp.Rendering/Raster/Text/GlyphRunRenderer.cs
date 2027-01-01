@@ -475,7 +475,7 @@ internal sealed class GlyphRunRenderer : IDisposable
             // As for a StrokePath, the dashes that cannot reach the pixels are left out: the dashes of a large text with a thin line take gigabytes. A transform that is nearly singular leaves most of them
             // in, so the outline also counts for the memory budget while it grows.
             DashClip? clip = stroke.IsDashed && !context.OutlinesEveryDash ? StrokeRasterizer.ClipFor(box, 0.0, in transform) : null;
-            _ = Stroker.StrokeWithin(centreline, stroke, tolerance, clip, _strokePoints, _strokeContours);
+            _ = Stroker.StrokeWithin(centreline, stroke, tolerance, clip, _strokePoints, _strokeContours, context.StrokeCheck);
         }
         catch (ArgumentException)
         {

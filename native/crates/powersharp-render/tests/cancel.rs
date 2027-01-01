@@ -101,6 +101,73 @@ fn a_flag_set_before_the_call_ends_it_without_a_callback() {
     assert_eq!(host.got.load(Ordering::Relaxed), 0);
 }
 
+/// An image and then one wide stroke with thousands of round joins.
+fn a_long_stroke() -> Scene {
+    let corners = 8_000;
+    let mut file = File::minimal();
+    file.put(IMAGES, 128, raster_image(0));
+    let points = (0..corners).flat_map(|index| [(index % 2) as f32 * 50.0, (index % 3) as f32]);
+    let mut verbs = vec![1; corners];
+    verbs[0] = 0;
+    file.put(
+        PATHS,
+        16,
+        Bytes::new()
+            .u32(0)
+            .u32(corners as u32)
+            .u32(0)
+            .u32(corners as u32),
+    );
+    file.put(PATH_VERBS, 1, Bytes(verbs));
+    file.put(
+        PATH_POINTS,
+        8,
+        Bytes::new().f32(&points.collect::<Vec<f32>>()),
+    );
+    let stroke = Bytes::new()
+        .f32(&[4_000.0, 10.0, 0.0])
+        .zeros(8)
+        .zeros(1)
+        .u8(1)
+        .zeros(2);
+    file.put(STROKES, 24, stroke);
+    file.put(PAINTS, 80, solid([1.0, 0.0, 0.0, 1.0]));
+    file.streams(&[draw_image(0), op(9).u32(0).u32(0).u32(0)], &[]);
+    Scene::new(&file)
+}
+
+#[test]
+#[cfg_attr(miri, ignore = "the test measures time")]
+fn a_flag_set_during_one_stroke_ends_it_within_10_ms() {
+    let scene = a_long_stroke();
+    let best = (0..10)
+        .filter_map(|_| {
+            let host = Host::default();
+            let (status, stored, returned) = std::thread::scope(|scope| {
+                let setter = scope.spawn(|| {
+                    while host.got.load(Ordering::Relaxed) == 0 {
+                        std::thread::yield_now();
+                    }
+                    // All images are there, and the stroke is what is left of the page.
+                    std::thread::sleep(Duration::from_millis(5));
+                    let now = Instant::now();
+                    host.flag.store(1, Ordering::Relaxed);
+                    now
+                });
+                let status = scene.page(&calls::PAGE_PARAMS, &host.callbacks());
+                let returned = Instant::now();
+                (status, setter.join().unwrap(), returned)
+            });
+            (status == PS_ERR_CANCELLED).then(|| returned.duration_since(stored))
+        })
+        .min();
+
+    assert!(
+        best.is_some_and(|best| best < Duration::from_millis(10)),
+        "{best:?}"
+    );
+}
+
 #[test]
 fn a_flag_set_by_another_thread_ends_the_call_within_10_ms() {
     // Miri takes a thousand times as long, and its time says nothing: there the call has to end before it asks for all images, with the

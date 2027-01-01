@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Images;
@@ -41,6 +42,7 @@ namespace PowerSharp.Rendering.Raster;
 internal sealed class RenderContext
 {
     private readonly CancellationCheckpoint _checkpoint;
+    private Action<long>? _strokeCheck;
     private FillRenderer? _fills;
     private StrokeRasterizer? _strokes;
     private GlyphRunRenderer? _glyphs;
@@ -282,6 +284,26 @@ internal sealed class RenderContext
     {
         Cancellation.ThrowIfCancellationRequested();
         _checkpoint.Check();
+    }
+
+    /// <summary>Gets <see cref="CheckStroke"/> for the stroker.</summary>
+    internal Action<long> StrokeCheck => _strokeCheck ??= CheckStroke;
+
+    /// <summary>
+    /// Ends a stroke that has to stop, or whose points do not fit in the memory budget. The points that the buffers of the budget do not
+    /// hold, most of all those that were left out because they repeat the last one, count as if they did.
+    /// </summary>
+    /// <param name="points">The number of these points.</param>
+    /// <exception cref="OperationCanceledException">As <see cref="ThrowIfCancellationRequested"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">As there, or the points take more than <c>MemoryBudgetBytes</c> (PS0511).</exception>
+    private void CheckStroke(long points)
+    {
+        ThrowIfCancellationRequested();
+        long bytes = Budget.GetCharged(LimitIds.MemoryBudgetBytes) + (points * Unsafe.SizeOf<Vector2>());
+        if (bytes > Budget.Limits.MemoryBudgetBytes)
+        {
+            Budget.Diagnostics.ThrowLimitExceeded(LimitIds.MemoryBudgetBytes, Budget.Limits.MemoryBudgetBytes, bytes);
+        }
     }
 
     /// <summary>Starts executing a page.</summary>

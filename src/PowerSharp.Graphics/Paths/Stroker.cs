@@ -233,11 +233,12 @@ public static class Stroker
     /// <param name="clip">The rectangle that is drawn, in the space of the path and without the reach of the stroke; <see langword="null"/> to keep every dash.</param>
     /// <param name="points">Receives the points of all contours in drawing order.</param>
     /// <param name="contours">Receives one closed <see cref="FlatSubpath"/> per contour.</param>
+    /// <param name="check">Called once per <see cref="OutlineSink.PointsPerCheck"/> points with the number of points that <paramref name="points"/> does not hold yet or that repeat the last one; it ends the stroke by throwing.</param>
     /// <returns><see langword="true"/> when a dash was left out, so that the outline holds only for this rectangle.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="style"/> is a hairline, or the outline overflows the <see cref="float"/> range.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is not positive and finite.</exception>
-    internal static bool StrokeWithin(Path path, StrokeStyle style, float tolerance, DashClip? clip, IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours)
+    internal static bool StrokeWithin(Path path, StrokeStyle style, float tolerance, DashClip? clip, IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours, Action<long>? check = null)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(points);
@@ -247,7 +248,7 @@ public static class Stroker
         var scratch = StrokerScratch.Rent();
         try
         {
-            return StrokePathCore(path, style, Matrix3x2.Identity, tolerance, clip, points, contours, scratch);
+            return StrokePathCore(path, style, Matrix3x2.Identity, tolerance, clip, points, contours, scratch, check: check);
         }
         finally
         {
@@ -279,6 +280,28 @@ public static class Stroker
         IBufferWriter<Vector2> points,
         IBufferWriter<FlatSubpath> contours)
     {
+        StrokePolylines(flatPoints, subpaths, style, transform, tolerance, points, contours, check: null);
+    }
+
+    /// <summary>As the public overload, for a stroke that can be ended.</summary>
+    /// <param name="flatPoints">As there.</param>
+    /// <param name="subpaths">As there.</param>
+    /// <param name="style">As there.</param>
+    /// <param name="transform">As there.</param>
+    /// <param name="tolerance">As there.</param>
+    /// <param name="points">As there.</param>
+    /// <param name="contours">As there.</param>
+    /// <param name="check">As in <see cref="StrokeWithin"/>.</param>
+    internal static void StrokePolylines(
+        ReadOnlySpan<Vector2> flatPoints,
+        ReadOnlySpan<FlatSubpath> subpaths,
+        StrokeStyle style,
+        Matrix3x2 transform,
+        float tolerance,
+        IBufferWriter<Vector2> points,
+        IBufferWriter<FlatSubpath> contours,
+        Action<long>? check)
+    {
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(contours);
         Validate(style, transform, tolerance);
@@ -292,7 +315,7 @@ public static class Stroker
         {
             StrokeGeometry geometry = Geometry(style, transform, tolerance, out _);
             OutlineSink sink = scratch.Sink;
-            sink.Begin(points, contours, transform);
+            sink.Begin(points, contours, transform, check: check);
             StrokeSubpaths(flatPoints, subpaths, style.Cap, geometry, default, sink, scratch);
             sink.End();
         }
@@ -327,6 +350,28 @@ public static class Stroker
         IBufferWriter<Vector2> points,
         IBufferWriter<FlatSubpath> contours)
     {
+        StrokeDashes(dashPoints, dashes, style, transform, tolerance, points, contours, check: null);
+    }
+
+    /// <summary>As the public overload, for a stroke that can be ended.</summary>
+    /// <param name="dashPoints">As there.</param>
+    /// <param name="dashes">As there.</param>
+    /// <param name="style">As there.</param>
+    /// <param name="transform">As there.</param>
+    /// <param name="tolerance">As there.</param>
+    /// <param name="points">As there.</param>
+    /// <param name="contours">As there.</param>
+    /// <param name="check">As in <see cref="StrokeWithin"/>.</param>
+    internal static void StrokeDashes(
+        ReadOnlySpan<Vector2> dashPoints,
+        ReadOnlySpan<DashRun> dashes,
+        StrokeStyle style,
+        Matrix3x2 transform,
+        float tolerance,
+        IBufferWriter<Vector2> points,
+        IBufferWriter<FlatSubpath> contours,
+        Action<long>? check)
+    {
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(contours);
         Validate(style, transform, tolerance);
@@ -340,7 +385,7 @@ public static class Stroker
         {
             StrokeGeometry geometry = Geometry(style, transform, tolerance, out _);
             OutlineSink sink = scratch.Sink;
-            sink.Begin(points, contours, transform);
+            sink.Begin(points, contours, transform, check: check);
             StrokeDashRuns(dashPoints, dashes, style, geometry, default, sink, scratch);
             sink.End();
         }
@@ -407,7 +452,8 @@ public static class Stroker
         IBufferWriter<FlatSubpath> contours,
         StrokerScratch scratch,
         int maxDashes = int.MaxValue,
-        int maxPoints = int.MaxValue)
+        int maxPoints = int.MaxValue,
+        Action<long>? check = null)
     {
         StrokeGeometry geometry = Geometry(style, transform, tolerance, out float flatteningTolerance);
         ArrayBufferWriter<Vector2> centerline = scratch.Centerline;
@@ -416,7 +462,7 @@ public static class Stroker
         var corners = new CornerSet(StrokeCorners.Collect(path, geometry, scratch));
 
         OutlineSink sink = scratch.Sink;
-        sink.Begin(points, contours, transform, maxPoints);
+        sink.Begin(points, contours, transform, maxPoints, check);
         bool leftOut = false;
         if (style.IsDashed)
         {
@@ -707,6 +753,13 @@ internal readonly ref struct CornerSet
 /// </summary>
 internal sealed class OutlineSink
 {
+    /// <summary>A stroke is checked once per this many points, which take less than a tenth of a millisecond.</summary>
+    internal const int PointsPerCheck = 4096;
+
+    // The errors in IsOnePoint, 2^-46 and 2^-49.
+    private const double MiddleError = 1.0 / (1L << 46);
+    private const double SumError = 1.0 / (1L << 49);
+
     private IBufferWriter<Vector2>? _points;
     private IBufferWriter<FlatSubpath>? _contours;
     private Matrix3x2 _transform;
@@ -715,10 +768,18 @@ internal sealed class OutlineSink
     private int _count;
     private int _written;
     private int _limit = int.MaxValue;
+    private Action<long>? _check;
+    private long _leftOut;
     private bool _overflow;
 
     /// <summary>Gets the capacity of the contour buffer.</summary>
     internal int Capacity => _contour.Length;
+
+    /// <summary>Gets the number of points that were added, with those that repeat the last one.</summary>
+    internal long Added { get; private set; }
+
+    /// <summary>Gets the points of the contour that is not closed yet.</summary>
+    internal ReadOnlySpan<Vector2> Open => _contour.AsSpan(0, _count);
 
     /// <summary>Gets a value that tells whether the outline has more points than the limit; what is added then is dropped. It holds until the next <see cref="Begin"/>.</summary>
     internal bool IsFull { get; private set; }
@@ -728,7 +789,8 @@ internal sealed class OutlineSink
     /// <param name="contours">Receives the contours.</param>
     /// <param name="transform">The transform from user space to target space.</param>
     /// <param name="limit">The largest number of points.</param>
-    internal void Begin(IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours, Matrix3x2 transform, int limit = int.MaxValue)
+    /// <param name="check">As in <see cref="Stroker.StrokeWithin"/>.</param>
+    internal void Begin(IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours, Matrix3x2 transform, int limit = int.MaxValue, Action<long>? check = null)
     {
         _points = points;
         _contours = contours;
@@ -737,6 +799,9 @@ internal sealed class OutlineSink
         _count = 0;
         _written = 0;
         _limit = limit;
+        _check = check;
+        Added = 0;
+        _leftOut = 0;
         IsFull = false;
         _overflow = false;
     }
@@ -747,10 +812,62 @@ internal sealed class OutlineSink
     {
         _points = null;
         _contours = null;
+        _check = null;
         if (_overflow)
         {
             throw new ArgumentException("The stroke outline overflows the float range; the path, the width or the transform is too large.");
         }
+    }
+
+    /// <summary>
+    /// Returns whether all points of an arc of at most 90° are the same point for the sink, so that adding its end adds them all. Where
+    /// neither component of the unit vectors changes its sign, both go one way from one end to the other.
+    /// </summary>
+    /// <param name="cx">The x coordinate of the center.</param>
+    /// <param name="cy">The y coordinate of the center.</param>
+    /// <param name="radius">The radius.</param>
+    /// <param name="u0x">The x component of the unit vector from the center to the start point.</param>
+    /// <param name="u0y">The y component of the unit vector from the center to the start point.</param>
+    /// <param name="u1x">The x component of the unit vector from the center to the end point.</param>
+    /// <param name="u1y">The y component of the unit vector from the center to the end point.</param>
+    /// <returns><see langword="true"/> when there is one point; <see langword="false"/> when there may be more.</returns>
+    /// <remarks>
+    /// Bisecting an arc gives points whose components are up to 2^-46 outside the two ends: a middle is off by at most six units of
+    /// 2^-53, which adds up over twelve bisections, and the ends are of length 1 within as much. The other margins are for the sums
+    /// and products, which round here and in <see cref="Add"/>. The conversion to <see cref="float"/> keeps the order, so what lies
+    /// between two numbers with the same bits has these bits too.
+    /// </remarks>
+    internal bool IsOnePoint(double cx, double cy, double radius, double u0x, double u0y, double u1x, double u1y)
+    {
+        if (!(u0x * u1x > 0.0) || !(u0y * u1y > 0.0))
+        {
+            return false;
+        }
+
+        double ex = (radius * MiddleError) + ((Math.Abs(cx) + radius) * SumError);
+        double ey = (radius * MiddleError) + ((Math.Abs(cy) + radius) * SumError);
+        double x0 = (cx + ((u0x < u1x ? u0x : u1x) * radius)) - ex;
+        double x1 = (cx + ((u0x < u1x ? u1x : u0x) * radius)) + ex;
+        double y0 = (cy + ((u0y < u1y ? u0y : u1y) * radius)) - ey;
+        double y1 = (cy + ((u0y < u1y ? u1y : u0y) * radius)) + ey;
+        return _identity
+            ? RoundAlike(x0, x1) && RoundAlike(y0, y1)
+            : IsOneValue(x0, x1, _transform.M11, y0, y1, _transform.M21, _transform.M31)
+                && IsOneValue(x0, x1, _transform.M12, y0, y1, _transform.M22, _transform.M32);
+    }
+
+    // Whether (x · mx) + (y · my) + offset rounds to the same float for all x and y in their ranges.
+    private static bool IsOneValue(double x0, double x1, double mx, double y0, double y1, double my, double offset)
+    {
+        (double lowX, double highX) = mx < 0.0 ? (x1 * mx, x0 * mx) : (x0 * mx, x1 * mx);
+        (double lowY, double highY) = my < 0.0 ? (y1 * my, y0 * my) : (y0 * my, y1 * my);
+        double size = Math.Abs(lowX) + Math.Abs(highX) + Math.Abs(lowY) + Math.Abs(highY) + Math.Abs(offset);
+        return RoundAlike(((lowX + lowY) + offset) - (size * SumError), ((highX + highY) + offset) + (size * SumError));
+    }
+
+    private static bool RoundAlike(double low, double high)
+    {
+        return BitConverter.SingleToInt32Bits((float)low) == BitConverter.SingleToInt32Bits((float)high);
     }
 
     /// <summary>Adds a user-space point to the current contour.</summary>
@@ -776,8 +893,14 @@ internal sealed class OutlineSink
             return;
         }
 
+        if (++Added % PointsPerCheck == 0)
+        {
+            _check?.Invoke(_leftOut + _count);
+        }
+
         if (_count != 0 && _contour[_count - 1] == point)
         {
+            _leftOut++;
             return;
         }
 

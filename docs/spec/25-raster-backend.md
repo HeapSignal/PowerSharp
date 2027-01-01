@@ -156,7 +156,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | FR-RAS-003 | `DrawList` MUST execute the referenced sub-list with the given transform pre-multiplied, inheriting clip and layer state, with recursion bounded by `MaxRasterLayerDepth`. | P0 | M2 | U |
 | FR-RAS-004 | The backend MUST reject display lists with unbalanced scopes or unknown resource IDs with `ArgumentException` before drawing (FR-DLS-010 holds for built lists; this protects decoded ones). | P0 | M2 | U |
 | FR-RAS-005 | `BeginDocument`/`RenderPage`/`EndDocument` MUST render each page to a `RenderedImage` delivered to the caller's sink; `Render` MUST be usable without a document. | P0 | M2 | U |
-| FR-RAS-006 | Rendering MUST check cancellation at least every 64 rows of a span loop and between commands. | P0 | M2 | U |
+| FR-RAS-006 | Rendering MUST check cancellation at least every 64 rows of a span loop, every 4,096 points of a stroke outline and between commands. Points that a stroke leaves out because they repeat the last one MUST count against the memory budget. | P0 | M2 | U |
 
 ### 4.2 Surfaces and memory
 

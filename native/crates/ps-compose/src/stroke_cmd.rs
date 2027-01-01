@@ -9,11 +9,11 @@ use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
 use ps_geom::stroke::{
-    DashStyle, Hairline, LineCap, LineJoin, StrokeError, StrokeStyle, stroke_tolerance,
+    DashStyle, Hairline, LineCap, LineJoin, StrokeError, StrokeStyle, Work, stroke_tolerance,
 };
 use ps_geom::stroke_cache::StrokeKey;
 use ps_raster::hairline::{reach, thin_width};
-use ps_raster::{FillOptions, FillRule, PixelBox};
+use ps_raster::{Cancelled, FillOptions, FillRule, PixelBox};
 
 use crate::draw::{Parts, parts};
 use crate::executor::{ExecuteError, Executor, entry};
@@ -70,6 +70,7 @@ fn outlined(result: Result<bool, StrokeError>) -> Result<Option<bool>, ExecuteEr
         Ok(has_left_out) => Ok(Some(has_left_out)),
         Err(StrokeError::TooLarge) => Ok(None),
         Err(StrokeError::Budget(error)) => Err(error.into()),
+        Err(StrokeError::Cancelled) => Err(Cancelled.into()),
     }
 }
 
@@ -81,6 +82,7 @@ impl Executor<'_, '_, '_> {
         paint: u32,
     ) -> Result<(), ExecuteError> {
         let (list, budget) = (self.execution.list, self.execution.budget);
+        let work = Work::new(budget, self.execution.cancel.flag());
         let (Some(path), Some(stroke)) = (
             entry(&list.paths, path_index),
             entry(&list.strokes, stroke_index),
@@ -129,7 +131,7 @@ impl Executor<'_, '_, '_> {
                 tolerance,
             };
             let stroker = &mut self.scratch.stroker;
-            if outlined(stroker.hairline(path, &hairline, outline, budget))?.is_none() {
+            if outlined(stroker.hairline(path, &hairline, outline, work))?.is_none() {
                 return Ok(());
             }
             return self.fill_outline(None, &Matrix::IDENTITY, region, &paint);
@@ -140,7 +142,7 @@ impl Executor<'_, '_, '_> {
         if !is_known {
             let stroker = &mut self.scratch.stroker;
             let dash = pen.dash.as_ref();
-            let result = stroker.stroke(path, &pen.style, dash, tolerance, outline, budget);
+            let result = stroker.stroke(path, &pen.style, dash, tolerance, outline, work);
             let Some(has_left_out) = outlined(result)? else {
                 return Ok(());
             };

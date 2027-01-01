@@ -89,9 +89,10 @@ internal sealed class HairlineRasterizer : IDisposable
     /// <param name="points">Receives the device-space points of the outline.</param>
     /// <param name="contours">Receives the contours of the outline.</param>
     /// <param name="box">The pixels that are drawn, outside which dashes of a long path are left out; <see langword="null"/> to keep every dash.</param>
+    /// <param name="check">Ends a long stroke, as in <see cref="Stroker.StrokeWithin"/>.</param>
     /// <exception cref="ArgumentException">The outline leaves the range of a <see cref="float"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The buffers do not fit in the memory budget.</exception>
-    internal void Outline(Path path, StrokeStyle style, in Matrix3x2 transform, float userTolerance, OutlineBuffer<Vector2> points, OutlineBuffer<FlatSubpath> contours, HandlerGuards.PixelBox? box = null)
+    internal void Outline(Path path, StrokeStyle style, in Matrix3x2 transform, float userTolerance, OutlineBuffer<Vector2> points, OutlineBuffer<FlatSubpath> contours, HandlerGuards.PixelBox? box = null, Action<long>? check = null)
     {
         StrokeStyle band = DeviceStyle(style);
         _centreline.Clear();
@@ -99,7 +100,7 @@ internal sealed class HairlineRasterizer : IDisposable
         if (!style.IsDashed)
         {
             Flattener.Flatten(path, transform, DeviceFlattener.Tolerance, _centreline, _subpaths);
-            Stroker.StrokePolylines(_centreline.WrittenSpan, _subpaths.WrittenSpan, band, Matrix3x2.Identity, DeviceFlattener.Tolerance, points, contours);
+            Stroker.StrokePolylines(_centreline.WrittenSpan, _subpaths.WrittenSpan, band, Matrix3x2.Identity, DeviceFlattener.Tolerance, points, contours, check);
             return;
         }
 
@@ -116,7 +117,7 @@ internal sealed class HairlineRasterizer : IDisposable
         }
 
         MapInPlace(_dashPoints.WrittenSpan, transform);
-        Stroker.StrokeDashes(_dashPoints.WrittenSpan, _dashes.WrittenSpan, band, Matrix3x2.Identity, DeviceFlattener.Tolerance, points, contours);
+        Stroker.StrokeDashes(_dashPoints.WrittenSpan, _dashes.WrittenSpan, band, Matrix3x2.Identity, DeviceFlattener.Tolerance, points, contours, check);
     }
 
     /// <summary>Returns the buffers to the budget.</summary>

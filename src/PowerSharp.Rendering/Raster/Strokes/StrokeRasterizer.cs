@@ -191,12 +191,12 @@ internal sealed class StrokeRasterizer : IDisposable
                 if (style.IsHairline)
                 {
                     // The hairline outline is built in device space.
-                    _hairlines.Outline(path, style, in transform, tolerance, _points, _contours, context.OutlinesEveryDash ? null : box);
+                    _hairlines.Outline(path, style, in transform, tolerance, _points, _contours, context.OutlinesEveryDash ? null : box, context.StrokeCheck);
                     outlineTransform = Matrix3x2.Identity;
                 }
                 else
                 {
-                    leftOut = Stroker.StrokeWithin(path, outlineStyle, tolerance, style.IsDashed && !context.OutlinesEveryDash ? ClipFor(box, 0.0, in transform) : null, _points, _contours);
+                    leftOut = Stroker.StrokeWithin(path, outlineStyle, tolerance, style.IsDashed && !context.OutlinesEveryDash ? ClipFor(box, 0.0, in transform) : null, _points, _contours, context.StrokeCheck);
                 }
             }
             catch (ArgumentException)
