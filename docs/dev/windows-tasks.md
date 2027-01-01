@@ -143,7 +143,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T18.27.03` | `smartart-edits` | Done 2026-12-31. An agent judges the differences that `EditScenarioTests` and `ChangeScenarioTests` list after another run |
 | `T18.28.01` | `smartart-corpus` |  |
 | `T18.28.04` | `smartart` | An agent writes the comparison |
-| `T19.21.01` | `visual-corpus` | The PC needs Cambria Math, which comes with Office |
+| `T19.21.01` | `visual-corpus` | Done 2026-12-31 |
 | `T19.21.02` | `pictures` | Done 2026-12-30 |
 | `T21.14.04` | `protection`, `security-tests` | Standard encryption needs PowerPoint 2007 |
 | `T22.26.01` | `conversions` | Only 22 PPT files are there; 400 are asked for |

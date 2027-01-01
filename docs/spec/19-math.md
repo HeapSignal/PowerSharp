@@ -645,7 +645,7 @@ When `m:sty` is absent, Latin letters and lower-case Greek letters render in mat
 
 #### 6.6.4 Structures
 
-The rules below and in sections 6.6.5 to 6.6.7 were compared with PowerPoint 16.0 build 20625 on 226 equations and 162 delimiters in Cambria Math at 24 pt. `MathLayoutCalibration` has a switch for each difference and two presets: `PowerPoint`, the default, and `Standard`, which follows MathML Core and the `MATH` table.
+The rules below and in sections 6.6.5 to 6.6.7 were compared with PowerPoint 16.0 build 20625 on 226 equations and 162 delimiters in Cambria Math at 24 pt. The heights of delimiters were measured again in the slide export of build 20729 (T19.21.01). `MathLayoutCalibration` has a switch for each difference and two presets: `PowerPoint`, the default, and `Standard`, which follows MathML Core and the `MATH` table.
 
 | Structure | Algorithm | `MATH` constants |
 |---|---|---|
@@ -682,12 +682,14 @@ The rules below and in sections 6.6.5 to 6.6.7 were compared with PowerPoint 16.
 3. Otherwise build the `GlyphAssembly`: choose the smallest number of extender repetitions whose assembled size, with connector overlaps between `MinConnectorOverlap` and the parts' connector lengths, reaches the target, and spread the overlap evenly. There are at most 1,000 repetitions; a larger target gets the largest assembly within that limit.
 4. Otherwise use the largest variant; in the degraded layout, synthesize the shape (section 6.7).
 
-PowerPoint chooses delimiters differently; the `PowerPoint` calibration follows what was measured with letters of 24 to 90 pt in delimiters of 24 pt (em is that of the delimiter):
+PowerPoint chooses delimiters differently. Its rule has the form of TeX's `\delimiterfactor` and `\delimitershortfall`: a height *h* is covered by a glyph or an assembly of at least max(0.8155 *h*, *h* − 0.3125 em), where em is that of the delimiter (`MathLayoutCalibration.GetDelimiterHeight`). The `PowerPoint` calibration has these values from the slide export of PowerPoint 16.0 build 20729 for Windows and the glyph heights in the `MATH` table of Cambria Math:
 
-- When the height symmetric around the axis is at most 1.85 em (measured between 1.76 and 1.90), a glyph must reach that height less 0.155 em, and stands symmetric around the axis.
-- Higher content only needs its own height + depth less 0.155 em, and the axis divides the glyph in the proportion in which it divides the content.
-- A delimiter without a partner, such as the brace of cases, around more than plain letters needs 0.1 em more than the height + depth of the content.
-- An assembly is 0.1 em lower than the content and symmetric around the axis.
+- When the height symmetric around the axis is at most 1.85 em, *h* is that height, and the glyph stands symmetric around the axis.
+- For higher content *h* is its own height + depth, and the axis divides the glyph in the proportion in which it divides the content. A glyph that is also enough for the height symmetric around the axis stands symmetric around it, as around a root of a fraction.
+- A delimiter without a partner, such as the brace of cases, around more than plain letters needs 0.1 em more than the height + depth of the content (measured between 0.09 and 0.29 em); a higher one is always divided like the content.
+- An assembly, and an n-ary operator that grows with its body, is as high as the height symmetric around the axis needs, and symmetric around the axis.
+
+What the 55 equations with delimiters leave open: the shortfall lies between 0.304 em (matrix of three rows) and 0.319 em (root of a fraction), the factor between 0.8142 (skewed fraction) and 0.8170 (root of a letter). PowerPoint's PDF output of an earlier build fitted a shortfall of 0.155 em: it was made over Remote Desktop, where PowerPoint draws larger delimiters ([equation-deck.md](../research/math/equation-deck.md)). Pictures made at the screen of the computer decide. The 1.85 em come from letters of 24 to 90 pt in that PDF; the slide export only says that 1.59 em is low and 1.99 em is high. Assemblies were only seen around content that the axis divides almost evenly.
 
 #### 6.6.7 Display math and breaking
 
