@@ -72,7 +72,8 @@ public sealed class BinaryXmlSignatureReaderTests
         DocumentSignature signature = Verify(document: [9, 9]);
 
         Assert.AreEqual(SignatureValidity.Invalid, signature.Validity);
-        Assert.IsTrue(signature.Problems.Any(problem => problem.Kind == SignatureProblemKind.ContentChanged), Describe(signature));
+        Assert.AreEqual(SignatureProblemKind.ContentChanged, signature.Problems.Single().Kind, Describe(signature));
+        Assert.AreEqual("PowerPoint Document", signature.UncoveredParts.Single());
     }
 
     [TestMethod]

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Xml;
 using PowerSharp.Packaging.Cfb;
@@ -21,7 +22,7 @@ namespace PowerSharp.Security.Signatures;
 /// <para>
 /// Everything but the manifest is verified as for package signatures (<see cref="SignatureVerifier.VerifyXml"/>). The manifest has to name every
 /// stream of the file except the streams and storages that [MS-OFFCRYPTO] 2.5.2.4 lists; a stream it does not name makes the signature invalid
-/// (<see cref="SignatureProblemKind.IncompleteCoverage"/>). The <c>Current User</c> stream of a PPT file is hashed as empty (section 2.5.2.4).
+/// (<see cref="SignatureProblemKind.IncompleteCoverage"/>); one that it names and that has changed is only <see cref="SignatureProblemKind.ContentChanged"/>. The <c>Current User</c> stream of a PPT file is hashed as empty (section 2.5.2.4).
 /// </para>
 /// <para>
 /// [MS-OFFCRYPTO] does not specify the form of the <c>URI</c> of a manifest reference to a stream. PowerPoint 16.0 build 20729 writes <c>/Current User?ContentType=application/octet-stream</c>,
@@ -125,9 +126,10 @@ internal static class BinaryXmlSignatureReader
 
         Dictionary<string, CfbStreamEntry> streams = CollectStreams(root);
         var verified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var signed = new SignatureVerifier.SignedContent(
             SignatureKind.BinaryXmlDsig,
-            guard => VerifyManifest(guard, streams, verified, scope),
+            guard => VerifyManifest(guard, streams, claimed, verified, scope),
             _ =>
             {
                 var covered = new List<string>();
@@ -139,7 +141,7 @@ internal static class BinaryXmlSignatureReader
 
                 covered.Sort(StringComparer.Ordinal);
                 uncovered.Sort(StringComparer.Ordinal);
-                return (covered, uncovered, uncovered.Count == 0);
+                return (covered, uncovered, streams.Keys.All(claimed.Contains));
             });
 
         // The stream name is a number; it names the signature in diagnostics as the parts of package signatures do.
@@ -174,7 +176,7 @@ internal static class BinaryXmlSignatureReader
         return streams;
     }
 
-    private static ManifestVerification VerifyManifest(ReferenceGuard guard, Dictionary<string, CfbStreamEntry> streams, HashSet<string> verified, OperationScope scope)
+    private static ManifestVerification VerifyManifest(ReferenceGuard guard, Dictionary<string, CfbStreamEntry> streams, HashSet<string> claimed, HashSet<string> verified, OperationScope scope)
     {
         ManifestStatus status = ManifestReferenceVerifier.FindPackageObject(guard, out XmlElement? packageObject);
         if (status != ManifestStatus.Found)
@@ -188,7 +190,6 @@ internal static class BinaryXmlSignatureReader
         }
 
         var results = new List<ManifestReferenceResult>();
-        var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         bool hasManifest = false;
         for (XmlNode? manifest = packageObject!.FirstChild; manifest is not null; manifest = manifest.NextSibling)
         {

@@ -147,6 +147,7 @@ public sealed class PowerPointSignatureTests
 
         Assert.AreEqual(SignatureValidity.Invalid, changed.Validity);
         Assert.AreEqual(SignatureProblemKind.ContentChanged, Assert.ContainsSingle(changed.Problems).Kind);
+        Assert.AreEqual(name, Assert.ContainsSingle(changed.UncoveredParts));
     }
 
     // [MS-OFFCRYPTO] 2.5.2.4: the stream is hashed as if it were empty, and PowerPoint does that.
@@ -192,7 +193,7 @@ public sealed class PowerPointSignatureTests
         }
     }
 
-    private static byte[] WithoutSignature(byte[] package)
+    internal static byte[] WithoutSignature(byte[] package)
     {
         byte[] result = package;
         foreach (string item in (string[])["[Content_Types].xml", "_rels/.rels"])
