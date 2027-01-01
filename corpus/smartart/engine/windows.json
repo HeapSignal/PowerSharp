@@ -2714,6 +2714,26 @@
       {"geometry": "ellipse", "box": [2539999, 1904999, 1524000, 1524000]},
       {"geometry": "ellipse", "box": [5080000, 1904999, 1524000, 1524000]},
       {"geometry": "ellipse", "box": [7620000, 1904999, 1524000, 1524000]}
+    ]},
+    {"name": "halfFilledRow", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"tile\" refType=\"w\" fact=\"1\"/><constr type=\"h\" for=\"ch\" forName=\"tile\" refType=\"h\" fact=\"0.5\"/><constr type=\"w\" for=\"ch\" forName=\"gap\" refType=\"w\" fact=\"0.1\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"tile\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\" fact=\"0.5\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"h\" fact=\"0.5\"/></constrLst><layoutNode name=\"a\"><alg type=\"sp\"/><shape type=\"rect\"><adjLst/></shape><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"gap\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2242839, 2000250, 1493242, 1333500]},
+      {"geometry": "rect", "box": [4333378, 2000250, 1493242, 1333500]},
+      {"geometry": "rect", "box": [6423917, 2000250, 1493242, 1333500]}
+    ]},
+    {"name": "halfFilledColumn", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromT\"/></alg><shape/><presOf/><constrLst><constr type=\"h\" for=\"ch\" forName=\"tile\" refType=\"h\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"tile\" refType=\"w\" fact=\"0.5\"/><constr type=\"h\" for=\"ch\" forName=\"gap\" refType=\"h\" fact=\"0.1\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"tile\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\" fact=\"0.5\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"h\" fact=\"0.5\"/></constrLst><layoutNode name=\"a\"><alg type=\"sp\"/><shape type=\"rect\"><adjLst/></shape><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"gap\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3810000, 1092584, 2540000, 726653]},
+      {"geometry": "rect", "box": [3810000, 2303673, 2540000, 726653]},
+      {"geometry": "rect", "box": [3810000, 3514762, 2540000, 726653]}
+    ]},
+    {"name": "halfFilledGap", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"tile\" refType=\"w\" fact=\"1\"/><constr type=\"h\" for=\"ch\" forName=\"tile\" refType=\"h\" fact=\"0.5\"/><constr type=\"w\" for=\"ch\" forName=\"gap\" refType=\"w\" fact=\"0.1\" op=\"equ\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"tile\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\" fact=\"0.5\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"h\" fact=\"0.5\"/></constrLst><layoutNode name=\"a\"><alg type=\"sp\"/><shape type=\"rect\"><adjLst/></shape><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"gap\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [149324, 2000250, 1493242, 1333500]},
+      {"geometry": "rect", "box": [2239863, 2000250, 1493242, 1333500]},
+      {"geometry": "rect", "box": [4330402, 2000250, 1493242, 1333500]}
+    ]},
+    {"name": "halfFilledFrame", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"tile\" refType=\"w\" fact=\"0.6\" op=\"equ\"/><constr type=\"h\" for=\"ch\" forName=\"tile\" refType=\"h\" fact=\"0.5\"/><constr type=\"w\" for=\"ch\" forName=\"gap\" refType=\"w\" fact=\"0.1\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"tile\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\" fact=\"0.5\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"h\" fact=\"0.5\"/></constrLst><layoutNode name=\"a\"><alg type=\"sp\"/><shape type=\"rect\"><adjLst/></shape><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"gap\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [-692050, 2000250, 1384101, 1333500]},
+      {"geometry": "rect", "box": [1614785, 2000250, 1384101, 1333500]},
+      {"geometry": "rect", "box": [3921621, 2000250, 1384101, 1333500]}
     ]}
   ]
 }

@@ -544,8 +544,10 @@ internal sealed class ConstraintSolver
     /// <param name="item">The container.</param>
     /// <param name="type">The width or the height.</param>
     /// <param name="blocks">The blocks of the children, in their order.</param>
+    /// <param name="whole">The lengths of children that had another one than their constraint says in the first layout, or 0; they count with it, times the scale.</param>
+    /// <param name="scale">The scale.</param>
     /// <returns>The part that is left; 1 when no child refers to the length.</returns>
-    internal double GetLeftPart(LayoutItem item, ConstraintType type, List<LayoutBlock> blocks)
+    internal double GetLeftPart(LayoutItem item, ConstraintType type, List<LayoutBlock> blocks, List<double>? whole = null, double scale = 1)
     {
         for (int i = 0; i < item.Children.Count; i++)
         {
@@ -553,7 +555,8 @@ internal sealed class ConstraintSolver
             if (Store.FindAssignment(child, type) is { Constraint: { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self } constraint } assignment && assignment.Declarer == item && constraint.ReferenceType == type
                 && Get(child, type) is var declared and > 0)
             {
-                return Math.Min(1, (type == ConstraintType.Width ? blocks[i].Width : blocks[i].Height) / declared);
+                double drawn = type == ConstraintType.Width ? blocks[i].Width : blocks[i].Height;
+                return Math.Min(1, Math.Max(drawn, whole is null ? 0 : whole[i] * scale) / declared);
             }
         }
 

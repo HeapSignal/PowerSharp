@@ -104,6 +104,9 @@ internal static class LinearAlgorithm
                 (width, height) = isRow ? (grown[i] * scale, height) : (width, grown[i] * scale);
                 LayoutSlot smaller = isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe);
                 block = pass.Arrange(child, child.Algorithm == AlgorithmType.Linear ? pass.Within(child, smaller, room.IsInRow) : smaller);
+
+                // Content that does not fill this box either gives back nothing: the scale is the one of the first layout (Windows 16.0.20729).
+                narrowed += child.Algorithm == AlgorithmType.Composite ? Math.Max(0, isRow ? width - block.Width : height - block.Height) : 0;
             }
             else if (isFilled)
             {
@@ -169,8 +172,8 @@ internal static class LinearAlgorithm
         (double first, double extent) = GetExtent(blocks, isRow, direction.IsReversed ? length : 0, direction.IsReversed, given: null, scale);
 
         // A length of the line that one of its children refers to with op="equ" shrinks with it, and the line is aligned in what is left of it (Windows 16.0.20729).
-        double boxWidth = slot.Width * (scaleX < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Width, blocks) : 1);
-        double boxHeight = slot.Height * (scaleY < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Height, blocks) : 1);
+        double boxWidth = slot.Width * (scaleX < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Width, blocks, isRow ? grown : null, scale) : 1);
+        double boxHeight = slot.Height * (scaleY < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Height, blocks, isRow ? null : grown, scale) : 1);
         double left = isRow ? Alignment.Horizontal(item, boxWidth, extent) - first : Alignment.Horizontal(item, boxWidth, thickness);
         double top = isRow ? Alignment.Vertical(item, boxHeight, thickness) : Alignment.Vertical(item, boxHeight, extent) - first;
         List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
