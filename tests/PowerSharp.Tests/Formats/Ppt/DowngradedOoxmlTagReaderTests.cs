@@ -37,6 +37,9 @@ public sealed class DowngradedOoxmlTagReaderTests
 {
     private static readonly EffectList s_glow = new(Glow: new Glow(ColorSpec.FromHex("FFC000"), new Length(63_500)));
 
+    // One pixel; the byte at 13 is the red of its color.
+    private static readonly byte[] s_gif = [.. "GIF89a"u8, 1, 0, 1, 0, 0x80, 0, 0, 1, 0, 0, 0xFF, 0xFF, 0xFF, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B];
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
@@ -163,7 +166,8 @@ public sealed class DowngradedOoxmlTagReaderTests
         using var presentation = Presentation.Create();
         for (byte i = 1; i <= 3; i++)
         {
-            byte[] image = [.. "GIF89a"u8, 1, 0, 1, 0, 0x80, 0, 0, i, 0, 0, 0xFF, 0xFF, 0xFF, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B];
+            byte[] image = [.. s_gif];
+            image[13] = i;
             _ = AddSlide(presentation).Shapes.Shapes.AddPicture(presentation.Images.Add(image).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
         }
 
@@ -173,6 +177,41 @@ public sealed class DowngradedOoxmlTagReaderTests
         {
             PictureShape picture = Assert.IsInstanceOfType<PictureShape>(read.Slides[i].Shapes.Shapes.Single(), "slide " + (i + 1));
             Assert.AreEqual(i + 1, read.Images.FindForUse(picture.Fill.Blip.Image!.Value)!.ReadAllBytes().Span[13], "slide " + (i + 1));
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void PicturesOfMastersAndLayouts_ComeBack(bool writesRoundTripRecords)
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        SlideLayout title = master.Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Title);
+        _ = presentation.Slides.Add(title);
+        foreach (SlideBase page in new SlideBase[] { master, title })
+        {
+            _ = page.Shapes.Shapes.AddPicture(presentation.Images.Add(s_gif).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+            AddShape(page, "Glowing").Format.Effects = s_glow;
+        }
+
+        using Presentation read = Load(SaveFile(presentation, writesRoundTripRecords: writesRoundTripRecords), out string[] codes);
+
+        foreach (SlideBase page in new SlideBase[] { read.Masters[0], read.Slides[0].Layout! })
+        {
+            PictureShape picture = page.Shapes.Shapes.OfType<PictureShape>().Single();
+            CollectionAssert.AreEqual(s_gif, read.Images.FindForUse(picture.Fill.Blip.Image!.Value)!.ReadAllBytes().ToArray());
+            Assert.AreEqual(s_glow, EffectsOf(ShapeOf(page, "Glowing")));
+        }
+
+        CollectionAssert.AreEqual(RolesOf(master), RolesOf(read.Masters[0]));
+        Assert.DoesNotContain("PS2211", codes);
+        using Presentation later = Load(SaveFile(read, isOn: false), out _);
+        Assert.IsEmpty(later.Masters[0].Shapes.Shapes.OfType<PictureShape>());
+
+        static PlaceholderRole[] RolesOf(SlideBase page)
+        {
+            return [.. page.Shapes.Shapes.Where(static shape => shape.Placeholder is not null).Select(static shape => shape.Placeholder!.Value.Type)];
         }
     }
 

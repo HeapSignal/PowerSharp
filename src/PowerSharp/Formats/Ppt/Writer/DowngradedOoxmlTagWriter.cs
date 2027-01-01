@@ -28,7 +28,7 @@ using PowerSharp.Tables;
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>
-/// Adds the private tag <c>___PowerSharp_OOXML</c> to the slides and notes pages that lose something in the binary format, from which this library can restore what was lost (FR-PPT-370,
+/// Adds the private tag <c>___PowerSharp_OOXML</c> to the slides, notes pages, masters and layouts that lose something in the binary format, from which this library can restore what was lost (FR-PPT-370,
 /// <see cref="PptSaveOptions.PreserveDowngradedOoxml"/>). PowerPoint ignores the tag.
 /// </summary>
 /// <remarks>
@@ -46,6 +46,9 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <para>
 /// <b>Notes.</b> A notes page with a loss has a tag of its own in its <c>NotesContainer</c>, with the hash of that container. Its package has shapes only, because a notes page has no controls,
 /// transition, timing or comments.
+/// </para>
+/// <para>
+/// <b>Masters.</b> A master or layout with a loss has a tag in its <c>MainMasterContainer</c> or <c>SlideContainer</c>. Its package has shapes only, and no placeholders.
 /// </para>
 /// <para>
 /// <b>Flags.</b> A relationship of the type <see cref="PageRelationship"/> leads to a page element, <c>p:sld</c> or <c>p:notes</c>, that says only what the records have no place for
@@ -138,21 +141,28 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         return hash.GetHashAndReset();
     }
 
-    /// <summary>Adds the tag to a slide or notes page with downgraded elements.</summary>
+    /// <summary>Adds the tag to a page with downgraded elements.</summary>
     /// <param name="page">The page.</param>
     /// <param name="container">The <c>SlideContainer</c> or <c>NotesContainer</c> that was written for it.</param>
-    /// <returns>The container with the tag, or as it is for a page that loses nothing and for one that is neither a slide nor a notes page.</returns>
+    /// <returns>The container with the tag, or as it is for a page that loses nothing and for the masters of notes and handouts.</returns>
     internal byte[] AddTag(PptPageEntry page, byte[] container)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(container);
-        if (page.Page is not (Slide or NotesPage))
+        if (page.Page is not (Slide or NotesPage or SlideMaster or SlideLayout))
         {
             return container;
         }
 
         List<Shape> shapes = [];
         AddDowngraded(page.Page.Shapes.Shapes, shapes);
+        if (page.Page is SlideMaster or SlideLayout)
+        {
+            // The package is for what a master shows. Its placeholders give other pages their format, and everything that is animated stays with its records.
+            _ = shapes.RemoveAll(static shape => shape.Placeholder is not null);
+            return shapes.Count == 0 ? container : Insert(container, CreatePackage(page.Page, shapes, [], false));
+        }
+
         var slide = page.Page as Slide;
         bool isSlideDowngraded = slide is not null && (_context.Losses.IsDowngraded(slide) || LosesAnimatedShape(slide));
         ActiveXControl[] controls = [.. slide?.ControlsOrNull?.Where(_context.Losses.IsDowngraded) ?? []];
@@ -448,10 +458,27 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     private OpcPart FindPart(OpcPackage source, SlideBase page)
     {
-        OpcPart slide = source.GetPart(_slides[page as Slide ?? ((NotesPage)page).Slide!])!;
-        return page is Slide
-            ? slide
-            : source.GetPart(slide.Relationships.First(static relationship => relationship.Type.EndsWith(NotesSlide, StringComparison.Ordinal)).ResolvedTarget!.Value)!;
+        switch (page)
+        {
+            case SlideMaster master:
+                return ListParts(source, _main!, "sldMasterIdLst")[_context.Presentation.Masters.IndexOf(master)];
+            case SlideLayout { Master: { } owner } layout:
+                return ListParts(source, FindPart(source, owner), "sldLayoutIdLst")[owner.Layouts.IndexOf(layout)];
+            default:
+                OpcPart slide = source.GetPart(_slides[page as Slide ?? ((NotesPage)page).Slide!])!;
+                return page is Slide
+                    ? slide
+                    : source.GetPart(slide.Relationships.First(static relationship => relationship.Type.EndsWith(NotesSlide, StringComparison.Ordinal)).ResolvedTarget!.Value)!;
+        }
+    }
+
+    // The pages that a part lists, in their order.
+    private static OpcPart[] ListParts(OpcPackage source, OpcPart owner, string list)
+    {
+        using Stream input = owner.OpenRead();
+        using var reader = XmlReader.Create(input, s_reader);
+        return [.. XElement.Load(reader).Elements(s_presentation + list).Elements()
+            .Select(element => source.GetPart(owner.Relationships.GetById(element.Attribute(s_relationships + "id")!.Value)!.ResolvedTarget!.Value)!)];
     }
 
     private int PositionOf(PartName part)
@@ -559,10 +586,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         _scope = new OperationScope(_context.Scope.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: _context.Scope.Cancellation);
         _package = OpcPackage.Open(_file, new PackageReadOptions(), _scope);
         _main = _package.GetPart(_package.Relationships.First(static relationship => relationship.Type.EndsWith(OfficeDocument, StringComparison.Ordinal)).ResolvedTarget!.Value)!;
-        using Stream input = _main.OpenRead();
-        using var reader = XmlReader.Create(input, s_reader);
-        PartName[] names = [.. XElement.Load(reader).Elements(s_presentation + "sldIdLst").Elements(s_presentation + "sldId")
-            .Select(element => _main.Relationships.GetById(element.Attribute(s_relationships + "id")!.Value)!.ResolvedTarget!.Value)];
+        PartName[] names = [.. ListParts(_package, _main, "sldIdLst").Select(static part => part.Name)];
         _slides = new Dictionary<Slide, PartName>(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < names.Length; i++)
         {

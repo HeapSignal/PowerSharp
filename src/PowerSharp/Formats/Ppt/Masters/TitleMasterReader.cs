@@ -45,8 +45,11 @@ internal static class TitleMasterReader
         }
 
         sink.DropInheritedFrames();
+        var original = DowngradedOoxmlTagReader.Open(context, reader, container);
+        original?.RestoreShapes(layout);
         _ = TransitionReader.Read(reader, container, layout, context.Sounds, context.Reporter);
-        TimingSourceSelector.Apply(context, reader, container, layout, drawing.Shapes, sink.Animated);
+        TimingSourceSelector.Apply(
+            context, reader, container, layout, original is null ? drawing.Shapes : original.Follow(drawing.Shapes), original?.Follow(sink.Animated) ?? sink.Animated);
         PageRecords.PreserveUnknown(context, reader, container, layout);
         return new PptMasterTarget(target.Owner, layout, atom.FollowsMasterScheme ? target.Scheme : PageRecords.ReadScheme(reader, container) ?? target.Scheme);
     }

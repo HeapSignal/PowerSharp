@@ -458,6 +458,11 @@ internal sealed class DowngradedOoxmlTagReader
     // Without the layouts and the notes master of the presentation that was saved, those of the file can have other indexes.
     private Placeholder? ChoosePlaceholder(SlideBase page, Shape shape, Shape binary)
     {
+        if (page is SlideMaster or SlideLayout)
+        {
+            return binary.Placeholder;
+        }
+
         SlideBase? source = page is Slide slide ? slide.Layout : _context.Presentation.NotesMaster;
         return shape.Placeholder is { } own && source is not null
             && ((source is SlideLayout layout && _context.IsRoundTripLayout(layout))

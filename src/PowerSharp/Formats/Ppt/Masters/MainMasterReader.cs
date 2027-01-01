@@ -66,8 +66,11 @@ internal static class MainMasterReader
         { Master = master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
         PageRecords.SetBackground(master, drawing);
+        var original = DowngradedOoxmlTagReader.Open(context, reader, container);
+        original?.RestoreShapes(master);
         result.TransitionAtom = TransitionReader.Read(reader, container, master, context.Sounds, context.Reporter);
-        TimingSourceSelector.Apply(context, reader, container, master, drawing.Shapes, sink.Animated);
+        TimingSourceSelector.Apply(
+            context, reader, container, master, original is null ? drawing.Shapes : original.Follow(drawing.Shapes), original?.Follow(sink.Animated) ?? sink.Animated);
         PageRecords.PreserveUnknown(context, reader, container, master);
         return result;
     }
