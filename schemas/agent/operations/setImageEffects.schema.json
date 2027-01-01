@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setImageEffects/1.0/setImageEffects.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setImageEffects/1.0/setImageEffects.schema.json",
   "title": "setImageEffects",
   "description": "The Formatting operation setImageEffects: it changes the presentation and is not idempotent.",
   "type": "object",

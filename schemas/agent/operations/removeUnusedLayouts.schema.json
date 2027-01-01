@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeUnusedLayouts/1.0/removeUnusedLayouts.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeUnusedLayouts/1.0/removeUnusedLayouts.schema.json",
   "title": "removeUnusedLayouts",
   "description": "The Layouts operation removeUnusedLayouts: destructive, idempotent.",
   "type": "object",

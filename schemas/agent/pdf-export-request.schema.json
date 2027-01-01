@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/pdf-export-request/1.0/pdf-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/pdf-export-request/1.0/pdf-export-request.schema.json",
   "title": "PdfExportRequest",
   "description": "The member pdf of an export request: the options of a PDF file (spec 27 section 12.2). A member that is missing keeps its default. Passwords are only references to secrets of the host.",
   "type": "object",

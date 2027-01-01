@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/inspection-report/1.0/inspection-report.schema.json",
   "title": "InspectionReport",
   "description": "The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).",
   "type": "object",

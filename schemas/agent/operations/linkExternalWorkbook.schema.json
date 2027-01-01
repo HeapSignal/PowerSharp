@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/linkExternalWorkbook/1.0/linkExternalWorkbook.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/linkExternalWorkbook/1.0/linkExternalWorkbook.schema.json",
   "title": "linkExternalWorkbook",
   "description": "The Charts operation linkExternalWorkbook: it changes the presentation and is not idempotent.",
   "type": "object",

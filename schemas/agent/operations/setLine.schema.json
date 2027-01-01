@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setLine/1.0/setLine.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setLine/1.0/setLine.schema.json",
   "title": "setLine",
   "description": "The Formatting operation setLine: idempotent.",
   "type": "object",

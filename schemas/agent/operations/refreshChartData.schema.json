@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/refreshChartData/1.0/refreshChartData.schema.json",
   "title": "refreshChartData",
   "description": "The Charts operation refreshChartData: it changes the presentation and is not idempotent.",
   "type": "object",

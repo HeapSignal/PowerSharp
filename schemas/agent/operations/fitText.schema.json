@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/fitText/1.0/fitText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/fitText/1.0/fitText.schema.json",
   "title": "fitText",
   "description": "The Fonts operation fitText: idempotent.",
   "type": "object",

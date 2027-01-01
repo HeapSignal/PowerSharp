@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteSlide/1.0/deleteSlide.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteSlide/1.0/deleteSlide.schema.json",
   "title": "deleteSlide",
   "description": "The Slides operation deleteSlide: destructive.",
   "type": "object",

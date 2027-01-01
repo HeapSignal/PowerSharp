@@ -11,7 +11,7 @@ for folder in "${folders[@]}"; do
     if [[ -s "$site/$folder/$path" ]]; then echo "ok      $folder/$path"; else echo "missing $folder/$path"; missing=1; fi
   done
 done
-for path in index.html 404.html versions.json; do
-  if [[ -s "$site/$path" ]]; then echo "ok      $path"; else echo "missing $path"; missing=1; fi
+for path in index.html 404.html versions.json schemas/agent/operations/setText/*/setText.schema.json; do
+  if compgen -G "$site/$path" > /dev/null && [[ -s "$(compgen -G "$site/$path" | head -1)" ]]; then echo "ok      $path"; else echo "missing $path"; missing=1; fi
 done
 exit "$missing"

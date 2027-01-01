@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/agent-ui-state/1.0/agent-ui-state.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/agent-ui-state/1.0/agent-ui-state.schema.json",
   "title": "AgentUiState",
   "description": "The shared state of a workspace, which the agent host sends to every front end (spec 41 section 5.2). Only the host changes it.",
   "type": "object",

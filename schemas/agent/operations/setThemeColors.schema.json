@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setThemeColors/1.0/setThemeColors.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setThemeColors/1.0/setThemeColors.schema.json",
   "title": "setThemeColors",
   "description": "The Themes operation setThemeColors: idempotent.",
   "type": "object",

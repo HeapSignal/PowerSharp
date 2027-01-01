@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/odp-save-options/1.0/odp-save-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/odp-save-options/1.0/odp-save-options.schema.json",
   "title": "OdpSaveOptions",
   "description": "The options of a save as ODP, OTP or FODP, the member odpSaveOptions of previewConversion and save_presentation (spec 23 section 12.2). A member that is missing keeps its default.",
   "type": "object",

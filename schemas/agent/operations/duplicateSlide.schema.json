@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/duplicateSlide/1.0/duplicateSlide.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/duplicateSlide/1.0/duplicateSlide.schema.json",
   "title": "duplicateSlide",
   "description": "The Slides operation duplicateSlide: it changes the presentation and is not idempotent.",
   "type": "object",

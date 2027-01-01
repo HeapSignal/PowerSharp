@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/animation-explanation/1.0/animation-explanation.schema.json",
   "title": "AnimationExplanation",
   "description": "The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).",
   "type": "object",

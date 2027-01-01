@@ -958,7 +958,7 @@ p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
 Preset source files live in `src/PowerSharp/Animation/Presets/` as XML authored by the team, one file per preset class and `model3d.xml` with the effects of 3D models, compiled at build time into static tables (FR-ANI-181). Each preset element records:
 
 ```xml
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+<presets xmlns="https://heapsignal.github.io/PowerSharp/schemas/effect-presets" class="entr" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="10" type="Fade" name="fade" displayName="Fade" defaultDuration="500">
     <subtype id="0" name="None" source="entr-fade"/>
     <template>

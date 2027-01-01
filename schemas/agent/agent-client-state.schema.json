@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/agent-client-state/1.0/agent-client-state.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/agent-client-state/1.0/agent-client-state.schema.json",
   "title": "ClientState",
   "description": "The client member that a front end sends to the agent host: what the person looks at (spec 41 section 5.2).",
   "type": "object",

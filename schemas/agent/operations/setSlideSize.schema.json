@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setSlideSize/1.0/setSlideSize.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setSlideSize/1.0/setSlideSize.schema.json",
   "title": "setSlideSize",
   "description": "The Deck operation setSlideSize: it changes the presentation and is not idempotent.",
   "type": "object",

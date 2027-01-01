@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/moveParagraph/1.0/moveParagraph.schema.json",
   "title": "moveParagraph",
   "description": "The Text operation moveParagraph: it changes the presentation and is not idempotent.",
   "type": "object",

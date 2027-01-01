@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json",
   "title": "importWorkbookTable",
   "description": "The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.",
   "type": "object",

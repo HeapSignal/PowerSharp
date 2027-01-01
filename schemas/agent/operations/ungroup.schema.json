@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/ungroup/1.0/ungroup.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/ungroup/1.0/ungroup.schema.json",
   "title": "ungroup",
   "description": "The Shapes operation ungroup: it changes the presentation and is not idempotent.",
   "type": "object",

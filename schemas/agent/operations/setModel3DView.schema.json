@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setModel3DView/1.0/setModel3DView.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setModel3DView/1.0/setModel3DView.schema.json",
   "title": "setModel3DView",
   "description": "The Objects operation setModel3DView: idempotent.",
   "type": "object",

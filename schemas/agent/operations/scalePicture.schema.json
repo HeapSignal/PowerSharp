@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/scalePicture/1.0/scalePicture.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/scalePicture/1.0/scalePicture.schema.json",
   "title": "scalePicture",
   "description": "The Pictures operation scalePicture: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json",
   "title": "setParagraphFormat",
   "description": "The Text operation setParagraphFormat: idempotent.",
   "type": "object",

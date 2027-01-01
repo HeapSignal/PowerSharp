@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/applyTheme/1.0/applyTheme.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/applyTheme/1.0/applyTheme.schema.json",
   "title": "applyTheme",
   "description": "The Themes operation applyTheme: it changes the presentation and is not idempotent.",
   "type": "object",

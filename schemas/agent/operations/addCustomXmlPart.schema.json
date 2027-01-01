@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addCustomXmlPart/1.0/addCustomXmlPart.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addCustomXmlPart/1.0/addCustomXmlPart.schema.json",
   "title": "addCustomXmlPart",
   "description": "The Deck operation addCustomXmlPart: it changes the presentation and is not idempotent.",
   "type": "object",

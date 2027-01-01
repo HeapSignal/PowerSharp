@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/mark-map/1.0/mark-map.schema.json",
   "title": "MarkMap",
   "description": "The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).",
   "type": "object",

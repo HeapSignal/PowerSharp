@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/deck-as-code/1.0/deck-as-code.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-as-code/1.0/deck-as-code.schema.json",
   "title": "DeckAsCode",
   "description": "A deck as text that version control compares: the JSON document of DeckAsCodeExporter.ToSingleFile, whose members are the files that ToFolder writes (spec 40 section 4.2).",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeAnimation/1.0/removeAnimation.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeAnimation/1.0/removeAnimation.schema.json",
   "title": "removeAnimation",
   "description": "The Animation operation removeAnimation: destructive.",
   "type": "object",

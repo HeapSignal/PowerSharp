@@ -21,7 +21,7 @@ namespace PowerSharp.Export.Pdf.Tests.Metadata;
 [TestCategory(TestCategories.Unit)]
 public sealed class XmpIdentifiersTests
 {
-    private static readonly Guid s_namespace = new("3952d597-4cda-5b83-9f00-a9bb45af9ae7");
+    private static readonly Guid s_namespace = new("6929c616-d79e-559b-9f7b-0fa2cc1acad5");
 
     // Algorithm ---------------------------------------------------------------------------------------------------------------------------
 
@@ -59,8 +59,8 @@ public sealed class XmpIdentifiersTests
     [Requirement("FR-PDF-279")]
     public void DocumentIdFromProperty_IsTheUuidOfTheUtf8BytesInTheExporterNamespace()
     {
-        Assert.AreEqual(new Guid("cb7767e2-78f5-5d57-84c3-6a5510f2fb65"), XmpIdentifiers.DocumentIdFromProperty("urn:isbn:1234"));
-        Assert.AreEqual(new Guid("ab3b6cdd-bb6c-5924-b999-79cf13de7863"), XmpIdentifiers.DocumentIdFromProperty("\u00DCn\u00EF \u2603"));
+        Assert.AreEqual(new Guid("04920cfc-d828-5b09-b9b1-25b4e8f6a9d1"), XmpIdentifiers.DocumentIdFromProperty("urn:isbn:1234"));
+        Assert.AreEqual(new Guid("68412ab2-a77d-555a-842e-a2b65f7ca69e"), XmpIdentifiers.DocumentIdFromProperty("\u00DCn\u00EF \u2603"));
     }
 
     [TestMethod]
@@ -77,7 +77,7 @@ public sealed class XmpIdentifiersTests
     {
         byte[] digest = Convert.FromHexString("59BB3AAFEE9EED4BE9B5C2C7EFCFD6B2A1311B038A56DA871176E49411D5EE19");
 
-        Assert.AreEqual(new Guid("0435266d-20eb-5bad-837a-da48ade09b63"), XmpIdentifiers.DocumentIdFromContent(digest));
+        Assert.AreEqual(new Guid("fadd3313-b4c4-5736-858b-5b614e48ab2a"), XmpIdentifiers.DocumentIdFromContent(digest));
         _ = Assert.ThrowsExactly<ArgumentException>(() => XmpIdentifiers.DocumentIdFromContent(new byte[31]));
     }
 
@@ -89,9 +89,9 @@ public sealed class XmpIdentifiersTests
         Guid explicitId = new("0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0");
 
         Assert.AreEqual(explicitId, XmpIdentifiers.ResolveDocumentId(explicitId, "urn:isbn:1234", digest));
-        Assert.AreEqual(new Guid("cb7767e2-78f5-5d57-84c3-6a5510f2fb65"), XmpIdentifiers.ResolveDocumentId(null, "urn:isbn:1234", digest));
-        Assert.AreEqual(new Guid("0435266d-20eb-5bad-837a-da48ade09b63"), XmpIdentifiers.ResolveDocumentId(null, null, digest));
-        Assert.AreEqual(new Guid("0435266d-20eb-5bad-837a-da48ade09b63"), XmpIdentifiers.ResolveDocumentId(null, string.Empty, digest));
+        Assert.AreEqual(new Guid("04920cfc-d828-5b09-b9b1-25b4e8f6a9d1"), XmpIdentifiers.ResolveDocumentId(null, "urn:isbn:1234", digest));
+        Assert.AreEqual(new Guid("fadd3313-b4c4-5736-858b-5b614e48ab2a"), XmpIdentifiers.ResolveDocumentId(null, null, digest));
+        Assert.AreEqual(new Guid("fadd3313-b4c4-5736-858b-5b614e48ab2a"), XmpIdentifiers.ResolveDocumentId(null, string.Empty, digest));
     }
 
     // Instance identifier -------------------------------------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ public sealed class XmpIdentifiersTests
     {
         byte[] identifier = [.. Enumerable.Range(0, 16).Select(static i => (byte)i)];
 
-        Assert.AreEqual(new Guid("862b71a4-d68c-5b60-b102-15a14d5b1b0a"), XmpIdentifiers.InstanceId(identifier));
+        Assert.AreEqual(new Guid("d5965da5-458a-5b34-9ac5-8b8c910ca77a"), XmpIdentifiers.InstanceId(identifier));
         _ = Assert.ThrowsExactly<ArgumentException>(() => XmpIdentifiers.InstanceId(new byte[15]));
     }
 
@@ -168,7 +168,7 @@ public sealed class XmpIdentifiersTests
 
         (string? document, _) = Identifiers(file);
 
-        Assert.AreEqual("uuid:cb7767e2-78f5-5d57-84c3-6a5510f2fb65", document);
+        Assert.AreEqual("uuid:04920cfc-d828-5b09-b9b1-25b4e8f6a9d1", document);
     }
 
     [TestMethod]

@@ -227,7 +227,7 @@ public sealed class ExtensionHookTests
         List<string> names = [.. description.Elements().Select(static e => e.Name.LocalName)];
         Assert.IsLessThan(names.IndexOf("Signer"), names.IndexOf("Department"));
         string declared = string.Join("|", description.Descendants(MetadataFiles.PdfaSchema + "namespaceURI").Select(static e => (string)e.Attribute(MetadataFiles.Rdf + "resource")!));
-        Assert.AreEqual("http://schemas.powersharp.dev/2026/pdf/custom-properties/|" + ExampleNamespace, declared);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/ns/2026/pdf/custom-properties/|" + ExampleNamespace, declared);
     }
 
     [TestMethod]
@@ -257,7 +257,7 @@ public sealed class ExtensionHookTests
 
         _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty(ExampleNamespace, "dc", "title", "v"), "A prefix of the fixed schemas.");
         _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty("http://purl.org/dc/elements/1.1/", "dcx", "title", "v"), "A namespace of the fixed schemas.");
-        _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty("http://schemas.powersharp.dev/2026/pdf/custom-properties/", "cp", "n", "v"), "The custom-properties namespace.");
+        _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty("https://heapsignal.github.io/PowerSharp/ns/2026/pdf/custom-properties/", "cp", "n", "v"), "The custom-properties namespace.");
         _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty(ExampleNamespace, "powersharp", "n", "v"), "The custom-properties prefix.");
         _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty(ExampleNamespace, "a:b", "n", "v"));
         _ = Assert.ThrowsExactly<ArgumentException>(() => context.AddXmpProperty(ExampleNamespace, "ok", "1n", "v"));

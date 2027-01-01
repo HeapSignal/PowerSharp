@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json",
   "title": "convertTextToSmartArt",
   "description": "The SmartArt operation convertTextToSmartArt: destructive.",
   "type": "object",

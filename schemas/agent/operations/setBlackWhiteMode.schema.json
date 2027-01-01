@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setBlackWhiteMode/1.0/setBlackWhiteMode.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setBlackWhiteMode/1.0/setBlackWhiteMode.schema.json",
   "title": "setBlackWhiteMode",
   "description": "The Rendering operation setBlackWhiteMode: idempotent.",
   "type": "object",

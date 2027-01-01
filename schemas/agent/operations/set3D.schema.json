@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/set3D/1.0/set3D.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/set3D/1.0/set3D.schema.json",
   "title": "set3D",
   "description": "The Formatting operation set3D: idempotent.",
   "type": "object",

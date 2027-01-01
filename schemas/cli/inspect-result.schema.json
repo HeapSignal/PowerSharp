@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/inspect-result/1.0/inspect-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/inspect-result/1.0/inspect-result.schema.json",
   "title": "InspectResult",
   "description": "What powersharp inspect --json writes. A fact that cannot be known, such as the slides of an encrypted file without its password, is null.",
   "type": "object",

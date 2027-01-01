@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/apply-result/1.0/apply-result.schema.json",
   "title": "ApplyResult",
   "description": "The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).",
   "type": "object",

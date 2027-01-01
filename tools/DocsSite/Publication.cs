@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace PowerSharp.DocsSite;
 
@@ -9,6 +10,9 @@ namespace PowerSharp.DocsSite;
 internal static class Publication
 {
     public const string Next = "next";
+
+    /// <summary>Where the site is. The addresses of the schemas begin with it.</summary>
+    public const string Address = "https://heapsignal.github.io/PowerSharp/";
 
     public static string Folder(string output, string version)
     {
@@ -49,7 +53,41 @@ internal static class Publication
         List<string> problems = [.. listed.Where(page => !File.Exists(Path.Combine(folder, page, "index.html"))).Select(static page => $"{page}: the page was not written")];
         problems.AddRange(LinkChecker.Check(folder));
         problems.AddRange(AccessibilityChecker.Check(folder));
+        problems.AddRange(PublishSchemas(repository, output));
         Arrange(repository, output, version);
+        return problems;
+    }
+
+    /// <summary>Writes each schema to the address in its <c>$id</c>, which has the version of the schema and so lies beside the versions of the site.</summary>
+    /// <remarks>The files directly in the folder schemas are about this repository itself and are not published.</remarks>
+    /// <returns>The schemas whose address is not on this site, or is the one of another schema.</returns>
+    public static IReadOnlyList<string> PublishSchemas(string repository, string output)
+    {
+        string schemas = Path.Combine(repository, "schemas");
+        var problems = new List<string>();
+        var written = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string file in Directory.EnumerateDirectories(schemas).SelectMany(static folder => Directory.EnumerateFiles(folder, "*.schema.json", SearchOption.AllDirectories)).Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetRelativePath(repository, file).Replace('\\', '/');
+            string text = File.ReadAllText(file);
+            string? id = (string?)JsonNode.Parse(text)?["$id"];
+            if (id?.StartsWith(Address + "schemas/", StringComparison.Ordinal) != true || id.Split('/').Contains(".."))
+            {
+                problems.Add($"{name}: its $id is not on the site: {id}");
+                continue;
+            }
+
+            if (!written.Add(id))
+            {
+                problems.Add($"{name}: another schema has the address {id}");
+                continue;
+            }
+
+            string target = Path.Combine(output, id[Address.Length..]);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, text);
+        }
+
         return problems;
     }
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setLanguage/1.0/setLanguage.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setLanguage/1.0/setLanguage.schema.json",
   "title": "setLanguage",
   "description": "The Text operation setLanguage: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/pptx-save-request/1.0/pptx-save-request.schema.json",
   "title": "PptxSaveRequest",
   "description": "A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.",
   "type": "object",

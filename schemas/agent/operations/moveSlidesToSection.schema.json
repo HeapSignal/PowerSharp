@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/moveSlidesToSection/1.0/moveSlidesToSection.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/moveSlidesToSection/1.0/moveSlidesToSection.schema.json",
   "title": "moveSlidesToSection",
   "description": "The Sections operation moveSlidesToSection: idempotent.",
   "type": "object",

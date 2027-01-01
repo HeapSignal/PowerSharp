@@ -133,7 +133,7 @@ jobs:
           path: artifacts/docs-site
       - name: Add it to the release
         run: |
-          (cd artifacts/docs-site && zip -qr ../docs-site.zip v*/)
+          (cd artifacts/docs-site && zip -qr ../docs-site.zip v*/ schemas/)
           gh release upload "$TAG" artifacts/docs-site.zip --clobber
       - name: Deploy it with the others
         run: gh workflow run docs.yml --ref main

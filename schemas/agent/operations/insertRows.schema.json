@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/insertRows/1.0/insertRows.schema.json",
   "title": "insertRows",
   "description": "The Tables operation insertRows: it changes the presentation and is not idempotent.",
   "type": "object",

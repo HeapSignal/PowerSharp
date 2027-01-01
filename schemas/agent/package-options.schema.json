@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/package-options/1.0/package-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/package-options/1.0/package-options.schema.json",
   "title": "PackageOptions",
   "description": "The package object in the save options of an agent: how the ZIP package of a PPTX file is written (spec 06 section 12.2). A member that is missing keeps its default.",
   "type": "object",

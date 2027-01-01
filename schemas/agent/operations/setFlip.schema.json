@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setFlip/1.0/setFlip.schema.json",
   "title": "setFlip",
   "description": "The Shapes operation setFlip: it changes the presentation and is not idempotent.",
   "type": "object",

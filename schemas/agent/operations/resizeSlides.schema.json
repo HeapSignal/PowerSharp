@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/resizeSlides/1.0/resizeSlides.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/resizeSlides/1.0/resizeSlides.schema.json",
   "title": "resizeSlides",
   "description": "The Deck operation resizeSlides: destructive, idempotent.",
   "type": "object",

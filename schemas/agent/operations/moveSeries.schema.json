@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/moveSeries/1.0/moveSeries.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/moveSeries/1.0/moveSeries.schema.json",
   "title": "moveSeries",
   "description": "The Charts operation moveSeries: it changes the presentation and is not idempotent.",
   "type": "object",

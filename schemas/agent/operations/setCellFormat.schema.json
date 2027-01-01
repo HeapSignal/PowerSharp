@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setCellFormat/1.0/setCellFormat.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setCellFormat/1.0/setCellFormat.schema.json",
   "title": "setCellFormat",
   "description": "The Tables operation setCellFormat: idempotent.",
   "type": "object",

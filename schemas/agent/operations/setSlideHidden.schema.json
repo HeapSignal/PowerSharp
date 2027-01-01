@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setSlideHidden/1.0/setSlideHidden.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setSlideHidden/1.0/setSlideHidden.schema.json",
   "title": "setSlideHidden",
   "description": "The Slides operation setSlideHidden: idempotent.",
   "type": "object",

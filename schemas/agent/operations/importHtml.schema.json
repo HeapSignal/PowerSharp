@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/importHtml/1.0/importHtml.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/importHtml/1.0/importHtml.schema.json",
   "title": "importHtml",
   "description": "The Text operation importHtml: destructive.",
   "type": "object",

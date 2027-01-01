@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/markdown-export-request/1.0/markdown-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/markdown-export-request/1.0/markdown-export-request.schema.json",
   "title": "MarkdownExportRequest",
   "description": "The options of a Markdown file in an export request.",
   "type": "object",

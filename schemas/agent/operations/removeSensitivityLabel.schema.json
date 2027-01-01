@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeSensitivityLabel/1.0/removeSensitivityLabel.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeSensitivityLabel/1.0/removeSensitivityLabel.schema.json",
   "title": "removeSensitivityLabel",
   "description": "The Security operation removeSensitivityLabel: destructive.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/connectShapes/1.0/connectShapes.schema.json",
   "title": "connectShapes",
   "description": "The Shapes operation connectShapes: it changes the presentation and is not idempotent.",
   "type": "object",

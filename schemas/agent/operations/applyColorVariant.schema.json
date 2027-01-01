@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/applyColorVariant/1.0/applyColorVariant.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/applyColorVariant/1.0/applyColorVariant.schema.json",
   "title": "applyColorVariant",
   "description": "The Themes operation applyColorVariant: idempotent.",
   "type": "object",

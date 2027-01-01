@@ -3,7 +3,7 @@
 <!-- The effects that PowerPoint offers for 3D models only. The option is the direction and the center together: a turn as the viewer sees it, or around the axes of the model. The
      intensity (and for Turntable the amount) is the angle: Subtle 10, Moderate 20 and Strong 40 degrees, Half Spin 180 and Full Spin 360. PowerPoint writes the curves as 31
      keyframes, cut off after four decimals; what stands here are parts of the angle. Jump & Turn has curves of their own for each intensity: Subtle 50, Moderate 100 and Strong 200 percent. -->
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" catalogVersion="4" application="PowerPoint 16.0 build 20729" date="2026-12-31" author="PowerSharp team">
+<presets xmlns="https://heapsignal.github.io/PowerSharp/schemas/effect-presets" catalogVersion="4" application="PowerPoint 16.0 build 20729" date="2026-12-31" author="PowerSharp team">
   <preset class="entr" id="60" type="Arrive" name="arrive" displayName="Arrive" defaultSubtype="128" defaultDuration="1000" angle="20" target="model3d">
     <subtype id="2" name="ObjectLeft" source="animations-model3d-arrive/arrive-left-moderate-objectcenter">
       <let name="attribute" value="3d.object.rotation.y"/>

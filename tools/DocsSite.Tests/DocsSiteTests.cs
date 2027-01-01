@@ -189,6 +189,59 @@ public sealed partial class DocsSiteTests
     }
 
     [TestMethod]
+    [TestCategory("FR-AIX-200")]
+    public void EverySchema_IsPublishedAtTheAddressInItsId()
+    {
+        string output = Directory.CreateTempSubdirectory("docs-site").FullName;
+        try
+        {
+            Assert.IsEmpty(Publication.PublishSchemas(Repository.Root, output));
+
+            string[] schemas = [.. Directory.EnumerateDirectories(Path.Combine(Repository.Root, "schemas")).SelectMany(static folder => Directory.EnumerateFiles(folder, "*.schema.json", SearchOption.AllDirectories))];
+            Assert.HasCount(schemas.Length, Directory.GetFiles(output, "*.schema.json", SearchOption.AllDirectories));
+            Assert.AreEqual(
+                Repository.Read("schemas/cli/findings.schema.json"),
+                File.ReadAllText(Path.Combine(output, "schemas", "cli", "findings", "1.0", "findings.schema.json")));
+            foreach (Match link in SchemaLinks().Matches(Repository.Read("docs/llms.txt")))
+            {
+                Assert.IsTrue(File.Exists(Path.Combine(output, link.Groups[1].Value)), link.Value + " in llms.txt leads nowhere");
+            }
+
+            Assert.IsNotEmpty(SchemaLinks().Matches(Repository.Read("docs/llms.txt")));
+        }
+        finally
+        {
+            Directory.Delete(output, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("FR-AIX-200")]
+    public void ASchemaWithAnAddressElsewhere_OrOfAnotherSchema_IsReported()
+    {
+        string repository = Directory.CreateTempSubdirectory("docs-site").FullName;
+        try
+        {
+            string schemas = Path.Combine(repository, "schemas", "agent");
+            _ = Directory.CreateDirectory(schemas);
+            File.WriteAllText(Path.Combine(schemas, "a.schema.json"), "{\"$id\":\"https://schemas.example.com/a/1.0/a.schema.json\"}");
+            File.WriteAllText(Path.Combine(schemas, "b.schema.json"), "{\"$id\":\"" + Publication.Address + "schemas/b/1.0/b.schema.json\"}");
+            File.WriteAllText(Path.Combine(schemas, "c.schema.json"), "{\"$id\":\"" + Publication.Address + "schemas/b/1.0/b.schema.json\"}");
+            File.WriteAllText(Path.Combine(schemas, "d.schema.json"), "{\"$id\":\"" + Publication.Address + "schemas/../../d.schema.json\"}");
+            File.WriteAllText(Path.Combine(schemas, "e.schema.json"), "{}");
+
+            IReadOnlyList<string> problems = Publication.PublishSchemas(repository, Path.Combine(repository, "site"));
+
+            Assert.AreEqual("a.schema.json c.schema.json d.schema.json e.schema.json", string.Join(' ', problems.Select(static problem => problem["schemas/agent/".Length..problem.IndexOf(':', StringComparison.Ordinal)])));
+            Assert.HasCount(1, Directory.GetFiles(Path.Combine(repository, "site"), "*.json", SearchOption.AllDirectories));
+        }
+        finally
+        {
+            Directory.Delete(repository, recursive: true);
+        }
+    }
+
+    [TestMethod]
     public void TheLicensesOfTheSite_NameEveryFontAndEverythingInPowerSharp()
     {
         string licenses = Publication.Licenses(Repository.Root, "Package: a-package");
@@ -258,6 +311,9 @@ public sealed partial class DocsSiteTests
 
     [GeneratedRegex("//@(\\w+)")]
     private static partial Regex Marks();
+
+    [GeneratedRegex(@"https://[^)\s]+?/(schemas/[^)\s]+\.schema\.json)")]
+    private static partial Regex SchemaLinks();
 
     [GeneratedRegex(@"\((?:FR|NFR)-")]
     private static partial Regex Requirement();

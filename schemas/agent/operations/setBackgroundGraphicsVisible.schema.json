@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setBackgroundGraphicsVisible/1.0/setBackgroundGraphicsVisible.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setBackgroundGraphicsVisible/1.0/setBackgroundGraphicsVisible.schema.json",
   "title": "setBackgroundGraphicsVisible",
   "description": "The Rendering operation setBackgroundGraphicsVisible: idempotent.",
   "type": "object",

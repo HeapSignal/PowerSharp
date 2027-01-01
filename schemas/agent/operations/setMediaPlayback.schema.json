@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json",
   "title": "setMediaPlayback",
   "description": "The Media operation setMediaPlayback: idempotent.",
   "type": "object",

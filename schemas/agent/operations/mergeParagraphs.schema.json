@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json",
   "title": "mergeParagraphs",
   "description": "The Text operation mergeParagraphs: it changes the presentation and is not idempotent.",
   "type": "object",

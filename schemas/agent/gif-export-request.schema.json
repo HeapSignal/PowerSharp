@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/gif-export-request/1.0/gif-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/gif-export-request/1.0/gif-export-request.schema.json",
   "title": "GifExportRequest",
   "description": "The options of an animated GIF in an export request.",
   "type": "object",

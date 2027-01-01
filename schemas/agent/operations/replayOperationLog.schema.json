@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/replayOperationLog/1.0/replayOperationLog.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/replayOperationLog/1.0/replayOperationLog.schema.json",
   "title": "replayOperationLog",
   "description": "The Deck operation replayOperationLog: destructive.",
   "type": "object",

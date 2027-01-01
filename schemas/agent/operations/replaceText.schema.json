@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/replaceText/1.0/replaceText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/replaceText/1.0/replaceText.schema.json",
   "title": "replaceText",
   "description": "The Text operation replaceText: it changes the presentation and is not idempotent.",
   "type": "object",

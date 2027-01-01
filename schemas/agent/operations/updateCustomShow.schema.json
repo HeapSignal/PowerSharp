@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json",
   "title": "updateCustomShow",
   "description": "The Deck operation updateCustomShow: idempotent.",
   "type": "object",

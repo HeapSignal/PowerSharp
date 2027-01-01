@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operation-log-entry/1.0/operation-log-entry.schema.json",
   "title": "OperationLogEntry",
   "description": "One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).",
   "type": "object",

@@ -22,7 +22,7 @@ namespace PowerSharp.Export.Pdf.Tests.Metadata;
 [TestCategory(TestCategories.Unit)]
 public sealed class CustomPropertyWriterTests
 {
-    private const string SchemaNamespace = "http://schemas.powersharp.dev/2026/pdf/custom-properties/";
+    private const string SchemaNamespace = "https://heapsignal.github.io/PowerSharp/ns/2026/pdf/custom-properties/";
 
     private static readonly DateTimeOffset s_date = new(2026, 2, 3, 4, 5, 6, new TimeSpan(5, 30, 0));
 

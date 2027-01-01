@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/build-report/1.0/build-report.schema.json",
   "title": "BuildReport",
   "description": "The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).",
   "type": "object",

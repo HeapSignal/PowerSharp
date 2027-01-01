@@ -300,7 +300,7 @@ public sealed class ZipManifestTests
         byte[] prepared = WithStore(package, EarlierItem, Reserved, static archive =>
         {
             ReplaceText(archive, "[Content_Types].xml", "</Types>", "<Override PartName=\"/" + EarlierItem + "\" ContentType=\"application/vnd.powersharp.c2pa+cbor\"/></Types>");
-            ReplaceText(archive, "_rels/.rels", "</Relationships>", "<Relationship Id=\"rIdManifest\" Type=\"http://schemas.powersharp.dev/2026/relationships/provenance\" Target=\"" + EarlierItem + "\"/></Relationships>");
+            ReplaceText(archive, "_rels/.rels", "</Relationships>", "<Relationship Id=\"rIdManifest\" Type=\"https://heapsignal.github.io/PowerSharp/ns/2026/relationships/provenance\" Target=\"" + EarlierItem + "\"/></Relationships>");
         });
         return Complete(prepared, file =>
         {

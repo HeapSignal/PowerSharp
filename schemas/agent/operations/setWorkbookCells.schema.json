@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setWorkbookCells/1.0/setWorkbookCells.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setWorkbookCells/1.0/setWorkbookCells.schema.json",
   "title": "setWorkbookCells",
   "description": "The Charts operation setWorkbookCells: it changes the presentation and is not idempotent.",
   "type": "object",

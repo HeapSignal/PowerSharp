@@ -118,7 +118,7 @@ An address that other computers can reach needs access tokens and TLS. The progr
 
 ```json config
 {
-  "$schema": "https://schemas.powersharp.dev/mcp/config/1.0/config.schema.json",
+  "$schema": "https://heapsignal.github.io/PowerSharp/schemas/mcp/config/1.0/config.schema.json",
   "transport": "http",
   "allowedRoots": ["decks"],
   "auditLog": "audit.jsonl",

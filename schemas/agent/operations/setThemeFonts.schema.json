@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setThemeFonts/1.0/setThemeFonts.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setThemeFonts/1.0/setThemeFonts.schema.json",
   "title": "setThemeFonts",
   "description": "The Themes operation setThemeFonts: idempotent.",
   "type": "object",

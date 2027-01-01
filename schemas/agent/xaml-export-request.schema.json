@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/xaml-export-request/1.0/xaml-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/xaml-export-request/1.0/xaml-export-request.schema.json",
   "title": "XamlExportRequest",
   "description": "The options of XAML pages in an export request.",
   "type": "object",

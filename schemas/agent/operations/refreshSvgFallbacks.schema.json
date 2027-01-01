@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json",
   "title": "refreshSvgFallbacks",
   "description": "The Pictures operation refreshSvgFallbacks: idempotent.",
   "type": "object",

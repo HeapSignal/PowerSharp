@@ -48,7 +48,7 @@ internal static class SeededDeckBuilder
             xml,
             ObjectDecks.Relationship("rIdThumb", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail", "docProps/thumbnail.jpeg")
                 + ObjectDecks.Relationship("rIdLabel", MsRel + "2020/02/relationships/classificationlabels", "docMetadata/LabelInfo.xml")
-                + ObjectDecks.Relationship("rIdLog", "http://schemas.powersharp.dev/2026/relationships/oplog", "powersharp/oplog/log.jsonl")));
+                + ObjectDecks.Relationship("rIdLog", "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/oplog", "powersharp/oplog/log.jsonl")));
         edited = PiiDeck.EditEntry(edited, "ppt/_rels/presentation.xml.rels", static xml => Append(
             xml,
             ObjectDecks.Relationship("rIdFont", Odr + "font", "fonts/font1.fntdata") + ObjectDecks.Relationship("rIdRev", MsRel + "2015/10/relationships/revisionInfo", "revisionInfo.xml")));

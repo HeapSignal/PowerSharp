@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setImageLink/1.0/setImageLink.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setImageLink/1.0/setImageLink.schema.json",
   "title": "setImageLink",
   "description": "The Pictures operation setImageLink: idempotent.",
   "type": "object",

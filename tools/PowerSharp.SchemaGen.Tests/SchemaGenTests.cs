@@ -37,7 +37,7 @@ public sealed class SchemaGenTests
         Assert.HasCount(CheckedInSchemas.GeneratedCount, documents);
         SchemaDocument view = Find(documents, "deck-view");
         Assert.AreEqual("deck-view.schema.json", view.Path);
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json", view.Id);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.0/deck-view.schema.json", view.Id);
         JsonElement root = Parse(view.Text);
         Assert.AreEqual("https://json-schema.org/draft/2020-12/schema", root.GetProperty("$schema").GetString());
         Assert.AreEqual(view.Id, root.GetProperty("$id").GetString());
@@ -50,9 +50,9 @@ public sealed class SchemaGenTests
 
         CollectionAssert.AreEqual(s_allDocuments, documents.Select(static d => d.Path).ToArray());
         Assert.AreEqual(
-            "https://schemas.powersharp.dev/agent/operations/setTitle/1.0/setTitle.schema.json",
+            "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTitle/1.0/setTitle.schema.json",
             Find(documents, "operations/setTitle").Id);
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json", Find(documents, "deck-operation").Id);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/deck-operation/1.0/deck-operation.schema.json", Find(documents, "deck-operation").Id);
     }
 
     [TestMethod]
@@ -63,9 +63,9 @@ public sealed class SchemaGenTests
 
         IReadOnlyList<SchemaDocument> documents = SchemaGenerator.Generate(input);
 
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/operations/setTitle/2.3/setTitle.schema.json", Find(documents, "operations/setTitle").Id);
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-view/1.4/deck-view.schema.json", Find(documents, "deck-view").Id);
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/operations/readDeck/1.0/readDeck.schema.json", Find(documents, "operations/readDeck").Id);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTitle/2.3/setTitle.schema.json", Find(documents, "operations/setTitle").Id);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.4/deck-view.schema.json", Find(documents, "deck-view").Id);
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/operations/readDeck/1.0/readDeck.schema.json", Find(documents, "operations/readDeck").Id);
         Assert.AreEqual(new SchemaVersion(2, 3), Find(documents, "operations/setTitle").Version);
     }
 
@@ -74,7 +74,7 @@ public sealed class SchemaGenTests
     {
         // schemas/agent/presentation-text.schema.json (T34.07.05) was written with this scheme before the generator existed.
         Assert.AreEqual(
-            "https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json",
+            "https://heapsignal.github.io/PowerSharp/schemas/agent/presentation-text/1.0/presentation-text.schema.json",
             SchemaGenerator.CreateId("presentation-text", SchemaVersion.Initial));
     }
 
@@ -391,7 +391,7 @@ public sealed class SchemaGenTests
         byte[] bytes = File.ReadAllBytes(file);
         Assert.AreNotEqual(0xEF, bytes[0], "no byte order mark");
         Assert.AreEqual(Find(SchemaGenerator.Generate(SchemaSources.Default), "deck-view").Text, Encoding.UTF8.GetString(bytes));
-        Assert.Contains("deck-view.schema.json  https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json\n", output.ToString());
+        Assert.Contains("deck-view.schema.json  https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.0/deck-view.schema.json\n", output.ToString());
     }
 
     [TestMethod]

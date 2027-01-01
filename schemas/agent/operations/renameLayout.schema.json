@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/renameLayout/1.0/renameLayout.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/renameLayout/1.0/renameLayout.schema.json",
   "title": "renameLayout",
   "description": "The Layouts operation renameLayout: idempotent.",
   "type": "object",

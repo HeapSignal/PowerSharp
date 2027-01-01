@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The sources of the effect presets (T20.10.01); docs/animation/preset-format.md explains them. -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="https://powersharp.dev/schemas/effect-presets" targetNamespace="https://powersharp.dev/schemas/effect-presets" elementFormDefault="qualified">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="https://heapsignal.github.io/PowerSharp/schemas/effect-presets" targetNamespace="https://heapsignal.github.io/PowerSharp/schemas/effect-presets" elementFormDefault="qualified">
   <xs:element name="presets">
     <xs:complexType>
       <xs:sequence>

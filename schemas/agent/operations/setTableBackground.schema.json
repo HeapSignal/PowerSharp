@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setTableBackground/1.0/setTableBackground.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTableBackground/1.0/setTableBackground.schema.json",
   "title": "setTableBackground",
   "description": "The Tables operation setTableBackground: idempotent.",
   "type": "object",

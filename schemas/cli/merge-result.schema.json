@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/merge-result/1.0/merge-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/merge-result/1.0/merge-result.schema.json",
   "title": "MergeResult",
   "description": "What powersharp merge --json writes.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json",
   "title": "applyBrandKit",
   "description": "The Deck operation applyBrandKit: destructive, idempotent.",
   "type": "object",

@@ -12,7 +12,7 @@ namespace PowerSharp.SchemaGen.Tests;
 [TestClass]
 public sealed class CompatibilityCheckTests
 {
-    private const string IdBase = "https://schemas.powersharp.dev/agent/";
+    private const string IdBase = "https://heapsignal.github.io/PowerSharp/schemas/agent/";
 
     // ------------------------------------------------------------------ the classification of one change
 
@@ -260,7 +260,7 @@ public sealed class CompatibilityCheckTests
     [DataRow("[]", "its $id is missing or carries no version")]
     [DataRow("{'type':'object'}", "its $id is missing or carries no version")]
     [DataRow("{'$id':'https://example.com/a.schema.json'}", "its $id is missing or carries no version")]
-    [DataRow("{'$id':'https://schemas.powersharp.dev/agent/a/one/a.schema.json'}", "its $id is missing or carries no version")]
+    [DataRow("{'$id':'https://heapsignal.github.io/PowerSharp/schemas/agent/a/one/a.schema.json'}", "its $id is missing or carries no version")]
     public void Compare_ADocumentWithoutAVersionedId_IsAProblemNotAnException(string current, string expected)
     {
         DocumentCompatibility result = CompatibilityCheck.Compare("a.schema.json", Doc("a", "1.0", "'a':{}"), current.Replace('\'', '"'));
@@ -278,8 +278,8 @@ public sealed class CompatibilityCheckTests
     }
 
     [TestMethod]
-    [DataRow("https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json", "deck-view", 1, 0)]
-    [DataRow("https://schemas.powersharp.dev/agent/operations/setText/12.34/setText.schema.json", "operations/setText", 12, 34)]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.0/deck-view.schema.json", "deck-view", 1, 0)]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setText/12.34/setText.schema.json", "operations/setText", 12, 34)]
     public void SchemaIds_Parse_ReadsNameAndVersion(string id, string name, int major, int minor)
     {
         Assert.IsTrue(SchemaIds.TryParse(id, out string parsedName, out SchemaVersion version));
@@ -289,10 +289,10 @@ public sealed class CompatibilityCheckTests
 
     [TestMethod]
     [DataRow("")]
-    [DataRow("https://schemas.powersharp.dev/agent/a/1.0.0/a.schema.json")]
-    [DataRow("https://schemas.powersharp.dev/agent/a/-1.0/a.schema.json")]
-    [DataRow("https://schemas.powersharp.dev/agent/1.0/a.schema.json")]
-    [DataRow("https://schemas.powersharp.dev/agent/a/1.0/a.json")]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/a/1.0.0/a.schema.json")]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/a/-1.0/a.schema.json")]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/1.0/a.schema.json")]
+    [DataRow("https://heapsignal.github.io/PowerSharp/schemas/agent/a/1.0/a.json")]
     [DataRow("https://elsewhere.dev/agent/a/1.0/a.schema.json")]
     public void SchemaIds_Parse_RejectsWhatIsNotAVersionedId(string id)
     {

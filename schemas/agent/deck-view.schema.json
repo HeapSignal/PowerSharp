@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.0/deck-view.schema.json",
   "title": "DeckView",
   "description": "The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).",
   "type": "object",

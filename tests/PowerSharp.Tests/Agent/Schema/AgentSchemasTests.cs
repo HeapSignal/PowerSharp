@@ -54,7 +54,7 @@ public sealed class AgentSchemasTests
         using var document = JsonDocument.Parse(text);
 
         Assert.AreEqual("https://json-schema.org/draft/2020-12/schema", document.RootElement.GetProperty("$schema").GetString());
-        Assert.StartsWith("https://schemas.powersharp.dev/agent/deck-view/", document.RootElement.GetProperty("$id").GetString()!, StringComparison.Ordinal);
+        Assert.StartsWith("https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/", document.RootElement.GetProperty("$id").GetString()!, StringComparison.Ordinal);
     }
 
     [TestMethod]
@@ -62,7 +62,7 @@ public sealed class AgentSchemasTests
     {
         Assert.Contains("presentation-text", AgentSchemas.Names.ToArray());
         Assert.IsTrue(AgentSchemas.TryGetText("presentation-text", out string? text));
-        Assert.Contains("\"$id\": \"https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json\"", text);
+        Assert.Contains("\"$id\": \"https://heapsignal.github.io/PowerSharp/schemas/agent/presentation-text/1.0/presentation-text.schema.json\"", text);
     }
 
     [TestMethod]

@@ -13,7 +13,7 @@ namespace PowerSharp.SchemaGen.Tests;
 [TestClass]
 public sealed class SchemaDriftTests
 {
-    private const string IdPattern = @"^https://schemas\.powersharp\.dev/agent/(?<name>[A-Za-z0-9/-]+)/(?<major>[0-9]+)\.(?<minor>[0-9]+)/(?<last>[A-Za-z0-9-]+)\.schema\.json$";
+    private const string IdPattern = @"^https://heapsignal\.github\.io/PowerSharp/schemas/agent/(?<name>[A-Za-z0-9/-]+)/(?<major>[0-9]+)\.(?<minor>[0-9]+)/(?<last>[A-Za-z0-9-]+)\.schema\.json$";
 
     // ------------------------------------------------------------------ the checked-in schemas of this repository
 

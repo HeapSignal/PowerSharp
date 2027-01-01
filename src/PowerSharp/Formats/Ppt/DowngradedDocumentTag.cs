@@ -39,10 +39,10 @@ namespace PowerSharp.Formats.Ppt;
 internal static class DowngradedDocumentTag
 {
     /// <summary>The type of the relationship of the package to the sections.</summary>
-    internal const string SectionsRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedSections";
+    internal const string SectionsRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedSections";
 
     /// <summary>The type of the relationship of the package to the placeholders that are text boxes.</summary>
-    internal const string TextBoxesRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedTextBoxes";
+    internal const string TextBoxesRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedTextBoxes";
 
     private const string TextBoxesPath = "/ppt/elements/textBoxes.xml";
     private const string PartPath = "/ppt/elements/sections.xml";

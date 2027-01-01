@@ -27,7 +27,7 @@ namespace PowerSharp.Export.Pdf.Metadata;
 /// </para>
 /// <para>
 /// <b>Namespace.</b> The spec does not name the namespace UUID of the version 5 computation, so this class defines one, <see cref="Namespace"/>:
-/// the version 5 UUID of the DNS name <c>pdf.powersharp.dev</c> in the DNS namespace of RFC 9562 appendix B.
+/// the version 5 UUID of the DNS name <c>pdf.powersharp.heapsignal.github.io</c> in the DNS namespace of RFC 9562 appendix B.
 /// </para>
 /// </remarks>
 internal static class XmpIdentifiers
@@ -41,7 +41,7 @@ internal static class XmpIdentifiers
     /// <summary>The DNS namespace UUID of RFC 9562 appendix B.</summary>
     public static readonly Guid DnsNamespace = new("6ba7b810-9dad-11d1-80b4-00c04fd430c8");
 
-    private static readonly Guid s_namespace = CreateNameBased(DnsNamespace, "pdf.powersharp.dev"u8);
+    private static readonly Guid s_namespace = CreateNameBased(DnsNamespace, "pdf.powersharp.heapsignal.github.io"u8);
 
     /// <summary>Gets the namespace UUID of the identifiers that the exporter derives.</summary>
     public static Guid Namespace => s_namespace;

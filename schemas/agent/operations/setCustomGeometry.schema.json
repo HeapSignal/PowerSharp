@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json",
   "title": "setCustomGeometry",
   "description": "The Shapes operation setCustomGeometry: idempotent.",
   "type": "object",

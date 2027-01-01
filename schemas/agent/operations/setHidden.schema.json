@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setHidden/1.0/setHidden.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setHidden/1.0/setHidden.schema.json",
   "title": "setHidden",
   "description": "The Shapes operation setHidden: idempotent.",
   "type": "object",

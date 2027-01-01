@@ -18,7 +18,7 @@ internal static class PowerSharpPartTypes
     public const string ProvenanceExtension = "c2pa";
 
     /// <summary>The type of the relationship that leads to <see cref="EarlierProvenancePart"/>.</summary>
-    public const string EarlierProvenanceRelationship = "http://schemas.powersharp.dev/2026/relationships/provenance";
+    public const string EarlierProvenanceRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/provenance";
 
     /// <summary>Gets the name of the entry that C2PA defines.</summary>
     public static PartName ProvenancePart { get; } = PartName.Parse("/META-INF/content_credential.c2pa");

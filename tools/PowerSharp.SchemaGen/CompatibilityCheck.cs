@@ -224,9 +224,9 @@ internal static class SchemaIds
     private const string FileSuffix = ".schema.json";
 
     // The schemas of the command line, which people write.
-    private const string CliIdBase = "https://schemas.powersharp.dev/cli/";
+    private const string CliIdBase = "https://heapsignal.github.io/PowerSharp/schemas/cli/";
 
-    /// <summary>Reads <c>https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment}.schema.json</c>, or the same below <c>cli</c>.</summary>
+    /// <summary>Reads <c>https://heapsignal.github.io/PowerSharp/schemas/agent/{name}/{major}.{minor}/{last segment}.schema.json</c>, or the same below <c>cli</c>.</summary>
     /// <param name="id">The <c>$id</c>.</param>
     /// <param name="name">The document name.</param>
     /// <param name="version">The version.</param>

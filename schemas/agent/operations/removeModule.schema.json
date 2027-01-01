@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeModule/1.0/removeModule.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeModule/1.0/removeModule.schema.json",
   "title": "removeModule",
   "description": "The Vba operation removeModule: destructive.",
   "type": "object",

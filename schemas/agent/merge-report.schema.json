@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/merge-report/1.0/merge-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/merge-report/1.0/merge-report.schema.json",
   "title": "MergeReport",
   "description": "The JSON that MergeResult.ToJson writes and mergeDecks reports: what came from each side, the conflicts with the values of the three decks and the refs that changed (spec 40 FR-ENH-006).",
   "type": "object",

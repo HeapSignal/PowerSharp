@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setAnimationTiming/1.0/setAnimationTiming.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setAnimationTiming/1.0/setAnimationTiming.schema.json",
   "title": "setAnimationTiming",
   "description": "The Animation operation setAnimationTiming: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setTransition/1.0/setTransition.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTransition/1.0/setTransition.schema.json",
   "title": "setTransition",
   "description": "The Slides operation setTransition: idempotent.",
   "type": "object",

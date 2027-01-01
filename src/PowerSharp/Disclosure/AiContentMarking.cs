@@ -46,7 +46,7 @@ public sealed class AiMarkingResult
 public static class AiContentMarking
 {
     /// <summary>The namespace of the record part, whose root element is <c>aiGeneration</c>.</summary>
-    public const string RecordNamespace = "http://schemas.powersharp.dev/2026/ai-generation";
+    public const string RecordNamespace = "https://heapsignal.github.io/PowerSharp/ns/2026/ai-generation";
 
     private const string RootName = "aiGeneration";
 

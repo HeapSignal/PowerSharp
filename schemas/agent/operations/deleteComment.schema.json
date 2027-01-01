@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteComment/1.0/deleteComment.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteComment/1.0/deleteComment.schema.json",
   "title": "deleteComment",
   "description": "The Comments operation deleteComment: destructive.",
   "type": "object",

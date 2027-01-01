@@ -132,8 +132,8 @@ public sealed class XpsPartNamesTests
     [Requirement("FR-XPS-072")]
     public void Namespace_IsTheVersion5UuidOfTheDnsNameInTheDnsNamespace()
     {
-        Assert.AreEqual("9a19ee8e-2b8e-57ba-b071-3345bbb650ed", XpsPartNames.Namespace.ToString("D"));
-        Assert.AreEqual(Uuid5("6ba7b810-9dad-11d1-80b4-00c04fd430c8", "xps.powersharp.dev"u8.ToArray()), XpsPartNames.Namespace.ToString("D"));
+        Assert.AreEqual("1a55b725-ab46-5c9d-a3e1-a370cb9ac848", XpsPartNames.Namespace.ToString("D"));
+        Assert.AreEqual(Uuid5("6ba7b810-9dad-11d1-80b4-00c04fd430c8", "xps.powersharp.heapsignal.github.io"u8.ToArray()), XpsPartNames.Namespace.ToString("D"));
     }
 
     [TestMethod]
@@ -144,11 +144,11 @@ public sealed class XpsPartNamesTests
 
         // content hash, face index 0, no coordinates, 3 glyphs (1, 5, 258), attempt 0; all numbers big-endian.
         byte[] input = [.. s_programHash, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 5, 1, 2, 0, 0, 0, 0];
-        string expected = Uuid5("9a19ee8e-2b8e-57ba-b071-3345bbb650ed", input).ToUpperInvariant();
+        string expected = Uuid5("1a55b725-ab46-5c9d-a3e1-a370cb9ac848", input).ToUpperInvariant();
 
         string part = names.Font(Identity(), default, [1, 5, 258], obfuscated: true, out Guid guid);
 
-        Assert.AreEqual("339C0E65-52B3-589F-9033-E249209B0F39", expected, "The pinned value and the independent computation agree.");
+        Assert.AreEqual("B8FC472E-AB51-5BA9-82E6-FA5236EDC5F0", expected, "The pinned value and the independent computation agree.");
         Assert.AreEqual(FontsFolder + expected + ".odttf", part);
         Assert.AreEqual(expected.ToLowerInvariant(), guid.ToString("D"));
         Assert.AreEqual('5', expected[14], "Version 5.");
@@ -167,7 +167,7 @@ public sealed class XpsPartNamesTests
 
         string part = names.Font(Identity(1), instance, [7, 9], obfuscated: true, out _);
 
-        Assert.AreEqual(FontsFolder + Uuid5("9a19ee8e-2b8e-57ba-b071-3345bbb650ed", input).ToUpperInvariant() + ".odttf", part);
+        Assert.AreEqual(FontsFolder + Uuid5("1a55b725-ab46-5c9d-a3e1-a370cb9ac848", input).ToUpperInvariant() + ".odttf", part);
     }
 
     [TestMethod]
@@ -240,8 +240,8 @@ public sealed class XpsPartNamesTests
 
         // The same bytes as the first attempt, with the attempt number 1 at the end.
         byte[] input = [.. s_programHash, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 5, 1, 2, 0, 0, 0, 1];
-        string expected = Uuid5("9a19ee8e-2b8e-57ba-b071-3345bbb650ed", input);
-        Assert.AreEqual("b94845bd-418e-519e-8cd6-2c4062c33958", expected);
+        string expected = Uuid5("1a55b725-ab46-5c9d-a3e1-a370cb9ac848", input);
+        Assert.AreEqual("4424c2e7-3b35-5e59-ac86-286d7faa150f", expected);
         Assert.AreEqual(FontsFolder + expected.ToUpperInvariant() + ".odttf", part);
         Assert.AreEqual(expected, guid.ToString("D"));
     }

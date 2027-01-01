@@ -14,6 +14,8 @@ while read -r tag; do
   mkdir "$work/one"
   gh release download "$tag" --pattern docs-site.zip --dir "$work/one" 2> /dev/null || continue
   unzip -q "$work/one/docs-site.zip" -d "$work/one"
+  # A schema keeps its address when a later version of it has another one. What the main branch or a newer release has written stays.
+  if [[ -d "$work/one/schemas" ]]; then mkdir -p "$site/schemas"; tar -C "$work/one/schemas" -cf - . | tar -C "$site/schemas" -xf - --skip-old-files; fi
   for folder in "$work"/one/v*/; do
     name="$(basename "$folder")"
     if [[ ! -e "$site/$name" ]]; then mv "$folder" "$site/$name"; echo "added $name from $tag"; fi

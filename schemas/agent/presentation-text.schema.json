@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/presentation-text/1.0/presentation-text.schema.json",
   "title": "ExtractedText.ToJson",
   "description": "The text of a presentation as PowerSharp.Conversion.ExtractedText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.",
   "type": "array",

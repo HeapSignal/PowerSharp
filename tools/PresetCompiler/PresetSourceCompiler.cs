@@ -21,7 +21,7 @@ internal static partial class PresetSourceCompiler
     /// <summary>The file with the subtypes and presets that change places when a slide is mirrored.</summary>
     public const string MirrorName = "mirror-table.xml";
 
-    private static readonly XNamespace s_ns = "https://powersharp.dev/schemas/effect-presets";
+    private static readonly XNamespace s_ns = "https://heapsignal.github.io/PowerSharp/schemas/effect-presets";
 
     // In the order of the catalog, with the member of EffectClass.
     private static readonly (string Token, string Member)[] s_classes =

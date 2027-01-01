@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/emf-export-request/1.0/emf-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/emf-export-request/1.0/emf-export-request.schema.json",
   "title": "EmfExportRequest",
   "description": "The options of EMF files in an export request.",
   "type": "object",

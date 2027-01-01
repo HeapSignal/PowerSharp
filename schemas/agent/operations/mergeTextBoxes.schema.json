@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json",
   "title": "mergeTextBoxes",
   "description": "The Shapes operation mergeTextBoxes: destructive.",
   "type": "object",

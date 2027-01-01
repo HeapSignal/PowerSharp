@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addChart/1.0/addChart.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addChart/1.0/addChart.schema.json",
   "title": "addChart",
   "description": "The Charts operation addChart: it changes the presentation and is not idempotent.",
   "type": "object",

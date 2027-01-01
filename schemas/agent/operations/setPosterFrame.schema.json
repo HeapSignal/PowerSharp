@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json",
   "title": "setPosterFrame",
   "description": "The Media operation setPosterFrame: idempotent.",
   "type": "object",

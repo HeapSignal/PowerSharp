@@ -29,7 +29,7 @@ internal static class PublishedSchemasWriter
         Line("# Published schemas");
         Line();
         Line("Every JSON schema of the agent interface is published at the address in its `$id`. The address holds the version, so a client can pin the schema it was written for: "
-            + "`https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{file}.schema.json`. A published address never changes its content. "
+            + "`https://heapsignal.github.io/PowerSharp/schemas/agent/{name}/{major}.{minor}/{file}.schema.json`. A published address never changes its content. "
             + "A new version is published at a new address, and the address of every earlier release stays available.");
         Line();
         Line("The same documents are checked in below `schemas/agent` (one file per document, always the current version) and embedded in the `PowerSharp` assembly. "

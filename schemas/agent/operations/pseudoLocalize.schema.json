@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json",
   "title": "pseudoLocalize",
   "description": "The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.",
   "type": "object",

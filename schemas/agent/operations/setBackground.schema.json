@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setBackground/1.0/setBackground.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setBackground/1.0/setBackground.schema.json",
   "title": "setBackground",
   "description": "The Formatting operation setBackground: idempotent.",
   "type": "object",

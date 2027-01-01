@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/ppt-save-options/1.0/ppt-save-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/ppt-save-options/1.0/ppt-save-options.schema.json",
   "title": "PptSaveOptions",
   "description": "The options of a save as PPT, PPS or POT, the member pptSaveOptions of save_presentation (spec 22 section 12.2). A member that is missing keeps its default.",
   "type": "object",

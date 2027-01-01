@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setAltText/1.0/setAltText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setAltText/1.0/setAltText.schema.json",
   "title": "setAltText",
   "description": "The Shapes operation setAltText: idempotent.",
   "type": "object",

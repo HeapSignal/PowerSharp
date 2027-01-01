@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/duplicateShape/1.0/duplicateShape.schema.json",
   "title": "duplicateShape",
   "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent.",
   "type": "object",

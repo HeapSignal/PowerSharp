@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/alignShapes/1.0/alignShapes.schema.json",
   "title": "alignShapes",
   "description": "The Shapes operation alignShapes: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setEffectBehaviors/1.0/setEffectBehaviors.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setEffectBehaviors/1.0/setEffectBehaviors.schema.json",
   "title": "setEffectBehaviors",
   "description": "The Animation operation setEffectBehaviors: idempotent.",
   "type": "object",

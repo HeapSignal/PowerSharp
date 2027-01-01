@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json",
   "title": "setZoomOptions",
   "description": "The Objects operation setZoomOptions: idempotent.",
   "type": "object",

@@ -91,7 +91,7 @@ internal sealed class SchemaGenException : Exception
 /// <para>
 /// Every document is JSON Schema 2020-12 and self-contained: the only references are <c>#/$defs/name</c> (shared definitions, written
 /// into the document) and the pointers that the exporter itself uses for recursive types. The <c>$id</c> is
-/// <c>https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment of name}.schema.json</c>, so the version is part of
+/// <c>https://heapsignal.github.io/PowerSharp/schemas/agent/{name}/{major}.{minor}/{last segment of name}.schema.json</c>, so the version is part of
 /// the address; the file below the output directory is <c>{name}.schema.json</c> and holds the current version.
 /// </para>
 /// <para>
@@ -104,7 +104,7 @@ internal sealed class SchemaGenException : Exception
 internal static class SchemaGenerator
 {
     /// <summary>The prefix of every <c>$id</c>.</summary>
-    public const string IdBase = "https://schemas.powersharp.dev/agent/";
+    public const string IdBase = "https://heapsignal.github.io/PowerSharp/schemas/agent/";
 
     /// <summary>The meta-schema of every document.</summary>
     public const string MetaSchema = "https://json-schema.org/draft/2020-12/schema";

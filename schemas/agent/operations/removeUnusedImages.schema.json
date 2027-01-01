@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json",
   "title": "removeUnusedImages",
   "description": "The Pictures operation removeUnusedImages: destructive, idempotent.",
   "type": "object",

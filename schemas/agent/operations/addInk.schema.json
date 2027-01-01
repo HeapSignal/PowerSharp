@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addInk/1.0/addInk.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addInk/1.0/addInk.schema.json",
   "title": "addInk",
   "description": "The Objects operation addInk: it changes the presentation and is not idempotent.",
   "type": "object",

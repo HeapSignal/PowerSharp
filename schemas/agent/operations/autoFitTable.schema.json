@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/autoFitTable/1.0/autoFitTable.schema.json",
   "title": "autoFitTable",
   "description": "The Tables operation autoFitTable: idempotent.",
   "type": "object",

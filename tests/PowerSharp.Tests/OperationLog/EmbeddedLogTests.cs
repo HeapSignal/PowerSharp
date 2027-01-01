@@ -23,7 +23,7 @@ namespace PowerSharp.Tests.OperationLog;
 public sealed class EmbeddedLogTests
 {
     private const string PartName = "powersharp/oplog/log.jsonl";
-    private const string RelationshipType = "http://schemas.powersharp.dev/2026/relationships/oplog";
+    private const string RelationshipType = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/oplog";
 
     [TestMethod]
     [DataRow(OoxmlConformance.Transitional)]

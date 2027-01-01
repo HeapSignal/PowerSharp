@@ -248,7 +248,7 @@ public sealed class CommandLineTests
     public void Schema_InTheProgram_IsThePublishedOne()
     {
         JsonElement schema = ConfigurationFile.Schema();
-        Assert.AreEqual("https://schemas.powersharp.dev/mcp/config/1.0/config.schema.json", schema.GetProperty("$id").GetString());
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/mcp/config/1.0/config.schema.json", schema.GetProperty("$id").GetString());
         AssertDescribed(schema, "/");
     }
 

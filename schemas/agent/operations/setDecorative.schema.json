@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setDecorative/1.0/setDecorative.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setDecorative/1.0/setDecorative.schema.json",
   "title": "setDecorative",
   "description": "The Shapes operation setDecorative: idempotent.",
   "type": "object",

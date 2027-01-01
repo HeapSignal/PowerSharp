@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
-<mirrors xmlns="https://powersharp.dev/schemas/effect-presets">
+<mirrors xmlns="https://heapsignal.github.io/PowerSharp/schemas/effect-presets">
   <axis name="horizontal">
     <subtypes first="Left" second="Right"/>
     <subtypes first="TopLeft" second="TopRight"/>

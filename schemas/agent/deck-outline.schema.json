@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-outline/1.0/deck-outline.schema.json",
   "title": "DeckOutline",
   "description": "The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).",
   "type": "object",

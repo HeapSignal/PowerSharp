@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/clearAnimations/1.0/clearAnimations.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/clearAnimations/1.0/clearAnimations.schema.json",
   "title": "clearAnimations",
   "description": "The Animation operation clearAnimations: destructive, idempotent.",
   "type": "object",

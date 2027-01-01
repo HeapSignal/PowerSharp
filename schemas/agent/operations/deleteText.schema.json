@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteText/1.0/deleteText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteText/1.0/deleteText.schema.json",
   "title": "deleteText",
   "description": "The Text operation deleteText: destructive.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/convert-result/1.0/convert-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/convert-result/1.0/convert-result.schema.json",
   "title": "ConvertResult",
   "description": "What powersharp convert --json writes: one result for each input, in the order of the inputs.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeHyperlinks/1.0/removeHyperlinks.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeHyperlinks/1.0/removeHyperlinks.schema.json",
   "title": "removeHyperlinks",
   "description": "The Shapes operation removeHyperlinks: destructive, idempotent.",
   "type": "object",

@@ -66,7 +66,7 @@ internal sealed record ExportFormatEntry(string Name, ExportFormat? Format, bool
 internal static class ExportFormatCatalog
 {
     internal const string ZipMediaType = "application/zip";
-    internal const string PdfSchemaId = "https://schemas.powersharp.dev/agent/pdf-export-request/1.0/pdf-export-request.schema.json";
+    internal const string PdfSchemaId = "https://heapsignal.github.io/PowerSharp/schemas/agent/pdf-export-request/1.0/pdf-export-request.schema.json";
 
     // The variants of RFC 7764 that the flavors of the export have.
     internal static readonly string[] MarkdownVariants = ["CommonMark", "GFM", "Original", "MultiMarkdown", "Extra", "pandoc"];
@@ -86,7 +86,7 @@ internal static class ExportFormatCatalog
     /// <param name="name">The name of the schema.</param>
     internal static string Id(string name)
     {
-        return "https://schemas.powersharp.dev/agent/" + name + "/1.0/" + name + ".schema.json";
+        return "https://heapsignal.github.io/PowerSharp/schemas/agent/" + name + "/1.0/" + name + ".schema.json";
     }
 
     /// <summary>Gets the formats, in the order of the specification.</summary>

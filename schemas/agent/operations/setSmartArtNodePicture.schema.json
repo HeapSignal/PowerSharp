@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json",
   "title": "setSmartArtNodePicture",
   "description": "The SmartArt operation setSmartArtNodePicture: idempotent.",
   "type": "object",

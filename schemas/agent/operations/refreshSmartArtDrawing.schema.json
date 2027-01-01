@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json",
   "title": "refreshSmartArtDrawing",
   "description": "The SmartArt operation refreshSmartArtDrawing: idempotent.",
   "type": "object",

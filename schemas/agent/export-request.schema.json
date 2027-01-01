@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/export-request/1.0/export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/export-request/1.0/export-request.schema.json",
   "title": "ExportRequest",
   "description": "The request of exportPresentation: the format, the slides, what is on a page and where the file goes (spec 27 section 12.2). A member that is missing keeps its default.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setMathFormat/1.0/setMathFormat.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setMathFormat/1.0/setMathFormat.schema.json",
   "title": "setMathFormat",
   "description": "The Math operation setMathFormat: idempotent.",
   "type": "object",

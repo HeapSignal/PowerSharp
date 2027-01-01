@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setBullets/1.0/setBullets.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setBullets/1.0/setBullets.schema.json",
   "title": "setBullets",
   "description": "The Text operation setBullets: idempotent.",
   "type": "object",

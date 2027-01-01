@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setTrendline/1.0/setTrendline.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTrendline/1.0/setTrendline.schema.json",
   "title": "setTrendline",
   "description": "The Charts operation setTrendline: it changes the presentation and is not idempotent.",
   "type": "object",

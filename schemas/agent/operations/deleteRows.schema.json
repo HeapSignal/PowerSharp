@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteRows/1.0/deleteRows.schema.json",
   "title": "deleteRows",
   "description": "The Tables operation deleteRows: destructive.",
   "type": "object",

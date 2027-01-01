@@ -94,7 +94,7 @@ internal sealed class XpsPartNames
 
     private static readonly Guid s_dnsNamespace = new("6ba7b810-9dad-11d1-80b4-00c04fd430c8");
 
-    private static readonly Guid s_namespace = CreateNameBased(s_dnsNamespace, "xps.powersharp.dev"u8);
+    private static readonly Guid s_namespace = CreateNameBased(s_dnsNamespace, "xps.powersharp.heapsignal.github.io"u8);
 
     // What has been handed out, by what was asked for and by the name without regard to case.
     private readonly Dictionary<string, string> _byKey = new(StringComparer.Ordinal);
@@ -104,7 +104,7 @@ internal sealed class XpsPartNames
     // The GUID of each font part handed out, by the name of the part.
     private readonly Dictionary<string, Guid> _fontGuids = new(StringComparer.Ordinal);
 
-    /// <summary>Gets the namespace UUID of the font names: the version 5 UUID of the DNS name <c>xps.powersharp.dev</c> in the DNS namespace of RFC 9562 appendix B.</summary>
+    /// <summary>Gets the namespace UUID of the font names: the version 5 UUID of the DNS name <c>xps.powersharp.heapsignal.github.io</c> in the DNS namespace of RFC 9562 appendix B.</summary>
     public static Guid Namespace => s_namespace;
 
     /// <summary>Gets the number of derived names (fonts, images and dictionaries) handed out so far.</summary>

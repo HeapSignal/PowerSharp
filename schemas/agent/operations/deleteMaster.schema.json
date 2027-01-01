@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteMaster/1.0/deleteMaster.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteMaster/1.0/deleteMaster.schema.json",
   "title": "deleteMaster",
   "description": "The Layouts operation deleteMaster: destructive.",
   "type": "object",

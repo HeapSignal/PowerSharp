@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/applyDesign/1.0/applyDesign.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/applyDesign/1.0/applyDesign.schema.json",
   "title": "applyDesign",
   "description": "The Themes operation applyDesign: destructive.",
   "type": "object",

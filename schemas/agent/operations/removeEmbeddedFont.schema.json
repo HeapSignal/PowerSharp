@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeEmbeddedFont/1.0/removeEmbeddedFont.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeEmbeddedFont/1.0/removeEmbeddedFont.schema.json",
   "title": "removeEmbeddedFont",
   "description": "The Fonts operation removeEmbeddedFont: destructive.",
   "type": "object",

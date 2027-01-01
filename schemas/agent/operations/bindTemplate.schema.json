@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/bindTemplate/1.0/bindTemplate.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/bindTemplate/1.0/bindTemplate.schema.json",
   "title": "bindTemplate",
   "description": "The Deck operation bindTemplate: it changes the presentation and is not idempotent.",
   "type": "object",

@@ -7,7 +7,7 @@ The JSON schemas of the agent interface are versioned so that a client written f
 Every schema document has a version `major.minor`, and the version is part of its `$id`:
 
 ```text
-https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment of name}.schema.json
+https://heapsignal.github.io/PowerSharp/schemas/agent/{name}/{major}.{minor}/{last segment of name}.schema.json
 ```
 
 A new document starts at `1.0`. The generated documents take their version from the `Versions` of `SchemaSources.Default` in `tools/PowerSharp.SchemaGen/SchemaGen.cs` (a document that is not listed is at `1.0`); the `$id` of a hand-written schema carries its version in the file.

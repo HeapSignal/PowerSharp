@@ -140,7 +140,7 @@ public sealed class ProvenanceOperationModule : IOperationModule
         """
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "$id": "https://schemas.powersharp.dev/agent/operations/addProvenance/1.0/addProvenance.schema.json",
+          "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addProvenance/1.0/addProvenance.schema.json",
           "title": "addProvenance",
           "description": "The Provenance operation addProvenance: idempotent. Signs the files that the deck is saved and exported to from now on. State only what the user told you or what you did yourself: the statements are signed in the name of the credential.",
           "type": "object",

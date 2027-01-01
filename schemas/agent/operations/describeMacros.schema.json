@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/describeMacros/1.0/describeMacros.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/describeMacros/1.0/describeMacros.schema.json",
   "title": "describeMacros",
   "description": "The Vba operation describeMacros: read-only, idempotent.",
   "type": "object",

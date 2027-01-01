@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json",
   "title": "normalizeTiming",
   "description": "The Animation operation normalizeTiming: idempotent.",
   "type": "object",

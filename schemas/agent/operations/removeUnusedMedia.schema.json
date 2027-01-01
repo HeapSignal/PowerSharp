@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeUnusedMedia/1.0/removeUnusedMedia.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeUnusedMedia/1.0/removeUnusedMedia.schema.json",
   "title": "removeUnusedMedia",
   "description": "The Media operation removeUnusedMedia: destructive, idempotent.",
   "type": "object",

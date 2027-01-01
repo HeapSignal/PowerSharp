@@ -62,16 +62,16 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     internal const string TagName = "___PowerSharp_OOXML";
 
     /// <summary>The type of the relationships of the package to its shapes.</summary>
-    internal const string ShapeRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedShape";
+    internal const string ShapeRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedShape";
 
     /// <summary>The type of the relationships of the package to its controls.</summary>
-    internal const string ControlRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedControl";
+    internal const string ControlRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedControl";
 
     /// <summary>The type of the relationship of the package to the properties of the slide.</summary>
-    internal const string SlideRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedSlide";
+    internal const string SlideRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedSlide";
 
     /// <summary>The type of the relationship of the package to the flags of the page.</summary>
-    internal const string PageRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedPage";
+    internal const string PageRelationship = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/downgradedPage";
 
     /// <summary>The attribute of a page that leaves out the animations of the placeholders of its master.</summary>
     internal const string MasterAnimationsAttribute = "showMasterPhAnim";

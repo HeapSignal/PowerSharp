@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setAnimation/1.0/setAnimation.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setAnimation/1.0/setAnimation.schema.json",
   "title": "setAnimation",
   "description": "The Animation operation setAnimation: it changes the presentation and is not idempotent.",
   "type": "object",

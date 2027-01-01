@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/lint-config/1.0/lint-config.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/lint-config/1.0/lint-config.schema.json",
   "title": "LintConfig",
   "description": "The file of --config of powersharp lint (spec 34 section 4.8, FR-LOW-151).",
   "type": "object",

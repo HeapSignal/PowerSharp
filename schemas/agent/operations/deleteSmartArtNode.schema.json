@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json",
   "title": "deleteSmartArtNode",
   "description": "The SmartArt operation deleteSmartArtNode: destructive.",
   "type": "object",

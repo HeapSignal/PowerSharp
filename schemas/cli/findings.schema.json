@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/findings/1.0/findings.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/findings/1.0/findings.schema.json",
   "title": "Findings",
   "description": "What powersharp validate --json writes.",
   "type": "object",

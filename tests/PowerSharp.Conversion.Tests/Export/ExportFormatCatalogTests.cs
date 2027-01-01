@@ -30,7 +30,7 @@ public sealed class ExportFormatCatalogTests
         JsonElement entry = Entry(format);
         CollectionAssert.AreEqual(mediaTypes.Split(' '), entry.GetProperty("mediaTypes").EnumerateArray().Select(static item => item.GetString()).ToArray());
         Assert.AreEqual(mediaTypes.Split(' ')[0], entry.GetProperty("mediaType").GetString());
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/" + schema + "/1.0/" + schema + ".schema.json", entry.GetProperty("optionsSchema").GetString());
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/" + schema + "/1.0/" + schema + ".schema.json", entry.GetProperty("optionsSchema").GetString());
     }
 
     [TestMethod]

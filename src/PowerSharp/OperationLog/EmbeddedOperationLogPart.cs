@@ -19,7 +19,7 @@ internal static class EmbeddedOperationLogPart
     public const string ContentType = "application/x-ndjson";
 
     /// <summary>The type of the relationship of the package.</summary>
-    public const string RelationshipType = "http://schemas.powersharp.dev/2026/relationships/oplog";
+    public const string RelationshipType = "https://heapsignal.github.io/PowerSharp/ns/2026/relationships/oplog";
 
     // A longer log is kept in the file, but not read.
     private const int MaxLength = 64 * 1024 * 1024;

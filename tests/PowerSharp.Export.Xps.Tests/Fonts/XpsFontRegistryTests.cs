@@ -143,10 +143,10 @@ public sealed class XpsFontRegistryTests
         return new Guid(hash.AsSpan(0, 16), bigEndian: true);
     }
 
-    // The namespace of the font names: version 5 of "xps.powersharp.dev" in the DNS namespace.
+    // The namespace of the font names: version 5 of "xps.powersharp.heapsignal.github.io" in the DNS namespace.
     private static Guid FontNamespace()
     {
-        return Uuid5(new Guid("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), Encoding.ASCII.GetBytes("xps.powersharp.dev"));
+        return Uuid5(new Guid("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), Encoding.ASCII.GetBytes("xps.powersharp.heapsignal.github.io"));
     }
 
     // The bytes of section 6.4 of the spec for a font name: content hash (32), face index (4), number of coordinates (2) and coordinates (4 each),

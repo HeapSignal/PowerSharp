@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/security-report/1.0/security-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/security-report/1.0/security-report.schema.json",
   "title": "SecurityReport",
   "description": "The JSON that the tool scanSecurity answers: active content, disguised files and deceptive links that a static scan found, and what it could not look at (spec 40 section 12).",
   "type": "object",

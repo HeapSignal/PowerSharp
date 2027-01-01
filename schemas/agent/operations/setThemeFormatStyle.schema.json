@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setThemeFormatStyle/1.0/setThemeFormatStyle.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setThemeFormatStyle/1.0/setThemeFormatStyle.schema.json",
   "title": "setThemeFormatStyle",
   "description": "The Themes operation setThemeFormatStyle: idempotent.",
   "type": "object",

@@ -1591,7 +1591,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: S21.02, S21.03
 - Spec: FR-ENH-162, SR-ENH-001, SR-ENH-004
 - Files: src/PowerSharp.Provenance/Pptx/ProvenancePart.cs, src/PowerSharp/Formats/Pptx/CustomParts/PowerSharpPartTypes.cs
-- Done when: The manifest store is written to `/powersharp/provenance/manifest.c2pa` with content type `application/vnd.powersharp.c2pa+cbor` and a package-root relationship of type `http://schemas.powersharp.dev/2026/relationships/provenance` (decision D-014), preserved by the PPTX reader and writer, and decks without it open normally.
+- Done when: The manifest store is written to `/powersharp/provenance/manifest.c2pa` with content type `application/vnd.powersharp.c2pa+cbor` and a package-root relationship of type `https://heapsignal.github.io/PowerSharp/ns/2026/relationships/provenance` (decision D-014), preserved by the PPTX reader and writer, and decks without it open normally.
 - Tests: tests/PowerSharp.Provenance.Tests/Pptx/ProvenancePartTests.cs (write, reload, round-trip preservation, deck without the part); a manual PowerPoint open check is recorded.
 
 #### T40.23.05 — The addProvenance operation
@@ -2119,7 +2119,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.30.02, S21.02, S21.03
 - Spec: FR-ENH-263, SR-ENH-002, SR-ENH-004
 - Files: src/PowerSharp/OperationLog/EmbeddedOperationLogPart.cs
-- Done when: With `EmbedOperationLog`, saving writes `/powersharp/oplog/log.jsonl` (`application/x-ndjson`) with a package-root relationship of type `http://schemas.powersharp.dev/2026/relationships/oplog`; loading restores the log; decks without the part are unaffected.
+- Done when: With `EmbedOperationLog`, saving writes `/powersharp/oplog/log.jsonl` (`application/x-ndjson`) with a package-root relationship of type `https://heapsignal.github.io/PowerSharp/ns/2026/relationships/oplog`; loading restores the log; decks without the part are unaffected.
 - Tests: tests/PowerSharp.Tests/OperationLog/EmbeddedLogTests.cs (save, reload, round-trip preservation).
 
 #### T40.30.06 — Operation-log test suite

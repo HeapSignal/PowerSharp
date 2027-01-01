@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-operation/1.0/deck-operation.schema.json",
   "title": "DeckOperation",
   "description": "One operation of a batch: an object whose op member names the operation and selects its schema.",
   "oneOf": [

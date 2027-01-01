@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/brand-kit/1.0/brand-kit.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/brand-kit/1.0/brand-kit.schema.json",
   "title": "BrandKit",
   "description": "The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).",
   "type": "object",

@@ -145,7 +145,7 @@ internal sealed record CustomPropertyOutput(
 internal static class CustomPropertyWriter
 {
     /// <summary>The namespace URI of the PowerSharp custom-properties schema.</summary>
-    public const string SchemaNamespace = "http://schemas.powersharp.dev/2026/pdf/custom-properties/";
+    public const string SchemaNamespace = "https://heapsignal.github.io/PowerSharp/ns/2026/pdf/custom-properties/";
 
     /// <summary>The preferred prefix of the schema.</summary>
     public const string SchemaPrefix = "powersharp";

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setInkBrush/1.0/setInkBrush.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setInkBrush/1.0/setInkBrush.schema.json",
   "title": "setInkBrush",
   "description": "The Objects operation setInkBrush: idempotent.",
   "type": "object",

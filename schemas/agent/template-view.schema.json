@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/template-view/1.0/template-view.schema.json",
   "title": "TemplateView",
   "description": "The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).",
   "type": "object",

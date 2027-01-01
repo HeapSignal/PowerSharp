@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/splitCell/1.0/splitCell.schema.json",
   "title": "splitCell",
   "description": "The Tables operation splitCell: it changes the presentation and is not idempotent.",
   "type": "object",

@@ -21,7 +21,7 @@ internal static class ParallelStep
     private const int Degree = 4;
     private const int Slides = 6;
     private const string ExpectedPixels = "8743A8225726C6B80019B645CC10958AC58A28A26645DFC905E182F24949AD4A";
-    private const string ExpectedPdf = "23C722767496F9C432AFA716235C5A2D32F028C4AC51B71A35C4C48C8AF12C83";
+    private const string ExpectedPdf = "7D367AF5F2FFAB914E528CAFF2AEF352EDA4F8D1DFCE435307DE0E91F421A27A";
 
     internal static SmokeStep Create()
     {

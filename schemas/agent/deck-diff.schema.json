@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/deck-diff/1.0/deck-diff.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-diff/1.0/deck-diff.schema.json",
   "title": "DeckDiff",
   "description": "The JSON that DeckDiff.ToJson writes: what changed between two decks, with the refs of each element in both and the values before and after (spec 40 FR-ENH-004).",
   "type": "object",

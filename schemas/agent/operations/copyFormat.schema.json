@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/copyFormat/1.0/copyFormat.schema.json",
   "title": "copyFormat",
   "description": "The Formatting operation copyFormat: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/replaceOleData/1.0/replaceOleData.schema.json",
   "title": "replaceOleData",
   "description": "The Objects operation replaceOleData: destructive.",
   "type": "object",

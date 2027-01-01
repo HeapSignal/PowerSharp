@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteCustomShow/1.0/deleteCustomShow.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteCustomShow/1.0/deleteCustomShow.schema.json",
   "title": "deleteCustomShow",
   "description": "The Deck operation deleteCustomShow: destructive.",
   "type": "object",

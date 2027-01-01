@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setView3D/1.0/setView3D.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setView3D/1.0/setView3D.schema.json",
   "title": "setView3D",
   "description": "The Charts operation setView3D: it changes the presentation and is not idempotent.",
   "type": "object",

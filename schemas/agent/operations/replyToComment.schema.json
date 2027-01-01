@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/replyToComment/1.0/replyToComment.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/replyToComment/1.0/replyToComment.schema.json",
   "title": "replyToComment",
   "description": "The Comments operation replyToComment: it changes the presentation and is not idempotent.",
   "type": "object",

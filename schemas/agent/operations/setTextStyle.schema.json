@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setTextStyle/1.0/setTextStyle.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTextStyle/1.0/setTextStyle.schema.json",
   "title": "setTextStyle",
   "description": "The Text operation setTextStyle: idempotent.",
   "type": "object",

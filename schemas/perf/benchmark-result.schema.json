@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://schemas.powersharp.dev/perf/benchmark-result/1.0/benchmark-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/perf/benchmark-result/1.0/benchmark-result.schema.json",
   "title": "Benchmark result file",
   "description": "What powersharp-bench run writes (spec 35 section 3.5, FR-NFR-022).",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeTransition/1.0/removeTransition.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeTransition/1.0/removeTransition.schema.json",
   "title": "removeTransition",
   "description": "The Slides operation removeTransition: destructive, idempotent.",
   "type": "object",

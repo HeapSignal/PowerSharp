@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/raster-options/1.0/raster-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/raster-options/1.0/raster-options.schema.json",
   "title": "RasterOptions",
   "description": "The JSON that RasterOptions.FromJson reads: the size, format and look of an image of a page (spec 25 FR-RAS-400). A member that is missing keeps its default.",
   "type": "object",

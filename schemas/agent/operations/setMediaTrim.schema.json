@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json",
   "title": "setMediaTrim",
   "description": "The Media operation setMediaTrim: idempotent.",
   "type": "object",

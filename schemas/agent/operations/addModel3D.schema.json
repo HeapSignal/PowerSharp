@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addModel3D/1.0/addModel3D.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addModel3D/1.0/addModel3D.schema.json",
   "title": "addModel3D",
   "description": "The Objects operation addModel3D: it changes the presentation and is not idempotent.",
   "type": "object",

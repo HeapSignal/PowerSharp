@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setAxis/1.0/setAxis.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setAxis/1.0/setAxis.schema.json",
   "title": "setAxis",
   "description": "The Charts operation setAxis: it changes the presentation and is not idempotent.",
   "type": "object",

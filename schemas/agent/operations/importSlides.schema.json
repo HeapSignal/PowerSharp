@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/importSlides/1.0/importSlides.schema.json",
   "title": "importSlides",
   "description": "The Slides operation importSlides: it changes the presentation and is not idempotent.",
   "type": "object",

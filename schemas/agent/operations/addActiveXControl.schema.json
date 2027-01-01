@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json",
   "title": "addActiveXControl",
   "description": "The Objects operation addActiveXControl: it changes the presentation and is not idempotent.",
   "type": "object",

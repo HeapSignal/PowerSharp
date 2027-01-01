@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/testing/agent-scenario/1.0/agent-scenario.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/testing/agent-scenario/1.0/agent-scenario.schema.json",
   "title": "Agent scenario",
   "description": "A task for an agent, with a script for each level and checks of the resulting deck (spec 36 SR-TST-007). ScenarioFormat.md describes it.",
   "type": "object",

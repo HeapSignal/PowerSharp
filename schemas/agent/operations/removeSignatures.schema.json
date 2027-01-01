@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeSignatures/1.0/removeSignatures.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeSignatures/1.0/removeSignatures.schema.json",
   "title": "removeSignatures",
   "description": "The Security operation removeSignatures: destructive.",
   "type": "object",

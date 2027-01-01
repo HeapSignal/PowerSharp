@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/html5-export-request/1.0/html5-export-request.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/html5-export-request/1.0/html5-export-request.schema.json",
   "title": "Html5ExportRequest",
   "description": "The options of an HTML page with animations in an export request.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/reflow-preview/1.0/reflow-preview.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/reflow-preview/1.0/reflow-preview.schema.json",
   "title": "ReflowPreview",
   "description": "The JSON that the tool previewReflow answers beside its pictures: which shapes a new slide size moves and which then stand badly (spec 40 section 12).",
   "type": "object",

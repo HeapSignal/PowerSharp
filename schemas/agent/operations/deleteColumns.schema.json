@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteColumns/1.0/deleteColumns.schema.json",
   "title": "deleteColumns",
   "description": "The Tables operation deleteColumns: destructive.",
   "type": "object",

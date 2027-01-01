@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/compress-result/1.0/compress-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/compress-result/1.0/compress-result.schema.json",
   "title": "CompressResult",
   "description": "What powersharp compress --json writes.",
   "type": "object",

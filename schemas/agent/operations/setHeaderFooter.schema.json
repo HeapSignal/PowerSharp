@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setHeaderFooter/1.0/setHeaderFooter.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setHeaderFooter/1.0/setHeaderFooter.schema.json",
   "title": "setHeaderFooter",
   "description": "The Deck operation setHeaderFooter: idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/insertText/1.0/insertText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/insertText/1.0/insertText.schema.json",
   "title": "insertText",
   "description": "The Text operation insertText: it changes the presentation and is not idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setTextBodyFormat/1.0/setTextBodyFormat.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setTextBodyFormat/1.0/setTextBodyFormat.schema.json",
   "title": "setTextBodyFormat",
   "description": "The Text operation setTextBodyFormat: idempotent.",
   "type": "object",

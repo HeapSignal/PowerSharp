@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/accessibility-report/1.0/accessibility-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/accessibility-report/1.0/accessibility-report.schema.json",
   "title": "AccessibilityReport",
   "description": "The JSON that AccessibilityReport.ToJson writes: how a deck meets each criterion of WCAG 2.2 or EN 301 549, with the lint findings and the operations that correct them (spec 40 FR-ENH-220).",
   "type": "object",

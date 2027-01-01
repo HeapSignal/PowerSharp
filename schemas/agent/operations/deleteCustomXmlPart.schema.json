@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteCustomXmlPart/1.0/deleteCustomXmlPart.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteCustomXmlPart/1.0/deleteCustomXmlPart.schema.json",
   "title": "deleteCustomXmlPart",
   "description": "The Deck operation deleteCustomXmlPart: destructive.",
   "type": "object",

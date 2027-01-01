@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setChartOptions/1.0/setChartOptions.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setChartOptions/1.0/setChartOptions.schema.json",
   "title": "setChartOptions",
   "description": "The Charts operation setChartOptions: it changes the presentation and is not idempotent.",
   "type": "object",

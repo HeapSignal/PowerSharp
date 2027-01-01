@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeWriteProtection/1.0/removeWriteProtection.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeWriteProtection/1.0/removeWriteProtection.schema.json",
   "title": "removeWriteProtection",
   "description": "The Security operation removeWriteProtection: destructive, idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteSeries/1.0/deleteSeries.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteSeries/1.0/deleteSeries.schema.json",
   "title": "deleteSeries",
   "description": "The Charts operation deleteSeries: destructive.",
   "type": "object",

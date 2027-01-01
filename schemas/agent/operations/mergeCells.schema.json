@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/mergeCells/1.0/mergeCells.schema.json",
   "title": "mergeCells",
   "description": "The Tables operation mergeCells: it changes the presentation and is not idempotent.",
   "type": "object",

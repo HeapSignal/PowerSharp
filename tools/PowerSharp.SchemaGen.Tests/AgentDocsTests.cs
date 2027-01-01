@@ -12,7 +12,7 @@ namespace PowerSharp.SchemaGen.Tests;
 [TestClass]
 public sealed partial class AgentDocsTests
 {
-    private const string IdBase = "https://schemas.powersharp.dev/agent/";
+    private const string IdBase = "https://heapsignal.github.io/PowerSharp/schemas/agent/";
 
     private const string DeckViewId = IdBase + "deck-view/1.0/deck-view.schema.json";
 
@@ -174,16 +174,16 @@ public sealed partial class AgentDocsTests
 
             ## Schemas
 
-            - [deck-operation 1.0](https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json): One operation of a batch.
-            - [deck-view 1.0](https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json): The deck.
-            - [operations/setText 1.1](https://schemas.powersharp.dev/agent/operations/setText/1.1/setText.schema.json): The Text operation setText: idempotent.
-            - [presentation-text 2.0](https://schemas.powersharp.dev/agent/presentation-text/2.0/presentation-text.schema.json): Text of a deck.
+            - [deck-operation 1.0](https://heapsignal.github.io/PowerSharp/schemas/agent/deck-operation/1.0/deck-operation.schema.json): One operation of a batch.
+            - [deck-view 1.0](https://heapsignal.github.io/PowerSharp/schemas/agent/deck-view/1.0/deck-view.schema.json): The deck.
+            - [operations/setText 1.1](https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setText/1.1/setText.schema.json): The Text operation setText: idempotent.
+            - [presentation-text 2.0](https://heapsignal.github.io/PowerSharp/schemas/agent/presentation-text/2.0/presentation-text.schema.json): Text of a deck.
 
             ## Operations
 
             The operation named by the `op` member; its schema is the document `operations/{op}`, and `deck-operation` combines them all.
 
-            - [setText](https://schemas.powersharp.dev/agent/operations/setText/1.1/setText.schema.json): The Text operation setText: idempotent.
+            - [setText](https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setText/1.1/setText.schema.json): The Text operation setText: idempotent.
 
             ## Public API
 
@@ -226,7 +226,7 @@ public sealed partial class AgentDocsTests
 
             ### deck-operation 1.0
 
-            `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json`
+            `https://heapsignal.github.io/PowerSharp/schemas/agent/deck-operation/1.0/deck-operation.schema.json`
 
             One operation of a batch.
 
@@ -353,7 +353,7 @@ public sealed partial class AgentDocsTests
     public void PublishedSchemas_ListsTheSchemasOfTheCommandLine()
     {
         using var directory = new TempDirectory();
-        const string Id = "https://schemas.powersharp.dev/cli/findings/1.0/findings.schema.json";
+        const string Id = "https://heapsignal.github.io/PowerSharp/schemas/cli/findings/1.0/findings.schema.json";
         File.WriteAllText(Path.Combine(directory.Path, "findings.schema.json"), "{\"$id\":\"" + Id + "\",\"title\":\"Findings\",\"description\":\"What validate | lint write.\"}\n");
 
         string text = PublishedSchemasWriter.Write(SampleContent() with { CliSchemas = AgentDocsLoader.ReadCliSchemas(directory.Path) });
@@ -369,7 +369,7 @@ public sealed partial class AgentDocsTests
     {
         const string Schema = """
             {
-              "$id": "https://schemas.powersharp.dev/agent/operations/paint/1.2/paint.schema.json", "title": "paint", "description": "The Shapes operation paint: idempotent.", "type": "object",
+              "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/paint/1.2/paint.schema.json", "title": "paint", "description": "The Shapes operation paint: idempotent.", "type": "object",
               "required": ["op", "target"],
               "properties": {
                 "op": { "type": "string", "const": "paint" }, "color": { "$ref": "#/$defs/colorValue" }, "mode": { "enum": ["fill", "line", null] }, "target": { "type": "string" },

@@ -280,7 +280,7 @@ public static class AgentSteps
         // title, and the two placeholders that came with its layout are empty.
         public const string Findings = "PSL0701, PSL0704, PSL3801, PSL3802, PSL3802, PSL3801, PSL3802, PSL3802";
 
-        public const string SchemaId = "https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json";
+        public const string SchemaId = "https://heapsignal.github.io/PowerSharp/schemas/agent/deck-operation/1.0/deck-operation.schema.json";
 
         public Presentation? Deck { get; set; }
 

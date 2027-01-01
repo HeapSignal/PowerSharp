@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/fixTableHeaders/1.0/fixTableHeaders.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/fixTableHeaders/1.0/fixTableHeaders.schema.json",
   "title": "fixTableHeaders",
   "description": "The Accessibility operation fixTableHeaders: idempotent.",
   "type": "object",

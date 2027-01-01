@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json",
   "title": "setSummaryZoomSections",
   "description": "The Objects operation setSummaryZoomSections: idempotent.",
   "type": "object",

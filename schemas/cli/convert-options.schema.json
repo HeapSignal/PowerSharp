@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/convert-options/1.0/convert-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/convert-options/1.0/convert-options.schema.json",
   "title": "ConvertOptionsFile",
   "description": "The file of --options of powersharp convert (spec 34 section 4.8, FR-LOW-158). Options of the command line come before those of the file. The members of layout, slideFrame, pdf, html, html5 and markdown are those of an export request (spec 27 section 12 and spec 30 section 12.1).",
   "type": "object",

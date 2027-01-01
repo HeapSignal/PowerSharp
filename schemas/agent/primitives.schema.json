@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/primitives/1.0/primitives.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/primitives/1.0/primitives.schema.json",
   "title": "Primitives",
   "description": "The literals of lengths, angles, ratios, colors and color transforms: $defs length, angle, ratio, color and colorTransform. Names are listed in their canonical spelling; the string of a color is also read with names in other case. A member states the range that it allows and, for a percent length, the dimension of the percent.",
   "$defs": {

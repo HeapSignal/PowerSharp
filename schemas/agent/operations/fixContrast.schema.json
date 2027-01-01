@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/fixContrast/1.0/fixContrast.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/fixContrast/1.0/fixContrast.schema.json",
   "title": "fixContrast",
   "description": "The Accessibility operation fixContrast: idempotent.",
   "type": "object",

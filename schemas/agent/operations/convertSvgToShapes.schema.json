@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json",
   "title": "convertSvgToShapes",
   "description": "The Pictures operation convertSvgToShapes: destructive.",
   "type": "object",

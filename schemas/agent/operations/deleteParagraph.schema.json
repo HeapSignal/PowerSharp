@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteParagraph/1.0/deleteParagraph.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteParagraph/1.0/deleteParagraph.schema.json",
   "title": "deleteParagraph",
   "description": "The Text operation deleteParagraph: destructive.",
   "type": "object",

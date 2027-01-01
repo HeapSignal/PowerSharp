@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/markText/1.0/markText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/markText/1.0/markText.schema.json",
   "title": "markText",
   "description": "The Text operation markText: idempotent.",
   "type": "object",

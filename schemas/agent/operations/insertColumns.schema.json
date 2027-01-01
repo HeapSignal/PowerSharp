@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/insertColumns/1.0/insertColumns.schema.json",
   "title": "insertColumns",
   "description": "The Tables operation insertColumns: it changes the presentation and is not idempotent.",
   "type": "object",

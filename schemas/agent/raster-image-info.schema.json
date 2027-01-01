@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/raster-image-info/1.0/raster-image-info.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/raster-image-info/1.0/raster-image-info.schema.json",
   "title": "RasterImageInfo",
   "description": "The JSON that RasterImageInfo.ToJson writes: the size, formats and origin of a rendered image, for the results of tools (spec 25 FR-RAS-403).",
   "type": "object",

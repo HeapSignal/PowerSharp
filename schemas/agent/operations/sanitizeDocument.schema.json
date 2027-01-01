@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/sanitizeDocument/1.0/sanitizeDocument.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/sanitizeDocument/1.0/sanitizeDocument.schema.json",
   "title": "sanitizeDocument",
   "description": "The Deck operation sanitizeDocument: destructive, idempotent.",
   "type": "object",

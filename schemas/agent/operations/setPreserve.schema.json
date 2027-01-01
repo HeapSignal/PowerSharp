@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setPreserve/1.0/setPreserve.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setPreserve/1.0/setPreserve.schema.json",
   "title": "setPreserve",
   "description": "The Layouts operation setPreserve: idempotent.",
   "type": "object",

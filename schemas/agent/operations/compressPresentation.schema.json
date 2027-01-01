@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/compressPresentation/1.0/compressPresentation.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/compressPresentation/1.0/compressPresentation.schema.json",
   "title": "compressPresentation",
   "description": "The Deck operation compressPresentation: destructive, idempotent.",
   "type": "object",

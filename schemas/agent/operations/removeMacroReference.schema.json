@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/removeMacroReference/1.0/removeMacroReference.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/removeMacroReference/1.0/removeMacroReference.schema.json",
   "title": "removeMacroReference",
   "description": "The Vba operation removeMacroReference: destructive.",
   "type": "object",

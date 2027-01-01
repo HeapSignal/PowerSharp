@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/moveSlide/1.0/moveSlide.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/moveSlide/1.0/moveSlide.schema.json",
   "title": "moveSlide",
   "description": "The Slides operation moveSlide: idempotent.",
   "type": "object",

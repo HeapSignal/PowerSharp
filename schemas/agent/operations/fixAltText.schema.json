@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/fixAltText/1.0/fixAltText.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/fixAltText/1.0/fixAltText.schema.json",
   "title": "fixAltText",
   "description": "The Accessibility operation fixAltText: idempotent.",
   "type": "object",

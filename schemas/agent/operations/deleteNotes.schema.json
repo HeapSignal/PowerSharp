@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteNotes/1.0/deleteNotes.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteNotes/1.0/deleteNotes.schema.json",
   "title": "deleteNotes",
   "description": "The Slides operation deleteNotes: destructive, idempotent.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/lint-report/1.0/lint-report.schema.json",
   "title": "LintReport",
   "description": "The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).",
   "type": "object",

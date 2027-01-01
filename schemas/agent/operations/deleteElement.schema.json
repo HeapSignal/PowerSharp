@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/deleteElement/1.0/deleteElement.schema.json",
   "title": "deleteElement",
   "description": "The Shapes operation deleteElement: destructive.",
   "type": "object",

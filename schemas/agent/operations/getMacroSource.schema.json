@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/getMacroSource/1.0/getMacroSource.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/getMacroSource/1.0/getMacroSource.schema.json",
   "title": "getMacroSource",
   "description": "The Vba operation getMacroSource: read-only, idempotent.",
   "type": "object",

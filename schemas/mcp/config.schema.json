@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/mcp/config/1.0/config.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/mcp/config/1.0/config.schema.json",
   "title": "McpToolConfig",
   "description": "The file of --config of powersharp-mcp (spec 39, FR-AIS-140). Relative paths are below the directory of the file.",
   "type": "object",

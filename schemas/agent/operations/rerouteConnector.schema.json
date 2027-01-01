@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json",
   "title": "rerouteConnector",
   "description": "The Shapes operation rerouteConnector: idempotent.",
   "type": "object",

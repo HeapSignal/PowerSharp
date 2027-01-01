@@ -227,12 +227,12 @@ public sealed class PresetCompilerTests
 
     private static string Source(string presets, string effectClass)
     {
-        return "<presets xmlns=\"https://powersharp.dev/schemas/effect-presets\" class=\"" + effectClass + "\" catalogVersion=\"7\" application=\"App 1\" date=\"2026-01-02\" author=\"Team\">\n" + presets + "</presets>";
+        return "<presets xmlns=\"https://heapsignal.github.io/PowerSharp/schemas/effect-presets\" class=\"" + effectClass + "\" catalogVersion=\"7\" application=\"App 1\" date=\"2026-01-02\" author=\"Team\">\n" + presets + "</presets>";
     }
 
     private static string Mirrors(string horizontal, string vertical)
     {
-        return "<mirrors xmlns=\"https://powersharp.dev/schemas/effect-presets\"><axis name=\"horizontal\">" + horizontal + "</axis><axis name=\"vertical\">" + vertical + "</axis></mirrors>";
+        return "<mirrors xmlns=\"https://heapsignal.github.io/PowerSharp/schemas/effect-presets\"><axis name=\"horizontal\">" + horizontal + "</axis><axis name=\"vertical\">" + vertical + "</axis></mirrors>";
     }
 
     private static string Schema()

@@ -28245,7 +28245,7 @@ PowerSharp.Disclosure.DisclosureOptions.Text.get -> string!
 PowerSharp.Disclosure.DisclosureOptions.Text.init -> void
 PowerSharp.Disclosure.DisclosureStamper
 const PowerSharp.Disclosure.AiChangeSet.MaxNameLength = 256 -> int
-const PowerSharp.Disclosure.AiContentMarking.RecordNamespace = "http://schemas.powersharp.dev/2026/ai-generation" -> string!
+const PowerSharp.Disclosure.AiContentMarking.RecordNamespace = "https://heapsignal.github.io/PowerSharp/ns/2026/ai-generation" -> string!
 const PowerSharp.Disclosure.DisclosureOptions.DefaultText = "Contains AI-generated content" -> string!
 const PowerSharp.Disclosure.DisclosureOptions.MaxTextLength = 500 -> int
 const PowerSharp.Disclosure.DisclosureStamper.ShapeName = "AI disclosure" -> string!

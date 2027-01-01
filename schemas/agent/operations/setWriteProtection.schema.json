@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setWriteProtection/1.0/setWriteProtection.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setWriteProtection/1.0/setWriteProtection.schema.json",
   "title": "setWriteProtection",
   "description": "The Security operation setWriteProtection: idempotent.",
   "type": "object",

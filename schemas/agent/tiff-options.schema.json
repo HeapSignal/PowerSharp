@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/tiff-options/1.0/tiff-options.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/tiff-options/1.0/tiff-options.schema.json",
   "title": "TiffExportOptions",
   "description": "The JSON that TiffExportOptions.FromJson reads: how the pages of a presentation become one TIFF file (spec 25 FR-RAS-400). A member that is missing keeps its default.",
   "type": "object",

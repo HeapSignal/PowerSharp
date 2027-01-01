@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/clearThemeOverride/1.0/clearThemeOverride.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/clearThemeOverride/1.0/clearThemeOverride.schema.json",
   "title": "clearThemeOverride",
   "description": "The Themes operation clearThemeOverride: destructive, idempotent.",
   "type": "object",

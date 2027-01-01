@@ -11,7 +11,7 @@ It checks the files against `presets.xsd` and the rules below, and writes `Effec
 ## Presets
 
 ```xml
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="4"
+<presets xmlns="https://heapsignal.github.io/PowerSharp/schemas/effect-presets" class="entr" catalogVersion="4"
          application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="22" type="Wipe" name="wipe" displayName="Wipe" defaultSubtype="4" defaultDuration="500">
     <subtype id="8" name="Left" source="animations-entrance/wipe-left"><let name="filter" value="wipe(left)"/></subtype>

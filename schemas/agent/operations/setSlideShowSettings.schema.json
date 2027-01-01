@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/setSlideShowSettings/1.0/setSlideShowSettings.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/setSlideShowSettings/1.0/setSlideShowSettings.schema.json",
   "title": "setSlideShowSettings",
   "description": "The Deck operation setSlideShowSettings: idempotent.",
   "type": "object",

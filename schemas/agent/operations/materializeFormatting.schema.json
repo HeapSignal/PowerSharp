@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json",
   "title": "materializeFormatting",
   "description": "The Text operation materializeFormatting: idempotent.",
   "type": "object",

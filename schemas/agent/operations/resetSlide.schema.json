@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/resetSlide/1.0/resetSlide.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/resetSlide/1.0/resetSlide.schema.json",
   "title": "resetSlide",
   "description": "The Slides operation resetSlide: idempotent.",
   "type": "object",

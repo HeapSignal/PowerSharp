@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/cli/render-result/1.0/render-result.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/cli/render-result/1.0/render-result.schema.json",
   "title": "RenderResult",
   "description": "What powersharp render --json writes. The map of an image with marks follows the schema mark-map; the map of a contact sheet has the result of the tool render_contact_sheet.",
   "type": "object",

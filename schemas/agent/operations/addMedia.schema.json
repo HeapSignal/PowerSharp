@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/addMedia/1.0/addMedia.schema.json",
   "title": "addMedia",
   "description": "The Media operation addMedia: it changes the presentation and is not idempotent.",
   "type": "object",

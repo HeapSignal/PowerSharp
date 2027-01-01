@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.powersharp.dev/agent/operations/applyTransitionToAll/1.0/applyTransitionToAll.schema.json",
+  "$id": "https://heapsignal.github.io/PowerSharp/schemas/agent/operations/applyTransitionToAll/1.0/applyTransitionToAll.schema.json",
   "title": "applyTransitionToAll",
   "description": "The Slides operation applyTransitionToAll: idempotent.",
   "type": "object",

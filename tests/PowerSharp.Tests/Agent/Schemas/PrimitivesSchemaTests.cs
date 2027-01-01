@@ -30,7 +30,7 @@ public sealed partial class PrimitivesSchemaTests
     {
         JsonElement schema = Schema();
 
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/primitives/1.0/primitives.schema.json", schema.GetProperty("$id").GetString());
+        Assert.AreEqual("https://heapsignal.github.io/PowerSharp/schemas/agent/primitives/1.0/primitives.schema.json", schema.GetProperty("$id").GetString());
         CollectionAssert.AreEquivalent(s_definitions, schema.GetProperty("$defs").EnumerateObject().Select(static def => def.Name).ToArray());
         CollectionAssert.Contains(AgentSchemas.Names.ToArray(), "primitives");
     }
