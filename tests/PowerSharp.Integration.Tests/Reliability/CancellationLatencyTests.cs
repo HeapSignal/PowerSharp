@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime;
 using System.Text;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
@@ -23,7 +24,8 @@ namespace PowerSharp.Integration.Tests.Reliability;
 /// </summary>
 /// <remarks>
 /// What is measured is the longest way of the code between two looks at the token. A computer that does something else makes a wait longer and never shorter, so a point that was slow is tried again,
-/// and the shortest of the tries counts: code that does not look at its token is slow at that point each time.
+/// and the shortest of the tries counts: code that does not look at its token is slow at that point each time. The garbage collector stops all threads, or lets one that
+/// needs a large block wait for its work in the background, and no look at the token makes that shorter. So it works without the background here, and its pauses are taken off.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
@@ -219,8 +221,17 @@ public sealed class CancellationLatencyTests
 
     private static void Measure(Action<CancellationToken> operation)
     {
-        List<string> slow = FindSlow(operation);
-        Assert.IsEmpty(slow, string.Join('\n', slow));
+        GCLatencyMode mode = GCSettings.LatencyMode;
+        GCSettings.LatencyMode = GCLatencyMode.Batch;
+        try
+        {
+            List<string> slow = FindSlow(operation);
+            Assert.IsEmpty(slow, string.Join('\n', slow));
+        }
+        finally
+        {
+            GCSettings.LatencyMode = mode;
+        }
     }
 
     private static List<string> FindSlow(Action<CancellationToken> operation)
@@ -292,11 +303,13 @@ public sealed class CancellationLatencyTests
         TimeSpan delay = duration * share;
         using var source = new CancellationTokenSource();
         long requested = 0;
+        long paused = 0;
 
         // A thread of its own, so that a busy thread pool does not decide when the request comes.
         var canceller = new Thread(() =>
         {
             Thread.Sleep(delay);
+            Volatile.Write(ref paused, GC.GetTotalPauseDuration().Ticks);
             Volatile.Write(ref requested, Stopwatch.GetTimestamp());
             source.Cancel();
         });
@@ -311,7 +324,8 @@ public sealed class CancellationLatencyTests
         }
         catch (OperationCanceledException)
         {
-            latency = Stopwatch.GetElapsedTime(Volatile.Read(ref requested)).TotalMilliseconds;
+            TimeSpan waited = Stopwatch.GetElapsedTime(Volatile.Read(ref requested)) - (GC.GetTotalPauseDuration() - TimeSpan.FromTicks(Volatile.Read(ref paused)));
+            latency = Math.Max(0, waited.TotalMilliseconds);
         }
 
         canceller.Join();
