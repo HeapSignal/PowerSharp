@@ -188,7 +188,8 @@ internal static class CompositeAlgorithm
         {
             foreach (Rule rule in child.Instance.Rules)
             {
-                if (rule is { Type: ConstraintType.Height, For: ConstraintRelationship.Self } && RuleApplier.IsUsable(rule))
+                // A rule with nothing but a max changes no height, and counts here too (Windows 16.0.20729).
+                if (rule is { Type: ConstraintType.Height, For: ConstraintRelationship.Self })
                 {
                     return true;
                 }
@@ -198,14 +199,45 @@ internal static class CompositeAlgorithm
         return false;
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
+    private static LayoutBlock PlaceAround(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
+    {
+        LayoutBlock block = Place(pass, item, box, room, scale, probe, isAgain: false);
+        if ((!block.Fits && scale == 1) || !IsWhole(item, box) || !HasHeightRule(item))
+        {
+            return block;
+        }
+
+        foreach (LayoutItem child in item.Children)
+        {
+            if (pass.Solver.GoesAround(child))
+            {
+                // With a rule for a height it goes around again, and the others keep the scale that they have (Windows 16.0.20729).
+                return Place(pass, item, box, room, scale, probe, isAgain: true);
+            }
+        }
+
+        return block;
+    }
+
+    private static bool IsWhole(LayoutItem item, LayoutSlot box)
+    {
+        return item.ScaleX == 1 && item.ScaleY == 1 && !(box.Width < item.WholeWidth - LayoutPass.Tolerance);
+    }
+
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe, bool isAgain)
     {
         List<PlacedBlock> placed = pass.Pool.Placed(item.Children.Count);
-        bool isWhole = item.ScaleX == 1 && item.ScaleY == 1 && !(box.Width < item.WholeWidth - LayoutPass.Tolerance);
+        bool isWhole = !isAgain && IsWhole(item, box);
         item.WholeWidth = isWhole ? box.Width : item.WholeWidth;
         item.WholeScale = isWhole ? 1 : item.WholeScale;
+        bool settlesAgain = !isWhole && HasHeightRule(item);
         bool hasHeightRule = item.WholeScale < 1 && HasHeightRule(item);
         double keptScale = item.WholeScale < 1 && HasFollower(pass, item, hasHeightRule) ? GetKeptScale(pass, item, box, hasHeightRule) : 1;
+        foreach (LayoutItem child in item.Children)
+        {
+            pass.Solver.Settle(child, box.Width, isWhole, settlesAgain);
+        }
+
         foreach (LayoutItem child in item.Children)
         {
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
@@ -518,7 +550,7 @@ internal static class CompositeAlgorithm
     {
         public LayoutBlock Place(double scale, bool probe)
         {
-            return CompositeAlgorithm.Place(pass, item, box, room, scale, probe);
+            return PlaceAround(pass, item, box, room, scale, probe);
         }
     }
 }

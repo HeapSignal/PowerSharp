@@ -625,6 +625,83 @@ internal sealed class ConstraintSolver
     }
 
     /// <summary>
+    /// Fixes the size of an item whose own list makes its height a part of its width, and its width at most a part of its height. PowerPoint starts with the width without the bound and
+    /// goes around twice; the width is the one of the first turn (Windows 16.0.20729).
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="room">The width of its container.</param>
+    /// <param name="isWhole">Whether the container has its full width. In a narrower one the item starts with the height that it had before.</param>
+    /// <param name="hasHeightRule">Whether the container has a rule for a height: then the item goes around again in a narrower one.</param>
+    internal void Settle(LayoutItem item, double room, bool isWhole, bool hasHeightRule)
+    {
+        if (Store.FindAssignment(item, ConstraintType.Height) is not { Constraint: { ReferenceType: ConstraintType.Width, Factor: > 0 and var heightFactor } } height || height.Declarer != item || FindReference(height) != item
+            || GetOwnWidthFactor(item) is not { } widthFactor)
+        {
+            return;
+        }
+
+        double most = Store.FindAssignment(item, ConstraintType.Width) is { } assignment && !IsOpen(assignment.Constraint) ? Evaluate(assignment, item) : room;
+        double tall = isWhole ? most * heightFactor : item.WholeHeight;
+        double wide = Math.Min(most, tall * widthFactor);
+        if (isWhole || hasHeightRule)
+        {
+            double next = Math.Min(most, wide * heightFactor * widthFactor);
+            (wide, tall) = (isWhole ? wide : next, next * heightFactor);
+        }
+
+        Store.Fix(item, ConstraintType.Width, wide);
+        Store.Fix(item, ConstraintType.Height, tall);
+    }
+
+    /// <summary>Whether the height of an item gets smaller each time that it goes around as <see cref="Settle"/> says.</summary>
+    internal bool GoesAround(LayoutItem item)
+    {
+        return Store.FindAssignment(item, ConstraintType.Height) is { Constraint: { ReferenceType: ConstraintType.Width, Factor: > 0 and var heightFactor } } height && height.Declarer == item && FindReference(height) == item
+            && heightFactor * (GetOwnWidthFactor(item) ?? double.PositiveInfinity) < 1;
+    }
+
+    // Whether a text makes its item higher and cannot get smaller itself: then the height does not go around.
+    private static bool GrowsWithText(LayoutItem item)
+    {
+        bool grows = false;
+        foreach (Rule rule in item.Instance.Rules)
+        {
+            if (rule.For != ConstraintRelationship.Self || !RuleApplier.IsUsable(rule))
+            {
+                continue;
+            }
+
+            if (IsFontSize(rule.Type))
+            {
+                return false;
+            }
+
+            grows |= rule.Type == ConstraintType.Height;
+        }
+
+        return grows;
+    }
+
+    // The part of its height that an item may be wide, by an upper bound in its own list. A bound by the whole height follows another rule, which is not known yet.
+    private double? GetOwnWidthFactor(LayoutItem item)
+    {
+        if (GrowsWithText(item))
+        {
+            return null;
+        }
+
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Width))
+        {
+            if (bound.Declarer == item && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, Factor: not 1 } && IsRatio(bound, item))
+            {
+                return bound.Constraint.Factor;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Whether the list of an item itself says that it is at most a part of its width high, with a type of point in the constraint (<c>ptType</c> or
     /// <c>refPtType</c>). Such a bound is no proportion of the item (Windows 16.0.20729).
     /// </summary>
