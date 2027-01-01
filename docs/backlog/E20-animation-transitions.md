@@ -1159,7 +1159,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.07 — 3D-model effects from current PowerPoint
 
-- Status: todo
+- Status: in-progress (Windows PC, 2026-12-31)
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-182, SR-ANI-218
