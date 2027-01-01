@@ -981,6 +981,13 @@ jobs:
         run: |
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip|FullyQualifiedName~RoundTripTests" \
             --results-directory artifacts/conformance/results --report-trx --report-trx-filename conformance.trx
+      # Without the corpus 188 of the tests have something to compare; the others are inconclusive. As for the pictures, a run that compares next to nothing must not be green.
+      - name: Require that files were compared
+        if: ${{ !cancelled() }}
+        run: |
+          passed=$(find artifacts/conformance/results -name conformance.trx -exec grep -oE '<Counters [^>]*' {} + | grep -oE ' passed="[0-9]+"' | grep -oE '[0-9]+' || true)
+          echo "${passed:-0} round trips passed." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${passed:-0}" -lt 150 ]; then echo "::error::Only ${passed:-0} round trips passed; at least 150 need no file of the corpus."; exit 1; fi
       - name: Summarize the test results
         if: ${{ !cancelled() }}
         run: dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --input artifacts/conformance/results --html artifacts/conformance/summary --title "Round trip of the corpus" --annotate
@@ -2115,8 +2122,12 @@ jobs:
           bash eng/ci/annotate.sh dotnet build benchmarks/PowerSharp.Benchmarks -c Release
           for results in artifacts/trend-results/*/results.json artifacts/trend-results/*/no-op/results.json; do
             if [ ! -f "$results" ]; then continue; fi
+            # R1 also times the start of the programs, and one night of it is one record of the store.
+            files=("$results")
+            startup="$(dirname "$results")/startup/results.json"
+            if [ -f "$startup" ]; then files+=("$startup"); fi
             code=0
-            dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll trend "$results" --store artifacts/trend-store --branch "$GITHUB_REF_NAME" > artifacts/trend.md || code=$?
+            dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll trend "${files[@]}" --store artifacts/trend-store --branch "$GITHUB_REF_NAME" > artifacts/trend.md || code=$?
             { echo "### Trend: $(basename "$(dirname "$results")")"; echo; cat artifacts/trend.md; echo; } | tee -a "$GITHUB_STEP_SUMMARY"
             if [ "$code" -gt 1 ]; then exit "$code"; fi
           done
@@ -2237,12 +2248,12 @@ jobs:
           if [ -f artifacts/visual-trend/visual-trend.json ]; then args+=(--visual-trend artifacts/visual-trend/visual-trend.json); fi
           dotnet run --project tools/reports -c Release --no-build -- dashboard "${args[@]}"
           cat artifacts/dashboard.md >> "$GITHUB_STEP_SUMMARY"
-      # FR-TST-443: which requirements have tests; the P0 requirements due by M0 without a test are listed. Informational: the
+      # FR-TST-443: which requirements have tests; the P0 requirements without a test are listed, whatever their milestone. Informational: the
       # report does not fail the night.
       - name: Requirement coverage
         run: |
-          dotnet run --project tools/coverage -c Release --no-build -- requirements --tests tests \
-            --markdown artifacts/requirements.md --json artifacts/requirements.json --due-by M0
+          dotnet run --project tools/coverage -c Release --no-build -- requirements --tests tests --tests tools --tests fuzz --tests tests/PowerSharp.Conformance/bin/Release/net10.0/PowerSharp.Conformance.dll \
+            --markdown artifacts/requirements.md --json artifacts/requirements.json --due-by M7
           cat artifacts/requirements.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the dashboard
         if: always()
@@ -2460,13 +2471,49 @@ jobs:
           gh auth setup-git
           bash eng/ci/propose-quarantine.sh artifacts/quarantine
 
+  # NFR-TST-002: the night takes under 4 hours, from its start to the end of the last job that this one waits for (eng/build-budgets.json). The continuous fuzzing is a workflow of its own.
+  # Waiting for a runner counts too, so a longer night is a warning here and fails nothing.
+  duration:
+    name: duration
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Reads when this run began.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Compare the time of the night with its budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          seconds=$(( $(date +%s) - $(date -d "$started" +%s) ))
+          mkdir -p artifacts/duration
+          verdict=$(dotnet run --project tools/PowerSharp.Eng -c Release -- measure nightly.duration --seconds "$seconds" --commit "$GITHUB_SHA" --out artifacts/duration/results.json) || true
+          echo "${verdict:-The time was not judged.}" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$verdict" in
+            pass:*) ;;
+            *) echo "::warning::${verdict:-The time was not judged.}" ;;
+          esac
+
   # T02.05.08, FR-PLT-055: one issue for each job above that fails, closed when the job passes again (eng/ci/report-failures.sh, docs/dev/ci.md). The only
   # job here that writes issues for that; it is apart from the others, so that nothing that builds or tests has the permission. It runs for the
   # schedule only, which GitHub starts on the default branch only: no code and no text of a pull request gets here. `needs` names every other job
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal, duration]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

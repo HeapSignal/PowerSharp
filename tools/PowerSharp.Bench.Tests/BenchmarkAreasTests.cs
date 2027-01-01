@@ -95,6 +95,11 @@ public sealed class BenchmarkAreasTests
             File.WriteAllText(after, ResultWriter.ToJson(Run(steady, noisy)));
             Assert.AreEqual(0, BenchmarkCli.Run(["gate", before, after], new BenchmarkCatalog([]), output, output), output.ToString());
             Assert.Contains("The times vary too much to exclude a regression of b.", output.ToString());
+
+            // Without a result after the change there is nothing that a second measurement of the regressions could decide.
+            File.WriteAllText(after, ResultWriter.ToJson(Fake.Run(Fake.Result("a", steady, 1000))));
+            Assert.AreEqual(2, BenchmarkCli.Run(["gate", before, after], new BenchmarkCatalog([]), output, output));
+            Assert.Contains("gate failed: not measured with the change: b", output.ToString());
         }
         finally
         {

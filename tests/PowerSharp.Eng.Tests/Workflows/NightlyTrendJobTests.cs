@@ -68,6 +68,50 @@ public sealed class NightlyTrendJobTests
         Assert.Contains(static budget => budget.Id == "build.no-op", BuildBudgets.Parse(File.ReadAllText(RepoPaths.Combine("eng", "build-budgets.json"))));
     }
 
+    /// <summary>NFR-NFR-130 to NFR-NFR-133: no benchmark of the harness has the start of a program, so what judges the budgets on R1 also needs the results of the command that times it.</summary>
+    [TestMethod]
+    [DataRow("perf-nightly.yml", "artifacts/benchmarks/r1", "budgets \"${results[@]}\" >")]
+    [DataRow("_perf-gate.yml", "artifacts/perf", "release-gate artifacts/perf/results.json artifacts/perf/startup/results.json ")]
+    public void ReferenceComputer_TimesTheStartOfThePrograms_AndJudgesIt(string file, string folder, string judges)
+    {
+        string workflow = Read(file);
+
+        int measured = workflow.IndexOf("-- startup --input artifacts/startup-input/S-1.pptx --out artifacts/startup\n", StringComparison.Ordinal);
+        Assert.IsGreaterThan(0, measured);
+        Assert.IsGreaterThan(measured, workflow.IndexOf($"cp artifacts/startup/results.* {folder}/startup/\n", StringComparison.Ordinal));
+        Assert.IsGreaterThan(measured, workflow.IndexOf(judges, StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void TrendStore_KeepsTheStartOfTheProgramsOnR1WithTheOtherResultsOfTheNight()
+    {
+        Assert.Contains("startup=\"$(dirname \"$results\")/startup/results.json\"", Job("trend-store"));
+        Assert.Contains(" trend \"${files[@]}\" ", Job("trend-store"));
+        Assert.Contains("results+=(artifacts/r1/startup/results.json)", Read("perf-nightly.yml"));
+        Assert.Contains(" trend \"${results[@]}\" ", Read("perf-nightly.yml"));
+    }
+
+    [TestMethod]
+    public void Duration_WaitsForEveryOtherJob_AndUsesABudgetOfTheFile()
+    {
+        string job = Job("duration");
+        string all = Job("report-failures").Split("\n    needs: [")[1].Split(']')[0];
+
+        Assert.Contains($"\n    needs: [{all.Replace(", duration", string.Empty, StringComparison.Ordinal)}]\n", job);
+        Assert.Contains("measure nightly.duration ", job);
+        Assert.Contains(static budget => budget.Id == "nightly.duration", BuildBudgets.Parse(File.ReadAllText(RepoPaths.Combine("eng", "build-budgets.json"))));
+    }
+
+    /// <summary>FR-TST-443: the report lists every P0 requirement without a test, and it also reads the tests that have another name or lie beside the tools.</summary>
+    [TestMethod]
+    public void RequirementReport_ReadsEveryTestAssembly_AndListsEveryMilestone()
+    {
+        string job = Job("dashboard");
+
+        Assert.Contains("requirements --tests tests --tests tools --tests fuzz --tests tests/PowerSharp.Conformance/bin/Release/net10.0/PowerSharp.Conformance.dll ", job);
+        Assert.Contains("--due-by M7\n", job);
+    }
+
     /// <summary>T36.26.02: the next night continues the scores of this one, and the dashboard shows their trend.</summary>
     [TestMethod]
     public void VisualJob_KeepsTheScores_AndTheDashboardTakesThem()
@@ -93,6 +137,18 @@ public sealed class NightlyTrendJobTests
         Assert.Contains("\n        run: bash eng/ci/fetch-public-corpus.sh\n", Job(name));
         Assert.DoesNotContain("-- fetch", Job(name));
         Assert.Contains(" fetch --redistributable-only\n", File.ReadAllText(RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh")).Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    /// <summary>A test without its file is inconclusive, which fails nothing, so each job says how many tests must have compared something.</summary>
+    [TestMethod]
+    [DataRow("visual", "visual.trx", 200)]
+    [DataRow("conformance", "conformance.trx", 150)]
+    public void JobWithTheCorpus_FailsWhenNextToNothingWasCompared(string name, string results, int least)
+    {
+        string job = Job(name);
+
+        Assert.Contains($" -name {results} -exec grep ", job);
+        Assert.Contains($"if [ \"${{passed:-0}}\" -lt {least} ]; then echo \"::error::", job);
     }
 
     [TestMethod]

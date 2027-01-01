@@ -31,7 +31,7 @@ public sealed class BuildBudgetTests
         IReadOnlyList<BuildBudget> budgets = BuildBudgets.Parse(File.ReadAllText(RepoPaths.Combine("eng", "build-budgets.json")));
 
         Assert.AreEqual(
-            "build.clean NFR-PLT-001 240 True, build.no-op NFR-PLT-003 30 True, ci.duration NFR-PLT-005 1500 True",
+            "build.clean NFR-PLT-001 240 True, build.no-op NFR-PLT-003 30 True, ci.duration NFR-PLT-005 1500 True, nightly.duration NFR-TST-002 14400 True",
             string.Join(", ", budgets.Select(static budget => $"{budget.Id} {budget.Requirement} {budget.Seconds} {budget.Enforced}")));
     }
 

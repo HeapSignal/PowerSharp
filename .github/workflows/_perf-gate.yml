@@ -78,12 +78,19 @@ jobs:
           bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
       - name: Measure
         run: bash eng/ci/annotate.sh taskset -c "${R1_CORES:?the runner has to set R1_CORES}" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/perf
+      # NFR-NFR-130 to NFR-NFR-133: the programs are published and their processes are timed by a command of its own.
+      - name: Time the start of the programs
+        run: |
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.CorpusGen -c Release -- --size S --out artifacts/startup-input
+          bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project tools/PowerSharp.Bench -c Release -- startup --input artifacts/startup-input/S-1.pptx --out artifacts/startup
+          mkdir -p artifacts/perf/startup
+          cp artifacts/startup/results.* artifacts/perf/startup/
       - name: Compare with the budgets
         run: |
           code=0
           bench=(dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll)
-          "${bench[@]}" release-report artifacts/perf/results.json --version "$VERSION" --out artifacts/perf/pages
-          "${bench[@]}" release-gate artifacts/perf/results.json --commit "$GITHUB_SHA" --out artifacts/perf/notes.md || code=$?
+          "${bench[@]}" release-report artifacts/perf/results.json artifacts/perf/startup/results.json --version "$VERSION" --out artifacts/perf/pages
+          "${bench[@]}" release-gate artifacts/perf/results.json artifacts/perf/startup/results.json --commit "$GITHUB_SHA" --out artifacts/perf/notes.md || code=$?
           if [ -f artifacts/perf/notes.md ]; then cat artifacts/perf/notes.md >> "$GITHUB_STEP_SUMMARY"; fi
           exit "$code"
       - name: Upload the results and the pages

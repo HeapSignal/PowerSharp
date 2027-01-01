@@ -272,6 +272,8 @@
       {"benchmark": "enh.scan.100", "maxMs": 300},
       {"benchmark": "enh.scan.objects.100", "maxMs": 300, "measurement": "largestObjectReadBytes", "max": 65536}
     ] },
+    { "id": "NFR-TST-004", "checks": [{"benchmark": "testing.image.compare.1080p", "maxMs": 150}] },
+    { "id": "NFR-TST-005", "checks": [{"benchmark": "testing.xml.diff.10MB", "maxMs": 1000}] },
     { "id": "NFR-AGT-001", "checks": [{"benchmark": "agui.state.update.100", "maxMs": 20}] },
     { "id": "NFR-AGT-002", "checks": [{"benchmark": "agui.run.first-events.100", "maxMs": 100}] },
     { "id": "NFR-AGT-003", "checks": [

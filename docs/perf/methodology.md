@@ -13,10 +13,10 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `run --cold` | One fresh process per sample, 10 or more (`--samples`) |
 | `run --parallel 8` | 8 workers at the same time, in a process with server GC |
 | `compare <baseline.json> <candidate.json>` | Significant regressions and improvements; exit code 1 on a regression |
-| `gate <baseline.json> <candidate.json>` | The pull-request gate: fails on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file; `--regressions <file>` writes the IDs that regressed |
+| `gate <baseline.json> <candidate.json>` | The pull-request gate: fails when nothing was compared or a benchmark is missing after the change, and on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file; `--regressions <file>` writes the IDs that regressed |
 | `select --changed <file>` | The quick benchmarks that run the code of the changed files named in the file, by `eng/benchmark-areas.json` |
 | `trend <results.json> --store <folder> --branch <name>` | Compares a run with the baseline of the [trend store](#trend-store) and adds it to the store |
-| `budgets <results.json>` | Compares the results with the numbers of the budgets in `eng/perf-budgets.json`; exit code 1 when one is missed. `perf-nightly` runs it on R1 |
+| `budgets <results.json>...` | Compares the results with the numbers of the budgets in `eng/perf-budgets.json` and says how many have no benchmark in them; exit code 1 when one is missed or none was compared. `perf-nightly` runs it on R1 |
 | `budgets <results.json> --budgets eng/format-perf-budgets.json` | The same for the budgets of PPT, ODP, conversion, text extraction and merging, which are in the chapters 22, 23 and 34 and not part of the release gate |
 | `budgets <results.json> --budgets eng/chapter-perf-budgets.json` | The same for the budgets of the other chapters. `eng/chart-perf-budgets.json` and `eng/native-perf-budgets.json` have those of the charts and of the native core. `perf-nightly` compares all of them on R1, and a budget ID that a benchmark declares and no file has fails a test |
 | `regressions --store <folder> --out <file>` | The benchmarks that were more than 5% slower in each of the last three nights, with the trend and the commits in question. `perf-nightly` opens one issue for each |
@@ -63,7 +63,8 @@ work, measures that code and reports numbers several times too high. Therefore:
 Each sample is a fresh process, at least 10 samples, the median is reported. A cold benchmark (`run --cold`) times the first call in the new
 process, including JIT and first-use initialization. A start-up scenario (`startup`) times the process from its start to the point that counts
 (FR-NFR-026): the marker line of the start-up app after its first load or render, the answer of `powersharp-mcp` to `server/discover`, or the
-end of `powersharp convert`. The job `startup-benchmarks` of the nightly workflow runs them.
+end of `powersharp convert`. The job `startup-benchmarks` of the nightly workflow runs them on a
+hosted runner, and `perf-nightly` and the gate of a release run them on R1, where their budgets are judged.
 
 ## Allocation and memory
 

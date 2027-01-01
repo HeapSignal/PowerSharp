@@ -117,6 +117,7 @@ public static class HarnessCatalog
             .. Scaling.BatchScalingBenchmarks.Create(),
             .. Conversion.BatchScalingBenchmarks.Create(),
             .. ParallelBuildBenchmarks.Create(),
+            .. TestToolBenchmarks.Create(),
         ];
     }
 }

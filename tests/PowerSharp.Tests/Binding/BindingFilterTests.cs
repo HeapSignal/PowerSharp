@@ -157,6 +157,20 @@ public sealed class BindingFilterTests
     }
 
     [TestMethod]
+    [DataRow("1", "BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF", DisplayName = "0 digits")]
+    [DataRow("1.000", "BHD IQD JOD KWD LYD OMR TND", DisplayName = "3 digits")]
+    [DataRow("1.0000", "CLF UYW", DisplayName = "4 digits")]
+    [DataRow("1.00", "AFN COP EUR HUF IDR IRR KPW LAK LBP MGA MMK MRU SLE SOS SYP TWD USD YER", DisplayName = "2 digits, although some are in use without")]
+    public void Currency_MinorUnits_AreThoseOfIso4217ListOne(string expected, string codes)
+    {
+        // ISO 4217 list one of the maintenance agency (SIX), published on 2026-09-17; the first three rows are all of its codes with 0, 3 and 4 digits.
+        foreach (string code in codes.Split(' '))
+        {
+            Assert.AreEqual(code + " " + expected, Eval("n | currency(\"" + code + "\")", """{ "n": 1 }"""));
+        }
+    }
+
+    [TestMethod]
     public void Currency_UsesPatternsOfTheGivenCulture()
     {
         CultureInfo german = SyntheticGerman();

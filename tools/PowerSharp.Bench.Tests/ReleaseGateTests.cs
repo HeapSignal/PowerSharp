@@ -171,7 +171,7 @@ public sealed class ReleaseGateTests
         CollectionAssert.AllItemsAreUnique(budgets.Budgets.Select(static budget => budget.Id).ToArray());
         foreach (PerfBudget budget in budgets.Budgets)
         {
-            string row = rows.Single(line => line.StartsWith($"| {budget.Id} |", StringComparison.Ordinal));
+            string row = rows.Single(line => line.StartsWith($"| {budget.Id} |", StringComparison.Ordinal)).Replace("under 1 second", "under 1000 ms", StringComparison.Ordinal);
             string[] times = [.. budget.Checks.Where(static check => check.Per == 1 && !check.Benchmark.Contains(".x1", StringComparison.Ordinal)).Select(Milliseconds).OfType<double>().Select(TimeOf)];
 
             // The sizes and throughputs that the file turns into a time are in its description.

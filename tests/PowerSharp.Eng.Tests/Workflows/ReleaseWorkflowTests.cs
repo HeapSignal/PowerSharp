@@ -90,6 +90,19 @@ public sealed partial class ReleaseWorkflowTests
         }
     }
 
+    /// <summary>TR-NFR-007: a file that is not there is reported as a week without a run, so a wrong name would never be seen.</summary>
+    [TestMethod]
+    public void Scorecard_IsReadFromTheFileThatTheWeeklyRunUploads()
+    {
+        string release = File.ReadAllText(Path.Combine(s_folder, "release.yml"));
+        string weekly = File.ReadAllText(Path.Combine(s_folder, "scorecard.yml"));
+
+        Assert.Contains("          name: scorecard\n          path: scorecard.json\n", weekly.Replace("\r\n", "\n", StringComparison.Ordinal));
+        Assert.Contains("--workflow scorecard.yml --status completed ", release, "a score that is too low fails the weekly run");
+        Assert.Contains("--name scorecard --dir artifacts/scorecard ", release);
+        Assert.Contains("--scorecard artifacts/scorecard/scorecard.json ", release);
+    }
+
     [TestMethod]
     public void DryRun_NeedsNoSecretAndEntersNoEnvironment()
     {

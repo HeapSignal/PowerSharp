@@ -45,6 +45,30 @@ public sealed class GateTests
         Assert.IsFalse(Gate.Judge(Run(1000), Run(1100), [], "Perf justification: because.").Passed);
     }
 
+    [TestMethod]
+    public void Judge_NothingCompared_Fails()
+    {
+        GateOutcome outcome = Gate.Judge(Fake.Run(), Fake.Run(), [], null);
+
+        Assert.IsFalse(outcome.Passed);
+        Assert.AreEqual("there are no results to compare", outcome.Summary);
+    }
+
+    [TestMethod]
+    public void Judge_BenchmarkMissingAfterTheChange_Fails()
+    {
+        GateOutcome outcome = Gate.Judge(Run(1000), Fake.Run(), [], null);
+
+        Assert.IsFalse(outcome.Passed);
+        Assert.AreEqual("not measured with the change: x", outcome.Summary);
+    }
+
+    [TestMethod]
+    public void Judge_NewBenchmark_Passes()
+    {
+        Assert.IsTrue(Gate.Judge(Fake.Run(), Run(1000), [], null).Passed);
+    }
+
     private static BenchmarkRun Run(long allocated)
     {
         return Fake.Run(Fake.Result("x", [.. Enumerable.Repeat(1.0, 15)], allocated));

@@ -18,8 +18,8 @@ public static class BenchmarkCli
         + "  compare <baseline.json> <candidate.json>\n"
         + "  gate <baseline.json> <candidate.json> [--label l] [--description file] [--regressions file]\n"
         + "  select              --changed file [--areas eng/benchmark-areas.json]\n"
-        + "  trend <results.json> --store folder --branch name\n"
-        + "  budgets <results.json> [--budgets eng/perf-budgets.json]\n"
+        + "  trend <results.json>... --store folder --branch name\n"
+        + "  budgets <results.json>... [--budgets eng/perf-budgets.json]\n"
         + "  check-budgets       [--spec docs/spec/35-nfr-performance.md]\n"
         + "  startup             [--out folder] [--input deck] [--samples N]\n"
         + ReleaseCommands.Usage
@@ -136,11 +136,11 @@ public static class BenchmarkCli
             case "select" when Value(options, "--changed") is { } changed:
                 return Select(changed, Value(options, "--areas") ?? "eng/benchmark-areas.json", catalog, output, error);
 
-            case "trend" when words.Count == 2 && Value(options, "--store") is { } store && Value(options, "--branch") is { } branch:
-                return CompareAndAppend(words[1], new TrendStore(store), branch, output, error);
+            case "trend" when words.Count >= 2 && Value(options, "--store") is { } store && Value(options, "--branch") is { } branch:
+                return CompareAndAppend([.. words.Skip(1)], new TrendStore(store), branch, output, error);
 
-            case "budgets" when words.Count == 2:
-                return JudgeBudgets(words[1], Value(options, "--budgets") ?? PerfBudgets.DefaultPath, output, error);
+            case "budgets" when words.Count >= 2:
+                return JudgeBudgets([.. words.Skip(1)], Value(options, "--budgets") ?? PerfBudgets.DefaultPath, output, error);
 
             case "check-budgets":
                 string spec = Value(options, "--spec") ?? "docs/spec/35-nfr-performance.md";
@@ -302,12 +302,18 @@ public static class BenchmarkCli
         }
     }
 
+    /// <summary>The results of one night, which can be in several files: the start of the programs is measured by a command of its own.</summary>
+    private static BenchmarkRun ReadRun(string[] files)
+    {
+        return new BenchmarkRun(BenchmarkRun.CurrentSchemaVersion, [.. files.SelectMany(static file => ResultWriter.FromJson(File.ReadAllText(file)).Results)]);
+    }
+
     /// <summary>Compares a run with the baseline of the store and then adds it, also when it is slower: the store is the history.</summary>
-    private static int CompareAndAppend(string results, TrendStore store, string branch, TextWriter output, TextWriter error)
+    private static int CompareAndAppend(string[] results, TrendStore store, string branch, TextWriter output, TextWriter error)
     {
         try
         {
-            BenchmarkRun run = ResultWriter.FromJson(File.ReadAllText(results));
+            BenchmarkRun run = ReadRun(results);
             BenchmarkRun? baseline = store.Baseline(run);
             output.WriteLine($"added {Path.GetFileName(store.Append(run, branch))} of branch {branch}");
             if (baseline is null)
@@ -329,11 +335,11 @@ public static class BenchmarkCli
     }
 
     // Judges the budgets as far as the run has their benchmarks. The rest is no matter of a nightly run but of a release (T35.09.05).
-    private static int JudgeBudgets(string results, string file, TextWriter output, TextWriter error)
+    private static int JudgeBudgets(string[] results, string file, TextWriter output, TextWriter error)
     {
         try
         {
-            IReadOnlyList<BenchmarkResult> measured = ResultWriter.FromJson(File.ReadAllText(results)).Results;
+            IReadOnlyList<BenchmarkResult> measured = ReadRun(results).Results;
             var ids = measured.Select(static result => result.Id).ToHashSet(StringComparer.Ordinal);
             var budgets = PerfBudgets.Parse(File.ReadAllText(file));
             PerfBudget[] inRun =
@@ -353,7 +359,16 @@ public static class BenchmarkCli
             int missed = outcomes.Count(static outcome => outcome.State != BudgetState.Met);
             output.WriteLine();
             output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{outcomes.Count - missed} of {outcomes.Count} budgets with a benchmark in this run are met."));
-            return missed == 0 ? 0 : 1;
+
+            // What was not measured is no pass, so the table says how much that is, and a run that has nothing of the file does not succeed.
+            int left = budgets.Budgets.Sum(static budget => budget.Checks.Count) - inRun.Sum(static budget => budget.Checks.Count);
+            if (left > 0)
+            {
+                output.WriteLine();
+                output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{left} checks have no benchmark in this run."));
+            }
+
+            return missed == 0 && outcomes.Count > 0 ? 0 : 1;
         }
         catch (Exception exception) when (exception is IOException or JsonException)
         {
@@ -400,8 +415,17 @@ public static class BenchmarkCli
                 output.WriteLine();
             }
 
+            string[] different = [.. outcome.Entries.Where(static entry => entry.Verdict == ComparisonVerdict.NotComparable).Select(static entry => entry.Id)];
+            if (different.Length > 0)
+            {
+                output.WriteLine($"The times are not compared, because of another computer or too few samples: {string.Join(", ", different)}.");
+                output.WriteLine();
+            }
+
             output.WriteLine((outcome.Passed ? "gate passed: " : "gate failed: ") + outcome.Summary);
-            return outcome.Passed ? 0 : 1;
+
+            // 1 means that measuring again can help (eng/ci/perf-gate.sh), and it cannot when results are missing.
+            return outcome.Passed ? 0 : outcome.IsIncomplete ? 2 : 1;
         }
         catch (Exception exception) when (exception is IOException or JsonException)
         {

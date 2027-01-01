@@ -164,7 +164,7 @@
       {"benchmark": "memory.steady.render.M", "measurement": "largeObjectsPerSlideBytes", "max": 0}
     ] },
     { "id": "NFR-NFR-106", "checks": [{"benchmark": "memory.steady.convert.M", "measurement": "gen2Per20Slides", "max": 1}] },
-    { "id": "NFR-NFR-107", "open": "no benchmark has the memory of the blob store above its limit yet (T35.07)" },
+    { "id": "NFR-NFR-107", "heldBy": "BudgetEnforcementTests of tests/PowerSharp.Integration.Tests" },
     { "id": "NFR-NFR-120", "checks": [{"benchmark": "scaling.decks.w8", "over": "scaling.decks.w1", "measurement": "itemsPerSecond", "minRatio": 6.4}] },
     { "id": "NFR-NFR-121", "checks": [{"benchmark": "scaling.slides.w8", "over": "scaling.slides.w1", "measurement": "itemsPerSecond", "minRatio": 5}] },
     { "id": "NFR-NFR-122", "checks": [

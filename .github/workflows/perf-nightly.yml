@@ -87,11 +87,23 @@ jobs:
         run: |
           bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1
           cat artifacts/benchmarks/r1/results.md >> "$GITHUB_STEP_SUMMARY"
+      # The budgets of the start of the programs (NFR-NFR-130 to NFR-NFR-133) are no benchmarks of the harness: a command of its own publishes the programs and times their processes.
+      - name: Time the start of the programs
+        if: ${{ !cancelled() && hashFiles('artifacts/benchmarks/r1/results.json') != '' }}
+        run: |
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.CorpusGen -c Release -- --size S --out artifacts/startup-input
+          bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project tools/PowerSharp.Bench -c Release -- startup --input artifacts/startup-input/S-1.pptx --out artifacts/startup
+          mkdir -p artifacts/benchmarks/r1/startup
+          cp artifacts/startup/results.* artifacts/benchmarks/r1/startup/
+          cat artifacts/startup/results.md >> "$GITHUB_STEP_SUMMARY"
       # The numbers of the budgets are in eng/perf-budgets.json. Here, and only here, a missed one fails the job (FR-NFR-001).
       - name: Compare with the budgets
+        if: ${{ !cancelled() && hashFiles('artifacts/benchmarks/r1/results.json') != '' }}
         run: |
           result=0
-          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json > artifacts/benchmarks/r1/budgets.md || result=$?
+          results=(artifacts/benchmarks/r1/results.json)
+          if [ -f artifacts/benchmarks/r1/startup/results.json ]; then results+=(artifacts/benchmarks/r1/startup/results.json); fi
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets "${results[@]}" > artifacts/benchmarks/r1/budgets.md || result=$?
           cat artifacts/benchmarks/r1/budgets.md >> "$GITHUB_STEP_SUMMARY"
           exit $result
       # The budgets of the chapters 22, 23 and 34, which are apart from those of a release (T22.27.03, T23.26.02, T34.13.01).
@@ -191,7 +203,9 @@ jobs:
           dotnet build tools/PowerSharp.Bench -c Release
           bench=(dotnet run --no-build --project tools/PowerSharp.Bench -c Release --)
           code=0
-          "${bench[@]}" trend artifacts/r1/results.json --store artifacts/r1-store --branch "$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY" || code=$?
+          results=(artifacts/r1/results.json)
+          if [ -f artifacts/r1/startup/results.json ]; then results+=(artifacts/r1/startup/results.json); fi
+          "${bench[@]}" trend "${results[@]}" --store artifacts/r1-store --branch "$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY" || code=$?
           if [ "$code" -gt 1 ]; then exit "$code"; fi
           "${bench[@]}" regressions --store artifacts/r1-store --out artifacts/regressions.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Open the issues

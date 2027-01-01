@@ -1,10 +1,14 @@
 {
   "$comment": "Which quick benchmarks the speed gate of a pull request runs for a changed file (T35.09.01, tools/PowerSharp.Bench/BenchmarkAreas.cs, docs/perf/methodology.md). The area with the longest path that the file begins with counts; a file in no area has no benchmarks. A star at the end of an ID stands for any rest; a star alone is every benchmark but those of leftOut, which take too long for a run of ten minutes, or need the fonts of the corpus cache (font.*), and are measured for their own areas and every night. `powersharp-bench select` fails when a name here fits no benchmark.",
-  "leftOut": ["agent.apply.dryrun50.M", "agent.contactsheet.M", "agent.lint.layout.M", "animation.*", "chart.memory.1000000", "conversion.*", "diag.progress.*", "enh.sanitize.all.100", "export.html5.M", "export.html5.single.S", "export.pdf.M", "export.pdfa2b.M", "export.pdfua.M", "font.*", "load.fodp.M", "load.fopc.M", "load.ppt.encrypted.M", "load.pptx.encrypted.M", "math.*", "media.load.1GB", "memory.export.*", "memory.render.*", "memory.save.media1GB", "memory.scene.100", "memory.steady.*", "model.clone.50shapes", "odp.*", "pkg.zip.deflate.read.64MB", "pkg.zip.rawcopy.64MB", "pkg.zip.rawcopy.verified.64MB", "pkg.zip.write.buffered.64MB", "ppt.*", "raster.kernel.*", "scaling.*", "web.gif.encode300.540p", "web.html.50"],
+  "leftOut": ["agent.apply.dryrun50.M", "agent.contactsheet.M", "agent.lint.layout.M", "animation.*", "chart.memory.1000000", "conversion.*", "diag.progress.*", "enh.sanitize.all.100", "export.html5.M", "export.html5.single.S", "export.pdf.M", "export.pdfa2b.M", "export.pdfua.M", "font.*", "load.fodp.M", "load.fopc.M", "load.ppt.encrypted.M", "load.pptx.encrypted.M", "math.*", "media.load.1GB", "memory.export.*", "memory.render.*", "memory.save.media1GB", "memory.scene.100", "memory.steady.*", "model.clone.50shapes", "odp.*", "pkg.zip.deflate.read.64MB", "pkg.zip.rawcopy.64MB", "pkg.zip.rawcopy.verified.64MB", "pkg.zip.write.buffered.64MB", "ppt.*", "raster.kernel.*", "scaling.*", "testing.*", "web.gif.encode300.540p", "web.html.50"],
   "areas": [
     {
       "paths": ["src/", "benchmarks/", "tools/PowerSharp.Bench/", "tools/PowerSharp.CorpusGen/", "eng/benchmark-areas.json", "Directory.", "global.json"],
       "benchmarks": ["*"]
+    },
+    {
+      "paths": ["tests/PowerSharp.TestUtilities/"],
+      "benchmarks": ["testing.*"]
     },
     {
       "paths": ["src/PowerSharp.Packaging/"],

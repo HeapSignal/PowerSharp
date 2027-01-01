@@ -6,7 +6,7 @@ R1 is the computer whose times are judged against the absolute budgets of [spec 
 
 - x86-64 desktop computer, 8 performance cores of the Zen 4 or Raptor Lake generation or newer, 32 GB RAM, NVMe SSD.
 - Ubuntu 24.04 LTS or newer, server or minimal installation, no desktop environment. Record the image version and the kernel here when the computer is set up.
-- Packages: `git`, `power-profiles-daemon`, `util-linux` (for `taskset`), `fonts-liberation`, and the libraries that the .NET runtime needs. The .NET SDK comes from the workflow.
+- Packages: `git`, `power-profiles-daemon`, `util-linux` (for `taskset`), `fonts-liberation`, `clang` and `zlib1g-dev` (for the NativeAOT programs whose start is timed), and the libraries that the .NET runtime needs. The .NET SDK comes from the workflow.
 - Nothing else runs on the computer: no container services, no indexing, no second runner.
 
 ## Power profile and frequency boost

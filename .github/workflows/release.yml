@@ -494,15 +494,15 @@ jobs:
         with:
           name: release-files
           path: artifacts/release
-      # The score is recorded and does not decide (TR-NFR-007). Without a run the report says so.
+      # The score is recorded and does not decide (TR-NFR-007). Without a run the report says so. A run with a score that is too low fails, and its score counts too.
       - name: Fetch the newest result of OpenSSF Scorecard
         run: |
-          run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow scorecard.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2> /dev/null || true)"
+          run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow scorecard.yml --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2> /dev/null || true)"
           if [ -n "$run" ]; then gh run download "$run" --repo "$GITHUB_REPOSITORY" --name scorecard --dir artifacts/scorecard || true; fi
       - name: Validate
         run: |
           dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-validate artifacts/release --signing "$PACKAGES" --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
-            --scorecard artifacts/scorecard/results.json --report artifacts/validation.md
+            --scorecard artifacts/scorecard/scorecard.json --report artifacts/validation.md
           cat artifacts/validation.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the report
         if: ${{ !cancelled() }}

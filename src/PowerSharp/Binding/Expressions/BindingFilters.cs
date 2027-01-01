@@ -292,6 +292,13 @@ internal static class BindingFilters
     }
 
     /// <summary>The number of minor-unit digits of a currency by ISO 4217 (two unless listed).</summary>
+    /// <remarks>
+    /// Compared code by code with "List one: Current currency and funds code list" of the ISO 4217 maintenance agency
+    /// (SIX, https://www.six-group.com/en/products-services/financial-information/data-standards.html), as published on 2026-09-17:
+    /// 178 codes, of which 17 have 0 digits, 7 have 3, 2 have 4 and 139 have 2. The other 13 (precious metals, bond market units,
+    /// XDR, XSU, XUA, XTS and XXX) have no minor unit there ("N.A.") and are written with two digits, as unknown codes are.
+    /// The currency data of CLDR is not the source: it gives the digits in customary use (0 for IQD, for example), not those of the standard.
+    /// </remarks>
     private static int MinorUnits(string code)
     {
         switch (code)
