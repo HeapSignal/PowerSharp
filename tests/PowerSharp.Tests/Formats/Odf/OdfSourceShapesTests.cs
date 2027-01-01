@@ -208,6 +208,30 @@ public sealed class OdfSourceShapesTests
         Assert.AreEqual(s_draw + "custom-shape", changed.Name);
     }
 
+    // Without its paragraph the shape has no text at the next load, and the style of the next file says nothing about the place of the text.
+    [TestMethod]
+    [Requirement("FR-ODP-371")]
+    [DataRow("rect", "")]
+    [DataRow("custom-shape", "<draw:enhanced-geometry svg:viewBox=\"0 0 21600 21600\" draw:type=\"rectangle\" draw:enhanced-path=\"M 0 0 L 21600 0 21600 21600 0 21600 0 0 Z N\"/>")]
+    public void Save_ChangedShapeWithoutText_IsTheSameTheSecondTime(string name, string geometry)
+    {
+        using Presentation presentation = Load($"<draw:{name} draw:style-name=\"gr7\" draw:layer=\"layout\" svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\"><text:p/>{geometry}</draw:{name}>");
+        ((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).Format.Fill = new SolidFill(ColorSpec.FromSrgb(1, 2, 3));
+
+        XDocument first = Save(presentation).Content;
+        using var again = Presentation.Load(ToBytes(presentation));
+        XDocument second = Save(again).Content;
+
+        Assert.HasCount(1, first.Descendants(s_draw + "page").Single().Elements().First().Elements(s_text + "p"));
+        Assert.AreEqual(LookOf(first, ShapeOf(first), "textarea-vertical-align"), LookOf(second, ShapeOf(second), "textarea-vertical-align"));
+        Assert.IsNotNull(LookOf(second, ShapeOf(second), "textarea-vertical-align"));
+
+        XElement ShapeOf(XDocument content)
+        {
+            return content.Descendants(s_draw + "page").Single().Element(s_draw + name)!;
+        }
+    }
+
     [TestMethod]
     public void Save_MasterChanged_WritesTheMasterPageAnew()
     {

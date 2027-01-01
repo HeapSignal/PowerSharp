@@ -38,6 +38,16 @@ public sealed class CanonicalOdfComparerTests
         AssertSame(element.Replace("{0}", first, StringComparison.Ordinal), element.Replace("{0}", second, StringComparison.Ordinal), isSame);
     }
 
+    [TestMethod]
+    [DataRow("skewX (7.75778871992116E-017) rotate (0.523598775598299) translate (1.402cm 3.768cm)", "rotate (0.523598776) translate (1.402cm 3.768cm)", true)]
+    [DataRow("skewX (0.000001) rotate (0.5)", "rotate (0.5)", false)]
+    [DataRow("rotate (0.5)", "rotate (0.500001)", false)]
+    [DataRow("rotate (0) translate (1cm 2cm)", "translate (1cm 2cm)", false)]
+    public void Transform_WithRoundingErrors_IsNoDifference(string first, string second, bool isSame)
+    {
+        AssertSame("<draw:g draw:transform=\"" + first + "\"/>", "<draw:g draw:transform=\"" + second + "\"/>", isSame);
+    }
+
     private static void AssertSame(string first, string second, bool isSame)
     {
         IReadOnlyList<OdfDifference> differences = CanonicalOdfComparer.Compare(File(first), File(second));

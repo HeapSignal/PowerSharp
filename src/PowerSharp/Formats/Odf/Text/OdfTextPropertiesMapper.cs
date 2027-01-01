@@ -726,7 +726,10 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
                 else
                 {
                     var spec = ColorSpec.FromSrgb(color);
-                    if (Resolve(layers, s_opacity) is { } opacity && OdfPercent.TryParse(opacity, out Ratio ratio) && ratio >= Ratio.Zero && ratio < Ratio.One)
+
+                    // The opacity that a style behind this one has next to the color of the window means nothing for this color either.
+                    bool isOfWindow = IsTrue(layers, s_useWindowFontColor) && layers.IsNearest(s_useWindowFontColor, s_opacity);
+                    if (!isOfWindow && Resolve(layers, s_opacity) is { } opacity && OdfPercent.TryParse(opacity, out Ratio ratio) && ratio >= Ratio.Zero && ratio < Ratio.One)
                     {
                         spec = spec.WithAlpha(ratio);
                     }

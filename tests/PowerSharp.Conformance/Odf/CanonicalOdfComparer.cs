@@ -154,6 +154,12 @@ internal static partial class CanonicalOdfComparer
                 old.Remove();
             }
 
+            // LibreOffice writes the rounding error of its own arithmetic as a skew, such as 7.75778871992116E-017, and more decimals of an angle than the model has units.
+            if (element.Attribute(s_draw + "transform") is { } transform)
+            {
+                transform.Value = TurnPattern().Replace(transform.Value, Turn).Trim();
+            }
+
             // The schemas know replace and sum only. PowerSharp keeps these two as a marker; they are what happens without the attribute.
             if (element.Attribute(s_smil + "additive") is { Value: "base" or "none" } additive)
             {
@@ -314,6 +320,13 @@ internal static partial class CanonicalOdfComparer
         return Math.Round(value * scale).ToString(CultureInfo.InvariantCulture) + "hmm";
     }
 
+    // An angle in radians with the nine decimals that the writer has; a skew that is zero then is none.
+    private static string Turn(Match match)
+    {
+        double angle = Math.Round(double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture), 9, MidpointRounding.AwayFromZero);
+        return angle == 0 && match.Groups[1].Value != "rotate" ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"{match.Groups[1].Value} ({angle}) ");
+    }
+
     private static void Compare(XElement expected, XElement actual, string path, List<OdfDifference> differences)
     {
         string name = Name(expected);
@@ -380,4 +393,7 @@ internal static partial class CanonicalOdfComparer
 
     [GeneratedRegex(@"(?<![\w.#-])(-?\d+(?:\.\d+)?)(cm|mm|in|pt|pc|px)\b")]
     private static partial Regex LengthPattern();
+
+    [GeneratedRegex(@"(rotate|skewX|skewY)\s*\(\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*\)\s*")]
+    private static partial Regex TurnPattern();
 }

@@ -46,7 +46,7 @@ eng/interop/odp-open-in-libreoffice.sh "$POWERSHARP_ODP_OUTPUT/corpus"
 ```
 
 `eng/interop/libreoffice-odf.py` has more commands: `signatures` lists the document signatures as LibreOffice judges them, and `save` stores a file again, with a password and as an older
-edition when asked. Neither the library nor a test starts LibreOffice.
+edition when asked. `pictures` makes the decks with pictures of the corpus: crops, turned and recolored pictures, links, and the kinds of pictures and uses that Impress has, each as ODP and as PPTX. Neither the library nor a test starts LibreOffice.
 
 ## PowerPoint
 

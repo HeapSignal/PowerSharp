@@ -650,6 +650,23 @@ public sealed class OdfTextPropertiesMapperTests
     }
 
     [TestMethod]
+    [DataRow("style:use-window-font-color=\"true\" loext:opacity=\"0%\"", "fo:color=\"#ff0000\"", 100)]
+    [DataRow("style:use-window-font-color=\"true\" loext:opacity=\"0%\"", "fo:color=\"#ff0000\" loext:opacity=\"40%\"", 40)]
+    [DataRow("fo:color=\"#00ff00\" loext:opacity=\"40%\"", "fo:color=\"#ff0000\"", 40)]
+    public void Opacity_NextToTheWindowColor_IsNotForTheColorOfANearerStyle(string paragraph, string span, int percent)
+    {
+        using var run = new OdfTextMapperRun(
+            automaticStyles: "<style:style style:name=\"P1\" style:family=\"paragraph\"><style:text-properties " + paragraph + "/></style:style>"
+            + "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties " + span + "/></style:style>");
+
+        Paragraph read = run.ReadParagraph("<text:span text:style-name=\"T1\">x</text:span>", " text:style-name=\"P1\"");
+
+        ColorSpec color = ((SolidFill)((Run)read.Items[0]).Properties.Fill!).Color;
+        var opaque = ColorSpec.FromSrgb(0xFF, 0, 0);
+        Assert.AreEqual(percent == 100 ? opaque : opaque.WithAlpha(Ratio.FromPercent(percent)), color);
+    }
+
+    [TestMethod]
     public void TextShadow_IsPreservedOnly()
     {
         _ = Map("fo:text-shadow=\"1pt 1pt\"", out string[] codes);

@@ -1000,6 +1000,7 @@ internal sealed class OdfShapeWriter
 
         // A rectangle, an ellipse, a polygon or a path of the file stays one while its outline is the same (FR-ODP-371).
         OdfStyleElement? source = _services.Presentation.OdfSource?.Shapes.FindGeometry(shape);
+        bool isOfFile = source is not null;
         bool isBasic = source is { LocalName: not "enhanced-geometry" };
         if (isBasic && (shape.IsTextBox || frame.FlipHorizontal || frame.FlipVertical || frame.Rotation != Angle.Zero))
         {
@@ -1022,7 +1023,9 @@ internal sealed class OdfShapeWriter
         WriteDescription(xml, shape);
         WriteListeners(xml, shape);
         OdfKeptNames? look = KeptOf(shape, target)?.Names;
-        if (HasText(shape.TextBody) || (look is not null && shape.TextBody is { Paragraphs.Count: 1 }))
+
+        // The one empty paragraph of a shape of the file is written again: without it the next load finds no text, and the style loses what it says about the text.
+        if (HasText(shape.TextBody) || ((look is not null || isOfFile) && shape.TextBody is { Paragraphs.Count: 1 }))
         {
             WriteText(xml, shape.TextBody!, target, look: look);
         }
