@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Equations;
 using PowerSharp.Formats.Odf.Geometry;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
@@ -39,6 +40,7 @@ internal sealed class OdfSourceShapes
 
     // The shapes and the pages whose own values, texts or cells changed after the load.
     private readonly HashSet<ModelNode> _changed = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<EquationItem, OdfStyleElement> _frames = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<ModelNode> _otherStyles = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Comment, (DateTimeOffset? Created, string Text)> _dates = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ModelNode, IReadOnlyList<OdfSourceListItem>> _lists = new(ReferenceEqualityComparer.Instance);
@@ -70,6 +72,24 @@ internal sealed class OdfSourceShapes
     {
         ArgumentNullException.ThrowIfNull(node);
         _ = _otherStyles.Add(node);
+    }
+
+    /// <summary>Notes the frame of a formula that stands in the flow of a text.</summary>
+    /// <param name="item">The formula.</param>
+    /// <param name="frame">The <c>draw:frame</c>, without what is in it.</param>
+    internal void AddInlineFrame(EquationItem item, OdfStyleElement frame)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(frame);
+        _frames[item] = frame;
+    }
+
+    /// <summary>Gives the frame of a formula that stood in the flow of a text of the file.</summary>
+    /// <param name="item">The formula.</param>
+    /// <returns>The <c>draw:frame</c>, or <see langword="null"/>.</returns>
+    internal OdfStyleElement? FindInlineFrame(EquationItem item)
+    {
+        return _frames.GetValueOrDefault(item);
     }
 
     /// <summary>Notes the date of a comment as the file has it: LibreOffice writes no time zone, and zeros where there is no date.</summary>
@@ -172,7 +192,8 @@ internal sealed class OdfSourceShapes
     /// <param name="hasPageNumber">Whether the element names the page that it shows by its number.</param>
     /// <param name="isTransformed">Whether the element says that its place is not that of the layout.</param>
     /// <param name="isUnnamed">Whether the element says that the shape has no name.</param>
-    internal void Add(Shape shape, bool hasName, string? layer, bool hasPageNumber, bool isTransformed, bool isUnnamed)
+    /// <param name="isEmpty">Whether the element says that it is an empty placeholder.</param>
+    internal void Add(Shape shape, bool hasName, string? layer, bool hasPageNumber, bool isTransformed, bool isUnnamed, bool isEmpty)
     {
         ArgumentNullException.ThrowIfNull(shape);
         Entry entry = Get(shape);
@@ -181,6 +202,32 @@ internal sealed class OdfSourceShapes
         entry.Layer = layer;
         entry.HasPageNumber = hasPageNumber;
         entry.IsTransformed = isTransformed;
+        entry.IsEmpty = isEmpty;
+    }
+
+    /// <summary>Notes that the shape comes from the round-trip marker that stands next to the declarations of the page, and not from a frame of the page.</summary>
+    /// <param name="shape">The date, the footer or the number of a slide.</param>
+    internal void AddDeclared(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        Get(shape).IsDeclared = true;
+    }
+
+    /// <summary>Tells whether the date, the footer or the number of a slide was a frame of the page, and not a declaration.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when it was.</returns>
+    internal bool IsFrameOfPage(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return _entries.TryGetValue(shape, out Entry? entry) && !entry.IsDeclared;
+    }
+
+    /// <summary>Tells whether the element of an unchanged shape said that it is an empty placeholder. The prompt of one on a master can be empty without that.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> or <see langword="false"/>, or <see langword="null"/> for a shape that is new or has changed.</returns>
+    internal bool? IsEmptyPlaceholder(Shape shape)
+    {
+        return IsUnchanged(shape) ? _entries[shape].IsEmpty : null;
     }
 
     /// <summary>Notes the enhanced geometry of a custom shape, or the element of a basic shape with what it says about the outline.</summary>
@@ -405,6 +452,10 @@ internal sealed class OdfSourceShapes
         internal bool HasPageNumber { get; set; }
 
         internal bool IsTransformed { get; set; }
+
+        internal bool IsEmpty { get; set; }
+
+        internal bool IsDeclared { get; set; }
 
         internal string? PresentationClass { get; set; }
 

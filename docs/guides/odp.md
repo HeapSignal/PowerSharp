@@ -99,7 +99,7 @@ Taken from the [code catalog](../reference/codes.md).
 | `PS2349` | Math converted or written as picture. |
 | `PS2350` | Media options dropped. |
 | `PS2351` | Table style flattened. |
-| `PS2352` | Sections dropped. |
+| `PS2352` | Sections dropped, without the extensions of LibreOffice and PowerSharp. |
 | `PS2353` | Comment threads flattened. |
 | `PS2354` | Animation approximated. |
 | `PS2355` | Transition approximated. |

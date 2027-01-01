@@ -86,7 +86,7 @@ Of these, `PS2347`, `PS2348`, `PS2349`, `PS2358`, `PS2359` and `PS2363` have the
 | `PS2349` | Converts math or writes it as a picture | Check the formula in the saved file. |
 | `PS2350` | Drops options of media | Do not rely on trim, fade or bookmarks. |
 | `PS2351` | Writes a table style as direct formatting | Nothing. |
-| `PS2352` | Drops sections | Keep the PPTX file as well. |
+| `PS2352` | Drops sections | Write with the extensions of LibreOffice, which are on by default. |
 | `PS2353` | Writes comment threads as single comments | Nothing. |
 | `PS2354` | Approximates an animation | Use a simple entrance or exit. |
 | `PS2355` | Approximates a transition | Use a fade or a push. |

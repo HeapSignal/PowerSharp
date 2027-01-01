@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text;
+using PowerSharp.Equations;
+using PowerSharp.Formats;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -60,6 +63,48 @@ public sealed class InlineImageConverterTests
         var shape = (VectorShape)run.Shape(OdfPackageRun.Frame("<draw:text-box><text:p>a<draw:frame><draw:text-box/></draw:frame>b</text:p></draw:text-box>"));
         Assert.IsInstanceOfType<PreservedInline>(shape.TextBody!.Paragraphs[0].Items[1]);
         Assert.AreEqual(0, run.Read.Count("PS2325"));
+    }
+
+    // PowerPoint writes an equation in a text as a frame that stands in it like a character.
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-ODP-407")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void FormulaInText_IsAnEquationOfTheText(bool isEdited)
+    {
+        const string Frame = "<draw:frame text:anchor-type=\"as-char\" svg:width=\"0.2in\" svg:height=\"0.5in\" style:rel-width=\"scale\"><draw:object><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>a</mi><mi>b</mi></mfrac></math></draw:object></draw:frame>";
+        using var presentation = Presentation.Create();
+        VectorShape box = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddTextBox(new Rect2D(Length.Zero, Length.Zero, Length.FromCentimeters(9), Length.FromCentimeters(3)), "before|after");
+        using var loaded = Presentation.Load(new MemoryStream(Encoding.UTF8.GetBytes(Save(presentation).Replace("|", Frame, StringComparison.Ordinal))));
+
+        Paragraph paragraph = TextOf(loaded);
+        Assert.AreEqual("before", ((Run)paragraph.Items[0]).Text);
+        Assert.Contains("\\frac", MathConverter.ToLatex(((EquationItem)paragraph.Items[1]).Content));
+        Assert.AreEqual("after", ((Run)paragraph.Items[2]).Text);
+        if (isEdited)
+        {
+            ((Run)paragraph.Items[2]).Text = "changed";
+        }
+
+        string written = Save(loaded);
+
+        Assert.Contains("text:anchor-type=\"as-char\"", written);
+        Assert.Contains("rel-width=\"scale\"", written);
+        using var again = Presentation.Load(new MemoryStream(Encoding.UTF8.GetBytes(written)));
+        Assert.IsInstanceOfType<EquationItem>(TextOf(again).Items[1]);
+
+        static Paragraph TextOf(Presentation deck)
+        {
+            return deck.Slides[0].Shapes.Shapes.OfType<VectorShape>().Single(static shape => shape.TextBody?.Paragraphs[0].Items.Count == 3).TextBody!.Paragraphs[0];
+        }
+
+        static string Save(Presentation deck)
+        {
+            using var stream = new MemoryStream();
+            deck.Save(stream, DocumentFormat.Fodp);
+            return Encoding.UTF8.GetString(stream.ToArray());
+        }
     }
 
     // 10 pt text in a body 60 pt wide without insets: 12 characters to a line of 12 pt.

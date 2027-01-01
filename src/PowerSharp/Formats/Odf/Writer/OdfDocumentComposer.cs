@@ -142,7 +142,7 @@ internal sealed class OdfDocumentComposer
         _timing = new SmilTimingWriter(_profile, scope, AddSound) { Losses = losses };
         _transitions = new OdfTransitionWriter(_profile, scope, AddSound) { Losses = losses };
         _ids = new OdfShapeIds(_timing.FindId);
-        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses, IsPresentationLayoutTaken = name => IsCurrent && _kept.HasPageLayout(name), FirstSlideNumber = presentation.FirstSlideNumber, OmitsLayers = _isUntouched && !presentation.OdfSource!.HasLayerSet };
+        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses, IsPresentationLayoutTaken = name => IsCurrent && _kept.HasPageLayout(name), FirstSlideNumber = presentation.FirstSlideNumber, OmitsLayers = _isUntouched && presentation.OdfSource!.Layers is null, Layers = _isUntouched ? presentation.OdfSource!.Layers : null };
         _pages = new PageWriter(_contentStyles, _defaultTheme, _profile, scope) { Losses = losses };
         _notes = new OdfNotesWriter(_masters, _masterStyles, _defaultTheme, _profile, scope);
         _fonts = new FontFaceWriter(options, AddFile, scope) { Losses = losses };
@@ -420,7 +420,7 @@ internal sealed class OdfDocumentComposer
             _sections = SectionMarkerWriter.Create(_presentation.SectionsOrNull, _slides);
         }
 
-        for (int i = _sections is null ? _presentation.SectionsOrNull?.Count ?? 0 : 0; i > 0; i--)
+        for (int i = _sections is null && !_profile.WritesLibreOfficeExtensions ? _presentation.SectionsOrNull?.Count ?? 0 : 0; i > 0; i--)
         {
             _losses.Report(DiagnosticDescriptors.SectionsDropped2);
         }
@@ -822,7 +822,7 @@ internal sealed class OdfDocumentComposer
         // The handout of an ODF file is written as it was; the thumbnails, which the model has no place for, are kept with it.
         bool isWhole = IsCurrent && styles is not null && _kept.Index is not null;
         _notes.AddHandoutMaster(new HandoutMasterSource(
-            _presentation.NotesSize,
+            isWhole && SizeOfHandout(handout) is { } size ? size : _presentation.NotesSize,
             isWhole ? [] : placeholders,
             handout.BackgroundOrNull is not null && handout.GetEffectiveBackground().Fill.Value is SolidFill solid ? solid.Color : null,
             (xml, _) =>
@@ -844,6 +844,14 @@ internal sealed class OdfDocumentComposer
             StyleNameMemory.TryGet(handout, OdfNamespace.Draw, "style-name", out string style) ? _masterKeeper?.FindMasterPageStyle(style) : null,
             isWhole && StyleNameMemory.TryGet(handout, OdfNamespace.Presentation, "presentation-page-layout-name", out string pageLayout) && _kept.HasPageLayout(pageLayout) ? pageLayout : null));
         _losses.Leave(before);
+    }
+
+    // The model has one size for notes and handouts, and an ODF file can have two.
+    private Size2D? SizeOfHandout(HandoutMaster handout)
+    {
+        return StyleNameMemory.TryGet(handout, OdfNamespace.Style, "page-layout-name", out string name)
+            ? OdfPageLayouts.ReadSize(_scope, OdfPageLayouts.Find(_kept.Index!, _scope, name, null), null, OdfPageLayouts.IsNotesExtent)
+            : null;
     }
 
     // ---- Slides ----
@@ -900,7 +908,7 @@ internal sealed class OdfDocumentComposer
             {
                 foreach (Shape shape in slide.Shapes.Shapes)
                 {
-                    if (!OdfShapeWriter.IsDeclared(shape))
+                    if (!IsDeclaration(shape))
                     {
                         _shapes.Write(xml, shape, target);
                     }
@@ -937,6 +945,12 @@ internal sealed class OdfDocumentComposer
             Comments: slide.CommentsOrNull is { Count: > 0 } comments ? new OdfCommentWriter(_profile, _scope) { Losses = _losses, Source = _presentation.OdfSource?.Shapes }.ForSlide([.. comments]).Write : null));
     }
 
+    // LibreOffice and PowerPoint write the date, the footer and the number of a slide as frames of the page where the page has its own; these stay frames.
+    private bool IsDeclaration(Shape shape)
+    {
+        return OdfShapeWriter.IsDeclared(shape) && _presentation.OdfSource?.Shapes.IsFrameOfPage(shape) != true;
+    }
+
     // The date, the footer and the number are declarations of the page. With round-trip markers the shapes that they were are in ps:slide-shapes too, with their name, place and look.
     private void WriteDeclaredShapes(XmlWriter xml, Slide slide, OdfShapeTarget target)
     {
@@ -949,7 +963,7 @@ internal sealed class OdfDocumentComposer
         int order = 0;
         foreach (Shape shape in slide.Shapes.Shapes)
         {
-            if (OdfShapeWriter.IsDeclared(shape))
+            if (IsDeclaration(shape))
             {
                 if (!isStarted)
                 {
@@ -1009,7 +1023,7 @@ internal sealed class OdfDocumentComposer
                 ModelNode? before = _losses.Enter(notes);
                 foreach (Shape shape in notes.Shapes.Shapes)
                 {
-                    if (!OdfShapeWriter.IsDeclared(shape))
+                    if (!IsDeclaration(shape))
                     {
                         _shapes.Write(xml, shape, target);
                     }
@@ -1043,13 +1057,22 @@ internal sealed class OdfDocumentComposer
     private PageHeaderFooter HeaderFooterOf(Slide slide)
     {
         SlideHeaderFooter items = slide.HeaderFooter;
+        bool showsNumber = items.IsSlideNumberVisible && !IsFrame(PlaceholderRole.SlideNumber);
+        bool showsFooter = items.IsFooterVisible && !IsFrame(PlaceholderRole.Footer);
+        bool showsDate = items.IsDateTimeVisible && !IsFrame(PlaceholderRole.DateTime);
         PageDateTime? date = null;
-        if (items.IsDateTimeVisible && items.DateTime is { } shown && (shown.Field is not null || shown.Text is { Length: > 0 }))
+        if (showsDate && items.DateTime is { } shown && (shown.Field is not null || shown.Text is { Length: > 0 }))
         {
             date = new PageDateTime(shown.Field is null, shown.Text, shown.Field?.DateTimeFormatNumber is { } format ? _contentDates.GetName(format) : null);
         }
 
-        return new PageHeaderFooter(items.IsSlideNumberVisible, items.IsFooterVisible, items.IsDateTimeVisible, FooterText: items.IsFooterVisible ? items.FooterText : null, DateTime: date);
+        return new PageHeaderFooter(showsNumber, showsFooter, showsDate, FooterText: showsFooter ? items.FooterText : null, DateTime: date);
+
+        // What the page has as a frame is not declared as well: it would be there twice.
+        bool IsFrame(PlaceholderRole role)
+        {
+            return slide.Shapes.Shapes.Any(shape => shape.Placeholder?.Type == role && !IsDeclaration(shape));
+        }
     }
 
     // ---- Files of the source ----
@@ -1143,6 +1166,11 @@ internal sealed class OdfDocumentComposer
         Start(xml, OdfNamespace.Office, "presentation");
         _pages.WriteDeclarations(xml);
         _pages.WritePages(xml);
+        if (_profile.WritesLibreOfficeExtensions && _presentation.SectionsOrNull is { Count: > 0 } sections)
+        {
+            SectionMarkerWriter.WriteList(xml, sections, _slides, [.. _pages.Pages.Select(static page => page.Name)]);
+        }
+
         WriteShow(xml);
         xml.WriteEndElement();
         xml.WriteEndElement();

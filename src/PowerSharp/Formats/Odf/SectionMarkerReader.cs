@@ -14,6 +14,10 @@ namespace PowerSharp.Formats.Odf;
 /// <remarks>
 /// The pages may have been moved, copied or removed by another program since. Each section holds the slides from its marker to the next one, so every slide is in
 /// one section whatever happened; slides before the first marker are in a default section.
+/// <para>
+/// LibreOffice has an extension of its own for the sections since version 26.8: <c>loext:section-list</c> behind the pages, with the names of the slides of each section.
+/// It counts when the pages have no markers. A page without a name is there as "Slide 3" in the language of the program that wrote the file, so what does not name a page goes by its place.
+/// </para>
 /// </remarks>
 internal sealed class SectionMarkerReader
 {
@@ -23,6 +27,7 @@ internal sealed class SectionMarkerReader
     private readonly Presentation _presentation;
     private readonly OperationScope _scope;
     private readonly List<Marker> _markers = [];
+    private readonly List<ListedSection> _listed = [];
 
     /// <summary>Initializes a reader.</summary>
     /// <param name="presentation">The presentation that is loaded.</param>
@@ -56,10 +61,70 @@ internal sealed class SectionMarkerReader
         return true;
     }
 
-    /// <summary>Makes the sections, once every slide is attached.</summary>
-    /// <returns>The number of sections.</returns>
-    public int Complete()
+    /// <summary>Reads the list of sections of LibreOffice.</summary>
+    /// <param name="reader">The reader on a child of <c>office:presentation</c>; it is after the element when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the element was the list.</returns>
+    public bool TryReadList(XmlReader reader)
     {
+        ArgumentNullException.ThrowIfNull(reader);
+        if (!OdfNamespaces.IsElement(reader, OdfNamespace.Loext, SectionMarkerWriter.ListElementName))
+        {
+            return false;
+        }
+
+        OdfXmlWalk.ReadChildren(reader, child =>
+        {
+            if (!OdfNamespaces.IsElement(child, OdfNamespace.Loext, SectionMarkerWriter.ElementName))
+            {
+                child.Skip();
+                return;
+            }
+
+            string name = OdfNamespaces.GetAttribute(child, OdfNamespace.Loext, "name") ?? string.Empty;
+            _ = Guid.TryParseExact(OdfNamespaces.GetAttribute(child, OdfNamespace.Loext, "identifier"), "B", out Guid id);
+            string? first = null;
+            int count = 0;
+            OdfXmlWalk.ReadChildren(child, slide =>
+            {
+                if (OdfNamespaces.IsElement(slide, OdfNamespace.Loext, SectionMarkerWriter.SlideElementName))
+                {
+                    first ??= OdfNamespaces.GetAttribute(slide, OdfNamespace.Loext, "name") ?? string.Empty;
+                    count++;
+                }
+
+                slide.Skip();
+            });
+            _listed.Add(new ListedSection(name.Length > MaxNameLength ? name[..MaxNameLength] : name, id, first, count));
+        });
+        return true;
+    }
+
+    // The sections of the list as markers. The sections hold the slides in their order, so a section begins behind the slides of the one before, unless its first slide has a name that says otherwise.
+    private void UseList(Func<string, Slide?> findSlide)
+    {
+        SlideList slides = _presentation.Slides;
+        int next = 0;
+        foreach (ListedSection section in _listed)
+        {
+            int start = section.First is { } first && findSlide(first) is { } named ? slides.IndexOf(named) : next;
+            start = Math.Min(Math.Max(start, next), slides.Count);
+            next = Math.Min(start + section.Count, slides.Count);
+            _markers.Add(start < slides.Count ? new Marker(slides[start], section.Name, section.Id, isAfter: false) : new Marker(slides[^1], section.Name, section.Id, isAfter: true));
+        }
+    }
+
+    /// <summary>Makes the sections, once every slide is attached.</summary>
+    /// <param name="findSlide">Finds a slide by the name of its page.</param>
+    /// <returns>The number of sections that the round-trip markers of PowerSharp stand for.</returns>
+    public int Complete(Func<string, Slide?> findSlide)
+    {
+        ArgumentNullException.ThrowIfNull(findSlide);
+        bool hasMarkers = _markers.Count > 0;
+        if (!hasMarkers && _presentation.Slides.Count > 0)
+        {
+            UseList(findSlide);
+        }
+
         if (_markers.Count == 0)
         {
             return 0;
@@ -89,8 +154,10 @@ internal sealed class SectionMarkerReader
             sections.AttachLastForRead(section);
         }
 
-        return sections.Count;
+        return hasMarkers ? sections.Count : 0;
     }
+
+    private sealed record ListedSection(string Name, Guid Id, string? First, int Count);
 
     private sealed class Marker(Slide slide, string name, Guid id, bool isAfter)
     {

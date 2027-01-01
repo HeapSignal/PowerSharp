@@ -21,6 +21,9 @@ public sealed class CanonicalOdfComparerTests
     [DataRow("<office:styles><style:default-style style:family=\"graphic\"/></office:styles>", "", false)]
     [DataRow("<office:font-face-decls/>", "", true)]
     [DataRow("<office:font-face-decls><style:font-face style:name=\"A\" svg:font-family=\"A\"/></office:font-face-decls>", "", false)]
+    [DataRow("", "<office:font-face-decls><style:font-face style:name=\"A\" svg:font-family=\"A\"/></office:font-face-decls>", true)]
+    [DataRow("<draw:frame style:rel-width=\"scale\"/>", "<draw:frame/>", false)]
+    [DataRow("<draw:object-ole xlink:href=\"./Object 1\" xlink:show=\"replace\"/>", "<draw:object-ole xlink:href=\"Object 1/\"/>", true)]
     public void Element_ThatSaysNothing_IsNoDifference(string first, string second, bool isSame)
     {
         AssertSame(first, second, isSame);
@@ -58,6 +61,6 @@ public sealed class CanonicalOdfComparerTests
     {
         return Encoding.UTF8.GetBytes("<office:document xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\""
             + " xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:anim=\"urn:oasis:names:tc:opendocument:xmlns:animation:1.0\""
-            + " xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\">" + content + "</office:document>");
+            + " xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">" + content + "</office:document>");
     }
 }

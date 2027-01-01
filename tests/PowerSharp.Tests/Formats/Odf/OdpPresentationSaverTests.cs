@@ -133,7 +133,7 @@ public sealed class OdpPresentationSaverTests
         using var stream = new MemoryStream();
 
         FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => presentation.Save(stream, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { LossPolicy = ConversionLossPolicy.Fail, Extensions = OdfExtensions.LibreOffice } }));
+            () => presentation.Save(stream, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { LossPolicy = ConversionLossPolicy.Fail, Extensions = OdfExtensions.None } }));
 
         Assert.AreEqual(0, stream.Length);
         Assert.Contains("sections", exception.Message);

@@ -191,6 +191,7 @@ internal sealed class OdpPresentationLoader
 
         var pages = new PageReader(drawing, masters, new OdfLayoutSynthesis(document));
         var sections = new SectionMarkerReader(_presentation, _scope);
+        pages.ListReader = sections.TryReadList;
         if (options.UseRoundTripMarkers)
         {
             pages.ChildReader = sections.TryRead;
@@ -207,7 +208,7 @@ internal sealed class OdpPresentationLoader
         progress.Advance(1);
         ReadOptional(SettingsName, reader => ReadSection(reader, "settings", section => new OdfSettingsReader(document).Read(section, masters.Handout.SlidesPerPage)));
         progress.Advance(1);
-        KeepFiles(version, meta, masters, sections.Complete() > 0);
+        KeepFiles(version, meta, masters, sections.Complete(pages.FindSlide) > 0);
         Finish(document, masters, progress);
     }
 
@@ -367,7 +368,7 @@ internal sealed class OdpPresentationLoader
         progress.Complete();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetConversionReport(document.Losses.Build(_format));
-        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters, document.Index), HasLayerSet = masters.Layers.HasLayerSet, TableTemplates = document.TableTemplates.Names };
+        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters, document.Index), Layers = masters.Layers.HasLayerSet ? masters.Layers.Declared : null, TableTemplates = document.TableTemplates.Names };
         document.SourceShapes.Complete(_presentation);
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.ChartOptions = _options.Charts;

@@ -516,7 +516,7 @@ internal sealed class OdfShapeWriter
             HasHidden = true;
             Attribute(xml, OdfNamespace.Draw, "layer", MasterPageWriter.HiddenLayer);
         }
-        else if (target.WriteAttributes is not null)
+        else if (target.WriteAttributes is not null && source?.IsUnchanged(shape) != true)
         {
             target.WriteAttributes(xml);
         }
@@ -552,6 +552,11 @@ internal sealed class OdfShapeWriter
                 Attribute(xml, OdfNamespace.PowerSharp, "order", order.ToString(CultureInfo.InvariantCulture));
                 target.Order = null;
             }
+        }
+
+        if (origin is null && source?.IsUnchanged(shape) == true)
+        {
+            OdfPreservedWriter.WriteRelativeSize(xml, shape);
         }
 
         OdfPreservedWriter.WriteAttributes(xml, shape);
@@ -678,7 +683,7 @@ internal sealed class OdfShapeWriter
         if (!ReferenceEquals(_lastKept.Shape, shape) || !ReferenceEquals(_lastKept.Page, page))
         {
             TextBody? text = (shape as VectorShape)?.TextBody;
-            _lastKept = (shape, page, _services.Keeper is { } keeper && !(text is not null && HasText(text) && shape.Placeholder?.Type is PlaceholderRole.Footer or PlaceholderRole.Header && !IsField(text)) ? keeper.Find(shape, page) : null);
+            _lastKept = (shape, page, _services.Keeper is { } keeper && !(text is not null && HasText(text) && target.IsTemplate && shape.Placeholder?.Type is PlaceholderRole.Footer or PlaceholderRole.Header && !IsField(text)) ? keeper.Find(shape, page) : null);
         }
 
         return _lastKept.Look;
@@ -827,6 +832,41 @@ internal sealed class OdfShapeWriter
         return body is { Paragraphs: [{ Items: [EquationItem item] }] } ? item.Content : null;
     }
 
+    // The frame of a formula in a text, which only a file of PowerPoint has: with its place and size, and the formula as it is now.
+    private bool WriteInlineFormula(XmlWriter? xml, EquationItem item, string? styleName)
+    {
+        if (_services.Presentation.OdfSource?.Shapes.FindInlineFrame(item) is not { } frame)
+        {
+            return false;
+        }
+
+        if (xml is not null)
+        {
+            Start(xml, "frame");
+            foreach (OdfStyleAttribute attribute in frame.Attributes)
+            {
+                if (attribute.Namespace is OdfNamespace.Text or OdfNamespace.Svg or OdfNamespace.Style)
+                {
+                    MasterPageWriter.Attribute(xml, attribute.Namespace, attribute.LocalName, attribute.Value);
+                }
+            }
+
+            if (styleName is not null)
+            {
+                MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "style-name", styleName);
+            }
+
+            if (!_services.Media.WriteFormula(xml, item.Content))
+            {
+                _services.Losses.Report(DiagnosticDescriptors.MathConvertedOrWrittenAsPicture, ConversionLossKind.Approximated, LossSeverity.Major, "math.inline", "MathML does not say all of it");
+            }
+
+            xml.WriteEndElement();
+        }
+
+        return true;
+    }
+
     // Whether the style draws anything around the content of the frame.
     private static bool HasInk(List<AutomaticStyleProperty> properties)
     {
@@ -909,7 +949,9 @@ internal sealed class OdfShapeWriter
                 SlideName = _services.SlideName,
                 SoundPath = _services.Media.AddSound,
                 ParagraphId = target.ParagraphId,
+                InlineFormula = WriteInlineFormula,
                 DateTimeStyleName = _services.DateStyles.GetName,
+                KeptDataStyle = name => _services.Keeper?.FindDataStyle(name) is { } data ? _services.DateStyles.GetName(data) : null,
                 IsPlaceholder = presentationClass is not null,
 
                 // The body differs from the attached one when a field stands for its text.
@@ -969,7 +1011,8 @@ internal sealed class OdfShapeWriter
 
             OdfKeptNames? names = KeptOf(shape, target)?.Names;
             bool isFurniture = target.IsTemplate && names is null && shape is { TextBody.Paragraphs.Count: > 0, Placeholder.Type: PlaceholderRole.DateTime or PlaceholderRole.Footer or PlaceholderRole.Header or PlaceholderRole.SlideNumber };
-            bool isEmpty = !isFurniture && !HasText(shape.TextBody);
+            bool hasNoText = !isFurniture && !HasText(shape.TextBody);
+            bool isEmpty = hasNoText && _services.Presentation.OdfSource?.Shapes.IsEmptyPlaceholder(shape) != false;
             StartPlaceholder(xml, shape, frame, target, properties, presentationClass, isEmpty);
             if (shape.TextBody is null && KeptOf(shape, target) is not null)
             {
@@ -979,7 +1022,15 @@ internal sealed class OdfShapeWriter
             }
 
             Start(xml, "text-box");
-            if (!isEmpty)
+            if (hasNoText)
+            {
+                if (!isEmpty && names is { Count: > 0 })
+                {
+                    // An empty paragraph of the file, which has a style.
+                    WriteText(xml, shape.TextBody!, target, presentationClass, shape.TextBody, names);
+                }
+            }
+            else
             {
                 WriteText(xml, target.IsTemplate && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, names);
             }
@@ -1161,7 +1212,10 @@ internal sealed class OdfShapeWriter
     private void StartPlaceholder(XmlWriter xml, Shape shape, ShapePlacement frame, OdfShapeTarget target, List<AutomaticStyleProperty> properties, string presentationClass, bool isEmpty)
     {
         Start(xml, "frame");
-        WriteCommon(xml, shape, target, NameOf(properties, target.TextStyles.NameOf(MasterPageWriter.StyleRoleOf(presentationClass))), isPresentation: true);
+
+        // To ask for the name of a style of the master page is to refer to it, and a style that nothing refers to is not written.
+        string? style = KeptOf(shape, target) is null ? NameOf(properties, target.TextStyles.NameOf(MasterPageWriter.StyleRoleOf(presentationClass))) : null;
+        WriteCommon(xml, shape, target, style, isPresentation: true);
         WritePlace(xml, frame);
         WriteClass(xml, shape, presentationClass, isEmpty);
     }
@@ -1183,7 +1237,7 @@ internal sealed class OdfShapeWriter
     private void WriteThumbnail(XmlWriter xml, Shape shape, ShapePlacement frame, OdfShapeTarget target, List<AutomaticStyleProperty> properties)
     {
         Start(xml, "page-thumbnail");
-        WriteCommon(xml, shape, target, NameOf(properties, target.TextStyles.NameOf(OutlineStyleRole.Title)), isPresentation: true);
+        WriteCommon(xml, shape, target, KeptOf(shape, target) is null ? NameOf(properties, target.TextStyles.NameOf(OutlineStyleRole.Title)) : null, isPresentation: true);
         WritePlace(xml, frame);
         if (_services.Presentation.OdfSource?.Shapes.HasPageNumber(shape) == true && target.PageNumber is { } number)
         {
@@ -1757,7 +1811,7 @@ internal sealed class OdfShapeWriter
         AddProtection(properties, table);
         AddDecorative(properties, table);
         StartFrame(xml, table, frame, target, properties);
-        writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId, DateTimeStyleName = _services.DateStyles.GetName });
+        writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId, InlineFormula = WriteInlineFormula, DateTimeStyleName = _services.DateStyles.GetName, KeptDataStyle = name => _services.Keeper?.FindDataStyle(name) is { } data ? _services.DateStyles.GetName(data) : null });
         _ = TryWriteContent(xml, table);
         WriteFrameEnd(xml, table);
     }

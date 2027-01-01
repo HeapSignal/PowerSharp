@@ -9,6 +9,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -663,6 +664,9 @@ internal sealed class MasterPageWriter
     /// <summary>Gets a value indicating whether the layers are not declared, as in the file that was read, of which nothing has changed.</summary>
     internal bool OmitsLayers { get; init; }
 
+    /// <summary>Gets the layers of the file that was read, of which nothing has changed, or <see langword="null"/> for those that LibreOffice has.</summary>
+    internal IReadOnlyList<OdfLayer>? Layers { get; init; }
+
     /// <summary>Gets the number of the first slide, which the page layouts say.</summary>
     internal int FirstSlideNumber { get; init; } = 1;
 
@@ -874,14 +878,24 @@ internal sealed class MasterPageWriter
     private void WriteLayers(XmlWriter writer)
     {
         Start(writer, OdfNamespace.Draw, "layer-set");
-        foreach (string layer in s_layers)
+        foreach (OdfLayer layer in Layers ?? [.. s_layers.Select(static name => new OdfLayer(name, false, false))])
         {
             Start(writer, OdfNamespace.Draw, "layer");
-            Attribute(writer, OdfNamespace.Draw, "name", layer);
+            Attribute(writer, OdfNamespace.Draw, "name", layer.Name);
+            if (layer.IsProtected)
+            {
+                Attribute(writer, OdfNamespace.Draw, "protected", OdfBoolean.Format(true));
+            }
+
+            if (layer.IsHidden)
+            {
+                Attribute(writer, OdfNamespace.Draw, "display", "none");
+            }
+
             writer.WriteEndElement();
         }
 
-        if (HasHiddenShapes)
+        if (HasHiddenShapes && Layers?.Any(static layer => layer.Name == HiddenLayer) != true)
         {
             Start(writer, OdfNamespace.Draw, "layer");
             Attribute(writer, OdfNamespace.Draw, "name", HiddenLayer);

@@ -34,4 +34,8 @@ internal sealed record OdfSourceRow(string? StyleName, string? CellStyleName, in
 /// <param name="Width">The width of the frame, or <see langword="null"/>.</param>
 /// <param name="Height">The height of the frame, or <see langword="null"/>.</param>
 internal sealed record OdfSourceTable(
-    string? StyleName, string? TemplateName, IReadOnlyList<OdfSourceColumn> Columns, IReadOnlyList<OdfSourceRow> Rows, Length? Width, Length? Height);
+    string? StyleName, string? TemplateName, IReadOnlyList<OdfSourceColumn> Columns, IReadOnlyList<OdfSourceRow> Rows, Length? Width, Length? Height)
+{
+    /// <summary>Gets a value indicating whether the table has a name of its own, beside that of its frame.</summary>
+    internal bool HasName { get; init; } = true;
+}

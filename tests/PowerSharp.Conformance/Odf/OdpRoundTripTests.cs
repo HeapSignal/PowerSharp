@@ -30,9 +30,10 @@ public sealed class OdpRoundTripTests
     [Timeout(120_000, CooperativeCancellation = true)]
     public void FileOfTheCorpus_WrittenTwice_SaysTheSame(string id)
     {
-        byte[] first = Rewrite(Input(id));
+        DocumentFormat format = FormatOf(id);
+        byte[] first = Rewrite(Input(id), format);
 
-        IReadOnlyList<OdfDifference> differences = CanonicalOdfComparer.Compare(first, Rewrite(first));
+        IReadOnlyList<OdfDifference> differences = CanonicalOdfComparer.Compare(first, Rewrite(first, format));
 
         Report(id + "-twice", differences);
         OpenDifferences.Check("odp-twice", id, differences);
@@ -45,7 +46,7 @@ public sealed class OdpRoundTripTests
     {
         byte[] input = Input(id);
 
-        IReadOnlyList<OdfDifference> differences = CanonicalOdfComparer.Compare(input, Rewrite(input));
+        IReadOnlyList<OdfDifference> differences = CanonicalOdfComparer.Compare(input, Rewrite(input, FormatOf(id)));
 
         Report(id, differences);
         OpenDifferences.Check("odp-source", id, differences);
@@ -62,11 +63,17 @@ public sealed class OdpRoundTripTests
         return file.ReadAllBytes();
     }
 
-    private static byte[] Rewrite(byte[] input)
+    // A template stays one, and a flat file stays one file of XML.
+    private static DocumentFormat FormatOf(string id)
     {
-        using var presentation = Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Odp });
+        return CorpusApi.Default.Get(id).Format switch { "otp" => DocumentFormat.Otp, "fodp" => DocumentFormat.Fodp, _ => DocumentFormat.Odp };
+    }
+
+    private static byte[] Rewrite(byte[] input, DocumentFormat format)
+    {
+        using var presentation = Presentation.Load(input, new LoadOptions { Format = format });
         using var output = new MemoryStream();
-        presentation.Save(output, DocumentFormat.Odp);
+        presentation.Save(output, format);
         return output.ToArray();
     }
 

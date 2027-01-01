@@ -73,6 +73,59 @@ public sealed class SectionMarkerTests
     }
 
     [TestMethod]
+    [DataRow(DocumentFormat.Odp)]
+    [DataRow(DocumentFormat.Fodp)]
+    public void Sections_AsLibreOfficeWritesThem_ComeBack(DocumentFormat format)
+    {
+        using Presentation presentation = Deck(5);
+        presentation.Slides[3].Name = "Results";
+        _ = presentation.Sections.Add("One", presentation.Slides[0]);
+        _ = presentation.Sections.Add("Two", presentation.Slides[1]);
+        _ = presentation.Sections.Add("Three", presentation.Slides[3]);
+        _ = presentation.Sections.AddEmpty("Last", 3);
+        var collector = new ConversionReportCollector();
+
+        using Presentation loaded = RoundTrip(presentation, format, new SaveOptions { Odp = new OdpSaveOptions { Extensions = OdfExtensions.LibreOffice, ReportCollector = collector } });
+
+        Assert.AreEqual("One 1, Two 2, Three 2, Last 0", Describe(loaded));
+        CollectionAssert.AreEqual(presentation.Sections.Select(static section => section.Id).ToArray(), loaded.Sections.Select(static section => section.Id).ToArray());
+        Assert.IsFalse(collector.Report!.Losses.Any(static loss => loss.Code == "PS2352"));
+    }
+
+    [TestMethod]
+    public void Sections_ListOfLibreOffice_NamesPages()
+    {
+        using Presentation presentation = Deck(3);
+        presentation.Slides[2].Name = "Results";
+        _ = presentation.Sections.Add("One", presentation.Slides[0]);
+        var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Fodp, new SaveOptions { Odp = new OdpSaveOptions { Extensions = OdfExtensions.LibreOffice } });
+
+        string text = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+
+        int list = text.IndexOf("<loext:section-list>", StringComparison.Ordinal);
+        Assert.IsGreaterThan(text.LastIndexOf("</draw:page>", StringComparison.Ordinal), list);
+        Assert.Contains("<loext:section-slide loext:name=\"Slide 1\"", text[list..]);
+        Assert.Contains("<loext:section-slide loext:name=\"Slide 2\"", text[list..]);
+        Assert.Contains("<loext:section-slide loext:name=\"Results\"", text[list..]);
+    }
+
+    [TestMethod]
+    public void Sections_ListInAnotherLanguage_GoesByPlace()
+    {
+        using Presentation presentation = Deck(4);
+        _ = presentation.Sections.Add("One", presentation.Slides[0]);
+        _ = presentation.Sections.Add("Two", presentation.Slides[3]);
+        var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Fodp, new SaveOptions { Odp = new OdpSaveOptions { Extensions = OdfExtensions.LibreOffice } });
+        string text = System.Text.Encoding.UTF8.GetString(stream.ToArray()).Replace("loext:name=\"Slide ", "loext:name=\"Folie ", StringComparison.Ordinal);
+
+        using var loaded = Presentation.Load(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)));
+
+        Assert.AreEqual("One 3, Two 1", Describe(loaded));
+    }
+
+    [TestMethod]
     public void Sections_WithoutMarkers_AreReported()
     {
         using Presentation presentation = Deck(2);

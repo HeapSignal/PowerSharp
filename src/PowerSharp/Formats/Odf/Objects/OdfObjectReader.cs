@@ -253,6 +253,37 @@ internal static class OdfObjectReader
         return null;
     }
 
+    /// <summary>Reads the formula of a frame that stands in the flow of a text, as PowerPoint writes one.</summary>
+    /// <param name="frame">The <c>draw:frame</c>.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The formula, or <see langword="null"/> when the frame has something else.</returns>
+    internal static EquationItem? ReadInlineMath(string frame, OdfPartContext part)
+    {
+        using XmlReader reader = CreateReader(frame, part);
+        while (reader.Read())
+        {
+            if (reader.NodeType != XmlNodeType.Element || !OdfNamespaces.IsElement(reader, OdfNamespace.Draw, "object"))
+            {
+                continue;
+            }
+
+            if (OdfNamespaces.GetAttribute(reader, OdfNamespace.Xlink, "href")?.Trim() is not { Length: > 0 } href)
+            {
+                return TryReadMath(reader, part.Scope.Limits);
+            }
+
+            if (part.Document.Content?.FindSubdocument(href) is not { Kind: OdfSubdocumentKind.Formula } document)
+            {
+                return null;
+            }
+
+            using XmlReader? math = document.OpenPart("content.xml");
+            return math is null ? null : TryReadMath(math, part.Scope.Limits);
+        }
+
+        return null;
+    }
+
     private static VectorShape CreateMathShape(EquationItem item)
     {
         var body = new TextBody();

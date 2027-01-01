@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
@@ -60,8 +61,14 @@ internal sealed record OdfTextContext
     /// <summary>Gets the lookup of the <c>xml:id</c> of a paragraph that an animation refers to (<see cref="SmilTimingWriter.FindId"/>), or <see langword="null"/> when there are none.</summary>
     public Func<Paragraph, string?>? ParagraphId { get; init; }
 
+    /// <summary>Gets what writes the frame of a formula that stood in the flow of the text of the file that was read, with the style that it has in the document, or <see langword="null"/>; it returns <see langword="false"/> for another formula.</summary>
+    public Func<XmlWriter?, EquationItem, string?, bool>? InlineFormula { get; init; }
+
     /// <summary>Gets the lookup of the name of the data style of a date and time format (1 to 13), or <see langword="null"/> when no data style is written (the format is approximated, PS2325).</summary>
     public Func<int, string?>? DateTimeStyleName { get; init; }
+
+    /// <summary>Gets the lookup of the name that a data style of the file that was read has in the document, or <see langword="null"/>.</summary>
+    public Func<string, string?>? KeptDataStyle { get; init; }
 
     /// <summary>Gets a value indicating whether the text belongs to a placeholder: a date and time field then is the presentation date-time field of the page and not a date field of the text.</summary>
     public bool IsPlaceholder { get; init; }
@@ -836,6 +843,13 @@ internal sealed class OdfTextWriter
         }
 
         List<Atom> atoms = Atoms(plan, context);
+        if (atoms.Count == 0 && context.Kept?.GetValueOrDefault(plan.Paragraph.EndProperties) is { } endStyle)
+        {
+            MasterPageWriter.Start(writer, OdfNamespace.Text, "span");
+            MasterPageWriter.Attribute(writer, OdfNamespace.Text, "style-name", endStyle);
+            writer.WriteEndElement();
+        }
+
         int at = 0;
         while (at < atoms.Count)
         {
@@ -860,7 +874,13 @@ internal sealed class OdfTextWriter
         {
             if (item is EquationItem math)
             {
-                // A paragraph of ODF has no formula in the flow of its text (a formula that stands alone is an object, OdfShapeWriter).
+                if (context.InlineFormula?.Invoke(null, math, null) == true)
+                {
+                    atoms.Add(new Atom(AtomKind.Formula, string.Empty, null, null, paragraphLink) { Math = math, MathStyle = context.Kept?.GetValueOrDefault(math) });
+                    continue;
+                }
+
+                // No program but PowerPoint shows a formula in the flow of a text of ODF, so only one that was there stays (a formula that stands alone is an object, OdfShapeWriter).
                 Losses.Report(DiagnosticDescriptors.MathConvertedOrWrittenAsPicture, ConversionLossKind.Approximated, LossSeverity.Major, "math.inline", "written as the text of its LaTeX");
                 atoms.Add(new Atom(AtomKind.Text, Sanitize(MathAgentText.Of(math)), null, context.Kept is null ? StyleOf(new RunProperties(), plan) : null, paragraphLink));
                 continue;
@@ -919,6 +939,9 @@ internal sealed class OdfTextWriter
                 atoms.Add(new Atom(AtomKind.Field, cached.Length > 0 ? cached : PageNumberPlaceholder, FieldForm.PageNumber, styleName, link)
                 {
                     // The number of the current page is what the field shows by itself.
+                    NumberFormat = context.Kept is not null && field.PreservedOrNull is { } preserved
+                        ? preserved.FirstOrDefault(static payload => payload is { Format: PreservedFormat.Odf, Kind: PreservedKind.Attribute, LocalName: "num-format" } && OdfNamespaces.Identify(payload.NamespaceUri) == OdfNamespace.Style)?.Text
+                        : null,
                     HasNoSelection = context.Kept is not null && !StyleNameMemory.TryGet(field, OdfNamespace.Text, "select-page", out _),
                     Marked = context.FieldText,
                 });
@@ -930,7 +953,9 @@ internal sealed class OdfTextWriter
                 atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Footer, styleName, link) { Marked = context.FieldText });
                 break;
             case FieldKind.DateTime:
-                if (context.IsPlaceholder)
+                // PowerPoint writes the date in a placeholder as a field of the text, with a format of its own.
+                string? own = context.Kept is not null && StyleNameMemory.TryGet(field, OdfNamespace.Style, "data-style-name", out string source) ? source : null;
+                if (context.IsPlaceholder && own is null)
                 {
                     atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.PageDateTime, styleName, link)
                     {
@@ -944,7 +969,7 @@ internal sealed class OdfTextWriter
                 }
 
                 int? format = field.Type.DateTimeFormatNumber;
-                string? dataStyle = format is { } number && number > 0 ? context.DateTimeStyleName?.Invoke(number) : null;
+                string? dataStyle = own is not null && context.KeptDataStyle?.Invoke(own) is { } known ? known : format is { } number && number > 0 ? context.DateTimeStyleName?.Invoke(number) : null;
                 if (format is > 1 && dataStyle is null)
                 {
                     Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.field.dateTimeFormat");
@@ -989,7 +1014,7 @@ internal sealed class OdfTextWriter
 
         for (int i = start; i < end; i++)
         {
-            WriteAtom(writer, atoms, i);
+            WriteAtom(writer, atoms, i, context);
         }
 
         if (first.StyleName is not null)
@@ -1003,7 +1028,7 @@ internal sealed class OdfTextWriter
         }
     }
 
-    private static void WriteAtom(XmlWriter writer, List<Atom> atoms, int index)
+    private static void WriteAtom(XmlWriter writer, List<Atom> atoms, int index, OdfTextContext context)
     {
         Atom atom = atoms[index];
         switch (atom.Kind)
@@ -1014,6 +1039,9 @@ internal sealed class OdfTextWriter
                 break;
             case AtomKind.Field:
                 WriteField(writer, atom);
+                break;
+            case AtomKind.Formula:
+                _ = context.InlineFormula!(writer, atom.Math!, atom.MathStyle);
                 break;
             default:
                 WriteText(writer, atoms, index);
@@ -1029,6 +1057,11 @@ internal sealed class OdfTextWriter
         {
             case FieldForm.PageNumber:
                 MasterPageWriter.Start(writer, OdfNamespace.Text, "page-number");
+                if (atom.NumberFormat is not null)
+                {
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Style, "num-format", atom.NumberFormat);
+                }
+
                 if (!atom.HasNoSelection)
                 {
                     MasterPageWriter.Attribute(writer, OdfNamespace.Text, "select-page", "current");
@@ -1308,6 +1341,7 @@ internal sealed class OdfTextWriter
         Text,
         Break,
         Field,
+        Formula,
     }
 
     private enum FieldForm
@@ -1333,7 +1367,13 @@ internal sealed class OdfTextWriter
 
         public Hyperlink? Link { get; } = link;
 
+        public EquationItem? Math { get; init; }
+
+        public string? MathStyle { get; init; }
+
         public bool HasNoSelection { get; init; }
+
+        public string? NumberFormat { get; init; }
 
         public FieldForm Form => FormOrNull ?? FieldForm.None;
 

@@ -34,6 +34,7 @@ internal sealed class LayerMapper
 {
     private readonly OperationScope _scope;
     private readonly Dictionary<string, OdfLayer> _layers = new(StringComparer.Ordinal);
+    private readonly List<OdfLayer> _declared = [];
 
     /// <summary>Initializes the mapper.</summary>
     /// <param name="scope">The operation scope.</param>
@@ -46,6 +47,9 @@ internal sealed class LayerMapper
 
     /// <summary>Gets the layers, by name.</summary>
     public IReadOnlyDictionary<string, OdfLayer> Layers => _layers;
+
+    /// <summary>Gets the layers in the order of the document.</summary>
+    public IReadOnlyList<OdfLayer> Declared => _declared;
 
     /// <summary>Gets a value indicating whether the document has a <c>draw:layer-set</c>.</summary>
     public bool HasLayerSet { get; private set; }
@@ -84,7 +88,12 @@ internal sealed class LayerMapper
             }
 
             _ = OdfBoolean.TryRead(child.GetAttribute(OdfNamespace.Draw, "protected"), _scope, "draw:protected", location, out bool isProtected);
-            if (!_layers.TryAdd(name, new OdfLayer(name, hidden, isProtected)))
+            var layer = new OdfLayer(name, hidden, isProtected);
+            if (_layers.TryAdd(name, layer))
+            {
+                _declared.Add(layer);
+            }
+            else
             {
                 _scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.layer:" + name);
             }

@@ -171,6 +171,21 @@ public sealed class OdfGraphicFrameLossTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-385")]
+    public void LinkedObject_WithAnAbsoluteAddress_StaysALink()
+    {
+        var address = new Uri("https://example.com/book.xlsx");
+        (ConversionReport report, Presentation loaded, _) = Save(slide => slide.Shapes.Shapes.AddOleObject(address, "Excel.Sheet.12", s_bounds, preview: Picture(slide)).Name = "Linked");
+        using (loaded)
+        {
+            Assert.IsFalse(report.Losses.Any(static loss => loss.Feature == "object.link"));
+            EmbeddedObjectShape shape = loaded.Slides[0].Shapes.FindByName("Linked").OfType<EmbeddedObjectShape>().Single();
+            Assert.AreEqual(address, ((LinkedOle)shape.Source).Target);
+            Assert.IsNotNull(shape.Preview);
+        }
+    }
+
+    [TestMethod]
     public void OtherFrame_WithAPicture_BecomesThePicture()
     {
         (ConversionReport report, Presentation loaded, _) = Save(static slide => AddUnknownObject(slide, Picture(slide)).Name = "Other");

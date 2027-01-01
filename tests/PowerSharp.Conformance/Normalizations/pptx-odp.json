@@ -79,7 +79,7 @@
       "losses": ["PS2352"],
       "elements": ["p14:sectionLst"],
       "description": "The sections of the deck are gone",
-      "justification": "ODF has no sections; the round-trip extension of PowerSharp keeps them (FR-ODP-410). A step has to report the loss; without the report the difference fails."
+      "justification": "ODF has no sections; the extensions of LibreOffice and PowerSharp keep them (FR-ODP-410). A step has to report the loss; without the report the difference fails."
     },
     {
       "id": "NR-23-12",

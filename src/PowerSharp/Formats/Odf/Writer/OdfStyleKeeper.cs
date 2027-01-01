@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Equations;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
@@ -128,6 +129,14 @@ internal sealed class OdfStyleKeeper(
         }
     }
 
+    /// <summary>Tells whether an unchanged table had a name in the file. That of its frame is the name of the table in the model.</summary>
+    /// <param name="table">The table.</param>
+    /// <returns><see langword="true"/> also for a table that is new or has changed.</returns>
+    internal bool HasTableName(Table table)
+    {
+        return shapes.FindTable(table) is not { HasName: false };
+    }
+
     /// <summary>Finds the styles of the text of a cell of a table that <see cref="FindTable"/> found.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="styleName">The style that the element of the cell names, or <see langword="null"/>.</param>
@@ -147,6 +156,15 @@ internal sealed class OdfStyleKeeper(
         return kept.Index is null || !shapes.IsCurrent ? null : family == "list" ? FindList(name) : Write(family, name);
     }
 
+    /// <summary>Finds the data style of a date or a time.</summary>
+    /// <param name="name">The name of the style in the file.</param>
+    /// <returns>The element, or <see langword="null"/> when the file has none or it cannot stand alone.</returns>
+    internal OdfStyleElement? FindDataStyle(string name)
+    {
+        return kept.Index is { } index && index.TryFindResource(OdfNamespace.Number, name, part, out OdfStyleResource style) && style.Element.LocalName is "date-style" or "time-style"
+            && !style.Element.Children.Any(static child => child.LocalName == "map") ? style.Element : null;
+    }
+
     private OdfKeptNames? NamesOf(TextBody? body)
     {
         var names = new OdfKeptNames();
@@ -157,8 +175,29 @@ internal sealed class OdfStyleKeeper(
                 return null;
             }
 
+            // An empty paragraph has the height that the span in it gives it.
+            if (paragraph.Items.Count == 0 && !TryAdd(names, paragraph.EndProperties, "text"))
+            {
+                return null;
+            }
+
             foreach (InlineItem item in paragraph.Items)
             {
+                if (item is EquationItem math && shapes.FindInlineFrame(math) is { } frame)
+                {
+                    if (frame.GetAttribute(OdfNamespace.Draw, "style-name") is { Length: > 0 } look)
+                    {
+                        if (Write("graphic", look) is not { } written)
+                        {
+                            return null;
+                        }
+
+                        names.Add(item, written);
+                    }
+
+                    continue;
+                }
+
                 if (item is not (Run or LineBreak or TextField) || !TryAdd(names, item, "text"))
                 {
                     return null;
@@ -291,8 +330,8 @@ internal sealed class OdfStyleKeeper(
             "table-row" => AutomaticStyleFamily.TableRow,
             _ => AutomaticStyleFamily.Text,
         };
-        // A page style that says nothing leaves the flags of the page at what ODF has for them.
-        return styles.GetName(target, AutomaticStyleSpec.FromStyle(copy), isEmptyKept: target == AutomaticStyleFamily.DrawingPage);
+        // PowerPoint gives each paragraph of a cell a style, also one that says nothing. A page style that says nothing leaves the flags of the page at what ODF has for them.
+        return styles.GetName(target, AutomaticStyleSpec.FromStyle(copy), isEmptyKept: true);
     }
 
     private bool HasCommon(string family, string name)
@@ -315,7 +354,7 @@ internal sealed class OdfStyleKeeper(
     private string? FindList(string name)
     {
         return kept.Index!.TryFindResource(OdfNamespace.Text, "list-style", name, part, out OdfStyleResource list) && list.Kind == OdfStyleKind.Automatic && kept.IsSelfContained(list.Element, part, graphics.Use)
-            ? styles.GetName(AutomaticStyleFamily.List, AutomaticStyleSpec.FromListStyle(list.Element))
+            ? styles.GetName(AutomaticStyleFamily.List, AutomaticStyleSpec.FromListStyle(list.Element), isEmptyKept: true)
             : null;
     }
 }

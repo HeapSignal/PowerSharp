@@ -61,6 +61,27 @@ internal static class OdfPreservedWriter
         }
     }
 
+    /// <summary>Writes the relative size of a frame, which the model has no place for.</summary>
+    /// <param name="xml">The writer, in the start tag of the frame.</param>
+    /// <param name="node">The shape, which has the size that it had in the file.</param>
+    public static void WriteRelativeSize(XmlWriter xml, ModelNode node)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(node);
+        if (!node.HasPreserved)
+        {
+            return;
+        }
+
+        foreach (PreservedPayload payload in node.Preserved)
+        {
+            if (payload is { Format: PreservedFormat.Odf, Kind: PreservedKind.Attribute, LocalName: "rel-width" or "rel-height", Text: { } text } && OdfNamespaces.Identify(payload.NamespaceUri) == OdfNamespace.Style)
+            {
+                MasterPageWriter.Attribute(xml, OdfNamespace.Style, payload.LocalName, text);
+            }
+        }
+    }
+
     /// <summary>Writes the elements that were kept among the children of an element.</summary>
     /// <param name="xml">The writer, inside the element.</param>
     /// <param name="node">The node.</param>

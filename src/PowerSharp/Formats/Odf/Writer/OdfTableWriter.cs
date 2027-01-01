@@ -113,7 +113,7 @@ internal sealed class OdfTableWriter
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(table);
         MasterPageWriter.Start(writer, OdfNamespace.Table, "table");
-        if (table.Name is { Length: > 0 } name)
+        if (table.Name is { Length: > 0 } name && Keeper?.HasTableName(table) != false)
         {
             MasterPageWriter.Attribute(writer, OdfNamespace.Table, "name", name);
         }

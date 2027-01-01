@@ -6,6 +6,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Objects;
 using PowerSharp.Formats.Odf.Shapes;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -19,7 +20,7 @@ namespace PowerSharp.Formats.Odf.Text;
 /// <summary>
 /// Turns images that stand in the text like characters into pictures of their own beside the text shape (FR-ODP-259, T23.10.05), because text in the model has no
 /// images. The place is estimated from the characters in front, since no font is loaded while a file is read: a character is half its size wide and a line 1.2
-/// times its size high. PS2325 is reported.
+/// times its size high. PS2325 is reported. A formula stays in the text, which has formulas of its own.
 /// </summary>
 internal sealed class InlineImageConverter
 {
@@ -65,6 +66,13 @@ internal sealed class InlineImageConverter
         _ = inner.MoveToContent();
         if (!HoldsImage(xml, page.Part))
         {
+            if (OdfObjectReader.ReadInlineMath(xml, page.Part) is { } math)
+            {
+                page.Part.Document.SourceShapes.AddInlineFrame(math, OdfSourceContent.With(OdfStyleElement.Read(inner, page.Part.Scope), []));
+                sink.Add(math);
+                return true;
+            }
+
             sink.Add(sink.PreserveElement(inner));
             return true;
         }

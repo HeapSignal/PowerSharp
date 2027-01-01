@@ -171,7 +171,7 @@ internal sealed class OdfTableReader
         SetBorders(table, styles, isStyled, template is not null);
         if (!_hasGroups && !_isRepaired && _sourceRows.Count > 0 && _sourceColumns.Count > 0)
         {
-            _document.SourceShapes.AddTable(table, new OdfSourceTable(styleName, template is null ? null : templateName, _sourceColumns, _sourceRows, attributes.Box?.Width, attributes.Box?.Height));
+            _document.SourceShapes.AddTable(table, new OdfSourceTable(styleName, template is null ? null : templateName, _sourceColumns, _sourceRows, attributes.Box?.Width, attributes.Box?.Height) { HasName = name is { Length: > 0 } });
         }
 
         return table;

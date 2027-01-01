@@ -78,6 +78,9 @@ internal sealed class PageReader
     /// </summary>
     public Func<XmlReader, Slide, bool>? ChildReader { get; set; }
 
+    /// <summary>Gets or sets what reads a child of <c>office:presentation</c> that is no page, no declaration and no settings: it returns <see langword="true"/> when it consumed the element.</summary>
+    public Func<XmlReader, bool>? ListReader { get; set; }
+
     /// <summary>Gets the reader of the slide-show settings and of what belongs to the whole document.</summary>
     public PresentationSettingsReader Settings { get; }
 
@@ -107,7 +110,7 @@ internal sealed class PageReader
             {
                 _ = ReadPage(child);
             }
-            else
+            else if (ListReader?.Invoke(child) != true)
             {
                 // What a producer adds: kept with the first slide.
                 Part.Capture.CaptureElement(child, loose, PreservedAnchor.PartLevel);
@@ -206,6 +209,7 @@ internal sealed class PageReader
         OdfDrawingItem.SortByZIndex(shapes);
         foreach (OdfDrawingItem item in declared ?? [])
         {
+            _document.SourceShapes.AddDeclared(item.Shape);
             shapes.Insert(Math.Min(item.Order ?? int.MaxValue, shapes.Count), item);
         }
 

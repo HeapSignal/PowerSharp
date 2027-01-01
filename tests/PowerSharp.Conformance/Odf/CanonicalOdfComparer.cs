@@ -36,8 +36,11 @@ internal static partial class CanonicalOdfComparer
     private static readonly XNamespace s_draw = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
     private static readonly XNamespace s_smil = "urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0";
     private static readonly XNamespace s_animation = "urn:oasis:names:tc:opendocument:xmlns:animation:1.0";
+    private static readonly XNamespace s_text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
     private static readonly XNamespace s_xlink = "http://www.w3.org/1999/xlink";
     private const string MarkerNamespace = "urn:powersharp:odf:2026";
+    private const string SvgNamespace = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
+    private static readonly (string Declaration, string Reference)[] s_declarations = [("header-decl", "use-header-name"), ("footer-decl", "use-footer-name"), ("date-time-decl", "use-date-time-name")];
     private static readonly string[] s_parts = ["content.xml", "styles.xml"];
 
     /// <summary>Compares two files.</summary>
@@ -53,6 +56,7 @@ internal static partial class CanonicalOdfComparer
         {
             if (left.TryGetValue(part, out XElement? first) && right.TryGetValue(part, out XElement? second))
             {
+                RemoveNewFaces(first, second);
                 Compare(first, second, part, differences);
             }
             else
@@ -64,12 +68,33 @@ internal static partial class CanonicalOdfComparer
         return differences;
     }
 
+    // A new font face that no style in use names says nothing, like an automatic style that nothing names. One that is lost is a difference. An inlined style has the name in its text.
+    private static void RemoveNewFaces(XElement expected, XElement actual)
+    {
+        var known = expected.Descendants(s_style + "font-face").Select(static face => (string?)face.Attribute(s_style + "name")).ToHashSet(StringComparer.Ordinal);
+        string[] named = [.. actual.Descendants().Attributes().Where(static attribute => attribute.Value.StartsWith('{') || attribute.Name.LocalName.StartsWith("font-name", StringComparison.Ordinal)).Select(static attribute => attribute.Value)];
+        foreach (XElement face in actual.Descendants(s_style + "font-face").ToArray())
+        {
+            string name = (string?)face.Attribute(s_style + "name") ?? string.Empty;
+            if (!known.Contains(name) && !named.Any(value => value == name || value.Contains("font-name=" + name, StringComparison.Ordinal) || value.Contains("-asian=" + name, StringComparison.Ordinal) || value.Contains("-complex=" + name, StringComparison.Ordinal)))
+            {
+                face.Remove();
+            }
+        }
+
+        actual.Descendants(s_office + "font-face-decls").Where(static faces => !faces.HasElements).Remove();
+    }
+
     private static Dictionary<string, XElement> Read(byte[] file)
     {
         if (!file.AsSpan().StartsWith("PK"u8))
         {
             using var flat = XmlReader.Create(new MemoryStream(file, writable: false), Settings());
-            return new Dictionary<string, XElement>(StringComparer.Ordinal) { ["flat.xml"] = Canonicalize(XElement.Load(flat), static _ => null) };
+            var document = XElement.Load(flat);
+
+            // Of a package the parts with the metadata and the settings are not compared either.
+            document.Elements().Where(static element => element.Name == s_office + "meta" || element.Name == s_office + "settings").Remove();
+            return new Dictionary<string, XElement>(StringComparer.Ordinal) { ["flat.xml"] = Canonicalize(document, static _ => null) };
         }
 
         using var zip = new ZipArchive(new MemoryStream(file, writable: false));
@@ -101,9 +126,9 @@ internal static partial class CanonicalOdfComparer
 
     private static XElement Canonicalize(XElement root, Func<string, string?> file)
     {
-        // White space between elements says nothing where an element has only elements.
+        // White space between elements says nothing where an element has only elements. Of the text elements only what is in a paragraph or a heading has characters, and a list with its items does not.
         foreach (XText text in root.DescendantNodes().OfType<XText>().Where(static text => string.IsNullOrWhiteSpace(text.Value) && !text.Parent!.Nodes().OfType<XText>().Any(static node => !string.IsNullOrWhiteSpace(node.Value))
-            && text.Parent.Name.NamespaceName != "urn:oasis:names:tc:opendocument:xmlns:text:1.0").ToArray())
+            && (text.Parent.Name.Namespace != s_text || !text.Ancestors().Any(static element => element.Name == s_text + "p" || element.Name == s_text + "h"))).ToArray())
         {
             text.Remove();
         }
@@ -114,16 +139,34 @@ internal static partial class CanonicalOdfComparer
         root.Descendants().Where(static element => element.Name.NamespaceName == MarkerNamespace).ToList().ForEach(static element => element.Remove());
         root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.Name.NamespaceName == MarkerNamespace).Remove();
         Normalize(root);
+
+        // draw:id is the older name of xml:id, and the library writes both.
+        foreach (XAttribute old in root.Descendants().Attributes(s_draw + "id").ToArray())
+        {
+            XElement element = old.Parent!;
+            string value = old.Value;
+            old.Remove();
+            element.SetAttributeValue(XNamespace.Xml + "id", (string?)element.Attribute(XNamespace.Xml + "id") ?? value);
+        }
+
         var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
+        var references = root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName != "id").SelectMany(static attribute => attribute.Value.Split(' ', ';')).Select(static value => EventPattern().Replace(value.TrimStart('#'), "$1")).ToHashSet(StringComparer.Ordinal);
         foreach (XAttribute identifier in root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName == "id").ToArray())
         {
+            if (!references.Contains(identifier.Value))
+            {
+                identifier.Remove();
+                continue;
+            }
+
             _ = identifiers.TryAdd(identifier.Value, string.Create(CultureInfo.InvariantCulture, $"id-{identifiers.Count + 1}"));
         }
 
         foreach (XAttribute attribute in root.Descendants().Attributes().ToArray())
         {
-            attribute.Value = attribute.Name == s_xlink + "href" ? file(attribute.Value.StartsWith("./", StringComparison.Ordinal) ? attribute.Value[2..] : attribute.Value) ?? attribute.Value
+            attribute.Value = attribute.Name == s_xlink + "href" ? file(attribute.Value.StartsWith("./", StringComparison.Ordinal) ? attribute.Value[2..] : attribute.Value) ?? FolderPattern().Replace(attribute.Value, "$1")
                 : attribute.Name.LocalName is "id" or "targetElement" or "control" ? identifiers.GetValueOrDefault(attribute.Value, attribute.Value)
+                : attribute.Name.LocalName is "begin" or "end" && EventPattern().Match(attribute.Value) is { Success: true } begin ? identifiers.GetValueOrDefault(begin.Groups[1].Value, begin.Groups[1].Value) + "." + begin.Groups[2].Value
                 : LengthPattern().Replace(attribute.Value, Length);
         }
 
@@ -160,6 +203,18 @@ internal static partial class CanonicalOdfComparer
                 transform.Value = TurnPattern().Replace(transform.Value, Turn).Trim();
             }
 
+            foreach (XAttribute attribute in element.Attributes().Where(static attribute => SaysNothing(attribute)).ToArray())
+            {
+                attribute.Remove();
+            }
+
+            if (element.Name == s_style + "style")
+            {
+                // The schemas give the sets of properties of a style an order, which LibreOffice does not keep for the cells of a table.
+                XElement[] sets = [.. element.Elements().OrderBy(static set => set.Name.LocalName, StringComparer.Ordinal)];
+                element.ReplaceNodes(sets.Cast<object>().ToArray());
+            }
+
             // The schemas know replace and sum only. PowerSharp keeps these two as a marker; they are what happens without the attribute.
             if (element.Attribute(s_smil + "additive") is { Value: "base" or "none" } additive)
             {
@@ -172,6 +227,81 @@ internal static partial class CanonicalOdfComparer
                 element.SetAttributeValue(s_smil + "attributeName", "x,y");
             }
         }
+
+        // A link in a span of its own is a span in a link.
+        foreach (XElement span in root.Descendants().Where(static element => element.Name.LocalName == "span" && element.Nodes().Count() == 1 && element.Elements().FirstOrDefault()?.Name == element.Name.Namespace + "a").ToArray())
+        {
+            XElement link = span.Elements().Single();
+            span.ReplaceNodes(link.Nodes().ToArray());
+            span.ReplaceWith(link);
+            link.ReplaceNodes(span);
+        }
+
+        // A span without content in a paragraph with other content says nothing. In an empty paragraph it gives the height of the line.
+        root.Descendants(s_text + "span").Where(static element => !element.Nodes().Any() && element.Ancestors().First(static parent => parent.Name == s_text + "p" || parent.Name == s_text + "h") is { } paragraph
+            && (paragraph.Value.Length > 0 || paragraph.Descendants().Any(static other => other.Name != s_text + "span"))).ToList().ForEach(static element => element.Remove());
+
+        // Programs break the lines of Base64 in different places.
+        foreach (XElement data in root.Descendants(s_office + "binary-data"))
+        {
+            data.Value = string.Concat(data.Value.Where(static character => !char.IsWhiteSpace(character)));
+        }
+
+        // The order of the named styles is free.
+        if (root.Element(s_office + "styles") is { } styles)
+        {
+            XElement[] sorted = [.. styles.Elements().OrderBy(static style => style.Name.LocalName, StringComparer.Ordinal).ThenBy(static style => (string?)style.Attributes().FirstOrDefault(static attribute => attribute.Name.LocalName is "family"), StringComparer.Ordinal)
+                .ThenBy(static style => (string?)style.Attributes().FirstOrDefault(static attribute => attribute.Name.LocalName is "name"), StringComparer.Ordinal)];
+            styles.ReplaceNodes(sorted.Cast<object>().ToArray());
+        }
+
+        // An empty title or description is none.
+        root.Descendants().Where(static element => element.Name.NamespaceName == SvgNamespace && element.Name.LocalName is "title" or "desc" && element.IsEmptyOrBlank()).ToList().ForEach(static element => element.Remove());
+
+        // The version of the format belongs to the file and not to what it says: a file without one gets the version that is written.
+        if (root.Attribute(s_office + "version") is { } version)
+        {
+            version.Remove();
+        }
+
+        InlineDeclarations(root);
+    }
+
+    // What an attribute says that has the default of the schema, or an empty list.
+    private static bool SaysNothing(XAttribute attribute)
+    {
+        return (attribute.Name.LocalName, attribute.Value) is ("class-names" or "cond-style-name" or "default-cell-style-name", "")
+            or ("c", "1")
+            or ("fixed" or "placeholder", "false")
+            or ("show", "replace")
+            or ("style-name", "")
+            or ("use-banding-columns-styles" or "use-banding-rows-styles" or "use-first-column-styles" or "use-first-row-styles" or "use-last-column-styles" or "use-last-row-styles", "false")
+            && !attribute.IsNamespaceDeclaration;
+    }
+
+    // The declarations of headers, footers and dates have names that only the pages refer to: each reference becomes what it stands for.
+    private static void InlineDeclarations(XElement root)
+    {
+        foreach ((string declaration, string reference) in s_declarations)
+        {
+            XElement[] found = [.. root.Descendants().Where(element => element.Name.LocalName == declaration)];
+            var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (XElement element in found)
+            {
+                _ = texts.TryAdd(element.Attributes().First(static attribute => attribute.Name.LocalName == "name").Value, "[" + element.Value + "]");
+                element.Remove();
+            }
+
+            foreach (XAttribute attribute in root.Descendants().Attributes().Where(attribute => attribute.Name.LocalName == reference).ToArray())
+            {
+                attribute.Value = texts.GetValueOrDefault(attribute.Value, attribute.Value);
+            }
+        }
+    }
+
+    private static bool IsEmptyOrBlank(this XElement element)
+    {
+        return !element.HasElements && string.IsNullOrWhiteSpace(element.Value);
     }
 
     // Two styles with the same family and content are one. A style can refer to a list style, a data style or a page layout, so the names settle from the inside out.
@@ -224,6 +354,9 @@ internal static partial class CanonicalOdfComparer
             {
                 element.ReplaceAttributes(element.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).ToArray());
             }
+
+            // A group of properties without any says nothing.
+            copy.Elements().Where(static element => element.Name.LocalName.EndsWith("-properties", StringComparison.Ordinal) && !element.HasElements && !element.HasAttributes).Remove();
 
             // The text of the style itself instead of a hash, so that a difference can be read.
             StringBuilder text = new();
@@ -396,4 +529,12 @@ internal static partial class CanonicalOdfComparer
 
     [GeneratedRegex(@"(rotate|skewX|skewY)\s*\(\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*\)\s*")]
     private static partial Regex TurnPattern();
+
+    // The click of a shape as the start of an effect.
+    [GeneratedRegex(@"^([^\s.;]+)\.(click|begin|end)$")]
+    private static partial Regex EventPattern();
+
+    // The folder of an object in the package: LibreOffice and PowerPoint write its path in two ways.
+    [GeneratedRegex(@"^(?:\./)?(Object [^/]+)/?$")]
+    private static partial Regex FolderPattern();
 }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Formats.Odf.Scripts;
+using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
@@ -64,8 +65,8 @@ internal sealed record OdfSourceDocument
     /// <summary>Gets the master pages, by the layout or the master that each became.</summary>
     public IReadOnlyDictionary<SlideBase, OdfSourceMasterPage> MasterPages { get; init; } = ImmutableDictionary<SlideBase, OdfSourceMasterPage>.Empty;
 
-    /// <summary>Gets a value indicating whether the document declares its layers.</summary>
-    public bool HasLayerSet { get; init; }
+    /// <summary>Gets the layers that the document declares, or <see langword="null"/> when it declares none.</summary>
+    public IReadOnlyList<OdfLayer>? Layers { get; init; }
 
     /// <summary>Gets the names of the table templates, by the table style that each became.</summary>
     public IReadOnlyDictionary<TableStyle, string> TableTemplates { get; init; } = ImmutableDictionary<TableStyle, string>.Empty;

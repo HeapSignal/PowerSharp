@@ -20,6 +20,12 @@ internal sealed class SectionMarkerWriter
     /// <summary>The name of the marker element.</summary>
     internal const string ElementName = "section";
 
+    /// <summary>The name of the element that holds the sections as LibreOffice 26.8 and later write them.</summary>
+    internal const string ListElementName = "section-list";
+
+    /// <summary>The name of the element for a slide in the list of LibreOffice.</summary>
+    internal const string SlideElementName = "section-slide";
+
     private readonly Dictionary<Slide, List<(Section Section, bool IsAfter)>> _markers = new(ReferenceEqualityComparer.Instance);
 
     private SectionMarkerWriter()
@@ -77,6 +83,47 @@ internal sealed class SectionMarkerWriter
         }
 
         return writer;
+    }
+
+    /// <summary>Writes the sections as LibreOffice does, as a child of <c>office:presentation</c> behind the pages.</summary>
+    /// <param name="xml">The writer, in <c>office:presentation</c>.</param>
+    /// <param name="sections">The sections.</param>
+    /// <param name="slides">The slides that are written, in their order.</param>
+    /// <param name="names">The names of the pages, in the same order.</param>
+    public static void WriteList(XmlWriter xml, SectionList sections, IReadOnlyList<Slide> slides, IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(sections);
+        ArgumentNullException.ThrowIfNull(slides);
+        ArgumentNullException.ThrowIfNull(names);
+        var places = new Dictionary<Slide, int>(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < slides.Count; i++)
+        {
+            places.Add(slides[i], i);
+        }
+
+        MasterPageWriter.Start(xml, OdfNamespace.Loext, ListElementName);
+        foreach (Section section in sections)
+        {
+            MasterPageWriter.Start(xml, OdfNamespace.Loext, ElementName);
+            MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "name", OdfMetaWriter.XmlSafe(section.Name));
+            MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "identifier", section.Id.ToString("B", CultureInfo.InvariantCulture).ToUpperInvariant());
+            foreach (Slide slide in section.Slides)
+            {
+                if (places.TryGetValue(slide, out int place))
+                {
+                    // LibreOffice calls a page without a name of its own, which is page<n> in the file, by its number.
+                    string number = (place + 1).ToString(CultureInfo.InvariantCulture);
+                    MasterPageWriter.Start(xml, OdfNamespace.Loext, SlideElementName);
+                    MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "name", names[place] == "page" + number ? "Slide " + number : names[place]);
+                    xml.WriteEndElement();
+                }
+            }
+
+            xml.WriteEndElement();
+        }
+
+        xml.WriteEndElement();
     }
 
     /// <summary>Writes the markers of a page as its children.</summary>

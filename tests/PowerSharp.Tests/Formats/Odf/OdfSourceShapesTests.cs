@@ -130,6 +130,91 @@ public sealed class OdfSourceShapesTests
         Assert.HasCount(1, StyleOf(content, "paragraph", (string?)paragraph.Attribute(s_text + "style-name")).Element(s_style + "paragraph-properties")!.Attributes().ToArray());
     }
 
+    // PowerPoint has one protected layer, no master styles, no layer at the shapes, the date of a master as a field of the text, and an empty paragraph with a look in the footer.
+    private const string MasterOfPowerPoint = """
+        <draw:layer-set><draw:layer draw:name="Master1-bg" draw:protected="true"/></draw:layer-set>
+        <style:master-page style:name="Main" style:page-layout-name="PM1">
+        <draw:frame draw:id="id1" presentation:style-name="gr8" draw:name="Title 1" svg:width="20cm" svg:height="3cm" svg:x="1cm" svg:y="1cm" presentation:class="title" presentation:placeholder="false"><draw:text-box><text:p><text:span text:style-name="T7">Click to edit</text:span></text:p></draw:text-box></draw:frame>
+        <draw:frame draw:id="id2" presentation:style-name="gr8" draw:name="Date 2" svg:width="6cm" svg:height="1cm" svg:x="1cm" svg:y="19cm" presentation:class="date-time" presentation:placeholder="false"><draw:text-box><text:p><text:span text:style-name="T7"><text:date text:fixed="false" style:data-style-name="D1">12/22/2026</text:date></text:span></text:p></draw:text-box></draw:frame>
+        <draw:frame draw:id="id3" presentation:style-name="gr8" draw:name="Footer 3" svg:width="6cm" svg:height="1cm" svg:x="9cm" svg:y="19cm" presentation:class="footer" presentation:placeholder="false"><draw:text-box><text:p text:style-name="P7"><text:span text:style-name="T7"/></text:p></draw:text-box></draw:frame>
+        </style:master-page>
+        """;
+
+    private const string StylesOfPowerPoint = """
+        <number:date-style xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" style:name="D1"><number:month/><number:text>/</number:text><number:day/><number:text>/</number:text><number:year number:style="long"/></number:date-style>
+        <style:style style:name="gr8" style:family="presentation"><style:graphic-properties draw:fill="none"/></style:style>
+        </office:automatic-styles>
+        """;
+
+    private static Presentation LoadLikePowerPoint(string page)
+    {
+        int start = Head.IndexOf("<style:master-page", StringComparison.Ordinal);
+        string head = Head[..start].Replace("</office:automatic-styles>", StylesOfPowerPoint, StringComparison.Ordinal) + MasterOfPowerPoint + Head[Head.IndexOf("</office:master-styles>", StringComparison.Ordinal)..];
+        string body = "<draw:page draw:name=\"page1\" draw:style-name=\"dp9\" draw:master-page-name=\"Main\">" + page + "</draw:page>";
+        return Presentation.Load(System.Text.Encoding.UTF8.GetBytes(head + body + "</office:presentation></office:body></office:document>"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-442")]
+    public void Save_MasterOfPowerPoint_SaysWhatItSaid()
+    {
+        using Presentation presentation = LoadLikePowerPoint(Shapes);
+
+        XDocument styles = Save(presentation).Styles;
+
+        XElement layer = styles.Descendants(s_draw + "layer").Single();
+        Assert.AreEqual("Master1-bg", (string?)layer.Attribute(s_draw + "name"));
+        Assert.AreEqual("true", (string?)layer.Attribute(s_draw + "protected"));
+        XElement[] frames = [.. styles.Descendants(s_style + "master-page").Single().Elements(s_draw + "frame")];
+        Assert.HasCount(3, frames);
+        Assert.IsTrue(frames.All(static frame => frame.Attribute(s_draw + "layer") is null), "The shapes of the file name no layer.");
+        Assert.IsTrue(frames.All(static frame => frame.Attribute(s_presentation + "placeholder") is null), "An empty paragraph is no empty placeholder.");
+        XElement date = frames[1].Descendants(s_text + "date").Single();
+        XElement format = styles.Descendants().Single(element => element.Name.LocalName == "date-style" && (string?)element.Attribute(s_style + "name") == (string?)date.Attribute(s_style + "data-style-name"));
+        Assert.HasCount(5, format.Elements().ToArray());
+        XElement empty = frames[2].Descendants(s_text + "p").Single();
+        Assert.AreEqual("bold", (string?)StyleOf(styles, "text", (string?)empty.Element(s_text + "span")!.Attribute(s_text + "style-name")).Element(s_style + "text-properties")!.Attribute(XName.Get("font-weight", "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0")));
+        Assert.IsFalse(styles.Descendants(s_style + "style").Any(static style => (string?)style.Attribute(s_style + "name") == "Main-title"), "Nothing refers to the styles of the master page, which the file has not.");
+    }
+
+    // PowerPoint gives the text of each cell a list and a paragraph style that say nothing, and no name to the table.
+    [TestMethod]
+    public void Save_TableWithEmptyStyles_KeepsTheLookOfItsCells()
+    {
+        const string Styles = "<text:list-style style:name=\"L8\"/><style:style style:name=\"P8\" style:family=\"paragraph\"><style:paragraph-properties/></style:style><style:style style:name=\"ce8\" style:family=\"table-cell\"><style:table-cell-properties fo:padding-left=\"0.3cm\"/></style:style></office:automatic-styles>";
+        const string Frame = "<draw:frame draw:name=\"Grid\" svg:width=\"8cm\" svg:height=\"2cm\" svg:x=\"3cm\" svg:y=\"5cm\"><table:table xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\"><table:table-column/><table:table-row><table:table-cell table:style-name=\"ce8\">"
+            + "<text:list text:style-name=\"L8\"><text:list-item><text:p text:style-name=\"P8\">Cell</text:p></text:list-item></text:list></table:table-cell></table:table-row></table:table></draw:frame>";
+        string head = Head.Replace("</office:automatic-styles>", Styles, StringComparison.Ordinal);
+        using var presentation = Presentation.Load(System.Text.Encoding.UTF8.GetBytes(
+            head + "<draw:page draw:name=\"page1\" draw:master-page-name=\"Main\">" + Frame + "</draw:page></office:presentation></office:body></office:document>"));
+
+        XDocument content = Save(presentation).Content;
+
+        XNamespace table = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
+        XElement cell = content.Descendants(table + "table-cell").Single();
+        Assert.IsNotNull(cell.Element(s_text + "list"));
+        Assert.HasCount(1, StyleOf(content, "table-cell", (string?)cell.Attribute(table + "style-name")).Elements().Single().Attributes().ToArray());
+        Assert.IsNull(content.Descendants(table + "table").Single().Attribute(table + "name"), "The name is that of the frame.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-376")]
+    public void Save_FooterThatIsAFrameOfThePage_StaysOneWithItsPlace()
+    {
+        const string Footer = "<draw:frame presentation:style-name=\"gr8\" draw:name=\"Mine\" svg:width=\"8cm\" svg:height=\"2cm\" svg:x=\"3cm\" svg:y=\"5cm\" presentation:class=\"footer\" presentation:user-transformed=\"true\" style:rel-width=\"scale\"><draw:text-box><text:p>Here</text:p></draw:text-box></draw:frame>";
+        using Presentation presentation = LoadLikePowerPoint(Footer);
+        Assert.AreEqual("Here", presentation.Slides[0].HeaderFooter.FooterText);
+
+        XDocument content = Save(presentation).Content;
+
+        XElement frame = content.Descendants(s_draw + "page").Single().Elements(s_draw + "frame").Single();
+        Assert.AreEqual("footer", (string?)frame.Attribute(s_presentation + "class"));
+        Assert.AreEqual("3cm", (string?)frame.Attribute(XName.Get("x", "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0")));
+        Assert.AreEqual("scale", (string?)frame.Attribute(s_style + "rel-width"));
+        Assert.IsEmpty(content.Descendants(s_presentation + "footer-decl"));
+        Assert.IsNull(content.Descendants(s_draw + "page").Single().Attribute(s_presentation + "use-footer-name"));
+    }
+
     // LibreOffice writes the graphic properties of a paragraph style in its own namespace, because the standard has none there.
     [TestMethod]
     [DataRow(OdfExtensions.None, 0)]
