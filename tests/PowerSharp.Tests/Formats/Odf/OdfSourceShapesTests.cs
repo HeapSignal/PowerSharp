@@ -2,9 +2,9 @@
 
 using System.IO.Compression;
 using System.Xml.Linq;
+using PowerSharp;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formatting;
-using PowerSharp;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
