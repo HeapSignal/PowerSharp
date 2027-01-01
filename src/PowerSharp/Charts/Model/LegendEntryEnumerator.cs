@@ -36,8 +36,16 @@ internal static class LegendEntryEnumerator
         {
             if (chart.Data.Categories is { LevelCount: > 0 } categories)
             {
+                string? last = null;
                 foreach (CategoryGroup branch in categories.GetGroups(categories.LevelCount - 1))
                 {
+                    // Rows that repeat the name of the branch before belong to it.
+                    if (branch.Label is { Length: > 0 } name && name == last)
+                    {
+                        continue;
+                    }
+
+                    last = branch.Label;
                     Add(LegendItemSource.Branch, series[0], branch.Start, null, branch.Label ?? string.Empty);
                 }
             }

@@ -190,9 +190,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
         (ImmutableArray<string>? names, double[] values, string? code) = GetColumns(source, plotted);
         if (isSorted)
         {
-            // Blank columns are the last ones; equal ones stay in their order.
+            // Blank columns are the last ones; equal ones stay in their order. Negative ones have no part in the whole and are left out, as Excel and PowerPoint do.
             string[] all = names is { } known ? [.. known] : [.. Enumerable.Range(0, values.Length).Select(i => cut(LegendEntryTexts.GetCategory(chart, source, i)))];
-            int[] order = [.. Enumerable.Range(0, values.Length).OrderByDescending(i => double.IsNaN(values[i]) ? double.NegativeInfinity : values[i])];
+            int[] order = [.. Enumerable.Range(0, values.Length).Where(i => !(values[i] < 0)).OrderByDescending(i => double.IsNaN(values[i]) ? double.NegativeInfinity : values[i])];
             values = [.. order.Select(i => values[i])];
             names = [.. order.Select(i => all[i])];
         }

@@ -59,6 +59,9 @@ internal enum AxisRangeKind
 
     /// <summary>The shares of a group that is stacked to 100 percent, which have no headroom.</summary>
     Shares = 3,
+
+    /// <summary>The values of a chart in perspective, which have no headroom.</summary>
+    Scene = 4,
 }
 
 /// <summary>The room that an axis has.</summary>

@@ -378,7 +378,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-030 | Automatic value-axis scaling MUST implement section 6.3 with every constant taken from `AxisScalingParameters`; constants are observed PowerPoint behaviour and MUST be confirmed by TR-CHR-020. | P0 | M4 | U |
 | FR-CHR-031 | When the minimum is automatic and all plotted values are non-negative, the axis minimum MUST be zero if the data range exceeds `ZeroBaselineRatio` (1/6) of the data maximum, and otherwise MUST be the data minimum less `NarrowRangeExtension` (1/2) of the range, or less `CoordinateRangeExtension` (5%) on both axes of scatter and bubble charts, floored to the major unit. | P0 | M4 | U |
 | FR-CHR-032 | The mirror rule MUST apply to all non-positive data: the axis maximum MUST be zero if the range exceeds 1/6 of the absolute data minimum, otherwise the data maximum plus the extension of FR-CHR-031, ceiled to the major unit. | P0 | M4 | U |
-| FR-CHR-033 | An automatic maximum on the positive side MUST be the data maximum plus `HeadroomFraction` (5%) of the distance from the data maximum to the unrounded axis minimum (section 6.3.2), ceiled to the major unit; an automatic minimum on the negative side MUST be computed symmetrically. The radius axis of a radar chart and percent-stacked axes MUST have no headroom. | P0 | M4 | U |
+| FR-CHR-033 | An automatic maximum on the positive side MUST be the data maximum plus `HeadroomFraction` (5%) of the distance from the data maximum to the unrounded axis minimum (section 6.3.2), ceiled to the major unit; an automatic minimum on the negative side MUST be computed symmetrically. The radius axis of a radar chart, percent-stacked axes and the axes of charts in perspective MUST have no headroom. | P0 | M4 | U |
 | FR-CHR-034 | An automatic major unit MUST be the smallest value m·10^k with m in `NiceMantissas` ({1, 2, 5}) for which the unrounded axis range has no more major intervals than the interval budget, which is derived from the axis length and the label font and is at most `MaxIntervals` (10) (section 6.3.3). | P0 | M4 | U |
 | FR-CHR-035 | The minimum and maximum MUST be rounded to the major unit once; the major unit MUST NOT be recomputed when rounding adds an interval beyond the budget. | P0 | M4 | U |
 | FR-CHR-036 | An automatic minor unit MUST be the major unit divided by `MinorDivisions` (5). | P0 | M4 | U |
@@ -490,7 +490,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-127 | Histogram bin labels MUST read "[a, b]" for the first bin and "(a, b]" for later bins when intervals are closed on the right (mirrored when closed on the left), with bounds in the General format, whatever the format of the axis and of the values. | P0 | M4 | U |
 | FR-CHR-128 | Histogram aggregation by category (`cx:aggregation`) MUST sum values per distinct category text in first-occurrence order. | P1 | M4 | U |
 | FR-CHR-129 | The number of histogram bins MUST be limited to `MaxHistogramBins` (default 10,000); excess MUST be clamped by widening the bins, with `PS1712`. | P0 | M4 | U |
-| FR-CHR-130 | Pareto charts MUST sort the column values descending and draw the `paretoLine` series as the cumulative percentage on a secondary value axis fixed at 0% to 100%. | P0 | M4 | V |
+| FR-CHR-130 | Pareto charts MUST leave negative values out with their categories (T31.29.06), sort the other column values descending and draw the `paretoLine` series as the cumulative percentage on a secondary value axis fixed at 0% to 100%. | P0 | M4 | V |
 | FR-CHR-131 | Box-and-whisker statistics MUST be computed per series and category with the quartile method from `cx:statistics` (exclusive by default) as section 6.11.4 states. | P0 | M4 | U |
 | FR-CHR-132 | Whiskers MUST extend to the most extreme values within 1.5 × IQR of the box, and values beyond MUST be outliers drawn only when `cx:visibility outliers` is true. | P0 | M4 | V |
 | FR-CHR-133 | Mean markers, mean lines and inner (non-outlier) points MUST be drawn when their `cx:visibility` flags are true. | P0 | M4 | V |
@@ -694,7 +694,7 @@ Values come from observing PowerPoint renders of team-made files (ADR-0006). Eac
 | `HorizontalMarginEm`, `MaxFractionWidthEm` | AxisScaling | 1.5 em, 1.39 em | 6.3.3 (label collisions) |
 | `MinorDivisions` | AxisScaling | 5 | 6.3.3 |
 | `MinDateSpacingEm`, `MinDateLabelEm` | AxisScaling | 1.34 em, 1.15 em | 6.3.6 |
-| `BubbleHeadroomPerScale`, `BubbleHeadroom` | AxisScaling | 0.15, 0 | 6.3.2 (bubble axes) |
+| `BubbleHeadroomPerScale`, `BubbleHeadroom` | AxisScaling | 1/6, 0 | 6.3.2 (bubble axes) |
 | `DaysPerLabelForMonths`, `SlotsPerLabelForYears`, `DaysPerWeek` | AxisScaling | 15, 181, 7 | 6.3.6 |
 | `MinDaysOfMonthBase`, `MinDaysOfYearBase` | AxisScaling | 28, 365 | 6.3.6 |
 | `ChartAreaPadding` | Layout | 6 pt (measured) | 6.2 |
@@ -831,13 +831,13 @@ Let dmin and dmax be the data minimum and maximum, r = dmax − dmin, H = `Headr
 | dmax ≤ 0 and r ≤ Z × abs(dmin) | dmin − H × (tmax − dmin) | dmax + X × r |
 | dmin < 0 < dmax | dmin − H × r | dmax + H × r |
 
-In the two narrow cases of scatter and bubble charts the headroom is H × r. The axes of a bubble chart have the room (H + 0.15 × s) × q beyond the data on both sides instead, where s = `bubbleScale` / 100 and q is r in the two narrow cases, else the range of the data and zero; zero stays the bound of data on one side of it unless that room reaches beyond (measured with 12 charts and scales from 10 to 300). H is 0 for the radius of a radar chart and for percent-stacked axes. The bounds are floor(tmin) and ceil(tmax) to a multiple of the major unit (6.3.3).
+In the two narrow cases of scatter and bubble charts the headroom is H × r. The axes of a bubble chart have the room max(H, s / 6) × q beyond the data on both sides instead, where s = `bubbleScale` / 100 and q is r in the two narrow cases, else the range of the data and zero; zero stays the bound of data on one side of it unless that room reaches beyond (measured with 13 charts and scales from 10 to 300; T31.29.06 replaced H + 0.15 × s, with which values up to 30 ended at 40 and not at 35). H is 0 for the radius of a radar chart, for percent-stacked axes and for charts in perspective (measured with 13 charts of Excel and PowerPoint, where values up to 18 end at 18, and stacked ones of 39 at 40). The bounds are floor(tmin) and ceil(tmax) to a multiple of the major unit (6.3.3).
 
 A fixed bound replaces the data bound and the target on its side, and the headroom of the other side is measured from it. The automatic bound is then the fixed one plus or minus the smallest whole number of major units that reaches its target (data 10 to 87 with a fixed minimum of 13: 13 to 93).
 
 #### 6.3.3 Major and minor units
 
-1. Interval budget N, at least 1: ceil(L / h) − 1 − `ReservedLabelHeights` for vertical axes, where h is the ascent, the descent and the line gap of the font, each to the nearest 1/200 pt, and lines that fill the axis exactly are one too many; floor(L / S) for horizontal value axes, where S = max(`MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` × d) × em and d is the number of integer digits of the target maximum.
+1. Interval budget N, at least 1: ceil(L / h) − 1 − `ReservedLabelHeights` for vertical axes, where h is the ascent, the descent and the line gap of the font, each to the nearest 1/200 pt, and lines that fill the axis exactly are one too many, and L is the radius in a radar chart (T31.29.06: 9 pt labels on a radius of 88 pt have steps of 5 to 20); floor(L / S) for horizontal value axes, where S = max(`MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` × d) × em and d is the number of integer digits of the target maximum.
 2. Raw step s0 = (tmax − tmin) / min(N, `MaxIntervals`).
 3. Major unit u = smallest m × 10^k ≥ s0 with m in `NiceMantissas` (Heckbert-style nice numbers; k may be negative), or the fixed minor unit if that is larger.
 4. Round the bounds with u once. This may add an interval (−1 to 87 gives −10 to 100 in steps of 10).

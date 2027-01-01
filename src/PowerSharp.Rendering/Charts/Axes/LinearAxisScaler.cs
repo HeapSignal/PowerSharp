@@ -132,14 +132,14 @@ internal static class LinearAxisScaler
 
         // The headroom is a share of the distance to the other end of the axis; coordinates away from zero measure it on the data.
         bool ofData = kind == AxisRangeKind.Coordinates && !reachesZero;
-        double headroom = kind is AxisRangeKind.Radius or AxisRangeKind.Shares ? 0 : parameters.HeadroomFraction;
+        double headroom = kind is AxisRangeKind.Radius or AxisRangeKind.Shares or AxisRangeKind.Scene ? 0 : parameters.HeadroomFraction;
         double maximum = high > 0 ? high + (headroom * (high - (fixedMinimum ?? (ofData ? low : bottom)))) : top;
         double minimum = low < 0 ? low - (headroom * ((fixedMaximum ?? (ofData ? high : top)) - low)) : bottom;
         if (parameters.BubbleHeadroom > 0)
         {
             // A bubble has the same room on both sides, and zero stays on the axis unless the room of a bubble goes beyond it.
             (double start, double end) = reachesZero ? (Math.Min(low, 0), Math.Max(high, 0)) : (low, high);
-            double room = (headroom + parameters.BubbleHeadroom) * (end - start);
+            double room = Math.Max(headroom, parameters.BubbleHeadroom) * (end - start);
             minimum = Math.Min(start, (fixedMinimum ?? plotted.Minimum) - room);
             maximum = Math.Max(end, (fixedMaximum ?? plotted.Maximum) + room);
         }

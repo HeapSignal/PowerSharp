@@ -234,6 +234,29 @@ public sealed class AutomaticColorTests
     }
 
     [TestMethod]
+    [DataRow("A A B B", "Accent1 Accent1 Accent2 Accent2", "A B")]
+    [DataRow("A B B A", "Accent1 Accent2 Accent2 Accent3", "A B A")]
+    public void RowsThatRepeatTheNameOfABranch_BelongToIt(string names, string expected, string entries)
+    {
+        var chart = new Chart(ChartKind.Extended);
+        var group = new ExtendedChartGroup(ExtendedChartLayout.Treemap);
+        chart.PlotArea.GroupList.AttachLast(group);
+        var series = new DataSeries(1, 0);
+        var numbers = new NumericValueStore(4);
+        for (int i = 1; i <= 4; i++)
+        {
+            _ = numbers.TryAdd(numbers.Length, i);
+        }
+
+        series.Values.SetContent(ChartValueContent.OfNumbers(null, null, 4, numbers));
+        series.Categories.SetContent(ChartValueContent.OfTexts(null, 4, ["a", "b", "c", "d"], names.Split(' ')));
+        group.SeriesList.AttachLast(series);
+
+        Assert.AreEqual(expected, string.Join(' ', series.Points.Select(static point => point.GetAutomaticColor().Scheme)));
+        Assert.AreEqual(entries, string.Join(' ', chart.ShowLegend().GetEntries().Select(static item => item.Text)));
+    }
+
+    [TestMethod]
     [DataRow(ExtendedChartLayout.Waterfall, "Accent1 Accent2 Accent3 Accent1")]
     [DataRow(ExtendedChartLayout.Treemap, "Accent1 Accent1 Accent2 Accent2")]
     [DataRow(ExtendedChartLayout.Sunburst, "Accent1 Accent1 Accent2 Accent2")]

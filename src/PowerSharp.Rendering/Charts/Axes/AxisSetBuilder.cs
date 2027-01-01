@@ -72,6 +72,7 @@ internal sealed record CategoryAxisInput(AxisInput Axis, CategoryScaleKind Kind 
 /// <param name="SeriesAxis">The depth axis of a 3D chart, or <see langword="null"/>.</param>
 /// <param name="Calendar">The date system.</param>
 /// <param name="IsRadar">Whether the value axis is the radius of a radar chart.</param>
+/// <param name="IsScene">Whether the chart is drawn in perspective.</param>
 internal sealed record AxisSetInput(
     IReadOnlyList<AxisGroupInput> Groups,
     CategoryAxisInput PrimaryCategory,
@@ -80,7 +81,8 @@ internal sealed record AxisSetInput(
     AxisInput? SecondaryValue = null,
     AxisInput? SeriesAxis = null,
     DateSerialCalendar Calendar = default,
-    bool IsRadar = false);
+    bool IsRadar = false,
+    bool IsScene = false);
 
 /// <summary>An axis with its scale.</summary>
 /// <param name="Role">The role.</param>
@@ -228,6 +230,7 @@ internal static class AxisSetBuilder
         CategoryAxisInput category = isSecondary ? input.SecondaryCategory ?? input.PrimaryCategory : input.PrimaryCategory;
         AxisRangeKind kind = isPercent ? AxisRangeKind.Shares
             : input.IsRadar ? AxisRangeKind.Radius
+            : input.IsScene ? AxisRangeKind.Scene
             : category.Kind == CategoryScaleKind.Value ? AxisRangeKind.Coordinates
             : AxisRangeKind.Values;
         return Numeric(role, axis, values, kind, parameters, trace);

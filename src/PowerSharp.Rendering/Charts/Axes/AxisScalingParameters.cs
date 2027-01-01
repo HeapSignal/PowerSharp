@@ -24,8 +24,8 @@ public sealed record AxisScalingParameters
     /// <summary>Gets the same share for the axes of scatter and bubble charts.</summary>
     public double CoordinateRangeExtension { get; init; } = 0.05;
 
-    /// <summary>Gets the share of the range with zero that the axes of a bubble chart have free on both sides in addition, for a bubble scale of 100 percent.</summary>
-    public double BubbleHeadroomPerScale { get; init; } = 0.15;
+    /// <summary>Gets the share of the range with zero that the axes of a bubble chart have free on both sides, for a bubble scale of 100 percent; the headroom is the least.</summary>
+    public double BubbleHeadroomPerScale { get; init; } = 1.0 / 6.0;
 
     /// <summary>Gets that share for the scale of the bubbles of the chart, 0 without bubbles.</summary>
     public double BubbleHeadroom { get; init; }

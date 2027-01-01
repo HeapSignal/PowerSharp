@@ -7,7 +7,7 @@
     {"record": "AxisScaling", "name": "HeadroomFraction", "value": 0.05, "clause": "spec 17 section 6.3.2", "evidence": "observed"},
     {"record": "AxisScaling", "name": "NarrowRangeExtension", "value": 0.5, "clause": "spec 17 section 6.3.2", "evidence": "observed"},
     {"record": "AxisScaling", "name": "CoordinateRangeExtension", "value": 0.05, "clause": "spec 17 section 6.3.2", "evidence": "observed"},
-    {"record": "AxisScaling", "name": "BubbleHeadroomPerScale", "value": 0.15, "clause": "spec 17 section 6.3.2", "evidence": "code"},
+    {"record": "AxisScaling", "name": "BubbleHeadroomPerScale", "value": 0.16666666666666666, "clause": "spec 17 section 6.3.2", "evidence": "code"},
     {"record": "AxisScaling", "name": "BubbleHeadroom", "value": 0, "clause": "spec 17 section 6.3.2", "evidence": "code"},
     {"record": "AxisScaling", "name": "NiceMantissas", "value": [1, 2, 5], "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "MaxIntervals", "value": 10, "clause": "spec 17 section 6.3.3", "evidence": "observed"},

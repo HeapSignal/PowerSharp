@@ -64,6 +64,7 @@ internal static class ChartLayoutEngine
                 ? [.. input.Categories.Select(label => new ChartTextInput(label, category.Text))]
                 : [];
             ChartRect inner = PlotAreaLayout.GetShape(shape, target.Bounds, labels, text, layout, layout.RadarLabelWidthFraction * width);
+            axes.ValueLength = shape == ChartPlotShape.Web ? inner.Height / 2 : null;
             AxisSet? scaled = axes.HasAxes ? axes.Scale(inner) : null;
             return frame with { PlotInner = inner, SceneArea = toPixels is null || inner.IsEmpty ? inner : toPixels(inner), Axes = scaled, Passes = 1, AxisLabels = shape == ChartPlotShape.Web && scaled is not null && !inner.IsEmpty ? PlaceRadarLabels(input, inner, axes, scaled, text, layout, width) : [] };
         }

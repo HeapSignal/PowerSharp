@@ -46,7 +46,7 @@ internal sealed class AxisBandMeasurer
     /// <summary>Gets how far below the plot area the text of the last measured labels starts, or 0 when there are none.</summary>
     internal double BottomLabelStart { get; private set; }
 
-    /// <summary>Gets or sets the length of the axis of values in the picture of a 3D chart, or <see langword="null"/> when it is that of the plot area.</summary>
+    /// <summary>Gets or sets the length of the axis of values in the picture of a 3D chart or of the radius of a radar chart, or <see langword="null"/> when it is that of the plot area.</summary>
     internal double? ValueLength { get; set; }
 
     /// <summary>Gets a value indicating whether the chart has axes to scale.</summary>
@@ -72,7 +72,8 @@ internal sealed class AxisBandMeasurer
                 GetValueAxis(AxisRole.SecondaryValue, inner),
                 _input.FindAxis(AxisRole.Series) is { } depth ? new AxisInput(depth.Options, GetExtent(depth, inner, 0), depth.IsDeleted) : null,
                 new DateSerialCalendar(_input.Date1904),
-                _input.Groups.Any(static group => group.Kind == ChartGroupKind.Radar)),
+                _input.Groups.Any(static group => group.Kind == ChartGroupKind.Radar),
+                _input.Groups.Any(static group => group.Renderer?.PlotShape == ChartPlotShape.Space)),
             _parameters.AxisScaling,
             _trace);
     }

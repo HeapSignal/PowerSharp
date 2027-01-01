@@ -5,7 +5,7 @@ using AxisScalingParameters = PowerSharp.Rendering.Charts.AxisScalingParameters;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;
 
-/// <summary>The room of bubbles on their axes (spec 17 section 6.3.2). The bounds are those that PowerPoint 16.0 build 20625 gave for the data.</summary>
+/// <summary>The room of bubbles on their axes (spec 17 section 6.3.2). The bounds are those that PowerPoint 16.0 build 20625 gave for the data; 1 to 30 is from Excel and PowerPoint build 20729.</summary>
 [TestClass]
 public sealed class BubbleAxisRoomTests
 {
@@ -16,6 +16,7 @@ public sealed class BubbleAxisRoomTests
     [DataRow(10, 1.5, 3.6, 0.5, 0.0, 4.0)]
     [DataRow(30, 0.8, 2.7, 0.5, 0.0, 3.0)]
     [DataRow(30, 1.5, 3.6, 0.5, 0.0, 4.0)]
+    [DataRow(100, 1.0, 30.0, 5.0, -5.0, 35.0)]
     [DataRow(200, 0.8, 2.7, 0.5, -0.5, 4.0)]
     [DataRow(200, 1.5, 3.6, 0.5, 0.0, 5.0)]
     [DataRow(300, 0.8, 2.7, 0.5, -1.0, 4.5)]

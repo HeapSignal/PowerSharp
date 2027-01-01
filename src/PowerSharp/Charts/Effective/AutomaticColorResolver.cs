@@ -135,10 +135,12 @@ internal static class AutomaticColorResolver
             return [];
         }
 
+        // Rows that repeat the name of the branch before belong to it.
         List<int> starts = [];
-        foreach (int start in content.GetGroupStarts(content.LevelCount - 1))
+        int top = content.LevelCount - 1;
+        foreach (int start in content.GetGroupStarts(top))
         {
-            if (starts.Count == 0 || starts[^1] != start)
+            if (starts.Count == 0 || (starts[^1] != start && (content.GetText(start, top) is not { Length: > 0 } name || name != content.GetText(starts[^1], top))))
             {
                 starts.Add(start);
             }
