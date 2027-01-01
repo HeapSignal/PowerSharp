@@ -142,7 +142,7 @@ internal sealed class MasterRegrouper
         {
             if (item.Placeholder is { } frame)
             {
-                // A master has one placeholder of each of its five types; anything else is drawn as the shape it is.
+                // A master has one placeholder of each of its five types; anything else becomes the shape it is.
                 PlaceholderRole type = frame.Type;
                 if (IndexOf(type) is { } index && taken.Add(type))
                 {
@@ -152,7 +152,11 @@ internal sealed class MasterRegrouper
                 {
                     item.Shape.Placeholder = null;
                     OdfLayoutSynthesis.MakeTextBox(item.Shape);
-                    _document.SourceShapes.AddClass(item.Shape, frame.Class);
+
+                    // A frame for a placeholder of the slides is never drawn on them, only the fields of the footer are.
+                    bool hidesIt = !item.Shape.IsHidden && type is not (PlaceholderRole.DateTime or PlaceholderRole.Footer or PlaceholderRole.SlideNumber);
+                    item.Shape.IsHidden |= hidesIt;
+                    _document.SourceShapes.AddClass(item.Shape, frame.Class, hidesIt);
                     PlaceholderReader.ReportUnmatched(_document.Scope, frame.Class, frame.Location);
                 }
             }

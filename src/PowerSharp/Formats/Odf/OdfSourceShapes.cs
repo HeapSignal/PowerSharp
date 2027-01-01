@@ -372,12 +372,22 @@ internal sealed class OdfSourceShapes
     /// <summary>Notes the presentation class of a frame on a master page that is no placeholder of the model, which has one of each of five kinds on a master.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="presentationClass">The class.</param>
-    internal void AddClass(Shape shape, string presentationClass)
+    /// <param name="hidesIt">Whether only the class hides the shape, and not its layer.</param>
+    internal void AddClass(Shape shape, string presentationClass, bool hidesIt)
     {
         if (_entries.TryGetValue(shape, out Entry? entry))
         {
             entry.PresentationClass = presentationClass;
+            entry.IsHiddenByClass = hidesIt;
         }
+    }
+
+    /// <summary>Tells whether an unchanged shape is hidden because of its presentation class, which the writer repeats, so that the shape needs no layer for hidden shapes.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when the class hides it.</returns>
+    internal bool IsHiddenByClass(Shape shape)
+    {
+        return _entries.GetValueOrDefault(shape)?.IsHiddenByClass == true && IsUnchanged(shape);
     }
 
     /// <summary>Finds the presentation class of an unchanged frame that is no placeholder of the model.</summary>
@@ -488,6 +498,8 @@ internal sealed class OdfSourceShapes
         internal OdfSourceConnector? Connector { get; set; }
 
         internal string? PresentationClass { get; set; }
+
+        internal bool IsHiddenByClass { get; set; }
 
         internal OdfStyleElement? Element { get; set; }
 

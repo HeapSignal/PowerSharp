@@ -54,6 +54,18 @@ public sealed class AxisMapperTests
         Assert.AreEqual(expected, Value(run).MajorTickMark);
     }
 
+    // LibreOffice writes the minor ticks only when there are some, and draws none without the attributes.
+    [TestMethod]
+    [Requirement("RR-ODP-004")]
+    [DataRow("chart:interval-minor-divisor=\"5\"", TickMark.None)]
+    [DataRow("chart:tick-marks-minor-inner=\"true\" chart:tick-marks-minor-outer=\"true\"", TickMark.Cross)]
+    public void Axis_MinorTickMarks_AreThereOnlyWhenTheFileSaysSo(string properties, TickMark expected)
+    {
+        using OdfChartRun run = ReadAxis(properties);
+
+        Assert.AreEqual(expected, Value(run).MinorTickMark);
+    }
+
     [TestMethod]
     [DataRow("chart:display-label=\"false\"", TickLabelPosition.None)]
     [DataRow("chart:display-label=\"true\"", TickLabelPosition.NextTo)]
@@ -189,6 +201,17 @@ public sealed class AxisMapperTests
             OdfChartRun.Style("plot", "chart:three-dimensional=\"true\""));
 
         Assert.AreEqual((15, 0, false), (run.Chart.View3D.RotationX, run.Chart.View3D.RotationY, run.Chart.View3D.RightAngleAxes));
+    }
+
+    // Without the half category the first and the last bar would be cut off.
+    [TestMethod]
+    [Requirement("FR-ODP-274")]
+    public void Categories_OfAreasWithBars_LeaveRoomForTheBars()
+    {
+        using var run = OdfChartRun.Plot("bar", series: ["chart:class=\"chart:area\"|", "chart:class=\"chart:bar\"|"]);
+
+        Assert.HasCount(2, run.Chart.PlotArea.Groups);
+        Assert.AreEqual(CrossBetween.Between, Value(run).CrossBetween);
     }
 
     [TestMethod]

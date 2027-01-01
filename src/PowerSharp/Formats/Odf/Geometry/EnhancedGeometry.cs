@@ -36,6 +36,9 @@ internal sealed class EnhancedGeometry
     /// <summary>Gets the coordinate space; without a valid one it is empty.</summary>
     public OdfViewBox ViewBox { get; private init; }
 
+    /// <summary>Gets the coordinate spaces of the parts of the path, one for each part that <c>N</c> ends (<c>drawooo:sub-view-size</c>). LibreOffice writes them with an empty view box.</summary>
+    public IReadOnlyList<(double Width, double Height)> PartSizes { get; private init; } = [];
+
     /// <summary>Gets the values of <c>draw:modifiers</c>.</summary>
     public required IReadOnlyList<double> Modifiers { get; init; }
 
@@ -95,7 +98,20 @@ internal sealed class EnhancedGeometry
             OdfValueSupport.ReportInvalid(document.Scope, "svg:viewBox", location);
         }
 
-        return new EnhancedGeometry(element, location) { ViewBox = box, Modifiers = modifiers, Equations = equations, Handles = handles };
+        var sizes = new List<(double Width, double Height)>();
+        List<OdfExpression> numbers = EnhancedPathParser.ParseList(element.GetAttribute(OdfNamespace.Drawooo, "sub-view-size"), int.MaxValue);
+        for (int i = 0; i + 1 < numbers.Count; i += 2)
+        {
+            document.Limits.RequireEquations(document.Scope.Diagnostics, sizes.Count + 1L, location);
+            sizes.Add((SizeOf(numbers[i]), SizeOf(numbers[i + 1])));
+        }
+
+        return new EnhancedGeometry(element, location) { ViewBox = box, PartSizes = sizes, Modifiers = modifiers, Equations = equations, Handles = handles };
+    }
+
+    private static double SizeOf(OdfExpression value)
+    {
+        return value.Kind == OdfExpressionKind.Number && value.Number > 0 ? value.Number : 0;
     }
 
     /// <summary>Gets an attribute in the <c>draw:</c> namespace.</summary>

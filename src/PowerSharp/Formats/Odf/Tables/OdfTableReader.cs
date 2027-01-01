@@ -163,12 +163,13 @@ internal sealed class OdfTableReader
                 style.ApplyTo(format);
                 if (!isStyled[r, c])
                 {
-                    format.Fill = style.Fill ?? (template is null ? null : Fill.None);
+                    // What the style of the cell does not say comes from the template: PowerPoint writes cell styles that have only the margins.
+                    format.Fill = style.Fill;
                 }
             }
         }
 
-        SetBorders(table, styles, isStyled, template is not null);
+        SetBorders(table, styles, isStyled);
         if (!_hasGroups && !_isRepaired && _sourceRows.Count > 0 && _sourceColumns.Count > 0)
         {
             _document.SourceShapes.AddTable(table, new OdfSourceTable(styleName, template is null ? null : templateName, _sourceColumns, _sourceRows, attributes.Box?.Width, attributes.Box?.Height) { HasName = name is { Length: > 0 } });
@@ -464,7 +465,7 @@ internal sealed class OdfTableReader
         return column < cells.Count ? cells[column].StyleName : _columns[column].DefaultCellStyle;
     }
 
-    private static void SetBorders(Table table, OdfCellStyle?[,] styles, bool[,] isStyled, bool hasTemplate)
+    private static void SetBorders(Table table, OdfCellStyle?[,] styles, bool[,] isStyled)
     {
         int rows = table.Rows.Count;
         int columns = table.Columns.Count;
@@ -493,7 +494,6 @@ internal sealed class OdfTableReader
                     LineProperties? own = styles[r, c]?.BorderOf(edge);
                     LineProperties? other = isOutside ? null : styles[otherRow, otherColumn]?.BorderOf(Opposite(edge));
                     LineProperties? line = edge is CellEdge.Right or CellEdge.Bottom ? TableTemplateMapper.Wider(own, other) : TableTemplateMapper.Wider(other, own);
-                    line ??= hasTemplate ? new LineProperties(fill: Fill.None) : null;
                     if (line is not null)
                     {
                         table[r, c].Format.SetDeclaredBorder(edge, line);

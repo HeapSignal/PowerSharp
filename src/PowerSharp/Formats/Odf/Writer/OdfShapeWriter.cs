@@ -509,7 +509,7 @@ internal sealed class OdfShapeWriter
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "placeholder.name");
         }
 
-        if (shape.IsHidden)
+        if (shape.IsHidden && source?.IsHiddenByClass(shape) != true)
         {
             HasHidden = true;
             Attribute(xml, OdfNamespace.Draw, "layer", MasterPageWriter.HiddenLayer);

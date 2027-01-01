@@ -5,6 +5,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Tables;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Odf.Tables;
 
@@ -112,6 +113,26 @@ public sealed class TableTemplateMapperTests
     private static Rgb24 Color(int part)
     {
         return OdfTableRun.Rgb("00" + (part + 1).ToString("D2", CultureInfo.InvariantCulture) + "80");
+    }
+
+    // PowerPoint gives each cell a style with its margins only, and LibreOffice takes the rest from the template.
+    [TestMethod]
+    [Requirement("FR-ODP-235")]
+    public void Read_ACellStyleWithoutAFill_TakesTheFillOfTheTemplate()
+    {
+        using var run = new OdfReadRun();
+
+        Table table = OdfTableRun.Read(
+            run,
+            OdfTableRun.Frame(
+                "<table:table-row>" + OdfTableRun.Cell("a", "table:style-name=\"margins\"") + OdfTableRun.Cell("b", "table:style-name=\"clear\"") + "</table:table-row>",
+                "table:template-name=\"green\" table:use-first-row-styles=\"true\""),
+            OdfTableRun.CellStyle("margins", "<style:table-cell-properties fo:padding-left=\"0.1in\"/>") + OdfTableRun.CellStyle("clear", "<style:table-cell-properties fo:background-color=\"transparent\"/>"),
+            Template("green"));
+
+        Assert.IsNull(table[0, 0].Format.Fill);
+        Assert.IsInstanceOfType<SolidFill>(table.GetEffectiveCellFormat(0, 0).Fill.Value);
+        Assert.IsInstanceOfType<NoFill>(table.GetEffectiveCellFormat(0, 1).Fill.Value);
     }
 
     private static string Template(string name, bool styles = true)

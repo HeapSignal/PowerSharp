@@ -143,6 +143,25 @@ public sealed class MasterRegrouperTests
         Assert.IsNotNull(run.Presentation.Slides[0].Layout, why);
     }
 
+    [TestMethod]
+    [Requirement("FR-ODP-091")]
+    public void Build_MasterWithSeveralOutlines_DoesNotDrawTheOthersOnTheSlides()
+    {
+        static string Frame(string name, string presentationClass)
+        {
+            return "<draw:frame draw:name=\"" + name + "\" presentation:class=\"" + presentationClass + "\" svg:width=\"1cm\" svg:height=\"1cm\"><draw:text-box/></draw:frame>";
+        }
+
+        using var run = new OdfReadRun();
+        _ = run.ReadStyles(
+            string.Empty,
+            "<style:master-page style:name=\"Default\" style:page-layout-name=\"PM1\">" + Frame("first", "outline") + Frame("second", "outline") + Frame("footer", "footer") + Frame("footer 2", "footer") + "</style:master-page>");
+        SlideMaster master = run.Presentation.Masters.Single();
+        Assert.AreEqual("first|second|footer|footer 2", string.Join('|', master.Shapes.Shapes.Select(static s => s.Name)));
+        Assert.AreEqual("False|True|False|False", string.Join('|', master.Shapes.Shapes.Select(static s => s.IsHidden)));
+        Assert.AreEqual("True|False|True|False", string.Join('|', master.Shapes.Shapes.Select(static s => s.Placeholder is not null)));
+    }
+
     private static Rect2D Box(int index)
     {
         // Whole centimeters: title on top, then columns.

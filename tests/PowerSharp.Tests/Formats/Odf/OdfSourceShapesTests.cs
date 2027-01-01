@@ -320,14 +320,41 @@ public sealed class OdfSourceShapesTests
         }
     }
 
+    // The second outline of a master is hidden in the model, and the file has no layer for hidden shapes.
+    [TestMethod]
+    [Requirement("FR-ODP-091")]
+    public void Save_SecondOutlineOfAMaster_IsOnNoOtherLayer()
+    {
+        static string Outline(string name)
+        {
+            return "<draw:frame draw:name=\"" + name + "\" draw:layer=\"backgroundobjects\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\" presentation:class=\"outline\"><draw:text-box><text:p>Text</text:p></draw:text-box></draw:frame>";
+        }
+
+        using Presentation presentation = LoadWith(string.Empty, string.Empty, "<style:master-page style:name=\"Two\" style:page-layout-name=\"PM1\">" + Outline("one") + Outline("two") + "</style:master-page>", string.Empty, "Two");
+        Shape second = presentation.Masters.SelectMany(static master => master.Shapes.Shapes).Single(static shape => shape.Name == "two");
+        Assert.IsTrue(second.IsHidden);
+
+        Assert.AreEqual("backgroundobjects|backgroundobjects", Layers());
+        second.Name = "three";
+        Assert.AreEqual("hidden", Layers(), "The first outline is then the one of the master, which is kept beside the page.");
+
+        string Layers()
+        {
+            XDocument styles = Save(presentation).Styles;
+            using var again = Presentation.Load(ToBytes(presentation));
+            Assert.IsTrue(again.Masters.SelectMany(static master => master.Shapes.Shapes).Single(static shape => shape.Name is "two" or "three").IsHidden);
+            return string.Join('|', styles.Descendants(s_style + "master-page").Single(static page => page.Elements(s_draw + "frame").Any()).Elements(s_draw + "frame").Select(static frame => (string?)frame.Attribute(s_draw + "layer")));
+        }
+    }
+
     private const string Picture = "<office:binary-data>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==</office:binary-data>";
 
-    private static Presentation LoadWith(string styles, string automatic, string masters, string page)
+    private static Presentation LoadWith(string styles, string automatic, string masters, string page, string master = "Main")
     {
         string head = Head.Replace("</office:styles>", styles + "</office:styles>", StringComparison.Ordinal)
             .Replace("</office:automatic-styles>", automatic + "</office:automatic-styles>", StringComparison.Ordinal)
             .Replace("</office:master-styles>", masters + "</office:master-styles>", StringComparison.Ordinal);
-        string body = "<draw:page draw:name=\"page1\" draw:style-name=\"dp9\" draw:master-page-name=\"Main\">" + page + "</draw:page>";
+        string body = "<draw:page draw:name=\"page1\" draw:style-name=\"dp9\" draw:master-page-name=\"" + master + "\">" + page + "</draw:page>";
         return Presentation.Load(System.Text.Encoding.UTF8.GetBytes(head + body + "</office:presentation></office:body></office:document>"));
     }
 

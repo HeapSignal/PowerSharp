@@ -57,7 +57,7 @@ internal static class AxisMapper
         MapLabels(style, axis);
         MapCrossing(style, axis);
         axis.MajorTickMark = MapTicks(style, "major", axis.MajorTickMark);
-        axis.MinorTickMark = MapTicks(style, "minor", axis.MinorTickMark);
+        axis.MinorTickMark = MapTicks(style, "minor", TickMark.None);
         ChartFormattingMapper.ApplyLine(style, axis.Format);
         style.ApplyText(axis.TextFormat);
         if (node.Find("title") is { } title && title.TakeText() is { } text)

@@ -25,11 +25,15 @@ internal static class OldFormatPictures
             Assert.Inconclusive("The files with " + tag + " are not in the cache; run: " + CorpusApi.FetchCommand);
         }
 
+        // One test may take five minutes, which is short for more than 400 files one after the other.
+        var limits = new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 4) };
         int count = 0;
         foreach (CorpusFile archive in archives)
         {
             using var zip = new ZipArchive(archive.OpenRead());
-            foreach (IGrouping<string, ZipArchiveEntry> group in zip.Entries.Where(static entry => entry.FullName.EndsWith(".png", StringComparison.Ordinal)).GroupBy(static entry => entry.FullName[..entry.FullName.IndexOf('/', StringComparison.Ordinal)], StringComparer.Ordinal))
+            IGrouping<string, ZipArchiveEntry>[] groups =
+                [.. zip.Entries.Where(static entry => entry.FullName.EndsWith(".png", StringComparison.Ordinal)).GroupBy(static entry => entry.FullName[..entry.FullName.IndexOf('/', StringComparison.Ordinal)], StringComparer.Ordinal)];
+            _ = Parallel.ForEach(groups, limits, group =>
             {
                 CorpusFile file = files[group.Key];
                 using var deck = Presentation.Load(file.ReadAllBytes());
@@ -37,16 +41,25 @@ internal static class OldFormatPictures
                 {
                     ct.ThrowIfCancellationRequested();
                     int number = int.Parse(entry.Name["slide".Length..^".png".Length], System.Globalization.CultureInfo.InvariantCulture);
-                    using Stream content = entry.Open();
-                    using var png = new MemoryStream();
-                    content.CopyTo(png);
-                    _ = run.Compare(file.Id, number, ["format:" + file.Format], deck.Slides[number - 1], ExpectedPictures.Decode(png.ToArray()));
+                    _ = run.Compare(file.Id, number, ["format:" + file.Format], deck.Slides[number - 1], ExpectedPictures.Decode(Read(zip, entry)));
                 }
-
-                count++;
-            }
+            });
+            count += groups.Length;
         }
 
+        run.Scores.Sort(static (left, right) => string.CompareOrdinal(left.Slide, right.Slide));
         return count;
+    }
+
+    // An archive has one stream for all its entries.
+    private static byte[] Read(ZipArchive zip, ZipArchiveEntry entry)
+    {
+        lock (zip)
+        {
+            using Stream content = entry.Open();
+            using var png = new MemoryStream();
+            content.CopyTo(png);
+            return png.ToArray();
+        }
     }
 }

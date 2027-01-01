@@ -80,6 +80,21 @@ public sealed class EnhancedGeometryExtrasTests
         Assert.IsEmpty(EnhancedGeometryRun.Evaluate(Read(run, EnhancedGeometryRun.Path(Box), "<draw:handle draw:handle-position=\"100 100\"/><draw:handle/>")).Handles);
     }
 
+    // LibreOffice writes the free forms of a PPTX file so: an empty view box, and the space of each part of the path beside it.
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-ODP-142")]
+    public void Path_WithASpaceForEachPart_FillsTheShape()
+    {
+        using var run = new OdfReadRun();
+        string attributes = EnhancedGeometryRun.Path("M 0 0 L 1270000 635000 0 1270000 Z N M 0 0 L 200 50 N", "xmlns:drawooo=\"http://openoffice.org/2010/draw\" drawooo:sub-view-size=\"1270000 1270000 200 100\"");
+
+        VectorShape shape = EnhancedGeometryRun.Read(run, EnhancedGeometryRun.Shape(attributes, viewBox: "0 0 0 0"));
+
+        EnhancedGeometryRun.AreSame([(0, 0), (1, 0.5), (0, 1), (0, 0)], EnhancedGeometryRun.Flatten(shape), 1e-4);
+        EnhancedGeometryRun.AreSame([(0, 0), (1, 0.5)], EnhancedGeometryRun.Flatten(shape, 1), 1e-4);
+    }
+
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     [Requirement("FR-ODP-145")]

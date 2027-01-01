@@ -44,17 +44,20 @@ internal sealed class EnhancedGeometryBuilder
     private readonly EnhancedPath _path;
     private readonly ResourceLimits _limits;
     private readonly List<OutlinePath> _paths = [];
+    private readonly IReadOnlyList<(double Width, double Height)> _partSizes;
     private readonly int _scale;
     private List<PathCommand> _commands = [];
+    private int _part;
     private bool _noFill;
     private bool _noStroke;
     private bool _exceeds;
     private (double X, double Y) _start;
     private (double X, double Y) _current;
 
-    private EnhancedGeometryBuilder(EnhancedPath path, OdfGeometrySpace space, OdfFormulaToGuides formulas, ResourceLimits limits)
+    private EnhancedGeometryBuilder(EnhancedPath path, OdfGeometrySpace space, OdfFormulaToGuides formulas, IReadOnlyList<(double Width, double Height)> partSizes, ResourceLimits limits)
     {
         _path = path;
+        _partSizes = space.IsLogical ? partSizes : [];
         _space = space;
         _formulas = formulas;
         _limits = limits;
@@ -100,7 +103,7 @@ internal sealed class EnhancedGeometryBuilder
 
         var space = new OdfGeometrySpace(source.ViewBox, width, height, source.StretchX, source.StretchY, hasStroke, hasFill);
         var formulas = new OdfFormulaToGuides(source.Modifiers, source.Equations, space, reporter, source.Location, document.Losses);
-        var builder = new EnhancedGeometryBuilder(path, space, formulas, document.Scope.Limits);
+        var builder = new EnhancedGeometryBuilder(path, space, formulas, source.PartSizes, document.Scope.Limits);
         builder.ReadCommands();
         if (builder._paths.Count == 0)
         {
@@ -267,6 +270,7 @@ internal sealed class EnhancedGeometryBuilder
             {
                 (long width, long height) = _stretch is not null
                     ? (_space.Width.Emu, _space.Height.Emu)
+                    : PartSize is { } size ? (Extent(size.Width), Extent(size.Height))
                     : _space.IsLogical ? (0, 0) : (Extent(_space.ViewBox.Width), Extent(_space.ViewBox.Height));
                 _paths.Add(new OutlinePath(width, height, _noFill ? PathFillMode.None : PathFillMode.Normal, !_noStroke, true, _commands));
             }
@@ -274,6 +278,7 @@ internal sealed class EnhancedGeometryBuilder
             _commands = [];
         }
 
+        _part++;
         _noFill = false;
         _noStroke = false;
     }
@@ -381,6 +386,12 @@ internal sealed class EnhancedGeometryBuilder
         return true;
     }
 
+    // The space of the current part, when the file gives one in place of a view box.
+    private (double Width, double Height)? PartSize => _part < _partSizes.Count && _partSizes[_part] is { Width: > 0, Height: > 0 } size ? size : null;
+
+    // What a number of the path is worth in the units of the outline.
+    private int Unit => _scale * (_stretch is null && _space.IsLogical && PartSize is null ? OdfGeometrySpace.EmuPerLogicalUnit : 1);
+
     private double UnitX => _stretch?.ScaleX ?? 1;
 
     private double UnitY => _stretch?.ScaleY ?? 1;
@@ -414,7 +425,7 @@ internal sealed class EnhancedGeometryBuilder
     private GeometryValue Coordinate(OdfExpression expression, OdfGeometryConstant edge)
     {
         double near = _space.ValueOf(edge);
-        int factor = _scale * (_space.IsLogical ? OdfGeometrySpace.EmuPerLogicalUnit : 1);
+        int factor = Unit;
         if (expression.Kind == OdfExpressionKind.Number || (expression.Kind == OdfExpressionKind.Constant && _space.SideOf(expression.Constant) is null))
         {
             return Literal((_formulas.Evaluate(expression) - near) * factor);
@@ -436,7 +447,7 @@ internal sealed class EnhancedGeometryBuilder
 
     private GeometryValue Fine(double value)
     {
-        return Literal(value * _scale * (_stretch is null && _space.IsLogical ? OdfGeometrySpace.EmuPerLogicalUnit : 1));
+        return Literal(value * Unit);
     }
 
     private static GeometryValue Literal(double value)

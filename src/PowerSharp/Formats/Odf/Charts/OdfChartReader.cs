@@ -660,10 +660,11 @@ internal sealed class OdfChartReader
                 Report("axisDirection", node.Location);
             }
         }
-        else if (groups.TrueForAll(static group => group is LineChartGroup or AreaChartGroup) && axis.CrossAxis is { } values)
+        else if (groups.Exists(static group => group is LineChartGroup or AreaChartGroup) && groups.TrueForAll(static group => group is LineChartGroup or AreaChartGroup or BarChartGroup) && axis.CrossAxis is { } values)
         {
-            // Lines and areas begin at the value axis, unless the marks stand half a category from it.
-            values.CrossBetween = node.GetStyle().GetNumber("major-origin") is > 0 ? CrossBetween.Between : CrossBetween.MidpointOfCategory;
+            // Lines and areas begin at the value axis, unless the marks stand half a category from it. Bars need that half.
+            bool isBetween = groups.Exists(static group => group is BarChartGroup) || node.GetStyle().GetNumber("major-origin") is > 0;
+            values.CrossBetween = isBetween ? CrossBetween.Between : CrossBetween.MidpointOfCategory;
         }
     }
 

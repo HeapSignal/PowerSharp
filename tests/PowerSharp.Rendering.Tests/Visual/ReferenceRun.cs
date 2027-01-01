@@ -13,12 +13,16 @@ namespace PowerSharp.Rendering.Tests.Visual;
 /// <summary>Compares slides with PowerPoint's pictures of them, writes a report with a picture of the differences of each, and holds the median and the fifth percentile against their limits.</summary>
 internal sealed class ReferenceRun : IDisposable
 {
+    // Below it a report that stays has both pictures, to look at them.
+    private const double Poor = 0.90;
+
     private readonly TestTempDirectory? _temporary;
 
-    /// <summary>Starts a run whose report goes to the results of the test, or to a folder that ends with the run.</summary>
+    /// <summary>Starts a run whose report goes to <c>POWERSHARP_VISUAL_OUT</c>, to the results of the test, or to a folder that ends with the run.</summary>
     public ReferenceRun(TestContext context, string name)
     {
-        Folder = Path.Combine(context.TestRunResultsDirectory ?? (_temporary = new TestTempDirectory()).Path, name);
+        string? kept = Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } output ? output : context.TestRunResultsDirectory;
+        Folder = Path.Combine(kept ?? (_temporary = new TestTempDirectory()).Path, name);
     }
 
     /// <summary>Starts a run whose report goes to a folder.</summary>
@@ -31,7 +35,7 @@ internal sealed class ReferenceRun : IDisposable
 
     public List<SceneScore> Scores { get; } = [];
 
-    /// <summary>Compares a slide, at the size of the other picture.</summary>
+    /// <summary>Compares a slide, at the size of the other picture. Slides of different decks can be compared at the same time.</summary>
     /// <param name="id">The name of the deck.</param>
     /// <param name="number">The number of the slide in the report.</param>
     /// <param name="tags">The features that the report names.</param>
@@ -45,7 +49,18 @@ internal sealed class ReferenceRun : IDisposable
         string picture = string.Create(CultureInfo.InvariantCulture, $"{id.Replace('/', '-').Replace('#', '-')}-{number}.png");
         _ = Directory.CreateDirectory(Folder);
         File.WriteAllBytes(Path.Combine(Folder, picture), TestPng.Write(Heatmap.Draw(expected, actual)));
-        Scores.Add(new SceneScore(string.Create(CultureInfo.InvariantCulture, $"{id}#{number}"), Ssim.Compute(expected, actual), tags, picture));
+        double ssim = Ssim.Compute(expected, actual);
+        lock (Scores)
+        {
+            Scores.Add(new SceneScore(string.Create(CultureInfo.InvariantCulture, $"{id}#{number}"), ssim, tags, picture));
+        }
+
+        if (_temporary is null && ssim < Poor)
+        {
+            File.WriteAllBytes(Path.Combine(Folder, Path.ChangeExtension(picture, ".expected.png")), TestPng.Write(expected));
+            File.WriteAllBytes(Path.Combine(Folder, Path.ChangeExtension(picture, ".actual.png")), TestPng.Write(actual));
+        }
+
         return actual;
     }
 
