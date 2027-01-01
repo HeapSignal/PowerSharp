@@ -241,6 +241,40 @@ public sealed partial class OdfShapeWriterTests
         }
     }
 
+    // The turn itself has no place in the file, so the shapes have to be where the group showed them.
+    [TestMethod]
+    [Requirement("FR-ODP-415")]
+    [DataRow(0, false, false, "")]
+    [DataRow(90, false, false, "group.rotation")]
+    [DataRow(0, true, false, "group.rotation")]
+    [DataRow(0, false, true, "group.rotation")]
+    [DataRow(30, true, false, "group.rotation")]
+    public void TurnOfAGroup_IsReported_AndItsShapesStayWhereTheyAre(int degrees, bool horizontal, bool vertical, string expected)
+    {
+        using Presentation presentation = OneSlide(out Slide slide);
+        ShapeList shapes = slide.Shapes.Shapes;
+        ShapeGroup group = slide.Shapes.Group([shapes.AddGeometry(PresetShape.RightArrow, Bounds(4, 2, 3, 1)), shapes.AddGeometry(PresetShape.RightTriangle, Bounds(9, 4, 2, 3))]);
+        group.DeclaredGroupTransform = group.DeclaredGroupTransform! with { Rotation = Angle.FromDegrees(degrees), FlipHorizontal = horizontal, FlipVertical = vertical };
+        var collector = new ConversionReportCollector();
+
+        using Presentation read = Load(SaveFlat(presentation, new OdpSaveOptions { ReportCollector = collector }));
+
+        Assert.AreEqual(expected, string.Join(' ', collector.Report!.Losses.Select(static loss => loss.Feature).Where(static feature => feature.StartsWith("group.", StringComparison.Ordinal))));
+        var after = (ShapeGroup)read.Slides[0].Shapes.Shapes.Single(static shape => shape is ShapeGroup);
+        for (int i = 0; i < 2; i++)
+        {
+            ShapeTransform was = group.Shapes[i].GetLocalToSlideTransform();
+            ShapeTransform now = after.Shapes[i].GetLocalToSlideTransform();
+            foreach ((int x, int y) in new[] { (0, 0), (1, 0), (0, 1) })
+            {
+                (double X, double Y) from = was.TransformPoint(x * was.LocalWidth, y * was.LocalHeight);
+                (double X, double Y) to = now.TransformPoint(x * now.LocalWidth, y * now.LocalHeight);
+                Assert.AreEqual(from.X, to.X, 720, FormattableString.Invariant($"shape {i}, corner {x} {y}"));
+                Assert.AreEqual(from.Y, to.Y, 720, FormattableString.Invariant($"shape {i}, corner {x} {y}"));
+            }
+        }
+    }
+
     // PowerPoint drops a shape without a word when a formula has logwidth or logheight, and LibreOffice takes width as 0 when the view box is empty.
     [TestMethod]
     [DataRow(12.0, 5.0, "0 0 12000 5000")]

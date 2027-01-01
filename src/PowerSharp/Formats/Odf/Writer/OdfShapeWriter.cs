@@ -1281,6 +1281,12 @@ internal sealed class OdfShapeWriter
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "group.frame");
         }
 
+        // The shapes stand where the turned or mirrored group shows them, but the next person gets a group that is not turned.
+        if (group.DeclaredGroupTransform is { } place && ((place.Rotation ?? Angle.Zero) != Angle.Zero || place.FlipHorizontal == true || place.FlipVertical == true))
+        {
+            _services.Profile.Omit(OdfTargetProfile.OmissionCode, "group.rotation");
+        }
+
         Start(xml, "g");
         var properties = new List<AutomaticStyleProperty>();
         AddDecorative(properties, group);

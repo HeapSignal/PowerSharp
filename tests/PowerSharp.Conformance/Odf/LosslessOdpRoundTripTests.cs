@@ -52,7 +52,7 @@ public sealed class LosslessOdpRoundTripTests
         ["geometry"] = ["PS2305:placeholder.geometry", "PS2305:picture.missing"],
         ["name"] = ["PS2305:placeholder.name"],
         ["frame"] = ["PS2305:group.frame"],
-        ["rotation"] = ["PS2366", "PS2305:table.rotation"],
+        ["rotation"] = ["PS2366", "PS2305:table.rotation", "PS2305:group.rotation"],
         ["text"] = ["PS2325", "PS2326", "PS2346"],
         ["table text"] = ["PS2325", "PS2326", "PS2346"],
         ["notes"] = ["PS2325", "PS2326", "PS2346"],
