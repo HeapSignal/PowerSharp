@@ -264,7 +264,7 @@ public sealed partial class Presentation
         _vbaProject = null;
         DropVbaProjectReader();
         _vbaProjectReader = reader;
-        reader.AnalyzeOnLoad();
+        reader.Options.ScanLoaded(reader);
     }
 
     /// <summary>

@@ -71,22 +71,18 @@ internal sealed class VbaProjectReader : IDisposable
     /// Runs the risk scan of <see cref="VbaReadOptions.AnalyzeOnLoad"/> and keeps its report for the project. The scan reads the project aside, so that a save still copies an untouched one. A project that cannot be
     /// read has no report: as without the option, that shows when the project is used.
     /// </summary>
-    internal void AnalyzeOnLoad()
+    /// <param name="reader">The reader of the project.</param>
+    internal static void Scan(VbaProjectReader reader)
     {
-        if (!Options.AnalyzeOnLoad)
-        {
-            return;
-        }
-
-        using var quiet = new OperationScope(_scope.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: _scope.Cancellation);
-        using VbaProjectReader aside = OpenAnother(quiet);
+        using var quiet = new OperationScope(reader._scope.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: reader._scope.Cancellation);
+        using VbaProjectReader aside = reader.OpenAnother(quiet);
         try
         {
-            _loadReport = aside.GetProject() is { } project ? MacroRiskReport.Analyze(project, null, _scope.Cancellation) : null;
+            reader._loadReport = aside.GetProject() is { } project ? MacroRiskReport.Analyze(project, null, reader._scope.Cancellation) : null;
         }
         catch (PowerSharpException)
         {
-            _loadReport = null;
+            reader._loadReport = null;
         }
     }
 
