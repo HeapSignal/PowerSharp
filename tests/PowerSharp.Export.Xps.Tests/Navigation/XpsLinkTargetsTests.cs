@@ -71,6 +71,23 @@ public sealed class XpsLinkTargetsTests
         }
     }
 
+    [TestMethod]
+    [Requirement("FR-XPS-095")]
+    public void SaveAsXps_HandoutWithALastPageThatIsNotFull_NamesEachSlideOnItsPage()
+    {
+        using Presentation deck = XpsTestPackage.Deck(4);
+
+        (_, Dictionary<string, byte[]> parts) = XpsNavigationDeck.Export(deck, new XpsExportOptions { Thumbnail = null, Layout = new HandoutPageLayout { Kind = HandoutKind.Three } });
+
+        string[] pages = [.. Enumerable.Range(1, 2).Select(number => System.Text.Encoding.UTF8.GetString(parts[$"Documents/1/Pages/{number}.fpage"]))];
+        for (int i = 0; i < 4; i++)
+        {
+            string name = "Name=\"Slide" + deck.Slides[i].Id + "\"";
+            Assert.AreEqual(i < 3, pages[0].Contains(name, StringComparison.Ordinal), name);
+            Assert.AreEqual(i == 3, pages[1].Contains(name, StringComparison.Ordinal), name);
+        }
+    }
+
     private static Presentation Linked()
     {
         Presentation deck = XpsTestPackage.Deck(3);

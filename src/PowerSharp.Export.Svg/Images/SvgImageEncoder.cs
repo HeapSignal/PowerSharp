@@ -160,6 +160,19 @@ internal sealed class SvgImageEncoder
         }
     }
 
+    /// <summary>Gets whether a crop leaves every pixel in the picture and adds none, because the materializer rounds it outward: the file itself is then what is shown.</summary>
+    /// <param name="image">A raster image.</param>
+    /// <returns>Whether the crop changes nothing.</returns>
+    public static bool HasEveryPixel(ImageResource image)
+    {
+        return IsAll(image.Crop.X, image.Crop.Width, image.PixelSize.Width) && IsAll(image.Crop.Y, image.Crop.Height, image.PixelSize.Height);
+
+        static bool IsAll(double start, double length, int size)
+        {
+            return Math.Floor((start * size) + 1e-3) == 0 && Math.Ceiling(((start + length) * size) - 1e-3) == size;
+        }
+    }
+
     private static Size2I Smaller(Size2I a, Size2I b)
     {
         return new Size2I(Math.Min(a.Width, b.Width), Math.Min(a.Height, b.Height));

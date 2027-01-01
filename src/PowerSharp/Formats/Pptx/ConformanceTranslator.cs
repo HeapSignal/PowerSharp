@@ -31,6 +31,10 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Office Math.</b> PowerPoint 16.0 (build 20729) leaves the equations of a Strict file in the Transitional math namespace. A Strict file that came so is written so (SR-MTH-057).
 /// </para>
+/// <para>
+/// <b>Fallbacks.</b> The same build writes what is in an <c>mc:Fallback</c> with the Transitional names, because the programs that take a fallback may not know the Strict ones. A part that
+/// came so is written so (FR-PPTX-183).
+/// </para>
 /// </remarks>
 internal sealed class ConformanceTranslator
 {
@@ -43,15 +47,17 @@ internal sealed class ConformanceTranslator
     private readonly OoxmlConformance _target;
     private readonly Action<string, string> _reportDropped;
     private readonly Func<string, bool>? _keepsMath;
+    private readonly Func<string, bool>? _keepsFallbacks;
 
     /// <summary>Initializes a translator.</summary>
     /// <param name="scope">The scope of the save.</param>
     /// <param name="target">The class that is written, not <see cref="OoxmlConformance.AsLoaded"/>.</param>
     /// <param name="reportDropped">Called with the part name and the construct for everything that Strict cannot hold, and for an object that lacks what Strict requires; it may throw to refuse the save.</param>
     /// <param name="keepsMath">Tells for a part name whether Office Math stays Transitional in Strict output, or <see langword="null"/> when it never does. It is asked only for a part with math.</param>
+    /// <param name="keepsFallbacks">Tells for a part name whether the content of an <c>mc:Fallback</c> stays Transitional in Strict output, or <see langword="null"/> when it never does. It is asked only for a part with one.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="target"/> is not a class that can be written.</exception>
-    public ConformanceTranslator(OperationScope scope, OoxmlConformance target, Action<string, string> reportDropped, Func<string, bool>? keepsMath = null)
+    public ConformanceTranslator(OperationScope scope, OoxmlConformance target, Action<string, string> reportDropped, Func<string, bool>? keepsMath = null, Func<string, bool>? keepsFallbacks = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(reportDropped);
@@ -64,6 +70,7 @@ internal sealed class ConformanceTranslator
         _target = target;
         _reportDropped = reportDropped;
         _keepsMath = keepsMath;
+        _keepsFallbacks = keepsFallbacks;
     }
 
     private enum FrameKind
@@ -180,12 +187,13 @@ internal sealed class ConformanceTranslator
         }
 
         bool isEmpty = reader.IsEmptyElement;
+        bool isInKeptFallback = frames.TryPeek(out Frame? outer) && outer.IsInKeptFallback;
         bool isMce = string.Equals(namespaceUri, PptxNames.MarkupCompatibility, StringComparison.Ordinal);
         if (IsStrict && isMce && string.Equals(localName, PptxNames.AlternateContent, StringComparison.Ordinal))
         {
             if (!isEmpty)
             {
-                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames)));
+                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames, isInKeptFallback)) { IsInKeptFallback = isInKeptFallback });
             }
 
             return true;
@@ -197,7 +205,7 @@ internal sealed class ConformanceTranslator
             {
                 if (!isEmpty)
                 {
-                    frames.Push(new Frame(FrameKind.Unwrapped, null));
+                    frames.Push(new Frame(FrameKind.Unwrapped, null) { IsInKeptFallback = isInKeptFallback });
                 }
 
                 return true;
@@ -206,6 +214,9 @@ internal sealed class ConformanceTranslator
             Write(writer, parent.Start!);
             parent.Kind = FrameKind.Written;
         }
+
+        // A fallback that stays behind a choice. One that takes the place of its block is for every reader and gets the Strict names.
+        isInKeptFallback |= IsStrict && isMce && _keepsFallbacks is not null && string.Equals(localName, "Fallback", StringComparison.Ordinal) && _keepsFallbacks(partName);
 
         bool isPresentationMl = IsStrict && string.Equals(namespaceUri, PptxNames.PresentationMl, StringComparison.Ordinal);
         bool isObject = isPresentationMl && string.Equals(localName, "oleObj", StringComparison.Ordinal);
@@ -222,7 +233,7 @@ internal sealed class ConformanceTranslator
             }
         }
 
-        Write(writer, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames));
+        Write(writer, ReadStart(reader, namespaceUri, ancestors, partName, keepsNames, isInKeptFallback));
         if (isEmpty)
         {
             ReportMissingPicture(isObject, partName);
@@ -230,7 +241,7 @@ internal sealed class ConformanceTranslator
         }
         else
         {
-            frames.Push(new Frame(FrameKind.Written, null) { LacksPicture = isObject });
+            frames.Push(new Frame(FrameKind.Written, null) { LacksPicture = isObject, IsInKeptFallback = isInKeptFallback });
             if (_target == OoxmlConformance.Ecma376First)
             {
                 ancestors.Add(new FirstEditionElement(namespaceUri, localName, reader.GetAttribute("evt") is { } raised && raised != "none"));
@@ -285,10 +296,10 @@ internal sealed class ConformanceTranslator
     }
 
     // The start tag in the form of the target. The reader ends on the element.
-    private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName, bool keepsNames)
+    private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName, bool keepsNames, bool isInKeptFallback)
     {
         string localName = reader.LocalName;
-        bool isKept = (keepsNames && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal)) || IsKeptMath(namespaceUri, partName);
+        bool isKept = isInKeptFallback || (keepsNames && string.Equals(namespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal)) || IsKeptMath(namespaceUri, partName);
         OoxmlConformance target = isKept ? OoxmlConformance.Transitional : _target;
         bool isFirstEdition = _target == OoxmlConformance.Ecma376First;
         var tag = new StartTag(reader.Prefix, isFirstEdition ? FirstEditionConstraints.NameOf(namespaceUri, localName, ancestors) : localName, isKept ? namespaceUri : Map(namespaceUri), []);
@@ -301,7 +312,7 @@ internal sealed class ConformanceTranslator
             if (string.Equals(attributeUri, XmlnsUri, StringComparison.Ordinal))
             {
                 string declared = OoxmlNamespaces.ToTransitional(value);
-                value = (keepsNames && IsKeptInExtendedCharts(declared)) || IsKeptMath(declared, partName) ? declared : Map(value);
+                value = isInKeptFallback || (keepsNames && IsKeptInExtendedCharts(declared)) || IsKeptMath(declared, partName) ? declared : Map(value);
             }
             else if (attributeUri.Length != 0)
             {
@@ -312,7 +323,7 @@ internal sealed class ConformanceTranslator
                     value = ConformanceValues.Translate(namespaceUri, localName, reader.LocalName, value, target);
                 }
 
-                attributeUri = (keepsNames && IsKeptInExtendedCharts(attributeUri)) || IsKeptMath(attributeUri, partName) ? attributeUri : Map(attributeUri);
+                attributeUri = isInKeptFallback || (keepsNames && IsKeptInExtendedCharts(attributeUri)) || IsKeptMath(attributeUri, partName) ? attributeUri : Map(attributeUri);
             }
             else if (IsStrict && !isKept && !rewritesVerifier && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
             {
@@ -395,6 +406,9 @@ internal sealed class ConformanceTranslator
         public FrameKind Kind { get; set; } = kind;
 
         public StartTag? Start { get; } = start;
+
+        // What is in the element keeps its Transitional names, because it is in an mc:Fallback that was read so.
+        public bool IsInKeptFallback { get; init; }
 
         // A p:oleObj of Strict output in which no p:pic was written so far.
         public bool LacksPicture { get; set; }

@@ -158,7 +158,7 @@ internal static class RobustnessDecks
     private static Dictionary<string, string> ReadPasswords()
     {
         Dictionary<string, string> passwords = new(StringComparer.Ordinal);
-        foreach (string folder in (string[])["ooxml-agile", "ppt-rc4"])
+        foreach (string folder in (string[])[".", "ooxml-agile", "ppt-rc4"])
         {
             string path = Path.Combine(Corpus.Default.RepositoryRoot, "corpus", "security", folder, "manifest.json");
             Collect(JsonElement.Parse(File.ReadAllText(path, Encoding.UTF8)), passwords);

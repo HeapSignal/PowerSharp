@@ -25,18 +25,17 @@ internal sealed class XpsLinkTargets
     /// <param name="presentation">The presentation.</param>
     /// <param name="pages">The pages.</param>
     /// <param name="slides">The zero-based indices of the exported slides, which handout pages show in order.</param>
+    /// <param name="slidesPerPage">The slots of a handout page, of which the last page can have empty ones.</param>
     /// <param name="reporter">The reporter.</param>
-    public XpsLinkTargets(Presentation presentation, IReadOnlyList<PageRef> pages, IReadOnlyList<int> slides, DiagnosticsReporter reporter)
+    public XpsLinkTargets(Presentation presentation, IReadOnlyList<PageRef> pages, IReadOnlyList<int> slides, int slidesPerPage, DiagnosticsReporter reporter)
     {
         _reporter = reporter;
-        int handouts = pages.Count(static page => page.Kind == ScenePageKind.HandoutPage);
-        int perPage = handouts == 0 ? 1 : (slides.Count + handouts - 1) / handouts;
         int handout = 0;
         foreach (PageRef page in pages)
         {
             IEnumerable<int> shown = page.Kind switch
             {
-                ScenePageKind.HandoutPage => slides.Skip(handout++ * perPage).Take(perPage),
+                ScenePageKind.HandoutPage => slides.Skip(handout++ * slidesPerPage).Take(slidesPerPage),
                 ScenePageKind.Slide or ScenePageKind.NotesPage => [page.Index],
                 _ => [],
             };

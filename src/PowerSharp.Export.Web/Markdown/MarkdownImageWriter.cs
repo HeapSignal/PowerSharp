@@ -152,22 +152,11 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
                 if (frame.Fill.SourceRect is { IsNone: false } || frame.Fill.Blip.Effects.Count > 0)
                 {
                     // The file itself has what was cut off, so it is never the way out here.
-                    return GetVisiblePart(frame, alt) ?? Draw();
+                    LinkedPicture? part = GetVisiblePart(frame, alt, out bool isWhole);
+                    return isWhole ? Copy(image) : part ?? Draw();
                 }
 
-                if (!_read.TryGetValue(image.Reference, out (string MediaType, ReadOnlyMemory<byte> Data, string Hash) read))
-                {
-                    ReadOnlyMemory<byte> bytes = image.ReadAllBytes();
-                    read = (ImageSniffer.GetContentType(image.Format), bytes, Hash(bytes));
-                    _read.Add(image.Reference, read);
-                }
-
-                // The file is upright, so its size is that of the frame before it is turned.
-                ShapeTransform turned = frame.GetLocalToSlideTransform();
-                return new LinkedPicture(
-                    Link(ElementRef.Of(frame), read.MediaType, read.Data, read.Hash, alt),
-                    turned.LocalSize.Width.ToPoints() * Length(turned.M11, turned.M12),
-                    turned.LocalSize.Height.ToPoints() * Length(turned.M21, turned.M22));
+                return Copy(image);
             case ImageFormat.Svg or ImageFormat.Emf or ImageFormat.Wmf:
                 using (var output = new MemoryStream())
                 {
@@ -182,6 +171,23 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
                 return Draw();
         }
 
+        LinkedPicture Copy(PresentationImage image)
+        {
+            if (!_read.TryGetValue(image.Reference, out (string MediaType, ReadOnlyMemory<byte> Data, string Hash) read))
+            {
+                ReadOnlyMemory<byte> bytes = image.ReadAllBytes();
+                read = (ImageSniffer.GetContentType(image.Format), bytes, Hash(bytes));
+                _read.Add(image.Reference, read);
+            }
+
+            // The file is upright, so its size is that of the frame before it is turned.
+            ShapeTransform turned = frame.GetLocalToSlideTransform();
+            return new LinkedPicture(
+                Link(ElementRef.Of(frame), read.MediaType, read.Data, read.Hash, alt),
+                turned.LocalSize.Width.ToPoints() * Length(turned.M11, turned.M12),
+                turned.LocalSize.Height.ToPoints() * Length(turned.M21, turned.M22));
+        }
+
         LinkedPicture Draw()
         {
             using RenderedImage rendered = frame.RenderToImage(render: options.Rendering, cancellationToken: ct);
@@ -191,8 +197,9 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
     }
 
     // What the slide shows of a raster picture that is cropped or recolored, in all its pixels, or nothing when it cannot be drawn as one picture.
-    private LinkedPicture? GetVisiblePart(PictureShape frame, string alt)
+    private LinkedPicture? GetVisiblePart(PictureShape frame, string alt, out bool isWhole)
     {
+        isWhole = false;
         var source = ElementRef.Of(frame);
         using var session = RenderSession.Create(presentation, options.Rendering);
         ScenePage page = session.BuildShapePage(source, new ShapePageOptions(ApplyRotation: false), ct);
@@ -204,6 +211,13 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
 
         Matrix3x2 m = drawn.Transform;
         Graphics.Images.ImageResource visible = SvgCropPolicy.Resolve(drawn.Image, drawn.SourceRect, m, deleteCroppedAreas: true).Image;
+        if (visible.Effects.IsEmpty && SvgImageEncoder.HasEveryPixel(visible))
+        {
+            // A crop of less than a pixel, as a placeholder gives a small picture, hides nothing.
+            isWhole = true;
+            return null;
+        }
+
         var encoder = new SvgImageEncoder(session.ImageMaterializer, id => presentation.Images.Find(id)?.ReadAllBytes(), maxPictureDpi: null, new HtmlImageOptions().JpegQuality);
         return encoder.Encode(visible, default, ct) is { } encoded
             ? new LinkedPicture(Link(source, encoded.MediaType, encoded.Bytes, Hash(encoded.Bytes), alt), Length(m.M11, m.M12), Length(m.M21, m.M22))

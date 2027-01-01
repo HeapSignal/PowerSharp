@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Text;
@@ -109,7 +110,9 @@ internal static class MathRunWriter
         string? script = isNormal ? null : properties.ScriptToken;
         string? style = isNormal ? null : properties.StyleToken;
         bool? normal = !isNormal && (script is not null || style is not null) ? null : properties.NormalText;
-        bool hasKept = context.Emitter is not null && properties.HasPreserved;
+        
+        // The attributes of a child are written with the child only, so they alone need no m:rPr.
+        bool hasKept = context.Emitter is not null && properties.PreservedOrNull is { } content && content.Any(static payload => payload.Element is null);
         if (properties.Literal is null && normal is null && script is null && style is null && properties.Break is null && properties.IsAlignmentPoint is null && !hasKept)
         {
             return;

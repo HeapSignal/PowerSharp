@@ -131,6 +131,21 @@ public sealed class MarkdownImageWriterTests
 
     [TestMethod]
     [Requirement("FR-WEB-234")]
+    public void ACropOfLessThanAPixel_HidesNothing_SoTheFileIsCopied()
+    {
+        byte[] png = HtmlDeck.Png(4, 2);
+        using Presentation deck = Deck(png, count: 1);
+        var picture = (PictureShape)deck.Slides[0].Shapes.Shapes[0];
+        picture.Fill = picture.Fill with { SourceRect = new RelativeRect(Ratio.FromFraction(0.2), Ratio.FromFraction(0.1), Ratio.Zero, Ratio.Zero) };
+
+        _ = Save(deck, Options(), out MemoryExportOutput output, out _);
+
+        string name = output.Files.Keys.Single(static name => name.EndsWith(".png", StringComparison.Ordinal));
+        CollectionAssert.AreEqual(png, output.Files[name].ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-234")]
     public void ACroppedPictureWithABlur_IsNeverWrittenWhole()
     {
         byte[] png = HtmlDeck.Png(4, 2);

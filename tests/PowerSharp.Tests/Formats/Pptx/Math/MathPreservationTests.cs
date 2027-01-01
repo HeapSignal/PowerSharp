@@ -410,6 +410,20 @@ public sealed class MathPreservationTests
             kept);
     }
 
+    [TestMethod]
+    public void AnAttributeOfAValueThatIsNotWritten_LeavesNoEmptyElement()
+    {
+        const string Math = "xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" xmlns:m=\"" + M + "\"";
+        const string Run = "<m:oMathPara><m:oMath><m:r><m:rPr><m:sty other=\"b\"/></m:rPr><m:t>a</m:t></m:r></m:oMath></m:oMathPara>";
+        using Presentation presentation = MathDeck.Load(MathDeck.Shape("<a14:m " + Math + ">" + Run + "</a14:m>"), out _);
+
+        ((EquationParagraph)MathDeck.Items(presentation).Single().Content).Zones[0].Add(new EquationRun("z"));
+        string saved = MathDeck.PartText(MathDeck.Save(presentation), "ppt/slides/slide1.xml");
+
+        Assert.IsFalse(XDocument.Parse(saved).Descendants().Any(static element => element.Name.NamespaceName == M && element.Name.LocalName == "rPr"), saved);
+        Assert.Contains(">z<", saved);
+    }
+
     // ---- round trip through the emitter -------------------------------------------------------------------------------------------------
 
     [TestMethod]

@@ -58,7 +58,7 @@ internal static class XpsExportPipeline
         }
 
         int[] slides = [.. (options.Rendering.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages).Resolve(presentation).Select(static position => position - 1)];
-        var targets = new XpsLinkTargets(presentation, pages, slides, reporter);
+        var targets = new XpsLinkTargets(presentation, pages, slides, options.Layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1, reporter);
 
         using var scope = new OperationScope(
             options.Runtime.Limits ?? ResourceLimits.Server,

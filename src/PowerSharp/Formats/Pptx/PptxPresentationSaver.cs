@@ -2078,7 +2078,8 @@ internal sealed partial class PptxPresentationSaver
 
         rewritesSource |= Force;
         var math = new StrictMathForm(_loaded.Source, _scope);
-        var translator = new ConformanceTranslator(_scope, _conformance, ReportStrictContent, math.IsTransitional);
+        var fallbacks = new StrictFallbackForm(_loaded.Source, _scope);
+        var translator = new ConformanceTranslator(_scope, _conformance, ReportStrictContent, math.IsTransitional, fallbacks.IsTransitional);
         foreach (PartDraft draft in _drafts.Values.ToList())
         {
             if (draft.IsSourceContent && !rewritesSource)
