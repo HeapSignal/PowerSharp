@@ -164,6 +164,33 @@ public sealed class QuarantineWorkflowTests
         Assert.AreEqual("1\n", Git(folder, "origin.git", "rev-list", "--count", "main..quarantine/update"));
     }
 
+    /// <summary>A night takes hours. Main got another workflow in between, and GitHub refuses a branch that has the old one.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_StartsAtTheNewestMain_WhenMainMovedDuringTheNight()
+    {
+        using TempFolder folder = new();
+
+        string[] calls = Run(folder, "[]", request: "", pullRequest: "text", duringTheNight: ".github/workflows/ci.yml");
+
+        Assert.StartsWith("gh pr create --head quarantine/update ", calls[^1]);
+        Assert.AreEqual("tests/quarantine.json\n", Git(folder, "origin.git", "diff", "--name-only", "main", "quarantine/update"));
+        Assert.AreEqual("1\n", Git(folder, "origin.git", "rev-list", "--count", "main..quarantine/update"));
+    }
+
+    /// <summary>A person changed the list during the night: the proposal was made for the old one and would undo the change.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_LeavesTheListAlone_WhenItChangedDuringTheNight()
+    {
+        using TempFolder folder = new();
+
+        string[] calls = Run(folder, "[]", request: "", pullRequest: "text", duringTheNight: "tests/quarantine.json");
+
+        Assert.IsFalse(calls.Any(static call => call.StartsWith("gh pr ", StringComparison.Ordinal)));
+        Assert.AreEqual("main\n", Git(folder, "origin.git", "branch", "--format=%(refname:short)"));
+    }
+
     [TestMethod]
     [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void Script_ClosesThePullRequest_WhenNothingChangesAnyMore()
@@ -186,7 +213,7 @@ public sealed class QuarantineWorkflowTests
         Assert.IsEmpty(Run(folder, "[]", request: "", pullRequest: "", issues: false));
     }
 
-    private static string[] Run(TempFolder folder, string openIssues, string request, string pullRequest, bool issues = true, string refusal = "", int exitCode = 0)
+    private static string[] Run(TempFolder folder, string openIssues, string request, string pullRequest, bool issues = true, string refusal = "", int exitCode = 0, string duringTheNight = "")
     {
         ProcessRunner.Require("jq");
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
@@ -218,6 +245,13 @@ public sealed class QuarantineWorkflowTests
 
         string checkout = "work" + Directory.GetDirectories(folder.Path, "work*").Length;
         _ = Git(folder, ".", "clone", "--quiet", "origin.git", checkout);
+        if (duringTheNight.Length > 0)
+        {
+            _ = folder.Write("seed/" + duringTheNight, "changed\n");
+            _ = Git(folder, "seed", "add", ".");
+            _ = Git(folder, "seed", "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "-m", "meanwhile");
+            _ = Git(folder, "seed", "push", "--quiet", folder.Combine("origin.git"), "main");
+        }
 
         Dictionary<string, string?> environment = new()
         {

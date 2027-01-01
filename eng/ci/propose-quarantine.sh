@@ -43,7 +43,14 @@ if [ ! -s "$folder/pull-request.md" ]; then
   exit 0
 fi
 
-git switch --quiet -C "$branch"
+# The night began hours ago, and GitHub refuses the branch when the base branch has got other workflows since. So the branch starts at the base branch of now.
+git fetch --quiet --depth=1 origin "refs/heads/$BASE_BRANCH"
+newest=$(git rev-parse FETCH_HEAD)
+if ! git diff --quiet HEAD "$newest" -- tests/quarantine.json; then
+  echo "tests/quarantine.json has changed on $BASE_BRANCH since the night began. The next night looks at it again."
+  exit 0
+fi
+git switch --quiet -C "$branch" "$newest"
 cp "$folder/quarantine.json" tests/quarantine.json
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "$title" -- tests/quarantine.json
 # With the token of a workflow GitHub refuses to move a branch when the files in .github/workflows change with it, and since the night before the base branch
