@@ -154,7 +154,8 @@ internal static partial class PlaygroundTwins
         return NumberOfShape().Replace(text, match => names.GetValueOrDefault(match.Value, match.Value));
     }
 
-    [GeneratedRegex("(?:(?:\\.ps-visual )?\\[data-layer=\"[^\"]+\"\\]\\{[^}]*\\}\\s*)+")]
+    // What the layers look like at the end, a rule on each line.
+    [GeneratedRegex("(?<=<noscript><style[^>]*>)[^<]+")]
     private static partial Regex LayerRules();
 
     [GeneratedRegex("(?<=\"initial\":\\[)\\{[^{}]*\\}(?:,\\{[^{}]*\\})+(?=\\])")]
@@ -164,7 +165,7 @@ internal static partial class PlaygroundTwins
     private static string Sorted(string page)
     {
         page = InitialLooks().Replace(page, static looks => string.Join(',', looks.Value[1..^1].Split("},{").Order(StringComparer.Ordinal).Select(static look => "{" + look + "}")));
-        return LayerRules().Replace(page, static rules => string.Join("} ", rules.Value.Split('}', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal)) + "}");
+        return LayerRules().Replace(page, static rules => string.Join('\n', rules.Value.Split('\n', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal)) + "\n");
     }
 
     /// <summary>The first place where two pictures or pages differ by more than rounding does, or null.</summary>

@@ -207,6 +207,27 @@ public sealed class OperationsWriterTests
         }
     }
 
+    [TestMethod]
+    public void EffectsThatChangeAShape_AreEqual_WhenTheShapesWereMadeInAnotherOrder()
+    {
+        PlaygroundTwin twin = Twin(static slide =>
+        {
+            VectorShape[] shapes = [.. Enumerable.Range(0, 3).Select(i => slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Box(60 + (i * 300), 60, 200, 100)))];
+            foreach (VectorShape shape in shapes)
+            {
+                shape.Format.Fill = Fill.Solid(ColorSpec.FromHex("FF6B35"));
+                _ = slide.GetOrCreateTiming().MainSequence.AddEffect(
+                    shape, EffectPresets.Resolve(AnimationPreset.GrowShrink, effectClass: EffectClass.Emphasis), EffectTrigger.WithPrevious, new EffectOptions { Amount = Ratio.FromPercent(60) });
+                _ = slide.GetOrCreateTiming().MainSequence.AddEffect(
+                    shape, EffectPresets.Resolve(AnimationPreset.ChangeFillColor, effectClass: EffectClass.Emphasis), EffectTrigger.WithPrevious, new EffectOptions());
+            }
+
+            slide.Shapes.Shapes.SendToBack(shapes[2]);
+        });
+
+        AssertEqual(twin);
+    }
+
     private static PlaygroundTwin Twin(Action<Slide> build)
     {
         string file = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pptx");
