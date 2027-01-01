@@ -298,6 +298,33 @@ public sealed class ScannerTests
         AssertHasTags(result.Tags, "macro:vba", "macros", "cfb:/Macros/VBA/_VBA_PROJECT");
     }
 
+    // A slide with a placeholder, a table in a group, WordArt, a transition and the animation of both kinds; the second user edit is an incremental save.
+    [TestMethod]
+    [Requirement("FR-TST-044")]
+    [Requirement("TR-PPT-001")]
+    public void Scan_PptDocument_TagsTheFeaturesOfItsRecords()
+    {
+        byte[] table = Record(0x1F, 0xF122, [0x9F, 0x03, 1, 0, 0, 0]);
+        byte[] wordArt = Record(0x23, 0xF00B, [0xC0, 0xC0, 4, 0, 0, 0, 0x80, 0x01, 4, 0, 0, 0, (byte)'a', 0, 0, 0]);
+        byte[] placeholder = Record(0xF, 0xF011, Record(0, 0x0BC3, [0, 0, 0, 0, 0x17, 0, 0, 0]));
+        byte[] inner = Record(0xF, 0xF003, [.. Record(0xF, 0xF004, table), .. Record(0xF, 0xF004, [.. Record(0x202, 0xF00A, UInt32s(1, 0)), .. wordArt, .. placeholder])]);
+        byte[] timing = Record(0xF, 0x138A, Record(0, 0x138B, Record(0xF, 0xF144, Record(0xF, 0xF12E, []))));
+        byte[] show = Record(0, 0x03F9, [0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 4, 0, 0, 0, 0, 0]);
+        byte[] slide = Record(0xF, 0x03EE, [.. show, .. Record(0xF, 0xF003, inner), .. Record(0, 0x0FF1, new byte[28]), .. timing]);
+        byte[] edits = [.. Record(0, 0x0FF5, new byte[28]), .. Record(0, 0x0FF5, new byte[28])];
+        CfbBuilder builder = new();
+        builder.Root.AddStream("PowerPoint Document", [.. Record(0xF, 0x03E8, []), .. slide, .. edits]);
+
+        string[] tags = [.. Scanner.Scan(new MemoryStream(builder.Build())).Tags.Where(static tag => tag.StartsWith("ppt:", StringComparison.Ordinal))];
+
+        string[] expected =
+        [
+            "ppt:animation-of-2002", "ppt:animation-of-97", "ppt:connector", "ppt:fill:gradient", "ppt:group", "ppt:hidden-slide", "ppt:incremental-save", "ppt:placeholder:org-chart", "ppt:table",
+            "ppt:transition", "ppt:word-art",
+        ];
+        Assert.AreSequenceEqual(expected, tags);
+    }
+
     [TestMethod]
     [Requirement("FR-TST-044")]
     [DataRow(4, 4, "agile")]

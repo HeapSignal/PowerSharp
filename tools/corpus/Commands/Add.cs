@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace PowerSharp.CorpusTool;
@@ -46,19 +47,124 @@ internal static class AddCommand
         TimeProvider? time = null)
     {
         environment ??= Environment.GetEnvironmentVariable;
+        time ??= TimeProvider.System;
         string full = Path.GetFullPath(file, currentDirectory);
-
-        string? problem = CheckOptions(options, full, file, time ?? TimeProvider.System, out string group, out string name, out string added);
+        string? problem = Check(file, full, options, time);
         if (problem is not null)
         {
             return Cli.Fail(error, problem);
         }
 
-        if (!File.Exists(full))
+        return Run([(file, full, options)], layout, storeOptions, output, error, environment, time);
+    }
+
+    /// <summary>
+    /// <c>add-list &lt;list.json&gt;</c>: adds many files as <c>add</c> adds one, and all of them or none. The list is a JSON array of objects: <c>file</c>, a path relative to the list, and the options
+    /// of <c>add</c> without their hyphens, with an array for one that can be given more than once and <c>true</c> for one without a value.
+    /// </summary>
+    /// <param name="list">The list, absolute or relative to <paramref name="currentDirectory"/>.</param>
+    /// <param name="layout">The repository layout.</param>
+    /// <param name="currentDirectory">The directory relative paths are resolved against.</param>
+    /// <param name="persons">The names that the privacy scan looks for in every file (<c>--person</c>): they stay out of the list.</param>
+    /// <param name="storeOptions">The store options (<c>--store</c>).</param>
+    /// <param name="output">Standard output.</param>
+    /// <param name="error">Standard error.</param>
+    /// <param name="environment">Looks up an environment variable; <see langword="null"/> reads the process environment.</param>
+    /// <param name="time">The clock used for the <c>added</c> date; <see langword="null"/> uses the system clock.</param>
+    /// <returns>The exit code.</returns>
+    public static int RunList(
+        string list,
+        CorpusLayout layout,
+        string currentDirectory,
+        IReadOnlyList<string> persons,
+        StoreOptions storeOptions,
+        TextWriter output,
+        TextWriter error,
+        Func<string, string?>? environment = null,
+        TimeProvider? time = null)
+    {
+        time ??= TimeProvider.System;
+        string listPath = Path.GetFullPath(list, currentDirectory);
+        List<(string File, string Full, CommandOptions Options)> files = [];
+        try
         {
-            return Cli.Fail(error, FormattableString.Invariant($"file not found: '{file}'"));
+            if (JsonNode.Parse(File.ReadAllBytes(listPath)) is not JsonArray { Count: > 0 } items)
+            {
+                return Cli.Fail(error, FormattableString.Invariant($"'{list}' is not a JSON array with files"));
+            }
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                string place = FormattableString.Invariant($"'{list}', entry {i + 1}: ");
+                if (items[i] is not JsonObject item || CorpusModel.StringOf(item, "file") is not { } file)
+                {
+                    return Cli.Fail(error, place + "it is not an object with a file");
+                }
+
+                CommandOptions options = new();
+                string full = Path.GetFullPath(file, Path.GetDirectoryName(listPath)!);
+                string? problem = TakeOptions(item, options) ?? Check(file, full, options, time);
+                if (problem is not null)
+                {
+                    return Cli.Fail(error, place + problem);
+                }
+
+                options.Persons.AddRange(persons);
+                files.Add((file, full, options));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return Cli.Fail(error, FormattableString.Invariant($"cannot read '{list}': {ex.Message}"));
         }
 
+        return Run(files, layout, storeOptions, output, error, environment ?? Environment.GetEnvironmentVariable, time);
+    }
+
+    private static string? TakeOptions(JsonObject item, CommandOptions options)
+    {
+        foreach (KeyValuePair<string, JsonNode?> property in item)
+        {
+            string option = "--" + property.Key;
+            if (property.Key == "file")
+            {
+                continue;
+            }
+
+            if (!CommandOptions.Handles(option))
+            {
+                return FormattableString.Invariant($"unknown option '{property.Key}'");
+            }
+
+            List<JsonNode?> values = property.Value is JsonArray array ? [.. array] : [property.Value];
+            foreach (JsonNode? value in values)
+            {
+                int index = 0;
+                string? text = value is JsonValue single && single.TryGetValue(out string? read) ? read : value?.ToJsonString();
+                if (text is null || options.Take([option, text], ref index) is not null)
+                {
+                    return FormattableString.Invariant($"the option '{property.Key}' is not valid");
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static string? Check(string file, string full, CommandOptions options, TimeProvider time)
+    {
+        return CheckOptions(options, full, file, time, out _, out _, out _) ?? (File.Exists(full) ? null : FormattableString.Invariant($"file not found: '{file}'"));
+    }
+
+    private static int Run(
+        IReadOnlyList<(string File, string Full, CommandOptions Options)> files,
+        CorpusLayout layout,
+        StoreOptions storeOptions,
+        TextWriter output,
+        TextWriter error,
+        Func<string, string?> environment,
+        TimeProvider time)
+    {
         ICorpusStore store;
         try
         {
@@ -89,119 +195,169 @@ internal static class AddCommand
                 return Reject(output, producerProblems, "the file of the accepted producers is not valid");
             }
 
-            string display = file.Replace('\\', '/');
-            LicenseVerdict license = LicenseChecker.Evaluate(
-                new LicenseSubject(options.License ?? string.Empty, options.Source ?? string.Empty, options.Redistributable, options.Producer ?? ProducerUnknown, options.ProducerVersion ?? ProducerUnknown, options.Attribution ?? "none", options.Notes),
-                SpdxLicenseList.Default,
-                permissions);
-            if (license.HasErrors)
+            List<Added> added = [];
+            foreach ((string file, string full, CommandOptions options) in files)
             {
-                foreach (LicenseFinding finding in license.Findings)
+                int code = Insert(file, full, options, model, permissions, producers, time, output, error, out Added? one);
+                if (one is null)
                 {
-                    output.WriteLine(finding.Format(display));
+                    return code;
                 }
 
-                output.WriteLine(FormattableString.Invariant($"corpus add: the license check failed; nothing was added ({license.Findings.Count(static f => f.IsError)} errors)."));
-                return Cli.ValidationFailed;
+                added.Add(one);
             }
 
-            if (producers.IsUnknown(options.Producer))
+            List<ManifestDocument> saved = [];
+            foreach (ManifestDocument manifest in added.Select(static one => one.Manifest).Distinct())
             {
-                output.WriteLine(new PrivacyFinding("PRV020", true, "--producer", FormattableString.Invariant($"unknown producer '{options.Producer}'; a maintainer accepts a producer in {ProducerList.RelativePath} before its files enter the corpus (FR-TST-074)")).Format(display));
-                output.WriteLine("corpus add: nothing was added.");
-                return Cli.ValidationFailed;
-            }
-
-            string sha256;
-            long size;
-            ScanResult scan;
-            PrivacyScanResult privacy;
-            try
-            {
-                sha256 = Sha256Hex.OfFileAsync(full, CancellationToken.None).GetAwaiter().GetResult();
-                size = new FileInfo(full).Length;
-                scan = Scanner.ScanFile(full);
-                privacy = PrivacyScanner.ScanFile(full, producers: producers, names: options.PrivacyNames());
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return Cli.Fail(error, FormattableString.Invariant($"cannot read '{file}': {ex.Message}"));
-            }
-
-            string id = group + "/" + name;
-            string? rejection = FindConflict(model, sha256, id, layout);
-            if (rejection is not null)
-            {
-                output.WriteLine(rejection);
-                output.WriteLine("corpus add: nothing was added.");
-                return Cli.ValidationFailed;
-            }
-
-            if (privacy.Rejected)
-            {
-                foreach (PrivacyFinding finding in privacy.Findings.Where(static f => f.Rejects))
+                findings = model.Save(manifest);
+                if (findings.Count > 0)
                 {
-                    output.WriteLine(finding.Format(display));
+                    saved.ForEach(CorpusModel.Restore);
+                    return Reject(output, findings, "the entry would make the manifests invalid");
                 }
 
-                output.WriteLine("corpus add: the file has an unknown producer or an evaluation mark; nothing was added (FR-TST-074).");
-                return Cli.ValidationFailed;
+                saved.Add(manifest);
             }
 
-            // Hostile files are not parsed further than the scan. An answer on the command line needs no check.
-            (bool? schemaValid, IReadOnlyList<string> schemaLines) = options.SchemaValid is null && group != HostileGroup
-                ? SchemaExpectation.Check(layout.Root, full, scan.Format)
-                : (null, []);
-            ManifestDocument manifest = model.GetOrCreate(group);
-            manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, schemaValid, added, !license.Embeddable));
-            findings = model.Save(manifest);
-            if (findings.Count > 0)
+            foreach (Added one in added)
             {
-                return Reject(output, findings, "the entry would make the manifests invalid");
-            }
-
-            try
-            {
-                string key = CorpusStoreClient.UploadAsync(store, full, CancellationToken.None).GetAwaiter().GetResult();
-                if (!string.Equals(key, sha256, StringComparison.Ordinal))
+                try
                 {
-                    throw new StoreException("the file changed while it was added");
+                    string key = CorpusStoreClient.UploadAsync(store, one.Full, CancellationToken.None).GetAwaiter().GetResult();
+                    if (!string.Equals(key, one.Sha256, StringComparison.Ordinal))
+                    {
+                        throw new StoreException("the file changed while it was added");
+                    }
+                }
+                catch (Exception ex) when (ex is StoreException or IOException or HttpRequestException or TaskCanceledException)
+                {
+                    saved.ForEach(CorpusModel.Restore);
+                    output.WriteLine(new Finding("ADD006", layout.Relative(one.Manifest.Path), 0, FormattableString.Invariant($"the upload to the {store.Description} failed ({ex.Message}); the manifest was put back")).ToString());
+                    output.WriteLine("corpus add: nothing was added.");
+                    return Cli.ValidationFailed;
                 }
             }
-            catch (Exception ex) when (ex is StoreException or IOException or HttpRequestException or TaskCanceledException)
+
+            foreach (Added one in added)
             {
-                CorpusModel.Restore(manifest);
-                output.WriteLine(new Finding("ADD006", layout.Relative(manifest.Path), 0, FormattableString.Invariant($"the upload to the {store.Description} failed ({ex.Message}); the manifest was put back")).ToString());
-                output.WriteLine("corpus add: nothing was added.");
-                return Cli.ValidationFailed;
+                Report(one, layout, store, output);
             }
 
-            output.WriteLine(FormattableString.Invariant($"corpus add: {id} ({scan.Format}, {size} bytes, {scan.Tags.Count} tags, sha256 {sha256}) added to {layout.Relative(manifest.Path)}; privacy review pending; stored in the {store.Description}."));
-            foreach (LicenseFinding warning in license.Findings)
-            {
-                output.WriteLine(warning.Format(display));
-            }
+            return Cli.Success;
+        }
+    }
 
-            if (!license.Embeddable)
-            {
-                output.WriteLine(FormattableString.Invariant($"corpus add: the license does not allow embedding the file in packages or samples; it is tagged '{LicenseChecker.NonEmbeddableTag}' (FR-TST-072)."));
-            }
-
-            foreach (string line in schemaLines)
-            {
-                output.WriteLine(line);
-            }
-
-            foreach (PrivacyFinding finding in privacy.ReviewFindings)
+    // Checks a file and puts its entry into the manifest in memory. Nothing is written yet.
+    private static int Insert(
+        string file,
+        string full,
+        CommandOptions options,
+        CorpusModel model,
+        PermissionRegistry permissions,
+        ProducerList producers,
+        TimeProvider time,
+        TextWriter output,
+        TextWriter error,
+        out Added? result)
+    {
+        result = null;
+        _ = CheckOptions(options, full, file, time, out string group, out string name, out string added);
+        string display = file.Replace('\\', '/');
+        LicenseVerdict license = LicenseChecker.Evaluate(
+            new LicenseSubject(options.License ?? string.Empty, options.Source ?? string.Empty, options.Redistributable, options.Producer ?? ProducerUnknown, options.ProducerVersion ?? ProducerUnknown, options.Attribution ?? "none", options.Notes),
+            SpdxLicenseList.Default,
+            permissions);
+        if (license.HasErrors)
+        {
+            foreach (LicenseFinding finding in license.Findings)
             {
                 output.WriteLine(finding.Format(display));
             }
 
-            output.WriteLine(privacy.ReviewFindings.Count == 0
-                ? FormattableString.Invariant($"corpus add: the privacy scan found nothing; a maintainer still records the review: 'privacy-review {id} --reviewer <name>'.")
-                : FormattableString.Invariant($"corpus add: {privacy.ReviewFindings.Count} privacy findings need a maintainer's review before the file enters a subset: check them, then 'privacy-review {id} --reviewer <name> --accept'."));
-            return Cli.Success;
+            output.WriteLine(FormattableString.Invariant($"corpus add: the license check failed; nothing was added ({license.Findings.Count(static f => f.IsError)} errors)."));
+            return Cli.ValidationFailed;
         }
+
+        if (producers.IsUnknown(options.Producer))
+        {
+            output.WriteLine(new PrivacyFinding("PRV020", true, "--producer", FormattableString.Invariant($"unknown producer '{options.Producer}'; a maintainer accepts a producer in {ProducerList.RelativePath} before its files enter the corpus (FR-TST-074)")).Format(display));
+            output.WriteLine("corpus add: nothing was added.");
+            return Cli.ValidationFailed;
+        }
+
+        string sha256;
+        long size;
+        ScanResult scan;
+        PrivacyScanResult privacy;
+        try
+        {
+            sha256 = Sha256Hex.OfFileAsync(full, CancellationToken.None).GetAwaiter().GetResult();
+            size = new FileInfo(full).Length;
+            scan = Scanner.ScanFile(full);
+            privacy = PrivacyScanner.ScanFile(full, producers: producers, names: options.PrivacyNames());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Cli.Fail(error, FormattableString.Invariant($"cannot read '{file}': {ex.Message}"));
+        }
+
+        string id = group + "/" + name;
+        string? rejection = FindConflict(model, sha256, id, model.Layout);
+        if (rejection is not null)
+        {
+            output.WriteLine(rejection);
+            output.WriteLine("corpus add: nothing was added.");
+            return Cli.ValidationFailed;
+        }
+
+        if (privacy.Rejected)
+        {
+            foreach (PrivacyFinding finding in privacy.Findings.Where(static f => f.Rejects))
+            {
+                output.WriteLine(finding.Format(display));
+            }
+
+            output.WriteLine("corpus add: the file has an unknown producer or an evaluation mark; nothing was added (FR-TST-074).");
+            return Cli.ValidationFailed;
+        }
+
+        // Hostile files are not parsed further than the scan. An answer on the command line needs no check.
+        (bool? schemaValid, IReadOnlyList<string> schemaLines) = options.SchemaValid is null && group != HostileGroup
+            ? SchemaExpectation.Check(model.Layout.Root, full, scan.Format)
+            : (null, []);
+        ManifestDocument manifest = model.GetOrCreate(group);
+        manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, schemaValid, added, !license.Embeddable));
+        result = new Added(display, full, id, sha256, size, scan, license, privacy, schemaLines, manifest);
+        return Cli.Success;
+    }
+
+    private static void Report(Added one, CorpusLayout layout, ICorpusStore store, TextWriter output)
+    {
+        output.WriteLine(FormattableString.Invariant($"corpus add: {one.Id} ({one.Scan.Format}, {one.Size} bytes, {one.Scan.Tags.Count} tags, sha256 {one.Sha256}) added to {layout.Relative(one.Manifest.Path)}; privacy review pending; stored in the {store.Description}."));
+        foreach (LicenseFinding warning in one.License.Findings)
+        {
+            output.WriteLine(warning.Format(one.Display));
+        }
+
+        if (!one.License.Embeddable)
+        {
+            output.WriteLine(FormattableString.Invariant($"corpus add: the license does not allow embedding the file in packages or samples; it is tagged '{LicenseChecker.NonEmbeddableTag}' (FR-TST-072)."));
+        }
+
+        foreach (string line in one.SchemaLines)
+        {
+            output.WriteLine(line);
+        }
+
+        foreach (PrivacyFinding finding in one.Privacy.ReviewFindings)
+        {
+            output.WriteLine(finding.Format(one.Display));
+        }
+
+        output.WriteLine(one.Privacy.ReviewFindings.Count == 0
+            ? FormattableString.Invariant($"corpus add: the privacy scan found nothing; a maintainer still records the review: 'privacy-review {one.Id} --reviewer <name>'.")
+            : FormattableString.Invariant($"corpus add: {one.Privacy.ReviewFindings.Count} privacy findings need a maintainer's review before the file enters a subset: check them, then 'privacy-review {one.Id} --reviewer <name> --accept'."));
     }
 
     private static string? CheckOptions(CommandOptions options, string full, string file, TimeProvider time, out string group, out string name, out string added)
@@ -336,4 +492,6 @@ internal static class AddCommand
         output.WriteLine(FormattableString.Invariant($"corpus add: {reason}; nothing was added ({findings.Count} errors)."));
         return Cli.ValidationFailed;
     }
+
+    private sealed record Added(string Display, string Full, string Id, string Sha256, long Size, ScanResult Scan, LicenseVerdict License, PrivacyScanResult Privacy, IReadOnlyList<string> SchemaLines, ManifestDocument Manifest);
 }

@@ -894,6 +894,98 @@ public sealed class CommandTests
     private sealed record Result(int ExitCode, string Output, string Error);
 
     /// <summary>A temporary repository: the committed manifest schema, an empty store location and a place for fixture files.</summary>
+    [TestMethod]
+    [Requirement("FR-TST-049")]
+    public void AddList_AddsAllFiles_AndNoneWhenOneIsRefused()
+    {
+        using var repo = new Repo();
+        string first = repo.Incoming("first.pptx", Pptx("first"));
+        string second = repo.Incoming("second.pptx", Pptx("second"));
+        string list = Path.Combine(Path.GetDirectoryName(first)!, "list.json");
+        string Entry(string file, string license)
+        {
+            return $$"""{ "file": "{{file}}", "group": "{{Team}}", "license": "{{license}}", "source": "team", "producer": "PowerPoint", "producer-version": "16.0", "notes": "a deck", "manual-tag": ["feature:a", "feature:b"], "redistributable": true }""";
+        }
+
+        File.WriteAllText(list, $"[{Entry("first.pptx", "MIT")}, {Entry("second.pptx", "No-Such-License")}]");
+        Result refused = repo.Run("--store", repo.StoreDirectory, "add-list", list);
+        Assert.AreEqual(Cli.ValidationFailed, refused.ExitCode, refused.Output);
+        Assert.IsFalse(File.Exists(repo.ManifestPath(Team)));
+        Assert.IsFalse(Directory.Exists(repo.StoreDirectory) && Directory.EnumerateFiles(repo.StoreDirectory, "*", SearchOption.AllDirectories).Any());
+
+        File.WriteAllText(list, $"[{Entry("second.pptx", "MIT")}, {Entry("first.pptx", "MIT")}]");
+        Result added = repo.Run("--store", repo.StoreDirectory, "add-list", list);
+        Assert.AreEqual(Cli.Success, added.ExitCode, added.Output + added.Error);
+        using JsonDocument manifest = repo.ManifestJson(Team);
+        JsonElement[] entries = [.. manifest.RootElement.GetProperty("entries").EnumerateArray()];
+        Assert.AreSequenceEqual(["team-authored/first", "team-authored/second"], entries.Select(static entry => entry.GetProperty("id").GetString()!).ToArray());
+        Assert.AreEqual(2, entries[0].GetProperty("manualTags").GetArrayLength());
+        Assert.IsTrue(entries[0].GetProperty("redistributable").GetBoolean());
+        Assert.HasCount(2, Directory.GetFiles(repo.StoreDirectory, "*", SearchOption.AllDirectories));
+        Assert.AreEqual(Cli.Success, repo.Run("validate").ExitCode);
+
+        // The same content again, also within a list.
+        File.WriteAllText(list, $"[{Entry("second.pptx", "MIT")}]");
+        Assert.Contains("ADD002", repo.Run("--store", repo.StoreDirectory, "add-list", list).Output);
+        Assert.IsTrue(File.Exists(second));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-073")]
+    public void AddList_LooksForThePersonsOfTheCommandLineInEveryFile()
+    {
+        using var repo = new Repo();
+        _ = repo.Incoming("first.pptx", Pptx("first"));
+        _ = repo.Incoming("second.pptx", Pptx("by Marta Exempel"));
+        string list = repo.Incoming("list.json", Encoding.UTF8.GetBytes($$"""
+            [{ "file": "first.pptx", "group": "{{Team}}", "license": "MIT", "source": "team", "producer": "PowerPoint", "producer-version": "16.0", "notes": "a deck" },
+             { "file": "second.pptx", "group": "{{Team}}", "license": "MIT", "source": "team", "producer": "PowerPoint", "producer-version": "16.0", "notes": "a deck" }]
+            """));
+
+        Result result = repo.Run("--store", repo.StoreDirectory, "add-list", list, "--person", "Marta Exempel");
+
+        Assert.Contains("PRV012", result.Output);
+        Assert.DoesNotContain("Marta", result.Output);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-041")]
+    public void AddList_WithAnUnknownOption_NamesTheEntry()
+    {
+        using var repo = new Repo();
+        repo.Incoming("first.pptx", Pptx("first"));
+        string list = repo.Incoming("list.json", Encoding.UTF8.GetBytes("""[{ "file": "first.pptx", "grup": "team-authored" }]"""));
+
+        Result result = repo.Run("--store", repo.StoreDirectory, "add-list", list);
+
+        Assert.AreEqual(Cli.UsageError, result.ExitCode);
+        Assert.Contains("entry 1: unknown option 'grup'", result.Error);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-044")]
+    public void Rescan_WritesTheScannerTagsAgain_AndKeepsTheManualOnes()
+    {
+        using var repo = new Repo();
+        byte[] content = Pptx("hello");
+        string file = repo.Incoming("hello.pptx", content);
+        _ = repo.Add(file, Team, null, "--producer", "PowerPoint", "--producer-version", "16.0", "--notes", "a deck", "--manual-tag", "feature:a");
+        string manifest = repo.ManifestText(Team);
+        repo.WriteText("corpus/manifest/" + Team + ".json", manifest.Replace("\"container:zip\"", "\"container:old\"", StringComparison.Ordinal));
+
+        Assert.Contains("CAC001", repo.Run("rescan", "pptx").Output);
+        string sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(content));
+        string cached = Path.Combine(repo.Root, "corpus", ".cache", sha256[..2], sha256);
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(cached)!);
+        File.Copy(file, cached);
+
+        Result result = repo.Run("rescan", "pptx");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
+        Assert.Contains("1 files scanned, 1 entries changed", result.Output);
+        Assert.AreEqual(manifest, repo.ManifestText(Team));
+    }
+
     private sealed class Repo : IDisposable
     {
         private readonly TestTempDirectory _directory = new();

@@ -38,6 +38,13 @@ internal static class Cli
                       team files; copyleft files get the tag license:non-embeddable) and runs the privacy scan: files
                       of an unknown producer or with an evaluation mark are rejected, the other findings are
                       printed for the review. A maintainer accepts a producer in corpus/producers.json.
+          add-list <list.json>
+                      Add many files as add does, all of them or none. The list is a JSON array of objects: "file",
+                      relative to the list, and the options of add without their hyphens, such as "group",
+                      "license" and "manual-tag", which may be an array.
+          rescan <format> ...
+                      Scan the cached files of these formats again and write their scanner tags, after the scanner
+                      learned new ones. Manual tags stay.
           tag <id> +tag -tag ...
                       Add (+) and remove (-) manual tags of an entry; scanner tags are never changed.
           retire <id> --reason <text>
@@ -87,7 +94,7 @@ internal static class Cli
                --opens-without-repair <true|false>, --schema-valid <true|false> (default: true unless the scanner
                reports a problem), --redistributable, --notes <text>, --added <yyyy-MM-dd> (default: today, UTC).
           retire: --reason <text> (required).
-          privacy-scan and add: --person <name> (repeatable).
+          privacy-scan, add and add-list: --person <name> (repeatable).
           privacy-review: --reviewer <name> (required), --accept. notices: --check.
           report: --format <markdown|text>. Default markdown. Subsets are corpus/subsets/<name>.txt, one id
                per line, '#' starts a comment.
@@ -192,7 +199,7 @@ internal static class Cli
             return PrivacyScanCommand.Run(privacyTarget, currentDirectory, commandOptions.PrivacyNames(), output, error);
         }
 
-        if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"] and not ["check-licenses"] and not ["notices"] and not ["privacy-review", _] and not ["privacy-check"])
+        if (positional is not ["validate"] and not ["fetch"] and not ["verify"] and not ["add", _] and not ["add-list", _] and not ["rescan", ..] and not ["tag", _, _, ..] and not ["retire", _] and not ["report"] and not ["check-licenses"] and not ["notices"] and not ["privacy-review", _] and not ["privacy-check"])
         {
             return Fail(error, FormattableString.Invariant($"unknown command or arguments: '{string.Join(' ', positional)}'"));
         }
@@ -207,6 +214,10 @@ internal static class Cli
         {
             case ["add", var file]:
                 return AddCommand.Run(file, layout, currentDirectory, commandOptions, storeOptions, output, error);
+            case ["add-list", var list]:
+                return AddCommand.RunList(list, layout, currentDirectory, commandOptions.Persons, storeOptions, output, error);
+            case ["rescan", .. var formats]:
+                return RescanCommand.Run(formats, layout, output, error);
             case ["tag", var tagId, .. var changes]:
                 return TagCommand.Run(tagId, changes, layout, output, error);
             case ["retire", var retireId]:

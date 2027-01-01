@@ -573,6 +573,7 @@ internal static class CfbScanner
         {
             byte[] data = file.ReadStream(document, context.Limits.MaxStreamBytes);
             new PptWalker(data, context).Run();
+            new PptFeatureWalker(data, context).Run();
         });
         return "ppt";
     }

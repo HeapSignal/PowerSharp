@@ -98,16 +98,20 @@ Run the tool from the repository root. `dotnet run --project tools/corpus -c Rel
 6. **Open a pull request** with the manifest change (and `corpus/permissions.json`, `THIRD-PARTY-NOTICES.md` when they change). Say where the file came from and why it is useful: which feature or producer it covers.
 7. **A maintainer records the privacy review** (`fetch`, then `privacy-review <id> --reviewer "<name>" --accept`, see [corpus-privacy.md](corpus-privacy.md#maintainers-recording-the-review)). You cannot record your own review in a contributor pull request.
 
+Many files go in with `add-list <list.json>`, all of them or none: a JSON array of objects with `file`, relative to the list, and the options above without their hyphens.
+
 ## Tags
 
 Every entry has two lists of tags, and a query sees both (FR-TST-044):
 
-- **Scanner tags** (`tags`) are computed from the content and are reproducible; you never edit them. They start with `format:`, `conformance:`, `container:`, `ct:` (content type), `rel:` and `rel-external:` (relationship types), `ns:` (namespace), `el:` (element), `part:`, `encrypted`, `macro` and `embedded:`; `scan:` tags report a limit that was hit or a part that could not be read.
+- **Scanner tags** (`tags`) are computed from the content and are reproducible; you never edit them. They start with `format:`, `conformance:`, `container:`, `ct:` (content type), `rel:` and `rel-external:` (relationship types), `ns:` (namespace), `el:` (element), `part:`, `encrypted`, `macro` and `embedded:`; a PPT file, which has no parts and elements, has `ppt:` tags for what its records hold, such as `ppt:table` and `ppt:placeholder:body`; `scan:` tags report a limit that was hit or a part that could not be read.
 - **Manual tags** (`manualTags`) are added by hand with `add --manual-tag` or later with `tag`. They name what the scanner cannot see: `feature:<name>` for a feature of the document (`feature:table`, and for the Microsoft 365 content of FR-TST-046 one tag per kind of content), `malformed` and `hostile` for the two special groups, `license:non-embeddable` (added by `add`), and tags a harness needs such as `smoke`. A manual tag has no spaces or parentheses and is at most 300 characters, because tags are words of the query language.
 
 ```bash
 dotnet run --project tools/corpus -c Release -- tag team-authored/blank-16x9 +feature:table +smoke -old-tag
 ```
+
+After the scanner learned new tags, `rescan <format>` writes the scanner tags of the entries of that format again from the cache.
 
 `tag` adds (`+`) and removes (`-`) manual tags only; the lists stay sorted. Tests select by tag query: `and`, `or`, `not` and parentheses, `not` binding tightest. A query with a prefix that no file uses is an error, so a mistyped tag cannot silently select nothing.
 
