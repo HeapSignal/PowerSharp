@@ -27,6 +27,9 @@ public record ChartSeriesDataJson
     /// <summary>Gets the sizes of the bubbles.</summary>
     public IReadOnlyList<double?>? BubbleSizes { get; init; }
 
+    /// <summary>Gets the sizes of a treemap or sunburst.</summary>
+    public IReadOnlyList<double?>? Sizes { get; init; }
+
     /// <summary>Gets the chart type of the series, such as <c>line</c>.</summary>
     public string? Type { get; init; }
 
@@ -218,7 +221,7 @@ internal static class SetChartDataOperations
             string pointer = Say($"/series/{i}");
             if (target[i] is null)
             {
-                if (wanted[i].Values is not { } values)
+                if ((wanted[i].Values ?? wanted[i].Sizes) is not { } values)
                 {
                     fault(ChartErrorCodes.DataShapeInvalid, pointer + "/values", "A new series needs values.", "values");
                     return;
@@ -246,14 +249,31 @@ internal static class SetChartDataOperations
             }
         }
 
-        foreach (ChartGroup group in chart.PlotArea.Groups)
+        _ = CheckStock(chart, "/series", fault);
+    }
+
+    /// <summary>Gets a value indicating whether every stock group has the three or four series that its kind takes (FR-CHM-030).</summary>
+    /// <param name="chart">The chart.</param>
+    internal static bool HasStockSeries(Chart chart)
+    {
+        return chart.PlotArea.Groups.All(static group => group is not StockChartGroup || group.Series.Count is 3 or 4);
+    }
+
+    /// <summary>Reports a stock group that has another number of series than three or four.</summary>
+    /// <param name="chart">The chart after the edit.</param>
+    /// <param name="pointer">The member that caused it.</param>
+    /// <param name="fault">What takes the error.</param>
+    internal static bool CheckStock(Chart chart, string pointer, ChartFault fault)
+    {
+        if (HasStockSeries(chart))
         {
-            if (group is StockChartGroup && group.Series.Count is not (3 or 4))
-            {
-                fault(ChartErrorCodes.DataShapeInvalid, "/series", "A stock chart has three series (high, low, close) or four (with open).", "3 or 4 series", Say($"{group.Series.Count}"));
-                return;
-            }
+            return true;
         }
+
+        fault(
+            ChartErrorCodes.DataShapeInvalid, pointer, "A stock chart has three series (high, low, close) or four (with open).", "3 or 4 series",
+            Say($"{chart.PlotArea.Groups.First(static group => group is StockChartGroup).Series.Count}"), "Change all series with setChartData, or the type with setChartType first.");
+        return false;
     }
 
     /// <summary>Writes what an entry gives into a series.</summary>
@@ -267,6 +287,17 @@ internal static class SetChartDataOperations
         if (data.Values is { } values)
         {
             series.SetValues(values);
+        }
+
+        if (data.Sizes is { } areas)
+        {
+            if (series.Group is not ExtendedChartGroup { Layout: ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst })
+            {
+                fault(ChartErrorCodes.DataShapeInvalid, pointer + "/sizes", "Only treemaps and sunbursts have sizes; give values.", "a treemap or sunburst series", series.Group.Kind.ToString());
+                return false;
+            }
+
+            series.SetValues(areas);
         }
 
         if (data.XValues is { } x)

@@ -378,7 +378,7 @@ public sealed partial class ChartAxis : ChartElement
     /// <summary>Makes the axis one of categories or of dates (FR-CHM-107). What only one of the kinds uses stays for a later change back.</summary>
     /// <param name="kind"><see cref="AxisKind.Category"/> or <see cref="AxisKind.Date"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="kind"/> is another kind.</exception>
-    /// <exception cref="InvalidOperationException">The axis is a value or series axis.</exception>
+    /// <exception cref="InvalidOperationException">The axis is a value or series axis, or the date axis is one for an extended chart, which has none.</exception>
     public void SetCategoryKind(AxisKind kind)
     {
         if (kind is not (AxisKind.Category or AxisKind.Date))
@@ -391,7 +391,19 @@ public sealed partial class ChartAxis : ChartElement
             throw new InvalidOperationException("The kind of a " + _kind + " axis cannot change.");
         }
 
+        if (kind == AxisKind.Date && ChartOrNull is { Kind: ChartKind.Extended })
+        {
+            throw new InvalidOperationException("An extended chart has no date axis.");
+        }
+
         _ = ModelProperty.Set(this, ref _kind, kind);
+    }
+
+    /// <summary>Sets the side while the axis is read.</summary>
+    /// <param name="position">The side.</param>
+    internal void LoadPosition(AxisPosition position)
+    {
+        _position = position;
     }
 
     /// <summary>Sets the kind while the axis is read.</summary>

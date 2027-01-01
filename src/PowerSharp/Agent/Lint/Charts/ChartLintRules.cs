@@ -68,7 +68,7 @@ internal static class ChartLintRules
 
     private static IEnumerable<double> Numbers(DataSeries series)
     {
-        ChartValues values = series.Values;
+        ChartValues values = ChartDataLayout.GetPlotted(series);
         for (int i = 0; i < values.PointCount; i++)
         {
             if (values[i] is { Kind: ChartValueKind.Number } value)
@@ -153,7 +153,7 @@ internal static class ChartLintRules
 
     private static void StaleCache(LintContext context, Chart chart, ElementRef target)
     {
-        int stale = chart.Series.Count(static series => series.Values.IsCacheStale || series.Categories.IsCacheStale);
+        int stale = chart.Series.Count(static series => ChartReferences.GetDimensions(series).Any(static values => values.IsCacheStale));
         if (stale > 0)
         {
             // A link that nothing can resolve cannot be refreshed.
@@ -213,7 +213,8 @@ internal static class ChartLintRules
 
     private static void LoneLegend(LintContext context, Chart chart, ElementRef target)
     {
-        if (chart.Legend is not null && chart.Series.Count == 1 && !HasPieGroup(chart))
+        if (chart.Legend is { } legend && chart.Series.Count == 1 && !HasPieGroup(chart)
+            && !legend.GetEntries().Any(static entry => entry.Source is LegendItemSource.Branch or LegendItemSource.ColorScale or LegendItemSource.WaterfallIncrease or LegendItemSource.WaterfallDecrease or LegendItemSource.WaterfallTotal))
         {
             context.Report(target, null, null, [new SetLegendOperation { Target = target.ToString(), Visible = false }]);
         }
@@ -283,7 +284,7 @@ internal static class ChartLintRules
         int count = 0;
         for (int s = 0; s < chart.Series.Count; s++)
         {
-            ChartValues values = chart.Series[s].Values;
+            ChartValues values = ChartDataLayout.GetPlotted(chart.Series[s]);
             for (int i = 0; i < values.PointCount; i++)
             {
                 if (values[i] is { Kind: ChartValueKind.Error } value && value.Text != "#N/A" && ++count <= 5)
@@ -296,7 +297,7 @@ internal static class ChartLintRules
         // The caches keep no errors but #N/A, so the cells that the series plot are read too.
         if (count == 0 && chart.Data.HasWorkbook)
         {
-            foreach (string formula in chart.Series.Select(static series => series.Values.Formula).OfType<string>())
+            foreach (string formula in chart.Series.Select(static series => ChartDataLayout.GetPlotted(series).Formula).OfType<string>())
             {
                 foreach (Cell cell in CellsOf(chart.Data, formula))
                 {

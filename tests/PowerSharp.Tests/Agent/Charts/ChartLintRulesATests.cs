@@ -124,4 +124,33 @@ public sealed class ChartLintRulesATests
 
         Assert.IsFalse(report.Findings.Any(static finding => finding.RuleId == "PSL1602"));
     }
+
+    // Their numbers are sizes or colors, not values, and the legend of one series lists branches, steps or colors.
+    [TestMethod]
+    [DataRow(ChartVariant.Treemap)]
+    [DataRow(ChartVariant.Sunburst)]
+    [DataRow(ChartVariant.RegionMap)]
+    [DataRow(ChartVariant.Waterfall)]
+    public void ExtendedChart_HasNoneOfTheFindings(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        _ = chart.SetTitle("Sales");
+        _ = chart.ShowLegend();
+
+        LintReport report = new DeckLinter(LintRuleRegistry.Core).Lint(chart.Presentation!);
+
+        Assert.AreEqual(string.Empty, string.Join(", ", report.Findings.Select(static finding => finding.RuleId).Where(static id => id.StartsWith("PSL16", StringComparison.Ordinal))));
+    }
+
+    [TestMethod]
+    [DataRow(ChartVariant.Bubble)]
+    [DataRow(ChartVariant.Treemap)]
+    public void StaleCache_IsFoundInEveryDimension(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        (chart.Series[0].BubbleSizes ?? chart.Series[0].Sizes)!.MarkCacheStale();
+
+        Assert.HasCount(1, ChartLintCases.Findings(chart.Presentation!, "PSL1604"));
+        Assert.IsTrue(ChartViewJson.Of(chart, PowerSharp.AgentInterface.Views.DetailLevel.Full).GetProperty("staleCaches").GetBoolean());
+    }
 }

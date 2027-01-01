@@ -15,10 +15,9 @@ internal sealed partial class ChartViewBuilder
         List<DeckViewValue> labels = [];
         List<DeckViewValue> trendlines = [];
         List<DeckViewValue> errorBars = [];
-        bool stale = false;
+        bool stale = ChartReferences.GetAll(chart).OfType<ChartValues>().Any(static values => values.IsCacheStale);
         foreach (DataSeries series in chart.Series)
         {
-            stale |= series.Values.IsCacheStale || series.Categories.IsCacheStale;
             if ((series.DataLabels ?? series.Group.DataLabels) is { } settings)
             {
                 labels.Add(Labels(series, settings));

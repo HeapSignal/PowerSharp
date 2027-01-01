@@ -261,6 +261,14 @@ internal static class ChartOperationChecks
         return path;
     }
 
+    /// <summary>Gets the value of a point: a size of a treemap or sunburst, a color value of a map, and otherwise a value.</summary>
+    /// <param name="path">The way to the point.</param>
+    /// <returns>The value, or a blank.</returns>
+    public static ChartValue ValueOf(ChartPath path)
+    {
+        return ChartDataLayout.GetPlotted(SeriesOf(path.Chart, path)).GetOrBlank(path.Point);
+    }
+
     /// <summary>The series of a path in a chart or in its copy.</summary>
     public static DataSeries SeriesOf(Chart chart, ChartPath path)
     {

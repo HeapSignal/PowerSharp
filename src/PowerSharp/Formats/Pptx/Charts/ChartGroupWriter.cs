@@ -98,7 +98,11 @@ internal static class ChartGroupWriter
             }
         }
 
-        ChartElementWriters.DataLabels(children, group.DataLabels);
+        if (ChartKindCapabilities.Supports(group, ChartSeriesFeatures.DataLabels))
+        {
+            ChartElementWriters.DataLabels(children, group.DataLabels);
+        }
+
         AddOwn(children, group, kind == ChartGroupKind.Line);
         foreach (uint id in group.AxisIds)
         {

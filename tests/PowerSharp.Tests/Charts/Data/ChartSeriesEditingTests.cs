@@ -255,4 +255,22 @@ public sealed class ChartSeriesEditingTests
     {
         return string.Join(' ', chart.Legend!.GetEntries().Where(static entry => entry.IsDeleted).Select(static entry => entry.Text));
     }
+
+    [TestMethod]
+    [DataRow(ChartVariant.Pie)]
+    [DataRow(ChartVariant.StackedColumn3D)]
+    [DataRow(ChartVariant.ScatterWithMarkers)]
+    [DataRow(ChartVariant.Treemap)]
+    public void AddSeries_BesideHiddenSeries_HasTheirType(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        foreach (DataSeries hidden in chart.Series.ToArray())
+        {
+            hidden.SetFiltered(true);
+        }
+
+        DataSeries added = chart.Data.AddSeries("New", [1, 2, 3]);
+
+        Assert.AreEqual((type, 1), (added.Type, chart.Series.Count));
+    }
 }

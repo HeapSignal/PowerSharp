@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Rendering.Charts.Axes;
+using AxisScalingParameters = PowerSharp.Rendering.Charts.AxisScalingParameters;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;
 

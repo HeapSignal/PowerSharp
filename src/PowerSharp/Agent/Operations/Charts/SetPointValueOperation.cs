@@ -33,7 +33,7 @@ internal static class SetPointValueOperations
             return;
         }
 
-        ChartValue current = SeriesOf(path.Chart, path).Values[path.Point];
+        ChartValue current = ValueOf(path);
         if (context.CheckExpectValue(
             operation.ExpectValue,
             current.Kind == ChartValueKind.Number ? GuardValue.FromNumber(current.Number) : current.Kind == ChartValueKind.Blank ? GuardValue.Null : GuardValue.FromText(current.Text),
@@ -52,7 +52,7 @@ internal static class SetPointValueOperations
     private static void Edit(SetPointValueOperation operation, Chart chart, ChartPath path, ChartFault fault)
     {
         DataSeries series = SeriesOf(chart, path);
-        ChartData.SetPoint(chart, series.Values, path.Point, operation.Value);
+        ChartData.SetPoint(chart, ChartDataLayout.GetOrCreateMain(series), path.Point, operation.Value);
         if (operation.XValue is { } x)
         {
             if (series.Group.Kind is not (ChartGroupKind.Scatter or ChartGroupKind.Bubble))

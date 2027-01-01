@@ -697,6 +697,9 @@ internal sealed class ChartRenderInputBuilder
 
         // The bins of a histogram are counted, whatever the format of the values.
         string? source = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis) && !IsCounted(series))?.Values.FormatCode;
+
+        // The file of an extended chart has neither a logarithmic nor a reversed scale (spec 16 table 5.11.5), so the chart is drawn as it is saved.
+        bool isExtended = _appearance.Layout is not null;
         return new ChartAxisInput
         {
             Role = axis.Role,
@@ -708,8 +711,8 @@ internal sealed class ChartRenderInputBuilder
             {
                 Minimum = axis.Scaling.Minimum,
                 Maximum = axis.Scaling.Maximum,
-                LogBase = axis.Scaling.IsLogBaseValid ? axis.Scaling.LogBase : null,
-                IsReversed = axis.Scaling.Orientation == AxisOrientation.MaxMin || (axis.Role == AxisRole.PrimaryCategory && _appearance.Layout == ExtendedChartLayout.Funnel),
+                LogBase = !isExtended && axis.Scaling.IsLogBaseValid ? axis.Scaling.LogBase : null,
+                IsReversed = (!isExtended && axis.Scaling.Orientation == AxisOrientation.MaxMin) || (axis.Role == AxisRole.PrimaryCategory && _appearance.Layout == ExtendedChartLayout.Funnel),
                 MajorUnit = axis.MajorUnit,
                 MinorUnit = axis.MinorUnit,
                 BaseTimeUnit = axis.BaseTimeUnit,

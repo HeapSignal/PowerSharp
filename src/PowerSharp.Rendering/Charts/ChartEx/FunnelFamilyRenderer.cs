@@ -70,22 +70,42 @@ internal sealed class FunnelFamilyRenderer : ChartFamilyRenderer
     }
 
     // PowerPoint puts the labels in the middle, whatever position the file asks for.
-    private sealed class FunnelLocator(ImmutableArray<PlottedBar> bars) : ChartPointLocator
+    private sealed class FunnelLocator : ChartPointLocator
     {
+        private readonly ImmutableArray<PlottedBar> _bars;
+
+        internal FunnelLocator(ImmutableArray<PlottedBar> bars)
+        {
+            _bars = bars;
+
+            // The anchor of a label is the middle, which has no size.
+            Shapes = (_, point) => Find(point) is { } bar ? new ChartPointShape(bar.Bounds) : null;
+        }
+
         internal override DataLabelAnchor? GetAnchor(int series, int point)
         {
+            if (Find(point) is not { } bar)
+            {
+                return null;
+            }
+
+            var center = new ChartPlace(bar.Bounds.CenterX, bar.Bounds.CenterY);
+            return new FixedLabelAnchor(center, center, false).ToAnchor();
+        }
+
+        private PlottedBar? Find(int point)
+        {
             int low = 0;
-            int high = bars.Length - 1;
+            int high = _bars.Length - 1;
             while (low <= high)
             {
                 int middle = (low + high) / 2;
-                if (bars[middle].Point == point)
+                if (_bars[middle].Point == point)
                 {
-                    var center = new ChartPlace(bars[middle].Bounds.CenterX, bars[middle].Bounds.CenterY);
-                    return new FixedLabelAnchor(center, center, false).ToAnchor();
+                    return _bars[middle];
                 }
 
-                (low, high) = bars[middle].Point < point ? (middle + 1, high) : (low, middle - 1);
+                (low, high) = _bars[middle].Point < point ? (middle + 1, high) : (low, middle - 1);
             }
 
             return null;

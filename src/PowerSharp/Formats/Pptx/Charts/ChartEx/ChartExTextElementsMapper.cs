@@ -315,7 +315,9 @@ internal static class ChartExTextElementsMapper
     {
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(series);
-        if (series.DataLabels is not { } labels)
+
+        // The file has no labels of a group, so each series without its own gets them.
+        if ((series.DataLabels ?? series.GroupOrNull?.DataLabels) is not { } labels)
         {
             return;
         }

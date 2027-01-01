@@ -83,14 +83,14 @@ internal static class SeriesOperations
     {
         if (TrySeries(context, operation.Target, operation.ExpectText) is { } path)
         {
-            _ = Trial(context, path, operation.Target, (chart, at, _) => chart.Data.RemoveSeries(SeriesOf(chart, at), operation.ClearCells));
+            _ = Trial(context, path, operation.Target, (chart, at, fault) => Delete(operation, SeriesOf(chart, at), chart, fault));
         }
     }
 
     public static void Apply(DeleteSeriesOperation operation, ApplyContext context)
     {
         var reference = ElementRef.Of(context.ResolveTarget<DataSeries>(operation.Target));
-        _ = Run(context, operation.Target, (chart, at, _) => chart.Data.RemoveSeries(SeriesOf(chart, at), operation.ClearCells));
+        _ = Run(context, operation.Target, (chart, at, fault) => Delete(operation, SeriesOf(chart, at), chart, fault));
         context.ReportDeleted(reference);
     }
 
@@ -123,6 +123,16 @@ internal static class SeriesOperations
             : null;
     }
 
+    private static void Delete(DeleteSeriesOperation operation, DataSeries series, Chart chart, ChartFault fault)
+    {
+        bool isStock = SetChartDataOperations.HasStockSeries(chart);
+        chart.Data.RemoveSeries(series, operation.ClearCells);
+        if (isStock)
+        {
+            _ = SetChartDataOperations.CheckStock(chart, "/target", fault);
+        }
+    }
+
     private static DataSeries? Add(AddSeriesOperation operation, Chart chart, ChartFault fault)
     {
         int count = chart.Series.Count;
@@ -144,8 +154,9 @@ internal static class SeriesOperations
             return null;
         }
 
+        bool isStock = SetChartDataOperations.HasStockSeries(chart);
         DataSeries series = chart.Data.InsertSeries(position, operation.Name, operation.Values, type);
         var rest = new ChartSeriesDataJson { XValues = operation.XValues, BubbleSizes = operation.BubbleSizes, AxisGroup = operation.AxisGroup };
-        return SetChartDataOperations.Write(chart, series, rest, "", fault) ? series : null;
+        return SetChartDataOperations.Write(chart, series, rest, "", fault) && (!isStock || SetChartDataOperations.CheckStock(chart, "/target", fault)) ? series : null;
     }
 }

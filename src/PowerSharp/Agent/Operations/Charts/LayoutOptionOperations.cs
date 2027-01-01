@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -125,6 +126,9 @@ public sealed record ChartOfPieJson
     /// <summary>Gets the position, value or percentage of the split.</summary>
     public double? SplitPosition { get; init; }
 
+    /// <summary>Gets the positions, from 0, of the points in the second plot. They replace the ones there and need the split type <c>custom</c>, which they set.</summary>
+    public IReadOnlyList<int>? CustomPoints { get; init; }
+
     /// <summary>Gets the size of the second plot, from 5 to 200.</summary>
     public int? SecondPieSize { get; init; }
 }
@@ -184,6 +188,12 @@ internal static class LayoutOptionOperations
                     "auto or a layout object", value.ToString());
                 return;
             }
+        }
+
+        if (layout is not null && chart.Kind == ChartKind.Extended)
+        {
+            fault(ChartErrorCodes.ExtendedNotSupported, "/layout", "The parts of an extended chart are placed automatically.", "auto, or setLegend with a position");
+            return;
         }
 
         switch (path.Node)
@@ -303,6 +313,9 @@ internal static class LayoutOptionOperations
             ChartAxis axis => chart.PlotArea.GetAxis(axis.Role),
             Legend => chart.Legend,
             DataSeries => SeriesOf(chart, path).GetOrCreateDataLabels(),
+            DataLabelSettings when path.Series >= 0 => SeriesOf(chart, path).DataLabels,
+            DataLabelSettings => chart.PlotArea.Groups[0].DataLabels,
+            Trendline => SeriesOf(chart, path).Trendlines[path.Index].GetOrCreateLabel(),
             SeriesPoint or PointLabel => SeriesOf(chart, path).GetOrCreateDataLabels().GetOrCreateLabel(path.Point),
             ChartDataTable => chart.PlotArea.DataTable,
             _ => null,
@@ -315,6 +328,21 @@ internal static class LayoutOptionOperations
 
     private static void Edit(SetChartOptionsOperation operation, Chart chart, ChartFault fault)
     {
+        string? classicOnly = chart.Kind != ChartKind.Extended ? null : operation switch
+        {
+            { EmptyCellsAs: not null } => "/emptyCellsAs",
+            { PlotVisibleOnly: not null } => "/plotVisibleOnly",
+            { RoundedCorners: not null } => "/roundedCorners",
+            { ShowDataLabelsOverMax: not null } => "/showDataLabelsOverMax",
+            { VaryColors: not null } => "/varyColors",
+            _ => null,
+        };
+        if (classicOnly is not null)
+        {
+            fault(ChartErrorCodes.ExtendedNotSupported, classicOnly, "An extended chart does not have this option.", "the options of setChartExOptions");
+            return;
+        }
+
         chart.EmptyCellsAs = operation.EmptyCellsAs ?? chart.EmptyCellsAs;
         chart.PlotVisibleOnly = operation.PlotVisibleOnly ?? chart.PlotVisibleOnly;
         chart.RoundedCorners = operation.RoundedCorners ?? chart.RoundedCorners;
@@ -434,6 +462,34 @@ internal static class LayoutOptionOperations
                 {
                     fault(ChartErrorCodes.OutOfRange, "/ofPie/secondPieSize", "The size of the second plot is from 5 to 200.", "5 to 200", Say($"{given.SecondPieSize}"));
                     return false;
+                }
+
+                if (given.CustomPoints is { } custom)
+                {
+                    int points = ofPie.Series.Count == 0 ? 0 : ofPie.Series.Max(static series => series.PointCount);
+                    if (custom.Any(point => point < 0 || point >= points))
+                    {
+                        fault(ChartErrorCodes.IndexOutOfRange, "/ofPie/customPoints", "The chart has no such point.", Say($"0 to {points - 1}"), string.Join(", ", custom));
+                        return false;
+                    }
+
+                    if (given.SplitType is not (null or OfPieSplitType.Custom))
+                    {
+                        fault(ChartErrorCodes.DataShapeInvalid, "/ofPie/splitType", "Points of the second plot need the split type custom.", "custom", given.SplitType.ToString());
+                        return false;
+                    }
+
+                    foreach (int point in ofPie.CustomSplitPoints.Except(custom).ToArray())
+                    {
+                        ofPie.RemoveCustomSplitPoint(point);
+                    }
+
+                    foreach (int point in custom)
+                    {
+                        ofPie.AddCustomSplitPoint(point);
+                    }
+
+                    ofPie.SplitType = OfPieSplitType.Custom;
                 }
 
                 ofPie.OfPieType = given.Type ?? ofPie.OfPieType;

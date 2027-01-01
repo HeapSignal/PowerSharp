@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Charts.Axes;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;

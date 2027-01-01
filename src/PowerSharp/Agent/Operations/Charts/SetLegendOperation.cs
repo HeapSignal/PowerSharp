@@ -62,6 +62,14 @@ internal static class SetLegendOperations
             return;
         }
 
+        if (chart.Kind == ChartKind.Extended && (operation.Position == LegendPosition.TopRight || operation.HiddenEntries?.Count > 0))
+        {
+            fault(
+                ChartErrorCodes.ExtendedNotSupported, operation.Position == LegendPosition.TopRight ? "/position" : "/hiddenEntries",
+                "The legend of an extended chart is at one of the four sides and shows every entry.", "left, top, right or bottom, without hiddenEntries");
+            return;
+        }
+
         Legend? legend = chart.Legend;
         if (legend is null)
         {

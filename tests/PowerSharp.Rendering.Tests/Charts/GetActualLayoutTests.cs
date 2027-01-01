@@ -5,6 +5,7 @@ using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Tests.Charts.Families;
 using PowerSharp.Rendering.Tests.Charts.Labels;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts;
 
@@ -115,5 +116,20 @@ public sealed class GetActualLayoutTests
         Assert.AreEqual(0, layout.ModelVersion);
         Assert.AreEqual(500, layout.ChartArea.Width.ToPoints());
         Assert.HasCount(3, layout.Series[0].Points);
+    }
+
+    [TestMethod]
+    [Requirement("IR-CHR-003")]
+    public void AxisScalingParameters_ChangeTheScale()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.AddColumns(series: 1, points: 3);
+        var options = new ChartLayoutOptions { Parameters = ChartRenderParameters.Default with { AxisScaling = new AxisScalingParameters { MaxIntervals = 2 } } };
+
+        int standard = deck.GetLayout(chart).Axes.Single(static axis => axis.Role == AxisRole.PrimaryValue).TickLabels.Count;
+        int fewer = deck.GetLayout(chart, options).Axes.Single(static axis => axis.Role == AxisRole.PrimaryValue).TickLabels.Count;
+
+        Assert.IsLessThan(standard, fewer);
+        Assert.IsLessThanOrEqualTo(3, fewer);
     }
 }

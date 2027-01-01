@@ -23,6 +23,8 @@ internal enum ChartSeriesFeatures
     ErrorBarsY = 1 << 9,
     DataTable = 1 << 10,
     SecondaryAxis = 1 << 11,
+    DataLabels = 1 << 12,
+    PointFormats = 1 << 13,
 }
 
 /// <summary>What each kind of chart group supports (spec 16 sections 5.4, 6.4 and 6.5). The setters of the model and the traits of the chart types read this table and no other.</summary>
@@ -56,6 +58,11 @@ internal static class ChartKindCapabilities
             ChartGroupKind.Bubble => ChartSeriesFeatures.ErrorBarsX | ChartSeriesFeatures.ErrorBarsY | ChartSeriesFeatures.InvertIfNegative | ChartSeriesFeatures.Bubble3D | ChartSeriesFeatures.PictureOptions | ChartSeriesFeatures.Trendlines,
             _ => ChartSeriesFeatures.None,
         };
+        if (kind is not (ChartGroupKind.Surface or ChartGroupKind.Surface3D))
+        {
+            features |= ChartSeriesFeatures.DataLabels | ChartSeriesFeatures.PointFormats;
+        }
+
         return isStacked ? features & ~ChartSeriesFeatures.Trendlines : features;
     }
 

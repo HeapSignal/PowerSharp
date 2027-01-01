@@ -173,6 +173,14 @@ internal static class ChartDataLayout
         };
     }
 
+    /// <summary>Gets the numbers that a series plots.</summary>
+    /// <param name="series">The series.</param>
+    /// <returns>The sizes of a hierarchy, the color values of a map, and otherwise the values.</returns>
+    public static ChartValues GetPlotted(DataSeries series)
+    {
+        return (series.GroupOrNull is { } group ? GetMain(series, GetShape(group)) : null) ?? series.Values;
+    }
+
     /// <summary>Gets the dimension that the line of a series in a group holds, adding it when the series has none.</summary>
     /// <param name="series">The series, which must be in a group.</param>
     /// <returns>The sizes of a hierarchy, the color values of a map, and otherwise the values.</returns>

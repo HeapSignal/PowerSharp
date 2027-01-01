@@ -147,6 +147,15 @@
             "null"
           ]
         },
+        "customPoints": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
         "secondPieSize": {
           "type": [
             "integer",

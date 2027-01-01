@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Charts;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -82,5 +84,45 @@ public sealed class ExtendedDeckLayoutTests
         }
 
         return Presentation.Load(file.ReadAllBytes(), new LoadOptions { Format = DocumentFormat.Pptx });
+    }
+
+    [TestMethod]
+    [DataRow(ChartVariant.Treemap)]
+    [DataRow(ChartVariant.Sunburst)]
+    [DataRow(ChartVariant.BoxAndWhisker)]
+    [DataRow(ChartVariant.Waterfall)]
+    [DataRow(ChartVariant.Funnel)]
+    [DataRow(ChartVariant.Histogram)]
+    [DataRow(ChartVariant.Pareto)]
+    [Requirement("FR-CHR-124")]
+    public void NumbersAndDates_AsCategories_AreDrawn(ChartVariant type)
+    {
+        using var deck = Presentation.Create();
+        _ = deck.Slides.Add(deck.Masters[0].Layouts[0]);
+        ChartShape frame = deck.Slides[0].Shapes.Shapes.AddChart(type, new Rect2D(new Point2D(Length.Zero, Length.Zero), new Size2D(Length.FromPoints(480), Length.FromPoints(300))));
+
+        frame.Chart.Data.Categories.SetNumbers([1.5, 2.5, 4]);
+        Assert.IsNotEmpty(frame.GetActualLayout(new ChartLayoutOptions()).Series);
+        frame.Chart.Data.Categories.SetDates([new(2025, 1, 1), new(2025, 2, 1), new(2025, 3, 1)]);
+        Assert.IsNotEmpty(frame.GetActualLayout(new ChartLayoutOptions()).Series);
+    }
+
+    // The file has no element for either, so the chart looks as it does after saving. The logarithm of a negative step was no number.
+    [TestMethod]
+    [DataRow(ChartVariant.BoxAndWhisker)]
+    [DataRow(ChartVariant.Waterfall)]
+    [Requirement("FR-CHR-150")]
+    public void LogarithmicAndReversedScales_DoNotApply(ChartVariant type)
+    {
+        using var deck = Presentation.Create();
+        _ = deck.Slides.Add(deck.Masters[0].Layouts[0]);
+        ChartShape frame = deck.Slides[0].Shapes.Shapes.AddChart(type, new Rect2D(new Point2D(Length.Zero, Length.Zero), new Size2D(Length.FromPoints(480), Length.FromPoints(300))));
+        frame.Chart.Series[0].SetValues([5, -8, 3]);
+        ChartBox before = frame.GetActualLayout(new ChartLayoutOptions()).Series[0].Points[^1].Bounds;
+        ChartAxis axis = frame.Chart.PlotArea.GetAxis(AxisRole.PrimaryValue)!;
+
+        axis.Scaling = axis.Scaling with { LogBase = 10, Orientation = AxisOrientation.MaxMin };
+
+        Assert.AreEqual(before, frame.GetActualLayout(new ChartLayoutOptions()).Series[0].Points[^1].Bounds);
     }
 }

@@ -99,7 +99,13 @@ internal static class ChartCombinationRules
     /// <exception cref="ChartCombinationException">A rule is broken.</exception>
     public static void Require(Chart chart, IReadOnlyList<ChartGroup> existing, ChartGroup requested, ChartVariant type, AxisGroup axisGroup)
     {
-        if (Find(existing, requested, axisGroup) is { } violation)
+        // A part holds one of the two kinds, so the only series of a chart cannot change over either, nor to another extended layout, whose data has other dimensions.
+        bool isOtherLayout = requested is ExtendedChartGroup extended
+            && chart.PlotArea.GroupList.OfType<ExtendedChartGroup>().Any(group => group.SeriesList.Count > 0 && group.Layout != extended.Layout);
+        Violation? found = isOtherLayout || (chart.Kind == ChartKind.Extended) != (requested.Kind == ChartGroupKind.Extended)
+            ? new Violation(ChartCombinationRule.ExtendedNotCombinable, null)
+            : Find(existing, requested, axisGroup);
+        if (found is { } violation)
         {
             var exception = new ChartCombinationException(violation.Rule, type, violation.Conflicting);
             chart.Data.Reporter.ReportAndThrow(

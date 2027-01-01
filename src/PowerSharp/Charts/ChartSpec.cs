@@ -242,7 +242,7 @@ internal static class ChartSpecReader
             Legend = chart.Legend is not { } legend ? ChartSpecLegend.None : ToSpec(legend.Position),
             Style = chart.Style.Number,
             DataLabels = ReadLabels(chart.PlotArea.Groups.Count > 0 ? chart.PlotArea.Groups[0].DataLabels : null),
-            NumberFormat = chart.Series.Select(static series => series.Values.FormatCode).FirstOrDefault(static code => code is not null and not "General"),
+            NumberFormat = chart.Series.Select(static series => ChartDataLayout.GetPlotted(series).FormatCode).FirstOrDefault(static code => code is not null and not "General"),
             AltText = (chart.Parent as ChartShape)?.AltText,
             Axes = axes.Count == 0 ? null : axes,
         };

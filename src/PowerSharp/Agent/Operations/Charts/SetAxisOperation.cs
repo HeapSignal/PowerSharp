@@ -212,7 +212,7 @@ internal static class SetAxisOperations
     private static void Edit(SetAxisOperation operation, Lines lines, Chart chart, ChartPath path, ChartFault fault)
     {
         ChartAxis axis = chart.PlotArea.GetAxis(path.Axis!.Value)!;
-        if (!ChartTextSupport.CheckSize(operation.FontSize, "/fontSize", fault) || !EditScale(operation, axis, fault))
+        if (!ChartTextSupport.CheckSize(operation.FontSize, "/fontSize", fault) || !CheckExtended(operation, chart, fault) || !EditScale(operation, axis, fault))
         {
             return;
         }
@@ -276,6 +276,35 @@ internal static class SetAxisOperations
         }
 
         _ = ChartTextSupport.Format(axis, new RunFormatJson { Size = operation.FontSize });
+    }
+
+    // An axis of an extended chart has bounds, units and tick marks, but nothing in the file for the rest (spec 16 table 5.11.5).
+    private static bool CheckExtended(SetAxisOperation operation, Chart chart, ChartFault fault)
+    {
+        if (chart.Kind != ChartKind.Extended)
+        {
+            return true;
+        }
+
+        string? pointer = operation switch
+        {
+            { LogBase: { ValueKind: not JsonValueKind.Null } } => "/logBase",
+            { Reversed: true } => "/reversed",
+            { Crosses.ValueKind: not JsonValueKind.Undefined } => "/crosses",
+            { Position: not null } => "/position",
+            { TickLabelSkip.ValueKind: JsonValueKind.Number } => "/tickLabelSkip",
+            { TickMarkSkip.ValueKind: JsonValueKind.Number } => "/tickMarkSkip",
+            { BaseTimeUnit: not null } => "/baseTimeUnit",
+            { CategoryType: "date" } => "/categoryType",
+            { DisplayUnits.ValueKind: JsonValueKind.Number } => "/displayUnits",
+            _ => null,
+        };
+        if (pointer is not null)
+        {
+            fault(ChartErrorCodes.ExtendedNotSupported, pointer, "An axis of an extended chart does not have this property.", "min, max, majorUnit, minorUnit, a named display unit, tick marks, gridlines, title or format");
+        }
+
+        return pointer is null;
     }
 
     private static bool EditScale(SetAxisOperation operation, ChartAxis axis, ChartFault fault)

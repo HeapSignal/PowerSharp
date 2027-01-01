@@ -18537,6 +18537,7 @@ PowerSharp.Charts.ChartHeading.Layout.set -> void
 PowerSharp.Charts.ChartHeading.Overlay.get -> bool
 PowerSharp.Charts.ChartHeading.Overlay.set -> void
 PowerSharp.Charts.ChartHeading.SetAutomatic() -> void
+PowerSharp.Charts.ChartHeading.SetReference(string! formula) -> void
 PowerSharp.Charts.ChartHeading.SetText(PowerSharp.RichText.TextBody! rich) -> void
 PowerSharp.Charts.ChartHeading.SetText(string! text) -> void
 PowerSharp.Charts.ChartHeading.SideAlignment.get -> PowerSharp.Charts.ChartSideAlignment?
@@ -26606,8 +26607,8 @@ PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Type.init -> void
 PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson
 PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.AddChartSeriesJson() -> void
 PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? other) -> bool
-PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Sizes.get -> System.Collections.Generic.IReadOnlyList<double?>?
-PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Sizes.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSeriesDataJson.Sizes.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.AgentInterface.Operations.Charts.ChartSeriesDataJson.Sizes.init -> void
 PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation
 PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.ApplyChartSummaryOperation() -> void
 PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? other) -> bool
@@ -29769,3 +29770,7 @@ PowerSharp.LoadOptions.ImageDecoders.get -> PowerSharp.Primitives.Imaging.IImage
 PowerSharp.LoadOptions.ImageDecoders.init -> void
 PowerSharp.Presentation.ImageDecoders.get -> PowerSharp.Primitives.Imaging.IImageDecoders?
 PowerSharp.Presentation.ImageDecoders.set -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.IsSubtotal.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.IsSubtotal.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartOfPieJson.CustomPoints.get -> System.Collections.Generic.IReadOnlyList<int>?
+PowerSharp.AgentInterface.Operations.Charts.ChartOfPieJson.CustomPoints.init -> void

@@ -91,8 +91,9 @@ internal sealed class ChartHierarchy
     /// <param name="sizes">The sizes of the points; NaN is a blank.</param>
     /// <param name="maxNodes">The most nodes.</param>
     /// <param name="maxDepth">The most levels.</param>
+    /// <param name="format">Gives the name of a point whose category is a number.</param>
     /// <param name="ct">Cancels the build.</param>
-    internal static ChartHierarchy Build(ChartValueContent categories, ReadOnlySpan<double> sizes, int maxNodes = MaxHierarchyNodes, int maxDepth = MaxHierarchyDepth, CancellationToken ct = default)
+    internal static ChartHierarchy Build(ChartValueContent categories, ReadOnlySpan<double> sizes, int maxNodes = MaxHierarchyNodes, int maxDepth = MaxHierarchyDepth, Func<int, string>? format = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(categories);
         var tree = new HierarchyNodes(categories);
@@ -136,7 +137,7 @@ internal sealed class ChartHierarchy
 
                     node = nodes.Count;
                     known.Add((first, level), node);
-                    string? name = categories.LevelCount > 0 ? categories.GetText(first, level) : null;
+                    string? name = !categories.Levels.IsDefaultOrEmpty ? categories.GetText(first, level) : categories.Numbers is not null ? format?.Invoke(first) : null;
                     nodes.Add(parent < 0
                         ? new ChartHierarchyNode(-1, first, level, 1, branches++, name)
                         : new ChartHierarchyNode(parent, first, level, nodes[parent].Depth + 1, nodes[parent].Branch, name));

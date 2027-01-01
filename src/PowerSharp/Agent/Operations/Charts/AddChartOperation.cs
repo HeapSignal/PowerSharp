@@ -19,11 +19,7 @@ using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
 /// <summary>One series of a new chart.</summary>
-public sealed record AddChartSeriesJson : ChartSeriesDataJson
-{
-    /// <summary>Gets the sizes of a treemap or sunburst.</summary>
-    public IReadOnlyList<double?>? Sizes { get; init; }
-}
+public sealed record AddChartSeriesJson : ChartSeriesDataJson;
 
 /// <summary>The categories and the series of a new chart.</summary>
 public sealed record AddChartDataJson

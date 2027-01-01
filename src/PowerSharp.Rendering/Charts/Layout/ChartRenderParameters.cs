@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.ComponentModel;
-using PowerSharp.Rendering.Charts.Axes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -91,7 +90,7 @@ public sealed record ChartRenderParameters
     public ChartGeometryParameters Geometry { get; init; } = new();
 
     /// <summary>Gets the parameters of the scaling of axes.</summary>
-    internal AxisScalingParameters AxisScaling { get; init; } = AxisScalingParameters.Default;
+    public AxisScalingParameters AxisScaling { get; init; } = new();
 
     /// <summary>Gets the parameters with the layout that belongs to the kind of a chart.</summary>
     internal ChartRenderParameters For(ChartRenderInput input)

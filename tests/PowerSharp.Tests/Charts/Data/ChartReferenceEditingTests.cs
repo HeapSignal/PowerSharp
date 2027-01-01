@@ -152,4 +152,41 @@ public sealed class ChartReferenceEditingTests
         Assert.AreEqual(("North ", 0), (DataCharts.Values(literal), literal.Series[0].Categories.PointCount));
         Assert.IsFalse(literal.Data.HasWorkbook);
     }
+
+    [TestMethod]
+    [Requirement("FR-CHM-110")]
+    [Requirement("FR-CHM-120")]
+    [Requirement("FR-CHM-340")]
+    public void SetReference_TakesTheTextOfACell()
+    {
+        Chart chart = DataCharts.Small();
+        chart.Data.GetWorkbook().Worksheets[0][0, 5].SetValue("From a cell");
+        ChartHeading title = chart.SetTitle("Old");
+        ChartAxis axis = chart.PlotArea.Axes[1];
+        ChartHeading axisTitle = axis.SetTitle("Old");
+        axis.DisplayUnits = new DisplayUnits(BuiltInDisplayUnit.Thousands, showLabel: true);
+        ChartHeading unit = axis.DisplayUnits.Label!;
+        foreach (ChartHeading heading in new[] { title, axisTitle, unit })
+        {
+            heading.SetReference("Sheet1!$F$1");
+        }
+
+        AssertTexts(chart, "From a cell");
+        AssertTexts(DataCharts.Reload(chart), "From a cell");
+
+        chart.Data.GetWorkbook().Worksheets[0][0, 5].SetValue("Changed");
+        chart.Data.Refresh();
+        AssertTexts(chart, "Changed");
+        chart.Data.GetWorkbook().Worksheets[0].Name = "Data";
+        Assert.AreEqual("Data!$F$1", unit.Text!.Formula);
+
+        _ = Assert.Throws<FormulaSyntaxException>(() => title.SetReference("Data!$F$"));
+        Assert.AreEqual("Data!$F$1", title.Text!.Formula);
+
+        static void AssertTexts(Chart chart, string expected)
+        {
+            ChartAxis axis = chart.PlotArea.Axes[1];
+            Assert.AreEqual((expected, expected, expected), (chart.Title!.Text!.PlainText, axis.Title!.Text!.PlainText, axis.DisplayUnits!.Label!.Text!.PlainText));
+        }
+    }
 }

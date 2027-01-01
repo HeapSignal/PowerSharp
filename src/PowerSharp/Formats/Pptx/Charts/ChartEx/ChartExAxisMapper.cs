@@ -92,6 +92,20 @@ internal static class ChartExAxisMapper
         return true;
     }
 
+    /// <summary>Gives the axes their sides, which the file does not have. They are those of a new chart, and the renderer draws the axes there.</summary>
+    /// <param name="plotArea">The plot area.</param>
+    /// <param name="layout">The layout of the chart.</param>
+    public static void LoadPositions(PlotArea plotArea, ExtendedChartLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(plotArea);
+        foreach (ChartAxis axis in plotArea.AxisList)
+        {
+            axis.LoadPosition(axis.Role == AxisRole.SecondaryValue ? AxisPosition.Right
+                : axis.Kind == AxisKind.Value != (layout == ExtendedChartLayout.Funnel) ? AxisPosition.Left
+                : AxisPosition.Bottom);
+        }
+    }
+
     /// <summary>Adds the element.</summary>
     /// <param name="children">The children of <c>cx:plotArea</c>.</param>
     /// <param name="axis">The axis.</param>

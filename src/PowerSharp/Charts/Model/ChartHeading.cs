@@ -123,6 +123,24 @@ public sealed class ChartHeading : ChartElement
         EnsureText().SetRich(rich);
     }
 
+    /// <summary>Lets the title show a cell of the workbook of the chart. Position and formats stay.</summary>
+    /// <param name="formula">The reference, such as <c>Sheet1!$A$1</c>. The texts of several cells are joined with a space.</param>
+    /// <exception cref="ArgumentException"><paramref name="formula"/> is empty.</exception>
+    /// <exception cref="Spreadsheet.FormulaSyntaxException">The text is no reference to cells of the workbook.</exception>
+    /// <exception cref="Spreadsheet.ChartWorkbookException">The chart has no workbook that can be read.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
+    public void SetReference(string formula)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(formula);
+        ChartDataEditor.Run(Chart, editor =>
+        {
+            string reference = ChartValues.RequireReference(editor, formula);
+            ChartText text = EnsureText();
+            text.SetReference(reference, null);
+            editor.Touch(text);
+        });
+    }
+
     /// <summary>Removes the text, so that it is automatic. Position and formats stay.</summary>
     public void SetAutomatic()
     {

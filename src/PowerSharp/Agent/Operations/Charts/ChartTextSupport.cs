@@ -50,6 +50,9 @@ internal static class ChartTextSupport
             case DataLabelProperties labels:
                 format.ApplyTo(labels.TextFormat.DefaultRun);
                 return true;
+            case TrendlineLabel label:
+                format.ApplyTo(label.TextFormat.DefaultRun);
+                return true;
             case ChartDataTable table:
                 format.ApplyTo(table.TextFormat.DefaultRun);
                 return true;

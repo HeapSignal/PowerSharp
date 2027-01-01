@@ -95,4 +95,80 @@ public sealed class SeriesTypeChangeTests
         chart.Series[0].SetType(ChartVariant.Cone3D);
         Assert.AreEqual((ChartVariant.Cone3D, 3), (chart.Type, chart.PlotArea.Axes.Count));
     }
+
+    // A part is of one kind, so a chart with one series cannot cross over either.
+    [TestMethod]
+    [DataRow(ChartVariant.Treemap, ChartVariant.Line)]
+    [DataRow(ChartVariant.Waterfall, ChartVariant.ClusteredColumn)]
+    [DataRow(ChartVariant.Pie, ChartVariant.Treemap)]
+    [Requirement("FR-CHM-220")]
+    public void OnlySeries_CannotChangeBetweenClassicAndExtended(ChartVariant from, ChartVariant to)
+    {
+        Chart chart = DataCharts.New(from);
+
+        ChartCombinationException exception = Assert.ThrowsExactly<ChartCombinationException>(() => chart.Series[0].SetType(to));
+
+        Assert.AreEqual((ChartCombinationRule.ExtendedNotCombinable, from), (exception.Rule, chart.Type));
+    }
+
+    // CT_SurfaceSer and CT_SurfaceChart have neither labels nor points, so the deck is saved without them.
+    [TestMethod]
+    [DataRow(ChartVariant.Surface3D)]
+    [DataRow(ChartVariant.WireframeContour)]
+    [Requirement("SR-CHM-031")]
+    public void SurfaceWithLabels_CanBeSaved(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        chart.PlotArea.Groups[0].GetOrCreateDataLabels().ShowValue = true;
+        chart.Series[0].GetOrCreateDataLabels().ShowValue = true;
+
+        Chart read = DataCharts.Reload(chart);
+
+        Assert.AreEqual((type, (DataLabelSettings?)null), (read.Type, read.PlotArea.Groups[0].DataLabels));
+    }
+
+    // The file of an extended chart has labels only for its series.
+    [TestMethod]
+    [DataRow(ChartVariant.Waterfall)]
+    [DataRow(ChartVariant.Funnel)]
+    [Requirement("FR-CHM-219")]
+    public void LabelsOfAnExtendedGroup_AreSavedWithItsSeries(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        chart.Series[0].RemoveDataLabels();
+        DataLabelSettings labels = chart.PlotArea.Groups[0].GetOrCreateDataLabels();
+        (labels.ShowValue, labels.ShowCategoryName, labels.NumberFormat) = (true, true, new AxisNumberFormat("0.00", SourceLinked: false));
+
+        DataLabelSettings? read = DataCharts.Reload(chart).Series[0].DataLabels;
+
+        Assert.AreEqual((true, true, "0.00"), (read?.ShowValue, read?.ShowCategoryName, read?.NumberFormat?.FormatCode));
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-232")]
+    public void ChangeToASurface_DropsLabelsAndPoints()
+    {
+        Chart chart = DataCharts.New(ChartVariant.ClusteredColumn);
+        chart.PlotArea.Groups[0].GetOrCreateDataLabels().ShowValue = true;
+        chart.Series[0].GetOrCreateDataLabels().ShowValue = true;
+        chart.Series[1].GetOrCreatePointFormat(1).Format.Fill = new PowerSharp.Formatting.NoFill();
+
+        ChartTypeChangeResult result = chart.SetType(ChartVariant.Surface3D);
+
+        string dropped = string.Join(' ', result.Dropped.Select(static item => item.SeriesIndex + ":" + item.Property));
+        Assert.AreEqual("0:DataLabels 1:PointFormats :DataLabels", dropped);
+        Assert.AreEqual(ChartVariant.Surface3D, DataCharts.Reload(chart).Type);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-234")]
+    public void SetType_ToAnotherExtendedLayout_IsRefused()
+    {
+        Chart chart = DataCharts.New(ChartVariant.Sunburst);
+
+        ChartCombinationException exception = Assert.ThrowsExactly<ChartCombinationException>(() => chart.Series[0].SetType(ChartVariant.Treemap));
+
+        Assert.AreEqual(ChartCombinationRule.ExtendedNotCombinable, exception.Rule);
+        Assert.AreEqual(ChartVariant.Sunburst, chart.Type);
+    }
 }

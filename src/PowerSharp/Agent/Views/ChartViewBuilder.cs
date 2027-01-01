@@ -223,7 +223,7 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartShape>
         members.Add(new("axisGroup", Token(series.Group.AxisGroup)));
         Members errors = [];
         List<DeckViewValue> failed = [];
-        members.Add(new("values", Numbers(series.Values, failed)));
+        members.Add(new("values", Numbers(series.ColorValues ?? series.Values, failed)));
         if (failed.Count > 0)
         {
             members.Add(new("errors", DeckViewValue.FromArray(failed)));

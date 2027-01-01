@@ -2339,18 +2339,6 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "sizes": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
-                    }
-                  },
                   "name": {
                     "type": [
                       "string",
@@ -2382,6 +2370,18 @@
                     }
                   },
                   "bubbleSizes": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "sizes": {
                     "type": [
                       "array",
                       "null"
@@ -15954,6 +15954,18 @@
                   ]
                 }
               },
+              "sizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
               "type": {
                 "type": [
                   "string",
@@ -16014,6 +16026,18 @@
                 }
               },
               "bubbleSizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "sizes": {
                 "type": [
                   "array",
                   "null"
@@ -16583,6 +16607,15 @@
                 "number",
                 "null"
               ]
+            },
+            "customPoints": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              }
             },
             "secondPieSize": {
               "type": [
@@ -20708,6 +20741,12 @@
           ],
           "minimum": 0,
           "maximum": 400
+        },
+        "isSubtotal": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "clear": {
           "type": "boolean"

@@ -86,6 +86,9 @@ public sealed record SetPointFormatOperation() : DeckOperation("setPointFormat")
     /// <summary>Gets how far the slice is pulled out, from 0 to 400 percent.</summary>
     public int? Explosion { get; init; }
 
+    /// <summary>Gets a value indicating whether the bar of a waterfall chart is a total, which starts at zero.</summary>
+    public bool? IsSubtotal { get; init; }
+
     /// <summary>Gets a value indicating whether the format of the point is removed first.</summary>
     public bool Clear { get; init; }
 
@@ -203,7 +206,7 @@ internal static class FormatOperations
             return;
         }
 
-        ChartValue current = SeriesOf(path.Chart, path).Values[path.Point];
+        ChartValue current = ValueOf(path);
         if (context.CheckExpectValue(
             operation.ExpectValue,
             current.Kind == ChartValueKind.Number ? GuardValue.FromNumber(current.Number) : current.Kind == ChartValueKind.Blank ? GuardValue.Null : GuardValue.FromText(current.Text),
@@ -238,7 +241,7 @@ internal static class FormatOperations
             return false;
         }
 
-        if (series.Group.Kind is not (ChartGroupKind.Pie or ChartGroupKind.Doughnut or ChartGroupKind.OfPie))
+        if (!ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.Explosion))
         {
             fault(ChartErrorCodes.NotSupportedByKind, "/explosion", "Only pie and doughnut slices are pulled out.", "a pie or doughnut series");
             return false;
@@ -272,9 +275,9 @@ internal static class FormatOperations
             return;
         }
 
-        if (operation.Smooth is not null && series.Group.Kind is not (ChartGroupKind.Line or ChartGroupKind.Scatter))
+        if (operation.Smooth is not null && !ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.Smooth))
         {
-            fault(ChartErrorCodes.NotSupportedByKind, "/smooth", "Only line and scatter series can be smooth.", "a line or scatter series");
+            fault(ChartErrorCodes.NotSupportedByKind, "/smooth", "Only line, scatter and stock series can be smooth.", "a line, scatter or stock series");
             return;
         }
 
@@ -322,9 +325,26 @@ internal static class FormatOperations
             return;
         }
 
+        if (!ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.PointFormats))
+        {
+            fault(ChartErrorCodes.NotSupportedByKind, "/target", "The points of a surface have no formats of their own.", "a series of another type");
+            return;
+        }
+
         if (operation.Clear)
         {
             series.ClearPointFormat(path.Point);
+        }
+
+        if (operation.IsSubtotal is { } isSubtotal)
+        {
+            if (series.Group is not ExtendedChartGroup { Layout: ExtendedChartLayout.Waterfall })
+            {
+                fault(ChartErrorCodes.NotSupportedByKind, "/isSubtotal", "Only the points of a waterfall chart can be totals.", "a point of a waterfall chart");
+                return;
+            }
+
+            series.Points[path.Point].IsSubtotal = isSubtotal;
         }
 
         if (operation is { Fill: null, Line: null, Effects: null, Marker: null, InvertIfNegative: null, Explosion: null })

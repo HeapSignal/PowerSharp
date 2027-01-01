@@ -119,6 +119,12 @@
       "minimum": 0,
       "maximum": 400
     },
+    "isSubtotal": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "clear": {
       "type": "boolean"
     },

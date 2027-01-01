@@ -21,7 +21,7 @@ public sealed partial class ChartAxis
 
     private bool HasDates()
     {
-        foreach (DataSeries series in ChartOrNull?.Series ?? [])
+        foreach (DataSeries series in ChartOrNull is { Kind: ChartKind.Classic } chart ? chart.Series : [])
         {
             ChartValues categories = series.Categories;
             if (categories.Source == ChartValueSource.None || !series.Group.AxisIds.Contains(Id))

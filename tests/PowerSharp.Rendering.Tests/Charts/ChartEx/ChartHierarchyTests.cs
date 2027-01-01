@@ -95,4 +95,12 @@ public sealed class ChartHierarchyTests
         Assert.HasCount(2, tree.Nodes);
         Assert.IsTrue(tree.IsLimited);
     }
+
+    [TestMethod]
+    public void Build_NumbersAsCategories_NamesTheLeaves()
+    {
+        var tree = ChartHierarchy.Build(ChartTestDeck.Numbers(1.5, 2.5), [1, 2], format: static point => "N" + point);
+
+        Assert.AreEqual("N0:-1:1:0=1|N1:-1:1:1=2", List(tree));
+    }
 }

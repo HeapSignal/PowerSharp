@@ -63,18 +63,6 @@
           "items": {
             "type": "object",
             "properties": {
-              "sizes": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                }
-              },
               "name": {
                 "type": [
                   "string",
@@ -106,6 +94,18 @@
                 }
               },
               "bubbleSizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "sizes": {
                 "type": [
                   "array",
                   "null"

@@ -111,6 +111,7 @@ internal sealed class ChartExSeriesMapper(ChartReadContext content, Chart chart)
 
         group.AxisIds = [.. axes];
         chart.PlotArea.GroupList.AttachLastForRead(group);
+        ChartExAxisMapper.LoadPositions(chart.PlotArea, layout);
     }
 
     /// <summary>Adds the element.</summary>

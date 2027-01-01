@@ -169,7 +169,7 @@ internal sealed class SeriesMapper(ChartDataEditor editor, Func<string?, DataBlo
 
     private static void MapLabels(OdfChartStyle style, DataSeries series)
     {
-        bool shows = style.Get("data-label-number") is not (null or "none") || style.GetFlag("data-label-text") == true || style.GetFlag("data-label-series") == true;
+        bool shows = ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.DataLabels) && (style.Get("data-label-number") is not (null or "none") || style.GetFlag("data-label-text") == true || style.GetFlag("data-label-series") == true);
         if (shows)
         {
             MapLabel(style, series.Group, series.GetOrCreateDataLabels);
@@ -178,6 +178,11 @@ internal sealed class SeriesMapper(ChartDataEditor editor, Func<string?, DataBlo
 
     private static void MapPoints(OdfChartNode node, DataSeries series, bool isLinear)
     {
+        if (!ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.PointFormats))
+        {
+            return;
+        }
+
         int index = 0;
         int count = series.PointCount;
         foreach (OdfChartNode point in node.FindAll("data-point"))

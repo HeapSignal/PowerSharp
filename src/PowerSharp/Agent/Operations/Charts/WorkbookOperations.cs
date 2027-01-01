@@ -81,7 +81,12 @@ internal static class WorkbookOperations
     {
         try
         {
+            bool isStock = SetChartDataOperations.HasStockSeries(chart);
             chart.Data.SwapRowsAndColumns();
+            if (isStock)
+            {
+                _ = SetChartDataOperations.CheckStock(chart, "/target", fault);
+            }
         }
         catch (InvalidOperationException exception)
         {

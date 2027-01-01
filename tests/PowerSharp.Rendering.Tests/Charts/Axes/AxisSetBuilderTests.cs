@@ -6,6 +6,7 @@ using PowerSharp.Charts;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Charts.Axes;
 using PowerSharp.Testing.Diagnostics;
+using AxisScalingParameters = PowerSharp.Rendering.Charts.AxisScalingParameters;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;
 

@@ -147,7 +147,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     private PlottedGroup AdaptHierarchy(PlottedGroup raw, DataSeries source, PlottedSeries plotted)
     {
-        var tree = ChartHierarchy.Build(source.Categories.Content, plotted.Values.Span, limits.MaxHierarchyNodes, limits.MaxHierarchyDepth, ct);
+        var tree = ChartHierarchy.Build(source.Categories.Content, plotted.Values.Span, limits.MaxHierarchyNodes, limits.MaxHierarchyDepth, point => LegendEntryTexts.GetCategory(chart, source, point), ct);
         SkippedCount += tree.SkippedCount;
         if (tree.IsLimited)
         {

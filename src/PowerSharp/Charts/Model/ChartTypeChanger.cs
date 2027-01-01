@@ -94,7 +94,11 @@ internal static class ChartTypeChanger
         }
 
         ChartGroupMover.RemoveUnusedAxes(plotArea);
-        if (labels is not null)
+        if (labels is not null && !ChartKindCapabilities.Supports(main, ChartSeriesFeatures.DataLabels))
+        {
+            dropped.Add(new DroppedChartProperty(null, nameof(ChartGroup.DataLabels)));
+        }
+        else if (labels is not null)
         {
             DataLabelSettings copy = new ChartCloner().Clone(labels);
             ChartSeriesAdapter.AdaptLabels(copy, main, name => dropped.Add(new DroppedChartProperty(null, name)));

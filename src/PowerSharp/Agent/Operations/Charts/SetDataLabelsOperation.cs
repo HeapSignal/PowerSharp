@@ -119,6 +119,30 @@ internal static class SetDataLabelsOperations
             return;
         }
 
+        if (!ChartKindCapabilities.Supports(path.Series >= 0 ? SeriesOf(chart, path).Group : chart.PlotArea.Groups[0], ChartSeriesFeatures.DataLabels))
+        {
+            fault(ChartErrorCodes.NotSupportedByKind, "/target", "A surface has no data labels.", "a chart of another type");
+            return;
+        }
+
+        // The labels of an extended chart show the value and the two names, and have no text of their own (spec 16 table 5.11.6).
+        string? classicOnly = chart.Kind != ChartKind.Extended ? null : operation switch
+        {
+            { Text.ValueKind: not JsonValueKind.Undefined } => "/text",
+            { ValueFromCellsRange: not null } => "/valueFromCellsRange",
+            { LeaderLines: true } => "/leaderLines",
+            { Show.Percentage: true } => "/show/percentage",
+            { Show.BubbleSize: true } => "/show/bubbleSize",
+            { Show.LegendKey: true } => "/show/legendKey",
+            { Show.ValueFromCells: true } => "/show/valueFromCells",
+            _ => null,
+        };
+        if (classicOnly is not null)
+        {
+            fault(ChartErrorCodes.ExtendedNotSupported, classicOnly, "The labels of an extended chart do not have this property.", "show with value, categoryName and seriesName, numberFormat, separator, fontSize or color");
+            return;
+        }
+
         if (path.Point >= 0)
         {
             DataSeries series = SeriesOf(chart, path);

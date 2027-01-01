@@ -268,7 +268,7 @@ public sealed partial class ChartCategories
             {
                 if (axis is { Kind: AxisKind.Category or AxisKind.Date, AutoCategoryKind: true })
                 {
-                    axis.SetCategoryKind(hasDates ? AxisKind.Date : AxisKind.Category);
+                    axis.SetCategoryKind(hasDates && owner.Group.Kind != ChartGroupKind.Extended ? AxisKind.Date : AxisKind.Category);
                 }
             }
         });

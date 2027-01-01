@@ -198,4 +198,28 @@ public sealed class ChartCategoriesEditingTests
     {
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => DataCharts.Empty().Data.Categories.Set(["a"]));
     }
+
+    [TestMethod]
+    [DataRow(ChartVariant.Waterfall)]
+    [DataRow(ChartVariant.Funnel)]
+    [DataRow(ChartVariant.BoxAndWhisker)]
+    [Requirement("FR-CHM-221")]
+    public void SetDates_OfAnExtendedChart_KeepsTheCategoryAxis(ChartVariant type)
+    {
+        Chart chart = DataCharts.New(type);
+        chart.Data.Categories.SetDates([new(2025, 1, 1), new(2025, 2, 1)]);
+        ChartAxis axis = chart.PlotArea.Axes[0];
+
+        axis.SetCategoryKindAutomatically();
+        Assert.AreEqual(AxisKind.Category, axis.Kind);
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => axis.SetCategoryKind(AxisKind.Date));
+
+        // The file has no sides for the axes.
+        Assert.AreEqual(Axes(chart), Axes(DataCharts.Reload(chart)));
+
+        static string Axes(Chart chart)
+        {
+            return string.Join(' ', chart.PlotArea.Axes.Select(static axis => axis.Role + ":" + axis.Kind + ":" + axis.Position));
+        }
+    }
 }

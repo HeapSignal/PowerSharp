@@ -68,4 +68,15 @@ public sealed class ChartContentViewTests
         Assert.DoesNotContain("Category 499", deck);
         StringAssert.Contains(deck, "\"truncated\":true", System.StringComparison.Ordinal);
     }
+
+    [TestMethod]
+    [Requirement("FR-CHM-421")]
+    public void MapSeries_ShowsItsColorValues()
+    {
+        Chart chart = PowerSharp.Tests.Charts.Data.DataCharts.Small(ChartVariant.RegionMap);
+
+        JsonElement view = ChartViewJson.Of(chart, DetailLevel.Content);
+
+        Assert.AreEqual("[1,2]", view.GetProperty("series")[0].GetProperty("values").GetRawText());
+    }
 }

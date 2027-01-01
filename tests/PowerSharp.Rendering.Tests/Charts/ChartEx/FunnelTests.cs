@@ -40,4 +40,20 @@ public sealed class FunnelTests
         ChartTestDeck.AssertItems("a|b|c", labels.OrderBy(static label => label.Bounds.Y).Select(static label => label.Text.Input.Text));
         Assert.IsTrue(labels.All(label => label.Bounds.Right < layout.PlotInner.X));
     }
+
+    [TestMethod]
+    [Requirement("FR-CHR-151")]
+    public void GetActualLayout_HasABoxForEachBar()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = ExtendedTestChart.Add(deck, ChartVariant.Funnel, [100, 50, 25], ExtendedTestChart.Level("a,b,c"));
+
+        ChartLayout layout = deck.GetLayout(chart);
+
+        double[] widths = [.. layout.Series[0].Points.Select(static point => point.Bounds.Width.ToPoints())];
+        Assert.AreEqual(layout.PlotAreaInner.Width.ToPoints(), widths[0], 0.1);
+        Assert.AreEqual(widths[0] / 2, widths[1], 0.1);
+        Assert.AreEqual(widths[0] / 4, widths[2], 0.1);
+        Assert.IsTrue(layout.Series[0].Points.All(static point => point.Bounds.Height.ToPoints() > 1));
+    }
 }

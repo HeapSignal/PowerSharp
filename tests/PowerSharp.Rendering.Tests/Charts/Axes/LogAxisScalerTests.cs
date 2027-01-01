@@ -2,6 +2,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Rendering.Charts.Axes;
+using AxisScalingParameters = PowerSharp.Rendering.Charts.AxisScalingParameters;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;
 

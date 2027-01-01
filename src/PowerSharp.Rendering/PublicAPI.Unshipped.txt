@@ -3093,3 +3093,56 @@ PowerSharp.Rendering.Vision.VisionRenderOptions.RasterBackend.init -> void
 PowerSharp.Rendering.Images.PictureCorrectionExtensions
 static PowerSharp.Rendering.Images.PictureCorrectionExtensions.SetPictureCorrections(this PowerSharp.Pictures.PictureShape! frame, PowerSharp.Formatting.PictureCorrectionValues! corrections, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static PowerSharp.Rendering.Lint.LayoutMeasurement.Create(PowerSharp.Formats.LayoutServices! layout, PowerSharp.Rendering.RenderOptions? options = null) -> PowerSharp.Rendering.Lint.LayoutMeasurement!
+PowerSharp.Rendering.Charts.AxisScalingParameters
+PowerSharp.Rendering.Charts.AxisScalingParameters.<Clone>$() -> PowerSharp.Rendering.Charts.AxisScalingParameters!
+PowerSharp.Rendering.Charts.AxisScalingParameters.AxisScalingParameters() -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.Equals(PowerSharp.Rendering.Charts.AxisScalingParameters? other) -> bool
+override PowerSharp.Rendering.Charts.AxisScalingParameters.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.AxisScalingParameters.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.AxisScalingParameters.ToString() -> string!
+static PowerSharp.Rendering.Charts.AxisScalingParameters.operator !=(PowerSharp.Rendering.Charts.AxisScalingParameters? left, PowerSharp.Rendering.Charts.AxisScalingParameters? right) -> bool
+static PowerSharp.Rendering.Charts.AxisScalingParameters.operator ==(PowerSharp.Rendering.Charts.AxisScalingParameters? left, PowerSharp.Rendering.Charts.AxisScalingParameters? right) -> bool
+PowerSharp.Rendering.Charts.ChartRenderParameters.AxisScaling.get -> PowerSharp.Rendering.Charts.AxisScalingParameters!
+PowerSharp.Rendering.Charts.ChartRenderParameters.AxisScaling.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.ZeroBaselineRatio.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.ZeroBaselineRatio.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.HeadroomFraction.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.HeadroomFraction.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.NarrowRangeExtension.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.NarrowRangeExtension.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.CoordinateRangeExtension.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.CoordinateRangeExtension.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.BubbleHeadroomPerScale.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.BubbleHeadroomPerScale.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.BubbleHeadroom.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.BubbleHeadroom.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.NiceMantissas.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.AxisScalingParameters.NiceMantissas.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MaxIntervals.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.MaxIntervals.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.ReservedLabelHeights.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.ReservedLabelHeights.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinHorizontalSpacingEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinHorizontalSpacingEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.HorizontalSpacingPerDigitEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.HorizontalSpacingPerDigitEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.HorizontalMarginEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.HorizontalMarginEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MaxFractionWidthEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.MaxFractionWidthEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinorDivisions.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinorDivisions.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDateSpacingEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDateSpacingEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDateLabelEm.get -> double
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDateLabelEm.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.DaysPerLabelForMonths.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.DaysPerLabelForMonths.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.SlotsPerLabelForYears.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.SlotsPerLabelForYears.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.DaysPerWeek.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.DaysPerWeek.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDaysOfMonthBase.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDaysOfMonthBase.init -> void
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDaysOfYearBase.get -> int
+PowerSharp.Rendering.Charts.AxisScalingParameters.MinDaysOfYearBase.init -> void

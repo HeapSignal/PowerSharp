@@ -17,6 +17,7 @@ internal static class ChartReferences
         foreach (ChartAxis axis in chart.PlotArea.AxisList)
         {
             Add(axis.Title?.Text);
+            Add(axis.DisplayUnits?.Label?.Text);
         }
 
         foreach (ChartGroup group in chart.PlotArea.GroupList)

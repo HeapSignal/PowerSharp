@@ -74,6 +74,8 @@ public sealed partial class DataSeries
         Drop(ChartSeriesFeatures.Trendlines, _trendlines.Count > 0, nameof(Trendlines), _trendlines.DetachAll);
         Drop(ChartSeriesFeatures.ErrorBarsX, FindErrorBars(ErrorBarDirection.X) is not null, "ErrorBarsX", () => RemoveErrorBars(ErrorBarDirection.X));
         Drop(ChartSeriesFeatures.ErrorBarsY, FindErrorBars(ErrorBarDirection.Y) is not null, "ErrorBarsY", () => RemoveErrorBars(ErrorBarDirection.Y));
+        Drop(ChartSeriesFeatures.DataLabels, _dataLabels is not null, nameof(DataLabels), RemoveDataLabels);
+        Drop(ChartSeriesFeatures.PointFormats, PointFormatList.All.Count > 0, nameof(PointFormats), () => PointFormatList.Rekey(static _ => null, static (_, _) => { }));
         if (_bubbleSizes is not null && group.Kind != ChartGroupKind.Bubble)
         {
             SetPart(ref _bubbleSizes, null);
