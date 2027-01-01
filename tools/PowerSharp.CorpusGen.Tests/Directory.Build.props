@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    This folder holds the tests of powersharp-corpusgen but lives under tools/, whose folder rule gives the kind "tool". The settings of tests/ make it a
+    test project like the ones there: the kind "test", TRX reports, and crash and hang dumps. It measures no coverage, and its tests run one after
+    the other without the time limit of 10 seconds, because they measure and load the machine.
+  -->
+  <PropertyGroup>
+    <PowerSharpCoverage>false</PowerSharpCoverage>
+    <PowerSharpTestConfig>false</PowerSharpTestConfig>
+  </PropertyGroup>
+  <Import Project="../../tests/Directory.Build.props" />
+</Project>
