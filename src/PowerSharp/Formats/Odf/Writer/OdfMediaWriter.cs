@@ -68,7 +68,7 @@ internal sealed class OdfPictureSource(IBlobSource image, IBlobSource? rasterFal
 }
 
 /// <summary>An audio or video file to write (spec 23 FR-ODP-384, FR-ODP-408).</summary>
-/// <param name="content">The media file.</param>
+/// <param name="content">The media file, or <see langword="null"/> for one that the document only links to.</param>
 /// <param name="extension">The extension of the file without a dot, for example <c>mp4</c>; it names the file in the package and tells its media type.</param>
 /// <param name="poster">The image that the media shows before it plays, or <see langword="null"/>.</param>
 /// <param name="loop">Whether the media plays in a loop.</param>
@@ -78,7 +78,7 @@ internal sealed class OdfPictureSource(IBlobSource image, IBlobSource? rasterFal
 /// <param name="hasTrim">Whether the model trims the media, which ODF cannot hold (PS2350).</param>
 /// <param name="hasFade">Whether the model fades the media in or out, which ODF cannot hold (PS2350).</param>
 internal sealed class OdfMediaSource(
-    IBlobSource content,
+    IBlobSource? content,
     string extension,
     IBlobSource? poster = null,
     bool loop = false,
@@ -88,7 +88,7 @@ internal sealed class OdfMediaSource(
     bool hasTrim = false,
     bool hasFade = false)
 {
-    public IBlobSource Content { get; } = content;
+    public IBlobSource? Content { get; } = content;
 
     public string Extension { get; } = extension;
 
@@ -309,14 +309,39 @@ internal sealed class OdfMediaWriter
         BlobId id = Hash(media.Content);
         string path = Place(id, digits => OdfPackageNames.MediaPath(id, extension, digits));
         Register(path, id, MediaType(extension), media.Content);
+        WritePlugin(writer, path, media, isSound: false);
+    }
+
+    /// <summary>Writes audio or video that is outside the document as <c>draw:plugin</c> and its poster, as children of the frame that the caller has started (FR-ODP-384).</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="address">The address of the file, as the document names it.</param>
+    /// <param name="media">How it plays, without content.</param>
+    /// <param name="isSound">Whether the marker <c>ps:media-kind</c> says that it is a sound.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void WriteLinkedMedia(XmlWriter writer, string address, OdfMediaSource media, bool isSound)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(address);
+        ArgumentNullException.ThrowIfNull(media);
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        WritePlugin(writer, address, media, isSound);
+    }
+
+    private void WritePlugin(XmlWriter writer, string address, OdfMediaSource media, bool isSound)
+    {
         if (media.HasBookmarks || media.HasTrim || media.HasFade)
         {
             Losses.Report(DiagnosticDescriptors.MediaOptionsDropped, "odf.media.options");
         }
 
         MasterPageWriter.Start(writer, OdfNamespace.Draw, "plugin");
-        WriteLink(writer, path);
+        WriteLink(writer, address);
         MasterPageWriter.Attribute(writer, OdfNamespace.Draw, "mime-type", MediaMimeType);
+        if (isSound)
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.PowerSharp, "media-kind", "audio");
+        }
+
         WriteParameter(writer, "Loop", media.Loop ? "true" : "false");
         WriteParameter(writer, "Mute", media.Mute ? "true" : "false");
         if (media.VolumeDecibel is { } volume && double.IsFinite(volume))

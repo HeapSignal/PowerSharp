@@ -68,7 +68,11 @@ internal static class OdfMediaReader
         }
         else if (OdfDocumentContent.GetExternalTarget(content, href) is { } target)
         {
-            if ((KindOf(declared) ?? KindOfExtension(ExtensionOf(href))) is not { } known)
+            bool isSound = document.Options.UseRoundTripMarkers && OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "media-kind") == "audio";
+
+            // Programs write the type of their player, and the address of a stream seldom has an extension. What the player shows is then a video.
+            MediaKind? shown = string.Equals(declared, AnyMedia, StringComparison.OrdinalIgnoreCase) ? MediaKind.Video : null;
+            if ((isSound ? MediaKind.Audio : KindOf(declared) ?? KindOfExtension(ExtensionOf(href)) ?? shown) is not { } known)
             {
                 return null;
             }
@@ -182,7 +186,7 @@ internal static class OdfMediaReader
             : null;
     }
 
-    private static MediaKind? KindOfExtension(string? extension)
+    internal static MediaKind? KindOfExtension(string? extension)
     {
         return extension?.ToUpperInvariant() switch
         {
@@ -192,7 +196,7 @@ internal static class OdfMediaReader
         };
     }
 
-    private static string? ExtensionOf(string path)
+    internal static string? ExtensionOf(string path)
     {
         string extension = Path.GetExtension(path);
         return extension.Length > 1 ? extension[1..] : null;

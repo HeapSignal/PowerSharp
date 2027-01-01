@@ -1615,13 +1615,19 @@ internal sealed class OdfShapeWriter
                 return true;
             }
 
-            Start(xml, "plugin");
-            Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(OdfDocumentContent.GetReference(linked.Target, _services.Profile.IsFlat)));
-            Attribute(xml, OdfNamespace.Xlink, "type", "simple");
-            Attribute(xml, OdfNamespace.Xlink, "show", "embed");
-            Attribute(xml, OdfNamespace.Xlink, "actuate", "onLoad");
-            Attribute(xml, OdfNamespace.Draw, "mime-type", "application/vnd.sun.star.media");
-            xml.WriteEndElement();
+            // The type of the player says nothing about a sound, and the address of a stream has no extension that does.
+            bool isMarked = media.MediaKind == MediaKind.Audio && OdfMediaReader.KindOfExtension(OdfMediaReader.ExtensionOf(linked.Target.OriginalString)) != MediaKind.Audio;
+            if (isMarked && !_services.Profile.WritesRoundTripMarkers)
+            {
+                _services.Profile.Omit(OdfTargetProfile.OmissionCode, "media.kind");
+            }
+
+            _services.Media.WriteLinkedMedia(
+                xml,
+                XmlSafe(OdfDocumentContent.GetReference(linked.Target, _services.Profile.IsFlat)),
+                SourceOf(media, null, string.Empty),
+                isMarked && _services.Profile.WritesRoundTripMarkers);
+            ReportPlayback(media.Playback);
             WriteFrameEnd(xml, media);
             return true;
         }
@@ -1640,14 +1646,7 @@ internal sealed class OdfShapeWriter
             return false;
         }
 
-        MediaPlayback playback = media.Playback;
-        if (playback.Rewind || playback.HideWhenNotPlaying || playback.FullScreen || playback.PlayAcrossSlides != 1)
-        {
-            _services.Losses.Report(DiagnosticDescriptors.MediaOptionsDropped, "media.playback");
-        }
-
-        double level = playback.Volume.Level.ToFraction();
-        bool isPlaceholder = media.RendersPlaceholder;
+        ReportPlayback(media.Playback);
         StartFrame(xml, media, frame, target, CreateStyle(media, frame, target));
         if (TryWriteContent(xml, media))
         {
@@ -1655,20 +1654,33 @@ internal sealed class OdfShapeWriter
             return true;
         }
 
-        _services.Media.WriteMedia(
-            xml,
-            new OdfMediaSource(
-                asset.Home.Blobs.Get(asset.Data),
-                ExtensionOf(asset),
-                isPlaceholder ? null : FindSource(media.Fill),
-                playback.Loop,
-                playback.Volume.Muted,
-                level > 0 ? DecibelPerTen * DeterministicMath.Log10(level) : null,
-                media.Bookmarks.Count > 0,
-                media.Trim != default,
-                media.Fade != default));
+        _services.Media.WriteMedia(xml, SourceOf(media, asset.Home.Blobs.Get(asset.Data), ExtensionOf(asset)));
         WriteFrameEnd(xml, media);
         return true;
+    }
+
+    private void ReportPlayback(MediaPlayback playback)
+    {
+        if (playback.Rewind || playback.HideWhenNotPlaying || playback.FullScreen || playback.PlayAcrossSlides != 1)
+        {
+            _services.Losses.Report(DiagnosticDescriptors.MediaOptionsDropped, "media.playback");
+        }
+    }
+
+    private OdfMediaSource SourceOf(MediaShape media, IBlobSource? content, string extension)
+    {
+        MediaPlayback playback = media.Playback;
+        double level = playback.Volume.Level.ToFraction();
+        return new OdfMediaSource(
+            content,
+            extension,
+            media.RendersPlaceholder ? null : FindSource(media.Fill),
+            playback.Loop,
+            playback.Volume.Muted,
+            level > 0 ? DecibelPerTen * DeterministicMath.Log10(level) : null,
+            media.Bookmarks.Count > 0,
+            media.Trim != default,
+            media.Fade != default);
     }
 
     private static string ExtensionOf(MediaAsset asset)

@@ -1,10 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formats;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Builder;
@@ -95,12 +99,51 @@ public sealed class OdfMediaReaderTests
     [Requirement("FR-ODP-254")]
     [DataRow("../a.wav", "application/vnd.sun.star.media", "a.wav", false)]
     [DataRow("https://example.com/watch", "video/mp4", "https://example.com/watch", true)]
+    [DataRow("https://example.com/embed/4711?feature=oembed", "application/vnd.sun.star.media", "https://example.com/embed/4711?feature=oembed", true)]
+    [DataRow("https://example.com/a.mp3", "application/vnd.sun.star.media", "https://example.com/a.mp3", false)]
     public void MediaOutsideTheDocument_IsALink(string href, string type, string target, bool video)
     {
         using var run = OdfPackageRun.Open();
         var frame = (MediaShape)run.Shape(OdfPackageRun.Frame(Plugin(href, type)));
         Assert.AreEqual(video ? MediaKind.Video : MediaKind.Audio, frame.MediaKind);
         Assert.AreEqual(target, ((LinkedMedia)frame.Source).Target.OriginalString);
+    }
+
+    /// <summary>An online video has an address without an extension, and its poster is all that a viewer without a connection sees.</summary>
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-ODP-254")]
+    [Requirement("FR-ODP-384")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void LinkedMedia_ComeBackWithTheirPosterAndPlayback(bool isSound)
+    {
+        using var deck = Presentation.Create();
+        ShapeList shapes = deck.Slides.Add(deck.Layouts[0]).Shapes.Shapes;
+        byte[] poster = TestPng.Create(16, 9);
+        PowerSharp.Pictures.ImageReference picture = deck.Images.Add(poster).Reference;
+        var source = new LinkedMedia(new Uri("https://example.com/embed/4711?feature=oembed"));
+        var bounds = new Rect2D(default, default, Length.FromPoints(160), Length.FromPoints(90));
+        MediaShape frame = isSound ? shapes.AddAudio(source, bounds, picture) : shapes.AddVideo(source, bounds, picture);
+        frame.Playback = frame.Playback with { Loop = true, Volume = new MediaVolume(new Ratio(25_000), true) };
+
+        foreach (OdfExtensions extensions in new[] { OdfExtensions.LibreOffice | OdfExtensions.PowerSharpRoundTrip, OdfExtensions.LibreOffice })
+        {
+            bool isMarked = extensions.HasFlag(OdfExtensions.PowerSharpRoundTrip);
+            var collector = new ConversionReportCollector();
+            using var file = new MemoryStream();
+            deck.Save(file, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { Extensions = extensions, ReportCollector = collector } });
+            file.Position = 0;
+            using var read = Presentation.Load(file);
+
+            MediaShape after = read.Slides[0].Shapes.Shapes.OfType<MediaShape>().Single();
+            Assert.AreEqual(isSound && isMarked ? MediaKind.Audio : MediaKind.Video, after.MediaKind);
+            Assert.AreEqual(source, after.Source);
+            Assert.AreEqual(frame.Playback.Loop, after.Playback.Loop);
+            Assert.AreEqual(frame.Playback.Volume, after.Playback.Volume);
+            Assert.AreEqual(BlobId.Compute(poster), read.Images.Find(after.Fill.Blip.Image!.Value)!.Id);
+            Assert.AreEqual(isSound && !isMarked, collector.Report!.Losses.Any(static loss => loss.Feature == "media.kind"));
+        }
     }
 
     [TestMethod]
