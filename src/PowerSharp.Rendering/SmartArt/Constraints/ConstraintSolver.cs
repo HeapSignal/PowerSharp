@@ -155,6 +155,12 @@ internal sealed class ConstraintSolver
         return _leaders.GetValueOrDefault((item.Index, type), item);
     }
 
+    /// <summary>Whether <c>op="equ"</c> without a reference makes a width or height the same for several items.</summary>
+    internal bool IsShared(LayoutItem item, ConstraintType type)
+    {
+        return _leaders.ContainsKey((item.Index, type));
+    }
+
     /// <summary>Counts a step of work.</summary>
     /// <returns>Whether the limit allows more.</returns>
     internal bool Count()

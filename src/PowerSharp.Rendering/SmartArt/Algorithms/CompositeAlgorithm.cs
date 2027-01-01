@@ -182,6 +182,27 @@ internal static class CompositeAlgorithm
         return part <= 0 ? 1 : Math.Min(1, item.WholeScale * item.WholeExtent / extent);
     }
 
+    // Containers of equal height (op="equ") whose children share their height keep the scale that one of them needed at its full width. That holds when the other children have no height from
+    // their own width, or when the bound in their own list is now below the height that they had at the full width (Windows 16.0.20729).
+    private static bool KeepsSharedScale(LayoutPass pass, LayoutItem item, LayoutSlot box)
+    {
+        if (!pass.Solver.IsShared(item, ConstraintType.Height) && pass.Solver.Store.FindAssignment(item, ConstraintType.Height)?.Constraint.Operator != BoolOperator.Equal)
+        {
+            return false;
+        }
+
+        foreach (LayoutItem child in item.Children)
+        {
+            if (!pass.Solver.IsShared(child, ConstraintType.Height) && pass.Solver.TakesHeightFromWidth(child)
+                && pass.Solver.GetHeightLimit(child, SolveHorizontal(pass, child, box.Width).Size) >= child.WholeHeight)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool HasHeightRule(LayoutItem item)
     {
         foreach (LayoutItem child in item.Children)
@@ -233,6 +254,7 @@ internal static class CompositeAlgorithm
         bool settlesAgain = !isWhole && HasHeightRule(item);
         bool hasHeightRule = item.WholeScale < 1 && HasHeightRule(item);
         double keptScale = item.WholeScale < 1 && HasFollower(pass, item, hasHeightRule) ? GetKeptScale(pass, item, box, hasHeightRule) : 1;
+        bool keepsSharedScale = !isWhole && item.WholeScale < 1 && KeepsSharedScale(pass, item, box);
         foreach (LayoutItem child in item.Children)
         {
             pass.Solver.Settle(child, box.Width, isWhole, settlesAgain);
@@ -248,7 +270,15 @@ internal static class CompositeAlgorithm
             (double y, double height) = SolveVertical(pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height);
             // A shape that is as high as its width allows got lower with it, and the others keep the scale that they needed before (Windows 16.0.20729).
             child.WholeHeight = isWhole ? height : child.WholeHeight;
-            height *= keptScale < 1 && !FollowsWidth(pass, item, child, hasHeightRule) ? keptScale : 1;
+            if (keepsSharedScale && pass.Solver.IsShared(child, ConstraintType.Height))
+            {
+                height = Math.Min(height, child.WholeHeight * item.WholeScale);
+            }
+            else
+            {
+                height *= keptScale < 1 && !FollowsWidth(pass, item, child, hasHeightRule) ? keptScale : 1;
+            }
+
             (width, height) = (width * child.Led.X, height * child.Led.Y);
             if (item.ContentScale is { } content and not 1)
             {
