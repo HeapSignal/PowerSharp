@@ -75,6 +75,7 @@ public sealed class InitialCorpusTests
     [TestMethod]
     [Requirement("FR-TST-042")]
     [Requirement("SR-TST-001")]
+    [Timeout(TestTimeouts.Slow)] // It reads the manifest of every file of the corpus, so it grows with them.
     public void CommittedManifests_PassValidate()
     {
         (int exitCode, string output) = RunTool("validate");
@@ -90,6 +91,7 @@ public sealed class InitialCorpusTests
     [DataRow("check-licenses")]
     [DataRow("privacy-check")]
     [DataRow("notices --check")]
+    [Timeout(TestTimeouts.Slow)] // It reads the manifest of every file of the corpus, so it grows with them.
     public void CommittedCorpus_PassesReportAndTheLicenseAndPrivacyChecks(string command)
     {
         (int exitCode, string output) = RunTool(command.Split(' '));
