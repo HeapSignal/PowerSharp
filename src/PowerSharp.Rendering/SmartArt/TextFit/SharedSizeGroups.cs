@@ -32,6 +32,7 @@ internal static class SharedSizeGroups
         ConstraintSolver solver = pass.Solver;
         List<ConstraintBinding> groups = solver.GetGroups(item);
         List<ConstraintBinding> followers = solver.GetFollowers(item);
+        List<ConstraintBinding> growers = solver.GetGrowers(item);
         foreach (ConstraintBinding group in groups)
         {
             SetShared(solver, group, null);
@@ -42,13 +43,18 @@ internal static class SharedSizeGroups
             SetFollowed(solver, follower, null);
         }
 
+        foreach (ConstraintBinding grower in growers)
+        {
+            SetFollowed(solver, grower, null);
+        }
+
         PoolMark mark = pass.Pool.Mark();
         LayoutBlock block = place.Place(scale, probe);
         for (int round = 0; round < Rounds; round++)
         {
             // A size that may not be greater than the one of a text that comes later in the tree is known only now.
             bool changed = HasTextAboveBound(solver, block);
-            if (groups.Count == 0 && followers.Count == 0 && !changed)
+            if (groups.Count == 0 && followers.Count == 0 && growers.Count == 0 && !changed)
             {
                 break;
             }
@@ -84,6 +90,11 @@ internal static class SharedSizeGroups
             foreach (ConstraintBinding follower in followers)
             {
                 changed |= Follow(solver, follower, blocks);
+            }
+
+            foreach (ConstraintBinding grower in growers)
+            {
+                changed |= Grow(solver, grower, blocks);
             }
 
             if (!changed)
@@ -164,6 +175,11 @@ internal static class SharedSizeGroups
         LayoutItem first = group.Targets[0];
         double scale = GetSharedScale(group.Declarer, reference, first, type == ConstraintType.Height);
         size = scale > 0 && double.IsFinite(scale) ? size / scale : size;
+        if (reference.Algorithm == AlgorithmType.Text && type == group.Constraint.Type && size > solver.Get(reference, type) + LayoutPass.Tolerance)
+        {
+            return Grow(solver, group, blocks);
+        }
+
         bool isFollowing = solver.Store.TryGetFitted(first, group.Constraint.Type, out double known);
         if (size >= solver.Get(reference, type) - LayoutPass.Tolerance)
         {
@@ -184,6 +200,37 @@ internal static class SharedSizeGroups
 
         SetFollowed(solver, group, value);
         return true;
+    }
+
+    // A height or width that may not be smaller than the one of a text before it grows with that text, also where the constraint alone has no effect (Windows 16.0.20729, Bracket List).
+    private static bool Grow(ConstraintSolver solver, ConstraintBinding bound, Dictionary<LayoutItem, LayoutBlock> blocks)
+    {
+        if (solver.FindReference(bound) is not { Algorithm: AlgorithmType.Text } reference || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        {
+            return false;
+        }
+
+        ConstraintType type = bound.Constraint.Type;
+        bool isHeight = type == ConstraintType.Height;
+        double scale = GetSharedScale(bound.Declarer, reference, bound.Targets[0], isHeight);
+        double size = (isHeight ? drawn.Height : drawn.Width) / (scale > 0 && double.IsFinite(scale) ? scale : 1);
+        if (size <= solver.Get(reference, type) + LayoutPass.Tolerance)
+        {
+            return false;
+        }
+
+        bool changed = false;
+        for (int i = 0; i < bound.Targets.Count; i++)
+        {
+            LayoutItem target = bound.Targets[i];
+            if (size * bound.Constraint.Factor > solver.Get(target, type) + LayoutPass.Tolerance)
+            {
+                solver.Store.Fit(target, type, size * bound.Constraint.Factor);
+                changed = true;
+            }
+        }
+
+        return changed;
     }
 
     // A hierarchy shrinks as a whole, so all that is in it has the same scale already (Windows 16.0.20729, hierarchy5 and hierarchy6).

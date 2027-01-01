@@ -28,9 +28,11 @@ internal sealed class ConstraintSolver
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
     private readonly List<ConstraintBinding> _followers = [];
+    private readonly List<ConstraintBinding> _growers = [];
     private readonly Dictionary<(int Item, ConstraintType Type), LayoutItem> _leaders = [];
     private Dictionary<LayoutItem, List<ConstraintBinding>>? _groupsOf;
     private Dictionary<LayoutItem, List<ConstraintBinding>>? _followersOf;
+    private Dictionary<LayoutItem, List<ConstraintBinding>>? _growersOf;
     private readonly long _limit;
 
     // Nobody adds to it.
@@ -76,6 +78,11 @@ internal sealed class ConstraintSolver
                 _followers.Add(binding);
             }
 
+            if (constraint is { Operator: BoolOperator.GreaterThanOrEqual, ReferenceFor: not ConstraintRelationship.Self } && IsLength(constraint.Type) && constraint.ReferenceType == constraint.Type && binding.Targets.Count > 0)
+            {
+                _growers.Add(binding);
+            }
+
             if (binding.Constraint.Operator == BoolOperator.Equal && IsFontSize(binding.Constraint.Type))
             {
                 fonts.Add(binding);
@@ -112,6 +119,12 @@ internal sealed class ConstraintSolver
     internal List<ConstraintBinding> GetFollowers(LayoutItem declarer)
     {
         return Find(_followersOf ??= Index(_followers), declarer);
+    }
+
+    /// <summary>Gets the constraints with <c>op="gte"</c> of an item that bound a height or width by the one of another item, which grows with the text of that item.</summary>
+    internal List<ConstraintBinding> GetGrowers(LayoutItem declarer)
+    {
+        return Find(_growersOf ??= Index(_growers), declarer);
     }
 
     /// <summary>Gets a value indicating whether the limit is reached; every value is 0 then.</summary>

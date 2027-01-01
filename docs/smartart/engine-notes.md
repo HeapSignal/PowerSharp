@@ -290,6 +290,8 @@ Not the cause of the staircases of Step Up and Step Down Process: 45 definitions
 
 **Containers without a thickness in a line on Windows** (16.0.20729; cases `openBox…` in `windows.json`). A `composite` without a height in a row has none: its children that have no height, or one that refers to it, get 0. When the row shrinks in one direction it is laid out again, and then the container is as high as its content was at first, so that children without a height get one; content that is too high for it now is squeezed. The same is true of widths in a column. With `fallback` `2D` the height stays 0. An `op` of `lte` gives no height.
 
+**Heights that follow a text that grew** (16.0.20729; cases `bracket…` in `windows.json`, Bracket List). A rule can make a text higher than its constraint says. A length with `op="gte"` or `op="equ"` that refers to the same length of that text grows with it.
+
 Still different: with an `op` of `gte` or `equ` and without a rule the child has the height and the container has not, and a text with a rule for its height.
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
