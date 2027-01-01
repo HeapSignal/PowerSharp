@@ -3,7 +3,7 @@
 # Minutes, an estimate that nobody has measured; Run, which gets the context and gives @{ status = done|partly|failed; note = one line; data = what the log of each task holds }.
 #
 # The context $c: Repository, Results, Out (the folder of the step), Decks (what the tests wrote), Pictures (the decks of the visual tests), Additions (what goes to the corpus store),
-# Seconds (the limit of a file). Files for Git go to their place through Publish-File, files for the store to Additions.
+# Seconds (the limit of a file), RemoteSession (whether pictures of equations may be made in a remote session). Files for Git go to their place through Publish-File, files for the store to Additions.
 
 function New-Outcome([string] $Status, [string] $Note, $Data = $null) { @{ status = $Status; note = $Note; data = $Data } }
 
@@ -161,6 +161,8 @@ function Get-Steps {
 
     $steps += Step 'visual-corpus' 'Pictures of the slides that stand for a chapter: scenes, equations and old files' 'T19.21.01 T22.27.01 T24.26.01' 'Windows PowerPoint Build Corpus Decks' 60 {
         param($c)
+        $problem = Get-SessionProblem @(Get-SessionInfo) $c.RemoteSession
+        if ($problem) { return New-Outcome 'failed' $problem }
         $folder = New-StepFolder (Join-Path $c.Out 'pictures')
         $inputs = New-StepFolder (Join-Path $c.Out 'inputs')
         $files = @{}
@@ -186,11 +188,14 @@ function Get-Steps {
             if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path (New-StepFolder (Join-Path $folder "ppt-written/$($file.BaseName)")) 'source.pptx') -Force }
         }
         $results = @(Invoke-OfficeJobs 'PowerPoint' $jobs (Join-Path $c.Out 'jobs') $c.Seconds)
-        $first = $results | Where-Object { $_.PSObject.Properties.Name -contains 'build' } | Select-Object -First 1
+        # Somebody may have connected meanwhile.
+        $problem = Get-SessionProblem $results $c.RemoteSession
+        if ($problem) { return New-Outcome 'failed' $problem }
         foreach ($set in 'scene', 'math', 'ppt', 'ppt-written') {
             $pictures = Join-Path $folder $set
             if (-not (Test-Path -LiteralPath $pictures)) { continue }
-            if ($first) { Write-JsonFile (Join-Path $pictures 'made-with.json') ([ordered]@{ program = "PowerPoint $($first.version) build $($first.build)"; system = [Environment]::OSVersion.VersionString; date = (Get-Date).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }) }
+            $made = New-MadeWith @($results | Where-Object { $_.id -like "$set/*" })
+            if ($made) { Write-JsonFile (Join-Path $pictures 'made-with.json') $made }
             New-ZipFile $pictures (Join-Path $c.Additions "visual/$set-reference.zip")
         }
         $compare = Invoke-Tests $c 'tests/PowerSharp.Rendering.Tests' 'FullyQualifiedName~SceneCorpus|FullyQualifiedName~MathVisualTests|FullyQualifiedName~PptVisualTests' @{ POWERSHARP_VISUAL_REFERENCE = $folder }

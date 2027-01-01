@@ -44,6 +44,7 @@ The last line is the run. The numbers of minutes in the script add up to about 1
 - **Stopped or failed?** The same command goes on. Steps that are done are not done again (`-Again` does them again).
 - **One step or task:** `-Only smartart` or `-Only T17.07.01`. **Without a step:** `-Skip conversions`. **What there is:** `-List`.
 - **A question on the screen or a hang** ends after 120 seconds (`-Seconds`) for that file: the script ends the PowerPoint that it started and goes on with the next file.
+- **Remote Desktop:** the step `visual-corpus` stops in a session that is not that of the PC's own screen, because PowerPoint has drawn some brackets of equations larger there. Sign in at the PC, or ask for it with `-RemoteSession`; `made-with.json` beside the pictures names the session and its dots an inch.
 - **Something is missing:** the step is `skipped`, with the reason. Install it and run again.
 
 The script installs nothing and changes no setting. It asks PowerPoint to leave personal information out of what it saves, takes the names of the account, the computer and the folders out of the logs, and scans the new files at the end (step `privacy`).
@@ -226,7 +227,21 @@ Remove-Item "Cert:\CurrentUser\My\$($certificate.Thumbprint)"
 2. The same with a text box: Format Shape, Text Options, Text Box, "Shrink text on overflow".
 3. Save as `autofit-by-hand.pptx`.
 
-### Objects and media (`T15.08.04`, `T15.21.04`)
+### Brackets of equations at the screen and in a remote session (`T19.21.01`), 5 minutes
+
+PowerPoint drew the brackets of `d-asym` and `dv-sum` 47 and 71 pt high at the screen of the PC on 2026-12-30 (the dots an inch were not written down), and 61 and 89 pt over Remote Desktop on that day and the next (192 dpi on 2026-12-31). Two measurements are left: whether the screen still gives the small ones, and whether the cause is the remote session or its dots an inch. Close PowerPoint and run this in each of the two sessions; it changes nothing and takes about 15 seconds:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File eng\windows\Invoke-PowerPoint.ps1 -ScriptPath eng\windows\office\Measure-Delimiter.ps1
+```
+
+1. Signed in at the PC itself. Expected: `session: console, 96 dpi` and "small". With other dots an inch, use those in the second case too.
+2. Over Remote Desktop at the same 96 dpi. Save the connection as a file, set `desktopscalefactor:i:100` in it with a text editor and connect with that file; on a Mac, switch off "Optimize for Retina displays" in the settings of the connection. The first line has to say `session: remote, 96 dpi`; otherwise the scale did not change.
+
+"Small" in the second case means that the dots an inch decide, and then a remote session at 96 dpi is good for references too. "Large" means that the remote session decides. Write the lines of both runs into [equation-deck.md](../research/math/equation-deck.md).
+
+### Objects and media (
+`T15.08.04`, `T15.21.04`)
 
 Open in `artifacts\windows\decks\features` the decks with media, embedded objects, controls and zooms. In the slide show play each video and sound, double-click each object in the normal view, use each control, click each zoom and see that it comes back. Write name, what you did and what happened into `objects.txt`, with the version of PowerPoint (File, Account, About).
 

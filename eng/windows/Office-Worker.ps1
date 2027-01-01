@@ -133,6 +133,9 @@ function Invoke-Job($Job) {
                     Export-Page $slide (Join-Path $Job.out "slide$($slide.SlideIndex).png") $width $height ([int] (Get-Member2 $Job 'average' 1))
                 }
                 $result.pages = [int] $deck.Slides.Count
+                $session = Get-SessionInfo   # of each deck: a person can come or go during the run
+                $result.session = $session.session
+                $result.dpi = $session.dpi
             }
             finally { Close-Deck $deck }
         }

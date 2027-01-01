@@ -126,7 +126,66 @@ function Stop-RestartedPowerPoint([DateTime] $Since) {
     }
 }
 
-function Get-StartText($Process) { $Process.StartTime.ToUniversalTime().ToString('o') }
+# The session of this process: console (the screen of the PC), remote (Remote Desktop) or disconnected (neither), and the dots an inch of its main display. PowerPoint sizes the
+# delimiters of equations by it (docs/research/math/equation-deck.md).
+function Get-SessionInfo {
+    if ($env:OS -ne 'Windows_NT') { return [pscustomobject]@{ session = 'none'; dpi = 0 } }
+    if (-not ('PowerSharpKit.Session' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+namespace PowerSharpKit
+{
+    public static class Session
+    {
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        [DllImport("kernel32.dll")] static extern uint WTSGetActiveConsoleSessionId();
+        [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+        [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(long point, uint flags);
+        [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
+
+        public static string Kind()
+        {
+            if (GetSystemMetrics(0x1000) != 0) { return "remote"; }   // SM_REMOTESESSION
+            return WTSGetActiveConsoleSessionId() == (uint)Process.GetCurrentProcess().SessionId ? "console" : "disconnected";
+        }
+
+        // A process that does not know about scaled displays is told 96, so the thread says for a moment that it does.
+        public static int Dpi()
+        {
+            IntPtr old = SetThreadDpiAwarenessContext(new IntPtr(-4));
+            try { uint x, y; return GetDpiForMonitor(MonitorFromPoint(0, 1), 0, out x, out y) == 0 ? (int)x : 0; }
+            finally { if (old != IntPtr.Zero) { SetThreadDpiAwarenessContext(old); } }
+        }
+    }
+}
+'@
+    }
+    [pscustomobject]@{ session = [PowerSharpKit.Session]::Kind(); dpi = [PowerSharpKit.Session]::Dpi() }
+}
+
+# Why pictures of equations must not be made in these sessions, or nothing. Each has session and dpi, as Get-SessionInfo gives them; a result of the worker has them too.
+function Get-SessionProblem([object[]] $Sessions, [bool] $AllowRemote) {
+    if ($AllowRemote) { return }
+    $other = @($Sessions | Where-Object { $_ -and ($_.PSObject.Properties.Name -contains 'session') -and $_.session -ne 'console' } | ForEach-Object { "$($_.session), $($_.dpi) dpi" } | Select-Object -Unique)
+    if ($other) { "PowerPoint has drawn some brackets of equations larger in remote sessions than at the screen of the PC, and the references are those of the screen. This session: $($other -join '; '). Sign in at the PC and run the step again, or ask for it with -RemoteSession." }
+}
+
+# What made-with.json says about a folder of pictures: the program, the system, the session or sessions in which they were drawn, and the day.
+function New-MadeWith([object[]] $Results) {
+    $first = $Results | Where-Object { $_.PSObject.Properties.Name -contains 'build' } | Select-Object -First 1
+    if (-not $first) { return }
+    $drawn = @($Results | Where-Object { $_.PSObject.Properties.Name -contains 'session' })
+    [ordered]@{
+        program = "PowerPoint $($first.version) build $($first.build)"; system = [Environment]::OSVersion.VersionString
+        sessions = @($drawn | ForEach-Object { "$($_.session), $($_.dpi) dpi" } | Select-Object -Unique)
+        date = (Get-Date).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    }
+}
+
+function Get-StartText(
+$Process) { $Process.StartTime.ToUniversalTime().ToString('o') }
 
 # A date from JSON: PowerShell 7 makes a DateTime of it and 5.1 leaves the text.
 function ConvertTo-StartText($Value) {

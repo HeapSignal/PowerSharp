@@ -111,7 +111,26 @@ try {
     $results = @(Invoke-OfficeJobs 'None' @([ordered]@{ id = 's'; op = 'script'; script = $script; arguments = @('x y', 'z') }) (Join-Path $work 'script') 30 $shell)
     Assert-Equal 'ok x y-z-' "$($results[0].outcome) $($results[0].output)" 'a script gets its arguments'
 
+    # The session: what this one is, when its pictures of equations are refused, and what the pictures say about it.
+    $session = Get-SessionInfo
+    Assert-Equal $true ($(if ($env:OS -eq 'Windows_NT') { 'console', 'remote', 'disconnected' } else { 'none' }) -contains $session.session) "the kind of the session: $($session.session)"
+    Assert-Equal $true ($env:OS -ne 'Windows_NT' -or $session.dpi -ge 96) "the dots an inch of the session: $($session.dpi)"
+    $console = [pscustomobject]@{ id = 'a/1'; outcome = 'ok'; session = 'console'; dpi = 96; version = '16.0'; build = '1' }
+    $remote = [pscustomobject]@{ id = 'a/2'; outcome = 'ok'; session = 'remote'; dpi = 192; version = '16.0'; build = '1' }
+    $failed = [pscustomobject]@{ id = 'a/3'; outcome = 'timeout' }
+    Assert-Equal '' (Get-SessionProblem @($console, $failed) $false) 'equations at the screen of the PC'
+    Assert-Equal $true ((Get-SessionProblem @($console, $remote) $false) -like '*This session: remote, 192 dpi.*-RemoteSession.') 'equations in a remote session are refused'
+    Assert-Equal $true ((Get-SessionProblem @([pscustomobject]@{ session = 'disconnected'; dpi = 96 }) $false) -like '*disconnected, 96 dpi*') 'and in a disconnected one'
+    Assert-Equal '' (Get-SessionProblem @($remote) $true) 'the switch allows them'
+    Assert-Equal 'PowerPoint 16.0 build 1|console, 96 dpi; remote, 192 dpi' "$((New-MadeWith @($failed, $console, $console, $remote)).program)|$((New-MadeWith @($failed, $console, $console, $remote)).sessions -join '; ')" 'made-with.json names the sessions'
+    Assert-Equal '' (New-MadeWith @($failed)) 'no picture, no made-with.json'
+    $visual = $steps | Where-Object { $_.Id -eq 'visual-corpus' }
+    function Get-SessionInfo { $remote }
+    $outcome = @(& $visual.Run ([pscustomobject]@{ RemoteSession = $false }))[-1]
+    Assert-Equal $true ($outcome.status -eq 'failed' -and $outcome.note -like '*remote, 192 dpi*') 'the step with the equations stops before it starts PowerPoint'
+
     # Only the recorded process is stopped.
+
     $other = Start-Process -FilePath $shell -ArgumentList '-NoProfile -Command "Start-Sleep 60"' -PassThru
     try {
         Assert-Equal $false (Stop-OwnProcess $other.Id '2000-01-01T00:00:00.0000000Z') 'a process with another start is left alone'

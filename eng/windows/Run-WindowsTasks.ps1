@@ -35,11 +35,14 @@
 .PARAMETER Seconds
     The limit for one file in PowerPoint or Excel. Default: 120.
 
+.PARAMETER RemoteSession
+    Make the pictures of equations in a remote session too. Without it the step visual-corpus stops there, because PowerPoint draws some brackets larger.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File eng\windows\Run-WindowsTasks.ps1
 #>
 [CmdletBinding()]
-param([switch] $Check, [switch] $List, [string[]] $Only = @(), [string[]] $Skip = @(), [switch] $Again, [string] $Store = '', [string] $Results = '', [string] $Additions = '', [ValidateRange(10, 3600)] [int] $Seconds = 120)
+param([switch] $Check, [switch] $List, [string[]] $Only = @(), [string[]] $Skip = @(), [switch] $Again, [string] $Store = '', [string] $Results = '', [string] $Additions = '', [ValidateRange(10, 3600)] [int] $Seconds = 120, [switch] $RemoteSession)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 . (Join-Path $PSScriptRoot 'Steps.ps1')
@@ -110,6 +113,8 @@ $found = Get-Requirements
 if ($Check) {
     foreach ($name in $found.Keys) { '{0,-8} {1,-11} {2}' -f $(if ($found[$name].ok) { 'ok' } else { 'missing' }), $name, $found[$name].text }
     foreach ($name in 'POWERPNT', 'EXCEL') { if (Get-Process -Name $name -ErrorAction SilentlyContinue) { "note     $name runs. Close it before the run." } }
+    $session = Get-SessionInfo
+    if (Get-SessionProblem @($session) $RemoteSession) { "note     This session is $($session.session), $($session.dpi) dpi. The step visual-corpus stops here, see -RemoteSession." }
     # What the first steps make themselves is not missing.
     $open = @($steps | Where-Object { @(Get-Lacking $_ $found | Where-Object { 'Build', 'Corpus', 'Decks' -notcontains $_ }).Count })
     ''
@@ -121,7 +126,7 @@ if ($Check) {
 if (-not $isWindowsPc) { 'This script runs its steps on Windows only. -List and -Check work everywhere.'; exit 2 }
 $chosen = @(Select-Steps $steps $Only $Skip)
 $context = [pscustomobject]@{
-    Repository = $repository; Results = $Results; Store = $Store; Out = ''; Seconds = $Seconds
+    Repository = $repository; Results = $Results; Store = $Store; Out = ''; Seconds = $Seconds; RemoteSession = [bool] $RemoteSession
     Decks = (New-StepFolder (Join-Path $Results 'decks')); Pictures = (New-StepFolder (Join-Path $Results 'visual')); Additions = (New-StepFolder $Additions)
     OfficeName = [string] (Get-RegistryValue 'HKCU:\Software\Microsoft\Office\Common\UserInfo' 'UserName')
 }
