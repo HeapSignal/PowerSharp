@@ -97,6 +97,7 @@ internal sealed class PlainXmlDocument : IDisposable
     private const byte NamePart = 1;
     private const byte ValueEnd = 4;
     private const int ShortValue = 24;
+    private const int MaxComparedAttributes = 64;
 
     // What ends the usual value of an attribute: its quotation mark, or something that has to be looked at.
     private static readonly SearchValues<byte> s_doubleQuoted = SearchValues.Create([.. "\"<>&"u8, .. Controls()]);
@@ -891,8 +892,9 @@ internal sealed class PlainXmlDocument : IDisposable
             attributes[i].Name = name;
         }
 
-        // A tag has a handful of attributes, so that comparing each with those before it is quickest; the framework reader has a table for the others.
-        if (attributes.Length > 32)
+        // A tag has a handful of attributes, so that comparing each with those before it is quickest; the framework reader has a table for the others. The first tag of an
+        // OpenDocument part declares about 40 namespaces.
+        if (attributes.Length > MaxComparedAttributes)
         {
             return false;
         }

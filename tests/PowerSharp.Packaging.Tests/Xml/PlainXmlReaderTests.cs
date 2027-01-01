@@ -73,6 +73,25 @@ public sealed class PlainXmlReaderTests
         Assert.AreEqual(isPlain, IsPlain(bytes), xml);
     }
 
+    /// <summary>LibreOffice declares about 40 namespaces in the first tag of each part.</summary>
+    /// <param name="count">The number of attributes.</param>
+    /// <param name="isTwice">Whether the last one is there twice.</param>
+    /// <param name="isPlain">Whether the scan takes the document.</param>
+    [TestMethod]
+    [DataRow(40, false, true)]
+    [DataRow(64, false, true)]
+    [DataRow(40, true, false)]
+    [DataRow(65, false, false)]
+    public void TagWithManyAttributes_ReadsAsWithTheFrameworkReader(int count, bool isTwice, bool isPlain)
+    {
+        string[] declarations = [.. Enumerable.Range(0, count).Select(i => string.Create(CultureInfo.InvariantCulture, $" xmlns:n{(isTwice && i == count - 1 ? i - 1 : i)}=\"urn:{i}\""))];
+        string xml = "<n0:a" + string.Concat(declarations) + "><n1:b n2:c=\"1\"/></n0:a>";
+        byte[] bytes = Encoding.UTF8.GetBytes(xml);
+
+        Compare(bytes, xml);
+        Assert.AreEqual(isPlain, IsPlain(bytes), xml);
+    }
+
     [TestMethod]
     public void OtherEncodings_ReadAsWithTheFrameworkReader()
     {

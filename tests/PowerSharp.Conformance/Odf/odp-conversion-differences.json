@@ -30,25 +30,10 @@
       ],
       "cause": "The two number the layouts otherwise. LibreOffice writes each layout as a master page, used or not, and takes the kind of the layout from the placeholders of the slide; PowerSharp writes a master page for each layout that a slide uses.",
       "decks": {
-        "team-authored/animations-entrance": 101,
-        "team-authored/charts-bar-line-area": 17,
-        "team-authored/comments-legacy": 1,
-        "team-authored/drawing-order": 22,
-        "team-authored/header-footer-all": 2,
-        "team-authored/hyperlink-first-slide": 2,
-        "team-authored/hyperlink-slide": 2,
-        "team-authored/hyperlink-url": 2,
-        "team-authored/numbering-labels": 41,
-        "team-authored/ole-embedded": 1,
-        "team-authored/placeholder-orphan": 6,
-        "team-authored/ppt-basic-legacy-converted": 5,
+        "team-authored/placeholder-orphan": 2,
+        "team-authored/ppt-basic-legacy-converted": 4,
         "team-authored/ppt-media-converted": 3,
-        "team-authored/ppt-shape-types-converted": 32,
-        "team-authored/slide-size-a4": 1,
-        "team-authored/svg-picture": 1,
-        "team-authored/table-layout-and-borders": 16,
-        "team-authored/text-visual-features": 7,
-        "team-authored/transitions-all": 145
+        "team-authored/text-visual-features": 7
       }
     },
     {
@@ -97,19 +82,6 @@
       "cause": "LibreOffice writes a shape with the geometry of a line as draw:line. PowerSharp keeps it as a shape, with the fill that a shape has.",
       "decks": {
         "team-authored/ppt-shape-types-converted": 6
-      }
-    },
-    {
-      "id": "number-of-the-slide",
-      "aspects": [
-        "text"
-      ],
-      "expected": "<number>",
-      "isOfSource": true,
-      "cause": "LibreOffice writes a placeholder as the text of the field with the slide number, PowerSharp the number of the slide.",
-      "decks": {
-        "team-authored/ppt-basic-legacy-converted": 1,
-        "team-authored/text-visual-features": 1
       }
     },
     {
