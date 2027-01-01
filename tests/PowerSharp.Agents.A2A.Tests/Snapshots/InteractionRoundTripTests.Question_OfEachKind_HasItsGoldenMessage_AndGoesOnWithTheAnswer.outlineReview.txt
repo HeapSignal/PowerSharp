@@ -475,8 +475,8 @@
               ]
             },
             "replacedSlides": 2,
-            "deckVersion": 500,
-            "digest": "0cb74328ba35b7baa369dc65e24d3bcb7dc857c5e6853bcef8441b7fccf24fb5"
+            "deckVersion": 501,
+            "digest": "938a96acef186cbada81441ef33d96d243ef797bd682d5af773126777682adb5"
           },
           "toolCallId": "call-1"
         },

@@ -47,8 +47,8 @@
                 "deleted": 0
               }
             ],
-            "deckVersion": 500,
-            "digest": "c7de73e7ea728c6a2a77f3d8a9f3c0ed7ccb9492dd7087d938012ddd36ef0402",
+            "deckVersion": 501,
+            "digest": "15ad8f6f9c538d306c516cef40e0cf5c1a185e381bc830840e755896fb335201",
             "previews": [
               {
                 "slide": "slide:256",
