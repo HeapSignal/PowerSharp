@@ -577,7 +577,7 @@ internal static class ConnectorAlgorithm
         }
     }
 
-    // Where a ray from the center leaves the shape. PowerPoint follows the outline of an ellipse; other shapes count as their box.
+    // Where a ray from the center leaves the shape. PowerPoint follows the outline of an ellipse; other shapes count as their box, and so does an ellipse that is a space (Windows 16.0.20729, Radial List).
     private static ConnectorPoint Outline(ConnectorTarget target, double x, double y)
     {
         BlockBounds box = target.Box;
@@ -592,7 +592,7 @@ internal static class ConnectorAlgorithm
 
         double across = Math.Abs(x) / halfWidth;
         double down = Math.Abs(y) / halfHeight;
-        bool isEllipse = target.Item.Instance.Shape?.Type == "ellipse";
+        bool isEllipse = target.Item is { Algorithm: not AlgorithmType.Space, Instance.Shape.Type: "ellipse" };
         double part = 1 / (isEllipse ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down));
         ConnectorSide side = isEllipse ? ConnectorSide.None : across > down ? (x > 0 ? ConnectorSide.Right : ConnectorSide.Left) : y > 0 ? ConnectorSide.Bottom : ConnectorSide.Top;
         return new ConnectorPoint(centerX + (x * part), centerY + (y * part), side);

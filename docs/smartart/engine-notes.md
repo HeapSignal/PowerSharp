@@ -292,6 +292,8 @@ Not the cause of the staircases of Step Up and Step Down Process: 45 definitions
 
 **A length equal to the one of a connector** (16.0.20729; cases `connectorEqual…` in `windows.json`, `lProcess1`). `h` or `w` with `op="equ"` that refers to a connector takes the place of the connector, not the shorter arrow that the paddings leave.
 
+**Lines to an ellipse** (16.0.20729; cases `line…Ellipse` in `windows.json`, Radial List). A line with `auto` ends at the outline of an ellipse only when the item is not a space. An ellipse with `alg="sp"` counts as its box, drawn or hidden.
+
 **Text boxes of a pyramid on Windows** (16.0.20729; cases `pyramid…` in `windows.json`, `pyramid1` and `pyramid3`). A text beside the shape of a level has 65 % of the width of the level, in the middle, and its whole height; in the level with the point it has all of the width. A text beside the pyramid begins at the wide corner of its level. A level that is the text itself has the text rectangle of the trapezoid that is drawn, and the text is fitted into that one.
 
 A letter that is wider than its box makes the font smaller, like a word that would be divided.
