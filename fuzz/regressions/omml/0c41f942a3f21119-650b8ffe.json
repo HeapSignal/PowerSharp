@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "omml",
+  "kind": "UnexpectedException",
+  "signature": "0c41f942a3f21119",
+  "exception": "PowerSharp.Fuzz.Targets.OmmlTarget.WriteDiffersException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53072601625,
+  "firstSeen": "2027-01-01T07:59:55.7355701Z",
+  "lastSeen": "2027-01-01T07:59:55.7355701Z",
+  "message": "Unexpected PowerSharp.Fuzz.Targets.OmmlTarget\u002BWriteDiffersException: Writing the equations that were read from the written part gives another part. First write: \u003C?xml version=\u00221.0\u0022 encoding=\u0022UTF-8\u0022 standalone=\u0022yes\u0022?\u003E\\u000D\\u000A\u003Ca:txBody xmlns:a=\u0022http://schemas.openxmlformats.org/drawingml/2006/main\u0022 xmlns:m=\u0022http://schemas..."
+}
