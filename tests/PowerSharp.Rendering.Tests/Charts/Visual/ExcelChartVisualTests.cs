@@ -31,7 +31,7 @@ public sealed class ExcelChartVisualTests
     private const double PixelsPerPoint = 192 / 72.0;
 
     // Excel draws the chart one dot of the screen (1/96 inch) smaller than the picture, a quarter of it from the left and the top edge (measured with the grid lines).
-    private static readonly Length Inset = Length.FromPoints(0.5 / PixelsPerPoint);
+    private static readonly Length s_inset = Length.FromPoints(0.5 / PixelsPerPoint);
 
     // Where the limit is not reached. PowerPoint's own drawing of the imported charts was compared with Excel's pictures too (16.0.20729): it has 0.97 to 0.99 for the other types.
     private static readonly Dictionary<string, string> s_exceptions = new()
@@ -98,7 +98,7 @@ public sealed class ExcelChartVisualTests
         string sheet = workbook.Worksheets.Single(sheet => sheet.Charts.Any(chart => chart.Name == name)).Name;
         _ = WorkbookImporter.ImportChart(slide.Shapes.Shapes, workbook, new WorkbookChartSelector(sheet, Name: name), new WorkbookChartImportOptions
         {
-            Bounds = new Rect2D(Inset, Inset, page.Width - (Inset * 4), page.Height - (Inset * 4)),
+            Bounds = new Rect2D(s_inset, s_inset, page.Width - (s_inset * 4), page.Height - (s_inset * 4)),
             ThemeColors = ThemeColorPolicy.KeepSourceColors,
         });
         using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = width, Height = height });

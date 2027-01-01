@@ -64,7 +64,10 @@ public sealed class LandscapePageVisualTests
     {
         return new VisualFixture("landscape-handout-" + kind, Folder, CreateDeck, 0.97)
         {
-            PageKind = "handout", Width = 720, Layout = new HandoutPageLayout { Kind = kind, FrameSlides = false }, HasExpectedPictures = expected,
+            PageKind = "handout",
+            Width = 720,
+            Layout = new HandoutPageLayout { Kind = kind, FrameSlides = false },
+            HasExpectedPictures = expected,
         };
     }
 
