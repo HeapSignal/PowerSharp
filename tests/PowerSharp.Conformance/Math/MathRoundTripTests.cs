@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using System.Xml.Linq;
 using PowerSharp.Conformance.Corpora;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
@@ -52,7 +53,8 @@ public sealed class MathRoundTripTests
         new RoundTripHarness(s_pptx, PptxNormalizations.Profile).RunIds([id]).AssertSucceeded();
     }
 
-    // PowerPoint 16.0 (build 20729) leaves the equations of a Strict file in the Transitional math namespace; math-notes-resaved-strict and math-structures-resaved-strict of the store are such files.
+    // PowerPoint 16.0 (build 20729) leaves the equations of a Strict file in the Transitional math namespace, and the fallbacks beside them in the Transitional namespaces, with the declarations on each
+    // element where the file that it read had them so; math-notes-resaved-strict and math-structures-resaved-strict of the store are such files.
     [TestMethod]
     [DataRow("generated/math-notes")]
     [DataRow("generated/math-places")]
@@ -65,6 +67,7 @@ public sealed class MathRoundTripTests
         using var strict = new MemoryStream();
         deck.Save(strict, DocumentFormat.Pptx, new PowerSharp.SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } });
         int count = 0;
+        int fallbacks = 0;
         using (var zip = new ZipArchive(strict, ZipArchiveMode.Update, leaveOpen: true))
         {
             foreach (ZipArchiveEntry entry in zip.Entries.Where(static entry => entry.FullName.EndsWith(".xml", StringComparison.Ordinal)).ToList())
@@ -76,6 +79,7 @@ public sealed class MathRoundTripTests
                 }
 
                 string changed = text.Replace("http://purl.oclc.org/ooxml/officeDocument/math", "http://schemas.openxmlformats.org/officeDocument/2006/math", StringComparison.Ordinal);
+                changed = WithTransitionalFallbacks(changed, ref fallbacks);
                 if (changed.Length != text.Length)
                 {
                     count++;
@@ -87,6 +91,42 @@ public sealed class MathRoundTripTests
         }
 
         Assert.IsGreaterThan(0, count, "No part has math.");
+        Assert.IsGreaterThan(0, fallbacks, "No part has a fallback.");
         FeatureCorpus.AssertRoundTrip(id, strict.ToArray(), "pptx");
+    }
+
+    private static string WithTransitionalFallbacks(string xml, ref int count)
+    {
+        if (!xml.Contains("<mc:Fallback", StringComparison.Ordinal))
+        {
+            return xml;
+        }
+
+        var document = XDocument.Parse(xml, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+        foreach (XElement element in document.Descendants().Where(static element => element.Name.LocalName == "Fallback").SelectMany(static fallback => fallback.Descendants()).ToList())
+        {
+            count++;
+            element.Name = Transitional(element.Name);
+            XAttribute[] attributes = [.. element.Attributes().Select(static attribute => attribute.IsNamespaceDeclaration ? attribute : new XAttribute(Transitional(attribute.Name), attribute.Value))];
+            element.ReplaceAttributes(attributes);
+            if (element.Name.NamespaceName.EndsWith("/main", StringComparison.Ordinal) && element.Name.NamespaceName.Contains("/2006/", StringComparison.Ordinal))
+            {
+                element.SetAttributeValue(XNamespace.Xmlns + (element.Name.NamespaceName.Contains("drawingml", StringComparison.Ordinal) ? "a" : "p"), element.Name.NamespaceName);
+            }
+
+            if (attributes.Any(static attribute => attribute.Name.NamespaceName.EndsWith("/relationships", StringComparison.Ordinal)))
+            {
+                element.SetAttributeValue(XNamespace.Xmlns + "r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+            }
+        }
+
+        return document.Declaration + document.ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
+
+        static XName Transitional(XName name)
+        {
+            return XName.Get(name.LocalName, name.NamespaceName.Replace("http://purl.oclc.org/ooxml/drawingml/", "http://schemas.openxmlformats.org/drawingml/2006/", StringComparison.Ordinal)
+                .Replace("http://purl.oclc.org/ooxml/presentationml/", "http://schemas.openxmlformats.org/presentationml/2006/", StringComparison.Ordinal)
+                .Replace("http://purl.oclc.org/ooxml/officeDocument/", "http://schemas.openxmlformats.org/officeDocument/2006/", StringComparison.Ordinal));
+        }
     }
 }

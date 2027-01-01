@@ -45,8 +45,9 @@ internal static partial class ChartEqualForms
     }
 
     /// <summary>
-    /// Gives the file with the fallbacks of its extended charts in the Strict namespaces when the slide is Strict. PowerPoint 16.0 build 20729 writes the text box for programs without these charts Transitional in a
-    /// Strict file. PowerSharp writes the same box in the class of the file. A save that copies the slide keeps it as it is.
+    /// Gives the file with the fallbacks of its extended charts and equations in the Strict namespaces when the slide or the notes page is Strict. PowerPoint 16.0 build 20729 writes the shape for programs that do
+    /// not know them Transitional in a Strict file, with the declarations on the <c>mc:Fallback</c> or on the elements in it. PowerSharp writes the same shape in the class of the file. A save that copies the page
+    /// keeps it as it is.
     /// </summary>
     internal static byte[] WithStrictFallbacks(byte[] input)
     {
@@ -54,7 +55,7 @@ internal static partial class ChartEqualForms
         output.Write(input);
         using (var archive = new ZipArchive(output, ZipArchiveMode.Update, leaveOpen: true))
         {
-            foreach (ZipArchiveEntry entry in archive.Entries.Where(static entry => entry.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal)).ToArray())
+            foreach (ZipArchiveEntry entry in archive.Entries.Where(static entry => entry.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal) || entry.FullName.StartsWith("ppt/notesSlides/notesSlide", StringComparison.Ordinal)).ToArray())
             {
                 using Stream stream = entry.Open();
                 using var reader = new StreamReader(stream, leaveOpen: true);
@@ -65,7 +66,7 @@ internal static partial class ChartEqualForms
                 }
 
                 stream.SetLength(0);
-                stream.Write(Encoding.UTF8.GetBytes(FallbackPattern().Replace(xml, static tag => TransitionalPattern().Replace(tag.Value, "http://purl.oclc.org/ooxml/$1/"))));
+                stream.Write(Encoding.UTF8.GetBytes(FallbackPattern().Replace(xml, static fallback => TransitionalPattern().Replace(fallback.Value, "$1=\"http://purl.oclc.org/ooxml/$2/"))));
             }
         }
 
@@ -188,10 +189,10 @@ internal static partial class ChartEqualForms
     [GeneratedRegex("""^<(c:\w+) val="([^"]*)"/>$""", RegexOptions.CultureInvariant)]
     private static partial Regex ElementPattern();
 
-    [GeneratedRegex("<mc:Fallback[^>]*>", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("<mc:Fallback(?:[^>]*/>|.*?</mc:Fallback>)", RegexOptions.CultureInvariant | RegexOptions.Singleline)]
     private static partial Regex FallbackPattern();
 
-    [GeneratedRegex("http://schemas\\.openxmlformats\\.org/(drawingml|presentationml|officeDocument)/2006/", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(xmlns(?::\\w+)?)=\"http://schemas\\.openxmlformats\\.org/(drawingml|presentationml|officeDocument)/2006/", RegexOptions.CultureInvariant)]
     private static partial Regex TransitionalPattern();
 
     [GeneratedRegex(@"^/ppt/charts/(style|colors)\d+\.xml$", RegexOptions.CultureInvariant)]
