@@ -131,8 +131,34 @@ public sealed partial class StrictInputTests
         _ = view.Remove("etag");
         ConformanceClassMembers.CheckAndRemove(view, conformance, deck);
         RemoveKeptSizes(view);
+        SortCustomXml(view);
+        if (conformance == OoxmlConformance.Transitional)
+        {
+            TakeStrictFormOfThePassword(view);
+        }
+
         string text = view.ToJsonString();
         return conformance == OoxmlConformance.Transitional ? RoundFixedPercentages(text) : text;
+    }
+
+    // The parts are read in the order of their relationships, which has no meaning and which the two files may have differently.
+    private static void SortCustomXml(JsonObject view)
+    {
+        if (view["deck"]?["customXmlParts"] is JsonArray parts)
+        {
+            JsonNode?[] sorted = [.. parts.Select(static part => part!.DeepClone()).OrderBy(static part => (string?)part["id"], StringComparer.Ordinal)];
+            view["deck"]!["customXmlParts"] = new JsonArray(sorted);
+        }
+    }
+
+    // Strict has no attributes for the legacy form of the password to modify, so its file has the other form (spec 32), which is weak only without a hash or with SHA-1.
+    private static void TakeStrictFormOfThePassword(JsonObject view)
+    {
+        if (view["deck"]?["security"]?["writeProtection"] is JsonObject protection && (bool?)protection["legacyForm"] == true)
+        {
+            protection["legacyForm"] = false;
+            protection["weak"] = (string?)protection["algorithm"] is null or "none" or "SHA-1";
+        }
     }
 
     private static string FirstDifference(string expected, string actual)

@@ -8,7 +8,7 @@
     {"name": "Text model", "namespaces": ["PowerSharp.RichText"], "guides": ["text.md", "localization.md"]},
     {"name": "Fonts and text layout", "projects": ["PowerSharp.Text"], "guides": ["fonts-and-layout.md"]},
     {"name": "Tables", "namespaces": ["PowerSharp.Tables"], "guides": ["tables.md"]},
-    {"name": "Pictures and imaging", "projects": ["PowerSharp.Imaging"], "namespaces": ["PowerSharp.Pictures"], "guides": ["pictures.md", "imaging.md"]},
+    {"name": "Pictures and imaging", "projects": ["PowerSharp.Imaging", "PowerSharp.Imaging.Heic"], "namespaces": ["PowerSharp.Pictures"], "guides": ["pictures.md", "imaging.md"]},
     {"name": "Media, OLE and ink", "namespaces": ["PowerSharp.Media", "PowerSharp.Objects"], "guides": ["media-ole-ink.md"]},
     {"name": "Charts and workbooks", "namespaces": ["PowerSharp.Charts", "PowerSharp.Spreadsheet"], "guides": ["import-excel.md", "map-charts.md"]},
     {"name": "SmartArt", "namespaces": ["PowerSharp.SmartArt"], "guides": ["smartart.md"]},

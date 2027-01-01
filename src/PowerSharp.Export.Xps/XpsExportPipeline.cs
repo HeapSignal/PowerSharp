@@ -59,7 +59,7 @@ internal static class XpsExportPipeline
 
         int[] slides = [.. ExportSupport.Slides(presentation, options.Pages, options.Rendering.IncludeHiddenSlides)];
         ExportSupport.ReportMedia(presentation, slides, DiagnosticDescriptors.MediaNotEmbedded2, reporter);
-        var targets = new XpsLinkTargets(presentation, pages, slides, options.Layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1, reporter);
+        var targets = new XpsLinkTargets(presentation, pages, slides, ExportPageSource.SlidesPerPage(options.Layout), reporter);
 
         using var scope = new OperationScope(
             options.Runtime.Limits ?? ResourceLimits.Server,

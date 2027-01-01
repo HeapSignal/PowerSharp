@@ -52,6 +52,20 @@ internal sealed class ExportPageSource : IDisposable
         }
     }
 
+    /// <summary>Gets how many slides a page of a layout shows: 1 for everything but a handout.</summary>
+    /// <param name="layout">The layout of the export.</param>
+    internal static int SlidesPerPage(PageLayoutOptions layout)
+    {
+        return layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1;
+    }
+
+    /// <summary>Tells whether a text shows more than white space, by the rule of the structure tags of a page.</summary>
+    /// <param name="text">The characters.</param>
+    internal static bool IsVisible(string text)
+    {
+        return TextStructureTagger.IsVisible(text);
+    }
+
     internal RenderSession Session { get; }
 
     internal Presentation Presentation => _presentation;

@@ -62,7 +62,8 @@ public sealed partial class StrictAcceptanceTests
 
         Assert.AreEqual(ConformanceClass.Strict, result.Conformance, id);
         Assert.IsEmpty(errors, $"{id}: {errors.Length} schema errors that the input does not have:\n{string.Join('\n', errors.Take(15))}");
-        CollectionAssert.AreEqual(Array.Empty<string>(), TransitionalNames(output.ToArray()), id);
+        string[] namesOfTheInput = IsStrict(input) ? TransitionalNames(input) : [];
+        CollectionAssert.IsSubsetOf(TransitionalNames(output.ToArray()), namesOfTheInput, id);
         CollectionAssert.IsSubsetOf(repairs.Distinct().ToArray(), repairsOfTheInput, $"{id}: the Strict file needs a repair that the input does not need: {string.Join(' ', repairs)}");
         Assert.AreEqual(format, loaded.SourceFormat ?? DocumentFormat.Pptx, id);
         Assert.AreEqual(slides, loaded.Slides.Count, id);
@@ -81,6 +82,13 @@ public sealed partial class StrictAcceptanceTests
     private static partial Regex Comments();
 
     // The parts that declare a namespace of Transitional; a part of the package layer has none.
+    // PowerPoint writes the fallbacks of a Strict file with Transitional names, and they are kept (FR-PPTX-183).
+    private static bool IsStrict(byte[] package)
+    {
+        using var presentation = Presentation.Load(new MemoryStream(package));
+        return presentation.SourceConformance == OoxmlConformance.Strict;
+    }
+
     private static string[] TransitionalNames(byte[] package)
     {
         using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);

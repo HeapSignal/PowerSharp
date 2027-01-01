@@ -105,7 +105,7 @@ internal sealed class PdfExportJob : IDisposable
         _source = new PdfPageSource(_scene, _options, _reporter, _ct);
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
         PdfMediaPolicy.Report(_presentation, slides, _reporter);
-        int perPage = _options.Layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1;
+        int perPage = ExportPageSource.SlidesPerPage(_options.Layout);
         _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, perPage, _options), _ct);
         _navigation = new PdfNavigation(_presentation, _source.Pages, slides, perPage, _options.Navigation, _reporter);
 

@@ -680,6 +680,7 @@ The Charts operation setPointFormat: it changes the presentation and is not idem
 | `marker` | object or null | no |  |
 | `invertIfNegative` | boolean or null | no |  |
 | `explosion` | integer or null | no | at least 0; at most 400 |
+| `isSubtotal` | boolean or null | no | only for a point of a waterfall chart |
 | `clear` | boolean | no |  |
 | `expectValue` | any | no |  |
 | `id` | string or null | no |  |

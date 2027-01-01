@@ -25,6 +25,10 @@ public sealed class EmfRoundTripTests
         "All preset patterns on one slide, whose cells are one pixel at 96 dpi and do not start on whole pixels: the replay samples a finer tile and mixes neighbouring cells. "
         + "0.9750 by EMF+ and 0.9745 by GDI at 96 pixels per inch, 1.0000 and 1.0000 at 192.";
 
+    private const string SmallFraction =
+        "One small fraction on an empty slide, whose bar and stems are one pixel wide at 96 dpi: the edges mix with the paper differently, and nothing else is there to compare. "
+        + "0.9742 by EMF+ and 0.9745 by GDI at 96 pixels per inch, 0.9946 and 0.9936 at 192.";
+
     // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here.
     private static readonly Dictionary<string, string> s_finer = new(StringComparer.Ordinal)
     {
@@ -34,6 +38,10 @@ public sealed class EmfRoundTripTests
         ["team-authored/ppt-shape-formats-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-custom-geometry-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-word-art-converted-3"] = PresetPatterns,
+        ["team-authored/math-notes-resaved-3"] = SmallFraction,
+        ["team-authored/math-notes-resaved-strict-3"] = SmallFraction,
+        ["team-authored/math-places-resaved-3"] = SmallFraction,
+        ["team-authored/math-places-resaved-strict-3"] = SmallFraction,
     };
 
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.

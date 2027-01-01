@@ -1,11 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 extern alias heic;
-
 using System.Globalization;
 using System.Reflection;
-using PowerSharp.Testing;
 using heic::PowerSharp.Imaging.Heic;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Codecs.Heic;
 

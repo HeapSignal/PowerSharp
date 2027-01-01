@@ -151,7 +151,7 @@ internal static class PdfUaProfile
             int marked = 0;
             foreach (Paragraph paragraph in body.Paragraphs)
             {
-                if (TextStructureTagger.IsVisible(paragraph.Text))
+                if (ExportPageSource.IsVisible(paragraph.Text))
                 {
                     shown++;
                     marked += paragraph.GetEffective().Bullet.IsVisible ? 1 : 0;
