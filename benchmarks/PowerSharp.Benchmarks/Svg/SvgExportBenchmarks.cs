@@ -28,7 +28,8 @@ public static class SvgExportBenchmarks
     private const int MeasuredExports = 9;
 
     // More than two exports of one slide allocate.
-    private const long NoCollectionBytes = 128L * 1024 * 1024;
+    // The garbage collector refuses more than its segment of new objects, which has 16 MB in a workstation process of 32 bits.
+    private static readonly long s_noCollectionBytes = (Environment.Is64BitProcess ? 128L : 8L) * 1024 * 1024;
 
     /// <summary>Measures the export.</summary>
     /// <param name="slides">The slides of the deck.</param>
@@ -92,7 +93,7 @@ public static class SvgExportBenchmarks
     // first export of the slide fills the pool.
     private static long MeasureAllocations(Action<Slide, Stream> export, Slide slide, MemoryStream output)
     {
-        bool isWithoutCollections = GC.TryStartNoGCRegion(NoCollectionBytes);
+        bool isWithoutCollections = GC.TryStartNoGCRegion(s_noCollectionBytes);
         try
         {
             output.SetLength(0);

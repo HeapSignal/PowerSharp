@@ -115,6 +115,7 @@ public sealed class PathologicalInputTests
 
     [TestMethod]
     [DynamicData(nameof(Cases), DynamicDataDisplayName = nameof(CaseName))]
+    [Timeout(TestTimeouts.Slow)]
     public void Parse_PathologicalInput_GrowsLinearlyWithTheSize(string name, Func<int, string> build)
     {
         string small = Build(build, BaseCharacters * SmallFactor);

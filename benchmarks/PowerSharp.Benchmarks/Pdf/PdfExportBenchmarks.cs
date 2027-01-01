@@ -43,7 +43,8 @@ public static class PdfExportBenchmarks
     /// <summary>The different ideographs of <see cref="RunCjk"/>.</summary>
     public const int Ideographs = 3000;
 
-    private const long NoCollectionBytes = 128L * 1024 * 1024;
+    // The garbage collector refuses more than its segment of new objects, which has 16 MB in a workstation process of 32 bits.
+    private static readonly long s_noCollectionBytes = (Environment.Is64BitProcess ? 128L : 8L) * 1024 * 1024;
 
     /// <summary>Measures the export of decks of <see cref="BenchmarkDeck"/>.</summary>
     /// <param name="slides">The slides of the deck; the deck of the parallel times has twice as many.</param>
@@ -140,7 +141,7 @@ public static class PdfExportBenchmarks
     private static long Allocations(Presentation presentation, PdfExportOptions options)
     {
         using var output = new MemoryStream();
-        bool isWithoutCollections = GC.TryStartNoGCRegion(NoCollectionBytes);
+        bool isWithoutCollections = GC.TryStartNoGCRegion(s_noCollectionBytes);
         try
         {
             _ = presentation.SaveAsPdf(output, options);

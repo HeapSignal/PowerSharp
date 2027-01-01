@@ -7,6 +7,7 @@ using PowerSharp.Provenance.Binding;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
 using PowerSharp.Provenance.Verification;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Provenance.Tests.Verification;
 
@@ -17,6 +18,7 @@ public sealed class VerifierTests
     private static ProvenanceVerifierOptions Trusting => new() { TrustAnchors = [SignedImages.Root.RawData] };
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void ASignedImage_IsValid_AndSaysWhoMadeIt()
     {
         foreach ((byte[] file, ManifestLocation location) in new[] { (SignedImages.Png(), ManifestLocation.Png), (SignedImages.Jpeg(), ManifestLocation.Jpeg) })

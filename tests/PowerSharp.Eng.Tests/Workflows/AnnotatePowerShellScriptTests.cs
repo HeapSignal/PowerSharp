@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Workflows;
 
@@ -10,6 +11,7 @@ namespace PowerSharp.Eng.Tests.Workflows;
 public sealed class AnnotatePowerShellScriptTests
 {
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(101)]
@@ -23,6 +25,7 @@ public sealed class AnnotatePowerShellScriptTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void AFailedTest_IsShownWithItsMessage_AndLinesOfBothStreamsAreRead()
     {
         (int exitCode, string output) = Run("cmd /c \"echo passed A (1ms)& echo failed B (2ms)& echo   Expected 100%.& echo tool: error : broken 1>&2& exit 2\"");
@@ -35,6 +38,7 @@ public sealed class AnnotatePowerShellScriptTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void AFailureWithoutErrorLines_ShowsTheEnd_WithoutTheFolderOfTheUser()
     {
         (_, string output) = Run("cmd /c \"echo in %USERPROFILE%\\store& exit 1\"");

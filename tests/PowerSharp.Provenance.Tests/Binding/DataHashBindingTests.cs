@@ -6,6 +6,7 @@ using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Jumbf;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Provenance.Tests.Binding;
 
@@ -120,6 +121,7 @@ public sealed class DataHashBindingTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void Tampering_InsideTheRange_LeavesTheDataHashValid_ButBreaksTheSignature()
     {
         var signer = new X509ProvenanceSigner(s_certificate.Value);

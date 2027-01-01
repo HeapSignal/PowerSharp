@@ -7,6 +7,7 @@ using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Jumbf;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Provenance.Tests.Signing;
 
@@ -63,6 +64,7 @@ public sealed class CoseSign1Tests
     [DataRow(ProvenanceSigningAlgorithm.ES256, 64)]
     [DataRow(ProvenanceSigningAlgorithm.ES384, 96)]
     [DataRow(ProvenanceSigningAlgorithm.ES512, 132)]
+    [Timeout(TestTimeouts.Slow)]
     public void SignDetached_EcdsaSignatures_AreFixedLengthIeeeP1363(ProvenanceSigningAlgorithm algorithm, int length)
     {
         X509Certificate2 certificate = algorithm switch

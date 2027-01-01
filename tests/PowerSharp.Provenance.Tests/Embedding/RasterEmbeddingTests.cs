@@ -163,6 +163,7 @@ public sealed class RasterEmbeddingTests
     /// <summary>The ingredient says what was found when its own manifest was checked: C2PA asks for it, and its reference tool calls the file invalid without it.</summary>
     [TestMethod]
     [Requirement("TR-ENH-007")]
+    [Timeout(TestTimeouts.Slow)]
     public void AnExistingManifest_IsCheckedBeforeItBecomesAnIngredient()
     {
         foreach ((byte[] file, Embedder embed, _) in Formats)
@@ -188,6 +189,7 @@ public sealed class RasterEmbeddingTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public void AnExistingManifest_BecomesAnIngredient()
     {
         foreach ((byte[] file, Embedder embed, _) in Formats)

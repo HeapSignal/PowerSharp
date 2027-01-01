@@ -214,6 +214,7 @@ public sealed class ExportServiceTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
     public async Task Artifacts_TimeIsOverWhileSomebodyWatches_LeaveTheState()
     {
         var clock = new TestClock();
