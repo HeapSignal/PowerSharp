@@ -88,7 +88,7 @@ public sealed class RegionMapGeometryTests
         Assert.AreEqual("960000", Resolve(new RegionMapColors(null, red, theme, [7]), 7));
         Assert.AreEqual("960000", Resolve(new RegionMapColors(null, red, theme, []), 0));
 
-        // The pixels of the map that PowerPoint drew from team-authored/region-map-europe (T16.16.06).
+        // Measured on a map of our own numbers that PowerPoint drew (T16.16.06). The deck is not in the corpus: PowerPoint stores map data of Bing in it.
         var measured = new RegionMapColors(null, ColorSpec.FromSrgb(0x44, 0x72, 0xC4), theme, [10, 20, 30, 40, 50]);
         Assert.AreEqual("DAE3F3 AFC0DC 859CC5 5A79AE 2F5597", Resolve(measured, 10, 20, 30, 40, 50));
 

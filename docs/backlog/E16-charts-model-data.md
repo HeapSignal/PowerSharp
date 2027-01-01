@@ -1230,7 +1230,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.06 — Calibration against PowerPoint renders
 
-- Status: in-progress (measured on macOS; region maps and the reference runner are missing)
+- Status: in-progress (measured on macOS, the colors of region maps on Windows with one theme; the outlines in `cx:binary` and the reference runner are missing; whether a deck with map data of Bing may be kept is a decision of the owner)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.16.03, T16.16.04, S36.04

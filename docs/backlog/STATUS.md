@@ -35,8 +35,8 @@
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 99 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 199 | 3 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 3 | 3 | 106 |
-| [E33](E33-vba.md) | VBA projects | 11 | 35 | 32 | 0 | 0 | 49.8 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 81 | 2 | 3 | 106 |
+| [E33](E33-vba.md) | VBA projects | 11 | 35 | 33 | 1 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 18 | 99 | 71 | 3 | 0 | 132 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 1 | 179 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 217 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 2 | 253 |
-| **Total** | | 921 | 4847 | 4630 | 51 | 9 | 7121.5 |
+| **Total** | | 921 | 4847 | 4632 | 51 | 9 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
@@ -60,4 +60,4 @@ Requirements defined in the spec: 8817.
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.30.05 (M4, P1, XS) — Epic exit review
 - T23.25.04 (M5, P1, M) — Mapping-table fixtures
-- T33.10.03 (M5, P1, M) — Corpus and round-trip
+- T34.09.05 (M6, P0, M) — validate --schema

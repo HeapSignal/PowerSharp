@@ -507,7 +507,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: in-progress (PowerPoint 16.0 build 20729 judges intact and changed decks right for RSA and for ECDSA on P-256, P-384 and P-521 at every level; missing: a deck that PowerPoint signed, which a person makes)
+- Status: done (a PPTX and a PPT that PowerPoint 16.0 build 20729 signed have the reference sets that we write)
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004
@@ -966,7 +966,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.01 — Known-answer fixtures
 
-- Status: in-progress (the list and its test are there, 6 of 23 variants have a file; missing from PowerPoint: standard, SHA-1 and SHA-256 agile encryption, RC4 with 40 bits or encrypted properties, the ISO form of the password to modify, read-only recommended, signatures and labels)
+- Status: in-progress (the list and its test are there, 7 of 23 variants have a file; missing from PowerPoint: standard, SHA-1 and SHA-256 agile encryption, RC4 with 40 bits or encrypted properties, the ISO form of the password to modify, read-only recommended, signatures with the other algorithms, and labels)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SEC-001
@@ -976,7 +976,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.02 — Interop matrix
 
-- Status: in-progress (encryption is checked both ways with PowerPoint and, for PPTX, LibreOffice; LibreOffice opens no encrypted PPT and no agile PPTX with SHA-256 or with SHA-384 and AES-256; missing: a deck that PowerPoint signed)
+- Status: in-progress (encryption is checked both ways with PowerPoint and, for PPTX, LibreOffice, signatures both ways with PowerPoint; LibreOffice opens no encrypted PPT and no agile PPTX with SHA-256 or with SHA-384 and AES-256)
 - Estimate: M
 - Depends on: T32.15.01, T32.06.07
 - Spec: TR-SEC-002, TR-SEC-004

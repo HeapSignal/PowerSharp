@@ -164,10 +164,10 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T31.26.04` | `excel` | Done 2026-12-31 |
 | `T31.26.06` | `excel` | Done 2026-12-31 |
 | `T31.29.06` | `excel` | Done 2026-12-31. By hand: look at the import once for a release |
-| `T32.06.07` | `signatures` | By hand: a deck that PowerPoint signed |
-| `T32.15.01` | `protection` | By hand: signatures and labels; standard encryption needs PowerPoint 2007 |
+| `T32.06.07` | `signatures` | Done 2026-12-31, with a deck that PowerPoint signed |
+| `T32.15.01` | `protection` | By hand: signatures with the algorithms other than RSA with SHA-256, and labels; standard encryption needs PowerPoint 2007 |
 | `T32.15.02` | `security-tests`, `signatures` |  |
-| `T32.17.02` | `open` | By hand: File, Info of the signed PPT; a PPT that PowerPoint signed |
+| `T32.17.02` | `open` | By hand: File, Info of the signed PPT. A PPT that PowerPoint signed is there |
 | `T32.17.03` | `escrow` | Needs the preparation "Encryption for a certificate" |
 | `T33.10.03` | `macros` | By hand: a locked project, a reference to another macro project, and code behind a slide. The signatures are there ([corpus/vba/manifest.json](../../corpus/vba/manifest.json)) |
 | `T33.10.04` | `macros` |  |
@@ -243,7 +243,7 @@ The effects of 3D models (`T20.15.07`) need no hand: `corpus/animation/presets/N
 
 ### Region maps (`T16.16.06`)
 
-Insert, Chart, Map. Type five countries and numbers, agree that the names are sent to the map service, and save as `region-map.pptx`. Export the slide as PNG.
+Insert, Chart, Map. Type five countries and numbers, agree that the names are sent to the map service, and save as `region-map.pptx`. Export the slide as PNG. Done once on 2026-12-31, for the colors. The deck does not go into the corpus: PowerPoint stores map data of Bing in it, and whether that may be kept is a decision of the owner.
 
 ### Sensitivity labels (`T32.15.01`)
 

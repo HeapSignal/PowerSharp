@@ -2868,7 +2868,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
   - Histogram: `accent1`. The Pareto line `accent2`.
   - Funnel: `accent1`, or per point when varied.
   - Box-and-whisker: per series.
-  - Region map: a two-color scale from `accent1` at `lumMod 20000 lumOff 80000` to `accent1` at `lumMod 75000`, mixed in sRGB, unless `ValueColors` is declared; regions without data are E0E0E0 with a white line (measured in one map that PowerPoint 16.0 build 20729 drew with the Office theme).
+  - Region map: a two-color scale from `accent1` at `lumMod 20000 lumOff 80000` to `accent1` at `lumMod 75000`, mixed in sRGB, unless `ValueColors` is declared; regions without data are E0E0E0 with a white line (measured on one map of our own numbers that PowerPoint 16.0 build 20729 drew with the Office theme; the deck is not in the corpus because PowerPoint stores map data of Bing in it).
 
 ### 6.3 Chart text defaults
 

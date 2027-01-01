@@ -16,7 +16,7 @@ namespace PowerSharp.Rendering.Charts;
 /// go from a light tone of the color of the series to a dark one.
 /// </summary>
 /// <remarks>
-/// Measured in a map of five countries that PowerPoint 16.0 build 20729 drew with the Office theme (T16.16.06): DAE3F3, AFC0DC, 859CC5, 5A79AE and 2F5597 for 10, 20, 30, 40 and 50 and an
+/// Measured on a map of our own five numbers that PowerPoint 16.0 build 20729 drew with the Office theme (T16.16.06; the deck is not in the corpus because of the map data of Bing in it): DAE3F3, AFC0DC, 859CC5, 5A79AE and 2F5597 for 10, 20, 30, 40 and 50 and an
 /// <c>accent1</c> of 4472C4, so the ends are the color with <c>lumMod</c> 20 % and <c>lumOff</c> 80 % and with <c>lumMod</c> 75 %, and the values between them are mixed in sRGB.
 /// </remarks>
 internal sealed class RegionMapColors

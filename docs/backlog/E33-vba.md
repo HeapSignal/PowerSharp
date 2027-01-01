@@ -444,7 +444,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.03 — Corpus and round-trip
 
-- Status: todo
+- Status: in-progress (five decks of PowerPoint pass, with legacy, agile and V3 signatures; missing: a locked project, a reference to another macro project, a document module)
 - Estimate: M
 - Depends on: T33.04.02, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-VBA-002, TR-VBA-004
@@ -496,7 +496,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.11.01 — Agile and V3 signing
 
-- Status: review (compare with a macro project that Office signed)
+- Status: done (our hashes equal those of Office in the legacy, agile and V3 signature; the input of the compiled hash is not known, and it is written with length 0)
 - Estimate: L
 - Depends on: T33.07.02, T32.06.04
 - Spec: FR-VBA-126
