@@ -663,7 +663,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.01 — Tag-driven release workflow
 
-- Status: review (release.yml is written; the two dry runs on GitHub are missing)
+- Status: review (every step that macOS can run passed locally for 0.1.0-alpha.1 on 2026-12-31; the two dry runs on GitHub are missing)
 - Estimate: L
 - Depends on: T02.08.02, T02.08.03, T02.08.04, T02.08.05, T02.08.06, T02.08.07, T02.08.08
 - Spec: FR-PLT-070, FR-PLT-071, FR-PLT-072, FR-PLT-073, FR-PLT-074
@@ -693,7 +693,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.04 — NativeAOT MCP binaries and checksums
 
-- Status: in-progress (written without linux-arm, for which there is no runner, no cross linker and no lock file; needs a dry run on GitHub)
+- Status: in-progress (osx-arm64 was published, smoked and archived locally on 2026-12-31; written without linux-arm, for which there is no runner, no cross linker and no lock file; needs a dry run on GitHub)
 - Estimate: M
 - Depends on: T39.08.03, T02.04.07
 - Spec: FR-PLT-071, FR-AIS-093
@@ -713,7 +713,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.06 — NuGet publishing with short-lived credentials
 
-- Status: review (needs a dry run on GitHub; the first real prerelease waits for D-011)
+- Status: review (release-push planned 28 packages in a local dry run; needs a dry run on GitHub; the first real prerelease waits for D-011)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-077, FR-PLT-071, NFR-NFR-204
@@ -733,7 +733,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.08 — Release notes, dry run and post-release verification
 
-- Status: review (needs the first prerelease)
+- Status: review (notes, validation and the verify steps that need no GitHub ran locally for 0.1.0-alpha.1; needs the first prerelease)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-075, FR-PLT-076, FR-PLT-078

@@ -850,7 +850,7 @@
 
 #### T34.14.01 — NativeAOT CLI binaries
 
-- Status: in-progress (written without linux-arm; needs a dry run on GitHub)
+- Status: in-progress (osx-arm64 published and tried locally on 2026-12-31; written without linux-arm; needs a dry run on GitHub)
 - Estimate: M
 - Depends on: T02.08.01
 - Spec: FR-LOW-159

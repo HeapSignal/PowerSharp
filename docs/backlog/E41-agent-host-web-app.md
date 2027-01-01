@@ -1730,7 +1730,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.05 — Release archive, SBOMs and container recipe
 
-- Status: review (the image was built and showed its first page with Podman on linux-arm64, from the portable archive; missing: a dry run of release.yml on GitHub)
+- Status: review (portable and osx-arm64 archives were built locally and the osx-arm64 one showed its first page on 2026-12-31; the image was built and showed its first page with Podman on linux-arm64, from the portable archive; missing: a dry run of release.yml on GitHub)
 - Estimate: M
 - Depends on: T41.17.04, T41.09.04, T02.08.01
 - Spec: FR-AGT-367, FR-PLT-086
@@ -1740,7 +1740,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.06 — Deployment guide, threat model summary and host guide
 
-- Status: review (guides and sample are written and tested; the walk through on a clean machine is missing)
+- Status: review (guides and sample are written and tested; the guide was walked on a Mac with stand-ins for provider, model and proxy on 2026-12-31; a clean machine, a real provider and nginx are missing)
 - Estimate: M
 - Depends on: T41.17.05
 - Spec: FR-AGT-368

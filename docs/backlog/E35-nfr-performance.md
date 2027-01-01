@@ -811,7 +811,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.12.06 — Release supply-chain validation
 
-- Status: review (needs a dry run on GitHub)
+- Status: review (checksums, 64 SBOMs and a damaged file were checked locally; signatures, provenance and Scorecard need a dry run on GitHub)
 - Estimate: S
 - Depends on: T02.06.04, T02.08.03, T02.08.05, T35.12.03
 - Spec: TR-NFR-007
