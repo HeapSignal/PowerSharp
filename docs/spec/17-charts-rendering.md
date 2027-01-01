@@ -400,7 +400,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHR-050 | Value tick labels MUST be formatted with the axis number format, or, when `sourceLinked` is true, the source format of the first plotted series on the axis, through the number-format engine of [16]; percent-stacked axes without an explicit format MUST use `0%`. | P0 | M4 | U |
+| FR-CHR-050 | Value tick labels MUST be formatted with the axis number format, or, when `sourceLinked` is true, the source format of the first plotted series on the axis (of its values for a value axis, and of its categories or X values for a date axis and for the X axis of a scatter or bubble chart), through the number-format engine of [16]; percent-stacked axes without an explicit format MUST use `0%`. | P0 | M4 | U |
 | FR-CHR-051 | Category tick labels MUST show the effective category text; numeric and date categories MUST be formatted with the axis format or their source format. | P0 | M4 | U |
 | FR-CHR-052 | Horizontal category labels without explicit rotation MUST be fitted by the ordered strategy of section 6.5.2: for every label, then for every second one and so on, one line or lines that break between words, rotation −45°, rotation −90°. Measured in PowerPoint 16.0 build 20625. | P0 | M4 | V |
 | FR-CHR-053 | An explicit `a:bodyPr rot` on axis text MUST be used as the label angle with no automatic rotation; automatic skipping MUST still apply when `c:tickLblSkip` is absent. | P0 | M4 | V |
@@ -620,7 +620,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-CHR-010 | `c:delete` on an axis MUST suppress its line, ticks, labels and title while the axis still scales and positions its series. | P0 | M4 | V |
+| SR-CHR-010 | `c:delete` on an axis MUST suppress its line, ticks, labels and title while the axis still scales and positions its series. An axis of an extended chart that the file hides (`cx:axis@hidden`) is not drawn. | P0 | M4 | V |
 | SR-CHR-011 | `c:scaling` (`c:orientation`, `c:min`, `c:max`, `c:logBase`) MUST be applied by section 6.3. | P0 | M4 | U |
 | SR-CHR-012 | `c:axPos` MUST be used only to choose the side of an axis whose crossing axis is deleted or absent; otherwise the axis line position MUST come from the crossing rules (observed PowerPoint behaviour). | P1 | M4 | V |
 | SR-CHR-013 | `c:majorGridlines` and `c:minorGridlines` MUST draw gridlines at major and minor ticks with their `c:spPr`; category gridlines MUST be drawn at slot boundaries for `between` and at categories for `midCat`. | P0 | M4 | V |

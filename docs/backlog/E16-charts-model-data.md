@@ -1415,7 +1415,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Depends on: T16.18.06
 - Spec: FR-CHM-232, FR-CHM-233
 - Files: src/PowerSharp/Charts/Model/ChartTypeChanger.cs, src/PowerSharp/Charts/Model/ChartTypeChangeResult.cs
-- Done when: `Chart.SetType` converts every series to the target preset, keeping data, names and the explicit series and point fills the target supports, and lists the dropped properties (markers, trendlines, error bars, labels at disallowed positions, 3D settings) in `ChartTypeChangeResult`; conversion between classic and extended kinds rewrites the part kind with data and names kept and the target's default formatting, and throws `FeatureNotSupportedException` until it is implemented (P2).
+- Done when: `Chart.SetType` converts every series to the target preset, keeping data, names and the explicit series and point fills the target supports, and lists the dropped properties (markers, trendlines, error bars, labels at disallowed positions, 3D settings) in `ChartTypeChangeResult`; conversion between classic and extended kinds rewrites the part kind with data and names kept and the target's default formatting.
 - Tests: tests/PowerSharp.Tests/Charts/ChartTypeChangeTests.cs converts a formatted line chart to column, pie and scatter and asserts the kept and dropped properties.
 
 #### T16.18.08 — Preset schema validation and rule-violating files

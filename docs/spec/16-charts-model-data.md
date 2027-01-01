@@ -1188,7 +1188,7 @@ public abstract record ChartDataBinding
 | FR-CHM-027 | Group-level data labels MUST be exposed and act as the inheritance level below series labels (section 6.1). | P0 | M4 | U |
 | FR-CHM-028 | Each classic group with axes MUST reference two axes, or three for 3D bar, line, area and surface groups with a series axis, and the model MUST keep these references consistent when axes, series or groups are added, moved or removed. | P0 | M4 | U |
 | FR-CHM-029 | A group's `AxisGroup` MUST be derived from the axis pair it references: the pair referenced by the first group with axes in file order is primary, the other pair secondary (section 6.5). | P0 | M4 | U |
-| FR-CHM-030 | Stock groups MUST be accepted with any series count on read, and editing MUST enforce three (high-low-close) or four (open-high-low-close) series in that order, with an optional volume bar group (section 6.5). | P1 | M4 | U |
+| FR-CHM-030 | Stock groups MUST be accepted with any series count on read, and editing MUST enforce three (high-low-close) or four (open-high-low-close) series in that order, with an optional volume bar group (section 6.5). A stock group that the typed API leaves with another number of series is written as a line group with the same high-low lines and up-down bars, and the save MUST report PS1626 (`StockSeriesCount`) with the number. A group that a file has with another number stays as it is. | P1 | M4 | U |
 | FR-CHM-031 | `ChartGroup.Descriptor` MUST identify the kind, grouping, direction and shape combination of the group, which decides what can be combined. | P1 | M4 | U |
 | FR-CHM-032 | Groups MUST be created and removed only through series type changes (FR-CHM-234) so that empty groups never persist; removing a group's last series MUST remove the group and any axes no other group uses. The only group of a chart stays when its last series is removed, because a file needs one. | P0 | M4 | U |
 
@@ -2964,10 +2964,25 @@ Matching rules:
 4. Allowed data-label positions per kind:
    - clustered bars: Center, InsideEnd, InsideBase, OutsideEnd
    - stacked bars: Center, InsideEnd, InsideBase
+   - waterfall, histogram and Pareto series: Center, InsideEnd, InsideBase, OutsideEnd, with OutsideEnd as the default; the other extended series allow none. A position that a file has is kept for every layout
    - line, scatter, bubble: Center, Left, Right, Top, Bottom
    - pie, also in 3D, and of-pie: BestFit, Center, InsideEnd, OutsideEnd (measured in PowerPoint 16.0)
-   - area, doughnut, radar, surface, the other 3D kinds and extended charts: none, so the label sits at the default position (verified by TR-CHM-007).
+   - area, doughnut, radar, surface, the other 3D kinds: none, so the label sits at the default position (verified by TR-CHM-007).
 5. A surface or contour series has neither data labels nor point formats, because `CT_SurfaceSer` has no element for them. A type change to such a type reports them in `ChartTypeChangeResult.DroppedProperties`, the writer leaves out labels that were set, and `setDataLabels` and `setPointFormat` refuse the target with PSA1606.
+
+**Classic and extended types (FR-CHM-233).** `Chart.SetType` between classic and extended types, and from one extended type to another, builds the chart anew around its data.
+
+1. The chart gets a new part of the other kind and the frame loses the `mc:AlternateContent` block that it was read with. The embedded workbook, the references to its cells, the date system, the style number, the color map and the theme override stay.
+2. Names, categories and numbers stay. The numbers are the values, the sizes (treemap, sunburst) or the color values (region map) of the target. The X values of scatter and bubble charts become categories, and categories become X values.
+3. Titles of the chart and of its axes keep their text. All other formats are the defaults of the target.
+4. Waterfall, treemap, sunburst, funnel and region map have one series. The first visible one is shown and the others are hidden series, so that no data is lost. A change from such a type to one with several series shows all of them again.
+5. A Pareto chart whose categories are texts has one column for each category.
+6. Treemap, sunburst and region map need categories; without them the change throws `InvalidOperationException` (operation: PSA1602).
+7. What the target cannot hold is in `ChartTypeChangeResult.Dropped`: fills, markers, point formats, labels, trendlines, error bars, bubble sizes, entity IDs, subtotals, the secondary axis group, the 3D view, the data table, user shapes and the chart protection.
+8. Groups, axes and series are new objects after the change.
+9. A pivot chart and a chart that could not be read throw `FeatureNotSupportedException`.
+
+`DataSeries.SetType` of one series to a type of the other kind stays refused (rule R2), because one part cannot hold both.
 
 ### 6.5 Combination rules and axis groups
 
@@ -4148,8 +4163,9 @@ Not applicable. Chart layout and rendering, including the computed layout of [17
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
 | PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
+| PS1626 | StockSeriesCount | warning | A stock group has neither three nor four series when it is saved | Written as a line group with the same lines (FR-CHM-030) |
 
-Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
+Codes PS1619, PS1621 and PS1627–PS1699 are reserved for this chapter.
 
 ### 8.2 Exceptions
 
@@ -4359,12 +4375,12 @@ The chart AI surface plugs into the agent interface of [38](38-ai-agent-interfac
 | Style | `chart.axes[].line`, `.majorGridlines`, `.minorGridlines` | Only lines that the chart declares: effective color and width in points |
 | Style | `chart.font` | Effective chart text font family, size and color |
 | Full | `chart.dataLabels`, `chart.trendlines[]`, `chart.errorBars[]` | Effective label settings per series; trendline type, order, period, `forward`, `backward`, `intercept` and display flags; error-bar settings with `noEndCap` |
-| Full | `chart.options` | `emptyCellsAs`, `plotVisibleOnly` (only false), `roundedCorners`, `showDataLabelsOverMax`, `groups[]` (`group` with the members of setChartOptions and setChartLines that the kind has), `dataTable`, `view3D`, `titleFont` and `legendFont` when they are not the font of the chart, `hiddenEntries` |
-| Full | `chart.axes[]` | `position`, `font` when it is not the one of the chart, and when they are not the usual ones `tickLabelPosition`, `majorTickMark`, `minorTickMark`, `tickMarkSkip`, `baseTimeUnit` |
-| Full | `chart.series[]` | `smooth`, `invertIfNegative`, `invertedFill`, `explosion`, when they are not the usual ones |
+| Full | `chart.options` | `emptyCellsAs`, `plotVisibleOnly` (only false), `roundedCorners`, `showDataLabelsOverMax`, `groups[]` (`group` with the members of setChartOptions and setChartLines that the kind has), `dataTable`, `view3D`, `titleFont` and `legendFont` when they are not the font of the chart, `hiddenEntries`, `date1904`, `notAvailableAsBlank`, `protection`; the `gapWidth` of an extended chart is in its group |
+| Full | `chart.axes[]` | `position`, `font` when it is not the one of the chart, and when they are not the usual ones `tickLabelPosition`, `majorTickMark`, `minorTickMark`, `tickMarkSkip`, `baseTimeUnit`, `majorTimeUnit`, `minorTimeUnit`, `crossBetween`, `noMultiLevelLabels`, `labelAlignment`, `labelOffset`, `showDisplayUnitsLabel`. Hidden axes of extended charts count as deleted ones |
+| Full | `chart.series[]` | `smooth`, `invertIfNegative`, `invertedFill`, `explosion`, `shape` of 3D columns, when they are not the usual ones |
 | Full | `chart.workbook` | `format`, `sheets`, `dataRange`, `formulaCount`, `unsupportedFunctions`, `externalLink`, `recovered` |
 | Full | `chart.staleCaches`, `chart.notes` | Stale-cache flag; informational notes (rule-violating combinations, recovered data) |
-| Full | `chart.extended` | Extended settings (binning, quartile method, parent labels, subtotals, region map settings) |
+| Full | `chart.extended` | Extended settings (binning with `intervalClosed`, `underflow` and `overflow`, quartile method, mean line and markers, inner points, outliers, connector lines, parent labels, subtotals, region map settings) |
 | Full | `chart.summary` | `ChartSummary`: type phrase, alt-text candidate and series statistics (the data table only when `DescribeOptions` asks for it) |
 | Full | `chart.explain` | Optional per-element effective-format sources (FR-CHM-401) |
 
@@ -4415,21 +4431,21 @@ Common rules:
 | `addChart` | `slide` (ref); `bounds`; `type` (ChartVariant name or `auto`); exactly one of `data` {`categories` (array, or array of arrays for levels), `series` [{`name`, `values` (number or null)[], `xValues`, `bubbleSizes`, `sizes`, `type`, `axisGroup` primary or secondary}]}, `csv` (string), `json` {`value`, `pointer`, `categoryField`, `seriesFields`}, `tableRef` (ref of a table shape); optional `title` (string, null for none, or `auto`), `legend` (right, left, top, bottom, topRight, none), `style` (1–48), `palette`, `dataLabels` (as `setDataLabels`), `numberFormat`, `altText` (string or `summary`) | 1–255 series; shapes per type (stock 3 or 4 series, bubble needs sizes, scatter needs X values, treemap and sunburst need levels and sizes); combination rules. PSA1601, PSA1602, PSA1603, PSA1605, PSA1618, PSA1619, PSA1620, PSA3804 |
 | `setChartData` | `target` (chart); `categories`; `series` (replace all) or `seriesUpdates` [{`series` (index or name), `name`, `values`, `xValues`, `bubbleSizes`, `sizes`}]; or `csv` or `json`; `matchSeriesBy` (position default, or name); `removeExtraSeries` (bool) | PSA1602, PSA1604, PSA1605, PSA1615, PSA1616 |
 | `setPointValue` | `target` (point); `value` (number or null); optional `xValue`, `bubbleSize` | Guard `expectValue`. PSA1604, PSA1615, PSA1616, PSA3802 |
-| `setChartType` | `target` (chart); `type`; `keepFormatting` (default true) | PSA1601, PSA1603, PSA1617; dropped properties are listed in the result |
+| `setChartType` | `target` (chart); `type` (extended types too, FR-CHM-233); `keepFormatting` (default true) | PSA1601, PSA1602, PSA1603; dropped properties are a warning PSA1606 of the operation |
 | `setSeriesType` | `target` (series); `type`; `axisGroup` | PSA1601, PSA1603 |
 | `addSeries` | `target` (chart); `name`; `values`; optional `xValues`, `bubbleSizes`, `type`, `axisGroup`, `position` | PSA1602, PSA1603, PSA1619 |
 | `deleteSeries` | `target` (series); `clearCells` (default false) | PSA1604 |
 | `moveSeries` | `target` (series); `position` (0 to count − 1) | PSA1604 |
 | `setChartTitle` | `target` (chart or axis); `text` (string, runs [{`text`, `bold`, `italic`, `size`, `color`}], null to remove, or `auto`); `overlay`; `fontSize` (1–400); `bold`; `color` | PSA3804, PSA3806 |
 | `setLegend` | `target` (chart); `visible`; `position`; `overlay`; `fontSize`; `hiddenEntries` and `shownEntries` (entry indices) | PSA1604, PSA1617 |
-| `setAxis` | `target` (axis); `visible`; `title`; `min`, `max` (number or `auto`); `majorUnit`, `minorUnit` (greater than 0 or `auto`); `logBase` (2–1000 or null); `reversed`; `numberFormat` {`code`, `sourceLinked`}; `tickLabelPosition`; `majorTickMark`, `minorTickMark`; `line` (the line of the axis, as in `setLine`); `majorGridlines`, `minorGridlines` (bool, or a line as in `setLine`, which also shows them); `crosses` (autoZero, max, min or a number); `displayUnits` (none, a built-in name or a number greater than 0); `labelRotation` (−90–90); `tickLabelSkip`, `tickMarkSkip` (at least 1 or `auto`); `categoryType` (text, date, auto); `baseTimeUnit`; `position`; `fontSize` | PSA1606, PSA1607, PSA1608, PSA3806, PSA1617 |
+| `setAxis` | `target` (axis); `visible`; `title`; `min`, `max` (number or `auto`); `majorUnit`, `minorUnit` (greater than 0 or `auto`); `logBase` (2–1000 or null); `reversed`; `numberFormat` {`code`, `sourceLinked`}; `tickLabelPosition`; `majorTickMark`, `minorTickMark`; `line` (the line of the axis, as in `setLine`); `majorGridlines`, `minorGridlines` (bool, or a line as in `setLine`, which also shows them); `crosses` (autoZero, max, min or a number); `displayUnits` (none, a built-in name or a number greater than 0); `labelRotation` (−90–90); `tickLabelSkip`, `tickMarkSkip` (at least 1 or `auto`); `categoryType` (text, date, auto); `baseTimeUnit`, `majorTimeUnit`, `minorTimeUnit` (days, months, years; date axis only; the last two set an automatic unit to 1, and are refused beside `"auto"`); `crossBetween` (value axis only); `noMultiLevelLabels`, `labelAlignment` (category axis only); `labelOffset` (0–1000; category or date axis); `showDisplayUnitsLabel`; `position`; `fontSize` | PSA1606 (also for a member that the kind of axis does not have), PSA1607, PSA1608, PSA3806, PSA1617 |
 | `setDataLabels` | `target` (chart, series or point); `show` {`value`, `categoryName`, `seriesName`, `percentage`, `bubbleSize`, `legendKey`, `valueFromCells`}; `position`; `numberFormat`; `separator`; `leaderLines`; `fontSize`; `color`; `valueFromCellsRange` (formula); `text` (point only: string or runs with fields); `delete` | PSA1606, PSA1608, PSA1609, PSA1613, PSA1617 |
 | `setSeriesFormat` | `target` (series); `fill` (color, `none`, or gradient {`stops`, `angle`}); `line` {`color`, `width` (0–1584), `dash`, `none`}; `effects` (as in `setEffects`; those that are not named stay); `marker` {`symbol`, `size` (2–72), `fill`, `line`}; `smooth`; `invertIfNegative`; `invertedFill`; `explosion` (0–400); `shape` | PSA1009, PSA1606, PSA3806 |
 | `setPointFormat` | `target` (point); the fields of `setSeriesFormat` that apply to points; `isSubtotal` (waterfall); `clear` (bool) | PSA1009, PSA1604, PSA1606 |
 | `setChartStyle` | `target` (chart); `style` (1–48); `palette` (catalog name, including the accessible palettes); `keepOverrides` (default false) | PSA1620 |
 | `setChartLayout` | `target` (plot area, chart or axis title, legend, data label, trendline label); `layout` {`x`, `y`, `width`, `height` (finite fractions), `mode` (factor or edge), `target` (inner or outer)} or `auto` | PSA1614, PSA1617 |
 | `setChartText` | `target` (chart or a text-bearing element); `fontFamily`; `fontSize` (1–400); `color`; `bold`; `italic`; `clearOverrides` | PSA3806 |
-| `setChartOptions` | `target` (chart); `group` (index, default 0); `emptyCellsAs`; `plotVisibleOnly`; `roundedCorners`; `showDataLabelsOverMax`; `varyColors`; `gapWidth` (0–500); `overlap` (−100–100); `gapDepth` (0–500); `holeSize` (1–90); `firstSliceAngle` (0–360); `bubbleScale` (0–300); `showNegativeBubbles`; `sizeRepresents`; `ofPie` {`type`, `splitType`, `splitPosition`, `customPoints`, `secondPieSize` (5–200)}; `radarStyle`; `scatterStyle`; `wireframe` | PSA1604, PSA1606, PSA3806, PSA1617 |
+| `setChartOptions` | `target` (chart); `group` (index, default 0); `emptyCellsAs`; `plotVisibleOnly`; `roundedCorners`; `showDataLabelsOverMax`; `varyColors`; `gapWidth` (0–500); `overlap` (−100–100); `gapDepth` (0–500); `holeSize` (1–90); `firstSliceAngle` (0–360); `bubbleScale` (0–300); `showNegativeBubbles`; `sizeRepresents`; `ofPie` {`type`, `splitType`, `splitPosition`, `customPoints`, `secondPieSize` (5–200)}; `radarStyle`; `scatterStyle`; `wireframe`; `date1904`; `protection` {`chartObject`, `data`, `formatting`, `selection`, `userInterface`; a member left out stays, and without any lock the chart has no protection}; `notAvailableAsBlank`; the last three are refused for extended charts, where `gapWidth` is the gap of the category axis | PSA1604, PSA1606, PSA3806, PSA1617 |
 | `addTrendline`, `setTrendline`, `removeTrendline` | `target` (series, or trendline for set and remove); `type`; `order` (2–6); `period` (2–255); `forward`, `backward` (0 or more); `intercept`; `displayEquation`; `displayRSquared`; `name`; `line` | PSA1604, PSA1606, PSA3806 |
 | `setErrorBars` | `target` (series); `direction` (x or y); `type` (both, minus, plus); `valueType` (fixed, percentage, standardDeviation, standardError, custom); `value` (0 or more); `plus`, `minus` (number arrays or a formula); `noEndCap`; `line`; `remove` | PSA1606, PSA1609, PSA3806 |
 | `setChartLines` | `target` (chart); `group`; `dropLines`, `highLowLines`, `seriesLines` (bool or line); `upDownBars` {`visible`, `gapWidth`, `upFill`, `downFill`} | PSA1606 |
@@ -4442,6 +4458,8 @@ Common rules:
 | `swapRowsAndColumns` | `target` (chart) | PSA1602 when references do not form one rectangle |
 | `setChartExOptions` | `target` (chart or series); `binning` {`mode`, `binWidth` (greater than 0), `binCount` (1–1000), `intervalClosed` (left, right), `underflow`, `overflow` (none, auto or a number)}; `quartileMethod`; `showMeanLine`; `showMeanMarkers`; `showInnerPoints`; `showOutliers`; `parentLabelLayout`; `subtotals` (indices); `showConnectorLines`; `regionLabels`; `projection`; `area` | PSA1604, PSA1617, PSA3806 |
 | `applyChartSummary` | `target` (chart); `overwrite` (default false); `includeTitle` (bool) | Writes the summary's alt text into the frame's description ([09]) when empty, or always with `overwrite` |
+
+`categoryType` is applied before the units of the same operation. `visible: false` hides the axis of an extended chart (`cx:axis@hidden`).
 
 ### 12.4 Operation error codes
 
