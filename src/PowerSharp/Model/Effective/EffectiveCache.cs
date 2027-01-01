@@ -3,6 +3,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp;
 
@@ -86,7 +89,7 @@ internal sealed class EffectiveGroup<TContext, TValue>
 /// Memory is bounded by the live nodes. The snapshot of a node is held by the node itself (<see cref="ModelNode.EffectiveEntries"/>), so it never
 /// keeps a node alive and disappears with it, and a read needs no table that all presentations share. A detached node has
 /// no presentation and no version: reading it computes the value every time, caches nothing and drops the entries it had
-/// while it was attached.
+/// while it was attached. An export of many slides drops the entries of a slide that it has written (<see cref="ReleasePage"/>).
 /// </para>
 /// <para>
 /// The cache uses no reflection and generates no code, so it is NativeAOT and trimming safe. A read that finds a current
@@ -190,6 +193,60 @@ internal static class EffectiveCache
     {
         // Every entry names the owner it was computed for, so none of them is current any more.
         stamp.CacheOwner = new object();
+    }
+
+    /// <summary>
+    /// Drops the entries of a page, its shapes, their texts and the cells of its tables, so that a pass over a long deck does not keep the values of every slide (NFR-NFR-102). They are
+    /// computed again when somebody asks for them; other threads can read meanwhile.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    internal static void ReleasePage(SlideBase page)
+    {
+        ReleaseNode(page);
+        foreach (Shape shape in page.Shapes.Descendants())
+        {
+            ReleaseNode(shape);
+            if (shape is ITextBodyOwner { TextBody: { } body })
+            {
+                ReleaseText(body);
+            }
+            else if (shape is Table table)
+            {
+                foreach (TableRow row in table.Rows)
+                {
+                    ReleaseNode(row);
+                    foreach (TableCell cell in row.Cells)
+                    {
+                        ReleaseNode(cell);
+                        if (cell.TextBody is { } text)
+                        {
+                            ReleaseText(text);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void ReleaseText(TextBody body)
+    {
+        ReleaseNode(body);
+        foreach (Paragraph paragraph in body.Paragraphs)
+        {
+            ReleaseNode(paragraph);
+            foreach (InlineItem item in paragraph.Items)
+            {
+                ReleaseNode(item);
+            }
+        }
+    }
+
+    private static void ReleaseNode(ModelNode node)
+    {
+        if (Volatile.Read(ref node.EffectiveEntries) is not null)
+        {
+            Volatile.Write(ref node.EffectiveEntries, null);
+        }
     }
 
     private static bool TryGet<TValue>(Entry? first, object owner, long version, object group, [MaybeNullWhen(false)] out TValue value)

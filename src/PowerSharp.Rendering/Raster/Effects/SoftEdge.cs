@@ -67,14 +67,14 @@ internal static class SoftEdge
         }
 
         LayerRect bounds = place ?? new LayerRect(0, 0, surface.Width, surface.Height);
-        using Surface mask = context.Surfaces.Rent(surface.Width, surface.Height);
+        using var mask = AlphaPlane.Rent(context, surface.Width, surface.Height);
         AlphaMorphology.Erode(context, surface, mask, (radius * AlphaMorphology.SoftEdgeErosionFactor) + AlphaMorphology.PixelEdge);
-        GaussianBlur.Blur(context, mask, bounds, mask, bounds, radius * AlphaMorphology.SoftEdgeSigmaFactor);
+        AlphaBlur.Blur(context, new AlphaRows(mask), bounds, mask, bounds, radius * AlphaMorphology.SoftEdgeSigmaFactor);
         Multiply(context, surface, mask);
     }
 
     // C ← C × M': every premultiplied channel times the alpha of the feathered mask, divided by 255.
-    private static void Multiply(RenderContext context, Surface surface, Surface mask)
+    private static void Multiply(RenderContext context, Surface surface, AlphaPlane mask)
     {
         int width = surface.Width;
         SimdKernelSet kernels = context.Simd.Kernels;
@@ -83,15 +83,11 @@ internal static class SoftEdge
         {
             GaussianBlur.CheckCancellation(context, y);
             Span<byte> row = surface.GetRow(y);
-            ReadOnlySpan<byte> factors = mask.GetRow(y);
+            ReadOnlySpan<ushort> factors = mask.GetRow(y);
             for (int x = 0; x < width; x += values.Length)
             {
                 int count = Math.Min(values.Length, width - x);
-                for (int i = 0; i < count; i++)
-                {
-                    values[i] = factors[((x + i) * Surface.BytesPerPixel) + 3];
-                }
-
+                BlurKernels.Narrow(kernels, values[..count], factors.Slice(x, count));
                 SpanKernels.MultiplyMask(kernels, row.Slice(x * Surface.BytesPerPixel, count * Surface.BytesPerPixel), values[..count]);
             }
         }

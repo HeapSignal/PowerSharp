@@ -355,6 +355,31 @@ public sealed partial class RasterIslandWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-100")]
+    public void IslandsOfTheSameRowsAtOtherPlaces_AreTwoImages()
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        builder.PushLayer(Blurred());
+        Fill(builder, 10, 10, 30, 20);
+        builder.PopLayer();
+        builder.PushLayer(Blurred());
+        Fill(builder, 82, 10, 30, 20);
+        builder.PopLayer();
+        int calls = 0;
+        var lengths = new List<int>();
+        SolidRenderer renderer = new(64, 32, 0, 128, pixels =>
+        {
+            lengths.Add(pixels.Length);
+            pixels[(calls++ == 0 ? pixels.Length / 4 : pixels.Length / 2)..].Fill(200);
+        });
+
+        Emitted emitted = Emit(builder.Build(), renderer);
+
+        Assert.AreEqual(lengths[0], lengths[1]);
+        Assert.AreEqual(2, emitted.Islands.ImageCount);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-100")]
     public void IslandsWithOtherPixels_AreTwoImages()
     {
         DisplayListBuilder builder = new(s_pageSize);
@@ -481,17 +506,20 @@ public sealed partial class RasterIslandWriterTests
     // The samples are written some rows at a time; an island of several such blocks, no two rows alike, has to be the same as one that is converted at once.
     [TestMethod]
     [Requirement("NFR-PDF-006")]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void IslandOfManyBlocks_HasEverySample(bool opaque)
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public void IslandOfManyBlocks_HasEverySample(bool opaque, bool hasEqualRows)
     {
         byte[] source = [];
         SolidRenderer renderer = new(0, 0, 0, 0, pixels =>
         {
             for (int i = 0; i < pixels.Length; i += 4)
             {
-                int a = i / 4 % 251;
-                pixels[i] = (byte)(a * (i / 1021 % 256) / 255);
+                int at = !hasEqualRows ? i : i < pixels.Length / 2 ? 5000 : 90000;
+                int a = at / 4 % 251;
+                pixels[i] = (byte)(a * (at / 1021 % 256) / 255);
                 pixels[i + 1] = (byte)(a / 2);
                 pixels[i + 2] = (byte)a;
                 pixels[i + 3] = (byte)a;

@@ -100,6 +100,57 @@ public sealed class EuclideanDistanceTransformTests
     }
 
     [TestMethod]
+    public void RectanglesOfSeeds_WithRepeatedRowsAndColumns_GiveTheExactDistancesUpToTheLimit()
+    {
+        using ResourceBudget budget = NewBudget();
+        var random = new Random(40_44);
+        for (int mask = 0; mask < 60; mask++)
+        {
+            int width = random.Next(1, 70);
+            int height = random.Next(1, 70);
+            bool[] seeds = new bool[width * height];
+            for (int rectangle = random.Next(1, 4); rectangle > 0; rectangle--)
+            {
+                int left = random.Next(width);
+                int top = random.Next(height);
+                int right = random.Next(left, width);
+                int bottom = random.Next(top, height);
+                for (int y = top; y <= bottom; y++)
+                {
+                    seeds.AsSpan((y * width) + left, right - left + 1).Fill(true);
+                }
+            }
+
+            if (mask % 2 == 0)
+            {
+                // The seeds of a soft edge lie outside the shape.
+                for (int i = 0; i < seeds.Length; i++)
+                {
+                    seeds[i] = !seeds[i];
+                }
+            }
+
+            long limit = mask % 3 == 0 ? Infinity : random.Next(1, 400);
+            long[] expected = BruteForce(seeds, width, height);
+            long[] actual = new long[seeds.Length];
+            for (int i = 0; i < actual.Length; i++)
+            {
+                actual[i] = seeds[i] ? 0 : Infinity;
+            }
+
+            EuclideanDistanceTransform.Transform(actual, width, height, budget, limit: limit);
+
+            for (int i = 0; i < actual.Length; i++)
+            {
+                if (expected[i] <= limit ? actual[i] != expected[i] : actual[i] <= limit)
+                {
+                    Assert.Fail($"mask {mask}: {width} x {height}, limit {limit}, pixel {i}: {actual[i]} for {expected[i]}");
+                }
+            }
+        }
+    }
+
+    [TestMethod]
     public void ASingleSeedPixel_GivesTheSquaredDistanceToItEverywhere()
     {
         using ResourceBudget budget = NewBudget();

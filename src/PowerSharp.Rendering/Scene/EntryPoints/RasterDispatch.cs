@@ -25,7 +25,7 @@ internal sealed class RasterDispatch : IDisposable
     private RasterBackendOptions _backend;
     private readonly IRasterEngine _engine;
 
-    internal RasterDispatch(Presentation presentation, RasterOptions raster, RenderOptions scene, IFontProvider? fonts = null)
+    internal RasterDispatch(Presentation presentation, RasterOptions raster, RenderOptions scene, IFontProvider? fonts = null, CacheSwitch caches = CacheSwitch.Enabled)
     {
         // An image has no place for a table that is only read out.
         scene = scene.WithoutChartDataTables() with { ChartImage = raster };
@@ -46,7 +46,7 @@ internal sealed class RasterDispatch : IDisposable
 
         var diagnostics = new DiagnosticsReporter(sink ?? DiagnosticsSinks.Null);
         RasterEncoder.RequireSupported(raster.Format, diagnostics);
-        Session = SessionIslands.CreateSession(presentation, scene, fonts, CacheSwitch.Enabled, given.Limits);
+        Session = SessionIslands.CreateSession(presentation, scene, fonts, caches, given.Limits);
         try
         {
             _backend = given with

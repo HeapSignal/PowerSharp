@@ -51,6 +51,30 @@ public sealed class SequentialBuildTests
     }
 
     [TestMethod]
+    [Requirement("NFR-NFR-102")]
+    public void LongDeck_KeepsTheEffectiveValuesOfItsFirstSlides_AndBuildsTheSamePagesAgain()
+    {
+        const int Count = RenderSession.KeptSlides + 3;
+        using var scene = new TestSceneEnvironment(Count);
+        for (int i = 0; i < Count; i++)
+        {
+            _ = TestSceneEnvironment.AddBox(scene.Presentation.Slides[i].Shapes.Shapes, $"Box {i}");
+        }
+
+        using RenderSession session = scene.NewSession(new RenderOptions { MaxDegreeOfParallelism = 1 });
+
+        string[] first = [.. session.BuildPages(PageSelection.AllSlides).Select(TestSceneEnvironment.Text)];
+
+        for (int i = 0; i < Count; i++)
+        {
+            Assert.AreEqual(i < RenderSession.KeptSlides, EffectiveCache.IsTracked(scene.Presentation.Slides[i].Shapes.Shapes[0]), $"slide {i}");
+        }
+
+        using RenderSession other = scene.NewSession(new RenderOptions { MaxDegreeOfParallelism = 1 });
+        CollectionAssert.AreEqual(first, other.BuildPages(PageSelection.AllSlides).Select(TestSceneEnvironment.Text).ToArray());
+    }
+
+    [TestMethod]
     public void PagesThatAreNotTaken_AreNotBuilt()
     {
         var builder = new RecordingBuilder();

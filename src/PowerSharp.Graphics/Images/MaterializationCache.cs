@@ -53,6 +53,11 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
     // Resident entries, most recently used first. Pending entries are in _entries only.
     private readonly LinkedList<Entry> _recency = new();
+
+    // With a smaller limit for pictures that were asked for once: those, in the same order. A second request moves an entry to the other list.
+    private readonly LinkedList<Entry> _once = new();
+    private readonly long _onceCapacityBytes;
+    private long _onceBytes;
     private long _residentBytes;
     private long _hits;
     private long _misses;
@@ -69,6 +74,21 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacityBytes);
         _inner = inner;
         CapacityBytes = capacityBytes;
+        _onceCapacityBytes = capacityBytes;
+    }
+
+    /// <summary>
+    /// Initializes a cache for a run over many pages, most of whose pictures are on one page: it keeps few of the pictures that were asked for once, and the last one in any case, so that the
+    /// picture of a background is kept from its second page on (NFR-NFR-102, NFR-NFR-103).
+    /// </summary>
+    /// <param name="inner">The materializer that decodes the pictures.</param>
+    /// <param name="capacityBytes">The most bytes of pixels that stay.</param>
+    /// <param name="onceCapacityBytes">The most bytes of them for the pictures that were asked for once.</param>
+    internal MaterializationCache(IImageMaterializer inner, long capacityBytes, long onceCapacityBytes)
+        : this(inner, capacityBytes)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(onceCapacityBytes);
+        _onceCapacityBytes = Math.Min(onceCapacityBytes, capacityBytes);
     }
 
     /// <summary>Gets the most bytes of rented arrays that the cache keeps.</summary>
@@ -81,7 +101,7 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
         {
             lock (_gate)
             {
-                return _recency.Count;
+                return _recency.Count + _once.Count;
             }
         }
     }
@@ -288,7 +308,9 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
                 entry.Resident = true;
                 entry.HeldBytes = held;
                 _residentBytes += held;
-                entry.Node = _recency.AddFirst(entry);
+                entry.IsOnce = _onceCapacityBytes < CapacityBytes;
+                _onceBytes += entry.IsOnce ? held : 0;
+                entry.Node = (entry.IsOnce ? _once : _recency).AddFirst(entry);
                 EvictToCapacity();
             }
 
@@ -349,7 +371,19 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
     private void Touch(Entry entry)
     {
-        if (entry.Node is { } node && node != _recency.First)
+        if (entry.Node is not { } node)
+        {
+            return;
+        }
+
+        if (entry.IsOnce)
+        {
+            entry.IsOnce = false;
+            _onceBytes -= entry.HeldBytes;
+            _once.Remove(node);
+            _recency.AddFirst(node);
+        }
+        else if (node != _recency.First)
         {
             _recency.Remove(node);
             _recency.AddFirst(node);
@@ -358,7 +392,12 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
     private void EvictToCapacity()
     {
-        while (_residentBytes > CapacityBytes && _recency.Last is { } last)
+        while (_onceBytes > _onceCapacityBytes && _once.Count > 1)
+        {
+            Evict(_once.Last!.Value);
+        }
+
+        while (_residentBytes > CapacityBytes && (_recency.Last ?? _once.Last) is { } last)
         {
             Evict(last.Value);
         }
@@ -366,7 +405,8 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
     private void Evict(Entry entry)
     {
-        _recency.Remove(entry.Node!);
+        (entry.IsOnce ? _once : _recency).Remove(entry.Node!);
+        _onceBytes -= entry.IsOnce ? entry.HeldBytes : 0;
         entry.Node = null;
         entry.Resident = false;
         _residentBytes -= entry.HeldBytes;
@@ -376,7 +416,7 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
     private void DropResident()
     {
-        while (_recency.Last is { } last)
+        while ((_recency.Last ?? _once.Last) is { } last)
         {
             Evict(last.Value);
         }
@@ -429,6 +469,8 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
         public bool Resident { get; set; }
 
         public long HeldBytes { get; set; }
+
+        public bool IsOnce { get; set; }
 
         public int Waiters { get; set; }
 

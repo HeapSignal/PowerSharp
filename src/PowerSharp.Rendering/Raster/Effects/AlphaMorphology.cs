@@ -55,7 +55,7 @@ internal static class AlphaMorphology
     internal const byte Opaque = 255;
 
     /// <summary>
-    /// Writes the eroded mask of a surface: 255 where the distance from the pixel centre to the centre of the nearest pixel with
+    /// Writes the eroded mask of a surface: 65,535 where the distance from the pixel centre to the centre of the nearest pixel with
     /// A &lt; <see cref="AlphaThreshold"/> exceeds <paramref name="distance"/>, 0 elsewhere. The pixels outside the surface are
     /// transparent, so they are such pixels.
     /// </summary>
@@ -67,7 +67,7 @@ internal static class AlphaMorphology
     /// <exception cref="ArgumentException">The surfaces differ in size.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The grid does not fit in the memory budget.</exception>
-    internal static void Erode(RenderContext context, Surface content, Surface mask, double distance)
+    internal static void Erode(RenderContext context, Surface content, AlphaPlane mask, double distance)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(content);
@@ -83,7 +83,7 @@ internal static class AlphaMorphology
         var ringed = new LayerRect(-1, -1, content.Width + 1, content.Height + 1);
         int reach = checked((int)Math.Ceiling(Math.Clamp(distance, 0.0, EffectRadius.MaxDeviceRadius))) + 1;
         double limit = distance * distance;
-        RunTiles(context, bounds, reach, ringed, mask, bounds, limit, inside: false, (grid, area) =>
+        RunTiles(context, bounds, reach, ringed, limit, (squared, tile, y) => WriteMask(mask.GetRow(y).Slice(tile.Left, tile.Width), squared, limit), (grid, area) =>
         {
             for (int y = area.Top; y < area.Bottom; y++)
             {
@@ -95,6 +95,12 @@ internal static class AlphaMorphology
                 }
 
                 ReadOnlySpan<byte> row = content.GetRow(y);
+                if (y > Math.Max(area.Top, 0) && row.SequenceEqual(content.GetRow(y - 1)))
+                {
+                    grid.Slice((y - area.Top - 1) * area.Width, area.Width).CopyTo(line);
+                    continue;
+                }
+
                 for (int x = area.Left; x < area.Right; x++)
                 {
                     line[x - area.Left] = x < 0 || x >= bounds.Right || row[(x * Surface.BytesPerPixel) + 3] < AlphaThreshold ? 0 : EuclideanDistanceTransform.Infinity;
@@ -127,7 +133,7 @@ internal static class AlphaMorphology
         }
 
         double limit = distance * distance;
-        RunTiles(context, maskBounds, DilationReach(distance), maskBounds, mask, maskBounds, limit, inside: true, (grid, area) =>
+        RunTiles(context, maskBounds, DilationReach(distance), maskBounds, limit, WriteRow, (grid, area) =>
         {
             grid.Fill(EuclideanDistanceTransform.Infinity);
             LayerRect overlap = GaussianBlur.Intersect(contentBounds, area);
@@ -144,6 +150,12 @@ internal static class AlphaMorphology
                 }
             }
         });
+
+        void WriteRow(ReadOnlySpan<long> squared, LayerRect tile, int y)
+        {
+            Span<byte> row = mask.GetRow(y - maskBounds.Top).Slice((tile.Left - maskBounds.Left) * Surface.BytesPerPixel, tile.Width * Surface.BytesPerPixel);
+            WriteMask(row, squared, limit);
+        }
     }
 
     /// <summary>
@@ -165,13 +177,17 @@ internal static class AlphaMorphology
     // Writes the seeds of an area into its grid: 0 for a seed, infinity for the others.
     private delegate void SeedWriter(Span<long> grid, LayerRect area);
 
+    // Writes a row of a tile of the mask from its squared distances.
+    private delegate void MaskWriter(ReadOnlySpan<long> squared, LayerRect tile, int y);
+
     // The mask of each tile from the distances in the tile and in the border that the compared distance reaches: a seed farther away cannot
     // change a pixel, and one that is near enough is in the border.
-    private static void RunTiles(RenderContext context, LayerRect output, int reach, LayerRect input, Surface mask, LayerRect maskBounds, double limit, bool inside, SeedWriter seeds)
+    private static void RunTiles(RenderContext context, LayerRect output, int reach, LayerRect input, double limit, MaskWriter mask, SeedWriter seeds)
     {
         int side = EffectTiler.SideFor(context.EffectTileSize, reach);
         long widest = Math.Min(input.Width, side + (2L * reach));
         long highest = Math.Min(input.Height, side + (2L * reach));
+        long needed = (long)Math.Min(Math.Ceiling(limit), EuclideanDistanceTransform.MaxFiniteValue);
         using RentedBuffer<long> rented = context.Budget.Buffers.Rent<long>(checked((int)(widest * highest)));
         foreach (LayerRect tile in EffectTiler.Cut(output, side))
         {
@@ -179,28 +195,33 @@ internal static class AlphaMorphology
             LayerRect area = EffectTiler.WithBorder(tile, reach, input);
             Span<long> grid = rented.Span[..(area.Width * area.Height)];
             seeds(grid, area);
-            EuclideanDistanceTransform.Transform(grid, area.Width, area.Height, context.Budget, context.ThrowIfCancellationRequested);
+            EuclideanDistanceTransform.Transform(grid, area.Width, area.Height, context.Budget, context.ThrowIfCancellationRequested, needed);
             for (int y = tile.Top; y < tile.Bottom; y++)
             {
                 GaussianBlur.CheckCancellation(context, y - tile.Top);
-                Span<byte> row = mask.GetRow(y - maskBounds.Top).Slice((tile.Left - maskBounds.Left) * Surface.BytesPerPixel, tile.Width * Surface.BytesPerPixel);
-                WriteMask(row, grid.Slice(((y - area.Top) * area.Width) + tile.Left - area.Left, tile.Width), limit, inside);
+                mask(grid.Slice(((y - area.Top) * area.Width) + tile.Left - area.Left, tile.Width), tile, y);
             }
         }
     }
 
-    // One row of a mask from its squared distances: 255 where D < limit (inside, the dilation) or D > limit (the erosion), 0 elsewhere.
-    // A squared distance is an exact integer below 2^53, so its conversion to double is exact.
-    private static void WriteMask(Span<byte> row, ReadOnlySpan<long> squared, double limit, bool inside)
+    // One row of the mask of an erosion: all of it where D > limit, nothing elsewhere. A squared distance is an exact integer below 2^53, so its conversion to double is exact.
+    private static void WriteMask(Span<ushort> row, ReadOnlySpan<long> squared, double limit)
+    {
+        row = row[..squared.Length];
+        for (int x = 0; x < squared.Length; x++)
+        {
+            row[x] = squared[x] > limit ? ushort.MaxValue : (ushort)0;
+        }
+    }
+
+    // One row of the mask of a dilation: 255 where D < limit, 0 elsewhere.
+    private static void WriteMask(Span<byte> row, ReadOnlySpan<long> squared, double limit)
     {
         row.Clear();
         for (int x = 0; x < squared.Length; x++)
         {
             long value = squared[x];
-            bool set = inside
-                ? value != EuclideanDistanceTransform.Infinity && value < limit
-                : value > limit;
-            if (set)
+            if (value != EuclideanDistanceTransform.Infinity && value < limit)
             {
                 row[(x * Surface.BytesPerPixel) + 3] = Opaque;
             }

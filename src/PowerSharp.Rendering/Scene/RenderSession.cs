@@ -39,6 +39,9 @@ namespace PowerSharp.Rendering;
 /// </remarks>
 public sealed class RenderSession : IDisposable
 {
+    /// <summary>The slides at the start of a list of pages whose effective values stay cached after they were drawn.</summary>
+    internal const int KeptSlides = 64;
+
     private readonly ISceneBuilder _builder;
     private readonly MaterializationCache _images;
     private readonly SessionFonts _fonts;
@@ -56,7 +59,8 @@ public sealed class RenderSession : IDisposable
         _images = new MaterializationCache(
             // The backends draw their own placeholder for a picture that cannot be decoded and report it (spec 25 FR-RAS-178).
             new ImageMaterializer(ImageOptionsBridge.ToMaterializerOptions(snapshot)),
-            SessionCaches.ImageBytes);
+            SessionCaches.ImageBytes,
+            caches.OnceImageBytes);
     }
 
     /// <summary>Gets the caches, for their counters.</summary>
@@ -281,9 +285,34 @@ public sealed class RenderSession : IDisposable
     {
         OutputPages output = GetOutput(pages);
         int degree = Math.Min(ParallelismPolicy.EffectiveDegree(maxDegreeOfParallelism), pages.Count);
+        int taken = 0;
         foreach (ScenePage page in ParallelPageBuilder.Build(pages, degree, page => BuildOutputPage(page, output, ct), Options.Progress, ct))
         {
             yield return page;
+            if (++taken > KeptSlides && (taken == pages.Count || pages[taken].Index != pages[taken - 1].Index))
+            {
+                ReleaseValues(pages[taken - 1]);
+            }
+        }
+    }
+
+    // NFR-NFR-102: the effective values of a slide are needed while its pages are drawn. Those of the first slides stay for the next export of a deck of common length.
+    private void ReleaseValues(PageRef page)
+    {
+        if (page.Kind is not (ScenePageKind.Slide or ScenePageKind.NotesPage) || Volatile.Read(ref _state) is not { } state || state.Snapshot.IsStale)
+        {
+            return;
+        }
+
+        SlideList slides = state.Snapshot.Presentation.Slides;
+        if (page.Index < slides.Count)
+        {
+            Slide slide = slides[page.Index];
+            EffectiveCache.ReleasePage(slide);
+            if (page.Kind is ScenePageKind.NotesPage && slide.Notes is { } notes)
+            {
+                EffectiveCache.ReleasePage(notes);
+            }
         }
     }
 

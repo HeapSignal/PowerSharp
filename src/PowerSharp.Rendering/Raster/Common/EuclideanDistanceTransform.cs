@@ -63,11 +63,12 @@ internal static class EuclideanDistanceTransform
     /// <param name="height">The number of rows; at least 0 and at most <see cref="MaxSide"/>.</param>
     /// <param name="budget">The budget whose buffer pool the work buffers are rented from.</param>
     /// <param name="checkpoint">Called after every 64 rows or columns, so that a long transform can be cancelled; <see langword="null"/> for none.</param>
+    /// <param name="limit">A squared distance above which the caller does not need the value: those samples may be anything above it, which makes large even areas cheap.</param>
     /// <exception cref="ArgumentNullException"><paramref name="budget"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is negative or above <see cref="MaxSide"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="grid"/> is shorter than <paramref name="width"/> × <paramref name="height"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The work buffers do not fit in the memory budget.</exception>
-    internal static void Transform(Span<long> grid, int width, int height, ResourceBudget budget, Action? checkpoint = null)
+    internal static void Transform(Span<long> grid, int width, int height, ResourceBudget budget, Action? checkpoint = null, long limit = Infinity)
     {
         ArgumentNullException.ThrowIfNull(budget);
         ArgumentOutOfRangeException.ThrowIfNegative(width);
@@ -92,12 +93,29 @@ internal static class EuclideanDistanceTransform
         Span<int> v = roots.Span;
         Span<double> z = bounds.Span;
 
-        // Rows: each row is contiguous, so it is its own input; the result goes through the output line.
+        // Rows: each row is contiguous, so it is its own input; the result goes through the output line. A row like the one before has its result, as most rows of a rectangle.
         Span<long> line = output.Span[..width];
+        Span<long> before = input.Span[..width];
         for (int y = 0; y < height; y++)
         {
             Span<long> row = grid.Slice(y * width, width);
-            Transform1D(row, line, v, z);
+            if (y == 0 || !row.SequenceEqual(before))
+            {
+                row.CopyTo(before);
+                if (!TryTransformSeeds(row, line))
+                {
+                    Transform1D(row, line, v, z);
+                }
+
+                if (limit != Infinity)
+                {
+                    foreach (ref long value in line)
+                    {
+                        value = value > limit ? Infinity : value;
+                    }
+                }
+            }
+
             line.CopyTo(row);
             if (checkpoint is not null && (y + 1) % CheckpointLines == 0)
             {
@@ -105,20 +123,26 @@ internal static class EuclideanDistanceTransform
             }
         }
 
-        // Columns: gathered into the input line, transformed, scattered back.
+        // Columns: gathered into the input line, transformed, scattered back. Those that are like the one to the left are filled in at the end.
+        using RentedBuffer<bool> repeats = budget.Buffers.Rent<bool>(width);
+        Span<bool> repeated = repeats.Span[..width];
+        bool isAnyRepeated = FindRepeatedColumns(grid, width, height, repeated);
         Span<long> column = input.Span[..height];
         Span<long> result = output.Span[..height];
         for (int x = 0; x < width; x++)
         {
-            for (int y = 0; y < height; y++)
+            if (!repeated[x])
             {
-                column[y] = grid[(y * width) + x];
-            }
+                for (int y = 0; y < height; y++)
+                {
+                    column[y] = grid[(y * width) + x];
+                }
 
-            Transform1D(column, result, v, z);
-            for (int y = 0; y < height; y++)
-            {
-                grid[(y * width) + x] = result[y];
+                Transform1D(column, result, v, z);
+                for (int y = 0; y < height; y++)
+                {
+                    grid[(y * width) + x] = result[y];
+                }
             }
 
             if (checkpoint is not null && (x + 1) % CheckpointLines == 0)
@@ -126,6 +150,83 @@ internal static class EuclideanDistanceTransform
                 checkpoint();
             }
         }
+
+        if (isAnyRepeated)
+        {
+            for (int start = NextRun(repeated, 0); start < width;)
+            {
+                int length = repeated[start..].IndexOf(false);
+                length = length < 0 ? width - start : length;
+                for (int y = 0; y < height; y++)
+                {
+                    Span<long> row = grid.Slice(y * width, width);
+                    row.Slice(start, length).Fill(row[start - 1]);
+                }
+
+                start = NextRun(repeated, start + length);
+            }
+        }
+    }
+
+    private static int NextRun(ReadOnlySpan<bool> repeated, int from)
+    {
+        int next = repeated[from..].IndexOf(true);
+        return next < 0 ? repeated.Length : from + next;
+    }
+
+    // Marks the columns whose values are those of the column to the left. The rows are read one after the other, as they lie in memory.
+    private static bool FindRepeatedColumns(ReadOnlySpan<long> grid, int width, int height, Span<bool> repeated)
+    {
+        repeated.Fill(true);
+        repeated[0] = false;
+        ReadOnlySpan<long> before = default;
+        for (int y = 0; y < height; y++)
+        {
+            ReadOnlySpan<long> row = grid.Slice(y * width, width);
+            if (row.SequenceEqual(before))
+            {
+                continue;
+            }
+
+            before = row;
+            for (int x = 1; x < row.Length; x++)
+            {
+                repeated[x] &= row[x] == row[x - 1];
+            }
+        }
+
+        return repeated.Contains(true);
+    }
+
+    // A line of seeds, which has only 0 and infinity: the square of the distance to the nearest seed on either side.
+    private static bool TryTransformSeeds(ReadOnlySpan<long> f, Span<long> d)
+    {
+        if (f.ContainsAnyExcept(0L, Infinity))
+        {
+            return false;
+        }
+
+        d = d[..f.Length];
+        int seed = -1;
+        for (int q = 0; q < f.Length; q++)
+        {
+            seed = f[q] == 0 ? q : seed;
+            long offset = q - seed;
+            d[q] = seed < 0 ? Infinity : offset * offset;
+        }
+
+        seed = -1;
+        for (int q = f.Length - 1; q >= 0; q--)
+        {
+            seed = f[q] == 0 ? q : seed;
+            if (seed >= 0)
+            {
+                long offset = seed - q;
+                d[q] = Math.Min(d[q], offset * offset);
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

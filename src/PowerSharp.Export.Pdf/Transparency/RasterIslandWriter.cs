@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -500,7 +501,7 @@ internal sealed class RasterIslandWriter
         byte[] alpha = ArrayPool<byte>.Shared.Rent(width * blockRows);
         try
         {
-            IslandSamples samples = new(pixels, width, height, stride, blockRows, !masked && minimum < byte.MaxValue, color, alpha);
+            IslandSamples samples = new(pixels, width, height, stride, blockRows, !masked && minimum < byte.MaxValue, _settings.Opaque, color, alpha);
             string key = Hash(samples, masked);
             if (_images.TryGetValue(key, out number))
             {
@@ -533,16 +534,35 @@ internal sealed class RasterIslandWriter
     // The smallest and the largest alpha.
     private static (byte Minimum, byte Maximum) AlphaRange(ReadOnlySpan<byte> pixels, int width, int height, int stride)
     {
+        Vector128<byte> minima = Vector128<byte>.AllBitsSet;
+        Vector128<byte> maxima = Vector128<byte>.Zero;
         byte minimum = byte.MaxValue;
         byte maximum = 0;
         for (int y = 0; y < height; y++)
         {
             ReadOnlySpan<byte> row = pixels.Slice(y * stride, 4 * width);
-            for (int i = 3; i < row.Length; i += 4)
+            int i = 0;
+            if (Vector128.IsHardwareAccelerated)
+            {
+                for (; i <= row.Length - Vector128<byte>.Count; i += Vector128<byte>.Count)
+                {
+                    var four = Vector128.Create(row[i..]);
+                    minima = Vector128.Min(minima, four);
+                    maxima = Vector128.Max(maxima, four);
+                }
+            }
+
+            for (i += 3; i < row.Length; i += 4)
             {
                 minimum = Math.Min(minimum, row[i]);
                 maximum = Math.Max(maximum, row[i]);
             }
+        }
+
+        for (int i = 3; i < Vector128<byte>.Count; i += 4)
+        {
+            minimum = Math.Min(minimum, minima[i]);
+            maximum = Math.Max(maximum, maxima[i]);
         }
 
         return (minimum, maximum);
@@ -566,6 +586,14 @@ internal sealed class RasterIslandWriter
         for (int y = 0; y < height; y++)
         {
             ReadOnlySpan<byte> row = pixels.Slice(y * stride, 4 * width);
+            if (y > 0 && row.SequenceEqual(pixels.Slice((y - 1) * stride, 4 * width)))
+            {
+                color.Slice(target - (3 * width), 3 * width).CopyTo(color[target..]);
+                alpha.Slice((y - 1) * width, width).CopyTo(alpha[(y * width)..]);
+                target += 3 * width;
+                continue;
+            }
+
             for (int x = 0; x < width; x++)
             {
                 ReadOnlySpan<byte> pixel = row.Slice(4 * x, 4);
@@ -599,7 +627,8 @@ internal sealed class RasterIslandWriter
         return (minimum, maximum);
     }
 
-    // The key of an image: SHA-256 of its size, whether it has a mask, its color samples and (with a mask) its alpha samples.
+    // The key of an image: SHA-256 of its size, whether it has a mask and its pixels, or its color samples when they lie on white. Different premultiplied pixels have different samples. A row
+    // like the one before, as most rows of a rectangle with a shadow or soft edge, is hashed as one byte.
     private static string Hash(in IslandSamples samples, bool masked)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -608,13 +637,30 @@ internal sealed class RasterIslandWriter
         BinaryPrimitives.WriteInt32BigEndian(header[4..], samples.Height);
         header[8] = masked ? (byte)1 : (byte)0;
         hash.AppendData(header);
-        for (int y = 0; y < samples.Height; y += samples.BlockRows)
+        if (samples.IsOpaqueOnly)
         {
-            samples.Read(y, out ReadOnlySpan<byte> color, out ReadOnlySpan<byte> alpha);
-            hash.AppendData(color);
-            if (masked)
+            for (int y = 0; y < samples.Height; y += samples.BlockRows)
             {
-                hash.AppendData(alpha);
+                samples.Read(y, out ReadOnlySpan<byte> color, out _);
+                hash.AppendData(color);
+            }
+        }
+        else
+        {
+            ReadOnlySpan<byte> before = default;
+            for (int y = 0; y < samples.Height; y++)
+            {
+                ReadOnlySpan<byte> row = samples.GetPixels(y);
+                if (row.SequenceEqual(before))
+                {
+                    hash.AppendData("="u8);
+                }
+                else
+                {
+                    hash.AppendData(":"u8);
+                    hash.AppendData(row);
+                    before = row;
+                }
             }
         }
 
@@ -665,7 +711,7 @@ internal sealed class RasterIslandWriter
     private readonly record struct ImageEntries(int Width, int Height, bool IsMask, int Mask);
 
     // The samples of an island, some rows at a time: a page of 300 DPI has 25 MB of them, which are never in memory together (NFR-PDF-006).
-    private readonly ref struct IslandSamples(ReadOnlySpan<byte> pixels, int width, int height, int stride, int blockRows, bool onWhite, Span<byte> color, Span<byte> alpha)
+    private readonly ref struct IslandSamples(ReadOnlySpan<byte> pixels, int width, int height, int stride, int blockRows, bool onWhite, bool isOpaqueOnly, Span<byte> color, Span<byte> alpha)
     {
         private readonly ReadOnlySpan<byte> _pixels = pixels;
         private readonly Span<byte> _color = color;
@@ -678,6 +724,14 @@ internal sealed class RasterIslandWriter
         public int Height { get; } = height;
 
         public int BlockRows { get; } = blockRows;
+
+        // Whether the images have no mask whatever their pixels are, so that different pixels can have the same samples.
+        public bool IsOpaqueOnly { get; } = isOpaqueOnly;
+
+        public ReadOnlySpan<byte> GetPixels(int y)
+        {
+            return _pixels.Slice(y * _stride, 4 * Width);
+        }
 
         // Gives the color and alpha samples of the rows from y on; the next call overwrites them.
         public void Read(int y, out ReadOnlySpan<byte> color, out ReadOnlySpan<byte> alpha)

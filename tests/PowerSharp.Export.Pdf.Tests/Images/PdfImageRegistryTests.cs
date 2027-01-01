@@ -55,6 +55,25 @@ public sealed class PdfImageRegistryTests
         CollectionAssert.AreEqual(jpeg, data);
     }
 
+    /// <summary>An opaque picture that is scaled down is a JPEG image again, in one component when it has only grays.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-143")]
+    [DataRow(false, "DeviceRGB")]
+    [DataRow(true, "DeviceGray")]
+    public void ScaledJpeg_IsEncodedAgain_InTheSpaceOfItsPixels(bool isGray, string space)
+    {
+        using var pictures = new PictureDeck();
+        byte[] jpeg = PictureDeck.Encode(64, 32, (x, y) => ((byte)(4 * x), (byte)(isGray ? 4 * x : 8 * y), (byte)(isGray ? 4 * x : 0), 255), new Imaging.JpegEncoderOptions(90));
+        ImageResource image = pictures.Add(jpeg, ImageFormat.Jpeg, 64, 32);
+
+        byte[] file = pictures.Export(72f, image, new Matrix3x2(16, 0, 0, 8, 0, 0));
+
+        (int _, string dictionary, byte[] data) = ExportedPdf.TopLevelStreams(file).Single(static s => s.Dictionary.Contains("/Subtype/Image", StringComparison.Ordinal));
+        Assert.Contains($"/Width 16/Height 8/ColorSpace/{space}/BitsPerComponent 8", dictionary);
+        Assert.Contains("/Filter/DCTDecode", dictionary);
+        Assert.IsLessThan(jpeg.Length, data.Length);
+    }
+
     /// <summary>Readers take the samples of a DCTDecode stream as they are: without the profile, photos of phones would be pale.</summary>
     [TestMethod]
     [Requirement("FR-PDF-082")]

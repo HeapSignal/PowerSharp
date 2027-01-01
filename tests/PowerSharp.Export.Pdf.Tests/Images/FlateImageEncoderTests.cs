@@ -34,7 +34,7 @@ public sealed class FlateImageEncoderTests
         ImageSamples direct = FlateImageEncoder.Pack([255, 0, 0, 0, 0, 255, 255, 0, 0], 3, 1, keepDirect: true);
 
         Assert.AreEqual((1, 1), (blackAndWhite.Colors, blackAndWhite.Bits));
-        CollectionAssert.AreEqual(new byte[] { 0b0100_0000 }, blackAndWhite.Rows);
+        CollectionAssert.AreEqual(new byte[] { 0b0100_0000 }, blackAndWhite.Rows.ToArray());
         Assert.IsNotNull(fewColors.Palette);
         Assert.HasCount(6, fewColors.Palette!);
         Assert.AreEqual((3, 8), (direct.Colors, direct.Bits));

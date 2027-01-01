@@ -50,7 +50,7 @@ public static class RasterExportExtensions
         RasterOptions raster = options ?? new RasterOptions();
         raster.Validate();
         ct.ThrowIfCancellationRequested();
-        using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
+        using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions(), caches: CacheSwitch.Pages);
         IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides, ct);
         export.ShareThreads(selected.Count);
 
@@ -129,7 +129,7 @@ public static class RasterExportExtensions
         TiffExportOptions tiff = options ?? new TiffExportOptions();
         var raster = tiff.ToRasterOptions();
         ct.ThrowIfCancellationRequested();
-        using var export = new RasterDispatch(presentation, raster, tiff.Render);
+        using var export = new RasterDispatch(presentation, raster, tiff.Render, caches: CacheSwitch.Pages);
         IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides, ct);
         if (selected.Count == 0)
         {

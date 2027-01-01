@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Color;
 using PowerSharp.Export.Pdf.Diagnostics;
@@ -69,6 +71,11 @@ internal sealed class PdfImageRegistry
     private readonly List<Entry> _order = [];
     private int _written;
 
+    // The encoded data of one picture, used again for the next one (NFR-NFR-102).
+    private PooledBufferWriter? _jpeg;
+    private PooledBufferWriter? _flate;
+    private byte[]? _file;
+
     public PdfImageRegistry(PdfObjectWriter objects, PdfStreamWriter streams, IImageMaterializer materializer, PdfImageSettings settings, PageTransparencyTracker? transparency)
     {
         _objects = objects;
@@ -79,6 +86,10 @@ internal sealed class PdfImageRegistry
     }
 
     public PdfImageSettings Settings { get; }
+
+    private PooledBufferWriter Jpeg => _jpeg ??= new PooledBufferWriter();
+
+    private PooledBufferWriter Flate => _flate ??= new PooledBufferWriter();
 
     private ColorSpaceRegistry ColorSpaces => field ??= new ColorSpaceRegistry(_objects, _streams, Settings.Diagnostics);
 
@@ -123,10 +134,21 @@ internal sealed class PdfImageRegistry
     /// <param name="ct">A token that cancels the work.</param>
     public void WriteAll(CancellationToken ct)
     {
-        for (; _written < _order.Count; _written++)
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            Write(_order[_written], ct);
+            for (; _written < _order.Count; _written++)
+            {
+                ct.ThrowIfCancellationRequested();
+                Write(_order[_written], ct);
+            }
+        }
+        finally
+        {
+            _jpeg?.Dispose();
+            _jpeg = null;
+            _flate?.Dispose();
+            _flate = null;
+            ReturnFile();
         }
     }
 
@@ -169,7 +191,7 @@ internal sealed class PdfImageRegistry
     private SourceJpeg? FindCopy(Entry entry)
     {
         ImageResource image = entry.Image;
-        if (!JpegPassThrough.IsCandidate(image) || Read(image.Source) is not { Length: > 0 } file)
+        if (!JpegPassThrough.IsCandidate(image) || ReadFile(image.Source) is not { Length: > 0 } file)
         {
             return null;
         }
@@ -210,34 +232,32 @@ internal sealed class PdfImageRegistry
     {
         ImageResource image = entry.Image;
         using MaterializedImage materialized = _materializer.Materialize(image, target, ct);
-        ReadOnlySpan<byte> pixels = materialized.Pixels;
-        Size2I size = materialized.Size;
-        int stride = materialized.Stride;
 
         // The materializer halves only; the resampler makes the exact size.
-        using RasterImage? resampled = target != source && size != target ? Resample(materialized, target, entry.Interpolation) : null;
-        byte[]? packed = null;
-        if (resampled is not null)
-        {
-            size = target;
-            stride = 4 * size.Width;
-            packed = new byte[checked(stride * size.Height)];
-            for (int y = 0; y < size.Height; y++)
-            {
-                resampled.GetRowSpan(y).CopyTo(packed.AsSpan(y * stride));
-            }
-
-            pixels = packed;
-        }
-
+        using RasterImage? resampled = target != source && materialized.Size != target ? Resample(materialized, target, entry.Interpolation) : null;
+        Size2I size = resampled is null ? materialized.Size : target;
         int width = size.Width;
         int height = size.Height;
         int count = checked(width * height);
+        var rows = new PixelRows(materialized, resampled);
+        bool isJpeg = image.Format == ImageFormat.Jpeg;
+        if (ImageCompressionPolicy.Candidates(Settings.Compression, isJpeg, copy is not null, opaque: true) == ImageEncodings.Jpeg && rows.IsOpaque(out bool isGray))
+        {
+            // Most pictures: the encoder reads the pixels where they are.
+            EncodeJpeg(rows, default, width, height, isGray, ct);
+            WriteJpeg(entry, width, height, isGray, mask: 0, isStencilled: false, Settings.TransparentColor);
+            return;
+        }
+
         byte[] color = ArrayPool<byte>.Shared.Rent(checked(count * 3));
         byte[] alpha = ArrayPool<byte>.Shared.Rent(count);
         try
         {
-            _ = RasterIslandWriter.Unpremultiply(pixels, width, height, stride, color, alpha);
+            for (int y = 0; y < height; y++)
+            {
+                _ = RasterIslandWriter.Unpremultiply(rows[y], width, 1, 4 * width, color.AsSpan(3 * y * width, 3 * width), alpha.AsSpan(y * width, width));
+            }
+
             bool stencil = Settings.PdfAPart == 1;
             if (stencil)
             {
@@ -259,13 +279,23 @@ internal sealed class PdfImageRegistry
             }
 
             CompressionLevel level = ImageCompressionPolicy.Level(Settings.Compression, Settings.Level);
-            ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, image.Format == ImageFormat.Jpeg, copy is not null, mask is null);
-            ImageSamples samples = FlateImageEncoder.Pack(rgb, width, height, keepDirect: key is not null);
-            byte[]? flate = (candidates & ImageEncodings.Flate) != 0 ? FlateImageEncoder.Encode(samples, width, height, level) : null;
+            ImageEncodings candidates = ImageCompressionPolicy.Candidates(Settings.Compression, isJpeg, copy is not null, mask is null);
+            ImageSamples samples = FlateImageEncoder.Pack(rgb, width, height, keepDirect: key is not null, color);
             bool gray = samples is { Colors: 1, Palette: null };
-            byte[]? encoded = (candidates & ImageEncodings.Jpeg) != 0 ? EncodeJpeg(rgb, width, height, gray, ct) : null;
+            bool hasFlate = (candidates & ImageEncodings.Flate) != 0;
+            bool hasJpeg = (candidates & ImageEncodings.Jpeg) != 0;
+            if (hasFlate)
+            {
+                FlateImageEncoder.Encode(samples, width, height, level, Flate);
+            }
+
+            if (hasJpeg)
+            {
+                EncodeJpeg(default, rgb, width, height, gray, ct);
+            }
+
             ImageEncodings chosen = ImageCompressionPolicy.Smallest(
-                flate?.Length, encoded?.Length, (candidates & ImageEncodings.PassThrough) != 0 ? copy!.File.Length : null);
+                hasFlate ? Flate.WrittenCount : null, hasJpeg ? Jpeg.WrittenCount : null, (candidates & ImageEncodings.PassThrough) != 0 ? copy!.File.Length : null);
             if (chosen == ImageEncodings.PassThrough)
             {
                 WritePassThrough(entry, copy!);
@@ -273,7 +303,7 @@ internal sealed class PdfImageRegistry
             }
 
             int maskNumber = 0;
-            if (mask is { } alphaSamples)
+            if (mask is not null)
             {
                 maskNumber = _objects.AllocateObjectNumber();
                 if (!stencil)
@@ -282,26 +312,23 @@ internal sealed class PdfImageRegistry
                 }
             }
 
-            int components = gray || samples.Palette is not null ? 1 : 3;
-            int[]? ranges = key is null ? null : ImageDictionaryPolicy.ColorKey(key, components);
             bool smooth = ImageDictionaryPolicy.Interpolate(entry.Interpolation, Settings.PdfAPart > 0);
             if (chosen == ImageEncodings.Jpeg)
             {
-                JpegCount++;
-                var dictionary = new Dictionary(width, height, gray ? 1 : 3, 8) { Jpeg = true, Mask = maskNumber, IsStencilled = stencil, ColorKey = ranges, Interpolate = smooth };
-                _ = _streams.Write(entry.Number, encoded, PdfStreamFilter.None, dictionary, WriteEntries);
+                WriteJpeg(entry, width, height, gray, maskNumber, stencil, key);
             }
             else
             {
                 FlateCount++;
+                int[]? ranges = key is null ? null : ImageDictionaryPolicy.ColorKey(key, gray || samples.Palette is not null ? 1 : 3);
                 var dictionary = new Dictionary(width, height, samples.Colors, samples.Bits) { Palette = samples.Palette, Mask = maskNumber, IsStencilled = stencil, ColorKey = ranges, Interpolate = smooth };
-                _ = _streams.Write(entry.Number, flate, PdfStreamFilter.None, dictionary, WriteEntries);
+                _ = _streams.Write(entry.Number, Flate.WrittenSpan, PdfStreamFilter.None, dictionary, WriteEntries);
             }
 
             if (mask is { } written)
             {
-                byte[] data = FlateImageEncoder.Encode(written, width, height, level);
-                _ = _streams.Write(maskNumber, data, PdfStreamFilter.None, new Dictionary(width, height, 1, written.Bits) { IsStencil = stencil, Interpolate = smooth }, WriteEntries);
+                FlateImageEncoder.Encode(written, width, height, level, Flate);
+                _ = _streams.Write(maskNumber, Flate.WrittenSpan, PdfStreamFilter.None, new Dictionary(width, height, 1, written.Bits) { IsStencil = stencil, Interpolate = smooth }, WriteEntries);
             }
         }
         finally
@@ -323,30 +350,50 @@ internal sealed class PdfImageRegistry
         return Resampler.Resample(image, target.Width, target.Height, filter);
     }
 
-    private byte[] EncodeJpeg(ReadOnlySpan<byte> rgb, int width, int height, bool gray, CancellationToken ct)
+    // The JPEG data of opaque pixels, which are rows or RGB samples. The encoder reads them twice, so they are in the format that it needs.
+    private void EncodeJpeg(PixelRows rows, ReadOnlySpan<byte> rgb, int width, int height, bool gray, CancellationToken ct)
     {
-        using var image = RasterImage.Create(width, height, gray ? PixelFormat.Gray8 : PixelFormat.Rgba32);
+        using var image = RasterImage.Create(width, height, gray ? PixelFormat.Gray8 : PixelFormat.Rgb24);
         for (int y = 0; y < height; y++)
         {
+            int step = rgb.IsEmpty ? 4 : 3;
+            ReadOnlySpan<byte> source = rgb.IsEmpty ? rows[y] : rgb.Slice(3 * y * width, 3 * width);
             Span<byte> row = image.GetRowSpan(y);
-            for (int x = 0; x < width; x++)
+            if (gray)
             {
-                ReadOnlySpan<byte> pixel = rgb.Slice(((y * width) + x) * 3, 3);
-                if (gray)
+                for (int x = 0; x < width; x++)
                 {
-                    row[x] = pixel[0];
+                    row[x] = source[step * x];
                 }
-                else
-                {
-                    pixel.CopyTo(row[(4 * x)..]);
-                    row[(4 * x) + 3] = 255;
-                }
+            }
+            else if (rgb.IsEmpty)
+            {
+                PixelConverter.ConvertRow(source, PixelFormat.Rgba32, row, PixelFormat.Rgb24, width);
+            }
+            else
+            {
+                source.CopyTo(row);
             }
         }
 
-        using var output = new MemoryStream();
+        Jpeg.Reset();
+        using var output = new BufferWriterStream(Jpeg);
         image.Encode(output, ImageCompressionPolicy.JpegOptions(Settings.JpegQuality), ct);
-        return output.ToArray();
+    }
+
+    private void WriteJpeg(Entry entry, int width, int height, bool gray, int mask, bool isStencilled, ColorKeyMask? key)
+    {
+        JpegCount++;
+        int components = gray ? 1 : 3;
+        var dictionary = new Dictionary(width, height, components, 8)
+        {
+            Jpeg = true,
+            Mask = mask,
+            IsStencilled = isStencilled,
+            ColorKey = key is null ? null : ImageDictionaryPolicy.ColorKey(key, components),
+            Interpolate = ImageDictionaryPolicy.Interpolate(entry.Interpolation, Settings.PdfAPart > 0),
+        };
+        _ = _streams.Write(entry.Number, Jpeg.WrittenSpan, PdfStreamFilter.None, dictionary, WriteEntries);
     }
 
     private void WritePassThrough(Entry entry, SourceJpeg copy)
@@ -368,6 +415,21 @@ internal sealed class PdfImageRegistry
 
     private ReadOnlyMemory<byte> Read(BlobId id)
     {
+        return Read(id, static length => new byte[length]);
+    }
+
+    // The file of a picture, valid until the next one is read.
+    private ReadOnlyMemory<byte> ReadFile(BlobId id)
+    {
+        return Read(id, length =>
+        {
+            ReturnFile();
+            return _file = ArrayPool<byte>.Shared.Rent(length);
+        });
+    }
+
+    private ReadOnlyMemory<byte> Read(BlobId id, Func<int, byte[]> getBuffer)
+    {
         if (Settings.Files?.Invoke(id) is not { } source || source.Length > Array.MaxLength)
         {
             return default;
@@ -378,10 +440,20 @@ internal sealed class PdfImageRegistry
             return memory;
         }
 
-        byte[] bytes = new byte[source.Length];
+        int length = (int)source.Length;
+        byte[] bytes = getBuffer(length);
         using Stream stream = source.OpenRead();
-        stream.ReadExactly(bytes);
-        return bytes;
+        stream.ReadExactly(bytes, 0, length);
+        return bytes.AsMemory(0, length);
+    }
+
+    private void ReturnFile()
+    {
+        if (_file is { } file)
+        {
+            _file = null;
+            ArrayPool<byte>.Shared.Return(file);
+        }
     }
 
     private void Report(DiagnosticDescriptor descriptor, Entry entry)
@@ -535,5 +607,62 @@ internal sealed class PdfImageRegistry
         public int PageIndex { get; } = pageIndex;
 
         public (double Width, double Height) Needed { get; set; }
+    }
+
+    // The premultiplied RGBA rows of a picture, from the resampler or as they were decoded.
+    private readonly struct PixelRows(MaterializedImage decoded, RasterImage? resampled)
+    {
+        private readonly int _width = resampled?.Width ?? decoded.Size.Width;
+        private readonly int _height = resampled?.Height ?? decoded.Size.Height;
+
+        public ReadOnlySpan<byte> this[int y] => resampled is null ? decoded.Pixels.Slice(y * decoded.Stride, 4 * _width) : resampled.GetRowSpan(y)[..(4 * _width)];
+
+        /// <summary>Returns whether no pixel is transparent, and whether all of them are gray.</summary>
+        public bool IsOpaque(out bool isGray)
+        {
+            uint alpha = uint.MaxValue;
+            uint color = 0;
+            for (int y = 0; y < _height; y++)
+            {
+                ReadOnlySpan<uint> pixels = MemoryMarshal.Cast<byte, uint>(this[y]);
+                int x = 0;
+                if (Vector128.IsHardwareAccelerated)
+                {
+                    Vector128<uint> alphas = Vector128<uint>.AllBitsSet;
+                    Vector128<uint> colors = Vector128<uint>.Zero;
+                    for (; x <= pixels.Length - Vector128<uint>.Count; x += Vector128<uint>.Count)
+                    {
+                        var four = Vector128.Create(pixels[x..]);
+                        alphas &= four;
+                        colors |= four ^ (four >>> 8);
+                    }
+
+                    alpha &= alphas[0] & alphas[1] & alphas[2] & alphas[3];
+                    color |= colors[0] | colors[1] | colors[2] | colors[3];
+                }
+
+                for (; x < pixels.Length; x++)
+                {
+                    alpha &= pixels[x];
+                    color |= pixels[x] ^ (pixels[x] >>> 8);
+                }
+
+                if (!Is(alpha, 3, 255))
+                {
+                    break;
+                }
+            }
+
+            // Red differs from green and green from blue in no pixel.
+            int first = BitConverter.IsLittleEndian ? 0 : 1;
+            isGray = Is(color, first, 0) && Is(color, first + 1, 0);
+            return Is(alpha, 3, 255);
+        }
+
+        // The bytes of a pixel lie in memory in the order R, G, B, A on every computer.
+        private static bool Is(uint pixel, int index, byte value)
+        {
+            return MemoryMarshal.AsBytes(new ReadOnlySpan<uint>(in pixel))[index] == value;
+        }
     }
 }

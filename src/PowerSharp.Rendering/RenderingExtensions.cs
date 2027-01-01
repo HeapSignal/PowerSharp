@@ -243,7 +243,7 @@ public static class RenderingExtensions
 
     private static IEnumerable<RenderedImage> RenderEach(Presentation presentation, PageSelection selection, RasterOptions raster, RenderOptions render, CancellationToken ct)
     {
-        using var dispatch = new RasterDispatch(presentation, raster, render);
+        using var dispatch = new RasterDispatch(presentation, raster, render, caches: CacheSwitch.Pages);
         RenderSession session = dispatch.Session;
         IReadOnlyList<PageRef> pages = session.GetPages(selection, ct);
         dispatch.ShareThreads(pages.Count);

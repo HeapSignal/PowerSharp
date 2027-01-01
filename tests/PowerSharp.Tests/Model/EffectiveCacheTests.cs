@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using PowerSharp.RichText;
+using PowerSharp.Tables;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Model;
@@ -45,6 +47,46 @@ public sealed class EffectiveCacheTests
             Interlocked.Increment(ref calls.Value);
             return new TextLook(StyledTestChains.Size.ResolveCached(node), StyledTestChains.Font.ResolveCached(node));
         });
+    }
+
+    // ---- Release after an export ----
+
+    [TestMethod]
+    [Requirement("NFR-NFR-102")]
+    public void ReleasePage_DropsTheValuesOfItsShapesTextsAndCells_AndNoOthers()
+    {
+        using var presentation = Presentation.Create();
+        var tables = new List<Table>();
+        for (int i = 0; i < 2; i++)
+        {
+            Table table = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddTable(2, 2, BuiltInTableStyle.MediumStyle2Accent1);
+            table.Rows[1].Cells[1].TextBody!.AddParagraph("cell");
+            tables.Add(table);
+        }
+
+        List<EffectiveRunProperties> before = [.. tables.Select(Read)];
+        Assert.IsTrue(tables.All(static table => EffectiveCache.IsTracked(RunOf(table))));
+
+        EffectiveCache.ReleasePage(presentation.Slides[0]);
+
+        Assert.IsFalse(EffectiveCache.IsTracked(presentation.Slides[0]));
+        Assert.IsFalse(EffectiveCache.IsTracked(tables[0]));
+        Assert.IsFalse(EffectiveCache.IsTracked(tables[0].Rows[1].Cells[1]));
+        Assert.IsFalse(EffectiveCache.IsTracked(RunOf(tables[0])));
+        Assert.IsTrue(EffectiveCache.IsTracked(RunOf(tables[1])));
+        Assert.AreEqual(before[0].Size, Read(tables[0]).Size);
+        Assert.AreSame(before[1], Read(tables[1]));
+
+        static Run RunOf(Table table)
+        {
+            return (Run)table.Rows[1].Cells[1].TextBody!.Paragraphs[^1].Items[0];
+        }
+
+        static EffectiveRunProperties Read(Table table)
+        {
+            _ = table.GetEffectiveFrame();
+            return RunOf(table).GetEffective();
+        }
     }
 
     // ---- Reuse and invalidation ----

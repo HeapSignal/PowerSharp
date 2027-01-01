@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using PowerSharp.Export.Pdf.Writer;
 
 namespace PowerSharp.Export.Pdf.Images;
 
@@ -12,7 +14,7 @@ namespace PowerSharp.Export.Pdf.Images;
 /// <param name="Bits">The bits of a component: 1, 2, 4 or 8.</param>
 /// <param name="Rows">The samples row by row, each row padded to whole bytes.</param>
 /// <param name="Palette">Three bytes per color when the samples are indices, else <see langword="null"/>.</param>
-internal readonly record struct ImageSamples(int Colors, int Bits, byte[] Rows, byte[]? Palette = null)
+internal readonly record struct ImageSamples(int Colors, int Bits, ReadOnlyMemory<byte> Rows, byte[]? Palette = null)
 {
     /// <summary>Gets the bytes of one row.</summary>
     /// <param name="width">The width in pixels.</param>
@@ -36,8 +38,9 @@ internal static class FlateImageEncoder
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
     /// <param name="keepDirect">Whether the samples must stay colors of 8 bits, as a color-key mask needs.</param>
+    /// <param name="owner">The memory of <paramref name="rgb"/> when it outlives the result, which then needs no copy of it.</param>
     /// <returns>The samples.</returns>
-    public static ImageSamples Pack(ReadOnlySpan<byte> rgb, int width, int height, bool keepDirect = false)
+    public static ImageSamples Pack(ReadOnlySpan<byte> rgb, int width, int height, bool keepDirect = false, ReadOnlyMemory<byte> owner = default)
     {
         int count = checked(width * height);
         bool gray = true;
@@ -93,7 +96,7 @@ internal static class FlateImageEncoder
             return new ImageSamples(1, bits, Pack(indices, width, height, bits), colors);
         }
 
-        return new ImageSamples(3, 8, rgb[..(count * 3)].ToArray());
+        return new ImageSamples(3, 8, owner.IsEmpty ? rgb[..(count * 3)].ToArray() : owner[..(count * 3)]);
     }
 
     /// <summary>Packs one-byte values of fewer bits, the first pixel in the high bits.</summary>
@@ -131,14 +134,34 @@ internal static class FlateImageEncoder
     /// <returns>The data of a <c>FlateDecode</c> stream with <c>/Predictor 15</c>.</returns>
     public static byte[] Encode(in ImageSamples samples, int width, int height, CompressionLevel level)
     {
-        byte[] filtered = Filter(samples.Rows, samples.RowBytes(width), Math.Max(1, samples.Colors * samples.Bits / 8), height);
-        using var output = new MemoryStream();
-        using (var zlib = new ZLibStream(output, level, leaveOpen: true))
-        {
-            zlib.Write(filtered);
-        }
+        using var output = new PooledBufferWriter();
+        Encode(samples, width, height, level, output);
+        return output.WrittenSpan.ToArray();
+    }
 
-        return output.ToArray();
+    /// <summary>Filters and compresses the rows of samples into a buffer that the caller uses again.</summary>
+    /// <param name="samples">The samples.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    /// <param name="level">The effort of the compression.</param>
+    /// <param name="output">Receives the data of a <c>FlateDecode</c> stream with <c>/Predictor 15</c>; what it held is dropped.</param>
+    public static void Encode(in ImageSamples samples, int width, int height, CompressionLevel level, PooledBufferWriter output)
+    {
+        output.Reset();
+        int rowBytes = samples.RowBytes(width);
+        int length = checked((rowBytes + 1) * height);
+        byte[] filtered = ArrayPool<byte>.Shared.Rent(length);
+        try
+        {
+            Filter(samples.Rows.Span, rowBytes, Math.Max(1, samples.Colors * samples.Bits / 8), height, filtered.AsSpan(0, length));
+            using var sink = new BufferWriterStream(output);
+            using var zlib = new ZLibStream(sink, level, leaveOpen: true);
+            zlib.Write(filtered, 0, length);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(filtered);
+        }
     }
 
     /// <summary>
@@ -149,16 +172,15 @@ internal static class FlateImageEncoder
     /// <param name="rowBytes">The bytes of a row.</param>
     /// <param name="pixelBytes">The bytes from a pixel to the next, at least 1.</param>
     /// <param name="height">The number of rows.</param>
-    /// <returns>The filtered rows.</returns>
-    public static byte[] Filter(ReadOnlySpan<byte> rows, int rowBytes, int pixelBytes, int height)
+    /// <param name="result">Receives the filtered rows, each with one byte more.</param>
+    private static void Filter(ReadOnlySpan<byte> rows, int rowBytes, int pixelBytes, int height, Span<byte> result)
     {
-        byte[] result = new byte[checked((rowBytes + 1) * height)];
         byte[] trial = new byte[rowBytes];
         ReadOnlySpan<byte> previous = new byte[rowBytes];
         for (int y = 0; y < height; y++)
         {
             ReadOnlySpan<byte> row = rows.Slice(y * rowBytes, rowBytes);
-            Span<byte> target = result.AsSpan(y * (rowBytes + 1), rowBytes + 1);
+            Span<byte> target = result.Slice(y * (rowBytes + 1), rowBytes + 1);
             long best = long.MaxValue;
             for (int type = 0; type <= 4; type++)
             {
@@ -191,8 +213,6 @@ internal static class FlateImageEncoder
 
             previous = row;
         }
-
-        return result;
     }
 
     private static int Paeth(int left, int up, int corner)

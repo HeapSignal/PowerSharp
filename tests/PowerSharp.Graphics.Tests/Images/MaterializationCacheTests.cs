@@ -297,6 +297,42 @@ public sealed class MaterializationCacheTests
     }
 
     [TestMethod]
+    [Requirement("NFR-NFR-103")]
+    public void LimitForPicturesAskedForOnce_KeepsTheLastOne_AndThoseAskedForAgain()
+    {
+        using ResourceBudget budget = CreateBudget();
+        var fake = new FakeImageMaterializer(budget.Buffers);
+        using var cache = new MaterializationCache(fake, 3 * Small, Small / 2);
+        ImageResource background = Image(1);
+
+        cache.Materialize(background, s_small).Dispose();
+        cache.Materialize(background, s_small).Dispose();
+        Assert.AreEqual(1, fake.CallCount, "The last picture stays, also when it is larger than the limit.");
+
+        for (int id = 2; id < 8; id++)
+        {
+            cache.Materialize(Image(id), s_small).Dispose();
+            cache.Materialize(background, s_small).Dispose();
+            Assert.AreEqual(2, cache.Count);
+            Assert.AreEqual(2 * Small, cache.ResidentBytes);
+        }
+
+        Assert.AreEqual(7, fake.CallCount);
+        cache.Materialize(Image(7), s_small).Dispose();
+        cache.Materialize(Image(8), s_small).Dispose();
+        cache.Materialize(Image(9), s_small).Dispose(); // drops 8
+        Assert.AreEqual(3, cache.Count);
+        Assert.AreEqual(3 * Small, cache.ResidentBytes);
+        cache.Materialize(Image(9), s_small).Dispose();
+        cache.Materialize(Image(10), s_small).Dispose(); // over the whole limit: drops the background
+        Assert.AreEqual(3, cache.Count);
+        Assert.AreEqual(3 * Small, cache.ResidentBytes);
+        Assert.AreEqual(10, fake.CallCount);
+        cache.Dispose();
+        Assert.AreEqual(0, budget.Buffers.OutstandingCount);
+    }
+
+    [TestMethod]
     public void Eviction_DoesNotInvalidateAnImageThatWasHandedOut()
     {
         using ResourceBudget budget = CreateBudget();

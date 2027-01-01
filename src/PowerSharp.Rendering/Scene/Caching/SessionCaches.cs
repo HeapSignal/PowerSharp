@@ -25,6 +25,12 @@ internal sealed class SessionCaches
         Work = new SceneWorkCounters(this);
         bool isEnabled = caches != CacheSwitch.Disabled;
         bool isExport = caches == CacheSwitch.Export;
+        OnceImageBytes = caches switch
+        {
+            CacheSwitch.Export => ExportImageBytes,
+            CacheSwitch.Pages => RunImageBytes,
+            _ => ImageBytes,
+        };
         TextLayouts = new TextLayoutCache(isExport ? ExportEntries : isEnabled ? TextLayoutCache.DefaultMaxEntries : 0);
         Outlines = new BoundedCache<(ShapeGeometry Geometry, SizeF Size), ShapeOutline>(isExport ? ExportEntries : isEnabled ? MaxOutlines : 0);
         SharedSubLists = new SharedSubListCache(caches);
@@ -64,8 +70,17 @@ internal sealed class SessionCaches
     /// <summary>Gets the color glyphs of the text.</summary>
     internal ColorGlyphCache ColorGlyphs { get; } = new();
 
-    /// <summary>Gets the most bytes of pixels of pictures that a session keeps.</summary>
+    /// <summary>The most bytes of pixels of pictures that a session keeps.</summary>
     internal const long ImageBytes = 256L * 1024 * 1024;
+
+    /// <summary>The most bytes of them, in a run that draws each page once, for pictures that only one page has asked for.</summary>
+    internal const long RunImageBytes = 16L * 1024 * 1024;
+
+    /// <summary>The most bytes of them in an export, whose writer asks for most pictures once and writes them once.</summary>
+    internal const long ExportImageBytes = 4L * 1024 * 1024;
+
+    /// <summary>Gets the most bytes of pixels of the pictures that were asked for once.</summary>
+    internal long OnceImageBytes { get; }
 
     /// <summary>Gets all pages that the session lists, which are the output for a page that is built alone.</summary>
     internal OutputPages GetAllPages(SessionSnapshot snapshot)
