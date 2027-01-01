@@ -1689,7 +1689,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.01 — Load test and memory limit
 
-- Status: in-progress (90 minutes with 200 workspaces and 50 runs passed in the workflow `soak`, run 53141113041 of 2027-01-01: 95,839 decks, 0 failures, no more handles or threads, working set 1,354 to 1,410 MB after the warm-up, 4.1 % of 5 % allowed; the managed heap still grows by about 0.8 MB a minute at the end, so what keeps it has to be found)
+- Status: in-progress (90 minutes with 200 workspaces and 50 runs passed in the workflow `soak`, run 53141113041 of 2027-01-01: 95,839 decks, 0 failures, no more handles or threads, working set 1,354 to 1,410 MB after the warm-up, 4.1 % of 5 % allowed; what grows is what each workspace may keep: its last 1,000 events and its history, both with a limit. With 50 workspaces the heap stops growing after about 30,000 rounds, 375.8 MB before and 374.6 MB at the end of run 53159273633; 200 workspaces need about 200,000 rounds, more than the 108,000 of 90 minutes. Missing: a run of 5 hours that shows the level with 200)
 - Estimate: L
 - Depends on: T35.10.01
 - Spec: NFR-AGT-006, TR-AGT-016
