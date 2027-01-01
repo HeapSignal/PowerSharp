@@ -113,13 +113,13 @@ internal sealed class OdfSourceShapes
         return _dates.TryGetValue(comment, out (DateTimeOffset? Created, string Text) date) && date.Created == comment.Created ? date.Text : null;
     }
 
-    /// <summary>Notes the list items around a paragraph. A list that continues another one depends on what stands before it, so its paragraphs have other styles.</summary>
+    /// <summary>Notes the list items around a paragraph. A list that continues one that it names depends on what stands anywhere before it, so its paragraphs have other styles.</summary>
     /// <param name="node">The paragraph.</param>
     /// <param name="path">The items, the outermost first, or <see langword="null"/> when they are not known.</param>
     internal void AddLists(ModelNode node, IReadOnlyList<OdfSourceListItem>? path)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (path is null || path.Any(static item => item.List.ContinueList is not null || item.List.ContinueNumbering?.Trim() == "true"))
+        if (path is null || path.Any(static item => item.List.ContinueList is not null))
         {
             AddOtherStyles(node);
         }
@@ -341,6 +341,34 @@ internal sealed class OdfSourceShapes
         return _entries.TryGetValue(shape, out Entry? entry) && entry.HasPageNumber;
     }
 
+    /// <summary>Notes that the element of a line was a <c>draw:connector</c>. One that holds on to no shape could be a <c>draw:line</c> too.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="source">What the element says about the way of the line.</param>
+    internal void AddConnector(Shape shape, OdfSourceConnector source)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(source);
+        Get(shape).Connector = source;
+    }
+
+    /// <summary>Tells whether the element of a line was a <c>draw:connector</c>.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when it was.</returns>
+    internal bool WasConnector(Shape shape)
+    {
+        return _entries.TryGetValue(shape, out Entry? entry) && entry.Connector is not null;
+    }
+
+    /// <summary>Finds what the element of a connector says about the way of the line, as long as neither the connector nor a shape at its ends has changed.</summary>
+    /// <param name="shape">The connector.</param>
+    /// <param name="start">The shape at its start, or <see langword="null"/>.</param>
+    /// <param name="end">The shape at its end, or <see langword="null"/>.</param>
+    /// <returns>What it says, or <see langword="null"/>.</returns>
+    internal OdfSourceConnector? FindConnector(Shape shape, Shape? start, Shape? end)
+    {
+        return _entries.GetValueOrDefault(shape)?.Connector is { } source && IsUnchanged(shape) && (start is null || IsUnchanged(start)) && (end is null || IsUnchanged(end)) ? source : null;
+    }
+
     /// <summary>Notes the presentation class of a frame on a master page that is no placeholder of the model, which has one of each of five kinds on a master.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="presentationClass">The class.</param>
@@ -457,6 +485,8 @@ internal sealed class OdfSourceShapes
 
         internal bool IsDeclared { get; set; }
 
+        internal OdfSourceConnector? Connector { get; set; }
+
         internal string? PresentationClass { get; set; }
 
         internal OdfStyleElement? Element { get; set; }
@@ -468,3 +498,11 @@ internal sealed class OdfSourceShapes
         internal ShapeState State { get; set; }
     }
 }
+
+/// <summary>What a <c>draw:connector</c> says about the way of its line: the model has one kind of elbow, no glue points of a program and no way of writing a path.</summary>
+/// <param name="Skew">The value of <c>draw:line-skew</c>.</param>
+/// <param name="StartGlue">The value of <c>draw:start-glue-point</c>.</param>
+/// <param name="EndGlue">The value of <c>draw:end-glue-point</c>.</param>
+/// <param name="ViewBox">The value of <c>svg:viewBox</c>.</param>
+/// <param name="Path">The value of <c>svg:d</c>.</param>
+internal sealed record OdfSourceConnector(string? Skew, string? StartGlue, string? EndGlue, string? ViewBox, string? Path);

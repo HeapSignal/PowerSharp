@@ -56,6 +56,8 @@ internal sealed class ConnectorReader
 
         // The model has one kind of elbow, so the type stays with the connector when it was the other one.
         ShapeCommonReader.Apply(reader, connector, attributes, page, r => OdfLineEnds.IsMapped(r) || IsMapped(r, type), position: false);
+        part.Document.SourceShapes.AddConnector(
+            connector, new OdfSourceConnector(Draw(reader, "line-skew"), Draw(reader, "start-glue-point"), Draw(reader, "end-glue-point"), OdfNamespaces.GetAttribute(reader, OdfNamespace.Svg, "viewBox"), plan.Path));
         Shape(connector, plan, ends);
         if (start is not null || end is not null)
         {

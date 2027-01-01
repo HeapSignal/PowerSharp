@@ -109,6 +109,12 @@ internal sealed class NotesPageSource(IReadOnlyList<MasterPagePlaceholder> place
     public IReadOnlyList<MasterPagePlaceholder> Placeholders { get; } = placeholders;
 
     public MasterPageShapeWriter? Shapes { get; } = shapes;
+
+    /// <summary>Gets the name of the drawing page style of the notes page, or <see langword="null"/> when <see cref="DrawingPageProperties"/> give it.</summary>
+    public string? DrawingPageStyle { get; init; }
+
+    /// <summary>Gets the background of the notes page, or <see langword="null"/> for none.</summary>
+    public IReadOnlyList<AutomaticStyleProperty>? DrawingPageProperties { get; init; }
 }
 
 /// <summary>One (master, layout) pair that slides use, with everything a master page is written from (FR-ODP-374).</summary>
@@ -169,6 +175,12 @@ internal sealed class MasterPageSource(
     /// <summary>Gets the <c>style:page-layout</c> of the file that was read, which is written again when it has the size of the slides, or <see langword="null"/>.</summary>
     public OdfStyleElement? PageLayout { get; init; }
 
+    /// <summary>Gets the <c>style:page-layout</c> that the notes page had in the file that was read, or <see langword="null"/>.</summary>
+    public OdfStyleElement? NotesLayout { get; init; }
+
+    /// <summary>Gets the size that the notes page had in that file, or <see langword="null"/> for the size of the notes of the presentation.</summary>
+    public Size2D? NotesSize { get; init; }
+
     /// <summary>Gets a value indicating whether the page has no style of its own: the master page of the file has none, and its background has not changed.</summary>
     public bool HasNoDrawingPageStyle { get; init; }
 
@@ -189,6 +201,9 @@ internal sealed class MasterPageSource(
 
     /// <summary>Gets the name of the master page in the file that was read, or <see langword="null"/> to make one of the names of the master and the layout.</summary>
     public string? PageName { get; init; }
+
+    /// <summary>Gets the <c>style:name</c> that the master page had in that file, or <see langword="null"/>.</summary>
+    public string? PageId { get; init; }
 
     /// <summary>Gets what writes the placeholders of the master into <c>ps:master-shapes</c> with round-trip markers, or <see langword="null"/> when another page has them.</summary>
     public MasterPageShapeWriter? MasterPlaceholders { get; init; }
@@ -748,17 +763,22 @@ internal sealed class MasterPageWriter
             source.Styles,
             source.SubtitleStyle,
             source.NotesStyle,
-            source.Background));
+            source.Background,
+            source.PageId));
         string? displayName = set[OutlineStyleRole.Title].DisplayName is { } shown ? shown[..^TitleSuffix.Length] : null;
 
         PlaceholderFrame[] frames = Frames(source.Placeholders, onNotesPage: false);
         string presentationLayout = source.IsWhole ? string.Empty : PresentationLayoutFor(frames);
         string pageLayout = PageLayoutFor(_slideWidth, _slideHeight, source.PageLayout);
-        string? notesLayout = source.Notes is null ? null : PageLayoutFor(_notesWidth, _notesHeight);
+        string? notesLayout = source.Notes is null ? null : PageLayoutFor(source.NotesSize?.Width ?? _notesWidth, source.NotesSize?.Height ?? _notesHeight, source.NotesLayout);
         PlaceholderFrame[] noteFrames = source.Notes is null ? [] : Frames(source.Notes.Placeholders, onNotesPage: true);
         string? drawingPage = source.HasNoDrawingPageStyle ? null : source.DrawingPageStyle ?? (source.DrawingPageProperties is { } background
             ? _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: background))
             : DrawingPageStyleName(set));
+
+        string? notesStyle = source.Notes?.DrawingPageStyle ?? (source.Notes?.DrawingPageProperties is { Count: > 0 } notesBackground
+            ? _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: notesBackground))
+            : null);
 
         bool markers = _profile.WritesRoundTripMarkers && !source.IsWhole;
         var entry = new MasterPageEntry(set.BaseName, displayName, pageLayout, notesLayout, presentationLayout, set, source.MasterId, source.LayoutId);
@@ -767,7 +787,7 @@ internal sealed class MasterPageWriter
             buffer,
             OdfRootKind.Styles,
             _profile.Version,
-            OdfProfileXmlWriter.DropForbiddenCharacters(xml => WritePage(xml, source, entry, drawingPage, frames, noteFrames, markers)),
+            OdfProfileXmlWriter.DropForbiddenCharacters(xml => WritePage(xml, source, entry, drawingPage, notesStyle, frames, noteFrames, markers)),
             _scope);
         byte[] bytes = buffer.ToArray();
         _fragmentBytes += bytes.Length;
@@ -1092,6 +1112,7 @@ internal sealed class MasterPageWriter
         MasterPageSource source,
         MasterPageEntry entry,
         string? drawingPage,
+        string? notesStyle,
         PlaceholderFrame[] frames,
         PlaceholderFrame[] noteFrames,
         bool markers)
@@ -1147,6 +1168,11 @@ internal sealed class MasterPageWriter
         {
             Start(xml, OdfNamespace.Presentation, "notes");
             Attribute(xml, OdfNamespace.Style, "page-layout-name", entry.NotesPageLayoutName!);
+            if (notesStyle is not null)
+            {
+                Attribute(xml, OdfNamespace.Draw, "style-name", notesStyle);
+            }
+
             notes.Shapes?.Invoke(xml, new MasterPageShapeContext(entry.Name, isLayoutShape: false, markers, _automaticStyles, entry.TextStyles));
             foreach (PlaceholderFrame frame in noteFrames)
             {

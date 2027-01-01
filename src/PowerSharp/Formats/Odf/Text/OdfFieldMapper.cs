@@ -8,6 +8,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Diagnostics;
@@ -77,7 +78,8 @@ internal sealed class OdfPageHeaderFooter(
 /// are kept, like the PPTX loader keeps them, because the library does not follow links); <c>office:title</c> is the tooltip, and
 /// <c>office:target-frame-name</c> (else <c>xlink:show="new"</c> as <c>_blank</c>) the target frame. <c>text:style-name</c> formats the link text
 /// like a span. The slide of a jump may not be read yet: the link is then a link to the URL <c>#&lt;name&gt;</c> until
-/// <see cref="ResolveSlideLinks"/> finds the slide (PS2306 for a name no slide has).
+/// <see cref="ResolveSlideLinks"/> finds the slide (PS2306 for a name no slide has). A link without an address can have an event listener, which is how
+/// PowerPoint writes a jump to the next, previous, first, last or last viewed slide and the end of the show.
 /// </para>
 /// <para>
 /// <b>Fields.</b> <c>text:page-number</c> and <c>presentation:date-time</c>, <c>presentation:header</c> and <c>presentation:footer</c> become
@@ -142,6 +144,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
     private readonly IOdfTextExtension? _formatting;
     private readonly Func<string, Slide?>? _slides;
     private readonly List<PendingLink> _pending = [];
+    private Jump? _jump;
     private readonly Dictionary<string, string> _headers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _footers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DateTimeDeclaration> _dateTimes = new(StringComparer.Ordinal);
@@ -224,6 +227,9 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
                     }
 
                     break;
+                case OdfNamespace.Office when _jump is not null && reader.LocalName == "event-listeners":
+                    ReadJump(reader, sink, _jump);
+                    return true;
             }
         }
 
@@ -444,9 +450,11 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         string? tooltip = string.IsNullOrEmpty(title) ? null : title;
         string? slideName = null;
         Hyperlink? link = null;
+        Jump? outer = _jump;
+        Jump? jump = null;
         if (string.IsNullOrWhiteSpace(href))
         {
-            OdfValueSupport.ReportInvalid(_scope, "xlink:href", location);
+            jump = new Jump();
         }
         else if (href.Length > 1 && href[0] == '#')
         {
@@ -476,6 +484,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
             linkSpans = [.. sink.Spans, new OdfSpanStyleRefs(styleName, _source, location)];
         }
 
+        _jump = jump;
         OdfParagraphStyleRefs paragraph = sink.Paragraph;
         string? pendingName = slideName is not null && link?.ActionType == LinkAction.Url ? slideName : null;
         sink.ReadContent(reader, properties =>
@@ -485,15 +494,42 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
                 _formatting!.FormatRun(properties, in paragraph, linkSpans);
             }
 
-            if (link is not null)
+            if ((link ?? jump?.Action) is { } action)
             {
-                properties.ClickHyperlink = link;
+                properties.ClickHyperlink = jump is null ? action : action with { Tooltip = tooltip };
             }
 
             if (pendingName is not null)
             {
                 _pending.Add(new PendingLink(properties, pendingName, tooltip, target, location));
             }
+        });
+        _jump = outer;
+        if (jump is { Action: null })
+        {
+            OdfValueSupport.ReportInvalid(_scope, "xlink:href", location);
+        }
+    }
+
+    // The listeners stand before the text of the link.
+    private void ReadJump(XmlReader reader, OdfInlineSink sink, Jump jump)
+    {
+        OdfXmlWalk.ReadChildren(reader, child =>
+        {
+            if (jump.Action is null
+                && OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "event-listener")
+                && OdfNamespaces.GetAttribute(child, OdfNamespace.Script, "event-name") is "dom:click" or "click" or "on-click"
+                && OdfActionMap.TryGet(OdfNamespaces.GetAttribute(child, OdfNamespace.Presentation, "action"), out OdfActionKind kind, out Hyperlink? action)
+                && kind == OdfActionKind.Fixed)
+            {
+                jump.Action = action;
+            }
+            else
+            {
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, sink.Locate(child), deduplicationKey: "odf.listener");
+            }
+
+            child.Skip();
         });
     }
 
@@ -1099,5 +1135,11 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
 
             return day < month;
         }
+    }
+
+    // What the event listener of a link without an address does.
+    private sealed class Jump
+    {
+        public Hyperlink? Action { get; set; }
     }
 }

@@ -81,11 +81,13 @@ internal sealed class OdfNotesReader
         DiagnosticLocation? location = part.Locate(reader);
         string? layoutName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name");
         Size2D? size = OdfPageLayouts.ReadSize(_document.Scope, OdfPageLayouts.Find(_document.Index, _document.Scope, layoutName, location), location, OdfPageLayouts.IsNotesExtent);
+        page.NotesLayoutName = layoutName;
+        page.NotesSize = size;
+        page.NotesStyleName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "style-name");
         if (_owner is not null)
         {
             part.Capture.CaptureElement(reader, page.Extras, PreservedAnchor.PartLevel);
-            Size2D notes = _document.Presentation.NotesSize;
-            page.Notes = size is null || size.Value == new Size2D(notes.Width, notes.Height) ? page.Extras.Preserved[^1] : null;
+            page.Notes = page.Extras.Preserved[^1];
             if (DescribeLayout(size, page.Extras.Preserved[^1]) != _layout)
             {
                 part.Document.Losses.Report(DiagnosticDescriptors.SeveralNotesLayoutsMergedIntoOne, location, deduplicationKey: "odf.notes.layout:" + page.Name);

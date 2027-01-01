@@ -27,6 +27,7 @@ public sealed class OdfImageReaderTests
     [DataRow("Pictures/a.jpg", "image/jpeg", "Pictures/a.jpg", DisplayName = "PNG named and declared as JPEG")]
     [DataRow("Pictures/a", "", "./Pictures/a", DisplayName = "no extension, no type, dot path")]
     [DataRow("Pictures/a b.png", "image/png", "Pictures/a%20b.png", DisplayName = "escaped name")]
+    [DataRow("Pictures/a.png", "image/png", "vnd.sun.star.Package:Pictures/a.png", DisplayName = "name of LibreOffice for a file of the package")]
     public void PackageImage_IsKnownByItsBytes(string name, string mediaType, string href)
     {
         byte[] png = TestPng.Create(40, 20);

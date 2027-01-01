@@ -124,7 +124,7 @@ internal sealed class OdfDocumentComposer
         _kept = presentation.OdfSource?.Styles ?? OdfKeptStyles.None;
         _isUntouched = IsCurrent && _kept.Index is not null && slides.All(slide => IsUntouched(slide) && (slide.Notes is not { } notes || IsUntouched(notes)));
         _templateNames.UnionWith(_kept.Templates.Select(static template => template.GetAttribute(OdfNamespace.Table, "name")!));
-        _graphics.Offer(_kept.Resources);
+        _graphics.Offer(_kept.Resources, _kept.Pictures);
         foreach ((string kind, string name) in _kept.UsedResources)
         {
             _ = _graphics.Use(kind, name);
@@ -133,6 +133,7 @@ internal sealed class OdfDocumentComposer
         var services = new OdfShapeServices(presentation, options, _profile, _graphics, media, losses, scope)
         {
             SlideName = slide => _pageNames.GetValueOrDefault(slide),
+            IsUntouched = _isUntouched,
             Charts = new OdfChartWriter(presentation, _profile, save.Layout.ChartSnapshot, losses, scope),
             SmartArt = save.Layout.SmartArt,
             Ink = save.Layout.InkSnapshot,
@@ -621,9 +622,9 @@ internal sealed class OdfDocumentComposer
     }
 
     // A master page keeps its name while its master or layout does.
-    private string? FindPageName(SlideBase page)
+    private OdfSourceMasterPage? FindSourcePage(SlideBase page)
     {
-        return _presentation.OdfSource?.MasterPages.GetValueOrDefault(page) is { } own && own.Name == page.Name ? own.PageName : null;
+        return _presentation.OdfSource?.MasterPages.GetValueOrDefault(page) is { } own && own.Name == page.Name ? own : null;
     }
 
     private void AddMasterPage(SlideMaster master, SlideLayout? layout, bool isWhole = false)
@@ -686,13 +687,16 @@ internal sealed class OdfDocumentComposer
                 WriteTemplateShapes(xml, page, context, theme, master, ids, isPlaceholder: true);
                 OdfPreservedWriter.WriteElements(xml, page, _profile, _scope, written: ownNotes);
             },
-            notes: _presentation.NotesMaster is { } notes ? new NotesPageSource([], (xml, context) => WriteNotesMaster(xml, notes, context, master, ids, ownNotes)) : null)
+            notes: _presentation.NotesMaster is { } notes ? NotesOf(notes, own, (xml, context) => WriteNotesMaster(xml, notes, context, master, ids, ownNotes)) : null)
         {
             WritesPlaceholders = false,
             LayoutTypeToken = layout?.LayoutTypeToken,
             IsWhole = isWhole,
-            PageName = FindPageName(page),
+            PageName = FindSourcePage(page)?.PageName,
+            PageId = FindSourcePage(page)?.Id,
             PageLayout = isWhole ? own?.PageLayout : null,
+            NotesLayout = own?.NotesLayout,
+            NotesSize = own?.NotesSize,
             HasNoDrawingPageStyle = isWhole && own is { StyleName: null },
             DrawingPageStyle = isWhole ? _masterKeeper?.FindMasterPageStyle(_presentation.OdfSource?.MasterPages.GetValueOrDefault(master)?.StyleName) : null,
             MasterPlaceholders = !hasMasterPlaceholders ? null : (xml, context) =>
@@ -710,7 +714,7 @@ internal sealed class OdfDocumentComposer
         {
             if (_kept.FindPresentationStyles(styles, _graphics.Use) is { Count: > 0 } kept)
             {
-                _outline.Keep(entry.TextStyles, kept);
+                _outline.Keep(entry.TextStyles, [.. kept.Select(style => style.With(_graphics.WithPictures(style.Element), style.ParentName))]);
             }
             else if (!_kept.HasPresentationStyle(styles))
             {
@@ -719,6 +723,16 @@ internal sealed class OdfDocumentComposer
         }
 
         _losses.Leave(before);
+    }
+
+    private NotesPageSource NotesOf(NotesMaster notes, OdfSourceMasterPage? own, MasterPageShapeWriter shapes)
+    {
+        string? style = own?.NotesStyleName is { } name ? _masterKeeper?.FindMasterPageStyle(name) : null;
+        return new NotesPageSource([], shapes)
+        {
+            DrawingPageStyle = style,
+            DrawingPageProperties = style is null && notes.BackgroundOrNull is { HasContent: true } ? BackgroundOf(notes.GetEffectiveBackground().Fill.Value, ThemeOf(notes)) : null,
+        };
     }
 
     private List<AutomaticStyleProperty> BackgroundOf(Fill background, OdfThemeResolver theme)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -13,6 +14,7 @@ internal sealed partial class FlatOdfReader
 {
     // White space between a start tag and its first child is held back until the first child is known; more than this much is written at once.
     private const int MaxHeldWhitespace = 64 * 1024;
+    private const int MaxHeldElements = 16;
 
     // The size of the pieces in which text is copied, in characters.
     private const int TextChunk = 4096;
@@ -37,6 +39,7 @@ internal sealed partial class FlatOdfReader
 
         bool started = false;
         string? heldWhitespace = null;
+        List<FlatElementStart>? held = null;
         while (reader.Read())
         {
             switch (reader.NodeType)
@@ -45,18 +48,26 @@ internal sealed partial class FlatOdfReader
                     if (IsOffice(reader, "binary-data"))
                     {
                         AttachBinary(reader, started ? null : start, start.LocalName, state);
-                        started = StartNow(targets, start, started, ref heldWhitespace, discardHeld: true);
+                        started = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: true);
                         break;
                     }
 
                     if (IsOffice(reader, "document"))
                     {
                         AttachSubdocument(reader, started ? null : start, state);
-                        started = StartNow(targets, start, started, ref heldWhitespace, discardHeld: true);
+                        started = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: true);
                         break;
                     }
 
-                    started = StartNow(targets, start, started, ref heldWhitespace, discardHeld: false);
+                    // LibreOffice writes the empty text of a frame before the content that becomes an attribute of this element.
+                    if (!started && reader.IsEmptyElement && start.LocalName is "object" or "object-ole" or "image" or "plugin" && (held?.Count ?? 0) < MaxHeldElements)
+                    {
+                        state.Observe(reader);
+                        (held ??= []).Add(FlatElementStart.Capture(reader));
+                        break;
+                    }
+
+                    started = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: false);
                     CopyElement(reader, targets, state);
                     break;
                 case XmlNodeType.Whitespace:
@@ -70,18 +81,18 @@ internal sealed partial class FlatOdfReader
                         heldWhitespace = (heldWhitespace ?? string.Empty) + reader.Value;
                         if (heldWhitespace.Length > MaxHeldWhitespace)
                         {
-                            started = StartNow(targets, start, started, ref heldWhitespace, discardHeld: false);
+                            started = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: false);
                         }
                     }
 
                     break;
                 case XmlNodeType.Text:
                 case XmlNodeType.CDATA:
-                    started = StartNow(targets, start, started, ref heldWhitespace, discardHeld: false);
+                    started = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: false);
                     CopyText(reader, targets);
                     break;
                 case XmlNodeType.EndElement:
-                    _ = StartNow(targets, start, started, ref heldWhitespace, discardHeld: false);
+                    _ = StartNow(targets, start, started, ref heldWhitespace, ref held, discardHeld: false);
                     WriteEnd(targets);
                     return;
                 default:
@@ -93,7 +104,7 @@ internal sealed partial class FlatOdfReader
 
     // Writes the start tag (and the white space held back) unless that was done; returns true, the new value of "started". With discardHeld the
     // held white space is dropped: it only separated the start tag from the child that became an attribute.
-    private static bool StartNow(FlatOdfPartOutput[] targets, FlatElementStart start, bool started, ref string? heldWhitespace, bool discardHeld)
+    private static bool StartNow(FlatOdfPartOutput[] targets, FlatElementStart start, bool started, ref string? heldWhitespace, ref List<FlatElementStart>? held, bool discardHeld)
     {
         if (!started)
         {
@@ -102,8 +113,15 @@ internal sealed partial class FlatOdfReader
             {
                 WriteString(targets, heldWhitespace);
             }
+
+            foreach (FlatElementStart child in held ?? [])
+            {
+                WriteStart(targets, child);
+                WriteEnd(targets);
+            }
         }
 
+        held = null;
         heldWhitespace = null;
         return true;
     }

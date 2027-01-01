@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.Formats.Odf;
 
@@ -19,6 +20,11 @@ internal sealed class OdfKeptStyles
     private const string CellFamily = "table-cell";
     private const string NoResource = "";
 
+    /// <summary>The kind of the resource that an <c>xlink:href</c> names: the file of a picture.</summary>
+    internal const string PictureFile = "href";
+
+    private const string FillImage = "fill-image";
+
     private readonly Dictionary<string, OdfFontFace> _faces = new(StringComparer.Ordinal);
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
     private readonly HashSet<string> _cellNames = new(StringComparer.Ordinal);
@@ -27,9 +33,10 @@ internal sealed class OdfKeptStyles
     private readonly HashSet<(string Kind, string Name)> _used = [];
     private readonly OdfStyle? _default;
 
-    private OdfKeptStyles(OdfStyleIndex? index)
+    private OdfKeptStyles(OdfStyleIndex? index, ImmutableDictionary<string, ImageReference> pictures)
     {
         Index = index;
+        Pictures = pictures;
         if (index is null)
         {
             Styles = [];
@@ -51,7 +58,7 @@ internal sealed class OdfKeptStyles
             }
         }
 
-        Resources = [.. index.Resources.Where(static resource => resource is { Kind: OdfStyleKind.Common, Name.Length: > 0 } && resource.Element.Namespace == OdfNamespace.Draw && resource.Element.LocalName != "fill-image").Select(static resource => resource.Element)];
+        Resources = [.. index.Resources.Where(resource => resource is { Kind: OdfStyleKind.Common, Name.Length: > 0 } && resource.Element.Namespace == OdfNamespace.Draw && (resource.Element.LocalName != FillImage || HasPicture(resource.Element))).Select(static resource => resource.Element)];
         Styles = [.. FindStyles(index, Family, _names)];
         CellStyles = [.. FindStyles(index, CellFamily, _cellNames)];
         TableDefaults = [.. ((OdfStyleFamily[])[OdfStyleFamily.Table, OdfStyleFamily.TableColumn, OdfStyleFamily.TableRow, OdfStyleFamily.TableCell])
@@ -62,6 +69,12 @@ internal sealed class OdfKeptStyles
         PageLayouts = [.. index.Resources.Where(static resource => resource is { Kind: OdfStyleKind.Common, Name.Length: > 0 } && resource.Element.Is(OdfNamespace.Style, "presentation-page-layout")).Select(static resource => resource.Element)];
         _pageLayoutNames.UnionWith(PageLayouts.Select(static layout => layout.GetAttribute(OdfNamespace.Style, "name")!));
 
+        // A picture that is in the element, or that the file does not have, is not in the model.
+        bool HasPicture(OdfStyleElement image)
+        {
+            return image.Children.Count == 0 && image.GetAttribute(OdfNamespace.Xlink, PictureFile) is { } href && pictures.ContainsKey(href);
+        }
+
         // A template names the cell style of each of its parts.
         bool IsWhole(OdfStyleElement template)
         {
@@ -70,7 +83,7 @@ internal sealed class OdfKeptStyles
     }
 
     /// <summary>Gets the value for a file without styles.</summary>
-    internal static OdfKeptStyles None { get; } = new(null);
+    internal static OdfKeptStyles None { get; } = new(null, ImmutableDictionary<string, ImageReference>.Empty);
 
     /// <summary>Gets the styles of the file, or <see langword="null"/> without a file.</summary>
     internal OdfStyleIndex? Index { get; }
@@ -93,7 +106,10 @@ internal sealed class OdfKeptStyles
     /// <summary>Gets the table templates, in the order of the file.</summary>
     internal ImmutableArray<OdfStyleElement> Templates { get; }
 
-    /// <summary>Gets the named gradients, hatches, markers and dashes, in the order of the file.</summary>
+    /// <summary>Gets the images of the model that the pictures of the styles are, by the path that the file had for them.</summary>
+    internal ImmutableDictionary<string, ImageReference> Pictures { get; }
+
+    /// <summary>Gets the named gradients, hatches, pictures, markers and dashes, in the order of the file.</summary>
     internal ImmutableArray<OdfStyleElement> Resources { get; }
 
     /// <summary>Gets the resources that <see cref="Styles"/> name: the kind, which is the local name of the element, and the name.</summary>
@@ -104,11 +120,12 @@ internal sealed class OdfKeptStyles
 
     /// <summary>Takes the styles of a file. One that names something that is not kept, such as a picture, is left out, and so are its children.</summary>
     /// <param name="index">The styles of the file.</param>
+    /// <param name="pictures">The images that the load found, by the path that the file has for them.</param>
     /// <returns>The styles.</returns>
-    internal static OdfKeptStyles From(OdfStyleIndex index)
+    internal static OdfKeptStyles From(OdfStyleIndex index, IEnumerable<KeyValuePair<string, ImageReference>>? pictures = null)
     {
         ArgumentNullException.ThrowIfNull(index);
-        return new OdfKeptStyles(index);
+        return new OdfKeptStyles(index, pictures?.ToImmutableDictionary(StringComparer.Ordinal) ?? ImmutableDictionary<string, ImageReference>.Empty);
     }
 
     /// <summary>Tells whether <see cref="Styles"/> has a style.</summary>
@@ -193,7 +210,9 @@ internal sealed class OdfKeptStyles
                 "opacity-name" => "opacity",
                 "stroke-dash" => "stroke-dash",
                 "marker-start" or "marker-end" => "marker",
-                "fill-image-name" or "href" or "data-style-name" => NoResource,
+                "fill-image-name" => FillImage,
+                PictureFile => PictureFile,
+                "data-style-name" => NoResource,
                 _ => null,
             };
             if (kind is not null && attribute.Value.Length > 0 && (kind.Length == 0 || !useResource(kind, attribute.Value)))

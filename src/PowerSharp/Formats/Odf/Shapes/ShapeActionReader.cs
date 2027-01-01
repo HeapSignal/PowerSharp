@@ -61,12 +61,12 @@ internal sealed class ShapeActionReader
             // An event listener of the shape itself is closer to it than a link around it.
             if (items[i].Shape.ClickAction is null)
             {
-                SetLink(items[i].Shape, href, tooltip, frame, location, part.Scope.Diagnostics);
+                SetLink(new ActionSlot(items[i].Shape, IsHover: false), href, tooltip, frame, location, part.Scope.Diagnostics);
             }
         }
     }
 
-    /// <summary>Reads the <c>office:event-listeners</c> of a shape. What does not become its click action is preserved.</summary>
+    /// <summary>Reads the <c>office:event-listeners</c> of a shape. What becomes neither its click action nor the one for the pointer over it is preserved.</summary>
     /// <param name="reader">The reader, on the start tag. It ends on the node after the element.</param>
     /// <param name="shape">The shape.</param>
     /// <param name="page">The page.</param>
@@ -77,11 +77,11 @@ internal sealed class ShapeActionReader
         ArgumentNullException.ThrowIfNull(page);
         OdfXmlWalk.ReadChildren(reader, child =>
         {
-            if (shape.ClickAction is null && OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "event-listener")
-                && OdfNamespaces.GetAttribute(child, OdfNamespace.Script, "event-name") is "dom:click" or "click" or "on-click"
-                && TryReadAction(child, shape, page.Part))
+            string? name = OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "event-listener") ? OdfNamespaces.GetAttribute(child, OdfNamespace.Script, "event-name") : null;
+            var slot = new ActionSlot(shape, IsHover: name is "dom:mouseover" or "mouseover");
+            if (slot.Action is null && (slot.IsHover || name is "dom:click" or "click" or "on-click") && TryReadAction(child, slot, page.Part))
             {
-                OdfXmlWalk.ReadChildren(child, sound => ReadSound(sound, shape, page.Part));
+                OdfXmlWalk.ReadChildren(child, sound => ReadSound(sound, slot, page.Part));
             }
             else
             {
@@ -100,8 +100,9 @@ internal sealed class ShapeActionReader
         {
             if (OdfFieldMapper.FindSlide(lookup, pending.Name) is { } slide)
             {
-                Hyperlink old = pending.Shape.ClickAction!;
-                pending.Shape.ClickAction = Hyperlink.ToSlide(slide) with { Tooltip = old.Tooltip, TargetFrame = old.TargetFrame, Sound = old.Sound };
+                ActionSlot slot = pending.Slot;
+                Hyperlink old = slot.Action!;
+                slot.Action = Hyperlink.ToSlide(slide) with { Tooltip = old.Tooltip, TargetFrame = old.TargetFrame, Sound = old.Sound };
             }
             else
             {
@@ -157,7 +158,7 @@ internal sealed class ShapeActionReader
         }
     }
 
-    private bool TryReadAction(XmlReader reader, Shape shape, OdfPartContext part)
+    private bool TryReadAction(XmlReader reader, ActionSlot slot, OdfPartContext part)
     {
         DiagnosticLocation? location = part.Locate(reader);
         string? href = OdfNamespaces.GetAttribute(reader, OdfNamespace.Xlink, "href");
@@ -170,24 +171,24 @@ internal sealed class ShapeActionReader
         switch (kind)
         {
             case OdfActionKind.Fixed:
-                shape.ClickAction = action;
+                slot.Action = action;
                 return true;
             case OdfActionKind.Show when !string.IsNullOrEmpty(href):
-                SetLink(shape, href, null, null, location, part.Scope.Diagnostics);
+                SetLink(slot, href, null, null, location, part.Scope.Diagnostics);
                 return true;
             case OdfActionKind.Execute when !string.IsNullOrEmpty(href):
-                shape.ClickAction = Hyperlink.RunProgram(href);
+                slot.Action = Hyperlink.RunProgram(href);
                 return true;
             case OdfActionKind.Verb:
                 if (OdfNumber.TryReadInt32(OdfNamespaces.GetAttribute(reader, OdfNamespace.Presentation, "verb") ?? "0", part.Scope, "presentation:verb", location, out int verb))
                 {
-                    shape.ClickAction = Hyperlink.InvokeOleVerb(verb);
+                    slot.Action = Hyperlink.InvokeOleVerb(verb);
                     return true;
                 }
 
                 return false;
             case OdfActionKind.Sound:
-                shape.ClickAction = Hyperlink.None;
+                slot.Action = Hyperlink.None;
                 return true;
             case OdfActionKind.Show or OdfActionKind.Execute:
                 OdfValueSupport.ReportInvalid(part.Scope, "xlink:href", location);
@@ -197,33 +198,52 @@ internal sealed class ShapeActionReader
         }
     }
 
-    private static void ReadSound(XmlReader reader, Shape shape, OdfPartContext part)
+    private static void ReadSound(XmlReader reader, ActionSlot slot, OdfPartContext part)
     {
         if (OdfNamespaces.IsElement(reader, OdfNamespace.Presentation, "sound")
             && OdfNamespaces.GetAttribute(reader, OdfNamespace.Xlink, "href") is { Length: > 0 } href
             && part.Document.SoundLookup?.Invoke(href) is { } sound)
         {
-            shape.ClickAction = shape.ClickAction! with { Sound = sound };
+            slot.Action = slot.Action! with { Sound = sound };
             reader.Skip();
             return;
         }
 
         part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, part.Locate(reader), deduplicationKey: "odf.listener.sound");
-        part.Capture.CaptureElement(reader, shape, PreservedAnchor.PartLevel);
+        part.Capture.CaptureElement(reader, slot.Shape, PreservedAnchor.PartLevel);
     }
 
-    private void SetLink(Shape shape, string href, string? tooltip, string? frame, DiagnosticLocation? location, DiagnosticsReporter diagnostics)
+    private void SetLink(ActionSlot slot, string href, string? tooltip, string? frame, DiagnosticLocation? location, DiagnosticsReporter diagnostics)
     {
-        shape.ClickAction = Hyperlink.ToUrl(href, allowUnsafeScheme: true) with { Tooltip = tooltip, TargetFrame = frame };
+        slot.Action = Hyperlink.ToUrl(href, allowUnsafeScheme: true) with { Tooltip = tooltip, TargetFrame = frame };
         if (href.Length > 1 && href[0] == '#')
         {
-            _pending.Add(new Pending(shape, href[1..], location, diagnostics));
+            _pending.Add(new Pending(slot, href[1..], location, diagnostics));
         }
     }
 
-    private sealed class Pending(Shape shape, string name, DiagnosticLocation? location, DiagnosticsReporter diagnostics)
+    private readonly record struct ActionSlot(Shape Shape, bool IsHover)
     {
-        public Shape Shape { get; } = shape;
+        internal Hyperlink? Action
+        {
+            get => IsHover ? Shape.HoverAction : Shape.ClickAction;
+            set
+            {
+                if (IsHover)
+                {
+                    Shape.HoverAction = value;
+                }
+                else
+                {
+                    Shape.ClickAction = value;
+                }
+            }
+        }
+    }
+
+    private sealed class Pending(ActionSlot slot, string name, DiagnosticLocation? location, DiagnosticsReporter diagnostics)
+    {
+        public ActionSlot Slot { get; } = slot;
 
         public string Name { get; } = name;
 

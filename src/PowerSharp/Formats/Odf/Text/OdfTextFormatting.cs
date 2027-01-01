@@ -27,7 +27,7 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
         _paragraphs = new OdfParagraphPropertiesMapper(document.TextStyles, document.Scope, document.Losses);
-        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses) { ParagraphMapper = _paragraphs };
+        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses) { ParagraphMapper = _paragraphs, ImageLookup = href => _document.ImageLookup?.Invoke(href) };
         _runs = CreateRuns(null, null);
     }
 

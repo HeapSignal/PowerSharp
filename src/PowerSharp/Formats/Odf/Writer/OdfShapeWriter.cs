@@ -155,6 +155,9 @@ internal sealed record OdfShapeServices(
     /// <summary>Gets the data styles of the dates and times in the part of the shapes.</summary>
     public OdfDateStyleTable DateStyles { get; init; } = new();
 
+    /// <summary>Gets a value indicating whether nothing has changed since the presentation was loaded from an ODF file.</summary>
+    public bool IsUntouched { get; init; }
+
     /// <summary>Gets what gives the shapes of the file that was read the styles that they had, or <see langword="null"/>.</summary>
     public OdfStyleKeeper? Keeper { get; init; }
 
@@ -440,11 +443,6 @@ internal sealed class OdfShapeWriter
     private void ReportUnwritten(Shape shape)
     {
         OdfTargetProfile profile = _services.Profile;
-        if (shape.HoverAction is not null)
-        {
-            _services.Losses.Report(DiagnosticDescriptors.ClickActionDropped, "odf.action.hover");
-        }
-
         if (shape.ClickAction is { Tooltip.Length: > 0 })
         {
             profile.Omit(OdfTargetProfile.OmissionCode, "action.tooltip");
@@ -618,7 +616,7 @@ internal sealed class OdfShapeWriter
 
     private void WriteListeners(XmlWriter xml, Shape shape)
     {
-        _ = _text.WriteClickAction(xml, shape.ClickAction, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound });
+        _ = _text.WriteActions(xml, shape.ClickAction, shape.HoverAction, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound }, OdfPreservedWriter.FindListeners(shape));
     }
 
     private void WriteKept(XmlWriter xml, Shape shape, bool hasContent = false)
@@ -683,7 +681,10 @@ internal sealed class OdfShapeWriter
         if (!ReferenceEquals(_lastKept.Shape, shape) || !ReferenceEquals(_lastKept.Page, page))
         {
             TextBody? text = (shape as VectorShape)?.TextBody;
-            _lastKept = (shape, page, _services.Keeper is { } keeper && !(text is not null && HasText(text) && target.IsTemplate && shape.Placeholder?.Type is PlaceholderRole.Footer or PlaceholderRole.Header && !IsField(text)) ? keeper.Find(shape, page) : null);
+
+            // A text in the place of a footer shows on every slide, and a slide that was changed may declare another one.
+            bool isFixed = !_services.IsUntouched && text is not null && HasText(text) && target.IsTemplate && shape.Placeholder?.Type is PlaceholderRole.Footer or PlaceholderRole.Header && !IsField(text);
+            _lastKept = (shape, page, !isFixed && _services.Keeper is { } keeper ? keeper.Find(shape, page) : null);
         }
 
         return _lastKept.Look;
@@ -1032,7 +1033,7 @@ internal sealed class OdfShapeWriter
             }
             else
             {
-                WriteText(xml, target.IsTemplate && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, names);
+                WriteText(xml, target.IsTemplate && names is null && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, names);
             }
 
             xml.WriteEndElement();
@@ -1362,7 +1363,7 @@ internal sealed class OdfShapeWriter
 
         List<(SegmentKind Kind, double[] Values)> route = RouteOf(geometry, frame);
         double[] last = route[^1].Values;
-        bool isLine = type == "line" && start is null && end is null;
+        bool isLine = type == "line" && start is null && end is null && _services.Presentation.OdfSource?.Shapes.WasConnector(connector) != true;
         Start(xml, isLine ? "line" : "connector");
         WriteCommon(xml, connector, target, NameOf(properties));
         if (!isLine)
@@ -1374,11 +1375,21 @@ internal sealed class OdfShapeWriter
         WritePoint(xml, "2", last[^2], last[^1]);
         if (!isLine)
         {
-            WriteEnd(xml, "start", start, connector.Start, target);
-            WriteEnd(xml, "end", end, connector.End, target);
+            OdfSourceConnector? source = _services.Presentation.OdfSource?.Shapes.FindConnector(connector, start, end);
+            WriteEnd(xml, "start", start, connector.Start, target, source is null ? null : source.StartGlue ?? string.Empty);
+            WriteEnd(xml, "end", end, connector.End, target, source is null ? null : source.EndGlue ?? string.Empty);
+            if (source?.Skew is { } skew)
+            {
+                Attribute(xml, OdfNamespace.Draw, "line-skew", skew);
+            }
+
+            // The schemas require the box, also without a path.
             (string viewBox, string path) = PathOf(route);
-            Attribute(xml, OdfNamespace.Svg, "viewBox", viewBox);
-            Attribute(xml, OdfNamespace.Svg, "d", path);
+            Attribute(xml, OdfNamespace.Svg, "viewBox", source?.ViewBox ?? viewBox);
+            if (source is null || source.Path is not null)
+            {
+                Attribute(xml, OdfNamespace.Svg, "d", source?.Path ?? path);
+            }
         }
 
         WriteDescription(xml, connector);
@@ -1462,7 +1473,7 @@ internal sealed class OdfShapeWriter
         Attribute(xml, OdfNamespace.Svg, "y" + number, OdfLength.Format(ToLength(y)));
     }
 
-    private static void WriteEnd(XmlWriter xml, string side, Shape? shape, ConnectionEnd? end, OdfShapeTarget target)
+    private static void WriteEnd(XmlWriter xml, string side, Shape? shape, ConnectionEnd? end, OdfShapeTarget target, string? sourceGlue)
     {
         if (shape is null || end is not { } glue || target.Ids.Find(shape) is not { } id)
         {
@@ -1470,7 +1481,11 @@ internal sealed class OdfShapeWriter
         }
 
         Attribute(xml, OdfNamespace.Draw, side + "-shape", id);
-        Attribute(xml, OdfNamespace.Draw, side + "-glue-point", GluePointOf(shape, glue.SiteIndex).ToString(CultureInfo.InvariantCulture));
+        string point = sourceGlue ?? GluePointOf(shape, glue.SiteIndex).ToString(CultureInfo.InvariantCulture);
+        if (point.Length > 0)
+        {
+            Attribute(xml, OdfNamespace.Draw, side + "-glue-point", point);
+        }
     }
 
     // The four edges have the numbers 0 to 3 on every shape; the sites of a custom shape follow them.

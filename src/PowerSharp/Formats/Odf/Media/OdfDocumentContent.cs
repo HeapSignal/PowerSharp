@@ -24,6 +24,9 @@ namespace PowerSharp.Formats.Odf.Media;
 internal sealed class OdfDocumentContent
 {
     // The first step out of a package: from the folder that the package stands for to the one that it is in.
+    // LibreOffice writes its own name for a file of the package at sounds.
+    private const string PackageScheme = "vnd.sun.star.Package:";
+
     private const string PackageParent = "../";
 
     private readonly OdfResourceRegistry _registry;
@@ -77,6 +80,11 @@ internal sealed class OdfDocumentContent
     public static Uri? GetExternalTarget(OdfDocumentContent? content, string href)
     {
         ArgumentNullException.ThrowIfNull(href);
+        if (href.StartsWith(PackageScheme, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
         bool isFlat = content?._flat is not null;
         if (!isFlat && href.StartsWith(PackageParent, StringComparison.Ordinal))
         {
@@ -196,7 +204,7 @@ internal sealed class OdfDocumentContent
     // The path as written, then with its percent escapes read: an IRI escapes what a file name may hold.
     private static IEnumerable<string> Candidates(string href)
     {
-        string path = href.StartsWith("./", StringComparison.Ordinal) ? href[2..] : href;
+        string path = href.StartsWith("./", StringComparison.Ordinal) ? href[2..] : href.StartsWith(PackageScheme, StringComparison.OrdinalIgnoreCase) ? href[PackageScheme.Length..] : href;
         yield return path;
         if (path.Contains('%', StringComparison.Ordinal))
         {

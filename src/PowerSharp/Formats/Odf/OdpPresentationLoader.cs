@@ -336,7 +336,11 @@ internal sealed class OdpPresentationLoader
                     target.Name,
                     StyleNameMemory.TryGet(page.Extras, OdfNamespace.Draw, "style-name", out string style) ? style : null,
                     page.Notes,
-                    page.Size is { } size && size == masters.Pages[0].Size ? OdfPageLayouts.FindWhole(index, page.PageLayoutName) : null));
+                    page.Size is { } size && size == masters.Pages[0].Size ? OdfPageLayouts.FindWhole(index, page.PageLayoutName) : null,
+                    page.Name,
+                    page.NotesSize is null ? null : OdfPageLayouts.FindWhole(index, page.NotesLayoutName),
+                    page.NotesSize,
+                    page.NotesStyleName));
             }
         }
 
@@ -368,7 +372,7 @@ internal sealed class OdpPresentationLoader
         progress.Complete();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetConversionReport(document.Losses.Build(_format));
-        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters, document.Index), Layers = masters.Layers.HasLayerSet ? masters.Layers.Declared : null, TableTemplates = document.TableTemplates.Names };
+        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index, document.Images?.Found), MasterPages = PagesOf(masters, document.Index), Layers = masters.Layers.HasLayerSet ? masters.Layers.Declared : null, TableTemplates = document.TableTemplates.Names };
         document.SourceShapes.Complete(_presentation);
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.ChartOptions = _options.Charts;

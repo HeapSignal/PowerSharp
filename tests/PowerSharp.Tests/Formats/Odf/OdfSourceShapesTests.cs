@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Xml.Linq;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formatting;
+using PowerSharp;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -31,6 +32,8 @@ public sealed class OdfSourceShapesTests
 
     private static readonly string[] s_formulas = ["$0 +100", "right-?f0"];
     private static readonly string[] s_masterPages = ["Main", "Spare_20_page"];
+
+    private static readonly string[] s_listeners = ["dom:click first-page", "dom:mouseover next-page", "dom:dblclick last-page"];
 
     private const string Head = """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -315,6 +318,224 @@ public sealed class OdfSourceShapesTests
         {
             return content.Descendants(s_draw + "page").Single().Element(s_draw + name)!;
         }
+    }
+
+    private const string Picture = "<office:binary-data>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==</office:binary-data>";
+
+    private static Presentation LoadWith(string styles, string automatic, string masters, string page)
+    {
+        string head = Head.Replace("</office:styles>", styles + "</office:styles>", StringComparison.Ordinal)
+            .Replace("</office:automatic-styles>", automatic + "</office:automatic-styles>", StringComparison.Ordinal)
+            .Replace("</office:master-styles>", masters + "</office:master-styles>", StringComparison.Ordinal);
+        string body = "<draw:page draw:name=\"page1\" draw:style-name=\"dp9\" draw:master-page-name=\"Main\">" + page + "</draw:page>";
+        return Presentation.Load(System.Text.Encoding.UTF8.GetBytes(head + body + "</office:presentation></office:body></office:document>"));
+    }
+
+    // The path of a picture is another one in each package, and the style that names it is the same.
+    [TestMethod]
+    [Requirement("FR-ODP-198")]
+    public void Save_PicturesOfStyles_AreKept()
+    {
+        XNamespace xlink = "http://www.w3.org/1999/xlink";
+        using Presentation presentation = LoadWith(
+            "<draw:fill-image draw:name=\"Tile_20_one\" draw:display-name=\"Tile one\">" + Picture + "</draw:fill-image>",
+            "<style:style style:name=\"gr9\" style:family=\"graphic\" style:parent-style-name=\"mine\"><style:graphic-properties draw:fill=\"bitmap\" draw:fill-image-name=\"Tile_20_one\" style:repeat=\"repeat\"/></style:style>"
+                + "<text:list-style style:name=\"L9\"><text:list-level-style-image text:level=\"1\">" + Picture + "<style:list-level-properties text:min-label-width=\"0.5cm\" fo:width=\"0.4cm\" fo:height=\"0.4cm\"/></text:list-level-style-image></text:list-style>",
+            string.Empty,
+            "<draw:rect draw:style-name=\"gr9\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\"><text:list text:style-name=\"L9\"><text:list-item><text:p>Item</text:p></text:list-item></text:list></draw:rect>");
+        Assert.IsInstanceOfType<Bullet.Picture>(((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[0].Properties.Bullet);
+
+        (XDocument content, XDocument styles) = Save(presentation);
+
+        XElement shape = content.Descendants(s_draw + "rect").Single();
+        Assert.AreEqual("Tile_20_one", LookOf(content, shape, "fill-image-name"));
+        XElement tile = styles.Descendants(s_draw + "fill-image").Single();
+        Assert.AreEqual("Tile one", (string?)tile.Attribute(s_draw + "display-name"));
+        XElement bullet = content.Descendants(s_text + "list-level-style-image").Single();
+        Assert.StartsWith("Pictures/", (string)tile.Attribute(xlink + "href")!);
+        Assert.AreEqual((string?)tile.Attribute(xlink + "href"), (string?)bullet.Attribute(xlink + "href"));
+    }
+
+    // LibreOffice writes this for a list behind a paragraph that is no item.
+    [TestMethod]
+    [DataRow("", true)]
+    [DataRow("<text:list text:style-name=\"L9\"><text:list-item><text:p>One</text:p></text:list-item></text:list><text:p>Between</text:p>", false)]
+    public void Save_ListThatGoesOn_SaysItWhenTheTextHasTheListBefore(string before, bool isWrittenAnew)
+    {
+        using Presentation presentation = LoadWith(
+            string.Empty,
+            "<text:list-style style:name=\"L9\"><text:list-level-style-number text:level=\"1\" style:num-format=\"1\" style:num-suffix=\".\"><style:list-level-properties text:min-label-width=\"0.5cm\"/></text:list-level-style-number></text:list-style>",
+            string.Empty,
+            "<draw:rect draw:style-name=\"gr7\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\">" + before
+                + "<text:list text:style-name=\"L9\" text:continue-numbering=\"true\"><text:list-item><text:p>Two</text:p></text:list-item></text:list></draw:rect>");
+
+        XDocument content = Save(presentation).Content;
+
+        XElement list = content.Descendants(s_text + "list").Last();
+        Assert.AreEqual(isWrittenAnew ? null : "true", (string?)list.Attribute(s_text + "continue-numbering"));
+        Assert.AreEqual("Two", list.Value);
+    }
+
+    [TestMethod]
+    [DataRow("connector", "draw:type=\"line\"")]
+    [DataRow("line", "")]
+    public void Save_LineBetweenNoShapes_KeepsItsElement(string name, string attributes)
+    {
+        using Presentation presentation = Load($"<draw:{name} draw:style-name=\"gr7\" {attributes} svg:x1=\"2cm\" svg:y1=\"3cm\" svg:x2=\"7cm\" svg:y2=\"5cm\"/>");
+
+        XElement line = Save(presentation).Content.Descendants(s_draw + "page").Single().Elements().First();
+
+        Assert.AreEqual(s_draw + name, line.Name);
+        Assert.AreEqual(name == "line" ? null : "line", (string?)line.Attribute(s_draw + "type"));
+        Assert.IsNull(line.Attribute(XName.Get("d", "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0")), "The file left the way of the line to the reader.");
+    }
+
+    // The model has no way for the skew, and its path would be written with other commands.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Save_WayOfAConnector_StaysUntilTheShapeAtItsEndChanges(bool isMoved)
+    {
+        const string Path = "M7000 5000h1000v1000h3000";
+        using Presentation presentation = Load(
+            "<draw:rect xml:id=\"a\" draw:style-name=\"gr7\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\"/>"
+            + "<draw:connector draw:style-name=\"gr7\" draw:line-skew=\"-1cm\" svg:x1=\"7cm\" svg:y1=\"5cm\" svg:x2=\"11cm\" svg:y2=\"6cm\" draw:start-shape=\"a\" draw:start-glue-point=\"1\" svg:d=\"" + Path + "\" svg:viewBox=\"0 0 4001 1001\"/>");
+        if (isMoved)
+        {
+            Shape shape = presentation.Slides[0].Shapes.Shapes[0];
+            shape.DeclaredTransform = shape.DeclaredTransform! with { Extent = new Size2D(Length.FromCentimeters(4), Length.FromCentimeters(4)) };
+        }
+
+        XElement connector = Save(presentation).Content.Descendants(s_draw + "connector").Single();
+
+        Assert.AreEqual(!isMoved, (string?)connector.Attribute(XName.Get("d", "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0")) == Path);
+        Assert.AreEqual(isMoved ? null : "-1cm", (string?)connector.Attribute(s_draw + "line-skew"));
+        Assert.AreEqual("1", (string?)connector.Attribute(s_draw + "start-glue-point"));
+    }
+
+    // The form of PowerPoint: a link without an address.
+    [TestMethod]
+    public void Save_JumpOfAText_IsAListenerInItsLink()
+    {
+        using Presentation presentation = Load("<draw:frame draw:style-name=\"gr7\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\"><draw:text-box><text:p>go</text:p></draw:text-box></draw:frame>");
+        ((Run)((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[0].Items[0]).Properties.ClickHyperlink = Hyperlink.NextSlide with { Tooltip = "tip" };
+
+        XElement link = Save(presentation).Content.Descendants().Single(static element => element.Name.LocalName == "a");
+
+        Assert.AreEqual(string.Empty, (string?)link.Attribute(XName.Get("href", "http://www.w3.org/1999/xlink")));
+        Assert.AreEqual("go", link.Value);
+        XElement listener = link.Descendants().Single(static element => element.Name.LocalName == "event-listener");
+        Assert.AreEqual("dom:click next-page", string.Join(' ', listener.Attributes().Select(static attribute => attribute.Value)));
+    }
+
+    // PowerPoint has an action for a click and one for the pointer over the shape.
+    [TestMethod]
+    [Requirement("FR-ODP-129")]
+    [Requirement("FR-ODP-381")]
+    public void Save_ListenersOfAShape_AreKeptInOneElement()
+    {
+        XNamespace office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+        XNamespace script = "urn:oasis:names:tc:opendocument:xmlns:script:1.0";
+        string listeners = Listener("dom:click", "first-page") + Listener("dom:mouseover", "next-page") + Listener("dom:dblclick", "last-page");
+        using Presentation presentation = Load("<draw:rect draw:style-name=\"gr7\" svg:width=\"5cm\" svg:height=\"4cm\" svg:x=\"2cm\" svg:y=\"3cm\"><office:event-listeners xmlns:script=\"" + script.NamespaceName + "\">" + listeners + "</office:event-listeners></draw:rect>");
+        Shape shape = presentation.Slides[0].Shapes.Shapes[0];
+        Assert.AreEqual(Hyperlink.FirstSlide, shape.ClickAction);
+        Assert.AreEqual(Hyperlink.NextSlide, shape.HoverAction);
+
+        XElement saved = Save(presentation).Content.Descendants(office + "event-listeners").Single();
+
+        CollectionAssert.AreEqual(
+            s_listeners, saved.Elements(s_presentation + "event-listener").Select(listener => (string?)listener.Attribute(script + "event-name") + " " + (string?)listener.Attribute(s_presentation + "action")).ToArray());
+
+        static string Listener(string name, string action)
+        {
+            return "<presentation:event-listener script:event-name=\"" + name + "\" presentation:action=\"" + action + "\"/>";
+        }
+    }
+
+    // Programs encode the name of a master in the names of its styles in more than one way.
+    [TestMethod]
+    [Requirement("FR-ODP-053")]
+    public void Save_StylesOfAMasterPage_KeepTheirNames()
+    {
+        string[] roles = ["title", "subtitle", "background", "backgroundobjects", "notes", .. Enumerable.Range(1, 9).Select(static level => "outline" + level.ToString(System.Globalization.CultureInfo.InvariantCulture))];
+        using Presentation presentation = LoadWith(
+            string.Concat(roles.Select(static role => "<style:style style:name=\"Spare-id-" + role + "\" style:family=\"presentation\"><style:graphic-properties draw:stroke=\"none\"/></style:style>")),
+            "<style:style style:name=\"pr9\" style:family=\"presentation\" style:parent-style-name=\"Spare-id-title\"><style:graphic-properties fo:min-height=\"3cm\"/></style:style>",
+            "<style:master-page style:name=\"Spare-id\" style:display-name=\"Nice name\" style:page-layout-name=\"PM1\"><draw:frame presentation:style-name=\"Spare-id-title\" svg:width=\"20cm\" svg:height=\"3cm\" svg:x=\"1cm\" svg:y=\"1cm\" presentation:class=\"title\" presentation:placeholder=\"true\"><draw:text-box/></draw:frame></style:master-page>",
+            "</draw:page><draw:page draw:name=\"page2\" draw:master-page-name=\"Spare-id\"><draw:frame presentation:style-name=\"pr9\" svg:width=\"20cm\" svg:height=\"3cm\" svg:x=\"1cm\" svg:y=\"1cm\" presentation:class=\"title\"><draw:text-box><text:p>Title</text:p></draw:text-box></draw:frame>");
+
+        (XDocument content, XDocument styles) = Save(presentation);
+
+        string? name = (string?)content.Descendants(s_draw + "frame").Single().Attribute(s_presentation + "style-name");
+        Assert.AreEqual("Spare-id-title", (string?)StyleOf(content, "presentation", name).Attribute(s_style + "parent-style-name"));
+        Assert.IsNotNull(StyleOf(styles, "presentation", "Spare-id-title"));
+    }
+
+    // The model has one notes master. The notes pages of the other master pages are as the file has them, each with its own size.
+    [TestMethod]
+    [Requirement("FR-ODP-376")]
+    public void Save_NotesOfMasterPages_KeepTheirSizeAndBackground()
+    {
+        const string Notes = "<presentation:notes style:page-layout-name=\"{0}\" draw:style-name=\"dp8\"><draw:page-thumbnail svg:width=\"8cm\" svg:height=\"6cm\" svg:x=\"2cm\" svg:y=\"2cm\" presentation:class=\"page\"/></presentation:notes>";
+        using Presentation presentation = LoadWith(
+            string.Empty,
+            "<style:style style:name=\"dp8\" style:family=\"drawing-page\"><style:drawing-page-properties draw:fill=\"solid\" draw:fill-color=\"#00ff00\"/></style:style><style:page-layout style:name=\"PM2\"><style:page-layout-properties fo:page-width=\"21cm\" fo:page-height=\"29.7cm\"/></style:page-layout><style:page-layout style:name=\"PM3\"><style:page-layout-properties fo:page-width=\"15cm\" fo:page-height=\"20cm\"/></style:page-layout>",
+            MasterWithNotes("One", "PM2") + MasterWithNotes("Two", "PM3"),
+            Shapes);
+
+        XDocument styles = Save(presentation).Styles;
+
+        Assert.AreEqual("21cm", WidthOf("One"));
+        Assert.AreEqual("15cm", WidthOf("Two"));
+        Assert.AreEqual("#00ff00", BackgroundOf("One"));
+        Assert.AreEqual("#00ff00", BackgroundOf("Two"));
+
+        // The notes master is written anew after a change of a master, with the background that the model has.
+        presentation.Masters[0].Name = "Renamed";
+        styles = Save(presentation).Styles;
+        Assert.AreEqual("#00ff00", BackgroundOf(null));
+
+        string? BackgroundOf(string? master)
+        {
+            XElement notes = styles.Descendants(s_style + "master-page").First(page => master is null || (string?)page.Attribute(s_style + "name") == master).Element(s_presentation + "notes")!;
+            return (string?)StyleOf(styles, "drawing-page", (string?)notes.Attribute(s_draw + "style-name")).Element(s_style + "drawing-page-properties")!.Attribute(s_draw + "fill-color");
+        }
+
+        static string MasterWithNotes(string name, string layout)
+        {
+            return "<style:master-page style:name=\"" + name + "\" style:page-layout-name=\"PM1\">" + Notes.Replace("{0}", layout, StringComparison.Ordinal) + "</style:master-page>";
+        }
+
+        string? WidthOf(string master)
+        {
+            XElement notes = styles.Descendants(s_style + "master-page").Single(page => (string?)page.Attribute(s_style + "name") == master).Element(s_presentation + "notes")!;
+            return (string?)styles.Descendants(s_style + "page-layout").Single(layout => (string?)layout.Attribute(s_style + "name") == (string?)notes.Attribute(s_style + "page-layout-name"))
+                .Element(s_style + "page-layout-properties")!.Attribute(XName.Get("page-width", "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"));
+        }
+    }
+
+    // A text in the place of the footer of a master page is the same on each slide. After a change a slide can have a footer of its own, which only the field shows.
+    [TestMethod]
+    [Requirement("FR-ODP-380")]
+    [DataRow(false, 0)]
+    [DataRow(true, 1)]
+    public void Save_TextInTheFooterOfAMasterPage_IsAFieldOnlyAfterAChange(bool isChanged, int fields)
+    {
+        using Presentation presentation = LoadWith(
+            string.Empty,
+            string.Empty,
+            "<style:master-page style:name=\"Other\" style:page-layout-name=\"PM1\"><draw:frame svg:width=\"6cm\" svg:height=\"1cm\" svg:x=\"9cm\" svg:y=\"19cm\" presentation:class=\"footer\"><draw:text-box><text:p>Fixed</text:p></draw:text-box></draw:frame></style:master-page>",
+            Shapes);
+        if (isChanged)
+        {
+            ((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).TextBody!.SetText("Changed");
+        }
+
+        XDocument styles = Save(presentation).Styles;
+
+        Assert.HasCount(fields, styles.Descendants(s_presentation + "footer").ToArray());
+        Assert.HasCount(1 - fields, styles.Descendants(s_text + "p").Where(static text => text.Value == "Fixed" && !text.Elements(s_presentation + "footer").Any()).ToArray());
     }
 
     [TestMethod]

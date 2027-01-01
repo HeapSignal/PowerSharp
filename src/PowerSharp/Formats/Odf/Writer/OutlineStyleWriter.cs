@@ -72,13 +72,17 @@ internal enum OutlineStyleRole
 /// <param name="subtitleStyle">The list style of the subtitle placeholder of the master's title layout, or <see langword="null"/> when there is none (the subtitle then takes the first level of the body style, which is what a subtitle placeholder inherits).</param>
 /// <param name="notesStyle">The notes text style of the notes master (<c>p:notesStyle</c>), or <see langword="null"/> for none (the notes style then declares nothing).</param>
 /// <param name="background">The solid color of the master's background, or <see langword="null"/> for a background that declares no color.</param>
+/// <param name="baseName">What the names of the styles start with when it is free, or <see langword="null"/> to make it of the name of the master.</param>
 internal sealed class MasterTextStyleSource(
     string masterName,
     MasterTextStyles styles,
     ListStyle? subtitleStyle = null,
     ListStyle? notesStyle = null,
-    ColorSpec? background = null)
+    ColorSpec? background = null,
+    string? baseName = null)
 {
+    public string? BaseName { get; } = baseName;
+
     public string MasterName { get; } = masterName;
 
     public MasterTextStyles Styles { get; } = styles;
@@ -443,7 +447,7 @@ internal sealed class OutlineStyleWriter
         // The typefaces of the set are its own: when the styles of the file take its place, only theirs are declared.
         string[] before = [.. _typefaces];
         _typefaces.Clear();
-        (string baseName, string shown) = AllocateBase(source.MasterName);
+        (string baseName, string shown) = AllocateBase(source.MasterName, source.BaseName);
         var styles = new OutlineStyle[RoleCount];
         string?[]? previousOutline = null;
         for (int i = 0; i < RoleCount; i++)
@@ -563,27 +567,28 @@ internal sealed class OutlineStyleWriter
         return slots;
     }
 
-    private (string BaseName, string Shown) AllocateBase(string masterName)
+    private (string BaseName, string Shown) AllocateBase(string masterName, string? known)
     {
+        // Programs encode a name in more than one way.
+        if (known is not null && OdfName.IsNCName(known) && IsFree(known))
+        {
+            return (known, masterName);
+        }
+
         string visible = masterName.Length == 0 ? "Master" : masterName;
         for (int number = 1; ; number++)
         {
             string shown = number == 1 ? visible : visible + " " + number.ToString(CultureInfo.InvariantCulture);
             string encoded = OdfName.Encode(shown, out _);
-            bool free = true;
-            foreach (string suffix in s_suffixes)
-            {
-                if (_used.Contains(encoded + "-" + suffix))
-                {
-                    free = false;
-                    break;
-                }
-            }
-
-            if (free)
+            if (IsFree(encoded))
             {
                 return (encoded, shown);
             }
+        }
+
+        bool IsFree(string name)
+        {
+            return Array.TrueForAll(s_suffixes, suffix => !_used.Contains(name + "-" + suffix));
         }
     }
 

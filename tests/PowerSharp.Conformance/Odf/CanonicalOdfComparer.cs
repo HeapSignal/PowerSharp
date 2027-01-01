@@ -39,8 +39,10 @@ internal static partial class CanonicalOdfComparer
     private static readonly XNamespace s_text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
     private static readonly XNamespace s_xlink = "http://www.w3.org/1999/xlink";
     private const string MarkerNamespace = "urn:powersharp:odf:2026";
+    private const double UnitsPerTurn = 360 * 60_000;
     private const string SvgNamespace = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
     private static readonly (string Declaration, string Reference)[] s_declarations = [("header-decl", "use-header-name"), ("footer-decl", "use-footer-name"), ("date-time-decl", "use-date-time-name")];
+    private static readonly (string Kind, string Reference)[] s_resources = [("fill-image", "fill-image-name"), ("stroke-dash", "stroke-dash")];
     private static readonly string[] s_parts = ["content.xml", "styles.xml"];
 
     /// <summary>Compares two files.</summary>
@@ -94,6 +96,7 @@ internal static partial class CanonicalOdfComparer
 
             // Of a package the parts with the metadata and the settings are not compared either.
             document.Elements().Where(static element => element.Name == s_office + "meta" || element.Name == s_office + "settings").Remove();
+            RemoveUnused([document]);
             return new Dictionary<string, XElement>(StringComparer.Ordinal) { ["flat.xml"] = Canonicalize(document, static _ => null) };
         }
 
@@ -106,16 +109,85 @@ internal static partial class CanonicalOdfComparer
             {
                 using Stream stream = entry.Open();
                 using var reader = XmlReader.Create(stream, Settings());
-                parts.Add(name, Canonicalize(XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace), hashes.GetValueOrDefault));
+                parts.Add(name, XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace));
             }
         }
 
-        return parts;
+        RemoveUnused(parts.Values);
+        return parts.ToDictionary(static part => part.Key, part => Canonicalize(part.Value, hashes.GetValueOrDefault), StringComparer.Ordinal);
 
         static string Hash(ZipArchiveEntry entry)
         {
             using Stream stream = entry.Open();
             return "#" + Convert.ToHexString(SHA256.HashData(stream).AsSpan(0, 8));
+        }
+    }
+
+    // A picture or a line pattern that no style names is not in the presentation. LibreOffice writes some of them.
+    private static void RemoveUnused(IReadOnlyCollection<XElement> parts)
+    {
+        foreach ((string kind, string reference) in s_resources)
+        {
+            var used = parts.SelectMany(part => part.Descendants().Attributes(s_draw + reference)).Select(static attribute => attribute.Value).ToHashSet(StringComparer.Ordinal);
+            foreach (XElement part in parts)
+            {
+                part.Descendants(s_draw + kind).Where(resource => !used.Contains((string?)resource.Attribute(s_draw + "name") ?? string.Empty)).Remove();
+            }
+        }
+    }
+
+    // Programs cut a text at a change of the script or at an edit. Spans behind each other that say the same are one.
+    private static void JoinSpans(XElement root)
+    {
+        foreach (XElement span in root.Descendants(s_text + "span").ToArray())
+        {
+            while (span.Parent is not null && span.NextNode is XElement next && next.Name == span.Name && IsSame(span, next))
+            {
+                span.Add(next.Nodes());
+                next.Remove();
+            }
+        }
+
+        static bool IsSame(XElement first, XElement second)
+        {
+            return first.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).Select(static attribute => (attribute.Name, attribute.Value))
+                .SequenceEqual(second.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).Select(static attribute => (attribute.Name, attribute.Value)));
+        }
+    }
+
+    // The characters of a paragraph as a reader gets them: white space is one space, none at the start, and text:s says how many there are.
+    private static void ExpandSpaces(XElement paragraph)
+    {
+        bool isSpace = true;
+        foreach (XNode node in paragraph.DescendantNodes().Where(node => node is XText or XElement && node.Ancestors().First(static parent => parent.Name == s_text + "p" || parent.Name == s_text + "h") == paragraph).ToArray())
+        {
+            if (node is XText text)
+            {
+                var collapsed = new StringBuilder(text.Value.Length);
+                foreach (char c in text.Value)
+                {
+                    bool isBlank = c is ' ' or '\t' or '\r' or '\n';
+                    if (!isBlank || !isSpace)
+                    {
+                        _ = collapsed.Append(isBlank ? ' ' : c);
+                    }
+
+                    isSpace = isBlank;
+                }
+
+                if (collapsed.Length == 0)
+                {
+                    text.Remove();
+                }
+                else
+                {
+                    text.Value = collapsed.ToString();
+                }
+            }
+            else if (node is XElement element && element.Name == s_text + "s")
+            {
+                element.ReplaceWith(new XText(new string(' ', (int?)element.Attribute(s_text + "c") ?? 1)));
+            }
         }
     }
 
@@ -134,6 +206,10 @@ internal static partial class CanonicalOdfComparer
         }
 
         root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).Remove();
+        foreach (XElement paragraph in root.Descendants().Where(static element => element.Name == s_text + "p" || element.Name == s_text + "h").ToArray())
+        {
+            ExpandSpaces(paragraph);
+        }
 
         // The round-trip markers of the library (FR-ODP-089, FR-ODP-113, FR-ODP-410) are an addition in a namespace of their own that no other program reads; what they restore is compared itself.
         root.Descendants().Where(static element => element.Name.NamespaceName == MarkerNamespace).ToList().ForEach(static element => element.Remove());
@@ -163,8 +239,8 @@ internal static partial class CanonicalOdfComparer
 
         foreach (XAttribute attribute in root.Descendants().Attributes().ToArray())
         {
-            attribute.Value = attribute.Name == s_xlink + "href" ? file(attribute.Value.StartsWith("./", StringComparison.Ordinal) ? attribute.Value[2..] : attribute.Value) ?? FolderPattern().Replace(attribute.Value, "$1")
-                : attribute.Name.LocalName is "id" or "targetElement" or "control" ? identifiers.GetValueOrDefault(attribute.Value, attribute.Value)
+            attribute.Value = attribute.Name == s_xlink + "href" ? file(PackagePattern().Replace(attribute.Value, string.Empty)) ?? FolderPattern().Replace(attribute.Value, "$1")
+                : attribute.Name.LocalName is "id" or "targetElement" or "control" or "start-shape" or "end-shape" ? identifiers.GetValueOrDefault(attribute.Value, attribute.Value)
                 : attribute.Name.LocalName is "begin" or "end" && EventPattern().Match(attribute.Value) is { Success: true } begin ? identifiers.GetValueOrDefault(begin.Groups[1].Value, begin.Groups[1].Value) + "." + begin.Groups[2].Value
                 : LengthPattern().Replace(attribute.Value, Length);
         }
@@ -174,7 +250,14 @@ internal static partial class CanonicalOdfComparer
             FillEmptyViewBox(geometry);
         }
 
+        // An object in a flat file is a document with styles of its own, the innermost first.
+        foreach (XElement inner in root.Descendants(s_office + "document").Reverse().ToArray())
+        {
+            InlineStyles(inner);
+        }
+
         InlineStyles(root);
+        JoinSpans(root);
         foreach (XElement element in root.DescendantsAndSelf())
         {
             element.ReplaceAttributes(element.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).ToArray());
@@ -188,6 +271,17 @@ internal static partial class CanonicalOdfComparer
     {
         // An empty list of styles or fonts is none.
         root.Elements().Where(static element => element.Name.Namespace == s_office && element.Name.LocalName is "styles" or "font-face-decls" && !element.HasElements && !element.HasAttributes).Remove();
+
+        // A medium without a file plays nothing. LibreOffice writes one for an empty placeholder.
+        root.Descendants(s_draw + "plugin").Where(static element => element.Attribute(s_xlink + "href") is not { Value.Length: > 0 }).Remove();
+
+        // The schemas want the handout master before the master pages; PowerPoint writes it behind them.
+        if (root.Descendants(s_style + "handout-master").SingleOrDefault() is { } handout && handout.ElementsBeforeSelf(s_style + "master-page").FirstOrDefault() is { } first)
+        {
+            handout.Remove();
+            first.AddBeforeSelf(handout);
+        }
+
         foreach (XElement element in root.Descendants())
         {
             // draw:id is the old name of xml:id, and has to have the same value.
@@ -196,10 +290,35 @@ internal static partial class CanonicalOdfComparer
                 old.Remove();
             }
 
+            // The schemas require the box of a path at a connector, also when it has no path.
+            if (element.Name == s_draw + "connector" && element.Attribute(XName.Get("d", SvgNamespace)) is null)
+            {
+                element.SetAttributeValue(XName.Get("viewBox", SvgNamespace), null);
+            }
+
+            // So is text:id, which PowerPoint writes alone.
+            if (element.Attribute(s_text + "id") is { } oldText && (element.Attribute(XNamespace.Xml + "id") is not { } newText || oldText.Value == newText.Value))
+            {
+                oldText.Remove();
+                element.SetAttributeValue(XNamespace.Xml + "id", oldText.Value);
+            }
+
+            // A date that is not fixed is the one of the reading; its value is the one of the last save.
+            if (element.Name.Namespace == s_text && element.Name.LocalName is "date" or "time" && (string?)element.Attribute(s_text + "fixed") != "true")
+            {
+                element.SetAttributeValue(s_text + (element.Name.LocalName + "-value"), null);
+            }
+
+            // Zero is the same angle with every unit.
+            if (element.Attribute(s_draw + "angle") is { Value: "0" } angle)
+            {
+                angle.Value = "0deg";
+            }
+
             // LibreOffice writes the rounding error of its own arithmetic as a skew, such as 7.75778871992116E-017, and more decimals of an angle than the model has units.
             if (element.Attribute(s_draw + "transform") is { } transform)
             {
-                transform.Value = TurnPattern().Replace(transform.Value, Turn).Trim();
+                transform.Value = Moves(TurnPattern().Replace(transform.Value, Turn).Trim());
             }
 
             foreach (XAttribute attribute in element.Attributes().Where(static attribute => SaysNothing(attribute)).ToArray())
@@ -227,13 +346,27 @@ internal static partial class CanonicalOdfComparer
             }
         }
 
+        // A link without an address leads nowhere; LibreOffice writes one for a link that it cannot express.
+        foreach (XElement link in root.Descendants(s_text + "a").Where(static element => element.Attribute(s_xlink + "href") is { Value.Length: 0 } && element.Element(s_office + "event-listeners") is null).ToArray())
+        {
+            link.ReplaceWith(link.Nodes().ToArray());
+        }
+
+        // The empty text of the frame of an object, which LibreOffice writes before the document in it and the library behind it.
+        root.Descendants().Where(static element => element.Name.LocalName == "p" && !element.HasAttributes && !element.Nodes().Any() && element.Parent!.Name.Namespace == s_draw && element.Parent.Name.LocalName is "object" or "object-ole").ToList().ForEach(static element => element.Remove());
+
+        // The only paragraph of a text box or a line, without a style and without content, is no text.
+        root.Descendants(s_text + "p").Where(static element => !element.HasAttributes && !element.Nodes().Any() && element.Parent is { } parent && parent.Name.Namespace == s_draw && parent.Name.LocalName is "text-box" or "line" or "connector"
+            && element.Parent.Elements().Count(static other => other.Name.Namespace == s_text) == 1).ToList().ForEach(static element => element.Remove());
+
         // A link in a span of its own is a span in a link.
         foreach (XElement span in root.Descendants().Where(static element => element.Name.LocalName == "span" && element.Nodes().Count() == 1 && element.Elements().FirstOrDefault()?.Name == element.Name.Namespace + "a").ToArray())
         {
             XElement link = span.Elements().Single();
-            span.ReplaceNodes(link.Nodes().ToArray());
+            XElement[] listeners = [.. link.Elements(s_office + "event-listeners")];
+            span.ReplaceNodes(link.Nodes().Except(listeners).ToArray());
             span.ReplaceWith(link);
-            link.ReplaceNodes(span);
+            link.ReplaceNodes(listeners, span);
         }
 
         // A span without content in a paragraph with other content says nothing. In an empty paragraph it gives the height of the line.
@@ -258,9 +391,9 @@ internal static partial class CanonicalOdfComparer
         root.Descendants().Where(static element => element.Name.NamespaceName == SvgNamespace && element.Name.LocalName is "title" or "desc" && element.IsEmptyOrBlank()).ToList().ForEach(static element => element.Remove());
 
         // The version of the format belongs to the file and not to what it says: a file without one gets the version that is written.
-        if (root.Attribute(s_office + "version") is { } version)
+        foreach (XElement document in root.DescendantsAndSelf().Where(static element => element.Name.Namespace == s_office))
         {
-            version.Remove();
+            document.SetAttributeValue(s_office + "version", null);
         }
 
         InlineDeclarations(root);
@@ -269,11 +402,16 @@ internal static partial class CanonicalOdfComparer
     // What an attribute says that has the default of the schema, or an empty list.
     private static bool SaysNothing(XAttribute attribute)
     {
-        return (attribute.Name.LocalName, attribute.Value) is ("class-names" or "cond-style-name" or "default-cell-style-name", "")
+        return (attribute.Name == s_xlink + "type" && attribute.Value == "simple") || (attribute.Name.LocalName, attribute.Value) is ("class-names" or "cond-style-name" or "default-cell-style-name", "")
             or ("c", "1")
+            or ("border", "0%")
+            or ("type", "standard")
+            or ("fadeColor", "#000000")
+            or ("group-id", "0")
             or ("fixed" or "placeholder", "false")
             or ("show", "replace")
-            or ("style-name", "")
+            or ("pause", "P0D" or "PT0S" or "PT00H00M00S")
+            or ("style-name" or "visited-style-name", "")
             or ("use-banding-columns-styles" or "use-banding-rows-styles" or "use-first-column-styles" or "use-first-row-styles" or "use-last-column-styles" or "use-last-row-styles", "false")
             && !attribute.IsNamespaceDeclaration;
     }
@@ -447,16 +585,51 @@ internal static partial class CanonicalOdfComparer
     // A length in hundredths of a millimetre, the unit that LibreOffice counts in.
     private static string Length(Match match)
     {
-        double value = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        double scale = match.Groups[2].Value switch { "cm" => 1000, "mm" => 100, "in" => 2540, "pt" => 2540 / 72.0, "pc" => 2540 / 6.0, _ => 2540 / 96.0 };
-        return Math.Round(value * scale).ToString(CultureInfo.InvariantCulture) + "hmm";
+        // Adding zero takes the sign from a length that is zero.
+        return (Math.Round(Hundredths(match)) + 0.0).ToString(CultureInfo.InvariantCulture) + "hmm";
     }
 
-    // An angle in radians with the nine decimals that the writer has; a skew that is zero then is none.
+    private static double Hundredths(Match match)
+    {
+        double value = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        double scale = match.Groups[2].Value switch { "cm" => 1000, "mm" => 100, "in" => 2540, "pt" => 2540 / 72.0, "pc" => 2540 / 6.0, _ => 2540 / 96.0 };
+        return value * scale;
+    }
+
+    // A turn in the units of the model, 60,000 to a degree, and a skew in radians with nine decimals; a skew that is zero then is none.
     private static string Turn(Match match)
     {
-        double angle = Math.Round(double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture), 9, MidpointRounding.AwayFromZero);
-        return angle == 0 && match.Groups[1].Value != "rotate" ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"{match.Groups[1].Value} ({angle}) ");
+        double angle = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+        if (match.Groups[1].Value == "rotate")
+        {
+            angle = Math.Round(angle * (UnitsPerTurn / (2 * Math.PI)), MidpointRounding.AwayFromZero) % UnitsPerTurn;
+            return string.Create(CultureInfo.InvariantCulture, $"rotate ({(angle < 0 ? angle + UnitsPerTurn : angle)}) ");
+        }
+
+        angle = Math.Round(angle, 9, MidpointRounding.AwayFromZero);
+        return angle == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"{match.Groups[1].Value} ({angle}) ");
+    }
+
+    // PowerPoint moves the middle of a shape to the origin, turns the shape and moves it to its place. One move after the turn says the same.
+    private static string Moves(string transform)
+    {
+        if (MovesPattern().Match(transform) is not { Success: true } match)
+        {
+            return transform;
+        }
+
+        double angle = double.Parse(match.Groups["angle"].Value, CultureInfo.InvariantCulture) * (2 * Math.PI / UnitsPerTurn);
+        (double x, double y) = (Read("x"), Read("y"));
+        (double sin, double cos) = Math.SinCos(-angle);
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"rotate ({match.Groups["angle"].Value}) translate ({Math.Round((x * cos) - (y * sin) + Read("left"))}hmm {Math.Round((x * sin) + (y * cos) + Read("top"))}hmm)");
+
+        double Read(string group)
+        {
+            Match length = LengthPattern().Match(match.Groups[group].Value);
+            return length.Success ? Hundredths(length) : 0;
+        }
     }
 
     private static void Compare(XElement expected, XElement actual, string path, List<OdfDifference> differences)
@@ -529,6 +702,9 @@ internal static partial class CanonicalOdfComparer
     [GeneratedRegex(@"(rotate|skewX|skewY)\s*\(\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*\)\s*")]
     private static partial Regex TurnPattern();
 
+    [GeneratedRegex(@"^translate\s*\(\s*(?<x>[^\s,()]+)[\s,]+(?<y>[^\s,()]+)\s*\)\s*rotate \((?<angle>\d+)\)\s*translate\s*\(\s*(?<left>[^\s,()]+)[\s,]+(?<top>[^\s,()]+)\s*\)$")]
+    private static partial Regex MovesPattern();
+
     // The click of a shape as the start of an effect.
     [GeneratedRegex(@"^([^\s.;]+)\.(click|begin|end)$")]
     private static partial Regex EventPattern();
@@ -536,4 +712,8 @@ internal static partial class CanonicalOdfComparer
     // The folder of an object in the package: LibreOffice and PowerPoint write its path in two ways.
     [GeneratedRegex(@"^(?:\./)?(Object [^/]+)/?$")]
     private static partial Regex FolderPattern();
+
+    // The ways to name a file of the package: LibreOffice writes the second at sounds.
+    [GeneratedRegex(@"^(?:\./|vnd\.sun\.star\.Package:)")]
+    private static partial Regex PackagePattern();
 }

@@ -1101,7 +1101,7 @@ public sealed class OdfTextWriterTests
         _ = session.Text(Body(p =>
         {
             p.AppendRun("a", Props(r => r.ClickHyperlink = Hyperlink.ToSlide(slide)));
-            p.AppendRun("b", Props(r => r.ClickHyperlink = Hyperlink.NextSlide));
+            p.AppendRun("b", Props(r => r.ClickHyperlink = Hyperlink.RunMacro("Macro1")));
             p.AppendRun("c", Props(r => r.HoverHyperlink = Hyperlink.NextSlide));
             p.AppendField(TextFieldKind.DateTimeFormat(5));
         }));

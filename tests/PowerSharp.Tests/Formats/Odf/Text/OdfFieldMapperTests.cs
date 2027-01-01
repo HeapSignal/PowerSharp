@@ -216,6 +216,27 @@ public sealed class OdfFieldMapperTests
         CollectionAssert.Contains(run.Codes, "PS2308");
     }
 
+    // PowerPoint writes the jumps of a show in this way.
+    [TestMethod]
+    [DataRow("dom:click", "first-page", LinkAction.FirstSlide)]
+    [DataRow("dom:click", "stop", LinkAction.EndShow)]
+    [DataRow("dom:click", "fade-out", null)]
+    [DataRow("dom:mouseover", "first-page", null)]
+    public void Link_WithAnEventListener_IsAJump(string eventName, string action, LinkAction? expected)
+    {
+        using OdfTextMapperRun run = CreateRun();
+
+        Paragraph paragraph = run.ReadParagraph(
+            "<text:a xmlns:script=\"urn:oasis:names:tc:opendocument:xmlns:script:1.0\" xlink:href=\"\" office:title=\"tip\"><office:event-listeners><presentation:event-listener script:event-name=\"" + eventName + "\" presentation:action=\"" + action + "\"/></office:event-listeners>go</text:a> on");
+
+        Hyperlink? link = ((Run)paragraph.Items[0]).Properties.ClickHyperlink;
+        Assert.AreEqual("go", ((Run)paragraph.Items[0]).Text);
+        Assert.AreEqual(expected, link?.ActionType);
+        Assert.AreEqual(expected is null ? null : "tip", link?.Tooltip);
+        Assert.IsNull(((Run)paragraph.Items[^1]).Properties.ClickHyperlink);
+        Assert.AreEqual(expected is null, run.Codes.Contains("PS2308"));
+    }
+
     [TestMethod]
     public void Link_WithAnUnsafeScheme_IsKeptAsWritten()
     {

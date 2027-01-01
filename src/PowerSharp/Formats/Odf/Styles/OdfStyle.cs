@@ -330,6 +330,15 @@ internal sealed class OdfStyle
         }
     }
 
+    /// <summary>Makes a copy with another element and another parent.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="parentName">The name of the parent, or <see langword="null"/>.</param>
+    /// <returns>The copy.</returns>
+    internal OdfStyle With(OdfStyleElement element, string? parentName)
+    {
+        return new OdfStyle(element, Kind, Source, Family, FamilyName, Name, parentName, Order, Location);
+    }
+
     /// <summary>Gets the element of the style, with all its attributes (including those of foreign namespaces) and children.</summary>
     public OdfStyleElement Element { get; }
 

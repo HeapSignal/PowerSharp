@@ -659,18 +659,20 @@ public sealed class FlatOdfReaderTests
 
     [TestMethod]
     [Requirement("FR-ODP-022")]
-    public void Read_InlineSubdocument_ReadsLikeAPackageSubdocument()
+    [DataRow("")]
+    [DataRow("\n  <text:p xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"/>\n  ", DisplayName = "LibreOffice 26.8 writes the empty text of the frame first")]
+    public void Read_InlineSubdocument_ReadsLikeAPackageSubdocument(string before)
     {
         string chart = Subdocument(
             ChartMime,
             "<office:styles><style:style style:name=\"ch1\"/></office:styles><office:automatic-styles/><office:body><office:chart><draw:image><office:binary-data>" + Base64(s_png) + "</office:binary-data></draw:image></office:chart></office:body>");
         using var run = new Run();
 
-        FlatOdfDocument document = run.Read(Flat("<office:body><office:presentation><draw:page><draw:frame><draw:object>" + chart + "</draw:object></draw:frame></draw:page></office:presentation></office:body>"));
+        FlatOdfDocument document = run.Read(Flat("<office:body><office:presentation><draw:page><draw:frame><draw:object>" + before + chart + "</draw:object></draw:frame></draw:page></office:presentation></office:body>"));
 
         XElement obj = Parse(document, document.Content!).Descendants(s_draw + "object").Single();
         Assert.AreEqual("./Object 1", (string?)obj.Attribute(s_xlink + "href"));
-        Assert.IsFalse(obj.HasElements, "The inline document moved out of the content part.");
+        Assert.HasCount(before.Length == 0 ? 0 : 1, obj.Elements().ToArray(), "The inline document moved out of the content part, and what stood before it did not.");
         FlatOdfSubdocument subdocument = document.Subdocuments.Single();
         Assert.AreEqual("Object 1", subdocument.Path);
         Assert.AreEqual(ChartMime, subdocument.MediaType);

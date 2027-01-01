@@ -106,7 +106,7 @@ public sealed class ShapeActionReaderTests
     [DataRow("none", "dom:click", "PS2325")]
     [DataRow("explode", "dom:click", "PS2308")]
     [DataRow("execute", "dom:click", "PS2308")]
-    [DataRow("next-page", "dom:mouseover", "PS2325")]
+    [DataRow("next-page", "dom:dblclick", "PS2325")]
     public void OtherListeners_ArePreservedWithoutAnAction(string action, string eventName, string code)
     {
         using var run = new OdfReadRun();

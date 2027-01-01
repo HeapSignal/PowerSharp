@@ -315,7 +315,7 @@ public sealed class OdfListMapperTests
     }
 
     [TestMethod]
-    public void ImageLevel_FallsBackToABulletCharacterAndIsReported()
+    public void ImageLevelWithoutItsPicture_FallsBackToABulletCharacterAndIsReported()
     {
         const string Style =
             "<text:list-style style:name=\"I\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><text:list-level-style-image text:level=\"1\" xlink:href=\"Pictures/b.png\">"

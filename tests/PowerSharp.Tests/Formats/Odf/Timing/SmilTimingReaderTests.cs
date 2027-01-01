@@ -33,6 +33,21 @@ public sealed class SmilTimingReaderTests
         }
     }
 
+    // An effect of text that its shape does not have ends as it begins. The reader marks such an effect itself, and the file can say it too.
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(" xml:id=\"x\" smil:end=\"x.begin+0s\"")]
+    public void Read_EffectWithNothingToShow_HasOneEnd(string attributes)
+    {
+        (Slide slide, OdfReadRun run) = SmilRun.Read(SmilRun.Main_(SmilRun.Effect(SmilRun.Appear("b-1.x"), OnClick + "presentation:preset-class=\"emphasis\" presentation:preset-id=\"ooo-emphasis-font-color\"" + attributes)));
+        using (run)
+        {
+            CommonTimeNode timing = SmilRun.EffectsOf(slide).Single().Timing;
+            Assert.AreEqual(true, timing.IsPlaceholderNode);
+            Assert.AreEqual("Begin node 0", Describe(timing.EndConditions.Single(), slide));
+        }
+    }
+
     // The condition as text: event, target, delay in milliseconds.
     private static string Describe(TimeCondition condition, Slide slide)
     {

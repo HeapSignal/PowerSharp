@@ -32,7 +32,7 @@ internal sealed class OdfKeptNames() : Dictionary<ModelNode, string>(ReferenceEq
 
 /// <summary>
 /// Gives a shape that has not changed since the load the automatic styles that it had in the ODF file (FR-ODP-371). They say more than the model holds: which values are stated and which are inherited, and the
-/// properties that have no place in it. It is all or nothing for a shape, because the styles of its text count on the style of the shape. A shape with a list, a formula or a picture in a style gets new styles.
+/// properties that have no place in it. It is all or nothing for a shape, because the styles of its text count on the style of the shape. A shape whose text has a formula as its content, or whose style names something that the file does not have, gets new styles.
 /// </summary>
 /// <param name="shapes">The shapes of the file.</param>
 /// <param name="kept">The styles of the file.</param>
@@ -235,6 +235,12 @@ internal sealed class OdfStyleKeeper(
         names.Lists.Add(paragraph, path);
         foreach (OdfSourceListItem item in path)
         {
+            // The list that goes on is in this text, or the item says its number itself. The lists of other shapes can have changed.
+            if (item.List.ContinueNumbering?.Trim() == "true" && item.StartValue is null && !(item.List.StyleName is { } continued && names.ListStyles.ContainsKey(continued)))
+            {
+                return false;
+            }
+
             foreach (string? source in (ReadOnlySpan<string?>)[item.List.StyleName, item.StyleOverride])
             {
                 if (string.IsNullOrEmpty(source) || names.ListStyles.ContainsKey(source))
@@ -300,7 +306,7 @@ internal sealed class OdfStyleKeeper(
             return null;
         }
 
-        OdfStyleElement element = style.Element;
+        OdfStyleElement element = graphics.WithPictures(style.Element);
         if (style.ListStyleName is { } list)
         {
             if (FindList(list) is not { } listName)
@@ -317,7 +323,7 @@ internal sealed class OdfStyleKeeper(
                 element.Text);
         }
 
-        var copy = new OdfStyle(element, style.Kind, style.Source, style.Family, style.FamilyName, style.Name, OnPage(family, style.ParentName, page), style.Order, style.Location);
+        OdfStyle copy = style.With(element, OnPage(family, style.ParentName, page));
         AutomaticStyleFamily target = family switch
         {
             "graphic" => AutomaticStyleFamily.Graphic,
@@ -354,7 +360,7 @@ internal sealed class OdfStyleKeeper(
     private string? FindList(string name)
     {
         return kept.Index!.TryFindResource(OdfNamespace.Text, "list-style", name, part, out OdfStyleResource list) && list.Kind == OdfStyleKind.Automatic && kept.IsSelfContained(list.Element, part, graphics.Use)
-            ? styles.GetName(AutomaticStyleFamily.List, AutomaticStyleSpec.FromListStyle(list.Element), isEmptyKept: true)
+            ? styles.GetName(AutomaticStyleFamily.List, AutomaticStyleSpec.FromListStyle(graphics.WithPictures(list.Element)), isEmptyKept: true)
             : null;
     }
 }

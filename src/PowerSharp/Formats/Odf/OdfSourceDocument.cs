@@ -8,6 +8,7 @@ using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Odf;
@@ -18,7 +19,11 @@ namespace PowerSharp.Formats.Odf;
 /// <param name="StyleName">The name of the style of the page, or <see langword="null"/>.</param>
 /// <param name="Notes">Its notes page, when that is not what the notes master of the presentation was made from, or <see langword="null"/>.</param>
 /// <param name="PageLayout">Its <c>style:page-layout</c>, when that has the size of the slides and names no files, or <see langword="null"/>.</param>
-internal sealed record OdfSourceMasterPage(string PageName, string? Name, string? StyleName, PreservedPayload? Notes = null, OdfStyleElement? PageLayout = null);
+/// <param name="Id">Its <c>style:name</c>, which the names of its presentation styles start with.</param>
+/// <param name="NotesLayout">The <c>style:page-layout</c> of its notes page, when that names no files, or <see langword="null"/>.</param>
+/// <param name="NotesSize">The size of its notes page, or <see langword="null"/>.</param>
+/// <param name="NotesStyleName">The name of the drawing page style of its notes page, or <see langword="null"/>.</param>
+internal sealed record OdfSourceMasterPage(string PageName, string? Name, string? StyleName, PreservedPayload? Notes = null, OdfStyleElement? PageLayout = null, string? Id = null, OdfStyleElement? NotesLayout = null, Size2D? NotesSize = null, string? NotesStyleName = null);
 
 /// <summary>A file of an ODF package that the model does not use and that is kept for the next save (spec 23 FR-ODP-393).</summary>
 /// <param name="Path">The path in the package.</param>

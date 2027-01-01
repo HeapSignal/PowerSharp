@@ -10,6 +10,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -116,8 +117,9 @@ internal sealed record OdfTextContext
 /// taken as a whole from the first layer that declares one.
 /// </para>
 /// <para>
-/// <b>Links.</b> The click hyperlink of a run is <c>text:a</c> (URL, a file, or <c>#&lt;page name&gt;</c> for a slide); the other actions have no form
-/// as a link in text and are dropped (PS2361). <see cref="WriteClickAction"/> writes the click action of a shape as the event listener of table 5.6
+/// <b>Links.</b> The click hyperlink of a run is <c>text:a</c> (URL, a file, or <c>#&lt;page name&gt;</c> for a slide); a jump
+/// of the show, such as the next slide, is a <c>text:a</c> with an empty address and an event listener, as PowerPoint writes it. The other actions have no
+/// form as a link in text and are dropped (PS2361). <see cref="WriteClickAction"/> writes the click action of a shape as the event listener of table 5.6
 /// reversed.
 /// </para>
 /// <para>
@@ -207,13 +209,48 @@ internal sealed class OdfTextWriter
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public bool WriteClickAction(XmlWriter writer, Hyperlink? link, OdfTextContext? context = null)
     {
+        return WriteActions(writer, link, null, context);
+    }
+
+    /// <summary>Writes what a shape does for a click and for the pointer over it.</summary>
+    /// <param name="writer">The writer, inside the element of the shape.</param>
+    /// <param name="click">The action for a click, or <see langword="null"/>.</param>
+    /// <param name="hover">The action for the pointer over the shape, or <see langword="null"/>.</param>
+    /// <param name="context">The lookups of slide names and sounds, or <see langword="null"/> for none.</param>
+    /// <param name="others">The listeners of other events that the file had.</param>
+    /// <returns><see langword="true"/> when an event listener was written.</returns>
+    internal bool WriteActions(XmlWriter writer, Hyperlink? click, Hyperlink? hover, OdfTextContext? context = null, IReadOnlyList<PreservedPayload>? others = null)
+    {
         ArgumentNullException.ThrowIfNull(writer);
+        OdfTextContext ctx = context ?? OdfTextContext.Empty;
+        bool isOpen = WriteListener(writer, click, "dom:click", ctx, isOpen: false);
+        isOpen |= WriteListener(writer, hover, "dom:mouseover", ctx, isOpen);
+        foreach (PreservedPayload other in others ?? [])
+        {
+            if (!isOpen)
+            {
+                MasterPageWriter.Start(writer, OdfNamespace.Office, "event-listeners");
+                isOpen = true;
+            }
+
+            OdfPreservedWriter.WriteElement(writer, other, _scope);
+        }
+
+        if (isOpen)
+        {
+            writer.WriteEndElement();
+        }
+
+        return isOpen;
+    }
+
+    private bool WriteListener(XmlWriter writer, Hyperlink? link, string eventName, OdfTextContext ctx, bool isOpen)
+    {
         if (link is null)
         {
             return false;
         }
 
-        OdfTextContext ctx = context ?? OdfTextContext.Empty;
         string? sound = link.Sound is { } wav ? ctx.SoundPath?.Invoke(wav) : null;
         string action;
         string? href = null;
@@ -294,9 +331,13 @@ internal sealed class OdfTextWriter
             return false;
         }
 
-        MasterPageWriter.Start(writer, OdfNamespace.Office, "event-listeners");
+        if (!isOpen)
+        {
+            MasterPageWriter.Start(writer, OdfNamespace.Office, "event-listeners");
+        }
+
         MasterPageWriter.Start(writer, OdfNamespace.Presentation, "event-listener");
-        MasterPageWriter.Attribute(writer, OdfNamespace.Script, "event-name", "dom:click");
+        MasterPageWriter.Attribute(writer, OdfNamespace.Script, "event-name", eventName);
         MasterPageWriter.Attribute(writer, OdfNamespace.Presentation, "action", action);
         if (verb is { } number)
         {
@@ -321,7 +362,6 @@ internal sealed class OdfTextWriter
             writer.WriteEndElement();
         }
 
-        writer.WriteEndElement();
         writer.WriteEndElement();
         return true;
     }
@@ -794,6 +834,10 @@ internal sealed class OdfTextWriter
                     _limits.RequireListDepth(_scope.Diagnostics, depth + 1);
                     MasterPageWriter.Start(writer, OdfNamespace.Text, "list");
                     WriteListStyle("style-name", item.List.StyleName);
+                    if (item.List.ContinueNumbering?.Trim() is "true" or "false")
+                    {
+                        MasterPageWriter.Attribute(writer, OdfNamespace.Text, "continue-numbering", item.List.ContinueNumbering.Trim());
+                    }
                 }
 
                 MasterPageWriter.Start(writer, OdfNamespace.Text, item.IsHeader ? "list-header" : "list-item");
@@ -999,10 +1043,24 @@ internal sealed class OdfTextWriter
                 MasterPageWriter.Attribute(writer, OdfNamespace.Office, "target-frame-name", resolved.Frame);
             }
 
-            MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "show", resolved.Show);
+            if (resolved.Jump is null)
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Xlink, "show", resolved.Show);
+            }
+
             if (resolved.Title is not null)
             {
                 MasterPageWriter.Attribute(writer, OdfNamespace.Office, "title", resolved.Title);
+            }
+
+            if (resolved.Jump is not null)
+            {
+                MasterPageWriter.Start(writer, OdfNamespace.Office, "event-listeners");
+                MasterPageWriter.Start(writer, OdfNamespace.Presentation, "event-listener");
+                MasterPageWriter.Attribute(writer, OdfNamespace.Script, "event-name", "dom:click");
+                MasterPageWriter.Attribute(writer, OdfNamespace.Presentation, "action", resolved.Jump);
+                writer.WriteEndElement();
+                writer.WriteEndElement();
             }
         }
 
@@ -1225,6 +1283,7 @@ internal sealed class OdfTextWriter
 
     private LinkTarget? ResolveLink(Hyperlink link, OdfTextContext context)
     {
+        string? title = string.IsNullOrEmpty(link.Tooltip) ? null : Sanitize(link.Tooltip);
         string? href;
         switch (link.ActionType)
         {
@@ -1248,6 +1307,8 @@ internal sealed class OdfTextWriter
                 }
 
                 break;
+            case LinkAction.NextSlide or LinkAction.PreviousSlide or LinkAction.FirstSlide or LinkAction.LastSlide or LinkAction.LastViewedSlide or LinkAction.EndShow:
+                return new LinkTarget(string.Empty, null, string.Empty, title, OdfActionMap.GetName(link.ActionType));
             default:
                 DropAction("odf.link." + link.ActionType.ToString());
                 return null;
@@ -1260,7 +1321,6 @@ internal sealed class OdfTextWriter
         }
 
         string? frame = string.IsNullOrEmpty(link.TargetFrame) ? null : Sanitize(link.TargetFrame);
-        string? title = string.IsNullOrEmpty(link.Tooltip) ? null : Sanitize(link.Tooltip);
         return new LinkTarget(href, frame, string.Equals(frame, "_blank", StringComparison.Ordinal) ? "new" : "replace", title);
     }
 
@@ -1384,7 +1444,7 @@ internal sealed class OdfTextWriter
         public int? DateFormat { get; init; }
     }
 
-    private readonly struct LinkTarget(string href, string? frame, string show, string? title)
+    private readonly struct LinkTarget(string href, string? frame, string show, string? title, string? jump = null)
     {
         public string Href { get; } = href;
 
@@ -1393,5 +1453,7 @@ internal sealed class OdfTextWriter
         public string Show { get; } = show;
 
         public string? Title { get; } = title;
+
+        public string? Jump { get; } = jump;
     }
 }

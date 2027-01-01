@@ -42,7 +42,7 @@ internal sealed class OutlineStyleMapper
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
-        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses);
+        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses) { ImageLookup = href => _document.ImageLookup?.Invoke(href) };
     }
 
     /// <summary>Gets the style names whose formatting a placeholder of a class inherits: the outline style of its master page.</summary>

@@ -84,8 +84,17 @@ internal sealed class OdfMasterPage
     /// <summary>Gets the node that holds what the page has and nothing maps, until its master exists.</summary>
     public ModelNode Extras { get; } = new VectorShape();
 
-    /// <summary>Gets or sets the notes page of the master page as the file has it, when it has the size of the notes of the presentation, whose notes master comes from another master page.</summary>
+    /// <summary>Gets or sets the notes page of the master page as the file has it, when the notes master of the presentation comes from another master page.</summary>
     public PreservedPayload? Notes { get; set; }
+
+    /// <summary>Gets or sets the name of the page layout of the notes page, or <see langword="null"/>.</summary>
+    public string? NotesLayoutName { get; set; }
+
+    /// <summary>Gets or sets the name of the drawing page style of the notes page, or <see langword="null"/>.</summary>
+    public string? NotesStyleName { get; set; }
+
+    /// <summary>Gets or sets the size of the notes page, or <see langword="null"/> when its page layout gives none.</summary>
+    public Size2D? NotesSize { get; set; }
 
     /// <summary>Gets the text styles of the page, which become those of its master.</summary>
     public MasterTextStyles? TextStyles { get; set; }

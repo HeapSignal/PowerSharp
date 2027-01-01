@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -32,6 +33,9 @@ internal sealed class OdfImageReader
         _document = document;
         _content = content;
     }
+
+    /// <summary>Gets the images that were found, by the value of <c>xlink:href</c>.</summary>
+    public IEnumerable<KeyValuePair<string, ImageReference>> Found => _known.Where(static entry => entry.Value is not null).Select(static entry => KeyValuePair.Create(entry.Key, entry.Value!.Value));
 
     /// <summary>Gets the images that are kept as they are because the library does not decode them, by their path in the document (FR-ODP-257).</summary>
     public IReadOnlyDictionary<string, BlobId> Undecoded => _undecoded;

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Operations;
@@ -104,7 +105,7 @@ internal static class OdfPreservedWriter
 
         foreach (PreservedPayload payload in node.Preserved)
         {
-            if (payload.Format != PreservedFormat.Odf || ReferenceEquals(payload, written) || IsResource(payload) || (payload.Kind == PreservedKind.Attribute && IsForeign(payload))
+            if (payload.Format != PreservedFormat.Odf || ReferenceEquals(payload, written) || IsResource(payload) || IsListener(payload) || (payload.Kind == PreservedKind.Attribute && IsForeign(payload))
                 || (hasContent && payload.LocalName == "param" && OdfNamespaces.Identify(payload.NamespaceUri) == OdfNamespace.Draw))
             {
                 continue;
@@ -119,6 +120,20 @@ internal static class OdfPreservedWriter
                 profile.Omit(OdfTargetProfile.OmissionCode, "kept." + payload.LocalName);
             }
         }
+    }
+
+    /// <summary>Finds the listeners of a shape for events that the model does not have. They have an element around them.</summary>
+    /// <param name="node">The shape.</param>
+    /// <returns>The listeners.</returns>
+    internal static IReadOnlyList<PreservedPayload> FindListeners(ModelNode node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return node.HasPreserved ? [.. node.Preserved.Where(static payload => IsListener(payload) && IsSelfContained(payload))] : [];
+    }
+
+    private static bool IsListener(PreservedPayload payload)
+    {
+        return payload.Format == PreservedFormat.Odf && payload.LocalName == "event-listener" && IsElement(payload);
     }
 
     /// <summary>Writes one kept element.</summary>

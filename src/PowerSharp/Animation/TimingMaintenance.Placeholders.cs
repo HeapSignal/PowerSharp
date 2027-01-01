@@ -38,7 +38,12 @@ internal static partial class TimingMaintenance
         if (!Shows(effect, shape))
         {
             effect.Timing.IsPlaceholderNode = true;
-            effect.Timing.EndConditions.Add(new TimeCondition(TriggerEvent.Begin, TimeValue.Zero, new TimeNodeReference(effect.Timing.Id)));
+            var end = new TimeCondition(TriggerEvent.Begin, TimeValue.Zero, new TimeNodeReference(effect.Timing.Id));
+            if (!effect.Timing.EndConditions.Contains(end))
+            {
+                // A file that says so has it already.
+                effect.Timing.EndConditions.Add(end);
+            }
         }
     }
 

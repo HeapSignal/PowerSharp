@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
@@ -47,6 +49,8 @@ internal sealed class OdfGraphicStyleWriter
     private readonly Dictionary<string, OdfStyleElement> _offeredByContent = new(StringComparer.Ordinal);
     private readonly HashSet<string> _offeredNames = new(StringComparer.Ordinal);
     private readonly HashSet<(string LocalName, string Name)> _usedNames = [];
+    private readonly Dictionary<string, string?> _pictures = new(StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, ImageReference> _offeredPictures = ImmutableDictionary<string, ImageReference>.Empty;
 
     /// <summary>Initializes a new instance of the <see cref="OdfGraphicStyleWriter"/> class.</summary>
     /// <param name="profile">What the target may contain.</param>
@@ -506,7 +510,7 @@ internal sealed class OdfGraphicStyleWriter
         {
             if (_usedNames.Contains(key))
             {
-                OdfResourcePreservation.Write(writer, source);
+                OdfResourcePreservation.Write(writer, WithPictures(source));
             }
         }
 
@@ -524,33 +528,104 @@ internal sealed class OdfGraphicStyleWriter
 
     /// <summary>Offers the resources of the file that was read. One is written when <see cref="Use"/> asks for it, or when a shape needs one that says the same.</summary>
     /// <param name="resources">The elements, each with a name.</param>
-    internal void Offer(IEnumerable<OdfStyleElement> resources)
+    /// <param name="pictures">The images of the model that the pictures of the file are, by the path that the file had for them.</param>
+    internal void Offer(IEnumerable<OdfStyleElement> resources, IReadOnlyDictionary<string, ImageReference> pictures)
     {
         ArgumentNullException.ThrowIfNull(resources);
+        ArgumentNullException.ThrowIfNull(pictures);
+        _offeredPictures = pictures;
         foreach (OdfStyleElement resource in resources)
         {
             string name = resource.GetAttribute(OdfNamespace.Draw, "name")!;
             if (_offered.TryAdd((resource.LocalName, name), resource))
             {
                 _ = _offeredNames.Add(name);
-                _ = _offeredByContent.TryAdd(ToElement(resource, isResource: true).ToKey(), resource);
+
+                // The path of a picture in the file says nothing about the one in the new package.
+                if (PictureOf(resource) is null)
+                {
+                    _ = _offeredByContent.TryAdd(ToElement(resource, isResource: true).ToKey(), resource);
+                }
             }
         }
     }
 
     /// <summary>Asks for a resource of the file that was read.</summary>
-    /// <param name="localName">The local name of its element.</param>
-    /// <param name="name">Its name.</param>
+    /// <param name="localName">The local name of its element, or <see cref="OdfKeptStyles.PictureFile"/> for the file of a picture.</param>
+    /// <param name="name">Its name, or the path that the file had for the picture.</param>
     /// <returns><see langword="true"/> when the resource is written.</returns>
     internal bool Use(string localName, string name)
     {
-        if (!_offered.ContainsKey((localName, name)))
+        if (localName == OdfKeptStyles.PictureFile)
+        {
+            return FindPicture(name) is not null;
+        }
+
+        if (!_offered.TryGetValue((localName, name), out OdfStyleElement? resource) || (PictureOf(resource) is { } picture && FindPicture(picture) is null))
         {
             return false;
         }
 
         _ = _usedNames.Add((localName, name));
         return true;
+    }
+
+    /// <summary>Gives an element of the file that was read the paths that its pictures have in the new package.</summary>
+    /// <param name="element">The element; <see cref="Use"/> has found its pictures.</param>
+    /// <returns>The element itself when it has no picture.</returns>
+    internal OdfStyleElement WithPictures(OdfStyleElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        string? path = PictureOf(element) is { } href ? FindPicture(href) : null;
+        OdfStyleElement[] children = [.. element.Children.Select(WithPictures)];
+        return path is null && children.SequenceEqual(element.Children)
+            ? element
+            : new OdfStyleElement(
+                element.NamespaceUri,
+                element.LocalName,
+                element.Prefix,
+                AttributesOf(element, path),
+                children,
+                element.Text);
+    }
+
+    // The pictures of a flat file are in the element, which has no reference and no type of one.
+    private static IReadOnlyList<OdfStyleAttribute> AttributesOf(OdfStyleElement element, string? path)
+    {
+        if (path is null)
+        {
+            return element.Attributes;
+        }
+
+        List<OdfStyleAttribute> attributes = [.. element.Attributes.Select(attribute => IsPicture(attribute) ? attribute with { Value = path } : attribute)];
+        if (element.GetAttribute(OdfNamespace.Xlink, "type") is null)
+        {
+            attributes.Add(new OdfStyleAttribute(OdfNamespace.Xlink, OdfNamespaces.UriOf(OdfNamespace.Xlink)!, "type", OdfNamespaces.PrefixOf(OdfNamespace.Xlink)!, "simple"));
+        }
+
+        return attributes;
+    }
+
+    private static string? PictureOf(OdfStyleElement element)
+    {
+        return element.GetAttribute(OdfNamespace.Xlink, OdfKeptStyles.PictureFile);
+    }
+
+    private static bool IsPicture(OdfStyleAttribute attribute)
+    {
+        return attribute is { Namespace: OdfNamespace.Xlink, LocalName: OdfKeptStyles.PictureFile };
+    }
+
+    // The path in the new package, where the picture is from now on.
+    private string? FindPicture(string href)
+    {
+        if (!_pictures.TryGetValue(href, out string? path))
+        {
+            path = _offeredPictures.TryGetValue(href, out ImageReference reference) && _findImage(reference) is { } image ? _addPicture(SourceOf(image)) : null;
+            _pictures.Add(href, path);
+        }
+
+        return path;
     }
 
     private static StyleElement ToElement(OdfStyleElement source, bool isResource)

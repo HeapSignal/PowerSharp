@@ -8,6 +8,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -206,9 +207,8 @@ internal sealed class OdfMappedListLevel(
 /// has no label and does not count. A character level becomes <see cref="Bullet.Character"/> with the relative size, color and typeface of the level;
 /// a number level becomes <see cref="Bullet.AutoNumber"/> by <see cref="NumberFormatMap"/> (spec 23 table 5.8; a format with no scheme is
 /// <see cref="AutoNumberScheme.ArabicPeriod"/> with PS2326); an empty <c>style:num-format</c> has no label. <c>text:display-levels</c> above 1 cannot be
-/// shown (the label of the model has one level) and is reported with PS2326. An image level has no model counterpart yet (<c>Bullet.Picture</c> comes with
-/// spec 14), so the paragraph gets the character U+2022 and PS2326 is reported; the picture is in <see cref="OdfMappedListLevel.ImageHref"/> for a caller
-/// that can keep it.
+/// shown (the label of the model has one level) and is reported with PS2326. An image level becomes <see cref="Bullet.Picture"/>; without its picture
+/// (<see cref="ImageLookup"/>) the paragraph gets the character U+2022 and PS2326 is reported.
 /// </para>
 /// <para>
 /// <b>Numbering.</b> The numbers of ODF follow the lists: the first item of a level is <c>text:start-value</c> of the level, an item with
@@ -290,6 +290,9 @@ internal sealed class OdfListMapper : IOdfTextExtension
     /// differs from the one the tab stops were converted with, the mapper moves them by the difference.
     /// </summary>
     public OdfParagraphPropertiesMapper? ParagraphMapper { get; set; }
+
+    /// <summary>Gets or sets what finds the picture of an image level by its <c>xlink:href</c>, or <see langword="null"/> when the files of the document are not known.</summary>
+    public Func<string, ImageReference?>? ImageLookup { get; set; }
 
     /// <summary>Starts the numbering of the model for a new text body: the numbering sequences of the model are per text body (spec 11 section 6.2).</summary>
     public void BeginTextBody()
@@ -424,11 +427,19 @@ internal sealed class OdfListMapper : IOdfTextExtension
 
                 break;
             case OdfListLevelKind.Image:
-                bullet = new Bullet.Character(FallbackBulletCharacter);
                 href = element.GetAttribute(OdfNamespace.Xlink, "href");
                 hasData = element.FindChild(OdfNamespace.Office, "binary-data") is not null;
                 (width, height) = ReadImageSize(element, location);
-                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.image");
+                if (!string.IsNullOrEmpty(href) && ImageLookup?.Invoke(href) is { } image)
+                {
+                    bullet = new Bullet.Picture(image);
+                }
+                else
+                {
+                    bullet = new Bullet.Character(FallbackBulletCharacter);
+                    _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.image");
+                }
+
                 break;
             default:
                 color = null;
