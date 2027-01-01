@@ -187,6 +187,7 @@ internal static class ContentMasterReader
         styles.CompleteTable(context.Text, context.Defaults.Pictures);
         PptColorScheme? scheme = PageRecords.ReadScheme(reader, container) ?? owner.Scheme;
         layout.ThemeOverride ??= RoundTripThemeReader.ReadOverride(payloads, records, context.Presentation);
+        layout.HeaderFooter ??= RoundTripStylesReader.ReadHeaderFooterDefaults(reader, records);
         if (layout.ThemeOverride is null && layout.ColorMapOverride is null && scheme is not null && !scheme.Equals(owner.Scheme))
         {
             layout.ThemeOverride = ThemeSynthesis.CreateOverride(owner.Master, scheme);

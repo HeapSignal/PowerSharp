@@ -681,7 +681,7 @@ internal sealed class PptShapeText
         {
             for (int i = 0; i < order.Count; i++)
             {
-                if (order[i] == ((uint)link.Begin, (uint)link.End, link.IsHover))
+                if (order[i] == ((uint)link.Begin, EndOf(link), link.IsHover))
                 {
                     return i;
                 }
@@ -696,10 +696,17 @@ internal sealed class PptShapeText
             {
                 writer.BeginAtom((ushort)RecordType.TextInteractiveInfoAtom, instance: instance);
                 writer.WriteUInt32((uint)link.Begin);
-                writer.WriteUInt32((uint)link.End);
+                writer.WriteUInt32(EndOf(link));
                 writer.EndAtom();
             }
         }
+    }
+
+    // The range of a link to the end of a paragraph can have the mark of the paragraph in it, which is no character of the model.
+    private uint EndOf(LinkRange link)
+    {
+        uint end = (uint)link.End;
+        return Source is { Links: { } known } && known.Contains(((uint)link.Begin, end + 1, link.IsHover)) ? end + 1 : end;
     }
 
     private void WriteRuler(RecordWriter writer)

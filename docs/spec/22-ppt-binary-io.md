@@ -886,7 +886,10 @@ Documented normalizations of the record comparison (`RecordTreeComparer`):
 | The clusters at the end of `OfficeArtFDGGBlock` of drawings that the file does not have | PowerPoint leaves them there for the layouts of a master; the block is counted anew |
 | The order of the records in `DocInfoListContainer`, and a `VBAInfoContainer` that names no project and has no macros | The list has no order, and LibreOffice writes the entry into every file |
 | A `MouseOverInteractiveInfoContainer` with no action in a record of the wrong type, and a `TextHeaderAtom` alone in a text box | LibreOffice writes the first behind every action, and no header for an empty text |
-| The `tag` of `OfficeArtFBSE` and the `unused` field of `ExOleObjAtom` | The one is a mark of the program itself and the other is ignored by a reader; LibreOffice writes 0 and any number there, PowerPoint 0xFF and 0 |
+| An `InteractiveInfoContainer` that does nothing: no action, sound or flag, or a link to an `ExHyperlinkContainer` without a name, an address and a place | It leads nowhere. LibreOffice writes the second for what it cannot express, such as a custom show |
+| A connector rule without a shape at either end, an `OfficeArtSolverContainer` without another rule, and the number of a rule | The rule says nothing and nothing refers to the number. PowerPoint writes one for each connector, and LibreOffice none |
+| The order of the records in a `BinaryTagDataBlob`, each of a type of its own, and the day of the week in `Comment10Atom` | The order is free, and the day follows from the date |
+| The `tag` of `OfficeArtFBSE` and the `unused` fields of `ExOleObjAtom` and `BlipEntityAtom` | The one is a mark of the program itself and the other is ignored by a reader; LibreOffice writes 0 and any number there, PowerPoint 0xFF and 0 |
 
 ## 11. Public types
 

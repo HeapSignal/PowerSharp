@@ -271,6 +271,7 @@ internal static class SlideWriter
         HeaderFooterFlags? defaults = page.Page switch
         {
             SlideMaster master when page.Role == PptPageRole.MainMaster => master.HeaderFooter,
+            SlideLayout layout when page.Role == PptPageRole.ContentMaster => layout.HeaderFooter,
             NotesMaster master => master.HeaderFooter,
             HandoutMaster master => master.HeaderFooter,
             _ => null,

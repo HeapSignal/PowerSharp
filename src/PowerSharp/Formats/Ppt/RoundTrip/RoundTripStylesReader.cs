@@ -187,9 +187,14 @@ internal static class RoundTripStylesReader
 
         for (int level = 0; level < BinaryLevels; level++)
         {
-            if (target.GetLevel(level) is { } binary)
+            if (read.GetLevel(level) is not { } known)
             {
-                KeepChanges(binary, read.GetOrCreateLevel(level));
+                // The binary styles have all levels. One that the record does not have has the defaults of the program there, which the presentation does not state.
+                target.ClearLevel(level);
+            }
+            else if (target.GetLevel(level) is { } binary)
+            {
+                KeepChanges(binary, known);
             }
         }
 

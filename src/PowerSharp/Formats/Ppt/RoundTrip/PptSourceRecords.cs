@@ -54,6 +54,21 @@ internal sealed record PptLinkRecords(uint Id, string? FriendlyName, string? Tar
 
     /// <summary>Gets the flags of the extension, or <see langword="null"/> when it has none.</summary>
     internal uint? Flags { get; init; }
+
+    /// <summary>Gets the <c>hyperlinkType</c> of the action.</summary>
+    internal PptLinkKind Kind { get; init; } = PptLinkKind.Nil;
+
+    /// <summary>Gets the address of the entry in one piece.</summary>
+    internal string Address => Join(Target, Location);
+
+    /// <summary>Puts the two parts of an address together. Programs put the number sign into either of them, or into none.</summary>
+    /// <param name="target">The address, or <see langword="null"/>.</param>
+    /// <param name="location">The place in it, or <see langword="null"/>.</param>
+    /// <returns>The address.</returns>
+    internal static string Join(string? target, string? location)
+    {
+        return string.IsNullOrEmpty(location) ? target ?? string.Empty : target + "#" + location;
+    }
 }
 
 /// <summary>The animation of a page.</summary>
@@ -296,6 +311,14 @@ internal sealed class PptSourceRecords
     internal void AddLinkExtension(uint id, byte[] record)
     {
         _linkExtensions[id] = record;
+    }
+
+    /// <summary>Finds what the tag of the document says about a link.</summary>
+    /// <param name="id">The identifier of the entry of the link.</param>
+    /// <returns>The record with its header, or <see langword="null"/>.</returns>
+    internal byte[]? FindLinkExtension(uint id)
+    {
+        return _linkExtensions.GetValueOrDefault(id);
     }
 
     /// <summary>Gets what the tag of the document says about the links that nothing in the file names, by their identifiers.</summary>

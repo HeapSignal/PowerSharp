@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -239,7 +240,9 @@ internal static class RoundTripWriter
                 var options = new PageWriteOptions { BlipHost = images, HyperlinkHost = hyperlinks, ShapeTree = shapes.ShapeTree };
                 using var part = new MemoryStream();
                 SlideLayoutPartMapper.Write(layout, part, scope, name, options);
-                CopyWithoutExtensions(part, output, scope, name);
+
+                // Which items new slides get is in the tag of the page, and PowerPoint does not say it here again.
+                CopyWithout(["extLst", "hf"], part, output, scope, name);
             });
         }
     }
@@ -375,9 +378,10 @@ internal static class RoundTripWriter
     }
 
     // PowerPoint drops a layout with a p:extLst and makes a blank one in its place (measured with PowerPoint 16 for macOS, FR-PPT-332). An a:extLst and an mc:AlternateContent do no harm.
-    private static void CopyWithoutExtensions(MemoryStream part, Stream output, OperationScope scope, string name)
+    private static void CopyWithout(string[] elements, MemoryStream part, Stream output, OperationScope scope, string name)
     {
-        if (part.GetBuffer().AsSpan(0, (int)part.Length).IndexOf("extLst"u8) < 0)
+        ReadOnlyMemory<byte> written = part.GetBuffer().AsMemory(0, (int)part.Length);
+        if (!elements.Any(element => written.Span.IndexOf(Encoding.UTF8.GetBytes(element)) >= 0))
         {
             part.WriteTo(output);
             return;
@@ -390,7 +394,7 @@ internal static class RoundTripWriter
             document = XDocument.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
         }
 
-        document.Descendants(XName.Get("extLst", PptxNames.PresentationMl)).Remove();
+        document.Descendants().Where(element => element.Name.NamespaceName == PptxNames.PresentationMl && elements.Contains(element.Name.LocalName)).Remove();
         using var xml = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new UTF8Encoding(false) });
         document.Save(xml);
     }

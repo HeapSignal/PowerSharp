@@ -1,6 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Media;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
@@ -52,6 +56,25 @@ public sealed class RecordTreeComparerTests
 
         Assert.AreEqual(removesSlide, differences.Any(static difference => difference.Path.Contains("OfficeArtFDGGBlock", StringComparison.Ordinal)));
         Assert.AreEqual(removesSlide, differences.Count > 0);
+    }
+
+    /// <summary>A connector without shapes at its ends needs no rule; one with a shape does.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ConnectorRule_WithoutShapes_IsNoDifference_ButALostEndIs(bool hasEnd)
+    {
+        using var presentation = Presentation.Create();
+        ShapeList shapes = presentation.Slides.Add(presentation.Layouts[0]).Shapes.Shapes;
+        VectorShape box = shapes.AddGeometry(PresetShape.Rectangle, new Rect2D(Point2D.Zero, new Size2D(Length.FromCentimeters(2), Length.FromCentimeters(2))));
+        Connector connector = shapes.AddLine(Point2D.Zero, new Point2D(Length.FromCentimeters(5), Length.FromCentimeters(5)));
+        byte[] free = Save(presentation);
+        if (hasEnd)
+        {
+            connector.Start = new ConnectionEnd(box.Id, 0);
+        }
+
+        Assert.AreEqual(hasEnd, RecordTreeComparer.Compare(free, Save(presentation)).Any(static difference => difference.Path.Contains("OfficeArtSolverContainer", StringComparison.Ordinal)));
     }
 
     private static byte[] Input(string id)

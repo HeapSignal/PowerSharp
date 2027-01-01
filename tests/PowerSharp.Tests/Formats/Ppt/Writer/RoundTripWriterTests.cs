@@ -74,8 +74,12 @@ public sealed class RoundTripWriterTests
         using var presentation = Presentation.Create();
         var flags = new HeaderFooterFlags(SlideNumber: true, Header: false, Footer: true, DateTime: false);
         presentation.Masters[0].HeaderFooter = flags;
+        SlideLayout layout = presentation.Masters[0].Layouts[1];
+        layout.HeaderFooter = flags with { Footer = false };
 
         var written = WrittenPpt.Write(presentation);
+        Assert.AreEqual(layout.HeaderFooter, written.Presentation.Masters[0].Layouts[1].HeaderFooter);
+        Assert.IsFalse(Payloads(written.MainMasters, RecordType.RoundTripContentMasterInfo12Atom).Any(static item => Content(item).Contains("<p:hf", StringComparison.Ordinal)), "PowerPoint says it in the tag only.");
 
         // PowerPoint refuses the record outside the tag.
         Assert.IsFalse(written.MainMasters[0].Has(RecordType.RoundTripHeaderFooterDefaults12Atom));
@@ -180,6 +184,16 @@ public sealed class RoundTripWriterTests
         using Presentation presentation = PptCorpus.Load("ppt-animation");
 
         CollectionAssert.AreEqual(WrittenPpt.Write(presentation).File, WrittenPpt.Write(presentation).File);
+    }
+
+    private static string Content(byte[] package)
+    {
+        using var zip = new ZipArchive(new MemoryStream(package, writable: false));
+        return string.Concat(zip.Entries.Where(static entry => entry.FullName.EndsWith(".xml", StringComparison.Ordinal)).Select(static entry =>
+        {
+            using var reader = new StreamReader(entry.Open());
+            return reader.ReadToEnd();
+        }));
     }
 
     private static IEnumerable<byte[]> Payloads(WrittenRecord[] records, RecordType type)

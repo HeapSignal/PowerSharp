@@ -62,6 +62,15 @@ internal sealed class RecordTreeComparer
     private const int InteractiveInfo = 0x0FF2;
     private const int ClientTextbox = 0xF00D;
     private const int TextHeader = 0x0F9F;
+    private const int TagData = 0x138B;
+    private const int CommentAtom = 0x2EE1;
+    private const int BlipEntity = 0x07F9;
+    private const int Solver = 0xF005;
+    private const int ConnectorRule = 0xF012;
+    private const int InteractiveInfoAtom = 0x0FF3;
+    private const int TextInteractiveInfoAtom = 0x0FDF;
+    private const int ExternalHyperlink = 0x0FD7;
+    private const int ExternalHyperlinkAtom = 0x0FD3;
     private const byte HasOtherData = 4;
 
     private static readonly Lazy<Dictionary<int, string>> s_names = new(ReadNames);
@@ -108,8 +117,10 @@ internal sealed class RecordTreeComparer
         Node source = Tree.Read(expected);
         RemoveSoundsWithoutData(source);
         RemoveCounts(source);
+        RemoveEmptyActions(source);
         Node written = Tree.Read(actual);
         RemoveCounts(written);
+        RemoveEmptyActions(written);
         comparer.Compare(source, written, string.Empty);
         return comparer._differences;
     }
@@ -184,6 +195,28 @@ internal sealed class RecordTreeComparer
 
                 node.Children[i] = child with { Data = new byte[end] };
             }
+        }
+    }
+
+    // An action that does nothing, and a link to an entry without a name, an address and a place. LibreOffice writes the second for what it cannot express, such as a custom show.
+    private static void RemoveEmptyActions(Node root)
+    {
+        HashSet<int> empty = [.. Descendants(root).Where(static node => node is { Type: ExternalHyperlink, Children: [{ Type: ExternalHyperlinkAtom, Data.Length: 4 }] }).Select(static node => BinaryPrimitives.ReadInt32LittleEndian(node.Children[0].Data))];
+        foreach (Node node in Descendants(root).Append(root).ToArray())
+        {
+            for (int i = node.Children.Count - 1; i >= 0; i--)
+            {
+                if (node.Children[i] is { Type: InteractiveInfo, Children: [{ Type: InteractiveInfoAtom, Data: { Length: 16 } data }] } && IsNothing(data))
+                {
+                    node.Children.RemoveRange(i, i + 1 < node.Children.Count && node.Children[i + 1].Type == TextInteractiveInfoAtom ? 2 : 1);
+                }
+            }
+        }
+
+        bool IsNothing(byte[] data)
+        {
+            const int Link = 4;
+            return !data.AsSpan(0, 4).ContainsAnyExcept((byte)0) && data[11] == 0 && (data[8] == 0 || (data[8] == Link && empty.Contains(BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)))));
         }
     }
 
@@ -354,6 +387,17 @@ internal sealed class RecordTreeComparer
                     // LibreOffice writes this behind every action: no action for the pointer, in a record of the wrong type.
                     _ = parent.Children.Remove(node);
                 }
+                else if (type == Solver)
+                {
+                    // A rule with no shape at either end says nothing. PowerPoint writes one for each connector, and LibreOffice none.
+                    _ = node.Children.RemoveAll(static rule => rule is { Type: ConnectorRule, Data.Length: 24 } && !rule.Data.AsSpan(4, 8).ContainsAnyExcept((byte)0));
+                    node = node with { Instance = node.Children.Count };
+                    parent.Children[^1] = node;
+                    if (node.Children.Count == 0)
+                    {
+                        parent.Children.RemoveAt(parent.Children.Count - 1);
+                    }
+                }
                 else if (type == ClientTextbox && node.Children is [{ Type: TextHeader }])
                 {
                     // The header of a text that is not there. LibreOffice leaves it out.
@@ -396,6 +440,30 @@ internal sealed class RecordTreeComparer
                 case Drawing:
                     node.Data.AsSpan().Clear();
                     break;
+                case TagData when IsRecords(start, end):
+                    // The records of a tag, each of a type of its own, in the order of the program.
+                    for (int child = start; child < end;)
+                    {
+                        child = Read(child, node);
+                    }
+
+                    List<Node> ordered = [.. node.Children.OrderBy(static child => child.Type)];
+                    node.Children.Clear();
+                    node.Children.AddRange(ordered);
+                    parent.Children[^1] = node with { Data = [] };
+                    break;
+                case CommentAtom when node.Data.Length >= 20:
+                    // The day of the week follows from the date.
+                    node.Data.AsSpan(8, 2).Clear();
+                    break;
+                case BlipEntity when node.Data.Length >= 2:
+                    // [MS-PPT]: unused, which a reader ignores.
+                    node.Data[1] = 0;
+                    break;
+                case ConnectorRule when node.Data.Length >= 4:
+                    // The number of the rule, which nothing refers to.
+                    node.Data.AsSpan(0, 4).Clear();
+                    break;
                 case BlipStoreEntry when node.Data.Length >= 36:
                     // The tag, which is a mark of the program itself, the size, the number of the users and the place in the Pictures stream; the hash of the picture stays.
                     node.Data.AsSpan(18, 14).Clear();
@@ -413,6 +481,16 @@ internal sealed class RecordTreeComparer
             }
 
             return end;
+        }
+
+        private bool IsRecords(int at, int end)
+        {
+            while (at + HeaderSize <= end && Int(document, at + 4) is >= 0 and var length && length <= end - at - HeaderSize)
+            {
+                at += HeaderSize + length;
+            }
+
+            return at == end;
         }
 
         private void Reference(Node node, int at)

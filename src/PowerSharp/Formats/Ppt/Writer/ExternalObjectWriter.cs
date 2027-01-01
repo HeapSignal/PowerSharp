@@ -57,9 +57,11 @@ internal sealed class ExternalObjectWriter
 
     /// <summary>Adds the entry of a link as it was in the file that was read, for records that name it.</summary>
     /// <param name="id">Its identifier.</param>
-    internal void Keep(uint id)
+    /// <returns>The identifier.</returns>
+    internal uint Keep(uint id)
     {
         _ = _keptLinks.Add(id);
+        return id;
     }
 
     /// <summary>Finds the length that an embedded sound had in the file that was read.</summary>

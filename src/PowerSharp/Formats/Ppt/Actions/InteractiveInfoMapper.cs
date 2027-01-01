@@ -73,9 +73,22 @@ internal sealed class InteractiveInfoMapper(
 
         Hyperlink? Keep(Hyperlink? made)
         {
-            if (made is not null && action == PptAction.Hyperlink && external.Find(hyperlinkId) is { } entry)
+            if (made is null || records is null || action is not (PptAction.Hyperlink or PptAction.Jump or PptAction.CustomShow))
             {
-                records?.AddLink(made, entry);
+                return made;
+            }
+
+            PptLinkRecords? entry = hyperlinkId == 0 ? null : external.Find(hyperlinkId);
+            if (action != PptAction.Hyperlink)
+            {
+                // All jumps to one place are the same object, and each has an entry of its own.
+                made = made with { };
+                entry ??= new PptLinkRecords(0, null, null, null);
+            }
+
+            if (entry is not null)
+            {
+                records.AddLink(made, entry with { Kind = kind });
             }
 
             return made;

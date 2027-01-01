@@ -91,7 +91,7 @@ internal class PptDrawingStage : PptContentStage
     /// <inheritdoc />
     internal override void KeepLink(uint id)
     {
-        _objects.Keep(id);
+        _ = _objects.Keep(id);
     }
 
     /// <inheritdoc />

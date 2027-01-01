@@ -197,7 +197,7 @@ internal static class PlaceholderDrawing
             return;
         }
 
-        int position = page.Role != PptPageRole.Slide && context.FindShape(shape)?.Placeholder is { } known && known.PlacementId == placement ? known.Position
+        int position = (page.Role != PptPageRole.Slide || context.Plan.HasOldMasters) && context.FindShape(shape)?.Placeholder is { } known && known.PlacementId == placement ? known.Position
             : page.Role != PptPageRole.Slide ? target.FindAll(static drawn => drawn.PlacementId != 0).Count
             : context.Plan.HasOldMasters ? TakePosition(target, context.Presentation.PptRecords!.FindSlideAtom((Slide)page.Page)!.PlaceholderTypes, placement)
             : context.Plan.WritesRoundTripRecords ? -1

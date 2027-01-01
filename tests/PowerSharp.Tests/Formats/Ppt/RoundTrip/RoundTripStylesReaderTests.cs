@@ -48,6 +48,20 @@ public sealed class RoundTripStylesReaderTests
     }
 
     [TestMethod]
+    public void Load_LevelThatOnlyTheBinaryStyleHas_IsNoLevelOfTheMaster()
+    {
+        byte[] binary = PptRecords.Atom(0x0FA3, new ByteWriter().U16(2).U32(0x800).U16(1).U32(0x20000).U16(40).U32(0x800).U16(1).U32(0x20000).U16(40).ToArray(), 1);
+        const string OneLevel = "<p:bodyStyle><a:lvl1pPr marL=\"228600\"/></p:bodyStyle>";
+        var deck = new PptDeck(binary, RoundTripPackages.TextStyles(OneLevel));
+
+        using Presentation presentation = deck.Load();
+
+        ListStyle style = presentation.Masters.Single().BodyStyle;
+        Assert.IsNotNull(style.GetLevel(0));
+        Assert.IsNull(style.GetLevel(1));
+    }
+
+    [TestMethod]
     public void Load_NotesMaster_HasTheStyleOfItsRecord()
     {
         var deck = new PptDeck();

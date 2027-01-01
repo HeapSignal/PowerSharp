@@ -285,6 +285,7 @@ internal sealed class OfficeArtPropertyWriter
             PropertyIds.FillBooleans => 0xFFE0,
             PropertyIds.LineBooleans => 0xFFC0,
             PropertyIds.ShadowBooleans => 0xFFFC,
+            PropertyIds.ShapeBooleans => 0xFFC0,
             PropertyIds.GroupShapeBooleans => 0xFC00,
             PropertyIds.ShadowSoftness => 0xFFFF,
             >= 0x039F and <= PropertyIds.MetroBlob => 0xFFFF,

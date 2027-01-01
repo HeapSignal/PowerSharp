@@ -3,8 +3,10 @@
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Ppt.Actions;
 using PowerSharp.Tests.Formats.Ppt.Document;
 using PowerSharp.Tests.Formats.Ppt.Slides;
+using PowerSharp.Tests.Formats.Ppt.Text;
 using PowerSharp.Tests.Formats.Ppt.Writer;
 
 namespace PowerSharp.Tests.Formats.Ppt.RoundTrip;
@@ -140,6 +142,89 @@ public sealed class OldFileRecordsTests
         presentation.Slides[0].Hidden = true;
         written = WrittenPpt.Write(presentation);
         Assert.AreEqual(5, BodyOf(written.Slides[0], RecordType.SlideShowSlideInfoAtom)[10]);
+        written.Presentation.Dispose();
+    }
+
+    // LibreOffice counts the placeholders of a kind in its own way: the second body has the place of the first here.
+    [TestMethod]
+    public void Save_PlacesOfPlaceholders_Stay()
+    {
+        PptDeck deck = CreateDeck();
+        deck.AddSlide(
+            256,
+            PptDeck.SlideAtom(0x10, PptDeck.MasterId, 7, PptDeck.Title, PptDeck.Body, PptDeck.Body),
+            null,
+            PptDeck.Drawing(PptDeck.Shape(1025, 0, 0, 500, 100, PptDeck.Title, 0), PptDeck.Shape(1026, 0, 200, 500, 300, PptDeck.Body, 2), PptDeck.Shape(1027, 0, 400, 500, 500, PptDeck.Body, 2)));
+        using Presentation presentation = deck.Load();
+
+        var written = WrittenPpt.Write(presentation);
+
+        WrittenRecord.AreEqual(written.Slides[0].All.Where(static record => record.Type == RecordType.PlaceholderAtom).Select(static atom => atom.Number(0)), 0u, 2u, 2u);
+        written.Presentation.Dispose();
+    }
+
+    // A jump has an entry in the list of PowerPoint too, and a link to a slide without a title has a blank in place of it.
+    [TestMethod]
+    [Requirement("FR-PPT-190")]
+    public void Save_LinksInsideTheDeck_KeepTheirEntries()
+    {
+        const int Jump = 3;
+        const int Link = 4;
+        const int SlideKind = 7;
+        const int NextKind = 0;
+        const uint Flags = 6;
+        PptDeck deck = CreateDeck();
+        deck.DocumentRecords.Add(PptRecords.Container(0x0409, 0, PptRecords.Atom(0x040A, PptRecords.U32(6)), Entry(5, 3, "257,2, "), Entry(6, 0, "NEXT")));
+        byte[] flags = PptRecords.Container(0x0FE4, 0, PptRecords.Atom(0x0FD3, PptRecords.U32(6)), PptRecords.Atom(0x1018, PptRecords.U32(Flags)));
+        byte[] tag = PptRecords.Container(0x138A, 0, PptRecords.CString(0, "___PPT9"), PptRecords.Record(0x138B, 0, 0, flags));
+        deck.DocumentRecords.Add(PptRecords.Container(0x07D0, 0, PptRecords.Container(0x1388, 0, tag)));
+        deck.AddSlide(
+            256,
+            PptDeck.SlideAtom(0x10, PptDeck.MasterId, 7),
+            null,
+            PptDeck.Drawing(
+                PptDeck.Shape(1025, 0, 0, 500, 100, clientData: ActionDeck.Info(Link, hyperlink: 5, kind: SlideKind)),
+                PptDeck.Shape(1026, 0, 200, 500, 300, clientData: ActionDeck.Info(Jump, hyperlink: 6, jump: 1, kind: NextKind))));
+        deck.AddSlide(257, PptDeck.SlideAtom(0x10, PptDeck.MasterId, 7), null, PptDeck.Drawing());
+        using Presentation presentation = deck.Load();
+        Assert.AreSame(presentation.Slides[1], presentation.Slides[0].Shapes.Shapes[0].ClickAction!.TargetSlide);
+
+        var written = WrittenPpt.Write(presentation);
+
+        WrittenRecord[] links = [.. written.Document[RecordType.ExternalObjectList].Children.Where(static record => record.Type == RecordType.ExternalHyperlink)];
+        Assert.HasCount(2, links);
+        WrittenRecord.AreEqual(links[0].ChildTypes, RecordType.ExternalHyperlinkAtom, RecordType.CString);
+        Assert.AreEqual("257,2, ", System.Text.Encoding.Unicode.GetString(links[0][RecordType.CString, 3].Body));
+        WrittenRecord[] infos = [.. written.Slides[0].All.Where(static record => record.Type == RecordType.InteractiveInfoAtom)];
+        WrittenRecord.AreEqual(infos.Select(static info => info.Number(4)), 5u, 6u);
+        Assert.AreEqual(NextKind, infos[1].Body[12]);
+        WrittenRecord extension = written.Document.Tag("___PPT9").Single(static record => record.Type == RecordType.ExternalHyperlink9);
+        Assert.AreEqual(6u, extension[RecordType.ExternalHyperlinkAtom].Number(0));
+        Assert.AreEqual(Flags, extension[RecordType.ExternalHyperlinkFlagsAtom].Number(0));
+        written.Presentation.Dispose();
+
+        static byte[] Entry(uint id, ushort instance, string text)
+        {
+            return PptRecords.Container(0x0FD7, 0, PptRecords.Atom(0x0FD3, PptRecords.U32(id)), PptRecords.CString(instance, text));
+        }
+    }
+
+    // PowerPoint counts the mark of the paragraph to the link of a whole paragraph, LibreOffice does not.
+    [TestMethod]
+    [DataRow(3)]
+    [DataRow(4)]
+    [Requirement("FR-PPT-190")]
+    public void Save_LinkOfAWholeParagraph_KeepsItsRange(int end)
+    {
+        PptDeck deck = CreateDeck();
+        byte[][] text = [PptText.Header(4), PptText.Chars("One\rTwo"), ActionDeck.Info(3, jump: 1, kind: 0), PptRecords.Atom(0x0FDF, PptRecords.U32(0, (uint)end))];
+        deck.AddSlide(256, PptDeck.SlideAtom(0x10, PptDeck.MasterId, 7), null, PptDeck.Drawing(PptDeck.Shape(1025, 0, 0, 500, 100, text: text)));
+        using Presentation presentation = deck.Load();
+
+        var written = WrittenPpt.Write(presentation);
+
+        WrittenRecord range = written.Slides[0].All.Single(static record => record.Type == RecordType.TextInteractiveInfoAtom);
+        Assert.AreEqual((uint)end, range.Number(4));
         written.Presentation.Dispose();
     }
 }

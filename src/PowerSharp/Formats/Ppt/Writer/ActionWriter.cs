@@ -42,6 +42,7 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
 
     private readonly Dictionary<(ExternalLink Link, uint FileId), uint> _ids = [];
     private readonly List<(uint Id, string ScreenTip, uint? Flags)> _screenTips = [];
+    private readonly HashSet<uint> _kept = [];
 
     /// <summary>Gets or sets the pages of the file, which give the identifiers of slides.</summary>
     internal PptWriteContext? Context { get; set; }
@@ -81,12 +82,13 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         writer.BeginContainer((ushort)RecordType.InteractiveInfo, isHover ? (ushort)1 : (ushort)0);
         writer.BeginAtom((ushort)RecordType.InteractiveInfoAtom);
         writer.WriteUInt32(link.Sound is { } sound ? objects.AddSound(sound.Name, sound.Data) : 0);
-        writer.WriteUInt32(action.External is { } external ? AddLink(external, link) : 0);
+        PptLinkRecords? jump = action.Kind is PptAction.Jump or PptAction.CustomShow ? FindSource(link) : null;
+        writer.WriteUInt32(action.External is { } external ? AddLink(external, link) : jump is { Id: not 0 } ? Keep(jump.Id) : 0);
         writer.WriteByte((byte)action.Kind);
         writer.WriteByte(action.Verb);
         writer.WriteByte(action.Jump);
         writer.WriteByte((byte)((link.FlashesOnClick ? AnimatedFlag : 0) | (link.EndSounds ? StopSoundFlag : 0) | (action.Returns ? ShowReturnFlag : 0)));
-        writer.WriteByte((byte)(action is { LinkKind: PptLinkKind.CustomShow, Returns: false } ? PptLinkKind.Nil : action.LinkKind));
+        writer.WriteByte((byte)(action is { LinkKind: PptLinkKind.CustomShow, Returns: false } ? PptLinkKind.Nil : jump?.Kind ?? action.LinkKind));
         writer.WriteByte(0);
         writer.WriteByte(0);
         writer.WriteByte(0);
@@ -109,6 +111,15 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         foreach ((uint id, byte[] kept) in Context is { Plan.WritesRoundTripRecords: true } context ? context.Presentation.PptRecords?.GetUnusedLinkExtensions() ?? [] : [])
         {
             records[id] = target => target.WriteRecord(kept);
+        }
+
+        // An entry without a screen tip can have flags.
+        foreach (uint id in _kept)
+        {
+            if (Context?.Presentation.PptRecords?.FindLinkExtension(id) is { } known)
+            {
+                records[id] = target => target.WriteRecord(known);
+            }
         }
 
         foreach ((uint id, string screenTip, uint? flags) in _screenTips)
@@ -167,7 +178,11 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
     {
         writer.BeginContainer((ushort)RecordType.ExternalHyperlink);
         WriteId(writer, id);
-        ProgTagWriter.WriteString(writer, FriendlyNameInstance, link.FriendlyName);
+        if (link.FriendlyName is { } name)
+        {
+            ProgTagWriter.WriteString(writer, FriendlyNameInstance, name);
+        }
+
         if (link.Target is { } target)
         {
             ProgTagWriter.WriteString(writer, TargetInstance, target);
@@ -184,10 +199,10 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
     private uint AddLink(ExternalLink link, Hyperlink owner)
     {
         // The file that was read can have more than one entry for the same target, and a text for people that is not the target.
-        PptLinkRecords? source = Context is { Plan.WritesRoundTripRecords: true } context ? context.Presentation.PptRecords?.FindLink(owner) : null;
-        if (source is { FriendlyName: { } name } && source.Target == link.Target && source.Location == link.Location)
+        PptLinkRecords? source = FindSource(owner);
+        if (source is not null && ((source.FriendlyName is not null && source.Address == PptLinkRecords.Join(link.Target, link.Location)) || IsSameSlide(source, link)))
         {
-            link = link with { FriendlyName = name };
+            link = link with { FriendlyName = source.FriendlyName, Target = source.Target, Location = source.Location };
         }
 
         if (!_ids.TryGetValue((link, source?.Id ?? 0), out uint id))
@@ -198,9 +213,32 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
             {
                 _screenTips.Add((id, tip, source?.ScreenTip == tip ? source.Flags : null));
             }
+            else if (source?.Id == id && string.IsNullOrEmpty(source.ScreenTip))
+            {
+                _ = _kept.Add(id);
+            }
         }
 
         return id;
+    }
+
+    private uint Keep(uint id)
+    {
+        _ = _kept.Add(id);
+        return objects.Keep(id);
+    }
+
+    private PptLinkRecords? FindSource(Hyperlink link)
+    {
+        return Context is { Plan.WritesRoundTripRecords: true } context ? context.Presentation.PptRecords?.FindLink(link) : null;
+    }
+
+    // A slide without a title has a blank in its place in a file of PowerPoint, and its number in one of this library.
+    private static bool IsSameSlide(PptLinkRecords source, ExternalLink link)
+    {
+        return source is { Target: null, Location: { } location } && link is { Target: null, Location: { } own }
+            && location.Split(',', 3) is [var id, var number, var title] && string.IsNullOrWhiteSpace(title)
+            && own == FormattableString.Invariant($"{id},{number},Slide {number}");
     }
 
     // The table of section 5.6 from the model to the file.
@@ -250,7 +288,8 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
 
     private static Action Jump(byte jump)
     {
-        return new Action(PptAction.Jump) { Jump = jump };
+        // The first four kinds of a link are these jumps too, and PowerPoint writes both.
+        return new Action(PptAction.Jump) { Jump = jump, LinkKind = jump <= 4 ? (PptLinkKind)(jump - 1) : PptLinkKind.Nil };
     }
 
     // The file has the part behind the number sign by itself, and an address of this document has no other part.
@@ -309,5 +348,5 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         internal ExternalLink? External { get; init; }
     }
 
-    private sealed record ExternalLink(string FriendlyName, string? Target, string? Location, string? ScreenTip);
+    private sealed record ExternalLink(string? FriendlyName, string? Target, string? Location, string? ScreenTip);
 }
