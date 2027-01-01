@@ -5,6 +5,7 @@ using System.Net;
 using PowerSharp.Animation;
 using PowerSharp.Export.Web.Html5;
 using PowerSharp.Export.Web.Notes;
+using PowerSharp.Media;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Transitions;
@@ -187,6 +188,62 @@ public sealed class PlayerInterruptionTests
         Assert.AreEqual("play,pause,play,pause", await page.EvalAsync("calls.join()", Ct));
         _ = await page.EvalAsync(Hide(false), Ct);
         Assert.AreEqual("play,pause,play,pause,play", await page.EvalAsync("calls.join()", Ct));
+    }
+
+    // The content is no sound, so the browser refuses the address with times, as Safari does with every one in a data URL.
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-095")]
+    [Requirement("FR-WEB-177")]
+    public async Task ATrimmedSound_KeepsToItsPart()
+    {
+        const string ListenToTimes = """
+            Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { get() { return this.at || 0; }, set(value) { this.at = value; calls.push(value); } });
+            window.move = (at, name) => { const sound = document.querySelector('audio'); sound.at = at; sound.dispatchEvent(new Event(name)); return calls.splice(0).join(); };
+            """;
+        using Presentation deck = Html5Deck.Create(1);
+        AddSound(deck, 0, EffectTrigger.OnClick);
+        deck.Slides[0].Shapes.Shapes.OfType<MediaShape>().Single().Trim = new MediaTrim(TimeSpan.FromSeconds(1.5), TimeSpan.Zero);
+        string markup = Html5Deck.Export(deck).Replace("#t=1.5\"", "#t=1.5,4\"", StringComparison.Ordinal);
+        await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, before: ListenToMedia + ListenToTimes);
+
+        string source = await page.EvalAsync("new Promise(done=>{const look=()=>{const s=document.querySelector('audio source').getAttribute('src');s.includes('#')?setTimeout(look,10):done(s);};look();})", Ct);
+        await page.KeyAsync("ArrowRight", Ct);
+
+        Assert.AreEqual("data:audio/mpeg;base64,AQ==", source);
+        Assert.AreEqual("1.5,play", await page.EvalAsync("calls.splice(0).join()", Ct));
+        Assert.AreEqual(string.Empty, await page.EvalAsync("move(3,'timeupdate')", Ct));
+        Assert.AreEqual("1.5", await page.EvalAsync("move(0.5,'timeupdate')", Ct));
+        Assert.AreEqual("pause", await page.EvalAsync("move(4.1,'timeupdate')", Ct));
+        Assert.AreEqual("1.5", await page.EvalAsync("move(4.1,'play')", Ct));
+        Assert.AreEqual(string.Empty, await page.EvalAsync("move(2,'play')", Ct));
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-169")]
+    public async Task TextThatIsMarked_DoesNotMoveTheShow()
+    {
+        using Presentation deck = Html5Deck.Create(1, 1);
+        ((VectorShape)deck.Slides[0].Shapes.Shapes[0]).TextBody!.SetText("Copy this text");
+        await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct);
+        string[] box = (await page.EvalAsync("(()=>{const r=document.querySelector('.ps-current svg text').getBoundingClientRect();return [r.left,r.right,(r.top+r.bottom)/2].map(Math.round).join()})()", Ct)).Split(',');
+        (int left, int right, int y) = (int.Parse(box[0], CultureInfo.InvariantCulture), int.Parse(box[1], CultureInfo.InvariantCulture), int.Parse(box[2], CultureInfo.InvariantCulture));
+
+        await MouseAsync("mousePressed", left + 1);
+        await MouseAsync("mouseMoved", (left + right) / 2);
+        await MouseAsync("mouseMoved", right - 1);
+        await MouseAsync("mouseReleased", right - 1);
+
+        Assert.AreNotEqual(string.Empty, await page.EvalAsync("String(getSelection())", Ct));
+        Assert.AreEqual("slide=1&step=0", await page.EvalAsync(Place, Ct));
+        await page.ClickAsync(left + 1, y, Ct);
+        Assert.AreEqual("slide=2&step=0", await page.EvalAsync(Place, Ct));
+
+        Task MouseAsync(string type, int x)
+        {
+            return page.SendAsync("Input.dispatchMouseEvent", new() { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = "left", ["buttons"] = 1, ["clickCount"] = 1 }, Ct);
+        }
     }
 
     [TestMethod]

@@ -24,6 +24,9 @@ internal sealed record MediaItem(MediaShape Frame, string Reference, string Name
 {
     /// <summary>Gets the bounds of the frame as fractions of the slide.</summary>
     public (double Left, double Top, double Width, double Height) Region { get; init; }
+
+    /// <summary>Gets the address for browsers that do not load <see cref="Source"/>, or <see langword="null"/>.</summary>
+    public string? Fallback { get; init; }
 }
 
 /// <summary>
@@ -150,7 +153,11 @@ internal sealed class MediaResourcePolicy
         string source = trim == default ? url : AddTimes(url, trim, asset.Probe?.Duration);
 
         // Browsers that play these files say that they do not know the type.
-        return new MediaItem(frame, reference.ToString(), GetName(frame), source, type == "video/quicktime" ? null : type, null);
+        return new MediaItem(frame, reference.ToString(), GetName(frame), source, type == "video/quicktime" ? null : type, null)
+        {
+            // Safari loads no data URL with a fragment. A page with a player repairs that itself; the others offer the whole as a second source.
+            Fallback = _session.Player is null && url.StartsWith("data:", StringComparison.Ordinal) && source.Length != url.Length ? url : null,
+        };
     }
 
     private MediaItem? CreateLinked(MediaShape frame, ElementRef reference, string target)

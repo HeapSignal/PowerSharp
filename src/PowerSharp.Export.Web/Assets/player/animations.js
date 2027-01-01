@@ -3,6 +3,24 @@ const drawn = "path,rect,text,tspan,use,circle,ellipse,polygon,line";
 const found = new Map();
 const keyOf = part => part.target + " " + part.property + " " + (part.on || "");
 
+// Sounds, videos and links lie over the drawing and move with their shapes. They are not in its units, so lengths are parts of the slide for them, and
+// one whose shape is not all there yet is not there.
+const unit = (stage.querySelector(".ps-visual>svg")?.viewBox.baseVal.width || 100) / 100;
+const valueOf = (element, property, value) => {
+  const text = property === "visibility" && value === "visible" ? "inherit" : value;
+  if (!(element instanceof HTMLElement)) {
+    return [property, text];
+  }
+  return property === "clipPath" ? ["opacity", text && "0"] : [property, text.replace(/(-?[\d.]+)px/g, (all, length) => length / unit + "cqw")];
+};
+const placeOver = element => {
+  if (element instanceof HTMLElement) {
+    const at = side => -parseFloat(element.style[side] || element.style.getPropertyValue("--ps-" + side)) || 0;
+    element.closest(".ps-slide-box").style.containerType = "size";
+    element.style.transformOrigin = at("left") + "cqw " + at("top") + "cqh";
+  }
+};
+
 // The elements that a value is set on. A color goes to what is drawn, because each path has a color of its own.
 const find = part => {
   const key = keyOf(part);
@@ -13,18 +31,17 @@ const find = part => {
       elements = elements.flatMap(layer => [...layer.querySelectorAll(drawn)])
         .filter(element => !!element.closest("[data-text]") === (part.on === "text") && getComputedStyle(element)[part.property] !== "none");
     }
+    elements.forEach(placeOver);
     found.set(key, elements);
   }
   return elements;
 };
 
-// A layer that shows is hidden with the layer around it.
-const css = (property, value) => property === "visibility" && value === "visible" ? "inherit" : value;
-
-// Sets a value; the empty one is that of the drawing.
+// Sets a value; the empty one is that of the drawing. A layer that shows is hidden with the layer around it.
 const set = (part, value) => {
   for (const element of find(part)) {
-    element.style[part.property] = css(part.property, value);
+    const [property, text] = valueOf(element, part.property, value);
+    element.style[property] = text;
   }
 };
 
@@ -41,8 +58,11 @@ const changesOf = slide => {
   return slide.changes;
 };
 
-const animate = (part, effect) => {
-  const frames = part.frames.map(frame => frame.v === "" ? { offset: frame.t, easing: frame.easing } : { offset: frame.t, easing: frame.easing, [part.property]: css(part.property, frame.v) });
+const framesOf = (element, part, effect) => {
+  const frames = part.frames.map(frame => {
+    const [property, text] = valueOf(element, part.property, frame.v);
+    return text === "" ? { offset: frame.t, easing: frame.easing } : { offset: frame.t, easing: frame.easing, [property]: text };
+  });
   // A browser may end an animation a rounding error too early, so the last value comes just before the end.
   if (effect.repeat !== null) {
     frames.forEach(frame => { frame.offset = Math.min(frame.offset, 1 - 1e-6); });
@@ -51,9 +71,13 @@ const animate = (part, effect) => {
   if (last.offset < 1) {
     frames.push({ ...last, offset: 1 });
   }
+  return frames;
+};
+
+const animate = (part, effect) => {
   const timing = { delay: effect.delayMs, duration: effect.durationMs, iterations: effect.repeat === null ? Infinity : 1, fill: "forwards" };
   return find(part).map(element => {
-    const animation = element.animate(frames, timing);
+    const animation = element.animate(framesOf(element, part, effect), timing);
     if (isPaused) {
       animation.pause();
     }

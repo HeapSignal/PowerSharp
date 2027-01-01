@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.Animation;
 using PowerSharp.Export.Web.Diagnostics;
+using PowerSharp.Media;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 
@@ -83,7 +84,7 @@ internal sealed class TimelineBuilder
         var steps = new List<TimelineStepData>();
         for (int step = 0; step <= _timeline.ClickCount; step++)
         {
-            steps.Add(new TimelineStepData([.. BuildEffects(step, 0, _timeline.GetSettled(step), [.. runs[step]], null), .. GetMedia(step)]));
+            steps.Add(new TimelineStepData([.. BuildEffects(step, 0, _timeline.GetSettled(step), [.. runs[step]], null), .. GetMedia(step, 0, null)]));
         }
 
         IReadOnlyList<TimelineInitial> final = GetLook();
@@ -436,11 +437,12 @@ internal sealed class TimelineBuilder
     }
 
     // FR-WEB-177: the commands to sounds and videos. The player keeps them until the viewer did something.
-    private IEnumerable<TimelineEffect> GetMedia(int step)
+    private IEnumerable<TimelineEffect> GetMedia(int step, double from, TimelineInput? input)
     {
-        foreach (TimelineEvent found in _timeline.GetEvents(step))
+        foreach (TimelineEvent found in _timeline.GetEvents(step, input))
         {
-            if (found.ShapeId is not { } id || found.Kind is not (TimelineEventKind.MediaCommand or TimelineEventKind.MediaStart))
+            double delay = found.Offset.TotalMilliseconds - from;
+            if (delay < -Before || found.ShapeId is not { } id || found.Kind is not (TimelineEventKind.MediaCommand or TimelineEventKind.MediaStart))
             {
                 continue;
             }
@@ -456,7 +458,7 @@ internal sealed class TimelineBuilder
             };
             double? at = command.Kind == MediaCommandKind.PlayFrom ? TimelineDocument.Round(command.Seconds * 1000) : null;
             yield return new TimelineEffect(
-                LayerSplitter.GetName(_entry.Position, new EffectPart(id, AnimatedPart.Shape)), "media", null, TimelineDocument.Round(found.Offset.TotalMilliseconds), 0, 1, false, "always", "hold", null, [], name, at);
+                LayerSplitter.GetName(_entry.Position, new EffectPart(id, AnimatedPart.Shape)), "media", null, TimelineDocument.Round(Math.Max(0, delay)), 0, 1, false, "always", "hold", null, [], name, at);
         }
     }
 
@@ -496,8 +498,15 @@ internal sealed class TimelineBuilder
                 }
 
                 double end = runs.Max(static run => run.Begin + GetLength(run));
-                found.Add((nodes, BuildEffects(step, at, end, runs, input)));
+                found.Add((nodes, [.. BuildEffects(step, at, end, runs, input), .. GetMedia(step, at, input)]));
                 at = Math.Ceiling(end) + 1;
+            }
+
+            // PowerPoint lets every sound and video start and stop at a click on itself. In a page its controls do that, and a button over them would be in their way.
+            string own = LayerSplitter.GetName(_entry.Position, new EffectPart(shape, AnimatedPart.Shape));
+            if (_entry.Slide.Shapes.FindById(shape) is MediaShape && found.TrueForAll(click => click.Effects.TrueForAll(effect => effect.Command is not null && effect.Target == own)))
+            {
+                continue;
             }
 
             string target = GetTriggerId(_entry.Position, shape);

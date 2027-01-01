@@ -159,6 +159,32 @@ public sealed class SlideShowLayoutTests
 
     [TestMethod]
     [Requirement("FR-WEB-021")]
+    [Requirement("FR-WEB-029")]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    public void ASound_KeepsItsKeys_AndEndsWithItsSlide()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"]);
+        _ = deck.Slides[0].Shapes.Shapes.AddAudio(new byte[] { 1 }, HtmlDeck.Box(100, 300, 20, 20), "audio/mpeg");
+        string page = HtmlDeck.Export(deck, new HtmlExportOptions { Layout = HtmlLayout.SlideShow });
+        const string Script = """
+            <script>
+            const sound = document.querySelector('audio');
+            const seen = [];
+            sound.pause = () => seen.push('pause');
+            const press = (target) => { target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); seen.push(document.querySelector('.ps-position').textContent); };
+            press(sound);
+            press(document.body);
+            document.documentElement.dataset.result = seen.join('|');
+            </script>
+            """;
+
+        string result = HtmlDeck.RunInBrowser(page.Replace("</body>", Script + "</body>", StringComparison.Ordinal), TestContext.CancellationToken);
+
+        Assert.AreEqual("1 / 2|pause|2 / 2", result);
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-021")]
     public void Page_IsACarousel_WhoseControlsWaitForTheScript()
     {
         using Presentation deck = HtmlDeck.Create(["A"], ["B"]);

@@ -25,6 +25,11 @@
             return;
         }
 
+        // A sound or video does not play on in a slide that is gone.
+        if (current >= 0) {
+            slides[current].querySelectorAll('video,audio').forEach((media) => media.pause());
+        }
+
         current = index;
         slides.forEach((slide, i) => slide.classList.toggle('ps-current', i === index));
         previous.setAttribute('aria-disabled', String(index === 0));
@@ -37,7 +42,11 @@
 
     const go = (index) => {
         select(index, true);
-        history.replaceState(null, '', '#' + slides[current].id);
+        try {
+            history.replaceState(null, '', '#' + slides[current].id);
+        } catch {
+            // A page inside another one can have an address that cannot change.
+        }
     };
 
     previous.addEventListener('click', () => go(current - 1));
@@ -49,7 +58,8 @@
         }
     });
     addEventListener('keydown', (event) => {
-        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        // A sound or video that has the focus keeps its keys.
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.('video,audio')) {
             return;
         }
 

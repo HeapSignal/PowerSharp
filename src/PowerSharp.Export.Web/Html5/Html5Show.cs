@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web.Html;
@@ -27,6 +28,9 @@ internal sealed class Html5Show
 
     // The triggers of the slide that is written.
     private (SlideEntry? Entry, IReadOnlyList<uint> Shapes) _triggers = (null, []);
+
+    // The names of the layers of its picture.
+    private HashSet<string> _layers = [];
 
     /// <summary>Creates the show of an export.</summary>
     public Html5Show(HtmlExportSession session, Html5ExportOptions options, IReadOnlyDictionary<Slide, SlideTimeline> timelines, CancellationToken ct)
@@ -76,6 +80,7 @@ internal sealed class Html5Show
             (plan, layers) = LayerSplitter.Split(slide, LayerSplitter.GetParts(timeline.Evaluate(default)));
         }
 
+        _layers = [.. layers.Select(static layer => layer.Name)];
         SlidePlay play = TimelineBuilder.Build(slide.Entry, timeline, layers, slide.Scene.DisplayList.PageSize, _options.AnimateTransitions, _options.AnimateShapes, _session.Reporter, _ct);
         _slides.Add(play.Data);
         foreach (TimelineInitial look in play.Final)
@@ -86,6 +91,27 @@ internal sealed class Html5Show
         HashSet<string> used = [.. play.Data.Triggers.Select(static trigger => trigger.Target)];
         _triggers = (slide.Entry, [.. timeline.TriggerShapes.Where(shape => used.Contains(TimelineBuilder.GetTriggerId(slide.Entry.Position, shape)))]);
         return plan;
+    }
+
+    /// <summary>Names the layer whose animations what lies over the picture takes part in: that of the shape or of a group around it. A video that has not appeared yet is not there.</summary>
+    /// <param name="writer">The writer, in the start tag.</param>
+    /// <param name="slide">The slide.</param>
+    /// <param name="reference">The shape, or <see langword="null"/>.</param>
+    public void WriteLayer(HtmlWriter writer, RenderedSlide slide, string? reference)
+    {
+        if (_layers.Count == 0 || !ReferenceEquals(_triggers.Entry, slide.Entry) || !ElementRef.TryParse(reference, out ElementRef? parsed))
+        {
+            return;
+        }
+
+        for (var node = parsed.Resolve(_session.Presentation).Node as ModelNode; node is not null; node = node.Parent)
+        {
+            if (node is Shape shape && LayerSplitter.GetName(slide.Entry.Position, new EffectPart(shape.Id, AnimatedPart.Shape)) is var name && _layers.Contains(name))
+            {
+                _ = writer.Attribute("data-layer", name);
+                return;
+            }
+        }
     }
 
     /// <summary>Writes a button over each shape that starts something (FR-WEB-166). They are hidden until the player runs.</summary>
@@ -129,6 +155,12 @@ internal sealed class Html5Show
         if (look.On is null)
         {
             string property = look.Property == "clipPath" ? "clip-path" : look.Property;
+            if (look.Property is "clipPath" or "transform")
+            {
+                // These are in the units of the drawing.
+                layer = ".ps-visual " + layer;
+            }
+
             _ = _finalStyles.Append(layer).Append('{').Append(property).Append(':').Append(look.V).Append("}\n");
             return;
         }

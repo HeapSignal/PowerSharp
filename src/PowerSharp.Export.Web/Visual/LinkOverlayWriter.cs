@@ -17,9 +17,10 @@ internal static class LinkOverlayWriter
     /// <summary>Writes the areas.</summary>
     /// <param name="writer">The writer, inside the positioned container.</param>
     /// <param name="session">The export.</param>
+    /// <param name="slide">The slide.</param>
     /// <param name="overlays">The areas.</param>
     /// <param name="described">The shapes whose links the semantic layer has.</param>
-    public static void Write(HtmlWriter writer, HtmlExportSession session, IReadOnlyList<LinkOverlay> overlays, IReadOnlySet<string> described)
+    public static void Write(HtmlWriter writer, HtmlExportSession session, RenderedSlide slide, IReadOnlyList<LinkOverlay> overlays, IReadOnlySet<string> described)
     {
         if (overlays.Count == 0)
         {
@@ -37,6 +38,7 @@ internal static class LinkOverlayWriter
         {
             _ = writer.StartElement("a").Attribute("class", "ps-link");
             session.WriteStyleAttribute(writer, GetPosition(overlay));
+            session.Player?.WriteLayer(writer, slide, overlay.Shape);
             _ = UrlPolicy.WriteLink(writer, overlay.Href, session.Options.OpenExternalLinksInNewTab, reporter: null);
             if (overlay.Action is not null)
             {

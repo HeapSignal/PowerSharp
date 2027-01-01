@@ -31,10 +31,20 @@ public sealed partial class SlideTimeline
     /// <exception cref="InvalidOperationException">The presentation was changed.</exception>
     public IReadOnlyList<TimelineEvent> GetEvents(int step)
     {
+        return GetEvents(step, null);
+    }
+
+    /// <summary>Gets what a step starts in a show in which the viewer did something, with the clicks on its triggers among them.</summary>
+    /// <param name="step">The step.</param>
+    /// <param name="input">What the viewer did, or <see langword="null"/>.</param>
+    /// <returns>The events.</returns>
+    internal IReadOnlyList<TimelineEvent> GetEvents(int step, TimelineInput? input)
+    {
         Check(step);
+        TimelineSchedule schedule = ScheduleOf(input, 0, TimeSpan.Zero);
         List<(double Time, TimeGraphNode Node)> found = [];
-        double start = _schedule.Steps[step].Start;
-        foreach (TimelineRun run in _schedule.Runs)
+        double start = schedule.Steps[step].Start;
+        foreach (TimelineRun run in schedule.Runs)
         {
             if (run.BeginStep == step)
             {

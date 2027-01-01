@@ -5,16 +5,16 @@ const announce = () => {
   status.textContent = "Slide " + (place.slide + 1) + " of " + slides.length + ": " + title;
 };
 
-// The focus does not stay in a slide that is gone.
+// The focus does not stay in a slide that is gone, or at something that disappeared.
 const keepFocus = () => {
   const element = document.activeElement;
-  if (element && stage.contains(element) && !current().section.contains(element)) {
+  if (element && stage.contains(element) && (!current().section.contains(element) || getComputedStyle(element).visibility === "hidden")) {
     show.focus({ preventScroll: true });
   }
 };
 listeners.push(isNewSlide => {
   if (isNewSlide) {
     announce();
-    keepFocus();
   }
+  keepFocus();
 });

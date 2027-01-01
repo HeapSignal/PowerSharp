@@ -42,6 +42,7 @@ internal sealed class MediaPlayerWriter
             _session.ShapeAttributes.Write(writer, item.Reference, isVideo ? "ps-player" : "ps-player ps-audio");
             _session.WriteStyleAttribute(writer, isVideo ? LinkOverlayWriter.GetPosition(ToOverlay(item, string.Empty)) : GetSoundPosition(item));
             _ = writer.BooleanAttribute("controls").Attribute("preload", "metadata").Attribute("aria-label", item.Name).Attribute("data-ref", item.Reference);
+            _session.Player?.WriteLayer(writer, slide, item.Reference);
             if (item.Frame.Playback.Loop)
             {
                 _ = writer.BooleanAttribute("loop");
@@ -58,14 +59,12 @@ internal sealed class MediaPlayerWriter
                 WritePoster(writer, slide, item, ct);
             }
 
-            _ = writer.StartElement("source");
-            ResourcePolicyEvaluator.WriteUrl(writer, "src", item.Source!);
-            if (item.MediaType is not null)
+            WriteSource(writer, item.Source!, item.MediaType);
+            if (item.Fallback is not null)
             {
-                _ = writer.Attribute("type", item.MediaType);
+                WriteSource(writer, item.Fallback, item.MediaType);
             }
 
-            _ = writer.EndElement();
             if (item.Frame is VideoShape video)
             {
                 _captions.Write(writer, video, item.Reference, ct);
@@ -79,6 +78,18 @@ internal sealed class MediaPlayerWriter
     public static IEnumerable<LinkOverlay> GetLinks(IReadOnlyList<MediaItem> items)
     {
         return items.Where(static item => item.Link is not null).Select(static item => ToOverlay(item, item.Link!));
+    }
+
+    private static void WriteSource(HtmlWriter writer, string url, string? mediaType)
+    {
+        _ = writer.StartElement("source");
+        ResourcePolicyEvaluator.WriteUrl(writer, "src", url);
+        if (mediaType is not null)
+        {
+            _ = writer.Attribute("type", mediaType);
+        }
+
+        _ = writer.EndElement();
     }
 
     // The library has a picture for videos without a poster; their first frame says more.

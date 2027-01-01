@@ -6,6 +6,52 @@ let waiting = [];
 const started = new Set();
 let held = [];
 
+// Media of which the deck shows a part (FR-WEB-095) have its times at the end of their address. A browser keeps to them only until the viewer moves the media,
+// and Safari loads no data address that has them. So the player keeps the times, and gives Safari the address without them.
+const starts = new Map();
+stage.querySelectorAll("video,audio").forEach(media => {
+  const source = media.querySelector("source");
+  const address = source ? source.getAttribute("src") : "";
+  const times = /#t=([\d.]+)(?:,([\d.]+))?$/.exec(address.slice(-64));
+  if (!times) {
+    return;
+  }
+  const start = Number(times[1]);
+  const end = times[2] ? Number(times[2]) : Infinity;
+  const isBefore = () => media.currentTime < start - .01;
+  const rewind = () => { media.currentTime = start; };
+  starts.set(media, start);
+  media.addEventListener("play", () => {
+    if (isBefore() || media.currentTime >= end - .01) {
+      rewind();
+    }
+  });
+  media.addEventListener("timeupdate", () => {
+    const isOver = media.currentTime >= end;
+    if (media.paused || !(isOver || isBefore())) {
+      return;
+    }
+    if (isOver && !media.loop) {
+      media.pause();
+    } else {
+      rewind();
+    }
+  });
+  const loadWhole = () => {
+    if (source.getAttribute("src") === address) {
+      source.src = address.slice(0, -times[0].length);
+      media.load();
+    }
+  };
+  if (address.startsWith("data:")) {
+    source.addEventListener("error", loadWhole);
+    if (media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+      loadWhole();
+    }
+  }
+});
+const startOf = media => starts.get(media) || 0;
+
 const pauseMedia = slide => {
   held = [...started].filter(media => !media.paused && slide && slide.section.contains(media));
   held.forEach(media => media.pause());
@@ -28,7 +74,7 @@ const runMedia = (slide, effect) => {
   }
   const command = effect.command === "toggle" ? (media.paused ? "resume" : "pause") : effect.command;
   if (command === "play") {
-    media.currentTime = (effect.atMs || 0) / 1000;
+    media.currentTime = startOf(media) + (effect.atMs || 0) / 1000;
   }
   if (command === "play" || command === "resume") {
     // A browser may still refuse; the viewer has the controls of the media.
@@ -38,7 +84,7 @@ const runMedia = (slide, effect) => {
   }
   media.pause();
   if (command === "stop") {
-    media.currentTime = 0;
+    media.currentTime = startOf(media);
   }
 };
 

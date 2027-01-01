@@ -142,6 +142,27 @@ public sealed partial class MediaTests
         Assert.Contains(".mp4#t=1.5\"", player);
     }
 
+    // Measured with WebKit 26: a data URL with a fragment is an error there, and the next source is tried.
+    [TestMethod]
+    [Requirement("FR-WEB-091")]
+    [Requirement("FR-WEB-095")]
+    public void TrimmedMediaInThePage_HaveASourceForSafari()
+    {
+        using Presentation deck = CreateDeck(out VideoShape video);
+        string whole = PlayerPattern().Match(HtmlDeck.Export(deck, new HtmlExportOptions())).Value;
+        video.Trim = new MediaTrim(TimeSpan.FromSeconds(1.5), TimeSpan.Zero);
+
+        string trimmed = PlayerPattern().Match(HtmlDeck.Export(deck, new HtmlExportOptions())).Value;
+        string beside = PlayerPattern().Match(HtmlDeck.ExportFiles(deck, new HtmlExportOptions()).Files["index.html"]).Value;
+        string show = PlayerPattern().Match(Html5.Html5Deck.Export(deck)).Value;
+
+        Assert.HasCount(1, Regex.Matches(whole, "<source"));
+        Assert.Contains("<source src=\"data:video/mp4;base64,AQID#t=1.5\" type=\"video/mp4\"><source src=\"data:video/mp4;base64,AQID\" type=\"video/mp4\">", trimmed);
+        Assert.HasCount(1, Regex.Matches(beside, "<source"));
+        Assert.HasCount(1, Regex.Matches(show, "<source"), "The player has a script for it.");
+        Assert.Contains("#t=1.5\"", show);
+    }
+
     [TestMethod]
     [Requirement("FR-WEB-095")]
     [DataRow(0, 0, 10, "a")]

@@ -276,9 +276,9 @@ public sealed class PlayerStepTests
         var output = new MemoryExportOutput();
         WebExportResult result = deck.SaveAsHtml5(output, new Html5ExportOptions { Rendering = HtmlDeck.Hermetic(), Player = new Html5PlayerOptions { ExternalScript = true } });
 
-        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.3.js"], result.Files.ToArray());
+        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.4.js"], result.Files.ToArray());
         string markup = Encoding.UTF8.GetString(output.Files["index.html"].Span);
-        Assert.Contains("<script src=\"assets/powersharp-player-1.0.3.js\"></script>", markup);
+        Assert.Contains("<script src=\"assets/powersharp-player-1.0.4.js\"></script>", markup);
         Assert.Contains("script-src 'self'", result.ContentSecurityPolicy);
         await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, files: new Dictionary<string, string> { [result.Files[1]] = Encoding.UTF8.GetString(output.Files[result.Files[1]].Span) });
         await page.KeyAsync("ArrowRight", Ct);
@@ -298,7 +298,7 @@ public sealed class PlayerStepTests
             Assert.DoesNotContain(forbidden, PlayerScript.Text);
         }
 
-        Assert.AreEqual("1.0.3 530b82282d1bae2f", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
+        Assert.AreEqual("1.0.4 ebad8e69ffa5f0df", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
     }
 
     [TestMethod]

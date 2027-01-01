@@ -64,6 +64,11 @@ if (bar) {
   });
 }
 
+// Where the pointer went down. Who marks text to copy it does not want the next step.
+let down = [0, 0];
+show.addEventListener("pointerdown", event => { down = [event.clientX, event.clientY]; });
+const hasMarkedText = event => Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 4 && !getSelection().isCollapsed;
+
 show.addEventListener("click", event => {
   const link = event.target.closest("a");
   if (link) {
@@ -83,7 +88,7 @@ show.addEventListener("click", event => {
   const trigger = event.target.closest(".ps-trigger");
   if (trigger) {
     pull(trigger.id);
-  } else if (stage.contains(event.target) && !event.target.closest("button,video,audio,summary")) {
+  } else if (stage.contains(event.target) && !event.target.closest("button,video,audio,summary") && !hasMarkedText(event)) {
     show.focus({ preventScroll: true });
     next(true);
   }
