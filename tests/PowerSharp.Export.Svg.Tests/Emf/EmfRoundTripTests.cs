@@ -27,9 +27,10 @@ public sealed class EmfRoundTripTests
 
     private const string OneFraction =
         "One fraction of 13 by 44 pixels is all that the slide has, so the edges of two letters decide the whole value. "
-        + "0.9742 by EMF+ and 0.9745 by GDI at 96 pixels per inch, and both limits are reached at 192.";
+        + "0.9742 by EMF+ and 0.9745 by GDI at 96 pixels per inch, and both limits are reached at 192. "
+        + "With the font of the deck, which only a computer with Office has, they are reached at 96 too (0.9957 and 0.9952).";
 
-    // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here.
+    // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here, unless that depends on the fonts of the computer.
     private static readonly Dictionary<string, string> s_finer = new(StringComparer.Ordinal)
     {
         ["team-authored/activex-forms-properties-1"] =
@@ -99,7 +100,7 @@ public sealed class EmfRoundTripTests
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} is below {MinListed} at 96 DPI"));
                         }
-                        else if (plus >= MinPlus && gdi >= MinGdi)
+                        else if (plus >= MinPlus && gdi >= MinGdi && s_finer[name] != OneFraction)
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} reaches the limits at 96 DPI: remove it from s_finer"));
                         }
