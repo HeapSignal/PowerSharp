@@ -90,6 +90,9 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets the first adjustment of its geometry that a pyramid decides and the geometry with it, which gives the box of the text, or <see langword="null"/>.</summary>
     internal (double Adjustment, PresetGeometry? Geometry)? Sloped { get; set; }
 
+    /// <summary>Gets or sets the size that content which was too large for its box in a tree had before the tree got smaller, infinity where it was not, or <see langword="null"/>.</summary>
+    internal (double Width, double Height)? ContentSize { get; set; }
+
     /// <summary>Gets or sets the part of its width that the text leaves free at each side, when a pyramid and not the geometry gives the box of the text, or <see langword="null"/>.</summary>
     internal double? TextInset { get; set; }
 

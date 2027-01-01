@@ -290,10 +290,6 @@ Not the cause of the staircases of Step Up and Step Down Process: 45 definitions
 
 **Containers without a thickness in a line on Windows** (16.0.20729; cases `openBox…` in `windows.json`). A `composite` without a height in a row has none: its children that have no height, or one that refers to it, get 0. When the row shrinks in one direction it is laid out again, and then the container is as high as its content was at first, so that children without a height get one; content that is too high for it now is squeezed. The same is true of widths in a column. With `fallback` `2D` the height stays 0. An `op` of `lte` gives no height.
 
-**A length equal to the one of a connector** (16.0.20729; cases `connectorEqual…` in `windows.json`, `lProcess1`). `h` or `w` with `op="equ"` that refers to a connector takes the place of the connector, not the shorter arrow that the paddings leave.
-
-**Lines to an ellipse** (16.0.20729; cases `line…Ellipse` in `windows.json`, Radial List). A line with `auto` ends at the outline of an ellipse only when the item is not a space. An ellipse with `alg="sp"` counts as its box, drawn or hidden.
-
 **Content that is larger than a box with an aspect ratio on Windows** (16.0.20729; cases `ratio…` in `windows.json`). A `composite` with `ar` may use all the room around its box. Content that is too large for that room too goes back into the box with the aspect ratio, and both directions get the same scale: content that is 2 % too high stays as it is, content that is 6 % too high is drawn smaller than it would have to be (Increasing Arrows Process, Circle Process). With `horzAlign` or `vertAlign` the box itself goes to that edge (`ratioAligned…`).
 
 **How far content that is too large shrinks on Windows** (16.0.20729; cases `search…` and `ratioSearch…` in `windows.json`). The factor of a `composite` is not the room divided by the content. PowerPoint looks for the largest factor at which the content fits when only the *sizes* of the children are multiplied with it, while a start that comes from the length of the `composite` in the same direction stays (`l` from `w`, `t` from `h`; also through the same length of another child). Then the sizes and the places get this factor, so a part of the room stays free.
@@ -311,7 +307,13 @@ Seen in Circle Process, Ascending Picture Accent Process, Bullet Timeline and Na
 
 A letter that is wider than its box makes the font smaller, like a word that would be divided.
 
+**Boxes with larger or smaller content in a tree on Windows** (16.0.20729; cases `treeContent…` in `windows.json`, Name and Title Organizational Chart and Circle Picture Hierarchy). A box of a tree counts with its content, not with the free room around it. When content was too large for its box and had to get smaller, the tree shrinks from the size that this content had then: the box gets that size times the scale of the tree, and the content is fitted into it once more.
+
+**Lines to an ellipse** (16.0.20729; cases `line…Ellipse` in `windows.json`, Radial List). A line with `auto` ends at the outline of an ellipse only when the item is not a space. An ellipse with `alg="sp"` counts as its box, drawn or hidden.
+
 **Heights that follow a text that grew** (16.0.20729; cases `bracket…` in `windows.json`, Bracket List). A rule can make a text higher than its constraint says. A length with `op="gte"` or `op="equ"` that refers to the same length of that text grows with it.
+
+**A length equal to the one of a connector** (16.0.20729; cases `connectorEqual…` in `windows.json`, `lProcess1`). `h` or `w` with `op="equ"` that refers to a connector takes the place of the connector, not the shorter arrow that the paddings leave.
 
 Still different: with an `op` of `gte` or `equ` and without a rule the child has the height and the container has not, and a text with a rule for its height.
 

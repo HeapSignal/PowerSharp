@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt.Algorithms;
 
@@ -24,7 +25,24 @@ internal readonly record struct HierarchyScale(LayoutPass Pass, LayoutSlot Slot,
     {
         (double width, double height) = Pass.SizeOf(item, Slot, Scale, Scale, cuts: false);
         (width, height) = (Math.Max(0, width), Math.Max(0, height));
-        return Probe && !item.FollowsText ? Pass.Pool.Block(item, 0, 0, width, height) : Pass.Arrange(item, new LayoutSlot(width, height, width, height, Probe));
+        if (item.Algorithm != AlgorithmType.Composite)
+        {
+            return Probe && !item.FollowsText ? Pass.Pool.Block(item, 0, 0, width, height) : Pass.Arrange(item, new LayoutSlot(width, height, width, height, Probe));
+        }
+
+        if (Scale < 1 && item.ContentSize is { } content)
+        {
+            // A tree shrinks from the size that content which was too large for its box had at first (Windows 16.0.20729, Name and Title Organizational Chart).
+            (width, height) = (Math.Min(width, content.Width * Scale), Math.Min(height, content.Height * Scale));
+        }
+
+        LayoutBlock block = Probe && !item.FollowsText ? Pass.Pool.Block(item, 0, 0, width, height) : Pass.Arrange(item, new LayoutSlot(width, height, width, height, Probe));
+        if (Scale == 1)
+        {
+            item.ContentSize = (block.Squeeze.X < 1 ? block.Width : double.PositiveInfinity, block.Squeeze.Y < 1 ? block.Height : double.PositiveInfinity);
+        }
+
+        return block;
     }
 }
 
@@ -59,7 +77,7 @@ internal sealed class HierarchyBlock
     /// <summary>Makes the block of an item that is no unit with children.</summary>
     internal static HierarchyBlock Of(LayoutPass pass, LayoutBlock block)
     {
-        var bounds = new BlockBounds(0, 0, Math.Max(block.Width, block.X + block.Width), Math.Max(block.Height, block.Y + block.Height));
+        var bounds = new BlockBounds(block.X, block.Y, block.X + block.Width, block.Y + block.Height);
         List<PlacedBlock> children = pass.Pool.Placed(1);
         children.Add(new PlacedBlock(block, 0, 0));
         HierarchyOutline outline = pass.Pool.Outline();
