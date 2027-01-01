@@ -320,6 +320,41 @@ public sealed class OdfSourceShapesTests
         }
     }
 
+    // LibreOffice names an effect with anim:id when something waits for its end, and gives no number to the effects of a text. It names a sound that it does not write.
+    [TestMethod]
+    [Requirement("FR-ODP-371")]
+    public void Save_EffectWithAnIdentifier_IsAsInTheFile()
+    {
+        XNamespace anim = "urn:oasis:names:tc:opendocument:xmlns:animation:1.0";
+        XNamespace smil = "urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0";
+        XNamespace node = "urn:oasis:names:tc:opendocument:xmlns:presentation:1.0";
+        static string Effect(string id, string target)
+        {
+            return "<anim:par smil:begin=\"next\" smil:fill=\"hold\"><anim:par smil:begin=\"0s\" smil:fill=\"hold\"><anim:par anim:id=\"" + id + "\" smil:begin=\"0s\" smil:fill=\"hold\" presentation:node-type=\"on-click\" presentation:preset-class=\"entrance\" presentation:preset-id=\"ooo-entrance-appear\">"
+                + "<anim:set smil:begin=\"0s\" smil:dur=\"0.001s\" smil:fill=\"hold\" smil:targetElement=\"" + target + "\" smil:attributeName=\"visibility\" smil:to=\"visible\"/>"
+                + "<anim:set smil:begin=\"" + id + ".end+0s\" smil:dur=\"0.001s\" smil:fill=\"hold\" smil:targetElement=\"" + target + "\" smil:attributeName=\"visibility\" smil:to=\"hidden\"/><anim:audio xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:href=\"vnd.sun.star.Package:Media/lost.wav\"/></anim:par></anim:par></anim:par>";
+        }
+
+        using Presentation presentation = Load("<draw:rect draw:id=\"shape\" draw:style-name=\"gr7\" draw:layer=\"layout\" svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\"><text:p text:id=\"text\">A</text:p></draw:rect>"
+            + "<anim:par presentation:node-type=\"timing-root\"><anim:seq presentation:node-type=\"main-sequence\">" + Effect("first", "shape") + Effect("second", "text") + "</anim:seq></anim:par>");
+
+        XDocument content = Save(presentation).Content;
+
+        XElement[] effects = [.. content.Descendants(anim + "par").Where(item => (string?)item.Attribute(node + "node-type") == "on-click")];
+        Assert.HasCount(2, effects);
+        foreach (XElement effect in effects)
+        {
+            string id = (string)effect.Attribute(anim + "id")!;
+            Assert.AreEqual(id + ".end+0s", (string?)effect.Elements().Last().Attribute(smil + "begin"));
+            Assert.AreEqual(id, (string?)effect.Attribute(XNamespace.Xml + "id"));
+            Assert.IsNull(effect.Attribute(node + "group-id"));
+            Assert.HasCount(1, content.Descendants().Attributes().Where(item => item.Name.LocalName == "id" && item.Value == (string?)effect.Elements().First().Attribute(smil + "targetElement")).Select(static item => item.Parent).Distinct());
+        }
+
+        string[] ids = [.. content.Descendants().Where(static item => item.Attributes().Any(static attribute => attribute.Name.LocalName == "id")).Select(static item => item.Attributes().First(static attribute => attribute.Name.LocalName == "id").Value)];
+        Assert.AreEqual(ids.Length, ids.Distinct(StringComparer.Ordinal).Count());
+    }
+
     // The second outline of a master is hidden in the model, and the file has no layer for hidden shapes.
     [TestMethod]
     [Requirement("FR-ODP-091")]

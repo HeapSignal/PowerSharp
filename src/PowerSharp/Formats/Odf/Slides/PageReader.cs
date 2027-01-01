@@ -9,6 +9,7 @@ using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Masters;
 using PowerSharp.Formats.Odf.Review;
 using PowerSharp.Formats.Odf.Settings;
+using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
@@ -232,7 +233,7 @@ internal sealed class PageReader
 
         _comments.Attach(slide, comments);
         _transitions.Read(slide, layers, _timing.Read(slide, pageIds, animations, location), location);
-        if (OdfSourceAnimations.From(animations, id => pageIds.Contains(id) ? slide : Part.ShapeIds.TryResolve(id, out Shape shape) ? shape : Part.ParagraphIds.TryResolve(id, out Paragraph paragraph) ? paragraph : null) is { } source)
+        if (OdfSourceAnimations.From(animations, id => pageIds.Contains(id) ? slide : Part.ShapeIds.TryResolve(id, out Shape shape) ? shape : Part.ParagraphIds.TryResolve(id, out Paragraph paragraph) ? paragraph : null, href => OdfMediaReader.FindAudio(_document, href) is not null) is { } source)
         {
             _document.SourceShapes.AddAnimations(slide, source);
         }

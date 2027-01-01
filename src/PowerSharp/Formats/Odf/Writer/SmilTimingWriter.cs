@@ -120,6 +120,11 @@ internal sealed class SmilTimingWriter
             names.Add(id, IdOf(target));
         }
 
+        foreach (string id in animations.OwnIds)
+        {
+            names.Add(id, NextId());
+        }
+
         return (xml, _) =>
         {
             foreach (OdfStyleElement element in animations.Elements)
@@ -138,11 +143,16 @@ internal sealed class SmilTimingWriter
     {
         if (!_ids.TryGetValue(node, out string? id))
         {
-            id = "id" + (++_lastId).ToString(CultureInfo.InvariantCulture);
+            id = NextId();
             _ids.Add(node, id);
         }
 
         return id;
+    }
+
+    private string NextId()
+    {
+        return "id" + (++_lastId).ToString(CultureInfo.InvariantCulture);
     }
 
     // What a behavior animates: an element with an ID, and the part of it.

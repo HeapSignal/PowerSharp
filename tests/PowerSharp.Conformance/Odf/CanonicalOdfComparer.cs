@@ -237,11 +237,18 @@ internal static partial class CanonicalOdfComparer
             _ = identifiers.TryAdd(identifier.Value, string.Create(CultureInfo.InvariantCulture, $"id-{identifiers.Count + 1}"));
         }
 
+        // The name that a user sees is then the one that an NCName cannot be.
+        foreach (XElement page in root.Descendants(s_style + "master-page").Where(static page => page.Attribute(s_style + "display-name") is null && NoNamePattern().IsMatch((string?)page.Attribute(s_style + "name") ?? string.Empty)).ToArray())
+        {
+            page.SetAttributeValue(s_style + "display-name", (string?)page.Attribute(s_style + "name"));
+        }
+
         foreach (XAttribute attribute in root.Descendants().Attributes().ToArray())
         {
             attribute.Value = attribute.Name == s_xlink + "href" ? file(PackagePattern().Replace(attribute.Value, string.Empty)) ?? FolderPattern().Replace(attribute.Value, "$1")
                 : attribute.Name.LocalName is "id" or "targetElement" or "control" or "start-shape" or "end-shape" ? identifiers.GetValueOrDefault(attribute.Value, attribute.Value)
-                : attribute.Name.LocalName is "begin" or "end" && EventPattern().Match(attribute.Value) is { Success: true } begin ? identifiers.GetValueOrDefault(begin.Groups[1].Value, begin.Groups[1].Value) + "." + begin.Groups[2].Value
+                : attribute.Name.LocalName is "begin" or "end" && EventPattern().Match(attribute.Value) is { Success: true } begin ? identifiers.GetValueOrDefault(begin.Groups[1].Value, begin.Groups[1].Value) + "." + begin.Groups[2].Value + begin.Groups[3].Value
+                : attribute.Name.LocalName == "master-page-name" || (attribute.Name == s_style + "name" && attribute.Parent!.Name == s_style + "master-page") ? NoNamePattern().Replace(attribute.Value, static match => string.Create(CultureInfo.InvariantCulture, $"_{(int)match.ValueSpan[0]:X2}_"))
                 : LengthPattern().Replace(attribute.Value, Length);
         }
 
@@ -296,11 +303,11 @@ internal static partial class CanonicalOdfComparer
                 element.SetAttributeValue(XName.Get("viewBox", SvgNamespace), null);
             }
 
-            // So is text:id, which PowerPoint writes alone.
-            if (element.Attribute(s_text + "id") is { } oldText && (element.Attribute(XNamespace.Xml + "id") is not { } newText || oldText.Value == newText.Value))
+            // So are text:id, which PowerPoint writes alone, and anim:id, which LibreOffice writes alone.
+            if ((element.Attribute(s_text + "id") ?? element.Attribute(s_animation + "id")) is { } oldName && (element.Attribute(XNamespace.Xml + "id") is not { } newName || oldName.Value == newName.Value))
             {
-                oldText.Remove();
-                element.SetAttributeValue(XNamespace.Xml + "id", oldText.Value);
+                oldName.Remove();
+                element.SetAttributeValue(XNamespace.Xml + "id", oldName.Value);
             }
 
             // A date that is not fixed is the one of the reading; its value is the one of the last save.
@@ -705,8 +712,12 @@ internal static partial class CanonicalOdfComparer
     [GeneratedRegex(@"^translate\s*\(\s*(?<x>[^\s,()]+)[\s,]+(?<y>[^\s,()]+)\s*\)\s*rotate \((?<angle>\d+)\)\s*translate\s*\(\s*(?<left>[^\s,()]+)[\s,]+(?<top>[^\s,()]+)\s*\)$")]
     private static partial Regex MovesPattern();
 
-    // The click of a shape as the start of an effect.
-    [GeneratedRegex(@"^([^\s.;]+)\.(click|begin|end)$")]
+    // What the name of a master page cannot have: style:name is a styleName, which is an NCName or empty (OASIS ODF 1.4 Part 3 sections 19.502 and 18.3.32). PowerPoint writes a comma in some of them.
+    [GeneratedRegex(@"[^\w.-]")]
+    private static partial Regex NoNamePattern();
+
+    // The click of a shape as the start of an effect. LibreOffice writes an offset of nothing behind it; any other offset stays (OASIS ODF 1.4 Part 3 section 19.441).
+    [GeneratedRegex(@"^([^\s.;]+)\.(click|begin|end)(?:\+0s|(\+[^\s;]+))?$")]
     private static partial Regex EventPattern();
 
     // The folder of an object in the package: LibreOffice and PowerPoint write its path in two ways.
