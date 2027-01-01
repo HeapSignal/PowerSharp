@@ -4,6 +4,7 @@ using System.Text;
 using PowerSharp.Animation;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Objects;
@@ -14,13 +15,15 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Animation;
 
-/// <summary>Effects of 3D models on the picture of their frame. The names of the attributes are those of effects that PowerPoint 16.0 (build 20625) made.</summary>
+/// <summary>Effects of 3D models on the picture of their frame. The names of the attributes are those of effects that PowerPoint 16.0 (build 20729) made.</summary>
 [TestClass]
 [Requirement("RR-ANI-016")]
 [Requirement("FR-ANI-182")]
 public sealed class Model3DEffectRenderTests
 {
     private const string Attribute = "3d.view.rotation.y";
+
+    private static readonly string[] s_centers = ["object", "view", "none"];
 
     [TestMethod]
     [DataRow("arrive", 0.5, 0.9, "3d.object.scale.x", "3d.object.scale.y")]
@@ -42,6 +45,22 @@ public sealed class Model3DEffectRenderTests
         Assert.AreEqual(1, AnimatedSceneProbe.Count(page, Opcode.DrawList));
         Assert.AreEqual(progress < 1 ? 1 : 0, AnimatedSceneProbe.Count(page, Opcode.PushLayer));
         Assert.AreEqual(1, scene.Sink.Diagnostics.Count(static diagnostic => diagnostic.Code.ToString() == "PS2018"));
+    }
+
+    // The same picture, whether the model is squeezed around its own center or around that of the view.
+    [TestMethod]
+    public void AJumpAroundEitherCenter_SqueezesThePicture()
+    {
+        string[] pages = [.. s_centers.Select(static center =>
+        {
+            using var scene = new TestSceneEnvironment(slides: 1);
+            Model3DShape frame = AddModel(scene.Presentation.Slides[0].Shapes.Shapes, 100, 100, 200, 100);
+            var state = new TargetAnimationState { OtherAttributes = new Dictionary<string, AnimatedValue> { ["3d." + center + ".scale.x"] = new(1.05), ["3d." + center + ".scale.y"] = new(0.9) } };
+            return DisplayListTextWriter.ToText(scene.BuildSlide(0, AnimatedSceneProbe.Options((frame, state)) with { Contributors = SceneContributors.Default with { Models3D = new PictureOfModel() } }).DisplayList);
+        })];
+
+        Assert.AreEqual(pages[0], pages[1]);
+        Assert.AreNotEqual(pages[0], pages[2]);
     }
 
     [TestMethod]

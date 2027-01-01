@@ -18,10 +18,10 @@ public sealed record EffectOptions
     /// <summary>Gets the color of an effect that changes one.</summary>
     public ColorSpec? Color { get; init; }
 
-    /// <summary>Gets the angle of a spin, clockwise.</summary>
+    /// <summary>Gets the angle of a spin, clockwise, or how far an effect of a 3D model turns: 180° or 360° for Turntable; 10°, 20° or 40° for the subtle, moderate and strong Arrive, Leave and Swing.</summary>
     public Angle? Angle { get; init; }
 
-    /// <summary>Gets the size of a growth, where 150% is half as much again, or how transparent the shape becomes.</summary>
+    /// <summary>Gets the size of a growth, where 150% is half as much again, or how transparent the shape becomes. Jump &amp; Turn of a 3D model takes 50%, 100% or 200%.</summary>
     public Ratio? Amount { get; init; }
 
     /// <summary>Gets the way of a motion, in parts of the size of the slide.</summary>

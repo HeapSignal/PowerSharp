@@ -7,7 +7,10 @@
     <subtypes first="BottomLeft" second="BottomRight"/>
     <subtypes first="UpLeft" second="UpRight"/>
     <subtypes first="DownLeft" second="DownRight"/>
-    <same names="None Across Bottom FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant Out OutBottom OutCenter OutSlightly Top Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
+    <subtypes first="Clockwise" second="Counterclockwise"/>
+    <subtypes first="ObjectLeft" second="ObjectRight"/>
+    <subtypes first="ObjectClockwise" second="ObjectCounterclockwise"/>
+    <same names="None Across Bottom Down FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant ObjectBack ObjectFront Out OutBottom OutCenter OutSlightly Top Up Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
     <presets class="path" first="35" second="63"/>
     <presets class="path" first="41" second="54"/>
     <presets class="path" first="46" second="55"/>
@@ -20,8 +23,12 @@
     <subtypes first="TopRight" second="BottomRight"/>
     <subtypes first="UpLeft" second="DownLeft"/>
     <subtypes first="UpRight" second="DownRight"/>
+    <subtypes first="Up" second="Down"/>
+    <subtypes first="Clockwise" second="Counterclockwise"/>
+    <subtypes first="ObjectBack" second="ObjectFront"/>
+    <subtypes first="ObjectClockwise" second="ObjectCounterclockwise"/>
     <!-- A zoom from the bottom of the slide has no counterpart at the top. -->
-    <same names="None Across FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant Left Out OutBottom OutCenter OutSlightly Right Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
+    <same names="None Across FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant Left ObjectLeft ObjectRight Out OutBottom OutCenter OutSlightly Right Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
     <presets class="path" first="36" second="57"/>
     <presets class="path" first="37" second="44"/>
     <presets class="path" first="39" second="59"/>

@@ -2,10 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using PowerSharp.Animation;
 using PowerSharp.Charts;
+using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -40,6 +42,12 @@ internal static class SetAnimationOperations
         if (target is null || !TryPreset(context, operation.Effect.Value, operation.Class, "/effect", out EffectPreset? preset, out int? number)
             || !TryKey(context, preset, operation.Subtype ?? operation.Direction, number, operation.Direction is null ? "/subtype" : "/direction", out EffectPresetKey key))
         {
+            return;
+        }
+
+        if (preset.IsFor3DModel && target.Shape is not Model3DShape)
+        {
+            Report(context, TargetCannotTake, "/target", "The effect " + preset.DisplayName + " is for 3D models only.", ["3D model"], target.Shape.Kind.ToString(), target: operation.Target);
             return;
         }
 
@@ -332,6 +340,12 @@ internal static class SetAnimationOperations
         if (operation.Amount is not null && !template.HasAmount)
         {
             context.Report(PsaCodes.SchemaViolation, "/amount", "The preset takes no amount.", null, null, "amount");
+        }
+
+        if (operation.Amount is { } amount && template.AmountSteps is { Length: > 0 } steps && !steps.Contains(amount))
+        {
+            string[] allowed = [.. steps.Select(static step => step.ToString(CultureInfo.InvariantCulture))];
+            context.Report(PsaCodes.ValueOutOfRange, "/amount", "The preset has curves for these amounts only: " + string.Join(", ", allowed) + " percent.", null, allowed, amount.ToString(CultureInfo.InvariantCulture));
         }
 
         if (operation.AngleDegrees is not null && !template.HasAngle)

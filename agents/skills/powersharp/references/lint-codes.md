@@ -454,7 +454,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1907` TargetCannotContainMath: Insert the equation into the text of a shape, a text box, a table cell or the notes. Text of charts and SmartArt graphics takes the formula only as plain characters.
 - `PSA2001` UnknownEffectPresetNameAlias: Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset.
 - `PSA2002` SubtypeOrDirectionNotValid: Use a direction from `expected`, or leave it out to get the usual one of the effect.
-- `PSA2003` TargetCannotTakeEffectOrBuild: Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.
+- `PSA2003` TargetCannotTakeEffectOrBuild: Leave the build out, or choose a target that has what the effect or build needs: text, a chart, a SmartArt graphic or a 3D model.
 - `PSA2004` ParagraphOrCharacterRangeOut: Count paragraphs and characters from 0, and stay within the counts that `found` and the view of the shape give.
 - `PSA2005` EffectRefDoesNotResolve: Read the view of the slide again: the numbers of effects change when effects are added, moved or removed. Then use a ref from it.
 - `PSA2006` TriggerShapeNotFoundOnSlide: Use the ref of a shape on the same slide as the effect.

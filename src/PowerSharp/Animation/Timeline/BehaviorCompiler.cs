@@ -300,7 +300,7 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors, DiagnosticsReporte
             namesNone || node.AttributeNames.Contains(AnimatedAttribute.PptY));
     }
 
-    private static RotationProgram? Compile(AnimateRotationBehavior node, out string? problem)
+    private static BehaviorProgram? Compile(AnimateRotationBehavior node, out string? problem)
     {
         problem = null;
         if ((node.To ?? node.By) is not { } angle)
@@ -310,6 +310,21 @@ internal sealed class BehaviorCompiler(EffectiveTheme colors, DiagnosticsReporte
         }
 
         bool isOffset = node.To is null;
+        if (node.AttributeNames.Count > 0 && node.AttributeNames.All(AttributeCatalog.IsOfModel))
+        {
+            // The model turns in its frame, and the frame does not.
+            NumberFrame end = new(1, new ValueSource(angle.Degrees), null);
+            NumberFrame[] frames = node.From is { } from ? [new NumberFrame(0, new ValueSource(from.Degrees), null), end] : [end];
+            NumberProgram.FrameKind kind = (isOffset, frames.Length) switch
+            {
+                (true, 1) => NumberProgram.FrameKind.Offset,
+                (true, _) => NumberProgram.FrameKind.StartAndOffset,
+                (false, 1) => NumberProgram.FrameKind.End,
+                _ => NumberProgram.FrameKind.Values,
+            };
+            return new NumberProgram([.. node.AttributeNames.Select(static name => AttributeCatalog.Find(name)!)], frames, kind, isDiscrete: false, ModeOf(node, isOffset && node.From is null), node.Accumulate == BehaviorAccumulate.Always);
+        }
+
         return new RotationProgram(node.From?.Degrees, angle.Degrees, isOffset, ModeOf(node, isOffset && node.From is null), node.Accumulate == BehaviorAccumulate.Always);
     }
 

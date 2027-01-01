@@ -124,4 +124,34 @@ public enum AnimationVariant
 
     /// <summary>A wheel with 8 spokes.</summary>
     Wheel8 = 39,
+
+    /// <summary>Up: a 3D model turns as the viewer sees it, around the center of the view.</summary>
+    Up = 40,
+
+    /// <summary>Down: a 3D model turns as the viewer sees it, around the center of the view.</summary>
+    Down = 41,
+
+    /// <summary>Clockwise: a 3D model turns as the viewer sees it, around the center of the view.</summary>
+    Clockwise = 42,
+
+    /// <summary>Counterclockwise: a 3D model turns as the viewer sees it, around the center of the view.</summary>
+    Counterclockwise = 43,
+
+    /// <summary>Left, around the center of the 3D model: its own axes turn with it.</summary>
+    ObjectLeft = 44,
+
+    /// <summary>Right, around the center of the 3D model.</summary>
+    ObjectRight = 45,
+
+    /// <summary>Back, around the center of the 3D model.</summary>
+    ObjectBack = 46,
+
+    /// <summary>Front, around the center of the 3D model.</summary>
+    ObjectFront = 47,
+
+    /// <summary>Clockwise, around the center of the 3D model.</summary>
+    ObjectClockwise = 48,
+
+    /// <summary>Counterclockwise, around the center of the 3D model.</summary>
+    ObjectCounterclockwise = 49,
 }

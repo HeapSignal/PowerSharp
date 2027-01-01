@@ -50,10 +50,10 @@ internal static partial class PresetSourceCompiler
     private static readonly Dictionary<string, (string Kind, string[] Required, string[] Optional)> s_behaviors = new(StringComparer.Ordinal)
     {
         ["set"] = ("Set", ["attr", "to"], []),
-        ["anim"] = ("Animate", ["attr"], ["from", "to", "fromValue", "toValue", "byValue", "calc", "type"]),
+        ["anim"] = ("Animate", ["attr"], ["from", "to", "frames", "turn", "amount", "fromValue", "toValue", "byValue", "calc", "type"]),
         ["animEffect"] = ("Effect", ["filter"], ["transition", "prLst"]),
         ["animClr"] = ("Color", ["attr"], ["to", "by"]),
-        ["animRot"] = ("Rotation", ["attr", "by"], []),
+        ["animRot"] = ("Rotation", ["attr", "by"], ["turn"]),
         ["animScale"] = ("Scale", [], ["from", "to", "by"]),
         ["animMotion"] = ("Motion", ["attr", "path"], []),
         ["cmd"] = ("Command", ["type", "cmd"], []),
@@ -139,18 +139,46 @@ internal static partial class PresetSourceCompiler
             _ = schemas.Add(null, reader);
         }
 
-        var byClass = new Dictionary<string, (string File, XElement Root)>(StringComparer.Ordinal);
+        var roots = new List<(string File, XElement Root)>();
+        var byClass = new Dictionary<string, List<(string File, XElement Preset)>>(StringComparer.Ordinal);
+        var main = new Dictionary<string, (string File, XElement Root)>(StringComparer.Ordinal);
         foreach ((string name, string text) in sources.OrderBy(static source => source.Name, StringComparer.Ordinal))
         {
             XElement root = Load(name, text, schemas);
-            string token = root.Attribute("class")!.Value;
-            if (!byClass.TryAdd(token, (name, root)))
+            roots.Add((name, root));
+            string? shared = Value(root, "class");
+            if (shared is not null && !main.TryAdd(shared, (name, root)))
             {
-                throw Error(name, root, "The class " + token + " has a file already: " + byClass[token].File + ".");
+                throw Error(name, root, "The class " + shared + " has a file already: " + main[shared].File + ".");
+            }
+
+            foreach (XElement preset in root.Elements())
+            {
+                string? own = Value(preset, "class");
+                if ((shared is null) == (own is null))
+                {
+                    throw Error(name, preset, "The class stands either on the file or on each preset.");
+                }
+
+                string token = shared ?? own!;
+                if (!byClass.TryGetValue(token, out List<(string File, XElement Preset)>? known))
+                {
+                    byClass.Add(token, known = []);
+                }
+
+                foreach (string key in new[] { "id", "name" })
+                {
+                    if (known.Exists(other => Value(other.Preset, key) == Value(preset, key)))
+                    {
+                        throw Error(name, preset, "The class " + token + " has a preset with the " + key + " " + Value(preset, key) + " already.");
+                    }
+                }
+
+                known.Add((name, preset));
             }
         }
 
-        string[] versions = [.. byClass.Values.Select(static source => source.Root.Attribute("catalogVersion")!.Value).Distinct()];
+        string[] versions = [.. roots.Select(static source => source.Root.Attribute("catalogVersion")!.Value).Distinct()];
         if (versions.Length != 1)
         {
             throw new PresetSourceException("The sources need one catalogVersion, and they have " + (versions.Length == 0 ? "none" : string.Join(", ", versions)) + ".");
@@ -162,15 +190,19 @@ internal static partial class PresetSourceCompiler
         foreach ((string token, string member) in s_classes)
         {
             _ = output.Append("\n    private static EffectPreset[] Create").Append(member).Append("()\n    {\n");
-            if (byClass.TryGetValue(token, out (string File, XElement Root) source))
+            if (byClass.TryGetValue(token, out List<(string File, XElement Preset)>? presets))
             {
-                string application = source.Root.Attribute("application")!.Value;
-                string date = source.Root.Attribute("date")!.Value.Replace("-0", "-", StringComparison.Ordinal).Replace("-", ", ", StringComparison.Ordinal);
-                string author = source.Root.Attribute("author")!.Value;
-                _ = output.Append("        const string Application = ").Append(Text(application)).Append(";\n        const string Author = ").Append(Text(author)).Append(";\n        var date = new System.DateOnly(").Append(date).Append(");\n        return\n        [\n");
-                foreach (XElement preset in source.Root.Elements())
+                // The file of the class says where its presets come from; those of other files say it themselves.
+                XElement? shared = main.TryGetValue(token, out (string File, XElement Root) source) ? source.Root : null;
+                if (shared is not null)
                 {
-                    WritePreset(output, source.File, member, preset);
+                    _ = output.Append("        const string Application = ").Append(Text(Value(shared, "application")!)).Append(";\n        const string Author = ").Append(Text(Value(shared, "author")!)).Append(";\n        var date = new System.DateOnly(").Append(Date(shared)).Append(");\n");
+                }
+
+                _ = output.Append("        return\n        [\n");
+                foreach ((string file, XElement preset) in presets.OrderBy(static item => int.Parse(Value(item.Preset, "id")!, CultureInfo.InvariantCulture)))
+                {
+                    WritePreset(output, file, member, preset, preset.Parent == shared);
                 }
 
                 _ = output.Append("        ];\n");
@@ -187,7 +219,7 @@ internal static partial class PresetSourceCompiler
         return output.Append("}\n").ToString();
     }
 
-    private static void WriteMirrors(StringBuilder output, XElement? mirrors, Dictionary<string, (string File, XElement Root)> byClass)
+    private static void WriteMirrors(StringBuilder output, XElement? mirrors, Dictionary<string, List<(string File, XElement Preset)>> byClass)
     {
         foreach (string axis in new[] { "horizontal", "vertical" })
         {
@@ -210,12 +242,9 @@ internal static partial class PresetSourceCompiler
                 }
             }
 
-            foreach ((string file, XElement root) in byClass.Values)
+            foreach ((string file, XElement preset) in source is null ? [] : byClass.Values.SelectMany(static presets => presets))
             {
-                foreach (XElement preset in source is null ? [] : root.Elements())
-                {
-                    CheckMirroredSubtypes(file, preset, axis, partners);
-                }
+                CheckMirroredSubtypes(file, preset, axis, partners);
             }
 
             string prefix = axis == "horizontal" ? "Horizontal" : "Vertical";
@@ -226,11 +255,11 @@ internal static partial class PresetSourceCompiler
         }
     }
 
-    private static void CheckMirroredPresets(XElement pair, Dictionary<string, (string File, XElement Root)> byClass)
+    private static void CheckMirroredPresets(XElement pair, Dictionary<string, List<(string File, XElement Preset)>> byClass)
     {
         foreach (string id in new[] { Value(pair, "first")!, Value(pair, "second")! })
         {
-            if (!byClass.TryGetValue(Value(pair, "class")!, out (string File, XElement Root) known) || !known.Root.Elements().Any(preset => Value(preset, "id") == id))
+            if (!byClass.TryGetValue(Value(pair, "class")!, out List<(string File, XElement Preset)>? known) || !known.Exists(item => Value(item.Preset, "id") == id))
             {
                 throw Error(MirrorName, pair, "The class " + Value(pair, "class") + " has no preset " + id + ".");
             }
@@ -279,7 +308,7 @@ internal static partial class PresetSourceCompiler
         }
     }
 
-    private static void WritePreset(StringBuilder output, string file, string member, XElement preset)
+    private static void WritePreset(StringBuilder output, string file, string member, XElement preset, bool isOfClassFile)
     {
         XElement[] subtypes = [.. preset.Elements(s_ns + "subtype")];
         XElement? template = preset.Element(s_ns + "template");
@@ -315,7 +344,13 @@ internal static partial class PresetSourceCompiler
 
         _ = output.Append("            new(EffectClass.").Append(member).Append(", ").Append(Value(preset, "id")).Append(", ").Append(Text(Value(preset, "name")!)).Append(", ").Append(Text(Value(preset, "displayName")!))
             .Append(", ").Append(List(Names(preset, "aliases").Select(Text))).Append(", ").Append(List(Names(preset, "type").Select(static type => "AnimationPreset." + type)))
-            .Append(", ").Append(standard).Append(", ").Append(Duration(Value(preset, "defaultDuration"))).Append(", new(").Append(Text(Value(preset, "source") ?? string.Empty)).Append(", Application, date, Author))\n            {\n                Subtypes =\n                [\n");
+            .Append(", ").Append(standard).Append(", ").Append(Duration(Value(preset, "defaultDuration"))).Append(", new(").Append(Text(Value(preset, "source") ?? string.Empty)).Append(", ").Append(isOfClassFile ? "Application, date, Author" : Text(Value(preset.Parent!, "application")!) + ", new System.DateOnly(" + Date(preset.Parent!) + "), " + Text(Value(preset.Parent!, "author")!)).Append("))\n            {\n");
+        if (Value(preset, "target") is "model3d")
+        {
+            _ = output.Append("                IsFor3DModel = true,\n");
+        }
+
+        _ = output.Append("                Subtypes =\n                [\n");
         foreach (XElement subtype in subtypes)
         {
             bool hasTemplate = template is not null && Value(subtype, "template") is not ("false" or "0");
@@ -409,11 +444,32 @@ internal static partial class PresetSourceCompiler
             string[] when = Names(behavior, "when");
             _ = output.Append("                        new(TemplateBehaviorKind.").Append(kind).Append(") { ");
             Inline("When", when.Length == 0 ? null : List(when));
-            Inline("Attributes", Value(behavior, "attr") is { } names ? List(names.Split(' ').Select(Text)) : null);
+            string? attributes = Value(behavior, "attr");
+            bool isVariable = attributes?.Contains('{') == true;
+            Inline("Attributes", attributes is null || isVariable ? null : List(attributes.Split(' ').Select(Text)));
+            if (isVariable)
+            {
+                (string variable, string suffix) = Variable(file, behavior, variables, attributes!);
+                Inline("AttributeVariable", variable);
+                Inline("AttributeSuffix", suffix.Length == 0 ? null : Text(suffix));
+            }
+
+            Inline("Turn", Value(behavior, "turn") is { } turn ? Compiled(file, behavior, preset, variables, turn) : null);
+            Inline("Amount", Number(Value(behavior, "amount")));
+            if (Value(behavior, "turn") is not null && kind == "Animate" && Value(behavior, "frames") is null)
+            {
+                throw Error(file, behavior, "The attribute turn of an animation needs the attribute frames.");
+            }
+
+            if (Value(behavior, "amount") is not null && !preset.Descendants().Any(other => Value(other, "amount") is { } amount && amount == Value(preset, "amount")))
+            {
+                throw Error(file, behavior, "The attribute amount needs the attribute amount of the preset, and a behavior for that amount.");
+            }
+
             bool isScale = kind == "Scale";
             bool isCommand = kind == "Command";
             bool isHsl = kind == "Color" && Value(behavior, "by") is not null;
-            Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : null);
+            Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : Value(behavior, "frames") is { } numbers ? List(numbers.Split(' ').Select(NumericFrame)) : null);
             Inline("From", isScale ? null : Placed("from"));
             Inline("To", isScale ? null : kind == "Set" && !Value(behavior, "to")!.Contains('{') ? "TemplateValue.OfText(" + Text(Value(behavior, "to")!) + ")" : Placed("to"));
             Inline("FromText", Value(behavior, "fromValue") is { } fromText ? Text(fromText) : null);
@@ -443,7 +499,7 @@ internal static partial class PresetSourceCompiler
             Inline("Fill", Value(behavior, "fill") is { } fill ? Fill(fill) : null);
             Inline("AutoReverse", Value(behavior, "autoRev") is "true" or "1" ? "true" : null);
             Inline("TimeFilter", Value(behavior, "tmFilter") is { } filter ? Text(filter) : null);
-            Inline("Additive", Value(behavior, "additive") is { } additive ? "BehaviorAdditive." + (additive == "sum" ? "Sum" : "Base") : null);
+            Inline("Additive", Value(behavior, "additive") is { } additive ? "BehaviorAdditive." + (additive switch { "sum" => "Sum", "mult" => "Multiply", _ => "Base" }) : null);
             Inline("OverridesChildStyle", Value(behavior, "override") is null ? null : "true");
             Inline("RuntimeContext", Value(behavior, "rctx") is { } context ? Text(context) : null);
             output.Length -= 2;
@@ -456,6 +512,12 @@ internal static partial class PresetSourceCompiler
                     ? s_colors.TryGetValue(value, out string? color) ? "TemplateValue.OfColor(ThemeColorName." + color + ")" : throw Error(file, frame, "The color " + value + " is no color of the scheme.")
                     : Compiled(file, frame, preset, variables, value);
                 return "new(" + (decimal.Parse(Value(frame, "at")!, CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", " + compiled + (Value(frame, "formula") is { } formula ? ", " + Text(formula) : null) + ")";
+            }
+
+            static string NumericFrame(string frame)
+            {
+                string[] parts = frame.Split(':');
+                return "new(" + (decimal.Parse(parts[0], CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", TemplateValue.OfNumber(" + parts[1] + "))";
             }
 
             string? Placed(string name)
@@ -493,7 +555,8 @@ internal static partial class PresetSourceCompiler
         {
             case "anim":
                 bool hasAttributes = Value(behavior, "fromValue") is not null || Value(behavior, "toValue") is not null || Value(behavior, "byValue") is not null;
-                if (hasFrom != hasTo || (hasFrom ? 1 : 0) + (behavior.HasElements ? 1 : 0) + (hasAttributes ? 1 : 0) != 1)
+                bool hasNumbers = Value(behavior, "frames") is not null;
+                if (hasFrom != hasTo || (hasFrom ? 1 : 0) + (behavior.HasElements ? 1 : 0) + (hasNumbers ? 1 : 0) + (hasAttributes ? 1 : 0) != 1)
                 {
                     throw Error(file, behavior, "The element anim needs from and to, or keyframes, or some of fromValue, toValue and byValue, and only one of these forms.");
                 }
@@ -581,6 +644,16 @@ internal static partial class PresetSourceCompiler
         throw Error(file, behavior, "Unknown placeholder {" + name + arithmetic + "}.");
     }
 
+    // The place of the variable that the name of an attribute starts with, and what follows it.
+    private static (string Variable, string Suffix) Variable(string file, XElement behavior, string[] variables, string text)
+    {
+        int end = text.IndexOf('}', StringComparison.Ordinal);
+        int index = text.StartsWith('{') && end > 0 && text.LastIndexOf('{') == 0 && !text.Contains(' ') ? Array.IndexOf(variables, text[1..end]) : -1;
+        return index >= 0
+            ? (index.ToString(CultureInfo.InvariantCulture), text[(end + 1)..])
+            : throw Error(file, behavior, "The attribute attr has names, or one name that starts with a variable of the subtypes: " + text + ".");
+    }
+
     private static string Literal(string text)
     {
         return Numeric().IsMatch(text) ? "TemplateValue.OfNumber(" + text + ")" : "TemplateValue.OfText(" + Text(text) + ")";
@@ -594,6 +667,12 @@ internal static partial class PresetSourceCompiler
     private static string? Number(string? text)
     {
         return text is null ? null : decimal.Parse(text, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The arguments of a DateOnly.
+    private static string Date(XElement root)
+    {
+        return Value(root, "date")!.Replace("-0", "-", StringComparison.Ordinal).Replace("-", ", ", StringComparison.Ordinal);
     }
 
     private static string Duration(string? text)

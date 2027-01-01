@@ -75,6 +75,9 @@ public sealed class EffectPreset
     /// <summary>Gets what the effect consists of, or <see langword="null"/> when the catalog knows the preset by name only, so that no effect with it can be created yet.</summary>
     public PresetTemplate? Template { get; internal init; }
 
+    /// <summary>Gets whether the effect turns, moves or sizes a 3D model, so that only a <see cref="Objects.Model3DShape"/> can have it (FR-ANI-182).</summary>
+    public bool IsFor3DModel { get; internal init; }
+
     /// <summary>Gets where the values come from.</summary>
     public PresetProvenance Provenance { get; }
 

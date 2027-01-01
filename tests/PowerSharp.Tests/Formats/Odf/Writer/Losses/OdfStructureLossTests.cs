@@ -114,7 +114,7 @@ public sealed class OdfStructureLossTests
             {
                 Slide slide = presentation.Slides[0];
                 VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, s_bounds);
-                foreach (EffectPreset preset in EffectPresets.All.Where(static preset => preset.Template is not null && preset.Key.Class is EffectClass.Entrance or EffectClass.Emphasis))
+                foreach (EffectPreset preset in EffectPresets.All.Where(static preset => !preset.IsFor3DModel && preset.Template is not null && preset.Key.Class is EffectClass.Entrance or EffectClass.Emphasis))
                 {
                     _ = slide.GetOrCreateTiming().MainSequence.AddEffect(shape, preset.Key, EffectTrigger.OnClick);
                 }

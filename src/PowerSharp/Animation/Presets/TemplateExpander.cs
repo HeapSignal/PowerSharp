@@ -12,6 +12,9 @@ namespace PowerSharp.Animation;
 /// <summary>Makes effects from templates, and compares effects with them (T20.10.02, FR-ANI-176, FR-ANI-180, FR-ANI-282).</summary>
 internal static class TemplateExpander
 {
+    // The largest keyframe of a turn that is read back as an angle, far more than anybody turns a model.
+    private const float MaxTurn = 36000;
+
     /// <summary>Makes an effect.</summary>
     /// <param name="preset">The preset.</param>
     /// <param name="subtype">The number of the option.</param>
@@ -40,15 +43,17 @@ internal static class TemplateExpander
         timing.Decelerate = template.Decelerate is { } decelerate ? Ratio.FromPercent(decelerate) : null;
         timing.Iterate = options.TextIteration ?? template.Iteration;
         timing.StartConditions.Add(new TimeCondition(delay: options.Delay is { } delay ? TimeOf(delay, nameof(options)) : TimeValue.Zero));
-        foreach (TemplateBehavior behavior in template.Behaviors)
+        foreach (TemplateBehavior behavior in BehaviorsOf(template, subtype, scope.Amount))
         {
-            if (behavior.When is null || Array.IndexOf(behavior.When, subtype) >= 0)
-            {
-                effect.Children.Add(Create(behavior, scope, target));
-            }
+            effect.Children.Add(Create(behavior, scope, target));
         }
 
         return effect;
+    }
+
+    private static TemplateBehavior[] BehaviorsOf(PresetTemplate template, int subtype, Ratio amount)
+    {
+        return [.. template.Behaviors.Where(behavior => (behavior.When is null || Array.IndexOf(behavior.When, subtype) >= 0) && (behavior.Amount is not { } step || Ratio.FromPercent(step) == amount))];
     }
 
     /// <summary>Gets whether an effect consists of what its preset has. The IDs, the target and the values that can be chosen do not count, and neither do the settings of the effect itself.</summary>
@@ -64,7 +69,7 @@ internal static class TemplateExpander
             return false;
         }
 
-        ParallelTimeNode expected = Expand(preset, info.Id, target, OptionsOf(effect, template));
+        ParallelTimeNode expected = Expand(preset, info.Id, target, OptionsOf(effect, template, info));
         TimeNodeList wanted = expected.Children;
         if (children.Count != wanted.Count)
         {
@@ -81,6 +86,19 @@ internal static class TemplateExpander
         }
 
         return true;
+    }
+
+    /// <summary>Gets the angle and the intensity that an effect of a 3D model has, and nothing for other effects.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="preset">Its preset.</param>
+    /// <param name="subtype">Its option.</param>
+    /// <returns>The values that differ from the preset.</returns>
+    public static EffectOptions TurnOf(TimeNode effect, EffectPreset preset, EffectSubtypeInfo subtype)
+    {
+        BehaviorNode[] behaviors = [.. (effect.ChildrenOrNull ?? Enumerable.Empty<TimeNode>()).OfType<BehaviorNode>()];
+        return preset is { IsFor3DModel: true, Template: { } template }
+            ? new EffectOptions { Angle = AngleOf(behaviors, template, subtype), Amount = StepOf(behaviors, template, subtype) }
+            : new EffectOptions();
     }
 
     /// <summary>Converts a time.</summary>
@@ -128,6 +146,11 @@ internal static class TemplateExpander
             throw new ArgumentException("The name of the font of an effect cannot be empty.", nameof(options));
         }
 
+        if (options.Amount is { } chosen && template.AmountSteps is { Length: > 0 } steps && !steps.Any(step => Ratio.FromPercent(step) == chosen))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), chosen, "The amount of the effect " + preset.DisplayName + " must be one of " + string.Join(", ", steps.Select(static step => step.ToString(CultureInfo.InvariantCulture) + "%")) + ".");
+        }
+
         bool isOpacity = template.Behaviors.Any(static behavior => behavior.To.Kind == TemplateValueKind.Opacity);
         if (options.Amount is { } amount && (amount.Units < 0 || (isOpacity && amount.Units > Ratio.UnitsPerWhole)))
         {
@@ -148,7 +171,7 @@ internal static class TemplateExpander
                 TemplateFrame[] frames = source.From.Kind == TemplateValueKind.None ? source.Frames : [new TemplateFrame(0, source.From), new TemplateFrame(Ratio.UnitsPerWhole, source.To)];
                 foreach (TemplateFrame frame in frames)
                 {
-                    animate.Keyframes.Add(new AnimationKeyframe(KeyTime.FromRatio(new Ratio(frame.Time)), scope.Variant(frame.Value), frame.Formula));
+                    animate.Keyframes.Add(new AnimationKeyframe(KeyTime.FromRatio(new Ratio(frame.Time)), source.Turn.Kind == TemplateValueKind.None ? scope.Variant(frame.Value) : scope.Turned(frame.Value, source.Turn), frame.Formula));
                 }
 
                 behavior = animate;
@@ -166,7 +189,7 @@ internal static class TemplateExpander
                 behavior = new AnimateColorBehavior { ColorSpace = source.ByColor is null ? ColorAnimationSpace.Rgb : ColorAnimationSpace.Hsl, Direction = ColorAnimationDirection.Clockwise, ToColor = to, ByOffset = source.ByColor };
                 break;
             case TemplateBehaviorKind.Rotation:
-                behavior = new AnimateRotationBehavior { By = source.By.Kind == TemplateValueKind.Angle ? scope.Angle : Angle.FromDegrees(source.By.Number) };
+                behavior = new AnimateRotationBehavior { By = source.By.Kind == TemplateValueKind.Angle ? Angle.FromDegrees(scope.Angle.Degrees * scope.SenseOf(source.Turn)) : Angle.FromDegrees(source.By.Number) };
                 break;
             case TemplateBehaviorKind.Scale:
                 Ratio? by = source.By.Kind switch
@@ -195,6 +218,11 @@ internal static class TemplateExpander
             behavior.AttributeNames.AddRead(name);
         }
 
+        if (source.AttributeVariable is { } variable)
+        {
+            behavior.AttributeNames.AddRead(scope.Text(TemplateValue.OfVariable(variable)) + source.AttributeSuffix);
+        }
+
         CommonTimeNode timing = behavior.Timing;
         timing.Duration = scope.Time(source.Duration);
         timing.Fill = source.Fill;
@@ -216,11 +244,11 @@ internal static class TemplateExpander
     }
 
     // The values of an effect that its template lets one choose.
-    private static EffectOptions OptionsOf(ParallelTimeNode effect, PresetTemplate template)
+    private static EffectOptions OptionsOf(ParallelTimeNode effect, PresetTemplate template, EffectSubtypeInfo subtype)
     {
         BehaviorNode[] behaviors = [.. effect.Children.OfType<BehaviorNode>()];
-        Ratio? amount = null;
-        if (template.HasAmount)
+        Ratio? amount = StepOf(behaviors, template, subtype);
+        if (amount is null && template.HasAmount)
         {
             amount = behaviors.OfType<AnimateScaleBehavior>().FirstOrDefault()?.By?.X;
             if (behaviors.OfType<SetBehavior>().FirstOrDefault()?.ToValue is StringVariant text && double.TryParse(text.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double opacity) && opacity is >= 0 and <= 1)
@@ -243,10 +271,60 @@ internal static class TemplateExpander
             FontName = template.HasFontName ? (sets.FirstOrDefault()?.ToValue as StringVariant)?.Value : null,
             Duration = EffectDurations.Of(effect) is > 0 and { } duration ? TimeSpan.FromMilliseconds(duration) : null,
             Color = template.HasColor ? behaviors.OfType<AnimateColorBehavior>().FirstOrDefault()?.ToColor ?? sets.Select(static set => set.ToValue).OfType<ColorVariant>().FirstOrDefault()?.Value : null,
-            Angle = template.HasAngle ? behaviors.OfType<AnimateRotationBehavior>().FirstOrDefault()?.By : null,
+            Angle = AngleOf(behaviors, template, subtype),
             Amount = amount,
             Path = template.HasPath ? behaviors.OfType<AnimateMotionBehavior>().FirstOrDefault()?.Path : null,
         };
+    }
+
+    // The amount whose curves the effect has.
+    private static Ratio? StepOf(BehaviorNode[] behaviors, PresetTemplate template, EffectSubtypeInfo subtype)
+    {
+        foreach (double step in template.AmountSteps)
+        {
+            var amount = Ratio.FromPercent(step);
+            TemplateBehavior[] sources = BehaviorsOf(template, subtype.Id, amount);
+            int place = Array.FindIndex(sources, source => source.Amount is not null && source.Turn.Kind == TemplateValueKind.None);
+            if (place >= 0 && place < behaviors.Length && behaviors[place] is AnimateBehavior { Keyframes: var frames } && frames.Count == sources[place].Frames.Length
+                && frames.Zip(sources[place].Frames).All(static pair => pair.First.Value is FloatVariant { Value: var value } && value == (float)pair.Second.Value.Number))
+            {
+                return amount;
+            }
+        }
+
+        return null;
+    }
+
+    // The angle that a rotation has, or that the largest keyframe of a turn gives.
+    private static Angle? AngleOf(BehaviorNode[] behaviors, PresetTemplate template, EffectSubtypeInfo subtype)
+    {
+        if (!template.HasAngle)
+        {
+            return null;
+        }
+
+        int place = 0;
+        foreach (TemplateBehavior source in BehaviorsOf(template, subtype.Id, Ratio.FromPercent(template.Amount ?? 0)))
+        {
+            BehaviorNode? behavior = place < behaviors.Length ? behaviors[place] : null;
+            place++;
+            double sense = source.Turn.Kind == TemplateValueKind.Variable ? subtype.Values[source.Turn.Offset].Number : 1;
+            if (source.Kind == TemplateBehaviorKind.Rotation && source.By.Kind == TemplateValueKind.Angle)
+            {
+                return (behavior as AnimateRotationBehavior)?.By is { } by ? Angle.FromDegrees(by.Degrees * sense) : null;
+            }
+
+            if (source.Turn.Kind != TemplateValueKind.None && source.Frames.Length > 0)
+            {
+                int largest = Array.IndexOf(source.Frames, source.Frames.MaxBy(static frame => Math.Abs(frame.Value.Number)));
+                return behavior is AnimateBehavior turn && largest < turn.Keyframes.Count && turn.Keyframes[largest].Value is FloatVariant { Value: var value } && float.IsFinite(value)
+                    && Math.Abs(value) <= MaxTurn
+                    ? Angle.FromDegrees(Math.Round(value * sense / source.Frames[largest].Value.Number, 3))
+                    : null;
+            }
+        }
+
+        return null;
     }
 
     private static string TextOf(TimeNode node, System.Collections.Generic.List<ColorSpec> colors)
@@ -322,6 +400,20 @@ internal static class TemplateExpander
                 TemplateValueKind.Opacity => value.Text + ((Ratio.UnitsPerWhole - Amount.Units) / (decimal)Ratio.UnitsPerWhole).ToString("0.#####", CultureInfo.InvariantCulture),
                 _ => value.Text,
             };
+        }
+
+        // 1 or -1, as the option turns; 1 when the template says nothing.
+        public double SenseOf(TemplateValue turn)
+        {
+            return turn.Kind == TemplateValueKind.None ? 1 : turn.Kind == TemplateValueKind.Variable ? subtype.Values[turn.Offset].Number : turn.Number;
+        }
+
+        // A part of the angle, or a value for both ways. PowerPoint writes the parts with four decimals, and cuts the others off. Adding 0 takes the sign of -0 away.
+        public FloatVariant Turned(TemplateValue part, TemplateValue turn)
+        {
+            return new FloatVariant(template.HasAngle
+                ? (float)(decimal.Truncate((decimal)part.Number * (decimal)(Angle.Degrees * SenseOf(turn)) * 10000) / 10000) + 0f
+                : (float)(part.Number * SenseOf(turn)) + 0f);
         }
 
         public AnimVariant Variant(TemplateValue value)

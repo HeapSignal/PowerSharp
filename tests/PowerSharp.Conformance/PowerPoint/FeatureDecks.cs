@@ -670,7 +670,9 @@ internal static class FeatureDecks
             }
 
             Slide slide = deck.Slides[^1];
-            VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Cell(i % 10, 5, 2), presets[i].Name);
+            Shape shape = presets[i].IsFor3DModel
+                ? slide.Shapes.Shapes.AddModel3D(new MemoryStream(Cube()), Cell(i % 10, 5, 2), new PictureFill(new Blip(deck.Images.Add(Png()).Reference)))
+                : slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, Cell(i % 10, 5, 2), presets[i].Name);
             EffectTrigger trigger = (i % 3) switch { 0 => EffectTrigger.OnClick, 1 => EffectTrigger.WithPrevious, _ => EffectTrigger.AfterPrevious };
             AnimationEffect effect = slide.GetOrCreateTiming().MainSequence.AddEffect(shape, presets[i].Key, trigger);
             effect.Timing.Delay = TimeSpan.FromMilliseconds(100 * (i % 4));

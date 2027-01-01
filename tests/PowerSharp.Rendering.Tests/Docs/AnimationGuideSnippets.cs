@@ -2,12 +2,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Animation.Morph;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Graphics;
+using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -93,6 +95,11 @@ public sealed class AnimationGuideSnippets
         AnimationEffect moved = timing.MainSequence.AddEffect(shape, new EffectPresetKey(EffectClass.MotionRoute, 0), EffectTrigger.OnClick, new EffectOptions { Path = MotionRoute.Parse("M 0 0 L 0.25 0.1") });
         Assert.AreEqual(TimeSpan.FromSeconds(1), effect.Timing.Duration);
         Assert.AreEqual(EffectClass.MotionRoute, moved.Preset.Class);
+
+        Model3DShape model = slide.Shapes.Shapes.AddModel3D(new MemoryStream(PowerSharp.Rendering.Tests.Models.GlbBuilder.Cube()), new Rect2D(Length.FromPoints(10), Length.FromPoints(20), Length.FromPoints(200), Length.FromPoints(200)));
+        EffectPresetKey turn = EffectPresets.Resolve(AnimationPreset.Turntable, AnimationVariant.ObjectLeft);
+        AnimationEffect half = timing.MainSequence.AddEffect(model, turn, EffectTrigger.OnClick, new EffectOptions { Angle = Angle.FromDegrees(180) });
+        Assert.AreEqual(turn, half.Preset);
 
         PresetProvenance source = byName.Provenance;
         Assert.AreNotEqual(string.Empty, source.ToString());

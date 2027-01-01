@@ -34,7 +34,7 @@ internal static class AnimationRandom
     /// <returns>An effect that is not part of a timing.</returns>
     public static ParallelTimeNode PickEffect(uint slideId, uint nodeId, EffectClass effectClass, AnimationTarget target)
     {
-        EffectPreset[] presets = [.. EffectPresets.All.Where(preset => preset.Key.Class == effectClass && preset.Key.PresetId is not (Appear or RandomEffects) && preset.Template is not null).OrderBy(static preset => preset.Key.PresetId)];
+        EffectPreset[] presets = [.. EffectPresets.All.Where(preset => preset.Key.Class == effectClass && preset.Key.PresetId is not (Appear or RandomEffects) && preset.Template is not null && !preset.IsFor3DModel).OrderBy(static preset => preset.Key.PresetId)];
         EffectPreset picked = presets[(int)(SeededRandom.FromIds(slideId, nodeId, 0).DoubleAt(0) * presets.Length)];
         return picked.Template!.Expand(picked, picked.Key.Subtype, target);
     }

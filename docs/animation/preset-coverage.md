@@ -2,7 +2,7 @@
 
 Every preset of `EffectPresets`, its class, its number (`presetID`), its options and where its numbers and markup come from. `CatalogCompletenessTests` compares this table with the catalog.
 
-A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 build 20625 (Office 2019 retail) on 2026-12-22 by a script of `corpus/animation` ([preset-capture.md](preset-capture.md)), or a table of [MS-PPT] (`TimeEffectID`). An option marked "name only" has no captured markup, so it cannot be created.
+A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 build 20625 (Office 2019 retail) on 2026-12-22 by a script of `corpus/animation` ([preset-capture.md](preset-capture.md)), a deck `animations-model3d-*`, made in PowerPoint 16.0 build 20729 (Microsoft 365) on 2026-12-31, or a table of [MS-PPT] (`TimeEffectID`). An option marked "name only" has no captured markup, so it cannot be created.
 
 ## Without markup
 
@@ -66,6 +66,7 @@ A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 
 | Entrance | 55 | expand | None | animations-entrance |
 | Entrance | 56 | flip | None | animations-entrance |
 | Entrance | 58 | fold | None | animations-entrance |
+| Entrance | 60 | arrive | ObjectLeft, ObjectRight, ObjectBack, ObjectFront, ObjectCounterclockwise, ObjectClockwise, Right, Left, Up, Down, Clockwise, Counterclockwise | animations-model3d-arrive |
 | Exit | 0 | custom | None (name only) | [MS-PPT] TimeEffectID |
 | Exit | 1 | appear | None | animations-exit |
 | Exit | 2 | fly | Top, Right, Bottom, Left, TopLeft, TopRight, BottomRight, BottomLeft | animations-exit |
@@ -119,6 +120,7 @@ A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 
 | Exit | 55 | expand | None | animations-exit |
 | Exit | 56 | flip | None | animations-exit |
 | Exit | 58 | fold | None | animations-exit |
+| Exit | 60 | leave | ObjectLeft, ObjectRight, ObjectBack, ObjectFront, ObjectCounterclockwise, ObjectClockwise, Right, Left, Up, Down, Clockwise, Counterclockwise | animations-model3d-leave |
 | Emphasis | 0 | custom | None (name only) | [MS-PPT] TimeEffectID |
 | Emphasis | 1 | changeFillColor | Instant (name only), Gradual, GradualAndCycleClockwise (name only), GradualAndCycleCounterClockwise (name only) | [MS-PPT] TimeEffectID, animations-emphasis |
 | Emphasis | 2 | changeFont | None | animations-emphasis |
@@ -151,6 +153,9 @@ A source is a deck of the corpus group `team-authored`, made in PowerPoint 16.0 
 | Emphasis | 34 | wave | None | animations-emphasis |
 | Emphasis | 35 | blink | None (name only) | [MS-PPT] TimeEffectID |
 | Emphasis | 36 | shimmer | None | animations-entrance |
+| Emphasis | 37 | turntable | ObjectLeft, ObjectRight, ObjectBack, ObjectFront, ObjectCounterclockwise, ObjectClockwise, Right, Left, Up, Down, Clockwise, Counterclockwise | animations-model3d-turntable |
+| Emphasis | 38 | swing | ObjectLeft, ObjectRight, ObjectBack, ObjectFront, ObjectCounterclockwise, ObjectClockwise, Right, Left, Up, Down, Clockwise, Counterclockwise | animations-model3d-swing |
+| Emphasis | 39 | jumpAndTurn | ObjectLeft, ObjectRight, ObjectBack, ObjectFront, ObjectCounterclockwise, ObjectClockwise, Right, Left, Up, Down, Clockwise, Counterclockwise | animations-model3d-jump |
 | MotionRoute | 0 | motionUser | None | animations-paths |
 | MotionRoute | 1 | motionCircle | None | animations-paths |
 | MotionRoute | 2 | motionRightTriangle | None | animations-paths-all |

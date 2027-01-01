@@ -10,6 +10,11 @@
     {"file": "animations-entrance", "sha256": "3b4080d19944389fcad1b31b470e9e1833b1f5eac3de39bbcf8d6556a740f798", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"},
     {"file": "animations-exit", "sha256": "30481a040ca6eb95d86e885ef72f9dab72c59fd683a1e6d6e7a25237c58e4467", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"},
     {"file": "animations-paths", "sha256": "471f67afe953557f311256580d5e95a9f66df30510f7fd27fcbb0704e9e6aa62", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"},
-    {"file": "animations-shape-edits", "sha256": "f82f74746d095c10a1e16edeae2c294417dc569d1b9703c30176def570218efe", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"}
+    {"file": "animations-shape-edits", "sha256": "f82f74746d095c10a1e16edeae2c294417dc569d1b9703c30176def570218efe", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"},
+    {"file": "animations-model3d-arrive", "sha256": "d9403b9df6323488aa0e0f4e28b75a658a3352ad12056a4d5db4dff4dfbbcd93", "application": "PowerPoint", "version": "16.0", "build": "20729", "date": "2026-12-31", "author": "PowerSharp team"},
+    {"file": "animations-model3d-jump", "sha256": "d3089aa2694fb51d6a29d92193a95e4721ec129c650d77ec2b10da7f3e8a8ed3", "application": "PowerPoint", "version": "16.0", "build": "20729", "date": "2026-12-31", "author": "PowerSharp team"},
+    {"file": "animations-model3d-leave", "sha256": "f00de03e9720a2a97396988b537c89fd5e3268087a90312233866aa191bbb347", "application": "PowerPoint", "version": "16.0", "build": "20729", "date": "2026-12-31", "author": "PowerSharp team"},
+    {"file": "animations-model3d-swing", "sha256": "0fed9929655be71448e1967469f470516537b63b39a2d47b25554d49176c7b50", "application": "PowerPoint", "version": "16.0", "build": "20729", "date": "2026-12-31", "author": "PowerSharp team"},
+    {"file": "animations-model3d-turntable", "sha256": "b03d8241d128bdbeb0047aa6e1e065805e1cd9f824356b2666c9b31ed7c1e020", "application": "PowerPoint", "version": "16.0", "build": "20729", "date": "2026-12-31", "author": "PowerSharp team"}
   ]
 }

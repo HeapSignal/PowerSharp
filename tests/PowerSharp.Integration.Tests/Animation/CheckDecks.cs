@@ -45,6 +45,8 @@ internal static class CheckDecks
                 Slide slide = AddSlide(deck, preset.Key.Class + " " + preset.Name + " " + subtype.Name);
                 Shape target = preset.Key.Class == EffectClass.MediaCall
                     ? slide.Shapes.Shapes.AddAudio(sound, Box(100, 100, 60, 60), "audio/wav")
+                    : preset.IsFor3DModel
+                    ? slide.Shapes.Shapes.AddModel3D(new MemoryStream(Model()), Box(100, 100, 200, 200))
                     : AddText(slide, "Text", 100);
                 EffectOptions? options = preset.Key is { Class: EffectClass.MotionRoute, PresetId: 0 } ? new EffectOptions { Path = MotionRoute.Parse("M 0 0 L 0.25 0.1") } : null;
                 _ = slide.GetOrCreateTiming().MainSequence.AddEffect(target, preset.Key with { Subtype = subtype.Id }, EffectTrigger.OnClick, options);
@@ -52,6 +54,16 @@ internal static class CheckDecks
         }
 
         return deck;
+    }
+
+    // A triangle with its box, as binary glTF.
+    private static byte[] Model()
+    {
+        byte[] data = [.. new float[] { -1, -1, 0, 1, -1, 0, 0, 1, 1 }.SelectMany(BitConverter.GetBytes)];
+        string text = "{\"asset\":{\"version\":\"2.0\"},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],\"nodes\":[{\"mesh\":0}],\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0}}]}],"
+            + "\"accessors\":[{\"bufferView\":0,\"componentType\":5126,\"count\":3,\"type\":\"VEC3\",\"min\":[-1,-1,0],\"max\":[1,1,1]}],\"bufferViews\":[{\"buffer\":0,\"byteLength\":36}],\"buffers\":[{\"byteLength\":36}]}";
+        byte[] json = System.Text.Encoding.ASCII.GetBytes(text.PadRight((text.Length + 3) / 4 * 4));
+        return [.. "glTF"u8, .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(28 + json.Length + data.Length), .. BitConverter.GetBytes(json.Length), .. "JSON"u8, .. json, .. BitConverter.GetBytes(data.Length), .. "BIN\0"u8, .. data];
     }
 
     /// <summary>Makes a slide for each transition kind and each combination of its options.</summary>

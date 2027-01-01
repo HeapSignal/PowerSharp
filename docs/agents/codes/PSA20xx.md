@@ -25,12 +25,12 @@ Remediation: Use a direction from `expected`, or leave it out to get the usual o
 ## PSA2003
 
 - Name: `TargetCannotTakeEffectOrBuild`
-- Meaning: Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect).
+- Meaning: Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect, no 3D model for an effect of 3D models).
 - Severity: error
 - Raised by: the animation and transition operations
-- Example: A build by paragraph for a picture.
+- Example: A build by paragraph for a picture, or `"effect":"turntable"` for a picture.
 
-Remediation: Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.
+Remediation: Leave the build out, or choose a target that has what the effect or build needs: text, a chart, a SmartArt graphic or a 3D model.
 
 ## PSA2004
 

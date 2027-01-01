@@ -7402,9 +7402,9 @@ Requirements: FR-ANI-929
 
 Operation error, since 1.0.0
 
-Message: `Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect).`
+Message: `Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect, no 3D model for an effect of 3D models).`
 
-Remediation: Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.
+Remediation: Leave the build out, or choose a target that has what the effect or build needs: text, a chart, a SmartArt graphic or a 3D model.
 
 Requirements: FR-ANI-182
 

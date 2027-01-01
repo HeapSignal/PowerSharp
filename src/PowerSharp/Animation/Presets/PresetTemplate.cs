@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 
@@ -53,6 +54,9 @@ public sealed class PresetTemplate
 
     internal double? Amount { get; init; }
 
+    // The amounts that can be chosen, when each has curves of its own.
+    internal double[] AmountSteps => [.. Behaviors.Select(static behavior => behavior.Amount).OfType<double>().Distinct().Order()];
+
     internal string? Path { get; init; }
 
     /// <summary>Creates the nodes of an effect. They get their IDs, in document order, when they are added to a timing.</summary>
@@ -97,6 +101,17 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
     public int[]? When { get; init; }
 
     public string[] Attributes { get; init; } = [];
+
+    // The place of the variable that the name of the attribute starts with, when each option has another one, and what follows it.
+    public int? AttributeVariable { get; init; }
+
+    public string? AttributeSuffix { get; init; }
+
+    // 1 or -1: the way that the option turns. When the effect has an angle, the values of the keyframes, or the whole rotation, are parts of it.
+    public TemplateValue Turn { get; init; }
+
+    // The amount in percent that has the behavior, when each amount has curves of its own; without it every amount does.
+    public double? Amount { get; init; }
 
     // The keyframes of an animation; without them it goes from From at the start to To at the end, or has the attributes.
     public TemplateFrame[] Frames { get; init; } = [];

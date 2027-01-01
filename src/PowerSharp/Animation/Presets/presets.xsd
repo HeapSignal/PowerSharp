@@ -6,31 +6,13 @@
       <xs:sequence>
         <xs:element name="preset" type="Preset" maxOccurs="unbounded"/>
       </xs:sequence>
-      <xs:attribute name="class" use="required">
-        <xs:simpleType>
-          <xs:restriction base="xs:string">
-            <xs:enumeration value="entr"/>
-            <xs:enumeration value="exit"/>
-            <xs:enumeration value="emph"/>
-            <xs:enumeration value="path"/>
-            <xs:enumeration value="mediacall"/>
-            <xs:enumeration value="verb"/>
-          </xs:restriction>
-        </xs:simpleType>
-      </xs:attribute>
+      <!-- The class of every preset of the file. A file without it has the class on each preset. -->
+      <xs:attribute name="class" type="Class"/>
       <xs:attribute name="catalogVersion" type="xs:positiveInteger" use="required"/>
       <xs:attribute name="application" type="Text" use="required"/>
       <xs:attribute name="date" type="xs:date" use="required"/>
       <xs:attribute name="author" type="Text" use="required"/>
     </xs:complexType>
-    <xs:unique name="PresetId">
-      <xs:selector xpath="*"/>
-      <xs:field xpath="@id"/>
-    </xs:unique>
-    <xs:unique name="PresetName">
-      <xs:selector xpath="*"/>
-      <xs:field xpath="@name"/>
-    </xs:unique>
   </xs:element>
 
   <!-- mirror-table.xml: which subtypes and presets change places when a slide is mirrored (T20.13.07). -->
@@ -82,6 +64,7 @@
       <xs:element name="subtype" type="Subtype" maxOccurs="unbounded"/>
       <xs:element name="template" type="Template" minOccurs="0"/>
     </xs:sequence>
+    <xs:attribute name="class" type="Class"/>
     <xs:attribute name="id" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="type" type="Names" use="required"/>
     <xs:attribute name="name" type="xs:NCName" use="required"/>
@@ -94,6 +77,14 @@
     <xs:attribute name="angle" type="xs:decimal"/>
     <xs:attribute name="amount" type="xs:decimal"/>
     <xs:attribute name="path" type="Text"/>
+    <!-- What the effect animates, when it is for one kind of shape only. -->
+    <xs:attribute name="target">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="model3d"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="source" type="Text"/>
   </xs:complexType>
 
@@ -160,6 +151,18 @@
     <xs:attribute name="fromValue" type="xs:string"/>
     <xs:attribute name="toValue" type="xs:string"/>
     <xs:attribute name="byValue" type="xs:string"/>
+    <!-- 1 or -1, the way that an option turns: keyframes and the value of by are multiplied with it. When the preset has an angle, the keyframes are parts of it. -->
+    <xs:attribute name="turn" type="Text"/>
+    <!-- The amount of the effect in percent that has the behavior, when each amount has curves of its own. -->
+    <xs:attribute name="amount" type="xs:decimal"/>
+    <!-- Keyframes that are numbers, as "0:-20 50:-10 100:0": the time in percent and the value. -->
+    <xs:attribute name="frames">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[0-9]+(\.[0-9]{1,3})?:-?[0-9]+(\.[0-9]+)?( [0-9]+(\.[0-9]{1,3})?:-?[0-9]+(\.[0-9]+)?)*"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="calc">
       <xs:simpleType>
         <xs:restriction base="xs:string">
@@ -201,6 +204,7 @@
         <xs:restriction base="xs:string">
           <xs:enumeration value="base"/>
           <xs:enumeration value="sum"/>
+          <xs:enumeration value="mult"/>
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
@@ -214,6 +218,16 @@
     <xs:attribute name="rctx" type="Text"/>
   </xs:complexType>
 
+  <xs:simpleType name="Class">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="entr"/>
+      <xs:enumeration value="exit"/>
+      <xs:enumeration value="emph"/>
+      <xs:enumeration value="path"/>
+      <xs:enumeration value="mediacall"/>
+      <xs:enumeration value="verb"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="Fill">
     <xs:restriction base="xs:string">
       <xs:enumeration value="hold"/>

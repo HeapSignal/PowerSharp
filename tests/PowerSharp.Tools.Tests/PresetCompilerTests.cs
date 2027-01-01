@@ -51,6 +51,53 @@ public sealed class PresetCompilerTests
         StringAssert.Contains(code, "FromScale = (100, 100), ToScale = (80, 100)");
     }
 
+    // The effects of 3D models: keyframes as numbers, which are parts of the angle and turn as the option says, and curves for each amount.
+    [TestMethod]
+    public void TheEffectsOfModels_BecomeTurnsAndSteps()
+    {
+        string code = Compile(Preset(
+            " defaultDuration=\"500\" angle=\"20\" amount=\"100\" target=\"model3d\"",
+            "<subtype id=\"8\" name=\"Left\" source=\"a\"><let name=\"center\" value=\"3d.view\"/><let name=\"turn\" value=\"-1\"/></subtype>",
+            "<anim attr=\"{center}.rotation.y\" frames=\"0:-1 3.33:0.5 100:0\" turn=\"{turn}\" dur=\"{dur}\" additive=\"sum\"/><anim attr=\"{center}\" amount=\"100\" frames=\"0:1\" dur=\"{dur}\" additive=\"mult\"/>"
+            + "<animRot attr=\"r\" by=\"{angle}\" turn=\"{turn}\" dur=\"{dur}\"/>"));
+
+        StringAssert.Contains(code, "IsFor3DModel = true,");
+        StringAssert.Contains(code, "AttributeVariable = 0, AttributeSuffix = \".rotation.y\", Turn = TemplateValue.OfVariable(1)");
+        StringAssert.Contains(code, "Frames = [new(0, TemplateValue.OfNumber(-1)), new(3330, TemplateValue.OfNumber(0.5)), new(100000, TemplateValue.OfNumber(0))]");
+        StringAssert.Contains(code, "AttributeVariable = 0, Amount = 100");
+        StringAssert.Contains(code, "Additive = BehaviorAdditive.Multiply");
+        StringAssert.Contains(code, "Turn = TemplateValue.OfVariable(1), By = TemplateValue.OfParameter(TemplateValueKind.Angle)");
+    }
+
+    [TestMethod]
+    public void AFileWithoutAClass_AddsItsPresetsToTheClassesThatTheyName()
+    {
+        string own = Source(Preset("", Subtype, null).Replace("<preset id=\"5\"", "<preset class=\"exit\" id=\"6\"", StringComparison.Ordinal) + Preset("", Subtype, null).Replace("<preset id=\"5\" type=\"Fade\" name=\"test\"", "<preset class=\"entr\" id=\"3\" type=\"Wipe\" name=\"other\"", StringComparison.Ordinal), "entr")
+            .Replace(" class=\"entr\" catalogVersion", " catalogVersion", StringComparison.Ordinal).Replace("App 1", "App 2", StringComparison.Ordinal).Replace("2026-01-02", "2026-03-04", StringComparison.Ordinal);
+        string code = PresetSourceCompiler.Compile([("a.xml", own), ("b.xml", Source(Preset("", Subtype, null), "entr"))], Schema());
+
+        int other = code.IndexOf("new(EffectClass.Entrance, 3,", StringComparison.Ordinal);
+        int test = code.IndexOf("new(EffectClass.Entrance, 5,", StringComparison.Ordinal);
+        Assert.IsTrue(other > 0 && test > other, "The presets of a class are in the order of their numbers.");
+        StringAssert.Contains(code, "new(EffectClass.Exit, 6,");
+        StringAssert.Contains(code, "\"App 2\", new System.DateOnly(2026, 3, 4), \"Team\")");
+    }
+
+    [TestMethod]
+    public void AClassInTwoPlacesOrInNone_AndAPresetTwice_AreRefused()
+    {
+        string source = Source(Preset("", Subtype, null), "entr");
+        string without = source.Replace(" class=\"entr\"", "", StringComparison.Ordinal);
+        string twice = without.Replace("<preset id", "<preset class=\"entr\" id", StringComparison.Ordinal);
+        string both = source.Replace("<preset id", "<preset class=\"entr\" id", StringComparison.Ordinal);
+        string schema = Schema();
+
+        StringAssert.Contains(Assert.ThrowsExactly<PresetSourceException>(() => PresetSourceCompiler.Compile([("a.xml", without)], schema)).Message, "The class stands either on the file or on each preset.");
+        StringAssert.Contains(Assert.ThrowsExactly<PresetSourceException>(() => PresetSourceCompiler.Compile([("a.xml", both)], schema)).Message, "The class stands either on the file or on each preset.");
+        StringAssert.Contains(Assert.ThrowsExactly<PresetSourceException>(() => PresetSourceCompiler.Compile([("a.xml", source), ("b.xml", twice)], schema)).Message, "The class entr has a preset with the id 5 already.");
+        StringAssert.Contains(Assert.ThrowsExactly<PresetSourceException>(() => PresetSourceCompiler.Compile([("a.xml", source), ("b.xml", twice.Replace("id=\"5\"", "id=\"6\"", StringComparison.Ordinal))], schema)).Message, "The class entr has a preset with the name test already.");
+    }
+
     [TestMethod]
     public void TheOrderOfTheFiles_DoesNotMatter()
     {
@@ -75,6 +122,11 @@ public sealed class PresetCompilerTests
     [DataRow("<anim attr=\"x\" dur=\"1\"/>", "The element anim needs from and to, or keyframes, or some of fromValue, toValue and byValue, and only one of these forms.")]
     [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" byValue=\"3\" dur=\"1\"/>", "only one of these forms.")]
     [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" dur=\"1\"><frame at=\"0\" value=\"1\"/></anim>", "only one of these forms.")]
+    [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" frames=\"0:1\" dur=\"1\"/>", "only one of these forms.")]
+    [DataRow("<anim attr=\"x\" frames=\"0:a\" dur=\"1\"/>", "frames")]
+    [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" turn=\"1\" dur=\"1\"/>", "The attribute turn of an animation needs the attribute frames.")]
+    [DataRow("<anim attr=\"x\" frames=\"0:1\" amount=\"50\" dur=\"1\"/>", "The attribute amount needs the attribute amount of the preset")]
+    [DataRow("<anim attr=\"{x}\" from=\"1\" to=\"2\" dur=\"1\"/>", "The attribute attr has names, or one name that starts with a variable of the subtypes: {x}.")]
     [DataRow("<set attr=\"x\" to=\"1\" dur=\"1\"><frame at=\"0\" value=\"1\"/></set>", "The element set takes no keyframes.")]
     [DataRow("<animScale dur=\"1\"/>", "The element animScale needs by, or to and perhaps from.")]
     [DataRow("<animScale to=\"80\" dur=\"1\"/>", "is no width and height in percent.")]

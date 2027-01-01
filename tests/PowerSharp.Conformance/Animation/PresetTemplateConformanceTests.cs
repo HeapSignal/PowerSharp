@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Primitives.Colors;
@@ -154,7 +155,7 @@ public sealed class PresetTemplateConformanceTests
 
             SortedDictionary<string, XElement> written = TimingParts.Read(package);
             SortedDictionary<string, XElement> saved = TimingParts.Read(TimingParts.Save(presentation));
-            foreach ((EffectPreset preset, _, string source) in deck)
+            foreach ((EffectPreset preset, EffectSubtypeInfo subtype, string source) in deck)
             {
                 string part = "ppt/slides/slide" + (presentation.Slides.IndexOf(slides[source.Split('/')[1]]) + 1) + ".xml";
                 (XElement expected, XElement actual) = (written[part], saved[part]);
@@ -173,6 +174,17 @@ public sealed class PresetTemplateConformanceTests
                     foreach (XAttribute group in expected.Descendants().Concat(actual.Descendants()).Attributes("grpId"))
                     {
                         group.Value = "0";
+                    }
+                }
+
+                // Turntable and Swing start and end softly when PowerPoint adds them, but no longer once another direction was chosen (Model3DEffectTests).
+                if (preset.IsFor3DModel)
+                {
+                    PresetDecks.WithFloats(expected);
+                    PresetDecks.WithFloats(actual);
+                    if (subtype.Id != preset.Key.Subtype && !expected.Descendants().Attributes("accel").Any())
+                    {
+                        actual.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName is "accel" or "decel").Remove();
                     }
                 }
 
@@ -250,6 +262,15 @@ internal static class PresetDecks
         foreach (XElement node in timing.Descendants(TimingParts.P + "cTn"))
         {
             node.SetAttributeValue("id", null);
+        }
+    }
+
+    /// <summary>Gives numbers one form: PowerPoint writes the same value as -10E-5 that others write as -0.0001.</summary>
+    public static void WithFloats(XElement timing)
+    {
+        foreach (XAttribute value in timing.Descendants(TimingParts.P + "fltVal").Attributes("val"))
+        {
+            value.Value = (float.Parse(value.Value, CultureInfo.InvariantCulture) + 0f).ToString(CultureInfo.InvariantCulture);
         }
     }
 

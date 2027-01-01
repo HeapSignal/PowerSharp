@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Objects;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Animation;
@@ -18,7 +19,7 @@ public abstract partial class AnimationSequence
     /// <param name="trigger">What starts it.</param>
     /// <param name="options">What differs from the preset.</param>
     /// <returns>The effect.</returns>
-    /// <exception cref="ArgumentException">The shape is on another page, the catalog has no template for the preset, or the preset does not take one of the options.</exception>
+    /// <exception cref="ArgumentException">The shape is on another page, the catalog has no template for the preset, the preset is for 3D models and the shape is none, or the preset does not take one of the options.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException">The structure of the timing is not canonical.</exception>
     public AnimationEffect AddEffect(Shape target, EffectPresetKey preset, EffectTrigger trigger, EffectOptions? options = null)
     {
@@ -32,7 +33,7 @@ public abstract partial class AnimationSequence
     /// <param name="trigger">What starts it.</param>
     /// <param name="options">What differs from the preset.</param>
     /// <returns>The effect.</returns>
-    /// <exception cref="ArgumentException">The shape is on another page, the catalog has no template for the preset, or the preset does not take one of the options.</exception>
+    /// <exception cref="ArgumentException">The shape is on another page, the catalog has no template for the preset, the preset is for 3D models and the shape is none, or the preset does not take one of the options.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The place is not in the sequence.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException">The structure of the timing is not canonical.</exception>
     public AnimationEffect InsertEffect(int index, Shape target, EffectPresetKey preset, EffectTrigger trigger, EffectOptions? options = null)
@@ -69,6 +70,11 @@ public abstract partial class AnimationSequence
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, count);
         EffectPreset preset = EffectPresets.Find(key.Class, key.PresetId)
             ?? throw new ArgumentException("The catalog has no preset " + key.PresetId.ToString(CultureInfo.InvariantCulture) + " of the class " + key.Class + ".", nameof(key));
+        if (preset.IsFor3DModel && target is not Model3DShape)
+        {
+            throw new ArgumentException("The effect " + preset.DisplayName + " is for 3D models only, and the shape is none.", nameof(target));
+        }
+
         List<ParallelTimeNode> effects = parts.ConvertAll(part => TemplateExpander.Expand(preset, key.Subtype, new ShapeTarget(target.Id, part.Sub), options ?? new EffectOptions()));
         Timing.ThrowIfNotCanonical();
 
@@ -120,7 +126,7 @@ public abstract partial class AnimationSequence
             Charts.ChartShape or SmartArt.DiagramShape => new GraphicBuild(target.Id, group),
 
             // Seen for the verbs of a chart of Microsoft Graph, which is an old OLE chart.
-            PowerSharp.Objects.EmbeddedObjectShape ole when effect.Timing.PresetClass == EffectClass.OleVerb && ole.ProgId?.StartsWith("MSGraph.Chart", StringComparison.OrdinalIgnoreCase) == true => new OleChartBuild(target.Id, group),
+            EmbeddedObjectShape ole when effect.Timing.PresetClass == EffectClass.OleVerb && ole.ProgId?.StartsWith("MSGraph.Chart", StringComparison.OrdinalIgnoreCase) == true => new OleChartBuild(target.Id, group),
             _ => null,
         };
     }

@@ -29,6 +29,13 @@ AnimationEffect effect = timing.MainSequence.AddEffect(shape, fromLeft, EffectTr
 AnimationEffect moved = timing.MainSequence.AddEffect(shape, new EffectPresetKey(EffectClass.MotionRoute, 0), EffectTrigger.OnClick, new EffectOptions { Path = MotionRoute.Parse("M 0 0 L 0.25 0.1") });
 ```
 
+The effects Arrive, Turntable, Swing, Jump & Turn and Leave are for 3D models only; `AddEffect` throws for another shape. Their options are a direction around the center of the view (`Right`, `Up`, `Clockwise`) or of the model (`ObjectRight`, `ObjectBack`, `ObjectClockwise`). The intensity of PowerPoint is the `Angle`: 10° for subtle, 20° for moderate and 40° for strong; Turntable takes 180° or 360°, and Jump & Turn an `Amount` of 50%, 100% or 200%.
+
+```csharp
+EffectPresetKey turn = EffectPresets.Resolve(AnimationPreset.Turntable, AnimationVariant.ObjectLeft);
+AnimationEffect half = timing.MainSequence.AddEffect(model, turn, EffectTrigger.OnClick, new EffectOptions { Angle = Angle.FromDegrees(180) });
+```
+
 The coordinates of a path are parts of the slide, seen from where the shape stands.
 
 `AnimationEffect.MatchesTemplate` tells whether an effect still is what the preset makes. When the behaviors of an effect were changed it is `false`, and PowerPoint shows the effect as a custom one.

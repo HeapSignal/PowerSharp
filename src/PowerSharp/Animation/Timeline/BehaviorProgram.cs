@@ -94,7 +94,7 @@ internal sealed class NumberProgram(AttributeInfo[] attributes, NumberFrame[] fr
             VisualChange change = VisualChange.None;
             foreach (AttributeInfo attribute in attributes)
             {
-                change |= attribute.Channel <= AttributeChannel.StyleRotation ? VisualChange.Motion : attribute.Channel == AttributeChannel.Opacity ? VisualChange.Fade : attribute.Name.Name is "xshear" or "yshear" or "style.fontSize" ? VisualChange.Motion : VisualChange.Look;
+                change |= attribute.Channel <= AttributeChannel.StyleRotation ? VisualChange.Motion : attribute.Channel == AttributeChannel.Opacity ? VisualChange.Fade : attribute.Name.Name is "xshear" or "yshear" or "style.fontSize" || AttributeCatalog.IsOfModel(attribute.Name) ? VisualChange.Motion : VisualChange.Look;
             }
 
             return change;

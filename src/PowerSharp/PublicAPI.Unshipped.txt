@@ -20965,6 +20965,7 @@ PowerSharp.Animation.EffectPreset.Aliases.get -> System.Collections.Generic.IRea
 PowerSharp.Animation.EffectPreset.DefaultDuration.get -> PowerSharp.Animation.TimeValue?
 PowerSharp.Animation.EffectPreset.DisplayName.get -> string!
 PowerSharp.Animation.EffectPreset.FindSubtype(int subtype) -> PowerSharp.Animation.EffectSubtypeInfo?
+PowerSharp.Animation.EffectPreset.IsFor3DModel.get -> bool
 PowerSharp.Animation.EffectPreset.Key.get -> PowerSharp.Animation.EffectPresetKey
 PowerSharp.Animation.EffectPreset.Name.get -> string!
 PowerSharp.Animation.EffectPreset.Provenance.get -> PowerSharp.Animation.PresetProvenance!
@@ -21035,6 +21036,16 @@ PowerSharp.Animation.AnimationVariant.Wheel2 = 36 -> PowerSharp.Animation.Animat
 PowerSharp.Animation.AnimationVariant.Wheel3 = 37 -> PowerSharp.Animation.AnimationVariant
 PowerSharp.Animation.AnimationVariant.Wheel4 = 38 -> PowerSharp.Animation.AnimationVariant
 PowerSharp.Animation.AnimationVariant.Wheel8 = 39 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.Up = 40 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.Down = 41 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.Clockwise = 42 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.Counterclockwise = 43 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectLeft = 44 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectRight = 45 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectBack = 46 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectFront = 47 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectClockwise = 48 -> PowerSharp.Animation.AnimationVariant
+PowerSharp.Animation.AnimationVariant.ObjectCounterclockwise = 49 -> PowerSharp.Animation.AnimationVariant
 PowerSharp.Animation.EffectSubtypeInfo
 PowerSharp.Animation.EffectSubtypeInfo.HasTemplate.get -> bool
 PowerSharp.Animation.EffectSubtypeInfo.Id.get -> int
@@ -21221,6 +21232,11 @@ PowerSharp.Animation.AnimationPreset.Wheel = 147 -> PowerSharp.Animation.Animati
 PowerSharp.Animation.AnimationPreset.Whip = 148 -> PowerSharp.Animation.AnimationPreset
 PowerSharp.Animation.AnimationPreset.Wipe = 149 -> PowerSharp.Animation.AnimationPreset
 PowerSharp.Animation.AnimationPreset.Zoom = 151 -> PowerSharp.Animation.AnimationPreset
+PowerSharp.Animation.AnimationPreset.Arrive = 155 -> PowerSharp.Animation.AnimationPreset
+PowerSharp.Animation.AnimationPreset.Leave = 156 -> PowerSharp.Animation.AnimationPreset
+PowerSharp.Animation.AnimationPreset.Turntable = 157 -> PowerSharp.Animation.AnimationPreset
+PowerSharp.Animation.AnimationPreset.Swing = 158 -> PowerSharp.Animation.AnimationPreset
+PowerSharp.Animation.AnimationPreset.JumpAndTurn = 159 -> PowerSharp.Animation.AnimationPreset
 PowerSharp.Animation.InteractiveSequence
 PowerSharp.Animation.InteractiveSequence.TriggerBookmark.get -> string?
 PowerSharp.Animation.InteractiveSequence.TriggerShape.get -> PowerSharp.Shapes.Shape?

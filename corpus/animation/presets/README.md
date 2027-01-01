@@ -6,6 +6,8 @@ The decks are made by `New-PresetDecks.ps1` (`animations-entrance`, `animations-
 
 `New-MoreDecks.ps1` makes `animations-paths-all` (a slide for each of the 64 motion paths), `animations-emphasis-options` (the emphasis effects with another color or font, named `colorBlend-color`) and `animations-media-verbs` (Media Play, Pause and Stop, and the verbs Edit and Open of a chart of Microsoft Graph). The verb effects have the number of the verb as `presetID`, a `p:cmd` of the type `verb` and an entry `p:bldOleChart`. No value of `MsoAnimDirection` is accepted by an emphasis effect, so that the instant and cycling color changes and the italic and underline styles have no slide.
 
+`New-Model3DDecks.ps1` makes `animations-model3d-<effect>` for `arrive`, `leave`, `turntable`, `swing` and `jump` (T20.15.07) in PowerPoint for Microsoft 365, 16.0 build 20729, on 2026-12-31: a slide for each of 12 directions with each intensity or amount, named for example `arrive-right-moderate-viewcenter`, on a box that the script writes.
+
 ## Slides of animations-edits
 
 A pair of slides is one edit. The name of the first lists its effects: `c`, `w` and `a` start on a click, with and after the previous one; `:n` is another effect than Fade by its number in `MsoAnimEffect`, `x` an exit, and `@n` the shape, which otherwise has the number of the effect. The name of the second one is the edit, for example `trigger 2 a`. The slide `targets` has three effects on each kind of shape. The last pairs have an interactive sequence.
@@ -43,6 +45,7 @@ All are read from the files that PowerPoint saved.
 - **Sounds.** `p:audio` in `p:subTnLst`, before the after-animation, starts with the effect and ends with `onStopAudio`; to stop the sound of before, there is the event command `onstopaudio`. When the object model imports a sound, it also turns the effect into Appear.
 - **Durations.** A new duration keeps the proportions of the behaviors, rounded half to even. A `p:set` of 1 ms stays 1 ms; one at the end of the effect stays at its end, so that Appear with 3 s has the delay 2999.
 - **Motion paths.** The path does not depend on the size of the shape: a shape of 480 by 240 points gets the same numbers as one of 240 by 120.
+- **Effects of 3D models.** Arrive is `entr` 60, Leave `exit` 60, Turntable, Swing and Jump & Turn `emph` 37, 38 and 39. The object model adds them (`MsoAnimEffect` 151 to 154; Arrive with `Exit` is Leave; 150 is refused, 155 and up are unknown) and refuses every option, so the script chooses them in the ribbon. The number of the option is a bit for each pair of direction and center. The intensity is the angle (10, 20, 40 degrees), Half Spin and Full Spin are 180 and 360, Continuous and Twice are the repeat of the effect, and each amount of Jump & Turn has curves of its own. When another direction or intensity is chosen, Turntable and Swing lose the soft start and end that they were added with, and get them back with Once or Full Spin. Values are cut after four decimals, and some are written as `-10E-5`.
 - **Settings.** `repeatCount`, `repeatDur`, `autoRev`, `spd`, `accel`, `decel` and `restart` go to the node of the effect; rewind is `fill="remove"`.
 
 ## Not covered

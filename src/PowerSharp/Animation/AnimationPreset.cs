@@ -476,4 +476,19 @@ public enum AnimationPreset
 
     /// <summary>An OLE verb that opens the object. It has no preset of its own yet.</summary>
     ObjectOpen = 154,
+
+    /// <summary>Arrive: an entrance of a 3D model.</summary>
+    Arrive = 155,
+
+    /// <summary>Leave: an exit of a 3D model.</summary>
+    Leave = 156,
+
+    /// <summary>Turntable: an emphasis of a 3D model.</summary>
+    Turntable = 157,
+
+    /// <summary>Swing: an emphasis of a 3D model.</summary>
+    Swing = 158,
+
+    /// <summary>Jump and Turn: an emphasis of a 3D model.</summary>
+    JumpAndTurn = 159,
 }

@@ -80,10 +80,10 @@ public sealed record SetAnimationOperation() : DeckOperation("setAnimation")
     /// <summary>Gets the color, for presets that take one.</summary>
     public ColorValueJson? Color { get; init; }
 
-    /// <summary>Gets the amount in percent, for presets that take one.</summary>
+    /// <summary>Gets the amount in percent, for presets that take one. Jump &amp; Turn of a 3D model takes 50, 100 or 200.</summary>
     public double? Amount { get; init; }
 
-    /// <summary>Gets the angle, for presets that take one.</summary>
+    /// <summary>Gets the angle, for presets that take one. For 3D models: Arrive, Leave and Swing take 10 (subtle), 20 or 40 (strong), Turntable 180 or 360.</summary>
     public double? AngleDegrees { get; init; }
 
     /// <summary>Gets whether the effects of the same class of the target are removed first.</summary>

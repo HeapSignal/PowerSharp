@@ -70,7 +70,7 @@ Without a state a slide is drawn as it is in the editor, with all its shapes.
 The file is always complete: what PowerSharp cannot draw it still writes, and PowerPoint plays it. In pictures and videos made by PowerSharp
 
 - effects with random parts (Random Bars, Dissolve, Random Effects) have other random parts than in PowerPoint, which picks new ones for each show;
-- the effects of 3D models and the turning of 3D shapes are not drawn;
+- a 3D model does not turn or jump: its picture only fades and changes its size. The turning of 3D shapes is not drawn either;
 - text with a warp appears as a whole when its effect goes by paragraph, word or letter;
 - animated font sizes, and fades of only the fill or only the line, are not drawn;
 - some transitions do not look like those of PowerPoint. [transitions.md](transitions.md) lists them.

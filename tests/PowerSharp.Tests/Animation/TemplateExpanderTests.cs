@@ -98,7 +98,7 @@ public sealed class TemplateExpanderTests
             using Presentation presentation = TargetDeck.Create();
             Slide slide = presentation.Slides[0];
             MainSequence sequence = slide.GetOrCreateTiming().MainSequence;
-            foreach (EffectPreset preset in EffectPresets.All.Where(static preset => preset.Template is not null))
+            foreach (EffectPreset preset in EffectPresets.All.Where(static preset => preset.Template is not null && !preset.IsFor3DModel))
             {
                 foreach (EffectSubtypeInfo subtype in preset.Subtypes.Where(static subtype => subtype.HasTemplate))
                 {

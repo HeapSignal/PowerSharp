@@ -1,6 +1,6 @@
 # The sources of the effect presets
 
-The catalog of `EffectPresets` comes from the XML files in `src/PowerSharp/Animation/Presets` (spec 20 sections 3.6 and 6.4, T20.10.01). Each file has the presets of one class. After a change, run
+The catalog of `EffectPresets` comes from the XML files in `src/PowerSharp/Animation/Presets` (spec 20 sections 3.6 and 6.4, T20.10.01). Each file has the presets of one class; `model3d.xml`, with the effects of 3D models, has several, and each preset says its `class`. After a change, run
 
 ```bash
 dotnet run tools/PresetCompiler/PresetCompiler.cs
@@ -11,7 +11,7 @@ It checks the files against `presets.xsd` and the rules below, and writes `Effec
 ## Presets
 
 ```xml
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="2"
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="4"
          application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="22" type="Wipe" name="wipe" displayName="Wipe" defaultSubtype="4" defaultDuration="500">
     <subtype id="8" name="Left" source="animations-entrance/wipe-left"><let name="filter" value="wipe(left)"/></subtype>
@@ -26,7 +26,8 @@ It checks the files against `presets.xsd` and the rules below, and writes `Effec
 
 | Attribute | Meaning |
 |---|---|
-| `class` | The value of `presetClass`: `entr`, `exit`, `emph`, `path`, `mediacall` or `verb` |
+| `class` | The value of `presetClass`: `entr`, `exit`, `emph`, `path`, `mediacall` or `verb`; on the file, or on each preset of a file without one |
+| `target` | `model3d` for a preset that only a 3D model can have |
 | `application`, `date`, `author` | Who made the decks of the file, when and with what ([preset-capture.md](preset-capture.md)) |
 | `id`, `defaultSubtype` | `presetID`, and the `presetSubtype` that the application takes without a choice |
 | `type` | The members of `AnimationPreset` that stand for the preset |
@@ -47,12 +48,20 @@ A `template` holds the behaviors in document order. `fill` is that of the effect
 | `anim` | `attr`, and one of three forms: `from` and `to` (the values at 0% and 100%); keyframes; or some of `fromValue`, `toValue` and `byValue`, which are the attributes of the behavior | `calc` (`discrete`), `type` (`str` or `clr`) |
 | `animEffect` | `filter` | `transition`, `prLst` |
 | `animClr` | `attr` | `to` (a color), or `by` (hue in degrees, saturation and luminance in percent, `120 0 -25`) |
-| `animRot` | `attr`, `by` (degrees) | |
+| `animRot` | `attr`, `by` (degrees) | `turn` |
 | `animScale` | `by` (percent), or `to` with or without `from` (width and height in percent, `80 100`) | |
 | `animMotion` | `attr`, `path` | |
 | `cmd` | `type` (`call` for a media command, `verb` for an OLE verb), `cmd` | |
 
 Each needs `dur` and can have `delay`, `fill`, `autoRev`, `tmFilter`, `accel`, `decel`, `additive`, `override`, `rctx`, and `when` with the numbers of the subtypes that have the behavior. The attributes of PowerPoint that rarely or never differ (`calcmode="lin"`, `valueType="num"`, `clrSpc="rgb"`, `dir="cw"`, `origin="layout"`, `pathEditMode="relative"`) are not in the sources; the expander sets them.
+
+The effects of 3D models have long lists of keyframes, one for each thirtieth of a second. Three attributes keep them short:
+
+- `frames` of an `anim` is the list in one text, the time in percent and the value: `frames="0:-1 3.33:-0.9946 100:0"`. PowerPoint cuts values after the fourth decimal, and so does the expander.
+- `turn="{turn}"` multiplies the values with a variable of the subtype that is 1 or -1, so that left and right have one list. When the preset has an `angle`, the values are also parts of that angle.
+- `amount="50"` on a behavior says that it is there for this amount only. The preset then takes just the amounts that its behaviors name.
+
+An `attr` can begin with a variable of the subtype: `{center}.rotation.y`.
 
 A keyframe is an element of `anim`: `<frame at="50" value="#ppt_y" formula="#ppt_y+(sin(-2*pi*(1-$))*(1-#ppt_y))"/>`, with the time in percent.
 
@@ -75,4 +84,4 @@ The target of every behavior is that of the effect. The IDs are given when the e
 
 ## What the compiler refuses
 
-Anything that breaks the schema; an unknown placeholder; a parameter without its default on the preset; a variable that a subtype served by the behavior lacks; an attribute that the element does not take or needs and lacks; an `anim` with none or two of its forms; a scale that is no width and height; keyframes of another element than `anim`; a default subtype that is none of the subtypes; two subtypes with one number or name; a template without `defaultDuration`; a subtype without a source; two files of one class; and files with different versions. The message has the file and the line, and the exit code is 2.
+Anything that breaks the schema; an unknown placeholder; a parameter without its default on the preset; a variable that a subtype served by the behavior lacks; an attribute that the element does not take or needs and lacks; an `anim` with none or two of its forms; a scale that is no width and height; keyframes of another element than `anim`; a default subtype that is none of the subtypes; two subtypes with one number or name; a template without `defaultDuration`; a subtype without a source; two files of one class; a preset without a class, or with another one than its file; an `amount` on a behavior without one on the preset, or a default amount that no behavior is for; and files with different versions. The message has the file and the line, and the exit code is 2.

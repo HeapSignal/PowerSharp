@@ -69,8 +69,10 @@ internal static class TimingMirror
     // Gives an effect the values that the catalog has for the other subtype. Values that the catalog does not have for this one are the work of somebody, and nothing is changed then.
     private static void MirrorEffect(TimeNode effect, EffectPreset preset, EffectSubtypeInfo subtype, EffectSubtypeInfo mirrored)
     {
-        TimeNodeList from = TemplateExpander.Expand(preset, subtype.Id, s_target, new EffectOptions()).Children;
-        TimeNodeList to = TemplateExpander.Expand(preset, mirrored.Id, s_target, new EffectOptions()).Children;
+        // The values of an effect of a 3D model depend on its angle and its intensity.
+        EffectOptions options = TemplateExpander.TurnOf(effect, preset, subtype);
+        TimeNodeList from = TemplateExpander.Expand(preset, subtype.Id, s_target, options).Children;
+        TimeNodeList to = TemplateExpander.Expand(preset, mirrored.Id, s_target, options).Children;
         var changes = new List<(TimeNode Behavior, TimeNode Values)>();
         for (int i = 0; i < from.Count; i++)
         {
@@ -94,6 +96,10 @@ internal static class TimingMirror
             {
                 filter.Filter = ((AnimateEffectBehavior)values).Filter;
             }
+            else if (behavior is AnimateRotationBehavior rotation)
+            {
+                rotation.By = ((AnimateRotationBehavior)values).By;
+            }
             else if (behavior is AnimateBehavior animate)
             {
                 KeyframeList frames = ((AnimateBehavior)values).Keyframes;
@@ -107,13 +113,14 @@ internal static class TimingMirror
         effect.Timing.PresetSubtype = mirrored.Id;
     }
 
-    // Whether two behaviors have the same values in what the subtypes of a preset differ in: the filter, or the attribute and its keyframes.
+    // Whether two behaviors have the same values in what the subtypes of a preset differ in: the filter, the rotation, or the attribute and its keyframes.
     private static bool IsSame(TimeNode first, TimeNode second)
     {
         return (first, second) switch
         {
             (AnimateEffectBehavior a, AnimateEffectBehavior b) => Equals(a.Filter, b.Filter),
             (AnimateBehavior a, AnimateBehavior b) => a.AttributeNames.SequenceEqual(b.AttributeNames) && a.Keyframes.Select(static frame => (frame.Time, frame.Value)).SequenceEqual(b.Keyframes.Select(static frame => (frame.Time, frame.Value))),
+            (AnimateRotationBehavior a, AnimateRotationBehavior b) => a.By == b.By,
             _ => first.GetType() == second.GetType(),
         };
     }

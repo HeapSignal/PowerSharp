@@ -5,7 +5,12 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Animation;
+using PowerSharp.Objects;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Views;
+using PowerSharp.Tests.Media.Models;
 
 namespace PowerSharp.Tests.Agent.Operations.Animation;
 
@@ -97,6 +102,32 @@ public sealed class SetAnimationOperationTests
         CollectionAssert.Contains(AnimationOps.Refused(deck, batch), code);
 
         Assert.HasCount(4, deck.Slide.Timing!.MainSequence.Effects);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-182")]
+    public void AnEffectOf3DModels_NeedsAModel()
+    {
+        using var deck = new AnimationViewDeck();
+
+        OpError error = AnimationOps.Run(deck, """{ "op": "setAnimation", "target": "@1", "effect": "turntable", "class": "emphasis" }""").Errors.Single();
+        Assert.AreEqual("PSA2003", error.Code);
+        StringAssert.EndsWith(error.JsonPointer, "/target", System.StringComparison.Ordinal);
+
+        Model3DShape model = deck.Slide.Shapes.Shapes.AddModel3D(new System.IO.MemoryStream(AddModel3DTests.Glb("-1,-1,-1", "1,1,1")), new Rect2D(default, default, new Length(914400), new Length(914400)));
+        string target = ElementRef.Of(model).ToString();
+        _ = AnimationOps.Applied(deck, "{ \"op\": \"setAnimation\", \"target\": \"" + target + "\", \"effect\": \"turntable\", \"class\": \"emphasis\", \"subtype\": \"up\", \"angleDegrees\": 180 }");
+        _ = AnimationOps.Applied(deck, "{ \"op\": \"setAnimation\", \"target\": \"" + target + "\", \"effect\": \"jumpAndTurn\", \"class\": \"emphasis\", \"amount\": 200 }");
+
+        AnimationEffect[] effects = [.. deck.Slide.Timing!.MainSequence.Effects.Skip(4)];
+        Assert.AreEqual(EffectPresets.Resolve(AnimationPreset.Turntable, AnimationVariant.Up), effects[0].Preset);
+        Assert.AreEqual(-180, effects[0].Behaviors.OfType<AnimateRotationBehavior>().Single().By!.Value.Degrees);
+        Assert.AreEqual(EffectPresets.Resolve(AnimationPreset.JumpAndTurn), effects[1].Preset);
+        Assert.IsTrue(effects.All(static effect => effect.MatchesTemplate));
+
+        error = AnimationOps.Run(deck, "{ \"op\": \"setAnimation\", \"target\": \"" + target + "\", \"effect\": \"jumpAndTurn\", \"class\": \"emphasis\", \"amount\": 75 }").Errors.Single();
+        Assert.AreEqual("PSA3806", error.Code);
+        Assert.AreEqual("50 100 200", string.Join(" ", error.Expected!));
     }
 
     [TestMethod]

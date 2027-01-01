@@ -8,7 +8,7 @@ In scope:
 
 - The timing tree of slides, slide layouts and slide masters (`p:timing`): time containers (`p:par`, `p:seq`, `p:excl`), common time node properties (`p:cTn` and every attribute), start and end conditions, triggers, end synchronization, iteration over text (`p:iterate`), sub-time-node lists, behaviors (`p:anim`, `p:animClr`, `p:animEffect`, `p:animMotion`, `p:animRot`, `p:animScale`, `p:set`, `p:cmd`), media nodes (`p:audio`, `p:video`), targets (`p:tgtEl`) and the build list (`p:bldLst`: `p:bldP`, `p:bldDgm`, `p:bldOleChart`, `p:bldGraphic`).
 - The effect-level API over that tree: main and interactive sequences, effects identified by preset class, preset ID and preset subtype, triggers (on click, with previous, after previous, on shape click, on media bookmark), timing (delay, duration, repeat, rewind, auto-reverse, restart, speed, acceleration, deceleration), text builds (as one object, all paragraphs at once, by paragraph level 1–5, by word, by letter, background, reverse), after-animation actions (dim, hide, hide on next click), effect sounds, chart builds (by series, by category, by element) and SmartArt builds (one by one, by level), motion paths and formulas.
-- The effect preset library: 157 effect type names (155 distinct presets plus two aliases) and 52 subtype names mapped to `presetClass`, `presetID` and `presetSubtype`, with behavior templates authored by the PowerSharp team from files it creates in PowerPoint ([ADR-0006](adr/0006-public-sources.md)).
+- The effect preset library: 162 effect type names (160 distinct presets plus two aliases) and 62 subtype names mapped to `presetClass`, `presetID` and `presetSubtype`, with behavior templates authored by the PowerSharp team from files it creates in PowerPoint ([ADR-0006](adr/0006-public-sources.md)).
 - Slide transitions (`p:transition`) for all 57 transition kinds: 21 ECMA-376 kinds, the PowerPoint 2010 `p14` kinds, the PowerPoint 2013 `p15:prstTrans` presets and the `p159:morph` transition; options, speed, duration, advance on click, advance after time, start and stop sounds, and the `mc:AlternateContent` choice and fallback structure PowerPoint writes.
 - The timeline evaluation engine in `PowerSharp.Rendering`: SMIL-style evaluation of the timing tree that produces the animated state of every target for a click step and time offset, click stepping, interactive trigger simulation, and frame enumeration used by [30](30-web-exports.md) (animated GIF, HTML5, frame player).
 - Transition frame algorithms: for each transition kind, a function of progress that composes the outgoing and incoming page display lists ([03](03-display-list.md)).
@@ -389,7 +389,7 @@ public static class EffectPresets                              // static, genera
 }
 ```
 
-`AnimationPreset` (157 names, including the aliases `FloatUp` = `Ascend` and `FloatDown` = `Descend`) and `AnimationVariant` (40 names) exist as PowerSharp enums for discoverability; the stable identity in the model is always `EffectPresetKey`, because the same subtype name maps to different `presetSubtype` integers in different presets.
+`AnimationPreset` (162 names, including the aliases `FloatUp` = `Ascend` and `FloatDown` = `Descend`) and `AnimationVariant` (50 names) exist as PowerSharp enums for discoverability; the stable identity in the model is always `EffectPresetKey`, because the same subtype name maps to different `presetSubtype` integers in different presets.
 
 ### 3.7 Transitions (sketch)
 
@@ -536,6 +536,7 @@ public static class TransitionComposer
 | Shadow | `shadow.on`, `shadow.type`, `shadow.color`, `shadow.color2`, `shadow.opacity`, `shadow.offset.x`, `shadow.offset.y`, `shadow.offset2.x`, `shadow.offset2.y`, `shadow.origin.x`, `shadow.origin.y`, `shadow.matrix.xtox`, `shadow.matrix.xtoy`, `shadow.matrix.ytox`, `shadow.matrix.ytoy`, `shadow.matrix.perspectiveX`, `shadow.matrix.perspectiveY` | `shadow.on`, `shadow.color`, `shadow.opacity` (P2) |
 | Skew | `skew.on`, `skew.offset.x`, `skew.offset.y`, `skew.origin.x`, `skew.origin.y`, `skew.matrix.xtox`, `skew.matrix.xtoy`, `skew.matrix.ytox`, `skew.matrix.ytoy`, `skew.matrix.perspectiveX`, `skew.matrix.perspectiveY` | Preserved only (P3) |
 | Extrusion | `extrusion.on`, `extrusion.type`, `extrusion.render`, `extrusion.viewpointorigin.x`, `extrusion.viewpointorigin.y`, `extrusion.viewpoint.x`, `extrusion.viewpoint.y`, `extrusion.viewpoint.z`, `extrusion.plane`, `extrusion.skewangle`, `extrusion.skewamt`, `extrusion.backdepth`, `extrusion.foredepth`, `extrusion.orientation.x`, `extrusion.orientation.y`, `extrusion.orientation.z`, `extrusion.orientationangle`, `extrusion.color`, `extrusion.rotationangle.x`, `extrusion.rotationangle.y`, `extrusion.lockrotationcenter`, `extrusion.autorotationcenter`, `extrusion.rotationcenter.x`, `extrusion.rotationcenter.y`, `extrusion.rotationcenter.z`, `extrusion.colormode` | Preserved only (P3) |
+| 3D model | `3d.object.rotation.x`, `.y`, `.z`, `3d.object.translation.*`, `3d.object.scale.*`, and the same with `3d.view` (observed in PowerPoint 16.0 build 20729, not in ECMA-376; custom attributes with `IsWellKnown = false`) | All, as numbers of the state; `p:animRot` on them turns the model and not the frame. RR-ANI-016 says what is drawn |
 
 ### 3.11 Invariants
 
@@ -686,7 +687,7 @@ public static class TransitionComposer
 | FR-ANI-179 | An effect read from a file whose (class, preset ID) is not in the catalog MUST be kept with its tree, exposed with a custom preset key carrying the raw values, and reported once per class and preset ID in a presentation (PS2004). | P0 | M4 | U |
 | FR-ANI-180 | `AnimationEffect.MatchesTemplate` MUST compare the effect's subtree with the template expansion for its key, ignoring node IDs, group IDs and target IDs. | P2 | M4 | U |
 | FR-ANI-181 | The catalog MUST be compiled at build time from team-authored source files (`src/PowerSharp/Animation/Presets/*.xml`) into static data, with no runtime parsing or reflection (NFR-ARC-001), and MUST carry a catalog version. | P0 | M4 | C |
-| FR-ANI-182 | The catalog MUST include the 3D-model effects of current PowerPoint (Arrive as entrance; Turntable, Swing and Jump & Turn as emphasis; Leave as exit) with their observed options, compiled from files the team creates in current PowerPoint; adding one to a target that is not a 3D-model frame ([15](15-media-ole-ink-zoom.md)) MUST be rejected (PSA2003). | P1 | M4 | R |
+| FR-ANI-182 | The catalog MUST include the 3D-model effects of current PowerPoint (Arrive as entrance; Turntable, Swing and Jump & Turn as emphasis; Leave as exit) with their observed options, compiled from files the team creates in current PowerPoint; adding one to a target that is not a 3D-model frame ([15](15-media-ole-ink-zoom.md)) MUST be rejected (PSA2003). Section 6.4 has the options. | P1 | M4 | R |
 | FR-ANI-184 | Ink replay and rewind effects of current PowerPoint, targeting ink content, MUST be modelled and preserved the same way, their markup confirmed on team-created files. | P2 | M4 | R |
 
 ### 4.10 Text builds
@@ -892,7 +893,7 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 | SR-ANI-215 | `AnimationEffect.Delay` MUST map to the effect par's start condition delay; the after-group delay MUST be the end time of the previous group (section 6.2). | P0 | M4 | R |
 | SR-ANI-216 | The writer MUST NOT reorder, merge or renumber nodes of a tree that was not edited; edited trees MUST keep node IDs of unchanged nodes. | P0 | M4 | R |
 | SR-ANI-217 | Compatibility values PowerPoint writes in timing (for example `rctx="PPT"` on behaviors and `presetClass` on non-effect nodes) MUST be preserved as read, and templates MUST write them as observed in team-created files. | P1 | M4 | R |
-| SR-ANI-218 | The markup of 3D-model and ink effects (effect nodes, behaviors, extension elements in newer namespaces and the `mc:AlternateContent` around them) MUST round-trip unchanged; forms recorded under FR-ANI-182 MUST map to their catalog presets, everything else MUST stay preserved content on the effect, and new effects MUST be written only from team-captured templates. | P1 | M4 | R |
+| SR-ANI-218 | The markup of 3D-model and ink effects (effect nodes, behaviors, extension elements in newer namespaces and the `mc:AlternateContent` around them) MUST round-trip unchanged; forms recorded under FR-ANI-182 MUST map to their catalog presets, everything else MUST stay preserved content on the effect, and new effects MUST be written only from team-captured templates. PowerPoint 16.0 build 20729 writes the effects of 3D models as plain ECMA-376 behaviors, without an extension and without `mc:AlternateContent`, `grpId` or an entry in the build list; the target is `p:spTgt`. | P1 | M4 | R |
 
 ## 6. Behaviour and algorithms
 
@@ -954,7 +955,7 @@ p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
 
 ### 6.4 Preset catalog and templates
 
-Preset source files live in `src/PowerSharp/Animation/Presets/` as XML authored by the team, one file per preset class, compiled at build time into static tables (FR-ANI-181). Each preset element records:
+Preset source files live in `src/PowerSharp/Animation/Presets/` as XML authored by the team, one file per preset class and `model3d.xml` with the effects of 3D models, compiled at build time into static tables (FR-ANI-181). Each preset element records:
 
 ```xml
 <presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
@@ -970,6 +971,17 @@ Preset source files live in `src/PowerSharp/Animation/Presets/` as XML authored 
 ```
 
 The template language is a compact XML dialect owned by the team (not PresentationML), expanded into model nodes by `PresetTemplate.Expand(preset, subtype, target, options)`. [preset-format.md](../animation/preset-format.md) describes it. A preset without a template gives a name to the effects of files; creating one MUST be refused with the presets that have a template.
+
+**Effects of 3D models (FR-ANI-182).** Observed in PowerPoint 16.0 build 20729 on 2026-12-31 in the decks of `corpus/animation/presets/New-Model3DDecks.ps1`, 184 slides with every direction and intensity around both centers:
+
+| Effect | Class and `presetID` | Duration | Intensity in the ribbon | In the model |
+|---|---|---|---|---|
+| Arrive, Leave | `entr` 60, `exit` 60 | 1 s | Subtle, Moderate, Strong | `Angle` 10°, 20° (default), 40° |
+| Turntable | `emph` 37 | 20 s | Half Spin, Full Spin, Continuous | `Angle` 180°, 360° (default); continuous is `repeatCount="indefinite"` |
+| Swing | `emph` 38 | 5 s | Subtle, Moderate, Strong; Once, Twice, Continuous | `Angle` 10°, 20° (default), 40°, and the repeat |
+| Jump & Turn | `emph` 39 | 2 s | Subtle, Moderate, Strong | `Amount` 50%, 100% (default), 200%, each with curves of its own |
+
+`presetSubtype` has one bit for the direction and the center of the turn. Around the object (`3d.object.*`): 2 left, 4 right, 8 back, 16 front, 32 counterclockwise, 64 clockwise. Around the view (`3d.view.*`): 128 right, 256 left, 512 up, 1024 down, 2048 clockwise, 4096 counterclockwise. Keyframe values are cut, not rounded, after four decimals. The mapping of the reader is the catalog itself, as for every other preset, so there is no separate mapping class.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -1192,7 +1204,7 @@ Static rendering (thumbnails, PDF, XPS, SVG, raster export) shows every shape in
 | RR-ANI-013 | Hard masks with many cells (dissolve, the cells and bars of filters) MUST be emitted as a single path with even-odd fill per frame, not one command per cell; tiles that move or turn one by one (checker, blinds) are drawn one by one, and those that rest as a single path. | P1 | M4 | B |
 | RR-ANI-014 | `RenderForVision` of an animation state MUST name the effects that run on a marked shape in `MarkMapEntry.Effects` (`effects` in the JSON) by the refs that views and operations use, for example `slide:257/timing/main/effect:2` ([38](38-ai-agent-interface.md) §8). Shapes that are hidden at that moment get no mark. | P2 | M4 | V |
 | RR-ANI-015 | Rendering an animation state MUST NOT change the presentation or its version. | P0 | M4 | U |
-| RR-ANI-016 | A 3D-model effect MUST render on the frame's poster or fallback picture ([15](15-media-ole-ink-zoom.md)) with the catalog's 2D approximation (Arrive: fade in with scale from 80%; Leave: fade out with scale to 80%) or, for Turntable, Swing and Jump & Turn, the static poster, reporting PS2018 once per effect. The size comes from the attributes `3d.object.scale.x` and `.y`. (The 80% of Arrive are measured in PowerPoint; those of Leave are assumed to be the same, because no file with it could be made. The jump of Jump & Turn, `3d.object.translation.y`, is left out with its turn.) | P1 | M4 | V |
+| RR-ANI-016 | A 3D-model effect MUST render on the frame's poster or fallback picture ([15](15-media-ole-ink-zoom.md)) with the catalog's 2D approximation (Arrive: fade in with scale from 80%; Leave: fade out with scale to 80%) or, for Turntable, Swing and Jump & Turn, the poster that does not turn, squeezed by Jump & Turn as its attributes say, reporting PS2018 once per effect. The size comes from the attributes `3d.object.scale.x` and `.y`, or `3d.view.scale.x` and `.y` when the effect turns around the center of the view. (The 80% of Arrive and Leave are measured in PowerPoint 16.0 build 20729. The jump of Jump & Turn, `3d.object.translation.y`, is left out with its turn.) | P1 | M4 | V |
 
 ## 8. Errors, limits and security
 
@@ -1282,7 +1294,7 @@ Epic exit criteria: TR-ANI-001..005 and TR-ANI-009..011 pass; TR-ANI-006..008 pa
 | `AnimationSequence`, `MainSequence`, `InteractiveSequence` | FR-ANI-140..153 | P0 | Add, insert, remove, move, per-shape and per-paragraph queries |
 | `SlideTiming.InteractiveSequences`, `AddInteractiveSequence`, `AddBookmarkSequence`, `RemoveInteractiveSequence` | FR-ANI-152, FR-ANI-264 | P0 | |
 | `AnimationEffect` | FR-ANI-141..156 | P0 | Facade over the effect par |
-| `AnimationPreset` enum resolved to `EffectPresetKey` through `EffectPresets` | FR-ANI-170..181 | P0 | 157 names incl. aliases `FloatUp`, `FloatDown` |
+| `AnimationPreset` enum resolved to `EffectPresetKey` through `EffectPresets` | FR-ANI-170..181 | P0 | 162 names incl. aliases `FloatUp`, `FloatDown` |
 | `AnimationVariant` enum mapped per preset to `presetSubtype` | FR-ANI-172, FR-ANI-174 | P0 | |
 | `EffectClass` | FR-ANI-020 | P0 | Entrance, Exit, Emphasis, MotionRoute, OleVerb, MediaCall |
 | `EffectTrigger` | FR-ANI-141, FR-ANI-150 | P0 | OnClick, WithPrevious, AfterPrevious |
@@ -1392,7 +1404,7 @@ All operations follow chapter 38's envelope, validation pipeline and results. Ti
 
 | Operation | Parameters (type, range) | Validation and errors |
 |---|---|---|
-| `setAnimation` | `target` (ref: shape, paragraph, text range `@start..end`, chart, chart series or point, SmartArt node); `effect` (preset name or alias, or `{ class, presetId, subtype }`); `class` (`entrance`, `exit`, `emphasis`, `path`; required when the name is ambiguous); `subtype` or `direction` (name valid for the preset); `trigger` (`onClick`, `withPrevious`, `afterPrevious`, `{ onShapeClick: ref }`, `{ onBookmark: { media: ref, name } }`; default `onClick`; `afterPrevious` applies to every step of a build, not only to the first); `position` (index in the sequence, or `end`; default `end`); `delayMs` (0–86,400,000); `durationMs` (10–3,600,000); `repeat` (number 0.001–9,999, `untilNextClick`, `untilEndOfSlide`); `autoReverse`, `rewind` (bool); `textBuild` (`whole`, `allParagraphs`, `byLevel` 1–5); `textUnit` (`element`, `word`, `letter`) with `textIntervalPercent` (0–100) or `textIntervalMs`; `chartBackground` (`ownStep` default, `withFirst`, `none`); `chartBuild` (`asOne`, `bySeries`, `byCategory`, `bySeriesElement`, `byCategoryElement`), `smartArtBuild` (`asOne`, `allAtOnce`, `oneByOne`, `levelOneByOne`, `levelAtOnce`), `reverse` (bool); `afterAnimation` (`none`, `dim` with `color`, `hideAfter`, `hideOnNextClick`); `sound` (`{ blob or builtInName, loop }` or `stopPrevious`); `color`, `amount` (0–10,000%), `angleDegrees` (−3,600–3,600) for presets that take them; `replace` (bool: remove the target's existing effects of the same class first) | Target exists and is animatable (`PSA2003`); preset known (`PSA2001`); subtype valid (`PSA2002`); ranges (`PSA3806`); trigger shape exists on the slide (`PSA2006`); bookmark exists on the media (`PSA2013`); text build or unit on a shape without text, or chart or SmartArt build on another kind (`PSA2003`); paragraph range in bounds (`PSA2004`); sound blob exists and is audio (`PSA2010`); timing tree editable (`PSA2012`). Result: created effect refs (one per paragraph, series or node for builds) |
+| `setAnimation` | `target` (ref: shape, paragraph, text range `@start..end`, chart, chart series or point, SmartArt node); `effect` (preset name or alias, or `{ class, presetId, subtype }`); `class` (`entrance`, `exit`, `emphasis`, `path`; required when the name is ambiguous); `subtype` or `direction` (name valid for the preset); `trigger` (`onClick`, `withPrevious`, `afterPrevious`, `{ onShapeClick: ref }`, `{ onBookmark: { media: ref, name } }`; default `onClick`; `afterPrevious` applies to every step of a build, not only to the first); `position` (index in the sequence, or `end`; default `end`); `delayMs` (0–86,400,000); `durationMs` (10–3,600,000); `repeat` (number 0.001–9,999, `untilNextClick`, `untilEndOfSlide`); `autoReverse`, `rewind` (bool); `textBuild` (`whole`, `allParagraphs`, `byLevel` 1–5); `textUnit` (`element`, `word`, `letter`) with `textIntervalPercent` (0–100) or `textIntervalMs`; `chartBackground` (`ownStep` default, `withFirst`, `none`); `chartBuild` (`asOne`, `bySeries`, `byCategory`, `bySeriesElement`, `byCategoryElement`), `smartArtBuild` (`asOne`, `allAtOnce`, `oneByOne`, `levelOneByOne`, `levelAtOnce`), `reverse` (bool); `afterAnimation` (`none`, `dim` with `color`, `hideAfter`, `hideOnNextClick`); `sound` (`{ blob or builtInName, loop }` or `stopPrevious`); `color`, `amount` (0–10,000%), `angleDegrees` (−3,600–3,600) for presets that take them (Jump & Turn takes an `amount` of 50, 100 or 200%, the other effects of 3D models an angle); `replace` (bool: remove the target's existing effects of the same class first) | Target exists and is animatable (`PSA2003`); preset known (`PSA2001`); subtype valid (`PSA2002`); ranges (`PSA3806`); trigger shape exists on the slide (`PSA2006`); bookmark exists on the media (`PSA2013`); text build or unit on a shape without text, or chart or SmartArt build on another kind (`PSA2003`); paragraph range in bounds (`PSA2004`); sound blob exists and is audio (`PSA2010`); timing tree editable (`PSA2012`). Result: created effect refs (one per paragraph, series or node for builds) |
 | `removeAnimation` | `target` (effect ref, or shape or paragraph ref meaning all its effects); `expectPreset`, `expectTarget` guards | Effect or target exists (`PSA2005`); guard (`PSA3802`); editable (`PSA2012`). Result: deleted refs |
 | `moveAnimation` | `effect` (ref); `toIndex` (0–count) or `before`/`after` (effect ref); `toSequence` (`main` or `interactive:n`, default unchanged); `trigger` (optional new trigger) | Refs exist (`PSA2005`); destination valid (`PSA2015`); editable (`PSA2012`). Result: new ref |
 | `clearAnimations` | `slide` (ref); `scope` (`all`, `main`, `interactive`; default `all`) | Slide exists (`PSA3803`). Result: deleted refs |
@@ -1425,7 +1437,7 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 |---|---|
 | PSA2001 | Unknown effect preset name, alias or (class, preset ID) |
 | PSA2002 | Subtype or direction not valid for the preset (expected list in `expected`) |
-| PSA2003 | Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect) |
+| PSA2003 | Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect, no 3D model for an effect of 3D models) |
 | PSA2004 | Paragraph or character range out of bounds |
 | PSA2005 | Effect ref does not resolve (positional index out of range) |
 | PSA2006 | Trigger shape not found on the slide, or is the target itself where PowerPoint forbids it |

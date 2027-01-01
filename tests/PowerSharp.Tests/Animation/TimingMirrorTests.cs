@@ -22,7 +22,7 @@ public sealed partial class TimingMirrorTests
     // The number of a direction has a bit for each side: 1 top, 2 right, 4 bottom, 8 left. Wheels count their spokes, and a zoom from the bottom has no counterpart.
     private static readonly AnimationVariant[] s_noSides = [AnimationVariant.Wheel1, AnimationVariant.Wheel2, AnimationVariant.Wheel3, AnimationVariant.Wheel4, AnimationVariant.Wheel8, AnimationVariant.InBottom, AnimationVariant.OutBottom];
 
-    public static IEnumerable<object[]> Presets => EffectPresets.All.Where(static preset => preset.Template is not null && preset.Key.Class is EffectClass.Entrance or EffectClass.Exit)
+    public static IEnumerable<object[]> Presets => EffectPresets.All.Where(static preset => !preset.IsFor3DModel && preset.Template is not null && preset.Key.Class is EffectClass.Entrance or EffectClass.Exit)
         .SelectMany(static preset => preset.Subtypes.Where(static subtype => subtype.HasTemplate).Select(subtype => new object[] { preset.Key.Class, preset.Key.PresetId, subtype.Id }));
 
     [TestMethod]

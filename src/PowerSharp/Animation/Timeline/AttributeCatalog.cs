@@ -92,6 +92,11 @@ internal static class AttributeCatalog
         "fill.type", "fill.on", "stroke.on", "shadow.on", "imageData.grayscale",
     ];
 
+    // What PowerPoint animates of a 3D model: around the center of the model or of the view, along or around each axis (SR-ANI-218).
+    private static readonly string[] s_modelCenters = ["object", "view"];
+    private static readonly string[] s_modelTurns = ModelNames("rotation", "translation");
+    private static readonly string[] s_modelSizes = ModelNames("scale");
+
     // After the names, which it reads.
     private static readonly FrozenDictionary<string, AttributeInfo> s_attributes = Create();
 
@@ -101,6 +106,19 @@ internal static class AttributeCatalog
     public static AttributeInfo? Find(AnimatedAttribute attribute)
     {
         return s_attributes.GetValueOrDefault(attribute.Name);
+    }
+
+    /// <summary>Gets whether an attribute turns, moves or sizes a 3D model, which says nothing about the frame on the slide.</summary>
+    /// <param name="attribute">The attribute.</param>
+    /// <returns>Whether it is one of the model.</returns>
+    public static bool IsOfModel(AnimatedAttribute attribute)
+    {
+        return Array.IndexOf(s_modelTurns, attribute.Name) >= 0 || Array.IndexOf(s_modelSizes, attribute.Name) >= 0;
+    }
+
+    private static string[] ModelNames(params string[] kinds)
+    {
+        return [.. from center in s_modelCenters from kind in kinds from axis in "xyz" select "3d." + center + "." + kind + "." + axis];
     }
 
     private static FrozenDictionary<string, AttributeInfo> Create()
@@ -113,8 +131,8 @@ internal static class AttributeCatalog
             Info("fillcolor", AttributeChannel.FillColor), Info("fill.color", AttributeChannel.FillColor), Info("stroke.color", AttributeChannel.LineColor), Info("style.color", AttributeChannel.TextColor), Info("ppt_c", AttributeChannel.DimColor),
             Info("shadow.color", AttributeChannel.Color), Info("stroke.weight", AttributeChannel.Number),
         ];
-        IEnumerable<AttributeInfo> ones = s_factors.Select(static name => new AttributeInfo(new AnimatedAttribute(name), AttributeChannel.Number, 1));
-        IEnumerable<AttributeInfo> zeros = s_amounts.Select(static name => new AttributeInfo(new AnimatedAttribute(name), AttributeChannel.Number, 0));
+        IEnumerable<AttributeInfo> ones = s_factors.Concat(s_modelSizes).Select(static name => new AttributeInfo(new AnimatedAttribute(name), AttributeChannel.Number, 1));
+        IEnumerable<AttributeInfo> zeros = s_amounts.Concat(s_modelTurns).Select(static name => new AttributeInfo(new AnimatedAttribute(name), AttributeChannel.Number, 0));
         IEnumerable<AttributeInfo> texts = s_texts.Select(static name => Info(name, AttributeChannel.Text));
         return own.Concat(ones).Concat(zeros).Concat(texts).ToFrozenDictionary(static info => info.Name.Name, StringComparer.Ordinal);
     }

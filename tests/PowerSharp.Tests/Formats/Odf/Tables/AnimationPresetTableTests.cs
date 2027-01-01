@@ -32,8 +32,8 @@ public sealed class AnimationPresetTableTests
             Assert.AreEqual((preset.Key.Class, preset.Key.PresetId), (row.Class, row.PresetId), name);
         }
 
-        // Custom effects have no name, and LibreOffice gives none to Blink.
-        Assert.AreEqual("Entrance 0, Exit 0, Emphasis 0, Emphasis 35, MotionRoute 0", string.Join(", ", missing.OrderBy(static text => Array.IndexOf(["Ent", "Exi", "Emp", "Mot"], text[..3]))));
+        // Custom effects have no name, and LibreOffice gives none to Blink and to the effects of 3D models.
+        Assert.AreEqual("Entrance 0, Entrance 60, Exit 0, Exit 60, Emphasis 0, Emphasis 35, Emphasis 37, Emphasis 38, Emphasis 39, MotionRoute 0", string.Join(", ", missing.OrderBy(static text => Array.IndexOf(["Ent", "Exi", "Emp", "Mot"], text[..3]))));
     }
 
     [TestMethod]
