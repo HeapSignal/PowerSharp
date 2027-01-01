@@ -299,12 +299,14 @@ function Get-Steps {
         Get-StepOutcome $results 'runs' ([ordered]@{ output = @($results | ForEach-Object { $_.output }); compare = $compare })
     }
 
-    $steps += Step 'smartart-edits' 'Edits of SmartArt nodes in PowerPoint' 'T18.27.03' 'Windows PowerPoint Build' 10 {
+    $steps += Step 'smartart-edits' 'Edits of SmartArt nodes and changes of whole graphics in PowerPoint' 'T18.27.03' 'Windows PowerPoint Build' 20 {
         param($c)
         $folder = New-StepFolder (Join-Path $c.Additions 'smartart-edits')
         $results = @(Invoke-OfficeScript $c 'PowerPoint' 'eng/windows/office/New-SmartArtEdits.ps1' @($folder) 1800)
         if ($results[0].outcome -eq 'ok') { Publish-File $c (Join-Path $folder 'nodes.json') 'docs/research/windows/smartart-edits.json' }
-        $compare = Invoke-Tests $c 'tests/PowerSharp.Conformance' 'FullyQualifiedName~SmartArt.EditScenarioTests' @{ POWERSHARP_SMARTART_EDITS = $folder }
+        foreach ($layout in 'default', 'orgChart1', 'hierarchy1', 'hierarchy2', 'process1', 'cycle2') { $results += @(Invoke-OfficeScript $c 'PowerPoint' 'eng/windows/office/New-SmartArtChanges.ps1' @($folder, $layout) 1800) }
+        if (-not @($results | Where-Object { $_.outcome -ne 'ok' }).Count) { Publish-File $c (Join-Path $folder 'changes.json') 'docs/research/windows/smartart-changes.json' }
+        $compare = Invoke-Tests $c 'tests/PowerSharp.Conformance' 'FullyQualifiedName~SmartArt.EditScenarioTests|FullyQualifiedName~SmartArt.ChangeScenarioTests' @{ POWERSHARP_SMARTART_EDITS = $folder }
         Get-StepOutcome $results 'runs' ([ordered]@{ output = @($results | ForEach-Object { $_.output }); compare = $compare })
     }
 
@@ -435,13 +437,20 @@ function Get-Steps {
         Get-StepOutcome $results 'workbooks opened'
     }
 
-    $steps += Step 'excel' 'Widths and heights, number formats and fixtures of Excel' 'T31.26.04 T31.26.06 T31.29.06' 'Windows Excel' 10 {
+    $steps += Step 'excel' 'Widths and heights, number formats, fixtures and charts of Excel' 'T31.26.04 T31.26.06 T31.29.06' 'Windows Excel' 15 {
         param($c)
         $folder = New-StepFolder (Join-Path $c.Additions 'excel')
         $same = Join-Path $c.Out 'cells.tsv'
         $results = @(Invoke-OfficeScript $c 'Excel' 'eng/windows/office/Measure-ExcelSheets.ps1' @($folder))
         $results += @(Invoke-OfficeScript $c 'Excel' 'eng/windows/office/Measure-NumberFormats.ps1' @((Join-Path $c.Repository 'corpus/charts/numfmt/cells.tsv'), $same, (Join-Path $c.Out 'cells-differ.tsv')))
         $results += @(Invoke-OfficeScript $c 'Excel' 'eng/windows/office/New-ExcelFixtures.ps1' @($folder))
+        $more = New-StepFolder (Join-Path $c.Additions 'excel-import')
+        foreach ($part in 'richtext', 'names', 'chartsheets', 'dates1904', 'charts') {
+            $results += @(Invoke-OfficeScript $c 'Excel' 'eng/windows/office/New-ExcelImportFixtures.ps1' @($more, $part))
+        }
+        if (-not @($results[3..7] | Where-Object { $_.outcome -ne 'ok' }).Count) {
+            foreach ($facts in Get-ChildItem -LiteralPath $more -Filter *.json) { Publish-File $c $facts.FullName "corpus/fixtures/import/excel/$($facts.Name)" }
+        }
         Publish-File $c (Join-Path $folder 'widths.json') 'docs/research/windows/excel-widths.json'
         if ($results[1].outcome -eq 'ok') { Publish-File $c $same 'corpus/charts/numfmt/excel/cells.tsv' }
         Get-StepOutcome $results 'scripts' @($results | ForEach-Object { $_.output })

@@ -1,0 +1,1418 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "charts":  [
+                   {
+                       "type":  51,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  51,
+                       "name":  "Chart 51",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  52,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  52,
+                       "name":  "Chart 52",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  53,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  53,
+                       "name":  "Chart 53",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  54,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  54,
+                       "name":  "Chart 54",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  55,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  55,
+                       "name":  "Chart 55",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  56,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  56,
+                       "name":  "Chart 56",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  -4100,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  -4100,
+                       "name":  "Chart -4100",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  57,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  57,
+                       "name":  "Chart 57",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  58,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  58,
+                       "name":  "Chart 58",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  520,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  59,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  59,
+                       "name":  "Chart 59",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  520,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  60,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  60,
+                       "name":  "Chart 60",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  520,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  61,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  61,
+                       "name":  "Chart 61",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  520,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  62,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  62,
+                       "name":  "Chart 62",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  775,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  4,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  4,
+                       "name":  "Chart 4",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  775,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  63,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  63,
+                       "name":  "Chart 63",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  775,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  64,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  64,
+                       "name":  "Chart 64",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  775,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  65,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  65,
+                       "name":  "Chart 65",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  1030,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  66,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  66,
+                       "name":  "Chart 66",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  1030,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  67,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  67,
+                       "name":  "Chart 67",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  1030,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  -4101,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  -4101,
+                       "name":  "Chart -4101",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  1030,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  5,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  5,
+                       "name":  "Chart 5",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  1285,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14"
+                                  ]
+                   },
+                   {
+                       "type":  69,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  69,
+                       "name":  "Chart 69",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  1285,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14"
+                                  ]
+                   },
+                   {
+                       "type":  -4102,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  -4102,
+                       "name":  "Chart -4102",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  1285,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14"
+                                  ]
+                   },
+                   {
+                       "type":  70,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  70,
+                       "name":  "Chart 70",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  1285,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14"
+                                  ]
+                   },
+                   {
+                       "type":  68,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  68,
+                       "name":  "Chart 68",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  1540,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14,32"
+                                  ]
+                   },
+                   {
+                       "type":  71,
+                       "source":  "single",
+                       "refused":  "",
+                       "isNow":  71,
+                       "name":  "Chart 71",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  1540,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14,32"
+                                  ]
+                   },
+                   {
+                       "type":  -4120,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  -4120,
+                       "name":  "Chart -4120",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  1540,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  80,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  80,
+                       "name":  "Chart 80",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  1540,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  1,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  1,
+                       "name":  "Chart 1",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  1795,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  76,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  76,
+                       "name":  "Chart 76",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  1795,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  77,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  77,
+                       "name":  "Chart 77",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  1795,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  -4098,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  -4098,
+                       "name":  "Chart -4098",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  1795,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  78,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  78,
+                       "name":  "Chart 78",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  2050,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  79,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  79,
+                       "name":  "Chart 79",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  2050,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  -4169,
+                       "source":  "xy",
+                       "refused":  "",
+                       "isNow":  -4169,
+                       "name":  "Chart -4169",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  2050,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6"
+                                  ]
+                   },
+                   {
+                       "type":  72,
+                       "source":  "xy",
+                       "refused":  "",
+                       "isNow":  72,
+                       "name":  "Chart 72",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  2050,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6"
+                                  ]
+                   },
+                   {
+                       "type":  73,
+                       "source":  "xy",
+                       "refused":  "",
+                       "isNow":  73,
+                       "name":  "Chart 73",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  2305,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6"
+                                  ]
+                   },
+                   {
+                       "type":  74,
+                       "source":  "xy",
+                       "refused":  "",
+                       "isNow":  74,
+                       "name":  "Chart 74",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  2305,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6"
+                                  ]
+                   },
+                   {
+                       "type":  75,
+                       "source":  "xy",
+                       "refused":  "",
+                       "isNow":  75,
+                       "name":  "Chart 75",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  2305,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6"
+                                  ]
+                   },
+                   {
+                       "type":  15,
+                       "source":  "bubble",
+                       "refused":  "",
+                       "isNow":  15,
+                       "name":  "Chart 15",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  2305,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6",
+                                      "Size: 10,22,15,30,12"
+                                  ]
+                   },
+                   {
+                       "type":  87,
+                       "source":  "bubble",
+                       "refused":  "",
+                       "isNow":  87,
+                       "name":  "Chart 87",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  2560,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "X: 1,2.5,4,5.5,7",
+                                      "Height: 4,7,5,9,6",
+                                      "Size: 10,22,15,30,12"
+                                  ]
+                   },
+                   {
+                       "type":  88,
+                       "source":  "hlc",
+                       "refused":  "",
+                       "isNow":  88,
+                       "name":  "Chart 88",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  2560,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "High: 55,57,57,58,58",
+                                      "Low: 11,12,13,11,25",
+                                      "Close: 25,38,50,35,43"
+                                  ]
+                   },
+                   {
+                       "type":  89,
+                       "source":  "ohlc",
+                       "refused":  "",
+                       "isNow":  89,
+                       "name":  "Chart 89",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  2560,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Open: 44,25,38,50,34",
+                                      "High: 55,57,57,58,58",
+                                      "Low: 11,12,13,11,25",
+                                      "Close: 25,38,50,35,43"
+                                  ]
+                   },
+                   {
+                       "type":  90,
+                       "source":  "vhlc",
+                       "refused":  "",
+                       "isNow":  90,
+                       "name":  "Chart 90",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  2560,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Volume: 700,1000,1500,850,1200",
+                                      "High: 55,57,57,58,58",
+                                      "Low: 11,12,13,11,25",
+                                      "Close: 25,38,50,35,43"
+                                  ]
+                   },
+                   {
+                       "type":  91,
+                       "source":  "vohlc",
+                       "refused":  "",
+                       "isNow":  91,
+                       "name":  "Chart 91",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  2815,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Volume: 700,1000,1500,850,1200",
+                                      "Open: 44,25,38,50,34",
+                                      "High: 55,57,57,58,58",
+                                      "Low: 11,12,13,11,25",
+                                      "Close: 25,38,50,35,43"
+                                  ]
+                   },
+                   {
+                       "type":  83,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  83,
+                       "name":  "Chart 83",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  2815,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  84,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  84,
+                       "name":  "Chart 84",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  2815,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  85,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  85,
+                       "name":  "Chart 85",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  2815,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  86,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  86,
+                       "name":  "Chart 86",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  3070,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  -4151,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  -4151,
+                       "name":  "Chart -4151",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  3070,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  81,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  81,
+                       "name":  "Chart 81",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  3070,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  82,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  82,
+                       "name":  "Chart 82",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  3070,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  92,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  92,
+                       "name":  "Chart 92",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  3325,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  93,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  93,
+                       "name":  "Chart 93",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  3325,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  94,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  94,
+                       "name":  "Chart 94",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  3325,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  95,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  95,
+                       "name":  "Chart 95",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  3325,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  96,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  96,
+                       "name":  "Chart 96",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  3580,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  97,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  97,
+                       "name":  "Chart 97",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  3580,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  98,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  98,
+                       "name":  "Chart 98",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  3580,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  99,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  99,
+                       "name":  "Chart 99",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  3580,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  100,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  100,
+                       "name":  "Chart 100",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  3835,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  101,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  101,
+                       "name":  "Chart 101",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  3835,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  102,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  102,
+                       "name":  "Chart 102",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  3835,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  103,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  103,
+                       "name":  "Chart 103",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  3835,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  104,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  104,
+                       "name":  "Chart 104",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  4090,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  105,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  105,
+                       "name":  "Chart 105",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  4090,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  106,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  106,
+                       "name":  "Chart 106",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  4090,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  107,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  107,
+                       "name":  "Chart 107",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  4090,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  108,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  108,
+                       "name":  "Chart 108",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  4345,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  109,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  109,
+                       "name":  "Chart 109",
+                       "sheet":  "Charts",
+                       "left":  385,
+                       "top":  4345,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  110,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  110,
+                       "name":  "Chart 110",
+                       "sheet":  "Charts",
+                       "left":  760,
+                       "top":  4345,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  111,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  111,
+                       "name":  "Chart 111",
+                       "sheet":  "Charts",
+                       "left":  1135,
+                       "top":  4345,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  112,
+                       "source":  "data",
+                       "refused":  "",
+                       "isNow":  112,
+                       "name":  "Chart 112",
+                       "sheet":  "Charts",
+                       "left":  10,
+                       "top":  4600,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "North: 12,15,9,18,14",
+                                      "South: 7,9,14,11,16",
+                                      "West: 5,8,6,10,7"
+                                  ]
+                   },
+                   {
+                       "type":  117,
+                       "source":  "tree",
+                       "refused":  "",
+                       "isNow":  117,
+                       "name":  "Chart 117",
+                       "sheet":  "Tree",
+                       "left":  300,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Value: -"
+                                  ]
+                   },
+                   {
+                       "type":  120,
+                       "source":  "tree",
+                       "refused":  "",
+                       "isNow":  120,
+                       "name":  "Chart 120",
+                       "sheet":  "Tree",
+                       "left":  300,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Value: -"
+                                  ]
+                   },
+                   {
+                       "type":  119,
+                       "source":  "steps",
+                       "refused":  "",
+                       "isNow":  119,
+                       "name":  "Chart 119",
+                       "sheet":  "Steps",
+                       "left":  300,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Amount: -"
+                                  ]
+                   },
+                   {
+                       "type":  123,
+                       "source":  "steps",
+                       "refused":  "",
+                       "isNow":  123,
+                       "name":  "Chart 123",
+                       "sheet":  "Steps",
+                       "left":  300,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Amount: -"
+                                  ]
+                   },
+                   {
+                       "type":  122,
+                       "source":  "steps",
+                       "refused":  "",
+                       "isNow":  122,
+                       "name":  "Chart 122",
+                       "sheet":  "Steps",
+                       "left":  300,
+                       "top":  520,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Amount: -"
+                                  ]
+                   },
+                   {
+                       "type":  118,
+                       "source":  "raw",
+                       "refused":  "",
+                       "isNow":  118,
+                       "name":  "Chart 118",
+                       "sheet":  "Raw",
+                       "left":  300,
+                       "top":  10,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Measured: -"
+                                  ]
+                   },
+                   {
+                       "type":  121,
+                       "source":  "raw",
+                       "refused":  "",
+                       "isNow":  121,
+                       "name":  "Chart 121",
+                       "sheet":  "Raw",
+                       "left":  300,
+                       "top":  265,
+                       "width":  360,
+                       "height":  240,
+                       "picture":  true,
+                       "series":  [
+                                      "Measured: -"
+                                  ]
+                   }
+               ]
+}

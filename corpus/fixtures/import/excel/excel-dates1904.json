@@ -1,0 +1,293 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "cells":  [
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A1",
+                      "text":  "0",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B1",
+                      "text":  "1904-01-01",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C1",
+                      "text":  "1 Jan 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D1",
+                      "text":  "Friday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E1",
+                      "text":  "1904-01-01 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F1",
+                      "text":  "0:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A2",
+                      "text":  "0.5",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B2",
+                      "text":  "1904-01-01",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C2",
+                      "text":  "1 Jan 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D2",
+                      "text":  "Friday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E2",
+                      "text":  "1904-01-01 12:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F2",
+                      "text":  "12:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A3",
+                      "text":  "1",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B3",
+                      "text":  "1904-01-02",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C3",
+                      "text":  "2 Jan 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D3",
+                      "text":  "Saturday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E3",
+                      "text":  "1904-01-02 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F3",
+                      "text":  "24:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A4",
+                      "text":  "59",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B4",
+                      "text":  "1904-02-29",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C4",
+                      "text":  "29 Feb 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D4",
+                      "text":  "Monday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E4",
+                      "text":  "1904-02-29 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F4",
+                      "text":  "1416:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A5",
+                      "text":  "60",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B5",
+                      "text":  "1904-03-01",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C5",
+                      "text":  "1 Mar 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D5",
+                      "text":  "Tuesday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E5",
+                      "text":  "1904-03-01 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F5",
+                      "text":  "1440:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A6",
+                      "text":  "365",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B6",
+                      "text":  "1904-12-31",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C6",
+                      "text":  "31 Dec 04",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D6",
+                      "text":  "Saturday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E6",
+                      "text":  "1904-12-31 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F6",
+                      "text":  "8760:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A7",
+                      "text":  "1462",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B7",
+                      "text":  "1908-01-02",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C7",
+                      "text":  "2 Jan 08",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D7",
+                      "text":  "Thursday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E7",
+                      "text":  "1908-01-02 00:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F7",
+                      "text":  "35088:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "A8",
+                      "text":  "44196.25",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "B8",
+                      "text":  "2025-01-01",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "C8",
+                      "text":  "1 Jan 25",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "D8",
+                      "text":  "Wednesday",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "E8",
+                      "text":  "2025-01-01 06:00:00",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sheet1",
+                      "cell":  "F8",
+                      "text":  "1060710:00",
+                      "hidden":  false
+                  }
+              ]
+}

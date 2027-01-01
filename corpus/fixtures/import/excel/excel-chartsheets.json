@@ -1,0 +1,35 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "sheets":  [
+                   {
+                       "name":  "Columns",
+                       "visible":  -1,
+                       "chart":  true,
+                       "title":  "Sheet Columns"
+                   },
+                   {
+                       "name":  "Away",
+                       "visible":  0,
+                       "chart":  true,
+                       "title":  "Sheet Away"
+                   },
+                   {
+                       "name":  "Far away",
+                       "visible":  2,
+                       "chart":  true,
+                       "title":  "Sheet Far away"
+                   },
+                   {
+                       "name":  "Numbers",
+                       "visible":  -1,
+                       "chart":  false,
+                       "title":  null
+                   },
+                   {
+                       "name":  "Secret",
+                       "visible":  2,
+                       "chart":  false,
+                       "title":  null
+                   }
+               ]
+}

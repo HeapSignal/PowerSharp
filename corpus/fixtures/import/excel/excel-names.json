@@ -1,0 +1,280 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "names":  [
+                  {
+                      "name":  "All_Sales",
+                      "refersTo":  "=Sales!$A$1:$D$5",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "A1:D5",
+                      "texts":  "Region|Q1|Q2|Q3|North|11|12|13|South|21|22|23|West|31|32|33|East|41|42|43"
+                  },
+                  {
+                      "name":  "Chained",
+                      "refersTo":  "=All_Sales",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "A1:D5",
+                      "texts":  "Region|Q1|Q2|Q3|North|11|12|13|South|21|22|23|West|31|32|33|East|41|42|43"
+                  },
+                  {
+                      "name":  "First",
+                      "refersTo":  "=Sales!$A:$A",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "A:A",
+                      "texts":  "Region|North|South|West|East"
+                  },
+                  {
+                      "name":  "Hidden_Name",
+                      "refersTo":  "=Sales!$B$2:$B$3",
+                      "visible":  false,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "B2:B3",
+                      "texts":  "11|21"
+                  },
+                  {
+                      "name":  "Moving",
+                      "refersTo":  "=OFFSET(Sales!$A$1,1,0,2,COUNTA(Sales!$1:$1))",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "A2:D3",
+                      "texts":  "North|11|12|13|South|21|22|23"
+                  },
+                  {
+                      "name":  "OfTable",
+                      "refersTo":  "=Shares[[#Data],[Share]]",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Year\u0027s end",
+                      "address":  "B2:B3",
+                      "texts":  "0.25|0.75"
+                  },
+                  {
+                      "name":  "OneCell",
+                      "refersTo":  "=\u0027Year\u0027\u0027s end\u0027!$B$3",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Year\u0027s end",
+                      "address":  "B3",
+                      "texts":  "0.75"
+                  },
+                  {
+                      "name":  "Rate",
+                      "refersTo":  "=0.19",
+                      "visible":  true,
+                      "areas":  0,
+                      "sheet":  "",
+                      "address":  "",
+                      "texts":  ""
+                  },
+                  {
+                      "name":  "\u0027Year\u0027\u0027s end\u0027!Same",
+                      "refersTo":  "=\u0027Year\u0027\u0027s end\u0027!$A$2:$B$2",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Year\u0027s end",
+                      "address":  "A2:B2",
+                      "texts":  "One|0.25"
+                  },
+                  {
+                      "name":  "Same",
+                      "refersTo":  "=Sales!$B$2",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "B2",
+                      "texts":  "11"
+                  },
+                  {
+                      "name":  "Total.Row",
+                      "refersTo":  "=Sales!$5:$5",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Sales",
+                      "address":  "5:5",
+                      "texts":  "East|41|42|43"
+                  },
+                  {
+                      "name":  "TwoAreas",
+                      "refersTo":  "=Sales!$A$1:$A$5,Sales!$C$1:$C$5",
+                      "visible":  true,
+                      "areas":  2,
+                      "sheet":  "Sales",
+                      "address":  "A1:A5,C1:C5",
+                      "texts":  ""
+                  },
+                  {
+                      "name":  "WholeTable",
+                      "refersTo":  "=Shares[#All]",
+                      "visible":  true,
+                      "areas":  1,
+                      "sheet":  "Year\u0027s end",
+                      "address":  "A1:B3",
+                      "texts":  "Part|Share|One|0.25|Two|0.75"
+                  }
+              ],
+    "cells":  [
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "A1",
+                      "text":  "Region",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "B1",
+                      "text":  "Q1",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "C1",
+                      "text":  "Q2",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "D1",
+                      "text":  "Q3",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "A2",
+                      "text":  "North",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "B2",
+                      "text":  "11",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "C2",
+                      "text":  "12",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "D2",
+                      "text":  "13",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "A3",
+                      "text":  "South",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "B3",
+                      "text":  "21",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "C3",
+                      "text":  "22",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "D3",
+                      "text":  "23",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "A4",
+                      "text":  "West",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "B4",
+                      "text":  "31",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "C4",
+                      "text":  "32",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "D4",
+                      "text":  "33",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "A5",
+                      "text":  "East",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "B5",
+                      "text":  "41",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "C5",
+                      "text":  "42",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Sales",
+                      "cell":  "D5",
+                      "text":  "43",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "A1",
+                      "text":  "Part",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "B1",
+                      "text":  "Share",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "A2",
+                      "text":  "One",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "B2",
+                      "text":  "0.25",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "A3",
+                      "text":  "Two",
+                      "hidden":  false
+                  },
+                  {
+                      "sheet":  "Year\u0027s end",
+                      "cell":  "B3",
+                      "text":  "0.75",
+                      "hidden":  false
+                  }
+              ]
+}

@@ -78,7 +78,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `axes` | Read the scales of the axes, date axes included | PowerPoint Corpus | 15 |
 | `smartart` | Colors, quick styles and missing layouts of SmartArt | PowerPoint | 30 |
 | `smartart-corpus` | Every layout of SmartArt with 1, 3, 7 and 12 nodes, and the comparison | PowerPoint Build | 90 |
-| `smartart-edits` | Edits of SmartArt nodes in PowerPoint | PowerPoint Build | 10 |
+| `smartart-edits` | Edits of SmartArt nodes and changes of whole graphics in PowerPoint | PowerPoint Build | 20 |
 | `chart-edits` | Edits of chart data in PowerPoint and Excel | PowerPoint Excel Decks | 15 |
 | `comments` | The places of comments, and which kind this PowerPoint writes | PowerPoint | 2 |
 | `autofit` | Text that PowerPoint shrinks | PowerPoint | 15 |
@@ -90,7 +90,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `signatures` | What PowerPoint says about signatures of PowerSharp | PowerPoint Decks | 5 |
 | `macros` | Macro projects: decks that PowerPoint writes, and edited ones that it compiles | PowerPoint Decks VbaTrust | 5 |
 | `workbooks` | Excel opens the workbooks of the written charts without a repair | Excel Decks | 20 |
-| `excel` | Widths and heights, number formats and fixtures of Excel | Excel | 10 |
+| `excel` | Widths and heights, number formats, fixtures and charts of Excel | Excel | 15 |
 | `xaml` | WPF loads the XAML pages and draws them like the XPS file | Build Decks | 10 |
 | `ink` | Windows saves known strokes in the old ink format | Windows | 1 |
 | `privacy` | Look for names and paths in everything that leaves this computer | Sdk Build | 5 |
@@ -139,7 +139,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T18.16.03` | `smartart` |  |
 | `T18.16.04` | `smartart` | Done 2026-12-31 |
 | `T18.27.01` | `smartart`, `smartart-corpus` | Done 2026-12-31 |
-| `T18.27.03` | `smartart-edits` | An agent judges the differences that `EditScenarioTests` lists |
+| `T18.27.03` | `smartart-edits` | Done 2026-12-31. An agent judges the differences that `EditScenarioTests` and `ChangeScenarioTests` list after another run |
 | `T18.28.01` | `smartart-corpus` |  |
 | `T18.28.04` | `smartart` | An agent writes the comparison |
 | `T19.21.01` | `visual-corpus` | The PC needs Cambria Math, which comes with Office |
@@ -163,7 +163,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T30.24.03` | `xaml` |  |
 | `T31.26.04` | `excel` | Done 2026-12-31 |
 | `T31.26.06` | `excel` | Done 2026-12-31 |
-| `T31.29.06` | `excel` | By hand: look at the import once for a release |
+| `T31.29.06` | `excel` | Done 2026-12-31. By hand: look at the import once for a release |
 | `T32.06.07` | `signatures` | By hand: a deck that PowerPoint signed |
 | `T32.15.01` | `protection` | By hand: signatures and labels; standard encryption needs PowerPoint 2007 |
 | `T32.15.02` | `security-tests`, `signatures` |  |

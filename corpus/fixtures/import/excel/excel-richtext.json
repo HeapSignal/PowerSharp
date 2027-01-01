@@ -1,0 +1,193 @@
+{
+    "producer":  "Excel 16.0 build 20729",
+    "look":  "name|size|bold|italic|underline (-4142 none, 2 single, -4119 double)|strikethrough|subscript|superscript|color",
+    "cells":  [
+                  {
+                      "cell":  "A1",
+                      "runs":  [
+                                   {
+                                       "text":  "Plain ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "bold",
+                                       "look":  "Calibri|11|True|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " plain",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A2",
+                      "runs":  [
+                                   {
+                                       "text":  "Italic",
+                                       "look":  "Calibri|11|False|True|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " and ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "underlined",
+                                       "look":  "Calibri|11|False|False|2|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A3",
+                      "runs":  [
+                                   {
+                                       "text":  "Double",
+                                       "look":  "Calibri|11|False|False|-4119|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "struck",
+                                       "look":  "Calibri|11|False|False|-4142|True|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " line",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A4",
+                      "runs":  [
+                                   {
+                                       "text":  "H",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "2",
+                                       "look":  "Calibri|11|False|False|-4142|False|True|False|000000"
+                                   },
+                                   {
+                                       "text":  "O and m",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "2",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|True|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A5",
+                      "runs":  [
+                                   {
+                                       "text":  "Big",
+                                       "look":  "Calibri|20|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "Small",
+                                       "look":  "Calibri|8|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A6",
+                      "runs":  [
+                                   {
+                                       "text":  "Red",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|FF0000"
+                                   },
+                                   {
+                                       "text":  " ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "theme",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|4472C4"
+                                   },
+                                   {
+                                       "text":  " ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "tint",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|ED7D31"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A7",
+                      "runs":  [
+                                   {
+                                       "text":  "Arial",
+                                       "look":  "Arial|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " in Calibri",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A8",
+                      "runs":  [
+                                   {
+                                       "text":  "Two\n",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "lines",
+                                       "look":  "Calibri|11|True|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  " bold",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A9",
+                      "runs":  [
+                                   {
+                                       "text":  "Bold cell ",
+                                       "look":  "Calibri|11|True|False|-4142|False|False|False|0000FF"
+                                   },
+                                   {
+                                       "text":  "light",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|0000FF"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A10",
+                      "runs":  [
+                                   {
+                                       "text":  "  ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "blanks",
+                                       "look":  "Calibri|11|False|True|-4142|False|False|False|000000"
+                                   },
+                                   {
+                                       "text":  "  kept  ",
+                                       "look":  "Calibri|11|False|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  },
+                  {
+                      "cell":  "A11",
+                      "runs":  [
+                                   {
+                                       "text":  "All of one look",
+                                       "look":  "Calibri|11|True|False|-4142|False|False|False|000000"
+                                   }
+                               ]
+                  }
+              ]
+}
