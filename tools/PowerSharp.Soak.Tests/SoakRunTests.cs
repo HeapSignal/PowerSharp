@@ -169,6 +169,10 @@ public sealed class SoakRunTests
     [DataRow("--duration", "soon")]
     [DataRow("--decks", "no such folder")]
     [DataRow("--workers", "0")]
+    [DataRow("--workspaces", "0")]
+    [DataRow("--workspaces", "10")]
+    [DataRow("--runs", "many")]
+    [DataRow("--runs", "10")]
     [DataRow("--other", "1")]
     public void WrongArguments_AreAUsageError(string name, string value)
     {
@@ -176,6 +180,15 @@ public sealed class SoakRunTests
 
         Assert.AreEqual(2, SoakCli.Run([name, value], TextWriter.Null, error));
         StringAssert.Contains(error.ToString(), "usage:", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void MoreRunsThanWorkspaces_AreAUsageError()
+    {
+        using var error = new StringWriter();
+
+        Assert.AreEqual(2, SoakCli.Run(["--load", "agent-server", "--workspaces", "10", "--runs", "11"], TextWriter.Null, error));
+        StringAssert.Contains(error.ToString(), "more runs", StringComparison.Ordinal);
     }
 
     private static SoakSample Flat(TimeSpan elapsed, long rounds)

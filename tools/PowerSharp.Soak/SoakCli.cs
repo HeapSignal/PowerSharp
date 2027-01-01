@@ -10,12 +10,13 @@ namespace PowerSharp.Soak;
 
 /// <summary>
 /// <c>powersharp-soak [--duration &lt;24h|30m|90s&gt;] [--decks &lt;dir&gt;] [--workers &lt;n&gt;] [--out &lt;dir&gt;]</c>. Exit codes: 0 the run passed, 1 it did not, 2 usage error.
-/// With <c>--load agent-server [--memory-limit &lt;MB&gt;]</c> the agent server is what works, with 200 workspaces and 50 runs at a time (<see cref="AgentServerLoad"/>).
+/// With <c>--load agent-server [--memory-limit &lt;MB&gt;] [--workspaces &lt;n&gt;] [--runs &lt;n&gt;]</c> the agent server is what works, with 200 workspaces and 50 runs at a time (<see cref="AgentServerLoad"/>).
+/// What a workspace keeps of its runs reaches its bounds sooner with fewer workspaces.
 /// Without <c>--decks</c> the decks are those of the size classes XS, S and M (spec 35 section 3.3), which are generated first.
 /// </summary>
 internal static class SoakCli
 {
-    private const string Usage = "usage: powersharp-soak [--duration <24h|30m|90s>] [--decks <dir>] [--workers <n>] [--out <dir>] [--load agent-server [--memory-limit <MB>]]";
+    private const string Usage = "usage: powersharp-soak [--duration <24h|30m|90s>] [--decks <dir>] [--workers <n>] [--out <dir>] [--load agent-server [--memory-limit <MB>] [--workspaces <n>] [--runs <n>]]";
 
     private static readonly string[] s_extensions = [".pptx", ".pptm", ".ppsx", ".potx", ".ppt", ".odp"];
 
@@ -27,6 +28,8 @@ internal static class SoakCli
         int? workers = null;
         AgentServerLoadSettings? load = null;
         long? memoryLimit = null;
+        int? workspaces = null;
+        int? runs = null;
         for (int i = 0; i < args.Count; i += 2)
         {
             string? value = i + 1 < args.Count ? args[i + 1] : null;
@@ -50,19 +53,31 @@ internal static class SoakCli
                 case "--memory-limit" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int megabytes) && megabytes >= 256:
                     memoryLimit = (long)megabytes << 20;
                     break;
+                case "--workspaces" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int count) && count is >= 1 and <= 10_000:
+                    workspaces = count;
+                    break;
+                case "--runs" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int count) && count is >= 1 and <= 256:
+                    runs = count;
+                    break;
                 default:
                     error.WriteLine(Usage);
                     return 2;
             }
         }
 
-        if (load is null ? memoryLimit is not null : workers is not null)
+        if (load is null ? (memoryLimit ?? workspaces ?? runs) is not null : workers is not null)
         {
             error.WriteLine(Usage);
             return 2;
         }
 
-        load = load is null ? null : load with { MemoryBytes = memoryLimit ?? load.MemoryBytes };
+        load = load is null ? null : new AgentServerLoadSettings(workspaces ?? load.Workspaces, runs ?? load.Runs, memoryLimit ?? load.MemoryBytes);
+        if (load is not null && load.Runs > load.Workspaces)
+        {
+            error.WriteLine("There cannot be more runs at a time than workspaces.");
+            return 2;
+        }
+
         _ = Directory.CreateDirectory(folder);
         string[] files = decks is null
             ? Generate(Path.Combine(folder, "decks"), load is null ? [SizeClass.XS, SizeClass.S, SizeClass.M] : [SizeClass.XS, SizeClass.S], load is null)
