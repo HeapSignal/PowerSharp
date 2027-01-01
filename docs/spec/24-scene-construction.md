@@ -367,7 +367,7 @@ public enum GrayscaleMode { Color, Automatic, Gray, LightGray, InverseGray, Gray
 | FR-SCN-212 | SVG references MUST be drawn from the chapter 14 SVG sub-list when `PreferSvg` and the SVG interprets, else from the raster fallback; EMF and WMF images MUST be drawn from their sub-lists. A picture with image effects or a shaded path MUST be drawn from its raster fallback when it has one, because these work on pixels. | P0 | M2 | V |
 | FR-SCN-213 | Negative crops MUST leave transparent padding inside the frame; crops covering no part of the image MUST draw nothing. | P0 | M2 | V |
 | FR-SCN-214 | Tiled picture fills MUST use `ImagePaint` with the offsets, scales, alignment and flips of `a:tile` and the image DPI. A tile whose horizontal or vertical scale is zero or negative MUST draw nothing (a negative width is measured in PowerPoint, a negative height is taken to be the same). | P0 | M2 | V |
-| FR-SCN-215 | Missing or undecodable images MUST draw the chapter 14 placeholder inside the clip. | P0 | M2 | V |
+| FR-SCN-215 | Missing or undecodable images MUST draw the chapter 14 placeholder inside the clip. The same holds for a picture over a limit. As a fill, bullet, background, poster or picture of a control it is left out. Each element reports `PS1406` once, and the rest of the page MUST be drawn. | P0 | M2 | V |
 | FR-SCN-216 | Picture flips MUST mirror the image content; rotation MUST rotate image and frame together. | P0 | M2 | V |
 | FR-SCN-217 | Linked images MUST be resolved through `RenderOptions.Resources` as chapter 14 FR-IMG-073 requires. | P0 | M2 | U |
 

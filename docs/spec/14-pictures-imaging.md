@@ -783,7 +783,7 @@ public sealed record ImageLimits(                                  // views of t
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-IMG-500 | `SvgDocument.Load` MUST parse with `XmlReader` using `DtdProcessing.Parse`, a null `XmlResolver`, `MaxCharactersFromEntities = MaxEntityCharacters` and a document size limit, so internal entities work and nothing external is ever fetched. | P0 | M2 | U, F |
+| FR-IMG-500 | `SvgDocument.Load` MUST parse with `XmlReader` using `DtdProcessing.Parse`, a null `XmlResolver`, `MaxCharactersFromEntities = MaxEntityCharacters` and a document size limit, so internal entities work and nothing external is ever fetched. An SVGZ document MUST be unpacked under the limits of the presentation, and all SVGZ documents of one render session, also those inside other SVG documents, MUST share its `MaxTotalUncompressedBytes`. | P0 | M2 | U, F |
 | FR-IMG-501 | Elements MUST be recognized by local name in the SVG namespace; a root `svg` without namespace MUST be accepted with `PS1410`; elements in other namespaces MUST be ignored with their subtrees. | P0 | M2 | U |
 | FR-IMG-502 | `svg` (nested viewports), `g`, `defs`, `symbol`, `use`, `switch`, `a`, `title`, `desc` and `metadata` MUST behave as section 6.9.1 defines; `a` MUST render as `g` and MAY emit a display-list link. | P0 | M2 | U |
 | FR-IMG-503 | `style` elements and `style` attributes MUST be applied with the CSS subset and cascade of section 6.9.2, including specificity, `!important`, inheritance and `inherit`. | P0 | M2 | U |
@@ -865,7 +865,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-632 | The size bucket MUST be the cropped source size divided by the largest power of two that keeps both dimensions at least the target size, and never larger than the source. | P0 | M2 | U |
 | FR-IMG-633 | Kernels MUST implement the chapter 10 image effects alphaBiLevel, alphaCeiling, alphaFloor, alphaInv, alphaMod, alphaModFix, alphaRepl, biLevel, blur, clrChange, clrRepl, duotone, fillOverlay, grayscl, hsl, lum and tint with the formulas of chapter 10 §6.14, which are normative; section 6.13.3 of this chapter adds only kernel details (pixel formats, premultiplication and rounding) and MUST NOT redefine a formula. | P0 | M2 | U, V |
 | FR-IMG-634 | Effects MUST apply in document order on straight 8-bit RGBA (blur at 16 bits) before resampling to the bucket size. | P0 | M2 | U |
-| FR-IMG-635 | Undecodable images MUST materialize as the missing-image placeholder (RR-IMG-040) at the requested size, with `PS1406`. | P0 | M2 | U |
+| FR-IMG-635 | Undecodable images MUST materialize as the missing-image placeholder (RR-IMG-040) at the requested size, with `PS1406`. The same holds for an image whose part is over a limit. | P0 | M2 | U |
 | FR-IMG-636 | Vector resources MUST be materialized only on explicit request, by rasterizing their sub-list through the injected `IDisplayListRasterizer`. | P0 | M2 | U |
 | FR-IMG-637 | The materializer MUST be thread-safe and decode a given cache key at most once under concurrent requests. | P0 | M2 | U |
 

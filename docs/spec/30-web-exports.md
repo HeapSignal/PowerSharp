@@ -542,7 +542,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-092 | With `BaseUri`, media URLs MUST be the base joined with the relative path. | P2 | M6 | U |
 | FR-WEB-093 | With `Captions`, caption tracks ([15](15-media-ole-ink-zoom.md)) MUST become `<track kind="captions" srclang label src>` WebVTT files. | P1 | M6 | U |
 | FR-WEB-094 | `Posters` MUST show only the poster with a link to the media file; `Omit` MUST leave the poster in the visual layer and write no media element. | P2 | M6 | U |
-| FR-WEB-095 | Static HTML MUST NOT autoplay media; trimmed media MUST use media-fragment URLs (`#t=start,end`); looping media MUST carry `loop`. Browsers based on WebKit load no `data:` URL that has a fragment. Trimmed media that are embedded as such a URL get a second `<source>` without the times, so that they play there, from their start. | P1 | M6 | U |
+| FR-WEB-095 | Static HTML MUST NOT autoplay media; trimmed media MUST use media-fragment URLs (`#t=start,end`); looping media MUST carry `loop`. Browsers based on WebKit load no `data:` URL that has a fragment. Trimmed media that are embedded as such a URL get a second `<source>` without the times, so that they play there, from their start. A medium that cannot be read is left out with PS1501 and its poster stays. Markdown gives the alternative text of a picture that cannot be read, without a link, with PS1406. | P1 | M6 | U |
 | FR-WEB-096 | Online video references (for example a video-site URL) MUST become a link with the poster image, never an embedded third-party frame. | P1 | M6 | U |
 
 ### 4.7 Hooks and the safe HTML builder

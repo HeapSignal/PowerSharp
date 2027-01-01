@@ -1262,7 +1262,7 @@ Read-only request with no parameters. Result: `formats`, an array of `{ format, 
 | PSA2706 | Accessibility prerequisite missing (language, alternate text, document title) | `suggestedOps`: `setProperties` with `language` or `title`, `setAltText` per offending ref |
 | PSA2707 | A font cannot be embedded and `fonts.restricted` is `error` | Lists fonts and run refs; suggests `fonts.restricted: "outline"` or `formatText` with an embeddable font |
 | PSA2708 | Export failed while writing | Carries the `PS27xx` diagnostic code |
-| PSA2709 | Export cancelled, or a host time or size budget exceeded | States the budget |
+| PSA2709 | Export cancelled, or a host time or size budget exceeded | States the limit; the hint says what helps against it: fewer slides, a lower resolution, or higher limits for a trusted file |
 | PSA2710 | `signature` requested but the host has no signing service for `certificateRef` | Asks the user to configure signing |
 
 ### 12.5 Export preflight lint
