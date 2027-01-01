@@ -13,7 +13,8 @@ foreach ($file in Get-ChildItem -LiteralPath $folder -Filter *.pptm | Sort-Objec
         $deck = $app.Presentations.Open2007($file.FullName, -1, 0, 0, 0)
         try {
             $result.opened = $true
-            $result.answer = [string] $app.Run("$($file.Name)!Module1.Probe")
+            # Run takes its arguments as a parameter array, and the COM binder of PowerShell finds no overload for a call without any: late binding by name does.
+            $result.answer = [string] [System.__ComObject].InvokeMember('Run', [Reflection.BindingFlags]::InvokeMethod, $null, $app, [object[]] @("$($file.Name)!Module1.Probe"))
         }
         finally { $deck.Saved = -1; $deck.Close() }
     }
