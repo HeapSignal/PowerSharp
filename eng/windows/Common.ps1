@@ -93,6 +93,11 @@ function Copy-CorpusFiles([string] $Repository, [string] $Store) {
     [pscustomobject] $count
 }
 
+# Tells whether a file is of the corpora that Old-Formats.ps1 makes, whose conversions and pictures it makes too.
+function Test-IsOldFormat($File) {
+    [bool] @($File.Tags | Where-Object { 'feature:ppt-corpus', 'feature:odf-corpus' -contains $_ }).Count
+}
+
 # Whether an Office question or a hang must not wait: decks with these tags ask something when they open.
 function Test-IsQuiet($File) {
     if ($File.NeedsRepair) { return $false }
@@ -541,16 +546,32 @@ namespace PowerSharpKit
 # PowerPoint and WPF can draw nothing in a session that nobody looks at.
 function Test-OneColour([string] $Path) { Initialize-PictureTest; [PowerSharpKit.PictureTest]::IsOneColour($Path) }
 
+# A picture that is white all over does not say whether the slide is empty or nothing was drawn.
+function Test-IsWhite([string] $Path) {
+    if (-not (Test-OneColour $Path)) { return $false }
+    $picture = [Drawing.Bitmap]::new($Path)
+    try { $pixel = $picture.GetPixel([int] ($picture.Width / 2), [int] ($picture.Height / 2)); [Math]::Min([Math]::Min($pixel.R, $pixel.G), $pixel.B) -ge 250 } finally { $picture.Dispose() }
+}
+
 function Measure-PictureDifference([string] $One, [string] $Other) { Initialize-PictureTest; [PowerSharpKit.PictureTest]::Difference($One, $Other) }
 
 # The kind of the session, such as "disconnected" or "connected, Remote Desktop". A reference says it, because PowerPoint draws some things, such as the delimiters of equations, in another way there.
 function Get-SessionKind { Initialize-PictureTest; [PowerSharpKit.Session]::Describe() }
 
 function New-ZipFile([string] $Folder, [string] $Path) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path }
     $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Path)
-    [IO.Compression.ZipFile]::CreateFromDirectory($Folder, $Path)
+    $root = (Resolve-Path -LiteralPath $Folder).ProviderPath.TrimEnd('\', '/')
+
+    # ZipFile.CreateFromDirectory of Windows PowerShell 5.1 writes the names with backslashes, which no other program takes for folders.
+    $zip = [IO.Compression.ZipFile]::Open($Path, 'Create')
+    try {
+        foreach ($file in [IO.Directory]::GetFiles($root, '*', 'AllDirectories') | Sort-Object) {
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file, $file.Substring($root.Length + 1).Replace('\', '/'), 'Optimal')
+        }
+    }
+    finally { $zip.Dispose() }
 }
 
 # Which steps a run does: all, those of -Only (steps or tasks), without those of -Skip, in the order of the list. An unknown name is an error.

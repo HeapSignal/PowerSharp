@@ -171,7 +171,7 @@ function Get-Steps {
         $wanted = @()
         foreach ($deck in (Read-JsonFile (Join-Path $c.Repository 'corpus/visual/scene/manifest.json')).decks) { $wanted += [pscustomobject]@{ Set = 'scene'; Id = $deck.id; Width = 2000; Only = @($deck.slides.PSObject.Properties.Name | ForEach-Object { [int] $_ }) } }
         foreach ($n in 1..3) { $wanted += [pscustomobject]@{ Set = 'math'; Id = "team-authored/math-structures-$n"; Width = 1920; Only = @() } }
-        foreach ($file in $files.Values | Where-Object { $_.Format -eq 'ppt' -and (Test-IsQuiet $_) } | Sort-Object Id) { $wanted += [pscustomobject]@{ Set = 'ppt'; Id = $file.Id; Width = 1280; Only = @() } }
+        foreach ($file in $files.Values | Where-Object { $_.Format -eq 'ppt' -and (Test-IsQuiet $_) -and -not (Test-IsOldFormat $_) } | Sort-Object Id) { $wanted += [pscustomobject]@{ Set = 'ppt'; Id = $file.Id; Width = 1280; Only = @() } }
         $missing = @()
         foreach ($one in $wanted) {
             $file = $files[$one.Id]
@@ -361,7 +361,7 @@ function Get-Steps {
             @{ From = 'pptx'; Name = 'strict'; Format = 38; Extension = 'pptx' }, @{ From = 'pptx'; Name = 'flat-xml'; Format = 34; Extension = 'xml' })
         $inputs = New-StepFolder (Join-Path $c.Out 'inputs')
         $jobs = @()
-        foreach ($file in Get-CorpusFiles $c.Repository | Where-Object { (Test-Path -LiteralPath $_.Path) -and (Test-IsQuiet $_) }) {
+        foreach ($file in Get-CorpusFiles $c.Repository | Where-Object { (Test-Path -LiteralPath $_.Path) -and (Test-IsQuiet $_) -and -not (Test-IsOldFormat $_) }) {
             foreach ($kind in $kinds | Where-Object { $_.From -eq $file.Format }) {
                 $copy = Join-Path $inputs "$($file.Name).$($file.Format)"
                 if (-not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $file.Path -Destination $copy }

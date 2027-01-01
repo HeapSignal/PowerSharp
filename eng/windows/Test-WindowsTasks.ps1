@@ -144,6 +144,13 @@ try {
     }
     finally { if (-not $other.HasExited) { $other.Kill() } }
 
+    # The archives have the names of their files with slashes, also those that Windows PowerShell 5.1 writes.
+    $null = New-Item -ItemType Directory -Path (Join-Path $work 'packed/b')
+    foreach ($name in 'packed/b/slide1.png', 'packed/a.json') { [IO.File]::WriteAllText((Join-Path $work $name), $name) }
+    New-ZipFile (Join-Path $work 'packed') (Join-Path $work 'packed.zip')
+    $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $work 'packed.zip'))
+    try { Assert-Equal 'a.json|b/slide1.png' (@($zip.Entries | ForEach-Object { $_.FullName }) -join '|') 'the names in an archive' } finally { $zip.Dispose() }
+
     # Programs, outcomes and the summary.
     $code = Invoke-Program $shell @('-NoProfile', '-Command', 'Write-Output $env:PS_PROBE; exit 4') (Join-Path $work 'program.txt') 60 @{ PS_PROBE = 'seen' }
     Assert-Equal '4 seen' "$code $([IO.File]::ReadAllText((Join-Path $work 'program.txt')).Trim())" 'exit code, output and environment of a program'

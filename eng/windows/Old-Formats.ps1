@@ -11,7 +11,7 @@
       plan          chooses the sources: <Work>/plan.json
       libreoffice   LibreOffice saves each source as PPT and ODP, and some as OTP, FODP, PPS and POT
       choose        chooses the files of both programs by their features: <Work>/files.json. Needs the tool of the corpus (-Tool)
-      session       PowerPoint draws slides again of which the corpus has pictures. The next stage starts only when they are equal or nearly so: <Work>/session.json
+      session       PowerPoint draws slides again of which the corpus has pictures. The next stage starts only when they are equal or nearly so, and again in each other kind of session: <Work>/session.json
       powerpoint    PowerPoint saves its files, converts all of them to PPTX and draws the PPT files. It works for -Budget seconds, so that others can use PowerPoint in between;
                     call it again until it says that nothing is left
       draw          LibreOffice draws the ODF files. Needs pdftoppm
@@ -184,6 +184,8 @@ switch ($Stage) {
             # PowerPoint draws the delimiters of equations larger in a remote session, and a slide with the date or the time of today looks different tomorrow: they get no picture.
             $source | Add-Member math @(Get-SlidesWith $copy '<(\w+:)?oMath\b')
             $source | Add-Member clock @(Get-SlidesWith $copy '<(\w+:)?fld\b[^<>]*\btype="datetime')
+            # PowerPoint writes the name of the account into the workbook of each chart that it saves as PPT, where no option takes it out, so those files could not be kept.
+            $source | Add-Member charts @(Get-SlidesWith $copy '<(\w+:)?graphicData\b[^<>]*/chart(ex)?"')
         }
         Write-JsonFile $planFile $sources
         "$($sources.Count) sources"
@@ -217,7 +219,7 @@ switch ($Stage) {
             # What PowerPoint writes is not known yet, so the tags of the file of LibreOffice, or of the source, choose.
             $folder = if ($want.App -eq 'libreoffice') { "libreoffice/$($want.Format)" } elseif ($want.Format -eq 'odp') { 'libreoffice/odp' } else { 'libreoffice/ppt' }
             $tags = Get-Tags (Join-Path $Work $folder)
-            foreach ($name in @($tags.Keys)) { if (-not $plan.ContainsKey($name) -or -not $slides.ContainsKey($name) -or $slides[$name] -eq 0) { $tags.Remove($name) } else { $tags[$name] = @($tags[$name] | Where-Object { $_ -match '^(ppt:|el:|macro|embedded|conformance)' }) } }
+            foreach ($name in @($tags.Keys)) { if (-not $plan.ContainsKey($name) -or -not $slides.ContainsKey($name) -or $slides[$name] -eq 0 -or ($want.App -eq 'powerpoint' -and $want.Format -ne 'odp' -and @($plan[$name].charts).Count)) { $tags.Remove($name) } else { $tags[$name] = @($tags[$name] | Where-Object { $_ -match '^(ppt:|el:|macro|embedded|conformance)' }) } }
             $count = if ($Few) { [Math]::Max(1, [int] [Math]::Ceiling($want.Count * $Few / 320)) } else { $want.Count }
             foreach ($name in Select-Names $tags $count) {
                 $source = $plan[$name]
@@ -264,14 +266,15 @@ switch ($Stage) {
                 }
             })
         $good = $failed.Count -eq 0 -and $compared.Count -eq 6 -and -not ($compared | Where-Object { $_.meanDifference -gt 0.5 -or $_.oneColour })
-        Write-JsonFile (Join-Path $Work 'session.json') ([ordered]@{ session = (Get-SessionKind); good = [bool] $good; compared = $compared })
+        $checks = @(Read-JsonFile (Join-Path $Work 'session.json') | ForEach-Object { $_ } | Where-Object { $_ -and $_.session -ne (Get-SessionKind) })
+        Write-JsonFile (Join-Path $Work 'session.json') @($checks + [ordered]@{ session = (Get-SessionKind); good = [bool] $good; compared = $compared })
         $compared | ForEach-Object { "$($_.slide): mean difference $($_.meanDifference) of 255, one colour: $($_.oneColour)" }
         "$(Get-SessionKind): $(if ($good) { 'good' } else { 'NOT good for references' })"
     }
     'powerpoint' {
         # Pictures of a session that draws differently would be wrong references. After a change of the session the check is made again.
-        $session = Read-JsonFile (Join-Path $Work 'session.json')
-        if (-not $session -or -not $session.good -or $session.session -ne (Get-SessionKind)) { throw 'Run the stage "session" first: it has to say that PowerPoint draws as before in this session.' }
+        $session = Get-SessionKind
+        if (-not (Read-JsonFile (Join-Path $Work 'session.json') | ForEach-Object { $_ } | Where-Object { $_ -and $_.good -and $_.session -eq $session })) { throw 'Run the stage "session" first: it has to say that PowerPoint draws as before in this session.' }
         $done = @{}
         foreach ($line in Read-JsonLines (Join-Path $officeFolder 'results.jsonl')) { $done[[string] $line.id] = $true }
         $jobs = @()
@@ -291,6 +294,9 @@ switch ($Stage) {
         }
         if ($jobs.Count) {
             $results = @(Invoke-OfficeJobs 'PowerPoint' $jobs $officeFolder 60)
+            $after = Get-SessionKind
+            if ($after -ne $session) { $session += ", then $after" }
+            foreach ($job in $jobs) { Add-Content -LiteralPath (Join-Path $Work 'sessions.jsonl') -Encoding UTF8 -Value (ConvertTo-Json -Compress ([ordered]@{ id = $job.id; session = $session })) }
             foreach ($result in $results | Where-Object { $_.outcome -ne 'ok' }) { "$($result.id): $($result.outcome): $($result.error)" }
         }
         if ($open -eq $jobs.Count) { 'nothing is left' } else { "$($open - $jobs.Count) files left" }
@@ -317,7 +323,8 @@ switch ($Stage) {
         $office = $made.Values | Select-Object -First 1
         $libre = @{ version = (Get-Item -LiteralPath (Join-Path $LibreOffice 'soffice.exe')).VersionInfo.FileVersion; build = 'unknown' }
         foreach ($line in Get-Content -LiteralPath (Join-Path $LibreOffice 'version.ini')) { if ($line -match '^buildid=(\w+)') { $libre.build = $Matches[1] } }
-        $session = (Read-JsonFile (Join-Path $Work 'session.json')).session
+        $sessions = @{}
+        foreach ($line in Read-JsonLines (Join-Path $Work 'sessions.jsonl')) { $sessions[[string] $line.id] = $line.session }
         $sourceFindings = Get-Findings (Join-Path $Work 'inputs')
         $findings = @{ converted = (Get-Findings (Join-Path $Work 'converted')) }
         foreach ($app in 'powerpoint', 'libreoffice') { foreach ($format in 'ppt', 'pps', 'pot', 'odp', 'otp', 'fodp') { if (Test-Path -LiteralPath (Join-Path $Work "$app/$format")) { $findings["$app/$format"] = Get-Findings (Join-Path $Work "$app/$format") } } }
@@ -329,6 +336,9 @@ switch ($Stage) {
         foreach ($file in Read-JsonFile $filesFile | ForEach-Object { $_ }) {
             $result = $made[$file.id]
             if (-not (Test-Path -LiteralPath $file.file)) { $left += [ordered]@{ id = $file.id; reason = "not written: $(if ($result -and $result.PSObject.Properties['error']) { $result.error })" }; continue }
+            # A flat file holds its charts and pictures as Base64 without compression: three decks with many charts were 180 MB each. PowerPoint writes each cell of a table into a PPT as shapes of its own, which made 15 MB of two decks.
+            $size = (Get-Item -LiteralPath $file.file).Length
+            if ($size -gt 12MB) { $left += [ordered]@{ id = $file.id; reason = "too large: $([Math]::Round($size / 1MB)) MB" }; continue }
             $known = @($sourceFindings[[IO.Path]::GetFileName($file.source_file)])
             $bad = @($findings["$($file.app)/$($file.format)"][[IO.Path]::GetFileName($file.file)] | Where-Object { Test-IsNewFinding $_ $known })
             if ($bad.Count) { $left += [ordered]@{ id = $file.id; reason = 'holds a name or a path: ' + (($bad | ForEach-Object { $_.Code } | Sort-Object -Unique) -join ' ') }; continue }
@@ -340,6 +350,8 @@ switch ($Stage) {
             $picture = if ($old) { 'PowerPoint' } else { 'LibreOffice' }
             $folder = Join-Path $Work "pictures/$($file.id)"
             $pictures = @(if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter slide*.png })
+            $white = @($pictures | Where-Object { Test-IsWhite $_.FullName } | ForEach-Object { [int] ($_.BaseName -replace '\D') } | Sort-Object)
+            $pictures = @($pictures | Where-Object { $white -notcontains [int] ($_.BaseName -replace '\D') })
             $numbers = @(Get-Numbers $file.slides)
             $math = @($numbers | Where-Object { @($file.math) -contains $_ })
             $clock = @($numbers | Where-Object { @($file.clock) -contains $_ })
@@ -347,6 +359,7 @@ switch ($Stage) {
             if ($clock.Count) { $notes += " No pictures of the slides with the date or the time of today ($($clock -join ', '))." }
             $blank = @(if ($result -and $result.PSObject.Properties['output']) { $result.output | Where-Object { $_ -match '^blank=' } | ForEach-Object { $_.Substring(6) } })
             if ($blank.Count) { $notes += " No pictures of the slides $($blank -join ', '), which PowerPoint drew blank." }
+            if ($white.Count) { $notes += " No pictures of the slides $($white -join ', '), which $picture draws white all over: such a picture does not say whether something is missing." }
             $refused = $result -and $result.outcome -ne 'ok'
             if ($refused) { $notes += " PowerPoint $($office.version) build $($office.build) does not open it." }
             if ('otp', 'fodp' -contains $file.format) { $notes += ' PowerPoint opens no file of this format, so there is no PPTX file that it made.' }
@@ -360,7 +373,7 @@ switch ($Stage) {
 
             # The references: a folder for each file, in archives of at most 60 MB, with those of a copyleft license apart.
             $set = "$(if ($old) { 'ppt' } else { 'odf' })-corpus-$(if ($copyleft) { 'copyleft-' })reference"
-            if (-not $sets[$set]) { $sets[$set] = @{ Number = 1; Size = 0; Licenses = @{}; Files = 0; Pictures = 0; Picture = $picture } }
+            if (-not $sets[$set]) { $sets[$set] = @{ Number = 1; Size = 0; Sessions = @{}; Licenses = @{}; Files = 0; Pictures = 0; Picture = $picture } }
             $state = $sets[$set]
             $give = @($pictures | ForEach-Object { $_.FullName })
             $converted = Join-Path $Work "converted/$($file.id).pptx"
@@ -374,6 +387,8 @@ switch ($Stage) {
             if ($state.Size + $size -gt 60MB) { $state.Number++; $state.Size = 0 }
             $state.Size += $size
             $state.Files++
+            if (-not $state.Sessions[$state.Number]) { $state.Sessions[$state.Number] = [ordered]@{} }
+            if ($sessions[$file.id]) { $state.Sessions[$state.Number][$file.id] = $sessions[$file.id] }
             $state.Pictures += $pictures.Count
             $state.Licenses["$($file.license)|$($file.attribution)|$($file.url -replace '/[^/]*$', '')"] = $true
             $target = New-Item -ItemType Directory -Force -Path (Join-Path $out "$set-$($state.Number)/$($file.id)")
@@ -383,8 +398,9 @@ switch ($Stage) {
             $state = $sets[$set]
             foreach ($number in 1..$state.Number) {
                 $folder = Join-Path $out "$set-$number"
+                $session = @($state.Sessions[$number].Values | Sort-Object -Unique) -join ' or '
                 $drawn = if ($state.Picture -eq 'PowerPoint') { "PowerPoint $($office.version) build $($office.build)" } else { "LibreOffice $($libre.version) and pdftoppm" }
-                Write-JsonFile (Join-Path $folder 'made-with.json') ([ordered]@{ pictures = $drawn; converted = "PowerPoint $($office.version) build $($office.build)"; session = $session; system = [Environment]::OSVersion.VersionString; date = (Get-Date).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) })
+                Write-JsonFile (Join-Path $folder 'made-with.json') ([ordered]@{ pictures = $drawn; converted = "PowerPoint $($office.version) build $($office.build)"; sessions = $state.Sessions[$number]; system = [Environment]::OSVersion.VersionString; date = (Get-Date).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) })
                 New-ZipFile $folder (Join-Path $out "$set-$number.zip")
                 $copyleft = $set -match 'copyleft'
                 $program = $programs[$state.Picture.ToLowerInvariant()]
