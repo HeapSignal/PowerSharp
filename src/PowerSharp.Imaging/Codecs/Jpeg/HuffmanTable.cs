@@ -51,6 +51,7 @@ internal sealed class HuffmanTable
     private readonly byte[] _symbols;
     private readonly ushort[] _lookup;
     private int[]? _coefficients;
+    private short[]? _values;
 
     // Indexed by code length 1 to 16 (index 0 is unused): the first code of the length, the last code of the length (-1 when the length has
     // no code) and the index in _symbols of the symbol of the first code.
@@ -86,17 +87,22 @@ internal sealed class HuffmanTable
 
     /// <summary>
     /// Gets the lookup table for a code together with the value bits after it (T.81 F.2.2.1, F.2.2.2: DECODE, RECEIVE and EXTEND in one read): it
-    /// has 2^<see cref="CoefficientBits"/> entries, indexed by the next <see cref="CoefficientBits"/> bits of the stream. The symbol is read as
-    /// a run of zeros (high four bits) and a size (low four bits), so the table serves AC codes and DC codes alike.
+    /// has 2^<see cref="CoefficientBits"/> entries, indexed by the next <see cref="CoefficientBits"/> bits of the stream. The symbol of an AC code
+    /// is a run of zeros (high four bits) and a size (low four bits).
     /// </summary>
     /// <remarks>
     /// Bits 0 to 7 of an entry are the number of bits of the code and its value, bits 8 to 15 what is added to the index of the coefficient (the
     /// run plus one, 16 for ZRL, <see cref="EndOfBlock"/> for the symbol 0), and the upper 16 bits the signed value, 0 when the code has none. An
     /// entry of 0 says that the code and its value need more bits, that the bits are no code, or that the symbol has the size 0 and a run from 1
-    /// to 14, which means other things in a DC table (category 16) and in an AC table. The table is made when a sequential
-    /// scan first asks for it; two scans that ask at the same time make equal ones.
+    /// to 14. The table is made when a sequential scan first asks for it; two scans that ask at the same time make equal ones.
     /// </remarks>
     internal ReadOnlySpan<int> CoefficientLookup => _coefficients ??= BuildCoefficientLookup();
+
+    /// <summary>
+    /// Gets what <see cref="CoefficientLookup"/> is for an AC table for the sizes of a DC table: the low four bits of an entry are the number of bits
+    /// of the code and its value, the others the signed value; 0 when they need more bits, the bits are no code, or the symbol is above 15.
+    /// </summary>
+    internal ReadOnlySpan<short> ValueLookup => _values ??= BuildValueLookup();
 
     /// <summary>
     /// Builds the table from the contents of a DHT segment.
@@ -228,24 +234,57 @@ internal sealed class HuffmanTable
         int[] table = new int[1 << CoefficientBits];
         for (int index = 0; index < table.Length; index++)
         {
-            if (!TryDecode((uint)index << (16 - CoefficientBits), out int symbol, out int length))
+            if (!TryDecodeValue(index, out int symbol, out int bits, out int value))
             {
                 continue;
             }
 
             int run = symbol >> 4;
-            int size = symbol & 15;
-            int bits = length + size;
-            if (bits > CoefficientBits || (size == 0 && run is not (0 or 15)))
+            bool hasValue = (symbol & 15) != 0;
+            if (!hasValue && run is not (0 or 15))
             {
                 continue;
             }
 
-            int value = JpegScanDecoder.Extend((index >> (CoefficientBits - bits)) & ((1 << size) - 1), size);
-            int advance = size != 0 || run == 15 ? run + 1 : EndOfBlock;
+            int advance = hasValue || run == 15 ? run + 1 : EndOfBlock;
             table[index] = (value << 16) | (advance << 8) | bits;
         }
 
         return table;
+    }
+
+    private short[] BuildValueLookup()
+    {
+        short[] table = new short[1 << CoefficientBits];
+        for (int index = 0; index < table.Length; index++)
+        {
+            // A value has fewer than 10 bits here, so it fits beside its length.
+            if (TryDecodeValue(index, out int symbol, out int bits, out int value) && symbol <= 15)
+            {
+                table[index] = (short)((value << 4) | bits);
+            }
+        }
+
+        return table;
+    }
+
+    // Decodes a code and the value bits after it, as many as the low four bits of its symbol say, when both lie within CoefficientBits bits.
+    private bool TryDecodeValue(int index, out int symbol, out int bits, out int value)
+    {
+        value = 0;
+        if (!TryDecode((uint)index << (16 - CoefficientBits), out symbol, out bits))
+        {
+            return false;
+        }
+
+        int size = symbol & 15;
+        bits += size;
+        if (bits > CoefficientBits)
+        {
+            return false;
+        }
+
+        value = JpegScanDecoder.Extend((index >> (CoefficientBits - bits)) & ((1 << size) - 1), size);
+        return true;
     }
 }

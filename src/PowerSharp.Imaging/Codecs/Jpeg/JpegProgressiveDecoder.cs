@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -343,7 +344,30 @@ internal static class JpegProgressiveDecoder
             bool corrupt = false;
             while (mcu < end)
             {
-                if (!DecodeMcu(ref reader, scan, kind, coefficients, mcu, predictors, ref eobRun, ref written))
+                if (kind is ScanKind.AcFirst or ScanKind.AcRefinement)
+                {
+                    // One component and one block per MCU: the blocks that the interval has in this row.
+                    (long row, long column) = Math.DivRem(mcu, scan.McusPerLine);
+                    int blocks = (int)Math.Min(scan.McusPerLine - column, end - mcu);
+                    Span<short> line = coefficients.GetRow(scan.Components[0].Component.Index, (int)row)
+                        .Slice((int)column * CoefficientBuffer.BlockLength, blocks * CoefficientBuffer.BlockLength);
+                    if (!DecodeAcBlocks(ref reader, scan, kind, line, ref eobRun, ref written))
+                    {
+                        corrupt = true;
+                        damage.Note("The entropy-coded data of a scan is corrupt or ends early.", scan.EntropyOffset + (long)reader.Position);
+                        break;
+                    }
+
+                    mcu += blocks;
+                    if (mcu % scan.McusPerLine == 0)
+                    {
+                        checkpoint.Check();
+                    }
+
+                    continue;
+                }
+
+                if (!DecodeMcu(ref reader, scan, kind, coefficients, mcu, predictors, ref written))
                 {
                     corrupt = true;
                     damage.Note("The entropy-coded data of a scan is corrupt or ends early.", scan.EntropyOffset + (long)reader.Position);
@@ -385,7 +409,43 @@ internal static class JpegProgressiveDecoder
         return written;
     }
 
-    // Decodes the blocks of one MCU in scan order; false when the data is corrupt.
+    // Decodes neighbouring blocks of one row in a scan of a band of AC coefficients; false when the data is corrupt.
+    private static bool DecodeAcBlocks(ref JpegBitReader reader, JpegScan scan, ScanKind kind, Span<short> blocks, ref int eobRun, ref long written)
+    {
+        HuffmanTable table = scan.Components[0].AcTable!;
+        while (!blocks.IsEmpty)
+        {
+            if (kind == ScanKind.AcFirst && eobRun > 0)
+            {
+                // The band of these blocks is zero.
+                int skipped = Math.Min(eobRun, blocks.Length / CoefficientBuffer.BlockLength);
+                eobRun -= skipped;
+                written += skipped;
+                blocks = blocks[(skipped * CoefficientBuffer.BlockLength)..];
+                continue;
+            }
+
+            Span<short> block = blocks[..CoefficientBuffer.BlockLength];
+            BlockOutcome outcome = kind == ScanKind.AcFirst
+                ? DecodeAcFirst(ref reader, table, scan, ref eobRun, block)
+                : DecodeAcRefinement(ref reader, table, scan, ref eobRun, block);
+            if (outcome != BlockOutcome.Nothing)
+            {
+                written++;
+            }
+
+            if (outcome != BlockOutcome.Complete)
+            {
+                return false;
+            }
+
+            blocks = blocks[CoefficientBuffer.BlockLength..];
+        }
+
+        return true;
+    }
+
+    // Decodes the blocks of one MCU of a scan with DC coefficients in scan order; false when the data is corrupt.
     private static bool DecodeMcu(
         ref JpegBitReader reader,
         JpegScan scan,
@@ -393,7 +453,6 @@ internal static class JpegProgressiveDecoder
         CoefficientBuffer coefficients,
         long mcu,
         scoped Span<int> predictors,
-        ref int eobRun,
         ref long written)
     {
         int mcuRow = (int)(mcu / scan.McusPerLine);
@@ -413,9 +472,7 @@ internal static class JpegProgressiveDecoder
                     {
                         ScanKind.Sequential => DecodeSequential(ref reader, component, scan, ref predictors[c], block),
                         ScanKind.DcFirst => DecodeDcFirst(ref reader, component.DcTable!, ref predictors[c], scan.ApproximationLow, block),
-                        ScanKind.DcRefinement => DecodeDcRefinement(ref reader, scan.ApproximationLow, block),
-                        ScanKind.AcFirst => DecodeAcFirst(ref reader, component.AcTable!, scan, ref eobRun, block),
-                        _ => DecodeAcRefinement(ref reader, component.AcTable!, scan, ref eobRun, block),
+                        _ => DecodeDcRefinement(ref reader, scan.ApproximationLow, block),
                     };
 
                     if (outcome != BlockOutcome.Nothing)
@@ -484,15 +541,18 @@ internal static class JpegProgressiveDecoder
     // G.1.2.1: the DC difference of F.2.2.1, added to the predictor; the coefficient is the prediction scaled up by the point transform.
     private static BlockOutcome DecodeDcFirst(ref JpegBitReader reader, HuffmanTable table, ref int predictor, int low, Span<short> block)
     {
-        if (!reader.TryDecode(table, out int category) || reader.Overrun)
+        if (!reader.TryDecodeValue(table, out int difference))
         {
-            return BlockOutcome.Nothing;
-        }
+            if (!reader.TryDecode(table, out int category) || reader.Overrun)
+            {
+                return BlockOutcome.Nothing;
+            }
 
-        int difference = JpegScanDecoder.Extend(reader.Receive(category), category);
-        if (reader.Overrun)
-        {
-            return BlockOutcome.Nothing;
+            difference = JpegScanDecoder.Extend(reader.Receive(category), category);
+            if (reader.Overrun)
+            {
+                return BlockOutcome.Nothing;
+            }
         }
 
         predictor = Math.Clamp(predictor + difference, -PredictorLimit, PredictorLimit);
@@ -518,21 +578,29 @@ internal static class JpegProgressiveDecoder
         return BlockOutcome.Complete;
     }
 
-    // G.1.2.2: the band of an AC first scan with run/size symbols, ZRL and EOB runs.
+    // G.1.2.2: the band of an AC first scan with run/size symbols, ZRL and EOB runs; no run is open when it begins.
     private static BlockOutcome DecodeAcFirst(ref JpegBitReader reader, HuffmanTable table, JpegScan scan, ref int eobRun, Span<short> block)
     {
-        if (eobRun > 0)
-        {
-            eobRun--;
-            return BlockOutcome.Complete;
-        }
-
         int low = scan.ApproximationLow;
         int last = scan.SpectralEnd;
         int k = scan.SpectralStart;
         BlockOutcome failure = BlockOutcome.Nothing;
         while (k <= last)
         {
+            // Most coefficients; the steps below are for the other symbols, long codes, damaged data and the end of the data.
+            if (reader.TryDecodeCoefficient(table, out int zeros, out int coefficient))
+            {
+                k += zeros;
+                if (k > last)
+                {
+                    return failure;
+                }
+
+                block[k++] = Saturate(coefficient << low);
+                failure = BlockOutcome.Partial;
+                continue;
+            }
+
             if (!reader.TryDecode(table, out int symbol) || reader.Overrun)
             {
                 return failure;
@@ -588,6 +656,9 @@ internal static class JpegProgressiveDecoder
         int plus = 1 << scan.ApproximationLow;
         int minus = -plus;
         int k = scan.SpectralStart;
+
+        // The coefficients of the band with a non-zero history. Those that the scan adds lie before k, where nothing looks for them again.
+        ulong history = JpegEncodeSimd.NonZero(block) & (ulong.MaxValue >> (LastCoefficient - last));
         BlockOutcome failure = BlockOutcome.Nothing;
         if (eobRun == 0)
         {
@@ -630,25 +701,24 @@ internal static class JpegProgressiveDecoder
                 // Skip `run` zero-history coefficients (16 for ZRL), refining the non-zero ones passed; stop at the zero one that follows.
                 while (k <= last)
                 {
-                    int coefficient = block[k];
-                    if (coefficient != 0)
+                    int next = Math.Min(BitOperations.TrailingZeroCount(history & (ulong.MaxValue << k)), last + 1);
+                    if (run < next - k)
+                    {
+                        k += run;
+                        break;
+                    }
+
+                    run -= next - k;
+                    k = next;
+                    if (k <= last)
                     {
                         if (!Refine(ref reader, ref block[k], plus))
                         {
                             return failure;
                         }
-                    }
-                    else
-                    {
-                        if (run == 0)
-                        {
-                            break;
-                        }
 
-                        run--;
+                        k++;
                     }
-
-                    k++;
                 }
 
                 if (value != 0)
@@ -667,9 +737,9 @@ internal static class JpegProgressiveDecoder
 
         if (eobRun > 0)
         {
-            for (; k <= last; k++)
+            for (ulong rest = k <= last ? history & (ulong.MaxValue << k) : 0; rest != 0; rest &= rest - 1)
             {
-                if (block[k] != 0 && !Refine(ref reader, ref block[k], plus))
+                if (!Refine(ref reader, ref block[BitOperations.TrailingZeroCount(rest)], plus))
                 {
                     return BlockOutcome.Partial;
                 }
@@ -730,15 +800,12 @@ internal static class JpegProgressiveDecoder
                     ReadOnlySpan<short> block = line.Slice(column * CoefficientBuffer.BlockLength, CoefficientBuffer.BlockLength);
                     natural.Clear();
                     natural[0] = block[0] * values[0];
-                    bool hasAc = false;
-                    for (int k = 1; k <= LastCoefficient; k++)
+                    ulong map = JpegEncodeSimd.NonZero(block) & ~1ul;
+                    bool hasAc = map != 0;
+                    for (; map != 0; map &= map - 1)
                     {
-                        int value = block[k];
-                        if (value != 0)
-                        {
-                            natural[order[k]] = value * values[k];
-                            hasAc = true;
-                        }
+                        int k = BitOperations.TrailingZeroCount(map);
+                        natural[order[k]] = block[k] * values[k];
                     }
 
                     JpegScanDecoder.WriteBlock(plane, column, row, natural, samples, hasAc, shift);

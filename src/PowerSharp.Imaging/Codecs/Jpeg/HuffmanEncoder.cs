@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
 using System.IO;
+using System.Numerics;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -32,6 +34,7 @@ internal sealed class HuffmanEncoder
     private readonly byte[] _symbols;
     private readonly ushort[] _codes = new ushort[MaxSymbols];
     private readonly byte[] _lengths = new byte[MaxSymbols];
+    private readonly uint[] _entries = new uint[MaxSymbols];
 
     private HuffmanEncoder(byte[] counts, byte[] symbols)
     {
@@ -46,6 +49,7 @@ internal sealed class HuffmanEncoder
                 byte symbol = symbols[index++];
                 _codes[symbol] = (ushort)code;
                 _lengths[symbol] = (byte)length;
+                _entries[symbol] = ((uint)code << 8) | (uint)length;
                 code++;
             }
 
@@ -58,6 +62,9 @@ internal sealed class HuffmanEncoder
 
     /// <summary>Gets the symbols in order of increasing code, as the DHT segment lists them.</summary>
     internal ReadOnlySpan<byte> Symbols => _symbols;
+
+    /// <summary>Gets, for each of the 256 symbols, its code shifted left by 8 and the length of the code in the low 8 bits; 0 for a symbol without a code.</summary>
+    internal ReadOnlySpan<uint> Entries => _entries;
 
     /// <summary>Builds a table from the contents of a DHT segment.</summary>
     /// <param name="counts">The 16 counts; they describe a prefix code (no length has more codes than it has room for).</param>
@@ -207,6 +214,23 @@ internal sealed class HuffmanEncoder
         return _codes[symbol];
     }
 
+    /// <summary>Gets the number of bits of a magnitude: the category of T.81 table F.1.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>0 for 0, else the position of the highest bit, from 1 on.</returns>
+    internal static int SizeOf(int value)
+    {
+        return 32 - BitOperations.LeadingZeroCount((uint)Math.Abs(value));
+    }
+
+    /// <summary>Gets the bits that follow the code of a value: the value itself, or its ones' complement when it is negative.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="size">Its <see cref="SizeOf"/>.</param>
+    /// <returns>The low <paramref name="size"/> bits.</returns>
+    internal static uint ExtraBits(int value, int size)
+    {
+        return (uint)(value + (value >> 31)) & ((1u << size) - 1);
+    }
+
     // Figure K.1: the code size of every symbol by repeated merging of the two least frequent. False when a size exceeds 32 bits.
     private static bool TryBuildCodeSizes(long[] frequencies, out int[] codeSize)
     {
@@ -285,9 +309,14 @@ internal sealed class JpegBitWriter
 {
     private const int BufferLength = 16 * 1024;
 
+    // A block has at most 64 values of 27 bits with a few codes for long runs of zeros, which are fewer bits than the values that they stand for; every byte may need a second one.
+    private const int MaxBlockBytes = 512;
+
     private readonly Stream _output;
     private readonly byte[] _buffer = new byte[BufferLength];
     private int _length;
+
+    // The bits that are not written yet are the low _bitCount ones, fewer than 32 between two calls.
     private ulong _accumulator;
     private int _bitCount;
 
@@ -303,28 +332,98 @@ internal sealed class JpegBitWriter
     /// <param name="count">The number of bits, 0 to 32.</param>
     internal void PutBits(uint value, int count)
     {
-        if (count == 0)
-        {
-            return;
-        }
-
         _accumulator = (_accumulator << count) | value;
         _bitCount += count;
-        while (_bitCount >= 8)
+        if (_bitCount >= 32)
         {
-            _bitCount -= 8;
-            WriteDataByte((byte)(_accumulator >> _bitCount));
+            Reserve(sizeof(ulong));
+            _bitCount -= 32;
+            _length = WriteData(_buffer, _length, (uint)(_accumulator >> _bitCount));
         }
+    }
+
+    /// <summary>
+    /// Writes one block of a baseline scan (T.81 F.1.2.1 and F.1.2.2): the DC difference as its size and its bits, the AC coefficients as run and size
+    /// symbols with ZRL (0xF0) for runs of 16 zeros and EOB (0x00) for the zeros up to the end.
+    /// </summary>
+    /// <param name="block">The 64 coefficients in zigzag order; the AC coefficients have a magnitude of at most 1,023.</param>
+    /// <param name="difference">The DC coefficient less its prediction, a magnitude of at most 2,047.</param>
+    /// <param name="dc">The table of the DC sizes.</param>
+    /// <param name="ac">The table of the AC symbols.</param>
+    internal void WriteBlock(ReadOnlySpan<short> block, int difference, HuffmanEncoder dc, HuffmanEncoder ac)
+    {
+        block = block[..ForwardDct.BlockLength];
+        ReadOnlySpan<uint> entries = ac.Entries[..HuffmanEncoder.MaxSymbols];
+        Reserve(MaxBlockBytes);
+        byte[] buffer = _buffer;
+        int length = _length;
+        ulong accumulator = _accumulator;
+        int bitCount = _bitCount;
+
+        // The code and the bits of a value go in together: at most 27 bits, on top of fewer than 32.
+        int size = HuffmanEncoder.SizeOf(difference);
+        uint entry = dc.Entries[size];
+        accumulator = (((accumulator << (int)(entry & 0xFF)) | (entry >> 8)) << size) | HuffmanEncoder.ExtraBits(difference, size);
+        bitCount += (int)(entry & 0xFF) + size;
+        if (bitCount >= 32)
+        {
+            bitCount -= 32;
+            length = WriteData(buffer, length, (uint)(accumulator >> bitCount));
+        }
+
+        int last = 0;
+        for (ulong map = JpegEncodeSimd.NonZero(block) & ~1ul; map != 0; map &= map - 1)
+        {
+            int k = BitOperations.TrailingZeroCount(map);
+            int run = k - last - 1;
+            last = k;
+            for (; run >= 16; run -= 16)
+            {
+                entry = entries[0xF0];
+                accumulator = (accumulator << (int)(entry & 0xFF)) | (entry >> 8);
+                bitCount += (int)(entry & 0xFF);
+                if (bitCount >= 32)
+                {
+                    bitCount -= 32;
+                    length = WriteData(buffer, length, (uint)(accumulator >> bitCount));
+                }
+            }
+
+            int value = block[k];
+            size = HuffmanEncoder.SizeOf(value);
+            entry = entries[(run << 4) | size];
+            accumulator = (((accumulator << (int)(entry & 0xFF)) | (entry >> 8)) << size) | HuffmanEncoder.ExtraBits(value, size);
+            bitCount += (int)(entry & 0xFF) + size;
+            if (bitCount >= 32)
+            {
+                bitCount -= 32;
+                length = WriteData(buffer, length, (uint)(accumulator >> bitCount));
+            }
+        }
+
+        if (last != ForwardDct.BlockLength - 1)
+        {
+            entry = entries[0x00];
+            accumulator = (accumulator << (int)(entry & 0xFF)) | (entry >> 8);
+            bitCount += (int)(entry & 0xFF);
+            if (bitCount >= 32)
+            {
+                bitCount -= 32;
+                length = WriteData(buffer, length, (uint)(accumulator >> bitCount));
+            }
+        }
+
+        _length = length;
+        _accumulator = accumulator;
+        _bitCount = bitCount;
     }
 
     /// <summary>Pads the last byte with one bits, as the end of a segment demands.</summary>
     internal void AlignWithOnes()
     {
-        if (_bitCount > 0)
-        {
-            PutBits((1u << (8 - _bitCount)) - 1, 8 - _bitCount);
-        }
-
+        int missing = -_bitCount & 7;
+        PutBits((1u << missing) - 1, missing);
+        WriteWholeBytes();
         _accumulator = 0;
         _bitCount = 0;
     }
@@ -333,46 +432,85 @@ internal sealed class JpegBitWriter
     /// <param name="marker">The second byte of the marker.</param>
     internal void WriteMarker(byte marker)
     {
-        WriteRawByte(0xFF);
-        WriteRawByte(marker);
+        WriteRaw([0xFF, marker]);
     }
 
     /// <summary>Writes bytes directly, without stuffing; the bit stream must be byte aligned.</summary>
     /// <param name="bytes">The bytes of a marker segment.</param>
     internal void WriteRaw(ReadOnlySpan<byte> bytes)
     {
-        foreach (byte value in bytes)
+        WriteWholeBytes();
+        while (!bytes.IsEmpty)
         {
-            WriteRawByte(value);
+            Reserve(1);
+            int count = Math.Min(bytes.Length, _buffer.Length - _length);
+            bytes[..count].CopyTo(_buffer.AsSpan(_length));
+            _length += count;
+            bytes = bytes[count..];
         }
     }
 
     /// <summary>Hands the buffered bytes to the stream.</summary>
     internal void Flush()
     {
+        WriteWholeBytes();
+        FlushBuffer();
+    }
+
+    // The next 32 bits of the data; a byte of 0xFF is followed by a zero. The buffer has room for eight bytes.
+    private static int WriteData(byte[] buffer, int length, uint word)
+    {
+        // A byte of the complement that is zero borrows from its highest bit.
+        if (((~word - 0x0101_0101u) & word & 0x8080_8080u) == 0)
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(buffer.AsSpan(length), word);
+            return length + sizeof(uint);
+        }
+
+        for (int shift = 24; shift >= 0; shift -= 8)
+        {
+            length = WriteDataByte(buffer, length, (byte)(word >> shift));
+        }
+
+        return length;
+    }
+
+    private static int WriteDataByte(byte[] buffer, int length, byte value)
+    {
+        buffer[length++] = value;
+        if (value == 0xFF)
+        {
+            buffer[length++] = 0x00;
+        }
+
+        return length;
+    }
+
+    // Writes the bytes that are complete; fewer than 8 bits are left.
+    private void WriteWholeBytes()
+    {
+        Reserve(sizeof(ulong));
+        while (_bitCount >= 8)
+        {
+            _bitCount -= 8;
+            _length = WriteDataByte(_buffer, _length, (byte)(_accumulator >> _bitCount));
+        }
+    }
+
+    private void Reserve(int count)
+    {
+        if (_buffer.Length - _length < count)
+        {
+            FlushBuffer();
+        }
+    }
+
+    private void FlushBuffer()
+    {
         if (_length > 0)
         {
             _output.Write(_buffer, 0, _length);
             _length = 0;
         }
-    }
-
-    private void WriteDataByte(byte value)
-    {
-        WriteRawByte(value);
-        if (value == 0xFF)
-        {
-            WriteRawByte(0x00);
-        }
-    }
-
-    private void WriteRawByte(byte value)
-    {
-        if (_length == _buffer.Length)
-        {
-            Flush();
-        }
-
-        _buffer[_length++] = value;
     }
 }

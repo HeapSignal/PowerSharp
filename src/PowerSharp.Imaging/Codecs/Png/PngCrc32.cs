@@ -2,13 +2,15 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Runtime.Intrinsics.Arm;
 
 namespace PowerSharp.Imaging.Codecs.Png;
 
 /// <summary>
 /// The CRC-32 of PNG (W3C PNG Third Edition, section 5.5 and annex D): the reflected polynomial 0xEDB88320, the register preset to
 /// all ones and the result inverted, computed over the chunk type and the chunk data. The implementation is table driven with eight
-/// tables ("slicing by 8"), which reads eight bytes per step and gives the same value on every platform.
+/// tables ("slicing by 8"), which reads eight bytes per step and gives the same value on every platform; Arm64 has an instruction
+/// for this polynomial that replaces them.
 /// </summary>
 /// <remarks>
 /// <see cref="Update"/> is incremental: the CRC of a chunk is <c>Finish(Update(Update(Start, type), data))</c>.
@@ -30,9 +32,17 @@ internal static class PngCrc32
     /// <returns>The register after the bytes.</returns>
     internal static uint Update(uint register, ReadOnlySpan<byte> data)
     {
-        uint[] tables = s_tables;
         uint crc = register;
         int index = 0;
+        if (Crc32.Arm64.IsSupported)
+        {
+            for (; data.Length - index >= 8; index += 8)
+            {
+                crc = Crc32.Arm64.ComputeCrc32(crc, BinaryPrimitives.ReadUInt64LittleEndian(data[index..]));
+            }
+        }
+
+        uint[] tables = s_tables;
         while (data.Length - index >= 8)
         {
             uint low = BinaryPrimitives.ReadUInt32LittleEndian(data[index..]) ^ crc;

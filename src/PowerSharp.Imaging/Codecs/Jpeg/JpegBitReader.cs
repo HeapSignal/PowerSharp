@@ -145,7 +145,7 @@ internal ref struct JpegBitReader
     }
 
     /// <summary>
-    /// Decodes a Huffman code and the value bits after it with one lookup (<see cref="HuffmanTable.CoefficientLookup"/>), when the table holds them
+    /// Decodes a Huffman code and the value bits after it with one lookup (<see cref="HuffmanTable.ValueLookup"/>), when the table holds them
     /// and the bits are not beyond the data. The reader then is as after <see cref="TryDecode"/> and <see cref="Receive"/>.
     /// </summary>
     /// <param name="table">The table of a DC code.</param>
@@ -154,14 +154,42 @@ internal ref struct JpegBitReader
     internal bool TryDecodeValue(HuffmanTable table, out int value)
     {
         _ = Peek16();
-        int entry = table.CoefficientLookup[(int)(_buffer >> (BufferBits - HuffmanTable.CoefficientBits))];
-        value = entry >> 16;
+        int entry = table.ValueLookup[(int)(_buffer >> (BufferBits - HuffmanTable.CoefficientBits))];
+        value = entry >> 4;
         if (entry == 0 || _padding != 0)
         {
             return false;
         }
 
-        int bits = entry & 0xFF;
+        int bits = entry & 15;
+        _buffer <<= bits;
+        _count -= bits;
+        return true;
+    }
+
+    /// <summary>
+    /// Decodes an AC code with a value and the value, when the code is in <see cref="HuffmanTable.FastLookup"/>, the reader holds all the bits and they
+    /// are not beyond the data. The reader then is as after <see cref="TryDecode"/> and <see cref="Receive"/>.
+    /// </summary>
+    /// <param name="table">The table of the code.</param>
+    /// <param name="run">The run of zeros before the coefficient.</param>
+    /// <param name="value">The value, extended to its sign.</param>
+    /// <returns><see langword="false"/> when nothing was consumed: the caller decodes the code step by step.</returns>
+    internal bool TryDecodeCoefficient(HuffmanTable table, out int run, out int value)
+    {
+        _ = Peek16();
+        int entry = table.FastLookup[(int)(_buffer >> (BufferBits - HuffmanTable.LookupBits))];
+        int length = entry >> 8;
+        int size = entry & 15;
+        int bits = length + size;
+        run = (entry >> 4) & 15;
+        value = 0;
+        if (size == 0 || bits > _count || _padding != 0)
+        {
+            return false;
+        }
+
+        value = JpegScanDecoder.Extend((int)((_buffer << length) >> (BufferBits - size)), size);
         _buffer <<= bits;
         _count -= bits;
         return true;

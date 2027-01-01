@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using PowerSharp.Imaging.Processing.Simd;
@@ -61,7 +62,6 @@ internal sealed class JpegUpsampler
     private readonly int _vertical;
     private readonly int _maxVertical;
     private readonly int[]? _columns;
-    private readonly ushort[]? _sums;
     private readonly SimdLevel _level;
 
     /// <summary>Creates the upsampler of one component.</summary>
@@ -94,7 +94,6 @@ internal sealed class JpegUpsampler
         else if (halfHorizontal && sameVertical)
         {
             _kind = JpegUpsampling.Horizontal;
-            _sums = new ushort[_componentWidth + 2];
         }
         else if (sameHorizontal && halfVertical)
         {
@@ -103,7 +102,6 @@ internal sealed class JpegUpsampler
         else if (halfHorizontal && halfVertical)
         {
             _kind = JpegUpsampling.Both;
-            _sums = new ushort[_componentWidth + 2];
         }
         else
         {
@@ -156,14 +154,22 @@ internal sealed class JpegUpsampler
             case JpegUpsampling.Replicate:
                 Replicate(Row<T>(plane, Math.Min(row * _vertical / _maxVertical, _componentHeight - 1)), output);
                 break;
-            case JpegUpsampling.Horizontal:
-                Horizontal(Row<T>(plane, row), output);
-                break;
             case JpegUpsampling.Vertical:
                 Vertical(plane, row, output);
                 break;
             default:
-                Both(plane, row, output);
+                // One sum for each sample of the component and one more at each end.
+                ushort[] sums = ArrayPool<ushort>.Shared.Rent(_componentWidth + 2);
+                if (_kind == JpegUpsampling.Horizontal)
+                {
+                    Horizontal(Row<T>(plane, row), sums, output);
+                }
+                else
+                {
+                    Both(plane, row, sums, output);
+                }
+
+                ArrayPool<ushort>.Shared.Return(sums);
                 break;
         }
     }
@@ -179,10 +185,10 @@ internal sealed class JpegUpsampler
     }
 
     // out[2i] = (3 in[i] + in[i-1] + 1) >> 2, out[2i+1] = (3 in[i] + in[i+1] + 2) >> 2, with the edge sample repeated.
-    private void Horizontal<T>(ReadOnlySpan<T> source, Span<T> output)
+    private void Horizontal<T>(ReadOnlySpan<T> source, ushort[] buffer, Span<T> output)
         where T : unmanaged, IBinaryInteger<T>
     {
-        Span<ushort> sums = _sums.AsSpan(1, _componentWidth);
+        Span<ushort> sums = buffer.AsSpan(1, _componentWidth);
         source = source[..sums.Length];
         if (typeof(T) == typeof(byte))
         {
@@ -193,7 +199,7 @@ internal sealed class JpegUpsampler
             MemoryMarshal.Cast<T, ushort>(source).CopyTo(sums);
         }
 
-        Spread(output, 1, 2, 2);
+        Spread(buffer, output, 1, 2, 2);
     }
 
     // out[2j] = (3 in[j] + in[j-1] + 1) >> 2, out[2j+1] = (3 in[j] + in[j+1] + 2) >> 2 on rows, with the edge row repeated.
@@ -215,10 +221,10 @@ internal sealed class JpegUpsampler
     }
 
     // Vertical sums s[i] = 3 near[i] + far[i], then out[2i] = (3 s[i] + s[i-1] + 8) >> 4 and out[2i+1] = (3 s[i] + s[i+1] + 7) >> 4.
-    private void Both<T>(RasterImage plane, int row, Span<T> output)
+    private void Both<T>(RasterImage plane, int row, ushort[] buffer, Span<T> output)
         where T : unmanaged, IBinaryInteger<T>
     {
-        Span<ushort> sums = _sums.AsSpan(1, _componentWidth);
+        Span<ushort> sums = buffer.AsSpan(1, _componentWidth);
         int j = row >> 1;
         ReadOnlySpan<T> near = Row<T>(plane, j)[..sums.Length];
         ReadOnlySpan<T> far = Row<T>(plane, (row & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1))[..sums.Length];
@@ -228,15 +234,14 @@ internal sealed class JpegUpsampler
             sums[i] = (ushort)((3 * int.CreateTruncating(near[i])) + int.CreateTruncating(far[i]));
         }
 
-        Spread(output, 8, 7, 4);
+        Spread(buffer, output, 8, 7, 4);
     }
 
     // The horizontal step on the sums: out[2i] = (3 s[i] + s[i-1] + even) >> shift, out[2i+1] = (3 s[i] + s[i+1] + odd) >> shift. A sum is at most 4 x 4,095, so
     // four of them with the bias are below 2^16. The array has one more sum at each end, which repeats the edge.
-    private void Spread<T>(Span<T> output, int even, int odd, int shift)
+    private void Spread<T>(ushort[] sums, Span<T> output, int even, int odd, int shift)
         where T : unmanaged, IBinaryInteger<T>
     {
-        ushort[] sums = _sums!;
         sums[0] = sums[1];
         sums[_componentWidth + 1] = sums[_componentWidth];
         int x = typeof(T) == typeof(byte)

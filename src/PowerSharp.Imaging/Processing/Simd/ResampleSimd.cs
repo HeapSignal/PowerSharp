@@ -295,19 +295,19 @@ internal static class ResampleSimd
     }
 
     /// <summary>
-    /// The horizontal pass with the Arm instructions <c>uxtl</c> and <c>smlal</c> on the grouped weights, two output pixels in step: the 16 bytes of the four pixels of a group are
-    /// widened to 16 bits, and each pixel is multiplied by its weight, a lane of the weights of the group (0 and 1, 8 and 9 of the sixteen), and added to the four sums. The table must
-    /// have the grouped layout and the machine the instructions.
+    /// The horizontal pass with the Arm instructions <c>uxtl</c> and <c>smlal</c> on the weights of the groups without repetitions (<see cref="ContributionTable.GetTapWeights"/>), two
+    /// output pixels in step: the 16 bytes of the four pixels of a group are widened to 16 bits, and each pixel is multiplied by its weight, a lane of a vector with the weights of two
+    /// groups, and added to the four sums. The table must have the grouped layout and the machine the instructions.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void HorizontalNeon(ReadOnlySpan<byte> source, Span<ushort> destination, ContributionTable table)
     {
         ref byte src = ref MemoryMarshal.GetReference(source);
         ref ushort dst = ref MemoryMarshal.GetReference(destination);
-        ref short weights = ref MemoryMarshal.GetReference(table.GetGroupWeights());
+        ref short weights = ref MemoryMarshal.GetReference(table.GetTapWeights());
         ReadOnlySpan<int> starts = table.GroupStarts;
         int count = table.GroupCount;
-        int span = count * ContributionTable.GroupWeightCount;
+        int span = count * ContributionTable.GroupTaps;
         int length = table.Length;
         var maximum = Vector128.Create((ushort)IntermediateMaximum);
         int x = 0;
@@ -333,17 +333,37 @@ internal static class ResampleSimd
     {
         Vector128<int> even = Vector128<int>.Zero;
         Vector128<int> odd = Vector128<int>.Zero;
-        for (int g = 0; g < count; g++)
+        for (; count >= 2; count -= 2)
         {
-            var four = Vector128.LoadUnsafe(ref pixels, (nuint)(16 * g));
+            var factors = Vector128.LoadUnsafe(ref weights);
+            var four = Vector128.LoadUnsafe(ref pixels);
+            var next = Vector128.LoadUnsafe(ref pixels, 16);
             Vector128<short> low = AdvSimd.ZeroExtendWideningLower(four.GetLower()).AsInt16();
             Vector128<short> high = AdvSimd.ZeroExtendWideningUpper(four).AsInt16();
-            var first = Vector64.LoadUnsafe(ref weights, (nuint)(ContributionTable.GroupWeightCount * g));
-            var second = Vector64.LoadUnsafe(ref weights, (nuint)((ContributionTable.GroupWeightCount * g) + 8));
-            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, low.GetLower(), first, 0);
-            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, low, first, 1);
-            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, high.GetLower(), second, 0);
-            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, high, second, 1);
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, low.GetLower(), factors, 0);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, low, factors, 1);
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, high.GetLower(), factors, 2);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, high, factors, 3);
+            low = AdvSimd.ZeroExtendWideningLower(next.GetLower()).AsInt16();
+            high = AdvSimd.ZeroExtendWideningUpper(next).AsInt16();
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, low.GetLower(), factors, 4);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, low, factors, 5);
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, high.GetLower(), factors, 6);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, high, factors, 7);
+            pixels = ref Unsafe.Add(ref pixels, 32);
+            weights = ref Unsafe.Add(ref weights, 8);
+        }
+
+        if (count != 0)
+        {
+            var factors = Vector64.LoadUnsafe(ref weights);
+            var four = Vector128.LoadUnsafe(ref pixels);
+            Vector128<short> low = AdvSimd.ZeroExtendWideningLower(four.GetLower()).AsInt16();
+            Vector128<short> high = AdvSimd.ZeroExtendWideningUpper(four).AsInt16();
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, low.GetLower(), factors, 0);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, low, factors, 1);
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, high.GetLower(), factors, 2);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, high, factors, 3);
         }
 
         return even + odd;

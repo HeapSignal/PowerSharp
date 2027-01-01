@@ -368,6 +368,40 @@ internal static class ConvertSimd
         return p;
     }
 
+    /// <summary>Tells whether the fourth byte of every pixel is 255.</summary>
+    /// <param name="pixels">The pixels, four bytes each.</param>
+    /// <returns><see langword="true"/> when all the pixels are opaque.</returns>
+    internal static bool IsOpaque(ReadOnlySpan<byte> pixels)
+    {
+        ReadOnlySpan<uint> words = MemoryMarshal.Cast<byte, uint>(pixels);
+        uint alpha = BitConverter.IsLittleEndian ? 0xFF00_0000u : 0xFFu;
+        ref uint first = ref MemoryMarshal.GetReference(words);
+        int x = 0;
+        if (Vector128.IsHardwareAccelerated)
+        {
+            var opaque = Vector128.Create(alpha);
+            for (; x <= words.Length - 16; x += 16)
+            {
+                Vector128<uint> all = Vector128.LoadUnsafe(ref first, (nuint)x) & Vector128.LoadUnsafe(ref first, (nuint)x + 4)
+                    & Vector128.LoadUnsafe(ref first, (nuint)x + 8) & Vector128.LoadUnsafe(ref first, (nuint)x + 12);
+                if ((all & opaque) != opaque)
+                {
+                    return false;
+                }
+            }
+        }
+
+        for (; x < words.Length; x++)
+        {
+            if ((words[x] & alpha) != alpha)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>
     /// Drops the alpha of R, G, B, A bytes. A vector store writes 16 bytes per four pixels, the last four of them past the pixels; the
     /// next store overwrites them, and a store that would pass the end of the buffer is not made. Returns the pixels converted (a multiple of 4).

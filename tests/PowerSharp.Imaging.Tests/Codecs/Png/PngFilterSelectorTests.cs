@@ -135,4 +135,34 @@ public sealed class PngFilterSelectorTests
             CollectionAssert.AreEqual(scalar, vector, $"Unpremultiply, {level}.");
         }
     }
+
+    [TestMethod]
+    [Requirement("FR-IMG-232")]
+    public void AbsoluteSums_AreThoseOfTheFilteredBytes()
+    {
+        var random = new Random(11);
+        foreach (int length in new[] { 0, 1, 3, 15, 16, 17, 33, 64, 500, 4_500, 70_000 })
+        {
+            byte[] raw = new byte[length];
+            byte[] previous = new byte[length];
+            for (int i = 0; i < length; i++)
+            {
+                // Extremes and small steps; the long line makes the sums of the lanes as large as they get.
+                raw[i] = length > 10_000 ? (byte)128 : (byte)(random.Next(3) == 0 ? random.Next(2) * 255 : random.Next(256));
+                previous[i] = length > 10_000 ? (byte)0 : (byte)random.Next(256);
+            }
+
+            foreach (int unit in new[] { 1, 2, 3, 4, 6, 8 })
+            {
+                long[] sums = new long[PngFilterSelector.FilterCount];
+                PngFilterSelector.AbsoluteSums(unit, raw, previous, sums);
+                byte[] filtered = new byte[length];
+                for (byte type = 0; type < PngFilterSelector.FilterCount; type++)
+                {
+                    PngFilterSelector.Filter(type, unit, raw, previous, filtered);
+                    Assert.AreEqual(filtered.Sum(static value => (long)Math.Abs((int)(sbyte)value)), sums[type], $"Length {length}, unit {unit}, type {type}.");
+                }
+            }
+        }
+    }
 }

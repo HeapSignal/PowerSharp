@@ -208,6 +208,13 @@ public static class PixelConverter
                 PixelKernels.UnpremultiplyRgba(source, destination, sourceFormat == PixelFormat.Bgra32Premultiplied, level);
                 return;
             }
+
+            if (sourceFormat == PixelFormat.Rgb24 && (destinationFormat is PixelFormat.Rgba32 or PixelFormat.Rgba32Premultiplied))
+            {
+                // Opaque pixels are the same in both forms.
+                PixelKernels.Rgb24ToRgba(source, destination, width, level);
+                return;
+            }
         }
 
         Rgba32 flat = background ?? default;

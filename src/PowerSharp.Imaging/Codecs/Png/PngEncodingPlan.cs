@@ -4,7 +4,11 @@ using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using System.Threading;
+using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Codecs.Png;
 
@@ -33,6 +37,24 @@ internal static class PngPixels
     internal static bool IsWide(PixelFormat format)
     {
         return format is PixelFormat.Gray16 or PixelFormat.Rgb48 or PixelFormat.Rgba64;
+    }
+
+    /// <summary>Gets the pixels of a row with 8 bits per sample as red, green, blue and alpha bytes, with straight alpha.</summary>
+    /// <param name="image">The image; its pixel format is one that the PNG encoder accepts and not a wide one.</param>
+    /// <param name="y">The row.</param>
+    /// <param name="buffer">At least <c>4 × Width</c> bytes, which receive the pixels unless the image has them in this form.</param>
+    /// <returns><c>4 × Width</c> bytes, valid until the image or the buffer changes.</returns>
+    internal static ReadOnlySpan<byte> ReadBytes(RasterImage image, int y, Span<byte> buffer)
+    {
+        ReadOnlySpan<byte> row = image.GetRowSpan(y);
+        if (image.PixelFormat == PixelFormat.Rgba32)
+        {
+            return row[..(image.Width * 4)];
+        }
+
+        buffer = buffer[..(image.Width * 4)];
+        PixelConverter.ConvertRow(row, image.PixelFormat, buffer, PixelFormat.Rgba32, image.Width);
+        return buffer;
     }
 
     /// <summary>Reads one row.</summary>
@@ -124,12 +146,13 @@ internal sealed class PngEncodingPlan
 
     private readonly PngProfileKind _profile;
 
-    private PngEncodingPlan(byte colorType, int bitDepth, PngPalette? palette, PngProfileKind profile)
+    private PngEncodingPlan(byte colorType, int bitDepth, PngPalette? palette, PngProfileKind profile, Scan scan)
     {
         ColorType = colorType;
         BitDepth = bitDepth;
         Palette = palette;
         _profile = profile;
+        PacksBytes = !scan.IsWide && (colorType == 3 || (bitDepth == 8 && (scan.IsGray || colorType is 2 or 6)));
     }
 
     /// <summary>Gets the PNG colour type: 0 gray, 2 RGB, 3 palette, 4 gray and alpha, 6 RGBA.</summary>
@@ -140,6 +163,9 @@ internal sealed class PngEncodingPlan
 
     /// <summary>Gets the palette of a colour type 3 image; <see langword="null"/> for the other types.</summary>
     internal PngPalette? Palette { get; }
+
+    /// <summary>Gets a value indicating whether <see cref="PackBytes"/> packs the rows: the image has 8 bits per sample, which go into the file unchanged or as indices.</summary>
+    internal bool PacksBytes { get; }
 
     /// <summary>Gets the number of samples of one pixel.</summary>
     internal int Channels => ColorType switch
@@ -184,20 +210,20 @@ internal sealed class PngEncodingPlan
         switch (options.ColorMode)
         {
             case PngColorMode.Gray:
-                return new PngEncodingPlan(0, options.BitDepth, null, profile);
+                return new PngEncodingPlan(0, options.BitDepth, null, profile, scan);
             case PngColorMode.GrayAlpha:
-                return new PngEncodingPlan(4, options.BitDepth, null, profile);
+                return new PngEncodingPlan(4, options.BitDepth, null, profile, scan);
             case PngColorMode.Rgb:
-                return new PngEncodingPlan(2, options.BitDepth, null, profile);
+                return new PngEncodingPlan(2, options.BitDepth, null, profile, scan);
             case PngColorMode.Rgba:
-                return new PngEncodingPlan(6, options.BitDepth, null, profile);
+                return new PngEncodingPlan(6, options.BitDepth, null, profile, scan);
             case PngColorMode.Palette:
                 if (!scan.Needs16 && !scan.TooManyColors)
                 {
                     return CreatePalette(scan, profile);
                 }
 
-                return new PngEncodingPlan((byte)(scan.HasAlpha ? 6 : 2), losslessDepth, null, profile);
+                return new PngEncodingPlan((byte)(scan.HasAlpha ? 6 : 2), losslessDepth, null, profile, scan);
             default:
                 break;
         }
@@ -207,11 +233,11 @@ internal sealed class PngEncodingPlan
         if (scan.IsGray && grayAllowed)
         {
             int depth = scan.HasAlpha ? losslessDepth : (lossless16 ? 16 : scan.GetGrayDepth());
-            direct = new PngEncodingPlan((byte)(scan.HasAlpha ? 4 : 0), depth, null, profile);
+            direct = new PngEncodingPlan((byte)(scan.HasAlpha ? 4 : 0), depth, null, profile, scan);
         }
         else
         {
-            direct = new PngEncodingPlan((byte)(scan.HasAlpha ? 6 : 2), losslessDepth, null, profile);
+            direct = new PngEncodingPlan((byte)(scan.HasAlpha ? 6 : 2), losslessDepth, null, profile, scan);
         }
 
         if (scan.Needs16 || scan.TooManyColors || grayOnly)
@@ -287,6 +313,110 @@ internal sealed class PngEncodingPlan
         }
     }
 
+    /// <summary>Packs the pixels of one row as <see cref="PackRow"/> does, from 8 bits per sample; only when <see cref="PacksBytes"/> is set.</summary>
+    /// <param name="rgba">Four bytes per pixel, as <see cref="PngPixels.ReadBytes"/> gives them.</param>
+    /// <param name="raw">Receives <see cref="GetRowBytes"/> bytes.</param>
+    internal void PackBytes(ReadOnlySpan<byte> rgba, Span<byte> raw)
+    {
+        int width = rgba.Length / 4;
+        switch (ColorType)
+        {
+            case 0:
+                for (int x = 0; x < width; x++)
+                {
+                    raw[x] = rgba[x * 4];
+                }
+
+                break;
+            case 2:
+                PixelConverter.ConvertRow(rgba, PixelFormat.Rgba32, raw, PixelFormat.Rgb24, width);
+                break;
+            case 3:
+                PackIndices(MemoryMarshal.Cast<byte, uint>(rgba), raw);
+                break;
+            case 4:
+                for (int x = 0; x < width; x++)
+                {
+                    raw[x * 2] = rgba[x * 4];
+                    raw[(x * 2) + 1] = rgba[(x * 4) + 3];
+                }
+
+                break;
+            default:
+                rgba.CopyTo(raw);
+                break;
+        }
+    }
+
+    private void PackIndices(ReadOnlySpan<uint> pixels, Span<byte> raw)
+    {
+        PngPalette palette = Palette!;
+        int depth = BitDepth;
+        if (depth < 8)
+        {
+            raw.Clear();
+        }
+
+        int x = 0;
+        while (x < pixels.Length)
+        {
+            uint pixel = pixels[x];
+            byte index = palette.IndexOf(ToKey(pixel));
+            int end = EndOfRun(pixels, x + 1, pixel);
+            if (depth == 8)
+            {
+                if (end == x + 1)
+                {
+                    raw[x] = index;
+                }
+                else
+                {
+                    raw[x..end].Fill(index);
+                }
+
+                x = end;
+                continue;
+            }
+
+            for (; x < end; x++)
+            {
+                SetPacked(raw, x, depth, index);
+            }
+        }
+    }
+
+    // The bytes of a pixel in memory order as 0xRRGGBBAA.
+    private static uint ToKey(uint pixel)
+    {
+        return BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(pixel) : pixel;
+    }
+
+    // The first position from x on whose pixel is another one.
+    private static int EndOfRun(ReadOnlySpan<uint> pixels, int x, uint pixel)
+    {
+        if (x >= pixels.Length || pixels[x] != pixel)
+        {
+            return x;
+        }
+
+        if (Vector128.IsHardwareAccelerated)
+        {
+            ref uint first = ref MemoryMarshal.GetReference(pixels);
+            var same = Vector128.Create(pixel);
+            while (x <= pixels.Length - 8 && ((Vector128.LoadUnsafe(ref first, (nuint)x) ^ same) | (Vector128.LoadUnsafe(ref first, (nuint)x + 4) ^ same)) == Vector128<uint>.Zero)
+            {
+                x += 8;
+            }
+        }
+
+        while (x < pixels.Length && pixels[x] == pixel)
+        {
+            x++;
+        }
+
+        return x;
+    }
+
     private static PngEncodingPlan CreatePalette(Scan scan, PngProfileKind profile)
     {
         List<uint> translucent = [];
@@ -299,7 +429,7 @@ internal sealed class PngEncodingPlan
         uint[] ordered = [.. translucent, .. opaque];
         int count = ordered.Length;
         int depth = count <= 2 ? 1 : count <= 4 ? 2 : count <= 16 ? 4 : 8;
-        return new PngEncodingPlan(3, depth, new PngPalette(ordered, translucent.Count), profile);
+        return new PngEncodingPlan(3, depth, new PngPalette(ordered, translucent.Count), profile, scan);
     }
 
     // The bytes before compression: one filter byte and the packed samples per row, plus the PLTE and tRNS chunks of a palette image.
@@ -353,8 +483,11 @@ internal sealed class PngEncodingPlan
     /// <summary>What a pass over the pixels found (FR-IMG-230).</summary>
     private sealed class Scan
     {
-        private readonly Dictionary<uint, bool> _seen = [];
+        private readonly PngColorTable _seen = new();
         private readonly bool[] _grayLevels = new bool[256];
+
+        /// <summary>Gets a value that tells whether the image has more than 8 bits per sample.</summary>
+        internal bool IsWide { get; private init; }
 
         /// <summary>Gets a value that tells whether red, green and blue are equal in every pixel.</summary>
         internal bool IsGray { get; private set; } = true;
@@ -394,8 +527,13 @@ internal sealed class PngEncodingPlan
 
         internal static Scan Read(RasterImage image, CancellationToken cancellationToken)
         {
-            var scan = new Scan();
-            bool wide = PngPixels.IsWide(image.PixelFormat);
+            var scan = new Scan { IsWide = PngPixels.IsWide(image.PixelFormat) };
+            if (!scan.IsWide)
+            {
+                scan.ReadBytes(image, cancellationToken);
+                return scan;
+            }
+
             ushort[] samples = ArrayPool<ushort>.Shared.Rent(image.Width * 4);
             try
             {
@@ -425,7 +563,7 @@ internal sealed class PngEncodingPlan
                             scan.HasAlpha = true;
                         }
 
-                        if (wide && !scan.Needs16 && (((red ^ (red >> 8)) | (green ^ (green >> 8)) | (blue ^ (blue >> 8)) | (alpha ^ (alpha >> 8))) & 0xFF) != 0)
+                        if (!scan.Needs16 && (((red ^ (red >> 8)) | (green ^ (green >> 8)) | (blue ^ (blue >> 8)) | (alpha ^ (alpha >> 8))) & 0xFF) != 0)
                         {
                             scan.Needs16 = true;
                         }
@@ -448,17 +586,7 @@ internal sealed class PngEncodingPlan
 
                         last = key;
                         haveLast = true;
-                        if (scan._seen.TryAdd(key, true))
-                        {
-                            if (scan.Colors.Count == MaxPaletteEntries)
-                            {
-                                scan.TooManyColors = true;
-                            }
-                            else
-                            {
-                                scan.Colors.Add(key);
-                            }
-                        }
+                        scan.AddColor(key);
                     }
                 }
             }
@@ -468,6 +596,60 @@ internal sealed class PngEncodingPlan
             }
 
             return scan;
+        }
+
+        // The pass over an image of 8 bits per sample.
+        private void ReadBytes(RasterImage image, CancellationToken cancellationToken)
+        {
+            byte[] buffer = ArrayPool<byte>.Shared.Rent(image.Width * 4);
+            try
+            {
+                for (int y = 0; y < image.Height; y++)
+                {
+                    if ((y % PartialDecodePolicy.CancellationRowInterval) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
+                    ReadOnlySpan<byte> row = PngPixels.ReadBytes(image, y, buffer);
+                    HasAlpha = HasAlpha || !ConvertSimd.IsOpaque(row);
+                    ReadOnlySpan<uint> pixels = MemoryMarshal.Cast<byte, uint>(row);
+                    for (int x = 0; x < pixels.Length && (IsGray || !TooManyColors);)
+                    {
+                        uint pixel = pixels[x];
+                        uint key = ToKey(pixel);
+                        IsGray = IsGray && ((key >> 8) ^ (key >> 16)) << 16 == 0;
+                        if (IsGray)
+                        {
+                            _grayLevels[key >> 24] = true;
+                        }
+
+                        if (!TooManyColors)
+                        {
+                            AddColor(key);
+                        }
+
+                        x = EndOfRun(pixels, x + 1, pixel);
+                    }
+                }
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+            }
+        }
+
+        private void AddColor(uint key)
+        {
+            int number = _seen.Add(key);
+            if (number == MaxPaletteEntries)
+            {
+                TooManyColors = true;
+            }
+            else if (number == Colors.Count)
+            {
+                Colors.Add(key);
+            }
         }
     }
 }

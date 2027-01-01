@@ -300,6 +300,16 @@ internal sealed class ContributionTable
         return (Grouped ?? throw new InvalidOperationException("The table has no grouped 16-bit weights.")).Weights;
     }
 
+    /// <summary>
+    /// Gets the weights of the groups of <see cref="GetGroupWeights"/> without the repetitions: <see cref="GroupTaps"/> values for each of the <see cref="GroupCount"/> groups of every
+    /// output sample, for kernels that multiply by one lane of a vector.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The table has no grouped layout.</exception>
+    internal ReadOnlySpan<short> GetTapWeights()
+    {
+        return (Grouped ?? throw new InvalidOperationException("The table has no grouped 16-bit weights.")).Taps;
+    }
+
     /// <summary>Gets the first source sample of the groups of every output sample (see <see cref="GetGroupWeights"/>).</summary>
     internal ReadOnlySpan<int> GroupStarts => Grouped is { } grouped ? grouped.Starts : default;
 
@@ -398,11 +408,13 @@ internal sealed class ContributionTable
     /// <summary>The layout of <see cref="GetGroupWeights"/>.</summary>
     private sealed class GroupedWeights
     {
-        private GroupedWeights(int count, int[] starts, short[] weights, int interiorStart, int interiorEnd)
+        private short[]? _weights;
+
+        private GroupedWeights(int count, int[] starts, short[] taps, int interiorStart, int interiorEnd)
         {
             Count = count;
             Starts = starts;
-            Weights = weights;
+            Taps = taps;
             InteriorStart = interiorStart;
             InteriorEnd = interiorEnd;
         }
@@ -415,7 +427,10 @@ internal sealed class ContributionTable
 
         internal int[] Starts { get; }
 
-        internal short[] Weights { get; }
+        internal short[] Taps { get; }
+
+        /// <summary>Gets the layout with repetitions, built on first use.</summary>
+        internal short[] Weights => _weights ??= Repeat(Taps);
 
         /// <summary>Builds the layout, or gives <see langword="null"/> when the groups do not fit in the source or the weights do not fit an array.</summary>
         internal static GroupedWeights? TryCreate(ContributionTable table)
@@ -429,7 +444,7 @@ internal sealed class ContributionTable
             }
 
             int[] starts = new int[length];
-            short[] weights = new short[length * count * GroupWeightCount];
+            short[] weights = new short[length * padded];
             for (int i = 0; i < length; i++)
             {
                 // Padded after the range, or moved back so that the padded range ends at the last source sample; it still covers
@@ -438,17 +453,10 @@ internal sealed class ContributionTable
                 starts[i] = Math.Min(start, table.SourceLength - padded);
                 ReadOnlySpan<int> taps = table.GetWeights(i);
                 int lead = start - starts[i];
-                Span<short> target = weights.AsSpan(i * count * GroupWeightCount, count * GroupWeightCount);
+                Span<short> target = weights.AsSpan((i * padded) + lead, taps.Length);
                 for (int k = 0; k < taps.Length; k++)
                 {
-                    // Tap t of a group: pair t / 2 of its half, element t % 2 of each of the four pairs.
-                    int tap = lead + k;
-                    int within = tap % GroupTaps;
-                    int at = (tap / GroupTaps * GroupWeightCount) + (within / 2 * 8) + (within % 2);
-                    for (int copy = 0; copy < 4; copy++)
-                    {
-                        target[at + (2 * copy)] = (short)taps[k];
-                    }
+                    target[k] = (short)taps[k];
                 }
             }
 
@@ -470,6 +478,23 @@ internal sealed class ContributionTable
             }
 
             return new GroupedWeights(count, starts, weights, interiorStart, interiorEnd);
+        }
+
+        // Tap t of a group: pair t / 2 of its half, element t % 2 of each of the four pairs.
+        private static short[] Repeat(short[] taps)
+        {
+            short[] weights = new short[taps.Length / GroupTaps * GroupWeightCount];
+            for (int tap = 0; tap < taps.Length; tap++)
+            {
+                int within = tap % GroupTaps;
+                int at = (tap / GroupTaps * GroupWeightCount) + (within / 2 * 8) + (within % 2);
+                for (int copy = 0; copy < 4; copy++)
+                {
+                    weights[at + (2 * copy)] = taps[tap];
+                }
+            }
+
+            return weights;
         }
     }
 }

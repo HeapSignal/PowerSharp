@@ -3,7 +3,6 @@
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
-using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Threading;
@@ -236,8 +235,8 @@ internal sealed class PngEncoder : IImageEncoder
         byte[] rawBuffer = ArrayPool<byte>.Shared.Rent(rawBytes);
         byte[] previousBuffer = ArrayPool<byte>.Shared.Rent(rawBytes);
         byte[] lineBuffer = ArrayPool<byte>.Shared.Rent(rawBytes + 1);
-        byte[] scratchBuffer = ArrayPool<byte>.Shared.Rent(rawBytes);
-        ushort[] samples = ArrayPool<ushort>.Shared.Rent(width * 4);
+        byte[] pixelBuffer = ArrayPool<byte>.Shared.Rent(width * 4);
+        ushort[] samples = plan.PacksBytes ? [] : ArrayPool<ushort>.Shared.Rent(width * 4);
         try
         {
             previousBuffer.AsSpan(0, rawBytes).Clear();
@@ -251,11 +250,19 @@ internal sealed class PngEncoder : IImageEncoder
                         cancellationToken.ThrowIfCancellationRequested();
                     }
 
-                    PngPixels.ReadRow(image, y, samples.AsSpan(0, width * 4));
                     Span<byte> raw = rawBuffer.AsSpan(0, rawBytes);
-                    plan.PackRow(samples.AsSpan(0, width * 4), width, raw);
+                    if (plan.PacksBytes)
+                    {
+                        plan.PackBytes(PngPixels.ReadBytes(image, y, pixelBuffer), raw);
+                    }
+                    else
+                    {
+                        PngPixels.ReadRow(image, y, samples.AsSpan(0, width * 4));
+                        plan.PackRow(samples.AsSpan(0, width * 4), width, raw);
+                    }
+
                     Span<byte> line = lineBuffer.AsSpan(0, rawBytes + 1);
-                    PngFilterSelector.Apply(strategy, unit, raw, previousBuffer.AsSpan(0, rawBytes), line, scratchBuffer.AsSpan(0, rawBytes));
+                    PngFilterSelector.Apply(strategy, unit, raw, previousBuffer.AsSpan(0, rawBytes), line);
                     zlib.Write(line);
                     (rawBuffer, previousBuffer) = (previousBuffer, rawBuffer);
                 }
@@ -268,8 +275,11 @@ internal sealed class PngEncoder : IImageEncoder
             ArrayPool<byte>.Shared.Return(rawBuffer);
             ArrayPool<byte>.Shared.Return(previousBuffer);
             ArrayPool<byte>.Shared.Return(lineBuffer);
-            ArrayPool<byte>.Shared.Return(scratchBuffer);
-            ArrayPool<ushort>.Shared.Return(samples);
+            ArrayPool<byte>.Shared.Return(pixelBuffer);
+            if (samples.Length > 0)
+            {
+                ArrayPool<ushort>.Shared.Return(samples);
+            }
         }
     }
 
@@ -383,7 +393,7 @@ internal sealed class PngEncoder : IImageEncoder
 /// <summary>The palette of a PNG image: the colours as 0xRRGGBBAA, the translucent ones first.</summary>
 internal sealed class PngPalette
 {
-    private readonly Dictionary<uint, byte> _indices;
+    private readonly PngColorTable _indices = new();
 
     /// <summary>Initializes a palette.</summary>
     /// <param name="colors">The colours in file order as 0xRRGGBBAA, in the order that the palette gets: translucent entries first.</param>
@@ -392,10 +402,9 @@ internal sealed class PngPalette
     {
         Colors = colors;
         TranslucentCount = translucentCount;
-        _indices = new Dictionary<uint, byte>(colors.Length);
-        for (int index = 0; index < colors.Length; index++)
+        foreach (uint color in colors)
         {
-            _indices[colors[index]] = (byte)index;
+            _ = _indices.Add(color);
         }
     }
 
@@ -413,6 +422,63 @@ internal sealed class PngPalette
     /// <returns>The index.</returns>
     internal byte IndexOf(uint color)
     {
-        return _indices[color];
+        return (byte)_indices.IndexOf(color);
+    }
+}
+
+/// <summary>A table of up to 256 different colours that numbers them in the order in which they come.</summary>
+internal sealed class PngColorTable
+{
+    /// <summary>The most colours of a table.</summary>
+    internal const int MaxColors = 256;
+
+    private const int SlotBits = 10;
+    private const int SlotMask = (1 << SlotBits) - 1;
+
+    // Open addressing: at least three of four slots are free, so that every search ends. A slot holds the number of its colour and one, 0 when it is free.
+    private readonly uint[] _colors = new uint[1 << SlotBits];
+    private readonly ushort[] _numbers = new ushort[1 << SlotBits];
+    private int _count;
+
+    /// <summary>Adds a colour that may be in the table already.</summary>
+    /// <param name="color">The colour.</param>
+    /// <returns>Its number, from 0 on; <see cref="MaxColors"/> when it is new and the table is full.</returns>
+    internal int Add(uint color)
+    {
+        int slot = Find(color);
+        if (_numbers[slot] == 0)
+        {
+            if (_count == MaxColors)
+            {
+                return MaxColors;
+            }
+
+            _colors[slot] = color;
+            _numbers[slot] = (ushort)++_count;
+        }
+
+        return _numbers[slot] - 1;
+    }
+
+    /// <summary>Gets the number of a colour.</summary>
+    /// <param name="color">The colour.</param>
+    /// <returns>Its number; -1 when it is not in the table.</returns>
+    internal int IndexOf(uint color)
+    {
+        return _numbers[Find(color)] - 1;
+    }
+
+    // The slot of the colour, or the free slot that it would take.
+    private int Find(uint color)
+    {
+        uint[] colors = _colors;
+        ushort[] numbers = _numbers;
+        int slot = (int)((color * 0x9E37_79B1u) >> (32 - SlotBits));
+        while (numbers[slot] != 0 && colors[slot] != color)
+        {
+            slot = (slot + 1) & SlotMask;
+        }
+
+        return slot;
     }
 }

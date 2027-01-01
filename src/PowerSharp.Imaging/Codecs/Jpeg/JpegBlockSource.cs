@@ -3,6 +3,7 @@
 using System;
 using System.Buffers.Binary;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Imaging.Processing.Simd;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
@@ -64,14 +65,17 @@ internal sealed class JpegBlockSource
     private readonly short[] _blocks;
     private readonly int[] _blockComponents;
     private readonly int[] _scratch = new int[ForwardDct.BlockLength];
+    private readonly short[][]? _prepared;
 
     /// <summary>Initializes the source.</summary>
     /// <param name="image">The image; its pixel format is one that the encoder accepts.</param>
     /// <param name="components">The components of the frame; one for gray, else three with the luminance first.</param>
     /// <param name="quantization">The quantization tables in zigzag order by table slot.</param>
     /// <param name="background">The colour that pixels with alpha are composited on.</param>
-    internal JpegBlockSource(RasterImage image, JpegEncodeComponent[] components, ushort[][] quantization, Rgba32 background)
+    /// <param name="scalar">Whether to use the scalar forms only, for the tests that compare them with the kernels of <see cref="JpegEncodeSimd"/>.</param>
+    internal JpegBlockSource(RasterImage image, JpegEncodeComponent[] components, ushort[][] quantization, Rgba32 background, bool scalar = false)
     {
+        _prepared = scalar || !JpegEncodeSimd.IsSupported ? null : Array.ConvertAll(quantization, static table => JpegEncodeSimd.PrepareQuantization(table));
         _image = image;
         _components = components;
         _quantization = quantization;
@@ -177,7 +181,7 @@ internal sealed class JpegBlockSource
         for (int r = 0; r < McuHeight; r++)
         {
             int y = Math.Min(top + r, Height - 1);
-            ReadOnlySpan<byte> pixels = FetchRow(y);
+            ReadOnlySpan<byte> pixels = FetchRow(y, out int pixelBytes);
             int offset = r * _paddedWidth;
             if (_gray)
             {
@@ -185,7 +189,7 @@ internal sealed class JpegBlockSource
             }
             else
             {
-                ConvertRow(pixels, offset);
+                ConvertRow(pixels, pixelBytes, offset);
             }
 
             // The last pixel fills the rest of the last MCU.
@@ -202,26 +206,32 @@ internal sealed class JpegBlockSource
         }
     }
 
-    private void ConvertRow(ReadOnlySpan<byte> pixels, int offset)
+    private void ConvertRow(ReadOnlySpan<byte> pixels, int pixelBytes, int offset)
     {
         byte[] cb = _cb!;
         byte[] cr = _cr!;
-        for (int x = 0; x < Width; x++)
+        bool swapped = pixelBytes == 4 && _image.PixelFormat == PixelFormat.Bgra32Premultiplied;
+        int x = _prepared is null
+            ? 0
+            : JpegEncodeSimd.ConvertRow(pixels, pixelBytes, swapped, Width, _luma.AsSpan(offset), cb.AsSpan(offset), cr.AsSpan(offset));
+        for (; x < Width; x++)
         {
-            int red = pixels[x * 3];
-            int green = pixels[(x * 3) + 1];
-            int blue = pixels[(x * 3) + 2];
+            int red = pixels[(x * pixelBytes) + (swapped ? 2 : 0)];
+            int green = pixels[(x * pixelBytes) + 1];
+            int blue = pixels[(x * pixelBytes) + (swapped ? 0 : 2)];
             _luma[offset + x] = (byte)((s_yRed[red] + s_yGreen[green] + s_yBlue[blue]) >> FixedBits);
             cb[offset + x] = (byte)((s_cbRed[red] + s_cbGreen[green] + s_cbBlue[blue]) >> FixedBits);
             cr[offset + x] = (byte)((s_crRed[red] + s_crGreen[green] + s_crBlue[blue]) >> FixedBits);
         }
     }
 
-    // The pixels of one row as gray bytes or RGB triples: alpha is composited on the background, 16-bit samples are reduced to 8 bits.
-    private ReadOnlySpan<byte> FetchRow(int y)
+    // The pixels of one row as gray bytes or RGB triples: alpha is composited on the background, 16-bit samples are reduced to 8 bits. An opaque row of
+    // four bytes a pixel has its colours as they are, so it stays in place.
+    private ReadOnlySpan<byte> FetchRow(int y, out int pixelBytes)
     {
         ReadOnlySpan<byte> row = _image.GetRowSpan(y);
         PixelFormat format = _image.PixelFormat;
+        pixelBytes = _gray ? 1 : 3;
         switch (format)
         {
             case PixelFormat.Gray8:
@@ -235,6 +245,11 @@ internal sealed class JpegBlockSource
                 if (HasTranslucency(row, format))
                 {
                     SawTranslucency = true;
+                }
+                else if (!_gray && _prepared is not null && format is PixelFormat.Rgba32 or PixelFormat.Rgba32Premultiplied or PixelFormat.Bgra32Premultiplied)
+                {
+                    pixelBytes = 4;
+                    return row;
                 }
 
                 AlphaFlatten.FlattenRow(row, format, _flat, _gray ? PixelFormat.Gray8 : PixelFormat.Rgb24, Width, _background);
@@ -270,15 +285,7 @@ internal sealed class JpegBlockSource
                 return false;
             default:
                 // Rgba32, Rgba32Premultiplied and Bgra32Premultiplied keep alpha in the fourth byte.
-                for (int x = 0; x < Width; x++)
-                {
-                    if (row[(x * 4) + 3] != 255)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
+                return !ConvertSimd.IsOpaque(row[..(Width * 4)]);
         }
     }
 
@@ -301,7 +308,21 @@ internal sealed class JpegBlockSource
             int area = factorX * factorY;
             for (int y = 0; y < targetHeight; y++)
             {
-                for (int x = 0; x < targetWidth; x++)
+                int done = 0;
+                if (area == 1)
+                {
+                    source.AsSpan(y * targetWidth, targetWidth).CopyTo(target.AsSpan(y * targetWidth));
+                    continue;
+                }
+
+                if (_prepared is not null && factorX == 2 && factorY <= 2)
+                {
+                    ReadOnlySpan<byte> upper = source.AsSpan(y * factorY * _paddedWidth, _paddedWidth);
+                    ReadOnlySpan<byte> lower = factorY == 2 ? source.AsSpan(((y * factorY) + 1) * _paddedWidth, _paddedWidth) : default;
+                    done = JpegEncodeSimd.Average(upper, lower, target.AsSpan(y * targetWidth, targetWidth));
+                }
+
+                for (int x = done; x < targetWidth; x++)
                 {
                     int sum = 0;
                     for (int j = 0; j < factorY; j++)
@@ -337,6 +358,17 @@ internal sealed class JpegBlockSource
                     {
                         int x0 = ((mcu * component.Horizontal) + bx) * 8;
                         int y0 = by * 8;
+                        if (_prepared is not null)
+                        {
+                            JpegEncodeSimd.TransformAndQuantize(
+                                plane.AsSpan((y0 * planeWidth) + x0),
+                                planeWidth,
+                                _prepared[component.TableSlot],
+                                _blocks.AsSpan(block * ForwardDct.BlockLength, ForwardDct.BlockLength));
+                            block++;
+                            continue;
+                        }
+
                         for (int j = 0; j < 8; j++)
                         {
                             int line = ((y0 + j) * planeWidth) + x0;

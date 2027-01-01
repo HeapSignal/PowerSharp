@@ -622,10 +622,9 @@ public sealed class PngEncoderTests
         byte[] raw = new byte[8];
         byte[] above = new byte[8];
         byte[] line = new byte[9];
-        byte[] scratch = new byte[8];
 
         // All zeros: every filter gives zeros, the lowest type wins.
-        Assert.AreEqual(0, PngFilterSelector.Apply(PngFilterStrategy.Adaptive, 1, raw, above, line, scratch));
+        Assert.AreEqual(0, PngFilterSelector.Apply(PngFilterStrategy.Adaptive, 1, raw, above, line));
         Assert.AreEqual(2, PngFilterSelector.AbsoluteSum([0x01, 0xFF, 0x00]));
         Assert.AreEqual(128, PngFilterSelector.AbsoluteSum([0x80]));
         Assert.AreEqual(4, PngFilterSelector.FixedType(PngFilterStrategy.Paeth));

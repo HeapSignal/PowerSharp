@@ -465,83 +465,38 @@ internal sealed class JpegEncoder : IImageEncoder
                     int component = blockComponents[b];
                     int slot = components[component].TableSlot;
                     ReadOnlySpan<short> block = blocks.Slice(((mcu * blockComponents.Length) + b) * ForwardDct.BlockLength, ForwardDct.BlockLength);
+                    int difference = block[0] - predictors[component];
+                    predictors[component] = block[0];
                     if (writer is not null)
                     {
-                        CodeBlock(block, ref predictors[component], writer, dcTables![slot], acTables![slot], null, null);
+                        writer.WriteBlock(block, difference, dcTables![slot], acTables![slot]);
                     }
                     else
                     {
-                        CodeBlock(block, ref predictors[component], null, null, null, dcStats![slot], acStats![slot]);
+                        CountBlock(block, difference, dcStats![slot], acStats![slot]);
                     }
                 }
             }
         }
     }
 
-    // One block (T.81 F.1.2.1 and F.1.2.2): the DC difference as a size and its bits, the AC coefficients as run and size symbols with
-    // ZRL (0xF0) for runs of 16 zeros and EOB (0x00) for the zeros up to the end.
-    private static void CodeBlock(
-        ReadOnlySpan<short> block,
-        ref int predictor,
-        JpegBitWriter? writer,
-        HuffmanEncoder? dc,
-        HuffmanEncoder? ac,
-        long[]? dcStats,
-        long[]? acStats)
+    // Counts the symbols that JpegBitWriter.WriteBlock writes for a block.
+    private static void CountBlock(ReadOnlySpan<short> block, int difference, long[] dcStats, long[] acStats)
     {
-        int difference = block[0] - predictor;
-        predictor = block[0];
-        int size = SizeOf(difference);
-        Emit(writer, dc, dcStats, size, difference, size);
-
-        int run = 0;
-        for (int k = 1; k < ForwardDct.BlockLength; k++)
+        dcStats[HuffmanEncoder.SizeOf(difference)]++;
+        int last = 0;
+        for (ulong map = JpegEncodeSimd.NonZero(block) & ~1ul; map != 0; map &= map - 1)
         {
-            int value = block[k];
-            if (value == 0)
-            {
-                run++;
-                continue;
-            }
-
-            while (run >= 16)
-            {
-                Emit(writer, ac, acStats, 0xF0, 0, 0);
-                run -= 16;
-            }
-
-            int category = SizeOf(value);
-            Emit(writer, ac, acStats, (run << 4) | category, value, category);
-            run = 0;
+            int k = BitOperations.TrailingZeroCount(map);
+            int run = k - last - 1;
+            last = k;
+            acStats[0xF0] += run >> 4;
+            acStats[((run & 15) << 4) | HuffmanEncoder.SizeOf(block[k])]++;
         }
 
-        if (run > 0)
+        if (last != ForwardDct.BlockLength - 1)
         {
-            Emit(writer, ac, acStats, 0x00, 0, 0);
-        }
-    }
-
-    // The number of bits of the magnitude: the category of T.81 table F.1.
-    private static int SizeOf(int value)
-    {
-        int magnitude = Math.Abs(value);
-        return magnitude == 0 ? 0 : BitOperations.Log2((uint)magnitude) + 1;
-    }
-
-    // Writes (or counts) a symbol and the extra bits of the value: the value itself, or its ones' complement when it is negative.
-    private static void Emit(JpegBitWriter? writer, HuffmanEncoder? table, long[]? statistics, int symbol, int value, int size)
-    {
-        if (writer is null)
-        {
-            statistics![symbol]++;
-            return;
-        }
-
-        table!.Write(writer, symbol);
-        if (size > 0)
-        {
-            uint bits = (uint)(value < 0 ? value - 1 : value) & ((1u << size) - 1);
-            writer.PutBits(bits, size);
+            acStats[0x00]++;
         }
     }
 }
