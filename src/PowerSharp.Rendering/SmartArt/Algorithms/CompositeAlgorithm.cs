@@ -46,7 +46,8 @@ internal static class CompositeAlgorithm
     {
         foreach (LayoutItem child in item.Children)
         {
-            if (child.Children.Count == 0 && pass.Solver.Store.FindAssignment(child, type) is { Constraint.ReferenceType: not (ConstraintType.None or ConstraintType.Unknown) } assignment
+            if (child.Children.Count == 0 && pass.Solver.Store.FindAssignment(child, type) is { } assignment
+                && (assignment.Constraint.ReferenceType is not (ConstraintType.None or ConstraintType.Unknown) || ConstraintSolver.IsUnsized(assignment, child))
                 && (assignment.Declarer == child || (assignment.Constraint.Operator == BoolOperator.Equal && assignment.Declarer != item)))
             {
                 return true;
@@ -56,9 +57,50 @@ internal static class CompositeAlgorithm
         return false;
     }
 
+    // Whether a child gets lower with its width while the others keep the scale that they needed before: one that the list of the container says to be at most a part of its width high, or
+    // one that takes its height from its width itself, when a child has a rule for its height. A bound in the list of the child itself switches this off (Windows 16.0.20729).
+    private static bool FollowsWidth(LayoutPass pass, LayoutItem item, LayoutItem child, bool hasHeightRule)
+    {
+        return !pass.Solver.BoundsItself(child) && (pass.Solver.IsFlat(child, item) || (hasHeightRule && pass.Solver.TakesHeightFromWidth(child)));
+    }
+
+    private static bool HasFollower(LayoutPass pass, LayoutItem item, bool hasHeightRule)
+    {
+        foreach (LayoutItem child in item.Children)
+        {
+            if (FollowsWidth(pass, item, child, hasHeightRule))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasHeightRule(LayoutItem item)
+    {
+        foreach (LayoutItem child in item.Children)
+        {
+            foreach (Rule rule in child.Instance.Rules)
+            {
+                if (rule is { Type: ConstraintType.Height, For: ConstraintRelationship.Self } && RuleApplier.IsUsable(rule))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
     {
         List<PlacedBlock> placed = pass.Pool.Placed(item.Children.Count);
+        bool isWhole = item.ScaleX == 1 && item.ScaleY == 1 && !(box.Width < item.WholeWidth - LayoutPass.Tolerance);
+        item.WholeWidth = isWhole ? box.Width : item.WholeWidth;
+        item.WholeScale = isWhole ? 1 : item.WholeScale;
+        bool hasHeightRule = item.WholeScale < 1 && HasHeightRule(item);
+        bool keepsScale = item.WholeScale < 1 && HasFollower(pass, item, hasHeightRule);
         foreach (LayoutItem child in item.Children)
         {
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
@@ -71,6 +113,8 @@ internal static class CompositeAlgorithm
             (double y, double height) = Solve(
                 pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
                 ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+            // A shape that is as high as its width allows got lower with it, and the others keep the scale that they needed before (Windows 16.0.20729, Horizontal Action List).
+            height *= keepsScale && !FollowsWidth(pass, item, child, hasHeightRule) ? item.WholeScale : 1;
             if (item.ContentScale is { } content and not 1)
             {
                 (x, width, y, height) = (x * content, width * content, y * content, height * content);
@@ -107,6 +151,7 @@ internal static class CompositeAlgorithm
         bool hasBoxRatio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
         if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio && HasEqual(pass, item, scaleY < 1 ? ConstraintType.Height : ConstraintType.Width))
         {
+            item.WholeScale = isWhole ? scaleY : item.WholeScale;
             (scaleX, scaleY) = (scaleY < 1 ? scaleX : 1, 1);
         }
         else if (!fits && scale < 1 && item.ContentScale is null && !hasBoxRatio)

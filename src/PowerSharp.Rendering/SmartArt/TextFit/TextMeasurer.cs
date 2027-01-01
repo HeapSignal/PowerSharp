@@ -75,7 +75,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     /// <param name="adjustments">The adjustments of the geometry that the layout decided.</param>
     internal double GetOverflow(LayoutItem item, double width, double height, IReadOnlyList<double>? adjustments = null)
     {
-        if (!HasText(item))
+        if (GetParagraphs(item).Count == 0)
         {
             return 0;
         }

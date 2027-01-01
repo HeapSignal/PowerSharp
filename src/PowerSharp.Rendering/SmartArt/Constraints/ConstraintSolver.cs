@@ -344,10 +344,16 @@ internal sealed class ConstraintSolver
         double greatest = double.PositiveInfinity;
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
-            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual && HasReference(bound) && (!IsLength(type) || IsLength(bound.Constraint.ReferenceType)) ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
+            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual && HasReference(bound) && !RefersToNoLetters(bound) && (!IsLength(type) || IsLength(bound.Constraint.ReferenceType)) ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
         }
 
         return greatest;
+    }
+
+    // The size of a text without letters bounds no other text (Windows 16.0.20729).
+    private bool RefersToNoLetters(ConstraintBinding bound)
+    {
+        return IsFontSize(bound.Constraint.Type) && IsFontSize(bound.Constraint.ReferenceType) && FindReference(bound) is { HasNoLetters: true };
     }
 
     // A group of font sizes that refers to a member of another group is one group with it: the text that needs the smallest size decides for all.
@@ -396,7 +402,7 @@ internal sealed class ConstraintSolver
         return parts;
     }
 
-    // A bound does not hold for an item in a line that is in a line (Windows 16.0.20729).
+    // A bound does not hold for an item in a line that is in a line, unless the item has it in its own list and no other list gives it the length (Windows 16.0.20729).
     private static bool IsNested(LayoutItem item)
     {
         return item.Parent is { Algorithm: AlgorithmType.Linear, Parent.Algorithm: AlgorithmType.Linear };
@@ -467,9 +473,20 @@ internal sealed class ConstraintSolver
     {
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
+            bool isRatio = IsRatio(bound, item) && IsInRatio(item);
+            if (isRatio && (bound.Constraint.Operator == BoolOperator.GreaterThanOrEqual || !IsFirstRatio(bound, item)))
+            {
+                continue;
+            }
+
             // PowerPoint leaves out a bound that refers to a name that no item has, and a bound of a width or height that refers to another kind of value, like a user variable or
             // a margin (Windows 16.0.20729).
-            if ((IsLength(type) && (IsNested(item) || !IsLength(bound.Constraint.ReferenceType))) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsLeftOutInGrid(bound, item) || IsMutual(bound))
+            if (!isRatio && ((IsLength(type) && ((IsNested(item) && (bound.Declarer != item || (assignment is not null && assignment.Declarer != item))) || !IsLength(bound.Constraint.ReferenceType))) || !HasReference(bound) || IsLeftOut(bound, assignment) || IsInsideOfLine(bound, item) || IsAnswered(bound, item) || IsLeftOutInGrid(bound, item) || IsMutual(bound)))
+            {
+                continue;
+            }
+
+            if (RefersToNoLetters(bound))
             {
                 continue;
             }
@@ -478,7 +495,152 @@ internal sealed class ConstraintSolver
             value = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(value, limit) : Math.Max(value, limit);
         }
 
-        return value;
+        return type is ConstraintType.Width or ConstraintType.Height ? Math.Min(value, GetGreatestForOther(item, type == ConstraintType.Width ? ConstraintType.Height : ConstraintType.Width)) : value;
+    }
+
+    // An item that says that its width is at least a part of its height does not get wider: its height gets smaller until that is true, and the other way round
+    // (Windows 16.0.20729, Circular Picture Callout).
+    private double GetGreatestForOther(LayoutItem item, ConstraintType other)
+    {
+        double greatest = double.PositiveInfinity;
+        foreach (ConstraintBinding bound in Store.GetBounds(item, other))
+        {
+            if (IsLeadingRatio(bound, item))
+            {
+                greatest = Math.Min(greatest, GetBeforeBounds(item, other) / bound.Constraint.Factor);
+            }
+        }
+
+        return greatest;
+    }
+
+    /// <summary>Gets the size that an item of a line has after the line got smaller, or the root in its frame, when the item says that one of its lengths is at least a part of the other.</summary>
+    internal (double Width, double Height) GetDrawnSize(LayoutItem item, double width, double height)
+    {
+        if (!IsInRatio(item))
+        {
+            return (width, height);
+        }
+
+        // Now all of the bounds count, one after the other.
+        foreach (Constraint constraint in item.Instance.Constraints)
+        {
+            foreach (ConstraintBinding bound in Store.GetBounds(item, constraint.Type))
+            {
+                if (bound.Constraint == constraint && IsRatio(bound, item))
+                {
+                    bool isLower = constraint.Operator == BoolOperator.GreaterThanOrEqual;
+                    (width, height) = (constraint.Type == ConstraintType.Width) == isLower
+                        ? (width, Math.Min(height, isLower ? width / constraint.Factor : width * constraint.Factor))
+                        : (Math.Min(width, isLower ? height / constraint.Factor : height * constraint.Factor), height);
+                }
+            }
+        }
+
+        return (width, height);
+    }
+
+    /// <summary>Whether the list of an item says that another one, or itself, is at most a part of its own width high. A container can say it as a lower bound of the width too.</summary>
+    internal bool IsFlat(LayoutItem item, LayoutItem declarer)
+    {
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Height))
+        {
+            if (bound.Declarer == declarer && bound.Constraint is { Operator: BoolOperator.LessThanOrEqual, ReferenceType: ConstraintType.Width } && FindReference(bound) == item)
+            {
+                return true;
+            }
+        }
+
+        if (declarer == item)
+        {
+            return false;
+        }
+
+        foreach (ConstraintBinding bound in Store.GetBounds(item, ConstraintType.Width))
+        {
+            if (bound.Declarer == declarer && bound.Constraint.Operator == BoolOperator.GreaterThanOrEqual && IsRatio(bound, item))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether the list of an item itself bounds one of its two lengths by the other.</summary>
+    internal bool BoundsItself(LayoutItem item)
+    {
+        return HasOwn(Store.GetBounds(item, ConstraintType.Width)) || HasOwn(Store.GetBounds(item, ConstraintType.Height));
+
+        bool HasOwn(List<ConstraintBinding> bounds)
+        {
+            foreach (ConstraintBinding bound in bounds)
+            {
+                if (bound.Declarer == item && IsRatio(bound, item))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Whether the list of an item itself gives it a height that is a part of its width.</summary>
+    internal bool TakesHeightFromWidth(LayoutItem item)
+    {
+        return Store.FindAssignment(item, ConstraintType.Height) is { Constraint.ReferenceType: ConstraintType.Width } assignment && assignment.Declarer == item && FindReference(assignment) == item;
+    }
+
+    // Whether one of the bounds between the two lengths of an item is a lower one: then only the first of them counts.
+    private bool IsInRatio(LayoutItem item)
+    {
+        return HasLower(Store.GetBounds(item, ConstraintType.Width)) || HasLower(Store.GetBounds(item, ConstraintType.Height));
+
+        bool HasLower(List<ConstraintBinding> bounds)
+        {
+            foreach (ConstraintBinding bound in bounds)
+            {
+                if (bound.Constraint.Operator == BoolOperator.GreaterThanOrEqual && IsRatio(bound, item))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    private bool IsLeadingRatio(ConstraintBinding bound, LayoutItem item)
+    {
+        return bound.Constraint.Operator == BoolOperator.GreaterThanOrEqual && IsRatio(bound, item) && IsFirstRatio(bound, item);
+    }
+
+    private bool IsFirstRatio(ConstraintBinding bound, LayoutItem item)
+    {
+        List<Constraint> list = bound.Declarer.Instance.Constraints;
+        int index = list.IndexOf(bound.Constraint);
+        return !HasEarlier(ConstraintType.Width) && !HasEarlier(ConstraintType.Height);
+
+        bool HasEarlier(ConstraintType type)
+        {
+            foreach (ConstraintBinding other in Store.GetBounds(item, type))
+            {
+                if (other.Declarer == bound.Declarer && IsRatio(other, item) && list.IndexOf(other.Constraint) < index)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    // A bound of one length of an item by the other one, from its own list or that of a composite around it.
+    private bool IsRatio(ConstraintBinding bound, LayoutItem item)
+    {
+        return (bound.Declarer == item || (bound.Declarer == item.Parent && item.Parent is { Algorithm: AlgorithmType.Composite })) && bound.Constraint is { Factor: > 0, Type: ConstraintType.Width or ConstraintType.Height, ReferenceType: ConstraintType.Width or ConstraintType.Height } constraint
+            && constraint.Type != constraint.ReferenceType && FindReference(bound) == item;
     }
 
     /// <summary>Gets the width that an item of a line is drawn with when it may not be wider than its height, or a part of it, says.</summary>
@@ -616,7 +778,7 @@ internal sealed class ConstraintSolver
             return LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(said.Binding, child));
         }
 
-        return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)
+        return constraint.ReferenceType == ConstraintType.None ? IsUnsized(binding, target) ? DefaultSize : LayoutUnits.Bound(constraint.Value)
             : constraint.ReferenceType != ConstraintType.Unknown && FindReference(binding) is { } reference && (reference != target || constraint.ReferenceType != constraint.Type)
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * (binding.Declarer != reference && IsBeforeBounds(constraint, reference, target) ? GetBeforeBounds(reference, constraint.ReferenceType)
                     : Get(reference, constraint.ReferenceType, asDeclared: reference != binding.Declarer)))
@@ -624,6 +786,13 @@ internal sealed class ConstraintSolver
             : _declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) declared) && FindReference(binding) is null
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(declared.Binding, target))
             : LayoutUnits.Bound(constraint.Value);
+    }
+
+    // A text that says itself that its width or height is 0 has the default one (Windows 16.0.20729, Horizontal Action List). Other items do have no size then, and so does a text when a
+    // list around it says so.
+    internal static bool IsUnsized(ConstraintBinding? binding, LayoutItem target)
+    {
+        return binding is { Constraint: { Value: 0, ReferenceType: ConstraintType.None, Type: ConstraintType.Width or ConstraintType.Height } } && binding.Declarer == target && target.Algorithm == AlgorithmType.Text;
     }
 
     // Two lengths that bound each other are both the smaller one: each sees the other without the bound by itself (Windows 16.0.20729, Horizontal Picture List).

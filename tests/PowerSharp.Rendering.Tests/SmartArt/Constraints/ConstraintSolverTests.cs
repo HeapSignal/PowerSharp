@@ -33,7 +33,7 @@ public sealed class ConstraintSolverTests
     [DataRow("w for=ch refType=userA refFor=ch refForName=b fact=2|userA for=ch val=7", "", 14, DisplayName = "a user variable")]
     [DataRow("w for=ch refType=userZ|userZ val=9", "", 9, DisplayName = "a user variable of the root")]
     [DataRow("w for=ch val=30", "w refType=h op=lte|h val=20", 20, DisplayName = "an upper bound")]
-    [DataRow("w for=ch val=30", "w refType=h op=gte|h val=45", 45, DisplayName = "a lower bound")]
+    [DataRow("w for=ch val=30", "w refType=h op=gte|h val=45", 30, DisplayName = "a lower bound by the height, which makes the item lower and not wider")]
     [DataRow("w for=ch val=30", "w refType=userB op=lte|userB val=20", 30, DisplayName = "an upper bound that is no length")]
     [DataRow("w for=ch val=30", "w refType=userB op=gte|userB val=45", 30, DisplayName = "a lower bound that is no length")]
     [DataRow("w for=ch val=30", "w op=lte val=20", 30, DisplayName = "a bound without a reference")]
@@ -44,6 +44,15 @@ public sealed class ConstraintSolverTests
     public void Get_FollowsTheConstraints(string root, string own, double expected)
     {
         Assert.AreEqual(expected, Solve(root, own, static (solver, item) => solver.Get(item, ConstraintType.Width)), 1e-9);
+    }
+
+    [TestMethod]
+    [DataRow("w refType=h op=gte|h val=45", 30, DisplayName = "the height gets as small as the width")]
+    [DataRow("w refType=h op=gte fact=2|h val=45", 15, DisplayName = "the height gets half as small as the width")]
+    [DataRow("w refType=h op=gte|h val=20", 20, DisplayName = "the bound holds already")]
+    public void LowerBoundByTheHeight_MakesTheItemLower(string own, double expected)
+    {
+        Assert.AreEqual((30, expected), Solve("w for=ch val=30", own, static (solver, item) => (solver.Get(item, ConstraintType.Width), solver.Get(item, ConstraintType.Height))));
     }
 
     [TestMethod]

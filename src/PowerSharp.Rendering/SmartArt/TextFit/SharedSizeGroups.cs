@@ -431,10 +431,17 @@ internal static class SharedSizeGroups
 
     private static double? FindSharedFont(ConstraintBinding group, List<LayoutBlock> members)
     {
+        // A text without letters decides nothing for the others (Windows 16.0.20729, Name and Title Organization Chart).
+        bool hasLetters = false;
+        foreach (LayoutBlock member in members)
+        {
+            hasLetters |= !member.Item.HasNoLetters;
+        }
+
         double least = double.PositiveInfinity;
         foreach (LayoutBlock member in members)
         {
-            least = GetSize(member) is > 0 and var size ? Math.Min(least, GetWhole(size, group.GetPart(member.Item))) : least;
+            least = (!hasLetters || !member.Item.HasNoLetters) && GetSize(member) is > 0 and var size ? Math.Min(least, GetWhole(size, group.GetPart(member.Item))) : least;
         }
 
         foreach (LayoutBlock member in members)

@@ -51,6 +51,8 @@ internal static class TextFitter
         // The trace tells the size of the constraint, not the limit, as the one that the first rule replaces.
         double replaced = isWhole ? 0 : declared;
         double overflow = Overflow(width, height);
+        bool hasLetters = pass.Text.HasText(item);
+        item.HasNoLetters = !hasLetters;
         foreach (Rule rule in item.Instance.Rules)
         {
             if (overflow <= 0)
@@ -58,7 +60,8 @@ internal static class TextFitter
                 break;
             }
 
-            if (!RuleApplier.IsUsable(rule) || rule.For != ConstraintRelationship.Self)
+            // A text without letters is fitted as a line of text, but no length grows for it (Windows 16.0.20729).
+            if (!RuleApplier.IsUsable(rule) || rule.For != ConstraintRelationship.Self || (!hasLetters && !ConstraintSolver.IsFontSize(rule.Type)))
             {
                 continue;
             }
@@ -121,12 +124,12 @@ internal static class TextFitter
         }
 
         // A shape of a transition often has no text, and then no size to tell.
-        if (pass.Trace is { } trace && pass.Text.HasText(item))
+        if (pass.Trace is { } trace && hasLetters)
         {
             trace.FontFit(item, declared, solver.Get(item, ConstraintType.PrimaryFontSize), Math.Max(0, overflow));
         }
 
-        return (width, height, Math.Max(0, overflow), greatestWidth, width > startWidth + LayoutPass.Tolerance, askedWidth);
+        return (width, height, hasLetters ? Math.Max(0, overflow) : 0, greatestWidth, width > startWidth + LayoutPass.Tolerance, askedWidth);
 
         void Limit(ConstraintType type, double greatest)
         {

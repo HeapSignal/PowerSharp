@@ -29,6 +29,7 @@ internal static class FrameFitter
         solver.Give(root, boxWidth, double.NaN);
         boxHeight = SizeOf(ConstraintType.Height, height);
         solver.Give(root, double.NaN, double.NaN);
+        (boxWidth, boxHeight) = solver.GetDrawnSize(root, boxWidth, boxHeight);
         return (0, 0, boxWidth, boxHeight);
 
         double SizeOf(ConstraintType type, double available)

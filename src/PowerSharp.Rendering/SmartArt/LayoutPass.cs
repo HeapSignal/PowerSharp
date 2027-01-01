@@ -226,6 +226,18 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             block = RuleApplier.Apply(this, item, block, place);
         }
 
+        bool isColumn = item is { Algorithm: AlgorithmType.Linear, Parent.Algorithm: AlgorithmType.Linear } && !Reversal.OfLinear(item, DiagramLinearDirection.FromLeft).IsRow;
+        bool isWhole = item.ScaleX == 1 && item.ScaleY == 1;
+        item.WholeScale = isColumn && isWhole && block.Fits ? 1 : item.WholeScale;
+        if (isColumn && !isWhole && item.WholeScale < 1 && HasFlatItem(item) && block.Fits && !slot.Unscaled)
+        {
+            // The item is lower now and all would fit, but the column keeps the scale that it needed at its full width (Windows 16.0.20729).
+            Pool.Release(mark);
+            block = SharedSizeGroups.Arrange(this, item, place, item.WholeScale, slot.Probe);
+            block.IsScaled = true;
+            return block;
+        }
+
         if (block.Fits || slot.Unscaled)
         {
             Trace?.FrameFit(item, (double?)null);
@@ -277,9 +289,24 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             block = SharedSizeGroups.Arrange(this, item, place, scale, slot.Probe);
         }
 
+        item.WholeScale = isColumn && isWhole ? scale : item.WholeScale;
         block.IsScaled = true;
         Trace?.FrameFit(item, (double?)scale);
         return block;
+    }
+
+    // Whether an item of a line says itself that it is at most a part of its width high.
+    private bool HasFlatItem(LayoutItem item)
+    {
+        foreach (LayoutItem child in item.Children)
+        {
+            if (solver.IsFlat(child, child))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private LayoutBlock ArrangeContainer(LayoutItem item, LayoutSlot slot)

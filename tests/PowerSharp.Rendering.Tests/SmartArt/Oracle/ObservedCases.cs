@@ -60,7 +60,17 @@ internal static class ObservedCases
 
         double[] size = [.. test.GetProperty("size").EnumerateArray().Select(static value => value.GetDouble() / LayoutUnits.EmuPerMillimeter)];
         IReadOnlyList<OutputShape> shapes = diagram.Run(size[0], size[1], InstalledFonts.Provider);
-        OracleReport report = LayoutOracle.Compare(expected, LayoutOracle.Read(shapes), size.Max() * LayoutUnits.EmuPerMillimeter);
+        OracleShape[] actual = LayoutOracle.Read(shapes);
+        for (int i = 0; i < Math.Min(expected.Length, actual.Length); i++)
+        {
+            // An observation can say the size of a text without letters too; the drawing has it in the properties of the end of the paragraph.
+            if (expected[i].FirstSize is not null && actual[i] is { FirstSize: null, BulletSize: null })
+            {
+                actual[i] = actual[i] with { FirstSize = shapes[i].PrimaryPt };
+            }
+        }
+
+        OracleReport report = LayoutOracle.Compare(expected, actual, size.Max() * LayoutUnits.EmuPerMillimeter);
         JsonElement[] texts = [.. test.GetProperty("shapes").EnumerateArray()];
         for (int i = 0; i < Math.Min(texts.Length, shapes.Count); i++)
         {

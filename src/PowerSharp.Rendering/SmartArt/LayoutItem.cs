@@ -57,6 +57,9 @@ internal sealed class LayoutItem
     /// <remarks>PowerPoint writes it on the node and never on the presentation point (Windows 16.0.20729).</remarks>
     internal bool KeepsTextSize { get; }
 
+    /// <summary>Gets or sets a value indicating whether the item was fitted as a text without letters: its size gets smaller with its own box, but no text with letters follows it (Windows 16.0.20729).</summary>
+    internal bool HasNoLetters { get; set; }
+
     /// <summary>Gets a value indicating whether a rule of the item itself can make it higher.</summary>
     internal bool GrowsHigher { get; }
 
@@ -89,6 +92,12 @@ internal sealed class LayoutItem
 
     /// <summary>Gets or sets the width that the item had before a row around its container shrank them, or NaN.</summary>
     internal double FullWidth { get; set; } = double.NaN;
+
+    /// <summary>Gets or sets the scale that a column or a <c>composite</c> needed before a row around it made it narrower, or 1.</summary>
+    internal double WholeScale { get; set; } = 1;
+
+    /// <summary>Gets or sets the width with which <see cref="WholeScale"/> was found, or 0.</summary>
+    internal double WholeWidth { get; set; }
 
     /// <summary>Gets or sets the font size that rules found before a container around the item shrank it.</summary>
     internal double WholePt { get; set; } = double.PositiveInfinity;

@@ -80,6 +80,11 @@ internal static class LinearAlgorithm
                 width = drawn;
             }
 
+            if (scale < 1)
+            {
+                (width, height) = pass.Solver.GetDrawnSize(child, width, height);
+            }
+
             LayoutBlock block;
             double place = lengths.Given.Count > 0 ? lengths.Given[i] * scale : 0;
             bool hugs = isRow && isContainer && HugsContent(pass, child);
@@ -207,14 +212,17 @@ internal static class LinearAlgorithm
     private static (double Width, double Height) Follow(LayoutPass pass, LayoutItem item, LayoutItem child, double width, double height, double scale)
     {
         // Neither the scale of a column nor a height that followed a smaller shape changes it (Windows 16.0.20729, Alternating Process).
-        if ((item.ScaleX == 1 && scale == 1 && !pass.Solver.Store.TryGetFitted(child, ConstraintType.Height, out _)) || double.IsNaN(child.FullWidth))
+        bool isFirst = item.ScaleX == 1 && !pass.Solver.Store.TryGetFitted(child, ConstraintType.Height, out _);
+        if ((isFirst && scale == 1) || double.IsNaN(child.FullWidth))
         {
             child.FullWidth = width;
             return (width, height);
         }
 
         double followed = child.FullWidth * item.ScaleX;
-        return (followed, pass.HeightAt(child, followed, height));
+
+        // Before the row got smaller, a height that follows the width has the scale of the column as the other heights do (Windows 16.0.20729).
+        return (followed, isFirst ? height : pass.HeightAt(child, followed, height));
     }
 
     // In the last layout of a column in a row that had no room, a text with a rule for a length of its own begins at the default width and not at a greater one (Windows
