@@ -48,13 +48,13 @@ public sealed class ThumbnailVisualTests
         using Presentation deck = PowerPointRenders.Deck(feature);
         RgbaImage reference = PowerPointRenders.Reference(feature, 1);
         var page = new VisualPage("team-authored/" + feature, "slide", 1);
-        IReadOnlyList<string> missing = new ManagedRasterVisualRenderer(_ => deck, new RenderOptions()).GetMissingFonts(page, new VisualSettings(PowerPointRenders.Width, 96, "color"));
+        IReadOnlyList<string> missing = new ManagedRasterVisualRenderer(_ => deck, new RenderOptions { Fonts = InstalledFonts.Options }).GetMissingFonts(page, new VisualSettings(PowerPointRenders.Width, 96, "color"));
         if (missing.Count > 0)
         {
             Assert.Inconclusive("The reference has fonts that are not here: " + string.Join(", ", missing));
         }
 
-        using var fonts = FontProvider.Create(new FontOptions());
+        using FontProvider fonts = InstalledFonts.CreateProvider();
         RgbaImage thumbnail = await ThumbnailAsync(deck, fonts);
 
         // What of a difference is the drawing of the slide, and what is the small size.

@@ -268,6 +268,26 @@ public sealed class PicturePixelTests
         Assert.AreEqual(blue, b, 1);
     }
 
+    /// <summary>PowerPoint for Windows and for macOS draws the inner shadow over the overlay, which therefore does not change the color of the shadow.</summary>
+    [TestMethod]
+    [Requirement("FR-FMT-133")]
+    public void FillOverlay_IsUnderTheInnerShadow()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        VectorShape box = TestSceneEnvironment.AddBox(scene.Presentation.Slides[0].Shapes.Shapes, "box", 30, 40, 100, 50);
+        box.Format.Fill = Fill.Solid(ColorSpec.FromSrgb(157, 195, 230));
+        box.Format.Line = new LineProperties(fill: Fill.None);
+        box.Format.Effects = new EffectList(
+            FillOverlay: new FillOverlay(Fill.Solid(ColorSpec.FromSrgb(128, 128, 0)), Formatting.BlendMode.Multiply),
+            InnerShadow: new InnerShadow(ColorSpec.FromSrgb(16, 32, 192), default, Length.FromPoints(10), default));
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, _) = At(pixels, 80, 65);
+        Assert.AreEqual((79, 98, 0), (r, g, b));
+        Assert.AreEqual((16, 32, 192, 255), At(pixels, 125, 65), "the shadow");
+    }
+
     /// <summary>A picture fill in an overlay is laid out as the fill of the shape is; without a fill nothing is drawn.</summary>
     [TestMethod]
     [Requirement("FR-SCN-181")]

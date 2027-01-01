@@ -7,6 +7,7 @@ using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Rendering.Tests.Visual.Formatting;
@@ -37,7 +38,7 @@ internal sealed class EffectOrderProbe(IReadOnlyDictionary<string, string[]> ord
 
         var image = new RasterOptions { Width = width };
         var builder = new SceneBuilder(SceneComponents.Default with { Effects = this, Fill = this });
-        using var session = RenderSession.Create(deck, new RenderOptions { Time = new TestClock(), ChartImage = image }, null, builder);
+        using var session = RenderSession.Create(deck, new RenderOptions { Fonts = InstalledFonts.Options, Time = new TestClock(), ChartImage = image }, null, builder);
         ScenePage scene = session.BuildPage(session.GetPages(PageSelection.AllSlides)[page - 1]);
         using RenderedImage drawn = new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = session.ImageMaterializer }).Render(scene.DisplayList, image);
         return ManagedRasterVisualRenderer.Copy(drawn.Pixels);

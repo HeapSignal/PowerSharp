@@ -2,6 +2,7 @@
 
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
@@ -41,7 +42,7 @@ public sealed class MathVisualTests
         {
             byte[] png = pictures.Read($"{name}/slide{number}.png") ?? throw new AssertFailedException($"There is no picture of {name}, slide {number}.");
             RgbaImage expected = ExpectedPictures.Decode(png);
-            scores.AddRange(fixture.Compare(deck, number, expected, ReferenceRun.Render(deck.Slides[number - 1], new RenderOptions(), expected.Width, expected.Height)));
+            scores.AddRange(fixture.Compare(deck, number, expected, ReferenceRun.Render(deck.Slides[number - 1], new RenderOptions { Fonts = InstalledFonts.Options }, expected.Width, expected.Height)));
         }
 
         IReadOnlyList<string> faults = fixture.Faults(scores, out string report);

@@ -4,6 +4,7 @@ using System.IO.Compression;
 using PowerSharp.Imaging;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing.Corpus;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
@@ -83,7 +84,7 @@ internal static class PowerPointRenders
     /// <summary>Our picture of a slide at the size of PowerPoint's.</summary>
     public static RgbaImage Render(Slide slide)
     {
-        using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = Width, Height = Height });
+        using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = Width, Height = Height }, new RenderOptions { Fonts = InstalledFonts.Options });
         return Copy(image.Pixels);
     }
 

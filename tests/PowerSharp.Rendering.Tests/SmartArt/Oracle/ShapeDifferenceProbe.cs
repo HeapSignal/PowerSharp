@@ -11,6 +11,7 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Oracle;
@@ -42,7 +43,7 @@ public sealed class ShapeDifferenceProbe
             string name = Path.GetFileNameWithoutExtension(path);
             if (ids.Length > 0 && !ids.Any(id => id.StartsWith(name + "#", StringComparison.Ordinal))) { return; }
             using var cases = JsonDocument.Parse(File.ReadAllBytes(Path.ChangeExtension(path, ".json")));
-            using var deck = Presentation.Load(File.ReadAllBytes(path));
+            using var deck = Presentation.Load(File.ReadAllBytes(path), new LoadOptions { Fonts = InstalledFonts.Options });
             foreach (JsonElement entry in cases.RootElement.EnumerateArray())
             {
                 int number = entry.GetProperty("slide").GetInt32();
@@ -71,7 +72,7 @@ public sealed class ShapeDifferenceProbe
                     }
                     File.WriteAllText(Path.Combine(outFolder, id.Replace('#', '-') + ".txt"), text.ToString());
                     RgbaImage picture = ExpectedPictures.Decode(File.ReadAllBytes(Path.Combine(source, name, $"slide{number}.png")));
-                    RgbaImage ours = ReferenceRun.Render(deck.Slides[number - 1], new RenderOptions(), picture.Width, picture.Height);
+                    RgbaImage ours = ReferenceRun.Render(deck.Slides[number - 1], new RenderOptions { Fonts = InstalledFonts.Options }, picture.Width, picture.Height);
                     RgbaImage both = new(picture.Width, picture.Height * 2);
                     picture.Pixels.CopyTo(both.Pixels, 0);
                     ours.Pixels.CopyTo(both.Pixels, picture.Pixels.Length);

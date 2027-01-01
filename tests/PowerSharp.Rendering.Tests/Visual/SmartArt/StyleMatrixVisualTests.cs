@@ -102,7 +102,7 @@ public sealed class StyleMatrixVisualTests
         string name = $"smartart-styles-{(quickStyles ? "quick" : "colors")}-{(layout == SmartArtLayout.OrganizationChart ? "chart" : "list")}";
 
         // With the exact view of the cameras, as the public methods draw it.
-        return new VisualFixture(name, "SmartArt", () => CreateDeck(layout, quickStyles), 0.93) { HasExpectedPictures = false, Options = new() { Contributors = SceneContributors.Default with { Islands = new ManagedRasterBackend() } }, Width = PictureWidth };
+        return new VisualFixture(name, "SmartArt", () => CreateDeck(layout, quickStyles), 0.93) { HasExpectedPictures = false, Options = new() { Fonts = InstalledFonts.Options, Contributors = SceneContributors.Default with { Islands = new ManagedRasterBackend() } }, Width = PictureWidth };
     }
 
     // Sunset Scene comes last: it is younger than the pictures of PowerPoint for macOS, whose numbers are those of the other slides.

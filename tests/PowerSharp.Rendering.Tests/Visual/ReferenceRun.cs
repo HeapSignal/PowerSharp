@@ -5,6 +5,7 @@ using System.Text.Json;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Tests.Visual.Scene;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Rendering.Tests.Visual;
@@ -40,7 +41,7 @@ internal sealed class ReferenceRun : IDisposable
     /// <returns>Our picture.</returns>
     public RgbaImage Compare(string id, int number, IReadOnlyList<string> tags, Slide slide, RgbaImage expected, RenderOptions? options = null)
     {
-        RgbaImage actual = Render(slide, options ?? new RenderOptions(), expected.Width, expected.Height);
+        RgbaImage actual = Render(slide, options ?? new RenderOptions { Fonts = InstalledFonts.Options }, expected.Width, expected.Height);
         string picture = string.Create(CultureInfo.InvariantCulture, $"{id.Replace('/', '-').Replace('#', '-')}-{number}.png");
         _ = Directory.CreateDirectory(Folder);
         File.WriteAllBytes(Path.Combine(Folder, picture), TestPng.Write(Heatmap.Draw(expected, actual)));

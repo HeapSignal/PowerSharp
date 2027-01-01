@@ -10,6 +10,7 @@ using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Oracle;
@@ -73,8 +74,8 @@ public sealed class CorpusLayoutTests
     {
         Size2D size = frame.GetLocalToSlideTransform().LocalSize;
         SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(
-            frame.Diagram, size.Width, size.Height, static () => SharedFonts.Provider, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
-        bool hasFont = font is not null && SharedFonts.Provider.Resolve(new FontRequest(font)).Face?.FamilyName == font;
+            frame.Diagram, size.Width, size.Height, static () => InstalledFonts.Provider, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
+        bool hasFont = font is not null && InstalledFonts.Has(font);
         return LayoutOracle.Compare(expected, LayoutOracle.Read(result.Shapes), Math.Max(size.Width.Emu, size.Height.Emu), hasFont);
     }
 

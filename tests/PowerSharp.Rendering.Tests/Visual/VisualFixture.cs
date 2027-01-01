@@ -74,7 +74,13 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     public bool HasExpectedPictures { get; init; } = true;
 
     /// <summary>Gets the options of the page that is compared with PowerPoint, where PowerPoint does what is a choice here.</summary>
-    public RenderOptions Options { get; init; } = new();
+    public RenderOptions Options { get; init; } = new() { Fonts = InstalledFonts.Options };
+
+    /// <summary>
+    /// Gets how many times as large the page is drawn that is compared with PowerPoint. It is reduced by the mean of the pixels, as the reference was that PowerPoint exported larger. Effects that count
+    /// whole pixels, as the area of a soft edge does, are finer in such a reference than in a page of its size.
+    /// </summary>
+    public int Oversampling { get; init; } = 1;
 
     /// <summary>Gets how the names of the shapes start that are not compared with PowerPoint.</summary>
     public string? Ignored { get; init; }
@@ -155,7 +161,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         foreach (int page in drawable)
         {
             RgbaImage expected = ExpectedPictures.Decode(given is null ? PowerPointRenders.ReferencePng(entry.PageReferences?.GetValueOrDefault(page) ?? reference!, page) : ReadGiven(given, page));
-            RgbaImage actual = Render(deck, page, expected.Width, Options);
+            RgbaImage actual = Reduce(Render(deck, page, expected.Width * Oversampling, Options), Oversampling);
             if (Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } output)
             {
                 File.WriteAllBytes(Path.Combine(output, string.Create(CultureInfo.InvariantCulture, $"{Name}-{page}.png")), TestPng.Write(Below(expected, actual)));
@@ -183,6 +189,30 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     {
         var renderer = new ManagedRasterVisualRenderer(_ => deck, Layout is { } layout ? Options with { PageLayout = layout } : Options);
         return [.. renderer.GetMissingFonts(new VisualPage(Name, PageKind, page), new VisualSettings(PowerPointRenders.Width, 96, "color"))];
+    }
+
+    /// <summary>Makes a picture smaller by a whole number; a pixel is the mean of those that it replaces.</summary>
+    internal static RgbaImage Reduce(RgbaImage image, int factor)
+    {
+        if (factor == 1)
+        {
+            return image;
+        }
+
+        RgbaImage small = new(image.Width / factor, image.Height / factor);
+        for (int i = 0; i < small.Pixels.Length; i++)
+        {
+            int first = ((i / 4 / small.Width * factor * image.Width) + (i / 4 % small.Width * factor)) * 4;
+            int sum = factor * factor / 2;
+            for (int j = 0; j < factor * factor; j++)
+            {
+                sum += image.Pixels[first + (((j / factor * image.Width) + (j % factor)) * 4) + (i % 4)];
+            }
+
+            small.Pixels[i] = (byte)(sum / (factor * factor));
+        }
+
+        return small;
     }
 
     private static RgbaImage Below(RgbaImage above, RgbaImage below)

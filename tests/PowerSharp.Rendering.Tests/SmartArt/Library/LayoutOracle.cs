@@ -10,6 +10,7 @@ using PowerSharp.Rendering.Tests.SmartArt.Oracle;
 using PowerSharp.Rendering.Tests.Text;
 using PowerSharp.Rendering.Text;
 using PowerSharp.SmartArt;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Themes;
@@ -26,7 +27,7 @@ internal static class LayoutOracle
     private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
 
     /// <summary>Gets a value indicating whether this computer has the font that the oracle was measured with.</summary>
-    public static bool HasFont => SharedFonts.Provider.Resolve(new FontRequest("Calibri")).Face?.FamilyName == "Calibri";
+    public static bool HasFont => InstalledFonts.Has("Calibri");
 
     public static IEnumerable<object[]> Cases(string family, string layout)
     {
@@ -104,7 +105,7 @@ internal static class LayoutOracle
     {
         long[] box = FrameOf(test);
         return SmartArtLayoutEngine.Run(
-            frame.Diagram, new Length(box[2]), new Length(box[3]), static () => SharedFonts.Provider, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
+            frame.Diagram, new Length(box[2]), new Length(box[3]), static () => InstalledFonts.Provider, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
     }
 
     private static long[] FrameOf(JsonElement test)

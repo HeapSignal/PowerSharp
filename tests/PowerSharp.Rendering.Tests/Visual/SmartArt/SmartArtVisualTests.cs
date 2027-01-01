@@ -7,6 +7,7 @@ using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Rendering.Tests.Visual.Scene;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Rendering.Tests.Visual.SmartArt;
@@ -52,7 +53,7 @@ public sealed class SmartArtVisualTests
         {
             string deckName = name[..^".pptx".Length];
             using var cases = JsonDocument.Parse(files.Read(deckName + ".json")!);
-            using var deck = Presentation.Load(files.Read(name)!);
+            using var deck = Presentation.Load(files.Read(name)!, new LoadOptions { Fonts = InstalledFonts.Options });
             foreach (JsonElement entry in cases.RootElement.EnumerateArray())
             {
                 context.CancellationToken.ThrowIfCancellationRequested();

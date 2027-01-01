@@ -119,3 +119,15 @@ mean).
 - An overlay with the blend `over` is the W3C mode only when it and the fill are opaque. Measured again with PowerPoint 16.0 build 20729: two fills at alphas of 100, 50 and 25 % under two overlays at 100, 75, 50 and 25 %, over a
   white and a black slide. The formula that the overlay of a picture has ([spec 10](../spec/10-fill-line-effects-3d.md) §6.14, P5) holds for shapes too, within 2 levels of 255 for opaque fills and 4 for the others, and so does its alpha:
   the overlay shows where the fill is transparent. The scene computes it for an overlay of one color over a solid fill or a pattern. Gradients and pictures, as the fill or as the overlay, still have the W3C mode.
+
+## PowerPoint for Windows (2026-12-31)
+
+The same deck exported by PowerPoint 16.0 build 20729 for Windows at 7680 pixels and averaged over 6 by 6 pixels (`feature:effect-combinations-windows-reference`), which the tests use now, showed two things.
+
+- **The inner shadow lies over the overlay.** Where both are on a shape, the shadow keeps its own color in the pictures of both platforms; the overlay does not multiply it. At the right edge of `overlay inner` the darkest pixel is
+  1b242f on Windows and 1b272e on macOS; PowerSharp drew 1a2115, the shadow multiplied with the overlay. The similarity of whole shapes did not tell the two orders apart (0.9950 and 0.9956). The renderer and §6.12 had them the other way round.
+- **Overlay before soft edge is right.** At 1280 pixels the swapped order scored higher (0.9959 against 0.9921), but not because of the order. A soft edge counts every pixel that the shape touches as content, so its edge
+  depends on the size of the pixels: ours lay up to one pixel further out than that of the picture, which was made six times as large. Drawn at 7680 pixels and reduced in the same way, the order of §6.12 scores 0.9994
+  and the swapped one 0.9885, and the soft edge alone agrees too. `VisualFixture.Oversampling` does this for the study.
+
+With both, the median of every pair is 0.9978 or more, and no swapped order scores higher.

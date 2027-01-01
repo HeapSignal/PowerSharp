@@ -7,6 +7,7 @@ using PowerSharp.Rendering.SmartArt.TextFit;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.SmartArt;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
@@ -51,14 +52,14 @@ internal static class ObservedCases
 
         OracleShape[] expected = [.. test.GetProperty("shapes").EnumerateArray().Select(Shape)];
         bool hasText = expected.Any(static shape => shape.FirstSize is not null || shape.BulletSize is not null);
-        bool hasFont = SharedFonts.Provider.Resolve(new FontRequest("Calibri")).Face?.FamilyName == "Calibri";
+        bool hasFont = InstalledFonts.Has("Calibri");
         if (hasText && !hasFont)
         {
             Assert.Inconclusive("The observation holds for Calibri, which this computer does not have.");
         }
 
         double[] size = [.. test.GetProperty("size").EnumerateArray().Select(static value => value.GetDouble() / LayoutUnits.EmuPerMillimeter)];
-        IReadOnlyList<OutputShape> shapes = diagram.Run(size[0], size[1], SharedFonts.Provider);
+        IReadOnlyList<OutputShape> shapes = diagram.Run(size[0], size[1], InstalledFonts.Provider);
         OracleReport report = LayoutOracle.Compare(expected, LayoutOracle.Read(shapes), size.Max() * LayoutUnits.EmuPerMillimeter);
         JsonElement[] texts = [.. test.GetProperty("shapes").EnumerateArray()];
         for (int i = 0; i < Math.Min(texts.Length, shapes.Count); i++)

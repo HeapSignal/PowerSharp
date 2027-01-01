@@ -45,8 +45,6 @@ public sealed class MetafileVisualTests
 
     private static readonly Lazy<Manifest> s_manifest = new(static () => JsonSerializer.Deserialize<Manifest>(File.ReadAllBytes(RepositoryFiles.Path(Folder + "manifest.json")), s_json)!);
 
-    private static readonly Lazy<FontProvider> s_installed = new(static () => FontProvider.Create());
-
     public static IEnumerable<string> Names => s_manifest.Value.Files.Select(static file => file.Name);
 
     public TestContext TestContext { get; set; } = null!;
@@ -179,7 +177,7 @@ public sealed class MetafileVisualTests
         {
             Blobs = blobs,
             Diagnostics = sink,
-            Fonts = testFonts ? TestFonts.Provider : s_installed.Value,
+            Fonts = testFonts ? TestFonts.Provider : InstalledFonts.Provider,
             PixelSize = pixel ?? new SizeF((float)(1 / DotsPerPoint), (float)(1 / DotsPerPoint)),
         });
     }

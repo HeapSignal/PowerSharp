@@ -5,6 +5,7 @@ using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
 using PowerSharp.Text.Fonts;
 using static PowerSharp.Rendering.Tests.Visual.Drawing;
@@ -101,7 +102,7 @@ public sealed class MathCalibrationTests
     /// <summary>Ends the test inconclusive without the font of the equations: they name none, so the check of the fonts of a deck does not see it.</summary>
     internal static void AssertMathFont()
     {
-        if (!FontProvider.Create().GetFamilies().Any(static family => family.Name == "Cambria Math"))
+        if (!InstalledFonts.Has("Cambria Math"))
         {
             Assert.Inconclusive("Cambria Math is not on this computer. It comes with Office.");
         }
