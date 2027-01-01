@@ -132,8 +132,13 @@ public sealed class NightlyTrendJobTests
     [TestMethod]
     [DataRow("visual")]
     [DataRow("conformance")]
+    [DataRow("verapdf")]
+    [DataRow("svg-browsers")]
+    [DataRow("export-viewers")]
     public void JobWithTheCorpus_FetchesOnlyWhatMayBePassedOn(string name)
     {
+        Assert.Contains("\n          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}\n        run: bash eng/ci/fetch-public-corpus.sh\n", Job(name));
+        Assert.DoesNotContain("path: corpus", Job(name));
         Assert.Contains("\n        run: bash eng/ci/fetch-public-corpus.sh\n", Job(name));
         Assert.DoesNotContain("-- fetch", Job(name));
         Assert.Contains(" fetch --redistributable-only\n", File.ReadAllText(RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh")).Replace("\r\n", "\n", StringComparison.Ordinal));

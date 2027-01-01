@@ -881,6 +881,7 @@ jobs:
         env:
           POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
           POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
         run: bash eng/ci/fetch-public-corpus.sh
       # T36.17.04, FR-TST-372: the W3C SVG test suite is one of the picture tests. Without it that test is inconclusive.
       - name: Fetch the SVG test suite
@@ -980,6 +981,7 @@ jobs:
         env:
           POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
           POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
         run: bash eng/ci/fetch-public-corpus.sh
       - name: Load, save and compare
         env:
@@ -1037,6 +1039,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Fetch the corpus files that may be passed on
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
+        run: bash eng/ci/fetch-public-corpus.sh
       - name: Write the veraPDF command
         run: |
           docker pull "$VERAPDF_IMAGE"
@@ -1315,6 +1323,12 @@ jobs:
         run: |
           mkdir -p corpus/.cache
           bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
+      - name: Fetch the corpus files that may be passed on
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
+        run: bash eng/ci/fetch-public-corpus.sh
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -1534,6 +1548,12 @@ jobs:
         run: |
           mkdir -p corpus/.cache
           bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
+      - name: Fetch the corpus files that may be passed on
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+          CORPUS_STORE_KEY: ${{ secrets.CORPUS_STORE_KEY }}
+        run: bash eng/ci/fetch-public-corpus.sh
       - name: Compare the exports
         run: |
           status=0

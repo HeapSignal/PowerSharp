@@ -621,7 +621,7 @@ Requirements: FR-TST-390 to FR-TST-416.
 
 1. D-004: SharpFuzz with libFuzzer as a dev-only exception. Default: in-house engine only. Decides: owner.
 2. D-010: the PowerPoint reference-render runner (Windows machine with a licensed PowerPoint, its location and access). Default: one self-hosted runner used nightly. Decides: owner.
-3. Corpus store location and access control (object storage with signed URLs, or a private package feed). Default: object storage with SHA-256 keys and signed read URLs for CI. Decides: owner. Tracked as D-093.
+3. Corpus store location and access control (object storage with signed URLs, or a private package feed). Decided by the owner on 2027-01-01: a private Git repository with SHA-256 keys, which jobs clone with a read-only key. Tracked as D-093.
 4. Which reference tokenizers define FR-AIX-013. Default: `o200k_base`, `cl100k_base` and one Llama-family vocabulary. Decides: E38 with E36.
 5. Coverage targets in FR-TST-441. Default: as written. Decides: owner. Tracked as D-094.
 6. Whether LibreOffice cross-check results should ever gate merges. Default: no, informational only. Decides: owner. Tracked as D-095.
