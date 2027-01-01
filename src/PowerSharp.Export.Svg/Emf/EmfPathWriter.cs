@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Paths;
@@ -39,116 +39,130 @@ internal static class EmfPathWriter
     /// <returns>The object, or <see langword="null"/> for a path without a line.</returns>
     public static byte[]? ToObject(Path path)
     {
-        List<Figure> figures = Figures(path);
-        int count = 0;
-        foreach (Figure figure in figures)
-        {
-            count++;
-            foreach (Segment segment in figure.Segments)
-            {
-                count += segment.IsCurve ? 3 : 1;
-            }
-        }
-
-        var points = new List<Vector2>(count);
-        var types = new List<byte>(count);
-        foreach (Figure figure in figures)
-        {
-            types.Add(0);
-            points.Add(figure.Start);
-            foreach (Segment segment in figure.Segments)
-            {
-                if (segment.IsCurve)
-                {
-                    points.Add(segment.Control1);
-                    points.Add(segment.Control2);
-                    types.Add(BezierTo);
-                    types.Add(BezierTo);
-                }
-
-                points.Add(segment.End);
-                types.Add(segment.IsCurve ? BezierTo : LineTo);
-            }
-
-            types[^1] |= figure.IsClosed ? CloseSubpath : (byte)0;
-        }
-
-        if (points.Count == 0)
+        const int HeaderBytes = 12;
+        int count = CountPoints(path);
+        if (count == 0)
         {
             return null;
         }
 
-        var data = new EmfBuffer(16 + (points.Count * 9));
-        data.U32(EmfPlusCommentWriter.Version);
-        data.U32((uint)points.Count);
-        data.U32(0);
-        foreach (Vector2 point in points)
+        // The points, then a byte for each of them, up to a multiple of four.
+        byte[] data = new byte[checked(HeaderBytes + (count * 9) + 3) & ~3];
+        BinaryPrimitives.WriteUInt32LittleEndian(data, EmfPlusCommentWriter.Version);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(4), (uint)count);
+        Span<byte> positions = data.AsSpan(HeaderBytes, count * 8);
+        Span<byte> types = data.AsSpan(HeaderBytes + (count * 8), count);
+        int written = 0;
+        var figures = new FigureReader(path);
+        while (figures.Read())
         {
-            data.Point(point);
+            if (figures.IsFirst)
+            {
+                Put(positions, written++, figures.Start);
+            }
+
+            if (figures.IsCurve)
+            {
+                types[written] = BezierTo;
+                Put(positions, written++, figures.Control1);
+                types[written] = BezierTo;
+                Put(positions, written++, figures.Control2);
+            }
+
+            types[written] = (byte)((figures.IsCurve ? BezierTo : LineTo) | (figures.Closes ? CloseSubpath : 0));
+            Put(positions, written++, figures.End);
         }
 
-        foreach (byte type in types)
-        {
-            data.U8(type);
-        }
+        return data;
 
-        data.Align();
-        return data.Written.ToArray();
+        static void Put(Span<byte> positions, int index, Vector2 point)
+        {
+            Span<byte> target = positions.Slice(index * 8, 8);
+            BinaryPrimitives.WriteSingleLittleEndian(target, point.X);
+            BinaryPrimitives.WriteSingleLittleEndian(target[4..], point.Y);
+        }
     }
 
     /// <summary>Writes a GDI path bracket.</summary>
     /// <returns><see langword="false"/> for a path without a line, for which nothing is written.</returns>
     public static bool Bracket(EmfCanvas canvas, Path path)
     {
-        List<Figure> figures = Figures(path);
-        if (figures.Count == 0)
+        var figures = new FigureReader(path);
+        if (!figures.Read())
         {
             return false;
         }
 
+        const int CountOffset = 16;
         EmfRecordWriter records = canvas.Records;
+        EmfStateWriter state = canvas.State;
+        EmfBuffer data = records.Data;
         records.Write(EmfRecordType.BeginPath);
-        var run = new List<Vector2>();
-        foreach (Figure figure in figures)
+
+        // The points of the open record and the position of their number; no record is open without points.
+        int count = 0;
+        int countAt = 0;
+        bool isCurve = false;
+        do
         {
-            EmfBuffer move = records.Begin(EmfRecordType.MoveToEx);
-            move.I32(canvas.State.ToUnits(figure.Start.X));
-            move.I32(canvas.State.ToUnits(figure.Start.Y));
-            records.End();
-            for (int i = 0; i < figure.Segments.Count; i++)
+            if (figures.IsFirst)
             {
-                Segment segment = figure.Segments[i];
-                if (segment.IsCurve)
-                {
-                    run.Add(segment.Control1);
-                    run.Add(segment.Control2);
-                }
-
-                run.Add(segment.End);
-                if (i + 1 == figure.Segments.Count || figure.Segments[i + 1].IsCurve != segment.IsCurve || run.Count == MaxPoints)
-                {
-                    EmfBuffer data = records.Begin(segment.IsCurve ? EmfRecordType.PolyBezierTo : EmfRecordType.PolyLineTo);
-                    records.EmptyBounds();
-                    data.U32((uint)run.Count);
-                    foreach (Vector2 point in run)
-                    {
-                        data.I32(canvas.State.ToUnits(point.X));
-                        data.I32(canvas.State.ToUnits(point.Y));
-                    }
-
-                    records.End();
-                    run.Clear();
-                }
+                _ = records.Begin(EmfRecordType.MoveToEx);
+                Put(data, state, figures.Start);
+                records.End();
             }
 
-            if (figure.IsClosed)
+            if (count != 0 && isCurve != figures.IsCurve)
+            {
+                EndRun();
+            }
+
+            if (count == 0)
+            {
+                isCurve = figures.IsCurve;
+                _ = records.Begin(isCurve ? EmfRecordType.PolyBezierTo : EmfRecordType.PolyLineTo);
+                countAt = data.Length + CountOffset;
+                records.EmptyBounds();
+                data.U32(0);
+            }
+
+            if (isCurve)
+            {
+                Put(data, state, figures.Control1);
+                Put(data, state, figures.Control2);
+                count += 2;
+            }
+
+            Put(data, state, figures.End);
+            count++;
+            if (figures.IsLast || count == MaxPoints)
+            {
+                EndRun();
+            }
+
+            if (figures.Closes)
             {
                 records.Write(EmfRecordType.CloseFigure);
             }
         }
+        while (figures.Read());
 
         records.Write(EmfRecordType.EndPath);
         return true;
+
+        void EndRun()
+        {
+            data.Patch(countAt, (uint)count);
+            records.End();
+            count = 0;
+        }
+
+        static void Put(EmfBuffer data, EmfStateWriter state, Vector2 point)
+        {
+            Span<byte> target = data.Append(8);
+            BinaryPrimitives.WriteInt32LittleEndian(target, state.ToUnits(point.X));
+            BinaryPrimitives.WriteInt32LittleEndian(target[4..], state.ToUnits(point.Y));
+        }
     }
 
     /// <summary>Fills a path with a color in the EMF+ records.</summary>
@@ -218,72 +232,24 @@ internal static class EmfPathWriter
         return new PathBuilder().MoveTo(at).LineTo(at).LineTo(at).Close().ToPath();
     }
 
-    // The figures of a path that have a segment, with quadratic curves raised to cubic ones.
-    private static List<Figure> Figures(Path path)
+    // The points of the figures: one for each that has a segment, one for each line and three for each curve.
+    private static int CountPoints(Path path)
     {
-        var figures = new List<Figure>();
-        ReadOnlySpan<Vector2> points = path.Points;
-        Vector2 start = default;
-        Vector2 at = default;
-        Figure? open = null;
-        int next = 0;
-        ReadOnlySpan<PathVerb> verbs = path.Verbs;
-        for (int index = 0; index < verbs.Length; index++)
+        int count = 0;
+        bool isOpen = false;
+        foreach (PathVerb verb in path.Verbs)
         {
-            PathVerb verb = verbs[index];
-            switch (verb)
+            if (verb is PathVerb.MoveTo or PathVerb.Close)
             {
-                case PathVerb.MoveTo:
-                    start = at = points[next++];
-                    open = null;
-                    continue;
-                case PathVerb.Close:
-                    if (open is not null)
-                    {
-                        open.IsClosed = true;
-                    }
-
-                    at = start;
-                    open = null;
-                    continue;
-                default:
-                    break;
+                isOpen = false;
+                continue;
             }
 
-            if (open is null)
-            {
-                open = new Figure(at, SegmentsFrom(verbs[index..]));
-                figures.Add(open);
-            }
-
-            switch (verb)
-            {
-                case PathVerb.LineTo:
-                    at = points[next++];
-                    open.Segments.Add(new Segment(false, default, default, at));
-                    break;
-                case PathVerb.QuadTo:
-                    Vector2 control = points[next];
-                    Vector2 end = points[next + 1];
-                    open.Segments.Add(new Segment(true, Raise(at, control), Raise(end, control), end));
-                    at = end;
-                    next += 2;
-                    break;
-                default:
-                    at = points[next + 2];
-                    open.Segments.Add(new Segment(true, points[next], points[next + 1], at));
-                    next += 3;
-                    break;
-            }
+            count = checked(count + (isOpen ? 0 : 1) + (verb == PathVerb.LineTo ? 1 : 3));
+            isOpen = true;
         }
 
-        return figures;
-    }
-
-    private static int SegmentsFrom(ReadOnlySpan<PathVerb> verbs)
-    {
-        int end = verbs.IndexOfAny(PathVerb.MoveTo, PathVerb.Close);
-        return end < 0 ? verbs.Length : end;
+        return count;
     }
 
     // The control point of the cubic curve that a quadratic one is: two thirds of the way from the end to its control point.
@@ -292,14 +258,88 @@ internal static class EmfPathWriter
         return new Vector2((float)((end.X + (2.0 * control.X)) / 3.0), (float)((end.Y + (2.0 * control.Y)) / 3.0));
     }
 
-    private readonly record struct Segment(bool IsCurve, Vector2 Control1, Vector2 Control2, Vector2 End);
-
-    private sealed class Figure(Vector2 start, int segments)
+    // Reads the segments of a path, with quadratic curves raised to cubic ones. A figure is what has a segment: a move alone makes none, and what follows the
+    // end of a closed figure starts where that one did.
+    private ref struct FigureReader
     {
-        public Vector2 Start { get; } = start;
+        private readonly ReadOnlySpan<PathVerb> _verbs;
+        private readonly ReadOnlySpan<Vector2> _points;
+        private int _verb;
+        private int _point;
+        private Vector2 _figure;
+        private bool _isOpen;
 
-        public List<Segment> Segments { get; } = new(segments);
+        public FigureReader(Path path)
+        {
+            _verbs = path.Verbs;
+            _points = path.Points;
+        }
 
-        public bool IsClosed { get; set; }
+        public bool IsCurve { get; private set; }
+
+        /// <summary>Gets whether the segment begins a figure, at <see cref="Start"/>.</summary>
+        public bool IsFirst { get; private set; }
+
+        public readonly bool IsLast => _verb == _verbs.Length || _verbs[_verb] is PathVerb.Close or PathVerb.MoveTo;
+
+        /// <summary>Gets whether the segment is the last one of a figure that is closed.</summary>
+        public readonly bool Closes => _verb < _verbs.Length && _verbs[_verb] == PathVerb.Close;
+
+        public Vector2 Start { get; private set; }
+
+        public Vector2 Control1 { get; private set; }
+
+        public Vector2 Control2 { get; private set; }
+
+        public Vector2 End { get; private set; }
+
+        public bool Read()
+        {
+            while (_verb < _verbs.Length)
+            {
+                PathVerb verb = _verbs[_verb++];
+                switch (verb)
+                {
+                    case PathVerb.MoveTo:
+                        _figure = End = _points[_point++];
+                        _isOpen = false;
+                        continue;
+                    case PathVerb.Close:
+                        End = _figure;
+                        _isOpen = false;
+                        continue;
+                    default:
+                        break;
+                }
+
+                Start = End;
+                IsFirst = !_isOpen;
+                IsCurve = verb != PathVerb.LineTo;
+                _isOpen = true;
+                switch (verb)
+                {
+                    case PathVerb.LineTo:
+                        End = _points[_point++];
+                        break;
+                    case PathVerb.QuadTo:
+                        Vector2 control = _points[_point];
+                        End = _points[_point + 1];
+                        Control1 = Raise(Start, control);
+                        Control2 = Raise(End, control);
+                        _point += 2;
+                        break;
+                    default:
+                        Control1 = _points[_point];
+                        Control2 = _points[_point + 1];
+                        End = _points[_point + 2];
+                        _point += 3;
+                        break;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
     }
 }

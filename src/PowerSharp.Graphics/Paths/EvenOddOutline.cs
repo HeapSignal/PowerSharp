@@ -37,7 +37,7 @@ internal static class EvenOddOutline
         return Split(path, tolerance, out _, cancellationToken) is { } edges && HasOverlap(edges.WrittenSpan);
     }
 
-    // The labelled edges of a path, or null for one that cannot wind around a point twice or lies outside the grid.
+    // The labelled edges of a path, or null for one that does not wind around a point twice or lies outside the grid.
     private static ArrayBufferWriter<SweepEdge>? Split(Path path, float tolerance, out float step, CancellationToken cancellationToken)
     {
         // Up to three lines cannot wind around a point twice.
@@ -49,11 +49,17 @@ internal static class EvenOddOutline
 
         var points = new ArrayBufferWriter<Vector2>(Math.Max(4 * path.PointCount, 16));
         var runs = new ArrayBufferWriter<FlatSubpath>(Math.Max(path.SubpathCount, 1));
-        var edges = new ArrayBufferWriter<SweepEdge>();
         try
         {
             Flattener.Flatten(path, tolerance, points, runs);
             step = PathUnion.GridStep(tolerance, PathUnion.MaxAbs(points.WrittenSpan));
+            cancellationToken.ThrowIfCancellationRequested();
+            if (DisjointOutlines.WindOnce(points.WrittenSpan, runs.WrittenSpan, step))
+            {
+                return null;
+            }
+
+            var edges = new ArrayBufferWriter<SweepEdge>();
             SweepLine.Split(points.WrittenSpan, runs.WrittenSpan, step, edges, cancellationToken);
             return edges;
         }

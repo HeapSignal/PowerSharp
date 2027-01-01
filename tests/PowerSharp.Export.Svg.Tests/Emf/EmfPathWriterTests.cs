@@ -34,6 +34,40 @@ public sealed class EmfPathWriterTests
     }
 
     [TestMethod]
+    public void FiguresWithoutALine_AreLeftOut_AndOneAfterACloseStartsWhereTheLastDid()
+    {
+        var path = new PathBuilder().MoveTo(new Vector2(1f, 1f)).MoveTo(new Vector2(2f, 3f)).LineTo(new Vector2(4f, 5f)).Close()
+            .LineTo(new Vector2(6f, 7f)).MoveTo(new Vector2(8f, 9f)).ToPath();
+        byte[] data = EmfPathWriter.ToObject(path)!;
+        Assert.AreEqual(4, BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)));
+        float[] expected = [2f, 3f, 4f, 5f, 2f, 3f, 6f, 7f];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            Assert.AreEqual(expected[i], BinaryPrimitives.ReadSingleLittleEndian(data.AsSpan(12 + (4 * i))));
+        }
+
+        Assert.AreEqual("00810001", Convert.ToHexString(data.AsSpan(12 + 32)));
+        Assert.IsNull(EmfPathWriter.ToObject(new PathBuilder().MoveTo(new Vector2(1f, 1f)).ToPath()));
+    }
+
+    [TestMethod]
+    public void Gdi_CutsALongRunOfPoints()
+    {
+        var builder = new PathBuilder();
+        _ = builder.MoveTo(Vector2.Zero);
+        for (int i = 1; i <= EmfPathWriter.MaxPoints + 2; i++)
+        {
+            _ = builder.LineTo(new Vector2(i % 97, i % 89));
+        }
+
+        using var scene = new EmfScene(white: false);
+        scene.Fill(builder.ToPath(), 0x112233, rule: FillRule.EvenOdd);
+        EmfFile file = scene.Write(EmfMode.GdiOnly);
+        uint[] counts = [.. file.OfType(6).Select(static r => r.U32(16))];
+        EmfFile.AreEqual([(uint)EmfPathWriter.MaxPoints, 2u], counts);
+    }
+
+    [TestMethod]
     public void Gdi_HasAPathBracket()
     {
         using var scene = new EmfScene(white: false);

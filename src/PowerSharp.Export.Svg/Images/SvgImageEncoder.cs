@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Svg.Images;
 
@@ -64,25 +65,45 @@ internal sealed class SvgImageEncoder
         ArgumentNullException.ThrowIfNull(image);
         Size2I cropped = CroppedSize(image);
         Size2I size = TargetSize(image, cropped, use, _maxPictureDpi);
-        if (size == cropped && image.IsPassThroughEligibleFor(s_copied) && _source(image.Source) is { } source)
+        if (Copy(image, cropped, size) is { } copied)
         {
-            bool jpeg = image.Format == Graphics.Images.ImageFormat.Jpeg;
-            if (jpeg ? SvgSourceImages.IsPlainJpeg(source.Span) : SvgSourceImages.IsPlainPng(source.Span))
-            {
-                return new SvgEncodedImage(source, jpeg);
-            }
+            return copied;
         }
 
         try
         {
-            using MaterializedImage pixels = _materializer.Materialize(image, size, ct);
-            using RasterImage straight = ToStraight(pixels, size == cropped ? pixels.Size : Smaller(size, pixels.Size));
-            bool jpeg = image.Format == Graphics.Images.ImageFormat.Jpeg && IsOpaque(straight);
-            return new SvgEncodedImage(Encode(straight, jpeg ? new JpegEncoderOptions(_jpegQuality) : new PngEncoderOptions(), ct), jpeg);
+            using RasterImage straight = Materialize(image, cropped, size, ct);
+            return EncodeStraight(image, straight, ct);
         }
         catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
         {
             // The caller draws the placeholder that every backend draws for it.
+            return null;
+        }
+    }
+
+    /// <summary>Encodes a picture whose pixels <see cref="Decode"/> gave, as <see cref="Encode(ImageResource, SvgImageUse, CancellationToken)"/> does.</summary>
+    /// <param name="image">The picture; no vector image.</param>
+    /// <param name="use">The placed size that the pixels were decoded for.</param>
+    /// <param name="pixels">The pixels.</param>
+    /// <param name="ct">Cancels the work.</param>
+    /// <returns>The file, or <see langword="null"/> when the pixels cannot be encoded.</returns>
+    public SvgEncodedImage? Encode(ImageResource image, SvgImageUse use, RasterImage pixels, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(pixels);
+        Size2I cropped = CroppedSize(image);
+        if (Copy(image, cropped, TargetSize(image, cropped, use, _maxPictureDpi)) is { } copied)
+        {
+            return copied;
+        }
+
+        try
+        {
+            return EncodeStraight(image, pixels, ct);
+        }
+        catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
+        {
             return null;
         }
     }
@@ -99,8 +120,7 @@ internal sealed class SvgImageEncoder
         Size2I size = TargetSize(image, cropped, use, _maxPictureDpi);
         try
         {
-            using MaterializedImage pixels = _materializer.Materialize(image, size, ct);
-            return ToStraight(pixels, size == cropped ? pixels.Size : Smaller(size, pixels.Size));
+            return Materialize(image, cropped, size, ct);
         }
         catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
         {
@@ -173,6 +193,33 @@ internal sealed class SvgImageEncoder
         }
     }
 
+    // The file of the picture when it is what is shown.
+    private SvgEncodedImage? Copy(ImageResource image, Size2I cropped, Size2I size)
+    {
+        if (size == cropped && image.IsPassThroughEligibleFor(s_copied) && _source(image.Source) is { } source)
+        {
+            bool jpeg = image.Format == Graphics.Images.ImageFormat.Jpeg;
+            if (jpeg ? SvgSourceImages.IsPlainJpeg(source.Span) : SvgSourceImages.IsPlainPng(source.Span))
+            {
+                return new SvgEncodedImage(source, jpeg);
+            }
+        }
+
+        return null;
+    }
+
+    private RasterImage Materialize(ImageResource image, Size2I cropped, Size2I size, CancellationToken ct)
+    {
+        using MaterializedImage pixels = _materializer.Materialize(image, size, ct);
+        return ToStraight(pixels, size == cropped ? pixels.Size : Smaller(size, pixels.Size));
+    }
+
+    private SvgEncodedImage EncodeStraight(ImageResource image, RasterImage straight, CancellationToken ct)
+    {
+        bool jpeg = image.Format == Graphics.Images.ImageFormat.Jpeg && IsOpaque(straight);
+        return new SvgEncodedImage(Encode(straight, jpeg ? new JpegEncoderOptions(_jpegQuality) : new PngEncoderOptions(), ct), jpeg);
+    }
+
     private static Size2I Smaller(Size2I a, Size2I b)
     {
         return new Size2I(Math.Min(a.Width, b.Width), Math.Min(a.Height, b.Height));
@@ -207,13 +254,9 @@ internal sealed class SvgImageEncoder
     {
         for (int y = 0; y < image.Height; y++)
         {
-            ReadOnlySpan<byte> row = image.GetRowSpan(y);
-            for (int x = 3; x < 4 * image.Width; x += 4)
+            if (!AlphaScan.IsOpaque(image.GetRowSpan(y)[..(4 * image.Width)]))
             {
-                if (row[x] != byte.MaxValue)
-                {
-                    return false;
-                }
+                return false;
             }
         }
 
@@ -224,13 +267,9 @@ internal sealed class SvgImageEncoder
     {
         for (int y = 0; y < image.Height; y++)
         {
-            ReadOnlySpan<byte> row = image.GetRowSpan(y);
-            for (int x = 3; x < 4 * image.Width; x += 4)
+            if (!AlphaScan.IsTransparent(image.GetRowSpan(y)[..(4 * image.Width)]))
             {
-                if (row[x] != 0)
-                {
-                    return false;
-                }
+                return false;
             }
         }
 

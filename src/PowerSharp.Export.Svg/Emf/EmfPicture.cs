@@ -2,12 +2,14 @@
 
 using System;
 using System.IO;
+using System.Runtime.Intrinsics;
 using System.Threading;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Svg.Emf;
 
@@ -21,16 +23,8 @@ internal sealed class EmfPicture
         Width = width;
         Height = height;
         _pixels = pixels;
-        bool opaque = true;
-        bool empty = true;
-        for (int i = 3; i < pixels.Length; i += 4)
-        {
-            opaque &= pixels[i] == byte.MaxValue;
-            empty &= pixels[i] == 0;
-        }
-
-        IsOpaque = opaque;
-        IsEmpty = empty;
+        IsOpaque = AlphaScan.IsOpaque(pixels);
+        IsEmpty = AlphaScan.IsTransparent(pixels);
     }
 
     /// <summary>Gets the width in pixels.</summary>
@@ -49,7 +43,7 @@ internal sealed class EmfPicture
     public static EmfPicture From(MaterializedImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        byte[] pixels = new byte[checked(4 * image.Size.Width * image.Size.Height)];
+        byte[] pixels = GC.AllocateUninitializedArray<byte>(checked(4 * image.Size.Width * image.Size.Height));
         ReadOnlySpan<byte> source = image.Pixels;
         for (int y = 0; y < image.Size.Height; y++)
         {
@@ -63,15 +57,14 @@ internal sealed class EmfPicture
     public static EmfPicture From(RasterImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        using RasterImage? converted = image.PixelFormat == PixelFormat.Rgba32Premultiplied ? null : PixelConverter.Convert(image, PixelFormat.Rgba32Premultiplied);
-        RasterImage source = converted ?? image;
-        byte[] pixels = new byte[checked(4 * source.Width * source.Height)];
-        for (int y = 0; y < source.Height; y++)
+        int stride = checked(4 * image.Width);
+        byte[] pixels = GC.AllocateUninitializedArray<byte>(checked(stride * image.Height));
+        for (int y = 0; y < image.Height; y++)
         {
-            source.GetRowSpan(y)[..(4 * source.Width)].CopyTo(pixels.AsSpan(4 * source.Width * y));
+            PixelConverter.ConvertRow(image.GetRowSpan(y), image.PixelFormat, pixels.AsSpan(stride * y, stride), PixelFormat.Rgba32Premultiplied, image.Width);
         }
 
-        return new EmfPicture(source.Width, source.Height, pixels);
+        return new EmfPicture(image.Width, image.Height, pixels);
     }
 
     /// <summary>Makes one pixel of a color, which covers an area with it.</summary>
@@ -133,21 +126,43 @@ internal sealed class EmfPicture
         int used = Width * pixel;
         int stride = (used + 3) & ~3;
         Span<byte> bits = data.Append(checked(stride * Height));
-        bits.Clear();
         for (int y = 0; y < Height; y++)
         {
-            ReadOnlySpan<byte> source = _pixels.AsSpan(4 * Width * y, 4 * Width);
-            Span<byte> row = bits.Slice(stride * (Height - 1 - y), used);
-            for (int x = 0; x < Width; x++)
+            Span<byte> row = bits.Slice(stride * (Height - 1 - y), stride);
+            row[used..].Clear();
+            SwapRedBlue(_pixels.AsSpan(4 * Width * y, 4 * Width), row[..used], pixel);
+        }
+    }
+
+    // Blue, green and red of each pixel, and the alpha when a pixel has four bytes.
+    private static void SwapRedBlue(ReadOnlySpan<byte> source, Span<byte> row, int pixel)
+    {
+        if (Vector128.IsHardwareAccelerated)
+        {
+            // Four pixels at a time. Of three bytes each, twelve are written and four more, which the next four pixels replace.
+            Vector128<byte> order = pixel == 4
+                ? Vector128.Create((byte)2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15)
+                : Vector128.Create((byte)2, 1, 0, 6, 5, 4, 10, 9, 8, 14, 13, 12, 255, 255, 255, 255);
+            while (source.Length >= 16 && row.Length >= 16)
             {
-                row[pixel * x] = source[(4 * x) + 2];
-                row[(pixel * x) + 1] = source[(4 * x) + 1];
-                row[(pixel * x) + 2] = source[4 * x];
-                if (pixel == 4)
-                {
-                    row[(pixel * x) + 3] = source[(4 * x) + 3];
-                }
+                Vector128.Shuffle(Vector128.Create(source), order).CopyTo(row);
+                source = source[16..];
+                row = row[(4 * pixel)..];
             }
+        }
+
+        while (source.Length >= 4)
+        {
+            row[0] = source[2];
+            row[1] = source[1];
+            row[2] = source[0];
+            if (pixel == 4)
+            {
+                row[3] = source[3];
+            }
+
+            source = source[4..];
+            row = row[pixel..];
         }
     }
 

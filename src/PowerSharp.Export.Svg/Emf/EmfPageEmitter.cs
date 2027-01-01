@@ -657,7 +657,7 @@ internal sealed class EmfPageEmitter
                 byte[] data = [];
                 if (_canvas.Plus is not null)
                 {
-                    data = _images.Encode(image, use, ct) is { } encoded && (encoded.IsJpeg || _jpegQuality is null || !picture.IsOpaque)
+                    data = _images.Encode(image, use, decoded, ct) is { } encoded && (encoded.IsJpeg || _jpegQuality is null || !picture.IsOpaque)
                         ? EmfImageWriter.ToObject(encoded.Bytes.Span)
                         : EmfImageWriter.ToObject(picture.Encode(_jpegQuality, ct));
                 }

@@ -20,6 +20,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Xps.Images;
 
@@ -313,7 +314,7 @@ internal sealed class XpsImageRegistry(
         bool opaque = true;
         for (int y = 0; y < height && opaque && !isOverPaper; y++)
         {
-            opaque = IsOpaque(source.Slice(y * pixels.Stride, 4 * width));
+            opaque = AlphaScan.IsOpaque(source.Slice(y * pixels.Stride, 4 * width));
         }
 
         PixelFormat format = opaque ? PixelFormat.Rgb24 : PixelFormat.Rgba32;
@@ -334,19 +335,6 @@ internal sealed class XpsImageRegistry(
         return Encode(straight, jpeg: false);
     }
 
-    private static bool IsOpaque(ReadOnlySpan<byte> row)
-    {
-        for (int x = 3; x < row.Length; x += 4)
-        {
-            if (row[x] != byte.MaxValue)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     // Straight-alpha or opaque samples of an 8-bit image, encoded as PNG with a pHYs of 96 DPI (FR-XPS-083) or as JPEG.
     private (byte[] Bytes, XpsImageFormat Format) Encode(RasterImage image, bool jpeg)
     {
@@ -356,15 +344,7 @@ internal sealed class XpsImageRegistry(
         {
             for (int y = 0; y < image.Height && opaque; y++)
             {
-                Span<byte> row = image.GetRowSpan(y);
-                for (int x = 0; x < image.Width; x++)
-                {
-                    if (row[(x * 4) + 3] != 255)
-                    {
-                        opaque = false;
-                        break;
-                    }
-                }
+                opaque = AlphaScan.IsOpaque(image.GetRowSpan(y)[..(4 * image.Width)]);
             }
         }
 
@@ -374,25 +354,28 @@ internal sealed class XpsImageRegistry(
         {
             if (premultiplied)
             {
-                int step = opaque ? 3 : 4;
                 converted = RasterImage.Create(image.Width, image.Height, opaque ? PixelFormat.Rgb24 : PixelFormat.Rgba32);
                 for (int y = 0; y < image.Height; y++)
                 {
                     Span<byte> from = image.GetRowSpan(y);
                     Span<byte> to = converted.GetRowSpan(y);
+                    if (opaque)
+                    {
+                        // The colors of an opaque pixel are not multiplied by anything.
+                        PixelConverter.ConvertRow(from, PixelFormat.Rgba32, to, PixelFormat.Rgb24, image.Width);
+                        continue;
+                    }
+
                     for (int x = 0; x < image.Width; x++)
                     {
                         int alpha = from[(x * 4) + 3];
                         for (int c = 0; c < 3; c++)
                         {
                             int value = from[(x * 4) + c];
-                            to[(x * step) + c] = (byte)(alpha is 0 or 255 ? value : Math.Min(255, ((value * 255) + (alpha / 2)) / alpha));
+                            to[(x * 4) + c] = (byte)(alpha is 0 or 255 ? value : Math.Min(255, ((value * 255) + (alpha / 2)) / alpha));
                         }
 
-                        if (!opaque)
-                        {
-                            to[(x * 4) + 3] = (byte)alpha;
-                        }
+                        to[(x * 4) + 3] = (byte)alpha;
                     }
                 }
             }
