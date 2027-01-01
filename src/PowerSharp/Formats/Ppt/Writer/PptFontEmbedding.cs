@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -18,6 +19,9 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// </remarks>
 internal static class PptFontEmbedding
 {
+    /// <summary>What a save does with a font whose data is damaged or over a limit.</summary>
+    internal const string UnreadableAction = "omitted: the data of the font cannot be read";
+
     private const int StyleCount = 4;
     private const int HeaderLength = 36;
     private const int PermissionOffset = 32;
@@ -38,6 +42,11 @@ internal static class PptFontEmbedding
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(services);
+        if (!PartFailures.IsReadableForSave(presentation, font))
+        {
+            return null;
+        }
+
         if (font.Format == EmbeddedFontFormat.Eot)
         {
             return IsAllowed(font) ? font : null;
@@ -89,12 +98,13 @@ internal static class PptFontEmbedding
             else if (!losses.IsPlanned)
             {
                 // The rules of a plan have it already.
+                bool isReadable = PartFailures.IsReadableForSave(presentation, font);
                 _ = losses.Report(
                     DiagnosticDescriptors.EmbeddedFontDropped,
                     ConversionLossKind.Dropped,
-                    LossSeverity.Minor,
-                    "font.embedded",
-                    "omitted: the font cannot be embedded in this format, or its license does not allow it",
+                    isReadable ? LossSeverity.Minor : LossSeverity.DataLoss,
+                    isReadable ? "font.embedded" : "font.unreadable",
+                    isReadable ? "omitted: the font cannot be embedded in this format, or its license does not allow it" : UnreadableAction,
                     presentation,
                     key: "PS2258:" + font.Typeface);
             }

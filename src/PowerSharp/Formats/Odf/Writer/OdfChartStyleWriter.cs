@@ -46,7 +46,7 @@ internal sealed class OdfChartStyleWriter
         _theme = theme;
         _size = size;
         _losses = losses;
-        _graphics = new OdfGraphicStyleWriter(profile, reference => presentation.Images.Find(reference.Id), AddPicture) { Losses = losses };
+        _graphics = new OdfGraphicStyleWriter(profile, reference => losses.FindImage(presentation, reference), AddPicture) { Losses = losses };
     }
 
     /// <summary>Gets the pictures that fills use.</summary>

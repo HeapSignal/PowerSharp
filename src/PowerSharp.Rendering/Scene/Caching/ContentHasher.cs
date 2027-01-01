@@ -15,6 +15,8 @@ using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Formatting;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -199,10 +201,16 @@ internal static class ContentHasher
             {
                 if (fill is PictureFill { Blip.Image: { } image })
                 {
-                    Add(hash, image.Id.ToString());
+                    Add(hash, IdentityOf(image));
                 }
             }
         }
+    }
+
+    // A picture that cannot be read is not drawn, so its name is enough.
+    private static string IdentityOf(ImageReference image)
+    {
+        return image.TryRead(out BlobId id) ? id.ToString() : "unreadable " + image.PartName;
     }
 
     private static void AddFonts(XxHash128 hash, SlideBase source, EffectiveTheme pageTheme, IFontProvider fonts)

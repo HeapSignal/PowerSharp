@@ -181,6 +181,7 @@ internal sealed class VectorImageCache
     private static readonly MetafileOptions s_metafileDefaults = new();
 
     private readonly ConcurrentDictionary<(BlobId Id, SizeF PixelSize), Lazy<VectorImage?>> _images = [];
+    private SvgInflation? _inflation;
 
     /// <summary>Gets a value that tells whether an image has hatches, pattern brushes or thin dashed lines, which are measured in pixels of the output.</summary>
     internal static bool HasOutputPixels(VectorImage image)
@@ -211,10 +212,15 @@ internal sealed class VectorImageCache
     internal VectorImage? Get(PageBuildState page, PresentationImage image, SizeF? pixelSize = null)
     {
         SizeF pixel = pixelSize ?? s_metafileDefaults.PixelSize;
-        (BlobId, SizeF) id = (image.Id, pixel);
+        if (!image.TryRead(out BlobId blob))
+        {
+            return null;
+        }
+
+        (BlobId, SizeF) id = (blob, pixel);
         if (!_images.TryGetValue(id, out Lazy<VectorImage?>? entry))
         {
-            entry = new Lazy<VectorImage?>(() => Interpret(page, image, pixel), LazyThreadSafetyMode.ExecutionAndPublication);
+            entry = new Lazy<VectorImage?>(() => Interpret(page, image, pixel, GetInflation(page)), LazyThreadSafetyMode.ExecutionAndPublication);
             if (_images.Count < Capacity)
             {
                 entry = _images.GetOrAdd(id, entry);
@@ -236,9 +242,16 @@ internal sealed class VectorImageCache
     internal void Clear()
     {
         _images.Clear();
+        _inflation = null;
     }
 
-    private static VectorImage? Interpret(PageBuildState page, PresentationImage image, SizeF pixelSize)
+    // A refused document is not read again, so one export unpacks each picture once.
+    private SvgInflation GetInflation(PageBuildState page)
+    {
+        return LazyInitializer.EnsureInitialized(ref _inflation, () => new SvgInflation(page.Snapshot.Presentation.Slides.Limits));
+    }
+
+    private static VectorImage? Interpret(PageBuildState page, PresentationImage image, SizeF pixelSize, SvgInflation inflation)
     {
         if (image.ByteLength > ResourceLimits.Server.MaxXmlPartBytes)
         {
@@ -260,7 +273,7 @@ internal sealed class VectorImageCache
                 return MetafileInterpreter.Interpret(image.ReadAllBytes().Span, options, page.CancellationToken);
             }
 
-            var document = SvgDocument.Load(image.ReadAllBytes().Span, new SvgLoadOptions { Diagnostics = page.Options.Diagnostics }, page.CancellationToken);
+            var document = SvgDocument.Load(image.ReadAllBytes().Span, new SvgLoadOptions { Diagnostics = page.Options.Diagnostics, Inflation = inflation }, page.CancellationToken);
             BlobStore blobs = page.Snapshot.Presentation.Blobs;
             var svg = new SvgInterpretOptions
             {
@@ -269,6 +282,7 @@ internal sealed class VectorImageCache
                 Decoders = ImageDecoderSet.Of(page.Snapshot.Presentation.ImageDecoders),
                 Rasterizer = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs)),
                 Diagnostics = page.Options.Diagnostics,
+                Inflation = inflation,
             };
             return document.Interpret(svg, page.CancellationToken);
         }

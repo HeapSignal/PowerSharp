@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
+using PowerSharp.Loading;
 using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
@@ -61,6 +62,11 @@ internal sealed class LinkedImages
     /// <returns>The link, or <see langword="null"/> when there is no frame or it is no picture.</returns>
     internal Uri? AddFrame(PageBuildState page, IVideoFrameSource source, VideoShape video, TimeSpan time)
     {
+        if (video.Source is EmbeddedMedia { Asset.IsReadable: false })
+        {
+            return null;
+        }
+
         string media = video.Source switch
         {
             EmbeddedMedia embedded => embedded.Asset.Data.ToString(),
@@ -110,9 +116,9 @@ internal sealed class LinkedImages
                         ? new LinkedImage(page.Snapshot.Presentation.Blobs.Add(read), info)
                         : null;
                 }
-                catch (CorruptDocumentException)
+                catch (Exception exception) when (PartFailures.IsLeftOut(exception))
                 {
-                    // The package layer has reported the damage (PS0610).
+                    // The package layer has reported the damage (PS0610) or the limit (PS0511).
                     return null;
                 }
             },

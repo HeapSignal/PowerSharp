@@ -121,7 +121,7 @@ public sealed class SvgDocument
         SizeF size = IntrinsicSize;
         var reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
         var builder = new DisplayListBuilder(size, diagnostics: reporter);
-        SvgImageSource? source = options.Blobs is null ? null : new SvgImageSource(new SvgImageOptions { Limits = options.Limits, Decoders = options.Decoders, Diagnostics = options.Diagnostics }, reporter);
+        SvgImageSource? source = options.Blobs is null ? null : new SvgImageSource(new SvgImageOptions { Limits = options.Limits, Inflation = options.Inflation, Decoders = options.Decoders, Diagnostics = options.Diagnostics }, reporter);
         using SvgPictures? pictures = source is null ? null : new SvgPictures(source, options.Blobs!, reporter, CreateOptions);
         var tree = new SvgRenderTree(this, CreateOptions() with { Pictures = pictures }, reporter, ct);
 

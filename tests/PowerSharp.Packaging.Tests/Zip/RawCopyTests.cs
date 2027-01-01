@@ -581,6 +581,33 @@ public sealed class RawCopyTests
         Assert.AreEqual(0, writer.BytesWritten);
     }
 
+    [TestMethod]
+    [Requirement("FR-PKG-061")]
+    public void CopyLoadedEntry_OverALimitForOneEntry_KeepsItsBytesAndReportsIt()
+    {
+        byte[] archive = new ZipBuilder().Add(new ZipEntrySpec("zeros.bin", new byte[8 * 1024 * 1024]) { Method = ZipEntrySpec.MethodDeflate }).Build();
+        using var stream = new MemoryStream(archive);
+        var sink = new CollectingDiagnosticsSink();
+        using var scope = new OperationScope(ResourceLimits.Server with { MaxCompressionRatio = 50 }, new DiagnosticsReporter(sink));
+        var directory = ZipDirectory.Read(stream, scope);
+        using var reader = new ZipReader(stream, directory, scope);
+        using RawZipEntry raw = reader.OpenRawEntry(directory.Entries[0]);
+        using var output = new MemoryStream();
+        using OperationScope writerScope = NewScope();
+        using (var writer = new DeterministicZipWriter(output, ZipWriteOptions.Default, writerScope))
+        {
+            writer.CopyLoadedEntry(raw);
+            writer.Finish();
+        }
+
+        var copied = ZipDirectory.Read(output, writerScope);
+        Assert.AreEqual(directory.Entries[0].Crc32, copied.Entries[0].Crc32);
+        Assert.AreEqual(directory.Entries[0].CompressedSize, copied.Entries[0].CompressedSize);
+        Assert.AreEqual(directory.Entries[0].UncompressedSize, copied.Entries[0].UncompressedSize);
+        Assert.IsFalse(raw.IsCrcVerified);
+        Assert.AreEqual("PS0511", sink.Diagnostics.Single().Code.Value);
+    }
+
     // ---- Zip64 follows the destination ----
 
     [TestMethod]

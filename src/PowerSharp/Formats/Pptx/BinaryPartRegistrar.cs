@@ -7,9 +7,11 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Security.Cryptography;
 using System.Threading;
+using PowerSharp.Loading;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 
@@ -138,6 +140,9 @@ internal sealed class RegisteredBinaryPart
     public BlobId BlobId => IsResolved ? _blobId : default;
 
     internal Lock Gate => _gate;
+
+    /// <summary>Gets or sets why the content was refused: it is over a limit for one part. It is then not unpacked a second time, which would use up the limit for the whole file. It is read and written under <see cref="Gate"/>.</summary>
+    internal ResourceLimitExceededException? Refused { get; set; }
 
     // The id is written before the flag, and the flag is read before the id, so a reader that sees the flag sees the id.
     internal void Complete(BlobId id)
@@ -289,8 +294,23 @@ internal sealed class BinaryPartRegistrar
                 return part.BlobId;
             }
 
+            if (part.Refused is { } refused)
+            {
+                throw refused;
+            }
+
             _scope.Cancellation.ThrowIfCancellationRequested();
-            BlobId id = part.Range is { } range && !part.Part.IsModified ? StoreRange(part.Part, range) : StoreCopy(part.Part);
+            BlobId id;
+            try
+            {
+                id = part.Range is { } range && !part.Part.IsModified ? StoreRange(part.Part, range) : StoreCopy(part.Part);
+            }
+            catch (ResourceLimitExceededException exception) when (PartFailures.IsOfOnePart(exception))
+            {
+                part.Refused = exception;
+                throw;
+            }
+
             part.Complete(id);
             Interlocked.Increment(ref _resolvedCount);
             return id;

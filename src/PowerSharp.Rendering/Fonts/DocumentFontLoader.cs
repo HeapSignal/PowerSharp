@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Runtime.CompilerServices;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text;
@@ -107,8 +108,9 @@ internal sealed class DocumentFontLoader
     /// <summary>Reads the whole content of a blob.</summary>
     internal static byte[] ReadAll(IBlobSource data)
     {
-        byte[] bytes = new byte[checked((int)data.Length)];
+        // The length of a part that nobody has read is what the package declares; a damaged part has fewer bytes.
         using Stream content = data.OpenRead();
+        byte[] bytes = new byte[checked((int)data.Length)];
         content.ReadExactly(bytes);
         return bytes;
     }
@@ -143,7 +145,17 @@ internal sealed class DocumentFontLoader
             return null;
         }
 
-        byte[] bytes = ReadAll(data);
+        byte[] bytes;
+        try
+        {
+            bytes = ReadAll(data);
+        }
+        catch (Exception exception) when (PartFailures.IsLeftOut(exception))
+        {
+            // The package layer has reported the damage (PS0610) or the limit (PS0511); the text takes another font.
+            return null;
+        }
+
         if (FontFormatSniffer.Detect(bytes) == FontDataFormat.Unknown && partName is not null && OdttfObfuscation.TryGetKey(partName, out Guid key))
         {
             OdttfObfuscation.Apply(bytes, key);

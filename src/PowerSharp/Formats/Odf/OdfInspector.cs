@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Flat;
 using PowerSharp.Formats.Odf.Manifest;
@@ -102,7 +103,8 @@ internal sealed class OdfInspector : IPresentationInspector
             ReadPart(context, package, MetaName, ReadMeta);
         }
 
-        return meta.Properties;
+        // Of a damaged part nothing counts, as in a load.
+        return meta.IsRead ? meta.Properties : new PresentationMetadata();
 
         void ReadMeta(XmlReader child)
         {
@@ -188,6 +190,11 @@ internal sealed class OdfInspector : IPresentationInspector
             {
                 OdfXmlWalk.ReadChildren(reader, readChild);
             }
+        }
+        catch (Exception exception) when (partName == MetaName && exception is (XmlException or CorruptDocumentException))
+        {
+            var xml = exception as XmlException;
+            context.Scope.Diagnostics.Report(DiagnosticDescriptors.PartUnreadable, OdfErrors.Locate(partName, xml?.LineNumber ?? 0, xml?.LinePosition ?? 0));
         }
         catch (XmlException exception)
         {

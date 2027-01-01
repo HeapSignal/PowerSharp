@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Flat;
 using PowerSharp.Formats.Odf.Manifest;
@@ -169,7 +170,7 @@ internal sealed class OdpPresentationLoader
 
         // The producer decides how angles and extensions are understood, so the metadata come before everything else.
         var meta = new OdfMetaReader(new OdfReadContext(_presentation, _scope, index, options) { Content = _parts.Content });
-        Read(MetaName, reader => ReadSection(reader, "meta", meta.Read));
+        ReadOptional(MetaName, reader => ReadSection(reader, "meta", meta.Read));
         ReadLabels();
         progress.Advance(1);
 
@@ -204,7 +205,7 @@ internal sealed class OdpPresentationLoader
         }
 
         progress.Advance(1);
-        _ = Read(SettingsName, reader => ReadSection(reader, "settings", section => new OdfSettingsReader(document).Read(section, masters.Handout.SlidesPerPage)));
+        ReadOptional(SettingsName, reader => ReadSection(reader, "settings", section => new OdfSettingsReader(document).Read(section, masters.Handout.SlidesPerPage)));
         progress.Advance(1);
         KeepFiles(version, meta, masters, sections.Complete() > 0);
         Finish(document, masters, progress);
@@ -415,6 +416,42 @@ internal sealed class OdpPresentationLoader
                 child.Skip();
             }
         });
+    }
+
+    // The properties and the view settings are not the slides: a damaged part of them is reported, and the defaults stay. The part is read to its end first, so that it counts whole or not
+    // at all. A flat file is one XML document, which has no part that could be left out.
+    private void ReadOptional(string name, Action<XmlReader> read)
+    {
+        if (_parts.Registry is null || IsWellFormed(name))
+        {
+            _ = Read(name, read);
+        }
+    }
+
+    private bool IsWellFormed(string name)
+    {
+        DiagnosticLocation? location = null;
+        try
+        {
+            using XmlReader? reader = _parts.Open(name, out _);
+            while (reader?.Read() == true)
+            {
+                _scope.Cancellation.ThrowIfCancellationRequested();
+            }
+
+            return true;
+        }
+        catch (XmlException exception)
+        {
+            location = OdfErrors.Locate(_parts.NameOf(name), exception.LineNumber, exception.LinePosition);
+        }
+        catch (CorruptDocumentException) when (_options.Repair != RepairPolicy.Strict)
+        {
+            // The package layer has reported the damage.
+        }
+
+        _scope.Diagnostics.Report(DiagnosticDescriptors.PartUnreadable, location ?? new DiagnosticLocation(PartName: name));
+        return false;
     }
 
     // Opens a part on its root element and reads it. Gives the version of the part, or null when there is no such part.

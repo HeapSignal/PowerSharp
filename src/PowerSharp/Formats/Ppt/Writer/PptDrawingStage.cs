@@ -41,9 +41,9 @@ internal class PptDrawingStage : PptContentStage
         _objects = new ExternalObjectWriter(options.WriteRoundTripRecords ? presentation.PptRecords : null);
         _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None, losses);
         _actions = new ActionWriter(_objects, losses);
-        _media = new MediaWriter(_objects, options.MediaLinks, losses);
+        _media = new MediaWriter(presentation, _objects, options.MediaLinks, losses);
         _ole = new OleWriter(presentation, _objects, options, scope, vba);
-        _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics);
+        _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics, losses);
     }
 
     /// <inheritdoc />

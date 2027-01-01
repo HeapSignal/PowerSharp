@@ -10,6 +10,7 @@ using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
+using PowerSharp.Loading;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
@@ -136,12 +137,32 @@ internal static class DrawingWriter
     internal static bool HasForm(Shape shape, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is VectorShape or Connector or PictureShape or ShapeGroup or Table or InkShape { BinaryForm: not null } || GetPreview(shape) is not null;
+        return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is VectorShape or Connector or PictureShape or ShapeGroup or Table or InkShape { BinaryForm: not null } || GetPreview(shape) is not null
+            || IsUnreadable(shape, context);
+    }
+
+    // An object whose data is damaged or over a limit stays as its picture, or as an empty frame when it has none.
+    private static bool IsUnreadable(Shape shape, PptWriteContext context)
+    {
+        return shape is EmbeddedObjectShape { Source: EmbeddedOle { Data: { } data } } && !PartFailures.TryReadForSave(context.Presentation, () => data.Data, out _);
     }
 
     private static bool CanWrite(Shape shape, PptWriteContext context)
     {
         bool hasForm = HasForm(shape, context);
+        if (IsUnreadable(shape, context))
+        {
+            _ = context.Losses.Report(
+                DiagnosticDescriptors.ContentNotConvertible,
+                ConversionLossKind.Dropped,
+                LossSeverity.DataLoss,
+                "object.unreadable",
+                "omitted: the data of the object cannot be read",
+                shape,
+                arguments: [new KeyValuePair<string, string>("kind", shape.Kind.ToString()), new KeyValuePair<string, string>("name", MessageText.Sanitize(shape.Name))],
+                key: "object.unreadable");
+            return true;
+        }
 
         // Media that become a picture have a report of their own, and a plan has the shapes without records.
         if (shape is EmbeddedObjectShape ? context.Stage.AddObject(shape) == 0 : !hasForm && !context.Losses.IsPlanned)

@@ -10498,7 +10498,7 @@
       "severity": null,
       "category": null,
       "message": "Export cancelled, or a host time or size budget exceeded.",
-      "remediation": "Export fewer slides at once, or use a lower picture resolution; the message has the limit.",
+      "remediation": "The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#psa2709"
     },

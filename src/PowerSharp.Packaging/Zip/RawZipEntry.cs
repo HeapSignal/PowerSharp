@@ -34,6 +34,7 @@ public sealed class RawZipEntry : IDisposable
     private readonly Action<RawZipEntry>? _onDisposed;
     private readonly Action _verifyCrc;
     private int _crcVerified;
+    private bool _acceptsUnverified;
     private bool _disposed;
 
     internal RawZipEntry(
@@ -92,13 +93,19 @@ public sealed class RawZipEntry : IDisposable
     internal void EnsureCrcVerified()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (IsCrcVerified)
+        if (IsCrcVerified || _acceptsUnverified)
         {
             return;
         }
 
         _verifyCrc();
         Volatile.Write(ref _crcVerified, 1);
+    }
+
+    /// <summary>Lets the entry be copied although its CRC-32 was not compared, because reading it exceeds a limit.</summary>
+    internal void AcceptUnverified()
+    {
+        _acceptsUnverified = true;
     }
 
     /// <summary>Releases <see cref="Data"/> and its view of the source.</summary>

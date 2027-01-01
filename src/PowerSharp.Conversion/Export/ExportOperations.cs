@@ -25,6 +25,7 @@ using PowerSharp.Export.Web.Requests;
 using PowerSharp.Export.Xps;
 using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Animation;
@@ -567,7 +568,8 @@ public sealed partial class ExportOperations : IPresentationExporter
         }
         catch (ResourceLimitExceededException exception)
         {
-            throw Refuse(ExportErrorCodes.OverBudget, string.Empty, exception.Code + ": " + exception.Message);
+            throw Refuse(
+                ExportErrorCodes.OverBudget, string.Empty, exception.Code + ": " + exception.Message, ["at most " + MessageText.Invariant(exception.ConfiguredValue)], HintOf(exception.LimitId));
         }
         catch (PowerSharpException exception)
         {
@@ -711,6 +713,26 @@ public sealed partial class ExportOperations : IPresentationExporter
                 XpsRequestValidator.FontCode, "/xps/fonts/restricted", message, ["outline", "raster"], "Set xps.fonts.restricted to outline, or give the text another font with formatText."),
             "PS2728" => Refuse(ExportErrorCodes.AccessibilityPrerequisite, "/pdf/compliance", message),
             _ => Refuse(ExportErrorCodes.Failed, string.Empty, message),
+        };
+    }
+
+    // What helps against a limit depends on what it bounds: fewer slides make an output smaller, but not a part of the file.
+    private static string HintOf(LimitId limit)
+    {
+        return limit.Name switch
+        {
+            nameof(ResourceLimits.MaxInputBytes) or nameof(ResourceLimits.MaxPackageEntries) or nameof(ResourceLimits.MaxTotalUncompressedBytes)
+                or nameof(ResourceLimits.MaxEntryUncompressedBytes) or nameof(ResourceLimits.MaxCompressionRatio) or nameof(ResourceLimits.MaxXmlPartBytes)
+                or nameof(ResourceLimits.MaxXmlDepth) or nameof(ResourceLimits.MaxXmlAttributesPerElement) or nameof(ResourceLimits.MaxXmlNameLength)
+                or nameof(ResourceLimits.MaxXmlAttributeValueLength) or nameof(ResourceLimits.MaxRelationshipsPerPart) or nameof(ResourceLimits.MaxCfbDirectoryEntries)
+                or nameof(ResourceLimits.MaxCfbStreamBytes) or nameof(ResourceLimits.MaxEmbeddedPackageDepth)
+                => "The file itself is over the limit, so fewer slides do not help. Ask the user whether its source is trusted; the host can then open it with higher limits.",
+            nameof(ResourceLimits.MaxRenderPixels) or nameof(ResourceLimits.MaxRenderDimension) or nameof(ResourceLimits.MaxRasterIslandPixels) or nameof(ResourceLimits.MaxRasterLayerPixels)
+                => "Use a lower resolution or a smaller size of the pictures.",
+            nameof(ResourceLimits.MaxExportBytes) or nameof(ResourceLimits.MemoryBudgetBytes) => "Export fewer slides, or use a lower resolution of pictures.",
+            nameof(ResourceLimits.MaxDuration) or nameof(ResourceLimits.MaxPerSlideOutputs)
+                or nameof(ResourceLimits.MaxAnimationFrames) => "Export fewer slides.",
+            _ => "One slide has more than the limit allows. Leave that slide out, or ask the user to have the host raise the limit that the message names.",
         };
     }
 

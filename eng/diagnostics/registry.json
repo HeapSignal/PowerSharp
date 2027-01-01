@@ -12809,7 +12809,7 @@
       "kind": "operationError",
       "chapter": 27,
       "message": "Export cancelled, or a host time or size budget exceeded.",
-      "remediation": "Export fewer slides at once, or use a lower picture resolution; the message has the limit.",
+      "remediation": "The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

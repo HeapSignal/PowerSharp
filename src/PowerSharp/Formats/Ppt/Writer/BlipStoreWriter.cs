@@ -13,6 +13,7 @@ using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
+using PowerSharp.Loading;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
@@ -93,9 +94,9 @@ internal sealed class BlipStoreWriter
         foreach ((Guid id, ImageReference picture) in _records?.Bullets ?? [])
         {
             // The texts of a presentation that nobody has changed name them by their places.
-            if (presentation.Images.FindForUse(picture) is { } image && Create(image, id) is { } blip)
+            if (FindReadable(picture, out BlobId key) is { } image && Create(image, id) is { } blip)
             {
-                _ = _byBullet.TryAdd(image.Id, _bullets.Count);
+                _ = _byBullet.TryAdd(key, _bullets.Count);
                 _bullets.Add(blip);
             }
         }
@@ -124,7 +125,7 @@ internal sealed class BlipStoreWriter
     /// <returns>The index, from 1, or 0 when the store does not get it.</returns>
     internal uint Add(ImageReference picture, uint source)
     {
-        if (_presentation.Images.FindForUse(picture) is not { } image)
+        if (FindReadable(picture, out BlobId key) is not { } image)
         {
             return 0;
         }
@@ -142,7 +143,7 @@ internal sealed class BlipStoreWriter
                 return 0;
             }
 
-            _ = _byImage.TryAdd(image.Id, (int)source);
+            _ = _byImage.TryAdd(key, (int)source);
         }
 
         return Use((int)source);
@@ -171,9 +172,9 @@ internal sealed class BlipStoreWriter
                 _sources = [];
                 foreach ((uint index, Guid id, ImageReference picture) in _presentation.PptRecords?.Pictures.OrderBy(static item => item.Index) ?? Enumerable.Empty<(uint Index, Guid Id, ImageReference Picture)>())
                 {
-                    if (_presentation.Images.FindForUse(picture) is { } image)
+                    if (_presentation.Images.FindForUse(picture) is not null && PartFailures.TryReadForSave(_presentation, picture, out BlobId key))
                     {
-                        _ = _sources.TryAdd(image.Id, (index, id));
+                        _ = _sources.TryAdd(key, (index, id));
                     }
                 }
             }
@@ -216,12 +217,12 @@ internal sealed class BlipStoreWriter
     /// <returns>The index, from 0, or <see langword="null"/> when the file does not get it.</returns>
     internal int? AddBullet(ImageReference picture)
     {
-        if (_presentation.Images.FindForUse(picture) is not { } image)
+        if (FindReadable(picture, out BlobId key) is not { } image)
         {
             return null;
         }
 
-        if (!_byBullet.TryGetValue(image.Id, out int? index))
+        if (!_byBullet.TryGetValue(key, out int? index))
         {
             if (_bullets.Count < MaxBulletPictures && Create(image) is { } blip)
             {
@@ -229,7 +230,7 @@ internal sealed class BlipStoreWriter
                 _bullets.Add(blip);
             }
 
-            _byBullet.Add(image.Id, index);
+            _byBullet.Add(key, index);
         }
 
         return index;
@@ -407,13 +408,49 @@ internal sealed class BlipStoreWriter
     // The picture that needs no conversion, when the model has more than one.
     private PresentationImage? Find(Blip blip)
     {
-        PresentationImage? image = blip.Image is { } main ? _presentation.Images.FindForUse(main) : null;
+        if (blip is { Image: null, SvgPicture: null, Link: null })
+        {
+            // The file names a picture that it does not hold, or whose entry is damaged.
+            ReportUnreadable();
+        }
+
+        PresentationImage? image = blip.Image is { } main ? FindReadable(main, out _) : null;
         if (image is not null && HasForm(image))
         {
             return image;
         }
 
-        return image ?? (blip.SvgPicture is { } vector ? _presentation.Images.FindForUse(vector) : null);
+        return image ?? (blip.SvgPicture is { } vector ? FindReadable(vector, out _) : null);
+    }
+
+    // A picture that is damaged or over a limit is left out; the frame, the fill or the bullet stays without it.
+    private PresentationImage? FindReadable(ImageReference picture, out BlobId id)
+    {
+        id = default;
+        if (picture.IsDefault)
+        {
+            return null;
+        }
+
+        if (!PartFailures.TryReadForSave(_presentation, picture, out id))
+        {
+            ReportUnreadable();
+            return null;
+        }
+
+        return _presentation.Images.FindForUse(picture);
+    }
+
+    private void ReportUnreadable()
+    {
+        _ = _losses.Report(
+            DiagnosticDescriptors.ContentNotConvertible,
+            ConversionLossKind.Dropped,
+            LossSeverity.DataLoss,
+            "picture.unreadable",
+            "omitted: the picture cannot be read",
+            arguments: [new KeyValuePair<string, string>("kind", "picture"), new KeyValuePair<string, string>("name", "that cannot be read")],
+            key: "picture.unreadable");
     }
 
     private uint Use(int index)

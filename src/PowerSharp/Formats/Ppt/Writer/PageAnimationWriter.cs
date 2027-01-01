@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Timing;
@@ -24,7 +26,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <param name="options">The save options.</param>
 /// <param name="objects">Takes the sounds.</param>
 /// <param name="reporter">Receives the diagnostics.</param>
-internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOptions options, ExternalObjectWriter objects, DiagnosticsReporter reporter)
+/// <param name="losses">Receives a sound that cannot be read.</param>
+internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOptions options, ExternalObjectWriter objects, DiagnosticsReporter reporter, PptWriteLosses losses)
 {
     private const byte SettingsVersion = 1;
 
@@ -233,6 +236,20 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
             data = new byte[(int)content.Length];
             content.ReadExactly(data);
             _sounds.Add(id, data);
+        }
+
+        if (data.Length == 0)
+        {
+            // The data is damaged from its start.
+            _ = losses.Report(
+                DiagnosticDescriptors.ContentNotConvertible,
+                ConversionLossKind.Dropped,
+                LossSeverity.DataLoss,
+                "sound.unreadable",
+                "omitted: the sound cannot be read",
+                arguments: [new KeyValuePair<string, string>("kind", "sound"), new KeyValuePair<string, string>("name", MessageText.Sanitize(name ?? string.Empty))],
+                key: "sound.unreadable");
+            return 0;
         }
 
         return objects.AddSound(name ?? string.Empty, data);

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Loading;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt.Writer.Losses;
@@ -14,11 +15,14 @@ namespace PowerSharp.Formats.Ppt.Writer.Losses;
 /// </summary>
 /// <param name="family">The font family name.</param>
 /// <param name="embeddingAllowed">Whether the embedding permissions of the font allow it to be embedded again.</param>
-internal sealed class PptEmbeddedFontFact(string family, bool embeddingAllowed)
+/// <param name="isUnreadable">Whether the data of the font is damaged or over a limit.</param>
+internal sealed class PptEmbeddedFontFact(string family, bool embeddingAllowed, bool isUnreadable = false)
 {
     public string Family { get; } = family;
 
     public bool EmbeddingAllowed { get; } = embeddingAllowed;
+
+    public bool IsUnreadable { get; } = isUnreadable;
 }
 
 /// <summary>
@@ -86,7 +90,8 @@ internal sealed class PptModelStructureSource : IPptStructureSource
         var facts = new PptEmbeddedFontFact[fonts.Count];
         for (int i = 0; i < facts.Length; i++)
         {
-            facts[i] = new PptEmbeddedFontFact(fonts[i].Typeface, PptFontEmbedding.Convert(presentation, fonts[i], _services) is not null);
+            bool isAllowed = PptFontEmbedding.Convert(presentation, fonts[i], _services) is not null;
+            facts[i] = new PptEmbeddedFontFact(fonts[i].Typeface, isAllowed, !isAllowed && !PartFailures.IsReadableForSave(presentation, fonts[i]));
         }
 
         return facts;
@@ -220,9 +225,14 @@ internal sealed class StructureLossRules : IPptLossRule
     {
         bool embed = recorder.Options.EmbedFonts;
         int dropped = 0;
+        int unreadable = 0;
         foreach (PptEmbeddedFontFact font in SourceOf(recorder).GetEmbeddedFonts(presentation))
         {
-            if (!embed || !font.EmbeddingAllowed)
+            if (embed && font.IsUnreadable)
+            {
+                unreadable++;
+            }
+            else if (!embed || !font.EmbeddingAllowed)
             {
                 dropped++;
             }
@@ -231,6 +241,11 @@ internal sealed class StructureLossRules : IPptLossRule
         if (dropped > 0)
         {
             recorder.Report("PS2258", ConversionLossKind.Dropped, LossSeverity.Minor, "font.embedded", "omitted", dropped);
+        }
+
+        if (unreadable > 0)
+        {
+            recorder.Report("PS2258", ConversionLossKind.Dropped, LossSeverity.DataLoss, "font.unreadable", PptFontEmbedding.UnreadableAction, unreadable);
         }
     }
 

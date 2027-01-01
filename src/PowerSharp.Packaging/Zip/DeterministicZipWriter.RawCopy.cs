@@ -111,6 +111,28 @@ public sealed partial class DeterministicZipWriter
         }
     }
 
+    /// <summary>
+    /// Copies an entry as <see cref="CopyRawEntry"/> does, for the save of a package that was read: an entry over a limit for one entry goes on as it is, without the check of its CRC-32
+    /// (FR-PKG-061). PS0511 is reported. The copy unpacks nothing, so the limit does not protect anybody here.
+    /// </summary>
+    /// <param name="entry">The raw entry.</param>
+    /// <param name="itemName">The ZIP item name to write, or <see langword="null"/> for <see cref="RawZipEntry.Name"/>.</param>
+    /// <inheritdoc cref="CopyRawEntry" path="/exception"/>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public void CopyLoadedEntry(RawZipEntry entry, string? itemName = null)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        try
+        {
+            CopyRawEntry(entry, itemName);
+        }
+        catch (ResourceLimitExceededException exception) when (exception.LimitId == LimitIds.MaxCompressionRatio || exception.LimitId == LimitIds.MaxEntryUncompressedBytes)
+        {
+            entry.AcceptUnverified();
+            CopyRawEntry(entry, itemName);
+        }
+    }
+
     /// <summary>Writes the local header with the values of the source entry and copies its compressed bytes.</summary>
     private void WriteRawEntry(RawZipEntry entry, string name, byte[] nameBytes)
     {

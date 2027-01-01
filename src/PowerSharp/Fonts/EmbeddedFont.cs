@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.RichText;
 
@@ -136,10 +137,15 @@ public sealed class EmbeddedFont
                 continue;
             }
 
-            int length;
-            using (Stream stream = data.OpenRead())
+            int length = 0;
+            try
             {
+                using Stream stream = data.OpenRead();
                 length = stream.ReadAtLeast(start, HeaderLength, throwOnEndOfStream: false);
+            }
+            catch (Exception exception) when (PartFailures.IsLeftOut(exception))
+            {
+                // The package layer has reported the damage (PS0610) or the limit (PS0511); what cannot be read has no format.
             }
 
             EmbeddedFontFormat found = _obfuscated ? EmbeddedFontFormat.Obfuscated : Detect(start[..length]);

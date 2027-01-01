@@ -129,7 +129,12 @@ internal sealed class OdfGraphicStyleWriter
                 AddTiling(picture, image.NaturalSize);
                 break;
             default:
-                if (fill is PictureFill)
+                if (fill is PictureFill { Blip: { Image: null, SvgPicture: null, Link: null } })
+                {
+                    // The file names a picture that it does not hold, or whose entry is damaged.
+                    Losses?.ReportUnreadable("picture");
+                }
+                else if (fill is PictureFill linked && (linked.Blip.Link is not null || (linked.Blip.Image ?? linked.Blip.SvgPicture) is { } other && other.TryRead(out _)))
                 {
                     // The picture is a link, or it is not in the presentation.
                     Losses?.Report(DiagnosticDescriptors.ForeignOrUnmappedContentPreserved, "fill.picture.link");

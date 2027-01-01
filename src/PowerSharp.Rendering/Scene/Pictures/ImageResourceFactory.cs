@@ -34,7 +34,7 @@ namespace PowerSharp.Rendering.Scene;
 /// </remarks>
 internal static class ImageResourceFactory
 {
-    /// <summary>Gets the image, or <see langword="null"/> when the picture is missing or damaged, or a metafile (T24.05.04).</summary>
+    /// <summary>Gets the image, or <see langword="null"/> when the picture is missing, damaged or over a limit, or a metafile (T24.05.04).</summary>
     /// <param name="page">The page.</param>
     /// <param name="blip">The picture and its effects.</param>
     /// <param name="crop">The part of the picture that is seen, in fractions of its size.</param>
@@ -52,7 +52,14 @@ internal static class ImageResourceFactory
                 return null;
             }
 
-            id = image.Id;
+            if (!image.TryRead(out id))
+            {
+                // Also a fill or a bullet says so, for which no placeholder is drawn. The subject is that of MissingImageEmitter, so that a page reports it once.
+                string element = elementRef ?? page.PageElement;
+                page.ReportOnce(CoreDiagnostics.ImageUndecodable, "picture " + element, element);
+                return null;
+            }
+
             info = image.Info;
         }
         else if (blip.Link is { } link && page.Request.Caches.LinkedImages.Resolve(page, link, elementRef ?? page.PageElement) is { } linked)

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -261,6 +262,26 @@ public sealed class PresentationImage
         return bytes;
     }
 
+    /// <summary>
+    /// Gets the identity of the image when its content can be read, for a caller that leaves out a picture that cannot be and goes on. The package layer has reported why
+    /// (PS0610 for damage, PS0511 for a limit).
+    /// </summary>
+    /// <param name="id">The identity, or <see langword="default"/>.</param>
+    /// <returns><see langword="true"/> when the blob store has the content.</returns>
+    internal bool TryRead(out BlobId id)
+    {
+        try
+        {
+            id = Id;
+            return true;
+        }
+        catch (Exception exception) when (PartFailures.IsLeftOut(exception))
+        {
+            id = default;
+            return false;
+        }
+    }
+
     /// <summary>Returns the eight-digit reference of an image, for an image outside its collection.</summary>
     /// <returns><c>image:</c> and eight hexadecimal digits.</returns>
     internal string ShortRef()
@@ -348,9 +369,9 @@ public sealed class PresentationImage
             {
                 return DetectFormat(deferred.OpenRead, deferred.Length);
             }
-            catch (CorruptDocumentException)
+            catch (Exception exception) when (PartFailures.IsLeftOut(exception))
             {
-                // The package layer has reported the damage (PS0610); what cannot be read has no format.
+                // The package layer has reported the damage (PS0610) or the limit (PS0511); what cannot be read has no format.
                 return ImageFormat.Unknown;
             }
         }
@@ -415,7 +436,7 @@ public sealed class PresentationImage
                 // The header lies beyond the window: the image goes to the blob store, whose content can be read at any position.
                 _ = deferred.Id;
             }
-            catch (CorruptDocumentException)
+            catch (Exception exception) when (PartFailures.IsLeftOut(exception))
             {
                 return ToFacts(false, null);
             }

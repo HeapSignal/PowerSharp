@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Loading;
 using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
@@ -311,9 +312,9 @@ namespace PowerSharp.Media
             {
                 return asset.Data;
             }
-            catch (CorruptDocumentException)
+            catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
             {
-                // The package layer has reported the damage; a damaged part is equal to nothing.
+                // The package layer has reported the damage or the limit; such a part is equal to nothing.
                 return null;
             }
         }
@@ -418,7 +419,7 @@ namespace PowerSharp.Media
                 {
                     length = part.Length ?? _presentation.Blobs.Get(registrar.GetBlobId(part)).Length;
                 }
-                catch (CorruptDocumentException)
+                catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
                 {
                     continue;
                 }

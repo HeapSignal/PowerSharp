@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Loading;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -125,9 +126,9 @@ internal sealed class ImagePartReader
             {
                 id = _registrar.GetBlobId(part);
             }
-            catch (CorruptDocumentException)
+            catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
             {
-                // The package layer has reported the damage (PS0610).
+                // The package layer has reported the damage (PS0610) or the limit (PS0511).
                 return null;
             }
 

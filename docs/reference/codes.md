@@ -10618,7 +10618,7 @@ Operation error, since 1.0.0
 
 Message: `Export cancelled, or a host time or size budget exceeded.`
 
-Remediation: Export fewer slides at once, or use a lower picture resolution; the message has the limit.
+Remediation: The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted.
 
 <a id="psa2710"></a>
 

@@ -35,4 +35,7 @@ public sealed record SvgLoadOptions
 
     /// <summary>Gets the sink that receives the diagnostics of the load (PS1402, PS1410, PS1416 and the limit diagnostics), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
+
+    /// <summary>Gets the limits that the compressed documents of an export share, or <see langword="null"/> when each document has those of the preset for servers.</summary>
+    internal SvgInflation? Inflation { get; init; }
 }

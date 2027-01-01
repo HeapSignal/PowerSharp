@@ -491,7 +491,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2706` AccessibilityPrerequisiteMissing: Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed.
 - `PSA2707` FontCannotBeEmbeddedAndFonts: Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText.
 - `PSA2708` ExportFailedWhileWriting: Look up the code at the start of the message, correct what it names and send the request again. No file was kept.
-- `PSA2709` ExportCancelledOrHostTime: Export fewer slides at once, or use a lower picture resolution; the message has the limit.
+- `PSA2709` ExportCancelledOrHostTime: The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted.
 - `PSA2710` SignatureRequestedButHostHas: Leave signature out, or ask the user to set up a signing service in the host.
 - `PSA2801` VariantConflictsWithOutputTargetS: Use .xps with the variant xps and .oxps with the variant oxps, or leave variant out: the extension then decides.
 - `PSA2802` FontCannotBeEmbeddedAndFonts2: Set xps.fonts.restricted to outline, or give the text an embeddable font with formatText.

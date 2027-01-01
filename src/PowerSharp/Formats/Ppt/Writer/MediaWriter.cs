@@ -8,8 +8,10 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Media;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Loading;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -30,10 +32,11 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <b>What is lost:</b> trims, fades, bookmarks, the volume and the start of the playback, which the timing of the slide has.
 /// </para>
 /// </remarks>
+/// <param name="presentation">The presentation that is saved.</param>
 /// <param name="objects">Gives the identifiers.</param>
 /// <param name="links">Names the files of media that the format cannot embed, or <see langword="null"/>.</param>
 /// <param name="losses">Receives what becomes a link or a picture.</param>
-internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandler? links, PptWriteLosses losses)
+internal sealed class MediaWriter(Presentation presentation, ExternalObjectWriter objects, IMediaLinkHandler? links, PptWriteLosses losses)
 {
     // What PowerPoint writes for a sound whose length it does not know (measured).
     private const int UnknownLength = int.MaxValue;
@@ -52,6 +55,11 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
         PptMediaFlags flags = GetFlags(frame);
         switch (frame.Source)
         {
+            case { EmbeddedAsset: { } asset } when !PartFailures.TryReadForSave(presentation, () => asset.Data, out _):
+            case MissingMedia when presentation.SourceFormat is { } format && !PptFormatDetection.IsPptFamily(format):
+                // A PPT file has a path for media that are not there; what another format names is a part of its package.
+                _ = Report(frame, ConversionLossKind.Dropped, "written as its poster picture: the medium cannot be read");
+                return 0;
             case EmbeddedWave wave when Read(wave.Asset, isWave: true) is { } data:
                 return AddWave(frame, wave.Asset, string.IsNullOrEmpty(wave.Name) ? NameOf(frame) : wave.Name, data, flags);
             case EmbeddedMedia media when frame is AudioShape && Read(media.Asset, isWave: false) is { } data:
@@ -116,14 +124,17 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
 
         const int HeadLength = 12;
         ReadOnlyMemory<byte>? result = null;
-        if (asset.Length < int.MaxValue / 2)
+
+        // The package can declare more bytes than a damaged part has.
+        IBlobSource bytes = asset.Home.Blobs.Get(asset.Data);
+        if (bytes.Length < int.MaxValue / 2)
         {
-            using Stream content = asset.OpenRead();
-            byte[] head = new byte[(int)Math.Min(asset.Length, HeadLength)];
+            using Stream content = bytes.OpenRead();
+            byte[] head = new byte[(int)Math.Min(bytes.Length, HeadLength)];
             content.ReadExactly(head);
             if (isWave || (head.Length == HeadLength && head.AsSpan(0, 4).SequenceEqual("RIFF"u8) && head.AsSpan(8).SequenceEqual("WAVE"u8)))
             {
-                byte[] data = new byte[(int)asset.Length];
+                byte[] data = new byte[(int)bytes.Length];
                 head.CopyTo(data, 0);
                 content.ReadExactly(data.AsSpan(head.Length));
                 result = data;

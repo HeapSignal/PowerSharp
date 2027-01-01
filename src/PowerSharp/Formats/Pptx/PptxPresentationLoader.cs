@@ -17,6 +17,7 @@ using PowerSharp.Formats.Pptx.Repairs;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Formats.Pptx.Writer;
+using PowerSharp.Loading;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
@@ -765,7 +766,7 @@ internal sealed partial class PptxPresentationLoader
             : null;
     }
 
-    // The audio of a transition or an animation. The bytes stay in the package; only their identity is read. A damaged part counts as missing, because the package layer has reported it.
+    // The audio of a transition or an animation. The bytes stay in the package; only their identity is read. A part that is damaged or over a limit counts as missing, because the package layer has reported it.
     private BlobId? FindSound(PartGraphNode part, string relationshipId)
     {
         if (part.Part.Relationships.GetById(relationshipId) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } name }
@@ -778,7 +779,7 @@ internal sealed partial class PptxPresentationLoader
         {
             return _content.Binaries.GetBlobId(binary!);
         }
-        catch (CorruptDocumentException)
+        catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
         {
             return null;
         }
@@ -792,22 +793,29 @@ internal sealed partial class PptxPresentationLoader
             return null;
         }
 
-        using Stream content = part.OpenRead();
-        using var copy = new MemoryStream();
-        byte[] buffer = new byte[81920];
-        for (int read = content.Read(buffer); read > 0; read = content.Read(buffer))
+        try
         {
-            _checkpoint.Check();
-            if (copy.Length + read > Array.MaxLength)
+            using Stream content = part.OpenRead();
+            using var copy = new MemoryStream();
+            byte[] buffer = new byte[81920];
+            for (int read = content.Read(buffer); read > 0; read = content.Read(buffer))
             {
-                return null;
+                _checkpoint.Check();
+                if (copy.Length + read > Array.MaxLength)
+                {
+                    return null;
+                }
+
+                _scope.Budget.Charge(LimitIds.MemoryBudgetBytes, read);
+                copy.Write(buffer, 0, read);
             }
 
-            _scope.Budget.Charge(LimitIds.MemoryBudgetBytes, read);
-            copy.Write(buffer, 0, read);
+            return copy.ToArray();
         }
-
-        return copy.ToArray();
+        catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
+        {
+            return null;
+        }
     }
 
     // The inventory of preserved content lists the nodes of a theme too (FR-PPTX-110).

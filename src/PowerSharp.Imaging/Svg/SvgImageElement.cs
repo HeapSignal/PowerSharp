@@ -125,6 +125,9 @@ internal sealed record SvgImageOptions
     /// <summary>Gets the sink that the decoders and loaders of nested pictures report to, or <see langword="null"/>.</summary>
     internal IDiagnosticsSink? Diagnostics { get; init; }
 
+    /// <summary>Gets the limits that compressed documents share with the other documents of an export, or <see langword="null"/>.</summary>
+    internal SvgInflation? Inflation { get; init; }
+
     /// <summary>Gets the longest time that one resolver call may take before the reference counts as unresolved; the default is 30 seconds (the default of <c>PerResourceTimeout</c>, chapter 05).</summary>
     internal TimeSpan ResolverTimeout { get; init; } = TimeSpan.FromSeconds(30);
 }
@@ -478,13 +481,18 @@ internal sealed class SvgImageSource : IDisposable
         _documentCount++;
         try
         {
-            var document = SvgDocument.Load(data, new SvgLoadOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics }, ct);
+            var document = SvgDocument.Load(data, new SvgLoadOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics, Inflation = _options.Inflation }, ct);
             (double width, double height) = SvgImageElement.GetIntrinsicSize(document);
             return Own(SvgImageContent.FromSvg(document, width, height, level));
         }
         catch (ImageDecodeException)
         {
             // The loader reported PS1402: a nested SVG that cannot be read has no raster fallback and renders nothing.
+            return null;
+        }
+        catch (ResourceLimitExceededException) when (!_limits.IsStrict)
+        {
+            // The loader reported the limit (PS0511); the picture is dropped and the document that holds it is drawn.
             return null;
         }
     }

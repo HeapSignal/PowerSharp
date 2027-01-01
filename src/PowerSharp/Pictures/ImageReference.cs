@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Pictures;
@@ -128,6 +129,23 @@ public readonly record struct ImageReference(BlobId Id, string? ContentType = nu
         ArgumentNullException.ThrowIfNull(presentation);
         image = presentation.Images.Find(this);
         return image is not null;
+    }
+
+    /// <summary>Gets the identity when the content can be read, for a caller that leaves out a picture that cannot be and goes on (<see cref="PresentationImage.TryRead"/>).</summary>
+    /// <param name="id">The identity, or <see langword="default"/>.</param>
+    /// <returns><see langword="true"/> when the image has an identity.</returns>
+    internal bool TryRead(out BlobId id)
+    {
+        try
+        {
+            id = Id;
+            return true;
+        }
+        catch (Exception exception) when (PartFailures.IsLeftOut(exception))
+        {
+            id = default;
+            return false;
+        }
     }
 
     private bool TryGetId(out BlobId id)

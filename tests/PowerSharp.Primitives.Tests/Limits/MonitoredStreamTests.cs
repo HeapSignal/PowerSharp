@@ -586,6 +586,35 @@ public sealed class MonitoredStreamTests
 
     [TestMethod]
     [Requirement("FR-DIA-165")]
+    public void Monitor_ManyBombsWithinTheGrace_StopAtTheTotal()
+    {
+        // Each entry may have any ratio; what all entries of a budget unpack is bounded all the same.
+        byte[] compressed = CompressZeros(DecompressionMonitorStream.RatioGraceBytes);
+        (ResourceBudget budget, _) = Create(Lenient(total: (4 * DecompressionMonitorStream.RatioGraceBytes) + 1, ratio: 100));
+        byte[] buffer = new byte[64 * 1024];
+        int whole = 0;
+
+        ResourceLimitExceededException thrown = Assert.ThrowsExactly<ResourceLimitExceededException>(() =>
+        {
+            while (true)
+            {
+                var input = new CountingStream(new MemoryStream(compressed));
+                using var stream = new DecompressionMonitorStream(new DeflateStream(input, CompressionMode.Decompress), input, budget, location: s_location);
+                while (stream.Read(buffer, 0, buffer.Length) > 0)
+                {
+                }
+
+                whole++;
+            }
+        });
+
+        Assert.AreEqual(LimitIds.MaxTotalUncompressedBytes, thrown.LimitId);
+        Assert.AreEqual(4, whole);
+        Assert.IsLessThanOrEqualTo((4 * DecompressionMonitorStream.RatioGraceBytes) + 1, budget.GetCharged(LimitIds.MaxTotalUncompressedBytes));
+    }
+
+    [TestMethod]
+    [Requirement("FR-DIA-165")]
     public void Monitor_DeflateBomb_FailsOnTheRatioNearTheFirstMebibyte()
     {
         // Deflate cannot expand by more than about 1032 times, so a one-kilobyte input yields at most about a megabyte; 8 MiB of zeros

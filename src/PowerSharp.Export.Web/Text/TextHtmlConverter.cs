@@ -195,7 +195,7 @@ internal sealed class TextHtmlConverter
 
     private void WritePictureBullet(HtmlWriter writer, Pictures.ImageReference picture, string spanStyle)
     {
-        if (_presentation?.Images.Find(picture.Id) is not { } image)
+        if (_presentation is null || !picture.TryResolve(_presentation, out Pictures.PresentationImage? image) || !image.TryRead(out _))
         {
             return;
         }

@@ -19,6 +19,7 @@ using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formatting;
+using PowerSharp.Loading;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
@@ -357,6 +358,14 @@ internal sealed class OdfShapeWriter
             source = picture is null ? null : picture.Fill is null ? new OdfMediaWriter.BytesSource(picture.Data.ToArray()) : FindSource(fill);
         }
 
+        if (source is null && (fill.Blip.SvgPicture ?? fill.Blip.Image) is not null)
+        {
+            // The picture cannot be read, which is reported; the frame keeps its place.
+            _services.Losses.Report(descriptor, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "written as an empty frame: its picture cannot be read");
+            WritePictureFrame(xml, shape, fill, null, picture!.GetFrame(frame), target);
+            return;
+        }
+
         if (source is null)
         {
             _services.Losses.Report(descriptor, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: there is no picture of it");
@@ -375,8 +384,15 @@ internal sealed class OdfShapeWriter
         const string Feature = FrameFeature + "Control";
         ArgumentNullException.ThrowIfNull(control);
         ModelNode? before = _services.Losses.Enter(control);
-        if (control.Fallback is { } fill && FindSource(fill) is { } source)
+        IBlobSource? source = control.Fallback is { } fill ? FindSource(fill) : null;
+        bool isUnreadable = source is null && control.Fallback is { Blip: var blip } && (blip.Link is null || (blip.SvgPicture ?? blip.Image) is not null);
+        if (source is not null || isUnreadable)
         {
+            if (isUnreadable)
+            {
+                _services.Losses.ReportUnreadable("picture");
+            }
+
             _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Rasterized, LossSeverity.Major, Feature, "written as a picture");
             Start(xml, "frame");
             if (control.Name.Length > 0)
@@ -385,7 +401,11 @@ internal sealed class OdfShapeWriter
             }
 
             WritePlace(xml, control.Frame);
-            _services.Media.WritePicture(xml, new OdfPictureSource(source, null));
+            if (source is not null)
+            {
+                _services.Media.WritePicture(xml, new OdfPictureSource(source, null));
+            }
+
             xml.WriteEndElement();
         }
         else
@@ -1421,7 +1441,13 @@ internal sealed class OdfShapeWriter
 
     private IBlobSource? FindSource(PictureFill fill)
     {
-        return (fill.Blip.SvgPicture ?? fill.Blip.Image) is { } reference && _services.Presentation.Images.Find(reference.Id) is { } image ? OdfGraphicStyleWriter.SourceOf(image) : null;
+        // The raster picture stands alone when the vector picture cannot be read.
+        return FindSource(fill.Blip.SvgPicture) ?? FindSource(fill.Blip.Image);
+    }
+
+    private IBlobSource? FindSource(ImageReference? picture)
+    {
+        return picture is { } reference && _services.Losses.FindImage(_services.Presentation, reference) is { } image ? OdfGraphicStyleWriter.SourceOf(image) : null;
     }
 
     private void WritePicture(XmlWriter xml, PictureShape picture, ShapePlacement frame, OdfShapeTarget target)
@@ -1459,9 +1485,7 @@ internal sealed class OdfShapeWriter
 
         if (source is not null)
         {
-            IBlobSource? raster = fill.Blip.SvgPicture is not null && fill.Blip.Image is { } reference && _services.Presentation.Images.Find(reference.Id) is { } image
-                ? OdfGraphicStyleWriter.SourceOf(image)
-                : null;
+            IBlobSource? raster = fill.Blip.SvgPicture is { } vector && vector.TryRead(out _) ? FindSource(fill.Blip.Image) : null;
             _services.Media.WritePicture(xml, new OdfPictureSource(source, raster));
         }
         else if (fill.Blip.Link is { } link)
@@ -1473,7 +1497,15 @@ internal sealed class OdfShapeWriter
             Attribute(xml, OdfNamespace.Xlink, "actuate", "onLoad");
             xml.WriteEndElement();
         }
-        else
+        else if (fill.Blip is { Image: null, SvgPicture: null })
+        {
+            // The file names a picture that it does not hold, or whose entry is damaged. What another frame has lost was reported before.
+            if (shape is PictureShape and not CameraFeedShape)
+            {
+                _services.Losses.ReportUnreadable("picture");
+            }
+        }
+        else if ((fill.Blip.SvgPicture ?? fill.Blip.Image) is { } absent && absent.TryRead(out _))
         {
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "picture.missing");
         }
@@ -1519,9 +1551,16 @@ internal sealed class OdfShapeWriter
             return true;
         }
 
-        if (media.Source is not { EmbeddedAsset: { } asset })
+        MediaAsset? embedded = media.Source?.EmbeddedAsset;
+        if (media.Source is MissingMedia || (embedded is not null && !PartFailures.TryReadForSave(_services.Presentation, () => embedded.Data, out _)))
         {
-            // A track of an audio disc, or a file that is not there: the poster is what remains.
+            _services.Losses.ReportUnreadable("medium");
+            return false;
+        }
+
+        if (embedded is not { } asset)
+        {
+            // A track of an audio disc: the poster is what remains.
             _services.Losses.Report(DiagnosticDescriptors.MediaOptionsDropped, ConversionLossKind.Dropped, LossSeverity.Major, "media.source", "written as its picture");
             return false;
         }
@@ -1573,6 +1612,14 @@ internal sealed class OdfShapeWriter
 
     private void WriteObject(XmlWriter xml, EmbeddedObjectShape ole, ShapePlacement frame, OdfShapeTarget target)
     {
+        if (ole.Source is EmbeddedOle { Data: { } held } && !PartFailures.TryReadForSave(_services.Presentation, () => held.Data, out _))
+        {
+            _services.Losses.ReportUnreadable("object");
+            DropFlip(frame);
+            WritePictureFrame(xml, ole, ole.Preview ?? new PictureFill(new Blip()), ole.Preview is { } shown ? FindSource(shown) : null, frame, target);
+            return;
+        }
+
         if (ole.Source is EmbeddedOle { Data: { Kind: OleDataKind.Unknown } odf } && OdfEmbeddedDocument.TryRead(_services.Presentation.Blobs.Get(odf.Data), odf.ContentType, _services.Scope, out OdfEmbeddedDocument? document))
         {
             DropFlip(frame);

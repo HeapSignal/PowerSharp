@@ -47,6 +47,7 @@ internal sealed class SvgLoader
 
     private readonly DiagnosticsReporter _reporter;
     private readonly ResourceBudget _budget;
+    private readonly SvgInflation? _inflation;
     private readonly SvgLimits _limits;
     private readonly StringBuilder _pendingText = new();
     private readonly List<SvgAttribute> _scratchAttributes = [];
@@ -63,6 +64,7 @@ internal sealed class SvgLoader
     {
         _reporter = reporter;
         _budget = budget;
+        _inflation = options.Inflation;
         _limits = new SvgLimits(options.Limits, reporter);
         _checkpoint = budget.CreateCheckpoint(CheckpointInterval);
     }
@@ -76,7 +78,9 @@ internal sealed class SvgLoader
     /// <returns>The document.</returns>
     internal static SvgDocument Load(ReadOnlySpan<byte> data, SvgLoadOptions options, CancellationToken ct)
     {
-        return Load(data, options, options.Limits.ToResourceLimits(), ct);
+        // Only what is unpacked is bounded by the limits of the presentation; a plain document was bounded when its part was read.
+        ResourceLimits limits = options.Inflation is { } inflation && IsGzip(data) ? inflation.Next : options.Limits.ToResourceLimits();
+        return Load(data, options, limits, ct);
     }
 
     /// <summary>Loads a document under explicit operation limits, which the tests use to lower the limits of chapter 05 that <see cref="ImageLimits"/> has no member for.</summary>
@@ -213,6 +217,10 @@ internal sealed class SvgLoader
         {
             buffer.Dispose();
             throw;
+        }
+        finally
+        {
+            _inflation?.Add(monitor.BytesProduced);
         }
 
         if (length == 0)

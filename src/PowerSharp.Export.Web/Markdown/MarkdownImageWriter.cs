@@ -137,9 +137,16 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
     private LinkedPicture GetLink(PictureShape frame, string alt)
     {
         PresentationImage? vector = Find(frame.Fill.Blip.SvgPicture);
-        PresentationImage? image = vector ?? Find(frame.Image);
+        PresentationImage? image = vector is not null && vector.TryRead(out _) ? vector : Find(frame.Image) ?? vector;
         if (image is null)
         {
+            return default;
+        }
+
+        if (!image.TryRead(out _))
+        {
+            string element = ElementRef.Of(frame).ToString();
+            reporter.Report(PowerSharp.Diagnostics.DiagnosticDescriptors.ImageUndecodable, elementRef: element, deduplicationKey: "picture " + element);
             return default;
         }
 
@@ -231,7 +238,7 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
 
     private PresentationImage? Find(ImageReference? reference)
     {
-        return reference is { IsDefault: false } used ? presentation.Images.Find(used.Id) : null;
+        return reference is { IsDefault: false } used && used.TryResolve(presentation, out PresentationImage? image) ? image : null;
     }
 
     // The link of the callback, or that of a file.

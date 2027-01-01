@@ -51,8 +51,8 @@ internal enum ZlibInflateStatus
 /// </remarks>
 internal static class BoundedZlib
 {
-    /// <summary>The number of inflated bytes up to which the expansion ratio is not enforced: 1 MiB, like the budget of the operation.</summary>
-    internal const long RatioGraceBytes = 1024 * 1024;
+    /// <summary>The number of inflated bytes up to which the expansion ratio is not enforced: 1 MiB, the value of the budget of the operation.</summary>
+    internal const long RatioGraceBytes = DecompressionMonitorStream.RatioGraceBytes;
 
     private const int ChunkBytes = 16 * 1024;
 

@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Loading;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 
@@ -52,6 +53,23 @@ public sealed class MediaAsset : ModelNode
 
     /// <summary>Gets the SHA-256 identity of the bytes. The first read of the identity of an asset of a loaded file reads the part once.</summary>
     public BlobId Data => _part is null ? _id : _registrar!.GetBlobId(_part);
+
+    /// <summary>Gets a value indicating whether the content can be read, for a caller that leaves out media that cannot be and goes on. The package layer has reported why (PS0610, PS0511).</summary>
+    internal bool IsReadable
+    {
+        get
+        {
+            try
+            {
+                _ = Data;
+                return true;
+            }
+            catch (Exception exception) when (PartFailures.IsLeftOut(exception))
+            {
+                return false;
+            }
+        }
+    }
 
     /// <summary>Gets the content type of the media part, for example <c>video/mp4</c>.</summary>
     public string ContentType { get; }

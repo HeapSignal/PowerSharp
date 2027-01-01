@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
@@ -12,10 +13,10 @@ public abstract partial class MediaShape
 {
     /// <summary>
     /// Gets a value indicating whether the frame has no poster or icon of its own, so that the placeholder of the library is what renders (FR-MED-082): the frame shows no image, or the one that was
-    /// put in for a video without a poster or a sound without an icon.
+    /// put in for a video without a poster or a sound without an icon, or one that cannot be read.
     /// </summary>
     /// <remarks>Maps to <c>p:pic/p:blipFill</c> (ECMA-376 Part 1, PresentationML).</remarks>
-    public bool RendersPlaceholder => Image is not { } image || image.Id == ShapeList.PlaceholderBlob(MediaKind);
+    public bool RendersPlaceholder => Image is not { } image || !image.TryRead(out BlobId id) || id == ShapeList.PlaceholderBlob(MediaKind);
 
     /// <summary>Gives the frame a poster (video) or icon (sound). The library takes no frame out of a video, so the image comes from the caller (FR-MED-083).</summary>
     /// <param name="image">An image of the presentation of the frame.</param>

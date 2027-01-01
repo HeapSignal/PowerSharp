@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Diagnostics;
@@ -98,24 +99,36 @@ internal sealed class ObjectFrameRenderer : IElementPart
         foreach (ActiveXControl control in controls)
         {
             page.CancellationToken.ThrowIfCancellationRequested();
-            ShapePlacement frame = control.Frame;
-            var shape = new VectorShape
+            try
             {
-                DeclaredTransform = new DeclaredTransform(frame.Offset, frame.Extent, frame.Rotation, frame.FlipHorizontal, frame.FlipVertical),
-            };
-            shape.AttachTo(source);
-            Matrix3x2 transform = page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
-            var element = new ElementContext(page, shape, page.PageElement, transform, size);
-            using var scope = EmissionScope.Open(page.Builder);
-            if (!isInherited)
-            {
-                ObjectStructureTagger.Open(element, control.Name);
+                EmitControl(control, source, page, isInherited);
             }
+            catch (Exception exception) when (page.IsDrawingFailure(exception))
+            {
+                page.ReportOnce(PowerSharp.Rendering.Diagnostics.DiagnosticDescriptors.ElementEmissionFailed, "control " + control.Name, page.PageElement);
+            }
+        }
+    }
 
-            if (!TryPicture(element, control.Fallback))
-            {
-                ObjectPlaceholders.Control(element, control.Name);
-            }
+    private static void EmitControl(ActiveXControl control, SlideBase source, PageBuildState page, bool isInherited)
+    {
+        ShapePlacement frame = control.Frame;
+        var shape = new VectorShape
+        {
+            DeclaredTransform = new DeclaredTransform(frame.Offset, frame.Extent, frame.Rotation, frame.FlipHorizontal, frame.FlipVertical),
+        };
+        shape.AttachTo(source);
+        Matrix3x2 transform = page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
+        var element = new ElementContext(page, shape, page.PageElement, transform, size);
+        using var scope = EmissionScope.Open(page.Builder);
+        if (!isInherited)
+        {
+            ObjectStructureTagger.Open(element, control.Name);
+        }
+
+        if (!TryPicture(element, control.Fallback))
+        {
+            ObjectPlaceholders.Control(element, control.Name);
         }
     }
 

@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Loading;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 
@@ -133,6 +136,40 @@ internal sealed class OdfSaveLosses
         {
             _scope.Diagnostics.Report(descriptor, deduplicationKey: feature);
         }
+    }
+
+    /// <summary>Reports content that is left out because its data is damaged or over a limit, once for each element.</summary>
+    /// <param name="kind">What it is: <c>picture</c>, <c>medium</c> or <c>object</c>.</param>
+    public void ReportUnreadable(string kind)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        string feature = kind + ".unreadable";
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.ContentNotConvertible;
+        if (!_collects)
+        {
+            _scope.Diagnostics.Report(descriptor, arguments: [new("kind", kind), new("name", "that cannot be read")], deduplicationKey: feature);
+        }
+        else if (!_byKey.ContainsKey(new Key(_element, descriptor.Code.Value, feature)))
+        {
+            Add(descriptor.Code.Value, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: the " + kind + " cannot be read");
+        }
+    }
+
+    /// <summary>Finds an image for a save, and reports one whose data cannot be read.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="picture">The image.</param>
+    /// <returns>The image, or <see langword="null"/> when it cannot be read or is not in the presentation.</returns>
+    /// <exception cref="CorruptDocumentException">The data is damaged, and the presentation refuses damage.</exception>
+    public PresentationImage? FindImage(Presentation presentation, ImageReference picture)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        if (PartFailures.TryReadForSave(presentation, picture, out BlobId id))
+        {
+            return presentation.Images.Find(id);
+        }
+
+        ReportUnreadable("picture");
+        return null;
     }
 
     /// <summary>Makes the report of what was collected, with the omissions of the target profile.</summary>

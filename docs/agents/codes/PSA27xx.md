@@ -74,7 +74,7 @@ Remediation: Look up the code at the start of the message, correct what it names
 - Meaning: Export cancelled, or a host time or size budget exceeded.
 - Cause: The host limits the time or the size of an export.
 
-Remediation: Export fewer slides at once, or use a lower picture resolution; the message has the limit.
+Remediation: The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted.
 
 ## PSA2710
 

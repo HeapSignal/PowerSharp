@@ -8,6 +8,7 @@ using System.Text;
 using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Pptx.Objects;
+using PowerSharp.Loading;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
@@ -97,7 +98,7 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
             return target.Length == 0 ? 0 : AddLink(frame, link, target);
         }
 
-        return frame.Source is EmbeddedOle { Data: { } data } && GetStorage(frame, data) is { } create ? AddEmbedded(frame, create) : 0;
+        return frame.Source is EmbeddedOle { Data: { } data } && PartFailures.TryReadForSave(presentation, () => data.Data, out _) && GetStorage(frame, data) is { } create ? AddEmbedded(frame, create) : 0;
     }
 
     /// <summary>Adds a control.</summary>
@@ -107,7 +108,7 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
     internal uint Add(ActiveXControl control, uint slideId)
     {
         ArgumentNullException.ThrowIfNull(control);
-        if (control.BinaryData is not { } data || presentation.Blobs.Get(data).Length == 0
+        if (!PartFailures.TryReadForSave(presentation, () => control.BinaryData ?? default, out BlobId data) || data.IsDefault || presentation.Blobs.Get(data).Length == 0
             || control.Persistence is not (ActiveXPersistence.Storage or ActiveXPersistence.Stream or ActiveXPersistence.StreamInit))
         {
             return 0;

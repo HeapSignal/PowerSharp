@@ -147,7 +147,7 @@ A request with `dryRun` checks the request and counts the pages without writing,
 | `PSA2706` | Accessibility prerequisite missing (language, alternate text, document title). | Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed. |
 | `PSA2707` | A font cannot be embedded and fonts.restricted is error. | Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText. |
 | `PSA2708` | Export failed while writing. | Look up the code at the start of the message, correct what it names and send the request again. No file was kept. |
-| `PSA2709` | Export cancelled, or a host time or size budget exceeded. | Export fewer slides at once, or use a lower picture resolution; the message has the limit. |
+| `PSA2709` | Export cancelled, or a host time or size budget exceeded. | The message names the limit. Against a limit of time, size or pixels export fewer slides at once, or use a lower picture resolution; a limit of the file itself needs higher limits, for a source that is trusted. |
 | `PSA2710` | Signature requested but the host has no signing service for certificateRef. | Leave signature out, or ask the user to set up a signing service in the host. |
 
 ## Preflight rules

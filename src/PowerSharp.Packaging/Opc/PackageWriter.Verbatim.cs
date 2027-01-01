@@ -56,7 +56,7 @@ internal sealed partial class PackageWriter
         using RawZipEntry raw = _package.OpenRawEntry(source.Entry);
         try
         {
-            zip.CopyRawEntry(raw, part.Name.ToZipItemName());
+            zip.CopyLoadedEntry(raw, part.Name.ToZipItemName());
             return true;
         }
         catch (CorruptDocumentException) when (_package.ReadsDamagedEntries)

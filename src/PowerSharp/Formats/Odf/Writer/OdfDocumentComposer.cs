@@ -18,6 +18,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
+using PowerSharp.Loading;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -118,7 +119,7 @@ internal sealed class OdfDocumentComposer
         SlideBase first = slides.Count > 0 ? slides[0] : presentation.Masters[0];
         _defaultTheme = ThemeOf(first);
         var media = new OdfMediaWriter(options, AddFile, null, scope) { Losses = losses, AddDirectory = _profile.IsFlat ? null : AddDirectory, AddObjectDirectory = AddDirectory };
-        _graphics = new OdfGraphicStyleWriter(_profile, reference => presentation.Images.Find(reference.Id), media.AddPicture) { Losses = losses };
+        _graphics = new OdfGraphicStyleWriter(_profile, reference => losses.FindImage(presentation, reference), media.AddPicture) { Losses = losses };
         _outline = new OutlineStyleWriter(_defaultTheme, scope) { Losses = losses };
         _kept = presentation.OdfSource?.Styles ?? OdfKeptStyles.None;
         _isUntouched = IsCurrent && _kept.Index is not null && slides.All(slide => IsUntouched(slide) && (slide.Notes is not { } notes || IsUntouched(notes)));
@@ -151,6 +152,13 @@ internal sealed class OdfDocumentComposer
             using Stream stream = presentation.Blobs.Get(id).OpenRead();
             using var content = new MemoryStream();
             stream.CopyTo(content);
+            if (content.Length == 0)
+            {
+                // The data is damaged from its start.
+                losses.ReportUnreadable("sound");
+                return null;
+            }
+
             return media.AddSound(HyperlinkSound.FromWav(name.Length > 0 ? name : "sound", content.ToArray()));
         }
     }
@@ -431,6 +439,13 @@ internal sealed class OdfDocumentComposer
         {
             EmbeddedFont files = font;
             bool permitted = false;
+            if (_options.EmbedFonts && !PartFailures.IsReadableForSave(_presentation, font))
+            {
+                _losses.Report(DiagnosticDescriptors.EmbeddedFontDropped2, ConversionLossKind.Dropped, LossSeverity.DataLoss, "font.unreadable", Ppt.Writer.PptFontEmbedding.UnreadableAction);
+                _fonts.Add(new OdfFontSource(font.Typeface, font.PitchFamily, font.Panose, font.Charset));
+                continue;
+            }
+
             if (_options.EmbedFonts && font.Format == EmbeddedFontFormat.Sfnt)
             {
                 permitted = new[] { font.Regular, font.Bold, font.Italic, font.BoldItalic }.OfType<IBlobSource>().All(PermitsEmbedding);

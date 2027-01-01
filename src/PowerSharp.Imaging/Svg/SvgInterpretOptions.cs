@@ -54,4 +54,7 @@ public sealed record SvgInterpretOptions
 
     /// <summary>Gets the sink of the diagnostics (PS1410, PS1411, PS1412 and PS1416), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
+
+    /// <summary>Gets the limits that the documents in the document share with the other documents of an export, or <see langword="null"/>.</summary>
+    internal SvgInflation? Inflation { get; init; }
 }

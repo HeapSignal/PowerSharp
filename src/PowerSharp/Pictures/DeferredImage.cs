@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using PowerSharp.Loading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -22,6 +23,7 @@ internal sealed class DeferredImage
     private readonly Func<Stream> _open;
     private readonly Func<BlobId> _resolve;
     private volatile Resolved? _id;
+    private volatile ResourceLimitExceededException? _refused;
 
     /// <summary>Initializes the content of one image part.</summary>
     /// <param name="length">The size of the content in bytes as the package states it.</param>
@@ -49,9 +51,37 @@ internal sealed class DeferredImage
     /// <exception cref="CorruptDocumentException">The content cannot be read from the package (PS0610).</exception>
     /// <exception cref="ResourceLimitExceededException">The content does not fit a limit or the blob store.</exception>
     /// <exception cref="ObjectDisposedException">The package or the presentation has been disposed.</exception>
-    internal BlobId Id => (_id ??= new Resolved(_resolve())).Id;
+    /// <remarks>Content that is over a limit for one part is unpacked once only: every later call throws the same exception, and costs nothing of the limit for the whole file.</remarks>
+    internal BlobId Id
+    {
+        get
+        {
+            if (_id is { } known)
+            {
+                return known.Id;
+            }
 
-    /// <summary>Gets the identity of the content unless the content is damaged, which the package layer reports with PS0610; damaged content is the same as no other content.</summary>
+            if (_refused is { } refused)
+            {
+                throw refused;
+            }
+
+            try
+            {
+                return (_id = new Resolved(_resolve())).Id;
+            }
+            catch (ResourceLimitExceededException exception) when (PartFailures.IsOfOnePart(exception))
+            {
+                _refused = exception;
+                throw;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the identity of the content unless the content is damaged or over a limit for one part, which the package layer reports with PS0610 and PS0511; such content is the
+    /// same as no other content.
+    /// </summary>
     /// <param name="id">The identity, or <see langword="default"/>.</param>
     /// <returns><see langword="true"/> when the content has an identity.</returns>
     internal bool TryGetId(out BlobId id)
@@ -61,7 +91,7 @@ internal sealed class DeferredImage
             id = Id;
             return true;
         }
-        catch (CorruptDocumentException)
+        catch (Exception exception) when (PartFailures.IsOfOnePart(exception))
         {
             id = default;
             return false;

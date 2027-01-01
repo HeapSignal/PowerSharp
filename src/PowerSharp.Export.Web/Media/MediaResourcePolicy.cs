@@ -129,6 +129,13 @@ internal sealed class MediaResourcePolicy
 
     private MediaItem? CreateEmbedded(MediaShape frame, ElementRef reference, MediaAsset asset, CancellationToken ct)
     {
+        if (!asset.IsReadable)
+        {
+            // The poster stays. The package layer has said what is wrong with the file.
+            _session.Reporter.Report(PowerSharp.Diagnostics.DiagnosticDescriptors.MediaPartMissingOrRelationshipBroken, elementRef: reference.ToString());
+            return null;
+        }
+
         HtmlMediaOptions options = _session.Options.Media;
         (string type, bool isPlayable) = GetMediaType(asset.ContentType);
         WebResource resource = _session.Registry.RegisterFile(KindOf(frame), type, asset.Data, asset.Length, asset.OpenRead, frame.Name, reference);

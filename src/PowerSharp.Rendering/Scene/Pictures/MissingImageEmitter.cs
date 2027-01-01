@@ -55,7 +55,8 @@ internal static class MissingImageEmitter
 
         bool isUnsupported = blip.Image is { } reference
             && reference.TryResolve(page.Snapshot.Presentation, out PresentationImage? image)
-            && image.Format is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Svg or ImageFormat.Pict;
+            && image.Format is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Svg or ImageFormat.Pict
+            && image.TryRead(out _);
         if (isUnsupported)
         {
             page.ReportFallback("picture", "picture " + elementRef, elementRef);

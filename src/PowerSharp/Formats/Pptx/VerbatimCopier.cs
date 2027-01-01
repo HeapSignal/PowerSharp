@@ -96,7 +96,7 @@ internal static class VerbatimCopier
         {
             try
             {
-                zip.CopyRawEntry(raw, itemName);
+                zip.CopyLoadedEntry(raw, itemName);
                 return;
             }
             catch (CorruptDocumentException) when (!source.RefusesDamage)
