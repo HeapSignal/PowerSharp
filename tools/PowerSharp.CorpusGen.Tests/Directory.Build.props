@@ -7,6 +7,8 @@
   <PropertyGroup>
     <PowerSharpCoverage>false</PowerSharpCoverage>
     <PowerSharpTestConfig>false</PowerSharpTestConfig>
+    <!-- One iteration of a large benchmark takes almost five minutes on a loaded computer, and the dump of a hang ends the whole program. -->
+    <PowerSharpHangDumpTimeout Condition="'$(PowerSharpHangDumpTimeout)' == ''">10m</PowerSharpHangDumpTimeout>
   </PropertyGroup>
   <Import Project="../../tests/Directory.Build.props" />
 </Project>
