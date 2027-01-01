@@ -212,7 +212,7 @@ Trust boundaries: (1) document bytes entering any reader or importer; (2) model 
 | NFR-NFR-174 | VBA, ActiveX, OLE servers, document scripts, PDF JavaScript and HTML scripts MUST never be executed. | P0 | M0 | A |
 | NFR-NFR-175 | Library code MUST NOT open network connections; external resources MUST be obtained only through caller-supplied resolvers. | P0 | M0 | C |
 | NFR-NFR-176 | Passwords, keys and tokens MUST NOT appear in exceptions, diagnostics, telemetry, reports or `DeckView`, and key buffers MUST be cleared after use. | P0 | M5 | U |
-| NFR-NFR-177 | Temporary files MUST be created with owner-only permissions in the configured directory and deleted on dispose, including after exceptions. | P0 | M1 | U |
+| NFR-NFR-177 | Temporary files MUST be created with owner-only permissions in the configured directory and deleted on dispose, including after exceptions. The temporary file of an atomic save, which becomes the saved file, has the permissions of [05](05-diagnostics-limits-resources.md) section 6.8 instead. | P0 | M1 | U |
 | NFR-NFR-178 | The native core MUST validate every pointer, length and handle crossing the C ABI, keep `unsafe` Rust blocks reviewed and commented, and pass AddressSanitizer and UndefinedBehaviorSanitizer runs of the ABI tests. | P0 | M7 | C |
 | NFR-NFR-179 | The MCP server MUST meet the transport, authorization, sandbox and limit requirements of [39](39-ai-services-mcp.md), and its handles MUST carry at least 128 bits of randomness from `RandomNumberGenerator`. | P0 | M3 | U |
 | NFR-NFR-180 | The MCP server SHOULD offer an opt-in audit log of applied operations (session, time, tool, operation hashes, outcome) that never contains document content. | P2 | M3 | U |

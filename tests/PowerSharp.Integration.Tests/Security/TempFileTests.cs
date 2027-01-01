@@ -209,10 +209,17 @@ public sealed class TempFileTests
     }
 
     [TestMethod]
-    public void AtomicFileWriter_TemporaryFile_IsOwnerOnlyWhileTheDelegateWrites()
+    public void AtomicFileWriter_TemporaryFile_IsNoMoreReadableThanTheFileItReplaces()
     {
+        // The output of a save keeps its permissions when it replaces the target, so a new file has those of any other (spec 05 section 6.8).
         using TestTempDirectory temp = new();
         string target = temp.GetPath("out.pptx");
+        File.WriteAllBytes(target, Bytes(10));
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+
         string? observed = null;
 
         AtomicFileWriter.Write(
@@ -225,7 +232,7 @@ public sealed class TempFileTests
             });
 
         Assert.IsNotNull(observed);
-        Assert.IsTrue(File.Exists(target));
+        Assert.AreEqual(1000, new FileInfo(target).Length);
     }
 
     // ---- Deletion ----

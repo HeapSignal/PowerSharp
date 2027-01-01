@@ -37,6 +37,25 @@ internal static class TemporaryDirectoryDefaults
     }
 
     /// <summary>
+    /// Gives a file created with <paramref name="options"/> the permissions of the file that it will replace, so that nobody can read more than before. The umask of the
+    /// process can still take some away. Without a file there, and on Windows, where the rules come from the directory, the options stay as they are.
+    /// </summary>
+    /// <param name="path">The path of the file that will be replaced; there may be none.</param>
+    /// <param name="options">The options of the file stream that creates the file.</param>
+    /// <exception cref="UnauthorizedAccessException">The process may not look at the file.</exception>
+    internal static void TakePermissionsOf(string path, FileStreamOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (!OperatingSystem.IsWindows() && File.Exists(path))
+        {
+            const UnixFileMode Permissions = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                | UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
+                | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
+            options.UnixCreateMode = File.GetUnixFileMode(path) & Permissions;
+        }
+    }
+
+    /// <summary>
     /// Creates a directory, and the missing ones above it, that only its owner can list, enter and change. A directory that exists stays as it is. On Windows the new
     /// directory inherits the access rules of the one above it.
     /// </summary>

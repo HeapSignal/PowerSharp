@@ -180,12 +180,12 @@ public sealed class TemporaryFileRegistry
     /// <exception cref="UnauthorizedAccessException">The directory does not allow the file to be created.</exception>
     public FileStream Create(string namePrefix = DefaultNamePrefix, string? directory = null, FileOptions options = FileOptions.None)
     {
-        return CreateFile(namePrefix, directory, options, ownerOnly: true);
+        return CreateFile(namePrefix, directory, options, replaced: null);
     }
 
     /// <summary>
-    /// Creates a temporary file like <see cref="Create"/> that becomes the output of a save: it has the permissions of any new file in its
-    /// directory, because they stay when it replaces the target (spec 05 section 6.8).
+    /// Creates a temporary file like <see cref="Create"/> that becomes the output of a save: it has the permissions of the file that it
+    /// replaces, or else those of any new file in its directory, because they stay (spec 05 section 6.8).
     /// </summary>
     /// <param name="namePrefix">The name of the file that is saved.</param>
     /// <param name="directory">The directory of the file that is saved.</param>
@@ -193,10 +193,10 @@ public sealed class TemporaryFileRegistry
     /// <returns>The open stream.</returns>
     internal FileStream CreateOutput(string namePrefix, string directory, FileOptions options = FileOptions.None)
     {
-        return CreateFile(namePrefix, directory, options, ownerOnly: false);
+        return CreateFile(namePrefix, directory, options, replaced: Path.Combine(directory, namePrefix));
     }
 
-    private FileStream CreateFile(string namePrefix, string? directory, FileOptions options, bool ownerOnly)
+    private FileStream CreateFile(string namePrefix, string? directory, FileOptions options, string? replaced)
     {
         ValidateNamePrefix(namePrefix);
         if (directory is not null)
@@ -225,9 +225,13 @@ public sealed class TemporaryFileRegistry
                 Share = FileShare.Read,
                 Options = options,
             };
-            if (ownerOnly)
+            if (replaced is null)
             {
                 TemporaryDirectoryDefaults.RestrictToOwner(streamOptions);
+            }
+            else
+            {
+                TemporaryDirectoryDefaults.TakePermissionsOf(replaced, streamOptions);
             }
 
             FileStream stream;

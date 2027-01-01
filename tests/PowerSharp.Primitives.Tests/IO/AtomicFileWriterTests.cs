@@ -76,6 +76,29 @@ public sealed class AtomicFileWriterTests
     }
 
     [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    [UnsupportedOSPlatform("windows")]
+    [DataRow(UnixFileMode.UserRead | UnixFileMode.UserWrite)]
+    [DataRow(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead)]
+    public async Task Write_OverAFile_KeepsItsPermissions(UnixFileMode mode)
+    {
+        using TestTempDirectory temp = new();
+        string target = temp.WriteAllBytes("deck.pptx", s_single);
+        File.SetUnixFileMode(target, mode);
+
+        AtomicFileWriter.Write(target, stream =>
+        {
+            stream.Write(s_replacement);
+            string written = Directory.GetFiles(temp.Path).Single(path => path != target);
+            Assert.AreEqual(mode, File.GetUnixFileMode(written));
+        });
+        Assert.AreEqual(mode, File.GetUnixFileMode(target));
+
+        await AtomicFileWriter.WriteAsync(target, static (stream, token) => stream.WriteAsync(s_single, token), CancellationToken.None);
+        Assert.AreEqual(mode, File.GetUnixFileMode(target));
+    }
+
+    [TestMethod]
     public void Write_ExistingTarget_ReplacesItWithTheNewBytes()
     {
         using var temp = new TestTempDirectory();

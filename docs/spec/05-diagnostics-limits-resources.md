@@ -612,7 +612,7 @@ In order: stop accepting work from parallel workers; dispose open part and entry
 1. Create a temporary file in the target's directory with a name derived from the target name and a counter (not random; the name is shortened when that of the target has the greatest length of the file system), opened with `FileMode.CreateNew`.
 2. Write and flush the output to it (`Flush(flushToDisk: true)`).
 3. Replace the target with `File.Move(temp, target, overwrite: true)`, which is atomic on the same volume.
-4. On any failure or cancellation before step 3 completes, delete the temporary file and leave the target unchanged. File attributes and permissions of a replaced target are not preserved (documented).
+4. On any failure or cancellation before step 3 completes, delete the temporary file and leave the target unchanged. On Unix the temporary file is created with the permissions of the file that it replaces, less what the umask takes away, so that nobody can read more than before; without one it has those of any new file. Other attributes, and the access rules of Windows, are not preserved (documented).
 
 ### 6.9 File-system resolver checks
 
