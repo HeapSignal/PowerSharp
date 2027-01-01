@@ -414,11 +414,12 @@ internal abstract class PrivacyXmlVisitor
     /// <param name="input">The limited part content.</param>
     /// <param name="context">The scan.</param>
     /// <param name="visitor">The visitor.</param>
-    public static void Run(Stream input, ScanContext context, PrivacyXmlVisitor visitor)
+    /// <param name="documentType">What a DOCTYPE does: see <see cref="XmlFeatures.DocumentTypeOf"/>.</param>
+    public static void Run(Stream input, ScanContext context, PrivacyXmlVisitor visitor, DtdProcessing documentType = DtdProcessing.Prohibit)
     {
         XmlReaderSettings settings = new()
         {
-            DtdProcessing = DtdProcessing.Prohibit,
+            DtdProcessing = documentType,
             XmlResolver = null,
             MaxCharactersInDocument = context.Limits.MaxPartBytes,
             MaxCharactersFromEntities = 0,
@@ -638,7 +639,7 @@ internal static class PrivacyScanner
     private static void RunEntry(ZipArchiveEntry entry, ScanContext context, PrivacyXmlVisitor visitor)
     {
         using Stream stream = context.OpenLimited(entry, context.Limits.MaxPartBytes);
-        PrivacyXmlVisitor.Run(stream, context, visitor);
+        PrivacyXmlVisitor.Run(stream, context, visitor, XmlFeatures.DocumentTypeOf(entry.FullName));
     }
 
     /// <summary>Scans a package: the file itself, or one inside it.</summary>

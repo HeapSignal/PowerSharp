@@ -106,7 +106,7 @@ internal static class OdfScanner
             context.Guard(() =>
             {
                 using Stream stream = context.OpenLimited(entry, context.Limits.MaxPartBytes);
-                XmlRoot? root = XmlFeatures.Collect(stream, context, reader => HandleContentElement(reader, tags));
+                XmlRoot? root = XmlFeatures.Collect(stream, context, reader => HandleContentElement(reader, tags), XmlFeatures.DocumentTypeOf(name));
                 if (name == "content.xml")
                 {
                     contentVersion = root?.Get(OfficeNamespace, "version");
@@ -215,7 +215,8 @@ internal static class OdfScanner
                 }
 
                 break;
-            case OpenOfficeNamespace when reader.LocalName == "libraries":
+            // LibreOffice writes the list of the libraries into every flat file, also an empty one.
+            case OpenOfficeNamespace when reader.LocalName == "module":
                 tags.Add("macro:basic");
                 break;
             default:

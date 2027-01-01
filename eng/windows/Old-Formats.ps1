@@ -360,7 +360,10 @@ switch ($Stage) {
             $blank = @(if ($result -and $result.PSObject.Properties['output']) { $result.output | Where-Object { $_ -match '^blank=' } | ForEach-Object { $_.Substring(6) } })
             if ($blank.Count) { $notes += " No pictures of the slides $($blank -join ', '), which PowerPoint drew blank." }
             if ($white.Count) { $notes += " No pictures of the slides $($white -join ', '), which $picture draws white all over: such a picture does not say whether something is missing." }
-            $refused = $result -and $result.outcome -ne 'ok'
+            # A file that PowerPoint opens and cannot save again is no refused one.
+            $unsaved = $result -and $result.outcome -ne 'ok' -and [string] $result.error -like 'Presentation.SaveAs*'
+            $refused = $result -and $result.outcome -ne 'ok' -and -not $unsaved
+            if ($unsaved) { $notes += " PowerPoint $($office.version) build $($office.build) opens it and cannot save it as PPTX." }
             if ($refused) { $notes += " PowerPoint $($office.version) build $($office.build) does not open it." }
             if ('otp', 'fodp' -contains $file.format) { $notes += ' PowerPoint opens no file of this format, so there is no PPTX file that it made.' }
             if ($copyleft) { $notes += ' For tests only, never in Git.' }

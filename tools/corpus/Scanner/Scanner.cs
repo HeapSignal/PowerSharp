@@ -414,18 +414,29 @@ internal static class XmlFeatures
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
     private const int MaxAttributeValueLength = 256;
 
+    /// <summary>
+    /// Gets what a DOCTYPE in a part does. LibreOffice writes one into the libraries of macros and dialogs: it is skipped, never read, and a reference to an entity is an error. In every other part it is an error.
+    /// </summary>
+    /// <param name="part">The name of the part in its package.</param>
+    /// <returns>The setting of the reader.</returns>
+    public static DtdProcessing DocumentTypeOf(string part)
+    {
+        return part.StartsWith("Basic/", StringComparison.Ordinal) || part.StartsWith("Dialogs/", StringComparison.Ordinal) ? DtdProcessing.Ignore : DtdProcessing.Prohibit;
+    }
+
     /// <summary>Reads a part.</summary>
     /// <param name="input">The part content, already limited.</param>
     /// <param name="context">The scan.</param>
     /// <param name="onElement">Called for each start tag with the reader on the element, or <see langword="null"/>.</param>
     /// <returns>The root element, or <see langword="null"/> when the part has none.</returns>
+    /// <param name="documentType">What a DOCTYPE does: see <see cref="DocumentTypeOf"/>.</param>
     /// <exception cref="XmlException">The part is not well-formed or has a DOCTYPE.</exception>
     /// <exception cref="ScanLimitException">The nesting or size limit was hit.</exception>
-    public static XmlRoot? Collect(Stream input, ScanContext context, Action<XmlReader>? onElement)
+    public static XmlRoot? Collect(Stream input, ScanContext context, Action<XmlReader>? onElement, DtdProcessing documentType = DtdProcessing.Prohibit)
     {
         XmlReaderSettings settings = new()
         {
-            DtdProcessing = DtdProcessing.Prohibit,
+            DtdProcessing = documentType,
             XmlResolver = null,
             MaxCharactersInDocument = context.Limits.MaxPartBytes,
             MaxCharactersFromEntities = 0,

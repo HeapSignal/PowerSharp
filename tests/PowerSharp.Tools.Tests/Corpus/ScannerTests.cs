@@ -196,7 +196,7 @@ public sealed class ScannerTests
                 <manifest:manifest xmlns:manifest="{ManifestNs}" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.presentation-template"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"><manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="AAAA"><manifest:algorithm manifest:algorithm-name="http://www.w3.org/2001/04/xmlenc#aes256-cbc" manifest:initialisation-vector="AAAA"/></manifest:encryption-data></manifest:file-entry></manifest:manifest>
                 """))
             .Add("content.xml", [0xFF, 0x00, 0x13, 0x37, 0xFE])
-            .Add("Basic/script-lc.xml", Utf8("<library:libraries xmlns:library=\"http://openoffice.org/2000/library\"/>"))
+            .Add("Basic/script-lc.xml", Utf8("<!DOCTYPE library:libraries PUBLIC \"-//OpenOffice.org//DTD OfficeDocument 1.0//EN\" \"libraries.dtd\"><library:libraries xmlns:library=\"http://openoffice.org/2000/library\"/>"))
             .Build();
 
         ScanResult result = Scanner.Scan(new MemoryStream(file));
@@ -205,6 +205,31 @@ public sealed class ScannerTests
         string[] tags = [.. result.Tags];
         AssertHasTags(tags, "conformance:odf-1.2", "encrypted", "encrypted:odf", "macro:basic", "macros", "part:/Basic/script-lc.xml", "ns:http://openoffice.org/2000/library");
         Assert.IsFalse(tags.Any(t => t.StartsWith("scan:", StringComparison.Ordinal)), string.Join(' ', tags));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-044")]
+    public void Scan_EntityInABasicLibrary_IsNotRead()
+    {
+        byte[] file = new ZipBuilder()
+            .Add("mimetype", Utf8("application/vnd.oasis.opendocument.presentation"))
+            .Add("Basic/script-lc.xml", Utf8("<!DOCTYPE l [<!ENTITY a \"aaaa\">]><l>&a;</l>"))
+            .Build();
+
+        Assert.Contains("scan:xml-error", Scanner.Scan(new MemoryStream(file)).Tags.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-044")]
+    [DataRow("", false)]
+    [DataRow("<ooo:library-embedded ooo:name=\"Standard\"><ooo:module ooo:name=\"Module1\"/></ooo:library-embedded>", true)]
+    public void Scan_FlatOdp_HasMacrosOnlyWithAModule(string libraries, bool hasMacros)
+    {
+        byte[] file = Utf8($"""
+            <office:document xmlns:office="{OfficeNs}" xmlns:ooo="http://openoffice.org/2004/office" office:version="1.2" office:mimetype="{OdfPresentation}"><office:scripts><ooo:libraries>{libraries}</ooo:libraries></office:scripts></office:document>
+            """);
+
+        Assert.AreEqual(hasMacros, Scanner.Scan(new MemoryStream(file)).Tags.Contains("macro:basic"));
     }
 
     [TestMethod]
