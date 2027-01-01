@@ -167,8 +167,12 @@ internal static class LinearAlgorithm
         // A row that shrinks in both directions does so until what is in it needs no scale of its own.
         fits &= !isUniform || AreWhole(pass, blocks);
         (double first, double extent) = GetExtent(blocks, isRow, direction.IsReversed ? length : 0, direction.IsReversed, given: null, scale);
-        double left = isRow ? Alignment.Horizontal(item, slot.Width, extent) - first : Alignment.Horizontal(item, slot.Width, thickness);
-        double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, extent) - first;
+
+        // A length of the line that one of its children refers to with op="equ" shrinks with it, and the line is aligned in what is left of it (Windows 16.0.20729).
+        double boxWidth = slot.Width * (scaleX < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Width, blocks) : 1);
+        double boxHeight = slot.Height * (scaleY < 1 ? pass.Solver.GetLeftPart(item, ConstraintType.Height, blocks) : 1);
+        double left = isRow ? Alignment.Horizontal(item, boxWidth, extent) - first : Alignment.Horizontal(item, boxWidth, thickness);
+        double top = isRow ? Alignment.Vertical(item, boxHeight, thickness) : Alignment.Vertical(item, boxHeight, extent) - first;
         List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
         double position = direction.IsReversed ? (isRow ? left : top) + length : isRow ? left : top;
         foreach (LayoutBlock block in blocks)

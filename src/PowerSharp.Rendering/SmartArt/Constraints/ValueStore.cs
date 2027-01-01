@@ -136,6 +136,12 @@ internal sealed class ValueStore
         }
     }
 
+    /// <summary>Gets a value that is fixed.</summary>
+    internal bool TryGetFixed(LayoutItem item, ConstraintType type, out double value)
+    {
+        return TryGet(Find(item, type)?.Fixed, out value);
+    }
+
     /// <summary>Gets a value that is fixed or was computed since the last change.</summary>
     internal bool TryGetKnown(LayoutItem item, ConstraintType type, out double value)
     {

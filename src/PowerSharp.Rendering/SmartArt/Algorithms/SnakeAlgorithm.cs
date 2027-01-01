@@ -132,6 +132,12 @@ internal static class SnakeAlgorithm
             }
         }
 
+        // A length of the grid that one of its children refers to with op="equ" shrinks with it: the lines break again in what is left of it, and are aligned there (Windows 16.0.20729).
+        // Lines that go back over each other follow another rule, which is not known yet.
+        bool shrinks = scale < 1 && declared >= 0;
+        double boxWidth = slot.Width * (shrinks ? pass.Solver.GetLeftPart(item, ConstraintType.Width, blocks) : 1);
+        double boxHeight = slot.Height * (shrinks ? pass.Solver.GetLeftPart(item, ConstraintType.Height, blocks) : 1);
+
         // The boxes decide whether the lines fit, and what is drawn in them how the lines break in the end (Windows 16.0.20729).
         if (item.Tiles!.Any(static tile => tile.IsSqueezedAgain))
         {
@@ -139,7 +145,7 @@ internal static class SnakeAlgorithm
         }
         else
         {
-            lines = Break(pass, item, blocks, sizes, count, boxLength);
+            lines = Break(pass, item, blocks, sizes, count, boxLength - (isRow ? slot.Width - boxWidth : slot.Height - boxHeight));
         }
 
         MarkGaps(item, lines, isFirst: scale == 1);
@@ -147,11 +153,11 @@ internal static class SnakeAlgorithm
         (double length, double thickness) = Measure(lines, between);
 
         List<PlacedBlock> placed = PlaceLines(pass, item, blocks, sizes, lines, isRow, length, thickness, between);
-        double left = Alignment.Horizontal(item, slot.Width, isRow ? length : thickness);
+        double left = Alignment.Horizontal(item, boxWidth, isRow ? length : thickness);
 
         // Lines that go back over each other by more than their thickness are aligned by all that they cover (Windows 16.0.20729).
         (double first, double last) = isRow ? GetExtent(lines, between) : (0, length);
-        double top = Alignment.Vertical(item, slot.Height, last - first) + (Reversal.OfSnake(item).FromBottom ? last - (isRow ? thickness : length) : -first);
+        double top = Alignment.Vertical(item, boxHeight, last - first) + (Reversal.OfSnake(item).FromBottom ? last - (isRow ? thickness : length) : -first);
         for (int i = 0; i < placed.Count; i++)
         {
             placed[i] = IsLeftBehind(item.Children[i]) ? placed[i] : placed[i].Move(left, top);
@@ -499,7 +505,12 @@ internal sealed class SnakeTile(LayoutItem item)
             {
                 // Without an aspect ratio, content that had to get smaller is fitted into the smaller box once more, and its sizes follow that box (Windows 16.0.20729).
                 bool isFittedAgain = !(ratio > 0) && (type == ConstraintType.Width ? block.Squeeze.X : block.Squeeze.Y) < 1;
-                if (!isFittedAgain && pass.Solver.IsSet(child, type))
+                if (!isFittedAgain && !pass.Solver.IsSet(child, type))
+                {
+                    // What has its size from its edges or from the rest of the box keeps the one that it got in the declared box too (Windows 16.0.20729).
+                    _sizes.Add((child, type, CompositeAlgorithm.GetSize(pass, child, type == ConstraintType.Width ? width : height, type), true));
+                }
+                else if (!isFittedAgain)
                 {
                     // What an item around the tile declares is scaled when it is used.
                     bool isOwn = pass.Solver.Store.FindAssignment(child, type) is not { } assignment || assignment.Declarer.Depth >= item.Depth;

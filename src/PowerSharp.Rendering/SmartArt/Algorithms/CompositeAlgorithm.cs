@@ -107,14 +107,11 @@ internal static class CompositeAlgorithm
 
             // A shape has no size either when the composite has none; a line in it is measured with all the room (Windows 16.0.20729).
             bool isLeaf = child.Children.Count == 0;
-            (double x, double width) = Solve(
-                pass, child, box.HasNoWidth && isLeaf ? 0 : box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
-                ConstraintType.LeftOffset, ConstraintType.RightOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
-            (double y, double height) = Solve(
-                pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
-                ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+            (double x, double width) = SolveHorizontal(pass, child, box.HasNoWidth && isLeaf ? 0 : box.Width);
+            (double y, double height) = SolveVertical(pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height);
             // A shape that is as high as its width allows got lower with it, and the others keep the scale that they needed before (Windows 16.0.20729, Horizontal Action List).
             height *= keepsScale && !FollowsWidth(pass, item, child, hasHeightRule) ? item.WholeScale : 1;
+            (width, height) = (width * child.Led.X, height * child.Led.Y);
             if (item.ContentScale is { } content and not 1)
             {
                 (x, width, y, height) = (x * content, width * content, y * content, height * content);
@@ -297,7 +294,30 @@ internal static class CompositeAlgorithm
         }
     }
 
-    // The start and the size of a child in one direction. A start and a size win over an end; a center gives the size only together with an edge.
+    /// <summary>Gets the size of a child in a box, also when it comes from the edges of the child or from the rest of the box.</summary>
+    internal static double GetSize(LayoutPass pass, LayoutItem child, double available, ConstraintType type)
+    {
+        return type == ConstraintType.Width
+            ? SolveHorizontal(pass, child, available).Size
+            : SolveVertical(pass, child, available).Size;
+    }
+
+    private static (double Start, double Size) SolveHorizontal(LayoutPass pass, LayoutItem child, double available)
+    {
+        return Solve(
+            pass, child, available, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
+            ConstraintType.LeftOffset, ConstraintType.RightOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
+    }
+
+    private static (double Start, double Size) SolveVertical(LayoutPass pass, LayoutItem child, double available)
+    {
+        return Solve(
+            pass, child, available, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
+            ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+    }
+
+    // The start and the size of a child in one direction. A start and a size win over an end; a center gives the size only together with an edge. What has only an end goes from the
+    // start of the box to it, and begins there also in a box that became smaller (Windows 16.0.20729).
     private static (double Start, double Size) Solve(
         LayoutPass pass, LayoutItem child, double available, ConstraintType startType, ConstraintType endType, ConstraintType centerType, ConstraintType sizeType,
         ConstraintType startOffset, ConstraintType endOffset, ConstraintType centerOffset, ConstraintType sizeOffset)
@@ -305,14 +325,17 @@ internal static class CompositeAlgorithm
         double? start = Find(startType);
         double? end = Find(endType) + pass.Solver.Get(child, endOffset);
         double? center = Find(centerType);
-        double size = Find(sizeType)
-            ?? (start is { } from && end is { } to ? to - from
+        double? given = Find(sizeType);
+        bool isKept = pass.Solver.Store.TryGetFixed(child, sizeType, out double kept) && !pass.Solver.IsSet(child, sizeType);
+        double size = given
+            ?? (isKept ? kept : start is { } from && end is { } to ? to - from
                 : center is { } middle && (start ?? end) is { } edge ? 2 * Math.Abs(middle - edge)
                 : center is not null ? 0
                 : end ?? (available > 0 ? pass.Solver.Bound(child, sizeType, available - Math.Max(0, start ?? 0)) : 0));
-        size = Math.Max(0, size + pass.Solver.Get(child, sizeOffset));
+        // The size that is kept has its offset already.
+        size = Math.Max(0, size + (isKept ? 0 : pass.Solver.Get(child, sizeOffset)));
         double place = start
-            ?? (end is { } right ? right - size
+            ?? (end is { } right ? given is null && center is null ? -pass.Solver.Get(child, sizeOffset) : right - size
                 : center is { } middleOfChild ? middleOfChild + pass.Solver.Get(child, centerOffset) - (size / 2)
                 : 0);
         return (place + pass.Solver.Get(child, startOffset), size);

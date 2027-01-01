@@ -90,6 +90,9 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets how much the containers around the item shrank heights in it.</summary>
     internal double ScaleY { get; set; } = 1;
 
+    /// <summary>Gets or sets how much its width and height shrink because of a line in which a size refers to its own with <c>op="equ"</c>.</summary>
+    internal (double X, double Y) Led { get; set; } = (1, 1);
+
     /// <summary>Gets or sets the width that the item had before a row around its container shrank them, or NaN.</summary>
     internal double FullWidth { get; set; } = double.NaN;
 

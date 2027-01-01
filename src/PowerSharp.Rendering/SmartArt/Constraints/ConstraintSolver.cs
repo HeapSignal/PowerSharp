@@ -540,6 +540,26 @@ internal sealed class ConstraintSolver
         return (width, height);
     }
 
+    /// <summary>Gets what is left of the width, or the height, of an item that gives one of its children a length equal (<c>op="equ"</c>) to its own or to a part of it: the length keeps equal to the drawn one.</summary>
+    /// <param name="item">The container.</param>
+    /// <param name="type">The width or the height.</param>
+    /// <param name="blocks">The blocks of the children, in their order.</param>
+    /// <returns>The part that is left; 1 when no child refers to the length.</returns>
+    internal double GetLeftPart(LayoutItem item, ConstraintType type, List<LayoutBlock> blocks)
+    {
+        for (int i = 0; i < item.Children.Count; i++)
+        {
+            LayoutItem child = item.Children[i];
+            if (Store.FindAssignment(child, type) is { Constraint: { Operator: BoolOperator.Equal, ReferenceFor: ConstraintRelationship.Self } constraint } assignment && assignment.Declarer == item && constraint.ReferenceType == type
+                && Get(child, type) is var declared and > 0)
+            {
+                return Math.Min(1, (type == ConstraintType.Width ? blocks[i].Width : blocks[i].Height) / declared);
+            }
+        }
+
+        return 1;
+    }
+
     /// <summary>Whether the list of an item says that another one, or itself, is at most a part of its own width high. A container can say it as a lower bound of the width too.</summary>
     internal bool IsFlat(LayoutItem item, LayoutItem declarer)
     {

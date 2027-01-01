@@ -250,7 +250,7 @@ internal readonly record struct BlockBounds(double Left, double Top, double Righ
         return hasEmpty && counted is { } bounds ? bounds : Of(placed);
     }
 
-    // Space and text take room also without a shape, but space in a line, a grid or a ring only parts what is in it.
+    // Space and text take room also without a shape, but space without one, or without a size, in a line, a grid or a ring only parts what is in it (Windows 16.0.20729).
     private static bool HasExtent(LayoutItem item)
     {
         if (item.Algorithm is AlgorithmType.Space or AlgorithmType.Text or AlgorithmType.Connector
@@ -261,7 +261,7 @@ internal readonly record struct BlockBounds(double Left, double Top, double Righ
 
         foreach (LayoutItem child in item.Children)
         {
-            if (HasExtent(child) && (item.Algorithm == AlgorithmType.Composite || !SpaceAlgorithm.IsGap(child)))
+            if (HasExtent(child) && (item.Algorithm == AlgorithmType.Composite || !SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true, Flowed: { Width: > 0, Height: > 0 } }))
             {
                 return true;
             }

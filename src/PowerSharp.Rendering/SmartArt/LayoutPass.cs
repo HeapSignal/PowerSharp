@@ -157,6 +157,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         }
 
         (child.ScaleX, child.ScaleY) = (container.ScaleX * scaleX, container.ScaleY * scaleY);
+        (width, height) = (width * child.Led.X, height * child.Led.Y);
         child.Flowed = (width, height);
         return CustomPlacementApplier.Resize(child, width, height, scaleX, scaleY);
     }

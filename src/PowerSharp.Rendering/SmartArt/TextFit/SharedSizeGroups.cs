@@ -45,6 +45,7 @@ internal static class SharedSizeGroups
         foreach (ConstraintBinding follower in followers)
         {
             SetFollowed(solver, follower, null);
+            SetLed(solver, follower, 1);
         }
 
         foreach (ConstraintBinding grower in growers)
@@ -93,7 +94,16 @@ internal static class SharedSizeGroups
 
             foreach (ConstraintBinding follower in followers)
             {
-                changed |= Follow(solver, follower, blocks);
+                if (Follow(solver, follower, blocks))
+                {
+                    // The line has other sizes now, so its scale is not known before it was laid out again.
+                    SetLed(solver, follower, 1);
+                    changed = true;
+                }
+                else
+                {
+                    changed |= Lead(solver, follower);
+                }
             }
 
             foreach (ConstraintBinding grower in growers)
@@ -236,6 +246,8 @@ internal static class SharedSizeGroups
         LayoutItem first = group.Targets[0];
         double scale = GetSharedScale(group.Declarer, reference, first, group.Constraint.Type == ConstraintType.Height);
         size = scale > 0 && double.IsFinite(scale) ? size / scale : size;
+        bool isLeading = GetOwnScale(first, reference, type == ConstraintType.Height) < 1 - LayoutPass.Tolerance;
+        size = isLeading ? size / (type == ConstraintType.Height ? reference.Led.Y : reference.Led.X) : size;
         if (double.IsNaN(size))
         {
             return false;
@@ -266,6 +278,76 @@ internal static class SharedSizeGroups
 
         SetFollowed(solver, group, value);
         return true;
+    }
+
+    // When the line around an item with op="equ" has to shrink, the item that it refers to gets the scale of that line too, and with it all that have their size from the same constraint. Nothing
+    // else changes: the line keeps the scale that it needed for the whole size (Windows 16.0.20729, the bands beside a hierarchy).
+    private static bool Lead(ConstraintSolver solver, ConstraintBinding follower)
+    {
+        Constraint constraint = follower.Constraint;
+        if (constraint.ReferenceType != constraint.Type || solver.FindReference(follower) is not { Algorithm: not AlgorithmType.Connector } reference || IsInSameTree(reference, follower.Targets[0])
+            || IsInside(follower.Targets[0], reference) || (reference.Parent is { Algorithm: AlgorithmType.Composite } && solver.IsFromAfar(reference, constraint.Type)))
+        {
+            return false;
+        }
+
+        bool isHeight = constraint.Type == ConstraintType.Height;
+        double least = 1;
+        for (int i = 0; i < follower.Targets.Count; i++)
+        {
+            LayoutItem target = follower.Targets[i];
+            if (GetOwnScale(reference, target, isHeight) >= 1 - LayoutPass.Tolerance && GetOwnScale(target, reference, isHeight) is > 0 and var scale)
+            {
+                least = Math.Min(least, scale);
+            }
+        }
+
+        if (least >= (isHeight ? reference.Led.Y : reference.Led.X) - LayoutPass.Tolerance)
+        {
+            return false;
+        }
+
+        SetLed(solver, follower, least);
+        return true;
+    }
+
+    private static void SetLed(ConstraintSolver solver, ConstraintBinding follower, double scale)
+    {
+        ConstraintType type = follower.Constraint.ReferenceType;
+        if (type is not (ConstraintType.Width or ConstraintType.Height) || solver.FindReference(follower) is not { } reference)
+        {
+            return;
+        }
+
+        IReadOnlyList<LayoutItem>? members = solver.Store.FindAssignment(reference, type)?.Targets;
+        for (int i = 0; i < (members?.Count ?? 1); i++)
+        {
+            LayoutItem member = members?[i] ?? reference;
+            member.Led = type == ConstraintType.Height ? (member.Led.X, scale) : (scale, member.Led.Y);
+        }
+    }
+
+    // How much the containers around an item scaled it, below the one that it shares with another item.
+    private static double GetOwnScale(LayoutItem item, LayoutItem other, bool isHeight)
+    {
+        LayoutItem first = item;
+        LayoutItem second = other;
+        while (first.Depth > second.Depth)
+        {
+            first = first.Parent!;
+        }
+
+        while (second.Depth > first.Depth)
+        {
+            second = second.Parent!;
+        }
+
+        while (first != second)
+        {
+            (first, second) = (first.Parent!, second.Parent!);
+        }
+
+        return isHeight ? item.ScaleY / first.ScaleY : item.ScaleX / first.ScaleX;
     }
 
     // A height or width that may not be smaller than the one of a text before it grows with that text, also where the constraint alone has no effect (Windows 16.0.20729, Bracket List).
@@ -300,6 +382,17 @@ internal static class SharedSizeGroups
     }
 
     // A hierarchy shrinks as a whole, so all that is in it has the same scale already (Windows 16.0.20729, hierarchy5 and hierarchy6).
+    private static bool IsInside(LayoutItem item, LayoutItem container)
+    {
+        LayoutItem? parent = item.Parent;
+        while (parent is not null && parent != container)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is not null;
+    }
+
     private static bool IsInSameTree(LayoutItem one, LayoutItem other)
     {
         return GetTree(one) is { } tree && tree == GetTree(other);
