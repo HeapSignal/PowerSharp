@@ -255,7 +255,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - A reference by the kind of a relationship without a name (`refFor="ch"`) leaves out `sp` items. This rests on the reference drawings of Equation alone: PowerPoint refuses our definitions with such a reference when an `sp` item stands beside the shapes.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
-**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 631 are within the tolerances of TR-SMA-005, 73 in 35 layouts are not. In the pictures 59 slides have an SSIM below 0.93, and 20 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 631 were within the tolerances of TR-SMA-005 at first, and 73 in 35 layouts were not; the table has what is left after the rules below (60 diagrams; median SSIM 0.9856, fifth percentile 0.9228, 16 faults of the fill). In the pictures of that first state 59 slides have an SSIM below 0.93, and 20 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
 
 | Layouts | Nodes | Shift | What differs |
 |---|---|---|---|
@@ -271,9 +271,11 @@ The later processes and the cycles of the catalog added these, measured with Pow
 | Horizontal Action List | 1, 3, 7, 12 | 23.8 | The text part has a height in PowerPoint |
 | `hProcess3` | 1 | 46.6 | One shape |
 | Spiral Picture | 7, 12 | 11.5 | |
-| Ascending Picture Accent Process | 3, 7, 12 | 7.5 | |
-| Bracket List, Bending Picture Blocks, Circle Picture Hierarchy, Circular Picture Callout, Numbered Linear Arrow Process, Titled Picture Blocks, Vertical Circle List, `radial2`, `target3` | | up to 4.5 | |
-| `pyramid1`, `pyramid3` | 7, 12 | 0 | Only the boxes of the texts. An accent has its box without the part under the slanted side |
+| Numbered Linear Arrow Process | 3, 7, 12 | 4.2 | PowerPoint makes the part with the circle smaller in every node alike, PowerSharp only in the first one |
+| Vertical Circle List | 7, 12 | 2.0 | The texts of the second level have font size 1 here, 13 and 10 in PowerPoint |
+| Vertical Curved List | 1 | 1.2 | The text should be 200.8 pt high and is 210. A `cycle` in a `composite` that had to get smaller keeps its radius in PowerPoint |
+| Bending Picture Blocks, Titled Picture Blocks | 3, 7, 12 | 2.4 | See the open point of the boxes in a `snake` |
+| Circular Picture Callout, `target3` | | 4.0 | |
 | Alternating Hexagons, Captioned Pictures, Vertical Accent List, `hProcess4` | 7 | 0.05 | Nearly equal |
 
 Of our own definitions, PowerSharp differs in 24 of the 108 that were given to PowerPoint:
@@ -284,7 +286,9 @@ Of our own definitions, PowerSharp differs in 24 of the 108 that were given to P
 
 **Size of a ring on Windows** (16.0.20729; cases `ringRule…` and `ringOverlap…` in `windows.json`). A rule for `diam` lets the circle grow up to its value, and only until the children have their distances; `INF` is no wish for a large circle (`cycle1`). With a negative `sibSp` neighbors overlap, but every second child does not. In a circle of three the neighbors are also every second child, so they just touch (`arrow1`, `arrow5`).
 
-Not the cause of the staircases of Step Up and Step Down Process: 45 definitions with every `linDir`, `secLinDir`, `secChAlign` and `chAlign`, and 96 of a `snake` with every `grDir`, `flowDir`, `contDir`, `bkpt` and `off`, agree in both programs. So do 96 with containers that overlap by negative space. None of the 237 gives a diagonal. PowerPoint draws its default layout without a word when a definition is not valid, such as one with the same constraint twice: check that the saved deck still has the definition before counting a case.
+Not the cause of the staircases of Step Up and Step Down Process: 45 definitions with every `linDir`, `secLinDir`, `secChAlign` and `chAlign`, and 96 of a `snake` with every `grDir`, `flowDir`, `contDir`, `bkpt` and `off`, agree in both programs. So do 96 with containers that overlap by negative space. None of the 237 gives a diagonal. Nor do 120 more: places and offsets of items and gaps in a `lin`, negative gaps in both directions, a `composite` whose children refer to each other, `hierRoot` and `hierChild` with every alignment. Nearly straight parts of a `cycle` come close, but their steps are uneven. PowerPoint draws its default layout without a word when a definition is not valid, such as one with the same constraint twice: check that the saved deck still has the definition before counting a case.
+
+A size that the root gives to a `composite` two levels down with `for="des"` and without `op="equ"` has no effect in PowerPoint: the `composite` is as large as the box around it (not done yet).
 
 **A size equal to another one in a tree on Windows** (16.0.20729; cases `treeEqualToTheRoot` and `treeAsTheRoot` in `windows.json`). A hierarchy shrinks as a whole, so a width or height with `op="equ"` that refers to an item of the same tree gives what it gives without `op`: the scale of the tree counts once. In a tree inside a `lin`, PowerPoint shrinks one direction only; PowerSharp shrinks both (open).
 
