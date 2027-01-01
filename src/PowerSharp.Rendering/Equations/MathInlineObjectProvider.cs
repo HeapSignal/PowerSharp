@@ -150,7 +150,10 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
 
     private MathLayoutContext NewContext(EquationItem item, float fontSizePt, bool isDisplay)
     {
-        return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, isDisplay, _calibration, _notice);
+        return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, isDisplay, _calibration, _notice)
+        {
+            MaxAssemblyRepetitions = item.Presentation?.Slides.Limits.MathMaxAssemblyRepetitions ?? StretchyGlyphs.MaxAssemblyRepetitions,
+        };
     }
 
     // The nodes of the first zone.

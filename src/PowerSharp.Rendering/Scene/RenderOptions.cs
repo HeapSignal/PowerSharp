@@ -51,7 +51,10 @@ public sealed partial record RenderOptions
         }
     }
 
-    /// <summary>Gets the most content that a page may have. The default is <see cref="SceneLimits.Default"/>.</summary>
+    /// <summary>
+    /// Gets the most content that a page may have. The default is <see cref="SceneLimits.Default"/>, which stands for the limits of the export or, without them, for those that the presentation was
+    /// loaded with.
+    /// </summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
     public SceneLimits Limits
     {

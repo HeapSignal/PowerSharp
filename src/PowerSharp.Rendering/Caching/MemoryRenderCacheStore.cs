@@ -35,6 +35,16 @@ public sealed class MemoryRenderCacheStore : IRenderCacheStore
         MaxBytes = maxBytes;
     }
 
+    /// <summary>Makes a store with the memory of <see cref="EnhancementLimits.MaxRenderCacheBytes"/> (FR-ENH-409).</summary>
+    /// <param name="limits">The enhancement limits.</param>
+    /// <returns>The store.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
+    public static MemoryRenderCacheStore From(EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return new MemoryRenderCacheStore(limits.MaxRenderCacheBytes);
+    }
+
     /// <summary>Gets the most bytes of all values together.</summary>
     public long MaxBytes { get; }
 

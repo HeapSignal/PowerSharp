@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.AgentInterface.Builder;
+using PowerSharp.Enhancements;
 using PowerSharp.Import.Markdown.Mapping;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Testing;
@@ -126,5 +127,17 @@ public sealed class OutlineMapperTests
         {
             return ValueTask.FromResult<ResourceResolution>(new ResourceResolution.Provided(content));
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-401")]
+    public async Task SlidesOverTheLimit_AreLeftOutWithANote()
+    {
+        var options = new MarkdownImportOptions { Limits = new EnhancementLimits { MaxMarkdownSlides = 2 } };
+
+        OutlineResult result = await OutlineMapper.MapAsync("## A\n\na\n\n## B\n\nb\n\n## C\n\nc\n", options);
+
+        Assert.HasCount(2, result.Outline.Slides);
+        Assert.IsNotEmpty(result.Notes.Where(static note => note.Message.Contains("more than 2 slides", StringComparison.Ordinal)));
     }
 }

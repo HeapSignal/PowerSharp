@@ -111,7 +111,7 @@ internal static class MathEditOperations
     {
         EquationItem item = context.ResolveTarget<EquationItem>(operation.Target);
         MathTargets.Changing(context, item);
-        MathContent content = new MathContentSource(operation.Latex, operation.MathML, operation.UnicodeMath, operation.Omml).Read(out MathConversionReport? report);
+        MathContent content = new MathContentSource(operation.Latex, operation.MathML, operation.UnicodeMath, operation.Omml).Read(context.Presentation.Slides.Limits, out MathConversionReport? report);
         content = item.IsDisplay ? MathDisplay.Of(content) : MathDisplay.InlineOf(content)!;
         if (content is EquationParagraph { Justification: null } block && item.Content is EquationParagraph { Justification: { } justification })
         {

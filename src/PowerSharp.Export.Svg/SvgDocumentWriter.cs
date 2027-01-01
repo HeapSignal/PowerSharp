@@ -52,7 +52,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         _version = presentation.Version;
         _sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         Reporter = new DiagnosticsReporter(_sink);
-        _budget = new ResourceBudget(options.Runtime.Limits ?? ResourceLimits.Server, Reporter, options.Runtime.Time, CancellationToken.None);
+        _budget = new ResourceBudget(options.Runtime.Limits ?? presentation.Slides.Limits, Reporter, options.Runtime.Time, CancellationToken.None);
         _events = new SvgEventAttributes(options.AllowEventAttributes, Reporter);
         _shareResources = shareResources;
         _fontsByName = fontsByName;

@@ -62,7 +62,7 @@ internal static class XpsExportPipeline
         var targets = new XpsLinkTargets(presentation, pages, slides, ExportPageSource.SlidesPerPage(options.Layout), reporter);
 
         using var scope = new OperationScope(
-            options.Runtime.Limits ?? ResourceLimits.Server,
+            options.Runtime.Limits ?? presentation.Slides.Limits,
             reporter,
             timeProvider: options.Runtime.Time,
             cancellation: ct);

@@ -6,7 +6,9 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Vba.Risk;
 
 namespace PowerSharp.Vba;
 
@@ -48,6 +50,7 @@ internal sealed class VbaProjectReader : IDisposable
     private bool _parsed;
     private bool _disposed;
     private int _parseCount;
+    private MacroRiskReport? _loadReport;
 
     /// <summary>Initializes a reader over the bytes of a project; nothing is read.</summary>
     /// <param name="source">The bytes of the project, or <see langword="null"/> when the document has none.</param>
@@ -62,6 +65,29 @@ internal sealed class VbaProjectReader : IDisposable
         _scope = scope;
         _findSignatureParts = findSignatureParts;
         Options = options ?? VbaReadOptions.Default;
+    }
+
+    /// <summary>
+    /// Runs the risk scan of <see cref="VbaReadOptions.AnalyzeOnLoad"/> and keeps its report for the project. The scan reads the project aside, so that a save still copies an untouched one. A project that cannot be
+    /// read has no report: as without the option, that shows when the project is used.
+    /// </summary>
+    internal void AnalyzeOnLoad()
+    {
+        if (!Options.AnalyzeOnLoad)
+        {
+            return;
+        }
+
+        using var quiet = new OperationScope(_scope.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: _scope.Cancellation);
+        using VbaProjectReader aside = OpenAnother(quiet);
+        try
+        {
+            _loadReport = aside.GetProject() is { } project ? MacroRiskReport.Analyze(project, null, _scope.Cancellation) : null;
+        }
+        catch (PowerSharpException)
+        {
+            _loadReport = null;
+        }
     }
 
     /// <summary>Gets the read options.</summary>
@@ -170,6 +196,7 @@ internal sealed class VbaProjectReader : IDisposable
             var project = new MacroProject { Storage = storage, FindSignatureParts = _findSignatureParts };
             project.AttachLazyLoad(_scope, Options);
             project.ResetEdited();
+            project.LoadReport = _loadReport;
             return project;
         }
         catch

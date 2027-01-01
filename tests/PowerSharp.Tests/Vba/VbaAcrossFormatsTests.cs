@@ -4,6 +4,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Risk;
 
 namespace PowerSharp.Tests.Vba;
 
@@ -62,5 +63,38 @@ public sealed class VbaAcrossFormatsTests
         using var stream = new MemoryStream();
         presentation.Save(stream, format, options ?? new SaveOptions());
         return stream.ToArray();
+    }
+
+    /// <summary>The scan of AnalyzeOnLoad has run when the load ends, and the project is still copied by a save as it is.</summary>
+    [TestMethod]
+    [Requirement("IR-VBA-003")]
+    [DataRow(DocumentFormat.Ppt)]
+    [DataRow(DocumentFormat.Pptm)]
+    public void AnalyzeOnLoad_ScansTheProjectDuringTheLoad(DocumentFormat format)
+    {
+        using var stream = new MemoryStream(CreateFile(format));
+        using var loaded = Presentation.Load(stream, new LoadOptions { Vba = new VbaReadOptions(AnalyzeOnLoad: true) });
+
+        Assert.IsTrue(loaded.IsVbaProjectUntouched);
+        MacroProject project = loaded.MacroProject!;
+        Assert.IsNull(project.Loaded);
+        MacroRiskReport report = project.Analyze();
+        Assert.IsNull(project.Loaded, "The report is that of the load.");
+        Assert.AreSame(report, project.Analyze());
+
+        project.Modules.Find("Module1")!.SourceCode = "Sub Auto_Open()\r\nEnd Sub\r\n";
+        Assert.AreNotSame(report, project.Analyze());
+        Assert.HasCount(1, project.Analyze().Findings);
+    }
+
+    [TestMethod]
+    [Requirement("IR-VBA-003")]
+    public void AnalyzeOnLoad_CountsForFromBinaryToo()
+    {
+        using var deck = Presentation.Load(CreateFile(DocumentFormat.Pptm));
+        byte[] binary = deck.MacroProject!.ToBinary();
+
+        Assert.IsNotNull(MacroProject.FromBinary(binary, new VbaReadOptions(AnalyzeOnLoad: true)).LoadReport);
+        Assert.IsNull(MacroProject.FromBinary(binary).LoadReport);
     }
 }

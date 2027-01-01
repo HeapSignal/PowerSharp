@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Web;
@@ -74,6 +75,14 @@ public static class MarkdownExport
         ct.ThrowIfCancellationRequested();
         byte[] bytes = s_utf8.GetBytes(document.Text);
         long total = bytes.LongLength;
+        var limited = new DiagnosticsReporter(effective.Runtime.Diagnostics ?? DiagnosticsSinks.Null);
+        ResourceLimits limits = effective.Runtime.Limits ?? presentation.Slides.Limits;
+        ExportFileLimit.Check(total, limits, limited);
+        foreach ((_, ReadOnlyMemory<byte> data) in document.Files)
+        {
+            ExportFileLimit.Check(data.Length, limits, limited);
+        }
+
         var files = new List<string> { effective.FileName };
         using (Stream stream = output.CreateFile(effective.FileName, MediaType))
         {

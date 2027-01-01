@@ -79,7 +79,8 @@ public sealed class MacroRiskReport
     /// <exception cref="OperationCanceledException">The scan was cancelled.</exception>
     public static MacroRiskReport Analyze(MacroProject project, MacroRuleTable? ruleTable = null, CancellationToken cancellationToken = default)
     {
-        return Create(MacroScanner.Scan(project, ruleTable, cancellationToken));
+        cancellationToken.ThrowIfCancellationRequested();
+        return ruleTable is null && project?.LoadReport is { } known ? known : Create(MacroScanner.Scan(project!, ruleTable, cancellationToken));
     }
 
     /// <summary>Builds the report of a scan that was already run.</summary>

@@ -5,8 +5,10 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Equations;
+using PowerSharp.Formats;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations.Text;
@@ -164,5 +166,30 @@ public sealed class InsertMathOperationTests
     private static EquationItem Single(Presentation deck, string shape = "B")
     {
         return (EquationItem)TextOps.Body(deck, shape).Paragraphs.Single().Items.Single();
+    }
+
+    /// <summary>The limits that the presentation was loaded with bound the formulas of operations.</summary>
+    [TestMethod]
+    [Requirement("FR-MTH-194")]
+    [DataRow("\"latex\": \"a+b+c+d+e\"", DisplayName = "LaTeX")]
+    [DataRow("\"mathml\": \"<math><mi>a</mi></math>\"", DisplayName = "MathML")]
+    public void TheLimitsOfThePresentation_Count(string formula)
+    {
+        using var stream = new MemoryStream();
+        using (Presentation deck = TextOps.Deck())
+        {
+            deck.Save(stream, DocumentFormat.Pptx);
+        }
+
+        string operations = TextOps.Json("{ \"ops\": [ { \"op\": \"insertMath\", \"target\": \"@B/text\", " + formula + " } ] }");
+        stream.Position = 0;
+        using (var plain = Presentation.Load(stream))
+        {
+            Assert.AreEqual(ApplyStatus.Applied, TextOps.Kit.Engine.ApplyJson(plain, operations).Status);
+        }
+
+        stream.Position = 0;
+        using var limited = Presentation.Load(stream, new LoadOptions { Limits = ResourceLimits.Server with { MathMaxLatexLength = 5, MathMaxMathMLLength = 5 } });
+        Assert.AreEqual(ApplyStatus.Rejected, TextOps.Kit.Engine.ApplyJson(limited, operations).Status);
     }
 }

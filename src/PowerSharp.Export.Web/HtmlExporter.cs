@@ -49,6 +49,7 @@ internal static class HtmlExporter
             using var page = new MemoryStream();
             new HtmlLayoutWriter(session).WritePage(page, ct);
             session.ThrowIfChanged();
+            session.CheckFileBytes(page.Length);
             session.Count(page.Length);
             WebExportResult result = session.Complete();
             page.WriteTo(output);

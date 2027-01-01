@@ -260,6 +260,7 @@ PowerSharp.Export.Web.Templating.IWebTemplateEngine.Compile(string! key, string!
 PowerSharp.Export.Web.Templating.SafeTemplateEngine
 PowerSharp.Export.Web.Templating.SafeTemplateEngine.Compile(string! key, string! templateText) -> PowerSharp.Export.Web.Templating.IWebTemplate!
 PowerSharp.Export.Web.Templating.WebExportPipeline
+PowerSharp.Export.Web.Templating.WebExportPipeline.CreateModel(PowerSharp.Presentation! presentation, PowerSharp.Export.Web.HtmlExportOptions? html = null) -> PowerSharp.Export.Web.Templating.WebValue!
 PowerSharp.Export.Web.Templating.WebExportPipeline.Global.get -> PowerSharp.Export.Web.Templating.WebStorage!
 PowerSharp.Export.Web.Templating.WebExportPipeline.SaveAsync(PowerSharp.Export.Web.Templating.IWebOutputSink! sink, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 PowerSharp.Export.Web.Templating.WebExportPipeline.Templates.get -> PowerSharp.Export.Web.Templating.WebTemplateSet!

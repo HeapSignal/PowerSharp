@@ -34,7 +34,8 @@ public sealed record VbaWriteOptions
 
     /// <summary>
     /// Gets a value indicating whether digital signatures of the project are kept when the project is unchanged
-    /// (FR-VBA-124, FR-VBA-125). The default is <see langword="true"/>; an edited project drops them with <c>PS3308</c>.
+    /// (FR-VBA-124, FR-VBA-125). The default is <see langword="true"/>; an edited project drops them with <c>PS3308</c>, and with
+    /// <see langword="false"/> an unchanged one does too.
     /// </summary>
     public bool PreserveSignaturesWhenUnchanged { get; init; } = true;
 

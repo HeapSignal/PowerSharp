@@ -76,6 +76,18 @@ internal static class ElementRefFactory
         ModelNode current = start;
         while (current is not (SlideBase or Section))
         {
+            // The label of a point is two steps below its series.
+            if (ChartRefFormatter.TryCreate(resolver, current, out reference, out bool isPoint) || isPoint)
+            {
+                for (int i = count - 1; i >= 0 && reference is not null; i--)
+                {
+                    reference = reference.Append(steps[i]);
+                }
+
+                problem = reference is null ? "The series of the point has no canonical ref." : null;
+                return reference is not null;
+            }
+
             if (!TryFindStep(resolver, current, out ModelNode? ancestor, out RefStep step))
             {
                 problem = "A " + current.GetType().Name + " has no canonical ref: it is detached, or no registered step resolver addresses it.";

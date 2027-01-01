@@ -20,6 +20,7 @@ using PowerSharp.Objects;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -97,7 +98,7 @@ internal static class OdfObjectReader
         if (document.Kind == OdfSubdocumentKind.Formula)
         {
             using XmlReader? math = document.OpenPart("content.xml");
-            if (math is not null && TryReadMath(math) is { } item)
+            if (math is not null && TryReadMath(math, page.Part.Scope.Limits) is { } item)
             {
                 // The formula is an object of its own in the model and is written from there once it changes.
                 Finish(reader, page);
@@ -206,7 +207,7 @@ internal static class OdfObjectReader
         string xml = reader.ReadOuterXml();
         using (XmlReader inner = CreateReader(xml, part))
         {
-            if (TryReadMath(inner) is { } item)
+            if (TryReadMath(inner, part.Scope.Limits) is { } item)
             {
                 return CreateMathShape(item);
             }
@@ -225,21 +226,21 @@ internal static class OdfObjectReader
         return OdfXmlReaderFactory.Create(new MemoryStream(Encoding.UTF8.GetBytes(xml)), part.Scope, part.PartName);
     }
 
-    private static EquationItem? TryReadMath(XmlReader reader)
+    private static EquationItem? TryReadMath(XmlReader reader, ResourceLimits limits)
     {
         while (reader.Read())
         {
             if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "math" && reader.NamespaceURI is MathNamespace)
             {
                 string xml = reader.ReadOuterXml();
-                if (xml.Length > MathLimits.MaxMathMLLength)
+                if (xml.Length > limits.MathMaxMathMLLength)
                 {
                     return null;
                 }
 
                 try
                 {
-                    return EquationItem.FromContent(MathConverter.ParseMathML(xml));
+                    return EquationItem.FromContent(MathConverter.ParseMathML(xml, new MathMLReadOptions(limits.MathMaxMathMLLength)));
                 }
                 catch (MathParseException)
                 {

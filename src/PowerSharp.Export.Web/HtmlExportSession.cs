@@ -198,6 +198,12 @@ internal sealed class HtmlExportSession : IDisposable
         _bytes += bytes;
     }
 
+    // The bytes of one file (MaxExportBytes), checked before they are written.
+    public void CheckFileBytes(long bytes)
+    {
+        ExportFileLimit.Check(bytes, Options.Runtime.Limits ?? Presentation.Slides.Limits, Reporter);
+    }
+
     // A style attribute, which the policy allows by its hash.
     public void WriteStyleAttribute(HtmlWriter writer, string value)
     {
@@ -295,6 +301,8 @@ internal sealed class HtmlExportSession : IDisposable
 
     private sealed class CountedFile(HtmlExportSession session, Stream inner) : Stream
     {
+        private long _length;
+
         public override bool CanRead => false;
 
         public override bool CanSeek => false;
@@ -336,6 +344,8 @@ internal sealed class HtmlExportSession : IDisposable
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
+            _length += buffer.Length;
+            session.CheckFileBytes(_length);
             inner.Write(buffer);
             session.Count(buffer.Length);
         }

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Enhancements;
 
 namespace PowerSharp.DeckAsCode;
 
@@ -18,6 +19,16 @@ public sealed record DeckAsCodeLimits
 
     /// <summary>Gets the most bytes of all files together: 1 GiB.</summary>
     public long MaxTotalBytes { get; init; } = 1L << 30;
+
+    /// <summary>Gets the limits that <paramref name="limits"/> configures for deck as code (FR-ENH-406).</summary>
+    /// <param name="limits">The enhancement limits.</param>
+    /// <returns>The number of files and the bytes of one JSON file of <paramref name="limits"/>, with the default for all files together.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
+    public static DeckAsCodeLimits From(EnhancementLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return new DeckAsCodeLimits { MaxFiles = limits.MaxDeckAsCodeFiles, MaxJsonBytes = limits.MaxDeckAsCodeFileBytes };
+    }
 
     internal void Validate()
     {

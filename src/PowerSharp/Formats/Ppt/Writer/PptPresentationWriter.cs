@@ -47,7 +47,7 @@ internal static class PptPresentationWriter
         var writer = new RecordWriter(content, scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
         var persist = new PersistWriter(writer, scope.Diagnostics);
         var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate, request?.Slides);
-        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses, request?.VbaSignature), services, losses, request?.Forms);
+        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses, request?.Vba), services, losses, request?.Forms);
         using DowngradedOoxmlTagWriter? copies = options.PreserveDowngradedOoxml && request is { Encrypts: true } ? new DowngradedOoxmlTagWriter(context) : null;
         var pages = new List<byte[]>(plan.Pages.Length);
         using (ProgressScope progress = scope.Progress.BeginPhase(ProgressPhase.Writing, 1, plan.Pages.Length, ProgressUnit.Pages))
@@ -158,6 +158,6 @@ internal sealed class PptWriteRequest(PptWriteLosses losses, FrameForms forms)
     /// <summary>Gets a value indicating whether the password of the presentation encrypts the parts. A preview has no use for that.</summary>
     internal bool Encrypts { get; init; } = true;
 
-    /// <summary>Gets the signature that the VBA project gets, or <see langword="null"/>. A preview asks for none: it does not use a private key.</summary>
-    internal VbaSignatureRequest? VbaSignature { get; init; }
+    /// <summary>Gets how the VBA project is written, or <see langword="null"/> for the defaults. A preview asks for no signature: it does not use a private key.</summary>
+    internal VbaWriteOptions? Vba { get; init; }
 }

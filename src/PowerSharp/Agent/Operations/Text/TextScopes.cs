@@ -109,15 +109,15 @@ internal static class TextScopes
             case PowerSharp.Presentation deck:
                 return TextScopeWalker.Walk(deck, options);
             case SlideBase page:
-                var bodies = new List<TextBody>(TextScopeWalker.Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt));
+                var bodies = new List<TextBody>(TextScopeWalker.Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts));
                 if ((options.Scopes & TextSearchScopes.Notes) != 0 && page is Slide { Notes: { } notes })
                 {
-                    bodies.AddRange(TextScopeWalker.Bodies(notes.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt));
+                    bodies.AddRange(TextScopeWalker.Bodies(notes.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts));
                 }
 
                 return Of(bodies);
             case Shape shape:
-                return Of(TextScopeWalker.Bodies([shape], options.IncludeTables, options.IncludeSmartArt));
+                return Of(TextScopeWalker.Bodies([shape], options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts));
             case TableCell { TextBody: { } cell }:
                 return Of([cell]);
             case SmartArtItem { Point.TextBody: { } text }:

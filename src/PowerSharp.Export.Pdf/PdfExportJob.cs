@@ -109,7 +109,7 @@ internal sealed class PdfExportJob : IDisposable
         _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, perPage, _options), _ct);
         _navigation = new PdfNavigation(_presentation, _source.Pages, slides, perPage, _options.Navigation, _reporter);
 
-        ResourceLimits limits = _options.Runtime.Limits ?? ResourceLimits.Server;
+        ResourceLimits limits = _options.Runtime.Limits ?? _presentation.Slides.Limits;
         _planner = new PlannerOptions { IslandDpi = _options.Images.RasterIslandDpi, Limits = limits, Diagnostics = _reporter, BackendName = "pdf" };
         if (_options.Signature is { } signature)
         {

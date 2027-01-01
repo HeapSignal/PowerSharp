@@ -461,9 +461,13 @@ public sealed class MacroProject
     /// </summary>
     internal bool IsEdited { get; private set; }
 
+    /// <summary>Gets or sets the report of the scan that ran when the project was loaded (<see cref="VbaReadOptions.AnalyzeOnLoad"/>); an edit takes it away.</summary>
+    internal MacroRiskReport? LoadReport { get; set; }
+
     /// <summary>Records that the project changed, so that it is written source-only.</summary>
     internal void MarkEdited()
     {
+        LoadReport = null;
         IsEdited = true;
     }
 

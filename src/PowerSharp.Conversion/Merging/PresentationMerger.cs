@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Security;
 
 namespace PowerSharp.Conversion;
@@ -22,7 +23,7 @@ namespace PowerSharp.Conversion;
 /// </example>
 public static class PresentationMerger
 {
-    /// <summary>The greatest number of sources of one merge (spec 34 section 8.2).</summary>
+    /// <summary>The default of <see cref="ResourceLimits.MaxMergeSources"/>, the greatest number of sources of one merge (spec 34 section 8.2). The limits of <see cref="MergeOptions.Load"/> set another one.</summary>
     public const int MaxMergeSources = 1000;
 
     // The two overloads of spec 34 section 3.2 have required parameters of unrelated types.
@@ -34,7 +35,8 @@ public static class PresentationMerger
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <param name="ct">The token that cancels the merge.</param>
     /// <returns>What was merged and written.</returns>
-    /// <exception cref="ArgumentException">There is no source or there are more than <see cref="MaxMergeSources"/>, a source or an option is not valid.</exception>
+    /// <exception cref="ArgumentException">There is no source, or a source or an option is not valid.</exception>
+    /// <exception cref="ResourceLimitExceededException">There are more sources than <see cref="ResourceLimits.MaxMergeSources"/> allows.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A selection names a slide that its source does not have.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static MergeResult Merge(IReadOnlyList<MergeSource> sources, Stream output, MergeOptions? options = null, CancellationToken ct = default)
@@ -43,7 +45,7 @@ public static class PresentationMerger
         options = Check(sources, options);
         ExportFormat format = options.OutputFormat ?? options.Output?.Format ?? ExportFormat.Pptx;
         var merge = new Merger(options, ct);
-        ConversionResult written = Converter.ToStream(() => merge.Run(sources), owns: true, output, format, (options.Output ?? new ConvertOptions()) with { Format = format }, progress: null, ct);
+        ConversionResult written = Converter.ToStream(() => merge.Run(sources), owns: true, output, format, (options.Output ?? new ConvertOptions()) with { Format = format, Load = options.Load }, progress: null, ct);
         return new MergeResult(merge.Results, written, merge.Warnings);
     }
 
@@ -53,7 +55,8 @@ public static class PresentationMerger
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <param name="ct">The token that cancels the merge.</param>
     /// <returns>What was merged and written.</returns>
-    /// <exception cref="ArgumentException">There is no source or there are more than <see cref="MaxMergeSources"/>, a path or an option is not valid.</exception>
+    /// <exception cref="ArgumentException">There is no source, or a path or an option is not valid.</exception>
+    /// <exception cref="ResourceLimitExceededException">There are more sources than <see cref="ResourceLimits.MaxMergeSources"/> allows.</exception>
     /// <exception cref="IOException">The output exists and may not be replaced, or a file cannot be read or written.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled; there are no outputs.</exception>
     public static MergeResult Merge(IReadOnlyList<string> inputPaths, string outputPath, MergeOptions? options = null, CancellationToken ct = default)
@@ -75,7 +78,7 @@ public static class PresentationMerger
         var merge = new Merger(options, ct);
         ConvertOptions write = options.Output ?? new ConvertOptions();
         ConversionResult written = Converter.ToFiles(
-            () => merge.Run(sources), owns: true, outputPath, Path.GetFileNameWithoutExtension(outputPath), write with { Format = options.OutputFormat ?? write.Format }, progress: null, ct);
+            () => merge.Run(sources), owns: true, outputPath, Path.GetFileNameWithoutExtension(outputPath), write with { Format = options.OutputFormat ?? write.Format, Load = options.Load }, progress: null, ct);
         return new MergeResult(merge.Results, written, merge.Warnings);
     }
 
@@ -86,7 +89,8 @@ public static class PresentationMerger
     /// <param name="options">The options, or <see langword="null"/> for the defaults; those of the output are not used.</param>
     /// <param name="ct">The token that cancels the merge.</param>
     /// <returns>A new presentation, which the caller disposes. It can keep the file or stream of the first source open until then.</returns>
-    /// <exception cref="ArgumentException">There is no source or there are more than <see cref="MaxMergeSources"/>, a source or an option is not valid.</exception>
+    /// <exception cref="ArgumentException">There is no source, or a source or an option is not valid.</exception>
+    /// <exception cref="ResourceLimitExceededException">There are more sources than <see cref="ResourceLimits.MaxMergeSources"/> allows.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static Presentation MergeToPresentation(IReadOnlyList<MergeSource> sources, MergeOptions? options = null, CancellationToken ct = default)
     {
@@ -98,10 +102,12 @@ public static class PresentationMerger
         ArgumentNullException.ThrowIfNull(sources);
         options ??= new MergeOptions();
         options.Validate();
-        if (sources.Count is 0 or > MaxMergeSources)
+        if (sources.Count == 0)
         {
-            throw new ArgumentException(FormattableString.Invariant($"A merge has from 1 to {MaxMergeSources} sources."), nameof(sources));
+            throw new ArgumentException("A merge has at least one source.", nameof(sources));
         }
+
+        OperationLimits.CheckMergeSources(sources.Count, options);
 
         foreach (MergeSource source in sources)
         {

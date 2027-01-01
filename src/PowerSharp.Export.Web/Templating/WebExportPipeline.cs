@@ -18,8 +18,8 @@ namespace PowerSharp.Export.Web.Templating;
 /// <c>with</c> expression.
 /// </summary>
 /// <remarks>
-/// <see cref="EmbedImages"/>, <see cref="AnimateTransitions"/> and <see cref="AnimateShapes"/> are read by the standard model of T30.13.03 (FR-WEB-212);
-/// the pipeline itself does not use them. <see cref="Strict"/> and <see cref="Runtime"/> go beyond the sketch of section 3.6: strict mode is the one
+/// <see cref="EmbedImages"/>, <see cref="AnimateTransitions"/> and <see cref="AnimateShapes"/> are read by <see cref="WebExportPipeline.CreateModel"/>, which makes the standard model
+/// (FR-WEB-212); a model that <see cref="WebModel.FromPresentation"/> makes has the options of <see cref="WebModelOptions"/>. <see cref="Strict"/> and <see cref="Runtime"/> go beyond the sketch of section 3.6: strict mode is the one
 /// of FR-WEB-204, and the runtime options carry the sink for diagnostics (for example <c>PS3002</c> for a URL that the policy drops) and, as in every web
 /// exporter, the progress receiver and the clock.
 /// </remarks>
@@ -158,6 +158,27 @@ public sealed class WebExportPipeline
 
     /// <summary>Gets the number of registered files.</summary>
     internal int FileCount => Output.Count;
+
+    /// <summary>
+    /// Builds the standard model of a presentation (<see cref="WebModel"/>) with <see cref="WebPipelineOptions.EmbedImages"/>, <see cref="WebPipelineOptions.AnimateTransitions"/> and
+    /// <see cref="WebPipelineOptions.AnimateShapes"/> of the pipeline (FR-WEB-212). Files that the model links are added to <see cref="Output"/>.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="html">What decides the content, or <see langword="null"/> for the defaults of <see cref="HtmlExportOptions"/>.</param>
+    /// <returns>The model.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">An option of <paramref name="html"/> cannot be used.</exception>
+    public WebValue CreateModel(Presentation presentation, HtmlExportOptions? html = null)
+    {
+        return WebModel.FromPresentation(presentation, new WebModelOptions
+        {
+            Html = html ?? new HtmlExportOptions(),
+            EmbedImages = Options.EmbedImages,
+            AnimateTransitions = Options.AnimateTransitions,
+            AnimateShapes = Options.AnimateShapes,
+            Output = Output,
+        });
+    }
 
     /// <summary>
     /// Renders every registered file through the engine, one file at a time in registration order, and hands each file to the sink once (FR-WEB-200).

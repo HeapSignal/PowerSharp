@@ -55,6 +55,7 @@ internal static class Html5PageWriter
 
             void Write(string path, string contentType, byte[] content)
             {
+                session.CheckFileBytes(content.Length);
                 using Stream file = output.CreateFile(path, contentType);
                 file.Write(content);
                 session.Count(content.Length);
@@ -76,6 +77,7 @@ internal static class Html5PageWriter
         {
             byte[] page = WritePage(session, player, options, ct);
             session.ThrowIfChanged();
+            session.CheckFileBytes(page.Length);
             session.Count(page.Length);
             WebExportResult result = session.Complete();
             output.Write(page);

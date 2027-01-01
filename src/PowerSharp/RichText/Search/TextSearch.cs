@@ -109,11 +109,11 @@ namespace PowerSharp.RichText
         {
             ArgumentNullException.ThrowIfNull(page);
             options.Validate();
-            IEnumerable<TextScopeParagraph> paragraphs = Of(page, TextScopeWalker.Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt));
+            IEnumerable<TextScopeParagraph> paragraphs = Of(page, TextScopeWalker.Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts));
             if ((options.Scopes & TextSearchScopes.Notes) != 0 && page is Slide { Notes: { } notes })
             {
                 var all = new List<TextScopeParagraph>(paragraphs);
-                all.AddRange(Of(notes, TextScopeWalker.Bodies(notes.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt)));
+                all.AddRange(Of(notes, TextScopeWalker.Bodies(notes.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts)));
                 return all;
             }
 
@@ -124,7 +124,7 @@ namespace PowerSharp.RichText
         {
             ArgumentNullException.ThrowIfNull(shape);
             options.Validate();
-            return Of(null!, TextScopeWalker.Bodies([shape], options.IncludeTables, options.IncludeSmartArt));
+            return Of(null!, TextScopeWalker.Bodies([shape], options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts));
         }
 
         internal static IEnumerable<TextScopeParagraph> Of(TextBody body, FindTextOptions options)

@@ -103,7 +103,7 @@ public sealed class RenderSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
-        RenderOptions used = options ?? new RenderOptions();
+        RenderOptions used = SceneLimits.Apply(options ?? new RenderOptions(), presentation.Slides.Limits);
         if (fonts is null)
         {
             used = SessionFonts.Resolve(presentation, used);

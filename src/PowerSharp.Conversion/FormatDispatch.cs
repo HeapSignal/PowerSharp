@@ -117,6 +117,8 @@ internal static class FormatDispatch
             throw new InvalidOperationException("The conversion has no slide to write: the presentation has none, or those that are selected are hidden.");
         }
 
+        OperationLimits.CheckSlideOutputs(presentation, format, positions.Count, options, target.Sink);
+
         // The saver signs packages of the PPTX family itself, because it encrypts them afterwards.
         SealedOutput? signed = ExportFormats.IsPackage(format) ? null : SealedOutput.For(presentation, target.Output);
         if (signed is null)
@@ -313,6 +315,7 @@ internal static class FormatDispatch
         Presentation presentation, ExportFormat format, RasterFormat raster, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
     {
         Stream? open = null;
+        int outputs = 0;
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         RenderOptions render = Rendering(options.Rendering ?? new RenderOptions(), target, options);
         var progress = new PageCounter(target.Progress, render.Progress);
@@ -323,6 +326,9 @@ internal static class FormatDispatch
                 {
                     // The streams are asked for one after the other, so the one before is complete.
                     Close();
+
+                    // Notes that go on on a second page make more outputs than there are slides.
+                    OperationLimits.CheckOutputs(presentation, ++outputs, options, target.Sink);
                     open = target.Output.CreateFile(NameOf(presentation, page, positions, target, used), MediaTypeOf(format));
                     return open;
                 },

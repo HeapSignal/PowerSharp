@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Media;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
@@ -17,7 +18,8 @@ internal readonly record struct TextScopeParagraph(SlideBase Page, TextBody Body
 /// Visits the paragraphs that the scopes of a search select, in the document order of spec 11 section 6.8.1 (FR-TXT-296): the slides
 /// in presentation order, each followed by its notes slide, then the layouts, the masters, the notes master and the handout master;
 /// on a page the shapes in z-order, depth-first through groups, with table cells row by row and SmartArt nodes in data-model order.
-/// Reading creates nothing: a shape, cell or node without text is passed over. The model has no chart text yet.
+/// With <see cref="FindTextOptions.IncludeCharts"/> a chart gives its title,
+/// the titles of its axes and the labels of its points, as far as they have text of their own. Reading creates nothing: a shape, cell or node without text is passed over.
 /// </summary>
 internal static class TextScopeWalker
 {
@@ -34,7 +36,7 @@ internal static class TextScopeWalker
     {
         foreach (SlideBase page in Pages(presentation, options))
         {
-            foreach (TextBody body in Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt))
+            foreach (TextBody body in Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt, options.IncludeCharts))
             {
                 IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
                 for (int i = 0; i < paragraphs.Count; i++)
@@ -119,7 +121,7 @@ internal static class TextScopeWalker
     }
 
     /// <summary>The text bodies of shapes and of what they hold, in z-order and depth-first; reading creates nothing.</summary>
-    internal static IEnumerable<TextBody> Bodies(IReadOnlyList<Shape> shapes, bool includeTables = true, bool includeSmartArt = true)
+    internal static IEnumerable<TextBody> Bodies(IReadOnlyList<Shape> shapes, bool includeTables = true, bool includeSmartArt = true, bool includeCharts = false)
     {
         // An explicit stack: the depth of nested groups is the file's choice.
         var pending = new Stack<Shape>();
@@ -155,6 +157,13 @@ internal static class TextScopeWalker
                     }
 
                     break;
+                case ChartShape frame when includeCharts:
+                    foreach (TextBody chartText in ChartTexts(frame.Chart))
+                    {
+                        yield return chartText;
+                    }
+
+                    break;
                 case ITextBodyOwner { TextBody: { } text }:
                     yield return text;
                     break;
@@ -168,6 +177,35 @@ internal static class TextScopeWalker
             for (int i = shapes.Count - 1; i >= 0; i--)
             {
                 stack.Push(shapes[i]);
+            }
+        }
+    }
+
+    // Text that comes from cells or from the type of a chart is not text of the chart.
+    private static IEnumerable<TextBody> ChartTexts(Chart chart)
+    {
+        if (chart.Title?.Text?.Rich is { } title)
+        {
+            yield return title;
+        }
+
+        foreach (ChartAxis axis in chart.PlotArea.Axes)
+        {
+            // An axis that no ref names, such as the second of two with one role, could not be told in a match.
+            if (axis.Title?.Text?.Rich is { } axisTitle && ReferenceEquals(chart.PlotArea.GetAxis(axis.Role), axis))
+            {
+                yield return axisTitle;
+            }
+        }
+
+        foreach (DataSeries series in chart.Series)
+        {
+            foreach (PointLabel label in series.DataLabels?.Labels ?? [])
+            {
+                if (label.Text?.Rich is { } labelText)
+                {
+                    yield return labelText;
+                }
             }
         }
     }

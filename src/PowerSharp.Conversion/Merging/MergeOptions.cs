@@ -44,10 +44,10 @@ public sealed record MergeOptions
     /// <summary>Gets the format of the result, or <see langword="null"/> for the one of the extension of the output and PPTX for a stream (FR-LOW-045).</summary>
     public ExportFormat? OutputFormat { get; init; }
 
-    /// <summary>Gets the options of loading the sources and the template, or <see langword="null"/> for the defaults. A source with a password of its own does not use the one here.</summary>
+    /// <summary>Gets the options of loading the sources and the template, or <see langword="null"/> for the defaults. A source with a password of its own does not use the one here. Their limits also say how many sources the merge may have (PS0511).</summary>
     public LoadOptions? Load { get; init; }
 
-    /// <summary>Gets the options of writing the result, or <see langword="null"/> for the defaults. Its diagnostics sink also receives the warnings of the merge.</summary>
+    /// <summary>Gets the options of writing the result, or <see langword="null"/> for the defaults. Its diagnostics sink also receives the warnings of the merge; its <see cref="ConvertOptions.Load"/> is replaced by <see cref="Load"/>.</summary>
     public ConvertOptions? Output { get; init; }
 
     /// <summary>Checks the options.</summary>

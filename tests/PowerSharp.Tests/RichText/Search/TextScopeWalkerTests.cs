@@ -1,9 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Equations;
+using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -210,5 +214,39 @@ public sealed class TextScopeWalkerTests
         _ = presentation.EnsureNotesMaster().Shapes.Shapes.AddTextBox(s_box, "@notesMaster");
         _ = presentation.EnsureHandoutMaster().Shapes.Shapes.AddTextBox(s_box, "@handout");
         return presentation;
+    }
+
+    /// <summary>The titles and the labels of a chart are found, named and replaced only when the option asks for them.</summary>
+    [TestMethod]
+    [Requirement("FR-TXT-296")]
+    public void TheTextOfAChart_NeedsTheOption()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[^1]);
+        Chart chart = slide.Shapes.Shapes.AddChart(ChartVariant.ClusteredColumn, s_box).Chart;
+        _ = chart.SetTitle("Sales of 2026");
+        _ = chart.PlotArea.Axes[0].SetTitle("Sales by month");
+        var label = new TextBody();
+        label.SetText("Sales of May");
+        chart.Series[0].GetOrCreateDataLabels().GetOrCreateLabel(1).SetText(label);
+        var with = new FindTextOptions { IncludeCharts = true };
+
+        Assert.IsEmpty(presentation.FindText("Sales", new FindTextOptions()));
+        IReadOnlyList<TextMatch> matches = presentation.FindText("Sales", with);
+
+        Assert.HasCount(3, matches);
+        foreach (TextMatch match in matches)
+        {
+            Assert.IsTrue(RefResolver.Default.TryResolve(presentation, match.Range, out object? target, out RefError? error), match.Range + ": " + error);
+            Assert.IsNotNull(target);
+        }
+
+        Assert.AreEqual(3, presentation.ReplaceText("Sales", "Costs", with).Replaced);
+        using var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Pptx);
+        stream.Position = 0;
+        using var loaded = Presentation.Load(stream);
+        Assert.HasCount(3, loaded.FindText("Costs", with));
+        Assert.IsEmpty(loaded.FindText("Sales", with));
     }
 }

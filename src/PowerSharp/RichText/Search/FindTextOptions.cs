@@ -65,8 +65,8 @@ public sealed record FindTextOptions : OptionsBase
     public bool IncludeSmartArt { get; init; } = true;
 
     /// <summary>
-    /// Gets a value indicating whether chart titles and data labels are searched. The model has no chart text yet, so the value has
-    /// no effect so far.
+    /// Gets a value indicating whether the titles of charts and of their axes and the labels of points are searched, as far as they have text of their own. Text that a chart takes
+    /// from cells is not searched: it is changed in the data.
     /// </summary>
     public bool IncludeCharts { get; init; }
 

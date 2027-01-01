@@ -25,7 +25,7 @@ namespace PowerSharp.Pictures;
 /// to store such data as an image of format <c>Unknown</c>.
 /// </param>
 /// <param name="Access">How a stream or file is read; see the remarks. The default is <see cref="SourceAccess.LoadIntoMemory"/>.</param>
-/// <param name="FileNameHint">The name of the file the bytes came from, or <see langword="null"/>. It never overrides the format the bytes declare (FR-IMG-042).</param>
+/// <param name="FileNameHint">The name of the file the bytes came from, or <see langword="null"/>. It never decides the format, which the bytes declare (FR-IMG-042); the message of a refusal names its extension.</param>
 /// <param name="TranscodeForCompatibility"><see langword="true"/> (the default) to transcode formats that PowerPoint may not display; see the remarks.</param>
 public sealed record AddImageOptions(
     bool ValidateHeader = true,

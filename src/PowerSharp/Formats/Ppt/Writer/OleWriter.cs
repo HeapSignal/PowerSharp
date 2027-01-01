@@ -35,8 +35,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <param name="objects">Gives the identifiers.</param>
 /// <param name="options">The options of the save.</param>
 /// <param name="scope">The operation.</param>
-/// <param name="vbaSignature">The signature that the VBA project gets, or <see langword="null"/> for none.</param>
-internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter objects, PptSaveOptions options, OperationScope scope, VbaSignatureRequest? vbaSignature = null)
+/// <param name="vba">How the VBA project is written: its signature, and whether that of an unchanged one stays; <see langword="null"/> for the defaults.</param>
+internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter objects, PptSaveOptions options, OperationScope scope, VbaWriteOptions? vba = null)
 {
     private const uint ContentAspect = 1;
     private const uint IconAspect = 4;
@@ -185,13 +185,15 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
         {
             _ = persist.BeginObject(_projectId);
             byte[] storage = VbaStorageWriter.BuildStorage(_project, scope);
-            if (vbaSignature is null)
+            bool preservesSignatures = vba?.PreserveSignaturesWhenUnchanged != false;
+            if (vba?.Signature is not { } signature)
             {
-                VbaSignatures = VbaSignatureInvalidation.KeepBeside(_project, scope);
+                storage = preservesSignatures ? storage : VbaSigner.WithoutStreams(storage, scope);
+                VbaSignatures = VbaSignatureInvalidation.KeepBeside(_project, scope, preservesSignatures);
             }
             else
             {
-                VbaSignedProject signed = VbaSigner.Sign(storage, vbaSignature, scope);
+                VbaSignedProject signed = VbaSigner.Sign(storage, signature, scope);
                 storage = signed.Project;
                 VbaSignatures = signed.Signatures;
             }

@@ -17,7 +17,7 @@ namespace PowerSharp.Import.Markdown.Mapping;
 /// The outline has no equations. A formula that can be read stands in the text as code between two invisible separators, and <see cref="Apply"/> replaces it in the deck that the builder made. One that cannot be
 /// read is code, with a note.
 /// </remarks>
-internal sealed class MathMapper(Action<MarkdownNode, string> note, int lineOffset)
+internal sealed class MathMapper(Action<MarkdownNode, string> note, int lineOffset, int maxLength)
 {
     /// <summary>The info string of fenced code that holds a formula, as GitHub and GitLab write it.</summary>
     public const string Language = "math";
@@ -46,7 +46,7 @@ internal sealed class MathMapper(Action<MarkdownNode, string> note, int lineOffs
 
         try
         {
-            var math = EquationItem.FromLatex(latex, isDisplay);
+            var math = EquationItem.FromLatex(latex, isDisplay, new LatexReadOptions(MaxLength: maxLength));
             string shown = Mark + source + Mark;
             _formulas.Add(new OutlineFormula(slide, shown, source, math, node.Span.StartLine + lineOffset));
             return InlineMapper.Code(shown);

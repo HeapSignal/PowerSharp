@@ -3,6 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using PowerSharp.Export.Web.Templating;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Web.Tests.Templating;
 
@@ -109,5 +110,25 @@ public sealed class WebModelTests
             await file.WriteAsync(buffer, ct);
             Content = buffer.ToArray();
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-212")]
+    public void TheOptionsOfThePipeline_DecideItsModel()
+    {
+        using Presentation deck = Create();
+        deck.Slides[0].GetOrCreateTransition().Set(Transitions.TransitionKind.Fade);
+        var linked = new WebExportPipeline();
+        var embedded = new WebExportPipeline(new WebPipelineOptions { EmbedImages = true, AnimateTransitions = false, AnimateShapes = false });
+
+        WebValue first = linked.CreateModel(deck, Options.Html);
+        WebValue second = embedded.CreateModel(deck, Options.Html);
+
+        Assert.IsTrue(linked.Output.Contains(Text(Member(first, "fonts").Items[0], "src")));
+        Assert.AreEqual("Fade", Text(Member(Member(first, "slides").Items[0], "transition"), "type"));
+        Assert.StartsWith("data:", Text(Member(second, "fonts").Items[0], "src"));
+        Assert.AreEqual(WebValueKind.Null, Member(Member(second, "slides").Items[0], "transition").Kind);
+        Assert.IsTrue(Member(Member(first, "options"), "animateShapes").IsTruthy);
+        Assert.IsFalse(Member(Member(second, "options"), "animateShapes").IsTruthy);
     }
 }

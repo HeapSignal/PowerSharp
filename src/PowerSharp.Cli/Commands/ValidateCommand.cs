@@ -22,7 +22,7 @@ internal static class ValidateCommand
             "Check that presentations load without repairs.",
             "<inputs> [--strict] [--recursive]",
             1,
-            Converter.MaxBatchInputs,
+            int.MaxValue,
             FindingOutput.With(
                 formats,
                 new("strict", "Fail on warnings too, not only on errors."),
@@ -45,6 +45,8 @@ internal static class ValidateCommand
         {
             throw new CliException(ExitCodes.Input, "The folder has no presentation.");
         }
+
+        OperationLimits.CheckBatchInputs(inputs.Count, context.Options.Limits, context.Output);
 
         var results = new List<InputFindings>(inputs.Count);
         foreach (InputFile input in inputs)

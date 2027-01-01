@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Enhancements;
 using PowerSharp.Equations;
 using PowerSharp.Import.Markdown.Parsing;
 using PowerSharp.Import.Markdown.Syntax;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -165,5 +167,17 @@ public sealed class MathMapperTests
     private static string AllText(Presentation deck)
     {
         return string.Join('\n', Paragraphs(deck).Select(static paragraph => string.Concat(paragraph.Items.OfType<Run>().Select(static run => run.Text))));
+    }
+
+    [TestMethod]
+    public void AFormulaOverTheLimit_IsCodeWithANote()
+    {
+        var options = new MarkdownImportOptions { Limits = new EnhancementLimits { Resources = ResourceLimits.Server with { MathMaxLatexLength = 5 } } };
+
+        MarkdownImportResult result = MarkdownImporter.Import("## T\n\n$$a_b * c * d$$\n", null, options);
+
+        using Presentation deck = result.Presentation!;
+        Assert.IsEmpty(Formulas(deck));
+        Assert.IsNotEmpty(result.Report.Notes);
     }
 }

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Diagnostics.Metrics;
+using PowerSharp.Enhancements;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.Testing;
@@ -129,5 +130,12 @@ public sealed class MemoryStoreTests
     private static async Task<ReadOnlyMemory<byte>?> Get(MemoryRenderCacheStore store, ulong key)
     {
         return await store.GetAsync(new RenderCacheKey(key), CancellationToken.None);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-409")]
+    public void TheEnhancementLimits_GiveTheMemory()
+    {
+        Assert.AreEqual(5, MemoryRenderCacheStore.From(new EnhancementLimits { MaxRenderCacheBytes = 5 }).MaxBytes);
     }
 }

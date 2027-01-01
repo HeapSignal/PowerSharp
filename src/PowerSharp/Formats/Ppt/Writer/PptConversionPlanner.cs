@@ -499,7 +499,7 @@ internal sealed class PptConversionPlanner
                 Slides = slides,
                 Properties = save is null ? null : PropertyUpdatePolicy.Prepare(presentation, save, labelsAreProperties: true),
                 Encrypts = scope is not null,
-                VbaSignature = scope is null ? null : save?.Vba.Signature,
+                Vba = scope is null && save is not null ? save.Vba with { Signature = null } : save?.Vba,
             };
             parts = PptPresentationWriter.Write(presentation, options, scope ?? preview!, null, forms.Services, request);
         }

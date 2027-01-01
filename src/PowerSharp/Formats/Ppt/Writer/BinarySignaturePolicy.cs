@@ -39,7 +39,7 @@ internal static class BinarySignaturePolicy
             && presentation.ExistingSecurity is not { Signatures.LeavesFileSignatures: false }
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)
-            && (options.Vba.Signature is null || presentation.MacroProject is null)
+            && (options.Vba is { Signature: null, PreserveSignaturesWhenUnchanged: true } || presentation.MacroProject is null)
             ? presentation.Blobs.Get(file)
             : null;
     }

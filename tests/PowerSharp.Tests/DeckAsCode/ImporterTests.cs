@@ -2,6 +2,7 @@
 
 using PowerSharp.DeckAsCode;
 using PowerSharp.Diffing;
+using PowerSharp.Enhancements;
 using PowerSharp.Testing;
 using PowerSharp.Tests.DeckMerge;
 
@@ -232,5 +233,19 @@ public sealed class ImporterTests
     private static DeckAsCodeException Refused(CodeFolder folder, DeckAsCodeLimits? limits = null)
     {
         return Assert.ThrowsExactly<DeckAsCodeException>(() => DeckAsCodeImporter.FromFolder(folder.Path, limits).Dispose());
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-406")]
+    public void TheEnhancementLimits_CanBeUsed()
+    {
+        var limits = DeckAsCodeLimits.From(new EnhancementLimits { MaxDeckAsCodeFiles = 2, MaxDeckAsCodeFileBytes = 300 });
+
+        Assert.AreEqual(2, limits.MaxFiles);
+        Assert.AreEqual(300, limits.MaxJsonBytes);
+        Assert.AreEqual(DeckAsCodeLimits.Default.MaxTotalBytes, limits.MaxTotalBytes);
+        using var folder = new CodeFolder();
+        using Presentation deck = Export(folder);
+        _ = Assert.Throws<DeckAsCodeException>(() => DeckAsCodeImporter.FromFolder(folder.Path, limits));
     }
 }

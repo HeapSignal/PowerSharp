@@ -552,7 +552,9 @@ internal sealed partial class PptxPresentationSaver
         PartName? source = _loaded.FindRelated(main, PartKind.MacroProject);
         bool untouched = _presentation.IsVbaProjectUntouched;
         VbaSignatureRequest? signing = _isCopy || !_variant.IsMacroEnabled ? null : _options.Vba.Signature;
-        if (untouched && _variant.IsMacroEnabled && signing is null && source is not null)
+        bool dropsSignatures = !_isCopy && !_options.Vba.PreserveSignaturesWhenUnchanged;
+        if (untouched && _variant.IsMacroEnabled && signing is null && source is not null
+            && !(dropsSignatures && _loaded.RelationshipsOf(source) is { IsDefault: false } links && links.Any(VbaSignatureLocator.IsSignature)))
         {
             // The part of the source is copied as it is. The project of a PPT file has none, so it is written like one that was opened.
             return;
@@ -574,10 +576,10 @@ internal sealed partial class PptxPresentationSaver
         IReadOnlyList<VbaNewSignature> beside = [];
         if (_variant.IsMacroEnabled && project is not null)
         {
-            relationships = VbaSignatureInvalidation.Keep(relationships, isVerbatim, _scope);
+            relationships = VbaSignatureInvalidation.Keep(relationships, isVerbatim && !dropsSignatures, _scope);
 
             // The signatures of a project that this package did not have are in no part of it yet.
-            beside = isVerbatim || signing is not null ? [] : VbaSignatureInvalidation.KeepBeside(project, _scope);
+            beside = isVerbatim || signing is not null ? [] : VbaSignatureInvalidation.KeepBeside(project, _scope, !dropsSignatures);
         }
 
         _macros = MacroPolicyApplier.Apply([candidate], _variant, project, _options, _scope, _presentation, loaded, relationships);
@@ -589,6 +591,13 @@ internal sealed partial class PptxPresentationSaver
         if (_macros.Vba.Entry is { } entry)
         {
             VbaSignedProject? signed = signing is not null ? SignProject(_macros.Content!, signing) : beside.Count > 0 ? new VbaSignedProject([], hadStreams: false, beside) : null;
+            if (signed is null && dropsSignatures && _macros.Content is { } content)
+            {
+                byte[] copied = ReadProject(content);
+                byte[] unsigned = VbaSigner.WithoutStreams(copied, _scope);
+                signed = ReferenceEquals(unsigned, copied) ? null : new VbaSignedProject(unsigned, hadStreams: true, []);
+            }
+
             _drafts[entry.Name] = new PartDraft(
                 entry.Name,
                 entry.Kind,
@@ -616,10 +625,15 @@ internal sealed partial class PptxPresentationSaver
     // The signature is over the bytes that the part gets (FR-VBA-126).
     private VbaSignedProject SignProject(IBlobSource content, VbaSignatureRequest request)
     {
+        return VbaSigner.Sign(ReadProject(content), request, _scope);
+    }
+
+    private static byte[] ReadProject(IBlobSource content)
+    {
         using Stream stream = content.OpenRead();
         byte[] project = new byte[(int)content.Length];
         stream.ReadExactly(project);
-        return VbaSigner.Sign(project, request, _scope);
+        return project;
     }
 
     // The parts of new signatures take the place of those that the source has: nothing leads to these any more, so they fall out.

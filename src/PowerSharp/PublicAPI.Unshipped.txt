@@ -28531,6 +28531,7 @@ static PowerSharp.DeckAsCode.DeckAsCodeExporter.ToSingleFile(PowerSharp.Presenta
 static PowerSharp.DeckAsCode.DeckAsCodeImporter.FromFolder(string! folder, PowerSharp.DeckAsCode.DeckAsCodeLimits? limits = null) -> PowerSharp.Presentation!
 static PowerSharp.DeckAsCode.DeckAsCodeImporter.FromSingleFile(string! json, System.Func<string!, System.ReadOnlyMemory<byte>?>? findMedia = null, PowerSharp.DeckAsCode.DeckAsCodeLimits? limits = null) -> PowerSharp.Presentation!
 static PowerSharp.DeckAsCode.DeckAsCodeLimits.Default.get -> PowerSharp.DeckAsCode.DeckAsCodeLimits!
+static PowerSharp.DeckAsCode.DeckAsCodeLimits.From(PowerSharp.Enhancements.EnhancementLimits! limits) -> PowerSharp.DeckAsCode.DeckAsCodeLimits!
 static PowerSharp.DeckAsCode.DeckAsCodeLimits.operator !=(PowerSharp.DeckAsCode.DeckAsCodeLimits? left, PowerSharp.DeckAsCode.DeckAsCodeLimits? right) -> bool
 static PowerSharp.DeckAsCode.DeckAsCodeLimits.operator ==(PowerSharp.DeckAsCode.DeckAsCodeLimits? left, PowerSharp.DeckAsCode.DeckAsCodeLimits? right) -> bool
 static PowerSharp.Diffing.MergeOptions.Default.get -> PowerSharp.Diffing.MergeOptions!

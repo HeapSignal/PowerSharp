@@ -135,6 +135,7 @@ internal sealed class PersistentCacheKey(SessionSnapshot snapshot, string? versi
         RenderCacheKey.WriteCommon(writer, "session", version);
         RenderCacheKey.Write(writer, ContentHasher.HashPresentation(snapshot.Presentation));
         Write(writer, snapshot.Options);
+        writer.Write(snapshot.Presentation.Slides.Limits.MathMaxAssemblyRepetitions);
         Write(writer, snapshot.Options.Fonts);
         RenderCacheKey.Write(writer, ImageDecoderSet.Of(snapshot.Presentation.ImageDecoders));
         foreach (FontFamilyInfo family in snapshot.Fonts.GetFamilies())

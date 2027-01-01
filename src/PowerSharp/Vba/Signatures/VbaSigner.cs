@@ -137,6 +137,31 @@ internal static class VbaSigner
         return new VbaSignedProject(hadStreams ? Save(file, scope) : project, hadStreams, signatures);
     }
 
+    /// <summary>Takes the signature streams out of a project that stood alone and has them inside. Every other stream stays as it is.</summary>
+    /// <param name="project">The compound file of the project.</param>
+    /// <param name="scope">The operation, for PS3308.</param>
+    /// <returns>The project without them, or <paramref name="project"/> itself when it has none or is damaged.</returns>
+    internal static byte[] WithoutStreams(byte[] project, OperationScope scope)
+    {
+        using var quiet = new OperationScope(scope.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: scope.Cancellation);
+        try
+        {
+            using var file = CompoundFile.Open(new MemoryStream(project, writable: false), quiet);
+            if (!RemoveStreams(file.Root))
+            {
+                return project;
+            }
+
+            byte[] unsigned = Save(file, quiet);
+            VbaSignatureInvalidation.Report(scope);
+            return unsigned;
+        }
+        catch (CorruptDocumentException)
+        {
+            return project;
+        }
+    }
+
     private static byte[] Save(CompoundFile file, OperationScope scope)
     {
         using var output = new MemoryStream();

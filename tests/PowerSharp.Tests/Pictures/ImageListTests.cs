@@ -792,4 +792,15 @@ public sealed class ImageListTests
             throw new NotSupportedException();
         }
     }
+
+    [TestMethod]
+    [Requirement("FR-IMG-042")]
+    public void Add_ARefusal_NamesTheExtensionOfTheHint()
+    {
+        using var presentation = Presentation.Create();
+
+        UnsupportedFormatException exception = Assert.ThrowsExactly<UnsupportedFormatException>(() => presentation.Images.Add("not an image"u8.ToArray(), new AddImageOptions(FileNameHint: "logo.png")));
+
+        Assert.Contains("'.png'", exception.Message);
+    }
 }

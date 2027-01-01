@@ -2452,6 +2452,7 @@ PowerSharp.Rendering.Caching.IRenderCacheStore.SetAsync(PowerSharp.Rendering.Cac
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore.MemoryRenderCacheStore(long maxBytes = 268435456) -> void
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore.MaxBytes.get -> long
+static PowerSharp.Rendering.Caching.MemoryRenderCacheStore.From(PowerSharp.Enhancements.EnhancementLimits! limits) -> PowerSharp.Rendering.Caching.MemoryRenderCacheStore!
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore.SizeInBytes.get -> long
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore.Count.get -> int
 PowerSharp.Rendering.Caching.MemoryRenderCacheStore.Hits.get -> long

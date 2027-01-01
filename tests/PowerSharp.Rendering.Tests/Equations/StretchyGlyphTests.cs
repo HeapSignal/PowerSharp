@@ -3,6 +3,7 @@
 using PowerSharp.Equations;
 using PowerSharp.Rendering.Equations.Layout;
 using PowerSharp.Testing;
+using PowerSharp.Text.Fonts;
 using static PowerSharp.Rendering.Tests.Equations.MathLayoutTestKit;
 
 namespace PowerSharp.Rendering.Tests.Equations;
@@ -99,5 +100,15 @@ public sealed class StretchyGlyphTests
         }
 
         return kit;
+    }
+
+    [TestMethod]
+    [Requirement("FR-MTH-194")]
+    public void TheLimitOfTheContext_Counts()
+    {
+        FontFace face = Kit(hasAssembly: true).NewFace();
+        var limited = new MathLayoutContext(new MathFontSelection(MathFontSource.RunFont, MathFontData.Create(face), face), Size, isDisplay: true) { MaxAssemblyRepetitions = 7 };
+
+        Assert.HasCount(9, Flatten(StretchyGlyphs.Vertical(limited, s_bracket, Size, 1e9f, 1e9f, null)));
     }
 }

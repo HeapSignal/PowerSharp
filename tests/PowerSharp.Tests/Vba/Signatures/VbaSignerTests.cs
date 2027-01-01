@@ -402,4 +402,28 @@ public sealed class VbaSignerTests
         Assert.HasCount(3, signatures);
         Assert.IsTrue(signatures.All(static signature => signature.Validity == SignatureValidity.Valid), string.Join("; ", signatures.SelectMany(static signature => signature.Problems)));
     }
+
+    /// <summary>PreserveSignaturesWhenUnchanged = false takes the signatures of an unchanged project away, between all formats.</summary>
+    [TestMethod]
+    [Requirement("FR-VBA-124")]
+    [DataRow(DocumentFormat.Pptm, DocumentFormat.Pptm)]
+    [DataRow(DocumentFormat.Pptm, DocumentFormat.Ppt)]
+    [DataRow(DocumentFormat.Ppt, DocumentFormat.Ppt)]
+    [DataRow(DocumentFormat.Ppt, DocumentFormat.Pptm)]
+    public void SignaturesThatAreNotPreserved_AreDropped(DocumentFormat from, DocumentFormat to)
+    {
+        using Presentation first = WithProject(Stored(isSigned: false));
+        byte[] signed = Save(first, new VbaSignatureRequest(Signer), from).Bytes;
+        var sink = new CollectingDiagnosticsSink();
+        using var loaded = Presentation.Load(new MemoryStream(signed));
+        using var stream = new MemoryStream();
+
+        loaded.Save(stream, to, new SaveOptions { Vba = new VbaWriteOptions { PreserveSignaturesWhenUnchanged = false }, Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        Assert.AreEqual(1, sink.Diagnostics.Count(static diagnostic => diagnostic.Code.Value == Dropped));
+        Assert.IsEmpty(Verify(stream.ToArray(), Signer));
+        using var again = Presentation.Load(new MemoryStream(stream.ToArray()));
+        using var original = Presentation.Load(new MemoryStream(signed));
+        Assert.AreEqual(original.MacroProject!.Modules.Find("Module1")!.SourceCode, again.MacroProject!.Modules.Find("Module1")!.SourceCode);
+    }
 }

@@ -198,6 +198,7 @@ public static partial class Converter
     internal static Dictionary<int, string> NamesOf(
         Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, string baseName, ConvertOptions options, OutputNamer? namer, AtomicOutputSet files)
     {
+        OperationLimits.CheckSlideOutputs(presentation, format, positions.Count, options, options.Diagnostics);
         var names = new Dictionary<int, string>(positions.Count);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string extension = ExportFormats.GetDefaultExtension(format)[1..];

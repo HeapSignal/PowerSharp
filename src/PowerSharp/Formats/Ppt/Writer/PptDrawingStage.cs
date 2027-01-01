@@ -31,9 +31,9 @@ internal class PptDrawingStage : PptContentStage
     /// <param name="scope">The operation.</param>
     /// <param name="services">Converts the pictures that the format has no form for, or <see langword="null"/> for nothing.</param>
     /// <param name="losses">Receives what the writers cannot write, or <see langword="null"/> for the diagnostics of the scope.</param>
-    /// <param name="vbaSignature">The signature that the VBA project gets, or <see langword="null"/> for none.</param>
+    /// <param name="vba">How the VBA project is written: its signature, and whether that of an unchanged one stays; <see langword="null"/> for the defaults.</param>
     internal PptDrawingStage(
-        Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null, PptWriteLosses? losses = null, VbaSignatureRequest? vbaSignature = null)
+        Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null, PptWriteLosses? losses = null, VbaWriteOptions? vba = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
@@ -42,7 +42,7 @@ internal class PptDrawingStage : PptContentStage
         _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None, losses);
         _actions = new ActionWriter(_objects, losses);
         _media = new MediaWriter(_objects, options.MediaLinks, losses);
-        _ole = new OleWriter(presentation, _objects, options, scope, vbaSignature);
+        _ole = new OleWriter(presentation, _objects, options, scope, vba);
         _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics);
     }
 

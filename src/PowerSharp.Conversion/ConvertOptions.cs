@@ -36,7 +36,10 @@ public sealed record ConvertOptions
     /// </summary>
     public bool IncludeHidden { get; init; }
 
-    /// <summary>Gets the options of loading the input, with its password, or <see langword="null"/> for the defaults.</summary>
+    /// <summary>
+    /// Gets the options of loading the input, with its password, or <see langword="null"/> for the defaults. Their limits also say how many inputs a batch and how many outputs one input may have (PS0511);
+    /// without them the limits of the presentation count for the outputs.
+    /// </summary>
     public LoadOptions? Load { get; init; }
 
     /// <summary>Gets the options of the document formats, or <see langword="null"/> for the defaults.</summary>

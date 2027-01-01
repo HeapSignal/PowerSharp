@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba.Dir;
 using PowerSharp.Vba.Modules;
+using PowerSharp.Vba.Risk;
 
 namespace PowerSharp.Vba;
 
@@ -133,6 +134,11 @@ internal static class VbaProjectLoader
         Populate(project, storage, options, scope);
         project.OriginalBytes = original;
         project.ResetEdited();
+        if (options.AnalyzeOnLoad)
+        {
+            project.LoadReport = MacroRiskReport.Analyze(project, null, scope.Cancellation);
+        }
+
         return project;
     }
 

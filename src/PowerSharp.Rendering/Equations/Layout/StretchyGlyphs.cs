@@ -17,7 +17,7 @@ namespace PowerSharp.Rendering.Equations.Layout;
 /// </summary>
 internal static class StretchyGlyphs
 {
-    /// <summary>The most repetitions of the extenders of an assembly, <c>MathMaxAssemblyRepetitions</c> (chapter 19 section 8.2).</summary>
+    /// <summary>The default of <see cref="MathLayoutContext.MaxAssemblyRepetitions"/>, <c>MathMaxAssemblyRepetitions</c> (chapter 19 section 8.2).</summary>
     public static int MaxAssemblyRepetitions => ResourceLimits.Server.MathMaxAssemblyRepetitions;
 
     /// <summary>Stretches a character upwards.</summary>
@@ -48,7 +48,7 @@ internal static class StretchyGlyphs
                     }
                 }
 
-                if (construction.Assembly is { } assembly && Assemble(math, assembly, size, target, character.ToString(), isVertical: true, format) is { } assembled)
+                if (construction.Assembly is { } assembly && Assemble(math, assembly, size, target, character.ToString(), isVertical: true, format, context.MaxAssemblyRepetitions) is { } assembled)
                 {
                     return assembled;
                 }
@@ -91,7 +91,7 @@ internal static class StretchyGlyphs
                     }
                 }
 
-                if (construction.Assembly is { } assembly && Assemble(math, assembly, size, width, character.ToString(), isVertical: false, format) is { } assembled)
+                if (construction.Assembly is { } assembly && Assemble(math, assembly, size, width, character.ToString(), isVertical: false, format, context.MaxAssemblyRepetitions) is { } assembled)
                 {
                     return assembled;
                 }
@@ -160,8 +160,9 @@ internal static class StretchyGlyphs
     /// <param name="text">The character it stands for.</param>
     /// <param name="isVertical">Whether the parts go up from the bottom instead of from left to right.</param>
     /// <param name="format">The formatting.</param>
+    /// <param name="maxRepetitions">The most repetitions of the extenders.</param>
     /// <returns>The box: a vertical assembly stands on its baseline. <see langword="null"/> when the parts cannot be joined.</returns>
-    public static MathLayoutBox? Assemble(MathFontData math, MathAssembly assembly, float size, float target, string text, bool isVertical, RunProperties? format)
+    public static MathLayoutBox? Assemble(MathFontData math, MathAssembly assembly, float size, float target, string text, bool isVertical, RunProperties? format, int maxRepetitions)
     {
         MathAssemblyPart[] parts = assembly.Parts;
         if (parts.Length == 0)
@@ -199,7 +200,7 @@ internal static class StretchyGlyphs
             }
 
             double missing = target - fixedLength + (minimumOverlap * (fixedCount - 1));
-            repetitions = (int)Math.Clamp(Math.Ceiling(missing / growth), fixedCount == 0 ? 1 : 0, MaxAssemblyRepetitions);
+            repetitions = (int)Math.Clamp(Math.Ceiling(missing / growth), fixedCount == 0 ? 1 : 0, maxRepetitions);
         }
 
         var sequence = new List<MathAssemblyPart>(fixedCount + (extenderCount * repetitions));

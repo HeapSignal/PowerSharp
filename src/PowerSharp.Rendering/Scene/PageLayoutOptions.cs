@@ -95,6 +95,9 @@ public sealed record HandoutPageLayout : PageLayoutOptions
         init => field = PageLayoutChecks.Defined(value, nameof(Kind));
     } = HandoutKind.SixHorizontal;
 
+    /// <summary>Gets the most slides on a page.</summary>
+    internal int SlidesPerPage => Scene.HandoutPageBuilder.SlotsPerPage(Kind);
+
     /// <summary>Gets a value that tells whether every slide has a thin frame. The default is <see langword="true"/>.</summary>
     public bool FrameSlides { get; init; } = true;
 

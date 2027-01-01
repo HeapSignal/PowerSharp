@@ -53,6 +53,9 @@ internal sealed class MathLayoutContext
     /// <summary>Gets the layout to follow.</summary>
     public MathLayoutCalibration Calibration { get; }
 
+    /// <summary>Gets the most repetitions of the extenders of an assembly, <c>MathMaxAssemblyRepetitions</c> of the limits of the presentation.</summary>
+    public int MaxAssemblyRepetitions { get; init; } = StretchyGlyphs.MaxAssemblyRepetitions;
+
     /// <summary>Gets a constant in points (or the percentage itself).</summary>
     /// <param name="constant">The constant.</param>
     /// <param name="size">The font size.</param>

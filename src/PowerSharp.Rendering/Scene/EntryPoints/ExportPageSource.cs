@@ -31,6 +31,7 @@ internal sealed class ExportPageSource : IDisposable
     internal ExportPageSource(Presentation presentation, RenderOptions rendering, PageLayoutOptions layout, ResourceLimits? limits = null)
     {
         _presentation = presentation;
+        rendering = limits is null ? rendering : SceneLimits.Apply(rendering, limits);
         Session = SessionIslands.CreateSession(presentation, rendering with { PageLayout = layout }, fonts: null, CacheSwitch.Export, RasterLimits.From(limits ?? ResourceLimits.Server));
     }
 
@@ -56,7 +57,7 @@ internal sealed class ExportPageSource : IDisposable
     /// <param name="layout">The layout of the export.</param>
     internal static int SlidesPerPage(PageLayoutOptions layout)
     {
-        return layout is HandoutPageLayout handout ? HandoutPageBuilder.SlotsPerPage(handout.Kind) : 1;
+        return layout is HandoutPageLayout handout ? handout.SlidesPerPage : 1;
     }
 
     /// <summary>Tells whether a text shows more than white space, by the rule of the structure tags of a page.</summary>

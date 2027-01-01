@@ -97,7 +97,7 @@ internal static class InsertMathOperations
 
     public static void Apply(InsertMathOperation operation, ApplyContext context)
     {
-        MathContent content = SourceOf(operation).Read(out MathConversionReport? report);
+        MathContent content = SourceOf(operation).Read(context.Presentation.Slides.Limits, out MathConversionReport? report);
         Paragraph? paragraph;
         TextBody body;
         int offset = 0;

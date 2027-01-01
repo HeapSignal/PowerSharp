@@ -50,7 +50,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         _options = options;
         _sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         _reporter = new DiagnosticsReporter(_sink);
-        _budget = new ResourceBudget(options.Runtime.Limits ?? ResourceLimits.Server, _reporter, options.Runtime.Time, CancellationToken.None);
+        _budget = new ResourceBudget(options.Runtime.Limits ?? presentation?.Slides.Limits ?? ResourceLimits.Server, _reporter, options.Runtime.Time, CancellationToken.None);
         if (presentation is not null)
         {
             _version = presentation.Version;

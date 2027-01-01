@@ -47,14 +47,15 @@ internal static class VbaSignatureInvalidation
     /// </summary>
     /// <param name="project">The project.</param>
     /// <param name="scope">The operation of the save, for PS3308.</param>
+    /// <param name="preservesSignatures">Whether an unchanged project keeps its signatures (<see cref="VbaWriteOptions.PreserveSignaturesWhenUnchanged"/>).</param>
     /// <returns>The signatures; none when the project is not copied.</returns>
-    internal static IReadOnlyList<VbaNewSignature> KeepBeside(MacroProject project, OperationScope scope)
+    internal static IReadOnlyList<VbaNewSignature> KeepBeside(MacroProject project, OperationScope scope, bool preservesSignatures = true)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(scope);
         IReadOnlyList<VbaProjectSignature> beside = project.FindSignatureParts?.Invoke() ?? [];
         var kept = new List<VbaNewSignature>(beside.Count);
-        if (VbaWriteDecision.CopiesVerbatim(project))
+        if (preservesSignatures && VbaWriteDecision.CopiesVerbatim(project))
         {
             foreach (VbaProjectSignature signature in beside)
             {

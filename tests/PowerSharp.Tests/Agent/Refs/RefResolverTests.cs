@@ -495,7 +495,7 @@ public sealed class RefResolverTests
                 RefStepKind.MainSequence, RefStepKind.InteractiveSequence, RefStepKind.Effect, RefStepKind.Transition,
                 RefStepKind.Chart, RefStepKind.Series, RefStepKind.Point, RefStepKind.Axis, RefStepKind.Title, RefStepKind.Legend, RefStepKind.LegendEntry,
                 RefStepKind.DataLabels, RefStepKind.Trendline, RefStepKind.ErrorBars, RefStepKind.PlotArea, RefStepKind.DataTable, RefStepKind.Floor,
-                RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell, RefStepKind.Control, RefStepKind.ZoomItem,
+                RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell, RefStepKind.Text, RefStepKind.Control, RefStepKind.ZoomItem,
             },
             kinds);
     }

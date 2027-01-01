@@ -13,11 +13,24 @@ namespace PowerSharp.Rendering;
 public sealed record SceneLimits(int MaxGroupDepth = 64, int MaxShapesPerPage = 100_000, long MaxCommandsPerPage = 1_000_000, int MaxZoomDepth = 1)
 {
     /// <summary>Gets the default limits.</summary>
-    public static SceneLimits Default { get; } = new(
-        ResourceLimits.Server.MaxGroupDepth,
-        (int)ResourceLimits.Server.MaxShapesPerSlide,
-        ResourceLimits.Server.MaxSceneCommandsPerPage,
-        ResourceLimits.Server.MaxZoomDepth);
+    public static SceneLimits Default { get; } = From(ResourceLimits.Server);
+
+    /// <summary>Gets the view of the limits of a presentation or an export: <c>MaxGroupDepth</c>, <c>MaxShapesPerSlide</c>, <c>MaxSceneCommandsPerPage</c> and <c>MaxZoomDepth</c>.</summary>
+    /// <param name="limits">The limits.</param>
+    /// <returns>The view.</returns>
+    internal static SceneLimits From(ResourceLimits limits)
+    {
+        return new SceneLimits(limits.MaxGroupDepth, (int)Math.Min(limits.MaxShapesPerSlide, int.MaxValue), limits.MaxSceneCommandsPerPage, limits.MaxZoomDepth);
+    }
+
+    /// <summary>Gives options that have the default limits those of the presentation or the export; limits that the caller set stay.</summary>
+    /// <param name="options">The options.</param>
+    /// <param name="limits">The limits.</param>
+    /// <returns>The options to draw with.</returns>
+    internal static RenderOptions Apply(RenderOptions options, ResourceLimits limits)
+    {
+        return options.Limits == Default && From(limits) is var view && view != Default ? options with { Limits = view } : options;
+    }
 
     /// <summary>Gets the deepest nesting of groups that is drawn; a group that is not inside another one has depth 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>

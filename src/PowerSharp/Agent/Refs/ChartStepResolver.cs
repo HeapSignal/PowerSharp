@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Charts;
+using PowerSharp.RichText;
 using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.AgentInterface;
@@ -19,12 +20,42 @@ internal static class ChartStepResolvers
         new Step(RefStepKind.Title), new Step(RefStepKind.Legend), new Step(RefStepKind.LegendEntry), new Step(RefStepKind.DataLabels),
         new Step(RefStepKind.Trendline), new Step(RefStepKind.ErrorBars), new Step(RefStepKind.PlotArea), new Step(RefStepKind.DataTable),
         new Step(RefStepKind.Floor), new Step(RefStepKind.BackWall), new Step(RefStepKind.SideWall), new Step(RefStepKind.UpBars),
-        new Step(RefStepKind.DownBars), new Step(RefStepKind.Workbook), new Step(RefStepKind.Sheet), new Step(RefStepKind.Cell),
+        new Step(RefStepKind.DownBars), new Step(RefStepKind.Workbook), new Step(RefStepKind.Sheet), new Step(RefStepKind.Cell), new TextStep(),
     ];
 
     private static string Number(long value)
     {
         return value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary><c>text</c> under a title or the label of a point that has text of its own.</summary>
+    private sealed class TextStep : IRefStepResolver
+    {
+        public RefStepKind Kind => RefStepKind.Text;
+
+        public RefStepResult Resolve(object parent, RefStep refStep)
+        {
+            return parent is not (ChartHeading or PointLabel) ? RefStepResult.NotApplicable
+                : TextOf(parent) is { } text ? RefStepResult.Found(text)
+                : RefStepResult.Failed(RefErrorReason.NotFound, "The " + parent.GetType().Name + " has no text of its own.");
+        }
+
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            bool isText = node is TextBody && ReferenceEquals(TextOf(parent), node);
+            refStep = isText ? RefStep.Text : default;
+            return isText;
+        }
+
+        private static TextBody? TextOf(object owner)
+        {
+            return owner switch
+            {
+                ChartHeading title => title.Text?.Rich,
+                PointLabel label => label.Text?.Rich,
+                _ => null,
+            };
+        }
     }
 
     private sealed class Step(RefStepKind kind) : IRefStepResolver

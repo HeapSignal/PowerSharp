@@ -18,7 +18,7 @@ internal static class MergeCommand
         "Put the slides of several presentations into one.",
         "<inputs> -o output [--section-per-source] [--formatting mode]",
         1,
-        PresentationMerger.MaxMergeSources,
+        int.MaxValue,
         [
             new("output", "The presentation to write.", "path", 'o'),
             new("section-per-source", "Make a section for each input."),

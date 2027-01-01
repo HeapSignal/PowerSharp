@@ -719,7 +719,7 @@ public sealed partial class ImageList : IReadOnlyList<PresentationImage>
     {
         if (format == ImageFormat.Unknown && options.ValidateHeader)
         {
-            ThrowUnknownFormat();
+            ThrowUnknownFormat(options.FileNameHint);
         }
     }
 
@@ -754,12 +754,13 @@ public sealed partial class ImageList : IReadOnlyList<PresentationImage>
     }
 
     [DoesNotReturn]
-    private static void ThrowUnknownFormat()
+    private static void ThrowUnknownFormat(string? fileName)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.ImageFeatureUnsupported;
         DiagnosticsOptions.Default.CreateReporter().ReportAndThrow(
             descriptor,
-            new UnsupportedFormatException(descriptor.Code, "The data is not an image of a format that PowerSharp recognizes; set AddImageOptions.ValidateHeader to false to add it anyway."));
+            new UnsupportedFormatException(descriptor.Code, (Path.GetExtension(fileName) is { Length: > 1 and <= 8 } extension ? $"The name says '{extension}', but the data" : "The data")
+                + " is not an image of a format that PowerSharp recognizes; set AddImageOptions.ValidateHeader to false to add it anyway."));
     }
 
     // Registers the content of an open source (a temporary copy or an open file) as a blob that reads from it. The collection owns the source from then on.

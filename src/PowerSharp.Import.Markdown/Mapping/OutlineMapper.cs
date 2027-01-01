@@ -62,7 +62,6 @@ internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<st
 internal sealed class OutlineMapper
 {
     private const long MaxImageBytes = 32 * 1024 * 1024;
-    private const int MaxSlides = 2_000;
 
     // The last of the nine levels that a paragraph of a slide can have.
     private const int LastLevel = 8;
@@ -81,7 +80,7 @@ internal sealed class OutlineMapper
     {
         _options = options;
         _lineOffset = lineOffset;
-        _math = new MathMapper(Note, lineOffset);
+        _math = new MathMapper(Note, lineOffset, options.Limits.Resources.MathMaxLatexLength);
     }
 
     public static Task<OutlineResult> MapAsync(string markdown, MarkdownImportOptions? options = null, CancellationToken cancellationToken = default)
@@ -103,9 +102,9 @@ internal sealed class OutlineMapper
         var slides = new List<OutlineSlide>();
         foreach (SlideChunk chunk in chunks)
         {
-            if (slides.Count == MaxSlides)
+            if (slides.Count == options.Limits.MaxMarkdownSlides)
             {
-                mapper.Note(chunk.Blocks[0], "The document has more than " + Number(MaxSlides) + " slides; the rest is left out.");
+                mapper.Note(chunk.Blocks[0], "The document has more than " + Number(options.Limits.MaxMarkdownSlides) + " slides; the rest is left out.");
                 break;
             }
 

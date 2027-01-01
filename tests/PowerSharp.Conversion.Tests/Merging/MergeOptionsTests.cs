@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Conversion.Tests.Merging;
@@ -62,7 +63,7 @@ public sealed class MergeOptionsTests
         MergeSource source = new("a.pptx");
 
         _ = Assert.ThrowsExactly<ArgumentException>(() => PresentationMerger.Merge(Array.Empty<MergeSource>(), output));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => PresentationMerger.Merge(Enumerable.Repeat(source, PresentationMerger.MaxMergeSources + 1).ToArray(), output));
+        _ = Assert.ThrowsExactly<ResourceLimitExceededException>(() => PresentationMerger.Merge(Enumerable.Repeat(source, PresentationMerger.MaxMergeSources + 1).ToArray(), output));
         Assert.AreEqual(1000, PresentationMerger.MaxMergeSources);
     }
 

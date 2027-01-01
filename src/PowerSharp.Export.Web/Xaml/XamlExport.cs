@@ -71,7 +71,7 @@ public static class XamlExport
             WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export, or every selected slide is hidden.");
         }
 
-        ResourceLimits limits = used.Runtime.Limits ?? ResourceLimits.Server;
+        ResourceLimits limits = used.Runtime.Limits ?? presentation.Slides.Limits;
         var markup = new XpsExportOptions { Fonts = new XpsFontOptions { Obfuscate = false }, Rendering = used.Rendering, Runtime = used.Runtime };
         var parts = new XpsPartNames();
         var rendition = new XpsRendition(

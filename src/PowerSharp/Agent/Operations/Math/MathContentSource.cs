@@ -64,7 +64,7 @@ internal readonly struct MathContentSource(string? latex, string? mathML, string
         MathContent? content;
         try
         {
-            content = Omml is { } omml ? ReadOmml(omml, context) : Read(out _);
+            content = Omml is { } omml ? ReadOmml(omml, context, context.Presentation.Slides.Limits) : Read(context.Presentation.Slides.Limits, out _);
         }
         catch (MathParseException exception)
         {
@@ -82,13 +82,15 @@ internal readonly struct MathContentSource(string? latex, string? mathML, string
     }
 
     /// <summary>Reads the equation that <see cref="Validate"/> accepted, with what its notation has and the model does not.</summary>
-    public MathContent Read(out MathConversionReport? report)
+    /// <param name="limits">The limits of the presentation: <c>MathMaxLatexLength</c> and <c>MathMaxMathMLLength</c>.</param>
+    /// <param name="report">What MathML has and the model does not.</param>
+    public MathContent Read(ResourceLimits limits, out MathConversionReport? report)
     {
         report = null;
-        return Latex is not null ? MathConverter.ParseLatex(Latex, display: false)
-            : MathML is not null ? MathConverter.ParseMathMLWithReport(MathML, out report)
+        return Latex is not null ? MathConverter.ParseLatex(Latex, display: false, new LatexReadOptions(MaxLength: limits.MathMaxLatexLength))
+            : MathML is not null ? MathConverter.ParseMathMLWithReport(MathML, out report, new MathMLReadOptions(limits.MathMaxMathMLLength))
             : UnicodeMath is not null ? MathConverter.ParseUnicodeMath(UnicodeMath, display: false)
-            : ReadOmml(Omml!, null)!;
+            : ReadOmml(Omml!, null, limits)!;
     }
 
     /// <summary>Reports several equations where a line of text can hold one.</summary>
@@ -105,11 +107,11 @@ internal readonly struct MathContentSource(string? latex, string? mathML, string
         return false;
     }
 
-    private static MathContent? ReadOmml(string omml, ValidationContext? context)
+    private static MathContent? ReadOmml(string omml, ValidationContext? context, ResourceLimits limits)
     {
-        if (omml.Length > MathLimits.MaxMathMLLength)
+        if (omml.Length > limits.MathMaxMathMLLength)
         {
-            MathOperationErrors.Limit(context!, "/omml", TextOperationErrors.Say($"The XML has {omml.Length} characters; the limit is {MathLimits.MaxMathMLLength}."));
+            MathOperationErrors.Limit(context!, "/omml", TextOperationErrors.Say($"The XML has {omml.Length} characters; the limit is {limits.MathMaxMathMLLength}."));
             return null;
         }
 

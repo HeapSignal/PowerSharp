@@ -61,7 +61,7 @@ internal static class AccentLayout
         {
             if (construction.Assembly is { } assembly)
             {
-                if (!isSingle && StretchyGlyphs.Assemble(math, assembly, size, width, character.ToString(), isVertical: false, format) is { } assembled)
+                if (!isSingle && StretchyGlyphs.Assemble(math, assembly, size, width, character.ToString(), isVertical: false, format, context.MaxAssemblyRepetitions) is { } assembled)
                 {
                     return (assembled, assembled.Width / 2);
                 }

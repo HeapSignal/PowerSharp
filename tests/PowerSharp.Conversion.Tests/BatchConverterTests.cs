@@ -51,7 +51,7 @@ public sealed class BatchConverterTests
     {
         _ = Assert.ThrowsExactly<ArgumentException>(() => Converter.ConvertBatch(["a.pptx"], "out", new ConvertOptions()));
         _ = Assert.ThrowsExactly<ArgumentException>(() => Converter.ConvertBatch(["a.pptx", ""], "out", new ConvertOptions { Format = ExportFormat.Pdf }));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => Converter.ConvertBatch(new string[Converter.MaxBatchInputs + 1], "out", new ConvertOptions { Format = ExportFormat.Pdf }));
+        _ = Assert.ThrowsExactly<ResourceLimitExceededException>(() => Converter.ConvertBatch(new string[Converter.MaxBatchInputs + 1], "out", new ConvertOptions { Format = ExportFormat.Pdf }));
         _ = Assert.Throws<OperationCanceledException>(() => Converter.ConvertBatch(["a.pptx"], "out", new ConvertOptions { Format = ExportFormat.Pdf }, new CancellationToken(canceled: true)));
         Assert.IsEmpty(Converter.ConvertBatch([], "out", new ConvertOptions { Format = ExportFormat.Pdf }).Items);
     }

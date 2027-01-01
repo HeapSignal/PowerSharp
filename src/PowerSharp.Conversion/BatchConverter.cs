@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Conversion.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Threading;
 
 namespace PowerSharp.Conversion;
@@ -28,7 +29,7 @@ public sealed record BatchConversionResult(IReadOnlyList<BatchItemResult> Items)
 /// <content>The conversion of many inputs.</content>
 public static partial class Converter
 {
-    /// <summary>The greatest number of inputs of one batch (spec 34 section 10).</summary>
+    /// <summary>The default of <see cref="ResourceLimits.MaxBatchInputs"/>, the greatest number of inputs of one batch (spec 34 section 8.2). The limits of <see cref="ConvertOptions.Load"/> set another one.</summary>
     public const int MaxBatchInputs = 100_000;
 
     /// <summary>
@@ -40,7 +41,8 @@ public static partial class Converter
     /// <param name="options">The options, with <see cref="ConvertOptions.Format"/>.</param>
     /// <param name="ct">Cancels the batch. What was converted before stays.</param>
     /// <returns>One result for each input.</returns>
-    /// <exception cref="ArgumentException">The options have no format, a path is empty, or there are more than <see cref="MaxBatchInputs"/> inputs.</exception>
+    /// <exception cref="ArgumentException">The options have no format, or a path is empty.</exception>
+    /// <exception cref="ResourceLimitExceededException">There are more inputs than <see cref="ResourceLimits.MaxBatchInputs"/> allows.</exception>
     /// <exception cref="OperationCanceledException">The batch was cancelled.</exception>
     public static BatchConversionResult ConvertBatch(IReadOnlyList<string> inputPaths, string outputDirectory, ConvertOptions options, CancellationToken ct = default)
     {
@@ -53,10 +55,7 @@ public static partial class Converter
             throw new ArgumentException("A batch needs ConvertOptions.Format.", nameof(options));
         }
 
-        if (inputPaths.Count > MaxBatchInputs)
-        {
-            throw new ArgumentException("A batch has at most 100,000 inputs.", nameof(inputPaths));
-        }
+        OperationLimits.CheckBatchInputs(inputPaths.Count, options.Load?.Limits, options.Diagnostics);
 
         string extension = ExportFormats.GetDefaultExtension(format);
         string[] outputs = new string[inputPaths.Count];

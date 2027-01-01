@@ -51,7 +51,7 @@ public static class GifExport
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         GifExportOptions used = options ?? new GifExportOptions();
         used.Validate();
-        long maxBytes = (used.Runtime.Limits ?? ResourceLimits.Server).MaxExportBytes;
+        long maxBytes = (used.Runtime.Limits ?? presentation.Slides.Limits).MaxExportBytes;
         if (!output.CanWrite)
         {
             throw new ArgumentException("The stream cannot be written.", nameof(output));

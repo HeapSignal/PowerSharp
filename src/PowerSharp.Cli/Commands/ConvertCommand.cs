@@ -31,7 +31,7 @@ internal static class ConvertCommand
         "Convert presentations to other formats.",
         "<inputs> [-o path] [--to format] [options]",
         1,
-        Converter.MaxBatchInputs,
+        int.MaxValue,
         [
             new("output", "The output file; or its folder, for several inputs. By default next to the input.", "path", 'o'),
             new("to", "The format, such as pdf, pptx, odp, html5, png, svg, markdown or text. By default from the extension of the output.", "format"),
@@ -79,6 +79,8 @@ internal static class ConvertCommand
         {
             throw new CliException(ExitCodes.Input, "The folder has no presentation.");
         }
+
+        OperationLimits.CheckBatchInputs(inputs.Count, context.Options.Limits, context.Output);
 
         bool several = inputs.Count > 1 || InputFiles.AnyFolder(context.Line.Arguments);
         Job[] jobs = Plan(context, settings, inputs, several);
