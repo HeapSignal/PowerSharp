@@ -120,10 +120,10 @@ Gives a shape its own outline, from `paths` with commands such as `["M", x, y]`,
 
 ## connectShapes
 
-Glues a connector to two shapes and routes it. Without `connector` it adds one, which needs `start` and `end`.
+Glues a connector to two shapes and routes it. Without `connector` it adds one, which needs `start` and `end`. `line` changes the line of the connector as in `setLine`.
 
 ```json
-{ "op": "connectShapes", "start": { "shape": "@a", "site": "auto" }, "end": { "shape": "@b", "site": 1 }, "routing": "elbow" }
+{ "op": "connectShapes", "start": { "shape": "@a", "site": "auto" }, "end": { "shape": "@b", "site": 1 }, "routing": "elbow", "line": { "tail": { "type": "triangle" } } }
 ```
 
 ## rerouteConnector

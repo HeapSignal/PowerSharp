@@ -974,6 +974,12 @@ internal sealed class PresentationPartReader
             kinsoku.InvalidLineEndChars = end;
         }
 
+        if (string.IsNullOrWhiteSpace(kinsoku.Language) && (kinsoku.InvalidLineStartChars.Length > 0 || kinsoku.InvalidLineEndChars.Length > 0))
+        {
+            // The entry is for the text of its language, so layout has no use for one without a language.
+            _context.Scope.Diagnostics.Report(DiagnosticDescriptors.InvalidKinsokuEntryIgnored, reader.CurrentLocation("lang"), default, "lang");
+        }
+
         _presentation.Kinsoku = kinsoku;
         _holders.Add(kinsoku);
         using (_recorder!.Enter(kinsoku))

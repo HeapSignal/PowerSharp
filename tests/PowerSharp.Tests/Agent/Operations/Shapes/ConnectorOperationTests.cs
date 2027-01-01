@@ -104,6 +104,64 @@ public sealed class ConnectorOperationTests
         Assert.AreEqual("PSA0915", SingleError(deck, Connect(a, far)).Code);
     }
 
+    // Section 12.3: the line of a new or an existing connector.
+    [TestMethod]
+    public void Connect_Line_FormatsTheConnector()
+    {
+        (ShapeDeck deck, VectorShape a, VectorShape b) = Two();
+
+        ApplyResult created = Kit.Engine.ApplyJson(deck.Presentation, Json(a, b, null, """{ "width": "3pt", "dash": "dash" }"""));
+        Assert.AreEqual(ApplyStatus.Applied, created.Status);
+        Connector connector = The(deck);
+        Assert.AreEqual(38_100L, connector.Format.Line!.Width!.Value.Emu);
+
+        ApplyResult changed = Kit.Engine.ApplyJson(deck.Presentation, Json(a, b, connector, """{ "width": "1pt" }"""));
+        Assert.AreEqual(ApplyStatus.Applied, changed.Status);
+        Assert.AreEqual(12_700L, connector.Format.Line!.Width!.Value.Emu);
+        Assert.IsNotNull(connector.Format.Line.Dash, "A property that the line does not name stays.");
+        CollectionAssert.AreEqual(new[] { Ref(connector) }, changed.Operations[0].Changed.Select(static r => r.ToString()).ToArray());
+    }
+
+    [TestMethod]
+    public void Connect_InvalidLine_IsRejected()
+    {
+        (ShapeDeck deck, VectorShape a, VectorShape b) = Two();
+
+        ApplyResult result = Kit.Engine.ApplyJson(deck.Presentation, Json(a, b, null, """{ "dash": "wobbly" }"""));
+
+        Assert.AreEqual(ApplyStatus.Rejected, result.Status);
+        Assert.AreEqual("/ops/0/line/dash", result.Errors.Single().JsonPointer);
+        Assert.HasCount(2, deck.Slide.Shapes.Shapes);
+    }
+
+    private static string Json(Shape a, Shape b, Connector? connector, string line)
+    {
+        string existing = connector is null ? string.Empty : $"\"connector\": \"{Ref(connector)}\", ";
+        return $$"""{ "ops": [ { "op": "connectShapes", {{existing}}"start": { "shape": "{{Ref(a)}}" }, "end": { "shape": "{{Ref(b)}}" }, "line": {{line}} } ] }""";
+    }
+
+    // The connectors that a changed shape takes along are in the result, as for setBounds.
+    [TestMethod]
+    [DataRow("""{ "op": "setRotation", "target": "$a", "degrees": 90 }""")]
+    [DataRow("""{ "op": "setFlip", "target": "$a", "horizontal": true }""")]
+    [DataRow("""{ "op": "alignShapes", "targets": [ "$a", "$b" ], "alignment": "bottom", "relativeTo": "slide" }""")]
+    [DataRow("""{ "op": "distributeShapes", "targets": [ "$a", "$b" ], "direction": "horizontal", "spacing": "1in" }""")]
+    public void MovingAShape_ReportsItsConnector(string operation)
+    {
+        (ShapeDeck deck, VectorShape a, VectorShape b) = Two();
+        _ = Kit.Apply(deck.Presentation, Connect(a, b, start: 3, end: 1)).Applied();
+        string connector = Ref(The(deck));
+        DeclaredTransform? before = The(deck).DeclaredTransform;
+
+        ApplyResult result = Kit.Engine.ApplyJson(
+            deck.Presentation,
+            "{ \"ops\": [" + operation.Replace("$a", Ref(a), System.StringComparison.Ordinal).Replace("$b", Ref(b), System.StringComparison.Ordinal) + "] }");
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status);
+        Assert.AreNotEqual(before, The(deck).DeclaredTransform);
+        Assert.Contains(connector, result.Operations[0].Changed.Select(static r => r.ToString()));
+    }
+
     [TestMethod]
     public void Connect_DryRunUndoRollback()
     {

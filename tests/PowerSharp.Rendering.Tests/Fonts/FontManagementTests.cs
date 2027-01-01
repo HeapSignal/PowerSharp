@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tests.Text;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
@@ -76,5 +79,26 @@ public sealed class FontManagementTests
         var sink = new RecordingDiagnosticsSink();
         Assert.AreEqual(0, subset.CompressEmbeddedFonts(sink));
         Assert.AreEqual("PS1217", sink.Diagnostics.Single().Code.ToString());
+    }
+
+    // A subset without the letters of the chart shows boxes in it where the font is not installed.
+    [TestMethod]
+    [Requirement("FR-LYT-394")]
+    [Requirement("FR-LYT-400")]
+    public void Compress_LeavesTheCharactersOfCharts()
+    {
+        using var deck = new FitTestDeck();
+        ChartShape frame = deck.Slide.Shapes.Shapes.AddChart(
+            ChartVariant.ClusteredColumn, new Rect2D(Length.Zero, Length.Zero, Length.FromInches(4), Length.FromInches(3)), new NewChartData(["f", "g"], [new("de", [1, 2])]));
+        frame.Chart.TextFormat.DefaultRun.Latin = new TextFont(Family);
+        _ = deck.Presentation.Fonts.AddEmbeddedFont(EmbeddingTestFont.Create(Family), FontEmbeddingScope.AllCharacters);
+
+        Assert.AreEqual(1, deck.Presentation.CompressEmbeddedFonts());
+
+        string kept = EmbeddingTestFont.GetCharacters(EmbeddingTestFont.GetParts(EmbeddingTestFont.Save(deck.Presentation)).Single().Value);
+        foreach (char character in "defg")
+        {
+            Assert.Contains(character, kept);
+        }
     }
 }

@@ -6512,6 +6512,16 @@
             null
           ]
         },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "overrideLocks": {
           "type": "boolean"
         },

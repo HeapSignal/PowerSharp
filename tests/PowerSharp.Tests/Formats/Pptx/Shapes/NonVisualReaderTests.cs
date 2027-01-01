@@ -322,7 +322,9 @@ public sealed class NonVisualReaderTests
     public void CNvCxnSpPr_Connections_MapToTheEndsOfTheConnector()
     {
         Run run = Read(
-            "<p:cxnSp><p:nvCxnSpPr><p:cNvPr id=\"7\" name=\"Line\"/><p:cNvCxnSpPr><a:cxnSpLocks noMove=\"1\"/><a:stCxn id=\"2\" idx=\"3\"/><a:endCxn id=\"5\" idx=\"0\"/></p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr><p:spPr/></p:cxnSp>");
+            "<p:cxnSp><p:nvCxnSpPr><p:cNvPr id=\"7\" name=\"Line\"/><p:cNvCxnSpPr><a:cxnSpLocks noMove=\"1\"/><a:stCxn id=\"2\" idx=\"3\"/><a:endCxn id=\"5\" idx=\"0\"/></p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr><p:spPr/></p:cxnSp>"
+            + Sp("<p:cNvPr id=\"2\" name=\"a\"/>")
+            + Sp("<p:cNvPr id=\"5\" name=\"b\"/>"));
 
         var connector = (Connector)run[0];
         Assert.AreEqual(new ConnectionEnd(2, 3), connector.Start);

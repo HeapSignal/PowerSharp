@@ -337,7 +337,7 @@ internal static class TextFormatChecks
         {
             if (!valid.Contains(names![i], StringComparer.Ordinal))
             {
-                context.Report(PsaCodes.ValueOutOfRange, TextOperationErrors.Say($"{pointer}/{i}"), "clear names a member that does not exist.", null, [.. valid.Order(StringComparer.Ordinal)], MessageText.Sanitize(names[i]), "Use the names that expected lists.");
+                context.Report(PsaCodes.ValueOutOfRange, TextOperationErrors.Say($"{pointer}/{i}"), TextOperationErrors.Say($"{pointer[(pointer.LastIndexOf('/') + 1)..]} has a name that does not exist."), null, [.. valid.Order(StringComparer.Ordinal)], MessageText.Sanitize(names[i]), "Use the names that expected lists.");
             }
         }
     }

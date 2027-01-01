@@ -222,7 +222,7 @@ public sealed class ClusterMapTests
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => ClusterMap.Create(null!, 0, []));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ClusterMap.Create("a", -1, [new(0, 1)]));
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ClusterMap.Create("a", 126, [new(0, 1)]));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ClusterMap.Create("a", 127, [new(0, 1)]));
         Assert.ThrowsExactly<ArgumentNullException>(() => ClusterMap.ForRun(null!));
         _ = ClusterMap.Create("a", 125, [new(0, 1)]);
     }

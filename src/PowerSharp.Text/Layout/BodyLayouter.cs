@@ -364,7 +364,16 @@ internal sealed class BodyLayouter
     private BrokenParagraph Break(LineBreaker breaker, int index, BulletBox? bullet)
     {
         LayoutParagraph source = _input.Paragraphs[index];
-        ItemizedParagraph itemized = _itemized[index] ??= _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
+        ItemizedParagraph? itemized = _itemized[index];
+        if (itemized is null)
+        {
+            _itemized[index] = itemized = _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
+            if (itemized.Bidi.EmbeddingOverflow)
+            {
+                _reporter.Report(DiagnosticDescriptors.BidiEmbeddingDepthAbove125);
+            }
+        }
+
         LineAreas areas = Indents.Create(source.Style, _width, bullet, _profile.Rules);
         var settings = new LineBreakSettings(areas, _wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, _wrap, _profile.Rules))
         {

@@ -265,6 +265,23 @@ public sealed class StaticInstancerTests
     }
 
     [TestMethod]
+    [Requirement("FR-LYT-360")]
+    public void Cff2_IsSubset_AsItsDefaultInstance()
+    {
+        FontFace face = Load(Cff2Face(Cff2Font().Build()));
+
+        FontSubset subset = FontSubsetter.Subset(face, new SubsetRequest(new HashSet<int>(), new HashSet<ushort> { 1, 4 }));
+
+        Assert.AreEqual(FontOutlineFormat.Cff, subset.Face.OutlineFormat);
+        Assert.AreEqual(3, subset.GlyphCount);
+        foreach (ushort glyph in (ushort[])[1, 4])
+        {
+            Assert.IsTrue(subset.TryGetSubsetGlyphId(glyph, out ushort kept));
+            Assert.AreEqual(face.GetOutline(glyph).Path.ToString(), subset.Face.GetOutline(kept).Path.ToString(), $"glyph {glyph}");
+        }
+    }
+
+    [TestMethod]
     [Requirement("FR-LYT-364")]
     public void Cff2_HeavyInstance_GoldenOutlineAndBox()
     {

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Serialization;
@@ -35,6 +36,9 @@ public sealed record ConnectShapesOperation() : DeckOperation("connectShapes")
     /// <summary>Gets the kind of route, or <see langword="null"/> to keep the kind of the connector (straight for a new one).</summary>
     [JsonConverter(typeof(ConnectorRoutingConverter))]
     public ConnectorRouting? Routing { get; init; }
+
+    /// <summary>Gets the changes to the line of the connector, or <see langword="null"/> to keep it.</summary>
+    public LineSpecJson? Line { get; init; }
 
     /// <summary>Gets a value indicating whether a move lock of the existing connector is ignored.</summary>
     public bool OverrideLocks { get; init; }
@@ -74,8 +78,15 @@ internal sealed class SiteIndexConverter : JsonConverter<int?>
 
 internal static class ConnectShapesOperations
 {
+    private static readonly ConditionalWeakTable<ConnectShapesOperation, LineRequest> s_lines = [];
+
     public static void Validate(ConnectShapesOperation operation, ValidationContext context)
     {
+        if (operation.Line is { } line && LineRequest.Parse(new SpecReader(context), line.Value, "/line") is { } request)
+        {
+            s_lines.AddOrUpdate(operation, request);
+        }
+
         Connector? connector = null;
         if (operation.Connector is null)
         {
@@ -148,6 +159,13 @@ internal static class ConnectShapesOperations
             ShapeOperationErrors.Report(context, "/routing", ShapeOperationErrors.SmartRoutingFellBack("no route leads around the shapes"));
         }
 
+        bool changesLine = operation.Line is not null;
+        if (changesLine)
+        {
+            LineRequest line = s_lines.TryGetValue(operation, out LineRequest? parsed) ? parsed : throw new InvalidOperationException("The line was not parsed.");
+            connector.Format.Line = line.Change(connector.Format.Line);
+        }
+
         if (operation.Connector is null)
         {
             context.ReportCreated(ElementRef.Of(connector));
@@ -155,6 +173,10 @@ internal static class ConnectShapesOperations
         else
         {
             changes.Report(context);
+            if (changesLine)
+            {
+                context.ReportChanged(ElementRef.Of(connector));
+            }
         }
     }
 

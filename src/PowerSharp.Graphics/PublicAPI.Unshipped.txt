@@ -942,7 +942,7 @@ const PowerSharp.Graphics.Text.FontFaceIdentity.ContentHashLength = 32 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.MaxWeight = 1000 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.MinWeight = 1 -> int
 const PowerSharp.Graphics.Text.FontFaceIdentity.RegularWeight = 400 -> int
-const PowerSharp.Graphics.Text.GlyphRun.MaxBidiLevel = 125 -> int
+const PowerSharp.Graphics.Text.GlyphRun.MaxBidiLevel = 126 -> int
 const PowerSharp.Graphics.Text.SyntheticStyle.EmboldenTolerance = 0.00048828125 -> float
 override PowerSharp.Graphics.Commands.BeginArtifactView.GetHashCode() -> int
 override PowerSharp.Graphics.Commands.BeginElementView.GetHashCode() -> int

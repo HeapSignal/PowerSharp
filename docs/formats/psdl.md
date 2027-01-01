@@ -547,7 +547,7 @@ The three sections are optional and come together. The native side ignores them.
 | 8 | `u32` | face_index | index of the face inside its font file; at most 2147483647 |
 | 12 | `enum` | stretch | `FontFaceStretch` |
 | 13 | `enum` | style | `FontFaceStyle` |
-| 14 | `u8` | bidi_level | 0 to 125 |
+| 14 | `u8` | bidi_level | 0 to 126 |
 | 15 | `u8` | reserved | |
 | 16 | `point` | origin | the baseline origin of the first glyph in page space (`GlyphRun.Origin`) |
 | 24 | `string` | language | BCP 47 tag, or NONE |

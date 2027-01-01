@@ -94,6 +94,7 @@ public sealed class GlyphRunTests
         Assert.IsFalse(Make(bidiLevel: 0).IsRightToLeft);
         Assert.IsFalse(Make(bidiLevel: 2).IsRightToLeft);
         Assert.IsTrue(Make(bidiLevel: 125).IsRightToLeft);
+        Assert.IsFalse(Make(bidiLevel: GlyphRun.MaxBidiLevel).IsRightToLeft);
     }
 
     [TestMethod]
@@ -204,7 +205,7 @@ public sealed class GlyphRunTests
 
     [TestMethod]
     [DataRow(-1)]
-    [DataRow(126)]
+    [DataRow(127)]
     [DataRow(int.MaxValue)]
     [DataRow(int.MinValue)]
     public void Create_InvalidBidiLevelIsRejected(int level)

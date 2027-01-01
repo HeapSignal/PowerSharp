@@ -10,6 +10,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Shapes;
@@ -331,6 +332,7 @@ internal sealed class ShapeTreeReader
     private readonly ShapeTreeSeams _seams;
     private readonly Dictionary<ModelNode, ExtensionListLayout> _extensions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Shape> _declaredBackgroundFill = new(ReferenceEqualityComparer.Instance);
+    private readonly List<(Connector Connector, DiagnosticLocation Location)> _gluedConnectors = [];
     private int _shapeCount;
     private bool _depthReported;
     private CancellationCheckpoint _checkpoint;
@@ -392,6 +394,7 @@ internal sealed class ShapeTreeReader
         _checkpoint.Check();
         _extensions.Clear();
         _declaredBackgroundFill.Clear();
+        _gluedConnectors.Clear();
         var tracker = new ShapeChildTracker();
         tree.IsIdAssignmentDeferred = true;
         try
@@ -410,6 +413,7 @@ internal sealed class ShapeTreeReader
 
         // The IDs of the whole tree are known now: duplicates are renumbered above the largest of them (spec 09 section 6.14, T09.07.02).
         bool hasRenumberedShapes = DuplicateIdRepair.Run(tree, _reader).Count > 0;
+        ConnectorEndCheck.Run(_gluedConnectors, _context.Scope.Diagnostics, _reader.PartName);
 
         return new ShapeTreeReadResult(
             _shapeCount,
@@ -465,7 +469,7 @@ internal sealed class ShapeTreeReader
         Shape? shape = kind switch
         {
             ShapeElementKind.Sp => ReadLeaf(new VectorShape(), ShapeElementKind.Sp),
-            ShapeElementKind.CxnSp => ReadLeaf(new Connector(), ShapeElementKind.CxnSp),
+            ShapeElementKind.CxnSp => ReadConnector(),
             ShapeElementKind.GrpSp => ReadGroup(),
             ShapeElementKind.GraphicShape => ReadGraphicFrame(),
             ShapeElementKind.Pic => ReadPicture(),
@@ -580,8 +584,23 @@ internal sealed class ShapeTreeReader
         return part;
     }
 
+    private Connector ReadConnector()
+    {
+        var connector = new Connector();
+        DiagnosticLocation location = _reader.CurrentLocation();
+        _ = ReadLeaf(connector, ShapeElementKind.CxnSp);
+        if (connector.Start is not null || connector.End is not null)
+        {
+            _gluedConnectors.Add((connector, location));
+        }
+
+        return connector;
+    }
+
+    // Keeps the element as an UnknownShape and says so, once for each name in a part.
     private UnknownShape ReadUnknown()
     {
+        _reader.Report(DiagnosticDescriptors.UnknownShapeTreeElementPreserved, default, string.Concat("PS0901:", _reader.PartName, ":", _reader.LocalName));
         var shape = new UnknownShape(RecordDetached());
         _ = _preserver?.Bind(shape);
         return shape;

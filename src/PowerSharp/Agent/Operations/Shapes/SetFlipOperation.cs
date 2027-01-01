@@ -46,6 +46,7 @@ internal static class FlipOperations
             return;
         }
 
+        var connectors = ConnectorChanges.Capture(context, [shape.Tree!], [shape]);
         shape.Transform = new DeclaredTransform(
             null,
             null,
@@ -53,6 +54,7 @@ internal static class FlipOperations
             horizontal == frame.FlipHorizontal ? null : horizontal,
             vertical == frame.FlipVertical ? null : vertical);
         context.ReportChanged(ElementRef.Of(shape));
+        connectors.Report(context);
     }
 
     private static bool Next(bool current, bool? requested, bool toggle)

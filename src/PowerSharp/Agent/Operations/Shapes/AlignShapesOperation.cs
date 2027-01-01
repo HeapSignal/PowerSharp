@@ -98,6 +98,7 @@ internal static class AlignOperations
         List<Shape> shapes = ShapeTargets.Of(context, operation.Targets);
         Shape? key = operation.RelativeTo == AlignReference.KeyShape ? context.ResolveReference<Shape>(operation.KeyShape!) : null;
         ShapePlacement[] before = Frames(shapes);
+        var connectors = ConnectorChanges.Capture(context, [shapes[0].Tree!], shapes);
         shapes[0].Tree!.Align(shapes, operation.Alignment, Options(operation, key));
         if (SnapOperations.Wanted(operation.Snap) && operation.RelativeTo != AlignReference.KeyShape)
         {
@@ -105,6 +106,7 @@ internal static class AlignOperations
         }
 
         ReportMoved(context, shapes, before);
+        connectors.Report(context);
     }
 
     // The shapes move together by the distance that puts the line they were aligned on onto a guide.

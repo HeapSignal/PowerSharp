@@ -336,7 +336,8 @@ internal static class GlyphsWriter
         int bidi = level ?? run.BidiLevel;
         if ((bidi & 1) != 0)
         {
-            xml.WriteAttributeString("BidiLevel", bidi.ToString(CultureInfo.InvariantCulture));
+            // The schema of XPS allows 61 at most. Only whether the level is odd has a meaning for one element.
+            xml.WriteAttributeString("BidiLevel", Math.Min(bidi, 61).ToString(CultureInfo.InvariantCulture));
         }
 
         if (color is not null)

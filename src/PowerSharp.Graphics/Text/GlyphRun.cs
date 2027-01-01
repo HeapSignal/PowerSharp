@@ -55,8 +55,8 @@ namespace PowerSharp.Graphics.Text;
 /// </remarks>
 public sealed class GlyphRun : IEquatable<GlyphRun>
 {
-    /// <summary>The largest bidi level, 125 (the maximum explicit depth of the Unicode Bidirectional Algorithm, UAX #9, plus one).</summary>
-    public const int MaxBidiLevel = 125;
+    /// <summary>The largest bidi level, 126 (the maximum explicit depth of the Unicode Bidirectional Algorithm, UAX #9, which is 125, plus one).</summary>
+    public const int MaxBidiLevel = 126;
 
     // The forms of nearly every run: all upright. The array is never written, and longer runs have one of their own.
     private static readonly VerticalGlyphForm[] s_upright = new VerticalGlyphForm[1024];
@@ -337,7 +337,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
 
         if (bidiLevel < 0 || bidiLevel > MaxBidiLevel)
         {
-            throw new ArgumentOutOfRangeException(nameof(bidiLevel), bidiLevel, "The bidi level must be in 0 to 125.");
+            throw new ArgumentOutOfRangeException(nameof(bidiLevel), bidiLevel, "The bidi level must be in 0 to 126.");
         }
 
         if (language is not null && !LanguageTag.IsWellFormed(language))

@@ -154,7 +154,7 @@ internal static class ThemeRules
                 {
                     foreach (Rune rune in text.EnumerateRunes())
                     {
-                        if (ScriptOf(rune.Value, run.Language) is not { } script)
+                        if (ScriptOf(rune.Value, run.Language, run.AlternateLanguage) is not { } script)
                         {
                             continue;
                         }
@@ -190,22 +190,13 @@ internal static class ThemeRules
             }
         }
 
-        private static (string Code, bool EastAsian)? ScriptOf(int codePoint, string? language)
+        private static (string Code, bool EastAsian)? ScriptOf(int codePoint, string? language, string? alternateLanguage)
         {
-            switch (CoreUnicode.GetScript(codePoint))
+            UnicodeScript script = CoreUnicode.GetScript(codePoint);
+            switch (script)
             {
-                case UnicodeScript.Hiragana or UnicodeScript.Katakana:
-                    return ("Jpan", true);
-                case UnicodeScript.Hangul:
-                    return ("Hang", true);
-                case UnicodeScript.Han:
-                    return (language?.Split('-') switch
-                    {
-                        ["ja", ..] => "Jpan",
-                        ["ko", ..] => "Hang",
-                        ["zh", .. var rest] when rest.Contains("TW") || rest.Contains("HK") || rest.Contains("Hant") => "Hant",
-                        _ => "Hans",
-                    }, true);
+                case UnicodeScript.Hiragana or UnicodeScript.Katakana or UnicodeScript.Hangul or UnicodeScript.Han:
+                    return (ThemeScripts.CodeOf(FontSlot.EastAsian, script, language, alternateLanguage)!, true);
                 case UnicodeScript.Arabic:
                     return ("Arab", false);
                 case UnicodeScript.Hebrew:

@@ -1264,7 +1264,7 @@ No members of its own.
 
 ### connectShapes
 
-`connector` string, `start` object, `end` object, `routing` (straight | elbow | curved | smart).
+`connector` string, `start` object, `end` object, `routing` (straight | elbow | curved | smart), `line` lineSpec.
 
 ```json
 {"op":"connectShapes","start":{"shape":"slide:256/shape:2","site":"auto"},"end":{"shape":"slide:256/shape:3","site":1},"routing":"elbow"}

@@ -413,6 +413,18 @@ public sealed class PresentationPartReaderTests
     }
 
     [TestMethod]
+    [DataRow("", 1)]
+    [DataRow("lang=\"\" ", 1)]
+    [DataRow("lang=\"ja-JP\" ", 0)]
+    public void Read_KinsokuWithoutALanguage_AppliesToNoText_AndIsReported(string language, int reports)
+    {
+        using Outcome outcome = Read("<p:kinsoku " + language + "invalStChars=\"!)\" invalEndChars=\"(\"/>");
+
+        Assert.AreEqual("!)", outcome.Presentation.Kinsoku!.InvalidLineStartChars);
+        Assert.AreEqual(reports, outcome.Sink.With("PS1215").Count);
+    }
+
+    [TestMethod]
     public void Read_KinsokuWithoutItsLists_ReadsThemAsEmptyWithPS0410()
     {
         using Outcome outcome = Read("<p:kinsoku/>");

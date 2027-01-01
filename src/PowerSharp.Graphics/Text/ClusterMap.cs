@@ -87,7 +87,7 @@ public sealed class ClusterMap : IEquatable<ClusterMap>
     /// <param name="clusters">The range of <paramref name="sourceText"/> that each glyph stands for, in visual order; the map keeps a copy.</param>
     /// <returns>The map.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sourceText"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="bidiLevel"/> is outside 0 to 125, or a range is negative or leaves <paramref name="sourceText"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="bidiLevel"/> is outside 0 to 126, or a range is negative or leaves <paramref name="sourceText"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The ranges overlap, are not monotonic for the bidi level, leave part of the text uncovered, or split a surrogate pair.
     /// </exception>
@@ -96,7 +96,7 @@ public sealed class ClusterMap : IEquatable<ClusterMap>
         ArgumentNullException.ThrowIfNull(sourceText);
         if (bidiLevel < 0 || bidiLevel > GlyphRun.MaxBidiLevel)
         {
-            throw new ArgumentOutOfRangeException(nameof(bidiLevel), bidiLevel, "The bidi level must be in 0 to 125.");
+            throw new ArgumentOutOfRangeException(nameof(bidiLevel), bidiLevel, "The bidi level must be in 0 to 126.");
         }
 
         int length = sourceText.Length;

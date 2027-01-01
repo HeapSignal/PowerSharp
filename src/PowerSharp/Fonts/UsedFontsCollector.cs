@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
@@ -58,6 +59,9 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
     // A field shows another value on the next page or day than the one that is stored with it.
     private const string FieldDigits = "0123456789";
     private const string FieldText = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+
+    // What the number formats of the cultures put into numbers besides ASCII: spaces, a minus sign, quotation marks and currency signs.
+    private const string NumberMarks = "\u00A0\u202F\u2212\u2019\u2013\u066B\u066C\u00A3\u00A5\u20AC";
 
     // The SYMBOL_CHARSET value of a:sym@charset and a:buFont@charset.
     private const byte SymbolCharset = 2;
@@ -181,6 +185,56 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
                     }
                 }
             }
+            else if (characters is not null && shape is ChartShape { Chart: { IsReadable: true } chart })
+            {
+                AddChart(chart, theme ??= page.GetEffectiveTheme(), shapeRef);
+            }
+        }
+    }
+
+    // A subset without the letters of a chart would show boxes in it. The names, categories and numbers of a chart are not text bodies, and which of its elements shows which of them depends on
+    // its options, so every font of the chart gets all of them.
+    private void AddChart(Chart chart, EffectiveTheme theme, ElementRef reference)
+    {
+        var texts = new HashSet<string>(StringComparer.Ordinal) { FieldText, NumberMarks };
+        foreach (ChartElement holder in ChartReferences.GetAll(chart))
+        {
+            if (holder is ChartText { Rich: null } text)
+            {
+                _ = texts.Add(text.PlainText);
+            }
+            else if (holder is ChartValues values)
+            {
+                ChartValueContent content = values.Content;
+                texts.UnionWith(content.Levels.SelectMany(static level => level).OfType<string>());
+                texts.UnionWith((content.NonNumericTexts ?? new Dictionary<int, string>()).Values);
+                _ = texts.Add(content.FormatCode ?? string.Empty);
+            }
+        }
+
+        texts.UnionWith(chart.PlotArea.GroupList.SelectMany(static group => group.SeriesList).SelectMany(static series => series.TrendlineList).Select(static trendline => trendline.Name).OfType<string>());
+        foreach (TextBody body in ChartImages.TextsOf(chart))
+        {
+            if (body.Parent is not ChartTextAppearance format)
+            {
+                VisitBody(body, theme, reference);
+            }
+            else if (format.IsPresent || ReferenceEquals(format, chart.TextFormat))
+            {
+                EffectiveRunProperties run = format.GetEffective();
+                foreach (string text in texts)
+                {
+                    AddText(text, run, theme, reference);
+                }
+            }
+        }
+
+        foreach (Shape shape in ChartImages.ShapesOf(chart))
+        {
+            if (shape is ITextBodyOwner { TextBody: { } body })
+            {
+                VisitBody(body, theme, reference);
+            }
         }
     }
 
@@ -232,9 +286,11 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
 
         var slots = new FontSlot[text.Length];
         CoreUnicode.ClassifyFontSlots(text, slots, run.Language, run.AlternateLanguage, run.Symbol is not null);
+        UnicodeScript script = FirstScript(text);
         for (int i = 0; i < text.Length;)
         {
             _ = Rune.DecodeFromUtf16(text.AsSpan(i), out Rune rune, out int length);
+            script = CoreUnicode.GetScript(rune.Value) is var own && IsStrong(own) ? own : script;
             ResolvedTextFont? font = slots[i] switch
             {
                 FontSlot.EastAsian => run.EastAsian,
@@ -244,7 +300,7 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             };
             if (font is not null)
             {
-                string typeface = GetTypeface(font, run, theme);
+                string typeface = GetTypeface(font, slots[i], script, run, theme);
                 Add(typeface, slots[i], 1, reference);
                 AddCharacter(typeface, rune, run.Caps is TextCaps.All or TextCaps.Small);
             }
@@ -253,9 +309,30 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
         }
     }
 
-    private static string GetTypeface(ResolvedTextFont font, EffectiveRunProperties run, EffectiveTheme theme)
+    // The digits, spaces and marks of a text have the script of the letters in front of them, at its start that of the first ones.
+    private static UnicodeScript FirstScript(string text)
     {
-        return font.Typeface.Length == 0 && font.ThemeReference is { } themed ? theme.ResolveTypeface(themed, ScriptOf(run.Language)) ?? string.Empty : font.Typeface;
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            if (CoreUnicode.GetScript(rune.Value) is var script && IsStrong(script))
+            {
+                return script;
+            }
+        }
+
+        return UnicodeScript.Common;
+    }
+
+    private static bool IsStrong(UnicodeScript script)
+    {
+        return script is not (UnicodeScript.Common or UnicodeScript.Inherited or UnicodeScript.Unknown);
+    }
+
+    private static string GetTypeface(ResolvedTextFont font, FontSlot slot, UnicodeScript script, EffectiveRunProperties run, EffectiveTheme theme)
+    {
+        return font.ThemeReference is { } themed && (slot == FontSlot.Latin || font.Typeface.Length == 0)
+            ? ThemeScripts.Resolve(theme, themed, slot, script, run.Language, run.AlternateLanguage) ?? font.Typeface
+            : font.Typeface;
     }
 
     private void AddFieldCharacters(TextField field, EffectiveRunProperties run, EffectiveTheme theme)
@@ -265,7 +342,7 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             return;
         }
 
-        string typeface = GetTypeface(run.Latin, run, theme);
+        string typeface = GetTypeface(run.Latin, FontSlot.Latin, UnicodeScript.Common, run, theme);
         foreach (Rune rune in (field.Type.Kind == FieldKind.DateTime ? FieldText : FieldDigits).EnumerateRunes())
         {
             AddCharacter(typeface, rune, capitals: false);
@@ -293,30 +370,6 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
                 _ = set.Add(capital.Value);
             }
         }
-    }
-
-    // The East Asian script that a run language names, for a theme whose East Asian font is empty (the per-script a:font list).
-    private static string? ScriptOf(string language)
-    {
-        if (language.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
-        {
-            return "Jpan";
-        }
-
-        if (language.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
-        {
-            return "Hang";
-        }
-
-        if (language.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-        {
-            return language.EndsWith("TW", StringComparison.OrdinalIgnoreCase) || language.EndsWith("HK", StringComparison.OrdinalIgnoreCase)
-                || language.EndsWith("MO", StringComparison.OrdinalIgnoreCase) || language.EndsWith("Hant", StringComparison.OrdinalIgnoreCase)
-                ? "Hant"
-                : "Hans";
-        }
-
-        return null;
     }
 
     // A bullet is drawn only on a paragraph that has text; its characters are those of the label.

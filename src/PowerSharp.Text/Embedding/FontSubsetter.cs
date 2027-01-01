@@ -91,7 +91,7 @@ public sealed record SubsetRequest(
 /// A face with CFF outlines gets a <c>CFF </c> table in place of <c>glyf</c> and <c>loca</c> (FR-LYT-360): it also keeps the base and
 /// accent glyphs of every kept accented character (<c>seac</c>), the subroutines its kept glyphs reach (or none, with
 /// <see cref="SubsetRequest.Desubroutinize"/>), and for a CID-keyed font the CIDs of its glyphs and the Font DICTs they use; <c>VORG</c>
-/// is subset to the kept glyphs and <c>maxp</c> stays version 0.5.
+/// is subset to the kept glyphs and <c>maxp</c> stays version 0.5. A face with CFF2 outlines gives the same, made from its default instance.
 /// </para>
 /// <para>
 /// The output is deterministic (FR-LYT-361): the tables are written in tag order at 4-byte boundaries with fresh checksums and
@@ -103,11 +103,11 @@ public sealed record SubsetRequest(
 public static class FontSubsetter
 {
     /// <summary>Makes a subset of a face.</summary>
-    /// <param name="face">The face; it must have TrueType or CFF outlines.</param>
+    /// <param name="face">The face; it must have TrueType, CFF or CFF2 outlines.</param>
     /// <param name="request">What to keep.</param>
     /// <returns>The subset.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="face"/>, <paramref name="request"/> or its <see cref="SubsetRequest.CodePoints"/> is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">The face has CFF2 or bitmap-only outlines, which this subsetter does not handle.</exception>
+    /// <exception cref="NotSupportedException">The face has bitmap-only outlines, which this subsetter does not handle.</exception>
     /// <exception cref="InvalidOperationException">The face has CFF outlines whose <c>CFF </c> table is unusable (PS1201 was reported when the face was read).</exception>
     public static FontSubset Subset(FontFace face, SubsetRequest request)
     {
@@ -118,7 +118,7 @@ public static class FontSubsetter
         {
             FontOutlineFormat.TrueType => TrueTypeSubsetWriter.Write(face, request),
             FontOutlineFormat.Cff => CffSubsetWriter.Write(face, request),
-            FontOutlineFormat.Cff2 => throw new NotSupportedException("Faces with CFF2 outlines cannot be subset yet."),
+            FontOutlineFormat.Cff2 => CffSubsetWriter.Write(StaticInstancer.Instantiate(face, VariationCoordinates.Default).Face, request),
             _ => throw new NotSupportedException("Faces with bitmap-only outlines cannot be subset."),
         };
     }

@@ -1,7 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
 using PowerSharp.Testing;
@@ -37,6 +41,35 @@ public sealed class UsedFontsTests
         Assert.IsGreaterThanOrEqualTo(3, used.CharacterCount);
         Assert.Contains(ElementRef.Of(slide).Append(RefStep.Shape(shape.Id)), used.Refs);
         Assert.IsFalse(presentation.Fonts.GetUsedFonts().Any(font => font.Typeface.StartsWith('+')));
+    }
+
+    // Section 6.4.3: PowerPoint writes lang="en-US" altLang="ja-JP" for text typed with a Japanese keyboard, and Arabic or Thai text has no East Asian language.
+    [TestMethod]
+    [Requirement("FR-LYT-061")]
+    [Requirement("FR-LYT-062")]
+    [DataRow("\u65E5\u672C", "en-US", "ja-JP", "Jpan", FontSlot.EastAsian)]
+    [DataRow("\u65E5\u672C", "zh-Hant-SG", null, "Hant", FontSlot.EastAsian)]
+    [DataRow("\u3042\u3044", "en-US", null, "Jpan", FontSlot.EastAsian)]
+    [DataRow("\uD55C\uAD6D", "en-US", null, "Hang", FontSlot.EastAsian)]
+    [DataRow("\u0645\u0631", "ar-SA", null, "Arab", FontSlot.ComplexScript)]
+    [DataRow("\u0645\u0631", "ug-CN", null, "Uigh", FontSlot.ComplexScript)]
+    [DataRow("\u0E2A\u0E27", "th-TH", null, "Thai", FontSlot.ComplexScript)]
+    [DataRow("Vi", "vi-VN", null, "Viet", FontSlot.Latin)]
+    [DataRow("\u10D0\u10D1", "ka-GE", null, "Geor", FontSlot.Latin)]
+    public void TextInAScriptThatTheThemeHasAFontFor_CountsForThatFont(string text, string language, string? alternateLanguage, string script, FontSlot slot)
+    {
+        using var presentation = Presentation.Create();
+        ThemeFontList minor = presentation.Masters[0].Theme.Fonts.Minor;
+        minor.EastAsian = ThemeFont.Empty;
+        minor.ComplexScript = ThemeFont.Empty;
+        minor.SetScriptFont(script, "Contoso Script");
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        Run run = RefFixtures.AddTextShape(slide).EnsureTextBody().Paragraphs[0].AppendRun(text);
+        run.Properties.Language = language;
+        run.Properties.AlternateLanguage = alternateLanguage;
+
+        Assert.AreEqual(2, Find(presentation, "Contoso Script", slot)?.CharacterCount);
+        Assert.Contains((int)text[0], presentation.Fonts.GetUsedCharacters()["Contoso Script"]);
     }
 
     [TestMethod]
@@ -105,5 +138,21 @@ public sealed class UsedFontsTests
         paragraph.AppendRun("cd").Properties.Latin = new TextFont("CONTOSO SANS");
 
         Assert.AreEqual(4, Find(presentation, "Contoso Sans", FontSlot.Latin)!.CharacterCount);
+    }
+
+    // The fonts of a chart show its names, categories, titles and numbers, so an embedded subset needs their characters.
+    [TestMethod]
+    [Requirement("FR-LYT-394")]
+    public void TheCharactersOfAChart_AreThoseOfItsFonts()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        ChartShape frame = slide.Shapes.Shapes.AddChart(
+            ChartVariant.ClusteredColumn, new Rect2D(Length.Zero, Length.Zero, Length.FromInches(4), Length.FromInches(3)), new NewChartData(["\u00E9"], [new("\u00FC", [1])]));
+        frame.Chart.TextFormat.DefaultRun.Latin = new TextFont("Contoso Chart");
+
+        SortedSet<int> characters = presentation.Fonts.GetUsedCharacters()["Contoso Chart"];
+
+        CollectionAssert.IsSubsetOf((int[])[0xE9, 0xFC, '0', '9', '%'], characters.ToArray());
     }
 }

@@ -12566,6 +12566,8 @@ PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Connector.ini
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.End.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson?
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.End.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Line.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Routing.get -> PowerSharp.Shapes.ConnectorRouting?
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Routing.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Start.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson?

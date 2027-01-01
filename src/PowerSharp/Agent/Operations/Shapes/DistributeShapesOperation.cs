@@ -75,8 +75,10 @@ internal static class DistributeOperations
     {
         List<Shape> shapes = ShapeTargets.Of(context, operation.Targets);
         ShapePlacement[] before = AlignOperations.Frames(shapes);
+        var connectors = ConnectorChanges.Capture(context, [shapes[0].Tree!], shapes);
         shapes[0].Tree!.Distribute(shapes, operation.Direction, Options(operation, operation.Spacing?.AbsoluteLength));
         AlignOperations.ReportMoved(context, shapes, before);
+        connectors.Report(context);
     }
 
     private static DistributeOptions Options(DistributeShapesOperation operation, Length? spacing)

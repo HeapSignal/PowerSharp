@@ -253,7 +253,10 @@ internal static class ChartImages
         RunImages.ReplaceAll(host, old, replacement);
     }
 
-    private static IEnumerable<Shape> ShapesOf(Chart chart)
+    /// <summary>Lists the shapes that are drawn on a chart, with those in groups.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <returns>The shapes.</returns>
+    internal static IEnumerable<Shape> ShapesOf(Chart chart)
     {
         return chart.UserShapes?.Tree.Descendants() ?? [];
     }

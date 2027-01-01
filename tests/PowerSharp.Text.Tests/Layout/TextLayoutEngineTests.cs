@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Text.Fonts;
@@ -27,6 +28,39 @@ public sealed class TextLayoutEngineTests
     private static readonly byte[] s_font = Font("Latin", null, ("abcdefgh0123456789.-", 500), (" ", 250), ("\u05D0\u05D1\u05D2", 400), (Han, 1000));
 
     // ------------------------------------------------------------------ positions
+
+    [TestMethod]
+    [Requirement("FR-LYT-102")]
+    [DataRow(125, 0)]
+    [DataRow(126, 1)]
+    public void EmbeddingsDeeperThan125_AreReportedOncePerBody(int depth, int reports)
+    {
+        // Right-to-left and left-to-right embeddings alternate, so that each one is one level deeper.
+        string text = string.Concat(Enumerable.Range(0, depth).Select(static i => i % 2 == 0 ? "\u202B" : "\u202A")) + "a";
+        var sink = new CollectingDiagnosticsSink();
+        var options = new FontOptions();
+        using var provider = FontProvider.Create(options with { Sources = options.Sources with { MemoryFonts = [s_font], IncludeSystemFonts = false } }, sink);
+        var input = new TextLayoutInput { TextRectangle = new SizeF(200, 100), Box = NoInsets, Paragraphs = [Paragraph(null, (text, Style("Latin"))), Paragraph(null, (text, Style("Latin")))] };
+
+        _ = TextLayoutEngine.Layout(input, provider);
+
+        Assert.HasCount(reports, sink.Diagnostics.Where(static d => d.Code.Value == "PS1212"));
+    }
+
+    // Letters of 5 pt that stand 8 pt closer together run to the left.
+    [TestMethod]
+    [Requirement("FR-LYT-194")]
+    public void RangeRectangles_OfLettersThatRunBackwards_HaveAPositiveWidth()
+    {
+        TextLayout layout = Layout(100, [Paragraph(null, ("abcd", Style("Latin") with { SpacingPt = -8 }))]);
+
+        RectangleF range = layout.GetRangeRectangles(0, 0, 4).Single();
+
+        IReadOnlyList<TextClusterBox> boxes = layout.GetClusterBoxes(0);
+        Assert.IsGreaterThan(0f, range.Width);
+        Assert.AreEqual(boxes.Min(static box => Math.Min(box.Left, box.Right)), range.Left, 1e-3f);
+        Assert.AreEqual(boxes.Max(static box => Math.Max(box.Left, box.Right)), range.Right, 1e-3f);
+    }
 
     [TestMethod]
     [Requirement("FR-LYT-194")]

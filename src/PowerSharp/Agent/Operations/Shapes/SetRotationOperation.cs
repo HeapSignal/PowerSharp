@@ -41,8 +41,10 @@ internal static class RotationOperations
             return;
         }
 
+        var connectors = ConnectorChanges.Capture(context, [shape.Tree!], [shape]);
         shape.Transform = new DeclaredTransform(null, null, rotation, null, null);
         context.ReportChanged(ElementRef.Of(shape));
+        connectors.Report(context);
     }
 
     /// <summary>The checks that rotation and flips share: the kind, and the rotation lock (FR-SHP-042).</summary>

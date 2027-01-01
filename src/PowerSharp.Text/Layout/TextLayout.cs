@@ -281,8 +281,10 @@ public sealed partial class TextLayout
 
                 if (selected)
                 {
-                    left = double.IsNaN(left) ? cluster.LeftPt : left;
-                    right = cluster.LeftPt + cluster.AdvancePt;
+                    // Narrow character spacing can take a cluster back over the ones before it.
+                    double edge = cluster.LeftPt + cluster.AdvancePt;
+                    right = double.IsNaN(left) ? Math.Max(cluster.LeftPt, edge) : Math.Max(right, Math.Max(cluster.LeftPt, edge));
+                    left = double.IsNaN(left) ? Math.Min(cluster.LeftPt, edge) : Math.Min(left, Math.Min(cluster.LeftPt, edge));
                 }
                 else
                 {
