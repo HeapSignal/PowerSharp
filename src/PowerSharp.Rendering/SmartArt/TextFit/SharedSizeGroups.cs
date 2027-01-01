@@ -152,7 +152,7 @@ internal static class SharedSizeGroups
     private static bool Follow(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
     {
         // A container is not followed: what is in it got smaller, not its own size (Windows 16.0.20729).
-        if (solver.FindReference(group) is not { } reference || reference.Children.Count > 0 || !IsBeforeAll(reference, group.Targets) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        if (solver.FindReference(group) is not { } reference || reference.Children.Count > 0 || !IsBeforeAll(reference, group.Targets) || IsInSameTree(reference, group.Targets[0]) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
         {
             return false;
         }
@@ -184,6 +184,23 @@ internal static class SharedSizeGroups
 
         SetFollowed(solver, group, value);
         return true;
+    }
+
+    // A hierarchy shrinks as a whole, so all that is in it has the same scale already (Windows 16.0.20729, hierarchy5 and hierarchy6).
+    private static bool IsInSameTree(LayoutItem one, LayoutItem other)
+    {
+        return GetTree(one) is { } tree && tree == GetTree(other);
+    }
+
+    private static LayoutItem? GetTree(LayoutItem item)
+    {
+        LayoutItem? tree = null;
+        for (LayoutItem? parent = item.Parent; parent is { Algorithm: AlgorithmType.HierarchyRoot or AlgorithmType.HierarchyChild }; parent = parent.Parent)
+        {
+            tree = parent;
+        }
+
+        return tree;
     }
 
     private static bool IsBeforeAll(LayoutItem one, IReadOnlyList<LayoutItem> others)

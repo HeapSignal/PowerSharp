@@ -240,12 +240,12 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - A reference by the kind of a relationship without a name (`refFor="ch"`) leaves out `sp` items. This rests on the reference drawings of Equation alone: PowerPoint refuses our definitions with such a reference when an `sp` item stands beside the shapes.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
-**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 627 are within the tolerances of TR-SMA-005, 77 in 35 layouts are not. In the pictures 59 slides have an SSIM below 0.93, and 20 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 631 are within the tolerances of TR-SMA-005, 73 in 35 layouts are not. In the pictures 59 slides have an SSIM below 0.93, and 20 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
 
 | Layouts | Nodes | Shift | What differs |
 |---|---|---|---|
 | `hierarchy4`, `architecture` | 7, 12 | 17.2 | In PowerPoint all leaves have the same width, and a unit is as wide as its leaves; ours are wider when they are alone in a unit. Our own definitions of this form have unequal leaves in PowerPoint too (`desRow`, `nestAll`), so a part of the form is not known |
-| `hierarchy5`, `hierarchy6` | 3, 7, 12 | 12.9 | |
+| `hierarchy5`, `hierarchy6` | 3 | 4.3 | The bands beside the tree; the tree itself agrees |
 | `hProcess7` | 3, 7, 12 | 15.4 | Columns of 260.5 pt and gaps of 9.2 pt in PowerPoint, 229.9 and 55 pt here (3 nodes) |
 | `hList2` | 3, 7, 12 | 3.3 | |
 | Step Up Process, Step Down Process, Sub-Step Process | 1, 3, 7, 12 | 48.0 | Steps that overlap over the whole frame |
@@ -270,6 +270,8 @@ Of our own definitions, PowerSharp differs in 24 of the 108 that were given to P
 **Size of a ring on Windows** (16.0.20729; cases `ringRule…` and `ringOverlap…` in `windows.json`). A rule for `diam` lets the circle grow up to its value, and only until the children have their distances; `INF` is no wish for a large circle (`cycle1`). With a negative `sibSp` neighbors overlap, but every second child does not. In a circle of three the neighbors are also every second child, so they just touch (`arrow1`, `arrow5`).
 
 Not the cause of the staircases of Step Up and Step Down Process: 45 definitions with every `linDir`, `secLinDir`, `secChAlign` and `chAlign`, and 96 of a `snake` with every `grDir`, `flowDir`, `contDir`, `bkpt` and `off`, agree in both programs. So do 96 with containers that overlap by negative space. None of the 237 gives a diagonal. PowerPoint draws its default layout without a word when a definition is not valid, such as one with the same constraint twice: check that the saved deck still has the definition before counting a case.
+
+**A size equal to another one in a tree on Windows** (16.0.20729; cases `treeEqualToTheRoot` and `treeAsTheRoot` in `windows.json`). A hierarchy shrinks as a whole, so a width or height with `op="equ"` that refers to an item of the same tree gives what it gives without `op`: the scale of the tree counts once. In a tree inside a `lin`, PowerPoint shrinks one direction only; PowerSharp shrinks both (open).
 
 **Containers without a thickness in a line on Windows** (16.0.20729; cases `openBox…` in `windows.json`). A `composite` without a height in a row has none: its children that have no height, or one that refers to it, get 0. When the row shrinks in one direction it is laid out again, and then the container is as high as its content was at first, so that children without a height get one; content that is too high for it now is squeezed. The same is true of widths in a column. With `fallback` `2D` the height stays 0. An `op` of `lte` gives no height.
 
