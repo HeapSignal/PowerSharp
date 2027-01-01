@@ -25,12 +25,20 @@ public sealed class EmfRoundTripTests
         "All preset patterns on one slide, whose cells are one pixel at 96 dpi and do not start on whole pixels: the replay samples a finer tile and mixes neighbouring cells. "
         + "0.9750 by EMF+ and 0.9745 by GDI at 96 pixels per inch, 1.0000 and 1.0000 at 192.";
 
+    private const string OneFraction =
+        "One fraction of 13 by 44 pixels is all that the slide has, so the edges of two letters decide the whole value. "
+        + "0.9742 by EMF+ and 0.9745 by GDI at 96 pixels per inch, and both limits are reached at 192.";
+
     // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here.
     private static readonly Dictionary<string, string> s_finer = new(StringComparer.Ordinal)
     {
         ["team-authored/activex-forms-properties-1"] =
             "Dither pattern finer than a pixel at 96 dpi: the scroll bar track of a control preview, which the replay averages to flat gray: "
             + "0.9777 by EMF+ and 0.9779 by GDI at 96 pixels per inch, 0.9963 and 0.9956 at 192.",
+        ["team-authored/math-notes-resaved-3"] = OneFraction,
+        ["team-authored/math-notes-resaved-strict-3"] = OneFraction,
+        ["team-authored/math-places-resaved-3"] = OneFraction,
+        ["team-authored/math-places-resaved-strict-3"] = OneFraction,
         ["team-authored/ppt-shape-formats-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-custom-geometry-converted-3"] = PresetPatterns,
         ["team-authored/ppt-shape-word-art-converted-3"] = PresetPatterns,
