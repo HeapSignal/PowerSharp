@@ -229,8 +229,8 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             Paragraphs = paragraphs,
         };
         TextLayout layout = _layouts.GetOrLayout(input, fonts(), cancellationToken: cancellationToken);
-        // A letter that is wider than the line cannot be divided and counts as broken too (Windows 16.0.20729).
-        bool isBroken = layout.Lines.Any(line => line.EndReason == LineEndReason.Emergency || line.Bounds.Width > width + TolerancePt);
+        // A letter that is wider than the line cannot be divided and counts as broken too (Windows 16.0.20729). Punctuation that hangs over the end of a longer line does not.
+        bool isBroken = layout.Lines.Any(line => line.EndReason == LineEndReason.Emergency || (line.Length == 1 && line.Bounds.Width > width + TolerancePt));
         return new KnownWidth(layout.ContentBounds.Height, isBroken, layout.Lines.Count <= shown.Count);
     }
 
