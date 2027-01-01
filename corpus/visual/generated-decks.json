@@ -11,6 +11,7 @@
     { "name": "layout-features", "task": "T12.23.03", "test": "Text/LayoutVisualTests", "pages": 5, "minimumSsim": 0.95, "reference": "layout-features-windows", "pageReferences": { "1": "layout-features", "3": "layout-features" } },
     { "name": "fonts-and-scripts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 2, "minimumSsim": 0.95, "windows": "pdf", "reference": "fonts-and-scripts-windows" },
     { "name": "color-fonts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 1, "minimumSsim": 0.95, "windows": "pdf", "reference": "color-fonts-windows" },
+    { "name": "east-asian-scripts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 1, "minimumSsim": 0.95, "windows": "pdf", "reference": null },
     { "name": "3d-shapes", "task": "T24.06.08", "test": "Scene/ThreeDVisualTests", "pages": 4, "minimumSsim": 0.85, "reference": "3d-shapes-windows" },
     { "name": "effect-dag", "task": "T24.24.03", "test": "Scene/EffectDagVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "effect-dag-windows" },
     { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.98, "windows": "none", "reference": "sketch-lines-windows" },

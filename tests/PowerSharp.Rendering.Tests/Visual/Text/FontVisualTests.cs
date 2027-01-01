@@ -12,7 +12,8 @@ namespace PowerSharp.Rendering.Tests.Visual.Text;
 
 /// <summary>
 /// The scripts of every shaper, variable fonts and color fonts (T12.23.04). The deck embeds the open fonts that it uses, so that PowerPoint and PowerSharp draw with the same ones on every
-/// computer. PowerPoint draws no embedded fonts with CFF outlines; the fonts for Han, Kana and Hangul have them and are left out. The color fonts have a deck of their own, because
+/// computer. PowerPoint draws no embedded fonts with CFF outlines, and the Noto fonts for Han, Kana and Hangul have them; these scripts have a deck of their own in NanumGothic, whose outlines are TrueType
+/// and whose rights let a document embed it. The color fonts have a deck of their own, because
 /// PowerPoint for macOS replaces an embedded font with <c>COLR</c> colors by another one and writes no PDF of a deck that embeds one with <c>sbix</c> or <c>SVG</c>.
 /// </summary>
 [TestClass]
@@ -23,6 +24,8 @@ public sealed class FontVisualTests
     internal static readonly VisualFixture Fixture = new("fonts-and-scripts", "Text", CreateDeck, 0.95);
 
     internal static readonly VisualFixture Colors = new("color-fonts", "Text", CreateColorDeck, 0.95);
+
+    internal static readonly VisualFixture EastAsian = new("east-asian-scripts", "Text", CreateEastAsianDeck, 0.95) { HasExpectedPictures = false };
 
     // Each has what its shaper does: joined letters, marks, reordered vowels, conjuncts, subscripts and stacks.
     private static readonly (string File, string Family, string Language, string Text)[] s_scripts =
@@ -80,6 +83,18 @@ public sealed class FontVisualTests
         Colors.AssertLooksAsInPowerPoint(TestContext);
     }
 
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void EastAsianScripts_LookAsInPowerPoint()
+    {
+        if (ReadEastAsianFont() is null)
+        {
+            Assert.Inconclusive("NanumGothic is neither in the corpus cache nor installed.");
+        }
+
+        EastAsian.AssertLooksAsInPowerPoint(TestContext);
+    }
+
     private static Presentation CreateDeck()
     {
         Presentation deck = Create();
@@ -94,6 +109,39 @@ public sealed class FontVisualTests
         Presentation deck = Create();
         Color(AddSlide(deck));
         Embed(deck, ["noto-sans-regular.ttf", "bungee-color-regular.ttf", "noto-handwriting-sbix.ttf", "noto-handwriting-picosvgz.ttf"]);
+        return deck;
+    }
+
+    // The file of the corpus, or that of the computer.
+    private static byte[]? ReadEastAsianFont()
+    {
+        string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "NanumGothic-Regular.ttf");
+        return Corpus.Default.Files.FirstOrDefault(static file => file.Id == "public-web/nanum-gothic-regular.ttf" && file.IsCached)?.ReadAllBytes() ?? (File.Exists(installed) ? File.ReadAllBytes(installed) : null);
+    }
+
+    private static Presentation CreateEastAsianDeck()
+    {
+        (string Label, string Language, string Text)[] scripts =
+        [
+            ("Hangul", "ko-KR", "한글 세종대왕 훈민정음 밝혀 읽다"),
+            ("Hangul, from single letters", "ko-KR", "한글 세종대왕".Normalize(System.Text.NormalizationForm.FormD)),
+            ("Han", "ja-JP", "漢字 大韓民國 東京 學校 國語"),
+            ("Hiragana", "ja-JP", "ひらがな きょうは がっこうへ"),
+            ("Katakana", "ja-JP", "カタカナ ヴァイオリン パーティー"),
+            ("Kana with a mark of its own", "ja-JP", "がぎぐ パピプ".Normalize(System.Text.NormalizationForm.FormD)),
+            ("Together", "ja-JP", "「漢字、かな。」（カナ・한글）ABC 123"),
+        ];
+        Presentation deck = Create();
+        Slide lines = AddSlide(deck);
+        for (int i = 0; i < scripts.Length; i++)
+        {
+            (string label, string language, string text) = scripts[i];
+            AddLabel(lines, 20, 14 + (i * 74), 440, label);
+            SetFont(AddText(lines, label, 20, 30 + (i * 74), 900, 54, text, 28), "NanumGothic", language);
+        }
+
+        Embed(deck, ["noto-sans-regular.ttf"]);
+        _ = deck.Fonts.AddEmbeddedFont(ReadEastAsianFont()!, FontEmbeddingScope.UsedCharacters);
         return deck;
     }
 

@@ -22,7 +22,7 @@ public sealed class VisualFixtureTests
 {
     private static readonly VisualFixture[] s_fixtures =
     [
-        ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ThreeDLevelBTests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, FontVisualTests.Fixture, FontVisualTests.Colors, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
+        ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ThreeDLevelBTests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, FontVisualTests.Fixture, FontVisualTests.Colors, FontVisualTests.EastAsian, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
         SketchLineVisualTests.Fixture, ImageEffectVisualTests.Fixture, NotesHandoutVisualTests.Notes, .. NotesHandoutVisualTests.Handouts,
         PresetReferenceTests.Fixture, TransformVisualTests.Fixture,
         .. FormattingReferenceDecks.Fixtures, EffectCompositionStudy.Fixture, RecolorVisualTests.Fixture,
