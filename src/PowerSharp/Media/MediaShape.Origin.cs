@@ -11,7 +11,9 @@ public abstract partial class MediaShape
     /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
     public bool IsNarration => Presentation?.MediaTimingService?.IsNarration(this) == true || MediaOriginDetector.IsMarkedNarration(this);
 
-    /// <summary>Gets where the media comes from, as the recording markup of the frame says.</summary>
+    /// <summary>
+    /// Gets where the media comes from. Narration is recorded with the slide show. PowerPoint marks a film in the properties of its frame and a sound only in the timing of the slide, so both marks count.
+    /// </summary>
     /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
-    public MediaOrigin Origin => MediaOriginDetector.IsMarkedNarration(this) ? MediaOrigin.SlideRecording : MediaOrigin.Inserted;
+    public MediaOrigin Origin => IsNarration ? MediaOrigin.SlideRecording : MediaOrigin.Inserted;
 }

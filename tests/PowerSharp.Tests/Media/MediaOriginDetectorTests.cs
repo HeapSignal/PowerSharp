@@ -19,6 +19,7 @@ public sealed class MediaOriginDetectorTests
         Assert.IsTrue(media[0].IsNarration);
         Assert.AreEqual(MediaOrigin.SlideRecording, media[0].Origin);
         Assert.IsTrue(media[1].IsNarration);
+        Assert.AreEqual(MediaOrigin.SlideRecording, media[1].Origin, "PowerPoint marks a sound in the timing only.");
         Assert.IsFalse(media[2].IsNarration);
         Assert.AreEqual(MediaOrigin.Inserted, media[2].Origin);
     }
