@@ -67,7 +67,8 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     private const int NarrowGap = 6;
 
     // A region that the data does not name.
-    private static readonly ColorSpec s_noData = ColorSpec.FromScheme(ThemeColorName.Background1).AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(85)));
+    // E0E0E0 on a white background (measured, T16.16.06); that it follows another background is assumed.
+    private static readonly ColorSpec s_noData = ColorSpec.FromScheme(ThemeColorName.Background1).AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(88)));
 
     private HistogramBins? _bins;
     private int _labelsLeft;

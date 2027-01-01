@@ -84,8 +84,18 @@ public sealed class RegionMapGeometryTests
         Assert.AreEqual("000000 808080 FFFFFF E48080 C80000 C80000", List(three, 0, 5, 10, 35, 60, 100));
         Assert.AreEqual("0 0.1 0.6 1", string.Join(' ', three.GetGradient().Stops.Select(static stop => (stop.Position.Units / 100_000d).ToString("0.###", CultureInfo.InvariantCulture))));
 
-        Assert.AreEqual("C80000", List(new RegionMapColors(null, red, theme, [7]), 7));
-        Assert.AreEqual(red, new RegionMapColors(null, red, theme, []).GetColor(0));
+        // Only one value has the highest color.
+        Assert.AreEqual("960000", Resolve(new RegionMapColors(null, red, theme, [7]), 7));
+        Assert.AreEqual("960000", Resolve(new RegionMapColors(null, red, theme, []), 0));
+
+        // The pixels of the map that PowerPoint drew from team-authored/region-map-europe (T16.16.06).
+        var measured = new RegionMapColors(null, ColorSpec.FromSrgb(0x44, 0x72, 0xC4), theme, [10, 20, 30, 40, 50]);
+        Assert.AreEqual("DAE3F3 AFC0DC 859CC5 5A79AE 2F5597", Resolve(measured, 10, 20, 30, 40, 50));
+
+        string Resolve(RegionMapColors colors, params double[] values)
+        {
+            return string.Join(' ', values.Select(value => theme.Resolve(colors.GetColor(value))).Select(static color => string.Concat(new[] { color.R, color.G, color.B }.Select(static part => ((int)Math.Round(part * 255)).ToString("X2", CultureInfo.InvariantCulture)))));
+        }
 
         static string List(RegionMapColors colors, params double[] values)
         {
@@ -171,7 +181,7 @@ public sealed class RegionMapGeometryTests
 
         deck.Sink.AssertNone();
         string[] fills = [.. FamilyTestChart.List(page).Where(static item => item.StartsWith("fill", StringComparison.Ordinal)).Select(static item => item.Split(' ')[1])];
-        ChartTestDeck.AssertItems("d9d9d9|100000|200000", fills);
+        ChartTestDeck.AssertItems("e0e0e0|100000|200000", fills);
         ChartTestDeck.AssertItems("France|Spain", ChartTestDeck.Texts(page));
         ChartLayout layout = deck.GetLayout(chart);
         Assert.IsTrue(layout.Series[0].Points.All(static point => point.Kind == PointGeometryKind.Region && point.Bounds.Width.ToPoints() > 50));

@@ -13,8 +13,12 @@ namespace PowerSharp.Rendering.Charts;
 
 /// <summary>
 /// The colors of the values of a region map (T17.21.05, FR-CHR-140): from the color of the lowest stop to that of the highest, through that of the middle one when there are three. Without colors in the file they
-/// go from a light tone of the color of the series to the color itself.
+/// go from a light tone of the color of the series to a dark one.
 /// </summary>
+/// <remarks>
+/// Measured in a map of five countries that PowerPoint 16.0 build 20729 drew with the Office theme (T16.16.06): DAE3F3, AFC0DC, 859CC5, 5A79AE and 2F5597 for 10, 20, 30, 40 and 50 and an
+/// <c>accent1</c> of 4472C4, so the ends are the color with <c>lumMod</c> 20 % and <c>lumOff</c> 80 % and with <c>lumMod</c> 75 %, and the values between them are mixed in sRGB.
+/// </remarks>
 internal sealed class RegionMapColors
 {
     private readonly EffectiveTheme? _theme;
@@ -41,7 +45,8 @@ internal sealed class RegionMapColors
         _isDeclared = scale is not null;
         if (scale is null)
         {
-            _stops = [(_range.Lowest, usual.AddTransform(ColorTransform.Tint(Ratio.FromPercent(20)))), (_range.Highest, usual)];
+            ColorSpec light = usual.AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(20))).AddTransform(ColorTransform.LuminanceOffset(Ratio.FromPercent(80)));
+            _stops = [(_range.Lowest, light), (_range.Highest, usual.AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(75))))];
             return;
         }
 
@@ -91,7 +96,9 @@ internal sealed class RegionMapColors
 
         byte Mix(float low, float high)
         {
-            return (byte)Math.Clamp(Math.Round((low + ((high - low) * share)) * 255), 0, 255);
+            // PowerPoint mixes the ends as they are in bytes and rounds a half up (measured).
+            (double lowest, double highest) = (Math.Round(low * 255), Math.Round(high * 255));
+            return (byte)Math.Clamp(Math.Floor(lowest + ((highest - lowest) * share) + 0.5), 0, 255);
         }
     }
 

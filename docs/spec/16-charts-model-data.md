@@ -2868,7 +2868,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
   - Histogram: `accent1`. The Pareto line `accent2`.
   - Funnel: `accent1`, or per point when varied.
   - Box-and-whisker: per series.
-  - Region map: a two-color scale from `accent1` at `lumMod 20000 lumOff 80000` to `accent1` unless `ValueColors` is declared.
+  - Region map: a two-color scale from `accent1` at `lumMod 20000 lumOff 80000` to `accent1` at `lumMod 75000`, mixed in sRGB, unless `ValueColors` is declared; regions without data are E0E0E0 with a white line (measured in one map that PowerPoint 16.0 build 20729 drew with the Office theme).
 
 ### 6.3 Chart text defaults
 
@@ -4496,7 +4496,7 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 
 1. **Hidden cells.** Resolved by T16.23.01: the indices are compacted (section 6.15).
 2. **Error cells in caches.** Resolved by T16.23.01: `#N/A` is kept as text, other errors are written as 0 (section 6.15).
-3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) were provisional. Resolved by T16.16.01 for classic charts: section 6.2 has the measured rules. Closed for seven extended layouts too; region maps are open.
+3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) were provisional. Resolved by T16.16.01 for classic charts: section 6.2 has the measured rules. Closed for seven extended layouts too. The color scale of region maps is measured with one theme and two-color scale only; that the gray of regions without data follows the background is assumed.
 4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, chart titles by 1.2 and axis titles by 1, except rich titles whose first paragraph has no `a:defRPr`, which are 18 pt ([17] §6.2.1).
 5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review. For extended charts there is no choice (SR-CHM-092): PowerPoint needs both parts.
 6. **DataTable binding.** If trim analysis reports warnings for `System.Data.DataTable`, does the adapter ship in an optional package? Proposed: yes. Decided by API review and E02.
