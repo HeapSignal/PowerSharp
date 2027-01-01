@@ -11,6 +11,7 @@ namespace PowerSharp.Conformance.External;
 /// <summary>
 /// OpenDocument presentations in PowerSharp and in LibreOffice (T23.25.06, TR-ODP-008): the decks of the corpus as both programs draw them (RR-ODP-004), and what PowerSharp writes for them as LibreOffice draws it
 /// against the source as PowerSharp draws it (RR-ODP-005). Every page counts here, also those with features that a load or a save reports as approximated.
+/// The files with <c>feature:odf-corpus</c> have their pictures in the corpus, and <c>OdfCorpusVisualTests</c> compares them.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.External)]
@@ -53,7 +54,7 @@ public sealed class OdpVisualTests
     private async Task<double[]> MeasureAsync(Func<LibreOfficeComparison, string, byte[], CancellationToken, Task<LibreOfficeFile>> check)
     {
         CancellationToken ct = TestContext.CancellationToken;
-        CorpusFile[] decks = [.. CorpusApi.Query("format:odp and not hostile and not malformed")];
+        CorpusFile[] decks = [.. CorpusApi.Query("format:odp and not hostile and not malformed and not feature:odf-corpus")];
         if (decks.Length == 0 || !decks.All(static file => file.IsCached))
         {
             Assert.Inconclusive("The OpenDocument files of the corpus are not in the cache; run: " + CorpusApi.FetchCommand);

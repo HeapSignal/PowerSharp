@@ -41,7 +41,7 @@ internal sealed class ReferenceRun : IDisposable
     /// <returns>Our picture.</returns>
     public RgbaImage Compare(string id, int number, IReadOnlyList<string> tags, Slide slide, RgbaImage expected, RenderOptions? options = null)
     {
-        RgbaImage actual = Render(slide, options ?? new RenderOptions { Fonts = InstalledFonts.Options }, expected.Width, expected.Height);
+        RgbaImage actual = RenderAtSizeOf(expected, slide, options ?? new RenderOptions { Fonts = InstalledFonts.Options });
         string picture = string.Create(CultureInfo.InvariantCulture, $"{id.Replace('/', '-').Replace('#', '-')}-{number}.png");
         _ = Directory.CreateDirectory(Folder);
         File.WriteAllBytes(Path.Combine(Folder, picture), TestPng.Write(Heatmap.Draw(expected, actual)));
@@ -63,6 +63,20 @@ internal sealed class ReferenceRun : IDisposable
     public static RgbaImage Render(Slide slide, RenderOptions options, int width = PowerPointRenders.Width, int height = PowerPointRenders.Height)
     {
         using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = width, Height = height, Backend = RasterBackendKind.Managed }, options);
+        return ManagedRasterVisualRenderer.Copy(image.Pixels);
+    }
+
+    // The applications stretch a page to the whole pixels of a picture, such as 959.4 to 960. We do the same for less than a pixel; a page of another shape keeps its size, and the comparison fails.
+    private static RgbaImage RenderAtSizeOf(RgbaImage expected, Slide slide, RenderOptions options)
+    {
+        RgbaImage actual = Render(slide, options, expected.Width, expected.Height);
+        if ((actual.Width == expected.Width && actual.Height == expected.Height) || Math.Abs(actual.Width - expected.Width) > 1 || Math.Abs(actual.Height - expected.Height) > 1)
+        {
+            return actual;
+        }
+
+        using RenderedImage image = slide.RenderToImage(
+            new RasterOptions { Width = expected.Width, Height = expected.Height, PreserveAspectRatio = false, Backend = RasterBackendKind.Managed }, options);
         return ManagedRasterVisualRenderer.Copy(image.Pixels);
     }
 

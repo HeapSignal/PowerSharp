@@ -37,6 +37,19 @@ public sealed class PptVisualTests
         run.Finish(SceneThresholds.Load() with { Median = 0.95, FifthPercentile = 0.90 }, TestContext);
     }
 
+    // The files that eng/windows/Old-Formats.ps1 made of the decks of the corpus (T22.26.01), with PowerPoint's pictures of them.
+    [TestMethod]
+    [Requirement("RR-PPT-003")]
+    [Timeout(1_800_000, CooperativeCancellation = true)]
+    public void FilesOfThePptCorpus_LookAsInPowerPoint()
+    {
+        using var run = new ReferenceRun(TestContext, "visual-ppt-corpus");
+        int files = OldFormatPictures.Compare(run, "feature:ppt-corpus", TestContext.CancellationToken);
+
+        TestContext.WriteLine(files + " files");
+        run.Finish(SceneThresholds.Load() with { Median = 0.95, FifthPercentile = 0.90 }, TestContext);
+    }
+
     // The requirement has only a median for these files.
     [TestMethod]
     [Requirement("RR-PPT-004")]
