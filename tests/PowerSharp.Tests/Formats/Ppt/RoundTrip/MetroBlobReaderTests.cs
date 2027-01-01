@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -13,6 +14,7 @@ using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Document;
 using PowerSharp.Tests.Formats.Ppt.Drawing;
 using PowerSharp.Tests.Formats.Ppt.Text;
+using PowerSharp.Tests.Pictures;
 using RoundTripDeck = PowerSharp.Tests.Formats.Ppt.Slides.PptDeck;
 
 namespace PowerSharp.Tests.Formats.Ppt.RoundTrip;
@@ -52,6 +54,24 @@ public sealed class MetroBlobReaderTests
         PreservedPayload kept = presentation.Slides[0].Shapes.Shapes.Single().Preserved.Single(
             static payload => payload.LocalName == PreservedRecords.UnmappedPropertiesName);
         Assert.IsGreaterThanOrEqualTo(0, kept.Data.Span.IndexOf(metro), "The properties that a PPT save writes back have the package as it was.");
+    }
+
+    /// <summary>The package is gone when the load ends. A picture that was still read from it took the whole text of a shape with it, where it was also the picture of a bullet.</summary>
+    [TestMethod]
+    public void Load_PictureOfThePackage_CanBeReadAfterTheLoad()
+    {
+        byte[] picture = PictureDeck.Png(7, 7);
+        byte[] metro = RoundTripPackages.Metro(
+            "<p:sp " + RoundTripPackages.Namespaces + "><p:nvSpPr><p:cNvPr id=\"17\" name=\"Glowing\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>" + Frame
+            + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>" + Glow
+            + "</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Hello</a:t></a:r></a:p></p:txBody></p:sp>",
+            picture);
+
+        using Presentation presentation = Load(metro, Green, "Hello", out _);
+
+        PresentationImage image = presentation.Images.Single();
+        Assert.AreEqual(7, image.Info!.PixelWidth, "The size is asked for before the content.");
+        CollectionAssert.AreEqual(picture, image.ReadAllBytes().ToArray());
     }
 
     [TestMethod]

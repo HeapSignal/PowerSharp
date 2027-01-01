@@ -110,7 +110,7 @@ internal sealed class ImagePartReader
     {
         string? partName = part.Kind == PartKind.Image ? part.Name.Value : null;
         PresentationImage image;
-        if (part.Length is { } length)
+        if (part.Length is { } length && !part.IsResolved)
         {
             if (length == 0)
             {

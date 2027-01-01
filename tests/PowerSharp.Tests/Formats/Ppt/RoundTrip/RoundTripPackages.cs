@@ -23,7 +23,8 @@ internal static class RoundTripPackages
 
     private const string ContentTypes =
         "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
-        + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/></Types>";
+        + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+        + "<Default Extension=\"png\" ContentType=\"image/png\"/></Types>";
 
     internal static byte[] Zip(params (string Name, string Text)[] entries)
     {
@@ -121,6 +122,21 @@ internal static class RoundTripPackages
             ("_rels/.rels", Rels((Extensions + "shapeXml", "drs/shapexml.xml"), (Extensions + "downRev", "drs/downrev.xml"))),
             ("drs/shapexml.xml", shape),
             ("drs/downrev.xml", "<a:downRevStg " + Namespaces + ">" + downRevision + "</a:downRevStg>"));
+    }
+
+    /// <summary>The package of a metroBlob whose shape has a picture with the relationship rId1.</summary>
+    internal static byte[] Metro(string shape, byte[] picture)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(Metro(shape));
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            Write(zip, "drs/_rels/shapexml.xml.rels", Rels((Relations + "image", "/media/image1.png")));
+            using Stream media = zip.CreateEntry("media/image1.png").Open();
+            media.Write(picture);
+        }
+
+        return stream.ToArray();
     }
 
     internal static byte[] Number32(ushort type, uint value)
