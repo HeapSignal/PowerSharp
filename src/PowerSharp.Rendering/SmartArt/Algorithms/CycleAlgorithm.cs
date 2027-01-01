@@ -13,7 +13,7 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// <summary>The algorithm <c>cycle</c>: children on a circle or a part of it (FR-SMA-173).</summary>
 /// <remarks>
 /// Measured in PowerPoint 16.0 build 20625: the circle is the largest whose children fit the box, but not larger than the box itself when it is whole, and
-/// <c>diam</c> only makes it smaller. Children shrink until no two of their boxes overlap, turned or not. The rectangle around the children is aligned, not the circle.
+/// <c>diam</c> only makes it smaller; with a rule for it the circle is as large as its children need it. Children shrink until no two of their boxes overlap, turned or not. The rectangle around the children is aligned, not the circle.
 /// Measured in PowerPoint for macOS 16.118: neighbors on the circle keep <c>sibSp</c>, which shrinks with them, between their outlines on the line between their
 /// centers, and an <c>sp</c> item has a place on the circle like any other child. <c>sp</c> is the same between the child in the center and those on the circle.
 /// With a child in the center the circle may be larger than the narrower side of the box. A child that a rule made wider keeps that width at every scale.
@@ -91,9 +91,20 @@ internal static class CycleAlgorithm
 
         List<(double Width, double Height)> connectors = SizeConnectors(pass, item, ring, slot, scale);
         double radius = FindRadius(pass, slot, ring, points, center, Math.Abs(span) >= 360, connectors);
+        // Text that asked for more width than its shape got shrinks the space between the shapes, not the shapes (macOS 16.118.1, Diverging Radial).
+        double given = 1;
+        for (int i = 0; i < widths.Count; i += 2)
+        {
+            given = widths[i + 1] > 0 ? Math.Min(given, widths[i] / widths[i + 1]) : given;
+        }
+
+        double spacing = given * (pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0);
+        double centerSpacing = given * (center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0);
+
         if (pass.Solver.IsSet(item, ConstraintType.Diameter))
         {
-            radius = Math.Min(radius, Math.Max(0, pass.Solver.Get(item, ConstraintType.Diameter)) / 2);
+            double diameter = Math.Max(0, pass.Solver.Get(item, ConstraintType.Diameter));
+            radius = Math.Min(radius, Math.Max(diameter, Math.Min(GetGreatestDiameter(pass, item), 2 * GetLeastRadius(ring, points, center, Math.Abs(span) >= 360, spacing, centerSpacing))) / 2);
         }
 
         bool fits = radius >= 0;
@@ -114,18 +125,8 @@ internal static class CycleAlgorithm
             });
         }
 
-        // Text that asked for more width than its shape got shrinks the space between the shapes, not the shapes (macOS 16.118.1, Diverging Radial).
-        double given = 1;
-        for (int i = 0; i < widths.Count; i += 2)
-        {
-            given = widths[i + 1] > 0 ? Math.Min(given, widths[i] / widths[i + 1]) : given;
-        }
-
-        double spacing = given * (pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0);
-        double centerSpacing = given * (center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0);
-
         // Shapes with a negative distance overlap by at most that much.
-        fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
+        fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing >= 0 || radius >= GetAlternateRadius(ring, points, Math.Abs(span) >= 360) - LayoutPass.Tolerance) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
         BlockBounds bounds = AddConnectors(BlockBounds.OfContent(placed), placed, center is null ? 0 : 1, connectors);
         double moveX = Alignment.Horizontal(item, slot.Width, bounds.Width) - bounds.Left;
         double moveY = Alignment.Vertical(item, slot.Height, bounds.Height) - bounds.Top;
@@ -209,6 +210,74 @@ internal static class CycleAlgorithm
                 radius = Math.Min(radius, Math.Max(0, available) / distance);
             }
         }
+    }
+
+    // A rule for the diameter lets the circle grow up to its value, and only as far as the children need it (Windows 16.0.20729).
+    private static double GetGreatestDiameter(LayoutPass pass, LayoutItem item)
+    {
+        foreach (Rule rule in item.Instance.Rules)
+        {
+            if (rule.Type == ConstraintType.Diameter && rule.For is ConstraintRelationship.Self && RuleApplier.IsUsable(rule))
+            {
+                double goal = RuleApplier.GetGoal(pass.Solver, item, rule);
+                return double.IsNaN(goal) ? 0 : Math.Max(0, goal);
+            }
+        }
+
+        return 0;
+    }
+
+    // The smallest radius at which the children keep their distances.
+    private static double GetLeastRadius(List<LayoutBlock> ring, List<(double X, double Y)> points, LayoutBlock? center, bool isWhole, double spacing, double centerSpacing)
+    {
+        double radius = spacing < 0 ? GetAlternateRadius(ring, points, isWhole) : 0;
+        for (int i = 0; i < ring.Count; i++)
+        {
+            if (center is not null)
+            {
+                radius = Math.Max(radius, Reach(ring[i], points[i].X, points[i].Y) + Reach(center, points[i].X, points[i].Y) + centerSpacing);
+            }
+
+            for (int j = i + 1; j < ring.Count; j++)
+            {
+                bool areNeighbors = j == i + 1 || (isWhole && i == 0 && j == ring.Count - 1);
+                if (areNeighbors || spacing >= 0)
+                {
+                    radius = Math.Max(radius, GetRadiusFor(points, i, j, GetTouch(ring, points, i, j) + (areNeighbors ? spacing : 0)));
+                }
+            }
+        }
+
+        return radius;
+    }
+
+    // A negative distance lets neighbors overlap, but never a child and the one after the next, even when a circle of three makes those neighbors too (Windows 16.0.20729).
+    private static double GetAlternateRadius(List<LayoutBlock> ring, List<(double X, double Y)> points, bool isWhole)
+    {
+        double radius = 0;
+        int count = ring.Count;
+        for (int i = 0; count > 2 && i < (isWhole ? count : count - 2); i++)
+        {
+            int other = (i + 2) % count;
+            radius = Math.Max(radius, GetRadiusFor(points, i, other, GetTouch(ring, points, i, other)));
+        }
+
+        return radius;
+    }
+
+    // The distance between the centers of two children that touch.
+    private static double GetTouch(List<LayoutBlock> ring, List<(double X, double Y)> points, int one, int other)
+    {
+        (double x, double y) = (points[other].X - points[one].X, points[other].Y - points[one].Y);
+        double length = Math.Sqrt((x * x) + (y * y));
+        return length > 1e-9 ? length * (Reach(ring[one], x, y) + Reach(ring[other], x, y)) : 0;
+    }
+
+    private static double GetRadiusFor(List<(double X, double Y)> points, int one, int other, double distance)
+    {
+        (double x, double y) = (points[other].X - points[one].X, points[other].Y - points[one].Y);
+        double length = Math.Sqrt((x * x) + (y * y));
+        return length > 1e-9 ? distance / length : 0;
     }
 
     // Whether two shapes overlap that have no distance of their own that allows it.

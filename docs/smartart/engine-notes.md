@@ -240,7 +240,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - A reference by the kind of a relationship without a name (`refFor="ch"`) leaves out `sp` items. This rests on the reference drawings of Equation alone: PowerPoint refuses our definitions with such a reference when an `sp` item stands beside the shapes.
 - What the engine lacks: in Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (macOS 16.118.1).
 
-**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 620 are within the tolerances of TR-SMA-005, 84 in 39 layouts are not. In the pictures 63 slides of 29 layouts have an SSIM below 0.93, and 23 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
+**Open: all layouts on Windows** (work in progress, T18.28.01). `Oracle/ShapeDifferenceProbe.cs` compares the 704 diagrams of the step `smartart-corpus` (PowerPoint 16.0.20729, frame 800 by 420 points) shape by shape: 627 are within the tolerances of TR-SMA-005, 77 in 35 layouts are not. In the pictures 59 slides have an SSIM below 0.93, and 20 have a fill that differs. The numbers of nodes are those that differ, the shift is the largest one in percent of the frame. The causes are not known unless the table says so.
 
 | Layouts | Nodes | Shift | What differs |
 |---|---|---|---|
@@ -248,8 +248,6 @@ The later processes and the cycles of the catalog added these, measured with Pow
 | `hierarchy5`, `hierarchy6` | 3, 7, 12 | 12.9 | |
 | `hProcess7` | 3, 7, 12 | 15.4 | Columns of 260.5 pt and gaps of 9.2 pt in PowerPoint, 229.9 and 55 pt here (3 nodes) |
 | `hList2` | 3, 7, 12 | 3.3 | |
-| `arrow1`, `arrow5` | 3, 7 | 5.1 | The turned arrows just touch in PowerPoint and overlap here: the distance to the size of a shape is 1.156 there, 0.804 here |
-| `cycle1` | 3, 7, 12 | 26.3 | |
 | Step Up Process, Step Down Process, Sub-Step Process | 1, 3, 7, 12 | 48.0 | Steps that overlap over the whole frame |
 | Picture Accent Blocks | 3, 7, 12 | 28.4 | The last row, when it is not full, is at the right in PowerPoint |
 | Snapshot Picture List | 3 | 51.1 | |
@@ -268,6 +266,12 @@ Of our own definitions, PowerSharp differs in 24 of the 108 that were given to P
 - Arcs of connectors between wide shapes in a flow or on a circle, when `diam` is missing, negative or has a value without `op="equ"` (6 cases). Without a diameter PowerPoint draws the smallest arc that is possible. An arrow between boxes that overlap on a circle takes other sides (1 case).
 - `op="equ"` without a reference for texts in different rows of a row: PowerPoint gives all of them the width of the smallest after its row shrank (4 cases). With a reference it also places the second level left of the frame or above it, which looks like a fault (9 cases).
 - Lines in lines with `fallback` `2D` (3 cases), and a text that refers to a row that refers to a column without a width (1 case).
+
+**Size of a ring on Windows** (16.0.20729; cases `ringRule…` and `ringOverlap…` in `windows.json`). A rule for `diam` lets the circle grow up to its value, and only until the children have their distances; `INF` is no wish for a large circle (`cycle1`). With a negative `sibSp` neighbors overlap, but every second child does not. In a circle of three the neighbors are also every second child, so they just touch (`arrow1`, `arrow5`).
+
+Not the cause of the staircases of Step Up and Step Down Process: 45 definitions with every `linDir`, `secLinDir`, `secChAlign` and `chAlign`, and 96 of a `snake` with every `grDir`, `flowDir`, `contDir`, `bkpt` and `off`, agree in both programs. PowerPoint draws its default layout without a word when a definition is not valid, such as one with the same constraint twice: check that the saved deck still has the definition before counting a case.
+
+**Open: containers without a height in a row on Windows** (16.0.20729, 29 definitions, not in the engine yet). Such a `composite` is as high as the highest child that has a height of its own, before the row shrinks, and has no height when no child has one; children without a height take that of the container. PowerSharp gives the container all the room instead. An `op` of `lte` gives no height, and one of `gte` or `equ` gives it to the child but not to the container.
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 

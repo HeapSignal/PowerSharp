@@ -910,6 +910,74 @@
       {"geometry": "rect", "box": [3437, 726777, 2610445, 2610445]},
       {"geometry": "line", "box": [3318703, 1382916, 305124, 1298166]},
       {"geometry": "ellipse", "box": [3623827, 1382916, 2163610, 1298166]}
+    ]},
+    {"name": "ringRuleGrows", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"20\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2507999, 951578, 1080000, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [3132025, 2032421, 1080000, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [1883974, 2032421, 1080000, 1080000], "font": 20.0}
+    ]},
+    {"name": "ringRuleGrowsSpaced", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"20\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"0.5\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2507999, 717859, 1080000, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [3401900, 2266140, 1080000, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [1614099, 2266140, 1080000, 1080000], "font": 20.0}
+    ]},
+    {"name": "ringNoRuleStays", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"20\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3034552, 2005105, 26894, 26894], "font": 20.0},
+      {"geometry": "rect", "box": [3050080, 2032000, 26894, 26894], "font": 20.0},
+      {"geometry": "rect", "box": [3019025, 2032000, 26894, 26894], "font": 20.0}
+    ]},
+    {"name": "ringRuleFour", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"20\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"0.5\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2500312, 653, 1095374, 1095374], "font": 20.0},
+      {"geometry": "rect", "box": [3983971, 1484312, 1095374, 1095374], "font": 20.0},
+      {"geometry": "rect", "box": [2500312, 2967971, 1095374, 1095374], "font": 20.0},
+      {"geometry": "rect", "box": [1016653, 1484312, 1095374, 1095374], "font": 20.0}
+    ]},
+    {"name": "ringOverlapThree", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.35\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2032992, 878, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [3206299, 2033106, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [859684, 2033106, 2030015, 2030015], "font": 12.0}
+    ]},
+    {"name": "ringOverlapEllipses", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.2\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"ellipse\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "ellipse", "box": [1960066, 174, 2175867, 2175867], "font": 12.0},
+      {"geometry": "ellipse", "box": [3049978, 1887958, 2175867, 2175867], "font": 12.0},
+      {"geometry": "ellipse", "box": [870153, 1887958, 2175867, 2175867], "font": 12.0}
+    ]},
+    {"name": "ringOverlapRule", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.35\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2189261, 846, 1717476, 1717476], "font": 12.0},
+      {"geometry": "rect", "box": [3422012, 896491, 1717476, 1717476], "font": 12.0},
+      {"geometry": "rect", "box": [2951143, 2345677, 1717476, 1717476], "font": 12.0},
+      {"geometry": "rect", "box": [1427380, 2345677, 1717476, 1717476], "font": 12.0},
+      {"geometry": "rect", "box": [956511, 896491, 1717476, 1717476], "font": 12.0}
+    ]},
+    {"name": "ringOverlapFive", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.6\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2114847, 780, 1866304, 1866304], "font": 12.0},
+      {"geometry": "rect", "box": [3269424, 839629, 1866304, 1866304], "font": 12.0},
+      {"geometry": "rect", "box": [2828415, 2196915, 1866304, 1866304], "font": 12.0},
+      {"geometry": "rect", "box": [1401280, 2196915, 1866304, 1866304], "font": 12.0},
+      {"geometry": "rect", "box": [960271, 839629, 1866304, 1866304], "font": 12.0}
+    ]},
+    {"name": "ringOverlapFour", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.8\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2032992, 481, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [3049503, 1016992, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [2032992, 2033503, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [1016481, 1016992, 2030015, 2030015], "font": 12.0}
+    ]},
+    {"name": "ringOverlapArc", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"><param type=\"stAng\" val=\"270\"/><param type=\"spanAng\" val=\"180\"/></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"-0.6\"/></constrLst><ruleLst></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1982, 2032497, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [596851, 596356, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [2032992, 1487, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [3469132, 596356, 2030015, 2030015], "font": 12.0},
+      {"geometry": "rect", "box": [4064001, 2032497, 2030015, 2030015], "font": 12.0}
+    ]},
+    {"name": "ringRuleEnds20", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"0.5\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"20\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2860792, 1576108, 374414, 374414], "font": 12.0},
+      {"geometry": "rect", "box": [3171042, 2113477, 374414, 374414], "font": 12.0},
+      {"geometry": "rect", "box": [2550543, 2113477, 374414, 374414], "font": 12.0}
+    ]},
+    {"name": "ringRuleEnds60", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"cycle\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"n\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"n\" refType=\"w\" refFor=\"ch\" refForName=\"n\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"n\" op=\"equ\" val=\"12\"/><constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"n\" fact=\"0.5\"/><constr type=\"diam\" val=\"1\"/></constrLst><ruleLst><rule type=\"diam\" val=\"60\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"n\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2486917, 665652, 1122164, 1122164], "font": 12.0},
+      {"geometry": "rect", "box": [3416758, 2276183, 1122164, 1122164], "font": 12.0},
+      {"geometry": "rect", "box": [1557077, 2276183, 1122164, 1122164], "font": 12.0}
     ]}
   ]
 }
