@@ -80,8 +80,11 @@ internal sealed class SessionCaches
     /// <summary>The most bytes of pixels of pictures that a session keeps.</summary>
     internal const long ImageBytes = 256L * 1024 * 1024;
 
-    /// <summary>The most bytes of them, in a run that draws each page once, for pictures that only one page has asked for.</summary>
-    internal const long RunImageBytes = 16L * 1024 * 1024;
+    /// <summary>
+    /// The most bytes of them, in a run that draws each page once, for pictures that only one page has asked for. With less, a deck whose photos come back after some slides decodes each
+    /// of them anew and takes twice the time; with this, 50 slides with photos stay within the memory of NFR-NFR-103.
+    /// </summary>
+    internal const long RunImageBytes = 64L * 1024 * 1024;
 
     /// <summary>The most bytes of them in an export, whose writer asks for most pictures once and writes them once.</summary>
     internal const long ExportImageBytes = 4L * 1024 * 1024;
