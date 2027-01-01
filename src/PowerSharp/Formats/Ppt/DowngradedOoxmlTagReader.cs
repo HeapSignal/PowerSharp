@@ -60,6 +60,9 @@ internal sealed class DowngradedOoxmlTagReader
     private readonly Dictionary<Shape, Shape> _replaced = new(ReferenceEqualityComparer.Instance);
     private RoundTripPackage? _package;
     private PartGraphNode? _slidePart;
+    private bool _hasPage;
+    private bool _hidesMasterAnimations;
+    private bool _isShadedToTitle;
 
     private DowngradedOoxmlTagReader(PptLoadContext context, RoundTripPayloads payloads, long offset)
     {
@@ -113,6 +116,29 @@ internal sealed class DowngradedOoxmlTagReader
                 ShapeList target = known.GroupId != 0 && tree.FindById(known.GroupId) is ShapeGroup group ? group.Shapes : tree.Shapes;
                 Attach(tree, shape, id, [], () => target.Insert(Math.Min(known.Index, target.Count), shape));
             }
+        }
+    }
+
+    /// <summary>Sets the flags of the page that its records have no place for (<see cref="PageFlags"/>).</summary>
+    /// <param name="page">The slide or notes page, whose background has been read.</param>
+    internal void RestoreFlags(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (_hidesMasterAnimations)
+        {
+            if (page is Slide slide)
+            {
+                slide.ShowMasterPlaceholderAnimations = false;
+            }
+            else if (page is NotesPage notes)
+            {
+                notes.ShowMasterPlaceholderAnimations = false;
+            }
+        }
+
+        if (_isShadedToTitle && page.BackgroundOrNull is { Properties: { } properties } background)
+        {
+            background.Properties = properties with { ShadeToTitle = true };
         }
     }
 
@@ -220,7 +246,8 @@ internal sealed class DowngradedOoxmlTagReader
         {
             bool isSlide = edge.Relationship.Type == DowngradedOoxmlTagWriter.SlideRelationship;
             bool isControl = edge.Relationship.Type == DowngradedOoxmlTagWriter.ControlRelationship;
-            if (!isSlide && !isControl && edge.Relationship.Type != DowngradedOoxmlTagWriter.ShapeRelationship)
+            bool isPage = edge.Relationship.Type == DowngradedOoxmlTagWriter.PageRelationship;
+            if (!isSlide && !isControl && !isPage && edge.Relationship.Type != DowngradedOoxmlTagWriter.ShapeRelationship)
             {
                 continue;
             }
@@ -233,6 +260,18 @@ internal sealed class DowngradedOoxmlTagReader
             if (isSlide)
             {
                 _slidePart = part;
+            }
+            else if (isPage)
+            {
+                if (_package.ReadXml(part) is not { } page)
+                {
+                    return null;
+                }
+
+                _hasPage = true;
+                _hidesMasterAnimations = IsSet(page.Attribute(DowngradedOoxmlTagWriter.MasterAnimationsAttribute), "0", "false");
+                _isShadedToTitle = IsSet(
+                    page.Element(s_presentation + "cSld")?.Element(s_presentation + "bg")?.Element(s_presentation + "bgPr")?.Attribute(DowngradedOoxmlTagWriter.ShadeToTitleAttribute), "1", "true");
             }
             else if (isControl)
             {
@@ -255,7 +294,12 @@ internal sealed class DowngradedOoxmlTagReader
         }
 
         // The writer makes no empty package: the repair of a damaged one can leave nothing.
-        return _shapes.Count > 0 || _controls.Count > 0 || _slidePart is not null ? this : null;
+        return _shapes.Count > 0 || _controls.Count > 0 || _slidePart is not null || _hasPage ? this : null;
+    }
+
+    private static bool IsSet(XAttribute? attribute, string number, string word)
+    {
+        return attribute is not null && (attribute.Value == number || attribute.Value == word);
     }
 
     private Slide? FindSlide(PartName part)

@@ -47,6 +47,10 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// transition, timing or comments.
 /// </para>
 /// <para>
+/// <b>Flags.</b> A relationship of the type <see cref="PageRelationship"/> leads to a page element, <c>p:sld</c> or <c>p:notes</c>, that says only what the records have no place for
+/// (<see cref="PageFlags"/>): <c>showMasterPhAnim</c>, and <c>shadeToTitle</c> on <c>p:cSld/p:bg/p:bgPr</c>.
+/// </para>
+/// <para>
 /// <b>Related parts.</b> The parts that an element leads to, such as pictures and charts, are in the package with the names and relationships that they have in a PPTX file. Other pages are
 /// not: a relationship to a slide has the target <c>/ppt/slides/slide</c><i>n</i><c>.xml</c>, where <i>n</i> is the position of the slide in the presentation, from 1.
 /// </para>
@@ -64,6 +68,15 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     /// <summary>The type of the relationship of the package to the properties of the slide.</summary>
     internal const string SlideRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedSlide";
+
+    /// <summary>The type of the relationship of the package to the flags of the page.</summary>
+    internal const string PageRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedPage";
+
+    /// <summary>The attribute of a page that leaves out the animations of the placeholders of its master.</summary>
+    internal const string MasterAnimationsAttribute = "showMasterPhAnim";
+
+    /// <summary>The attribute of a background that is shaded to the title.</summary>
+    internal const string ShadeToTitleAttribute = "shadeToTitle";
 
     private const string ElementContentType = "application/xml";
     private const string OfficeDocument = "/officeDocument";
@@ -141,7 +154,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         var slide = page.Page as Slide;
         bool isSlideDowngraded = slide is not null && (_context.Losses.IsDowngraded(slide) || LosesAnimatedShape(slide));
         ActiveXControl[] controls = [.. slide?.ControlsOrNull?.Where(_context.Losses.IsDowngraded) ?? []];
-        return shapes.Count == 0 && controls.Length == 0 && !isSlideDowngraded ? container : Insert(container, CreatePackage(page.Page, shapes, controls, isSlideDowngraded));
+        return shapes.Count == 0 && controls.Length == 0 && !isSlideDowngraded && !PageFlags.HidesMasterAnimations(page.Page) && !PageFlags.IsShadedToTitle(page.Page) ? container : Insert(container, CreatePackage(page.Page, shapes, controls, isSlideDowngraded));
     }
 
     private void AddDowngraded(ShapeList shapes, List<Shape> downgraded)
@@ -349,6 +362,17 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         {
             var properties = new XElement(root.Name, root.Attributes(), root.Elements().Where(static element => element.Name != s_presentation + "cSld" && !IsExtension(element)));
             AddElement(SlideRelationship, properties, page.Relationships.Where(IsComments), _main!.Relationships.Where(IsCommentAuthors));
+        }
+
+        bool hidesAnimations = PageFlags.HidesMasterAnimations(model);
+        bool isShaded = PageFlags.IsShadedToTitle(model);
+        if (hidesAnimations || isShaded)
+        {
+            var flags = new XElement(
+                root.Name,
+                hidesAnimations ? new XAttribute(MasterAnimationsAttribute, "0") : null,
+                isShaded ? new XElement(s_presentation + "cSld", new XElement(s_presentation + "bg", new XElement(s_presentation + "bgPr", new XAttribute(ShadeToTitleAttribute, "1")))) : null);
+            AddElement(PageRelationship, flags, [], null);
         }
 
         using var content = new MemoryStream();

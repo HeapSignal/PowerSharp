@@ -215,6 +215,22 @@ public sealed class CfbStorageApiTests
         CollectionAssert.AreEqual(Pattern(40), ReadAll(storage.GetStream("Leaf")!));
     }
 
+    [TestMethod]
+    [Requirement("FR-PKG-335")]
+    public void Open_PathsLongerThanTheBound_IsCorrupt()
+    {
+        var builder = new CfbBuilder();
+        CfbEntrySpec current = builder.Root;
+        for (int depth = 0; depth < 2000; depth++)
+        {
+            current = current.AddStorage(new string('D', 31));
+        }
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Open(builder));
+
+        Assert.AreEqual("PS0671", exception.Code.Value);
+    }
+
     // ------------------------------------------------------------------ metadata
 
     [TestMethod]

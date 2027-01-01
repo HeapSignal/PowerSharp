@@ -74,7 +74,9 @@ internal static class NotesReader
         HeadersFootersMapper.Apply(settings, notes.HeaderFooter, notes);
 
         // The private copy of what the binary format cannot hold counts before the records, as on a slide.
-        DowngradedOoxmlTagReader.Open(context, reader, container)?.RestoreShapes(notes);
+        var original = DowngradedOoxmlTagReader.Open(context, reader, container);
+        original?.RestoreFlags(notes);
+        original?.RestoreShapes(notes);
         PageRecords.PreserveUnknown(context, reader, container, notes);
     }
 

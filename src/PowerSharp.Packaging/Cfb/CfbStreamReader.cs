@@ -67,7 +67,10 @@ internal sealed class CfbStreamReader
     private readonly CfbFat _fat;
     private readonly CfbDirectoryEntry _root;
     private readonly OperationScope _scope;
+    private readonly HashSet<int> _counted = [];
     private CfbMiniStream? _mini;
+    private long _sectorsOfStreams;
+    private long _miniSectorsOfStreams;
 
     /// <summary>Initializes a reader of the streams of an opened file.</summary>
     /// <param name="sectors">The sector reader of the file; the reader does not dispose it.</param>
@@ -137,6 +140,11 @@ internal sealed class CfbStreamReader
 
             long needed = (declared + unit - 1) / unit;
             uint[] chain = ReadChain(walker, entry.StartSector, needed, ref checkpoint);
+            if (_counted.Add(entry.Id))
+            {
+                CountSectors(ref (isMini ? ref _miniSectorsOfStreams : ref _sectorsOfStreams), chain.LongLength, walker, entry.Id);
+            }
+
             long length = declared;
             long available = chain.LongLength * unit;
             if (available < declared)
@@ -197,6 +205,21 @@ internal sealed class CfbStreamReader
     {
         string path = EntryPath(id);
         diagnostics.Report(DiagnosticDescriptors.CfbShortChain, new DiagnosticLocation(RecordPath: path), deduplicationKey: path);
+    }
+
+    // A sector belongs to one stream. Streams that share some are read, but all streams of a file together cannot have more sectors than it has: without this bound a small
+    // file could have any number of streams as long as itself.
+    private void CountSectors(ref long total, long sectors, CfbChainWalker walker, int id)
+    {
+        total += sectors;
+        if (total > walker.Limit)
+        {
+            CfbHeader.ThrowCorrupt(
+                _scope.Diagnostics,
+                EntryPath(id),
+                null,
+                string.Create(CultureInfo.InvariantCulture, $"The streams have {total} sectors together, but the {walker.TableName} covers only {walker.Limit}: they share sectors."));
+        }
     }
 
     // One chain: the unit is a sector, or a mini sector for a stream of the mini stream.

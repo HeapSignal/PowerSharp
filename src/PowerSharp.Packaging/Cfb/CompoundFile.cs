@@ -49,6 +49,10 @@ public sealed class CompoundFile : IDisposable
 {
     internal const string RootName = "Root Entry";
 
+    // The characters that the paths of all entries may have together: 16 Mi, and 256 more for each entry. The paths of storages in storages grow with the square of their number.
+    private const long MaxPathCharacters = 16 * 1024 * 1024;
+    private const int PathCharactersPerEntry = 256;
+
     private readonly CfbStreamReader? _reader;
     private readonly Stream? _source;
     private readonly CfbStorage _root;
@@ -201,23 +205,34 @@ public sealed class CompoundFile : IDisposable
     private void BuildTree(CfbDirectoryEntry rootEntry, OperationScope scope)
     {
         CancellationCheckpoint checkpoint = scope.CreateCheckpoint();
-        var pending = new Stack<(CfbDirectoryEntry Source, CfbStorage Target)>();
-        pending.Push((rootEntry, _root));
+        var pending = new Stack<(CfbDirectoryEntry Source, CfbStorage Target, long PathLength)>();
+        pending.Push((rootEntry, _root, 0));
+        long characters = 0;
+        long allowed = MaxPathCharacters;
         while (pending.Count > 0)
         {
-            (CfbDirectoryEntry source, CfbStorage target) = pending.Pop();
+            (CfbDirectoryEntry source, CfbStorage target, long parentPath) = pending.Pop();
             ImmutableArray<CfbDirectoryEntry> children = source.Children;
+            allowed += (long)children.Length * PathCharactersPerEntry;
             var entries = new CfbEntry[children.Length];
             for (int index = 0; index < entries.Length; index++)
             {
                 checkpoint.Tick();
                 CfbDirectoryEntry child = children[index];
+                long path = parentPath + child.Name.Length + 1;
+                characters += path;
+                if (characters > allowed)
+                {
+                    CfbHeader.ThrowCorrupt(
+                        scope.Diagnostics, CfbStreamReader.EntryPath(child.Id), null, "The storages are nested so deeply that the paths of the entries are longer than a reader can hold.");
+                }
+
                 if (child.IsStorage)
                 {
                     var storage = new CfbStorage(this, child.Name);
                     storage.CopyMetadata(child);
                     entries[index] = storage;
-                    pending.Push((child, storage));
+                    pending.Push((child, storage, path));
                 }
                 else
                 {

@@ -543,6 +543,48 @@ public sealed class DowngradedOoxmlTagReaderTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void FlagsOfPages_ComeBackWithTheTag_AndAreReported(bool writesRoundTripRecords)
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = AddSlide(presentation);
+        NotesPage notes = slide.EnsureNotes();
+        SlideLayout layout = slide.Layout!;
+        slide.ShowMasterPlaceholderAnimations = false;
+        notes.ShowMasterPlaceholderAnimations = false;
+        layout.ShowMasterPlaceholderAnimations = false;
+        var background = new BackgroundProperties(Fill.Solid(ColorSpec.FromHex("FFC000")), null, shadeToTitle: true);
+        foreach (SlideBase page in new SlideBase[] { slide, notes, layout, presentation.Masters[0] })
+        {
+            page.Background.Properties = background;
+        }
+
+        Slide plain = AddSlide(presentation);
+        plain.Background.Properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromHex("FFC000")));
+
+        using Presentation read = Load(SaveFile(presentation, writesRoundTripRecords: writesRoundTripRecords), out string[] codes);
+
+        Assert.IsFalse(read.Slides[0].ShowMasterPlaceholderAnimations);
+        Assert.IsFalse(read.Slides[0].Notes!.ShowMasterPlaceholderAnimations);
+        Assert.IsTrue(read.Slides[0].Background.Properties!.ShadeToTitle);
+        Assert.IsTrue(read.Slides[0].Notes!.Background.Properties!.ShadeToTitle);
+        Assert.IsTrue(read.Slides[1].ShowMasterPlaceholderAnimations);
+        Assert.IsFalse(read.Slides[1].Background.Properties!.ShadeToTitle);
+        Assert.DoesNotContain("PS2212", codes);
+        if (writesRoundTripRecords)
+        {
+            Assert.IsFalse(read.Slides[0].Layout!.ShowMasterPlaceholderAnimations);
+            Assert.IsTrue(read.Slides[0].Layout!.Background.Properties!.ShadeToTitle);
+        }
+
+        PptConversionPlan plan = PptConversionPlanner.Default.Plan(presentation, new PptSaveOptions { WriteRoundTripRecords = writesRoundTripRecords }, DocumentFormat.Ppt);
+        int layouts = writesRoundTripRecords ? 0 : 1;
+        Assert.AreEqual(2 + layouts, plan.ElementLosses.Count(static loss => loss is { Code: "PS0102", Feature: "page.masterPlaceholderAnimations" }));
+        Assert.AreEqual(3 + layouts, plan.ElementLosses.Count(static loss => loss is { Code: "PS0102", Feature: "background.shadeToTitle" }));
+    }
+
+    [TestMethod]
     public void NotesAndTheirSlide_HaveEachTheirOwnHash()
     {
         using Presentation presentation = CreateNotes();

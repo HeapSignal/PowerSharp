@@ -63,6 +63,15 @@ internal static class VbaSignatureLocator
         return s_schemes.Any(scheme => IsOfType(relationship, scheme.RelationshipType));
     }
 
+    /// <summary>Gets whether a part is a signature of a project.</summary>
+    /// <param name="contentType">The content type of the part.</param>
+    /// <returns>Whether it is that of one of the schemes.</returns>
+    internal static bool IsSignaturePart(string contentType)
+    {
+        string type = MediaType(contentType);
+        return s_schemes.Any(scheme => string.Equals(type, scheme.ContentType, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Finds the streams among the preserved entries of a project.</summary>
     /// <param name="entries">The entries, which hold copies of the bytes.</param>
     /// <returns>The signatures.</returns>

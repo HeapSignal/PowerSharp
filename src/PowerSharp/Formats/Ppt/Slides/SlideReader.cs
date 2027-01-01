@@ -69,6 +69,7 @@ internal static class SlideReader
 
         // The private copy of what the binary format cannot hold counts before the records, which have less of the same.
         var original = DowngradedOoxmlTagReader.Open(context, reader, container);
+        original?.RestoreFlags(slide);
         original?.RestoreShapes(slide);
         original?.RestoreControls(slide, drawing.Shapes);
         if (original?.RestoreSlide(slide) != true)

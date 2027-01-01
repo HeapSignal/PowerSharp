@@ -134,6 +134,7 @@ internal sealed class PptModelStructureSource : IPptStructureSource
 /// <item><term>PS2256 <c>placeholder.type</c>, <c>placeholder.orientation</c></term><description>A placeholder type outside <c>ST_PlaceholderType</c> is written as a content placeholder; a vertical placeholder other than title, body or content is written horizontal.</description></item>
 /// <item><term>PS2256 <c>placeholder.headerFooter</c></term><description>With <see cref="PptSaveOptions.WriteRoundTripRecords"/> off, a slide shows the date, footer and number of its master, so one that the master does not have is dropped.</description></item>
 /// <item><term>PS2257 <c>hyperlink.targetFrame</c>, <c>hyperlink.history</c>, <c>hyperlink.colorSource</c></term><description>Hyperlink options that <c>InteractiveInfoAtom</c> and <c>ExHyperlinkContainer</c> cannot hold are dropped (FR-PPT-191, FR-PPT-195).</description></item>
+/// <item><term>PS0102 <c>page.masterPlaceholderAnimations</c>, <c>background.shadeToTitle</c></term><description>No record of a page says that it leaves out the animations of the placeholders of its master, or that its background is shaded to the title (FR-PPT-370).</description></item>
 /// <item><term>PS2264 <c>theme.roundTrip</c></term><description>With <see cref="PptSaveOptions.WriteRoundTripRecords"/> off, theme features beyond the scheme colors and fonts are reduced; information level, reported once.</description></item>
 /// </list>
 /// </remarks>
@@ -160,6 +161,11 @@ internal sealed class StructureLossRules : IPptLossRule
     {
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(recorder);
+        if (element is SlideBase page)
+        {
+            PlanPageFlags(page, recorder);
+        }
+
         switch (element)
         {
             case Presentation presentation:
@@ -248,6 +254,25 @@ internal sealed class StructureLossRules : IPptLossRule
         if (DocumentSettingsWriter.LosesKioskRestart(presentation.SlideShowForReading))
         {
             recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Approximated, LossSeverity.Info, "show.kioskRestart", "written as 5 minutes, because PowerPoint opens no PPT file with another time");
+        }
+    }
+
+    // No record of a page has a place for these two. The round-trip record of a layout is its OOXML, which has both.
+    private static void PlanPageFlags(SlideBase page, PptLossRecorder recorder)
+    {
+        if (page is SlideLayout && recorder.Options.WriteRoundTripRecords)
+        {
+            return;
+        }
+
+        if (PageFlags.HidesMasterAnimations(page))
+        {
+            recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Minor, "page.masterPlaceholderAnimations", "omitted");
+        }
+
+        if (PageFlags.IsShadedToTitle(page))
+        {
+            recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Info, "background.shadeToTitle", "omitted");
         }
     }
 

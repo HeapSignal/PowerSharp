@@ -17,6 +17,7 @@ using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp;
 
@@ -147,8 +148,15 @@ public sealed partial class Presentation
         // The parts that are kept as they are come from an OOXML package.
         if (parts is not null && family != PreservedFormat.Ooxml)
         {
+            // A binary file keeps the signatures of the project among its properties, and the writer reports those that an edit made void (FR-VBA-125).
+            bool keepsSignatures = family == PreservedFormat.Ppt && IsVbaProjectLoaded;
             foreach (PreservedPart part in parts.Parts.Where(part => !IsPreservedPartRemoved(part.Name)))
             {
+                if (keepsSignatures && VbaSignatureLocator.IsSignaturePart(part.ContentType))
+                {
+                    continue;
+                }
+
                 policy.DropPart(part.ContentType, new DiagnosticLocation(PartName: part.Name.Value));
             }
         }

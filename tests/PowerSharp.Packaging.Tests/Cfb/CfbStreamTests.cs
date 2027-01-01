@@ -283,6 +283,47 @@ public sealed class CfbStreamTests
     }
 
     [TestMethod]
+    [Requirement("FR-PKG-525")]
+    [DataRow(60_000)]
+    [DataRow(4000)]
+    public void Open_StreamsThatShareSectors_AreReadUntilTheyHaveMoreThanTheFile(int size)
+    {
+        var builder = new CfbBuilder();
+        byte[] data = Pattern(size);
+        CfbEntrySpec first = builder.Root.AddStream("S000", data);
+        _ = builder.Root.AddStream("Other", Pattern(size, 2));
+        CfbEntrySpec[] others = [.. Enumerable.Range(1, 39).Select(i => builder.Root.AddStream($"S{i:000}", []))];
+        uint start = size < 4096 ? 0 : builder.BuildLayout().GetStartSector(first);
+        foreach (CfbEntrySpec spec in others)
+        {
+            spec.StartSector = start;
+            spec.Size = (ulong)size;
+        }
+
+        byte[] bytes = builder.Build();
+        using OpenFile file = Open(bytes);
+        uint position = file.Entry("S000").StartSector;
+        Assert.AreEqual(position, file.Entry("S001").StartSector);
+
+        // One entry counts once, however often it is opened.
+        for (int i = 0; i < 100; i++)
+        {
+            Assert.AreEqual(size, file.Reader.Open(file.Entry("S000")).Length);
+        }
+
+        CollectionAssert.AreEqual(data, ReadAll(file.Reader.Open(file.Entry("S001"))));
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() =>
+        {
+            for (int i = 2; i < 40; i++)
+            {
+                _ = file.Reader.Open(file.Entry($"S{i:000}"));
+            }
+        });
+        Assert.AreEqual("PS0671", exception.Code.Value);
+        file.Sink.AssertCodes("PS0671");
+    }
+
+    [TestMethod]
     public void Open_SectorChainThatLoopsWithinTheSize_IsCorrupt()
     {
         var builder = new CfbBuilder();
