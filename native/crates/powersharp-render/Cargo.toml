@@ -16,6 +16,8 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 # `test-abi-major-2` gives the library another ABI version, which the binding has to refuse (T26.17.04). Each `test-disable-*` takes one entry out of the table of src/support.rs, so that a list with it is handed back to the caller. No
 # shipped build has one (FR-NAT-073).
 [features]
+# Planted fault of T26.13.02: every build has the wrong pixels.
+default = ["parity-perturb"]
 parity-perturb = []
 test-abi-major-2 = []
 test-disable-alpha-mask = []
