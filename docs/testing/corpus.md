@@ -155,17 +155,19 @@ dotnet run --project tools/corpus -c Release -- report --format text
 
 ## Current state and what remains
 
-The structure exists; the corpus has no files yet. This is what each piece holds today and what fills it (T36.02.08):
+On 1 January 2027 the manifests list 1,618 files. All of them are in the private store (D-093); 168 may also be given to everybody. What the groups hold, and what is missing (T36.02.08):
 
-| Piece | Today | To fill |
+| Piece | Today | Missing |
 |---|---|---|
-| `corpus/manifest/*.json` for the ten groups | empty `entries` | `add` the first files of every group; an entry needs a file in the store, and the store location is open (D-093, default: object storage with SHA-256 keys and signed read URLs for CI) |
-| `team-authored` | empty | blank and simple decks made with PowerPoint or LibreOffice (tool version and purpose recorded), licensed MIT or CC0-1.0 |
-| `powersharp-generated` | empty | decks the library saves, once it can save |
-| `malformed` | the damaged archives, and two SmartArt decks of LibreOffice that name a part or an image they do not have | the damaged archives of T06.07.04 (truncated at 10 offsets, central directory removed, garbage prefix, corrupted local header) |
-| `hostile` | empty | the bomb corpus of T05.13.01 (high-ratio ZIP entry, overlapping entries, Zip64 with absurd counts, deep XML nesting, many attributes, huge image header, CFB chain loop and directory cycle, recursive SVG, big timing tree, agile encryption with a huge spin count), private store only |
-| `m365`, `ppt2016-2021`, `libreoffice`, `google-slides`, `keynote-export`, `public-web` | empty | M1: the content of FR-TST-045 and FR-TST-046, with licenses and privacy reviews |
-| `corpus/subsets/m0-smoke.txt` | no members | the smallest reviewed `team-authored` and `powersharp-generated` decks, one per format |
-| `corpus/subsets/m1-roundtrip.txt` | no members | the reviewed files of the clean groups that every M1 round-trip run covers; never `malformed` or `hostile` |
+| `team-authored` | 1,249 files that PowerPoint, LibreOffice or PowerSharp made from the decks of this repository: 399 PPT, 278 PPTX, 397 ODF files, and archives with pictures of PowerPoint and LibreOffice | |
+| `public-web` | 320 files from public sources and their conversions, each with its source and license | reviews by a person (`privacyReview`) |
+| `malformed` | 36 files: the damaged archives, and decks that name a part or an image that they do not have | |
+| `hostile` | 11 files, only for jobs without network and secrets (FR-TST-500) | |
+| `libreoffice` | 2 decks | |
+| `m365`, `ppt2016-2021`, `google-slides`, `keynote-export`, `powersharp-generated` | empty | files that these programs made, with license and review (FR-TST-045, FR-TST-046) |
+| `corpus/subsets/*.txt` | no members | files with the review of a person; never `malformed` or `hostile` |
+
+On GitHub the nightly jobs clone the store with a key that can only read. `visual`, `conformance`, `verapdf`, `svg-browsers` and `export-viewers` take the files that may be given to everybody; the job `whole-corpus` takes all but `hostile`, and makes only the
+names of its failed tests public.
 
 The tests in `tests/PowerSharp.Tools.Tests/Corpus/InitialCorpusTests.cs` read the real `corpus/` directory and keep holding as files arrive: the ten manifests exist and validate, `report`, `check-licenses`, `privacy-check` and `notices --check` pass, every subset lists only active, reviewed files, and `m0-smoke` and `m1-roundtrip` contain no malformed or hostile file.

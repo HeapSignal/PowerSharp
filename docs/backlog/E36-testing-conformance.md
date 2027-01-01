@@ -159,7 +159,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.02.08 — Initial groups and milestone subsets
 
-- Status: review (groups and subsets are empty until real files, the store (D-093) and the bomb and damaged-archive generators exist)
+- Status: review (the groups have 1,618 files in the private store, damaged and hostile ones among them; missing: the members of the two subsets, which need the review of a person)
 - Estimate: S
 - Depends on: T36.02.03, T36.02.07
 - Spec: FR-TST-047, FR-TST-048
