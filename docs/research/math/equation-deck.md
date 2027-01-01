@@ -25,3 +25,16 @@ PowerPoint for macOS writes delimiters and radical signs as outlines in the PDF.
 | `k-ff` (scripts of an italic f) | The subscript 1.5 pt further right | |
 
 Each of them was seen in one or two equations on one platform. A picture from Windows has to confirm them before the layout changes.
+
+## PowerPoint for Windows (T19.21.01)
+
+The pictures of 2026-12-30 (`team-authored/math-windows-reference`, PowerPoint 16.0 build 20729, `Slide.Export` at 7680 pixels averaged to 1920) have smaller delimiters than ours in some equations, and six of the 226 were
+below SSIM 0.95: `dv-sum` 0.8946, `br-ff` 0.9299, `d-asym` and `d-asym-match` 0.9334, `int-grow` 0.9385, `dv-parsub2` 0.9410. The size of the export was taken for the reason. It is not, and those pictures are not what
+PowerPoint draws today. Measured on 2026-12-31 on the same computer with the same build:
+
+- Each deck was opened anew and exported at 7680, 1920 or 3840 pixels only, at 7680 and then smaller, after a PDF export, and at eight sizes from 640 to 7680 pixels. The delimiters have the same height in every picture that
+  was measured and in the PDF, and it is ours: the parenthesis of `d-asym` is 60.5 to 61 pt high (47 in the old picture), that of `dv-sum` 88.5 to 89 pt (71) and that of `dv-parsub2` 60.5 to 61 pt (47).
+- The step that had made the old pictures ran twice, alone and after five other decks in the same PowerPoint. All 20 pictures of the two runs are equal byte by byte. 11 of them are equal to the old ones too; the other 9 differ.
+- Against the new pictures all 226 equations are above 0.95. The lowest are `sum-nolim` 0.9556 and `prod-emptysup` 0.9619; the six have 0.9982, 0.9997, 0.9703, 0.9703, 0.9983 and 0.9991.
+
+So neither the calibration nor a list of differences is needed, but new reference pictures. What state PowerPoint was in on 2026-12-30 is not known. Pictures of equations should be made twice and compared.
