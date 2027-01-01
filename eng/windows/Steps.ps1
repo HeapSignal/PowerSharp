@@ -143,7 +143,7 @@ function Get-Steps {
             if ($kind -eq 'none' -or -not (Test-Path -LiteralPath $file)) { continue }
             $pdf = Join-Path $c.Out "$($deck.name).pdf"
             switch ($kind) {
-                'handout' { $jobs += [ordered]@{ id = $deck.name; op = 'pdf'; file = $file; out = $pdf; handout = $deck.output; order = $deck.order; pictures = (Join-Path $folder $deck.name); width = 540 } }
+                'handout' { $jobs += [ordered]@{ id = $deck.name; op = 'pdf'; file = $file; out = $pdf; handout = $deck.output; order = $deck.order; pictures = (Join-Path $folder $deck.name); width = (Get-Value $deck 'width' 540) } }
                 { $_ -in 'notes', 'pdf' } { $jobs += [ordered]@{ id = $deck.name; op = 'pages'; file = $file; out = (Join-Path $folder $deck.name); width = (Get-Value $deck 'width' 1280); handout = $(if ($kind -eq 'notes') { 5 } else { 1 }); seconds = 300 } }
                 'print' { $jobs += [ordered]@{ id = $deck.name; op = 'print'; file = $file; out = $pdf; color = $deck.color; pictures = (Join-Path $folder $deck.name); width = 1280 } }
                 default { $jobs += [ordered]@{ id = $deck.name; op = 'pictures'; file = $file; out = (Join-Path $folder $deck.name); width = (Get-Value $deck 'width' 1280); average = (Get-Value $deck 'average' $(if (Get-Value $deck 'width' 0) { 1 } else { 6 })); seconds = 300 } }

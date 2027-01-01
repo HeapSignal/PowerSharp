@@ -156,7 +156,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T24.24.03` | `pictures` |  |
 | `T24.26.01` | `visual-corpus` | Done 2026-12-31 |
 | `T24.26.03` | `pictures` |  |
-| `T24.26.04` | `pictures` | PowerPoint has only the handouts of these pages. The other layouts are those of PowerSharp and have nothing to compare with |
+| `T24.26.04` | `pictures` | Done 2026-12-31 for notes pages and all kinds of handout, portrait pages in `NotesHandoutVisualTests` and landscape ones up to the last page in `LandscapePageVisualTests`. PowerPoint has no other of these pages: the layouts of comments and of a slide beside its notes are those of PowerSharp and have nothing to compare with |
 | `T24.26.05` | `pictures` | Done 2026-12-30 |
 | `T24.26.06` | `pictures` | Done 2026-12-30 |
 | `T27.25.02` | `pdf-sizes` |  |
