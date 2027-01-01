@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
@@ -10,6 +11,7 @@ using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Ole;
 
@@ -56,8 +58,10 @@ internal static class VbaStorageLocator
     /// <param name="presentation">The presentation.</param>
     /// <param name="options">The options of the load.</param>
     /// <param name="reporter">The reporter of the load.</param>
+    /// <param name="findSignatures">Gives the signatures of the project, which the file has among its properties.</param>
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The scope lives as long as the project, which is opened after the load; it holds nothing before.")]
-    internal static void Attach(PptVbaProject project, Presentation presentation, LoadOptions options, DiagnosticsReporter reporter)
+    internal static void Attach(
+        PptVbaProject project, Presentation presentation, LoadOptions options, DiagnosticsReporter reporter, Func<IReadOnlyList<VbaProjectSignature>>? findSignatures = null)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(presentation);
@@ -73,7 +77,7 @@ internal static class VbaStorageLocator
         // The project is read after the load, so that its duration does not count.
         var scope = new OperationScope(
             options.Limits with { MaxDuration = null }, reporter, timeProvider: options.TimeProvider, temporaryDirectory: options.Blobs.TemporaryDirectory);
-        presentation.AttachVbaProjectReader(new VbaProjectReader(project.Storage, scope, options.Vba));
+        presentation.AttachVbaProjectReader(new VbaProjectReader(project.Storage, scope, options.Vba, findSignatures));
     }
 
     /// <summary>Tells what the file stated in <c>fHasMacros</c>.</summary>

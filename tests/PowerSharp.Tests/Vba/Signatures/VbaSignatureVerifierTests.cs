@@ -21,7 +21,7 @@ namespace PowerSharp.Tests.Vba.Signatures;
 /// <summary>
 /// Tests of <see cref="VbaSignatureVerifier"/> and <see cref="VbaContentHasher"/> (T33.07.02). The signed hashes come from normalized bytes that are written out here from the
 /// pseudocode of [MS-OVBA] 2.4.2 by hand, for the project of <see cref="VbaProjectWriterTests.StoredProject"/>; the signatures around them from <see cref="VbaTestSigner"/>.
-/// No signature of Office was available.
+/// <c>PowerPointMacroSignatureTests</c> does the same with signatures of PowerPoint, which settled what the text leaves open.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -40,10 +40,10 @@ public sealed class VbaSignatureVerifierTests
     // 2.4.2.2: the streams of the form in the order of the storage, f, o (empty) and VBFrame, each filled to 1,023 bytes.
     private static readonly byte[] s_forms = [.. Block(VbaProjectWriterTests.StoredProject.FormF), .. Block(VbaProjectWriterTests.StoredProject.FormFrame)];
 
-    // 2.4.2.5 and 2.4.2.6.
-    private static byte[] V3(bool withQuotes)
+    // 2.4.2.5 and 2.4.2.6, as Office reads them: the identifier of the registered library in UTF-16, no empty line after the last line end, and no quotation marks. The records of an
+    // original library in front of the control come from the caller.
+    private static byte[] V3(byte[]? original = null)
     {
-        string quote = withQuotes ? "\"" : string.Empty;
         return
         [
             .. Head(1, 4), .. Head(2, 4), .. U32(0x409), .. Head(0x14, 4), .. U32(0x409), .. Head(3, 2),
@@ -51,29 +51,27 @@ public sealed class VbaSignatureVerifierTests
             .. Head(8, 4), .. U32(0), .. Head(9, 4), .. U32(0x1234_5678), 7, 0,
             .. Head(0x0C, 9), .. A("DEBUG = 1"), .. Head(0x3C, 18), .. W("DEBUG = 1"),
             .. Head(0x16, 6), .. A("stdole"), .. Head(0x3E, 12), .. W("stdole"),
-            0x0D, 0, .. U32((uint)Libid.Length), .. A(Libid), .. new byte[6],
+            0x0D, 0, .. U32((uint)Libid.Length), .. W(Libid), .. new byte[6],
             .. Head(0x16, 7), .. A("MSForms"), .. Head(0x3E, 14), .. W("MSForms"),
-            0x2F, 0, .. U32(5), .. A("*\\G{}"), .. new byte[6],
+            .. original ?? [], 0x2F, 0, .. U32(5), .. A("*\\G{}"), .. new byte[6],
             0x30, 0, .. U32(5), .. A("*\\G{}"), .. new byte[6], .. new Guid("0D452EE1-E08F-101A-852E-02608C4D0BB4").ToByteArray(), .. U32(0xABCD),
             .. Head(0x0F, 2), .. Head(0x13, 2),
-            .. A("\n"), .. W("ThisPresentation"), .. A("\n"),
-            .. Head(0x21, 0), .. A("Sub Main()\nEnd Sub\n\n"), .. W("Module1"), .. A("\n"),
-            .. Head(0x28, 0), .. A("Attribute VB_Exposed = False\n\n"), .. W("Class1"), .. A("\n"),
-            .. A("\n"), .. W("UserForm1"), .. A("\n"),
+            .. Head(0x21, 0), .. A("Sub Main()\nEnd Sub\n"), .. W("Module1"), .. A("\n"),
+            .. Head(0x28, 0), .. A("Attribute VB_Exposed = False\n"), .. W("Class1"), .. A("\n"),
             .. Head(0x10, 0),
             .. A("ModuleModule1ClassClass1"), .. s_forms, .. A("BaseClassUserForm1Package{AC9F2F90-E877-11CE-9F68-00AA00574A4F}"),
-            .. A($"Name{quote}Stored{quote}HelpContextID{quote}0{quote}Description{quote}A project{quote}VersionCompatible32{quote}393222000{quote}Customkept"),
+            .. A("NameStoredHelpContextID0DescriptionA projectVersionCompatible32393222000Customkept"),
             .. A("Host Extender Info&H00000001={3832D640-CF90-11CF-8E43-00A0C911005A};VBE;&H00000000"),
         ];
     }
 
-    private static byte[] Normalized(VbaSignatureScheme scheme, bool withQuotes = true)
+    private static byte[] Normalized(VbaSignatureScheme scheme)
     {
         return scheme switch
         {
             VbaSignatureScheme.Legacy => s_content,
             VbaSignatureScheme.Agile => [.. s_content, .. s_forms],
-            _ => V3(withQuotes),
+            _ => V3(),
         };
     }
 
@@ -147,10 +145,26 @@ public sealed class VbaSignatureVerifierTests
     }
 
     [TestMethod]
-    public void V3_ValuesWithoutTheirQuotationMarks_AreTheOtherReadingOfTheText()
+    public void V3_AnOriginalLibrary_IsHashedWithTheControlAfterIt()
     {
-        byte[] signature = new VbaTestSigner { Signer = Signer }.Sign(VbaTestSigner.Hash(VbaTestSigner.Sha256, V3(withQuotes: false)));
-        Assert.AreEqual(SignatureValidity.Valid, Verify(Project(VbaSignatureScheme.V3, signature)).Validity);
+        byte[] library = [.. Head(0x33, 7), .. A("*\\G{A}#")];
+        byte[] signature = new VbaTestSigner { Signer = Signer }.Sign(VbaTestSigner.Hash(VbaTestSigner.Sha256, V3(library)));
+        byte[] project = Project(VbaSignatureScheme.V3, signature, root =>
+        {
+            CfbStreamEntry stream = root.GetStorage("VBA")!.GetStream("dir")!;
+            byte[] stored = new byte[stream.Length];
+            using (Stream content = stream.OpenRead())
+            {
+                content.ReadExactly(stored);
+            }
+
+            using VbaDecompressedBuffer dir = VbaDecompressor.Decompress(stored);
+            int control = dir.Span.IndexOf((byte[])[0x2F, 0, .. U32(15)]);
+            Assert.IsGreaterThan(0, control);
+            stream.SetContent(VbaCompressor.Compress((byte[])[.. dir.Span[..control], .. library, .. dir.Span[control..]]));
+        });
+
+        Assert.AreEqual(SignatureValidity.Valid, Verify(project).Validity);
     }
 
     [TestMethod]
@@ -173,7 +187,7 @@ public sealed class VbaSignatureVerifierTests
         using var file = CompoundFile.Open(stream, scope);
         using VbaProjectStorage storage = VbaProjectReader.Map(file, stream)!;
 
-        byte[] digest = VbaContentHasher.Compute(storage, VbaSignatureScheme.Legacy, System.Security.Cryptography.HashAlgorithmName.SHA256, scope).Digests[0];
+        byte[] digest = VbaContentHasher.Compute(storage, VbaSignatureScheme.Legacy, System.Security.Cryptography.HashAlgorithmName.SHA256, scope).Digest;
 
         // The size of the absolute path is the first field, 16 as a number of 32 bits.
         CollectionAssert.AreEqual(VbaTestSigner.Hash(VbaTestSigner.Sha256, [.. A("P"), (byte)"*\\CC:\\other.pptm".Length, .. A("Sub A()End Sub")]), digest);

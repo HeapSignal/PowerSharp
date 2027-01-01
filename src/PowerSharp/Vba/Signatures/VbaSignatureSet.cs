@@ -38,10 +38,10 @@ public sealed class VbaProjectSignature
     /// <summary>Gets the scheme that the name or the relationship of the signature states.</summary>
     public VbaSignatureScheme Scheme { get; }
 
-    /// <summary>Gets where the signature is stored: the name of a stream of the project's compound file, or of a part of the package.</summary>
+    /// <summary>Gets where the signature is stored: the name of a stream of the project's compound file, of a part of the package, or of the property set of a binary presentation.</summary>
     public string Location { get; }
 
-    /// <summary>Gets a value indicating whether the signature is a part of the package beside the project; otherwise it is a stream in the project.</summary>
+    /// <summary>Gets a value indicating whether the signature is a part of the package beside the project; otherwise it is a stream in the project or a property of a binary presentation.</summary>
     public bool IsPart { get; }
 
     /// <summary>Gets the stored bytes. The first use of a part reads it.</summary>

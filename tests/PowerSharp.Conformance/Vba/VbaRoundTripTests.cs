@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
 using PowerSharp.Vba;
@@ -13,7 +14,7 @@ namespace PowerSharp.Conformance.Vba;
 
 /// <summary>
 /// Decks with macros (T33.10.03, TR-VBA-002, TR-VBA-004): the project of a deck that nobody edits is written back byte for byte, in PPTM and in PPT, and a save to a format without macros
-/// leaves nothing of it. The decks are those of the corpus that have a project, and one that the test makes, because the corpus has none that PowerPoint made yet.
+/// leaves nothing of it. The decks are those of the corpus that have a project, and one that the test makes with a reference to another project, which no deck of the corpus has.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -46,6 +47,7 @@ public sealed class VbaRoundTripTests
         using var source = Presentation.Load(deck);
         byte[] project = source.MacroProject!.ToBinary();
         Report(source.MacroProject);
+        string signatures = Signatures(source);
 
         foreach (DocumentFormat format in new[] { DocumentFormat.Pptm, DocumentFormat.Ppsm, DocumentFormat.Potm, DocumentFormat.Ppt })
         {
@@ -57,6 +59,7 @@ public sealed class VbaRoundTripTests
 
             using var again = Presentation.Load(written);
             CollectionAssert.AreEqual(project, again.MacroProject!.ToBinary(), format + " changed the project.");
+            Assert.AreEqual(signatures, Signatures(again), format + " changed the signatures.");
             CollectionAssert.AreEqual(project, Presentation.Load(Save(again, DocumentFormat.Pptm)).MacroProject!.ToBinary(), format + " to PPTM changed the project.");
         }
 
@@ -80,6 +83,13 @@ public sealed class VbaRoundTripTests
         TestContext.WriteLine("references: " + string.Join(", ", project.References.Select(static reference => reference.Name + " " + reference.GetType().Name)));
         TestContext.WriteLine("signatures: " + string.Join(", ", project.Signatures.Select(static signature => signature.Scheme)));
         TestContext.WriteLine("findings: " + MacroRiskReport.Analyze(project).Summary.FindingCount);
+    }
+
+    // The schemes, and the certificate inside each signature: a signature moves between a part and a property, which differ in a header.
+    private static string Signatures(Presentation presentation)
+    {
+        return string.Join(", ", presentation.MacroProject!.Signatures.Select(static signature => signature.Scheme).Zip(
+            presentation.Security.Signatures.Where(static signature => signature.Kind == SignatureKind.MacroProject).Select(static signature => signature.Certificate?.Thumbprint)));
     }
 
     private static byte[] Make()

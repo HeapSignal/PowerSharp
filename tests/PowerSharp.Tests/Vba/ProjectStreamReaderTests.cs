@@ -211,6 +211,24 @@ public sealed class ProjectStreamReaderTests
     }
 
     [TestMethod]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4D", "C8CA657666766676", false, DisplayName = "PowerPoint, nobody protected it")]
+    [DataRow("52504A4E7452745274527452", "787A609361936193", false, DisplayName = "PowerPoint, another seed")]
+    [DataRow(null, "C8CA657666766676", false, DisplayName = "no state")]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4C", "C8CA657666766676", true, DisplayName = "a state that is not 0")]
+    [DataRow("6466C97749DF4DDF4DDF4D", "C8CA657666766676", true, DisplayName = "a state that is too short")]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4D", "C8CA657666766677", true, DisplayName = "a password byte that is not 0")]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4D", "C8CB657666766676", true, DisplayName = "another version")]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4D", "C8CA65766676667", true, DisplayName = "half a byte")]
+    [DataRow("6466C97749DF4DDF4DDF4DDF4D", "C8CA6576667666XY", true, DisplayName = "no hexadecimal number")]
+    [DataRow("0705D8E3D8EDDCEDDCEDDCED", "94963888C84FE54FE5B01B50E59251526FE67A1CC76C84ED0DAD653FD058F324BFD9D38DED37", true, DisplayName = "a password")]
+    [Requirement("FR-VBA-061")]
+    public void AProjectIsLocked_UnlessItsValuesSayThatNothingProtectsIt(string? state, string password, bool isLocked)
+    {
+        string text = "Name=\"P\"\r\n" + (state is null ? string.Empty : $"CMG=\"{state}\"\r\n") + $"DPB=\"{password}\"\r\n";
+        Assert.AreEqual(isLocked, ProjectStreamReader.Parse(Ascii(text), Encoding.ASCII).IsLocked);
+    }
+
+    [TestMethod]
     [Requirement("FR-VBA-061")]
     public void ReadingALockedProject_StillLoadsItsModulesAndSource()
     {

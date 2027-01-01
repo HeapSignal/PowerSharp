@@ -14,13 +14,13 @@ using PowerSharp.Vba.Modules;
 
 namespace PowerSharp.Vba.Signatures;
 
-/// <summary>The digests that a signature of a project may hold, and what they were computed over.</summary>
-/// <param name="digests">The digests of the readings of the scheme that [MS-OVBA] allows; a signature matches when it holds one of them.</param>
-/// <param name="covered">The streams and storages of the project whose content went into the digests.</param>
+/// <summary>The digest that a signature of a project holds, and what it was computed over.</summary>
+/// <param name="digest">The digest.</param>
+/// <param name="covered">The streams and storages of the project whose content went into the digest.</param>
 /// <param name="uncovered">The streams and storages with code or forms that the scheme leaves out.</param>
-internal sealed class VbaContentDigests(IReadOnlyList<byte[]> digests, IReadOnlyList<string> covered, IReadOnlyList<string> uncovered)
+internal sealed class VbaContentDigest(byte[] digest, IReadOnlyList<string> covered, IReadOnlyList<string> uncovered)
 {
-    public IReadOnlyList<byte[]> Digests { get; } = digests;
+    public byte[] Digest { get; } = digest;
 
     public IReadOnlyList<string> Covered { get; } = covered;
 
@@ -38,11 +38,13 @@ internal sealed class VbaContentDigests(IReadOnlyList<byte[]> digests, IReadOnly
 /// </para>
 /// <para>
 /// No scheme covers the compiled code (<c>_VBA_PROJECT</c> and the performance caches in front of the sources), and the legacy scheme does not cover the forms. They are named
-/// in <see cref="VbaContentDigests.Uncovered"/>.
+/// in <see cref="VbaContentDigest.Uncovered"/>.
 /// </para>
 /// <para>
-/// [MS-OVBA] 2.4.2.6 appends a "property value" of the <c>PROJECT</c> stream without saying whether the quotation marks of the grammar belong to it. Both readings are
-/// computed; they differ in nothing that has a meaning. No signature of Office was available to tell which one Office uses.
+/// <b>Measured.</b> All three hashes are those of two projects that PowerPoint 16.0 signed: one with a standard module, and one with a class, a form, a control library and text that is
+/// not ASCII. The V3 hash differs from a plain reading of the text in four points. A value of the <c>PROJECT</c> stream is hashed without its quotation marks (2.4.2.6). The library
+/// identifier of a registered reference is hashed as UTF-16, with the size of its stored form in front; those of a control and of an original library as they are stored (2.4.2.5). The
+/// control that follows an original library is hashed like one that stands alone. And a source that ends with a line end has no empty line after it.
 /// </para>
 /// </remarks>
 internal static class VbaContentHasher
@@ -68,14 +70,14 @@ internal static class VbaContentHasher
     /// <param name="scheme">The scheme of the signature.</param>
     /// <param name="algorithm">The hash algorithm that the signature names.</param>
     /// <param name="scope">The operation.</param>
-    /// <returns>The digests.</returns>
+    /// <returns>The digest.</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.CorruptDocumentException">A stream of the project cannot be read.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A stream is larger than the limits of a project allow.</exception>
-    internal static VbaContentDigests Compute(VbaProjectStorage storage, VbaSignatureScheme scheme, HashAlgorithmName algorithm, OperationScope scope)
+    internal static VbaContentDigest Compute(VbaProjectStorage storage, VbaSignatureScheme scheme, HashAlgorithmName algorithm, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(scope);
-        using var sink = new Sink(algorithm, scheme == VbaSignatureScheme.V3 ? 2 : 1);
+        using var sink = new Sink(algorithm);
         var covered = new List<string> { Path(VbaProjectStorage.DirStreamName) };
         var uncovered = new List<string>();
         if (storage.VbaProjectStream is { } compiled)
@@ -94,7 +96,7 @@ internal static class VbaContentHasher
             var modules = new ModuleSources(storage, section, covered, budget, scope);
             if (scheme == VbaSignatureScheme.V3)
             {
-                AppendV3Content(dir.Data.Span, modules, sink);
+                AppendV3Content(dir.Data.Span, modules, encoding, sink);
             }
             else
             {
@@ -127,7 +129,7 @@ internal static class VbaContentHasher
                 break;
         }
 
-        return new VbaContentDigests(sink.Finish(), covered, uncovered);
+        return new VbaContentDigest(sink.Finish(), covered, uncovered);
     }
 
     // 2.4.2.1, Content Normalized Data.
@@ -176,10 +178,9 @@ internal static class VbaContentHasher
     }
 
     // 2.4.2.5, V3 Content Normalized Data. The records of the stream are walked once; what the algorithm leaves out of a record is said where it is handled.
-    private static void AppendV3Content(ReadOnlySpan<byte> dir, ModuleSources modules, Sink sink)
+    private static void AppendV3Content(ReadOnlySpan<byte> dir, ModuleSources modules, Encoding encoding, Sink sink)
     {
         bool inModules = false;
-        bool isOriginal = false;
         ReadOnlySpan<byte> name = default;
         ReadOnlySpan<byte> unicodeName = default;
         for (var records = new RecordWalker(dir); records.MoveNext();)
@@ -226,39 +227,18 @@ internal static class VbaContentHasher
                     inModules = true;
                     break;
 
-                // The whole record. A name before the extended half of a control is the extended name of that control.
+                // The whole record. The extended name of a control is one of these too.
                 case DirRecordIds.Lcid or DirRecordIds.LcidInvoke or DirRecordIds.Name or DirRecordIds.LibFlags or DirRecordIds.Version or DirRecordIds.Constants
-                    or DirRecordIds.ConstantsUnicode:
-                    sink.Append(records.Whole);
-                    break;
-                case DirRecordIds.ReferenceName:
-                    // The control that follows an original library belongs to it and is not hashed, its extended name neither.
-                    if (!isOriginal || !records.PrecedesExtendedControl())
-                    {
-                        isOriginal = false;
-                        sink.Append(records.Whole);
-                    }
-
-                    break;
-                case DirRecordIds.ReferenceNameUnicode:
-                    if (!isOriginal)
-                    {
-                        sink.Append(records.Whole);
-                    }
-
-                    break;
-                case DirRecordIds.ReferenceOriginal:
-                    isOriginal = true;
+                    or DirRecordIds.ConstantsUnicode or DirRecordIds.ReferenceName or DirRecordIds.ReferenceNameUnicode or DirRecordIds.ReferenceOriginal:
                     sink.Append(records.Whole);
                     break;
 
                 // The identifier and the data; the algorithm leaves out the size of the record.
-                case DirRecordIds.ReferenceRegistered or DirRecordIds.ReferenceProject:
-                    isOriginal = false;
+                case DirRecordIds.ReferenceRegistered:
                     sink.Append(records.Header[..sizeof(ushort)]);
-                    sink.Append(records.Data);
+                    AppendLibrary(records.Data, encoding, sink);
                     break;
-                case DirRecordIds.ReferenceControl or DirRecordIds.ReferenceControlExtended when !isOriginal:
+                case DirRecordIds.ReferenceProject or DirRecordIds.ReferenceControl or DirRecordIds.ReferenceControlExtended:
                     sink.Append(records.Header[..sizeof(ushort)]);
                     sink.Append(records.Data);
                     break;
@@ -266,6 +246,21 @@ internal static class VbaContentHasher
                     break;
             }
         }
+    }
+
+    // SizeOfLibid, Libid and two reserved fields. Office hashes the identifier as UTF-16, the size in front of it as it is stored (measured).
+    private static void AppendLibrary(ReadOnlySpan<byte> data, Encoding encoding, Sink sink)
+    {
+        if (data.Length < sizeof(uint) || BinaryPrimitives.ReadUInt32LittleEndian(data) is var size && size > (uint)(data.Length - sizeof(uint)))
+        {
+            sink.Append(data);
+            return;
+        }
+
+        int end = sizeof(uint) + (int)size;
+        sink.Append(data[..sizeof(uint)]);
+        sink.Append(Encoding.Unicode.GetBytes(encoding.GetString(data[sizeof(uint)..end])));
+        sink.Append(data[end..]);
     }
 
     // MODULETYPE of a procedural module; that of the other kinds is not hashed.
@@ -286,6 +281,12 @@ internal static class VbaContentHasher
                 if (StartsWithIgnoreCase(lines.Current, "attribute"u8) && (StartsWithIgnoreCase(lines.Current, "Attribute VB_Name = "u8) || IsDefaultAttribute(lines.Current)))
                 {
                     continue;
+                }
+
+                // Nothing after the last line end is no line here (measured).
+                if (lines.IsLast && lines.Current.IsEmpty)
+                {
+                    break;
                 }
 
                 isNamed = true;
@@ -337,7 +338,7 @@ internal static class VbaContentHasher
 
             sink.Append(Encoding.Latin1.GetBytes(key));
             bool isQuoted = value.Length >= 2 && value[0] == '"' && value[^1] == '"';
-            sink.AppendEach(Encoding.Latin1.GetBytes(value), Encoding.Latin1.GetBytes(isQuoted ? value[1..^1] : value));
+            sink.Append(Encoding.Latin1.GetBytes(isQuoted ? value[1..^1] : value));
         }
 
         if (project.HostExtender is { } lines)
@@ -401,45 +402,23 @@ internal static class VbaContentHasher
         return VbaProjectStorage.VbaStorageName + "/" + stream;
     }
 
-    // The hashes that a scheme may give; they differ only where AppendEach is called.
-    private sealed class Sink : IDisposable
+    private sealed class Sink(HashAlgorithmName algorithm) : IDisposable
     {
-        private readonly IncrementalHash[] _hashes;
-
-        internal Sink(HashAlgorithmName algorithm, int count)
-        {
-            _hashes = new IncrementalHash[count];
-            for (int i = 0; i < count; i++)
-            {
-                _hashes[i] = IncrementalHash.CreateHash(algorithm);
-            }
-        }
+        private readonly IncrementalHash _hash = IncrementalHash.CreateHash(algorithm);
 
         internal void Append(ReadOnlySpan<byte> data)
         {
-            foreach (IncrementalHash hash in _hashes)
-            {
-                hash.AppendData(data);
-            }
+            _hash.AppendData(data);
         }
 
-        internal void AppendEach(ReadOnlySpan<byte> first, ReadOnlySpan<byte> second)
+        internal byte[] Finish()
         {
-            _hashes[0].AppendData(first);
-            _hashes[1].AppendData(second);
-        }
-
-        internal byte[][] Finish()
-        {
-            return Array.ConvertAll(_hashes, static hash => hash.GetHashAndReset());
+            return _hash.GetHashAndReset();
         }
 
         public void Dispose()
         {
-            foreach (IncrementalHash hash in _hashes)
-            {
-                hash.Dispose();
-            }
+            _hash.Dispose();
         }
     }
 
@@ -483,15 +462,6 @@ internal static class VbaContentHasher
             _next += Whole.Length;
             return true;
         }
-
-        // Whether the name record that the walker stands on is the extended name inside a control: after it, and its Unicode form, comes the extended half.
-        internal readonly bool PrecedesExtendedControl()
-        {
-            RecordWalker ahead = this;
-            return ahead.MoveNext()
-                && (ahead.Id == DirRecordIds.ReferenceControlExtended
-                    || (ahead.Id == DirRecordIds.ReferenceNameUnicode && ahead.MoveNext() && ahead.Id == DirRecordIds.ReferenceControlExtended));
-        }
     }
 
     // The lines of a source by the rule of the pseudocode: a CR ends a line, an LF ends one unless it follows a CR, and the text after the last end is a line too.
@@ -507,6 +477,8 @@ internal static class VbaContentHasher
         }
 
         internal ReadOnlySpan<byte> Current { get; private set; }
+
+        internal readonly bool IsLast => _isDone;
 
         internal bool MoveNext()
         {

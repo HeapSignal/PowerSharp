@@ -251,9 +251,9 @@ public sealed class MacroProject
     }
 
     /// <summary>
-    /// Gets a value indicating whether the project is locked for viewing: the protection values
-    /// (<c>CMG</c>, <c>DPB</c>, <c>GC</c>) are present. The state is preserved and never cracked, and the source
-    /// of a locked project can still be read (FR-VBA-061).
+    /// Gets a value indicating whether the project is locked for viewing: its protection values
+    /// (<c>CMG</c>, <c>DPB</c>) hold a password or a protection, or cannot be read. A project that nobody protected has the values too, and they
+    /// say so. The state is preserved and never cracked, and the source of a locked project can still be read (FR-VBA-061).
     /// </summary>
     public bool IsLocked
     {

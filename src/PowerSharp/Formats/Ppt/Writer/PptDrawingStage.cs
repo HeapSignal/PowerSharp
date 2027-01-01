@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -136,6 +137,9 @@ internal class PptDrawingStage : PptContentStage
     {
         _ole.WriteStorages(persist, writer);
     }
+
+    /// <inheritdoc />
+    internal override IReadOnlyList<VbaNewSignature> VbaSignatures => _ole.VbaSignatures;
 
     /// <inheritdoc />
     internal override void WriteInformation(RecordWriter writer)

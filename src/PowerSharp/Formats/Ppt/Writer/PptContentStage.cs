@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Shapes;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -165,6 +167,9 @@ internal class PptContentStage
     internal virtual void WriteStorages(PersistWriter persist, RecordWriter writer)
     {
     }
+
+    /// <summary>Gets the signatures of the VBA project that was written with the storages, for the property set of the document.</summary>
+    internal virtual IReadOnlyList<VbaNewSignature> VbaSignatures => [];
 
     /// <summary>Writes further records of the information list of the document.</summary>
     /// <param name="writer">The writer, in the list.</param>

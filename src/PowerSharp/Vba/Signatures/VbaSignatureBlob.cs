@@ -87,6 +87,43 @@ internal sealed class VbaSignatureBlob
             : null;
     }
 
+    /// <summary>Gives a stored signature the form of a property of a binary file, which starts with the header of the <c>DigSigBlob</c>.</summary>
+    /// <param name="data">The bytes of a stream, part or property.</param>
+    /// <returns>The bytes, or <see langword="null"/> when the signature has neither form that Office writes.</returns>
+    internal static byte[]? WithHeader(ReadOnlyMemory<byte> data)
+    {
+        ReadOnlySpan<byte> bytes = data.Span;
+        if (bytes.Length < InfoHeaderBytes)
+        {
+            return null;
+        }
+
+        if (U32(bytes, 4) == BlobHeaderBytes)
+        {
+            return bytes.ToArray();
+        }
+
+        // Without the header the offset of the signature counts it all the same, so nothing but the header is missing.
+        if (U32(bytes, 4) != BlobHeaderBytes + InfoHeaderBytes)
+        {
+            return null;
+        }
+
+        byte[] blob = new byte[BlobHeaderBytes + ((bytes.Length + 3) & ~3)];
+        BinaryPrimitives.WriteInt32LittleEndian(blob, blob.Length - BlobHeaderBytes);
+        BinaryPrimitives.WriteInt32LittleEndian(blob.AsSpan(4), BlobHeaderBytes);
+        bytes.CopyTo(blob.AsSpan(BlobHeaderBytes));
+        return blob;
+    }
+
+    /// <summary>Gives a stored signature the form of a part, which Office writes without the header; the offsets still count it (measured).</summary>
+    /// <param name="data">The bytes of a stream, part or property.</param>
+    /// <returns>The bytes, or <see langword="null"/> when the signature has neither form that Office writes.</returns>
+    internal static byte[]? WithoutHeader(ReadOnlyMemory<byte> data)
+    {
+        return WithHeader(data)?[BlobHeaderBytes..];
+    }
+
     /// <summary>Reads the <c>SpcIndirectDataContent</c> or <c>SpcIndirectDataContentV2</c> that a signature signs.</summary>
     /// <param name="content">The content of the <c>SignedData</c>.</param>
     /// <returns>The digest of the project, or <see langword="null"/> when the content is something else.</returns>
@@ -110,7 +147,7 @@ internal sealed class VbaSignatureBlob
         }
     }
 
-    // SigDataV1Serialized. [MS-OSHARED] 2.3.2.4.3.2 calls it DER, and gives it sizes and offsets that only a packed structure of 32-bit numbers needs: both are read. What is read
+    // SigDataV1Serialized. [MS-OSHARED] 2.3.2.4.3.2 calls it DER; Office writes a packed structure of 32-bit numbers (measured). Both are read. What is read
     // wrongly cannot pass, because the hash that comes out has to be that of the project.
     private static VbaSignedDigest? ReadSourceHash(byte[] data, string algorithm)
     {

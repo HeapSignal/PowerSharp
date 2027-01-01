@@ -8,6 +8,7 @@ using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
@@ -20,12 +21,15 @@ namespace PowerSharp.Vba.Signatures;
 
 /// <summary>One new signature of a project.</summary>
 /// <param name="scheme">The scheme.</param>
-/// <param name="data">The <c>DigSigBlob</c>: the bytes of the stream or the part.</param>
+/// <param name="data">The <c>DigSigBlob</c> with its header, as a property of a binary file holds it.</param>
 internal sealed class VbaNewSignature(VbaSignatureScheme scheme, byte[] data)
 {
     public VbaSignatureScheme Scheme { get; } = scheme;
 
     public byte[] Data { get; } = data;
+
+    /// <summary>Gets the bytes of a part of a package, which are those without the header.</summary>
+    public byte[] PartData => VbaSignatureBlob.WithoutHeader(Data)!;
 }
 
 /// <summary>A signed project.</summary>
@@ -39,20 +43,6 @@ internal sealed class VbaSignedProject(byte[] project, bool hadStreams, IReadOnl
     public bool HadStreams { get; } = hadStreams;
 
     public IReadOnlyList<VbaNewSignature> Signatures { get; } = signatures;
-
-    /// <summary>Puts the signatures into the project as streams, as a binary file has them.</summary>
-    /// <param name="scope">The operation.</param>
-    /// <returns>The compound file.</returns>
-    internal byte[] WithStreams(OperationScope scope)
-    {
-        using var file = CompoundFile.Open(new MemoryStream(Project, writable: false), scope);
-        foreach (VbaNewSignature signature in Signatures)
-        {
-            file.Root.AddStream(VbaSignatureLocator.StreamOf(signature.Scheme)).SetContent(signature.Data);
-        }
-
-        return VbaSigner.Save(file, scope);
-    }
 }
 
 /// <summary>
@@ -69,9 +59,9 @@ internal sealed class VbaSignedProject(byte[] project, bool hadStreams, IReadOnl
 /// structure is written here, and only the signature value comes from <see cref="SignatureAlgorithmSelector"/>.
 /// </para>
 /// <para>
-/// <b>Open questions.</b> No signature that Office made was available, and none of these was opened in PowerPoint. Three points of the text have more than one reading:
-/// the values of the <c>PROJECT</c> stream are hashed without their quotation marks (see <see cref="VbaContentHasher"/>); <c>SigDataV1Serialized</c> is DER, as its section says,
-/// although its sizes and offsets look like those of a packed structure; and they count whole DER elements.
+/// <b>As PowerPoint writes it</b> (measured on two files of version 16.0): <c>SigFormatDescriptorV1</c> and <c>SigDataV1Serialized</c> are packed little-endian structures and not DER,
+/// and the signed attributes hold an empty <c>SpcSpOpusInfo</c> and an <c>SpcStatementType</c> beside the two of PKCS #7. One field differs: PowerPoint stores a hash of the compiled
+/// code, 32 bytes that no document describes; it has the size 0 here.
 /// </para>
 /// </remarks>
 internal static class VbaSigner
@@ -82,6 +72,9 @@ internal static class VbaSigner
     private const string ContentTypeOid = "1.2.840.113549.1.9.3";
     private const string MessageDigestOid = "1.2.840.113549.1.9.4";
     private const string CodeSigningOid = "1.3.6.1.5.5.7.3.3";
+    private const string OpusInfoOid = "1.3.6.1.4.1.311.2.1.12";
+    private const string StatementTypeOid = "1.3.6.1.4.1.311.2.1.11";
+    private const string IndividualSigningOid = "1.3.6.1.4.1.311.2.1.21";
     private const uint StoreFileType = 0x54524543;
     private const uint StoreCertificateId = 0x20;
 
@@ -137,19 +130,14 @@ internal static class VbaSigner
         var signatures = new List<VbaNewSignature>(s_schemes.Length);
         foreach (VbaSignatureScheme scheme in s_schemes)
         {
-            // The last reading of the scheme is the one without quotation marks; the agile scheme has one.
-            byte[] digest = VbaContentHasher.Compute(storage, scheme, request.Hash, scope).Digests[^1];
+            byte[] digest = VbaContentHasher.Compute(storage, scheme, request.Hash, scope).Digest;
             signatures.Add(new VbaNewSignature(scheme, BuildBlob(BuildSignedData(BuildContent(digest, method.Digest), request.Certificate, method), request.Certificate.RawData)));
         }
 
         return new VbaSignedProject(hadStreams ? Save(file, scope) : project, hadStreams, signatures);
     }
 
-    /// <summary>Writes a compound file to memory.</summary>
-    /// <param name="file">The file.</param>
-    /// <param name="scope">The operation.</param>
-    /// <returns>The bytes.</returns>
-    internal static byte[] Save(CompoundFile file, OperationScope scope)
+    private static byte[] Save(CompoundFile file, OperationScope scope)
     {
         using var output = new MemoryStream();
         file.Save(output, new CfbWriteOptions(), scope);
@@ -200,43 +188,32 @@ internal static class VbaSigner
         return writer.Encode();
     }
 
-    // SigFormatDescriptorV1: its own size, version 1, format 1. Three numbers of one byte each have 11 bytes with the header.
+    // SigFormatDescriptorV1: its size, version 1, format 1.
     private static byte[] BuildFormatDescriptor()
     {
-        var writer = new AsnWriter(AsnEncodingRules.DER);
-        using (writer.PushSequence())
-        {
-            writer.WriteInteger(11);
-            writer.WriteInteger(1);
-            writer.WriteInteger(1);
-        }
-
-        return writer.Encode();
+        byte[] descriptor = new byte[3 * sizeof(uint)];
+        BinaryPrimitives.WriteInt32LittleEndian(descriptor, descriptor.Length);
+        BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), 1);
+        BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), 1);
+        return descriptor;
     }
 
-    // SigDataV1Serialized: the sizes and offsets of the three fields that follow them. All are below 128, so each number has 3 bytes and the header of the sequence 2.
+    // SigDataV1Serialized: the sizes of the algorithm, the hash of the compiled code and the hash of the sources, their offsets, and the three fields. The algorithm is the text of its
+    // identifier with a null character. There is no hash of the compiled code.
     private static byte[] BuildSourceHash(byte[] digest, string oid)
     {
-        const int Header = 2;
-        const int Numbers = 6 * 3;
-        var identifier = new AsnWriter(AsnEncodingRules.DER);
-        identifier.WriteObjectIdentifier(oid);
-        int identifierSize = identifier.GetEncodedLength();
-        var writer = new AsnWriter(AsnEncodingRules.DER);
-        using (writer.PushSequence())
+        const int Header = 6 * sizeof(uint);
+        int nameSize = oid.Length + 1;
+        byte[] data = new byte[Header + nameSize + digest.Length];
+        Span<int> numbers = [nameSize, 0, digest.Length, Header, Header + nameSize, Header + nameSize];
+        for (int i = 0; i < numbers.Length; i++)
         {
-            writer.WriteInteger(identifierSize);
-            writer.WriteInteger(0);
-            writer.WriteInteger(Header + digest.Length);
-            writer.WriteInteger(Header + Numbers);
-            writer.WriteInteger(0);
-            writer.WriteInteger(Header + Numbers + identifierSize + Header);
-            writer.WriteObjectIdentifier(oid);
-            writer.WriteOctetString([]);
-            writer.WriteOctetString(digest);
+            BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(i * sizeof(uint)), numbers[i]);
         }
 
-        return writer.Encode();
+        _ = Encoding.ASCII.GetBytes(oid, data.AsSpan(Header));
+        digest.CopyTo(data, Header + nameSize);
+        return data;
     }
 
     // SignedData of PKCS #7 with the constraints of [MS-OSHARED] 2.3.2.4.1 and 2.3.2.4.2.
@@ -312,6 +289,25 @@ internal static class VbaSigner
         var writer = new AsnWriter(AsnEncodingRules.DER);
         using (writer.PushSetOf())
         {
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(OpusInfoOid);
+                using (writer.PushSetOf())
+                using (writer.PushSequence())
+                {
+                }
+            }
+
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier(StatementTypeOid);
+                using (writer.PushSetOf())
+                using (writer.PushSequence())
+                {
+                    writer.WriteObjectIdentifier(IndividualSigningOid);
+                }
+            }
+
             using (writer.PushSequence())
             {
                 writer.WriteObjectIdentifier(ContentTypeOid);

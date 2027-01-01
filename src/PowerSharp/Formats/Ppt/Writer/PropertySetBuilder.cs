@@ -8,7 +8,9 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ole;
 using PowerSharp.Formats.Ppt.Document;
+using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -150,6 +152,7 @@ internal static class PropertySetBuilder
     /// <param name="reporter">The reporter of the save operation, for PS2224, PS0102 and PS0511.</param>
     /// <param name="limits">The limits; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
     /// <param name="losses">Receives the sections that have no place, or <see langword="null"/> for <paramref name="reporter"/>.</param>
+    /// <param name="vbaSignatures">The signatures of the VBA project (<see cref="PptVbaSignatures"/>), or <see langword="null"/> for none.</param>
     /// <returns>The two streams.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="properties"/> or <paramref name="reporter"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">A section has more properties than <see cref="PptLimits.MaxPropertiesPerPropertySet"/> or a stream is too large.</exception>
@@ -160,12 +163,13 @@ internal static class PropertySetBuilder
         PropertySetThumbnail? thumbnail,
         DiagnosticsReporter reporter,
         PptLimits? limits = null,
-        PptWriteLosses? losses = null)
+        PptWriteLosses? losses = null,
+        IReadOnlyList<VbaNewSignature>? vbaSignatures = null)
     {
         ArgumentNullException.ThrowIfNull(properties);
         ArgumentNullException.ThrowIfNull(reporter);
         var context = new BuildContext(reporter, limits ?? PptLimits.Default, sourceCodePage, losses ?? new PptWriteLosses(reporter));
-        return context.Build(properties, writeThumbnail, thumbnail);
+        return context.Build(properties, writeThumbnail, thumbnail, vbaSignatures ?? []);
     }
 
     private sealed class PreservedItem
@@ -215,7 +219,7 @@ internal static class PropertySetBuilder
             _sourceCodePage = sourceCodePage;
         }
 
-        internal PropertySetStreams Build(PresentationMetadata properties, bool writeThumbnail, PropertySetThumbnail? thumbnail)
+        internal PropertySetStreams Build(PresentationMetadata properties, bool writeThumbnail, PropertySetThumbnail? thumbnail, IReadOnlyList<VbaNewSignature> vbaSignatures)
         {
             var summary = new SectionDraft(PropertySetMapper.SummaryInformationFormatId);
             var documentSummary = new SectionDraft(PropertySetMapper.DocumentSummaryInformationFormatId);
@@ -228,6 +232,11 @@ internal static class PropertySetBuilder
 
             _partName = PptStreamSet.DocumentSummaryInformationName;
             FillDocumentSummary(properties, documentSummary);
+            foreach (VbaNewSignature signature in vbaSignatures)
+            {
+                documentSummary.Model[PptVbaSignatures.PropertyIdOf(signature.Scheme)] = OleValue.ForBytes(OleVarType.Blob, signature.Data);
+            }
+
             var sections = new List<OlePropertySection> { Finish(documentSummary) };
             FillUserDefined(properties, userDefined);
             if (userDefined.Model.Count > 0 || userDefined.Preserved.Count > 0)

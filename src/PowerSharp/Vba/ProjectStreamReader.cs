@@ -230,7 +230,7 @@ internal readonly record struct ProjectDocumentDeclaration(string Name, int? Coo
 
 /// <summary>
 /// The parsed <c>PROJECT</c> stream (FR-VBA-060 to FR-VBA-064). The values are kept as read: the protection values are the text
-/// between the quotes, never decoded.
+/// between the quotes, which <see cref="ProjectProtection"/> decodes only to tell whether the project is locked.
 /// </summary>
 internal sealed class ProjectStreamData
 {
@@ -285,7 +285,7 @@ internal sealed class ProjectStreamData
         Cmg = Find("CMG");
         Dpb = Find("DPB");
         Gc = Find("GC");
-        IsLocked = !string.IsNullOrWhiteSpace(Dpb);
+        IsLocked = !string.IsNullOrWhiteSpace(Dpb) && !ProjectProtection.IsOpen(Cmg, Dpb);
         PresentationDocument = ChoosePresentationDocument(documents);
     }
 
@@ -343,7 +343,7 @@ internal sealed class ProjectStreamData
     /// <summary>Gets the encrypted visibility state (<c>GC</c>) as written between the quotes, or <see langword="null"/> when the line is absent.</summary>
     internal string? Gc { get; }
 
-    /// <summary>Gets a value indicating whether the project is locked: a <c>DPB</c> value that is not empty is present (FR-VBA-061).</summary>
+    /// <summary>Gets a value indicating whether the project is locked: a <c>DPB</c> value is present, and the values do not say that there is no protection (FR-VBA-061).</summary>
     internal bool IsLocked { get; }
 
     /// <summary>

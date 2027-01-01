@@ -571,9 +571,13 @@ internal sealed partial class PptxPresentationSaver
         PartName? loaded = _presentation.IsVbaProjectLoaded ? source : null;
         bool isVerbatim = loaded is not null && project is { IsEdited: false };
         ImmutableArray<Relationship> relationships = _loaded.RelationshipsOf(source);
+        IReadOnlyList<VbaNewSignature> beside = [];
         if (_variant.IsMacroEnabled && project is not null)
         {
             relationships = VbaSignatureInvalidation.Keep(relationships, isVerbatim, _scope);
+
+            // The signatures of a project that this package did not have are in no part of it yet.
+            beside = isVerbatim || signing is not null ? [] : VbaSignatureInvalidation.KeepBeside(project, _scope);
         }
 
         _macros = MacroPolicyApplier.Apply([candidate], _variant, project, _options, _scope, _presentation, loaded, relationships);
@@ -584,7 +588,7 @@ internal sealed partial class PptxPresentationSaver
 
         if (_macros.Vba.Entry is { } entry)
         {
-            VbaSignedProject? signed = signing is null ? null : SignProject(_macros.Content!, signing);
+            VbaSignedProject? signed = signing is not null ? SignProject(_macros.Content!, signing) : beside.Count > 0 ? new VbaSignedProject([], hadStreams: false, beside) : null;
             _drafts[entry.Name] = new PartDraft(
                 entry.Name,
                 entry.Kind,
@@ -632,7 +636,12 @@ internal sealed partial class PptxPresentationSaver
 
         foreach (VbaNewSignature signature in signed.Signatures)
         {
-            string stem = signature.Scheme == VbaSignatureScheme.V3 ? "/ppt/vbaProjectSignatureV3" : "/ppt/vbaProjectSignatureAgile";
+            string stem = signature.Scheme switch
+            {
+                VbaSignatureScheme.V3 => "/ppt/vbaProjectSignatureV3",
+                VbaSignatureScheme.Agile => "/ppt/vbaProjectSignatureAgile",
+                _ => "/ppt/vbaProjectSignature",
+            };
             var name = PartName.Parse(stem + ".bin");
             for (int number = 2; _drafts.ContainsKey(name) && !replaced.Contains(name); number++)
             {
@@ -641,7 +650,7 @@ internal sealed partial class PptxPresentationSaver
 
             (string relationshipType, string contentType) = VbaSignatureLocator.PartTypesOf(signature.Scheme);
             _ = _names.Reserve(name);
-            _drafts[name] = new PartDraft(name, PartKind.Unknown, contentType, []) { Blob = new VbaPartWriter.ProjectBlob(signature.Data) };
+            _drafts[name] = new PartDraft(name, PartKind.Unknown, contentType, []) { Blob = new VbaPartWriter.ProjectBlob(signature.PartData) };
             result.Add(new Relationship(ids.Allocate(), relationshipType, project.MakeRelative(name), TargetMode.Internal) { ResolvedTarget = name });
         }
 

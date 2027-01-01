@@ -13,6 +13,7 @@ using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -164,6 +165,9 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
         }
     }
 
+    /// <summary>Gets the signatures of the project, for the property set of the document. They are known when the storages are written.</summary>
+    internal IReadOnlyList<VbaNewSignature> VbaSignatures { get; private set; } = [];
+
     /// <summary>Writes the storages, each as a persist object.</summary>
     /// <param name="persist">Registers the objects.</param>
     /// <param name="writer">The writer, behind the pages.</param>
@@ -180,7 +184,19 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
         if (_project is not null)
         {
             _ = persist.BeginObject(_projectId);
-            VbaStorageWriter.WriteStorageObject(writer, VbaStorageWriter.BuildStorage(_project, scope, vbaSignature), options.CompressEmbeddedStorages);
+            byte[] storage = VbaStorageWriter.BuildStorage(_project, scope);
+            if (vbaSignature is null)
+            {
+                VbaSignatures = VbaSignatureInvalidation.KeepBeside(_project, scope);
+            }
+            else
+            {
+                VbaSignedProject signed = VbaSigner.Sign(storage, vbaSignature, scope);
+                storage = signed.Project;
+                VbaSignatures = signed.Signatures;
+            }
+
+            VbaStorageWriter.WriteStorageObject(writer, storage, options.CompressEmbeddedStorages);
         }
     }
 

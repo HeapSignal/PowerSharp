@@ -169,7 +169,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T32.15.02` | `security-tests`, `signatures` |  |
 | `T32.17.02` | `open` | By hand: File, Info of the signed PPT; a PPT that PowerPoint signed |
 | `T32.17.03` | `escrow` | Needs the preparation "Encryption for a certificate" |
-| `T33.10.03` | `macros` | By hand: a locked project and the signatures |
+| `T33.10.03` | `macros` | By hand: a locked project, a reference to another macro project, and code behind a slide. The signatures are there ([corpus/vba/manifest.json](../../corpus/vba/manifest.json)) |
 | `T33.10.04` | `macros` |  |
 | `T35.15.02` | `compat` | Done for 16.0 build 20729 on 2026-12-31. Each other version: a run on a PC that has it, and its row in the [matrix](../compat/powerpoint-matrix.md) |
 | `T36.15.01` | `open-tests`, `corpus-pictures` |  |
@@ -187,7 +187,8 @@ Save everything into a new folder `PowerSharp.CorpusStore.Additions\by-hand\<tas
 2. Tick "Trust access to the VBA project object model". Leave the macros themselves disabled. Close PowerPoint.
 3. Run `-Only macros`. **Then untick it again:** while it is on, any program of the account can write macros.
 4. A locked project: open `vba\vba-all-modules.pptm`, Alt+F11, Tools, VBAProject Properties, Protection, tick "Lock project for viewing", type a test password, OK, save as `vba-locked.pptm`.
-5. Signatures: make the certificate below. Alt+F11, Tools, Digital Signature, Choose, OK, save as `vba-signed.pptm`; the same for a PPT (`T33.11.01`, `T33.07.01`).
+5. Signatures: make the certificate below. Alt+F11, Tools, Digital Signature, Choose, OK, save as `vba-signed.pptm`; the same for a PPT (`T33.11.01`, `T33.07.01`; done on 2026-12-31).
+6. A project with a form names the account in the path of its control library (`...\Temp\VBE\MSForms.exd`), and the inspector of PowerPoint leaves that. `powersharp-corpus privacy-scan` finds it (PRV011). To have a file without the name, make it with an account that is called something else, such as `tests`.
 
 ### A certificate for tests
 

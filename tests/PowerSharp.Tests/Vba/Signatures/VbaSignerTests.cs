@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Ole;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -23,7 +24,7 @@ namespace PowerSharp.Tests.Vba.Signatures;
 
 /// <summary>
 /// Tests of <see cref="VbaSigner"/> and of <see cref="VbaWriteOptions.Signature"/> (T33.11.01, FR-VBA-126): the signatures of a save are valid for <see cref="VbaSignatureVerifier"/>,
-/// whose own tests hash bytes that were written by hand, and a changed project is not. PowerPoint was not asked.
+/// whose own tests hash bytes that were written by hand, and a changed project is not. <c>PowerPointMacroSignatureTests</c> compares them with signatures of PowerPoint.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -55,6 +56,18 @@ public sealed class VbaSignerTests
         using var output = new MemoryStream();
         compound.Save(output, new CfbWriteOptions(), scope);
         return output.ToArray();
+    }
+
+    // As streams of the project, which the reader takes as well; PowerPoint puts none there.
+    private static byte[] WithStreams(VbaSignedProject signed)
+    {
+        return Edit(signed.Project, root =>
+        {
+            foreach (VbaNewSignature signature in signed.Signatures)
+            {
+                root.AddStream(signature.Scheme == VbaSignatureScheme.V3 ? "\u0005DigitalSignatureExt" : "\u0005DigitalSignatureEx").SetContent(signature.Data);
+            }
+        });
     }
 
     private static Presentation WithProject(byte[] project)
@@ -144,6 +157,60 @@ public sealed class VbaSignerTests
         using var project = CompoundFile.Open(new MemoryStream(Entry(bytes, "ppt/vbaProject.bin")), scope);
         Assert.IsFalse(project.Root.Entries.Any(static entry => entry.Name.Contains("Signature", StringComparison.Ordinal)));
         AssertValid(Verify(bytes, Signer), Signer);
+
+        // A part begins with the size and the offset of the signature; the offset counts the header that is not there.
+        foreach (string part in (string[])[AgilePart, V3Part])
+        {
+            Assert.AreEqual(0x2C, BinaryPrimitives.ReadInt32LittleEndian(Entry(bytes, part).AsSpan(4)), part);
+        }
+    }
+
+    [TestMethod]
+    public void ABinaryFile_HasTheSignaturesInItsPropertySet_AndNotInTheProject()
+    {
+        using Presentation presentation = WithProject(Stored(isSigned: true));
+        byte[] bytes = Save(presentation, new VbaSignatureRequest(Signer), DocumentFormat.Ppt).Bytes;
+
+        using OperationScope scope = Scope();
+        using var file = CompoundFile.Open(new MemoryStream(bytes), scope);
+        using Stream content = file.Root.GetStream("\u0005DocumentSummaryInformation")!.OpenRead();
+        using var copy = new MemoryStream();
+        content.CopyTo(copy);
+        OlePropertySetStream properties = PropertySetReader.Read(copy.ToArray(), "test", scope.Diagnostics, 1000)!;
+        foreach (uint id in (uint[])[0x19, 0x1E])
+        {
+            Assert.IsTrue(properties.Sections[0].TryGetProperty(id, out OleProperty property), "property " + id);
+            Assert.AreEqual(OleVarType.Blob, property.Value!.VarType);
+            Assert.AreEqual(8, BinaryPrimitives.ReadInt32LittleEndian(property.Value.Bytes!.AsSpan(4)), "The header is there.");
+        }
+
+        Assert.IsFalse(properties.Sections[0].TryGetProperty(0x18, out _), "No legacy signature is written.");
+        using var loaded = Presentation.Load(bytes);
+        CollectionAssert.AreEqual(Stored(isSigned: false), loaded.MacroProject!.ToBinary());
+        Assert.IsTrue(loaded.MacroProject.Signatures.All(static signature => !signature.IsPart && signature.Location == "\u0005DocumentSummaryInformation"));
+    }
+
+    [TestMethod]
+    [DataRow(DocumentFormat.Pptm, DocumentFormat.Ppt)]
+    [DataRow(DocumentFormat.Ppt, DocumentFormat.Pptm)]
+    [DataRow(DocumentFormat.Ppt, DocumentFormat.Ppt)]
+    public void ACopiedProject_KeepsItsSignatures_InTheOtherFormatToo_AndAnEditedOneLosesThem(DocumentFormat first, DocumentFormat second)
+    {
+        using Presentation presentation = WithProject(Stored(isSigned: false));
+        byte[] signed = Save(presentation, new VbaSignatureRequest(Signer), first).Bytes;
+        using var loaded = Presentation.Load(signed);
+
+        (byte[] again, string[] codes) = Save(loaded, null, second);
+
+        AssertValid(Verify(again, Signer), Signer);
+        CollectionAssert.DoesNotContain(codes, Dropped);
+        loaded.MacroProject!.Modules.Find("Module1")!.SourceCode = "Sub Other()\r\nEnd Sub";
+        (byte[] edited, string[] editedCodes) = Save(loaded, null, second);
+        Assert.IsEmpty(Verify(edited, Signer));
+        Assert.AreEqual(1, editedCodes.Count(static code => code == Dropped));
+
+        loaded.MacroProject = null;
+        Assert.IsEmpty(Verify(Save(loaded, null, second).Bytes, Signer));
     }
 
     [TestMethod]
@@ -185,7 +252,7 @@ public sealed class VbaSignerTests
     public void AChangedModule_MakesBothInvalid_AndAChangedPropertyTheOneOfV3()
     {
         using OperationScope scope = Scope();
-        byte[] signed = VbaSigner.Sign(Stored(isSigned: false), new VbaSignatureRequest(Signer), scope).WithStreams(scope);
+        byte[] signed = WithStreams(VbaSigner.Sign(Stored(isSigned: false), new VbaSignatureRequest(Signer), scope));
         AssertValid(VerifyProject(signed), Signer);
 
         IReadOnlyList<DocumentSignature> module = VerifyProject(Edit(signed, static root => root.GetStorage("VBA")!.GetStream("Module1")!.SetContent(
@@ -270,19 +337,14 @@ public sealed class VbaSignerTests
         AsnReader type = indirect.ReadSequence();
         Assert.AreEqual("1.3.6.1.4.1.311.2.1.31", type.ReadObjectIdentifier());
         byte[] descriptor = type.ReadSequence(new Asn1Tag(TagClass.ContextSpecific, 0)).ReadOctetString();
-        CollectionAssert.AreEqual((byte[])[0x30, 9, 2, 1, 11, 2, 1, 1, 2, 1, 1], descriptor);
+        CollectionAssert.AreEqual((byte[])[12, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], descriptor);
         AsnReader digest = indirect.ReadSequence();
         Assert.AreEqual(oid, digest.ReadSequence().ReadObjectIdentifier());
         byte[] source = digest.ReadOctetString();
-        AsnReader fields = new AsnReader(source, AsnEncodingRules.DER).ReadSequence();
-        int[] numbers = [.. Enumerable.Range(0, 6).Select(_ => (int)fields.ReadInteger())];
-        CollectionAssert.AreEqual((int[])[11, 0, hashSize + 2, 20, 0, 33], numbers);
-        Assert.AreEqual(6, source[numbers[3]], "The offset is that of the algorithm.");
-        Assert.AreEqual(4, source[numbers[5]], "The offset is that of the hash.");
-        Assert.AreEqual(source.Length, numbers[5] + numbers[2]);
-        Assert.AreEqual(oid, fields.ReadObjectIdentifier());
-        Assert.IsEmpty(fields.ReadOctetString());
-        Assert.HasCount(hashSize, fields.ReadOctetString());
+        int[] numbers = [.. Enumerable.Range(0, 6).Select(index => BinaryPrimitives.ReadInt32LittleEndian(source.AsSpan(index * 4)))];
+        CollectionAssert.AreEqual((int[])[23, 0, hashSize, 24, 47, 47], numbers);
+        Assert.AreEqual(oid + "\0", Encoding.ASCII.GetString(source, 24, 23));
+        Assert.HasCount(47 + hashSize, source);
     }
 
     [TestMethod]
@@ -290,7 +352,7 @@ public sealed class VbaSignerTests
     {
         using OperationScope scope = Scope();
         var request = new VbaSignatureRequest(Signer);
-        CollectionAssert.AreEqual(VbaSigner.Sign(Stored(isSigned: true), request, scope).WithStreams(scope), VbaSigner.Sign(Stored(isSigned: true), request, scope).WithStreams(scope));
+        CollectionAssert.AreEqual(WithStreams(VbaSigner.Sign(Stored(isSigned: true), request, scope)), WithStreams(VbaSigner.Sign(Stored(isSigned: true), request, scope)));
     }
 
     [TestMethod]

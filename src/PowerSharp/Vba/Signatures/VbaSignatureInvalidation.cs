@@ -1,10 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Vba.Writer;
 
 namespace PowerSharp.Vba.Signatures;
 
@@ -32,6 +34,38 @@ internal static class VbaSignatureInvalidation
 
         ImmutableArray<Relationship> kept = relationships.RemoveAll(VbaSignatureLocator.IsSignature);
         if (kept.Length != relationships.Length)
+        {
+            Report(scope);
+        }
+
+        return kept;
+    }
+
+    /// <summary>
+    /// Gives the signatures that stand beside a project, for a file that stores them in another place than the one it was read from: a part of a package, a property of a binary
+    /// presentation. They sign the bytes of the project, which a copy has, and not the file around it.
+    /// </summary>
+    /// <param name="project">The project.</param>
+    /// <param name="scope">The operation of the save, for PS3308.</param>
+    /// <returns>The signatures; none when the project is not copied.</returns>
+    internal static IReadOnlyList<VbaNewSignature> KeepBeside(MacroProject project, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(scope);
+        IReadOnlyList<VbaProjectSignature> beside = project.FindSignatureParts?.Invoke() ?? [];
+        var kept = new List<VbaNewSignature>(beside.Count);
+        if (VbaWriteDecision.CopiesVerbatim(project))
+        {
+            foreach (VbaProjectSignature signature in beside)
+            {
+                if (VbaSignatureBlob.WithHeader(signature.Data) is { } data)
+                {
+                    kept.Add(new VbaNewSignature(signature.Scheme, data));
+                }
+            }
+        }
+
+        if (kept.Count < beside.Count)
         {
             Report(scope);
         }

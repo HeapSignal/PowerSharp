@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "group": "vba",
+  "description": "What TR-VBA-002 and T33.10.03 want of macro projects that PowerPoint wrote: which files have it, and why the others are missing. VbaFixtureTests keeps the list complete and compares each file with it; VbaRoundTripTests saves each file again.",
+  "storage": "The files are not in git (FR-TST-040): they are in the corpus store, group team-authored.",
+  "generator": "The step \"macros\" of eng/windows/Run-WindowsTasks.ps1 made the projects. The signed files were made by hand on 2026-12-31 with a self-signed certificate that existed for that only.",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "madeOn": "2026-12-31",
+  "producer": {
+    "application": "Microsoft PowerPoint",
+    "version": "16.0",
+    "build": "20729",
+    "edition": "Windows 11"
+  },
+  "privacyCheck": "The path of the control library in the projects with a form named the account. It was replaced by a word of the same length in every stream before the files entered the corpus. Therefore the V3 signature of macro-signature-ppt, the only scheme that covers the path, tells a changed project; the original had the hash that PowerSharp computes.",
+  "variants": [
+    {
+      "id": "module-standard",
+      "what": "A standard module",
+      "fixtures": [
+        "team-authored/macros-one-module-pptm",
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt",
+        "team-authored/macro-signature-pptm"
+      ]
+    },
+    {
+      "id": "module-class",
+      "what": "A class module",
+      "fixtures": [
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "module-form",
+      "what": "A form with a control",
+      "fixtures": [
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "module-document",
+      "what": "A document module",
+      "fixtures": [],
+      "missing": "PowerPoint makes one for a slide only when an ActiveX control on it has code. No script made one."
+    },
+    {
+      "id": "reference-registered",
+      "what": "A reference to a registered library",
+      "fixtures": [
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "reference-control",
+      "what": "A reference to a control library, with its original library",
+      "fixtures": [
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "reference-project",
+      "what": "A reference to another macro project",
+      "fixtures": [],
+      "missing": "Not made yet."
+    },
+    {
+      "id": "not-ascii",
+      "what": "A module name and a source that are not ASCII",
+      "fixtures": [
+        "team-authored/macros-all-modules-pptm",
+        "team-authored/macros-all-modules-ppt",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "locked",
+      "what": "A project with a password",
+      "fixtures": [],
+      "missing": "The dialog of the editor is the only way to set the password; docs/dev/windows-tasks.md has the steps."
+    },
+    {
+      "id": "signature-legacy",
+      "what": "The legacy signature",
+      "fixtures": [
+        "team-authored/macro-signature-pptm",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "signature-agile",
+      "what": "The agile signature",
+      "fixtures": [
+        "team-authored/macro-signature-pptm",
+        "team-authored/macro-signature-ppt"
+      ]
+    },
+    {
+      "id": "signature-v3",
+      "what": "The V3 signature",
+      "fixtures": [
+        "team-authored/macro-signature-pptm",
+        "team-authored/macro-signature-ppt"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "corpusId": "team-authored/macros-one-module-pptm",
+      "format": "pptm",
+      "sha256": "b37bae4ea50f0715102709a81e012c9bfe8166573a3d90a960ab8a26a78e3682",
+      "size": 33942,
+      "project": "VBAProject",
+      "codePage": 1252,
+      "locked": false,
+      "modules": [
+        "Module1 Standard"
+      ],
+      "references": [
+        "stdole VbaRegisteredReference",
+        "Office VbaRegisteredReference"
+      ],
+      "signatures": []
+    },
+    {
+      "corpusId": "team-authored/macros-all-modules-pptm",
+      "format": "pptm",
+      "sha256": "7410f36b778a4becefcbb9cfa4dd6b4ceaf20940a8ede67cbbb68b9c4e29ea37",
+      "size": 35428,
+      "project": "PowerSharpFixture",
+      "codePage": 1252,
+      "locked": false,
+      "modules": [
+        "Module1 Standard",
+        "Zähler Standard",
+        "Class1 Class",
+        "Form1 Designer"
+      ],
+      "references": [
+        "stdole VbaRegisteredReference",
+        "Office VbaRegisteredReference",
+        "MSForms VbaControlReference",
+        "Scripting VbaRegisteredReference"
+      ],
+      "signatures": []
+    },
+    {
+      "corpusId": "team-authored/macros-all-modules-ppt",
+      "format": "ppt",
+      "sha256": "fccb231f5af58f83e730a2a7e8505f98ee5dd26616ecf6ddc8a059d4283808da",
+      "size": 267776,
+      "project": "PowerSharpFixture",
+      "codePage": 1252,
+      "locked": false,
+      "modules": [
+        "Module1 Standard",
+        "Zähler Standard",
+        "Class1 Class",
+        "Form1 Designer"
+      ],
+      "references": [
+        "stdole VbaRegisteredReference",
+        "Office VbaRegisteredReference",
+        "MSForms VbaControlReference",
+        "Scripting VbaRegisteredReference"
+      ],
+      "signatures": []
+    },
+    {
+      "corpusId": "team-authored/macro-signature-pptm",
+      "format": "pptm",
+      "sha256": "ea32c822707f721f398d89066fbe7ecc103c62972e5e6c64a0aee51b3ff1bf2a",
+      "size": 39851,
+      "project": "VBAProject",
+      "codePage": 1252,
+      "locked": false,
+      "modules": [
+        "Module1 Standard"
+      ],
+      "references": [
+        "stdole VbaRegisteredReference",
+        "Office VbaRegisteredReference"
+      ],
+      "signatures": [
+        "Legacy",
+        "Agile",
+        "V3"
+      ]
+    },
+    {
+      "corpusId": "team-authored/macro-signature-ppt",
+      "format": "ppt",
+      "sha256": "91a43c232c5afe82f6e88af662a91fc5795bb5a59d1c3098010332c514765fce",
+      "size": 118784,
+      "project": "PowerSharpFixture",
+      "codePage": 1252,
+      "locked": false,
+      "modules": [
+        "Module1 Standard",
+        "Zähler Standard",
+        "Class1 Class",
+        "Form1 Designer"
+      ],
+      "references": [
+        "stdole VbaRegisteredReference",
+        "Office VbaRegisteredReference",
+        "MSForms VbaControlReference",
+        "Scripting VbaRegisteredReference"
+      ],
+      "signatures": [
+        "Legacy",
+        "Agile",
+        "V3"
+      ]
+    }
+  ]
+}

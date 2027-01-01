@@ -35,6 +35,7 @@ using PowerSharp.Security;
 using PowerSharp.Security.Protection;
 using PowerSharp.Security.Rc4;
 using PowerSharp.Security.Signatures;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Ppt;
 
@@ -61,6 +62,7 @@ internal sealed class PptPresentationLoader
     private readonly Presentation _presentation;
     private readonly ShapePackageStates _packages = new();
     private readonly DocumentFormat _format;
+    private IReadOnlyList<VbaProjectSignature> _vbaSignatures = [];
 
     private PptPresentationLoader(LoadOptions options, DocumentFormat format, OperationScope scope, Presentation presentation)
     {
@@ -243,6 +245,7 @@ internal sealed class PptPresentationLoader
         _ = properties is null
             ? PropertySetMapper.MapStreams(ppt.Streams, _presentation.Properties, _reporter, ppt.Limits)
             : EncryptedSummaryStream.MapProperties(properties, _presentation.Properties, _reporter, ppt.Limits);
+        _vbaSignatures = PptVbaSignatures.Take(_presentation.Properties);
         BinaryLabelMapper.ApplyLoaded(_presentation, _reporter);
 
         // The places of the fonts are in what the container was read from, which is the decrypted object and not the stream when the file is encrypted.
@@ -327,7 +330,7 @@ internal sealed class PptPresentationLoader
         var load = new LoadContext(_options, _reporter);
         if (VbaStorageLocator.Find(info.DocInfo, ppt.Store, ppt.Limits, _reporter) is { } project && !load.TryDrop(EmbeddedBinaryKind.MacroProject))
         {
-            VbaStorageLocator.Attach(project, _presentation, _options, _reporter);
+            VbaStorageLocator.Attach(project, _presentation, _options, _reporter, () => _vbaSignatures);
         }
 
         load.ReportDroppedBinaries();

@@ -7,7 +7,6 @@ using System.IO.Compression;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba;
-using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -55,15 +54,13 @@ internal static class VbaStorageWriter
     /// <summary>Builds the storage bytes of a project: its compound file, as <c>vbaProject.bin</c> holds it.</summary>
     /// <param name="project">The project.</param>
     /// <param name="scope">The operation of the save.</param>
-    /// <param name="signature">The signature that the project gets, whose streams go into the compound file, or <see langword="null"/> for none.</param>
     /// <returns>The compound file.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static byte[] BuildStorage(MacroProject project, OperationScope scope, VbaSignatureRequest? signature = null)
+    internal static byte[] BuildStorage(MacroProject project, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(scope);
-        byte[] storage = project.ToBinary(scope);
-        return signature is null ? storage : VbaSigner.Sign(storage, signature, scope).WithStreams(scope);
+        return project.ToBinary(scope);
     }
 
     /// <summary>Writes the <c>VbaProjectStg</c> persist object as the next top-level record of the writer (FR-PPT-334).</summary>

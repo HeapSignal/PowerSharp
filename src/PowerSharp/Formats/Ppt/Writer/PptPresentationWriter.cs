@@ -77,7 +77,7 @@ internal static class PptPresentationWriter
         encryption?.WriteSession(persist, writer);
         PersistWriteResult result = persist.Complete(lastSlide, LastViewTable.FromViewType(presentation.ViewPropertiesForReading.EffectiveLastView));
         PropertySetStreams properties = PropertySetBuilder.Build(
-            source, PropertySetBuilder.DefaultSourceCodePage, options.WriteThumbnail, null, scope.Diagnostics, losses: losses);
+            source, PropertySetBuilder.DefaultSourceCodePage, options.WriteThumbnail, null, scope.Diagnostics, losses: losses, vbaSignatures: context.Stage.VbaSignatures);
         string? lastModifiedBy = source.Core.LastModifiedBy;
         IBlobSource? pictures = context.Stage.GetPictureStream();
         if (encryption is null)

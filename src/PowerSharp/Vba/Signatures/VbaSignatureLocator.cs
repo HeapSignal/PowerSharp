@@ -18,7 +18,7 @@ namespace PowerSharp.Vba.Signatures;
 
 /// <summary>
 /// Finds the signatures of a VBA project (T33.07.01): the streams beside the <c>VBA</c> storage by their names (FR-VBA-120), and the parts that the
-/// project part leads to by their relationship and content types (FR-VBA-121).
+/// project part leads to by their relationship and content types (FR-VBA-121). PowerPoint writes no such stream: <c>PptVbaSignatures</c> finds those of a binary presentation.
 /// </summary>
 internal static class VbaSignatureLocator
 {
@@ -43,14 +43,6 @@ internal static class VbaSignatureLocator
         }
 
         return null;
-    }
-
-    /// <summary>Gets the name of the stream of a scheme.</summary>
-    /// <param name="scheme">The scheme.</param>
-    /// <returns>The name.</returns>
-    internal static string StreamOf(VbaSignatureScheme scheme)
-    {
-        return Array.Find(s_schemes, known => known.Scheme == scheme).Stream;
     }
 
     /// <summary>Gets the types of the part of a scheme.</summary>

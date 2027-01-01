@@ -31,8 +31,7 @@ namespace PowerSharp.Vba.Signatures;
 /// gives PS3307.
 /// </para>
 /// <para>
-/// No signature that Office made was available for the tests. The algorithms follow the text of [MS-OVBA] 2.4.2 and [MS-OSHARED] 2.3.2; a project for which Office
-/// differs from that text would be reported as changed, not as valid.
+/// The six signatures of two projects that PowerPoint 16.0 signed are read and hold (<see cref="VbaContentHasher"/>).
 /// </para>
 /// </remarks>
 internal static class VbaSignatureVerifier
@@ -143,14 +142,8 @@ internal static class VbaSignatureVerifier
         {
             try
             {
-                VbaContentDigests content = VbaContentHasher.Compute(storage, signature.Scheme, algorithm, scope);
-                bool matches = false;
-                foreach (byte[] digest in content.Digests)
-                {
-                    matches |= CryptographicOperations.FixedTimeEquals(digest, signed.Digest);
-                }
-
-                if (matches)
+                VbaContentDigest content = VbaContentHasher.Compute(storage, signature.Scheme, algorithm, scope);
+                if (CryptographicOperations.FixedTimeEquals(content.Digest, signed.Digest))
                 {
                     result = result with { CoveredParts = content.Covered, UncoveredParts = content.Uncovered };
                 }

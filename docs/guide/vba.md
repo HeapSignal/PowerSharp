@@ -31,13 +31,13 @@ The source of a module starts with its `Attribute` lines, which the editor of Po
 
 The text is stored in the code page of the project (`MacroProject.CodePage`). A character that the code page does not have is refused on write (`PS3305`), and a project whose code page does not exist here is read as Windows-1252 (`PS3302`).
 
-`MacroProject.IsLocked` says that the project has a password. The password hides the source in the editor and does not encrypt it, so a locked project is read like any other. Its protection is kept and never removed.
+`MacroProject.IsLocked` says that the project is locked for viewing or has a password. The password hides the source in the editor and does not encrypt it, so a locked project is read like any other. Its protection is kept and never removed.
 
 ## What is written
 
 A project that you did not change is written back byte for byte, with its compiled code and its signatures.
 
-A changed project is written with its source only. PowerPoint compiles it when it opens the file; PowerSharp never makes up compiled code. A signature covers the content of the project, so an edit drops the signatures (`PS3308`).
+A changed project is written with its source only. PowerPoint compiles it when it opens the file; PowerSharp never makes up compiled code. A signature covers the content of the project, so an edit drops the signatures (`PS3308`). An unchanged project keeps them in both formats: a PPTM has them as parts beside the project, a PPT in its document properties, and a save moves them between the two.
 
 `ToBinary` and `FromBinary` write and read a project on its own, as the `vbaProject.bin` of a PPTM. Use them to take a project from one deck to another.
 
