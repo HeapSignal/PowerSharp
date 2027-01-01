@@ -1078,7 +1078,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.06 — Microsoft 365 content fixtures
 
-- Status: todo
+- Status: in-progress (partial: Loop and live feed missing)
 - Estimate: M
 - Depends on: T21.16.02
 - Spec: TR-PPTX-011, FR-PPTX-109

@@ -1304,7 +1304,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.21.01 — Media and objects corpus
 
-- Status: todo
+- Status: in-progress (partial: 7 of 82 cases only generated; recorded show, camera and Office 2003 diagrams missing)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-MED-001, TR-MED-002, TR-MED-008
