@@ -30046,3 +30046,26 @@ static PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.operator
 static PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? right) -> bool
 PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.NumberFormat.get -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson?
 PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.NumberFormat.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.BuiltIn.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.BuiltIn.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartFontJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Bold.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Bold.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.ChartFontJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartFontJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Family.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Family.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Italic.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Italic.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Size.get -> double?
+PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Size.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartTextOperation.Font.get -> PowerSharp.AgentInterface.Operations.Charts.ChartFontJson?
+PowerSharp.AgentInterface.Operations.Charts.SetChartTextOperation.Font.init -> void
+override PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartFontJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartFontJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartFontJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartFontJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartFontJson? right) -> bool

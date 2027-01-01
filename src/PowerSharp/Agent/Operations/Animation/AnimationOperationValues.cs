@@ -22,6 +22,9 @@ public sealed record AnimationSoundJson
     /// <summary>Gets the name of a built-in sound, which is refused because its audio is not at hand.</summary>
     public string? BuiltInName { get; init; }
 
+    /// <summary>Gets a value indicating whether the sound is one of those of PowerPoint, as a view says it. The audio is needed all the same.</summary>
+    public bool? BuiltIn { get; init; }
+
     /// <summary>Gets the name of the sound.</summary>
     public string? Name { get; init; }
 

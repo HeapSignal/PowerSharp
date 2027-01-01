@@ -184,8 +184,72 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         return reader.Color(value, "color", pointer) is { } color ? new FillRequest(PowerSharp.Formatting.Fill.Solid(color)) : null;
     }
 
+    /// <summary>
+    /// Reads the paint of a line as a view shows it: <c>type</c> beside <c>color</c>, <c>gradient</c> or <c>pattern</c>. Errors are reported.
+    /// </summary>
+    /// <returns><see langword="true"/> when the line has one of these members other than <c>color</c>.</returns>
+    internal static bool TryParsePaintOfView(SpecReader reader, JsonElement line, string pointer, ColorSpec? color, out Fill? fill)
+    {
+        fill = null;
+        string? type = reader.Text(line, "type", pointer);
+        string? given = line.TryGetProperty("gradient", out _) ? "gradient" : line.TryGetProperty("pattern", out _) ? "pattern" : null;
+        if (type is null && given is null)
+        {
+            return false;
+        }
+
+        if (color is null && line.TryGetProperty("color", out _))
+        {
+            // What is wrong with the color is reported already.
+            return true;
+        }
+
+        string? expected = color is not null ? "solid" : given;
+        if ((type ?? given) is var kind && (kind is not ("none" or "solid" or "gradient" or "pattern") || (kind == "none" ? null : kind) != expected || (color is not null && given is not null)))
+        {
+            reader.Violation(
+                pointer + "/type", "The type of the line does not go with its other members.", ["solid with color", "gradient with gradient", "pattern with pattern", "none"], type,
+                "Give the line as the view shows it, or only color or fill.");
+            return true;
+        }
+
+        fill = kind switch
+        {
+            "solid" => PowerSharp.Formatting.Fill.Solid(color!),
+            "gradient" => Gradient(reader, line.GetProperty("gradient"), pointer + "/gradient")?.Fill,
+            "pattern" => Pattern(reader, line.GetProperty("pattern"), pointer + "/pattern")?.Fill,
+            _ => PowerSharp.Formatting.Fill.None,
+        };
+        return true;
+    }
+
+    // A view holds the parameters of a fill under the name of its type: { type: gradient, gradient: { kind, angle, stops } }.
+    private static bool TryEnter(SpecReader reader, ref JsonElement value, ref string pointer, string name)
+    {
+        if (!value.TryGetProperty(name, out JsonElement inner))
+        {
+            return true;
+        }
+
+        _ = reader.Object(value, pointer, "type", name);
+        value = inner;
+        pointer += "/" + name;
+        if (inner.ValueKind == JsonValueKind.Object)
+        {
+            return true;
+        }
+
+        reader.Violation(pointer, "The value is not an object.", ["an object with the parameters of the fill"], inner.ValueKind.ToString(), "Give an object.");
+        return false;
+    }
+
     private static FillRequest? Gradient(SpecReader reader, JsonElement value, string pointer)
     {
+        if (!TryEnter(reader, ref value, ref pointer, "gradient"))
+        {
+            return null;
+        }
+
         _ = reader.Object(value, pointer, "type", "kind", "angle", "scaled", "stops", "focus", "rotateWithShape", "tileRect", "flip");
         const string Hint = "Give 2 to 1024 stops, each {\"position\": 0 to 1, \"color\": ...}.";
         var stops = new List<GradientStop>();
@@ -300,6 +364,11 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
 
     private static FillRequest? Pattern(SpecReader reader, JsonElement value, string pointer)
     {
+        if (!TryEnter(reader, ref value, ref pointer, "pattern"))
+        {
+            return null;
+        }
+
         _ = reader.Object(value, pointer, "type", "preset", "foreground", "background");
         if (!value.TryGetProperty("preset", out _))
         {
@@ -315,6 +384,11 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
 
     private static FillRequest? PictureOf(SpecReader reader, JsonElement value, string pointer, FillUse use)
     {
+        if (!TryEnter(reader, ref value, ref pointer, "picture"))
+        {
+            return null;
+        }
+
         _ = reader.Object(value, pointer, "type", "image", "mode", "crop", "focus", "tile", "transparency", "rotateWithShape");
         string? image = reader.Text(value, "image", pointer);
         string mode = reader.Text(value, "mode", pointer) ?? "stretch";

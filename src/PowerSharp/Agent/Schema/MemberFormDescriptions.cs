@@ -66,7 +66,7 @@ internal static class MemberFormDescriptions
             Form(typeof(SetView3DOperation), "heightPercent", "The height in percent of the width, 5 to 500, or auto."),
             Form(typeof(AddZoomOperation), "target", "The ref of a slide or of a section; for a summary zoom a list of refs of sections."),
             Form(typeof(SetInkBrushOperation), "trace", "The position of the stroke from 0, or all, which is the default."),
-            Form(typeof(SetAnimationOperation), "trigger", "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }."),
+            Form(typeof(SetAnimationOperation), "trigger", "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }; also { shape: ref, bookmark: name } as a view shows it."),
             Form(typeof(SetAnimationOperation), "position", "The place in the sequence: an index from 0, or end."),
             Form(typeof(SetAnimationOperation), "textBuild", "whole, allParagraphs or byLevel."),
             Form(typeof(SetAnimationOperation), "textUnit", "element, word or letter."),

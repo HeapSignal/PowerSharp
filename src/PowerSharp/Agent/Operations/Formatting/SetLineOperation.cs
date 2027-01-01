@@ -2,16 +2,18 @@
 
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using PowerSharp.AgentInterface.Operations.Charts;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Formatting;
 
-/// <summary>Changes the line of auto shapes, connectors and pictures (spec 10 section 12.4, FR-FMT-411).</summary>
+/// <summary>Changes the line of auto shapes, connectors, pictures and parts of charts (spec 10 section 12.4, FR-FMT-411; spec 16 section 12.3).</summary>
 public sealed record SetLineOperation() : DeckOperation("setLine")
 {
-    /// <summary>Gets the refs of the shapes.</summary>
+    /// <summary>Gets the refs of the shapes and of the parts of charts.</summary>
     public required IReadOnlyList<string> Targets { get; init; }
 
     /// <summary>Gets the line.</summary>
@@ -25,14 +27,24 @@ internal static class SetLineOperations
     public static void Validate(SetLineOperation operation, ValidationContext context)
     {
         var request = LineRequest.Parse(new SpecReader(context), operation.Line.Value, "/line");
-        var targets = new List<(Shape Shape, string Pointer, string Ref)>();
-        _ = FormattingOperationErrors.TryTargets(context, operation.Targets, targets);
-        foreach ((Shape shape, string pointer, string target) in targets)
+        foreach (FormatTarget found in FormatTarget.Resolve(context, operation.Targets))
         {
+            (Shape? shape, ChartPath? part, string pointer, string target) = found;
+            if (shape is null)
+            {
+                _ = found.CheckPart(context, "line");
+                continue;
+            }
+
             if (shape is not (VectorShape or Connector or PictureShape))
             {
                 FormattingOperationErrors.UnsupportedKind(
-                    context, pointer, target, shape, "line", shape is ShapeGroup ? "Give the shapes inside the group." : "Use setBorders for tables and the chart operations for charts.");
+                    context, pointer, target, shape, "line", shape switch
+                    {
+                        ShapeGroup => "Give the shapes inside the group.",
+                        ChartShape => "Give the chart in the frame or a part of it, such as " + target + "/chart/plotArea.",
+                        _ => "Use setBorders for tables.",
+                    });
             }
         }
 
@@ -47,6 +59,12 @@ internal static class SetLineOperations
         LineRequest request = s_parsed.TryGetValue(operation, out LineRequest? parsed) ? parsed : throw new System.InvalidOperationException("The line was not parsed.");
         foreach (string target in operation.Targets)
         {
+            if (FormatTarget.PartOf(context, target) is { } part)
+            {
+                FormatTarget.Change(context, part, format => format.Line = request.Change(format.Line));
+                continue;
+            }
+
             Shape shape = context.ResolveTarget<Shape>(target);
             var reference = ElementRef.Of(shape);
             context.ReportChanging(reference);

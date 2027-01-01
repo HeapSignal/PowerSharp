@@ -111,14 +111,24 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
 
         if (value.ValueKind == JsonValueKind.String && value.GetString() == "none")
         {
-            // A declared line without a stroke; what else the line declares stays.
-            return new LineRequest(static line => (line ?? new LineProperties()) with { Fill = Fill.None });
+            return None();
         }
 
         int errors = reader.Context.Errors.Count;
-        if (!reader.Object(value, pointer, "width", "color", "fill", "dash", "cap", "join", "miterLimit", "compound", "alignment", "head", "tail", "sketch"))
+        if (!reader.Object(value, pointer, "width", "color", "fill", "dash", "cap", "join", "miterLimit", "compound", "alignment", "head", "tail", "sketch", "visible", "type", "gradient", "pattern"))
         {
             return null;
+        }
+
+        // A view says { "visible": false } for a line that does not show.
+        if (reader.Flag(value, "visible", pointer) == false)
+        {
+            if (value.GetPropertyCount() > 1)
+            {
+                reader.Violation(pointer + "/visible", "A line that is not visible has no other member.", ["visible alone"], null, "Leave visible out, or give \"none\" as the line.");
+            }
+
+            return reader.Context.Errors.Count == errors ? None() : null;
         }
 
         Length? width = reader.Length(value, "width", pointer, 0, LineProperties.MaxWidth.Emu, "PSA1005");
@@ -130,8 +140,16 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
             {
                 reader.Violation(pointer + "/fill", "color and fill both set the paint of the line.", ["color", "fill"], null, "Give one of color and fill.");
             }
+            else if (value.TryGetProperty("type", out _) || value.TryGetProperty("gradient", out _) || value.TryGetProperty("pattern", out _))
+            {
+                reader.Violation(pointer + "/fill", "fill and type both set the paint of the line.", ["fill", "type"], null, "Put the type into fill.");
+            }
 
             fill = FillRequest.Parse(reader, spec, pointer + "/fill", FillUse.Line)?.Fill;
+        }
+        else if (FillRequest.TryParsePaintOfView(reader, value, pointer, color, out Fill? paint))
+        {
+            fill = paint;
         }
         else if (color is not null)
         {
@@ -189,6 +207,12 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
         });
     }
 
+    // A declared line without a stroke; what else the line declares stays.
+    private static LineRequest None()
+    {
+        return new LineRequest(static line => (line ?? new LineProperties()) with { Fill = Fill.None });
+    }
+
     private static LineEnd? Apply(LineEnd? declared, (LineEndType? Type, LineEndSize? Width, LineEndSize? Length)? change)
     {
         return change is { } end
@@ -198,7 +222,18 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
 
     private static (LineEndType? Type, LineEndSize? Width, LineEndSize? Length)? End(SpecReader reader, JsonElement line, string name, string pointer)
     {
-        if (!line.TryGetProperty(name, out JsonElement value) || !reader.Object(value, pointer + "/" + name, "type", "width", "length"))
+        if (!line.TryGetProperty(name, out JsonElement value))
+        {
+            return null;
+        }
+
+        // A view names only the type.
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            return (reader.TokenOf(value.GetString()!, pointer + "/" + name, EndTypes, PsaCodes.SchemaViolation), null, null);
+        }
+
+        if (!reader.Object(value, pointer + "/" + name, "type", "width", "length"))
         {
             return null;
         }

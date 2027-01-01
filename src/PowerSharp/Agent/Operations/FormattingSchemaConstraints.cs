@@ -25,11 +25,11 @@ internal static class FormattingSchemaConstraints
         SchemaConstraint[] constraints =
         [
             Example(typeof(SetFillOperation), """{ "op": "setFill", "targets": [ "slide:256/shape:2" ], "fill": { "type": "gradient", "angle": 90, "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }"""),
-            Targets(typeof(SetFillOperation), "Refs of auto shapes, connectors, pictures or groups."),
+            Targets(typeof(SetFillOperation), "Refs of auto shapes, connectors, pictures, groups or parts of a chart: chart, chart/plotArea, chart/title, chart/axis:value/title, chart/legend, chart/series:0/dataLabels, chart/dataTable."),
             Example(typeof(SetLineOperation), """{ "op": "setLine", "targets": [ "slide:256/shape:2" ], "line": { "width": "2pt", "color": "accent2", "dash": "dash" } }"""),
-            Targets(typeof(SetLineOperation), "Refs of auto shapes, connectors or pictures."),
+            Targets(typeof(SetLineOperation), "Refs of auto shapes, connectors, pictures or parts of a chart, as in setFill."),
             Example(typeof(SetEffectsOperation), """{ "op": "setEffects", "targets": [ "slide:256/shape:2" ], "effects": { "outerShadow": "mediumShadow", "glow": null } }"""),
-            Targets(typeof(SetEffectsOperation), "Refs of auto shapes, connectors, pictures or groups."),
+            Targets(typeof(SetEffectsOperation), "Refs of auto shapes, connectors, pictures, groups or parts of a chart, as in setFill."),
             new(typeof(SetEffectsOperation), "merge", """{ "description": "Whether effects that are not named keep their declared values; true by default." }"""),
             Example(typeof(SetImageEffectsOperation), """{ "op": "setImageEffects", "targets": [ "slide:256/shape:2" ], "preset": "grayscale" }"""),
             Targets(typeof(SetImageEffectsOperation), "Refs of pictures or of shapes with a picture fill."),
@@ -63,7 +63,7 @@ internal static class FormattingSchemaConstraints
 
     private const string Fill = """
         {
-          "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
+          "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture. The fill of a view is read too, with its parameters in gradient, pattern or picture.",
           "anyOf": [
             { "type": "string", "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name." },
             { "type": "object", "description": "A color object, or a fill object.", "properties": {
@@ -84,7 +84,10 @@ internal static class FormattingSchemaConstraints
               "crop": { "type": "object", "description": "picture: { l, t, r, b } as fractions." },
               "tile": { "type": "object", "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }." },
               "transparency": { "type": "number", "description": "picture: 0 to 1." },
-              "rotateWithShape": { "type": "boolean" }
+              "rotateWithShape": { "type": "boolean" },
+              "gradient": { "type": "object", "description": "As in a view: kind, angle and stops." },
+              "pattern": { "type": "object", "description": "As in a view: preset, foreground and background." },
+              "picture": { "type": "object", "description": "As in a view: image, mode and crop." }
             } }
           ]
         }
@@ -92,11 +95,11 @@ internal static class FormattingSchemaConstraints
 
     private const string Line = """
         {
-          "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+          "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values. The line of a view is read too.",
           "anyOf": [
             { "type": "string" },
             { "type": "object", "properties": {
-              "width": { "description": "A length from 0 to 1584 pt, such as 2pt." },
+              "width": { "description": "A length from 0 to 1584 pt, such as 2pt; a bare number is EMU." },
               "color": { "description": "The color of a solid line." },
               "fill": { "description": "A solid, gradient or pattern fill, instead of color." },
               "dash": { "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width." },
@@ -105,9 +108,13 @@ internal static class FormattingSchemaConstraints
               "miterLimit": { "type": "number", "description": "At least 1." },
               "compound": { "type": "string", "description": "single, double, thickThin, thinThick or triple." },
               "alignment": { "type": "string", "description": "center or inset." },
-              "head": { "type": "object", "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }." },
-              "tail": { "type": "object", "description": "As head, at the end of the line." },
-              "sketch": { "type": "string", "description": "none, curved, freehand or scribble." }
+              "head": { "type": [ "object", "string" ], "description": "A type, or { type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }." },
+              "tail": { "type": [ "object", "string" ], "description": "As head, at the end of the line." },
+              "sketch": { "type": "string", "description": "none, curved, freehand or scribble." },
+              "visible": { "type": "boolean", "description": "As in a view: false, alone, is none." },
+              "type": { "type": "string", "description": "As in a view: none, solid (with color), gradient or pattern." },
+              "gradient": { "type": "object", "description": "As in a view: kind, angle and stops." },
+              "pattern": { "type": "object", "description": "As in a view: preset, foreground and background." }
             } }
           ]
         }
@@ -115,7 +122,7 @@ internal static class FormattingSchemaConstraints
 
     private const string Effects = """
         {
-          "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+          "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. The list of a view is read too: objects with a type beside the parameters. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
           "anyOf": [
             { "type": "string" },
             { "type": "object", "properties": {
@@ -127,7 +134,8 @@ internal static class FormattingSchemaConstraints
               "reflection": { "description": "{ blur, startOpacity, startPosition, endOpacity, endPosition, distance, direction, fadeDirection, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }" },
               "blur": { "description": "{ radius, grow }" },
               "fillOverlay": { "description": "{ fill, blend: over, mult, screen, darken or lighten }" }
-            } }
+            } },
+            { "type": "array", "minItems": 1, "items": { "type": "object", "required": [ "type" ], "properties": { "type": { "type": "string" } } } }
           ]
         }
         """;

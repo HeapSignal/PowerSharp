@@ -178,7 +178,7 @@ internal static class AnimationOperationSupport
         return true;
     }
 
-    /// <summary>Reads <c>trigger</c>: a name, <c>{ onShapeClick: ref }</c> or <c>{ onBookmark: { media, name } }</c>.</summary>
+    /// <summary>Reads <c>trigger</c>: a name, <c>{ onShapeClick: ref }</c>, <c>{ onBookmark: { media, name } }</c>, or as a view has it <c>{ shape: ref, bookmark: name }</c>.</summary>
     public static TriggerChoice? Trigger(ValidationContext context, Slide slide, JsonElement? trigger, string pointer)
     {
         if (trigger is not { } value || value.ValueKind == JsonValueKind.Null)
@@ -189,6 +189,14 @@ internal static class AnimationOperationSupport
         if (value.ValueKind == JsonValueKind.String && TryEnum(value.GetString(), out EffectTrigger named))
         {
             return new TriggerChoice(named, null, null);
+        }
+
+        if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("shape", out JsonElement viewed) && viewed.ValueKind == JsonValueKind.String
+            && value.EnumerateObject().All(static member => member.Name is "shape" || (member.Name is "bookmark" && member.Value.ValueKind == JsonValueKind.String)))
+        {
+            return ShapeOn(context, slide, viewed.GetString()!, pointer + "/shape", TriggerNotFound) is not { } clicked ? null
+                : value.TryGetProperty("bookmark", out JsonElement marked) ? BookmarkOf(context, clicked, marked.GetString()!, pointer + "/bookmark")
+                : new TriggerChoice(EffectTrigger.OnClick, clicked, null);
         }
 
         if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("onShapeClick", out JsonElement shape) && shape.ValueKind == JsonValueKind.String)
@@ -202,24 +210,24 @@ internal static class AnimationOperationSupport
             && mark.TryGetProperty("media", out JsonElement media) && media.ValueKind == JsonValueKind.String
             && mark.TryGetProperty("name", out JsonElement name) && name.ValueKind == JsonValueKind.String)
         {
-            Shape? frame = ShapeOn(context, slide, media.GetString()!, pointer + "/onBookmark/media", TriggerNotFound);
-            if (frame is null)
-            {
-                return null;
-            }
-
-            MediaBookmark? bookmark = (frame as MediaShape)?.Bookmarks.FirstOrDefault(one => one.Name == name.GetString());
-            if (bookmark is null)
-            {
-                Report(context, InvalidBookmark, pointer + "/onBookmark/name", "The shape is not media with this bookmark.",
-                    frame is MediaShape clip ? [.. clip.Bookmarks.Select(static one => one.Name)] : ["a media frame"], name.GetString());
-                return null;
-            }
-
-            return new TriggerChoice(EffectTrigger.OnClick, frame, bookmark);
+            return ShapeOn(context, slide, media.GetString()!, pointer + "/onBookmark/media", TriggerNotFound) is { } frame
+                ? BookmarkOf(context, frame, name.GetString()!, pointer + "/onBookmark/name")
+                : null;
         }
 
         Report(context, TriggerNotFound, pointer, "The trigger is not known.", [.. s_triggers, "{ onShapeClick }", "{ onBookmark }"], value.GetRawText());
+        return null;
+    }
+
+    private static TriggerChoice? BookmarkOf(ValidationContext context, Shape frame, string name, string pointer)
+    {
+        if ((frame as MediaShape)?.Bookmarks.FirstOrDefault(one => one.Name == name) is { } bookmark)
+        {
+            return new TriggerChoice(EffectTrigger.OnClick, frame, bookmark);
+        }
+
+        Report(context, InvalidBookmark, pointer, "The shape is not media with this bookmark.",
+            frame is MediaShape clip ? [.. clip.Bookmarks.Select(static one => one.Name)] : ["a media frame"], name);
         return null;
     }
 
@@ -314,7 +322,7 @@ internal static class AnimationOperationSupport
         {
             null => null,
             { StopPrevious: true } => new StopPreviousEffectSound(),
-            _ => new StartEffectSound(MediaSources.Take(sound.Source!).Blob, sound.Name ?? "sound"),
+            _ => new StartEffectSound(MediaSources.Take(sound.Source!).Blob, sound.Name ?? "sound", sound.BuiltIn == true),
         };
     }
 

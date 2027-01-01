@@ -30,6 +30,9 @@ internal static class ColorLiteralJson
 
     private static readonly string[] s_otherMembers = ["transforms", "lastColor"];
 
+    // What a view writes: the slot, the literal and the color that shows, its alpha in percent and what the view says about it.
+    private static readonly string[] s_viewMembers = ["theme", "spec", "hex", "alpha", "nearest", "explain"];
+
     private static readonly string[] s_alphaOnly = ["alpha"];
 
     private static string FormsHint => ColorLiteralParser.FormsHint;
@@ -72,7 +75,7 @@ internal static class ColorLiteralJson
         foreach (JsonProperty property in element.EnumerateObject())
         {
             string name = LiteralErrors.NameOf(property);
-            if (Array.IndexOf(s_baseMembers, name) < 0 && Array.IndexOf(s_adjustMembers, name) < 0 && Array.IndexOf(s_otherMembers, name) < 0)
+            if (Array.IndexOf(s_baseMembers, name) < 0 && Array.IndexOf(s_adjustMembers, name) < 0 && Array.IndexOf(s_otherMembers, name) < 0 && Array.IndexOf(s_viewMembers, name) < 0)
             {
                 failure = UnknownMember(name);
                 return false;
@@ -83,6 +86,11 @@ internal static class ColorLiteralJson
                 failure = new ValueFailure(Code, "The member '" + name + "' is given twice.", [name], name, "Give each member of a color once.", "/" + name);
                 return false;
             }
+        }
+
+        if (members.ContainsKey("spec") || members.ContainsKey("nearest") || members.ContainsKey("explain") || (members.ContainsKey("theme") && members.ContainsKey("hex")))
+        {
+            return TryParseViewed(members, out color, out failure);
         }
 
         string? baseName = null;
@@ -193,6 +201,78 @@ internal static class ColorLiteralJson
         color = result;
         failure = null;
         return true;
+    }
+
+    // The form of a color in a view. The literal is the color, without one the slot, and without a slot the hex; hex and alpha beside them only say what shows.
+    private static bool TryParseViewed(Dictionary<string, JsonElement> members, [NotNullWhen(true)] out ColorSpec? color, [NotNullWhen(false)] out ValueFailure? failure)
+    {
+        color = null;
+        foreach (string name in members.Keys)
+        {
+            if (Array.IndexOf(s_viewMembers, name) < 0)
+            {
+                failure = new ValueFailure(
+                    Code, "The member '" + name + "' does not go with a color as a view shows it.", s_viewMembers, name,
+                    "Send the color back as the view shows it, or write only its base color and adjustments, such as {\"theme\": \"accent1\", \"lumMod\": 0.75}.", "/" + name);
+                return false;
+            }
+        }
+
+        ColorSpec? slot = null;
+        if (members.TryGetValue("theme", out JsonElement theme) && !TryParseBase("theme", theme, out slot, out failure))
+        {
+            return false;
+        }
+
+        ColorSpec? shown = null;
+        if (members.TryGetValue("hex", out JsonElement hex) && !TryParseBase("hex", hex, out shown, out failure))
+        {
+            return false;
+        }
+
+        if (members.TryGetValue("spec", out JsonElement spec))
+        {
+            if (spec.ValueKind != JsonValueKind.String)
+            {
+                failure = new ValueFailure(Code, "The member 'spec' is a color string.", ["a string such as accent1 lumMod(75%)"], KindName(spec.ValueKind), FormsHint, "/spec");
+                return false;
+            }
+
+            string text = LiteralErrors.TextOf(spec);
+            if (text.Length > ColorText.MaxLiteralLength)
+            {
+                failure = ColorLiteralParser.TooLong(text.Length) with { MemberPointer = "/spec" };
+                return false;
+            }
+
+            if (!ColorLiteralParser.TryParse(text, out color, out failure))
+            {
+                failure = failure with { MemberPointer = "/spec" };
+                return false;
+            }
+
+            if (slot is null || (color.Kind == ColorKind.Scheme && color.Scheme == slot.Scheme))
+            {
+                return true;
+            }
+
+            failure = new ValueFailure(
+                Code, "The members 'theme' and 'spec' name different colors.", [ColorText.Describe(color)], LiteralErrors.TextOf(theme),
+                "To change the color, write a new one, such as \"accent2\"; do not change one member of the color of a view.", "/theme");
+            color = null;
+            return false;
+        }
+
+        if (members.ContainsKey("alpha"))
+        {
+            failure = new ValueFailure(
+                Code, "The alpha of a color of a view is not read without 'spec'.", ["spec"], "alpha", "Write the base color with an alpha from 0 to 1, such as {\"theme\": \"accent1\", \"alpha\": 0.5}.", "/alpha");
+            return false;
+        }
+
+        color = slot ?? shown;
+        failure = color is null ? new ValueFailure(Code, "A color of a view has spec, theme or hex.", ["spec", "theme", "hex"], "no color", FormsHint) : null;
+        return color is not null;
     }
 
     /// <summary>Writes a color as a string, or as an object when it has adjustments.</summary>

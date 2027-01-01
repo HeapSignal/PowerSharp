@@ -7,7 +7,7 @@ The result of a batch says what happened to each operation: `status`, and the re
 Value types:
 
 - **Effect**: the name of a preset (`fade`, `fly`, `growShrink`), or `{ "class": "entrance", "presetId": 10 }`. A name that several classes have, such as `fade`, needs `class`: `entrance`, `exit`, `emphasis` or `path`. [presets.md](../../animation/presets.md) says how to list them.
-- **Trigger**: `onClick` (the default), `withPrevious`, `afterPrevious`, `{ "onShapeClick": "@button" }`, or `{ "onBookmark": { "media": "@video", "name": "Start" } }`.
+- **Trigger**: `onClick` (the default), `withPrevious`, `afterPrevious`, `{ "onShapeClick": "@button" }`, or `{ "onBookmark": { "media": "@video", "name": "Start" } }`. The `trigger` and the `sound` that a view shows can be sent back as they are.
 - **Times**: whole milliseconds.
 - **Coordinates of a path**: parts of the slide, so `x` 0.5 is half of its width to the right of where the shape stands.
 

@@ -59,6 +59,7 @@ internal sealed partial class ChartViewBuilder
                 }
 
                 item.Add(new("name", DeckViewValue.FromText(trendline.GetEffectiveName())));
+                AddLine(item, chart, trendline.Format);
                 trendlines.Add(Object(item));
             }
 
@@ -67,6 +68,7 @@ internal sealed partial class ChartViewBuilder
                 Members item = [new("ref", DeckViewValue.FromRef(bars.Ref)), new("direction", Token(bars.Direction)), new("type", Token(bars.Type)), new("valueType", Token(bars.ValueType))];
                 Add(item, "value", bars.Value);
                 Flag(item, "noEndCap", bars.NoEndCap);
+                AddLine(item, chart, bars.Format);
                 errorBars.Add(Object(item));
             }
         }

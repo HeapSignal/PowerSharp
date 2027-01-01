@@ -137,7 +137,7 @@ internal static class SetTransitionOperations
                 {
                     { None: true } => null,
                     { StopPrevious: true } => new StopPreviousSound(),
-                    _ => new StartTransitionSound(MediaSources.Take(sound.Source!).Blob, sound.Name ?? "sound", Loop: sound.Loop == true),
+                    _ => new StartTransitionSound(MediaSources.Take(sound.Source!).Blob, sound.Name ?? "sound", sound.BuiltIn == true, Loop: sound.Loop == true),
                 };
             }
 

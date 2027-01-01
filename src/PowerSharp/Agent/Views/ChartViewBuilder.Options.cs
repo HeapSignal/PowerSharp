@@ -114,7 +114,7 @@ internal sealed partial class ChartViewBuilder
         {
             if (surface.Format.Fill is not null)
             {
-                value.Add(new("fill", Object(StyleContributor.FillMembers(surface.Format.GetEffective().Fill.Value, theme))));
+                value.Add(new("fill", Object(StyleContributor.FillMembers(surface.Format.GetEffective().Fill.Value, theme, chart.Presentation))));
             }
 
             if (surface.Format.Line is not null && surface.Format.GetEffective().Line is var line)

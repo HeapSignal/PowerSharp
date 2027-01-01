@@ -299,7 +299,7 @@ internal static class DocumentModelViewBuilder
             if (node.CustomShowsOrNull is { Count: > 0 } shows)
             {
                 _ = builder.Set(s_customShows, DeckViewValue.FromArray(shows.Select(custom =>
-                    new Members().Number("id", custom.Id).Add("name", DeckViewValue.FromText(custom.Name)).Add("slideRefs", SlideRefs(custom.Slides, builder)).ToValue())));
+                    new Members().Number("showId", custom.Id).Add("name", DeckViewValue.FromText(custom.Name)).Add("slides", SlideRefs(custom.Slides, builder)).ToValue())));
             }
 
             PrintSettings print = node.PrintForReading;

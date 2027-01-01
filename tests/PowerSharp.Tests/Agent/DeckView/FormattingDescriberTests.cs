@@ -52,17 +52,17 @@ public sealed class FormattingDescriberTests
         Assert.AreEqual(90, gradient.GetProperty("angle").GetDouble());
         Assert.AreEqual("#102030", gradient.GetProperty("stops")[1].GetProperty("color").GetProperty("hex").GetString());
         JsonElement line = shape.GetProperty("line");
-        Assert.AreEqual(3, line.GetProperty("width").GetDouble());
+        Assert.AreEqual("3pt", line.GetProperty("width").GetString());
         Assert.AreEqual("dash", line.GetProperty("dash").GetString());
         Assert.AreEqual("oval", line.GetProperty("tail").GetString());
         Assert.IsFalse(line.TryGetProperty("head", out _));
         JsonElement glow = shape.GetProperty("effects").EnumerateArray().Single();
         Assert.AreEqual("glow", glow.GetProperty("type").GetString());
-        Assert.AreEqual(8, glow.GetProperty("radius").GetDouble());
+        Assert.AreEqual("8pt", glow.GetProperty("radius").GetString());
         JsonElement threeD = shape.GetProperty("threeD");
         Assert.AreEqual("perspectiveFront", threeD.GetProperty("camera").GetString());
         Assert.AreEqual("circle", threeD.GetProperty("bevelTop").GetString());
-        Assert.AreEqual(4, threeD.GetProperty("extrusion").GetDouble());
+        Assert.AreEqual("4pt", threeD.GetProperty("extrusion").GetString());
         Assert.AreEqual("metal", threeD.GetProperty("material").GetString());
     }
 

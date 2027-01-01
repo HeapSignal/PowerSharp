@@ -84,7 +84,7 @@ public sealed class LayoutStyleViewTests
 
         string json = ShapeJson(presentation, DetailLevel.Style);
 
-        Assert.Contains("\"fill\":{\"type\":\"solid\",\"color\":{\"hex\":\"#FF0000\"}},\"line\":{\"type\":\"solid\",\"color\":{\"hex\":\"#0000FF\"},\"width\":2}", json);
+        Assert.Contains("\"fill\":{\"type\":\"solid\",\"color\":{\"hex\":\"#FF0000\"}},\"line\":{\"type\":\"solid\",\"color\":{\"hex\":\"#0000FF\"},\"width\":\"2pt\"}", json);
         Assert.Contains(
             "\"format\":{\"alignment\":\"right\",\"lineSpacing\":{\"percent\":100}},\"style\":{\"font\":\"Contoso Sans\",\"size\":24,\"bold\":true,"
             + "\"color\":{\"theme\":\"lt1\",\"hex\":\"" + hex + "\"},\"language\":\"en-US\"}",

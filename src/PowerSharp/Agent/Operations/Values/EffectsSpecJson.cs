@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -163,6 +165,12 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
         }
 
         int errors = reader.Context.Errors.Count;
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            List<(EffectKind, Func<EffectList, object?>?)> listed = Listed(reader, value, pointer);
+            return reader.Context.Errors.Count == errors ? new EffectsRequest(false, false, listed) : null;
+        }
+
         if (!reader.Object(value, pointer, [.. Members.Names.Order(StringComparer.Ordinal)]))
         {
             return null;
@@ -196,6 +204,65 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
         }
 
         return reader.Context.Errors.Count == errors ? new EffectsRequest(false, false, changes) : null;
+    }
+
+    // The list of a view: each effect is an object with its type beside its parameters.
+    private static List<(EffectKind, Func<EffectList, object?>?)> Listed(SpecReader reader, JsonElement list, string pointer)
+    {
+        var changes = new List<(EffectKind, Func<EffectList, object?>?)>();
+        var seen = new HashSet<EffectKind>();
+        int index = 0;
+        foreach (JsonElement item in list.EnumerateArray())
+        {
+            string at = string.Create(CultureInfo.InvariantCulture, $"{pointer}/{index++}");
+            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out JsonElement type) || type.ValueKind != JsonValueKind.String)
+            {
+                reader.Violation(at, "An effect of a list is an object with a type.", ["an object with type"], item.ValueKind.ToString(), "Give { \"type\": \"glow\", ... }, or an object with a member for each effect.");
+                continue;
+            }
+
+            if (reader.TokenOf(type.GetString()!, at + "/type", Members, PsaCodes.SchemaViolation) is not { } kind)
+            {
+                continue;
+            }
+
+            if (!seen.Add(kind))
+            {
+                reader.Violation(at + "/type", "The effect is in the list twice.", ["each effect once"], type.GetString(), "Give each effect once.");
+            }
+            else if (ObjectEffect(reader, kind, WithoutType(item), at) is { } make)
+            {
+                changes.Add((kind, make));
+            }
+        }
+
+        if (index == 0)
+        {
+            reader.Violation(pointer, "The list of effects is empty.", ["an effect", "none"], "an empty list", "Give an effect, or \"none\".");
+        }
+
+        return changes;
+    }
+
+    private static JsonElement WithoutType(JsonElement effect)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            foreach (JsonProperty member in effect.EnumerateObject())
+            {
+                if (member.Name != "type")
+                {
+                    member.WriteTo(writer);
+                }
+            }
+
+            writer.WriteEndObject();
+        }
+
+        var reader = new Utf8JsonReader(buffer.WrittenSpan);
+        return JsonElement.ParseValue(ref reader);
     }
 
     private static (EffectKind Kind, Func<EffectList, object?> Make)? Preset(SpecReader reader, string name, string pointer, EffectKind? kind)

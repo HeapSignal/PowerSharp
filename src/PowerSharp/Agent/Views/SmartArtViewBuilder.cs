@@ -353,7 +353,7 @@ internal static class SmartArtViewBuilder
                 List<KeyValuePair<string, DeckViewValue>> values = line.Fill is { } lineFill ? StyleContributor.FillMembers(lineFill, theme) : [];
                 if (line.Width is { } width)
                 {
-                    values.Add(new("width", DeckViewValue.FromNumber(width.ToPoints())));
+                    values.Add(new("width", TextStyleViewBuilder.PointsOf(width)));
                 }
 
                 members.Add(new("line", DeckViewValue.FromObject(new DeckViewObject(values))));

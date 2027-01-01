@@ -43,7 +43,7 @@ internal readonly struct ColorScope(EffectiveTheme theme, bool explain)
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item><description>A length is a whole number of EMU in JSON and points with at most two decimals in a prompt, <c>72pt</c>.</description></item>
+/// <item><description>A length is a whole number of EMU in JSON and points with at most two decimals in a prompt, <c>72pt</c>. Where points are usual, such as the width of a line, it is the literal <c>"2pt"</c>. A bare number is never points, because the operations read it as EMU.</description></item>
 /// <item><description>An angle is a number of degrees with at most three decimals, in a prompt <c>45deg</c>.</description></item>
 /// <item><description>A ratio is the literal <c>"75%"</c>, or in a field whose chapter wants a number, a fraction; in a prompt <c>75%</c>.</description></item>
 /// <item><description>
@@ -140,13 +140,14 @@ internal static class ValueRendering
         }
 
         // The slot alone, or the hex and the alpha alone, are the whole color; anything more is in the literal.
+        // An alpha that the theme gives the slot is not a part of the color itself, so the literal says what is.
         string? spec = SpecOf(color);
-        if (spec is not null && (color.Transforms.Count > 0 || color.Kind is not (ColorKind.Scheme or ColorKind.Srgb)))
+        ColorF resolved = scope.Theme.Resolve(color);
+        if (spec is not null && (color.Transforms.Count > 0 || color.Kind is not (ColorKind.Scheme or ColorKind.Srgb) || resolved.A < 1f))
         {
             members.Add(new("spec", DeckViewValue.FromToken(spec)));
         }
 
-        ColorF resolved = scope.Theme.Resolve(color);
         string hex = Hex(resolved);
         members.Add(new("hex", DeckViewValue.FromToken(hex)));
         if (resolved.A < 1f)
@@ -182,7 +183,7 @@ internal static class ValueRendering
         return ((int)Math.Round(Math.Clamp(channel, 0f, 1f) * 255.0, MidpointRounding.AwayFromZero)).ToString("X2", CultureInfo.InvariantCulture);
     }
 
-    private static string PointText(Length length)
+    internal static string PointText(Length length)
     {
         return length.ToPoints().ToString("0.##", CultureInfo.InvariantCulture) + "pt";
     }

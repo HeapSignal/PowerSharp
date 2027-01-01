@@ -40,7 +40,7 @@
       },
       "minItems": 1,
       "maxItems": 1000,
-      "description": "Refs of auto shapes, connectors, pictures or groups."
+      "description": "Refs of auto shapes, connectors, pictures, groups or parts of a chart: chart, chart/plotArea, chart/title, chart/axis:value/title, chart/legend, chart/series:0/dataLabels, chart/dataTable."
     },
     "fill": {
       "$ref": "#/$defs/fillSpec"
@@ -65,7 +65,7 @@
   ],
   "$defs": {
     "fillSpec": {
-      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture. The fill of a view is read too, with its parameters in gradient, pattern or picture.",
       "anyOf": [
         {
           "type": "string",
@@ -142,6 +142,18 @@
             },
             "rotateWithShape": {
               "type": "boolean"
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
+            },
+            "picture": {
+              "type": "object",
+              "description": "As in a view: image, mode and crop."
             }
           }
         }

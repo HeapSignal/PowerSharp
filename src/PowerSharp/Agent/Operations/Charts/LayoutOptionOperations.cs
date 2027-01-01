@@ -24,11 +24,33 @@ public sealed record SetChartLayoutOperation() : DeckOperation("setChartLayout")
     public required JsonElement Layout { get; init; }
 }
 
+/// <summary>A font as a view shows it.</summary>
+public sealed record ChartFontJson
+{
+    /// <summary>Gets the font.</summary>
+    public string? Family { get; init; }
+
+    /// <summary>Gets the size in points, from 1 to 400.</summary>
+    public double? Size { get; init; }
+
+    /// <summary>Gets a value indicating whether the text is bold.</summary>
+    public bool? Bold { get; init; }
+
+    /// <summary>Gets a value indicating whether the text is italic.</summary>
+    public bool? Italic { get; init; }
+
+    /// <summary>Gets the color.</summary>
+    public ColorValueJson? Color { get; init; }
+}
+
 /// <summary>Sets the font of a chart or of one part with text (spec 16 section 12.3).</summary>
 public sealed record SetChartTextOperation() : DeckOperation("setChartText")
 {
     /// <summary>Gets the ref of the chart or of a part with text.</summary>
     public required string Target { get; init; }
+
+    /// <summary>Gets the font as a view shows it, in place of the members for its parts.</summary>
+    public ChartFontJson? Font { get; init; }
 
     /// <summary>Gets the font.</summary>
     public string? FontFamily { get; init; }
@@ -335,8 +357,16 @@ internal static class LayoutOptionOperations
 
     private static void Edit(SetChartTextOperation operation, Chart chart, ChartPath path, ChartFault fault)
     {
-        var format = new RunFormatJson { Font = operation.FontFamily, Size = operation.FontSize, Color = operation.Color, Bold = operation.Bold, Italic = operation.Italic };
-        if (!ChartTextSupport.CheckSize(operation.FontSize, "/fontSize", fault))
+        if (operation.Font is not null && operation is not { FontFamily: null, FontSize: null, Color: null, Bold: null, Italic: null })
+        {
+            fault(ChartErrorCodes.DataShapeInvalid, "/font", "font holds all that is set of the text.", "font, or the other members", hint: "Put the other members into font, as family, size, color, bold and italic, or leave font out.");
+            return;
+        }
+
+        RunFormatJson format = operation.Font is { } font
+            ? new() { Font = font.Family, Size = font.Size, Color = font.Color, Bold = font.Bold, Italic = font.Italic }
+            : new() { Font = operation.FontFamily, Size = operation.FontSize, Color = operation.Color, Bold = operation.Bold, Italic = operation.Italic };
+        if (!ChartTextSupport.CheckSize(format.Size, operation.Font is null ? "/fontSize" : "/font/size", fault))
         {
             return;
         }

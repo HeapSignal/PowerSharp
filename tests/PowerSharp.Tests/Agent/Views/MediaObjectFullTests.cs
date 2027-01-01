@@ -57,7 +57,7 @@ public sealed class MediaObjectFullTests
         Assert.Contains("\"oleDetails\":{", Describe(ole, DetailLevel.Full));
         Assert.Contains("\"zoomOptions\":{\"imageKind\":", Describe(zoom, DetailLevel.Full));
         Assert.Contains("\"controlProperties\":[[{\"name\":", Describe(control, DetailLevel.Full));
-        Assert.Contains("\"modelView\":{\"cameraPosition\":[", Describe(model, DetailLevel.Full));
+        Assert.Contains("\"modelView\":{\"cameraPosition\":{\"x\":", Describe(model, DetailLevel.Full));
     }
 
     [TestMethod]

@@ -22,6 +22,49 @@
     "target": {
       "type": "string"
     },
+    "font": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "fontFamily": {
       "type": [
         "string",
@@ -711,6 +754,35 @@
           },
           "required": [
             "hsl"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A color as a view shows it. spec is the color, without it theme, and without that hex; the other members are not read.",
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "spec": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "nearest": {
+              "type": "string"
+            },
+            "explain": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "hex"
           ],
           "additionalProperties": false
         }

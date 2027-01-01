@@ -165,6 +165,12 @@
             "null"
           ]
         },
+        "builtIn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "name": {
           "type": [
             "string",

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Transitions;
@@ -160,7 +161,7 @@ internal static partial class AnimationViewBuilder
         if (effect.Sound is { } sound)
         {
             members.Add(Member("sound", Object(sound is StartEffectSound start
-                ? [Member("name", DeckViewValue.FromText(start.Name)), Member("builtIn", DeckViewValue.FromBoolean(start.BuiltIn))]
+                ? [Member("blob", AudioOf(start.Audio)), Member("name", DeckViewValue.FromText(start.Name)), Member("builtIn", DeckViewValue.FromBoolean(start.BuiltIn))]
                 : [Member("stopPrevious", DeckViewValue.FromBoolean(true))])));
         }
 
@@ -173,6 +174,12 @@ internal static partial class AnimationViewBuilder
         }
 
         return Object(members);
+    }
+
+    // The digits that setAnimation and setTransition take as blob.
+    private static DeckViewValue AudioOf(BlobId audio)
+    {
+        return DeckViewValue.FromText(audio.ToString()[..16]);
     }
 
     private static void Target(Slide slide, AnimationTarget? target, List<KeyValuePair<string, DeckViewValue>> members)

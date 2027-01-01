@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
@@ -29,8 +30,8 @@ internal sealed partial class ChartViewBuilder
                 {
                     Members members =
                     [
-                        new("ref", DeckViewValue.FromText(series.Ref.ToString() + "/point:" + point.Index.ToString(System.Globalization.CultureInfo.InvariantCulture))),
-                        new("fill", Object(StyleContributor.FillMembers(point.Format.GetEffective().Fill.Value, theme))),
+                        new("ref", DeckViewValue.FromText(series.Ref.ToString() + "/point:" + point.Index.ToString(CultureInfo.InvariantCulture))),
+                        new("fill", Object(StyleContributor.FillMembers(point.Format.GetEffective().Fill.Value, theme, chart.Presentation))),
                     ];
                     if (point.Format.Effects is { } effects)
                     {
@@ -53,7 +54,101 @@ internal sealed partial class ChartViewBuilder
             style.Add(new("points", DeckViewValue.FromArray(points)));
         }
 
+        AddParts(style, chart);
         style.Add(new("font", FontOf(chart, chart.TextFormat)));
+    }
+
+    // The parts of the chart that setFill, setLine and setEffects format, with what each declares. The chart itself and the labels of a point are there only when they declare something.
+    private static void AddParts(Members style, Chart chart)
+    {
+        if (ThemeOf(chart) is not { } theme)
+        {
+            return;
+        }
+
+        List<DeckViewValue> parts = [];
+        string root = chart.Ref.ToString();
+        Part(root, chart.Format, always: false);
+        Part(root + "/plotArea", chart.PlotArea.Format);
+        if (chart.Title is { } title)
+        {
+            Part(root + "/title", title.Format);
+        }
+
+        foreach (ChartAxis axis in chart.PlotArea.Axes)
+        {
+            if (axis.Title is { } heading && ReferenceEquals(chart.PlotArea.GetAxis(axis.Role), axis))
+            {
+                Part(axis.Ref + "/title", heading.Format);
+            }
+        }
+
+        if (chart.Legend is { } legend)
+        {
+            Part(root + "/legend", legend.Format);
+        }
+
+        if (chart.PlotArea.Groups is [{ DataLabels: { } shared }, ..])
+        {
+            Part(root + "/dataLabels", shared.Format);
+        }
+
+        foreach (DataSeries series in chart.Series)
+        {
+            if (series.DataLabels is not { } labels)
+            {
+                continue;
+            }
+
+            Part(series.Ref + "/dataLabels", labels.Format);
+            foreach (PointLabel label in labels.Labels)
+            {
+                Part(series.Ref + "/point:" + label.Index.ToString(CultureInfo.InvariantCulture) + "/dataLabels", label.Format, always: false);
+            }
+        }
+
+        if (chart.PlotArea.DataTable is { } table)
+        {
+            Part(root + "/dataTable", table.Format);
+        }
+
+        if (ChartRefFormatter.FindBars(chart) is { } bars)
+        {
+            Part(root + "/upBars", bars.UpBars);
+            Part(root + "/downBars", bars.DownBars);
+        }
+
+        style.Add(new("parts", DeckViewValue.FromArray(parts)));
+
+        void Part(string reference, ChartElementFormat format, bool always = true)
+        {
+            Members members = [new("ref", DeckViewValue.FromText(reference))];
+            AddDeclared(members, chart, format, theme);
+            if (always || members.Count > 1)
+            {
+                parts.Add(Object(members));
+            }
+        }
+    }
+
+    // What a format declares, as setFill, setLine and setEffects take it.
+    private static void AddDeclared(Members members, Chart chart, ChartElementFormat format, EffectiveTheme theme)
+    {
+        if (format.Fill is not null)
+        {
+            members.Add(new("fill", Object(StyleContributor.FillMembers(format.GetEffective().Fill.Value, theme, chart.Presentation))));
+        }
+
+        if (format.Line is not null)
+        {
+            members.Add(new("line", LineOrNone(format.GetEffective().Line, theme)));
+        }
+
+        if (format.Effects is { } effects)
+        {
+            List<DeckViewValue> list = FormattingDescriber.EffectSummaries(effects, theme);
+            members.Add(new("effects", list.Count > 0 ? DeckViewValue.FromArray(list) : DeckViewValue.FromToken("none")));
+        }
     }
 
     private static void AddSeriesStyle(Members members, Chart chart, DataSeries series)
@@ -64,7 +159,7 @@ internal sealed partial class ChartViewBuilder
         }
 
         EffectiveShapeFormat format = series.Format.GetEffective();
-        members.Add(new("fill", Object(StyleContributor.FillMembers(format.Fill.Value, theme))));
+        members.Add(new("fill", Object(StyleContributor.FillMembers(format.Fill.Value, theme, chart.Presentation))));
         if (format.Line.IsVisible)
         {
             members.Add(new("line", LineOf(format.Line, theme)));
@@ -102,6 +197,14 @@ internal sealed partial class ChartViewBuilder
         }
     }
 
+    private static void AddLine(Members members, Chart chart, ChartElementFormat format)
+    {
+        if (format.Line is not null && ThemeOf(chart) is { } theme)
+        {
+            members.Add(new("line", LineOrNone(format.GetEffective().Line, theme)));
+        }
+    }
+
     private static DeckViewValue LineOrNone(EffectiveLine line, EffectiveTheme theme)
     {
         return line.IsVisible ? LineOf(line, theme) : DeckViewValue.FromToken("none");
@@ -110,7 +213,7 @@ internal sealed partial class ChartViewBuilder
     private static DeckViewValue LineOf(EffectiveLine line, EffectiveTheme theme)
     {
         Members members = StyleContributor.FillMembers(line.Fill.Value, theme);
-        members.Add(new("width", DeckViewValue.FromNumber(line.Width.Value.ToPoints())));
+        members.Add(new("width", TextStyleViewBuilder.PointsOf(line.Width.Value)));
         return Object(members);
     }
 }

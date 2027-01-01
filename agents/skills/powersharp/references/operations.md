@@ -278,7 +278,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setChartText
 
-`target`* string, `fontFamily` string, `fontSize` number, `color` colorValue, `bold` boolean, `italic` boolean, `clearOverrides` boolean.
+`target`* string, `font` object, `fontFamily` string, `fontSize` number, `color` colorValue, `bold` boolean, `italic` boolean, `clearOverrides` boolean.
 
 ```json
 {"op":"setChartText","target":"slide:256/shape:4/chart","fontFamily":"Calibri","fontSize":14}

@@ -103,6 +103,8 @@ internal static class OperationValueSchemas
         _ = builder.Append("{ \"type\": \"object\", \"description\": \"An sRGB color with an optional alpha.\", \"properties\": { \"rgb\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"alpha\": ").Append(FractionDefinition).Append(" }, \"required\": [\"rgb\"], \"additionalProperties\": false }, ");
         _ = builder.Append("{ \"type\": \"object\", \"description\": \"A system color.\", \"properties\": { \"system\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteralParser.SystemNames, string.Empty)).Append(" } }, \"required\": [\"system\"], \"additionalProperties\": false }, ");
         _ = builder.Append("{ \"type\": \"object\", \"description\": \"A color by hue, saturation and lightness, with an optional alpha.\", \"properties\": { \"hsl\": { \"type\": \"array\", \"description\": \"[hue in degrees, saturation 0 to 1, lightness 0 to 1]\", \"minItems\": 3, \"maxItems\": 3, \"items\": ").Append(FractionOrNumber()).Append(" }, \"alpha\": ").Append(FractionDefinition).Append(" }, \"required\": [\"hsl\"], \"additionalProperties\": false } ");
+        builder.Length--;
+        _ = builder.Append(", { \"type\": \"object\", \"description\": \"A color as a view shows it. spec is the color, without it theme, and without that hex; the other members are not read.\", \"properties\": { \"theme\": { \"type\": \"string\" }, \"spec\": { \"type\": \"string\" }, \"hex\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"alpha\": { \"type\": \"number\" }, \"nearest\": { \"type\": \"string\" }, \"explain\": { \"type\": \"array\" } }, \"required\": [\"hex\"], \"additionalProperties\": false } ");
         _ = builder.Append("] }");
         return builder.ToString();
     }

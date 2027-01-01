@@ -48,7 +48,7 @@ internal static class FormattingDescriber
 
     private static DeckViewValue Points(Length length)
     {
-        return DeckViewValue.FromNumber(Math.Round(length.ToPoints(), 2, MidpointRounding.ToEven));
+        return TextStyleViewBuilder.PointsOf(length);
     }
 
     private static string KindOf(Fill fill)
@@ -65,7 +65,7 @@ internal static class FormattingDescriber
         };
     }
 
-    private static List<KeyValuePair<string, DeckViewValue>> FillSummary(Fill fill, ColorScope theme, Presentation? presentation)
+    internal static List<KeyValuePair<string, DeckViewValue>> FillSummary(Fill fill, ColorScope theme, Presentation? presentation)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>> { new("type", Token(KindOf(fill))) };
         switch (fill)
@@ -162,7 +162,7 @@ internal static class FormattingDescriber
         members.Add(new("width", Points(line.Width.Value)));
         if (line.Dash.Source != SourceLevel.BuiltInDefault && !line.Dash.Value.Equals(LineDash.Solid))
         {
-            members.Add(new("dash", Token(line.Dash.Value is PresetDash preset ? TokenOf(LineRequest.Dashes, preset.Value) : "custom")));
+            members.Add(new("dash", DashOf(line.Dash.Value)));
         }
 
         if (line.Cap.Source != SourceLevel.BuiltInDefault && line.Cap.Value != LineCap.Flat)
@@ -189,6 +189,18 @@ internal static class FormattingDescriber
         }
 
         return Object(members);
+    }
+
+    // A preset by its name, and a pattern of its own as the operations read it: the lengths of the dashes and spaces in multiples of the width.
+    private static DeckViewValue DashOf(LineDash dash)
+    {
+        return dash switch
+        {
+            PresetDash preset => Token(TokenOf(LineRequest.Dashes, preset.Value)),
+            CustomDash { Stops.Count: > 0 } custom => DeckViewValue.FromArray([.. custom.Stops.SelectMany(static stop => new[] { stop.Dash, stop.Space })
+                .Select(static length => DeckViewValue.FromNumber(length.Units / (double)Ratio.UnitsPerWhole))]),
+            _ => Token("custom"),
+        };
     }
 
     internal static List<DeckViewValue> EffectSummaries(EffectProperties effects, ColorScope theme)
@@ -229,7 +241,7 @@ internal static class FormattingDescriber
 
         if (list.PresetShadow is { } preset)
         {
-            Add("presetShadow", ("color", Color(preset.Color)), ("distance", Points(preset.Distance)), ("direction", ValueRendering.AngleOf(preset.Direction)));
+            Add("presetShadow", ("preset", Token(preset.Preset == PresetShadowKind.Unknown ? "unknown" : PresetShadowKindTokens.GetToken(preset.Preset))), ("color", Color(preset.Color)), ("distance", Points(preset.Distance)), ("direction", ValueRendering.AngleOf(preset.Direction)));
         }
 
         if (list.Glow is { } glow)

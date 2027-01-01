@@ -149,7 +149,7 @@
       ]
     },
     "trigger": {
-      "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }."
+      "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }; also { shape: ref, bookmark: name } as a view shows it."
     },
     "position": {
       "description": "The place in the sequence: an index from 0, or end."
@@ -315,6 +315,12 @@
         "builtInName": {
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "builtIn": {
+          "type": [
+            "boolean",
             "null"
           ]
         },
@@ -1055,6 +1061,35 @@
           },
           "required": [
             "hsl"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A color as a view shows it. spec is the color, without it theme, and without that hex; the other members are not read.",
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "spec": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "nearest": {
+              "type": "string"
+            },
+            "explain": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "hex"
           ],
           "additionalProperties": false
         }

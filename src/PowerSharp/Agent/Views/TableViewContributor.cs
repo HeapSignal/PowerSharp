@@ -298,7 +298,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
                 List<KeyValuePair<string, DeckViewValue>> members = line.Fill is { } lineFill ? StyleContributor.FillMembers(lineFill, theme) : [];
                 if (line.Width is { } width)
                 {
-                    members.Add(new("width", DeckViewValue.FromNumber(width.ToPoints())));
+                    members.Add(new("width", TextStyleViewBuilder.PointsOf(width)));
                 }
 
                 lines.Add(new(name, Object(members)));

@@ -91,31 +91,13 @@ internal static class StyleContributor
         return DeckViewValue.FromToken(ValueRendering.Hex(theme.Resolve(color)));
     }
 
-    internal static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, ColorScope theme)
+    /// <summary>Returns the members of a fill, in the one form that every field of a view has (spec 10 section 12.1) and the operations read.</summary>
+    /// <param name="fill">The fill.</param>
+    /// <param name="theme">The theme, and whether colors are explained.</param>
+    /// <param name="presentation">The presentation, whose images a picture fill names.</param>
+    /// <returns>The members.</returns>
+    internal static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, ColorScope theme, Presentation? presentation = null)
     {
-        var members = new List<KeyValuePair<string, DeckViewValue>>(3)
-        {
-            new("type", DeckViewValue.FromToken(FillType(fill))),
-        };
-        if (fill is SolidFill solid)
-        {
-            members.Add(new("color", ValueRendering.ColorOf(solid.Color, theme)));
-        }
-        else if (fill is GradientFill gradient)
-        {
-            var stops = new List<DeckViewValue>(gradient.Stops.Count);
-            foreach (GradientStop stop in gradient.Stops)
-            {
-                stops.Add(DeckViewValue.FromObject(new DeckViewObject(
-                [
-                    new("position", DeckViewValue.FromNumber(stop.Position.Percent)),
-                    new("color", ValueRendering.ColorOf(stop.Color, theme)),
-                ])));
-            }
-
-            members.Add(new("stops", DeckViewValue.FromArray(stops)));
-        }
-
-        return members;
+        return FormattingDescriber.FillSummary(fill, theme, presentation);
     }
 }

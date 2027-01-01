@@ -56,12 +56,12 @@ internal static class TextStyleViewBuilder
         return EnumTokens<T>.Values.GetOrAdd(value, static item => DeckViewValue.FromToken(JsonNamingPolicy.CamelCase.ConvertName(item.ToString())));
     }
 
-    /// <summary>Returns a length as the operations read it, in points: <c>7.2pt</c>.</summary>
+    /// <summary>Returns a length as the operations read it, in points: <c>7.2pt</c>. Five decimals tell every EMU apart, so that sending the value back changes nothing.</summary>
     /// <param name="length">The length.</param>
-    /// <returns>The token.</returns>
+    /// <returns>The token, in a prompt with at most two decimals.</returns>
     internal static DeckViewValue PointsOf(Length length)
     {
-        return DeckViewValue.FromToken(length.ToPoints().ToString("0.###", CultureInfo.InvariantCulture) + "pt");
+        return DeckViewValue.FromToken(length.ToPoints().ToString("0.#####", CultureInfo.InvariantCulture) + "pt").WithPromptText(ValueRendering.PointText(length));
     }
 
     private static DeckViewValue Object(List<KeyValuePair<string, DeckViewValue>> members)
@@ -426,7 +426,7 @@ internal static class TextStyleViewBuilder
                 List<KeyValuePair<string, DeckViewValue>> line = outline.Fill is { } fill ? StyleContributor.FillMembers(fill, theme) : [];
                 if (outline.Width is { } width)
                 {
-                    line.Add(new("width", DeckViewValue.FromNumber(width.ToPoints())));
+                    line.Add(new("width", PointsOf(width)));
                 }
 
                 if (line.Count > 0)

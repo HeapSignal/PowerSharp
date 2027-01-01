@@ -894,11 +894,40 @@
             "hsl"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A color as a view shows it. spec is the color, without it theme, and without that hex; the other members are not read.",
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "spec": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "nearest": {
+              "type": "string"
+            },
+            "explain": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "hex"
+          ],
+          "additionalProperties": false
         }
       ]
     },
     "effectsSpec": {
-      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. The list of a view is read too: objects with a type beside the parameters. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
       "anyOf": [
         {
           "type": "string"
@@ -931,11 +960,26 @@
               "description": "{ fill, blend: over, mult, screen, darken or lighten }"
             }
           }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            }
+          }
         }
       ]
     },
     "fillSpec": {
-      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture. The fill of a view is read too, with its parameters in gradient, pattern or picture.",
       "anyOf": [
         {
           "type": "string",
@@ -1012,13 +1056,25 @@
             },
             "rotateWithShape": {
               "type": "boolean"
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
+            },
+            "picture": {
+              "type": "object",
+              "description": "As in a view: image, mode and crop."
             }
           }
         }
       ]
     },
     "lineSpec": {
-      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values. The line of a view is read too.",
       "anyOf": [
         {
           "type": "string"
@@ -1027,7 +1083,7 @@
           "type": "object",
           "properties": {
             "width": {
-              "description": "A length from 0 to 1584 pt, such as 2pt."
+              "description": "A length from 0 to 1584 pt, such as 2pt; a bare number is EMU."
             },
             "color": {
               "description": "The color of a solid line."
@@ -1059,16 +1115,38 @@
               "description": "center or inset."
             },
             "head": {
-              "type": "object",
-              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+              "type": [
+                "object",
+                "string"
+              ],
+              "description": "A type, or { type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
             },
             "tail": {
-              "type": "object",
+              "type": [
+                "object",
+                "string"
+              ],
               "description": "As head, at the end of the line."
             },
             "sketch": {
               "type": "string",
               "description": "none, curved, freehand or scribble."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "As in a view: false, alone, is none."
+            },
+            "type": {
+              "type": "string",
+              "description": "As in a view: none, solid (with color), gradient or pattern."
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
             }
           }
         }

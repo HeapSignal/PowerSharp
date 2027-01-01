@@ -123,7 +123,7 @@ public sealed class DeckViewLayoutFullTests
 
         CollectionAssert.AreEqual((string[])["Ada", "Bob"], node["commenters"].AsArray().Select(static author => author.AsObject()["name"].AsString()).ToArray());
         Assert.AreEqual("{\"mode\":\"present\",\"loop\":true,\"range\":{\"customShow\":" + show.Id + "}}", node["slideShow"].ToString());
-        Assert.AreEqual("{\"id\":" + show.Id + ",\"name\":\"Short\",\"slideRefs\":[\"slide:" + deck.Slides[2].Id + "\",\"slide:" + deck.Slides[0].Id + "\"]}", node["customShows"].AsArray().Single().ToString());
+        Assert.AreEqual("{\"showId\":" + show.Id + ",\"name\":\"Short\",\"slides\":[\"slide:" + deck.Slides[2].Id + "\",\"slide:" + deck.Slides[0].Id + "\"]}", node["customShows"].AsArray().Single().ToString());
         Assert.AreEqual("""{"frameSlides":true}""", node["print"].ToString());
         Assert.AreEqual("Example", node["extendedProperties"].AsObject()["company"].AsString());
         Assert.IsFalse(node["viewSettings"].AsObject()["showComments"].AsBoolean());

@@ -1676,6 +1676,35 @@
             "hsl"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A color as a view shows it. spec is the color, without it theme, and without that hex; the other members are not read.",
+          "properties": {
+            "theme": {
+              "type": "string"
+            },
+            "spec": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "nearest": {
+              "type": "string"
+            },
+            "explain": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "hex"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -1774,7 +1803,7 @@
       ]
     },
     "effectsSpec": {
-      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. The list of a view is read too: objects with a type beside the parameters. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
       "anyOf": [
         {
           "type": "string"
@@ -1807,11 +1836,26 @@
               "description": "{ fill, blend: over, mult, screen, darken or lighten }"
             }
           }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            }
+          }
         }
       ]
     },
     "fillSpec": {
-      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture.",
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type none, group, solid, gradient, pattern or picture. The fill of a view is read too, with its parameters in gradient, pattern or picture.",
       "anyOf": [
         {
           "type": "string",
@@ -1888,6 +1932,18 @@
             },
             "rotateWithShape": {
               "type": "boolean"
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
+            },
+            "picture": {
+              "type": "object",
+              "description": "As in a view: image, mode and crop."
             }
           }
         }
@@ -2060,7 +2116,7 @@
       "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
     },
     "lineSpec": {
-      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values. The line of a view is read too.",
       "anyOf": [
         {
           "type": "string"
@@ -2069,7 +2125,7 @@
           "type": "object",
           "properties": {
             "width": {
-              "description": "A length from 0 to 1584 pt, such as 2pt."
+              "description": "A length from 0 to 1584 pt, such as 2pt; a bare number is EMU."
             },
             "color": {
               "description": "The color of a solid line."
@@ -2101,16 +2157,38 @@
               "description": "center or inset."
             },
             "head": {
-              "type": "object",
-              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+              "type": [
+                "object",
+                "string"
+              ],
+              "description": "A type, or { type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
             },
             "tail": {
-              "type": "object",
+              "type": [
+                "object",
+                "string"
+              ],
               "description": "As head, at the end of the line."
             },
             "sketch": {
               "type": "string",
               "description": "none, curved, freehand or scribble."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "As in a view: false, alone, is none."
+            },
+            "type": {
+              "type": "string",
+              "description": "As in a view: none, solid (with color), gradient or pattern."
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
             }
           }
         }
@@ -14546,7 +14624,7 @@
           ]
         },
         "trigger": {
-          "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }."
+          "description": "onClick (the default), withPrevious, afterPrevious, { onShapeClick: ref } or { onBookmark: { media: ref, name } }; also { shape: ref, bookmark: name } as a view shows it."
         },
         "position": {
           "description": "The place in the sequence: an index from 0, or end."
@@ -14712,6 +14790,12 @@
             "builtInName": {
               "type": [
                 "string",
+                "null"
+              ]
+            },
+            "builtIn": {
+              "type": [
+                "boolean",
                 "null"
               ]
             },
@@ -17078,6 +17162,49 @@
         "target": {
           "type": "string"
         },
+        "font": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "family": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "size": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "bold": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "italic": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
         "fontFamily": {
           "type": [
             "string",
@@ -18070,7 +18197,7 @@
           },
           "minItems": 1,
           "maxItems": 1000,
-          "description": "Refs of auto shapes, connectors, pictures or groups."
+          "description": "Refs of auto shapes, connectors, pictures, groups or parts of a chart, as in setFill."
         },
         "effects": {
           "$ref": "#/$defs/effectsSpec"
@@ -18256,7 +18383,7 @@
           },
           "minItems": 1,
           "maxItems": 1000,
-          "description": "Refs of auto shapes, connectors, pictures or groups."
+          "description": "Refs of auto shapes, connectors, pictures, groups or parts of a chart: chart, chart/plotArea, chart/title, chart/axis:value/title, chart/legend, chart/series:0/dataLabels, chart/dataTable."
         },
         "fill": {
           "$ref": "#/$defs/fillSpec"
@@ -19330,7 +19457,7 @@
           },
           "minItems": 1,
           "maxItems": 1000,
-          "description": "Refs of auto shapes, connectors or pictures."
+          "description": "Refs of auto shapes, connectors, pictures or parts of a chart, as in setFill."
         },
         "line": {
           "$ref": "#/$defs/lineSpec"
@@ -24855,6 +24982,12 @@
             "builtInName": {
               "type": [
                 "string",
+                "null"
+              ]
+            },
+            "builtIn": {
+              "type": [
+                "boolean",
                 "null"
               ]
             },

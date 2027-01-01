@@ -328,10 +328,10 @@ internal static class MediaObjectDescriber
         return DeckViewValue.FromArray(ink.Brushes.Select(static brush => Object(
         [
             Member("color", DeckViewValue.FromText(ColorText.Describe(brush.Color))),
-            Member("width", DeckViewValue.FromNumber(brush.Width.ToPoints())),
-            Member("height", DeckViewValue.FromNumber(brush.Height.ToPoints())),
+            Member("width", TextStyleViewBuilder.PointsOf(brush.Width)),
+            Member("height", TextStyleViewBuilder.PointsOf(brush.Height)),
             Member("tip", Token(brush.Tip)),
-            Member("transparency", DeckViewValue.FromNumber((double)brush.Transparency.Units / Ratio.UnitsPerWhole)),
+            Member("transparency", DeckViewValue.FromNumber(brush.Transparency.Units * 100.0 / Ratio.UnitsPerWhole)),
             Member("effect", Token(brush.Effect)),
         ])));
     }
@@ -356,11 +356,13 @@ internal static class MediaObjectDescriber
         Model3DView view = frame.View;
         var members = new List<KeyValuePair<string, DeckViewValue>>
         {
-            Member("cameraPosition", Point(view.CameraPosition.X.ToPoints(), view.CameraPosition.Y.ToPoints(), view.CameraPosition.Z.ToPoints())),
-            Member("lookAt", Point(view.LookAt.X.ToPoints(), view.LookAt.Y.ToPoints(), view.LookAt.Z.ToPoints())),
-            Member("up", Point(view.CameraUp.Dx.ToPoints(), view.CameraUp.Dy.ToPoints(), view.CameraUp.Dz.ToPoints())),
+            Member("cameraPosition", Point(view.CameraPosition.X.Emu, view.CameraPosition.Y.Emu, view.CameraPosition.Z.Emu)),
+            Member("lookAt", Point(view.LookAt.X.Emu, view.LookAt.Y.Emu, view.LookAt.Z.Emu)),
+            Member("up", Point(view.CameraUp.Dx.Emu, view.CameraUp.Dy.Emu, view.CameraUp.Dz.Emu)),
             Member("rotation", Point(view.ModelRotation.Latitude.Degrees, view.ModelRotation.Longitude.Degrees, view.ModelRotation.Revolution.Degrees)),
-            Member("scale", Point(view.ModelScale.X, view.ModelScale.Y, view.ModelScale.Z)),
+            Member("scale", view.ModelScale.X == view.ModelScale.Y && view.ModelScale.Y == view.ModelScale.Z
+                ? DeckViewValue.FromNumber(view.ModelScale.X)
+                : Point(view.ModelScale.X, view.ModelScale.Y, view.ModelScale.Z)),
         };
         if (view.FieldOfView is { } field)
         {
@@ -373,7 +375,7 @@ internal static class MediaObjectDescriber
 
     private static DeckViewValue Point(double x, double y, double z)
     {
-        return DeckViewValue.FromArray(DeckViewValue.FromNumber(x), DeckViewValue.FromNumber(y), DeckViewValue.FromNumber(z));
+        return Object([Member("x", DeckViewValue.FromNumber(x)), Member("y", DeckViewValue.FromNumber(y)), Member("z", DeckViewValue.FromNumber(z))]);
     }
 
     private sealed class ShapeContributor : DeckViewContributor<Shape>

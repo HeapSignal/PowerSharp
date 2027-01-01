@@ -3,7 +3,7 @@ detail=style layout=unavailable
   slides:
     [slide:256] index=0 number=1 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false hyperlinks=[{sourceRef=[slide:256/shape:2] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:3/text/para:0/run:0] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:4] trigger=hover action=customShow target=0}, {sourceRef=[slide:256/shape:5/text/para:0/run:0] trigger=hover action=customShow target=0}] background={source=style fill={type=solid color=#FFFFFF (bg1)}}
       shapes:
-        [slide:256/shape:2] kind=vectorShape name=<document_content>Rectangle 1</document_content> hyperlink={action=customShow target=0} bounds={x=50pt y=50pt cx=200pt cy=80pt xPct=5.21 yPct=9.26 cxPct=20.83 cyPct=14.81} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color=#4472C4 (accent1)} line={type=solid color=#172C51 (accent1 shade 15%) width=1} styleRef={line=2 fill=1 effect=0 font=minor}
+        [slide:256/shape:2] kind=vectorShape name=<document_content>Rectangle 1</document_content> hyperlink={action=customShow target=0} bounds={x=50pt y=50pt cx=200pt cy=80pt xPct=5.21 yPct=9.26 cxPct=20.83 cyPct=14.81} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color=#4472C4 (accent1)} line={type=solid color=#172C51 (accent1 shade 15%) width=1pt} styleRef={line=2 fill=1 effect=0 font=minor}
           text:
             [slide:256/shape:2/text] role=shape bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=center wrap=square} autofit={mode=none}
               paragraphs:
@@ -13,7 +13,7 @@ detail=style layout=unavailable
             [slide:256/shape:3/text] role=textbox bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=top wrap=square} autofit={mode=shape}
               paragraphs:
                 [slide:256/shape:3/text/para:0] level=0 text=<document_content>Link text</document_content> links=[{range=[0, 9] action=customShow target=0}] format={alignment=left lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 underline=single color=#0563C1 (hlink) language=<document_content>en-US</document_content>}
-        [slide:256/shape:4] kind=vectorShape name=<document_content>Rectangle 3</document_content> bounds={x=300pt y=50pt cx=200pt cy=80pt xPct=31.25 yPct=9.26 cxPct=20.83 cyPct=14.81} zOrder=2 paintOrder=2 geometry=rect fill={type=solid color=#4472C4 (accent1)} line={type=solid color=#172C51 (accent1 shade 15%) width=1} styleRef={line=2 fill=1 effect=0 font=minor}
+        [slide:256/shape:4] kind=vectorShape name=<document_content>Rectangle 3</document_content> bounds={x=300pt y=50pt cx=200pt cy=80pt xPct=31.25 yPct=9.26 cxPct=20.83 cyPct=14.81} zOrder=2 paintOrder=2 geometry=rect fill={type=solid color=#4472C4 (accent1)} line={type=solid color=#172C51 (accent1 shade 15%) width=1pt} styleRef={line=2 fill=1 effect=0 font=minor}
           text:
             [slide:256/shape:4/text] role=shape bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=center wrap=square} autofit={mode=none}
               paragraphs:

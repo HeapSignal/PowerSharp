@@ -54,7 +54,7 @@ internal static partial class AnimationViewBuilder
         if (transition.Sound is { } sound)
         {
             members.Add(Member("sound", Object(sound is StartTransitionSound start
-                ? [Member("name", DeckViewValue.FromText(start.Name)), Member("builtIn", DeckViewValue.FromBoolean(start.BuiltIn)), Member("loop", DeckViewValue.FromBoolean(start.Loop))]
+                ? [Member("blob", AudioOf(start.Audio)), Member("name", DeckViewValue.FromText(start.Name)), Member("builtIn", DeckViewValue.FromBoolean(start.BuiltIn)), Member("loop", DeckViewValue.FromBoolean(start.Loop))]
                 : [Member("stopPrevious", DeckViewValue.FromBoolean(true))])));
         }
 

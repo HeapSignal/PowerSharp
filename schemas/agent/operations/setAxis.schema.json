@@ -248,7 +248,7 @@
   ],
   "$defs": {
     "lineSpec": {
-      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values. The line of a view is read too.",
       "anyOf": [
         {
           "type": "string"
@@ -257,7 +257,7 @@
           "type": "object",
           "properties": {
             "width": {
-              "description": "A length from 0 to 1584 pt, such as 2pt."
+              "description": "A length from 0 to 1584 pt, such as 2pt; a bare number is EMU."
             },
             "color": {
               "description": "The color of a solid line."
@@ -289,16 +289,38 @@
               "description": "center or inset."
             },
             "head": {
-              "type": "object",
-              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+              "type": [
+                "object",
+                "string"
+              ],
+              "description": "A type, or { type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
             },
             "tail": {
-              "type": "object",
+              "type": [
+                "object",
+                "string"
+              ],
               "description": "As head, at the end of the line."
             },
             "sketch": {
               "type": "string",
               "description": "none, curved, freehand or scribble."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "As in a view: false, alone, is none."
+            },
+            "type": {
+              "type": "string",
+              "description": "As in a view: none, solid (with color), gradient or pattern."
+            },
+            "gradient": {
+              "type": "object",
+              "description": "As in a view: kind, angle and stops."
+            },
+            "pattern": {
+              "type": "object",
+              "description": "As in a view: preset, foreground and background."
             }
           }
         }
