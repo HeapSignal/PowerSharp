@@ -15,6 +15,7 @@ using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
 using PowerSharp.Rendering.Raster.Output.Tiff;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -60,6 +61,7 @@ internal static class RasterPipeline
             var report = new RasterDrawReport();
             using (IRasterSurface surface = engine.RentSurface(size.Width, size.Height, budget))
             {
+                (surface as IThreadedSurface)?.AllowThreads(backend.PictureThreads);
                 policy.Begin(surface);
                 engine.Draw(
                     page,
@@ -119,7 +121,7 @@ internal static class RasterPipeline
 
             using IRasterSurface surface = engine.RentSurface(size.Width, size.Height, budget);
             engine.Draw(list, surface, new RasterDrawParameters { Budget = budget, DeviceTransform = used.DeviceTransform, SkipGlyphs = skipGlyphs }, ct);
-            return PixelFormatConverter.Convert(surface, PixelFormat.Rgba32Premultiplied, opaque: false, used.DpiX, used.DpiY, backend.Budget, ct);
+            return PixelFormatConverter.Finish(surface, PixelFormat.Rgba32Premultiplied, opaque: false, used.DpiX, used.DpiY, backend.Budget, ct);
         }
         finally
         {

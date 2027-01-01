@@ -119,6 +119,8 @@ pub struct PathCoverage {
     fixed: Buffer<FixedEdge>,
     cells: CellBuffer,
     spans: Buffer<Span>,
+    /// The first row that is wanted and the one after the last.
+    rows: Option<[i32; 2]>,
 }
 
 impl PathCoverage {
@@ -131,6 +133,7 @@ impl PathCoverage {
             fixed: Buffer::new(),
             cells: CellBuffer::new(),
             spans: Buffer::new(),
+            rows: None,
         }
     }
 
@@ -141,6 +144,25 @@ impl PathCoverage {
         self.fixed.release(budget);
         self.cells.release(budget);
         self.spans.release(budget);
+    }
+
+    /// Leaves out the rows before the first and from the second number on, until it is called again; `None` leaves out none. The rows
+    /// between have the spans that they have without: the edges are cut and rounded for the whole clip.
+    pub const fn limit(&mut self, rows: Option<[i32; 2]>) {
+        self.rows = rows;
+    }
+
+    /// The pixels of a clip in the rows of [`PathCoverage::limit`].
+    #[must_use]
+    pub fn limited(&self, clip: &PixelBox) -> PixelBox {
+        match self.rows {
+            Some([top, bottom]) => PixelBox {
+                top: clip.top.max(top),
+                bottom: clip.bottom.min(bottom),
+                ..*clip
+            },
+            None => *clip,
+        }
     }
 
     /// Starts a path.
@@ -195,6 +217,7 @@ impl PathCoverage {
             antialias,
         } = options;
         edges::clip(&self.edges, clip, &mut self.fixed, budget, cancel)?;
+        let clip = &self.limited(clip);
         if *antialias {
             cells::accumulate(&self.fixed, clip, &mut self.cells, budget, cancel)?;
         } else {
@@ -285,10 +308,11 @@ impl PathCoverage {
             return Ok(());
         }
         edges::clip(&self.edges, &options.clip, &mut self.fixed, budget, cancel)?;
+        let clip = &self.limited(&options.clip);
         if options.antialias {
-            cells::accumulate(&self.fixed, &options.clip, &mut self.cells, budget, cancel)?;
+            cells::accumulate(&self.fixed, clip, &mut self.cells, budget, cancel)?;
         } else {
-            aliased::accumulate(&self.fixed, &options.clip, &mut self.cells, budget, cancel)?;
+            aliased::accumulate(&self.fixed, clip, &mut self.cells, budget, cancel)?;
         }
         let bounds = self.cells.bounds();
         if bounds.is_empty() {

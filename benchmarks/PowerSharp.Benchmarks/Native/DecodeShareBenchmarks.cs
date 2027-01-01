@@ -88,8 +88,10 @@ internal static class DecodeShareBenchmarks
             Render(RasterBackendKind.Managed);
         }
 
+        // The pictures of an earlier render would not be decoded again.
         public void Render(RasterBackendKind backend)
         {
+            KeptPictures.For(_presentation).Clear();
             using RenderedImage image = _presentation.Slides[0].RenderToImage(RenderBenchmarks.Options(_width, _height, backend));
             if (image.Backend != backend)
             {

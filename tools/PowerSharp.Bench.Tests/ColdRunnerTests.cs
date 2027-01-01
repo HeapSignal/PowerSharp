@@ -93,7 +93,7 @@ public sealed class ColdRunnerTests
     {
         string[] budgets = [.. StartupPublisher.Scenarios.SelectMany(static scenario => scenario.Budgets).Distinct()];
 
-        CollectionAssert.AreEqual(new[] { "NFR-NFR-130", "NFR-NFR-131", "NFR-NFR-132", "NFR-NFR-133", "NFR-LOW-005" }, budgets);
+        CollectionAssert.AreEqual(new[] { "NFR-NFR-130", "NFR-NFR-131", "NFR-NFR-132", "NFR-NFR-133", "NFR-LOW-005", "NFR-NAT-003" }, budgets);
         Assert.HasCount(StartupPublisher.Scenarios.Count, StartupPublisher.Scenarios.Select(static scenario => scenario.Id).Distinct());
     }
 
@@ -109,5 +109,17 @@ public sealed class ColdRunnerTests
         Assert.AreEqual(6.0, result.MedianMs);
         Assert.AreEqual("NFR-NFR-132", result.Budgets.Single());
         Assert.IsTrue(result.Environment.NativeAot);
+    }
+
+    [TestMethod]
+    public void NativeCoreResult_HasTheTimeThatTheProgramPrinted()
+    {
+        BenchmarkDescriptor scenario = StartupPublisher.Scenarios.Single(static scenario => scenario.Id == "startup.nativecore.aot");
+        ColdSample[] samples = [.. Enumerable.Range(1, 11).Select(static i => new ColdSample(100, i + ".5 0"))];
+
+        BenchmarkResult result = StartupPublisher.Summarize(scenario, samples);
+
+        Assert.AreEqual(6.5, result.MedianMs);
+        Assert.AreEqual("NFR-NAT-003", result.Budgets.Single());
     }
 }

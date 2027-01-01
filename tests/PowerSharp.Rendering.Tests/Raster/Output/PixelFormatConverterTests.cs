@@ -1,8 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Buffers;
 using System.Threading;
 using PowerSharp.Imaging;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
+using PowerSharp.Rendering.Raster.Surfaces;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Raster.Output;
@@ -67,5 +73,108 @@ public sealed class PixelFormatConverterTests
     {
         using RasterImage image = PixelFormatConverter.Convert(new ArraySurface(1, 1), PixelFormat.Rgba32, false, 150, 75, null, CancellationToken.None);
         Assert.AreEqual((150.0, 75.0), (image.DpiX, image.DpiY));
+    }
+
+    // Widths with and without a rest after the vectors, rows with full alpha and without, and threads.
+    [TestMethod]
+    [Requirement("NFR-NAT-005")]
+    [DataRow(7, 5, 1)]
+    [DataRow(64, 9, 1)]
+    [DataRow(1040, 1100, 4)]
+    public void Finish_GivesWhatConvertGives(int width, int height, int threads)
+    {
+        foreach (PixelFormat format in (PixelFormat[])[PixelFormat.Rgba32, PixelFormat.Rgba32Premultiplied, PixelFormat.Rgb24])
+        {
+            foreach (bool keepsBuffer in (bool[])[false, true])
+            {
+                ArraySurface surface = Mixed(width, height);
+                byte[] expected = Convert(surface, format, opaque: false);
+                var giving = new GivingSurface(surface, threads, keepsBuffer);
+
+                using (RasterImage image = PixelFormatConverter.Finish(giving, format, opaque: false, 150, 75, null, CancellationToken.None))
+                {
+                    CollectionAssert.AreEqual(expected, OutputPages.Bytes(image));
+                    Assert.AreEqual((width, height, format, 150.0, 75.0), (image.Width, image.Height, image.PixelFormat, image.DpiX, image.DpiY));
+                    Assert.IsFalse(giving.IsReturned);
+                }
+
+                Assert.AreEqual(!keepsBuffer && format != PixelFormat.Rgb24, giving.IsReturned, "The image gives the buffer back.");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Finish_WhenTheBudgetRefuses_GivesTheBufferBack()
+    {
+        ResourceLimits limits = ResourceLimits.Server with { MemoryBudgetBytes = 1000, MaxDuration = null };
+        using var budget = new ResourceBudget(limits, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
+        var surface = new GivingSurface(Mixed(64, 64), 1, keepsBuffer: false);
+
+        Assert.ThrowsExactly<ResourceLimitExceededException>(() => PixelFormatConverter.Finish(surface, PixelFormat.Rgba32, opaque: false, 96, 96, budget, CancellationToken.None));
+        Assert.IsTrue(surface.IsReturned);
+    }
+
+    [TestMethod]
+    [Requirement("FR-RAS-283")]
+    public void Flatten_FindsOneTranslucentPixelAnywhere()
+    {
+        const int Width = 37;
+        for (int x = 0; x < Width; x++)
+        {
+            var surface = new ArraySurface(Width, 1);
+            surface.Bytes.AsSpan().Fill(255);
+            surface.Bytes.AsSpan(x * 4, 4).Fill(100);
+
+            Assert.IsTrue(AlphaFlattener.Flatten(surface, new Primitives.Colors.Rgba32(0, 0, 0, 255)));
+
+            CollectionAssert.AreEqual(new byte[] { 100, 100, 100, 255 }, surface.Bytes.AsSpan(x * 4, 4).ToArray());
+            Assert.AreEqual(-1, surface.Bytes.AsSpan((x + 1) * 4).IndexOfAnyExcept((byte)255));
+        }
+    }
+
+    // Every other row has full alpha.
+    private static ArraySurface Mixed(int width, int height)
+    {
+        var surface = new ArraySurface(width, height);
+        for (int i = 0; i < width * height; i++)
+        {
+            byte alpha = (i / width) % 2 == 0 ? (byte)255 : (byte)(i * 7);
+            (surface.Bytes[i * 4], surface.Bytes[(i * 4) + 1], surface.Bytes[(i * 4) + 2], surface.Bytes[(i * 4) + 3]) = ((byte)(i % (alpha + 1)), 0, alpha, alpha);
+        }
+
+        return surface;
+    }
+
+    private sealed class GivingSurface(ArraySurface pixels, int threads, bool keepsBuffer) : IRasterSurface, IThreadedSurface, IHandoverSurface, IMemoryOwner<byte>
+    {
+        internal bool IsReturned { get; private set; }
+
+        public int Width => pixels.Width;
+
+        public int Height => pixels.Height;
+
+        public int Threads => threads;
+
+        public Memory<byte> Memory => pixels.Bytes;
+
+        public void AllowThreads(int most)
+        {
+        }
+
+        public Span<byte> GetRow(int y)
+        {
+            return pixels.GetRow(y);
+        }
+
+        public IMemoryOwner<byte>? HandOver(int stride)
+        {
+            Assert.AreEqual(Width * 4, stride);
+            return keepsBuffer ? null : this;
+        }
+
+        public void Dispose()
+        {
+            IsReturned = true;
+        }
     }
 }

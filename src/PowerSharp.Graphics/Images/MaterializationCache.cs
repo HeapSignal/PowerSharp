@@ -160,14 +160,22 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
     /// <summary>Gets the materializer that does the work on a miss.</summary>
     internal IImageMaterializer Inner => _inner;
 
+    /// <summary>Gets what is asked before a decode and is shown its result, or <see langword="null"/>.</summary>
+    internal IPixelKeeper? Keeper { get; init; }
+
     /// <summary>Tells whether a request would be served without a decode of its own. It counts neither as a hit nor as a use of the entry.</summary>
     internal bool Contains(ImageResource image, Size2I targetPixelSize)
     {
         Size2I bucket = GetBucket(image, targetPixelSize);
         lock (_gate)
         {
-            return _entries.ContainsKey(new CacheKey(image, bucket.Width, bucket.Height));
+            if (_entries.ContainsKey(new CacheKey(image, bucket.Width, bucket.Height)))
+            {
+                return true;
+            }
         }
+
+        return Keeper?.Contains(image, bucket) == true;
     }
 
     /// <summary>
@@ -269,8 +277,14 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
         MaterializedImage result;
         try
         {
-            result = decode(entry.Key.Image, bucket, cancellationToken)
+            MaterializedImage? kept = Keeper?.Find(entry.Key.Image, bucket);
+            result = kept
+                ?? decode(entry.Key.Image, bucket, cancellationToken)
                 ?? throw new InvalidOperationException("The wrapped materializer returned null.");
+            if (kept is null)
+            {
+                Keeper?.Offer(entry.Key.Image, bucket, result);
+            }
         }
         catch (Exception exception)
         {

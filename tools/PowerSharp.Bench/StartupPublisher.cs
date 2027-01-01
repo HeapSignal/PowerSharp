@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 namespace PowerSharp.Bench;
 
 /// <summary>
-/// The start-up scenarios (FR-NFR-026, NFR-NFR-130 to NFR-NFR-133, NFR-LOW-005): publishes programs and times each in fresh processes, from the start of the
-/// process to the point that counts. Four programs: benchmarks/PowerSharp.Startup as a JIT and as a NativeAOT app, which prints the marker line after its
+/// The start-up scenarios (FR-NFR-026, NFR-NFR-130 to NFR-NFR-133, NFR-LOW-005, NFR-NAT-003): publishes programs and times each in fresh processes, from the start of the
+/// process to the point that counts. Five programs: benchmarks/PowerSharp.Startup as a JIT and as a NativeAOT app, which prints the marker line after its
 /// first load or render; <c>powersharp-mcp</c> as a .NET tool and as its native binary, which answers <c>server/discover</c>; and <c>powersharp</c>
 /// as a native binary, which converts a deck and ends. <c>powersharp inspect</c> is timed up to its first line, on the JIT too (T34.14.03).
 /// </summary>
@@ -18,6 +18,11 @@ public static class StartupPublisher
     public const string Project = "benchmarks/PowerSharp.Startup/PowerSharp.Startup.csproj";
 
     private const string CliProject = "src/PowerSharp.Cli/PowerSharp.Cli.csproj";
+
+    /// <summary>A program that loads the native drawing core, creates a context and prints how long that took (NFR-NAT-003, D-202).</summary>
+    private const string CoreProject = "tests/PowerSharp.Rendering.Native.AotProbe/PowerSharp.Rendering.Native.AotProbe.csproj";
+
+    private const string CoreScenario = "startup.nativecore.aot";
 
     private const string McpProject = "src/PowerSharp.Mcp.Tool/PowerSharp.Mcp.Tool.csproj";
 
@@ -41,6 +46,7 @@ public static class StartupPublisher
         Describe("startup.convert.aot", needsDeck: true, "NFR-NFR-133"),
         Describe("startup.inspect.jit", needsDeck: true, "NFR-LOW-005"),
         Describe("startup.inspect.aot", needsDeck: true, "NFR-LOW-005"),
+        Describe(CoreScenario, needsDeck: false, "NFR-NAT-003"),
     ];
 
     /// <summary>
@@ -71,6 +77,10 @@ public static class StartupPublisher
         string app = Path.Combine(root, "app");
         string mcp = Path.Combine(root, "mcp");
         string cli = Path.Combine(root, "cli");
+        string core = Path.Combine(root, "core");
+        string coreLibrary = OperatingSystem.IsWindows() ? "powersharp_render.dll" : OperatingSystem.IsMacOS() ? "libpowersharp_render.dylib" : "libpowersharp_render.so";
+        string builtCore = Path.Combine("native", "target", "release", coreLibrary);
+        bool hasCore = File.Exists(builtCore);
         IReadOnlyList<string>[] commands =
         [
             PublishArguments(Project, rid, nativeAot: false, Path.Combine(app, "jit")),
@@ -79,6 +89,7 @@ public static class StartupPublisher
             ["msbuild", McpProject, "-t:PublishMcpBinary", "-p:Configuration=Release", "-p:McpRuntimeIdentifier=" + rid],
             PublishArguments(CliProject, rid, nativeAot: true, cli),
             ["build", CliProject, "-c", "Release"],
+            .. hasCore ? [PublishArguments(CoreProject, rid, nativeAot: true, core)] : Array.Empty<IReadOnlyList<string>>(),
         ];
         foreach (IReadOnlyList<string> command in commands)
         {
@@ -91,12 +102,21 @@ public static class StartupPublisher
             }
         }
 
+        if (hasCore)
+        {
+            File.Copy(builtCore, Path.Combine(core, coreLibrary), overwrite: true);
+        }
+        else
+        {
+            output.WriteLine(CoreScenario + " is not measured: " + builtCore + " does not exist. Build it with cargo build --release --locked in native.");
+        }
+
         string deck = input is null ? string.Empty : Path.GetFullPath(input);
         string deckSha256 = input is null ? string.Empty : Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(deck)));
         string suffix = OperatingSystem.IsWindows() ? ".exe" : string.Empty;
         string converted = Path.Combine(root, "startup.pdf");
         List<BenchmarkResult> results = [];
-        foreach (BenchmarkDescriptor scenario in Scenarios.Where(scenario => input is not null || !NeedsDeck(scenario)))
+        foreach (BenchmarkDescriptor scenario in Scenarios.Where(scenario => (input is not null || !NeedsDeck(scenario)) && (hasCore || scenario.Id != CoreScenario)))
         {
             string[] name = scenario.Id.Split('.');
             (string file, string[] arguments, ColdStop stop) = (name[1], name[2]) switch
@@ -105,6 +125,7 @@ public static class StartupPublisher
                 ("discover", _) => (Path.GetFullPath(Path.Combine("artifacts", "mcp-binaries", rid, "powersharp-mcp" + suffix)), ["--allow-root", root], new ColdStop("{", Discover)),
                 ("inspect", "jit") => ("dotnet", [Path.GetFullPath(Path.Combine("src", "PowerSharp.Cli", "bin", "Release", "net10.0", "PowerSharp.Cli.dll")), "inspect", deck], ColdStop.AtFirstLine),
                 ("inspect", _) => (Path.Combine(cli, "PowerSharp.Cli" + suffix), ["inspect", deck], ColdStop.AtFirstLine),
+                ("nativecore", _) => (Path.Combine(core, "PowerSharp.Rendering.Native.AotProbe" + suffix), [], ColdStop.AtMarker),
                 ("convert", _) => (Path.Combine(cli, "PowerSharp.Cli" + suffix), ["convert", deck, "-o", converted], ColdStop.AtExit),
                 (var action, var mode) => (Path.Combine(app, mode, "PowerSharp.Startup" + suffix), NeedsDeck(scenario) ? [action, deck] : [action], ColdStop.AtMarker),
             };
@@ -138,12 +159,15 @@ public static class StartupPublisher
         return 0;
     }
 
-    /// <summary>The result of a scenario: its times are those from the start of the process. Memory is not measured.</summary>
+    /// <summary>
+    /// The result of a scenario: its times are those from the start of the process, but for the native core, which times itself from the first use of the library to the first context.
+    /// Memory is not measured.
+    /// </summary>
     public static BenchmarkResult Summarize(BenchmarkDescriptor scenario, IReadOnlyList<ColdSample> samples)
     {
         ArgumentNullException.ThrowIfNull(scenario);
         ArgumentNullException.ThrowIfNull(samples);
-        IReadOnlyList<ColdSample> timed = [.. samples.Select(static sample => new ColdSample(sample.StartToMarkerMs, sample.StartToMarkerMs.ToString("R", CultureInfo.InvariantCulture) + " 0"))];
+        IReadOnlyList<ColdSample> timed = scenario.Id == CoreScenario ? samples : [.. samples.Select(static sample => new ColdSample(sample.StartToMarkerMs, sample.StartToMarkerMs.ToString("R", CultureInfo.InvariantCulture) + " 0"))];
         BenchmarkResult result = ColdRunner.Summarize(scenario, timed, EnvironmentProbe.Capture(), TimeProvider.System.GetUtcNow());
         return result with { Id = scenario.Id, Environment = result.Environment with { NativeAot = scenario.Id.EndsWith(".aot", StringComparison.Ordinal) } };
     }

@@ -376,6 +376,10 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
         if node.owner != Some(self.nodes.len()) {
             node.release_shape(self.budget);
         }
+        if let Err(error) = self.nodes.reserve_one(self.budget) {
+            node.release(self.budget);
+            return Err(error);
+        }
         self.nodes.push(self.budget, node)
     }
 
@@ -456,6 +460,7 @@ impl<P: Clone + IntoIterator<Item = Segment>> Node<P> {
             rule: shape.rule,
             antialias: antialias && shape.antialias,
         };
+        let pixels = coverage.limited(&options.clip);
         let mask = &mut self.mask;
         let kernels = crew.kernels();
         coverage.draw(
@@ -463,7 +468,7 @@ impl<P: Clone + IntoIterator<Item = Segment>> Node<P> {
             (budget, cancel),
             (crew, LIGHT),
             |rows| {
-                let mask = mask.insert(Mask::new(options.clip, budget)?);
+                let mask = mask.insert(Mask::new(pixels, budget)?);
                 Ok(Some(mask.bands_mut(rows.start).map(move |(band, mask)| {
                     (band.start..band.end.min(rows.end), mask)
                 })))

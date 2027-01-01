@@ -25,6 +25,7 @@ pub mod island;
 mod layer;
 mod layer_stack;
 pub mod operators;
+mod page_parts;
 mod paint;
 pub mod pool;
 pub mod sizes;

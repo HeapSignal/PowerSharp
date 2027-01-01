@@ -146,6 +146,8 @@ fn tight_geometry(length: usize, width: u32, height: u32) -> Option<SurfaceGeome
 #[derive(Debug)]
 pub struct SurfaceMut<'a> {
     geometry: SurfaceGeometry,
+    /// The rows that can be reached: all, or those of a part ([`SurfaceMut::parts_mut`]). `data` begins with the first of them.
+    rows: Range<u32>,
     data: &'a mut [u8],
 }
 
@@ -171,6 +173,7 @@ impl<'a> SurfaceMut<'a> {
         if geometry.is_empty() {
             return Ok(Self {
                 geometry,
+                rows: 0..0,
                 data: &mut [],
             });
         }
@@ -181,26 +184,38 @@ impl<'a> SurfaceMut<'a> {
         // guarantees `extent` valid, exclusively borrowed bytes for `'a`. This is the only place a target pointer becomes a
         // slice.
         let data = unsafe { core::slice::from_raw_parts_mut(pixels, geometry.extent()) };
-        Ok(Self { geometry, data })
+        Ok(Self {
+            geometry,
+            rows: 0..height,
+            data,
+        })
     }
 
     /// The surface of the given size in a slice without padding; `None` when the slice has another length.
     pub fn from_slice(data: &'a mut [u8], width: u32, height: u32) -> Option<Self> {
         let geometry = tight_geometry(data.len(), width, height)?;
-        Some(Self { geometry, data })
+        Some(Self {
+            geometry,
+            rows: 0..height,
+            data,
+        })
     }
 
     /// The same surface for a shorter time.
     pub fn reborrow(&mut self) -> SurfaceMut<'_> {
         SurfaceMut {
             geometry: self.geometry,
+            rows: self.rows.clone(),
             data: self.data,
         }
     }
 
-    /// The surface for reading.
+    /// The surface for reading; [`ImageRef::EMPTY`] for a part of one.
     #[must_use]
     pub fn as_image(&self) -> ImageRef<'_> {
+        if self.part().is_some() {
+            return ImageRef::EMPTY;
+        }
         ImageRef {
             geometry: self.geometry,
             data: self.data,
@@ -225,15 +240,30 @@ impl<'a> SurfaceMut<'a> {
         self.geometry.height
     }
 
-    /// Row `y` as `width * 4` bytes, or `None` past the last row.
+    /// The first row and the one after the last of a part of [`SurfaceMut::parts_mut`]; `None` for a surface with all its rows.
     #[must_use]
-    pub fn row(&self, y: u32) -> Option<&[u8]> {
-        self.data.get(row_range(&self.geometry, y)?)
+    pub fn part(&self) -> Option<[u32; 2]> {
+        let is_part = !self.geometry.is_empty() && self.rows != (0..self.geometry.height);
+        is_part.then_some([self.rows.start, self.rows.end])
     }
 
-    /// Row `y` as `width * 4` writable bytes, or `None` past the last row.
+    /// The bytes of row `y` in `data`.
+    fn range(&self, y: u32) -> Option<Range<usize>> {
+        if !self.rows.contains(&y) {
+            return None;
+        }
+        row_range(&self.geometry, y.checked_sub(self.rows.start)?)
+    }
+
+    /// Row `y` as `width * 4` bytes, or `None` outside of the rows.
+    #[must_use]
+    pub fn row(&self, y: u32) -> Option<&[u8]> {
+        self.data.get(self.range(y)?)
+    }
+
+    /// Row `y` as `width * 4` writable bytes, or `None` outside of the rows.
     pub fn row_mut(&mut self, y: u32) -> Option<&mut [u8]> {
-        self.data.get_mut(row_range(&self.geometry, y)?)
+        self.data.get_mut(self.range(y)?)
     }
 
     /// Every row from the top, each exactly `width * 4` bytes; nothing for a surface without pixels.
@@ -242,7 +272,7 @@ impl<'a> SurfaceMut<'a> {
         let rows = if self.geometry.is_empty() {
             0
         } else {
-            usize::try_from(self.geometry.height).unwrap_or(0)
+            self.rows.len()
         };
         // A non-empty surface has `stride >= row_bytes >= 4`; the `max` only keeps `chunks_mut` away from 0 for an empty one.
         self.data
@@ -256,10 +286,47 @@ impl<'a> SurfaceMut<'a> {
     /// Cuts the rows from `rows.start` to the one before `rows.end` into bands: the number of the first row and the pixels of
     /// each. A band cannot reach the pixels of another.
     pub fn bands_mut(self, rows: Range<u32>) -> impl Iterator<Item = (u32, SurfaceMut<'a>)> + Send {
-        let Self { geometry, data } = self;
-        let end = rows.end.min(geometry.height);
-        let mut y = rows.start;
-        let skipped = usize::try_from(y)
+        let stride = self.geometry.stride;
+        let width = self.geometry.width;
+        let to_boundary = |first: u32| BAND_ROWS.saturating_sub(first % BAND_ROWS);
+        self.cut(rows, to_boundary).filter_map(move |(rows, data)| {
+            let height = rows.end.saturating_sub(rows.start);
+            let geometry = SurfaceGeometry::new(width, height, stride).ok()?;
+            let band = SurfaceMut {
+                geometry,
+                rows: 0..height,
+                data: data.get_mut(..geometry.extent)?,
+            };
+            Some((rows.start, band))
+        })
+    }
+
+    /// Cuts the surface into parts of `height` rows. A part has the size of the surface and the numbers of its rows, but it reaches its own
+    /// rows only.
+    pub fn parts_mut(self, height: u32) -> impl Iterator<Item = SurfaceMut<'a>> + Send {
+        let geometry = self.geometry;
+        self.cut(0..u32::MAX, move |_| height.max(1))
+            .map(move |(rows, data)| SurfaceMut {
+                geometry,
+                rows,
+                data,
+            })
+    }
+
+    /// Cuts rows; `next` has the number of rows from a row to the next cut, at least 1.
+    fn cut(
+        self,
+        rows: Range<u32>,
+        next: impl Fn(u32) -> u32 + Send,
+    ) -> impl Iterator<Item = (Range<u32>, &'a mut [u8])> + Send {
+        let Self {
+            geometry,
+            rows: own,
+            data,
+        } = self;
+        let end = rows.end.min(own.end);
+        let mut y = rows.start.max(own.start);
+        let skipped = usize::try_from(y.saturating_sub(own.start))
             .unwrap_or(usize::MAX)
             .saturating_mul(geometry.stride);
         let mut rest = data.get_mut(skipped..).unwrap_or_default();
@@ -268,23 +335,14 @@ impl<'a> SurfaceMut<'a> {
                 return None;
             }
             let first = y;
-            let to_boundary = BAND_ROWS - (first % BAND_ROWS);
-            let height = to_boundary.min(end - first);
-            let band = SurfaceGeometry::new(geometry.width, height, geometry.stride).ok()?;
+            let height = next(first).min(end.saturating_sub(first));
             let length = usize::try_from(height).ok()?.checked_mul(geometry.stride)?;
             // The last row of the surface has no padding.
             let length = length.min(rest.len());
             let (pixels, after) = core::mem::take(&mut rest).split_at_mut_checked(length)?;
             rest = after;
             y = first.saturating_add(height);
-            let data = pixels.get_mut(..band.extent)?;
-            Some((
-                first,
-                SurfaceMut {
-                    geometry: band,
-                    data,
-                },
-            ))
+            Some((first..y, pixels))
         })
     }
 }

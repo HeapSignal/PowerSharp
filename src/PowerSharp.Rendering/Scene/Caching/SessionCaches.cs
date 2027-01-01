@@ -20,9 +20,11 @@ internal sealed class SessionCaches
 
     private OutputPages? _allPages;
 
+    /// <summary>Initializes the caches.</summary>
     internal SessionCaches(CacheSwitch caches = CacheSwitch.Enabled)
     {
         Work = new SceneWorkCounters(this);
+        KeepsPictures = caches == CacheSwitch.Enabled;
         bool isEnabled = caches != CacheSwitch.Disabled;
         bool isExport = caches == CacheSwitch.Export;
         OnceImageBytes = caches switch
@@ -36,6 +38,11 @@ internal sealed class SessionCaches
         SharedSubLists = new SharedSubListCache(caches);
         HandoutComments = new BoundedCache<HandoutSlides, IReadOnlyList<IReadOnlyList<HandoutCommentBlock>>>(isEnabled ? MaxHandouts : 0);
     }
+
+    /// <summary>
+    /// Gets a value indicating whether decoded pictures are kept for the next session of the presentation (<see cref="KeptPictures"/>). An export draws each of them once.
+    /// </summary>
+    internal bool KeepsPictures { get; }
 
     /// <summary>Gets what counts the work of the pages.</summary>
     internal SceneWorkCounters Work { get; }

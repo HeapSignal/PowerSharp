@@ -24,6 +24,8 @@ pub struct Scratch {
     pub(crate) columns: Columns,
     /// The coverage of the glyphs of this page and of those before it.
     pub(crate) glyphs: GlyphStore,
+    /// The buffers of the other threads of a page that is drawn in parts. Between pages they have glyphs only.
+    pub(crate) helpers: Vec<Self>,
 }
 
 impl Scratch {
@@ -51,13 +53,26 @@ impl Scratch {
 
     /// Frees the memory.
     pub fn release(&mut self, budget: &Budget) {
+        self.release_buffers(budget);
+        self.glyphs.release(budget);
+        self.release_helpers(budget);
+    }
+
+    /// Frees the memory of the other threads.
+    pub(crate) fn release_helpers(&mut self, budget: &Budget) {
+        for mut helper in self.helpers.drain(..) {
+            helper.release(budget);
+        }
+    }
+
+    /// Frees the memory but for that of the glyphs.
+    pub(crate) fn release_buffers(&mut self, budget: &Budget) {
         self.fill.release(budget);
         self.clip.release(budget);
         self.stroker.release(budget);
         self.outline.release(budget);
         self.shape.release(budget);
         self.columns.release(budget);
-        self.glyphs.release(budget);
     }
 }
 

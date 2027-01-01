@@ -108,7 +108,7 @@ impl Executor<'_, '_, '_> {
         let region = self.clip.reach(&UNIT, &device, 0.0);
         let most = self.execution.max_pixels;
         let key = sizes::drawn_image(image, &device, command.source, most);
-        let Some(key) = key.filter(|_| factor > 0 && !region.is_empty()) else {
+        let Some(key) = key.filter(|_| factor > 0 && self.is_wanted(&region)) else {
             return Ok(());
         };
         let pixels = self.image(key)?;

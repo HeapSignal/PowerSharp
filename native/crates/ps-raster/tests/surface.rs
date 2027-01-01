@@ -182,3 +182,41 @@ fn null_pixels_are_refused_unless_there_are_no_pixels() {
     assert!(zero_width.row(0).is_none());
     assert_eq!(zero_height.rows().count(), 0);
 }
+
+#[test]
+fn a_part_reaches_its_own_rows_by_their_numbers_in_the_surface() {
+    let mut buffer = guarded_buffer();
+    {
+        // SAFETY: as above.
+        let surface = unsafe {
+            SurfaceMut::from_raw_parts(buffer.as_mut_ptr().add(GUARD), WIDTH, HEIGHT, STRIDE)
+        }
+        .unwrap();
+        assert_eq!(surface.part(), None);
+        let mut first = 0;
+        for mut part in surface.parts_mut(3) {
+            let end = (first + 3).min(HEIGHT);
+            assert_eq!(part.part(), Some([first, end]));
+            assert_eq!([part.width(), part.height()], [WIDTH, HEIGHT]);
+            for row in 0..=HEIGHT {
+                let own = (first..end).contains(&row);
+                assert_eq!(part.row(row).is_some(), own, "row {row} of {first}");
+                if let Some(pixels) = part.row_mut(row) {
+                    pixels.fill(row as u8 + 1);
+                }
+            }
+            first = end;
+        }
+        assert_eq!(first, HEIGHT);
+    }
+
+    assert_untouched(&buffer);
+    for row in 0..HEIGHT as usize {
+        let start = GUARD + row * STRIDE;
+        assert!(
+            buffer[start..start + ROW_BYTES]
+                .iter()
+                .all(|byte| *byte == row as u8 + 1)
+        );
+    }
+}

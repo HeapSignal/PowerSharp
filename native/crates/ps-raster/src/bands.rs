@@ -38,6 +38,11 @@ pub trait Crew {
         Kernels::best()
     }
 
+    /// One of the threads, for work that each of them does by itself. It uses the same kernels.
+    fn alone(&self) -> &(dyn Crew + Sync) {
+        &Alone
+    }
+
     /// How many threads take part in a step of so many pixels, when each needs at least `least` of them.
     fn lanes(&self, pixels: usize, least: usize) -> usize {
         pixels

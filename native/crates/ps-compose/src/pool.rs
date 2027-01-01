@@ -254,12 +254,30 @@ impl Pool {
     }
 }
 
+/// One thread of a pool, with the kernels of all.
+#[derive(Debug)]
+struct Single(&'static Kernels);
+
+impl Crew for Single {
+    fn threads(&self) -> usize {
+        1
+    }
+
+    fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)) {
+        (0..count).for_each(task);
+    }
+
+    fn kernels(&self) -> &'static Kernels {
+        self.0
+    }
+}
+
 /// The threads of a pool, and the kernels that they use, for the steps of one call.
 #[derive(Debug)]
 pub struct Threads<'p> {
     pool: RefCell<&'p mut Pool>,
     count: usize,
-    kernels: &'static Kernels,
+    alone: Single,
 }
 
 impl<'p> Threads<'p> {
@@ -269,7 +287,7 @@ impl<'p> Threads<'p> {
         Self {
             pool: RefCell::new(pool),
             count,
-            kernels,
+            alone: Single(kernels),
         }
     }
 }
@@ -280,7 +298,11 @@ impl Crew for Threads<'_> {
     }
 
     fn kernels(&self) -> &'static Kernels {
-        self.kernels
+        self.alone.0
+    }
+
+    fn alone(&self) -> &(dyn Crew + Sync) {
+        &self.alone
     }
 
     fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)) {

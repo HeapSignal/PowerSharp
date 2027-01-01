@@ -142,7 +142,7 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 | [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L255):255 | block | part of this function's contract; the copy does not outlive the call. |
 | [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L259):259 | block | part of this function's contract. |
 | [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L261):261 | block | the struct is not null, aligned and as large as this version of it. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L333):333 | block | as above. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L345):345 | block | as above. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L104):104 | function | Unless the surface has no pixels, `desc.pixels` must be valid for reads and writes of the extent that [`describe_surface`] reports, for `'a` (the duration of the call), and nothing else may access those bytes meanwhile. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L107):107 | block | the validation above passed; the memory contract is part of this function's contract. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L121):121 | function | Unless the image has no pixels, `desc.pixels` must be valid for reads of the extent that [`describe_image`] reports, for `'a` (until the image is released), and nothing may write to those bytes meanwhile. |
@@ -167,10 +167,10 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 |---|---|---|
 | [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L43):43 | function | `flag` must be null, or aligned and readable for `'a`. While `'a` lasts, other threads may write it only with stores that do not tear, such as a store to a `volatile int32_t`. The pointer must be one that may also write the flag (`&raw mut`, not `&`), because the flag is read as an atomic; nothing is written through it. |
 | [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L49):49 | block | not null, and aligned, readable and not from a shared reference by the contract; `AtomicI32` has the layout of `i32`, and only relaxed loads are made through the reference. |
-| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L164):164 | function | Unless the surface is empty, `pixels` must be valid for reads and writes of [`SurfaceGeometry::extent`] bytes for `'a`, and no other reference may access those bytes during `'a`. |
-| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L183):183 | block | `pixels` is not null, `extent <= isize::MAX` (checked by the geometry), u8 has alignment 1, and the caller guarantees `extent` valid, exclusively borrowed bytes for `'a`. This is the only place a target pointer becomes a slice. |
-| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L322):322 | function | Unless the image is empty, `pixels` must be valid for reads of [`SurfaceGeometry::extent`] bytes for `'a`, and nothing may write to those bytes during `'a`. |
-| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L341):341 | block | `pixels` is not null, `extent <= isize::MAX` (checked by the geometry), u8 has alignment 1, and the caller guarantees `extent` valid bytes that nobody writes for `'a`. This is the only place an image pointer becomes a slice. |
+| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L166):166 | function | Unless the surface is empty, `pixels` must be valid for reads and writes of [`SurfaceGeometry::extent`] bytes for `'a`, and no other reference may access those bytes during `'a`. |
+| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L186):186 | block | `pixels` is not null, `extent <= isize::MAX` (checked by the geometry), u8 has alignment 1, and the caller guarantees `extent` valid, exclusively borrowed bytes for `'a`. This is the only place a target pointer becomes a slice. |
+| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L380):380 | function | Unless the image is empty, `pixels` must be valid for reads of [`SurfaceGeometry::extent`] bytes for `'a`, and nothing may write to those bytes during `'a`. |
+| [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L399):399 | block | `pixels` is not null, `extent <= isize::MAX` (checked by the geometry), u8 has alignment 1, and the caller guarantees `extent` valid bytes that nobody writes for `'a`. This is the only place an image pointer becomes a slice. |
 
 ## ps-simd
 

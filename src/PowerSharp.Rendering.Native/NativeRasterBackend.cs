@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -90,7 +91,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
     public IRasterSurface RentSurface(int width, int height, ResourceBudget budget)
     {
         ArgumentNullException.ThrowIfNull(budget);
-        return new NativeRasterSurface(_shared.Surfaces, width, height, budget);
+        return new NativeRasterSurface(_shared.Surfaces, width, height, budget, _maxThreads);
     }
 
     /// <inheritdoc/>
@@ -467,18 +468,21 @@ internal sealed class NativeRasterBackend : IRasterEngine
 }
 
 /// <summary>A surface of the core: a pinned buffer whose size is charged to the memory budget of the render (FR-NAT-096).</summary>
-internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface
+internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface, IThreadedSurface, IHandoverSurface
 {
     private readonly ResourceBudget _budget;
     private readonly PinnedSurface _surface;
     private readonly long _charged;
+    private readonly int _mostThreads;
 
     // A rented buffer holds the pixels of an earlier page until something asks for its pixels.
     private bool _isCleared;
+    private bool _isHandedOver;
     private int _disposed;
 
-    internal NativeRasterSurface(PinnedSurfacePool pool, int width, int height, ResourceBudget budget)
+    internal NativeRasterSurface(PinnedSurfacePool pool, int width, int height, ResourceBudget budget, int mostThreads)
     {
+        _mostThreads = mostThreads;
         (_, long length) = SurfacePool.ComputeLayout(width, height, Surface.BytesPerPixel);
         if (length > PinnedSurfacePool.MaxSurfaceBytes)
         {
@@ -503,12 +507,25 @@ internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface
 
     public int Height => _surface.Height;
 
+    /// <inheritdoc/>
+    public int Threads { get; private set; } = 1;
+
     /// <summary>Gets the pixel that the whole surface holds, or <see langword="null"/> when that is not known.</summary>
     internal uint? Uniform { get; private set; }
 
+    public void AllowThreads(int most)
+    {
+        Threads = Math.Clamp(most, 1, _mostThreads);
+    }
+
     public void Fill(uint pixel)
     {
-        MemoryMarshal.Cast<byte, uint>(_surface.Pixels).Fill(pixel);
+        SurfaceRows.ForEach(
+            Width,
+            Height,
+            Threads,
+            (first, end) => MemoryMarshal.Cast<byte, uint>(_surface.Pixels[(first * _surface.Stride)..(end * _surface.Stride)]).Fill(pixel),
+            CancellationToken.None);
         _isCleared = true;
         Uniform = pixel;
     }
@@ -517,16 +534,35 @@ internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface
     {
         ArgumentOutOfRangeException.ThrowIfNegative(y);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
+        ObjectDisposedException.ThrowIf(_isHandedOver, this);
         Clear();
         Uniform = null;
         return _surface.Pixels.Slice(y * _surface.Stride, Width * Surface.BytesPerPixel);
+    }
+
+    /// <inheritdoc/>
+    public IMemoryOwner<byte>? HandOver(int stride)
+    {
+        ObjectDisposedException.ThrowIf(_isHandedOver || _disposed != 0, this);
+        if (stride != _surface.Stride)
+        {
+            return null;
+        }
+
+        Clear();
+        _isHandedOver = true;
+        return _surface;
     }
 
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 0)
         {
-            _surface.Dispose();
+            if (!_isHandedOver)
+            {
+                _surface.Dispose();
+            }
+
             _budget.Release(LimitIds.MemoryBudgetBytes, _charged);
         }
     }
@@ -534,6 +570,7 @@ internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface
     /// <summary>Describes the buffer for the core, which draws into it.</summary>
     internal PsSurfaceDesc Describe()
     {
+        ObjectDisposedException.ThrowIf(_isHandedOver, this);
         Clear();
         Uniform = null;
         return _surface.Describe();

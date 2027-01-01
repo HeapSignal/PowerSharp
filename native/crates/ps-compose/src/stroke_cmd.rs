@@ -105,7 +105,7 @@ impl Executor<'_, '_, '_> {
         let bounds = path_bounds(path);
         let pad = reach(pen.style.width, pen.style.miter_limit, &transform);
         let region = self.clip.reach(&bounds, &transform, pad);
-        if region.is_empty() || path.clone().next().is_none() {
+        if !self.is_wanted(&region) || path.clone().next().is_none() {
             return Ok(());
         }
         let place = Place::Box(inflate(&bounds, stroke.width / 2.0));

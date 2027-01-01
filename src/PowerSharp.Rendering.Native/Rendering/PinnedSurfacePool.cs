@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -9,7 +10,7 @@ using PowerSharp.Rendering.Native.Interop;
 namespace PowerSharp.Rendering.Native.Rendering;
 
 /// <summary>A rented target surface: premultiplied RGBA8 rows on the pinned object heap, each starting on a 64-byte boundary.</summary>
-internal sealed class PinnedSurface : IDisposable
+internal sealed class PinnedSurface : IMemoryOwner<byte>
 {
     private readonly PinnedSurfacePool _pool;
     private readonly int _offset;
@@ -34,6 +35,17 @@ internal sealed class PinnedSurface : IDisposable
 
     /// <summary>The address of the first pixel; it never changes, the pinned object heap is not compacted.</summary>
     internal nint Address { get; }
+
+    /// <summary>Gets the rows, for an image that has taken the surface over.</summary>
+    /// <exception cref="ObjectDisposedException">The surface was disposed.</exception>
+    public Memory<byte> Memory
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_array is null, this);
+            return _array.AsMemory(_offset, Stride * Height);
+        }
+    }
 
     internal Span<byte> Pixels
     {

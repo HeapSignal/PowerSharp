@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
@@ -73,6 +74,16 @@ internal sealed class PixelBufferPool
         return new PixelBuffer(this, rented);
     }
 
+    /// <summary>Charges pixels that someone else has allocated. The buffer disposes <paramref name="owner"/>; when the budget refuses, it stays with the caller.</summary>
+    internal PixelBuffer Adopt(IMemoryOwner<byte> owner, int length)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(length, owner.Memory.Length);
+        _budget.Charge(LimitIds.MemoryBudgetBytes, length);
+        _ = Interlocked.Increment(ref _rented);
+        _ = Interlocked.Add(ref _outstandingBytes, length);
+        return new PixelBuffer(this, owner, length);
+    }
+
     private void OnReturned(long length)
     {
         _ = Interlocked.Increment(ref _returned);
@@ -83,17 +94,26 @@ internal sealed class PixelBufferPool
     internal sealed class PixelBuffer : IDisposable
     {
         private readonly PixelBufferPool _owner;
-        private readonly RentedBuffer<byte> _rented;
+        private readonly RentedBuffer<byte>? _rented;
+        private readonly IMemoryOwner<byte>? _adopted;
         private int _disposed;
 
         internal PixelBuffer(PixelBufferPool owner, RentedBuffer<byte> rented)
         {
             _owner = owner;
             _rented = rented;
+            Length = rented.Length;
+        }
+
+        internal PixelBuffer(PixelBufferPool owner, IMemoryOwner<byte> adopted, int length)
+        {
+            _owner = owner;
+            _adopted = adopted;
+            Length = length;
         }
 
         /// <summary>Gets the length in bytes that was asked for.</summary>
-        internal int Length => _rented.Length;
+        internal int Length { get; }
 
         /// <summary>Gets a value that tells whether the buffer was returned.</summary>
         internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
@@ -105,7 +125,7 @@ internal sealed class PixelBufferPool
             get
             {
                 ObjectDisposedException.ThrowIf(IsDisposed, this);
-                return _rented.Span;
+                return _rented is null ? _adopted!.Memory.Span[..Length] : _rented.Span;
             }
         }
 
@@ -117,9 +137,14 @@ internal sealed class PixelBufferPool
                 return;
             }
 
-            int length = _rented.Length;
-            _rented.Dispose();
-            _owner.OnReturned(length);
+            _rented?.Dispose();
+            if (_adopted is not null)
+            {
+                _adopted.Dispose();
+                _owner._budget.Release(LimitIds.MemoryBudgetBytes, Length);
+            }
+
+            _owner.OnReturned(Length);
         }
     }
 }

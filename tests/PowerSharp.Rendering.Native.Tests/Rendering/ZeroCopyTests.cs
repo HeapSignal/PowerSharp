@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -18,6 +19,7 @@ using PowerSharp.Rendering.Native.Interop;
 using PowerSharp.Rendering.Native.Rendering;
 using PowerSharp.Rendering.Native.Tests.Fakes;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Output.PostProcessing;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Native.Tests.Rendering;
@@ -141,6 +143,32 @@ public sealed class ZeroCopyTests
             // A buffer for the pixels would have 4.3 MB.
             Assert.IsLessThan(MaxBytesPerPage, perPage);
         }
+    }
+
+    // The image of a page is the surface that the core has drawn into, and its buffer goes back to the pool with the image.
+    [TestMethod]
+    [Requirement("NFR-NAT-005")]
+    public void TheSurface_BecomesTheImageAndGoesBackToThePoolWithIt()
+    {
+        var resources = new NativeRasterResources(NativeBuild.ApiOrInconclusive());
+        using ResourceBudget budget = Budget();
+        using var backend = new NativeRasterBackend(resources, RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer));
+        const int Wide = 1600;
+        IRasterSurface surface = backend.RentSurface(Wide, Height, budget);
+        backend.Draw(Page(), surface, new RasterDrawParameters { Budget = budget }, CancellationToken.None);
+        byte[] middle = surface.GetRow(Height / 2).ToArray();
+
+        RasterImage image = PixelFormatConverter.Finish(surface, PixelFormat.Rgba32Premultiplied, opaque: false, 96, 96, budget, CancellationToken.None);
+        surface.Dispose();
+
+        Assert.AreEqual(0L, resources.Surfaces.RetainedBytes);
+        Assert.ThrowsExactly<ObjectDisposedException>(() => surface.GetRow(0).Length);
+        CollectionAssert.AreEqual(middle, image.GetRowSpan(Height / 2).ToArray());
+        Assert.AreEqual((long)Wide * Height * 4, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+
+        image.Dispose();
+        Assert.IsGreaterThan(0L, resources.Surfaces.RetainedBytes);
+        Assert.AreEqual(0L, budget.GetCharged(LimitIds.MemoryBudgetBytes));
     }
 
     private delegate int GetImageDelegate(nint user, uint imageId, uint width, uint height, nint output);

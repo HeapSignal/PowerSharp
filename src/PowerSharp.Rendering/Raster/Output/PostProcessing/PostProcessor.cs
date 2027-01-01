@@ -122,7 +122,7 @@ internal static class PostProcessor
 
         RasterImage Copy(PixelFormat pixels, ResourceBudget? budget)
         {
-            return PixelFormatConverter.Convert(surface, pixels, opaque, size.DpiX, size.DpiY, budget, ct);
+            return PixelFormatConverter.Finish(surface, pixels, opaque, size.DpiX, size.DpiY, budget, ct);
         }
     }
 }

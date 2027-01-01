@@ -60,7 +60,10 @@ public sealed class RenderSession : IDisposable
             // The backends draw their own placeholder for a picture that cannot be decoded and report it (spec 25 FR-RAS-178).
             new ImageMaterializer(ImageOptionsBridge.ToMaterializerOptions(snapshot)),
             SessionCaches.ImageBytes,
-            caches.OnceImageBytes);
+            caches.OnceImageBytes)
+        {
+            Keeper = caches.KeepsPictures ? KeptPictures.ForSession(snapshot) : null,
+        };
     }
 
     /// <summary>Gets the caches, for their counters.</summary>

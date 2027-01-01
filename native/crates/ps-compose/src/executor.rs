@@ -20,6 +20,7 @@ use crate::draw::{Parts, parts};
 use crate::image_cmd::ImageCommand;
 use crate::island::{Island, IslandLayer, Step};
 use crate::layer_stack::LayerStack;
+use crate::page_parts;
 use crate::paint::Place;
 use crate::state::{Scopes, Scratch, State};
 
@@ -60,9 +61,9 @@ pub struct Execution<'a> {
     /// The list.
     pub list: &'a DisplayList,
     /// The glyph outlines that the list does not embed, by their index in it.
-    pub outlines: &'a dyn Fn(u32) -> Option<Segments<'a>>,
+    pub outlines: &'a (dyn Fn(u32) -> Option<Segments<'a>> + Sync),
     /// The images of the call at the sizes of [`crate::sizes`].
-    pub images: &'a dyn Fn(ImageKey) -> Option<ImageRef<'a>>,
+    pub images: &'a (dyn Fn(ImageKey) -> Option<ImageRef<'a>> + Sync),
     /// Replaces the interpolation of every image.
     pub interpolation: Option<Interpolation>,
     /// The transform from page points to pixels of the target.
@@ -125,9 +126,23 @@ pub fn execute(
     scratch: &mut Scratch,
     target: &mut SurfaceMut<'_>,
 ) -> Result<(), ExecuteError> {
+    if page_parts::draw(execution, scratch, target)? {
+        return Ok(());
+    }
     let outlines = execution.list.outlines.len();
     let _kept = scratch.glyphs.begin(outlines, execution.budget);
     let mut caches = Caches::new(execution.budget, execution.max_commands);
+    draw_rows(execution, scratch, &mut caches, target)
+}
+
+/// Draws what is on the rows of the target: all, or those of a part of it.
+pub(crate) fn draw_rows<'a>(
+    execution: &Execution<'a>,
+    scratch: &mut Scratch,
+    caches: &mut Caches<'a>,
+    target: &mut SurfaceMut<'_>,
+) -> Result<(), ExecuteError> {
+    let rows = target.part();
     let clip = ClipStack::new(execution.budget, target.width(), target.height());
     let state = State::new(execution.budget, Matrix::IDENTITY);
     let island = execution
@@ -139,7 +154,8 @@ pub fn execute(
         target,
         state,
         layers: LayerStack::new(execution.budget),
-        caches: &mut caches,
+        caches,
+        rows: rows.map(|rows| rows.map(|row| i32::try_from(row).unwrap_or(i32::MAX))),
         wanted: clip.pixels(),
         clip,
         island: island.transpose()?,
@@ -162,6 +178,8 @@ pub(crate) struct Executor<'a, 'b, 'c> {
     pub(crate) clip: ClipStack<'a, ClipPath<'a>>,
     pub(crate) layers: LayerStack<'a>,
     pub(crate) caches: &'b mut Caches<'a>,
+    /// The rows of the target that are drawn when it is a part of a surface.
+    pub(crate) rows: Option<[i32; 2]>,
     /// The pixels of the target that are wanted.
     pub(crate) wanted: PixelBox,
     /// Selects the commands of the first stream.
@@ -242,6 +260,7 @@ impl<'a> Executor<'a, '_, '_> {
             target,
             state,
             caches: &mut *self.caches,
+            rows: None,
             island: None,
         }
         .run()
@@ -342,10 +361,18 @@ impl<'a> Executor<'a, '_, '_> {
         u32::try_from(next).is_ok_and(|level| level <= self.execution.max_depth)
     }
 
+    /// Whether a region has pixels that are drawn here.
+    pub(crate) fn is_wanted(&self, region: &PixelBox) -> bool {
+        !region.is_empty()
+            && self
+                .rows
+                .is_none_or(|[top, bottom]| region.top < bottom && region.bottom > top)
+    }
+
     fn fill(&mut self, path: Segments<'a>, paint: u32, rule: FillRule) -> Result<(), ExecuteError> {
         let bounds = path_bounds(path);
         let region = self.clip.reach(&bounds, self.state.transform(), 0.0);
-        if region.is_empty() {
+        if !self.is_wanted(&region) {
             return Ok(());
         }
         let Some(paint) = self.prepare(paint, Place::Box(bounds))? else {

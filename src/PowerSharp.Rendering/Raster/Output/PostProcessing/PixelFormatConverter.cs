@@ -5,6 +5,7 @@ using System.Threading;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Output.PostProcessing;
 
@@ -22,22 +23,21 @@ internal static class PixelFormatConverter
     /// <returns>The image; the caller disposes it.</returns>
     internal static RasterImage Convert(IRasterSurface surface, PixelFormat format, bool opaque, double dpiX, double dpiY, ResourceBudget? budget, CancellationToken ct)
     {
-        PixelFormat source = opaque ? PixelFormat.Rgba32 : PixelFormat.Rgba32Premultiplied;
+        return Copy(surface, opaque ? PixelFormat.Rgba32 : PixelFormat.Rgba32Premultiplied, format, dpiX, dpiY, budget, ct);
+    }
+
+    private static RasterImage Copy(IRasterSurface surface, PixelFormat source, PixelFormat format, double dpiX, double dpiY, ResourceBudget? budget, CancellationToken ct)
+    {
         var image = RasterImage.Create(surface.Width, surface.Height, format, dpiX, dpiY, budget);
         try
         {
-            for (int y = 0; y < surface.Height; y++)
+            if (surface is IThreadedSurface { Threads: > 1 and var threads })
             {
-                ct.ThrowIfCancellationRequested();
-                ReadOnlySpan<byte> row = surface.GetRow(y);
-                if (source == format)
-                {
-                    row.CopyTo(image.GetRowSpan(y));
-                }
-                else
-                {
-                    PixelConverter.ConvertRow(row, source, image.GetRowSpan(y), format, surface.Width);
-                }
+                SurfaceRows.ForEach(surface.Width, surface.Height, threads, (first, end) => ConvertRows(surface, source, image, first, end, ct), ct);
+            }
+            else
+            {
+                ConvertRows(surface, source, image, 0, surface.Height, ct);
             }
 
             return image;
@@ -46,6 +46,80 @@ internal static class PixelFormatConverter
         {
             image.Dispose();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// As <see cref="Convert"/>, for a surface that nothing reads afterwards: one that can give its buffer away becomes the image, so the page is in memory once and
+    /// its pixels are written once (NFR-NAT-005).
+    /// </summary>
+    internal static RasterImage Finish(IRasterSurface surface, PixelFormat format, bool opaque, double dpiX, double dpiY, ResourceBudget? budget, CancellationToken ct)
+    {
+        if (format is not (PixelFormat.Rgba32 or PixelFormat.Rgba32Premultiplied) || surface is not IHandoverSurface owner)
+        {
+            return Convert(surface, format, opaque, dpiX, dpiY, budget, ct);
+        }
+
+        PixelFormat source = opaque ? PixelFormat.Rgba32 : PixelFormat.Rgba32Premultiplied;
+        if (source != format)
+        {
+            int threads = (surface as IThreadedSurface)?.Threads ?? 1;
+            SurfaceRows.ForEach(surface.Width, surface.Height, threads, (first, end) => ConvertInPlace(surface, source, format, first, end, ct), ct);
+        }
+
+        ct.ThrowIfCancellationRequested();
+        (int width, int height) = (surface.Width, surface.Height);
+        if (owner.HandOver((int)format.GetStride(width)) is not { } pixels)
+        {
+            // The rows are in the format already.
+            return Copy(surface, format, format, dpiX, dpiY, budget, ct);
+        }
+
+        try
+        {
+            return RasterImage.Adopt(pixels, width, height, format, dpiX, dpiY, budget);
+        }
+        catch
+        {
+            pixels.Dispose();
+            throw;
+        }
+    }
+
+    // Full alpha is the same with and without premultiplying, and looking is faster than dividing.
+    private static bool IsSame(PixelFormat source, PixelFormat format, ReadOnlySpan<byte> row)
+    {
+        return source == PixelFormat.Rgba32Premultiplied && format == PixelFormat.Rgba32 && AlphaFlattener.IsOpaque(row);
+    }
+
+    private static void ConvertInPlace(IRasterSurface surface, PixelFormat source, PixelFormat format, int first, int end, CancellationToken ct)
+    {
+        for (int y = first; y < end; y++)
+        {
+            ct.ThrowIfCancellationRequested();
+            Span<byte> row = surface.GetRow(y);
+            if (!IsSame(source, format, row))
+            {
+                PixelConverter.ConvertRow(row, source, row, format, surface.Width);
+            }
+        }
+    }
+
+    private static void ConvertRows(IRasterSurface surface, PixelFormat source, RasterImage image, int first, int end, CancellationToken ct)
+    {
+        PixelFormat format = image.PixelFormat;
+        for (int y = first; y < end; y++)
+        {
+            ct.ThrowIfCancellationRequested();
+            ReadOnlySpan<byte> row = surface.GetRow(y);
+            if (source == format || IsSame(source, format, row))
+            {
+                row.CopyTo(image.GetRowSpan(y));
+            }
+            else
+            {
+                PixelConverter.ConvertRow(row, source, image.GetRowSpan(y), format, surface.Width);
+            }
         }
     }
 }

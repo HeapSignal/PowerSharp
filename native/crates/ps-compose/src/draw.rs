@@ -29,6 +29,7 @@ macro_rules! parts {
                 clip: &mut $executor.clip,
                 clip_coverage: &mut scratch.clip,
                 is_open: None,
+                rows: $executor.rows,
                 antialias: $executor.execution.antialias,
                 crew: $executor.execution.crew,
                 budget: $executor.execution.budget,
@@ -47,6 +48,8 @@ pub(crate) struct Canvas<'a, 'b> {
     pub(crate) clip_coverage: &'b mut PathCoverage,
     /// Whether the clip leaves a pixel; asked when the drawing has one.
     pub(crate) is_open: Option<bool>,
+    /// The rows of the target that are drawn; the others are those of other threads.
+    pub(crate) rows: Option<[i32; 2]>,
     pub(crate) antialias: bool,
     pub(crate) crew: &'a dyn Crew,
     pub(crate) budget: &'a Budget,
@@ -59,6 +62,7 @@ impl Canvas<'_, '_> {
         if let Some(is_open) = self.is_open {
             return Ok(is_open);
         }
+        self.clip_coverage.limit(self.rows);
         let is_open =
             self.clip
                 .resolve(self.clip_coverage, self.antialias, self.crew, self.cancel)?;
@@ -79,6 +83,7 @@ impl Canvas<'_, '_> {
         };
         let (memory, crew) = ((self.budget, self.cancel), (self.crew, least));
         let kernels = self.crew.kernels();
+        coverage.limit(self.rows);
         let canvas = self;
         coverage.draw(
             options,

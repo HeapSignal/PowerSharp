@@ -295,7 +295,7 @@ impl<'a> Executor<'a, '_, '_> {
         };
         let execution = self.execution;
         let transform = *self.state.transform();
-        let (budget, region) = (execution.budget, self.clip.pixels());
+        let (budget, region, rows) = (execution.budget, self.clip.pixels(), self.rows);
         let Parts {
             fill,
             glyphs: store,
@@ -308,10 +308,15 @@ impl<'a> Executor<'a, '_, '_> {
                 continue;
             };
             let region = local(&region, placement.pixel);
+            let [_, y] = placement.pixel;
+            let rows = rows.map(|rows| rows.map(|row| row.saturating_sub(y)));
+            let is_wanted = |pixels: &PixelBox| {
+                rows.is_none_or(|[top, bottom]| pixels.top < bottom && pixels.bottom > top)
+            };
             let name = store.name(glyph.outline, &outline_of(&execution, glyph));
             let key = name.map(|name| GlyphKey::new(name, &placement, execution.antialias));
             if let Some(mask) = key.and_then(|key| store.masks.get(&key)) {
-                let Some(pixels) = mask.pixels() else {
+                let Some(pixels) = mask.pixels().filter(|pixels| is_wanted(pixels)) else {
                     continue;
                 };
                 // A glyph that the region cuts is rasterized again, because the edges are cut before they are rounded.
@@ -346,7 +351,7 @@ impl<'a> Executor<'a, '_, '_> {
                 continue;
             };
             let clip = pixels.intersect(&region);
-            if clip.is_empty() {
+            if clip.is_empty() || !is_wanted(&clip) {
                 continue;
             }
             if !canvas.open()? {
@@ -358,11 +363,14 @@ impl<'a> Executor<'a, '_, '_> {
                 source: paint.source(),
             };
             let Some(key) = key.filter(|_| clip == pixels && store.accepts(&pixels, budget)) else {
+                fill.limit(rows);
                 row.draw_coverage(fill, clip)?;
                 continue;
             };
             let mut mask = GlyphMask::new(pixels, store.budget(budget))?;
             let options = glyph_options(clip, execution.antialias);
+            // The mask is for the other rows of the page too.
+            fill.limit(None);
             let written = fill.spans(&options, budget, execution.cancel, |y, spans| {
                 for span in spans {
                     mask.write(span.x, y, span.length, span.coverage);
@@ -401,7 +409,7 @@ impl<'a> Executor<'a, '_, '_> {
         let pen = Pen::new(stroke, &list.dashes);
         let pad = reach(pen.style.width, pen.style.miter_limit, &transform);
         let region = self.clip.reach(&path_bounds(path.clone()), &transform, pad);
-        if region.is_empty() {
+        if !self.is_wanted(&region) {
             return Ok(());
         }
         let Some(paint) = self.prepare(paint, Place::Surface)? else {

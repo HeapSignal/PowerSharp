@@ -21,7 +21,7 @@
 use ps_compose::pool::Threads;
 use ps_compose::{ExecuteError, Execution, ImageKey, Interpolation, IslandLayer, execute};
 use ps_dl::{Command, DisplayList, FeatureSet, Matrix, Segments};
-use ps_raster::RasterError;
+use ps_raster::{ImageRef, RasterError};
 
 use crate::abi_types::{
     PS_ISLAND_INCLUDE_BACKDROP, PS_RENDER_ANTIALIAS, PS_RENDER_TRANSPARENT_BACKGROUND, PsCallbacks,
@@ -284,7 +284,19 @@ unsafe fn render(
             .get(handle, outline)
             .map(|outline| Segments::new(&outline.verbs, &outline.points))
     };
-    let image = |key: ImageKey| table.get(key);
+    // The threads share the pixels and not the callbacks of the table.
+    let mut images: Vec<(ImageKey, ImageRef<'_>)> = Vec::new();
+    images
+        .try_reserve_exact(needs.images().len())
+        .map_err(|_| Error::out_of_memory("could not allocate memory (images)"))?;
+    let pixels = needs.images().iter();
+    images.extend(pixels.filter_map(|&key| Some((key, table.get(key)?))));
+    let image = |key: ImageKey| {
+        let index = images
+            .binary_search_by_key(&key, |(known, _)| *known)
+            .ok()?;
+        images.get(index).map(|(_, image)| *image)
+    };
     let execution = Execution {
         list,
         crew: &threads,

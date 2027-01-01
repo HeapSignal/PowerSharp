@@ -80,7 +80,7 @@ At a thumbnail most of a native render is still shared work: about 1.2 ms for th
 | Native before, four threads | 0.89 | 3.83 | 8.38 |
 | Native now, four threads | 0.29 | 1.46 | 3.46 |
 
-Four threads are only 1.3 times as fast as one at 4K; NFR-NAT-002 asks for 2.8. The core shares the rows of one fill between its threads. What is left on one thread is the coverage of glyphs, building the cells of each outline, and the many fills that are too small to share. More would need another design, in which each thread draws all commands for its own part of the page.
+On that day four threads were only 1.3 times as fast as one at 4K; NFR-NAT-002 asks for 2.8 ([now](#the-page-in-parts-2027-01-01)). The core shares the rows of one fill between its threads. What is left on one thread is the coverage of glyphs, building the cells of each outline, and the many fills that are too small to share. More would need another design, in which each thread draws all commands for its own part of the page.
 
 ## What was changed
 
@@ -90,3 +90,35 @@ Four threads are only 1.3 times as fast as one at 4K; NFR-NAT-002 asks for 2.8. 
 - A context keeps the coverage of glyphs from page to page, by the content of their outlines, and the contexts of one deck serve the next, with their threads.
 - The binding remembers the colour that the surface was filled with, instead of reading all pixels before a page.
 - The pictures are decoded faster, for both backends, and in the core at the same time ([above](#the-pictures)).
+
+## The page in parts (2027-01-01)
+
+Measured on the same kind of computer, which was very busy. Each time is the seventh smallest of 120 renders, in which the backends and numbers of threads took turns. They are no evidence for the gate either.
+
+| Whole render, ms | 1920 × 1080, before | now | 3840 × 2160, before | now |
+|---|---|---|---|---|
+| Managed | 12.5 | 7.5 | 28.4 | 21.2 |
+| Native, one thread | 8.5 | 3.2 | 15.1 | 6.4 |
+| Native, four threads | 6.2 | 2.4 | 11.8 | 3.3 |
+| One thread / managed (NFR-NAT-001: at most 0.667, aim 0.4) | 0.69 | 0.43 | 0.53 | 0.30 |
+| Four threads / one (NFR-NAT-002: at most 0.357) | 0.73 | 0.71 | 0.78 | 0.52 |
+
+| The most memory of a page, KB | 1920 × 1080 | 3840 × 2160 |
+|---|---|---|
+| Managed | 18,400 | 66,900 |
+| Native with four threads, before | 19,200 | 68,500 |
+| Native with four threads, now | 11,900 | 37,100 |
+
+- **Each thread draws all commands for its own rows** (`page_parts.rs` of `ps-compose`). The edges of a shape are cut and rounded for the whole page, and only the cells outside of the rows are left out, so the pixels do not depend on the threads. A page with a layer, a pattern or a
+  gradient along a shape is drawn command by command as before. So is a page for which the memory does not last, so what a call answers does not depend on the threads.
+- **The image of a page is the surface that the core has drawn into**, when the output has four bytes for each pixel and the rows of both have the same length. Before, the pixels were copied into a second, cleared buffer. A row with full alpha is not divided by it.
+- **A picture that is decoded for a second time is kept** for the next render of the same presentation (`KeptPictures`), for both backends. Only weak references are kept, to at most 32 MB, so the pixels go when the garbage collector wants them. The render benchmarks draw the same slide
+  again and again, so since this change they measure drawing an unchanged picture again; the first render of a deck still decodes. An export decodes each picture as before.
+
+Four threads still do not reach 2.8 times the speed of one. At 4K one thread needs 0.8 ms for the scene and the text, 0.5 for the background, 4.5 for the drawing and 0.6 for looking at the alpha. Were everything but the scene four times as fast, 2.2 of 6.4 ms would be left, which is
+2.9 times as fast, without any cost for waking threads. The limit compares with one thread, which became 2.4 times as fast itself: four threads are 3.5 times as fast as they were.
+
+### Loading
+
+The library and the first context (NFR-NAT-003) take 9 ms with the JIT, most of it compiling. In a NativeAOT program they take 0.7 to 1.6 ms (eight processes; the very first after the program was written took 32 ms, while the system looked at the new file). `powersharp-bench startup` measures this
+as `startup.nativecore.aot` when the core has been built.
