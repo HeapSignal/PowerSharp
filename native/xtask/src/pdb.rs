@@ -494,12 +494,17 @@ impl<'a> Embedded<'a> {
 
     /// The list with the new offsets. Its hash table is made anew, because the hash of an entry is its offset.
     fn write(&self, moved: &Moved) -> Read<Vec<u8>> {
-        let mut found = vec![None; self.size];
+        let mut entries = BTreeMap::new();
         for &place in &self.places {
             let mut entry = part(self.list, place, Self::VALUE.saturating_add(4))?.to_vec();
             for name in Self::NAMES {
                 follow(&mut entry, name, moved)?;
             }
+            entries.insert(long(&entry, 0)?, entry);
+        }
+        // Of two entries that want one place the first gets it. The order of the table of the linker depends on the lengths of its paths.
+        let mut found = vec![None; self.size];
+        for entry in entries.into_values() {
             // The debuggers take 16 bits of it.
             let hash = u32::from(short(&entry, 0)?);
             *free_place(&mut found, hash)? = Some(entry);
@@ -1290,6 +1295,29 @@ mod tests {
             let end = long(module, function + 8).unwrap();
             assert_eq!(short(module, end + 2).unwrap(), END);
         }
+    }
+
+    /// The keys 4 and 8 want the same place of a table with two, and a linker may have met either of them first.
+    #[test]
+    fn the_order_of_the_embedded_files_does_not_depend_on_the_linker() {
+        let list = |keys: [usize; 2]| {
+            let mut list = vec![0; Embedded::HEAD];
+            list.extend(words(&[2, 2, 1, 0b11, 0]));
+            for key in keys {
+                list.extend(words(&[key, 40, 0, 0, 0, key, key, key, 0, 0, 0]));
+            }
+            list
+        };
+        let moved = Moved::from([(4, 4), (8, 8)]);
+        let [first, second] = [[4, 8], [8, 4]].map(|keys| {
+            Embedded::read(&list(keys))
+                .and_then(|embedded| embedded.write(&moved))
+                .unwrap()
+        });
+
+        assert_eq!(first, second);
+        let (places, _) = entries(&first, Embedded::HEAD, Embedded::VALUE).unwrap();
+        assert_eq!(places.len(), 2);
     }
 
     #[test]

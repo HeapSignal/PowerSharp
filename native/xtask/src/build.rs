@@ -83,6 +83,10 @@ pub fn rust_flags(rid: &Rid, remaps: &[(PathBuf, &str)]) -> Vec<String> {
         // rustc makes no dynamic library with the C library inside, and a second one in a process would not work: nothing starts it.
         flags.push("-Ctarget-feature=-crt-static".into());
     }
+    if rid.system() == System::Windows {
+        // With more threads the linker merges the types of the object files into the PDB in another order each time.
+        flags.push("-Clink-arg=/PDBTHREADS:1".into());
+    }
     if rid.system() == System::MacOs {
         // The linker computes LC_UUID from a list of the object files too, whose paths become relative to the workspace.
         flags.push("-Clink-arg=-Wl,-oso_prefix,.".into());
@@ -622,6 +626,7 @@ mod tests {
         );
         assert!(flags("linux-musl-x64").contains(&"-Ctarget-feature=-crt-static".to_owned()));
         assert!(flags("osx-x64").contains(&"-Clink-arg=-Wl,-oso_prefix,.".to_owned()));
+        assert!(flags("win-arm64").contains(&"-Clink-arg=/PDBTHREADS:1".to_owned()));
         assert_eq!(flags("ios-arm64").len(), 1);
     }
 

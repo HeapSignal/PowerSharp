@@ -146,6 +146,8 @@ public sealed class IslandParityTests
 
     /// <summary>The samples of a wide blur are counted from the page in both renderers, wherever the island, the layer and its mask begin.</summary>
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [TestCategory(TestCategories.Slow)]
     [DataRow("blur")]
     [DataRow("soft edge")]
     [DataRow("glow")]

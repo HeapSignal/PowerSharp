@@ -48,15 +48,15 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
     /// <summary>Renders a page with the managed engine and that of the factory, each once; <see cref="Render(DisplayList, float)"/> of two backends draws the managed picture twice.</summary>
     public (RgbaImage Managed, RgbaImage Native) RenderBoth(DisplayList page, float dpi)
     {
-        using RasterParityResult result = RenderPage(page, dpi);
-        RasterImage surface = NativeSurface(result);
+        if (_factory is not { IsAvailable: true })
+        {
+            throw new InvalidOperationException($"{Name}: {_factory?.UnavailableReason ?? "no factory"}");
+        }
 
-        // Each of the four holds all pixels of the page, and only two of them are read.
-        result.Managed.Dispose();
-        result.Native?.Dispose();
-        RgbaImage managed = ToImage(result.ManagedSurface);
-        result.ManagedSurface.Dispose();
-        return (managed, ToImage(surface));
+        // A page has up to 460 MB, and an engine makes a surface and an image of it. One engine after the other leaves only the picture of the first beside them.
+        RasterBackendOptions backend = _options ?? RasterBackendOptions.Default;
+        RgbaImage managed = RenderOne(page, dpi, new ManagedRasterEngine(backend));
+        return (managed, RenderOne(page, dpi, _factory.CreateEngine(backend)));
     }
 
     /// <summary>Renders a raster island (FR-TST-263).</summary>
@@ -91,6 +91,22 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
         return image;
     }
 
+    private RasterOptions Raster(float dpi)
+    {
+        return new RasterOptions { Dpi = dpi, Background = RasterBackground.Page, PixelFormat = RasterPixelFormat.Rgba32, BackendOptions = _options };
+    }
+
+    private RgbaImage RenderOne(DisplayList page, float dpi, IRasterEngine engine)
+    {
+        (RasterImage surface, RenderedImage image) = RasterParityRenderer.Render(page, Raster(dpi), engine, _options ?? RasterBackendOptions.Default, verify: false, default);
+        image.Dispose();
+        using (surface)
+        {
+            _images.ThrowIfAnyFailed(Name);
+            return ToImage(surface);
+        }
+    }
+
     private RasterImage NativeSurface(RasterParityResult result)
     {
         return result.NativeSurface ?? throw new InvalidOperationException($"{Name}: {result.FallbackReason}");
@@ -100,7 +116,7 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
     {
         RasterParityOptions options = new()
         {
-            Raster = new RasterOptions { Dpi = dpi, Background = RasterBackground.Page, PixelFormat = RasterPixelFormat.Rgba32, BackendOptions = _options },
+            Raster = Raster(dpi),
         };
         RasterParityResult result = RasterParityRenderer.RenderBoth(page, options, _factory);
         try

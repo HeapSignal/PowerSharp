@@ -130,7 +130,7 @@ public static class ParityHarness
 
         // The rule is about what the rasterizers write, so the channels are compared premultiplied; straight values of nearly transparent pixels would exaggerate the last bit.
         var pixels = PixelMetrics.Compute(expected, actual);
-        double ssim = Ssim.Compute(AtLeastTheWindow(Straight(expected)), AtLeastTheWindow(Straight(actual)));
+        double ssim = Ssim.ComputePremultiplied(AtLeastTheWindow(expected), AtLeastTheWindow(actual));
         ImageComparison metrics = new(ssim, pixels);
         string? rule = pixels.ShareAbove2 > MaxShareAbove2 ? "PSH-PA-001"
             : pixels.MaxChannelDifference > MaxDifference ? "PSH-PA-002"
