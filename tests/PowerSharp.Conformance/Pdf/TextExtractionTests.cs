@@ -208,12 +208,22 @@ public sealed class TextExtractionTests
                 // The text of an equation is LaTeX in the model and mathematical characters on the page, so paragraphs with one cannot be compared.
                 foreach (Paragraph paragraph in body.Paragraphs.Where(static paragraph => !paragraph.Items.Any(static item => item is EquationItem)))
                 {
-                    yield return paragraph.Items.Any(static item => item is TextField)
-                        ? string.Concat(paragraph.Items.Select(item => item is TextField field ? field.Evaluate(fields) : (item as Run)?.Text))
-                        : paragraph.Text;
+                    string text = string.Concat(paragraph.Items.Select(item => item is TextField field ? field.Evaluate(fields) : item is Run run ? Shown(run) : null));
+
+                    // A line has its runs in visual order (FR-PDF-193), so the text behind a tab comes first in a paragraph from right to left.
+                    foreach (string part in paragraph.GetEffective().RightToLeft ? text.Split('\t') : [text])
+                    {
+                        yield return part;
+                    }
                 }
             }
         }
+    }
+
+    // All capitals are other letters on the page, as in the PDF files of PowerPoint; small capitals extract as they were typed.
+    private static string Shown(Run run)
+    {
+        return run.GetEffective().Caps == TextCaps.All ? run.Text.Replace("\u00DF", "SS", StringComparison.Ordinal).ToUpperInvariant() : run.Text;
     }
 
     private static string Normalize(string text)

@@ -20,17 +20,16 @@ namespace PowerSharp.Conformance.Pdf;
 public sealed class DeterminismTests
 {
     private const string DeflateName = "deflate";
-    private const int Parts = 4;
+    private const int Parts = 12;
+
+    public static IEnumerable<object[]> PartNumbers => Enumerable.Range(0, Parts).Select(static part => new object[] { part });
 
     internal static readonly DeterminismSubject[] Subjects = [new("export-pdf", Pdf), new("export-pdf-uncompressed", PdfUncompressed), new(DeflateName, Deflate)];
 
     /// <summary>The decks of the corpus in parts, each with a limit of its own: there are more of them with every month.</summary>
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
-    [DataRow(0)]
-    [DataRow(1)]
-    [DataRow(2)]
-    [DataRow(3)]
+    [DynamicData(nameof(PartNumbers))]
     [Timeout(600_000)]
     public void Export_GivesTheSameBytesInEveryRun(int part)
     {

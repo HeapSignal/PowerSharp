@@ -22,6 +22,11 @@ namespace PowerSharp.Conformance.DocumentModel;
 [Requirement("TR-DOM-008")]
 public sealed class ImporterConformanceTests
 {
+    /// <summary>The number of parts of the decks, each with a limit of its own: there are more of them with every month.</summary>
+    private const int Parts = 8;
+
+    public static IEnumerable<object[]> PartNumbers => Enumerable.Range(0, Parts).Select(static part => new object[] { part });
+
     [TestMethod]
     [DataRow("match", 1, 11)]
     [DataRow("keep", 2, 13)]
@@ -56,14 +61,17 @@ public sealed class ImporterConformanceTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
-    public void DecksOfPowerPoint_AreImportedWithoutLoss()
+    [DynamicData(nameof(PartNumbers))]
+    [Timeout(TestTimeouts.Slow)] // The parts read every deck of the corpus, so they grow with it.
+    public void DecksOfPowerPoint_AreImportedWithoutLoss(int part)
     {
         CorpusFile[] files = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];
         if (files.Length == 0)
         {
             Assert.Inconclusive("The corpus holds no deck of PowerPoint (corpus fetch has not run).");
         }
+
+        files = [.. files.Where((_, index) => index % Parts == part)];
 
         var failures = new List<string>();
         foreach (CorpusFile file in files)

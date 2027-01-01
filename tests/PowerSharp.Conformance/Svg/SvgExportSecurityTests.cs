@@ -39,12 +39,18 @@ public sealed class SvgExportSecurityTests
         + "<image width=\"10\" height=\"10\" xlink:href=\"data:image/svg+xml,%3Csvg onload='alert(9)'/%3E\"/>"
         + "<set attributeName=\"href\" to=\"javascript:alert(10)\"/></svg>";
 
+    /// <summary>The number of parts of the corpus, each with a limit of its own: there are more decks with every month.</summary>
+    private const int Parts = 8;
+
+    public static IEnumerable<object[]> PartNumbers => Enumerable.Range(0, Parts).Select(static part => new object[] { part });
+
     public required TestContext TestContext { get; set; }
 
     [TestMethod]
     [Requirement("TR-SVG-005")]
+    [DynamicData(nameof(PartNumbers))]
     [Timeout(300_000, CooperativeCancellation = true)]
-    public void ExportsOfTheCorpus_HoldNoActiveContent()
+    public void ExportsOfTheCorpus_HoldNoActiveContent(int part)
     {
         CorpusFile[] files = [.. Corpus.Default.Files.Where(static f => f.Format == "pptx" && f.IsCached)];
         if (files.Length == 0)
@@ -52,6 +58,7 @@ public sealed class SvgExportSecurityTests
             Assert.Inconclusive("The corpus cache is empty. Run: " + Corpus.FetchCommand);
         }
 
+        files = [.. files.Where((_, index) => index % Parts == part)];
         var findings = new List<string>();
         int scanned = 0;
         foreach (CorpusFile file in files)

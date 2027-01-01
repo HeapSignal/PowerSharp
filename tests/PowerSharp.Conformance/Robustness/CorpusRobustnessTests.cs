@@ -25,7 +25,7 @@ namespace PowerSharp.Conformance.Robustness;
 public sealed class CorpusRobustnessTests
 {
     /// <summary>The number of parts of the valid decks, so that no part comes near the timeout of a slow test.</summary>
-    private static int Parts => IsNightly ? 32 : 8;
+    private static int Parts => IsNightly ? 64 : 32;
 
     private const int DamagedPerSeed = 40;
     private const int DamagedPerSeedAtNight = 1500;
