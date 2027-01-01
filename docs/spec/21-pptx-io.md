@@ -502,7 +502,7 @@ Write:
 
 ### 6.5 Relationship IDs
 
-- Loaded relationships keep their IDs. A new relationship receives `rId{k}`, k being one more than the largest numeric suffix in its relationship part, preserved relationships included; allocation follows element order within the part.
+- Loaded relationships keep their IDs. Several relationships of a part to the same image or the same linked image stay apart while the content that names each is there (LibreOffice writes one for each picture), also when other content of the part was edited; only new content takes one that exists. A new relationship receives `rId{k}`, k being one more than the largest numeric suffix in its relationship part, preserved relationships included; allocation follows element order within the part.
 - `Normalize` renumbers from `rId1` in the order of SR-PPTX-005 for the presentation part and element order elsewhere.
 - References inside preserved payloads are remapped (FR-PPTX-108).
 

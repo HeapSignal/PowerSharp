@@ -154,7 +154,7 @@ internal static class FillWriter
         }
     }
 
-    /// <summary>Writes a <c>CT_RelativeRect</c> element with the sides that are not 0, and the elements that the reader kept inside it.</summary>
+    /// <summary>Writes a <c>CT_RelativeRect</c> element with the sides that are not 0 or that the file wrote, and the elements that the reader kept inside it.</summary>
     /// <param name="writer">The part writer, with the parent element open.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace.</param>
     /// <param name="localName">The local name of the element.</param>
@@ -163,9 +163,18 @@ internal static class FillWriter
     internal static void WriteRelativeRect(PptxXmlWriter writer, string prefix, string localName, RelativeRect rect, FillReadDetails details)
     {
         writer.StartElement(prefix, localName, s_rectOrder);
-        RelativeRectWriter.WriteAttributes(writer, rect);
+        WriteSide("l", rect.Left);
+        WriteSide("t", rect.Top);
+        WriteSide("r", rect.Right);
+        WriteSide("b", rect.Bottom);
         WritePreserved(writer, details, localName);
         writer.EndElement();
+
+        void WriteSide(string side, Ratio value)
+        {
+            bool declared = value == Ratio.Zero && details.IsDeclared(string.Concat(localName, "@", side));
+            writer.WritePercentage(side, value, PercentageType.Percentage, declared ? null : Ratio.Zero);
+        }
     }
 
     /// <summary>

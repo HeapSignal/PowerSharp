@@ -143,6 +143,12 @@ internal abstract class ForwardingBlipWriteHost : IBlipWriteHost
     }
 
     /// <inheritdoc/>
+    public string? AddImageRelationship(ImageReference image, BlipImageRole role, string? readId)
+    {
+        return Part.AddImageRelationship(image, role, readId);
+    }
+
+    /// <inheritdoc/>
     public string? AddSvgFallback(ImageReference svg)
     {
         return Part.AddSvgFallback(svg);
@@ -152,6 +158,12 @@ internal abstract class ForwardingBlipWriteHost : IBlipWriteHost
     public string AddLinkRelationship(Uri link)
     {
         return Part.AddLinkRelationship(link);
+    }
+
+    /// <inheritdoc/>
+    public string AddLinkRelationship(Uri link, string? readId)
+    {
+        return Part.AddLinkRelationship(link, readId);
     }
 
     /// <inheritdoc/>

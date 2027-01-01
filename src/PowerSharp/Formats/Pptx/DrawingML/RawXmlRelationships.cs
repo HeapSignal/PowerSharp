@@ -156,12 +156,12 @@ internal static class RawXmlRelationships
 
             if (relationship.Image is { } image)
             {
-                return host.AddImageRelationship(host.GetKeptImage(relationship.Id, image), relationship.IsImageLayer ? BlipImageRole.ImageLayer : GetRole(attribute.Element));
+                return host.AddImageRelationship(host.GetKeptImage(relationship.Id, image), relationship.IsImageLayer ? BlipImageRole.ImageLayer : GetRole(attribute.Element), relationship.Id);
             }
 
             if (relationship.Link is { } link)
             {
-                return host.AddLinkRelationship(link);
+                return host.AddLinkRelationship(link, relationship.Id);
             }
 
             return relationship.Other is { } other ? host.KeepOtherRelationship(other) : host.KeepUnresolvedRelationship(relationship.Id);

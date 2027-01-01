@@ -42,10 +42,32 @@ internal interface IBlipWriteHost
     /// <returns>The identifier of the relationship, or <see langword="null"/> when the save does not write the image, which then leaves the attribute out.</returns>
     string? AddImageRelationship(ImageReference image, BlipImageRole role);
 
+    /// <summary>
+    /// Gets the internal relationship to the part that holds an image, and takes the one that the content had when it was read while it still leads there: a part can have several relationships
+    /// to one image, and each keeps its identifier (FR-PPTX-064).
+    /// </summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <param name="role">What the image is used for.</param>
+    /// <param name="readId">The identifier as read, or <see langword="null"/> for content that is new.</param>
+    /// <returns>The identifier of the relationship, or <see langword="null"/> when the save does not write the image, which then leaves the attribute out.</returns>
+    string? AddImageRelationship(ImageReference image, BlipImageRole role, string? readId)
+    {
+        return AddImageRelationship(image, role);
+    }
+
     /// <summary>Adds, or finds, the external image relationship (<c>TargetMode="External"</c>) of a linked image.</summary>
     /// <param name="link">The link as the model holds it.</param>
     /// <returns>The identifier of the relationship.</returns>
     string AddLinkRelationship(Uri link);
+
+    /// <summary>Gets the external image relationship of a linked image, and takes the one that the content had when it was read while it still has that target (FR-PPTX-064).</summary>
+    /// <param name="link">The link as the model holds it.</param>
+    /// <param name="readId">The identifier as read, or <see langword="null"/> for content that is new.</param>
+    /// <returns>The identifier of the relationship.</returns>
+    string AddLinkRelationship(Uri link, string? readId)
+    {
+        return AddLinkRelationship(link);
+    }
 
     /// <summary>
     /// Gets the identifier to write for an <c>r:embed</c> or <c>r:link</c> that did not lead to an image or a link when the blip was read
@@ -202,6 +224,12 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     /// <inheritdoc/>
     public string? AddImageRelationship(ImageReference image, BlipImageRole role)
     {
+        return AddImageRelationship(image, role, null);
+    }
+
+    /// <inheritdoc/>
+    public string? AddImageRelationship(ImageReference image, BlipImageRole role, string? readId)
+    {
         if (image.IsDefault || _partOfImage(image) is not { } part)
         {
             return null;
@@ -210,11 +238,19 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         string type = role == BlipImageRole.ImageLayer && string.Equals(_contentTypeOfPart?.Invoke(part) ?? image.ContentType, HdPhotoContentType, StringComparison.OrdinalIgnoreCase)
             ? HdPhotoRelationshipType
             : ImageRelationshipType;
-        return AddRelationship(type, part);
+        return AddRelationship(type, part, readId);
     }
 
-    private string AddRelationship(string type, PartName part)
+    private string AddRelationship(string type, PartName part, string? readId = null)
     {
+        if (readId is not null
+            && _relationships.GetById(readId) is { TargetMode: TargetMode.Internal } read
+            && read.ResolvedTarget == part
+            && string.Equals(read.Type, type, StringComparison.Ordinal))
+        {
+            return read.Id;
+        }
+
         foreach (Relationship existing in _relationships.GetByType(type))
         {
             if (existing.TargetMode == TargetMode.Internal && existing.ResolvedTarget == part)
@@ -229,8 +265,22 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     /// <inheritdoc/>
     public string AddLinkRelationship(Uri link)
     {
+        return AddLinkRelationship(link, null);
+    }
+
+    /// <inheritdoc/>
+    public string AddLinkRelationship(Uri link, string? readId)
+    {
         ArgumentNullException.ThrowIfNull(link);
         string target = link.OriginalString;
+        if (readId is not null
+            && _relationships.GetById(readId) is { TargetMode: TargetMode.External } read
+            && string.Equals(read.Type, ImageRelationshipType, StringComparison.Ordinal)
+            && string.Equals(read.Target, target, StringComparison.Ordinal))
+        {
+            return read.Id;
+        }
+
         foreach (Relationship existing in _relationships.GetByType(ImageRelationshipType))
         {
             if (existing.TargetMode == TargetMode.External && string.Equals(existing.Target, target, StringComparison.Ordinal))
@@ -299,8 +349,8 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
 /// written back while the record still holds the default it read the token as.
 /// </para>
 /// <para>
-/// <b>Relationships.</b> Relationship identifiers are never copied from the part that was read: <see cref="IBlipWriteHost"/> creates them in the part that is written, so a blip
-/// that moved to another part or deck refers to its images there (SR-FMT-038). An embedded image is written as <c>r:embed</c> and a link as <c>r:link</c>; a blip that has
+/// <b>Relationships.</b> Relationship identifiers are never copied blindly from the part that was read: <see cref="IBlipWriteHost"/> gives those of the part that is written, and the one that
+/// was read only when it leads to the same image there (FR-PPTX-064), so a blip that moved to another part or deck refers to its images there (SR-FMT-038). An embedded image is written as <c>r:embed</c> and a link as <c>r:link</c>; a blip that has
 /// only a link keeps only <c>r:link</c> (SR-FMT-114). An identifier that led nowhere on read (<see cref="BlipReadDetails.DanglingEmbedId"/>) is written back unchanged while the
 /// blip still has no image and <see cref="IBlipWriteHost.KeepUnresolvedRelationship"/> allows it. <c>cstate</c> is written when declared, or as the unknown token that the reader kept.
 /// </para>
@@ -549,7 +599,7 @@ internal static class BlipWriter
         // SR-FMT-114: an embedded image is r:embed; a linked-only image keeps r:link alone. An identifier that led nowhere is kept, while the blip has no image, when the host
         // says that it is safe.
         string? embedId = fallbackId ?? (blip.Image is { } image
-            ? host.AddImageRelationship(image, BlipImageRole.Image)
+            ? host.AddImageRelationship(image, BlipImageRole.Image, read?.EmbedId)
             : read?.DanglingEmbedId is { } danglingEmbed ? host.KeepUnresolvedRelationship(danglingEmbed) : null);
         if (embedId is not null)
         {
@@ -557,7 +607,7 @@ internal static class BlipWriter
         }
 
         string? linkId = blip.Link is { } link
-            ? host.AddLinkRelationship(link)
+            ? host.AddLinkRelationship(link, read?.LinkId)
             : read?.DanglingLinkId is { } danglingLink ? host.KeepUnresolvedRelationship(danglingLink) : null;
         if (linkId is not null)
         {
@@ -623,7 +673,7 @@ internal static class BlipWriter
                     wroteLocalDpi = true;
                     break;
                 case BlipExtensionKind.SvgBlip when blip.SvgPicture is { } svg && !wroteSvg:
-                    WriteLoadedSvg(writer, prefix, extension, svg, host, ref started);
+                    WriteLoadedSvg(writer, prefix, extension, svg, read?.SvgId, host, ref started);
                     wroteSvg = true;
                     break;
                 case BlipExtensionKind.Preserved when host.WritesImageLayers || !IsImageProperties(extension.Uri):
@@ -650,7 +700,7 @@ internal static class BlipWriter
 
         if (!wroteSvg && blip.SvgPicture is { } newSvg)
         {
-            WriteSvg(writer, prefix, GetUri(SvgBlipElement), newSvg, host, ref started);
+            WriteSvg(writer, prefix, GetUri(SvgBlipElement), newSvg, null, host, ref started);
         }
 
         if (started)
@@ -688,7 +738,7 @@ internal static class BlipWriter
 
     // The asvg:svgBlip that the file had: one with an r:link is written as it was read, with both relationships of the part that is written, while the blip still has the SVG image that
     // the link belongs to (SR-IMG-014); every other one is written from the model.
-    private static void WriteLoadedSvg(PptxXmlWriter writer, string prefix, BlipExtension extension, ImageReference svg, IBlipWriteHost host, ref bool started)
+    private static void WriteLoadedSvg(PptxXmlWriter writer, string prefix, BlipExtension extension, ImageReference svg, string? readId, IBlipWriteHost host, ref bool started)
     {
         bool isLoaded = false;
         foreach (RawRelationship relationship in extension.Relationships)
@@ -698,9 +748,9 @@ internal static class BlipWriter
 
         if (!isLoaded)
         {
-            WriteSvg(writer, prefix, extension.Uri ?? GetUri(SvgBlipElement), svg, host, ref started);
+            WriteSvg(writer, prefix, extension.Uri ?? GetUri(SvgBlipElement), svg, readId, host, ref started);
         }
-        else if (host.AddImageRelationship(svg, BlipImageRole.Svg) is not null)
+        else if (host.AddImageRelationship(svg, BlipImageRole.Svg, readId) is not null)
         {
             StartList(writer, prefix, ref started);
             writer.Writer.WriteRaw(RawXmlRelationships.Remap(extension.RawXml, extension.Relationships, host));
@@ -708,9 +758,9 @@ internal static class BlipWriter
     }
 
     // <a:ext uri><asvg:svgBlip r:embed/></a:ext>; an SVG image that the save does not write leaves the extension out.
-    private static void WriteSvg(PptxXmlWriter writer, string prefix, string uri, ImageReference svg, IBlipWriteHost host, ref bool started)
+    private static void WriteSvg(PptxXmlWriter writer, string prefix, string uri, ImageReference svg, string? readId, IBlipWriteHost host, ref bool started)
     {
-        if (host.AddImageRelationship(svg, BlipImageRole.Svg) is not { } id)
+        if (host.AddImageRelationship(svg, BlipImageRole.Svg, readId) is not { } id)
         {
             return;
         }
@@ -773,6 +823,7 @@ internal static class BlipWriter
     {
         ImmutableArray<RawRelationship> relationships = layer.Payload?.Relationships ?? [];
         bool isFirst = true;
+        string? readId = null;
         string text = rawXml;
         try
         {
@@ -781,6 +832,7 @@ internal static class BlipWriter
                 if (isFirst && layer.Original is not null && attribute is { Attribute: "embed", Element: "imgLayer", ElementNamespace: A14 })
                 {
                     isFirst = false;
+                    readId = attribute.Id;
                     return attribute.Id;
                 }
 
@@ -794,7 +846,7 @@ internal static class BlipWriter
 
         if (layer.Original is { } original)
         {
-            text = RewriteLayerEmbed(text, host.AddImageRelationship(original, BlipImageRole.ImageLayer)) ?? text;
+            text = RewriteLayerEmbed(text, host.AddImageRelationship(original, BlipImageRole.ImageLayer, readId)) ?? text;
         }
 
         writer.Writer.WriteRaw(text);

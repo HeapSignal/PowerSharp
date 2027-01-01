@@ -85,7 +85,8 @@ internal sealed class FillReadDetails
 
     /// <summary>
     /// Gets the attributes that the file wrote whose model slot cannot tell a written schema default from an absent attribute: <c>gradFill@flip</c>, <c>lin@ang</c>,
-    /// <c>path@path</c>, <c>tile@tx</c>, <c>tile@ty</c>, <c>tile@sx</c>, <c>tile@sy</c>, <c>tile@flip</c> and <c>tile@algn</c>, in document order.
+    /// <c>path@path</c>, <c>tile@tx</c>, <c>tile@ty</c>, <c>tile@sx</c>, <c>tile@sy</c>, <c>tile@flip</c>, <c>tile@algn</c> and the sides of a rectangle that are 0
+    /// (<c>srcRect@l</c>, <c>fillRect@t</c>, <c>tileRect@r</c>, <c>fillToRect@b</c> and so on), in document order.
     /// </summary>
     public ImmutableArray<string> DeclaredAttributes { get; }
 
@@ -411,9 +412,23 @@ internal static class FillReader
     /// <returns>The rectangle; an attribute that is not a value reads as 0, reported by the value reader.</returns>
     internal static RelativeRect ReadRelativeRect(PptxPartReader reader, PptxValueReader values, FillReadDetails.Builder details)
     {
+        string name = reader.LocalName;
         _ = values.TryReadRelativeRect(out RelativeRect rect);
+        Declare("l", rect.Left);
+        Declare("t", rect.Top);
+        Declare("r", rect.Right);
+        Declare("b", rect.Bottom);
         PreserveChildren(reader, details);
         return rect;
+
+        // Only a 0 is the same in the record as an attribute that the file leaves out.
+        void Declare(string side, Ratio value)
+        {
+            if (value == Ratio.Zero && reader.GetAttribute(side) is not null)
+            {
+                details.AddDeclared(string.Concat(name, "@", side));
+            }
+        }
     }
 
     // ---- the choices ---------------------------------------------------------------------------------------------------------------------

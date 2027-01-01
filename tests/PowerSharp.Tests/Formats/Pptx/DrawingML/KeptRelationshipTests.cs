@@ -250,6 +250,43 @@ public sealed class KeptRelationshipTests
         AssertSame(ThemeOf(deck, 1).Theme.Descendants(XName.Get("lnDef", A)).Single(), ThemeOf(deck, 1).Relationships, written.Descendants(XName.Get("lnDef", A)).Single(), relationships);
     }
 
+    [TestMethod]
+    [Requirement("FR-PPTX-064")]
+    public void SeveralRelationships_ToOneImage_KeepTheirIdentifiers_WhileTheyLeadThere()
+    {
+        const string Second = "<a:blipFill><a:blip r:embed=\"rId17\" r:link=\"rId18\"><a:extLst><a:ext uri=\"{AAAAAAAA-0000-0000-0000-000000000001}\"><x:kept r:embed=\"rId17\"/></a:ext></a:extLst></a:blip>" + Stretch + "</a:blipFill>";
+        using Presentation deck = Load(Shape("<a:blipFill><a:blip r:embed=\"rId10\" r:link=\"rId16\"/>" + Stretch + "</a:blipFill>") + Shape(Second).Replace("id=\"2\"", "id=\"3\"", StringComparison.Ordinal), string.Empty);
+        ShapeList shapes = deck.Slides[0].Shapes.Shapes;
+        shapes[0].Name = "Edited";
+        _ = deck.Slides[1].Shapes.Shapes.InsertCopy(0, shapes[1]);
+
+        using (Presentation saved = SaveAndLoad(deck))
+        {
+            Assert.AreEqual("rId10 rId16 rId17 rId18 rId17", string.Join(' ', ListIds(saved.Slides[0])));
+            Assert.HasCount(5, RelationshipsOf(saved.Slides[0]).GetByType(ImageType), "The four, and rId11, which nothing named in the file either.");
+
+            // The other slide has hyperlinks under these identifiers.
+            RelationshipList copied = RelationshipsOf(saved.Slides[1]);
+            Assert.IsTrue(ListIds(saved.Slides[1]).All(id => copied.GetById(id)!.Type == ImageType));
+            Assert.HasCount(2, copied.GetByType(ImageType));
+        }
+
+        var second = (VectorShape)shapes[1];
+        var fill = (PictureFill)second.Format.Fill!;
+        second.Format.Fill = fill with { Blip = fill.Blip with { Image = deck.Images.Add(Png(2)).Reference } };
+        using (Presentation saved = SaveAndLoad(deck))
+        {
+            string id = ListIds(saved.Slides[0])[2];
+            Assert.AreNotEqual("rId17", id);
+            Assert.DoesNotEndWith("image1.png", RelationshipsOf(saved.Slides[0]).GetById(id)!.Target);
+        }
+
+        static string[] ListIds(SlideBase page)
+        {
+            return [.. PageRoundTrip.ReadSource(page).Descendants().Attributes().Where(static attribute => attribute.Name.Namespace == R && attribute.Name.LocalName is "embed" or "link").Select(static attribute => attribute.Value)];
+        }
+    }
+
     private static XElement CellOf(SlideBase page)
     {
         return PageRoundTrip.ReadSource(page).Descendants(XName.Get("tcPr", A)).Single();
@@ -318,6 +355,8 @@ public sealed class KeptRelationshipTests
         _ = first.AddRelationship(HdPhotoType, "../media/hdphoto1.wdp", id: "rId14");
         _ = first.AddRelationship(HdPhotoType, "../media/hdphoto2.wdp", id: "rId15");
         _ = first.AddRelationship(ImageType, "https://example.com/linked.png", OpcTargetMode.External, "rId16");
+        _ = first.AddRelationship(ImageType, "../media/image1.png", id: "rId17");
+        _ = first.AddRelationship(ImageType, "https://example.com/linked.png", OpcTargetMode.External, "rId18");
         BuilderPart second = builder.Parts.Single(static part => part.PartName == RepairDeck.Slide2);
         for (int i = 10; i <= 16; i++)
         {

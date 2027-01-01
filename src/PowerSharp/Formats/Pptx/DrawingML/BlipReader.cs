@@ -207,6 +207,18 @@ internal sealed class BlipReadDetails
     /// <summary>Gets the <c>r:link</c> value as written when it did not lead to a link (PS1003), empty included, or <see langword="null"/>.</summary>
     public string? DanglingLinkId { get; }
 
+    /// <summary>
+    /// Gets the <c>r:embed</c> value when it led to an image. The writer takes it again while it leads to the image of the blip in the part that is written (FR-PPTX-064), and it is no content that
+    /// the <see cref="Blip"/> lacks.
+    /// </summary>
+    public string? EmbedId { get; init; }
+
+    /// <summary>Gets the <c>r:link</c> value when it led to a link, used as <see cref="EmbedId"/>.</summary>
+    public string? LinkId { get; init; }
+
+    /// <summary>Gets the <c>r:embed</c> value of <c>asvg:svgBlip</c> when it led to an image, used as <see cref="EmbedId"/>.</summary>
+    public string? SvgId { get; init; }
+
     /// <summary>Lists the images that only the preserved content of the blip refers to, with the identifier that names each there (spec 14 FR-IMG-047).</summary>
     /// <returns>The images in document order.</returns>
     public IEnumerable<(ImageReference Image, string RelationshipId)> ListPreservedImages()
@@ -260,7 +272,7 @@ internal sealed class BlipReadDetails
             }
         }
 
-        return changed ? new BlipReadDetails(children.ToImmutable(), extensions.ToImmutable(), DanglingEmbedId, DanglingLinkId, EffectDetails) : this;
+        return changed ? new BlipReadDetails(children.ToImmutable(), extensions.ToImmutable(), DanglingEmbedId, DanglingLinkId, EffectDetails) { EmbedId = EmbedId, LinkId = LinkId, SvgId = SvgId } : this;
     }
 
     private static ImmutableArray<RawRelationship> Map(ImmutableArray<RawRelationship> relationships, Func<string, ImageReference, ImageReference> map, ref bool changed)
@@ -290,7 +302,7 @@ internal sealed class BlipReadDetails
 /// <remarks>
 /// <para>
 /// <b>Picture fill.</b> <c>dpi</c> (<c>xsd:unsignedInt</c>, clamped into 0 to <see cref="int.MaxValue"/> with PS1007) and <c>rotWithShape</c> map with absent kept as
-/// <see langword="null"/>; then <c>a:blip</c> (absent: a blip without an image), <c>a:srcRect</c> (absent <see langword="null"/>, members 0 when absent), and the first
+/// <see langword="null"/>; then <c>a:blip</c> (absent: a blip without an image), <c>a:srcRect</c> (absent <see langword="null"/>, members 0 when absent, a written 0 recorded as declared), and the first
 /// of <c>a:tile</c> or <c>a:stretch</c> (SR-FMT-030, SR-FMT-034). <c>a:stretch</c> maps to <see cref="StretchMode"/> with its <c>a:fillRect</c> or
 /// <see langword="null"/> (SR-FMT-035). <c>a:tile</c> maps <c>tx</c>, <c>ty</c> (<c>ST_Coordinate</c>, default 0), <c>sx</c>, <c>sy</c> (<c>ST_Percentage</c>, default
 /// 100,000), <c>flip</c> (default <c>none</c>) and <c>algn</c> (default <c>tl</c>) to <see cref="TileMode"/> (SR-FMT-036); the written ones are recorded in
@@ -576,7 +588,12 @@ internal static class BlipReader
             content.Extensions?.ToImmutable() ?? [],
             image is null && embedId is not null ? embedId : null,
             link is null && linkId is not null ? linkId : null,
-            content.EffectDetails?.ToImmutable() ?? []);
+            content.EffectDetails?.ToImmutable() ?? [])
+        {
+            EmbedId = image is null ? null : embedId,
+            LinkId = link is null ? null : linkId,
+            SvgId = content.SvgId,
+        };
 
         return new Blip(image, link, compression, content.Effects, content.SvgPicture, content.ImageLayer, content.UseLocalDpi);
     }
@@ -739,6 +756,7 @@ internal static class BlipReader
                     if (ResolveImage(reader, host, svg.Embed ?? string.Empty) is { } svgImage)
                     {
                         content.SvgPicture = svgImage;
+                        content.SvgId = svg.Embed;
                         svgId = svg.Link is not null ? svg.Embed : null;
                         return BlipExtensionKind.SvgBlip;
                     }
@@ -803,6 +821,8 @@ internal static class BlipReader
         public ImmutableArray<BlipExtension>.Builder? Extensions { get; set; }
 
         public ImageReference? SvgPicture { get; set; }
+
+        public string? SvgId { get; set; }
 
         public ImageLayerInfo? ImageLayer { get; set; }
 

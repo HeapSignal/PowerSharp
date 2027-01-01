@@ -118,6 +118,8 @@ public sealed class FillWriterTests
         "<a:blipFill><a:blip r:embed=\"rId1\" cstate=\"best\"/></a:blipFill>",
         "<a:blipFill><a:srcRect l=\"10000\" t=\"-5000\" r=\"20000\"/></a:blipFill>",
         "<a:blipFill><a:srcRect/></a:blipFill>",
+        "<a:blipFill><a:srcRect l=\"0\" t=\"0\" r=\"59995\" b=\"0\"/><a:stretch><a:fillRect l=\"0\" b=\"0\"/></a:stretch></a:blipFill>",
+        "<a:gradFill><a:gsLst><a:gs pos=\"0\">" + Red + "</a:gs><a:gs pos=\"100000\">" + Blue + "</a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"0\" t=\"100000\"/></a:path><a:tileRect r=\"0\"/></a:gradFill>",
         "<a:blipFill><a:stretch><a:fillRect/></a:stretch></a:blipFill>",
         "<a:blipFill><a:stretch/></a:blipFill>",
         "<a:blipFill><a:stretch><a:fillRect l=\"-10000\" t=\"5000\" b=\"25000\"/></a:stretch></a:blipFill>",
