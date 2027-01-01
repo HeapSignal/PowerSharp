@@ -612,7 +612,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-357 | The ODTTF helper MUST XOR the first 32 bytes of the font with the key derived from the part's GUID as ECMA-388 specifies, in both directions. | P1 | M3 | U |
 | FR-LYT-358 | The TrueType subsetter MUST keep `.notdef`, the glyphs of the requested code points and glyph IDs, their composite components and, with `LayoutClosure`, the GSUB closure of section 6.18.4; and MUST rebuild `head`, `hhea`, `hmtx`, `maxp`, `cmap` (format 4, plus 12 when needed, plus (3,0) for symbol fonts), `glyf`, `loca`, `post`, `name`, `OS/2`, `vhea`/`vmtx` and, when kept, subset `GSUB`/`GPOS`/`GDEF` and `kern`. | P0 | M3 | U |
 | FR-LYT-359 | `RetainGlyphIds` MUST keep original glyph IDs with empty unused glyphs (for PDF CID mapping); otherwise glyphs MUST be renumbered in ascending original order. | P0 | M3 | U |
-| FR-LYT-360 | The CFF subsetter MUST keep the charstrings of kept glyphs, keep only reachable subroutines (or desubroutinize on request), rebuild charset and offsets, subset FDSelect and FDArray for CID-keyed fonts; `CFF2` subsetting is P1. | P0 | M3 | U |
+| FR-LYT-360 | The CFF subsetter MUST keep the charstrings of kept glyphs, keep only reachable subroutines (or desubroutinize on request), rebuild charset and offsets, subset FDSelect and FDArray for CID-keyed fonts; a `CFF2` face MUST be subset as the static `CFF ` font of its default instance. | P0 | M3 | U |
 | FR-LYT-361 | Subset output MUST be deterministic (table order by tag, 4-byte padding, recomputed checksums and `checkSumAdjustment`) and MUST re-parse without errors. | P0 | M3 | U |
 | FR-LYT-362 | Embedding MUST follow the `fsType` policy of section 6.18.5 for every target (PPTX, PDF, XPS, SVG, HTML); restricted fonts MUST NOT be embedded (PS1205). | P0 | M3 | U |
 | FR-LYT-363 | Embedding a face from a collection MUST produce a standalone font. | P0 | M3 | U |
@@ -622,11 +622,11 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-LYT-390 | `Presentation.Fonts.GetUsedFonts()` (document core) MUST list every typeface referenced by text, fields, bullets, math, list styles and theme fonts, with theme references resolved, per slot, with usage counts and element refs, without needing installed fonts. | P0 | M1 | U |
+| FR-LYT-390 | `Presentation.Fonts.GetUsedFonts()` (document core) MUST list every typeface referenced by text, fields, bullets, math, list styles and theme fonts, with theme references resolved, per slot, with usage counts and element refs, without needing installed fonts. A typeface that the theme has only in its `a:font@script` entries counts by the rules of section 6.4.3. | P0 | M1 | U |
 | FR-LYT-391 | `EmbeddedFonts` MUST list the entries of `p:embeddedFontLst` with typeface, PANOSE, pitch family, character set, available styles, container format and subset flag. | P0 | M1 | U, R |
 | FR-LYT-392 | `RemoveEmbeddedFont(typeface)` MUST remove the entry, and the writer MUST drop its parts and relationships. | P0 | M1 | U, R |
 | FR-LYT-393 | `AddEmbeddedFont` MUST accept an installed typeface (embedding every available style of the family) or font data (sfnt, collection face, WOFF, WOFF2), check `fsType`, subset per `FontEmbeddingScope`, encode EOT and set `embedTrueTypeFonts` and `saveSubsetFonts`. | P0 | M3 | U, R |
-| FR-LYT-394 | With `UsedCharacters`, subsets MUST cover every character the deck uses in that typeface (slides, layouts, masters, notes, handout master) plus the layout closure (also the characters that shaping puts in the place of those of the text: canonical decompositions and compositions, the first half of the split vowels of Khmer and the parts of SARA AM), and the font-embedding service MUST re-subset at save when text changed; without the original font data it MUST keep the existing subset and report PS1217. A font with color glyphs MUST be embedded whole, because a subset has no color tables. | P0 | M3 | U |
+| FR-LYT-394 | With `UsedCharacters`, subsets MUST cover every character the deck uses in that typeface (slides with their charts, layouts, masters, notes, handout master; every font of a chart gets all names, categories and number characters of the chart) plus the layout closure (also the characters that shaping puts in the place of those of the text: canonical decompositions and compositions, the first half of the split vowels of Khmer and the parts of SARA AM), and the font-embedding service MUST re-subset at save when text changed; without the original font data it MUST keep the existing subset and report PS1217. A font with color glyphs MUST be embedded whole, because a subset has no color tables. | P0 | M3 | U |
 | FR-LYT-395 | `ReplaceFont(from, to, options)` (document core) MUST rewrite every matching typeface reference (run slots chosen by options, bullet fonts, list styles, master text styles, the default text style, and optionally theme fonts and math runs), clear the PANOSE of rewritten references, and return the number of changes. It MUST remove the embedded data of `from` when no typeface reference to it is left; the data stays while the deck has charts or diagrams, whose text the replacement does not look through. | P0 | M1 | U |
 | FR-LYT-396 | `ReplaceFonts(rules)` MUST apply a list of `FontSubstitutionRule` values with `Always` semantics in order. | P1 | M1 | U |
 | FR-LYT-397 | `GetSubstitutions` MUST lay out the requested slides with the given provider and return the substitutions of FR-LYT-073. | P0 | M2 | U |
@@ -1240,17 +1240,17 @@ The layout engine produces positioned content; [24] turns it into display-list c
 | PS1205 | warning | Font not embedded because of its `fsType` |
 | PS1206 | warning | Embedded font data undecodable or missing; preserved, not used |
 | PS1207 | info | Synthetic bold or italic used |
-| PS1208 | info | Text of a script without a dedicated shaper shaped by the default shaper |
+| PS1208 | info | Text of a script without a dedicated shaper shaped by the default shaper. Not reported: every script of the Unicode tables has the shaper that section 6.10.2 names, and for the others the default shaper is the right one |
 | PS1209 | info | Font discovery stopped at `Font.MaxFilesScanned` |
 | PS1210 | info | Named instance of a variable font not found; default instance used |
 | PS1211 | info | Colour glyph format not supported by the target; monochrome outline used |
 | PS1212 | warning | Bidi embedding depth above 125; overflow handled per UAX #9 |
 | PS1213 | info | Emergency line break inside a word |
 | PS1214 | warning | Normal autofit reached its minimum scale and the text still overflows |
-| PS1215 | warning | Invalid kinsoku entry ignored |
+| PS1215 | warning | Kinsoku entry without a language: it applies to no text (section 6.9.2) and is kept in the file |
 | PS1216 | info | No system fonts can be read on this platform |
 | PS1217 | warning | Embedded font subset not refreshed because the original font data is unavailable |
-| PS1218 | warning | Unknown text-warp preset; text laid out unwarped |
+| PS1218 | warning | Unknown text-warp preset; text laid out unwarped. Not reported: PS2412 of chapter 24 reports it when the text is drawn, and loading keeps the token and reports PS1109 |
 | PS1219 | info | Fallback face used for a cluster (face and script in the diagnostic) |
 | PS1220 | warning | Shaping operation limit exceeded; text shaped without layout features |
 

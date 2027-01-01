@@ -2118,7 +2118,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.31.01 — Registered image decoders
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-386
@@ -2128,7 +2128,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.31.02 — HEIC decoder outside the published packages
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T14.31.01
 - Spec: FR-IMG-386, FR-IMG-382

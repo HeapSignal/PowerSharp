@@ -920,14 +920,14 @@ Diagnostics:
 
 | Code | Severity | Meaning |
 |---|---|---|
-| PS0901 | Info | Unknown shape-tree element preserved as `UnknownShape` |
+| PS0901 | Info | Unknown shape-tree element preserved as `UnknownShape`; once for each element name in a part |
 | PS0902 | Warning | Duplicate shape ID repaired (part, old ID, new ID, name) |
 | PS0903 | Warning | Missing or partial transform; components inherited or defaulted |
 | PS0904 | Warning | Zero child extent in a group transform; scale 1 used |
 | PS0905 | Warning | AlternateContent branch or fallback kept stale after an edit |
-| PS0906 | Warning | Unknown preset geometry or text-warp token preserved; rectangle or no warp used |
+| PS0906 | Warning | Unknown preset geometry token preserved; rectangle used (unknown text-warp tokens are PS1109 and PS2412) |
 | PS0907 | Warning | Invalid geometry (formula error, unknown guide, cycle, limit exceeded); affected values evaluate to 0 |
-| PS0908 | Warning | Connector end references a missing shape or connection site |
+| PS0908 | Warning | Connector end references a missing shape or connection site. Reported when a slide is read, and again when an end is resolved for an edit; a site is judged on loading only when the shape has a geometry of its own, because the layout may not be read yet |
 | PS0909 | Warning | Coordinate outside its simple-type range clamped |
 | PS0910 | Warning | Non-finite geometry result; path dropped |
 | PS0911 | Warning | Group nesting deeper than `MaxGroupDepth` |
@@ -1176,6 +1176,6 @@ Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md
 36. Imported shapes follow the theme of the target. Zooms from another presentation are refused, links to slides and custom shows in kept XML are dropped (PS0717), and so are picture fills inside an imported custom table style. The ends of a connector survive only inside one imported group.
 36. Copies of shapes, found by T10.26.04 and T09.08.06: copies of SmartArt, OLE objects, controls and media are not checked in PowerPoint, and a copied SmartArt keeps the drawing relationship of the original inside its data part. Edited ink parts are not saved.
 36. Shapes and slides, found by T09.29.02. The chapter does not define ConnectorEndpoint; it is At(point) or To(shape, site). The title rules of lint should use SlideBase.FindTitleShape.
-36. Shape operations, found by T09.13.05 to T09.14.05. connectShapes has no line option until LineSpec exists. The mode smart warns with PSA0918 and reroutes as PowerPoint does. deleteElement covers shapes only; other chapters extend the same operation. setBounds takes the frame without rotation in the coordinates of the parent, snaps as section 6.13 says and warns with PSA0905 when the aspect ratio is locked. setCustomGeometry also accepts svgPath. A dry run on a deck without a theme or comments can list them as differences, because they are created on first use.
+36. Shape operations, found by T09.13.05 to T09.14.05. connectShapes has the line option since LineSpec exists: it changes the line of a new or an existing connector as setLine does; an existing connector still needs start or end. The mode smart warns with PSA0918 and reroutes as PowerPoint does. deleteElement covers shapes only; other chapters extend the same operation. setBounds takes the frame without rotation in the coordinates of the parent, snaps as section 6.13 says and warns with PSA0905 when the aspect ratio is locked. setCustomGeometry also accepts svgPath. A dry run on a deck without a theme or comments can list them as differences, because they are created on first use.
 36. Connectors, found by T09.11.01 to T09.11.07. Differences from PowerPoint that are kept: only the rotations 0 and 90 degrees are written (FR-SHP-187), where PowerPoint also writes 180 and 270 for the same picture; rerouting works with one free end, which PowerPoint refuses; an end follows a site that an adjust value moved; and a changed shape type keeps the glue (FR-SHP-088), which PowerPoint detaches. A route is exact to 1 EMU only when its adjust values are whole; otherwise the error is up to the extent divided by 200,000. Connector.Reroute changes the model directly; IR-SHP-010 asks for an operation, which T09.14.05 adds.
 35. Cloning and grouping, found by T09.08.06 to T09.09.05. MoveTo refuses to put a placeholder into a group, and a placeholder that is cloned or moved to a layout or master stops being one. Ungrouping a hidden group hides its children, and it is refused when the content would then be nested beyond the limit. The formula for the center in section 6.11 is wrong when an outer group scales its axes differently, so the pose is computed through the space of the slide. The default depth limit is 64, not the 32 of section 8.

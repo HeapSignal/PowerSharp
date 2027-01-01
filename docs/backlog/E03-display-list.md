@@ -542,7 +542,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 - Depends on: T03.07.01
 - Spec: FR-DLS-060, FR-DLS-065
 - Files: src/PowerSharp.Graphics/Text/GlyphRun.cs, src/PowerSharp.Graphics/Text/GlyphPositions.cs
-- Done when: `GlyphRun` holds face, em size (points, > 0), glyph IDs (`uint`), per-glyph advances and offsets (points), baseline origin, orientation, bidi level (0–125), BCP 47 language tag, source text and cluster map; constructors reject mismatched array lengths and non-finite values; structural equality supports interning; decorations are not part of the type.
+- Done when: `GlyphRun` holds face, em size (points, > 0), glyph IDs (`uint`), per-glyph advances and offsets (points), baseline origin, orientation, bidi level (0–126), BCP 47 language tag, source text and cluster map; constructors reject mismatched array lengths and non-finite values; structural equality supports interning; decorations are not part of the type.
 - Tests: tests/PowerSharp.Graphics.Tests/Text/GlyphRunTests.cs (valid run, each mismatch, invalid bidi level, equality of equal runs from different arrays).
 
 #### T03.07.03 — Cluster map

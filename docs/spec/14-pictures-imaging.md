@@ -284,6 +284,18 @@ public sealed class RasterImage : IDisposable                     // pooled pixe
 
 public enum PixelFormat { Gray8, Gray16, GrayAlpha16, Rgb24, Rgb48, Rgba32, Rgba64, Rgba32Premultiplied, Bgra32Premultiplied, Cmyk32, Indexed1, Indexed2, Indexed4, Indexed8 }
 
+public interface ICustomImageDecoder                      // namespace PowerSharp.Imaging.Codecs; a decoder of an application (FR-IMG-386)
+{
+    ImageFormat Format { get; }
+    DecodedImage Decode(ReadOnlySpan<byte> data, ImageDecoderContext context);   // context: CancellationToken, CheckSize(width, height, workingBytes)
+}
+
+public sealed class ImageDecoderSet(params IReadOnlyList<ICustomImageDecoder> decoders) : IImageDecoders   // immutable; one decoder for a format
+{
+    public static ImageDecoderSet Default { get; }
+    public bool CanDecode(ImageFormat format);
+}
+
 public sealed record DecodeOptions
 {
     public int FrameIndex { get; init; }                           // GIF frame, TIFF page, ICO entry (−1 = best)
@@ -710,7 +722,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-383 | When `TranscodeForCompatibility` is true and the image processing service is present, `ImageList.Add`, when `AddImageOptions.Transcoder` is given (the collection looks for no service of its own; the picture operations give `LayoutServices.ImageTranscoder`), MUST store WebP, AVIF, JPEG XL and HEIC inputs as PNG (sources with alpha or lossless coding) or JPEG at quality 92 (opaque lossy sources) and report `PS1422`; with no transcoder or no decoder for the format it MUST store the original bytes and report `PS1417` to `AddImageOptions.Diagnostics`. | P1 | M2 | U |
 | FR-IMG-384 | The JPEG XR decoder (HD Photo, used for `a14:imgLayer` originals; ITU-T T.832: every pixel format of annex A, all bands, spatial and frequency order, soft and hard tiles, both overlap levels, alpha as a plane or as an image of its own) and the PICT interpreter MUST give the picture; an image of more than 16 components reports `PS1404`, is preserved and materializes as the placeholder. Clause 9.6.3.2 of T.832 does not say from which values the highpass prediction mode is chosen: it is chosen from the lowpass coefficients after their prediction and before their dequantization, because 18 of the 537 conformance files of T.834 decode only then. Version 2 PICT pictures are interpreted into a sub-list like EMF and WMF (T14.11.05); an opcode that is not drawn reports `PS1404`. | P3 | M7 | U |
 | FR-IMG-385 | The JPEG XR encoder for originals of image layers MUST write the pixels without loss at eight bits a channel (more bits are reduced): 24-bit BGR as YUV 4:4:4 with the quantization parameter 1, one tile, spatial order, no overlap filter; an alpha channel that is not opaque as an image of its own (32-bit BGRA); an RGB profile and the resolution in the directory. It is internal: `ImageCodecs` does not list it. The service makes it with `IImageProcessingService.CreateLayerImage`; `ApplyCorrections` has the format of the result as an argument. | P2 | M6 | U |
-| FR-IMG-386 | An application MUST be able to register a decoder of its own, or of another package, for a raster format that the library does not decode, such as HEIC. The decoder is a public type with one method that gives the pixels for the bytes. The library MUST apply its limits, orientation, colour profile, HDR and error rules to what it returns, MUST use it wherever it decodes pictures (drawing, exports, transcoding, picture operations), MUST report a failure of it as damaged data, and MUST refuse a second decoder for a format. There is no search for assemblies and no reflection. The published packages MUST NOT contain a HEIC decoder (D-212). | P1 | M7 | U |
+| FR-IMG-386 | An application MUST be able to register a decoder of its own, or of another package, for a raster format that the library does not decode, such as HEIC. The decoder is a public type with one method that gives the pixels for the bytes. The library MUST apply its limits, orientation, colour profile, HDR and error rules to what it returns, MUST use it wherever it decodes pictures (drawing, exports, transcoding, picture operations), MUST report a failure of it as damaged data (PS1402), or as not supported (PS1404) when the decoder says that it does not know a feature of the picture, and MUST refuse a second decoder for a format. The decoders are an immutable set that the options and the presentation carry (`LoadOptions.ImageDecoders`, `Presentation.ImageDecoders`, `DecodeOptions.Decoders`); there is no registration for the process (FR-ARC-080). There is no search for assemblies and no reflection. The published packages MUST NOT contain a HEIC decoder (D-212). | P1 | M7 | U |
 
 ### 4.18 EMF interpreter
 
@@ -1431,4 +1443,4 @@ This chapter also defines the measurements of PSL3826 (distortion, section 6.1) 
 25. Distortion, found by T14.08.02: section 6.1 gives no formula for a tiled picture; the code takes horizontal scale divided by vertical scale, minus 1.
 26. BI_ALPHABITFIELDS, found by T14.04.04: the number of this compression value is in no permitted source read ([MS-WMF] 2.1.1.7 lists 0 to 5 and 11 to 13; the Windows CE BITMAPINFOHEADER page gives the name only), so such files are not decoded. Add it when a Microsoft page or open specification states the number.
 27. The tolerance of TR-IMG-003. The reference decodes are compared in RGB, where one sample of chroma rounded the other way moves red or blue by 2 or 3: 25 of the JPEG files made by code differ from their references by up to 3/255. Either the rule is meant before the color conversion, or the decoder takes the arithmetic of the reference. Measured on 2026-12-30: a transform in `float` with additions and multiplications only brings 22 of the 25 files within 1/255; it needs a change of FR-IMG-258, which asks for integers. Tracked as D-185.
-28. Whether the published packages contain the HEIC decoder, because H.265 is covered by patents. Tracked as D-212.
+28. Decided (D-212): the published packages contain no HEIC decoder, because H.265 is covered by patents; an application registers one (FR-IMG-386).
