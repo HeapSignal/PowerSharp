@@ -588,7 +588,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.03 — cargo-deny policy and native third-party notices
 
-- Status: done (the supply chain is green in native run 53124729460 of main; a branch with shakmaty, whose license is GPL-3.0-or-later, failed `cargo deny check` with "licenses FAILED": https://github.com/HeapSignal/PowerSharp/actions/runs/53155114738)
+- Status: done (the job `supply chain` passed with every step in the push run 53124729460 of main; the same steps failed for a branch with shakmaty, whose license is GPL-3.0-or-later, with "licenses FAILED": https://github.com/HeapSignal/PowerSharp/actions/runs/53155114738)
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-031, FR-PLT-036, FR-PLT-037

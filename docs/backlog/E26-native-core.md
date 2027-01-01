@@ -1056,7 +1056,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.03 — Nightly fuzz job
 
-- Status: review (the finding in render_commands is repaired and its input is a seed; missing are a green run and a branch with a planted panic)
+- Status: review (a branch with a planted panic in the decoder put the finding UnexpectedException into the store and made the job red: https://github.com/HeapSignal/PowerSharp/actions/runs/53155246477; missing: a dispatched run that completes every target. In scheduled run 53124001949 four of the five did)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-005
@@ -1066,7 +1066,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.04 — AddressSanitizer and LeakSanitizer job
 
-- Status: done (the job is green in native run 53124729460 of main; a branch that leaked one context failed with "LeakSanitizer: detected memory leaks" and the line of the test: https://github.com/HeapSignal/PowerSharp/actions/runs/53155243782)
+- Status: done (the job `address sanitizer` passed with every step in the push run 53124729460 of main; the same steps failed for a branch that leaked one context, with "LeakSanitizer: detected memory leaks" and the line of the test: https://github.com/HeapSignal/PowerSharp/actions/runs/53155243782)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006
