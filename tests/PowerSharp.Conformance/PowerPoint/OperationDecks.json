@@ -288,6 +288,8 @@
     {"op":"compressImages","contentAware":true},
     {"op":"refreshSvgFallbacks","scale":2},
     {"op":"refreshSvgFallbacks","scope":["$b/shape:2"],"scale":0.5},
+    {"op":"convertSvgToShapes","target":"$p2","keepPicture":true,"textAsShapes":true},
+    {"op":"convertSvgToShapes","target":"$b/shape:2"},
     {"op":"removeUnusedImages"},
     "save",
     {"op":"setImageEffects","targets":["$q3"],"preset":"sepia"},

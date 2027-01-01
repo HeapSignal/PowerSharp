@@ -1022,6 +1022,14 @@ No members of its own.
 {"op":"compressImages","targetPpi":150}
 ```
 
+### convertSvgToShapes
+
+`target`* string, `keepPicture` boolean, `textAsShapes` boolean.
+
+```json
+{"op":"convertSvgToShapes","target":"slide:256/shape:2"}
+```
+
 ### cropImage
 
 `target`* string, `crop` object, `mode` (fill | fit | reset), `aspectRatio` aspectRatio, `shape` string, `focalPoint` focalPoint, `deleteCroppedAreas` boolean.

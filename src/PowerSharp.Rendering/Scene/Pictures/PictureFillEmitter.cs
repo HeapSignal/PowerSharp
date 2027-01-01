@@ -14,6 +14,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
 using BlurImageEffect = PowerSharp.Graphics.Images.Effects.BlurImageEffect;
 using ImageEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
+using VectorImage = PowerSharp.Imaging.VectorImage;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -43,14 +44,18 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
             return true;
         }
 
-        if (mode is not TileMode && VectorImageSelector.Select(page, fill.Blip, area.Mode, out Pictures.PresentationImage? file) is { } vector)
+        VectorImage? vector = VectorImageSelector.Select(page, fill.Blip, area.Mode, out Pictures.PresentationImage? file);
+        if (vector is not null && mode is not TileMode && !VectorImageSelector.NeedsPixels(fill.Blip, area.Mode))
         {
             using BuilderScope clip = ClipTo(page.Builder, placement, frame, area);
             VectorImageSelector.Draw(page, vector, placement.Source, placement.Transform * frame.Transform, file!);
             return true;
         }
 
-        if (ImageResourceFactory.Create(page, fill.Blip, placement.Source, area.Colors, area.Mode, area.Ref) is not { } image)
+        ImageResource? drawn = vector is null
+            ? ImageResourceFactory.Create(page, fill.Blip, placement.Source, area.Colors, area.Mode, area.Ref)
+            : VectorImagePixels.Create(page, fill.Blip, vector, file!, mode is TileMode ? null : placement.Image.Size, placement.Source, area);
+        if (drawn is not { } image)
         {
             return false;
         }

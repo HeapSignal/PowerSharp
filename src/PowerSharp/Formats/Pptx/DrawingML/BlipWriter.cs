@@ -588,7 +588,7 @@ internal static class BlipWriter
     {
         BlipReadDetails? read = details.Blip;
         string? fallbackId = null;
-        if (TakesFallback(blip, read) && blip.Image is { } svg && host.AddSvgFallback(svg) is { } added)
+        if (TakesFallback(blip, read) && (blip.Image ?? blip.SvgPicture) is { } svg && host.AddSvgFallback(svg) is { } added)
         {
             fallbackId = added;
             blip = blip with { Image = null, SvgPicture = svg };
@@ -629,11 +629,12 @@ internal static class BlipWriter
         writer.EndElement();
     }
 
-    // An SVG image that a caller or another file format gave as the image itself: a:blip names raster pictures, and the SVG image goes to the extension (SR-IMG-013, SR-IMG-026). What a file had stays,
-    // and so does a blip that names an SVG image without a raster picture, because that is how a file had it that went through another format.
+    // An SVG image that a caller or another file format gave as the image itself: a:blip names raster pictures, and the SVG image goes to the extension (SR-IMG-013, SR-IMG-026). One that a caller put into
+    // the extension without a raster picture gets one too. What a file had stays, also when it went through another format.
     private static bool TakesFallback(Blip blip, BlipReadDetails? read)
     {
-        return read is null && blip is { Image.ContentType: SvgContentType, SvgPicture: null };
+        return (read is null && blip is { Image.ContentType: SvgContentType, SvgPicture: null })
+            || (read is null or { DanglingEmbedId: null } && blip is { Image: null, Link: null, SvgPicture: not null, IsSvgAlone: false });
     }
 
     private static string GetCompressionToken(BlipCompression compression)

@@ -168,6 +168,7 @@ public sealed class DryRunSaveTests
         ["setOrgChartBranch"] = """{ "op": "setSmartArtLayout", "target": "@Diagram", "layout": "OrganizationChart" }, { "op": "setOrgChartBranch", "target": "@n:Plan", "branch": "bothHanging" }""",
         ["compressImages"] = """{ "op": "cropImage", "target": "@Photo", "crop": { "left": 0.1 } }, { "op": "compressImages", "targetPpi": 150, "deleteCroppedAreas": true }""",
         ["refreshSvgFallbacks"] = """{ "op": "setAltText", "target": "@A", "altText": "A box" }, { "op": "refreshSvgFallbacks" }""",
+        ["convertSvgToShapes"] = """{ "op": "convertSvgToShapes", "target": "@Photo" }""",
         ["addSection"] = """{ "op": "addSection", "name": "Results", "firstSlide": "@S2" }""",
         ["addSlide"] = """{ "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Results", "body": "Revenue grew" } }""",
         ["applyLayout"] = """{ "op": "applyLayout", "slides": [ "@S1" ], "layout": { "type": "titleOnly" } }""",
@@ -329,7 +330,7 @@ public sealed class DryRunSaveTests
     // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
     // package or an embedded font; FontOperationMatrixTests covers them there. The deck has no macros and the host no secret and no certificate, since what they write is new in each save;
     // MacroOperationsTests, PasswordOperationsTests and SignatureOperationsTests cover those. No diagram of Office 2003 can be made here either; ConvertLegacyDiagramOperationTests has some.
-    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "convertLegacyDiagram", "setSmartArtNodePicture", "compressImages", "setPictureCorrections", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText", "setPassword", "removePassword", "setWriteProtection", "removeWriteProtection", "signPresentation", "removeSignatures", "getMacroSource", "setMacroSource", "removeModule", "removeVbaProject", "setMacroReference", "removeMacroReference" };
+    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "convertLegacyDiagram", "setSmartArtNodePicture", "compressImages", "setPictureCorrections", "refreshSvgFallbacks", "convertSvgToShapes", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText", "setPassword", "removePassword", "setWriteProtection", "removeWriteProtection", "signPresentation", "removeSignatures", "getMacroSource", "setMacroSource", "removeModule", "removeVbaProject", "setMacroReference", "removeMacroReference" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 

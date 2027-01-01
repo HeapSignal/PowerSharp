@@ -152,6 +152,9 @@
       "$ref": "#/$defs/operation-convertSmartArtToText"
     },
     {
+      "$ref": "#/$defs/operation-convertSvgToShapes"
+    },
+    {
       "$ref": "#/$defs/operation-convertTextToSmartArt"
     },
     {
@@ -6906,6 +6909,56 @@
       ],
       "title": "convertSmartArtToText",
       "description": "The SmartArt operation convertSmartArtToText: destructive."
+    },
+    "operation-convertSvgToShapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertSvgToShapes",
+          "target": "slide:256/shape:2"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertSvgToShapes",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "keepPicture": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "textAsShapes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "convertSvgToShapes",
+      "description": "The Pictures operation convertSvgToShapes: destructive."
     },
     "operation-convertTextToSmartArt": {
       "type": "object",

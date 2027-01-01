@@ -363,12 +363,33 @@ internal sealed class OdfMediaWriter
         MasterPageWriter.Start(writer, OdfNamespace.Draw, "object-ole");
         WriteLink(writer, FlatOdfResourceNames.ObjectLink(objectPath));
         writer.WriteEndElement();
-        if (!_options.WriteObjectReplacements)
+        if (_options.WriteObjectReplacements)
         {
-            return;
+            WriteReplacement(writer, number, ole.Replacement ?? _services.RenderOleReplacement?.Invoke(ole));
         }
+    }
 
-        IBlobSource? replacement = ole.Replacement ?? _services.RenderOleReplacement?.Invoke(ole);
+    /// <summary>Writes an OLE object whose data is a file outside of the document, with its replacement image, as children of the frame that the caller has started (ODF 1.4 <c>draw:object</c>, <c>draw:object-ole</c>).</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="href">The value of <c>xlink:href</c>.</param>
+    /// <param name="isOpenDocument">Whether the file is an OpenDocument file, which <c>draw:object</c> names; <c>draw:object-ole</c> names the others.</param>
+    /// <param name="replacement">The picture of the object, or <see langword="null"/>.</param>
+    public void WriteLinkedObject(XmlWriter writer, string href, bool isOpenDocument, IBlobSource? replacement)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(href);
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        MasterPageWriter.Start(writer, OdfNamespace.Draw, isOpenDocument ? "object" : "object-ole");
+        WriteLink(writer, href);
+        writer.WriteEndElement();
+        if (_options.WriteObjectReplacements)
+        {
+            WriteReplacement(writer, ++_objects, replacement);
+        }
+    }
+
+    private void WriteReplacement(XmlWriter writer, int number, IBlobSource? replacement)
+    {
         if (replacement is null)
         {
             Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.ole.replacement");

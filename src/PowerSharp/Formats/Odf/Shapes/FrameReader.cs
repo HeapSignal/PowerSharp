@@ -203,7 +203,7 @@ internal sealed class FrameReader
 
         if (_raster is not null || _svg is not null || _link is not null)
         {
-            var fill = new PictureFill(new Blip(_raster, _link, svgImage: _svg), mode: new StretchMode(null));
+            var fill = new PictureFill(new Blip(_raster, _link, svgImage: _svg) { IsSvgAlone = _svg is not null && _raster is null }, mode: new StretchMode(null));
             if (shape is PictureShape picture)
             {
                 picture.Fill = fill;

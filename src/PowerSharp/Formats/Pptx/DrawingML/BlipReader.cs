@@ -595,7 +595,10 @@ internal static class BlipReader
             SvgId = content.SvgId,
         };
 
-        return new Blip(image, link, compression, content.Effects, content.SvgPicture, content.ImageLayer, content.UseLocalDpi);
+        return new Blip(image, link, compression, content.Effects, content.SvgPicture, content.ImageLayer, content.UseLocalDpi)
+        {
+            IsSvgAlone = image is null && content.SvgPicture is not null,
+        };
     }
 
     private static BlipCompression? ReadCompression(PptxReadContext context, PptxPartReader reader, FillReadDetails.Builder details)

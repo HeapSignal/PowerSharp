@@ -9,8 +9,10 @@ using PowerSharp.Conversion.Tests.Compression;
 using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Imaging;
@@ -54,6 +56,10 @@ public sealed class CompressionVisualTests
     [DataRow("shared", false)]
     [DataRow("transparent", false)]
     [DataRow("fill", false)]
+    [DataRow("background", false)]
+    [DataRow("background and picture", false)]
+    [DataRow("fill with insets", false)]
+    [DataRow("fill of a turned shape", false)]
     [DataRow("large", true)]
     [DataRow("cropped", true)]
     public void ImagesThatAreTooLarge_GetSmaller_AndLookTheSame(string name, bool toJpeg)
@@ -129,6 +135,24 @@ public sealed class CompressionVisualTests
             case "fill":
                 slide.Shapes.Shapes.AddGeometry(PresetShape.Ellipse, CompressionDecks.Inches(1, 1, 4, 3)).Format.Fill = new PictureFill(new Blip(deck.Images.Add(png).Reference), null, new StretchMode(null));
                 break;
+            case "background" or "background and picture":
+                PresentationImage back = deck.Images.Add(TestPng.Write(Enlarge(Photo(1600, 900, false), 3)));
+                slide.Background.Properties = new BackgroundProperties(new PictureFill(new Blip(back.Reference), null, new StretchMode(null)));
+                if (name != "background")
+                {
+                    _ = CompressionDecks.Add(slide, back, CompressionDecks.Inches(1, 1, 1.6, 0.9));
+                }
+
+                break;
+            case "fill with insets":
+                slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, CompressionDecks.Inches(1, 1, 4, 3)).Format.Fill =
+                    new PictureFill(new Blip(deck.Images.Add(png).Reference), CompressionDecks.Crop(10, 0, 0, 10), new StretchMode(CompressionDecks.Crop(20, 10, -10, 10)));
+                break;
+            case "fill of a turned shape":
+                VectorShape turned = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, CompressionDecks.Inches(3, 1, 3, 2.25));
+                turned.Transform = turned.Transform! with { Rotation = Angle.FromDegrees(30) };
+                turned.Format.Fill = new PictureFill(new Blip(deck.Images.Add(png).Reference), null, new StretchMode(null), rotateWithShape: false);
+                break;
             default:
                 _ = CompressionDecks.Add(slide, deck.Images.Add(png), CompressionDecks.Inches(1, 1, 4, 3));
                 break;
@@ -157,6 +181,21 @@ public sealed class CompressionVisualTests
         }
 
         return image;
+    }
+
+    // The same picture with more pixels, as a camera with a higher resolution gives it: its details keep their size on the page.
+    private static RgbaImage Enlarge(RgbaImage image, int times)
+    {
+        var result = new RgbaImage(image.Width * times, image.Height * times);
+        for (int y = 0; y < result.Height; y++)
+        {
+            for (int x = 0; x < result.Width; x++)
+            {
+                result[x, y] = image[x / times, y / times];
+            }
+        }
+
+        return result;
     }
 
     private static RgbaImage Draw(Slide slide)

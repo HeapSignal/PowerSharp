@@ -25,6 +25,7 @@ using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Rendering;
 using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Shapes;
@@ -93,7 +94,10 @@ var svg = SvgPicture.FromText("<svg xmlns='http://www.w3.org/2000/svg' width='80
 SvgImagePair pair = presentation.Images.AddSvg(svg, new AddSvgOptions(Fallback: File.ReadAllBytes(photoPath)));
 PictureShape vector = slide.Shapes.Shapes.AddPicture(pair.Fallback.Reference, box);
 vector.Fill = vector.Fill with { Blip = presentation.Images.CreateBlip(pair.Svg) };
+ShapeGroup? shapes = vector.ConvertSvgToShapes(RenderingLayoutServices.Default.Images!);
 ```
+
+The last line is optional: `ConvertSvgToShapes` turns such a picture into a group of editable shapes that looks the same. The group takes the place, the name and the ID of the picture; pass `keepPicture: true` to keep both, and `textAsShapes: true` to get outlines instead of text boxes. It needs the image service of `PowerSharp.Rendering` and returns `null` when the image cannot be converted. Agents use the operation `convertSvgToShapes`.
 
 ## Linked images
 

@@ -87,6 +87,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/convertMathToText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertMathToText/1.0/convertMathToText.schema.json` |
 | `operations/convertSmartArtToShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToShapes/1.0/convertSmartArtToShapes.schema.json` |
 | `operations/convertSmartArtToText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json` |
+| `operations/convertSvgToShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json` |
 | `operations/convertTextToSmartArt` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json` |
 | `operations/copyFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json` |
 | `operations/cropImage` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/cropImage/1.0/cropImage.schema.json` |
@@ -410,6 +411,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/convertMathToText`: The Math operation convertMathToText: it changes the presentation and is not idempotent.
 - `operations/convertSmartArtToShapes`: The SmartArt operation convertSmartArtToShapes: destructive.
 - `operations/convertSmartArtToText`: The SmartArt operation convertSmartArtToText: destructive.
+- `operations/convertSvgToShapes`: The Pictures operation convertSvgToShapes: destructive.
 - `operations/convertTextToSmartArt`: The SmartArt operation convertTextToSmartArt: destructive.
 - `operations/copyFormat`: The Formatting operation copyFormat: idempotent.
 - `operations/cropImage`: The Pictures operation cropImage: idempotent.

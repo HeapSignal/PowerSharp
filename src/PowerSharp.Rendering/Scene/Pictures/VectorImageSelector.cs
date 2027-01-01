@@ -34,7 +34,7 @@ internal static class VectorImageSelector
     /// <summary>
     /// Gets the vector image to draw, or <see langword="null"/> for the raster image: without <see cref="RenderOptions.PreferSvg"/>, when the file cannot be
     /// interpreted, and for what only pixels can show, which are the effects of images and the tint of a path. A vector image that has no raster image
-    /// is drawn without those. An EMF, WMF or PICT is drawn when the SVG is not.
+    /// is drawn as pixels then (<see cref="VectorImagePixels"/>). An EMF, WMF or PICT is drawn when the SVG is not.
     /// </summary>
     /// <param name="page">The page.</param>
     /// <param name="blip">The picture.</param>
@@ -67,7 +67,7 @@ internal static class VectorImageSelector
             svg = preferred;
         }
 
-        bool needsPixels = blip.Effects.Count > 0 || PathFillModeColors.GetOverlay(mode) is not null;
+        bool needsPixels = NeedsPixels(blip, mode);
         bool hasFallback = hasRaster || metafile is not null;
         source = svg;
         VectorImage? vector = svg is null || (hasFallback && !page.Options.PreferSvg) || (hasRaster && needsPixels)
@@ -80,6 +80,14 @@ internal static class VectorImageSelector
         }
 
         return vector;
+    }
+
+    /// <summary>Gets a value indicating whether a picture has what only pixels can show: effects of images or the tint of a path.</summary>
+    /// <param name="blip">The picture.</param>
+    /// <param name="mode">The tint of the path that the picture fills.</param>
+    internal static bool NeedsPixels(Blip blip, PathFillMode mode)
+    {
+        return blip.Effects.Count > 0 || PathFillModeColors.GetOverlay(mode) is not null;
     }
 
     /// <summary>Draws the part of a vector image that a crop shows.</summary>

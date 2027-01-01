@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/drawing-to-shapes",
+  "goal": "Put our drawing on the slide, make shapes of it so that we can edit them, and color the bar green.",
+  "start": { "outline": { "title": "Status", "slides": [ { "kind": "bullets", "title": "Status", "bullets": [ { "text": "On time" } ] } ] } },
+  "steps": [
+    { "do": "describe", "bind": { "slide": { "at": "/deck/slides/0/ref" } } },
+    {
+      "do": "apply",
+      "ops": [
+        { "op": "addPicture", "target": "${slide}", "source": { "path": "drawing-200x100.svg" }, "bounds": { "x": "60%", "y": "60%", "width": "30%", "height": "30%" }, "altText": "Our drawing" },
+        { "op": "addPicture", "target": "${slide}", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "5%", "y": "70%", "width": "10%", "height": "20%" }, "altText": "A photo" }
+      ],
+      "bind": { "drawing": { "at": "/operations/0/created/0" }, "photo": { "at": "/operations/1/created/0" } }
+    },
+    { "do": "checkpoint", "name": "before" },
+    { "do": "render", "slide": "${slide}", "marks": false, "keepAs": "before" },
+    {
+      "do": "apply",
+      "note": "A photo has no SVG image",
+      "ops": [ { "op": "convertSvgToShapes", "target": "${photo}" } ],
+      "status": "rejected",
+      "expect": [ { "at": "/errors/0/code", "equals": "PSA1410" } ]
+    },
+    {
+      "do": "apply",
+      "ops": [ { "op": "convertSvgToShapes", "target": "${drawing}" } ],
+      "expect": [ { "at": "/operations/0/created", "contains": "${drawing}" } ]
+    },
+    { "do": "describe", "detail": "full", "expect": [ { "ref": "${drawing}", "at": "/kind", "equals": "group" }, { "ref": "${drawing}", "at": "/altText", "equals": "Our drawing" } ] },
+    { "do": "undo", "to": "before" },
+    { "do": "render", "slide": "${slide}", "marks": false, "compareTo": "before", "expect": [ { "at": "/changedPixels", "equals": 0 } ] },
+    { "do": "redo" },
+    { "do": "reopen" },
+    { "do": "describe", "detail": "full", "expect": [ { "ref": "${drawing}", "at": "/kind", "equals": "group" } ] }
+  ]
+}

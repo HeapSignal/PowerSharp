@@ -59,8 +59,9 @@ internal static class OleObjectWriter
         return new Relationship(string.Empty, OleObjectRelationshipType, ToAddress(link.Target.OriginalString), TargetMode.External);
     }
 
-    // PowerPoint writes the path of a file, which a PPT file has, as an address; only then is a space in it a valid character of a target.
-    private static string ToAddress(string target)
+    /// <summary>Gives the address of the target of a link. PowerPoint writes the path of a file, which a PPT file has, as an address; only then is a space in it a valid character of a target.</summary>
+    /// <param name="target">The target as the model has it.</param>
+    internal static string ToAddress(string target)
     {
         bool isDrive = target.Length > 2 && char.IsAsciiLetter(target[0]) && target[1] == ':' && (target[2] is '\\' or '/');
         return isDrive || target.StartsWith(@"\\", StringComparison.Ordinal)

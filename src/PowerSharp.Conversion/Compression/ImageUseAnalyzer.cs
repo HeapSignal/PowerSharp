@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Pictures.Compression;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
@@ -102,67 +103,14 @@ internal static class ImageUseAnalyzer
 
     private static ImageUse Describe(Presentation presentation, PresentationImage image, ImageUsage usage)
     {
-        PictureFill? fill = usage switch
-        {
-            { Kind: ImageUsageKind.Picture, Node: IPreviewImageOwner owner } => owner.PreviewImage,
-            { Kind: ImageUsageKind.Picture, Node: PictureShape frame } => frame.Fill,
-            { Kind: ImageUsageKind.ShapeFill, Node: Shape shape } => ImageUsageTracker.GetFormatFill(shape) as PictureFill,
-            { Kind: ImageUsageKind.Background, Node: SlideBase page } => page.Background.Properties?.Fill as PictureFill,
-            _ => null,
-        };
-
-        // The effects of the same shape can have the image too; then the fill is not what uses it.
-        if (fill?.Blip.Image is { } shown && usage.Role == ImageUsageRole.Image && !ReferenceEquals(presentation.Images.FindForUse(shown), image))
-        {
-            fill = null;
-        }
-
-        return new ImageUse(usage, fill, fill is null || !IsStretched(usage, fill) ? null : ExtentOf(presentation, usage.Node));
+        PictureFill? fill = ImageUseArea.GetFill(presentation, image, usage);
+        return new ImageUse(usage, fill, fill is null || !IsStretched(usage, fill) ? null : ImageUseArea.GetExtent(presentation, usage, fill));
     }
 
     // Without a mode the picture of a frame fills it, and nothing tells how the picture of a shape does.
     private static bool IsStretched(ImageUsage usage, PictureFill fill)
     {
         return fill.Mode is StretchMode || (fill.Mode is null && usage.Kind == ImageUsageKind.Picture);
-    }
-
-    private static Size2D? ExtentOf(Presentation presentation, ModelNode node)
-    {
-        if (node is SlideBase page)
-        {
-            return page.Kind is PageKind.NotesPage or PageKind.NotesMaster or PageKind.HandoutMaster
-                ? presentation.NotesSize
-                : new Size2D(presentation.DeckSize.Width, presentation.DeckSize.Height);
-        }
-
-        if (node is not Shape shape)
-        {
-            return null;
-        }
-
-        Size2D extent = shape.GetEffectiveFrame().Value.Extent;
-        double scale = 1;
-        for (ShapeGroup? group = shape.ContainingGroup; group is not null; group = group.ContainingGroup)
-        {
-            Size2D space = EffectiveFrameResolver.Default.GetChildSpace(group).Size;
-            Size2D shown = group.GetEffectiveFrame().Value.Extent;
-            if (space.Width.Emu <= 0 || space.Height.Emu <= 0 || shown.Width.Emu <= 0 || shown.Height.Emu <= 0)
-            {
-                return null;
-            }
-
-            // A child can be turned in its group, so the larger scale counts for both directions.
-            scale *= Math.Max((double)shown.Width.Emu / space.Width.Emu, (double)shown.Height.Emu / space.Height.Emu);
-        }
-
-        return extent.Width.Emu <= 0 || extent.Height.Emu <= 0 ? null
-            : scale == 1 ? extent
-            : new Size2D(Scaled(extent.Width, scale), Scaled(extent.Height, scale));
-    }
-
-    private static Length Scaled(Length length, double scale)
-    {
-        return new Length((long)Math.Min(Math.Ceiling(length.Emu * scale), Length.MaxCoordinate.Emu));
     }
 
     // ceil(inches * dpi / visible fraction) without rounding errors; the area of the picture is the one of the shape without the margins of its fill rectangle.

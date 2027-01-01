@@ -8,6 +8,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Pictures.Compression;
 
@@ -155,19 +156,20 @@ internal static class CompressionPlanner
 
                 if (change.Replacement is { } replacement)
                 {
-                    var frames = new List<PictureShape>();
+                    var usages = new List<ImageUsage>();
                     foreach ((PresentationImage image, ImageUsage usage) in presentation.Images.ListUses())
                     {
-                        if (ReferenceEquals(image, change.Source) && usage.Node is PictureShape frame)
+                        if (ReferenceEquals(image, change.Source) && usage.Role == ImageUsageRole.Image)
                         {
-                            frames.Add(frame);
+                            usages.Add(usage);
                         }
                     }
 
-                    presentation.Images.ReplaceEverywhere(change.Source, presentation.Images.Add(replacement.Data));
-                    foreach (PictureShape frame in frames)
+                    PresentationImage smaller = presentation.Images.Add(replacement.Data);
+                    presentation.Images.ReplaceEverywhere(change.Source, smaller);
+                    foreach (ImageUsage usage in usages)
                     {
-                        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { Compression = state } };
+                        SetState(presentation, smaller, usage, state);
                     }
                 }
             }
@@ -175,6 +177,33 @@ internal static class CompressionPlanner
         finally
         {
             stamp.EndBatch(presentation, changed: false);
+        }
+    }
+
+    private static void SetState(Presentation presentation, PresentationImage image, ImageUsage usage, BlipCompression state)
+    {
+        if (ImageUseArea.GetFill(presentation, image, usage) is not { } fill)
+        {
+            return;
+        }
+
+        PictureFill marked = fill with { Blip = fill.Blip with { Compression = state } };
+        switch (usage)
+        {
+            case { Kind: ImageUsageKind.Picture, Node: IPreviewImageOwner owner }:
+                owner.PreviewImage = marked;
+                break;
+            case { Kind: ImageUsageKind.Picture, Node: PictureShape frame }:
+                frame.Fill = marked;
+                break;
+            case { Kind: ImageUsageKind.ShapeFill, Node: Shape shape }:
+                ImageList.SetFormatFill(shape, marked);
+                break;
+            case { Kind: ImageUsageKind.Background, Node: SlideBase { Background: { Properties: { } properties } background } }:
+                background.Properties = properties with { Fill = marked };
+                break;
+            default:
+                break;
         }
     }
 
@@ -199,8 +228,8 @@ internal static class CompressionPlanner
         List<PictureShape>? cropsKept,
         CancellationToken cancellationToken)
     {
-        // The frames that show the image; null stands for any other use, whose size is not known here.
-        var frames = new List<PictureShape?>(usages.Count);
+        // The uses with the frames that show the image, whose crop can be applied, and the pixels that they need; null stands for a size that is not known here.
+        var uses = new List<Use>(usages.Count);
         bool all = true;
         bool any = false;
         foreach (ImageUsage usage in usages)
@@ -212,8 +241,11 @@ internal static class CompressionPlanner
                     : null;
             bool inScope = included is null || IsIncluded(usage.Node, included);
             all &= inScope;
-            any |= inScope && frame is not null;
-            frames.Add(frame);
+            var use = new Use(
+                frame,
+                frame is null ? RequiredSize.OfUse(presentation, image, usage, ppi) : RequiredSize.OfFrame(frame, frame.Fill.SourceRect ?? RelativeRect.None, ppi));
+            any |= inScope && (frame is not null || use.Needed is not null);
+            uses.Add(use);
         }
 
         if (!any)
@@ -226,10 +258,10 @@ internal static class CompressionPlanner
         if (options.DeleteCroppedAreas)
         {
             var groups = new Dictionary<ImagePixelRect, List<(PictureShape Frame, RelativeRect? Remaining)>>();
-            var remainingUses = new List<PictureShape?>(frames.Count);
-            foreach (PictureShape? frame in frames)
+            var remainingUses = new List<Use>(uses.Count);
+            foreach (Use use in uses)
             {
-                if (frame is not null
+                if (use.Frame is { } frame
                     && (included is null || IsIncluded(frame, included))
                     && !frame.Locks.NoCrop
                     && frame.Fill.Blip is { SvgPicture: null, ImageLayer: null }
@@ -245,7 +277,7 @@ internal static class CompressionPlanner
                 }
                 else
                 {
-                    remainingUses.Add(frame);
+                    remainingUses.Add(use);
                 }
             }
 
@@ -259,7 +291,7 @@ internal static class CompressionPlanner
                     if (kept is { } whole && whole.Width == image.Info.PixelWidth && whole.Height == image.Info.PixelHeight)
                     {
                         // The region reaches into every block of the JPEG file at the edges, so there is nothing to cut off.
-                        remainingUses.AddRange(group.ConvertAll(static item => (PictureShape?)item.Frame));
+                        remainingUses.AddRange(uses.FindAll(use => group.Exists(item => ReferenceEquals(item.Frame, use.Frame))));
                         continue;
                     }
 
@@ -278,7 +310,7 @@ internal static class CompressionPlanner
                     NewImage? rest = null;
                     if (remainingUses.Count > 0)
                     {
-                        rest = all ? Downsample(image, remainingUses, options, ppi, recode, service, cancellationToken) : null;
+                        rest = all ? Downsample(image, remainingUses, options, recode, service, cancellationToken) : null;
                         total += rest?.Data.Length ?? length;
                     }
 
@@ -297,23 +329,22 @@ internal static class CompressionPlanner
             }
         }
 
-        return all && Downsample(image, frames, options, ppi, recode, service, cancellationToken) is { } replacement ? new ImageChange(image, replacement, cropped) : null;
+        return all && Downsample(image, uses, options, recode, service, cancellationToken) is { } replacement ? new ImageChange(image, replacement, cropped) : null;
     }
 
     // The whole image for the uses given, or null when it is not to be scaled or would not get smaller.
     private static NewImage? Downsample(
         PresentationImage image,
-        List<PictureShape?> frames,
+        List<Use> uses,
         PictureCompressionOptions options,
-        int ppi,
         RecodeOptions recode,
         IImageProcessingService service,
         CancellationToken cancellationToken)
     {
         (long Width, long Height)? required = (0, 0);
-        foreach (PictureShape? frame in frames)
+        foreach (Use use in uses)
         {
-            required = RequiredSize.Max(required, frame is null ? null : RequiredSize.OfFrame(frame, frame.Fill.SourceRect ?? RelativeRect.None, ppi));
+            required = RequiredSize.Max(required, use.Needed);
         }
 
         if (required is not { } needed || RequiredSize.Target(image.Info.PixelWidth, image.Info.PixelHeight, needed, options.ThresholdFactor) is not { } target)
@@ -376,6 +407,9 @@ internal static class CompressionPlanner
             ? throw new InvalidOperationException("The image processing service of SaveOptions.Layout.Images gave data that is not an image.")
             : new NewImage(data, format, width, height);
     }
+
+    // One use of an image: the picture frame, when it is one, and the pixels that it needs of the whole image.
+    private readonly record struct Use(PictureShape? Frame, (long Width, long Height)? Needed);
 
     private static bool IsIncluded(ModelNode node, HashSet<ModelNode> included)
     {

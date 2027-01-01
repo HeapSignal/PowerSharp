@@ -15,7 +15,7 @@ namespace PowerSharp.Objects;
 public sealed partial class LegacyDiagramShape
 {
     /// <summary>
-    /// Replaces the frame by a group of the shapes of the diagram, at the same place among the shapes and with the text kept (FR-MED-152). The group takes the name and the alternative text of the frame.
+    /// Replaces the frame by a group of the shapes of the diagram, at the same place among the shapes and with the text kept (FR-MED-152). The group takes the name, the alternative text, the hyperlinks and the visibility of the frame.
     /// VML outside the subset of spec 15 section 6.9 is left out, which is reported with PS1507.
     /// </summary>
     /// <returns>The group.</returns>
@@ -41,11 +41,9 @@ public sealed partial class LegacyDiagramShape
             throw new InvalidOperationException("Nothing of the diagram can be converted to shapes.");
         }
 
-        string name = Name;
-        string? altText = AltText;
+        CopyIdentity(group);
+        group.CopyHyperlinksFrom(this);
         _ = shapes.Remove(this);
-        group.Name = name;
-        group.AltText = altText;
         return group;
     }
 
@@ -123,8 +121,19 @@ public sealed partial class LegacyDiagramShape
         return group.Shapes.Count > 0;
     }
 
-    // The group that rendering draws, attached where the frame is and not added to the page, so that the presentation does not change (FR-MED-154).
-    internal (ShapeGroup? Group, bool IsIncomplete) BuildPreviewGroup()
+    private void CopyIdentity(ShapeGroup group)
+    {
+        group.Name = Name;
+        group.AltText = AltText;
+        group.AltTextTitle = AltTextTitle;
+        group.DeclaredDecorative = DeclaredDecorative;
+        group.IsHidden = IsHidden;
+        group.IsUserDrawn = IsUserDrawn;
+    }
+
+    // The group that rendering draws, attached where the frame is and not added to the page, so that the presentation does not change (FR-MED-154). A save to a format without these diagrams writes it
+    // with the name, the alternative text and the hyperlinks of the frame.
+    internal (ShapeGroup? Group, bool IsIncomplete) BuildPreviewGroup(bool isSaved = false)
     {
         Rect2D frame = Transform is { Offset: { } offset, Extent: { } extent } ? new Rect2D(offset, extent) : default;
         var group = new ShapeGroup();
@@ -132,6 +141,12 @@ public sealed partial class LegacyDiagramShape
         if (group.Shapes.Count == 0 || Parent is not { } parent)
         {
             return (null, true);
+        }
+
+        if (isSaved)
+        {
+            CopyIdentity(group);
+            group.CopyHyperlinksFrom(this);
         }
 
         group.AttachTo(parent);

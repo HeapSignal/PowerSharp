@@ -77,13 +77,26 @@ internal static class ImageResourceFactory
             ImageColorType.Cmyk => ImageColorSpace.Cmyk,
             _ => ImageColorSpace.Srgb,
         };
-        List<DrawnEffect> effects = MapEffects(page, blip, colors, size, elementRef ?? page.PageElement);
+        return Create(page, blip, (id, format, size, (float)dpiX, (float)dpiY, colorSpace), crop, colors, mode, elementRef);
+    }
+
+    /// <summary>Creates the image of pixels that are not those of a file of the presentation, with the effects of a picture.</summary>
+    internal static ImageResource Create(
+        PageBuildState page,
+        Blip blip,
+        (BlobId Id, DrawnFormat Format, Size2I Size, float DpiX, float DpiY, ImageColorSpace ColorSpace) pixels,
+        RectangleF crop,
+        EffectiveTheme colors,
+        PathFillMode mode,
+        string? elementRef)
+    {
+        List<DrawnEffect> effects = MapEffects(page, blip, colors, pixels.Size, elementRef ?? page.PageElement);
         if (PathFillModeColors.GetOverlay(mode) is { } overlay)
         {
             effects.Add(new Graphics.Images.Effects.FillOverlayImageEffect(page.Builder.AddPaint(new SolidPaint(overlay))));
         }
 
-        return ImageResource.CreateRaster(id, format, size, (float)dpiX, (float)dpiY, colorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
+        return ImageResource.CreateRaster(pixels.Id, pixels.Format, pixels.Size, pixels.DpiX, pixels.DpiY, pixels.ColorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
     }
 
     /// <summary>Maps the effects that the limits allow, and reports the ones that are left out or were applied by the authoring application.</summary>

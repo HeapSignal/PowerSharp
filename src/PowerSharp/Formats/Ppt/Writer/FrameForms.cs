@@ -115,7 +115,9 @@ internal sealed class FrameForms
         return shape switch
         {
             VectorShape or Table => FindMath(shape),
-            CameraFeedShape => new FrameForm(null, null, true, [new FrameLoss("PS2263", ConversionLossKind.Rasterized, LossSeverity.Major, "cameraFeed", "written as its picture")]),
+            CameraFeedShape camera => new FrameForm(null, null, true, [FallbackPictureReader.IsKnown(camera.Presentation!, camera.Fill.Blip)
+                ? new FrameLoss("PS2263", ConversionLossKind.Rasterized, LossSeverity.Major, "cameraFeed", "written as its picture")
+                : new FrameLoss("PS2263", ConversionLossKind.Dropped, LossSeverity.DataLoss, "cameraFeed", "written as an empty picture: there is no picture of it")]),
             Connector or PictureShape or ShapeGroup or EmbeddedObjectShape or MediaShape => null,
             DiagramShape diagram => FindDiagram(diagram),
             ChartShape chart => ToPicture("PS2245", "chart", Render(_services.ChartSnapshot is { } service ? service.RenderPicture(chart, DotsPerInch, _cancellation) : default) ?? FallbackPictureReader.Read(chart)),

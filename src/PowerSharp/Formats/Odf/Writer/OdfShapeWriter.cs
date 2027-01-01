@@ -17,6 +17,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Objects;
@@ -280,6 +281,11 @@ internal sealed class OdfShapeWriter
                     break;
                 case SummaryZoomShape zoom:
                     WriteSummaryZoom(xml, zoom, frame, target);
+                    break;
+                case LegacyDiagramShape diagram when diagram.BuildPreviewGroup(isSaved: true) is ({ } group, var isIncomplete):
+                    _services.Losses.Report(
+                        DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Flattened, isIncomplete ? LossSeverity.DataLoss : LossSeverity.Major, FrameFeature + shape.Kind, "written as a group of its shapes");
+                    WriteGroup(xml, group, target, diagram);
                     break;
                 default:
                     WritePreview(xml, shape, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + shape.Kind);
@@ -1427,7 +1433,13 @@ internal sealed class OdfShapeWriter
 
         if (picture is CameraFeedShape)
         {
-            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + picture.Kind);
+            bool isShown = FallbackPictureReader.IsKnown(_services.Presentation, picture.Fill.Blip);
+            _services.Losses.Report(
+                DiagnosticDescriptors.GraphicFrameWrittenAsPicture,
+                isShown ? ConversionLossKind.Rasterized : ConversionLossKind.Dropped,
+                isShown ? LossSeverity.Major : LossSeverity.DataLoss,
+                FrameFeature + picture.Kind,
+                isShown ? "written as a picture" : "written as an empty frame: there is no picture of it");
         }
 
         WritePictureFrame(xml, picture, picture.Fill, FindSource(picture.Fill), frame, target);
@@ -1574,9 +1586,15 @@ internal sealed class OdfShapeWriter
             return;
         }
 
+        if (ole.Source is LinkedOle { Target: { } file } link)
+        {
+            WriteLinkedObject(xml, ole, link, file, frame, target);
+            return;
+        }
+
         if (ole.Source is not EmbeddedOle { Data: { } data } || data.Kind == OleDataKind.Unknown)
         {
-            WritePreview(xml, ole, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ole.Source is LinkedOle ? "object.link" : "object.data");
+            WritePreview(xml, ole, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, "object.data");
             return;
         }
 
@@ -1598,6 +1616,36 @@ internal sealed class OdfShapeWriter
                 data.UserType,
                 data.ClassId ?? default));
         WriteFrameEnd(xml, ole);
+    }
+
+    private void WriteLinkedObject(XmlWriter xml, EmbeddedObjectShape ole, LinkedOle link, Uri file, ShapePlacement frame, OdfShapeTarget target)
+    {
+        DropFlip(frame);
+        StartFrame(xml, ole, frame, target, CreateStyle(ole, frame, target));
+        if (!TryWriteContent(xml, ole))
+        {
+            if (link.UpdateAutomatically)
+            {
+                // ODF has one way to follow a link, when the document is opened, and no attribute for another.
+                _services.Profile.Omit(OdfTargetProfile.OmissionCode, "object.link.update");
+            }
+
+            _services.Media.WriteLinkedObject(
+                xml,
+                XmlSafe(OdfDocumentContent.GetReference(new Uri(OleObjectWriter.ToAddress(file.OriginalString), UriKind.RelativeOrAbsolute), _services.Profile.IsFlat)),
+                IsOpenDocument(file.OriginalString),
+                ole.Preview is { } preview ? FindSource(preview) : null);
+        }
+
+        WriteFrameEnd(xml, ole);
+    }
+
+    // ODF 1.4 part 3: draw:object names an object with an XML representation in OpenDocument, draw:object-ole any other.
+    private static bool IsOpenDocument(string path)
+    {
+        string name = path.Split('!', '?', '#')[0];
+        int dot = name.LastIndexOf('.');
+        return dot >= 0 && name[(dot + 1)..].ToLowerInvariant() is "odt" or "ods" or "odp" or "odg" or "odc" or "odf" or "odi" or "ott" or "ots" or "otp" or "otg" or "fodt" or "fods" or "fodp" or "fodg";
     }
 
     private void WriteChart(XmlWriter xml, ChartShape chart, ShapePlacement frame, OdfShapeTarget target)

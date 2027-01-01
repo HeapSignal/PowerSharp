@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formats;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Objects;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
@@ -43,5 +46,43 @@ public sealed class LegacyDiagramConvertTests
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => shapes.OfType<LegacyDiagramShape>().Single().ConvertToGroup());
 
         Assert.AreEqual(count, shapes.Count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-414")]
+    public void ASaveToOdp_WritesTheShapesOfTheDiagram_AndLeavesThePresentation()
+    {
+        using Presentation deck = ObjectDecks.Load(LegacyDiagramMappingTests.Deck(LegacyDiagramToSmartArtTests.Group("cycle", LegacyDiagramToSmartArtTests.Box(1028, "One"), LegacyDiagramToSmartArtTests.Box(1029, "Two"))));
+        LegacyDiagramShape diagram = deck.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>().Single();
+        diagram.Name = "Cycle";
+        diagram.AltText = "Two steps";
+        int count = deck.Slides[0].Shapes.Shapes.Count;
+        var collector = new ConversionReportCollector();
+        using var stream = new MemoryStream();
+
+        deck.Save(stream, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { ReportCollector = collector } });
+
+        Assert.HasCount(count, deck.Slides[0].Shapes.Shapes);
+        using var loaded = Presentation.Load(stream.ToArray());
+        ShapeGroup group = Assert.IsInstanceOfType<ShapeGroup>(loaded.Slides[0].Shapes.FindByName("Cycle").Single());
+        Assert.AreEqual("Two steps", group.AltText);
+        string[] texts = [.. group.Shapes.OfType<VectorShape>().Select(static shape => shape.TextBody?.GetPlainText().Trim() ?? string.Empty)];
+        Assert.Contains("One", texts);
+        Assert.Contains("Two", texts);
+        ConversionLoss loss = collector.Report!.Losses.Single(static loss => loss.Code == "PS2359");
+        Assert.AreEqual(ConversionLossKind.Flattened, loss.Kind);
+    }
+
+    [TestMethod]
+    public void ConvertToGroup_KeepsWhatTheFrameIs()
+    {
+        using Presentation deck = ObjectDecks.Load(LegacyDiagramMappingTests.Deck(LegacyDiagramToSmartArtTests.Group("cycle", LegacyDiagramToSmartArtTests.Box(1028, "One"))));
+        LegacyDiagramShape diagram = deck.Slides[0].Shapes.Shapes.OfType<LegacyDiagramShape>().Single();
+        diagram.AltTextTitle = "Title";
+        diagram.IsHidden = true;
+
+        ShapeGroup group = diagram.ConvertToGroup();
+
+        Assert.AreEqual(("Title", true), (group.AltTextTitle, group.IsHidden));
     }
 }

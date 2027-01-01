@@ -5,7 +5,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Pictures;
 
@@ -85,6 +87,19 @@ public interface IImageProcessingService
     /// <param name="cancellationToken">The token that cancels the work.</param>
     /// <returns>The hash, or <see langword="null"/> when the service does not compute one.</returns>
     ulong? ComputeDifferenceHash(PresentationImage image, CancellationToken cancellationToken)
+    {
+        return null;
+    }
+
+    /// <summary>Converts an SVG image to a group of editable shapes (spec 14 section 6.10, FR-IMG-570, FR-IMG-571, FR-IMG-667).</summary>
+    /// <param name="svg">The SVG image. Its external references are not loaded.</param>
+    /// <param name="shapes">The shapes of a page or a group of a presentation; the group is added to their end.</param>
+    /// <param name="bounds">Where the visible part of the image lies, not empty.</param>
+    /// <param name="crop">The part of the image that is cut off on each side; a negative part is empty space.</param>
+    /// <param name="textAsShapes">Whether text becomes outlines instead of text boxes.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The group, or <see langword="null"/> when the service does not convert, or the image is damaged or draws nothing; nothing was added then.</returns>
+    ShapeGroup? ConvertSvgToShapes(PresentationImage svg, ShapeList shapes, Rect2D bounds, RelativeRect crop, bool textAsShapes, CancellationToken cancellationToken)
     {
         return null;
     }

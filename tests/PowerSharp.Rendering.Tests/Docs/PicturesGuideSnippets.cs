@@ -105,6 +105,8 @@ public sealed class PicturesGuideSnippets
         SvgImagePair pair = presentation.Images.AddSvg(svg, new AddSvgOptions(Fallback: File.ReadAllBytes(photoPath)));
         PictureShape vector = slide.Shapes.Shapes.AddPicture(pair.Fallback.Reference, box);
         vector.Fill = vector.Fill with { Blip = presentation.Images.CreateBlip(pair.Svg) };
+        ShapeGroup? shapes = vector.ConvertSvgToShapes(RenderingLayoutServices.Default.Images!);
+        Assert.IsNotNull(shapes);
 
         // Linked images.
         var link = new Uri("https://example.com/photo.png");

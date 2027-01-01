@@ -65,7 +65,7 @@ internal static class CompressionRules
                     order.Add(image);
                 }
 
-                need.Add(usage, target);
+                need.Add(context.Presentation, image, usage, target);
             }
 
             foreach (PresentationImage image in order)
@@ -96,15 +96,16 @@ internal static class CompressionRules
         {
             internal (long Width, long Height)? Pixels { get; private set; } = (0, 0);
 
-            internal PictureShape? Largest { get; private set; }
+            internal ModelNode? Largest { get; private set; }
 
-            internal void Add(ImageUsage usage, int ppi)
+            internal void Add(Presentation presentation, PresentationImage image, ImageUsage usage, int ppi)
             {
-                PictureShape? frame = usage is { Kind: ImageUsageKind.Picture, Role: ImageUsageRole.Image, Node: PictureShape node } ? node : null;
-                (long Width, long Height)? own = frame is null ? null : RequiredSize.OfFrame(frame, frame.Fill.SourceRect ?? RelativeRect.None, ppi);
+                (long Width, long Height)? own = usage is { Kind: ImageUsageKind.Picture, Role: ImageUsageRole.Image, Node: PictureShape frame }
+                    ? RequiredSize.OfFrame(frame, frame.Fill.SourceRect ?? RelativeRect.None, ppi)
+                    : RequiredSize.OfUse(presentation, image, usage, ppi);
                 if (own is { } size && (Largest is null || (Pixels is { } most && (Int128)size.Width * size.Height > (Int128)most.Width * most.Height)))
                 {
-                    Largest = frame;
+                    Largest = usage.Node;
                 }
 
                 Pixels = RequiredSize.Max(Pixels, own);

@@ -32,6 +32,8 @@ _ = video.Captions.AddWebVtt(captions, "English", "en");
 
 ## An embedded file
 
+The file comes from memory or from a stream.
+
 ```csharp
 EmbeddedObjectShape frame = slide.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(workbook, "budget.xlsx"), bounds);
 ```

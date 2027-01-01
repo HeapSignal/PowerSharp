@@ -51,6 +51,9 @@ internal sealed class PictureOperationModule : IOperationModule
         new OperationDescriptor<RefreshSvgFallbacksOperation>(
             "refreshSvgFallbacks", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.RefreshSvgFallbacksOperation,
             static () => Schema("refreshSvgFallbacks"), RefreshSvgFallbacksOperations.Validate, RefreshSvgFallbacksOperations.Apply),
+        new OperationDescriptor<ConvertSvgToShapesOperation>(
+            "convertSvgToShapes", "Pictures", OperationFlags.Destructive, PictureOperationJsonContext.Default.ConvertSvgToShapesOperation,
+            static () => Schema("convertSvgToShapes"), ConvertSvgToShapesOperations.Validate, ConvertSvgToShapesOperations.Apply),
         new OperationDescriptor<RemoveUnusedImagesOperation>(
             "removeUnusedImages", "Pictures", OperationFlags.Destructive | OperationFlags.Idempotent, PictureOperationJsonContext.Default.RemoveUnusedImagesOperation,
             static () => Schema("removeUnusedImages"), LinkOperations.ValidateRemoveUnused, LinkOperations.ApplyRemoveUnused),
@@ -76,6 +79,7 @@ internal sealed class PictureOperationModule : IOperationModule
 [JsonContract(typeof(RemoveUnusedImagesOperation))]
 [JsonContract(typeof(CompressImagesOperation))]
 [JsonContract(typeof(RefreshSvgFallbacksOperation))]
+[JsonContract(typeof(ConvertSvgToShapesOperation))]
 internal sealed partial class PictureOperationJsonContext : JsonContractContext;
 
 internal static class PictureSchemaConstraints
@@ -104,6 +108,7 @@ internal static class PictureSchemaConstraints
             new(typeof(SetImageLinkOperation), null, """{ "examples": [ { "op": "setImageLink", "target": "slide:256/shape:2", "link": "images/photo.png" } ] }"""),
             new(typeof(CompressImagesOperation), null, """{ "examples": [ { "op": "compressImages", "targetPpi": 150 } ] }"""),
             new(typeof(RefreshSvgFallbacksOperation), null, """{ "examples": [ { "op": "refreshSvgFallbacks", "scale": 2 } ] }"""),
+            new(typeof(ConvertSvgToShapesOperation), null, """{ "examples": [ { "op": "convertSvgToShapes", "target": "slide:256/shape:2" } ] }"""),
             new(typeof(RemoveUnusedImagesOperation), null, """{ "examples": [ { "op": "removeUnusedImages" } ] }"""),
             new(typeof(CompressImagesOperation), "contentAware", """{ "description": "Whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out." }"""),
             new(typeof(PictureScaleJson), "width", Percent),

@@ -52,6 +52,24 @@ public sealed class OdfGraphicFrameLossTests
         return new PictureFill(new Blip(new ImageReference(slide.Presentation!.Images.Add(s_png).Id)));
     }
 
+    // An object whose data is neither an OLE file nor a document.
+    private static EmbeddedObjectShape AddUnknownObject(Slide slide, PictureFill? preview)
+    {
+        Presentation presentation = slide.Presentation!;
+        using var data = new MemoryStream([1, 2, 3, 4]);
+        EmbeddedObjectShape shape = slide.Shapes.Shapes.AddOleObject(new Uri("file:///book.xlsx"), "Excel.Sheet.12", s_bounds);
+        shape.SetSource(new EmbeddedOle(new OleEmbeddedData(presentation.Blobs.Add(data), OleDataKind.Unknown) { Home = presentation }));
+        shape.Preview = preview;
+        return shape;
+    }
+
+    private static string Content(byte[] file)
+    {
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(file));
+        using var reader = new StreamReader(zip.GetEntry("content.xml")!.Open());
+        return reader.ReadToEnd();
+    }
+
     private static void AddFormula(Slide slide, string before)
     {
         VectorShape box = slide.Shapes.Shapes.AddTextBox(s_bounds, before.Length > 0 ? before : null);
@@ -155,20 +173,46 @@ public sealed class OdfGraphicFrameLossTests
     [TestMethod]
     public void OtherFrame_WithAPicture_BecomesThePicture()
     {
-        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddOleObject(new Uri("file:///book.xlsx"), "Excel.Sheet.12", s_bounds, preview: Picture(slide)).Name = "Linked");
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => AddUnknownObject(slide, Picture(slide)).Name = "Other");
         using (loaded)
         {
             ConversionLoss loss = Loss(report, "PS2359");
             Assert.AreEqual(ConversionLossKind.Rasterized, loss.Kind);
-            Assert.AreEqual("object.link", loss.Feature);
-            Assert.IsInstanceOfType<PictureShape>(loaded.Slides[0].Shapes.FindByName("Linked").Single());
+            Assert.AreEqual("object.data", loss.Feature);
+            Assert.IsInstanceOfType<PictureShape>(loaded.Slides[0].Shapes.FindByName("Other").Single());
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-385")]
+    [DataRow("file:///C:/My%20Data/book.xlsx", "object-ole")]
+    [DataRow("https://example.com/book.ods", "object")]
+    [DataRow("data/book.ods", "object")]
+    public void LinkedObject_IsWrittenAsALink_AndReadBack(string address, string element)
+    {
+        (ConversionReport report, Presentation loaded, byte[] file) = Save(slide =>
+            slide.Shapes.Shapes.AddOleObject(new Uri(address, UriKind.RelativeOrAbsolute), "Excel.Sheet.12", s_bounds, preview: Picture(slide)).Name = "Linked");
+        using (loaded)
+        {
+            Assert.IsFalse(report.Losses.Any(static loss => loss.Code == "PS2359"));
+            EmbeddedObjectShape shape = Assert.IsInstanceOfType<EmbeddedObjectShape>(loaded.Slides[0].Shapes.FindByName("Linked").Single());
+            Assert.AreEqual(address, Assert.IsInstanceOfType<LinkedOle>(shape.Source).Target.OriginalString);
+            Assert.IsNotNull(shape.Preview);
+            StringAssert.Contains(Content(file), "<draw:" + element + " xlink:href=\"" + (address.Contains(':', StringComparison.Ordinal) ? address : "../" + address) + "\"", StringComparison.Ordinal);
+
+            // The link follows a change after the load.
+            shape.ChangeToLink(new Uri("https://example.com/other.ods"), false);
+            using var output = new MemoryStream();
+            loaded.Save(output, DocumentFormat.Odp);
+            using var again = Presentation.Load(output.ToArray());
+            Assert.AreEqual("https://example.com/other.ods", ((LinkedOle)((EmbeddedObjectShape)again.Slides[0].Shapes.FindByName("Linked").Single()).Source).Target.OriginalString);
         }
     }
 
     [TestMethod]
     public void OtherFrame_WithoutAPicture_IsReportedAsLostData()
     {
-        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddOleObject(new Uri("file:///book.xlsx"), "Excel.Sheet.12", s_bounds).Preview = null);
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => AddUnknownObject(slide, null));
         loaded.Dispose();
 
         Assert.AreEqual(LossSeverity.DataLoss, Loss(report, "PS2359").Severity);

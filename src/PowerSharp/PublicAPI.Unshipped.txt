@@ -15526,6 +15526,7 @@ PowerSharp.Objects.OleEmbeddingRequest.Equals(PowerSharp.Objects.OleEmbeddingReq
 PowerSharp.Objects.OleEmbeddingRequest.FileName.get -> string!
 PowerSharp.Objects.OleEmbeddingRequest.FileName.init -> void
 PowerSharp.Objects.OleEmbeddingRequest.OleEmbeddingRequest(System.ReadOnlyMemory<byte> Data, string! FileName, string? ProgId = null, string? ContentType = null) -> void
+PowerSharp.Objects.OleEmbeddingRequest.OleEmbeddingRequest(System.IO.Stream! data, string! fileName) -> void
 PowerSharp.Objects.OleEmbeddingRequest.ProgId.get -> string?
 PowerSharp.Objects.OleEmbeddingRequest.ProgId.init -> void
 PowerSharp.Objects.EmbeddedObjectShape.ReplaceData(PowerSharp.Objects.OleEmbeddingRequest! request, PowerSharp.Objects.OlePreviewPolicy preview = PowerSharp.Objects.OlePreviewPolicy.Keep) -> void
@@ -21495,6 +21496,24 @@ static PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ope
 static PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.ConvertSvgToShapesOperation() -> void
+static PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.KeepPicture.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.KeepPicture.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.TextAsShapes.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.ConvertSvgToShapesOperation.TextAsShapes.init -> void
+PowerSharp.Pictures.PictureShape.ConvertSvgToShapes(PowerSharp.Pictures.IImageProcessingService! service, bool keepPicture = false, bool textAsShapes = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.ShapeGroup?
+PowerSharp.Pictures.IImageProcessingService.ConvertSvgToShapes(PowerSharp.Pictures.PresentationImage! svg, PowerSharp.Shapes.ShapeList! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Primitives.Geometry.RelativeRect crop, bool textAsShapes, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Shapes.ShapeGroup?
 static PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? left, PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? left, PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? right) -> bool
 PowerSharp.AgentInterface.Views.DescribeOptions.Images.get -> PowerSharp.Pictures.IImageProcessingService?

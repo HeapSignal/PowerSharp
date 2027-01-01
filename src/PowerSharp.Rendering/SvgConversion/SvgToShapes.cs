@@ -98,7 +98,7 @@ internal sealed class SvgToShapes
         _scaleY = bounds.Height.Emu / (double)list.PageSize.Height;
     }
 
-    internal static ShapeGroup Convert(SvgPicture svg, ShapeList shapes, Rect2D bounds, SvgToShapesOptions options, CancellationToken cancellationToken)
+    internal static ShapeGroup Convert(SvgPicture svg, ShapeList shapes, Rect2D bounds, SvgToShapesOptions options, CancellationToken cancellationToken, RelativeRect crop = default)
     {
         ArgumentNullException.ThrowIfNull(svg);
         ArgumentNullException.ThrowIfNull(shapes);
@@ -116,18 +116,31 @@ internal sealed class SvgToShapes
         // Without a resolver the source reads data URIs only: no file and no address is opened (section 6.9.11).
         var source = new SvgImageSource(new SvgImageOptions { Decoders = ImageDecoderSet.Of(shapes.FindPresentation()?.ImageDecoders) }, reporter);
 
+        // What a crop leaves is the page of the display list, and its clip cuts the rest off.
+        RectangleF? shown = crop == RelativeRect.None ? null : Visible(width, height, crop);
+        (double pageWidth, double pageHeight) = shown is { } part ? (part.Width, part.Height) : (width, height);
+
         // Filters are drawn at the resolution of the pictures.
-        double resolution = Math.Min(options.RasterScale * Math.Sqrt(bounds.Width.Emu / width * (bounds.Height.Emu / height)) / EmuPerPixel, RasterFallbackPieces.MaxSide / Math.Max(width, height));
+        double resolution = Math.Min(options.RasterScale * Math.Sqrt(bounds.Width.Emu / pageWidth * (bounds.Height.Emu / pageHeight)) / EmuPerPixel, RasterFallbackPieces.MaxSide / Math.Max(width, height));
         using var images = new SvgPictures(source, blobs, reporter, CreateOptions);
-        DisplayList list = Interpret(document, width, height, CreateOptions() with { MarkElements = true, Pictures = images }, reporter, cancellationToken);
+        DisplayList list = Interpret(document, width, height, CreateOptions() with { MarkElements = true, Pictures = images }, shown, reporter, cancellationToken);
         var converter = new SvgToShapes(new SvgScene(list, images, backend), bounds, options, cancellationToken);
         SvgNode root = converter.Read(out int draws, out int pictures);
         root.Raster |= draws > MaxDraws || pictures > MaxPictures;
 
         var group = new ShapeGroup();
         shapes.Add(group);
-        converter._presentation = group.Presentation ?? throw new ArgumentException("The shapes belong to no presentation.", nameof(shapes));
-        converter.Write(root, group.Shapes);
+        try
+        {
+            converter._presentation = group.Presentation ?? throw new ArgumentException("The shapes belong to no presentation.", nameof(shapes));
+            converter.Write(root, group.Shapes);
+        }
+        catch
+        {
+            _ = shapes.Remove(group);
+            throw;
+        }
+
         Frame(group);
         group.Name = "SVG";
         return group;
@@ -145,11 +158,36 @@ internal sealed class SvgToShapes
     }
 
     // The display list in pixels of the intrinsic size, with an element scope around every element.
-    private static DisplayList Interpret(SvgDocument document, double width, double height, SvgRenderOptions options, DiagnosticsReporter reporter, CancellationToken cancellationToken)
+    private static DisplayList Interpret(SvgDocument document, double width, double height, SvgRenderOptions options, RectangleF? shown, DiagnosticsReporter reporter, CancellationToken cancellationToken)
     {
-        var builder = new DisplayListBuilder(new SizeF((float)width, (float)height), diagnostics: reporter);
-        new SvgRenderTree(document, options, reporter, cancellationToken).Render(builder, width, height);
+        var tree = new SvgRenderTree(document, options, reporter, cancellationToken);
+        if (shown is not { } part)
+        {
+            var whole = new DisplayListBuilder(new SizeF((float)width, (float)height), diagnostics: reporter);
+            tree.Render(whole, width, height);
+            return whole.Build();
+        }
+
+        var builder = new DisplayListBuilder(new SizeF(part.Width, part.Height), diagnostics: reporter);
+        using (builder.Clip(builder.AddPath(Rectangle(new RectangleF(0, 0, part.Width, part.Height)))))
+        using (builder.Transform(Matrix3x2.CreateTranslation(-part.X, -part.Y)))
+        {
+            tree.Render(builder, width, height);
+        }
+
         return builder.Build();
+    }
+
+    // The part of the image that a crop leaves, in pixels; a negative crop adds empty space.
+    private static RectangleF Visible(double width, double height, RelativeRect crop)
+    {
+        double left = (double)crop.Left.Units / Ratio.UnitsPerWhole;
+        double top = (double)crop.Top.Units / Ratio.UnitsPerWhole;
+        double right = (double)crop.Right.Units / Ratio.UnitsPerWhole;
+        double bottom = (double)crop.Bottom.Units / Ratio.UnitsPerWhole;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(1 - left - right, nameof(crop));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(1 - top - bottom, nameof(crop));
+        return new RectangleF((float)(left * width), (float)(top * height), (float)((1 - left - right) * width), (float)((1 - top - bottom) * height));
     }
 
     // The group takes the frame of its children, and its child space is the space of the page, so that every child stays where it was put.
@@ -391,7 +429,7 @@ internal sealed class SvgToShapes
                 Add(outline, FillRule.NonZero, glyphs.FillPaint is null && glyphs.Stroke is { } line ? _list.Resources.Strokes[line] : null, draw.Transform, node);
                 break;
             case Opcode.DrawImage when Place(draw) is { } place:
-                Add(UnitRectangle(place.Shown), FillRule.NonZero, null, command.AsDrawImage(payloads).Transform * draw.Transform, new object());
+                Add(Rectangle(place.Shown), FillRule.NonZero, null, command.AsDrawImage(payloads).Transform * draw.Transform, new object());
                 break;
             default:
                 // A picture covers the page for all that is known here; it becomes a picture either way.
@@ -734,7 +772,7 @@ internal sealed class SvgToShapes
         }
     }
 
-    private static Graphics.Paths.Path UnitRectangle(RectangleF part)
+    private static Graphics.Paths.Path Rectangle(RectangleF part)
     {
         var builder = new Graphics.Paths.PathBuilder();
         _ = builder.MoveTo(new Vector2(part.Left, part.Top)).LineTo(new Vector2(part.Right, part.Top)).LineTo(new Vector2(part.Right, part.Bottom)).LineTo(new Vector2(part.Left, part.Bottom)).Close();

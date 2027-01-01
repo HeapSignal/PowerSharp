@@ -15,7 +15,25 @@ namespace PowerSharp.Objects;
 /// <param name="FileName">Its name; a path before it is dropped.</param>
 /// <param name="ProgId">The programmatic identifier of an OOXML document, or <see langword="null"/> for the one of its type. Other files are <c>Package</c> objects.</param>
 /// <param name="ContentType">The content type, or <see langword="null"/> to go by the extension.</param>
-public sealed record OleEmbeddingRequest(ReadOnlyMemory<byte> Data, string FileName, string? ProgId = null, string? ContentType = null);
+public sealed record OleEmbeddingRequest(ReadOnlyMemory<byte> Data, string FileName, string? ProgId = null, string? ContentType = null)
+{
+    /// <summary>Makes a request from a stream, which is read from where it stands to its end and stays open.</summary>
+    /// <param name="data">The bytes of the file.</param>
+    /// <param name="fileName">Its name; a path before it is dropped.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
+    public OleEmbeddingRequest(Stream data, string fileName)
+        : this(ReadToEnd(data), fileName)
+    {
+    }
+
+    private static ReadOnlyMemory<byte> ReadToEnd(Stream data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        using var content = new MemoryStream();
+        data.CopyTo(content);
+        return content.ToArray();
+    }
+}
 
 /// <summary>What happens to the preview when the data of an OLE object is replaced.</summary>
 /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>

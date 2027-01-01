@@ -2,6 +2,11 @@
 
 using System.Linq;
 using System.Xml.Linq;
+using PowerSharp.Formats;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Ppt;
+using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
@@ -42,6 +47,42 @@ public sealed class CameraFeedMappingTests
 
         Assert.AreEqual(ShapeKind.Picture, picture.Kind);
         Assert.IsFalse(picture.IsCameraFeed);
+    }
+
+    [TestMethod]
+    [DataRow(DocumentFormat.Odp, false)]
+    [DataRow(DocumentFormat.Odp, true)]
+    [DataRow(DocumentFormat.Ppt, false)]
+    [DataRow(DocumentFormat.Ppt, true)]
+    public void AnotherFormat_GetsThePicture_AndTheReportSaysWhenThereIsNone(DocumentFormat format, bool hasPicture)
+    {
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.WithShapes(ObjectDecks.Plain(out _, out _), Picture("cameo")));
+        CameraFeedShape camera = presentation.Slides[0].Shapes.Shapes.OfType<CameraFeedShape>().Single();
+        if (hasPicture)
+        {
+            camera.Fill = new PictureFill(new Blip(presentation.Images.Add(ImageList.TransparentPixel.ToArray()).Reference), null, new StretchMode(null));
+        }
+
+        var collector = new ConversionReportCollector();
+        using var stream = new MemoryStream();
+        presentation.Save(stream, format, new SaveOptions { Odp = new OdpSaveOptions { ReportCollector = collector }, Ppt = new PptSaveOptions { ReportCollector = collector } });
+
+        ConversionLoss loss = collector.Report!.Losses.Single(static loss => loss.Code is "PS2359" or "PS2263");
+        Assert.AreEqual((hasPicture ? ConversionLossKind.Rasterized : ConversionLossKind.Dropped, hasPicture ? LossSeverity.Major : LossSeverity.DataLoss), (loss.Kind, loss.Severity));
+        using var loaded = Presentation.Load(stream.ToArray());
+        Assert.AreEqual(hasPicture, loaded.Slides[0].Shapes.Shapes.OfType<PictureShape>().Any(static picture => picture.Image is not null));
+    }
+
+    [TestMethod]
+    public void ACopyOfTheSlide_HasACameraFeedToo()
+    {
+        using Presentation presentation = ObjectDecks.Load(ObjectDecks.WithShapes(ObjectDecks.Plain(out _, out _), Picture("cameo")));
+
+        Slide copy = presentation.Slides.AddCopy(presentation.Slides[0]);
+
+        Assert.HasCount(1, copy.Shapes.Shapes.OfType<CameraFeedShape>());
+        using Presentation again = ObjectDecks.Load(ObjectDecks.Save(presentation));
+        Assert.HasCount(1, again.Slides[copy.Index].Shapes.Shapes.OfType<CameraFeedShape>());
     }
 
     internal static string Picture(string type)

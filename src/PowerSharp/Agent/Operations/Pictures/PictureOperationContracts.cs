@@ -346,6 +346,19 @@ public sealed record RefreshSvgFallbacksOperation() : DeckOperation("refreshSvgF
     public double? Scale { get; init; }
 }
 
+/// <summary>Replaces a picture that has an SVG image with a group of editable shapes that looks like it (FR-IMG-667); needs the image processing service.</summary>
+public sealed record ConvertSvgToShapesOperation() : DeckOperation("convertSvgToShapes")
+{
+    /// <summary>Gets the picture.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets whether the picture stays, with the group directly above it; false when left out, and the group then takes the ref of the picture.</summary>
+    public bool? KeepPicture { get; init; }
+
+    /// <summary>Gets whether text becomes outlines instead of text boxes; false when left out.</summary>
+    public bool? TextAsShapes { get; init; }
+}
+
 internal sealed class TargetPpiJsonConverter : JsonConverter<TargetPpiJson>
 {
     public override TargetPpiJson Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

@@ -25,7 +25,8 @@ internal static class PictureCompressor
         EncoderOptions encoder = ImageSniffer.DetectFormat(source) switch
         {
             ImageFormat.Jpeg => new JpegEncoderOptions(options.JpegQuality),
-            ImageFormat.Bmp or ImageFormat.Dib when !options.ConvertUncompressedToPng && !HasAlpha(image) => new BmpEncoderOptions(),
+            // A BMP image of 24 bits has no place for a color profile (FR-IMG-320), and the colors would change without it.
+            ImageFormat.Bmp or ImageFormat.Dib when !options.ConvertUncompressedToPng && !HasAlpha(image) && image.Profile is null => new BmpEncoderOptions(),
             ImageFormat.Tiff => Tiff(source, options),
             ImageFormat.Gif => new GifEncoderOptions(),
             ImageFormat.WebP => new WebPEncoderOptions(),

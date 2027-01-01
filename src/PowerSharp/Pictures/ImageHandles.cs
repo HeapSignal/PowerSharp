@@ -269,7 +269,7 @@ internal static class ImageHandles
 
         if (blip.SvgPicture == old)
         {
-            blip = blip with { SvgPicture = replacement };
+            blip = blip with { SvgPicture = replacement, IsSvgAlone = blip.IsSvgAlone };
         }
 
         if (blip.ImageLayer is { } layer && layer.Original == old)

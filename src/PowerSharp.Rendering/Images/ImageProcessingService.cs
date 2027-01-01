@@ -16,8 +16,11 @@ using PowerSharp.Pictures;
 using PowerSharp.Pictures.Compression;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images.Compression;
+using PowerSharp.Rendering.SvgConversion;
+using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Images;
@@ -36,6 +39,26 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageD
     {
         ArgumentNullException.ThrowIfNull(svg);
         return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, ImagePixels.DecodersOf(svg), cancellationToken);
+    }
+
+    public ShapeGroup? ConvertSvgToShapes(PresentationImage svg, ShapeList shapes, Rect2D bounds, RelativeRect crop, bool textAsShapes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(svg);
+        try
+        {
+            ShapeGroup group = SvgToShapes.Convert(SvgPicture.FromBytes(svg.ReadAllBytes()), shapes, bounds, new SvgToShapesOptions { TextAsShapes = textAsShapes, Fonts = fonts }, cancellationToken, crop);
+            if (group.Shapes.Count > 0)
+            {
+                return group;
+            }
+
+            _ = shapes.Remove(group);
+            return null;
+        }
+        catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
+        {
+            return null;
+        }
     }
 
     // A vector image is read; a raster image is decoded to the pixels of its first frame.

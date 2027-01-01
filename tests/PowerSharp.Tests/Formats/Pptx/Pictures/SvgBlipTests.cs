@@ -721,4 +721,24 @@ public sealed class SvgBlipTests
         saved.AssertRelationship((string?)written.Attribute(s_r + "embed"), ImageType, Media + "image2.png", "image/png", ImageList.TransparentPixel.ToArray());
         saved.AssertRelationship((string?)written.Descendants(s_asvg + "svgBlip").Single().Attribute(s_r + "embed"), ImageType, Media + "image1.svg", "image/svg+xml", s_svg);
     }
+
+    /// <summary>So does one that a caller sets without a raster picture; a file that has none keeps its form, also after a change of the picture (SR-IMG-026).</summary>
+    [TestMethod]
+    public void BlipWithOnlyAnSvgImage_GetsARasterPictureUnlessAFileHadItSo()
+    {
+        using var deck = Deck.Build();
+        ImageReference svg = deck.Presentation.Images.Add(s_svg).Reference;
+        var frame = new PictureShape { Fill = new PictureFill(new Blip(svgImage: svg)) };
+        deck.Slide.Shapes.Shapes.Add(frame);
+
+        Saved saved = deck.Save();
+        saved.AssertRelationship((string?)saved.Blips.Single().Attribute(s_r + "embed"), ImageType, Media + "image2.png", "image/png", ImageList.TransparentPixel.ToArray());
+
+        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { IsSvgAlone = true, Compression = BlipCompression.Screen } };
+        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { Compression = BlipCompression.Print } };
+        Assert.IsNull(deck.Save().Blips.Single().Attribute(s_r + "embed"));
+
+        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { SvgPicture = svg, Compression = BlipCompression.Screen } };
+        Assert.IsNotNull(deck.Save().Blips.Single().Attribute(s_r + "embed"));
+    }
 }

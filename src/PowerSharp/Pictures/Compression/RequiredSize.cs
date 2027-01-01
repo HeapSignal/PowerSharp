@@ -31,6 +31,28 @@ internal static class RequiredSize
             && GetPixels(extent.Height, fill.Top, fill.Bottom, crop.Top, crop.Bottom, ppi) is { } height ? (width, height) : null;
     }
 
+    /// <summary>
+    /// Gets the pixels that the whole image needs for any use: a picture frame, a picture fill of a shape or a background. They are unknown for a use whose area is not known, and for a tiled fill, whose tiles
+    /// have the size that the pixels of the image give them.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="image">The image.</param>
+    /// <param name="usage">A use of it.</param>
+    /// <param name="ppi">The target in pixels per inch.</param>
+    /// <returns>The required width and height in pixels, or <see langword="null"/>.</returns>
+    internal static (long Width, long Height)? OfUse(Presentation presentation, PresentationImage image, ImageUsage usage, int ppi)
+    {
+        if (usage.Role != ImageUsageRole.Image || ImageUseArea.GetFill(presentation, image, usage) is not { Mode: StretchMode mode } fill || ImageUseArea.GetExtent(presentation, usage, fill) is not { } extent)
+        {
+            return null;
+        }
+
+        RelativeRect inner = mode.FillRect ?? RelativeRect.None;
+        RelativeRect crop = fill.SourceRect ?? RelativeRect.None;
+        return GetPixels(extent.Width, inner.Left, inner.Right, crop.Left, crop.Right, ppi) is { } width
+            && GetPixels(extent.Height, inner.Top, inner.Bottom, crop.Top, crop.Bottom, ppi) is { } height ? (width, height) : null;
+    }
+
     /// <summary>Gets the larger of two requirements in each direction; unknown when either is.</summary>
     /// <param name="first">One requirement.</param>
     /// <param name="second">The other.</param>

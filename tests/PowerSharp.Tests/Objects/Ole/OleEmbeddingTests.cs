@@ -130,4 +130,18 @@ public sealed class OleEmbeddingTests
         Assert.AreEqual(("Excel.Sheet.12", transform), (replaced.ProgId, replaced.DeclaredTransform));
         CollectionAssert.AreEqual("PK\u0003\u0004new"u8.ToArray(), Native(replaced));
     }
+
+    [TestMethod]
+    [Requirement("IR-MED-004")]
+    public void ARequestFromAStream_IsThatOfItsRemainingBytes_AndLeavesItOpen()
+    {
+        using var stream = new MemoryStream([9, 1, 2, 3]) { Position = 1 };
+
+        var request = new OleEmbeddingRequest(stream, "data.bin");
+
+        CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, request.Data.ToArray());
+        Assert.AreEqual(("data.bin", null, null), (request.FileName, request.ProgId, request.ContentType));
+        Assert.IsTrue(stream.CanRead);
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => new OleEmbeddingRequest((Stream)null!, "data.bin"));
+    }
 }

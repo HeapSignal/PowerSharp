@@ -23,6 +23,7 @@ namespace PowerSharp.Formatting;
 public sealed record Blip
 {
     private readonly IReadOnlyList<ImageEffect> _effects;
+    private readonly ImageReference? _svgPicture;
 
     /// <summary>Initializes a blip.</summary>
     /// <param name="image">The embedded raster image (<c>r:embed</c>), or <see langword="null"/>.</param>
@@ -80,7 +81,21 @@ public sealed record Blip
 
     /// <summary>Gets the SVG image of the <c>asvg:svgBlip</c> extension (FR-FMT-053); the raster <see cref="Image"/> remains the fallback.</summary>
     /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
-    public ImageReference? SvgPicture { get; init; }
+    public ImageReference? SvgPicture
+    {
+        get => _svgPicture;
+        init
+        {
+            _svgPicture = value;
+            IsSvgAlone = false;
+        }
+    }
+
+    /// <summary>
+    /// Gets whether a file had the SVG image without a raster picture; a save then writes it so again. An SVG image that a caller sets without one gets a fallback (SR-IMG-026). Equality leaves it out, because both show
+    /// the same.
+    /// </summary>
+    internal bool IsSvgAlone { get; init; }
 
     /// <summary>Gets the preserved Office image layer of <c>a14:imgProps</c>, exposed read-only (FR-FMT-054); <see langword="null"/> when there is none.</summary>
     /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
