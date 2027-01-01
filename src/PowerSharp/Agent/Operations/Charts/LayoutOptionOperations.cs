@@ -7,6 +7,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
@@ -18,7 +20,7 @@ public sealed record SetChartLayoutOperation() : DeckOperation("setChartLayout")
     /// <summary>Gets the ref of the plot area, a title, the legend, the data label of a point or a trendline.</summary>
     public required string Target { get; init; }
 
-    /// <summary>Gets <c>auto</c>, or <c>{x, y, width, height, mode, target}</c> in fractions of the chart.</summary>
+    /// <summary>Gets <c>auto</c>, or <c>{x, y, width, height, xMode, yMode, widthMode, heightMode, target}</c> in fractions of the chart. A mode is <c>factor</c>, the usual one, or <c>edge</c>; <c>mode</c> is that of every member without one of its own.</summary>
     public required JsonElement Layout { get; init; }
 }
 
@@ -77,6 +79,10 @@ public sealed record SetChartOptionsOperation() : DeckOperation("setChartOptions
 
     /// <summary>Gets a value indicating whether cells with the error <c>#N/A</c> show what blank cells do.</summary>
     public bool? NotAvailableAsBlank { get; init; }
+
+    /// <summary>Gets the language that the chart was edited in, such as <c>en-US</c>, which numbers, dates and the summary of the chart follow; <see langword="null"/> removes it.</summary>
+    [JsonConverter(typeof(ChartElementOrNullConverter))]
+    public JsonElement? EditingLanguage { get; init; }
 
     /// <summary>Gets a value indicating whether the points have colors of their own.</summary>
     public bool? VaryColors { get; init; }
@@ -212,7 +218,7 @@ internal static class LayoutOptionOperations
             if (value.ValueKind != JsonValueKind.Object || !TryLayout(value, isPlotArea, out layout))
             {
                 fault(
-                    ChartErrorCodes.InvalidManualLayout, "/layout", "A layout is auto, or finite fractions x, y, width, height with the mode factor or edge; only the plot area has a target.",
+                    ChartErrorCodes.InvalidManualLayout, "/layout", "A layout is auto, or finite fractions x, y, width, height, each with a mode (xMode, yMode, widthMode, heightMode, or mode for all) that is factor or edge; only the plot area has a target.",
                     "auto or a layout object", value.ToString());
                 return;
             }
@@ -254,20 +260,17 @@ internal static class LayoutOptionOperations
     {
         layout = null;
         var result = new ManualLayout(isPlotArea ? LayoutTarget.Inner : LayoutTarget.Outer);
-        LayoutMode mode = LayoutMode.Factor;
-        if (value.TryGetProperty("mode", out JsonElement given))
+        if (!TryMode(value, "mode", out LayoutMode? all) || !TryMode(value, "xMode", out LayoutMode? x) || !TryMode(value, "yMode", out LayoutMode? y)
+            || !TryMode(value, "widthMode", out LayoutMode? width) || !TryMode(value, "heightMode", out LayoutMode? height))
         {
-            if (given.ValueKind != JsonValueKind.String || given.GetString() is not ("factor" or "edge"))
-            {
-                return false;
-            }
-
-            mode = given.GetString() == "edge" ? LayoutMode.Edge : LayoutMode.Factor;
+            return false;
         }
 
+        result = result with { XMode = x ?? LayoutMode.Factor, YMode = y ?? LayoutMode.Factor, WidthMode = width ?? LayoutMode.Factor, HeightMode = height ?? LayoutMode.Factor };
+        LayoutMode mode = all ?? LayoutMode.Factor;
         foreach (JsonProperty member in value.EnumerateObject())
         {
-            if (member.Name == "mode")
+            if (member.Name is "mode" or "xMode" or "yMode" or "widthMode" or "heightMode")
             {
                 continue;
             }
@@ -292,16 +295,16 @@ internal static class LayoutOptionOperations
             switch (member.Name)
             {
                 case "x":
-                    result = result with { X = number, XMode = mode };
+                    result = result with { X = number, XMode = x ?? mode };
                     break;
                 case "y":
-                    result = result with { Y = number, YMode = mode };
+                    result = result with { Y = number, YMode = y ?? mode };
                     break;
                 case "width":
-                    result = result with { Width = number, WidthMode = mode };
+                    result = result with { Width = number, WidthMode = width ?? mode };
                     break;
                 case "height":
-                    result = result with { Height = number, HeightMode = mode };
+                    result = result with { Height = number, HeightMode = height ?? mode };
                     break;
                 default:
                     return false;
@@ -310,6 +313,24 @@ internal static class LayoutOptionOperations
 
         layout = result;
         return true;
+    }
+
+    // False when the member is there and is no mode.
+    private static bool TryMode(JsonElement value, string name, out LayoutMode? mode)
+    {
+        mode = null;
+        if (!value.TryGetProperty(name, out JsonElement given))
+        {
+            return true;
+        }
+
+        mode = given.ValueKind != JsonValueKind.String ? null : given.GetString() switch
+        {
+            "factor" => LayoutMode.Factor,
+            "edge" => LayoutMode.Edge,
+            _ => null,
+        };
+        return mode is not null;
     }
 
     private static void Edit(SetChartTextOperation operation, Chart chart, ChartPath path, ChartFault fault)
@@ -365,6 +386,7 @@ internal static class LayoutOptionOperations
             { NotAvailableAsBlank: not null } => "/notAvailableAsBlank",
             { Date1904: not null } => "/date1904",
             { Protection: not null } => "/protection",
+            { EditingLanguage: not null } => "/editingLanguage",
             { VaryColors: not null } => "/varyColors",
             _ => null,
         };
@@ -386,6 +408,18 @@ internal static class LayoutOptionOperations
             own = new ChartProtection(
                 locks.ChartObject ?? own.ChartObject, locks.Data ?? own.Data, locks.Formatting ?? own.Formatting, locks.Selection ?? own.Selection, locks.UserInterface ?? own.UserInterface);
             chart.Protection = own == new ChartProtection() ? null : own;
+        }
+
+        if (operation.EditingLanguage is { } given)
+        {
+            string? language = given.ValueKind == JsonValueKind.String ? given.GetString() : null;
+            if (language is null ? given.ValueKind != JsonValueKind.Null : !LanguageTag.IsWellFormed(language))
+            {
+                fault(ChartErrorCodes.DataShapeInvalid, "/editingLanguage", "The language is not a language tag.", "a tag such as en-US, or null", MessageText.Sanitize(given.ToString()));
+                return;
+            }
+
+            chart.EditingLanguage = language;
         }
 
         bool needsGroup = operation.VaryColors is not null || operation.GapWidth is not null || operation.Overlap is not null || operation.GapDepth is not null || operation.HoleSize is not null

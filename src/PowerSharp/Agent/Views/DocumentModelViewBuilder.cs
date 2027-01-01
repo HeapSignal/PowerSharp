@@ -115,6 +115,8 @@ internal static class DocumentModelViewBuilder
             return this;
         }
 
+        internal int Count => _items.Count;
+
         internal DeckViewValue ToValue()
         {
             return DeckViewValue.FromObject(new DeckViewObject(_items));
@@ -260,15 +262,19 @@ internal static class DocumentModelViewBuilder
                 new Members().Text("language", kinsoku.Language).Text("invalidLineStartChars", kinsoku.InvalidLineStartChars).Text("invalidLineEndChars", kinsoku.InvalidLineEndChars).SetOn(builder, s_kinsoku);
             }
 
-
             ShowSettings show = node.SlideShowForReading;
-            Members showMembers = new Members().Token<ShowMode>("mode", show.Mode == SlideShowMode.Presenter ? null : PresentationPartOps.ModeOf(show.Mode)).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
-                .Flag("showAnimation", show.ShowAnimation).Flag("useTimings", show.UseTimings).Flag("showMediaControls", show.ShowMediaControls).Flag("showScrollbar", show.ShowScrollbar)
-                .Number("kioskRestartMs", show.KioskRestart is { } restart ? (long)restart.TotalMilliseconds : null);
+            // The members of setSlideShowSettings, so that the object can be sent back as it is. The mode alone says nothing when it is the usual one.
+            Members showMembers = new Members().Token<ShowMode>("mode", PresentationPartOps.ModeOf(show.Mode)).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
+                .Flag("showAnimation", show.ShowAnimation).Flag("useTimings", show.UseTimings).Flag("showMediaControls", show.ShowMediaControls).Flag("showScrollbar", show.ShowScrollbar);
+            if (show.KioskRestart is { } restart)
+            {
+                _ = showMembers.Add("kioskRestartSeconds", DeckViewValue.FromNumber(Math.Truncate(restart.TotalMilliseconds) / 1000));
+            }
+
             _ = show.Range.Kind switch
             {
-                SlideShowRangeKind.Slides => showMembers.Number("from", show.Range.Start).Number("to", show.Range.End),
-                SlideShowRangeKind.CustomShow => showMembers.Number("customShow", show.Range.Show?.Id),
+                SlideShowRangeKind.Slides => showMembers.Add("range", new Members().Number("from", show.Range.Start).Number("to", show.Range.End).ToValue()),
+                SlideShowRangeKind.CustomShow when show.Range.Show is { } custom => showMembers.Add("range", new Members().Number("customShow", custom.Id).ToValue()),
                 _ => showMembers,
             };
             if (node.Masters.Count > 0 && (show.PenColor ?? show.LaserColor) is not null)
@@ -285,7 +291,10 @@ internal static class DocumentModelViewBuilder
                 }
             }
 
-            showMembers.SetOn(builder, s_slideShow);
+            if (show.Mode != SlideShowMode.Presenter || showMembers.Count > 1)
+            {
+                showMembers.SetOn(builder, s_slideShow);
+            }
 
             if (node.CustomShowsOrNull is { Count: > 0 } shows)
             {

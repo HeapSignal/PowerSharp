@@ -37,6 +37,12 @@ internal sealed partial class ChartViewBuilder
                         members.Add(new("effects", DeckViewValue.FromArray(FormattingDescriber.EffectSummaries(effects, theme))));
                     }
 
+                    AddPictureOptions(members, point.PictureOptions);
+                    if (point.Bubble3D is { } sphere)
+                    {
+                        Add(members, "bubble3D", sphere);
+                    }
+
                     points.Add(Object(members));
                 }
             }
@@ -91,9 +97,14 @@ internal sealed partial class ChartViewBuilder
             if (format?.Line is not null)
             {
                 EffectiveLine line = format.GetEffective().Line;
-                members.Add(new(name, line.IsVisible ? LineOf(line, theme) : Object([new("type", DeckViewValue.FromToken("none"))])));
+                members.Add(new(name, LineOrNone(line, theme)));
             }
         }
+    }
+
+    private static DeckViewValue LineOrNone(EffectiveLine line, EffectiveTheme theme)
+    {
+        return line.IsVisible ? LineOf(line, theme) : DeckViewValue.FromToken("none");
     }
 
     private static DeckViewValue LineOf(EffectiveLine line, EffectiveTheme theme)

@@ -44,7 +44,7 @@
   ],
   "$defs": {
     "colorMap": {
-      "description": "A color map: default, inverted, master or all twelve names with their slots.",
+      "description": "A color map: default, inverted, master (which removes an override), or all twelve names (bg1, tx1, bg2, tx2, accent1 to accent6, hlink, folHlink) with their slots, such as dk1.",
       "type": [
         "string",
         "object"

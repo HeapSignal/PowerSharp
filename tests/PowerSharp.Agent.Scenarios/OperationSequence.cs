@@ -235,7 +235,7 @@ internal sealed partial class OperationSequence
             // A name with a line break of text has none in a file.
             JsonNode view = JsonNode.Parse(View.Replace("\\u000B", " ", StringComparison.Ordinal).Replace("_x000B_", " ", StringComparison.Ordinal).Replace('\uFFFD', ' '))!;
             _ = view["deck"]!.AsObject().Remove("format");
-            _ = view["deck"]!["slideShow"] is JsonObject show && show.Remove("showScrollbar") | show.Remove("kioskRestartMs");
+            _ = view["deck"]!["slideShow"] is JsonObject show && show.Remove("showScrollbar") | show.Remove("kioskRestartSeconds");
             Reduce(view);
             return this with { View = ScenarioJson.Write(view.AsObject()) };
         }

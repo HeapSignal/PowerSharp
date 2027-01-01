@@ -27,7 +27,7 @@
       "type": "string"
     },
     "layout": {
-      "description": "auto, or { x, y, width, height, mode, target } in fractions of the chart; mode is factor or edge, target is inner or outer."
+      "description": "auto, or { x, y, width, height, xMode, yMode, widthMode, heightMode, target } in fractions of the chart; a mode is factor (the usual one) or edge, and mode gives it for all four; target is inner or outer, for the plot area only."
     },
     "id": {
       "type": [

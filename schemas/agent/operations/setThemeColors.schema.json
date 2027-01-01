@@ -61,7 +61,7 @@
         },
         {
           "type": "object",
-          "description": "Colors by slot.",
+          "description": "Colors by slot; dk1, lt1, dk2, lt2, hlink and folHlink, as the DeckView has them, are the same slots.",
           "properties": {
             "dark1": {
               "type": [
@@ -130,6 +130,42 @@
               ]
             },
             "followedHyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dk1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "lt1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dk2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "lt2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "hlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "folHlink": {
               "type": [
                 "string",
                 "object"

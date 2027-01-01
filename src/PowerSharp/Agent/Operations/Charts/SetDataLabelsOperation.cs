@@ -6,6 +6,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
@@ -70,6 +73,9 @@ public sealed record SetDataLabelsOperation() : DeckOperation("setDataLabels")
     /// <summary>Gets the cells whose texts the labels of a series show, such as <c>Sheet1!$D$2:$D$5</c>.</summary>
     public string? ValueFromCellsRange { get; init; }
 
+    /// <summary>Gets the shape of the labels when they are callouts: a preset such as <c>wedgeRectCallout</c>.</summary>
+    public string? CalloutShape { get; init; }
+
     /// <summary>Gets a value indicating whether the labels are removed.</summary>
     public bool Delete { get; init; }
 }
@@ -131,6 +137,7 @@ internal static class SetDataLabelsOperations
             { Text.ValueKind: not JsonValueKind.Undefined } => "/text",
             { ValueFromCellsRange: not null } => "/valueFromCellsRange",
             { LeaderLines: true } => "/leaderLines",
+            { CalloutShape: not null } => "/calloutShape",
             { Show.Percentage: true } => "/show/percentage",
             { Show.BubbleSize: true } => "/show/bubbleSize",
             { Show.LegendKey: true } => "/show/legendKey",
@@ -237,6 +244,17 @@ internal static class SetDataLabelsOperations
             }
 
             labels.NumberFormat = code;
+        }
+
+        if (operation.CalloutShape is { } token)
+        {
+            if (!PresetShapeTokens.TryParse(token, out PresetShape shape))
+            {
+                fault(ChartErrorCodes.DataShapeInvalid, "/calloutShape", "The name of the shape is not known.", "a preset shape such as wedgeRectCallout", MessageText.Sanitize(token));
+                return false;
+            }
+
+            labels.CalloutShape = shape;
         }
 
         if (operation.Show is { } show)

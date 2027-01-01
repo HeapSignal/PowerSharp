@@ -147,6 +147,13 @@
       ],
       "description": "The cells whose texts the labels of a series show, such as Sheet1!$D$2:$D$5."
     },
+    "calloutShape": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The preset shape of labels that are callouts, such as wedgeRectCallout."
+    },
     "delete": {
       "type": "boolean"
     },

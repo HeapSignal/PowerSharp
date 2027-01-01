@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -76,7 +77,23 @@ public sealed record SetDataTableOperation() : DeckOperation("setDataTable")
     public double? FontSize { get; init; }
 }
 
-/// <summary>Turns and scales a 3-D chart (spec 16 section 12.3).</summary>
+/// <summary>The floor or a wall of a 3-D chart. Members that are left out stay.</summary>
+public sealed record ChartSurfaceJson
+{
+    /// <summary>Gets the thickness in percent of the largest side of the plot area.</summary>
+    public int? Thickness { get; init; }
+
+    /// <summary>Gets the fill.</summary>
+    public FillSpecJson? Fill { get; init; }
+
+    /// <summary>Gets the line.</summary>
+    public LineSpecJson? Line { get; init; }
+
+    /// <summary>Gets how a picture fill is applied.</summary>
+    public ChartPictureOptionsJson? PictureOptions { get; init; }
+}
+
+/// <summary>Turns and scales a 3-D chart, and formats its floor and walls (spec 16 section 12.3).</summary>
 public sealed record SetView3DOperation() : DeckOperation("setView3D")
 {
     /// <summary>Gets the ref of the chart.</summary>
@@ -100,6 +117,15 @@ public sealed record SetView3DOperation() : DeckOperation("setView3D")
 
     /// <summary>Gets a value indicating whether the axes keep right angles.</summary>
     public bool? RightAngleAxes { get; init; }
+
+    /// <summary>Gets the floor.</summary>
+    public ChartSurfaceJson? Floor { get; init; }
+
+    /// <summary>Gets the wall at the side.</summary>
+    public ChartSurfaceJson? SideWall { get; init; }
+
+    /// <summary>Gets the wall at the back.</summary>
+    public ChartSurfaceJson? BackWall { get; init; }
 }
 
 internal static class DecorationOperations
@@ -107,6 +133,7 @@ internal static class DecorationOperations
     private sealed record Lines(LineRequest? Drop, LineRequest? HighLow, LineRequest? Series, FillRequest? Up, FillRequest? Down);
 
     private static readonly ConditionalWeakTable<SetChartLinesOperation, Lines> s_lines = [];
+    private static readonly ConditionalWeakTable<SetView3DOperation, ChartFormatRequest?[]> s_surfaces = [];
 
     public static void Validate(SetChartLinesOperation operation, ValidationContext context)
     {
@@ -151,15 +178,29 @@ internal static class DecorationOperations
 
     public static void Validate(SetView3DOperation operation, ValidationContext context)
     {
+        int errors = context.Errors.Count;
+        ChartFormatRequest?[] formats = [.. Surfaces(operation).Select(one => one.Given is { } given ? ChartFormatRequest.Parse(context, given.Fill, given.Line, null, null, one.Pointer) : null)];
+        if (context.Errors.Count != errors)
+        {
+            return;
+        }
+
+        s_surfaces.AddOrUpdate(operation, formats);
         if (TryPath(context, operation.Target) is { } path && Is<Chart>(context, path, operation.Target, "a chart"))
         {
-            _ = Trial(context, path, operation.Target, (chart, _, fault) => Edit(operation, chart, fault));
+            _ = Trial(context, path, operation.Target, (chart, _, fault) => Edit(operation, formats, chart, fault));
         }
     }
 
     public static void Apply(SetView3DOperation operation, ApplyContext context)
     {
-        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, chart, fault));
+        ChartFormatRequest?[] formats = s_surfaces.TryGetValue(operation, out ChartFormatRequest?[]? found) ? found : throw new InvalidOperationException("The surfaces were not parsed.");
+        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, formats, chart, fault));
+    }
+
+    private static (ChartSurfaceJson? Given, string Pointer)[] Surfaces(SetView3DOperation operation)
+    {
+        return [(operation.Floor, "/floor"), (operation.SideWall, "/sideWall"), (operation.BackWall, "/backWall")];
     }
 
     private static LineRequest? Read(SpecReader reader, JsonElement value, string pointer)
@@ -316,7 +357,28 @@ internal static class DecorationOperations
         return true;
     }
 
-    private static void Edit(SetView3DOperation operation, Chart chart, ChartFault fault)
+    private static bool Surface(ChartSurface surface, ChartSurfaceJson given, ChartFormatRequest format, string pointer, ChartFault fault)
+    {
+        if (!Range(given.Thickness, 0, int.MaxValue, pointer + "/thickness", fault) || !format.ApplyTo(surface.Format, fault))
+        {
+            return false;
+        }
+
+        surface.Thickness = given.Thickness ?? surface.Thickness;
+        if (given.PictureOptions is { } pictures)
+        {
+            if (!pictures.TryChange(surface.PictureOptions, pointer + "/pictureOptions", fault, out PictureOptions? changed))
+            {
+                return false;
+            }
+
+            surface.PictureOptions = changed;
+        }
+
+        return true;
+    }
+
+    private static void Edit(SetView3DOperation operation, ChartFormatRequest?[] formats, Chart chart, ChartFault fault)
     {
         if (!chart.Traits.Is3D)
         {
@@ -352,5 +414,14 @@ internal static class DecorationOperations
         view.Perspective = operation.Perspective ?? view.Perspective;
         view.DepthPercent = operation.DepthPercent ?? view.DepthPercent;
         view.RightAngleAxes = operation.RightAngleAxes ?? view.RightAngleAxes;
+        ChartSurface[] surfaces = [chart.Floor, chart.SideWall, chart.BackWall];
+        (ChartSurfaceJson? Given, string Pointer)[] given = Surfaces(operation);
+        for (int i = 0; i < surfaces.Length; i++)
+        {
+            if (given[i].Given is { } one && !Surface(surfaces[i], one, formats[i]!, given[i].Pointer, fault))
+            {
+                return;
+            }
+        }
     }
 }

@@ -44,6 +44,15 @@
         "null"
       ]
     },
+    "sideAlignment": {
+      "enum": [
+        "minimum",
+        "center",
+        "maximum",
+        null
+      ],
+      "description": "Where the legend of an extended chart is along its side."
+    },
     "fontSize": {
       "type": [
         "number",

@@ -239,8 +239,8 @@ public sealed record SetSlideShowSettingsOperation() : DeckOperation("setSlideSh
     /// <summary>Gets whether a browsed show has a scroll bar.</summary>
     public bool? ShowScrollbar { get; init; }
 
-    /// <summary>Gets the idle time after which a kiosk show starts again, 1 to 86400 seconds.</summary>
-    public int? KioskRestartSeconds { get; init; }
+    /// <summary>Gets the idle time after which a kiosk show starts again, 0 to 4294967.295 seconds. A file holds whole milliseconds.</summary>
+    public double? KioskRestartSeconds { get; init; }
 
     /// <summary>Gets whether the show starts again after the last slide.</summary>
     public bool? Loop { get; init; }
@@ -482,7 +482,7 @@ internal static class PresentationPartOps
     {
         if (operation.KioskRestartSeconds is { } seconds)
         {
-            _ = context.CheckRange<int>(seconds, 1, 86400, "/kioskRestartSeconds");
+            _ = context.CheckRange<double>(seconds, 0, ShowSettings.MaxKioskRestart.TotalSeconds, "/kioskRestartSeconds");
         }
 
         if (operation.Range is { CustomShow: { } id } && context.Presentation.CustomShows.FindById(id) is null)
@@ -517,7 +517,7 @@ internal static class PresentationPartOps
             _ => SlideShowMode.Presenter,
         };
         settings.ShowScrollbar = operation.ShowScrollbar ?? settings.ShowScrollbar;
-        settings.KioskRestart = operation.KioskRestartSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : settings.KioskRestart;
+        settings.KioskRestart = operation.KioskRestartSeconds is { } seconds ? TimeSpan.FromMilliseconds(Math.Round(seconds * 1000)) : settings.KioskRestart;
         settings.Loop = operation.Loop ?? settings.Loop;
         settings.ShowNarration = operation.ShowNarration ?? settings.ShowNarration;
         settings.ShowAnimation = operation.ShowAnimation ?? settings.ShowAnimation;

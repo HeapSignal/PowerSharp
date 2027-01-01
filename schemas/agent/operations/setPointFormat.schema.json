@@ -125,6 +125,57 @@
         "null"
       ]
     },
+    "pictureOptions": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "stretch",
+            "stack",
+            "stackScale",
+            null
+          ]
+        },
+        "stackUnit": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "How many units of the value axis a picture stands for, with the format stackScale."
+        },
+        "applyToFront": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "applyToSides": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "applyToEnd": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "How a picture fill is applied to the bar."
+    },
+    "bubble3D": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Draws the bubble as a sphere."
+    },
     "clear": {
       "type": "boolean"
     },

@@ -30,6 +30,11 @@ internal sealed partial class ChartViewBuilder
         Flag(options, "showDataLabelsOverMax", chart.ShowLabelsAboveMaximum);
         Flag(options, "notAvailableAsBlank", chart.DisplayNotAvailableAsBlank == true);
         Flag(options, "date1904", chart.Date1904);
+        if (chart.EditingLanguage is { } language)
+        {
+            options.Add(new("editingLanguage", DeckViewValue.FromText(language)));
+        }
+
         if (chart.Protection is { } locks)
         {
             Members locked = [];
@@ -85,6 +90,9 @@ internal sealed partial class ChartViewBuilder
             Add(angles, "depthPercent", view.DepthPercent);
             Add(angles, "heightPercent", view.HeightPercent);
             Flag(angles, "rightAngleAxes", view.RightAngleAxes == true);
+            AddSurface(angles, "floor", chart, chart.Floor);
+            AddSurface(angles, "sideWall", chart, chart.SideWall);
+            AddSurface(angles, "backWall", chart, chart.BackWall);
             if (angles.Count > 0)
             {
                 options.Add(new("view3D", Object(angles)));
@@ -95,6 +103,56 @@ internal sealed partial class ChartViewBuilder
         {
             members.Add(new("options", Object(options)));
         }
+    }
+
+    // What the floor or a wall declares.
+    private static void AddSurface(Members members, string name, Chart chart, ChartSurface surface)
+    {
+        Members value = [];
+        Add(value, "thickness", surface.Thickness);
+        if (ThemeOf(chart) is { } theme)
+        {
+            if (surface.Format.Fill is not null)
+            {
+                value.Add(new("fill", Object(StyleContributor.FillMembers(surface.Format.GetEffective().Fill.Value, theme))));
+            }
+
+            if (surface.Format.Line is not null && surface.Format.GetEffective().Line is var line)
+            {
+                value.Add(new("line", LineOrNone(line, theme)));
+            }
+        }
+
+        AddPictureOptions(value, surface.PictureOptions);
+        if (value.Count > 0)
+        {
+            members.Add(new(name, Object(value)));
+        }
+    }
+
+    // How a picture fill is applied, with the members of setSeriesFormat; the usual faces are left out.
+    private static void AddPictureOptions(Members members, PictureOptions? pictures)
+    {
+        if (pictures is null)
+        {
+            return;
+        }
+
+        Members value = [new("format", Token(pictures.Format))];
+        if (pictures.Format == PictureFormat.StackScale)
+        {
+            Add(value, "stackUnit", pictures.StackUnit);
+        }
+
+        foreach ((string name, bool applies) in new[] { ("applyToFront", pictures.ApplyToFront), ("applyToSides", pictures.ApplyToSides), ("applyToEnd", pictures.ApplyToEnd) })
+        {
+            if (!applies)
+            {
+                Add(value, name, false);
+            }
+        }
+
+        members.Add(new("pictureOptions", Object(value)));
     }
 
     private static void AddGroup(Members members, ChartGroup group, bool is3D)
@@ -241,6 +299,9 @@ internal sealed partial class ChartViewBuilder
         {
             members.Add(new("shape", Token(shape)));
         }
+
+        AddPictureOptions(members, series.PictureOptions);
+        Flag(members, "bubble3D", series.Bubble3D);
     }
 
     private static void AddLines(Members members, ChartLines? drop, ChartLines? highLow, UpDownBars? bars)

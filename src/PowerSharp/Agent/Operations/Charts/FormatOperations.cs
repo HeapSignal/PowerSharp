@@ -27,6 +27,47 @@ public sealed record ChartMarkerJson
     public LineSpecJson? Line { get; init; }
 }
 
+/// <summary>How a picture fill is applied to the shapes of a chart. Members that are left out stay.</summary>
+public sealed record ChartPictureOptionsJson
+{
+    /// <summary>Gets how the picture fills the shape: once, stacked, or stacked with one picture for <see cref="StackUnit"/> units.</summary>
+    [JsonConverter(typeof(ChartPictureFormatConverter))]
+    public PictureFormat? Format { get; init; }
+
+    /// <summary>Gets how many units of the value axis a picture stands for, with the format <c>stackScale</c>.</summary>
+    public double? StackUnit { get; init; }
+
+    /// <summary>Gets a value indicating whether the front of a 3-D shape has the picture.</summary>
+    public bool? ApplyToFront { get; init; }
+
+    /// <summary>Gets a value indicating whether the sides of a 3-D shape have the picture.</summary>
+    public bool? ApplyToSides { get; init; }
+
+    /// <summary>Gets a value indicating whether the ends of a 3-D shape have the picture.</summary>
+    public bool? ApplyToEnd { get; init; }
+
+    internal bool TryChange(PictureOptions? own, string pointer, ChartFault fault, out PictureOptions? changed)
+    {
+        changed = own;
+        if (StackUnit is { } unit && !(unit > 0 && double.IsFinite(unit)))
+        {
+            fault(ChartErrorCodes.OutOfRange, pointer + "/stackUnit", "A picture stands for more than 0 units.", "greater than 0", Say($"{unit}"));
+            return false;
+        }
+
+        own ??= new PictureOptions();
+        changed = own with
+        {
+            Format = Format ?? own.Format,
+            StackUnit = StackUnit ?? own.StackUnit,
+            ApplyToFront = ApplyToFront ?? own.ApplyToFront,
+            ApplyToSides = ApplyToSides ?? own.ApplyToSides,
+            ApplyToEnd = ApplyToEnd ?? own.ApplyToEnd,
+        };
+        return true;
+    }
+}
+
 /// <summary>Formats a series (spec 16 section 12.3).</summary>
 public sealed record SetSeriesFormatOperation() : DeckOperation("setSeriesFormat")
 {
@@ -60,6 +101,12 @@ public sealed record SetSeriesFormatOperation() : DeckOperation("setSeriesFormat
     /// <summary>Gets the shape of 3-D bars.</summary>
     [JsonConverter(typeof(ChartBarShapeConverter))]
     public BarShape? Shape { get; init; }
+
+    /// <summary>Gets how a picture fill is applied, for bars, areas and bubbles.</summary>
+    public ChartPictureOptionsJson? PictureOptions { get; init; }
+
+    /// <summary>Gets a value indicating whether bubbles are drawn as spheres.</summary>
+    public bool? Bubble3D { get; init; }
 }
 
 /// <summary>Formats one point (spec 16 section 12.3).</summary>
@@ -89,6 +136,12 @@ public sealed record SetPointFormatOperation() : DeckOperation("setPointFormat")
     /// <summary>Gets a value indicating whether the bar of a waterfall chart is a total, which starts at zero.</summary>
     public bool? IsSubtotal { get; init; }
 
+    /// <summary>Gets how a picture fill is applied, for bars, areas and bubbles.</summary>
+    public ChartPictureOptionsJson? PictureOptions { get; init; }
+
+    /// <summary>Gets a value indicating whether bubbles are drawn as spheres.</summary>
+    public bool? Bubble3D { get; init; }
+
     /// <summary>Gets a value indicating whether the format of the point is removed first.</summary>
     public bool Clear { get; init; }
 
@@ -99,13 +152,13 @@ public sealed record SetPointFormatOperation() : DeckOperation("setPointFormat")
 internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, EffectsRequest? Effects, FillRequest? MarkerFill, LineRequest? MarkerLine)
 {
     /// <summary>Reads the fills, lines and effects of an operation; errors are reported.</summary>
-    public static ChartFormatRequest? Parse(ValidationContext context, FillSpecJson? fill, LineSpecJson? line, EffectsSpecJson? effects, ChartMarkerJson? marker)
+    public static ChartFormatRequest? Parse(ValidationContext context, FillSpecJson? fill, LineSpecJson? line, EffectsSpecJson? effects, ChartMarkerJson? marker, string pointer = "")
     {
         int errors = context.Errors.Count;
         var reader = new SpecReader(context);
         var request = new ChartFormatRequest(
-            Read(reader, fill, "/fill"),
-            line is null ? null : LineRequest.Parse(reader, line.Value, "/line"),
+            Read(reader, fill, pointer + "/fill"),
+            line is null ? null : LineRequest.Parse(reader, line.Value, pointer + "/line"),
             effects is null ? null : EffectsRequest.Parse(reader, effects.Value, "/effects"),
             Read(reader, marker?.Fill, "/marker/fill"),
             marker?.Line is { } outline ? LineRequest.Parse(reader, outline.Value, "/marker/line") : null);
@@ -250,6 +303,24 @@ internal static class FormatOperations
         return true;
     }
 
+    // The picture options and the spheres, which only some kinds have.
+    private static bool Supports(DataSeries series, ChartPictureOptionsJson? pictures, bool? bubble3D, ChartFault fault)
+    {
+        if (pictures is not null && !ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.PictureOptions))
+        {
+            fault(ChartErrorCodes.NotSupportedByKind, "/pictureOptions", "Only bars and areas apply a picture in different ways.", "a bar, column or area series");
+            return false;
+        }
+
+        if (bubble3D is not null && !ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.Bubble3D))
+        {
+            fault(ChartErrorCodes.NotSupportedByKind, "/bubble3D", "Only bubbles are drawn as spheres.", "a bubble series");
+            return false;
+        }
+
+        return true;
+    }
+
     private static bool Markers(DataSeries series, ChartMarkerJson? marker, ChartFault fault)
     {
         if (marker is null || series.Group.Kind is ChartGroupKind.Line or ChartGroupKind.Scatter or ChartGroupKind.Radar or ChartGroupKind.Stock)
@@ -265,6 +336,11 @@ internal static class FormatOperations
     {
         DataSeries series = SeriesOf(chart, path);
         if (!Explosion(operation.Explosion, series, fault) || !Markers(series, operation.Marker, fault))
+        {
+            return;
+        }
+
+        if (!Supports(series, operation.PictureOptions, operation.Bubble3D, fault))
         {
             return;
         }
@@ -315,6 +391,16 @@ internal static class FormatOperations
         {
             series.Shape = shapeGiven;
         }
+
+        if (operation.PictureOptions is { } pictures && pictures.TryChange(series.PictureOptions, "/pictureOptions", fault, out PictureOptions? changed))
+        {
+            series.PictureOptions = changed;
+        }
+
+        if (operation.Bubble3D is { } bubble3DGiven)
+        {
+            series.Bubble3D = bubble3DGiven;
+        }
     }
 
     private static void Edit(SetPointFormatOperation operation, ChartFormatRequest request, Chart chart, ChartPath path, ChartFault fault)
@@ -328,6 +414,11 @@ internal static class FormatOperations
         if (!ChartKindCapabilities.Supports(series.Group, ChartSeriesFeatures.PointFormats))
         {
             fault(ChartErrorCodes.NotSupportedByKind, "/target", "The points of a surface have no formats of their own.", "a series of another type");
+            return;
+        }
+
+        if (!Supports(series, operation.PictureOptions, operation.Bubble3D, fault))
+        {
             return;
         }
 
@@ -347,7 +438,7 @@ internal static class FormatOperations
             series.Points[path.Point].IsSubtotal = isSubtotal;
         }
 
-        if (operation is { Fill: null, Line: null, Effects: null, Marker: null, InvertIfNegative: null, Explosion: null })
+        if (operation is { Fill: null, Line: null, Effects: null, Marker: null, InvertIfNegative: null, Explosion: null, PictureOptions: null, Bubble3D: null })
         {
             return;
         }
@@ -371,6 +462,16 @@ internal static class FormatOperations
         if (operation.Explosion is { } explosionGiven)
         {
             point.Explosion = explosionGiven;
+        }
+
+        if (operation.PictureOptions is { } pictures && pictures.TryChange(point.PictureOptions, "/pictureOptions", fault, out PictureOptions? changed))
+        {
+            point.PictureOptions = changed;
+        }
+
+        if (operation.Bubble3D is { } bubble3DGiven)
+        {
+            point.Bubble3D = bubble3DGiven;
         }
     }
 }

@@ -46,6 +46,9 @@ public abstract record ChartTrendlineOperation : DeckOperation
     /// <summary>Gets a value indicating whether R squared shows.</summary>
     public bool? DisplayRSquared { get; init; }
 
+    /// <summary>Gets the number format of the label with the equation and R squared.</summary>
+    public ChartNumberFormatJson? NumberFormat { get; init; }
+
     /// <summary>Gets the name in the legend.</summary>
     public string? Name { get; init; }
 
@@ -264,6 +267,16 @@ internal static class TrendlineOperations
         trendline.Intercept = operation.Intercept ?? trendline.Intercept;
         trendline.DisplayEquation = operation.DisplayEquation ?? trendline.DisplayEquation;
         trendline.DisplayRSquared = operation.DisplayRSquared ?? trendline.DisplayRSquared;
+        if (operation.NumberFormat is { } format)
+        {
+            if (SetAxisOperations.Format(format, "/numberFormat", fault) is not { } code)
+            {
+                return false;
+            }
+
+            trendline.GetOrCreateLabel().NumberFormat = code;
+        }
+
         trendline.Name = operation.Name ?? trendline.Name;
         Line(operation, trendline.Format);
         return true;

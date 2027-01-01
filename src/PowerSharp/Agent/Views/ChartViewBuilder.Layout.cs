@@ -17,6 +17,11 @@ internal sealed partial class ChartViewBuilder
         {
             legend.Add(new("position", Token(shown.Position)));
             Add(legend, "overlay", shown.Overlay);
+            if (shown.SideAlignment is { } along)
+            {
+                legend.Add(new("sideAlignment", Token(along)));
+            }
+
             AddManual(legend, "layout", shown.Layout);
         }
 
@@ -24,21 +29,52 @@ internal sealed partial class ChartViewBuilder
         if (chart.PlotArea.Layout is { } plot)
         {
             Members area = [];
-            AddManual(area, "layout", plot);
+            AddManual(area, "layout", plot, isPlotArea: true);
             members.Add(new("plotArea", Object(area)));
         }
 
         AddManual(members, "titleLayout", chart.Title?.Layout);
+        Members place = [];
+        if (chart.Title?.SidePosition is { } side)
+        {
+            place.Add(new("sidePosition", Token(side)));
+        }
+
+        if (chart.Title?.SideAlignment is { } alignment)
+        {
+            place.Add(new("sideAlignment", Token(alignment)));
+        }
+
+        if (place.Count > 0)
+        {
+            members.Add(new("titlePlace", Object(place)));
+        }
     }
 
-    private static void AddManual(Members members, string name, ManualLayout? layout)
+    // The layout that setChartLayout takes. Only the plot area has a target.
+    private static void AddManual(Members members, string name, ManualLayout? layout, bool isPlotArea = false)
     {
         if (layout is null)
         {
             return;
         }
 
-        Members value = [new("target", Token(layout.Target)), new("xMode", Token(layout.XMode)), new("yMode", Token(layout.YMode))];
+        Members value = [new("xMode", Token(layout.XMode)), new("yMode", Token(layout.YMode))];
+        if (isPlotArea)
+        {
+            value.Insert(0, new("target", Token(layout.Target)));
+        }
+
+        if (layout.WidthMode != LayoutMode.Factor)
+        {
+            value.Add(new("widthMode", Token(layout.WidthMode)));
+        }
+
+        if (layout.HeightMode != LayoutMode.Factor)
+        {
+            value.Add(new("heightMode", Token(layout.HeightMode)));
+        }
+
         Add(value, "x", layout.X);
         Add(value, "y", layout.Y);
         Add(value, "width", layout.Width);
@@ -73,8 +109,8 @@ internal sealed partial class ChartViewBuilder
             }
         }
 
-        Add(members, "tickLabelRotation", axis.TickLabelRotation?.Degrees);
+        Add(members, "labelRotation", axis.TickLabelRotation?.Degrees);
         Add(members, "tickLabelSkip", axis.TickLabelSkip);
-        Add(members, "deleted", axis.IsDeleted || axis.IsHidden);
+        Add(members, "visible", !(axis.IsDeleted || axis.IsHidden));
     }
 }

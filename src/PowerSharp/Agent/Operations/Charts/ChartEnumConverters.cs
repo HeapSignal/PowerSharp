@@ -64,3 +64,11 @@ internal sealed class ChartRegionLabelConverter() : EnumNameConverter<RegionLabe
 internal sealed class ChartProjectionConverter() : EnumNameConverter<RegionMapProjection>(JsonNamingPolicy.CamelCase);
 
 internal sealed class ChartMapAreaConverter() : EnumNameConverter<RegionMapArea>(JsonNamingPolicy.CamelCase);
+
+internal sealed class ChartPictureFormatConverter() : EnumNameConverter<PictureFormat>(JsonNamingPolicy.CamelCase);
+
+internal sealed class ChartSidePositionConverter() : EnumNameConverter<ChartSidePosition>(JsonNamingPolicy.CamelCase);
+
+internal sealed class ChartSideAlignmentConverter() : EnumNameConverter<ChartSideAlignment>(JsonNamingPolicy.CamelCase);
+
+internal sealed class ChartColorScalePositionKindConverter() : EnumNameConverter<ColorScalePositionKind>(JsonNamingPolicy.CamelCase);

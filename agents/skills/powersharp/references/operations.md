@@ -150,7 +150,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### addTrendline
 
-`type`* (exponential | linear | logarithmic | movingAverage | polynomial | power), `target`* string, `order` integer, `period` integer, `forward` number, `backward` number, `intercept` number, `displayEquation` boolean, `displayRSquared` boolean, `name` string, `line` lineSpec.
+`type`* (exponential | linear | logarithmic | movingAverage | polynomial | power), `target`* string, `order` integer, `period` integer, `forward` number, `backward` number, `intercept` number, `displayEquation` boolean, `displayRSquared` boolean, `numberFormat` object, `name` string, `line` lineSpec.
 
 ```json
 {"op":"addTrendline","target":"slide:256/shape:4/chart/series:0","type":"linear","displayEquation":true}
@@ -238,7 +238,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setChartExOptions
 
-`target`* string, `binning` object, `quartileMethod` (exclusive | inclusive), `showMeanLine` boolean, `showMeanMarkers` boolean, `showInnerPoints` boolean, `showOutliers` boolean, `parentLabelLayout` (none | banner | overlapping), `subtotals` list of integer, `showConnectorLines` boolean, `regionLabels` (none | bestFitOnly | showAll), `projection` (automatic | mercator | miller | robinson | albers), `area` (automatic | dataOnly | postalCode | county | state | countryRegion | countryRegionList | world).
+`target`* string, `binning` object, `quartileMethod` (exclusive | inclusive), `showMeanLine` boolean, `showMeanMarkers` boolean, `showInnerPoints` boolean, `showOutliers` boolean, `parentLabelLayout` (none | banner | overlapping), `subtotals` list of integer, `showConnectorLines` boolean, `regionLabels` (none | bestFitOnly | showAll), `projection` (automatic | mercator | miller | robinson | albers), `area` (automatic | dataOnly | postalCode | county | state | countryRegion | countryRegionList | world), `cultureLanguage` string, `cultureRegion` string, `valueColors` object.
 
 ```json
 {"op":"setChartExOptions","target":"slide:256/shape:4/chart","binning":{"binCount":8}}
@@ -262,7 +262,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setChartOptions
 
-`target`* string, `group` integer, `emptyCellsAs` (gap | span | zero), `plotVisibleOnly` boolean, `roundedCorners` boolean, `showDataLabelsOverMax` boolean, `date1904` boolean, `protection` object, `notAvailableAsBlank` boolean, `varyColors` boolean, `gapWidth` integer, `overlap` integer, `gapDepth` integer, `holeSize` integer, `firstSliceAngle` integer, `bubbleScale` integer, `showNegativeBubbles` boolean, `sizeRepresents` (area | width), `ofPie` object, `radarStyle` (standard | marker | filled), `scatterStyle` (none | line | lineMarker | marker | smooth | smoothMarker), `wireframe` boolean.
+`target`* string, `group` integer, `emptyCellsAs` (gap | span | zero), `plotVisibleOnly` boolean, `roundedCorners` boolean, `showDataLabelsOverMax` boolean, `date1904` boolean, `protection` object, `notAvailableAsBlank` boolean, `editingLanguage` string, `varyColors` boolean, `gapWidth` integer, `overlap` integer, `gapDepth` integer, `holeSize` integer, `firstSliceAngle` integer, `bubbleScale` integer, `showNegativeBubbles` boolean, `sizeRepresents` (area | width), `ofPie` object, `radarStyle` (standard | marker | filled), `scatterStyle` (none | line | lineMarker | marker | smooth | smoothMarker), `wireframe` boolean.
 
 ```json
 {"op":"setChartOptions","target":"slide:256/shape:4/chart","gapWidth":60,"overlap":-10}
@@ -286,7 +286,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setChartTitle
 
-`target`* string, `text` any value, `overlay` boolean, `fontSize` number, `bold` boolean, `color` colorValue.
+`target`* string, `text` any value, `overlay` boolean, `fontSize` number, `bold` boolean, `color` colorValue, `sidePosition` (left | top | right | bottom), `sideAlignment` (minimum | center | maximum).
 
 ```json
 {"op":"setChartTitle","target":"slide:256/shape:4/chart","text":"Sales by quarter","bold":true}
@@ -302,7 +302,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setDataLabels
 
-`target`* string, `show` object, `position` (bestFit | bottom | center | insideBase | insideEnd | left | outsideEnd | right | top), `numberFormat` object, `separator` string, `leaderLines` boolean, `fontSize` number, `color` colorValue, `text` any value, `valueFromCellsRange` string, `delete` boolean.
+`target`* string, `show` object, `position` (bestFit | bottom | center | insideBase | insideEnd | left | outsideEnd | right | top), `numberFormat` object, `separator` string, `leaderLines` boolean, `fontSize` number, `color` colorValue, `text` any value, `valueFromCellsRange` string, `calloutShape` string, `delete` boolean.
 
 ```json
 {"op":"setDataLabels","target":"slide:256/shape:4/chart/series:0","show":{"value":true},"position":"outsideEnd"}
@@ -326,7 +326,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setLegend
 
-`target`* string, `visible` boolean, `position` (bottom | topRight | left | right | top), `overlay` boolean, `fontSize` number, `hiddenEntries` list of integer, `shownEntries` list of integer.
+`target`* string, `visible` boolean, `position` (bottom | topRight | left | right | top), `overlay` boolean, `sideAlignment` (minimum | center | maximum), `fontSize` number, `hiddenEntries` list of integer, `shownEntries` list of integer.
 
 ```json
 {"op":"setLegend","target":"slide:256/shape:4/chart","visible":true,"position":"bottom"}
@@ -334,7 +334,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setPointFormat
 
-`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `isSubtotal` boolean, `clear` boolean, `expectValue` guardValue.
+`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `invertIfNegative` boolean, `explosion` integer, `isSubtotal` boolean, `pictureOptions` object, `bubble3D` boolean, `clear` boolean, `expectValue` guardValue.
 
 ```json
 {"op":"setPointFormat","target":"slide:256/shape:4/chart/series:0/point:1","fill":"#C00000"}
@@ -350,7 +350,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setSeriesFormat
 
-`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `smooth` boolean, `invertIfNegative` boolean, `invertedFill` colorValue, `explosion` integer, `shape` (box | cylinder | cone | coneToMax | pyramid | pyramidToMax).
+`target`* string, `fill` fillSpec, `line` lineSpec, `effects` effectsSpec, `marker` object, `smooth` boolean, `invertIfNegative` boolean, `invertedFill` colorValue, `explosion` integer, `shape` (box | cylinder | cone | coneToMax | pyramid | pyramidToMax), `pictureOptions` object, `bubble3D` boolean.
 
 ```json
 {"op":"setSeriesFormat","target":"slide:256/shape:4/chart/series:0","fill":"accent2","line":{"width":"1pt","color":"tx1"},"effects":{"glow":{"radius":"6pt","color":"accent2"}}}
@@ -366,7 +366,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setTrendline
 
-`target`* string, `type` (exponential | linear | logarithmic | movingAverage | polynomial | power), `order` integer, `period` integer, `forward` number, `backward` number, `intercept` number, `displayEquation` boolean, `displayRSquared` boolean, `name` string, `line` lineSpec.
+`target`* string, `type` (exponential | linear | logarithmic | movingAverage | polynomial | power), `order` integer, `period` integer, `forward` number, `backward` number, `intercept` number, `displayEquation` boolean, `displayRSquared` boolean, `numberFormat` object, `name` string, `line` lineSpec.
 
 ```json
 {"op":"setTrendline","target":"slide:256/shape:4/chart/series:0/trendline:0","forward":2}
@@ -374,7 +374,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setView3D
 
-`target`* string, `rotX` integer, `rotY` integer, `perspective` integer, `depthPercent` integer, `heightPercent` any value, `rightAngleAxes` boolean.
+`target`* string, `rotX` integer, `rotY` integer, `perspective` integer, `depthPercent` integer, `heightPercent` any value, `rightAngleAxes` boolean, `floor` object, `sideWall` object, `backWall` object.
 
 ```json
 {"op":"setView3D","target":"slide:256/shape:4/chart","rotX":15,"rotY":20}
@@ -610,7 +610,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setSlideShowSettings
 
-`mode`* (present | browse | kiosk), `showScrollbar` boolean, `kioskRestartSeconds` integer, `loop` boolean, `showNarration` boolean, `showAnimation` boolean, `useTimings` boolean, `penColor` colorValue, `laserColor` colorValue, `showMediaControls` boolean, `range` showRange.
+`mode`* (present | browse | kiosk), `showScrollbar` boolean, `kioskRestartSeconds` number, `loop` boolean, `showNarration` boolean, `showAnimation` boolean, `useTimings` boolean, `penColor` colorValue, `laserColor` colorValue, `showMediaControls` boolean, `range` showRange.
 
 ```json
 {"op":"setSlideShowSettings","mode":"kiosk","kioskRestartSeconds":300,"range":"all"}

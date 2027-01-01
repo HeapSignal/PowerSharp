@@ -1036,7 +1036,7 @@
       ]
     },
     "colorMap": {
-      "description": "A color map: default, inverted, master or all twelve names with their slots.",
+      "description": "A color map: default, inverted, master (which removes an override), or all twelve names (bg1, tx1, bg2, tx2, accent1 to accent6, hlink, folHlink) with their slots, such as dk1.",
       "type": [
         "string",
         "object"
@@ -5118,6 +5118,24 @@
             "boolean",
             "null"
           ]
+        },
+        "numberFormat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sourceLinked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
         },
         "name": {
           "type": [
@@ -16433,6 +16451,125 @@
             null
           ]
         },
+        "cultureLanguage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The language of the names of the regions in the data of a map, such as en-US."
+        },
+        "cultureRegion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The country or region that names of a map without one are looked for in, such as US."
+        },
+        "valueColors": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/colorValue"
+            },
+            "mid": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max": {
+              "$ref": "#/$defs/colorValue"
+            },
+            "minPosition": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "extremeValue",
+                    "number",
+                    "percent"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "midPosition": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "extremeValue",
+                    "number",
+                    "percent"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "maxPosition": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "extremeValue",
+                    "number",
+                    "percent"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "description": "The colors of the values of a map; they replace all of those there."
+        },
         "id": {
           "type": [
             "string",
@@ -16478,7 +16615,7 @@
           "type": "string"
         },
         "layout": {
-          "description": "auto, or { x, y, width, height, mode, target } in fractions of the chart; mode is factor or edge, target is inner or outer."
+          "description": "auto, or { x, y, width, height, xMode, yMode, widthMode, heightMode, target } in fractions of the chart; a mode is factor (the usual one) or edge, and mode gives it for all four; target is inner or outer, for the plot area only."
         },
         "id": {
           "type": [
@@ -16697,6 +16834,13 @@
             "null"
           ],
           "description": "Cells with the error #N/A show what blank cells do."
+        },
+        "editingLanguage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The language that the chart was edited in, such as en-US, which its numbers, dates and summary follow; null removes it."
         },
         "varyColors": {
           "type": [
@@ -17045,6 +17189,25 @@
               "type": "null"
             }
           ]
+        },
+        "sidePosition": {
+          "enum": [
+            "left",
+            "top",
+            "right",
+            "bottom",
+            null
+          ],
+          "description": "The side that the title of an extended chart is on."
+        },
+        "sideAlignment": {
+          "enum": [
+            "minimum",
+            "center",
+            "maximum",
+            null
+          ],
+          "description": "Where the title of an extended chart is along its side."
         },
         "id": {
           "type": [
@@ -17553,6 +17716,13 @@
             "null"
           ],
           "description": "The cells whose texts the labels of a series show, such as Sheet1!$D$2:$D$5."
+        },
+        "calloutShape": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The preset shape of labels that are callouts, such as wedgeRectCallout."
         },
         "delete": {
           "type": "boolean"
@@ -19075,6 +19245,15 @@
             "boolean",
             "null"
           ]
+        },
+        "sideAlignment": {
+          "enum": [
+            "minimum",
+            "center",
+            "maximum",
+            null
+          ],
+          "description": "Where the legend of an extended chart is along its side."
         },
         "fontSize": {
           "type": [
@@ -20934,6 +21113,57 @@
             "null"
           ]
         },
+        "pictureOptions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "format": {
+              "enum": [
+                "stretch",
+                "stack",
+                "stackScale",
+                null
+              ]
+            },
+            "stackUnit": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "How many units of the value axis a picture stands for, with the format stackScale."
+            },
+            "applyToFront": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "applyToSides": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "applyToEnd": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "How a picture fill is applied to the bar."
+        },
+        "bubble3D": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Draws the bubble as a sphere."
+        },
         "clear": {
           "type": "boolean"
         },
@@ -21829,6 +22059,57 @@
             null
           ]
         },
+        "pictureOptions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "format": {
+              "enum": [
+                "stretch",
+                "stack",
+                "stackScale",
+                null
+              ]
+            },
+            "stackUnit": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "description": "How many units of the value axis a picture stands for, with the format stackScale."
+            },
+            "applyToFront": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "applyToSides": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "applyToEnd": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "How a picture fill is applied to bars and areas."
+        },
+        "bubble3D": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Draws the bubbles as spheres."
+        },
         "id": {
           "type": [
             "string",
@@ -22162,11 +22443,11 @@
         },
         "kioskRestartSeconds": {
           "type": [
-            "integer",
+            "number",
             "null"
           ],
-          "minimum": 1,
-          "maximum": 86400
+          "minimum": 0,
+          "maximum": 4294967.295
         },
         "loop": {
           "type": [
@@ -24700,6 +24981,24 @@
             "null"
           ]
         },
+        "numberFormat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sourceLinked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        },
         "name": {
           "type": [
             "string",
@@ -24796,6 +25095,166 @@
             "boolean",
             "null"
           ]
+        },
+        "floor": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "thickness": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "In percent of the largest side of the plot area."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pictureOptions": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "format": {
+                  "enum": [
+                    "stretch",
+                    "stack",
+                    "stackScale",
+                    null
+                  ]
+                },
+                "stackUnit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "description": "How many units of the value axis a picture stands for, with the format stackScale."
+                },
+                "applyToFront": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "applyToSides": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "applyToEnd": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "sideWall": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "thickness": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "In percent of the largest side of the plot area."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pictureOptions": {
+              "$ref": "#/$defs/operation-setView3D/properties/floor/properties/pictureOptions"
+            }
+          },
+          "additionalProperties": false
+        },
+        "backWall": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "thickness": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "In percent of the largest side of the plot area."
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pictureOptions": {
+              "$ref": "#/$defs/operation-setView3D/properties/floor/properties/pictureOptions"
+            }
+          },
+          "additionalProperties": false
         },
         "id": {
           "type": [
@@ -26082,7 +26541,7 @@
         },
         {
           "type": "object",
-          "description": "Colors by slot.",
+          "description": "Colors by slot; dk1, lt1, dk2, lt2, hlink and folHlink, as the DeckView has them, are the same slots.",
           "properties": {
             "dark1": {
               "type": [
@@ -26151,6 +26610,42 @@
               ]
             },
             "followedHyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dk1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "lt1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dk2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "lt2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "hlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "folHlink": {
               "type": [
                 "string",
                 "object"

@@ -50,7 +50,7 @@ internal sealed class ThemeOperationModule : IOperationModule
 /// <summary>The rules of the schemas of the theme operations.</summary>
 internal static class ThemeSchemaConstraints
 {
-    private const string Colors = """{ "type": "object", "description": "Colors by slot.", "properties": { "dark1": @, "light1": @, "dark2": @, "light2": @, "accent1": @, "accent2": @, "accent3": @, "accent4": @, "accent5": @, "accent6": @, "hyperlink": @, "followedHyperlink": @ }, "additionalProperties": false, "minProperties": 1 }""";
+    private const string Colors = """{ "type": "object", "description": "Colors by slot; dk1, lt1, dk2, lt2, hlink and folHlink, as the DeckView has them, are the same slots.", "properties": { "dark1": @, "light1": @, "dark2": @, "light2": @, "accent1": @, "accent2": @, "accent3": @, "accent4": @, "accent5": @, "accent6": @, "hyperlink": @, "followedHyperlink": @, "dk1": @, "lt1": @, "dk2": @, "lt2": @, "hlink": @, "folHlink": @ }, "additionalProperties": false, "minProperties": 1 }""";
     private const string Color = """{ "type": [ "string", "object" ] }""";
     private const string FontSet = """{ "type": "object", "properties": { "latin": { "type": "string" }, "eastAsian": { "type": "string" }, "complexScript": { "type": "string" }, "scripts": { "type": "object", "additionalProperties": { "type": [ "string", "null" ] } } }, "additionalProperties": false }""";
 
@@ -66,7 +66,7 @@ internal static class ThemeSchemaConstraints
             new("themeColors", typeof(ThemeColorsJson), """{ "description": "Theme colors by slot, or inherit in an override.", "anyOf": [ { "const": "inherit" }, """ + colors + " ] }"),
             new("themeOverrideFonts", typeof(ThemeOverrideFontsJson), """{ "description": "Theme fonts of an override, or inherit.", "anyOf": [ { "const": "inherit" }, { "type": "object", "properties": { "major": """ + FontSet + """, "minor": """ + FontSet + """ }, "additionalProperties": false } ] }"""),
             new("themeStyleValue", typeof(ThemeStyleValueJson), """{ "description": "A fill, line or effects specification.", "type": [ "string", "object" ] }"""),
-            new("colorMap", typeof(ColorMapJson), """{ "description": "A color map: default, inverted, master or all twelve names with their slots.", "type": [ "string", "object" ] }"""),
+            new("colorMap", typeof(ColorMapJson), """{ "description": "A color map: default, inverted, master (which removes an override), or all twelve names (bg1, tx1, bg2, tx2, accent1 to accent6, hlink, folHlink) with their slots, such as dk1.", "type": [ "string", "object" ] }"""),
             new("stylePart", typeof(StylePartJson), """{ "description": "index and color for line, fill and effect; collection and color for the font; null resets.", "type": [ "object", "null" ], "properties": { "index": { "type": "integer", "minimum": 0 }, "collection": { "enum": [ "major", "minor", "none" ] }, "color": { "type": [ "string", "object" ] } }, "additionalProperties": false }"""),
         ];
         SchemaConstraint[] constraints =

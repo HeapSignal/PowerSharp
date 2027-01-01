@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Diagnostics;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
@@ -34,6 +35,39 @@ public sealed record ChartBinningJson
     /// <summary>Gets the limit over which values share a bin: <c>none</c>, <c>auto</c> or a number.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public JsonElement Overflow { get; init; }
+}
+
+/// <summary>The place of a stop of a color scale.</summary>
+public sealed record ChartColorStopPositionJson
+{
+    /// <summary>Gets what the stop stands for: the lowest or highest value, a number, or a percentage of the range of the values.</summary>
+    [JsonConverter(typeof(ChartColorScalePositionKindConverter))]
+    public required ColorScalePositionKind Kind { get; init; }
+
+    /// <summary>Gets the number or the percentage.</summary>
+    public double? Value { get; init; }
+}
+
+/// <summary>The colors of the values of a map chart.</summary>
+public sealed record ChartValueColorsJson
+{
+    /// <summary>Gets the color of the lowest stop.</summary>
+    public required ColorValueJson Min { get; init; }
+
+    /// <summary>Gets the color of the middle stop; without it the scale has two colors.</summary>
+    public ColorValueJson? Mid { get; init; }
+
+    /// <summary>Gets the color of the highest stop.</summary>
+    public required ColorValueJson Max { get; init; }
+
+    /// <summary>Gets the place of the lowest stop; the lowest value when left out.</summary>
+    public ChartColorStopPositionJson? MinPosition { get; init; }
+
+    /// <summary>Gets the place of the middle stop.</summary>
+    public ChartColorStopPositionJson? MidPosition { get; init; }
+
+    /// <summary>Gets the place of the highest stop; the highest value when left out.</summary>
+    public ChartColorStopPositionJson? MaxPosition { get; init; }
 }
 
 /// <summary>Sets the options of an extended chart, such as a histogram or a waterfall (spec 16 section 12.3).</summary>
@@ -82,6 +116,15 @@ public sealed record SetChartExOptionsOperation() : DeckOperation("setChartExOpt
     /// <summary>Gets the part of the world that a map shows.</summary>
     [JsonConverter(typeof(ChartMapAreaConverter))]
     public RegionMapArea? Area { get; init; }
+
+    /// <summary>Gets the language of the names of the regions in the data of a map, such as <c>en-US</c>.</summary>
+    public string? CultureLanguage { get; init; }
+
+    /// <summary>Gets the country or region that names of a map without one are looked for in, such as <c>US</c>.</summary>
+    public string? CultureRegion { get; init; }
+
+    /// <summary>Gets the colors of the values of a map. They replace all of those there.</summary>
+    public ChartValueColorsJson? ValueColors { get; init; }
 }
 
 internal static class ExtendedOptionOperations
@@ -189,7 +232,8 @@ internal static class ExtendedOptionOperations
             }
         }
 
-        if (operation.RegionLabels is not null || operation.Projection is not null || operation.Area is not null)
+        if (operation.RegionLabels is not null || operation.Projection is not null || operation.Area is not null || operation.CultureLanguage is not null || operation.CultureRegion is not null
+            || operation.ValueColors is not null)
         {
             if (settings is not RegionMapSettings map)
             {
@@ -200,7 +244,36 @@ internal static class ExtendedOptionOperations
             map.RegionLabels = operation.RegionLabels ?? map.RegionLabels;
             map.Projection = operation.Projection ?? map.Projection;
             map.Area = operation.Area ?? map.Area;
+            if (!TryTag(operation.CultureLanguage, "/cultureLanguage", "en-US", fault) || !TryTag(operation.CultureRegion, "/cultureRegion", "US", fault))
+            {
+                return;
+            }
+
+            map.CultureLanguage = operation.CultureLanguage ?? map.CultureLanguage;
+            map.CultureRegion = operation.CultureRegion ?? map.CultureRegion;
+            if (operation.ValueColors is { } colors)
+            {
+                map.ValueColors = new ValueColorScale(
+                    colors.Min.Color, colors.Mid?.Color, colors.Max.Color, Place(colors.MinPosition) ?? default, Place(colors.MidPosition), Place(colors.MaxPosition) ?? default);
+            }
         }
+    }
+
+    private static ColorScalePosition? Place(ChartColorStopPositionJson? given)
+    {
+        return given is null ? null : new ColorScalePosition(given.Kind, given.Value ?? 0);
+    }
+
+    // A language or a region has letters, digits and hyphens only, which also keeps the file well formed.
+    private static bool TryTag(string? tag, string pointer, string example, ChartFault fault)
+    {
+        if (tag is null || (tag.Length is > 0 and <= 35 && tag.All(static letter => char.IsAsciiLetterOrDigit(letter) || letter == '-')))
+        {
+            return true;
+        }
+
+        fault(ChartErrorCodes.DataShapeInvalid, pointer, "The value is not a tag.", "a tag such as " + example, MessageText.Sanitize(tag));
+        return false;
     }
 
     private static void Refuse(ChartFault fault, string pointer, string wanted, ExtendedSeriesSettings found)
@@ -222,7 +295,9 @@ internal static class ExtendedOptionOperations
             return false;
         }
 
-        if (binning.Mode is { } mode)
+        // The mode of a width or a count needs its number first.
+        bool isNumbered = binning.Mode is HistogramBinMode.BinWidth or HistogramBinMode.BinCount;
+        if (binning.Mode is { } mode && !isNumbered)
         {
             target.Mode = mode;
         }
@@ -235,6 +310,11 @@ internal static class ExtendedOptionOperations
         if (binning.BinCount is { } count)
         {
             target.BinCount = count;
+        }
+
+        if (binning.Mode is { } numbered && isNumbered)
+        {
+            target.Mode = numbered;
         }
 
         target.Closure = binning.IntervalClosed ?? target.Closure;

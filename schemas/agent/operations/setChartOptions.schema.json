@@ -105,6 +105,13 @@
       ],
       "description": "Cells with the error #N/A show what blank cells do."
     },
+    "editingLanguage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The language that the chart was edited in, such as en-US, which its numbers, dates and summary follow; null removes it."
+    },
     "varyColors": {
       "type": [
         "boolean",

@@ -30,6 +30,14 @@ public sealed record SetChartTitleOperation() : DeckOperation("setChartTitle")
 
     /// <summary>Gets the color of the text.</summary>
     public ColorValueJson? Color { get; init; }
+
+    /// <summary>Gets the side of an extended chart that its title is on.</summary>
+    [JsonConverter(typeof(ChartSidePositionConverter))]
+    public ChartSidePosition? SidePosition { get; init; }
+
+    /// <summary>Gets where the title of an extended chart is along its side.</summary>
+    [JsonConverter(typeof(ChartSideAlignmentConverter))]
+    public ChartSideAlignment? SideAlignment { get; init; }
 }
 
 internal static class SetChartTitleOperations
@@ -69,6 +77,14 @@ internal static class SetChartTitleOperations
         ChartAxis? axis = path.Axis is { } role ? chart.PlotArea.GetAxis(role) : null;
         if (!ChartTextSupport.CheckSize(operation.FontSize, "/fontSize", fault))
         {
+            return;
+        }
+
+        if ((operation.SidePosition is not null || operation.SideAlignment is not null) && (axis is not null || chart.Kind != ChartKind.Extended))
+        {
+            fault(
+                ChartErrorCodes.NotSupportedByKind, operation.SidePosition is not null ? "/sidePosition" : "/sideAlignment", "Only the title of an extended chart is on a side.", "an extended chart",
+                hint: "Place the title of another chart with setChartLayout.");
             return;
         }
 
@@ -125,6 +141,9 @@ internal static class SetChartTitleOperations
         {
             title.Overlay = overlay;
         }
+
+        title.SidePosition = operation.SidePosition ?? title.SidePosition;
+        title.SideAlignment = operation.SideAlignment ?? title.SideAlignment;
 
         _ = ChartTextSupport.Format(title, new RunFormatJson { Size = operation.FontSize, Bold = operation.Bold, Color = operation.Color });
     }

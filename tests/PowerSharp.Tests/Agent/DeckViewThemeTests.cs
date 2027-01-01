@@ -72,7 +72,7 @@ public sealed class DeckViewThemeTests
 
         Assert.Contains("\"styleRef\":{\"line\":", style);
         Assert.DoesNotContain("\"colorMapOverride\"", style);
-        Assert.Contains("\"colorMapOverride\":{\"bg1\":\"dk1\",\"tx1\":\"lt1\",\"bg2\":\"dk2\",\"tx2\":\"lt2\"}", full);
+        Assert.Contains("\"colorMapOverride\":\"inverted\"", full);
     }
 
     private static JsonElement View(Presentation deck, DetailLevel level)

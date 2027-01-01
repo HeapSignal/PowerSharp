@@ -274,11 +274,11 @@ internal static partial class AnimationViewBuilder
             value.Add(Member("unit", Token(iteration.Unit)));
             if (iteration.IntervalFraction is { } fraction)
             {
-                value.Add(Member("intervalPercent", DeckViewValue.FromNumber((double)fraction.Units / Primitives.Ratio.UnitsPerWhole * 100)));
+                value.Add(Member("textIntervalPercent", DeckViewValue.FromNumber((double)fraction.Units / Primitives.Ratio.UnitsPerWhole * 100)));
             }
             else if (iteration.IntervalTime is { } time && time.Milliseconds is { } milliseconds)
             {
-                value.Add(Member("intervalMs", DeckViewValue.FromInteger(milliseconds)));
+                value.Add(Member("textIntervalMs", DeckViewValue.FromInteger(milliseconds)));
             }
         }
 

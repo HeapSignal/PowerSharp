@@ -78,6 +78,24 @@
         "null"
       ]
     },
+    "numberFormat": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "sourceLinked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
     "name": {
       "type": [
         "string",

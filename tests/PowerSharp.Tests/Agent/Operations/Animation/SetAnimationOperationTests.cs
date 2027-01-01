@@ -10,6 +10,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Views;
+using PowerSharp.Tests.Import;
 using PowerSharp.Tests.Media.Models;
 
 namespace PowerSharp.Tests.Agent.Operations.Animation;
@@ -64,6 +65,33 @@ public sealed class SetAnimationOperationTests
         string effect = whole.Operations[0].Created.Single().ToString();
         error = AnimationOps.Run(deck, "{ \"op\": \"setTextBuild\", \"effect\": \"" + effect + "\", \"build\": \"" + build + "\" }").Errors.Single();
         Assert.AreEqual("PSA2003", error.Code);
+    }
+
+    // The build of the view is setTextBuild without the effect (FR-AIX-110).
+    [TestMethod]
+    [Requirement("FR-AIX-110")]
+    [DataRow("\"unit\": \"word\", \"textIntervalPercent\": 12.5", "textIntervalPercent")]
+    [DataRow("\"unit\": \"letter\", \"textIntervalMs\": 150", "textIntervalMs")]
+    public void TheBuildOfTheView_CanBeSentBack(string interval, string member)
+    {
+        using var deck = new AnimationViewDeck();
+        string effect = AnimationOps.Applied(deck, """{ "op": "setAnimation", "target": "@3", "effect": "wipe", "class": "entrance", "textBuild": "whole" }""").Operations[0].Created.Single().ToString();
+        _ = AnimationOps.Applied(deck, "{ \"op\": \"setTextBuild\", \"effect\": \"" + effect + "\", " + interval + " }");
+        string read = BuildOf(deck);
+        StringAssert.Contains(read, "\"" + member + "\"", System.StringComparison.Ordinal);
+        byte[] before = ImportDecks.Save(deck.Slide.Presentation!);
+
+        _ = AnimationOps.Applied(deck, "{ \"op\": \"setTextBuild\", \"effect\": \"" + effect + "\", " + read[1..]);
+
+        Assert.AreEqual(read, BuildOf(deck));
+        CollectionAssert.AreEqual(before, ImportDecks.Save(deck.Slide.Presentation!), "Sending back " + read + " changed the deck.");
+    }
+
+    private static string BuildOf(AnimationViewDeck deck)
+    {
+        string view = deck.Slide.Presentation!.Describe(new DescribeOptions(DetailLevel.Full)).ToJson();
+        int start = view.LastIndexOf("\"textBuild\":", System.StringComparison.Ordinal) + "\"textBuild\":".Length;
+        return view[start..(view.IndexOf('}', start) + 1)].Trim();
     }
 
     [TestMethod]

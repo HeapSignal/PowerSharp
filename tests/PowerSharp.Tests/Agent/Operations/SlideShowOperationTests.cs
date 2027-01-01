@@ -1,10 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Import;
 using static PowerSharp.Tests.Agent.Operations.DocumentOps;
 
 namespace PowerSharp.Tests.Agent.Operations;
@@ -30,6 +34,45 @@ public sealed class SlideShowOperationTests
             });
         _ = Error("""{ "op": "setSlideShowSettings", "mode": "present", "range": { "from": 1, "to": 9 } }""", "PSA0706", "/range");
         _ = Error("""{ "op": "setSlideShowSettings", "mode": "present", "range": { "customShow": 7 } }""", "PSA0706", "/customShow");
+    }
+
+    // The object of the view is the operation without its name (FR-AIX-110).
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DataRow(SlideShowMode.Kiosk, 90_500, "slides")]
+    [DataRow(SlideShowMode.Kiosk, 0, "show")]
+    [DataRow(SlideShowMode.Browsed, null, "all")]
+    [DataRow(SlideShowMode.Presenter, null, "slides")]
+    public void TheSettingsOfTheView_CanBeSentBack(SlideShowMode mode, int? restart, string range)
+    {
+        using Presentation source = Deck();
+        source.SlideShow.Mode = mode;
+        source.SlideShow.KioskRestart = restart is { } milliseconds ? TimeSpan.FromMilliseconds(milliseconds) : null;
+        source.SlideShow.UseTimings = false;
+        source.SlideShow.ShowScrollbar = mode == SlideShowMode.Browsed ? false : null;
+        CustomShow show = source.CustomShows.Add("Short", [source.Slides[0]]);
+        source.SlideShow.Range = range switch
+        {
+            "slides" => SlideShowRange.FromSlides(2, 3),
+            "show" => SlideShowRange.FromCustomShow(show),
+            _ => SlideShowRange.All,
+        };
+        byte[] package = ImportDecks.Save(source);
+        using var deck = Presentation.Load(new MemoryStream(package));
+        string read = ShowOf(deck);
+
+        ApplyResult result = Engine.ApplyJson(deck, "{ \"ops\": [ { \"op\": \"setSlideShowSettings\", " + read[1..] + " ] }");
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, read + ErrorText(result));
+        Assert.AreEqual(read, ShowOf(deck));
+        CollectionAssert.AreEqual(ImportDecks.Save(Presentation.Load(new MemoryStream(package))), ImportDecks.Save(deck), "Sending back " + read + " changed the deck.");
+        Assert.AreEqual(restart, (int?)deck.SlideShow.KioskRestart?.TotalMilliseconds);
+    }
+
+    private static string ShowOf(Presentation deck)
+    {
+        using var view = JsonDocument.Parse(deck.Describe(new DescribeOptions(DetailLevel.Full)).ToJson());
+        return view.RootElement.GetProperty("deck").GetProperty("slideShow").GetRawText();
     }
 
     [TestMethod]

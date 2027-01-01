@@ -1071,7 +1071,7 @@ Result:
 
 ## setColorMap
 
-Sets the color map of a master, or the override of a page (`"master"` removes the override).
+Sets the color map of a master, or the override of a page or a chart (`"master"` removes the override). `map` is `"default"`, `"inverted"` or all twelve names with their slots, such as `"bg1": "dk1"`, which is how a view gives `colorMapOverride`.
 
 Request:
 

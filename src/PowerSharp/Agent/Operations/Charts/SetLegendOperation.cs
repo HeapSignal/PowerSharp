@@ -24,6 +24,10 @@ public sealed record SetLegendOperation() : DeckOperation("setLegend")
     /// <summary>Gets a value indicating whether the legend lies over the plot area.</summary>
     public bool? Overlay { get; init; }
 
+    /// <summary>Gets where the legend of an extended chart is along its side.</summary>
+    [JsonConverter(typeof(ChartSideAlignmentConverter))]
+    public ChartSideAlignment? SideAlignment { get; init; }
+
     /// <summary>Gets the font size in points.</summary>
     public double? FontSize { get; init; }
 
@@ -70,6 +74,14 @@ internal static class SetLegendOperations
             return;
         }
 
+        if (chart.Kind != ChartKind.Extended && operation.SideAlignment is not null)
+        {
+            fault(
+                ChartErrorCodes.NotSupportedByKind, "/sideAlignment", "Only the legend of an extended chart is aligned along its side.", "an extended chart",
+                hint: "Place the legend of another chart with setChartLayout.");
+            return;
+        }
+
         Legend? legend = chart.Legend;
         if (legend is null)
         {
@@ -91,6 +103,8 @@ internal static class SetLegendOperations
         {
             legend.Overlay = overlay;
         }
+
+        legend.SideAlignment = operation.SideAlignment ?? legend.SideAlignment;
 
         _ = ChartTextSupport.Format(legend, new RunFormatJson { Size = operation.FontSize });
         foreach ((IReadOnlyList<int>? indices, bool hide, string name) in new[] { (operation.HiddenEntries, true, "/hiddenEntries"), (operation.ShownEntries, false, "/shownEntries") })

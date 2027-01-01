@@ -125,7 +125,7 @@ public sealed class ChartLineAndEffectOperationTests
 
         JsonElement view = ChartViewJson.Of(chart, DetailLevel.Style);
         JsonElement shown = view.GetProperty("axes")[1];
-        Assert.AreEqual("none", shown.GetProperty("line").GetProperty("type").GetString());
+        Assert.AreEqual("none", shown.GetProperty("line").GetString());
         Assert.AreEqual(2, shown.GetProperty("majorGridlines").GetProperty("width").GetDouble());
         Assert.AreEqual("glow", view.GetProperty("series")[0].GetProperty("effects")[0].GetProperty("type").GetString());
         Assert.AreEqual("softEdge", view.GetProperty("points")[0].GetProperty("effects")[0].GetProperty("type").GetString());

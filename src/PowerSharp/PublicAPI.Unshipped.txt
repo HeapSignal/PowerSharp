@@ -26350,7 +26350,6 @@ PowerSharp.AgentInterface.Operations.Deck.GuideView.Notes = 1 -> PowerSharp.Agen
 PowerSharp.AgentInterface.Operations.Deck.GuideView.Slide = 0 -> PowerSharp.AgentInterface.Operations.Deck.GuideView
 PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation
 PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? other) -> bool
-PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.KioskRestartSeconds.get -> int?
 PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.KioskRestartSeconds.init -> void
 PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.LaserColor.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
 PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.LaserColor.init -> void
@@ -29944,3 +29943,106 @@ PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Target.get -> 
 PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Target.init -> void
 PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Preserve.get -> bool
 PowerSharp.AgentInterface.Operations.Layouts.SetPreserveOperation.Preserve.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.ChartColorStopPositionJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Kind.get -> PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Value.get -> double?
+PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToEnd.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToEnd.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToFront.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToFront.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToSides.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ApplyToSides.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ChartPictureOptionsJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.Format.get -> PowerSharp.Charts.PictureFormat?
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.Format.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.StackUnit.get -> double?
+PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.StackUnit.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.ChartSurfaceJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.PictureOptions.get -> PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.PictureOptions.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Thickness.get -> int?
+PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Thickness.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.ChartValueColorsJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Max.get -> PowerSharp.AgentInterface.Operations.ColorValueJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Max.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MaxPosition.get -> PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MaxPosition.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Mid.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Mid.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MidPosition.get -> PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MidPosition.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Min.get -> PowerSharp.AgentInterface.Operations.ColorValueJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Min.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MinPosition.get -> PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.MinPosition.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.CultureLanguage.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.CultureLanguage.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.CultureRegion.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.CultureRegion.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.ValueColors.get -> PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson?
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.ValueColors.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.EditingLanguage.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Charts.SetChartOptionsOperation.EditingLanguage.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartTitleOperation.SideAlignment.get -> PowerSharp.Charts.ChartSideAlignment?
+PowerSharp.AgentInterface.Operations.Charts.SetChartTitleOperation.SideAlignment.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartTitleOperation.SidePosition.get -> PowerSharp.Charts.ChartSidePosition?
+PowerSharp.AgentInterface.Operations.Charts.SetChartTitleOperation.SidePosition.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.CalloutShape.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.CalloutShape.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetLegendOperation.SideAlignment.get -> PowerSharp.Charts.ChartSideAlignment?
+PowerSharp.AgentInterface.Operations.Charts.SetLegendOperation.SideAlignment.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Bubble3D.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Bubble3D.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.PictureOptions.get -> PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.PictureOptions.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Bubble3D.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Bubble3D.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.PictureOptions.get -> PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.PictureOptions.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.BackWall.get -> PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson?
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.BackWall.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.Floor.get -> PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson?
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.Floor.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.SideWall.get -> PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson?
+PowerSharp.AgentInterface.Operations.Charts.SetView3DOperation.SideWall.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.KioskRestartSeconds.get -> double?
+override PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartColorStopPositionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPictureOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartSurfaceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartValueColorsJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.NumberFormat.get -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.NumberFormat.init -> void

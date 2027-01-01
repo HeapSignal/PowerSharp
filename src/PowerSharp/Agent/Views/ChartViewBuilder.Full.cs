@@ -2,7 +2,11 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using Members = System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, PowerSharp.AgentInterface.Views.DeckViewValue>>;
 
 namespace PowerSharp.AgentInterface.Views;
@@ -49,13 +53,18 @@ internal sealed partial class ChartViewBuilder
                 Add(item, "intercept", trendline.Intercept);
                 Add(item, "displayEquation", trendline.DisplayEquation);
                 Add(item, "displayRSquared", trendline.DisplayRSquared);
+                if (trendline.Label?.NumberFormat is { } labelFormat)
+                {
+                    item.Add(new("numberFormat", Object([new("code", DeckViewValue.FromText(labelFormat.FormatCode)), new("sourceLinked", DeckViewValue.FromBoolean(labelFormat.SourceLinked))])));
+                }
+
                 item.Add(new("name", DeckViewValue.FromText(trendline.GetEffectiveName())));
                 trendlines.Add(Object(item));
             }
 
             foreach (ErrorBars bars in series.ErrorBars)
             {
-                Members item = [new("ref", DeckViewValue.FromRef(bars.Ref)), new("type", Token(bars.Type)), new("valueType", Token(bars.ValueType))];
+                Members item = [new("ref", DeckViewValue.FromRef(bars.Ref)), new("direction", Token(bars.Direction)), new("type", Token(bars.Type)), new("valueType", Token(bars.ValueType))];
                 Add(item, "value", bars.Value);
                 Flag(item, "noEndCap", bars.NoEndCap);
                 errorBars.Add(Object(item));
@@ -63,6 +72,11 @@ internal sealed partial class ChartViewBuilder
         }
 
         AddOptions(members, chart);
+        if (chart.ColorMapOverride is { } map)
+        {
+            members.Add(new("colorMapOverride", DeckViewThemes.MapOf(map)));
+        }
+
         AddList(members, "dataLabels", labels);
         AddList(members, "trendlines", trendlines);
         AddList(members, "errorBars", errorBars);
@@ -100,7 +114,7 @@ internal sealed partial class ChartViewBuilder
     private static DeckViewValue Labels(DataSeries series, DataLabelSettings settings)
     {
         Members item = [new("series", DeckViewValue.FromRef(series.Ref))];
-        List<DeckViewValue> show = [];
+        Members show = [];
         foreach ((string name, bool? flag) in new[]
         {
             ("value", settings.ShowValue), ("categoryName", settings.ShowCategoryName), ("seriesName", settings.ShowSeriesName),
@@ -110,11 +124,11 @@ internal sealed partial class ChartViewBuilder
         {
             if (flag == true)
             {
-                show.Add(DeckViewValue.FromToken(name));
+                Add(show, name, true);
             }
         }
 
-        item.Add(new("show", DeckViewValue.FromArray(show)));
+        item.Add(new("show", Object(show)));
         if (settings.Position is { } position)
         {
             item.Add(new("position", Token(position)));
@@ -122,7 +136,7 @@ internal sealed partial class ChartViewBuilder
 
         if (settings.NumberFormat is { } format)
         {
-            item.Add(new("numberFormat", DeckViewValue.FromText(format.FormatCode)));
+            item.Add(new("numberFormat", Object([new("code", DeckViewValue.FromText(format.FormatCode)), new("sourceLinked", DeckViewValue.FromBoolean(format.SourceLinked))])));
         }
 
         if (settings.Separator is { } separator)
@@ -133,6 +147,11 @@ internal sealed partial class ChartViewBuilder
         if (settings.ShowLeaderLines == true)
         {
             item.Add(new("leaderLines", DeckViewValue.FromBoolean(true)));
+        }
+
+        if (settings.CalloutShape is { } callout && callout != PresetShape.Unknown)
+        {
+            item.Add(new("calloutShape", DeckViewValue.FromToken(PresetShapeTokens.ToToken(callout))));
         }
 
         return Object(item);
@@ -213,6 +232,21 @@ internal sealed partial class ChartViewBuilder
                 members.Add(new("projection", Token(map.Projection)));
                 members.Add(new("regionLabels", Token(map.RegionLabels)));
                 members.Add(new("area", Token(map.Area)));
+                if (map.CultureLanguage is { } language)
+                {
+                    members.Add(new("cultureLanguage", DeckViewValue.FromText(language)));
+                }
+
+                if (map.CultureRegion is { } region)
+                {
+                    members.Add(new("cultureRegion", DeckViewValue.FromText(region)));
+                }
+
+                if (map.ValueColors is { } colors)
+                {
+                    members.Add(new("valueColors", ValueColors(colors)));
+                }
+
                 break;
             default:
                 break;
@@ -221,10 +255,38 @@ internal sealed partial class ChartViewBuilder
         return Object(members);
     }
 
-    // The names and values of setChartExOptions.
-    private static void AddBins(Members members, HistogramBinning bins)
+    private static DeckViewValue ValueColors(ValueColorScale scale)
     {
-        members.Add(new("binning", Token(bins.Mode)));
+        Members members = [];
+        foreach ((string name, ColorSpec? color) in new[] { ("min", scale.Min), ("mid", scale.Mid), ("max", scale.Max) })
+        {
+            if (color is not null)
+            {
+                members.Add(new(name, DeckViewValue.FromToken(ColorValueJson.FromColor(color).ToString())));
+            }
+        }
+
+        foreach ((string name, ColorScalePosition? place) in new[] { ("minPosition", scale.MinPosition), ("midPosition", scale.MidPosition), ("maxPosition", scale.MaxPosition) })
+        {
+            if (place is { } at && (name == "midPosition" || at != default))
+            {
+                Members value = [new("kind", Token(at.Kind))];
+                if (at.Kind != ColorScalePositionKind.ExtremeValue)
+                {
+                    Add(value, "value", at.Value);
+                }
+
+                members.Add(new(name, Object(value)));
+            }
+        }
+
+        return Object(members);
+    }
+
+    // The names and values of setChartExOptions.
+    private static void AddBins(Members chart, HistogramBinning bins)
+    {
+        Members members = [new("mode", Token(bins.Mode))];
         Add(members, "binWidth", bins.BinWidth);
         Add(members, "binCount", bins.BinCount);
         if (bins.Closure != BinIntervalClosure.Right)
@@ -243,5 +305,7 @@ internal sealed partial class ChartViewBuilder
                 members.Add(new(name, DeckViewValue.FromToken("auto")));
             }
         }
+
+        chart.Add(new("binning", Object(members)));
     }
 }

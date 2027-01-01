@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
@@ -61,10 +62,10 @@ public sealed record SetThemeFormatStyleOperation() : DeckOperation("setThemeFor
     public required ThemeStyleValueJson Value { get; init; }
 }
 
-/// <summary>Sets the color map of a master, or of the override of a slide, layout or notes page.</summary>
+/// <summary>Sets the color map of a master, or of the override of a slide, layout, notes page or chart.</summary>
 public sealed record SetColorMapOperation() : DeckOperation("setColorMap")
 {
-    /// <summary>Gets the ref of the master, slide, layout or notes page.</summary>
+    /// <summary>Gets the ref of the master, slide, layout, notes page or chart.</summary>
     public required string Target { get; init; }
 
     /// <summary>Gets the map.</summary>
@@ -124,8 +125,15 @@ internal static class ThemeComponentOps
 
     private static readonly ConditionalWeakTable<SetThemeFormatStyleOperation, object> s_styles = [];
 
-    private static readonly Dictionary<string, ThemeColorSlot> s_slots = Enum.GetValues<ThemeColorSlot>()
-        .ToDictionary(static slot => JsonNamingPolicy.CamelCase.ConvertName(slot.ToString()), static slot => slot, StringComparer.Ordinal);
+    // The names of the slots, and the shorter ones that colors and the DeckView have: dk1, lt1, dk2, lt2, hlink and folHlink.
+    private static readonly Dictionary<string, ThemeColorSlot> s_slots = new(
+        Enum.GetValues<ThemeColorSlot>().Select(static slot => KeyValuePair.Create(JsonNamingPolicy.CamelCase.ConvertName(slot.ToString()), slot))
+            .Concat(
+            [
+                new("dk1", ThemeColorSlot.Dark1), new("lt1", ThemeColorSlot.Light1), new("dk2", ThemeColorSlot.Dark2), new("lt2", ThemeColorSlot.Light2),
+                new("hlink", ThemeColorSlot.Hyperlink), new("folHlink", ThemeColorSlot.FollowedHyperlink),
+            ]),
+        StringComparer.Ordinal);
 
     private static readonly string[] s_mapNames = ["bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
 
@@ -271,16 +279,16 @@ internal static class ThemeComponentOps
 
     public static void ValidateColorMap(SetColorMapOperation operation, ValidationContext context)
     {
-        if (!context.TryResolveTarget(operation.Target, "/target", out SlideBase? page))
+        if (!context.TryResolveTarget(operation.Target, "/target", out _, out object? page))
         {
             return;
         }
 
-        if (page is not (SlideMaster or NotesMaster or HandoutMaster or Slide or SlideLayout or NotesPage))
+        if (page is not (SlideMaster or NotesMaster or HandoutMaster or Slide or SlideLayout or NotesPage) && ChartOf(page) is not { IsReadable: true })
         {
             context.Report(
-                PsaCodes.WrongTargetKind, "/target", "The target has no color map.", operation.Target, ["a master, slide, layout or notes page"], page.GetType().Name,
-                "Give the ref of a page.");
+                PsaCodes.WrongTargetKind, "/target", "The target has no color map.", operation.Target, ["a master, slide, layout, notes page or chart"], page.GetType().Name,
+                "Give the ref of a page or of a chart.");
             return;
         }
 
@@ -305,7 +313,7 @@ internal static class ThemeComponentOps
 
     public static void ApplyColorMap(SetColorMapOperation operation, ApplyContext context)
     {
-        SlideBase page = context.ResolveTarget<SlideBase>(operation.Target);
+        object page = context.ResolveTarget<object>(operation.Target);
         JsonElement value = operation.Map.Value;
         ColorMap? map = value.ValueKind == JsonValueKind.Object ? Map(value) : value.GetString() switch
         {
@@ -313,10 +321,13 @@ internal static class ThemeComponentOps
             "inverted" => ColorMap.Inverted,
             _ => null,
         };
-        var reference = ElementRef.Of(page);
+        var reference = ElementRef.Of(ChartOf(page) ?? (ModelNode)page);
         context.ReportChanging(reference);
         switch (page)
         {
+            case ChartShape or Chart:
+                ChartOf(page)!.ColorMapOverride = map;
+                break;
             case SlideMaster master:
                 master.ColorMap = map!;
                 break;
@@ -750,6 +761,11 @@ internal static class ThemeComponentOps
             "effect" => formats.EffectStyles.Count,
             _ => formats.BackgroundFillStyles.Count,
         };
+    }
+
+    private static Chart? ChartOf(object target)
+    {
+        return target as Chart ?? (target as ChartShape)?.Chart;
     }
 
     private static ColorMap Map(JsonElement value)

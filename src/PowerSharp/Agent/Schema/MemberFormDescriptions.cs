@@ -59,7 +59,7 @@ internal static class MemberFormDescriptions
             Form(typeof(SetChartTitleOperation), "text", "A text, a list of runs { text, bold, italic, ... }, auto, or null to remove the title."),
             Form(typeof(SetDataLabelsOperation), "text", "The label of one point: a text or a list of runs { text, bold, italic, ... }."),
             Form(typeof(SetDataLabelsOperation), "valueFromCellsRange", "The cells whose texts the labels of a series show, such as Sheet1!$D$2:$D$5."),
-            Form(typeof(SetChartLayoutOperation), "layout", "auto, or { x, y, width, height, mode, target } in fractions of the chart; mode is factor or edge, target is inner or outer."),
+            Form(typeof(SetChartLayoutOperation), "layout", "auto, or { x, y, width, height, xMode, yMode, widthMode, heightMode, target } in fractions of the chart; a mode is factor (the usual one) or edge, and mode gives it for all four; target is inner or outer, for the plot area only."),
             Form(typeof(SetChartLinesOperation), "dropLines", "true, false, or a line as in setLine."),
             Form(typeof(SetChartLinesOperation), "highLowLines", "true, false, or a line as in setLine."),
             Form(typeof(SetChartLinesOperation), "seriesLines", "true, false, or a line as in setLine."),

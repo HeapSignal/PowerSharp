@@ -55,6 +55,25 @@
         }
       ]
     },
+    "sidePosition": {
+      "enum": [
+        "left",
+        "top",
+        "right",
+        "bottom",
+        null
+      ],
+      "description": "The side that the title of an extended chart is on."
+    },
+    "sideAlignment": {
+      "enum": [
+        "minimum",
+        "center",
+        "maximum",
+        null
+      ],
+      "description": "Where the title of an extended chart is along its side."
+    },
     "id": {
       "type": [
         "string",

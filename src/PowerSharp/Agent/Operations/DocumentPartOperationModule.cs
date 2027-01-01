@@ -113,7 +113,7 @@ internal static class DocumentPartSchemaConstraints
             Example(typeof(ConvertCommentsOperation), """{ "op": "convertComments", "to": "modern" }"""),
             Example(typeof(SetHeaderFooterOperation), """{ "op": "setHeaderFooter", "scope": "slides", "footer": { "text": "Contoso" }, "slideNumber": { "visible": true }, "excludeTitleSlides": true }"""),
             Example(typeof(SetSlideShowSettingsOperation), """{ "op": "setSlideShowSettings", "mode": "kiosk", "kioskRestartSeconds": 300, "range": "all" }"""),
-            new(typeof(SetSlideShowSettingsOperation), "kioskRestartSeconds", """{ "minimum": 1, "maximum": 86400 }"""),
+            new(typeof(SetSlideShowSettingsOperation), "kioskRestartSeconds", """{ "minimum": 0, "maximum": 4294967.295 }"""),
             Example(typeof(AddCustomShowOperation), """{ "op": "addCustomShow", "name": "Short version", "slides": [ "slide:256" ] }"""),
             new(typeof(AddCustomShowOperation), "slides", """{ "minItems": 1, "maxItems": 1000 }"""),
             Example(typeof(UpdateCustomShowOperation), """{ "op": "updateCustomShow", "showId": 0, "name": "Long version" }"""),

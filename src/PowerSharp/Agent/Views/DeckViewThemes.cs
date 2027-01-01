@@ -84,6 +84,29 @@ internal static class DeckViewThemes
         return Object(("major", Collection(fonts.Major)), ("minor", Collection(fonts.Minor)));
     }
 
+    /// <summary>Returns a color map as <c>setColorMap</c> takes it: <c>default</c>, <c>inverted</c>, or the twelve names with their slots.</summary>
+    internal static DeckViewValue MapOf(ColorMap map)
+    {
+        foreach ((string name, ColorMap known) in new[] { ("default", ColorMap.Default), ("inverted", ColorMap.Inverted) })
+        {
+            if (SlotsOf(map).SequenceEqual(SlotsOf(known)))
+            {
+                return DeckViewValue.FromToken(name);
+            }
+        }
+
+        return Object([.. SlotsOf(map).Select(static item => (item.Name, (DeckViewValue?)Slot(item.Slot)))]);
+    }
+
+    private static (string Name, ThemeColorSlot Slot)[] SlotsOf(ColorMap map)
+    {
+        return
+        [
+            ("bg1", map.Background1), ("tx1", map.Text1), ("bg2", map.Background2), ("tx2", map.Text2), ("accent1", map.Accent1), ("accent2", map.Accent2), ("accent3", map.Accent3),
+            ("accent4", map.Accent4), ("accent5", map.Accent5), ("accent6", map.Accent6), ("hlink", map.Hyperlink), ("folHlink", map.FollowedHyperlink),
+        ];
+    }
+
     private static DeckViewValue Mapped(ColorMap map)
     {
         return Object(("bg1", Slot(map.Background1)), ("tx1", Slot(map.Text1)), ("bg2", Slot(map.Background2)), ("tx2", Slot(map.Text2)));
@@ -265,7 +288,7 @@ internal static class DeckViewThemes
 
         if (map is not null)
         {
-            _ = builder.Set(mapField, Mapped(map));
+            _ = builder.Set(mapField, MapOf(map));
         }
     }
 
