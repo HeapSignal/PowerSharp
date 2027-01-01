@@ -2121,12 +2121,14 @@ internal sealed partial class PptxPresentationSaver
             }
             else if (ConformanceTranslator.IsTranslated(draft.ContentType))
             {
+                // A frame that refers to a VML drawing is on a page that has the drawing.
+                bool mayHaveLegacyFrames = _conformance == OoxmlConformance.Strict && draft.Relationships.Any(static relationship => relationship.Type == TransitionalOnlyContent.VmlDrawingRelationshipType);
                 _drafts[draft.Name] = new PartDraft(draft.Name, draft.Kind, draft.ContentType, draft.Relationships)
                 {
                     Source = draft.Source,
                     Write = output =>
                     {
-                        using Stream content = OpenDraft(draft);
+                        using Stream content = (mayHaveLegacyFrames ? ReplaceLegacyFrames(draft) : null) ?? OpenDraft(draft);
                         translator.Translate(content, output, draft.Name.Value);
                     },
                 };
@@ -2141,6 +2143,12 @@ internal sealed partial class PptxPresentationSaver
                 draft.Relationships = [.. draft.Relationships.Where(relationship => relationship.ResolvedTarget is not { } target || _drafts.ContainsKey(target) || !IsStrictOmission(target))];
             }
         }
+    }
+
+    private Stream? ReplaceLegacyFrames(PartDraft draft)
+    {
+        using Stream content = OpenDraft(draft);
+        return StrictLegacyFrames.Replace(content, _scope, draft.Name.Value, ReportStrictContent);
     }
 
     private bool IsStrictOmission(PartName target)

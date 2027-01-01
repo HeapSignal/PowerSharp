@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.IO.Compression;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PowerSharp.AgentInterface;
@@ -9,6 +10,7 @@ using PowerSharp.Conformance.Pptx;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Testing.Corpus;
@@ -55,9 +57,10 @@ public sealed partial class StrictInputTests
         {
             try
             {
-                (byte[] transitional, byte[] strict) = BothForms(DroppedParts.WithoutSignatures(deck.ReadAllBytes()));
+                byte[] package = DroppedParts.WithoutSignatures(deck.ReadAllBytes());
+                (byte[] transitional, byte[] strict) = BothForms(package);
                 string expected = Describe(transitional, OoxmlConformance.Transitional, deck.Id);
-                string actual = Describe(strict, OoxmlConformance.Strict, deck.Id);
+                string actual = Describe(strict, OoxmlConformance.Strict, deck.Id, package);
                 if (!string.Equals(expected, actual, StringComparison.Ordinal))
                 {
                     failures.Add(deck.Id + ": " + FirstDifference(expected, actual));
@@ -77,14 +80,19 @@ public sealed partial class StrictInputTests
         using var presentation = Presentation.Load(new MemoryStream(package, writable: false), s_load);
         var sink = new CollectingDiagnosticsSink();
         byte[] strict = Save(presentation, OoxmlConformance.Strict, sink);
-        if (!presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()).OfType<LegacyDiagramShape>().Any())
+        if (FindDiagrams(presentation).Length == 0)
         {
             return (Save(presentation, OoxmlConformance.Transitional), strict);
         }
 
-        // A diagram of Office 2003 is VML, which Strict does not have, so the save leaves it out and has to say so. The Transitional form is made of what the Strict file has then.
+        // Strict cannot have a diagram of Office 2003 (FR-PPTX-184). The Transitional form is made of the same source without the diagrams, so that the comparison shows everything else that is lost.
         Assert.IsTrue(sink.Diagnostics.Any(static item => item.Code.Value == "PS2116"), "a diagram was left out without a word");
-        using var rest = Presentation.Load(new MemoryStream(strict, writable: false), s_load);
+        using var rest = Presentation.Load(new MemoryStream(package, writable: false), s_load);
+        foreach (LegacyDiagramShape diagram in FindDiagrams(rest))
+        {
+            Assert.IsTrue(diagram.ParentCollection!.Remove(diagram));
+        }
+
         return (Save(rest, OoxmlConformance.Transitional), strict);
 
         static byte[] Save(Presentation presentation, OoxmlConformance conformance, CollectingDiagnosticsSink? sink = null)
@@ -93,6 +101,30 @@ public sealed partial class StrictInputTests
             presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance }, Diagnostics = sink is null ? DiagnosticsOptions.Default : new DiagnosticsOptions { Sink = sink } });
             return output.ToArray();
         }
+    }
+
+    private static LegacyDiagramShape[] FindDiagrams(Presentation presentation)
+    {
+        return [.. presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()).OfType<LegacyDiagramShape>()];
+    }
+
+    // The two documented losses of a diagram (FR-PPTX-184): in Strict an empty group with the identity and the place of the frame stands for it, and its VML drawing is not there. Both are checked and taken
+    // out of the comparison. Returns the number of VML drawings that are missing.
+    private static int TakeOutTheStandIns(Presentation strict, byte[] source)
+    {
+        using var original = Presentation.Load(new MemoryStream(source, writable: false), s_load);
+        LegacyDiagramShape[] diagrams = FindDiagrams(original);
+        foreach (LegacyDiagramShape diagram in diagrams)
+        {
+            Slide page = strict.Slides[original.Slides.IndexOf((Slide)diagram.Tree!.Parent!)];
+            ShapeGroup group = page.Shapes.Descendants().OfType<ShapeGroup>().Single(shape => shape.Id == diagram.Id);
+            Assert.AreEqual(0, group.Shapes.Count, diagram.Name);
+            Assert.AreEqual((diagram.Name, diagram.AltText, diagram.Transform!.Offset, diagram.Transform.Extent), (group.Name, group.AltText, group.Transform!.Offset, group.Transform.Extent));
+            Assert.IsTrue(group.ParentCollection!.Remove(group));
+        }
+
+        using var archive = new ZipArchive(new MemoryStream(source, writable: false));
+        return diagrams.Length == 0 ? 0 : archive.Entries.Count(static entry => entry.FullName.EndsWith(".vml", StringComparison.OrdinalIgnoreCase));
     }
 
     // The sizes of kept content count the namespace names, which differ in length between the editions.
@@ -133,14 +165,21 @@ public sealed partial class StrictInputTests
     private static partial Regex FixedPercentage();
 
     // The version and the entity tag identify the loaded document, not its content.
-    private static string Describe(byte[] package, OoxmlConformance conformance, string deck)
+    private static string Describe(byte[] package, OoxmlConformance conformance, string deck, byte[]? source = null)
     {
         using var presentation = Presentation.Load(new MemoryStream(package, writable: false), s_load);
         Assert.AreEqual(conformance, presentation.SourceConformance, deck);
+        int missing = source is null ? 0 : TakeOutTheStandIns(presentation, source);
         JsonObject view = JsonNode.Parse(presentation.Describe(new DescribeOptions { Detail = DetailLevel.Full }).ToJson())!.AsObject();
         _ = view.Remove("version");
         _ = view.Remove("etag");
         ConformanceClassMembers.CheckAndRemove(view, conformance, deck);
+        if (missing > 0)
+        {
+            JsonObject parts = view["deck"]!["package"]!.AsObject();
+            parts["parts"] = (int)parts["parts"]! + missing;
+        }
+
         RemoveKeptSizes(view);
         SortCustomXml(view);
         if (conformance == OoxmlConformance.Transitional)

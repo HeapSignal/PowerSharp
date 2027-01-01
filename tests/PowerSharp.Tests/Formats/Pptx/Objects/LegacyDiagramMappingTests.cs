@@ -2,8 +2,11 @@
 
 using System.Text;
 using System.Xml.Linq;
+using PowerSharp.Animation;
 using PowerSharp.Formats.Ppt;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Objects;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
@@ -115,6 +118,42 @@ public sealed class LegacyDiagramMappingTests
         using Presentation read = ObjectDecks.Load(ObjectDecks.Save(target));
 
         Assert.AreEqual(LegacyDiagramKind.Cycle, read.Slides[^1].Shapes.Shapes.OfType<LegacyDiagramShape>().Single().DiagramKind);
+    }
+
+    // Strict has no VML. PowerPoint refuses a frame that is empty and an animation of a shape that is missing, and opens an empty group (FR-PPTX-184).
+    [TestMethod]
+    [DataRow("venn")]
+    [DataRow("canvas")]
+    [Requirement("FR-PPTX-184")]
+    public void AsStrict_AnEmptyGroupStandsInItsPlace(string editAs)
+    {
+        using Presentation source = ObjectDecks.Load(Deck($"<v:group id=\"_x0000_s1026\" editas=\"{editAs}\"/>"));
+        Shape diagram = source.Slides[0].Shapes.Shapes.Single(static shape => shape.Name == "Chart of the team");
+        _ = source.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(diagram, EffectPresets.Resolve(AnimationPreset.Fade), EffectTrigger.OnClick);
+        var sink = new CollectingDiagnosticsSink();
+        using var file = new MemoryStream();
+        source.Save(file, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict }, Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        using Presentation read = ObjectDecks.Load(file.ToArray());
+
+        Assert.IsTrue(sink.Diagnostics.Any(static item => item.Code.Value == "PS2116" && item.Location?.PartName?.EndsWith("slide1.xml", StringComparison.Ordinal) == true));
+        Assert.AreEqual("Before, Chart of the team, After", string.Join(", ", read.Slides[0].Shapes.Shapes.Select(static shape => shape.Name).TakeLast(3)));
+        var group = (ShapeGroup)read.Slides[0].Shapes.Shapes[^2];
+        Assert.AreEqual((5u, "Who", 0), (group.Id, group.AltText, group.Shapes.Count));
+        DeclaredTransform frame = diagram.Transform!;
+        Assert.AreEqual((frame.Offset, frame.Extent), (group.Transform!.Offset, group.Transform.Extent));
+        Assert.HasCount(1, read.Slides[0].Timing!.MainSequence.GetEffects(group));
+        Assert.IsFalse(ObjectDecks.PartNames(file.ToArray()).Any(static name => name.EndsWith(".vml", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-184")]
+    public void AsStrict_IsRefusedWhenNothingMayBeDropped()
+    {
+        using Presentation source = ObjectDecks.Load(Deck("<v:group id=\"_x0000_s1026\" editas=\"venn\"/>"));
+        var options = new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict, StrictContent = StrictContentPolicy.Fail } };
+
+        _ = Assert.Throws<PowerSharpException>(() => source.Save(new MemoryStream(), DocumentFormat.Pptx, options));
     }
 
     // The diagram is a group in the binary format, and the tag has the frame, the VML drawing that it names a shape of, and the picture of that drawing (FR-PPT-370).

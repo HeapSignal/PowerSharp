@@ -531,6 +531,7 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
 
 - Strict: translate namespaces and relationship types (SR-PPTX-004); format values with the Strict syntax of chapter 04; write `conformance="strict"`; drop what only Transitional has, reporting `PS2116`. The list is the difference between the ISO/IEC 29500-4 and 29500-1 schemas, kept in `StrictConstraints.cs`:
   - VML and the DrawingML compatibility vocabulary: parts, relationships and elements;
+  - a `p:graphicFrame` that refers to a VML drawing (`com:legacyDrawing`, a diagram of Office 2003): an empty `p:grpSp` with its ID, name, alternative text, action links and place is written instead, without its locks and without `p:ph`. PowerPoint refuses a frame with an empty `a:graphicData`, and a slide with an animation of a shape that is missing; it opens the group with such an animation and with `p:bldDgm` (16.0 build 20729);
   - `mc:Choice` branches that require one of those namespaces; when a block loses its last choice, the content of its `mc:Fallback` takes the place of the block;
   - the attribute `spid` of `p:oleObj` and `p:control`;
   - the attributes `cryptProviderType`, `cryptAlgorithmClass`, `cryptAlgorithmType`, `cryptAlgorithmSid`, `spinCount`, `saltData`, `hashData`, `cryptProvider`, `algIdExt`, `algIdExtSource`, `cryptProviderTypeExt` and `cryptProviderTypeExtSource` of `p:modifyVerifier`, and the whole element when it has no `hashValue`;
