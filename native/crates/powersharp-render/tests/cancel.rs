@@ -136,36 +136,58 @@ fn a_long_stroke() -> Scene {
     Scene::new(&file)
 }
 
+/// Draws the page and sets the flag a time after its image was asked for: how long the call went on then, or `None` when it was done
+/// before.
+fn stop_after(scene: &Scene, delay: Duration) -> Option<Duration> {
+    let host = Host::default();
+    let (status, stored, returned) = std::thread::scope(|scope| {
+        let setter = scope.spawn(|| {
+            while host.got.load(Ordering::Relaxed) == 0 {
+                std::thread::yield_now();
+            }
+            let start = Instant::now();
+            while start.elapsed() < delay {
+                std::thread::yield_now();
+            }
+            let now = Instant::now();
+            host.flag.store(1, Ordering::Relaxed);
+            now
+        });
+        let status = scene.page(&calls::PAGE_PARAMS, &host.callbacks());
+        let returned = Instant::now();
+        (status, setter.join().unwrap(), returned)
+    });
+    (status == PS_ERR_CANCELLED).then(|| returned.saturating_duration_since(stored))
+}
+
+/// The steps of a stroke follow each other: its corners, its outline, the edges of that and their cells. The flag is set at moments
+/// all over them, because each step has to look at it.
 #[test]
 #[cfg_attr(miri, ignore = "the test measures time")]
 fn a_flag_set_during_one_stroke_ends_it_within_10_ms() {
+    const MOMENTS: u32 = 16;
     let scene = a_long_stroke();
-    let best = (0..10)
-        .filter_map(|_| {
-            let host = Host::default();
-            let (status, stored, returned) = std::thread::scope(|scope| {
-                let setter = scope.spawn(|| {
-                    while host.got.load(Ordering::Relaxed) == 0 {
-                        std::thread::yield_now();
-                    }
-                    // All images are there, and the stroke is what is left of the page.
-                    std::thread::sleep(Duration::from_millis(5));
-                    let now = Instant::now();
-                    host.flag.store(1, Ordering::Relaxed);
-                    now
-                });
-                let status = scene.page(&calls::PAGE_PARAMS, &host.callbacks());
-                let returned = Instant::now();
-                (status, setter.join().unwrap(), returned)
-            });
-            (status == PS_ERR_CANCELLED).then(|| returned.duration_since(stored))
-        })
-        .min();
+    let start = Instant::now();
+    let status = scene.page(&calls::PAGE_PARAMS, &Host::default().callbacks());
+    let whole = start.elapsed();
+    assert_eq!(status, PS_OK, "{}", scene.last_error());
 
-    assert!(
-        best.is_some_and(|best| best < Duration::from_millis(10)),
-        "{best:?}"
-    );
+    for moment in 0..MOMENTS {
+        let delay = whole * moment / MOMENTS;
+        // The time includes whatever else the machine does, so the best of a few calls counts.
+        let mut best = None;
+        for _ in 0..10 {
+            best = best.into_iter().chain(stop_after(&scene, delay)).min();
+            if best.is_some_and(|best| best < Duration::from_millis(10)) {
+                break;
+            }
+        }
+        // A call that is always done before its flag is set was not slow.
+        assert!(
+            best.is_none_or(|best| best < Duration::from_millis(10)),
+            "{best:?} after {delay:?} of {whole:?}"
+        );
+    }
 }
 
 #[test]

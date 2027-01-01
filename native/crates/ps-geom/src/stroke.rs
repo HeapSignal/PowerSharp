@@ -28,6 +28,9 @@ const MAX_STEPS: u32 = 4096;
 /// A stroke looks at its limits once per this many points, which take less than a tenth of a millisecond.
 pub const POINTS_PER_POLL: u64 = 4096;
 
+/// The search for the corners of a path looks at the limits once per this many segments.
+pub const SEGMENTS_PER_POLL: usize = 256;
+
 /// The corner of a stroke.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineJoin {
@@ -105,9 +108,13 @@ impl<'a> Work<'a> {
         }
     }
 
+    pub(crate) const fn budget(&self) -> &'a Budget {
+        self.budget
+    }
+
     /// Looks at the cancel flag and at the memory. The points that were left out because they repeat the last one count as if
     /// they were kept.
-    fn check(&self, left_out: u64) -> Result<(), StrokeError> {
+    pub(crate) fn check(&self, left_out: u64) -> Result<(), StrokeError> {
         if self
             .cancel_flag
             .is_some_and(|flag| flag.load(Ordering::Relaxed) != 0)
@@ -418,7 +425,7 @@ impl Stroker {
         let half = tolerance * 0.5;
         let tolerance = if half > 0.0 { half } else { tolerance };
         let geometry = Geometry::new(style, tolerance);
-        self.corners.collect(path.clone(), &geometry, work.budget)?;
+        self.corners.collect(path.clone(), &geometry, &work)?;
         let ends = Ends {
             cap: style.cap,
             dash: dash.as_ref(),

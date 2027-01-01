@@ -263,7 +263,7 @@ impl ShapeMap {
             if is_point {
                 scratch.edges.push(budget, edge)?;
             }
-            scratch.coverage.add_edge(edge, budget)
+            scratch.coverage.add_edge(edge, budget, cancel)
         })?;
         if scratch.coverage.has_non_finite() {
             return Ok(None);

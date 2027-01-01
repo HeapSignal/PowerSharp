@@ -354,13 +354,13 @@ impl<'a> Executor<'a, '_, '_> {
         let Some(paint) = paint.bind(self.caches) else {
             return Ok(());
         };
-        let budget = self.execution.budget;
+        let (budget, cancel) = (self.execution.budget, self.execution.cancel);
         let Parts {
             fill, mut canvas, ..
         } = parts!(self);
         fill.begin();
         flatten(path, self.state.transform(), |edge| {
-            fill.add_edge(edge, budget)
+            fill.add_edge(edge, budget, cancel)
         })?;
         let options = FillOptions {
             clip: region,

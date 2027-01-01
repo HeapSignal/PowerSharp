@@ -9,7 +9,12 @@ use ps_geom::path::Edge;
 
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
+use crate::cancel::{Cancel, Cancelled};
 use crate::fixed::{MAX_COORDINATE, to_fixed};
+use crate::sweep::RasterError;
+
+/// A path looks at the cancel flag once per this many of its edges, which take less than a tenth of a millisecond.
+pub const EDGES_PER_POLL: usize = 1024;
 
 /// A box of whole pixels; `right` and `bottom` are outside.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,17 +149,18 @@ struct Bounds {
 }
 
 /// Replaces `output` by the clipped edges of a path, which must be finite and closed. A path of no area and one that lies
-/// on one side of the box give no edges.
+/// on one side of the box give no edges. The flag is polled every [`EDGES_PER_POLL`] edges.
 ///
 /// # Errors
 ///
-/// The refusal of the budget or the allocator.
+/// [`RasterError`].
 pub fn clip(
     edges: &[Edge],
     clip: &PixelBox,
     output: &mut Buffer<FixedEdge>,
     budget: &Budget,
-) -> Result<(), BudgetError> {
+    cancel: Cancel<'_>,
+) -> Result<(), RasterError> {
     output.clear();
     let bounds = Bounds {
         left: f64::from(clip.left).max(-MAX_COORDINATE),
@@ -164,8 +170,8 @@ pub fn clip(
     };
     if bounds.left >= bounds.right
         || bounds.top >= bounds.bottom
-        || is_outside(edges, &bounds)
-        || is_collinear(edges)
+        || is_outside(edges, &bounds, cancel)?
+        || is_collinear(edges, cancel)?
     {
         return Ok(());
     }
@@ -174,40 +180,53 @@ pub fn clip(
         output,
         budget,
     };
-    edges.iter().try_for_each(|edge| clipper.edge(edge))
+    for edges in edges.chunks(EDGES_PER_POLL) {
+        cancel.check()?;
+        edges.iter().try_for_each(|edge| clipper.edge(edge))?;
+    }
+    Ok(())
 }
 
 /// Whether the whole path lies above, below, left or right of the box. Left of it, the parts of a closed path cancel.
-fn is_outside(edges: &[Edge], bounds: &Bounds) -> bool {
+fn is_outside(edges: &[Edge], bounds: &Bounds, cancel: Cancel<'_>) -> Result<bool, Cancelled> {
     let mut low = [f64::INFINITY; 2];
     let mut high = [f64::NEG_INFINITY; 2];
-    for point in edges.iter().flat_map(|edge| [edge.from, edge.to]) {
-        for ((low, high), value) in low.iter_mut().zip(&mut high).zip(point.map(f64::from)) {
-            *low = low.min(value);
-            *high = high.max(value);
+    for edges in edges.chunks(EDGES_PER_POLL) {
+        cancel.check()?;
+        for point in edges.iter().flat_map(|edge| [edge.from, edge.to]) {
+            for ((low, high), value) in low.iter_mut().zip(&mut high).zip(point.map(f64::from)) {
+                *low = low.min(value);
+                *high = high.max(value);
+            }
         }
     }
     let ([min_x, min_y], [max_x, max_y]) = (low, high);
-    max_x <= bounds.left || min_x >= bounds.right || max_y <= bounds.top || min_y >= bounds.bottom
+    Ok(max_x <= bounds.left
+        || min_x >= bounds.right
+        || max_y <= bounds.top
+        || min_y >= bounds.bottom)
 }
 
 /// Whether all points lie on one line, so that the path has no area.
-fn is_collinear(edges: &[Edge]) -> bool {
+fn is_collinear(edges: &[Edge], cancel: Cancel<'_>) -> Result<bool, Cancelled> {
     let Some(first) = edges.first() else {
-        return true;
+        return Ok(true);
     };
     let [origin_x, origin_y] = first.from.map(f64::from);
     let mut direction = None;
-    for point in edges.iter().flat_map(|edge| [edge.from, edge.to]) {
-        let [x, y] = point.map(f64::from);
-        let (dx, dy) = (x - origin_x, y - origin_y);
-        match direction {
-            None if dx != 0.0 || dy != 0.0 => direction = Some((dx, dy)),
-            Some((a, b)) if exact_product(a, dy) != exact_product(b, dx) => return false,
-            _ => {}
+    for edges in edges.chunks(EDGES_PER_POLL) {
+        cancel.check()?;
+        for point in edges.iter().flat_map(|edge| [edge.from, edge.to]) {
+            let [x, y] = point.map(f64::from);
+            let (dx, dy) = (x - origin_x, y - origin_y);
+            match direction {
+                None if dx != 0.0 || dy != 0.0 => direction = Some((dx, dy)),
+                Some((a, b)) if exact_product(a, dy) != exact_product(b, dx) => return Ok(false),
+                _ => {}
+            }
         }
     }
-    true
+    Ok(true)
 }
 
 /// The product of two numbers as its rounded value and the error of the rounding (Dekker's algorithm). The pair is exact
@@ -333,22 +352,33 @@ pub(crate) fn rows(
     clip: &PixelBox,
     first_row: fn(i64) -> i64,
     end_row: fn(i64) -> i64,
-) -> Option<PixelBox> {
-    let ends = || {
-        edges
-            .iter()
-            .filter(|edge| edge.y0 != edge.y1)
-            .flat_map(|edge| [edge.y0, edge.y1])
-    };
-    let top = first_row(i64::from(ends().min()?)).max(i64::from(clip.top));
-    let bottom = end_row(i64::from(ends().max()?)).min(i64::from(clip.bottom));
-    if top >= bottom || clip.left >= clip.right {
-        return None;
+    cancel: Cancel<'_>,
+) -> Result<Option<PixelBox>, Cancelled> {
+    let (mut low, mut high) = (i32::MAX, i32::MIN);
+    let mut is_flat = true;
+    for edges in edges.chunks(EDGES_PER_POLL) {
+        cancel.check()?;
+        for edge in edges.iter().filter(|edge| edge.y0 != edge.y1) {
+            is_flat = false;
+            low = low.min(edge.y0).min(edge.y1);
+            high = high.max(edge.y0).max(edge.y1);
+        }
     }
-    Some(PixelBox {
+    if is_flat {
+        return Ok(None);
+    }
+    let top = first_row(i64::from(low)).max(i64::from(clip.top));
+    let bottom = end_row(i64::from(high)).min(i64::from(clip.bottom));
+    if top >= bottom || clip.left >= clip.right {
+        return Ok(None);
+    }
+    let (Ok(top), Ok(bottom)) = (i32::try_from(top), i32::try_from(bottom)) else {
+        return Ok(None);
+    };
+    Ok(Some(PixelBox {
         left: clip.left,
-        top: i32::try_from(top).ok()?,
+        top,
         right: clip.right,
-        bottom: i32::try_from(bottom).ok()?,
-    })
+        bottom,
+    }))
 }

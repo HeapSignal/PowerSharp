@@ -334,7 +334,7 @@ impl<'a> Executor<'a, '_, '_> {
                 edges.has_edges = true;
                 edges.bounds.add(edge.from);
                 edges.bounds.add(edge.to);
-                fill.add_edge(edge, budget)
+                fill.add_edge(edge, budget, execution.cancel)
             })?;
             if fill.has_non_finite() {
                 continue;

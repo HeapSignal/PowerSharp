@@ -444,12 +444,12 @@ impl<P: Clone + IntoIterator<Item = Segment>> Node<P> {
         match &shape.outline {
             Outline::Path(path, transform) => {
                 flatten(path.clone(), transform, |edge| {
-                    coverage.add_edge(edge, budget)
+                    coverage.add_edge(edge, budget, cancel)
                 })?;
             }
             Outline::Edges(edges) => edges
                 .iter()
-                .try_for_each(|edge| coverage.add_edge(*edge, budget))?,
+                .try_for_each(|edge| coverage.add_edge(*edge, budget, cancel))?,
         }
         let options = FillOptions {
             clip: self.pixels,

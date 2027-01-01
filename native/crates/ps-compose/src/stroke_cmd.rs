@@ -162,13 +162,15 @@ impl Executor<'_, '_, '_> {
         region: PixelBox,
         paint: &Prepared<'_>,
     ) -> Result<(), ExecuteError> {
-        let budget = self.execution.budget;
+        let (budget, cancel) = (self.execution.budget, self.execution.cancel);
         let fill = &mut self.scratch.fill;
         fill.begin();
         let known = key.and_then(|key| self.caches.strokes.get(key));
         let outline = known.unwrap_or(&self.scratch.outline);
         let segments = outline.segments();
-        flatten(segments, transform, |edge| fill.add_edge(edge, budget))?;
+        flatten(segments, transform, |edge| {
+            fill.add_edge(edge, budget, cancel)
+        })?;
         let Some(paint) = paint.bind(self.caches) else {
             return Ok(());
         };

@@ -361,7 +361,7 @@ pub fn accumulate(
     cancel: Cancel<'_>,
 ) -> Result<(), RasterError> {
     // A row is not touched by an edge that ends on its upper side.
-    let touched = rows(edges, clip, cell_of, |y| cell_of(y - 1) + 1);
+    let touched = rows(edges, clip, cell_of, |y| cell_of(y - 1) + 1, cancel)?;
     cells.reset(touched, budget)?;
     if touched.is_some() {
         for edge in edges {

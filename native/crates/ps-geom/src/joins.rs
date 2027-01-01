@@ -4,7 +4,7 @@
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::path::{Point, Segment};
-use crate::stroke::{Geometry, LineJoin, OutlineSink, StrokeError};
+use crate::stroke::{Geometry, LineJoin, OutlineSink, SEGMENTS_PER_POLL, StrokeError, Work};
 
 /// A direction or a point in `f64`.
 pub(crate) type Vector = [f64; 2];
@@ -282,8 +282,9 @@ impl Corners {
         &mut self,
         path: impl IntoIterator<Item = Segment>,
         geometry: &Geometry,
-        budget: &Budget,
-    ) -> Result<(), BudgetError> {
+        work: &Work<'_>,
+    ) -> Result<(), StrokeError> {
+        let budget = work.budget();
         self.keys.clear();
         let mut tangents = Tangents {
             keys: &mut self.keys,
@@ -294,7 +295,10 @@ impl Corners {
         };
         let mut start = None;
         let mut current = [0.0; 2];
-        for segment in path {
+        for (index, segment) in path.into_iter().enumerate() {
+            if index.is_multiple_of(SEGMENTS_PER_POLL) {
+                work.check(0)?;
+            }
             if let Segment::MoveTo(point) = segment {
                 (tangents.incoming, tangents.first) = (None, None);
                 start = Some(point);

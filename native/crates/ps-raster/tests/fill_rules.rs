@@ -93,7 +93,7 @@ impl Renderer {
         let (coverage, budget) = (&mut self.coverage, &self.budget);
         coverage.begin();
         flatten(segments, &Matrix::IDENTITY, |edge| {
-            coverage.add_edge(edge, budget)
+            coverage.add_edge(edge, budget, Cancel::NEVER)
         })
         .unwrap();
         let options = FillOptions {

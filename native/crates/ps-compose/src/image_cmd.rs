@@ -158,10 +158,10 @@ impl Executor<'_, '_, '_> {
             return Ok(());
         }
         let corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
-        let budget = self.execution.budget;
+        let (budget, cancel) = (self.execution.budget, self.execution.cancel);
         self.scratch.fill.begin();
         flatten(ClipPath::quad(corners), &device, |edge| {
-            self.scratch.fill.add_edge(edge, budget)
+            self.scratch.fill.add_edge(edge, budget, cancel)
         })?;
         let options = FillOptions {
             clip: region,

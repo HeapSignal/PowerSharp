@@ -31,7 +31,7 @@ pub fn accumulate(
     budget: &Budget,
     cancel: Cancel<'_>,
 ) -> Result<(), RasterError> {
-    let touched = rows(edges, clip, first_centre, first_centre);
+    let touched = rows(edges, clip, first_centre, first_centre, cancel)?;
     cells.reset(touched, budget)?;
     if touched.is_some() {
         for edge in edges {

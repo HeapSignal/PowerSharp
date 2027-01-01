@@ -10,7 +10,7 @@ use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::cancel::{Cancel, Cancelled};
 use crate::cells::{self, CellBuffer};
-use crate::edges::{self, FixedEdge, PixelBox};
+use crate::edges::{self, EDGES_PER_POLL, FixedEdge, PixelBox};
 use crate::fill_rule::FillRule;
 
 /// Why a path was not finished.
@@ -149,14 +149,22 @@ impl PathCoverage {
         self.has_non_finite = false;
     }
 
-    /// Adds an edge in device space, as [`ps_geom::flatten::flatten`] gives them.
+    /// Adds an edge in device space, as [`ps_geom::flatten::flatten`] gives them. The flag is polled every [`EDGES_PER_POLL`] edges.
     ///
     /// # Errors
     ///
-    /// The refusal of the budget or the allocator.
-    pub fn add_edge(&mut self, edge: Edge, budget: &Budget) -> Result<(), BudgetError> {
+    /// [`RasterError`].
+    pub fn add_edge(
+        &mut self,
+        edge: Edge,
+        budget: &Budget,
+        cancel: Cancel<'_>,
+    ) -> Result<(), RasterError> {
+        if self.edges.len().is_multiple_of(EDGES_PER_POLL) {
+            cancel.check()?;
+        }
         self.has_non_finite |= !edge.is_finite();
-        self.edges.push(budget, edge)
+        Ok(self.edges.push(budget, edge)?)
     }
 
     /// Whether the path has a coordinate that is not finite. It draws nothing then (FR-RAS-044).
@@ -186,7 +194,7 @@ impl PathCoverage {
             rule,
             antialias,
         } = options;
-        edges::clip(&self.edges, clip, &mut self.fixed, budget)?;
+        edges::clip(&self.edges, clip, &mut self.fixed, budget, cancel)?;
         if *antialias {
             cells::accumulate(&self.fixed, clip, &mut self.cells, budget, cancel)?;
         } else {
@@ -276,7 +284,7 @@ impl PathCoverage {
         if self.has_non_finite {
             return Ok(());
         }
-        edges::clip(&self.edges, &options.clip, &mut self.fixed, budget)?;
+        edges::clip(&self.edges, &options.clip, &mut self.fixed, budget, cancel)?;
         if options.antialias {
             cells::accumulate(&self.fixed, &options.clip, &mut self.cells, budget, cancel)?;
         } else {

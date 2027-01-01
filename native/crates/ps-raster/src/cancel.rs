@@ -5,7 +5,9 @@
 //! - before and after every callback, and between commands: [`Cancel::check`];
 //! - in loops over the rows of a surface, every [`ROWS_PER_POLL`] rows: [`Cancel::check_row`];
 //! - between the passes of a blur and before each band or tile: [`Cancel::check`];
-//! - in a stroke, every [`ps_geom::stroke::POINTS_PER_POLL`] points of its outline: [`Cancel::flag`].
+//! - in a stroke, every [`ps_geom::stroke::POINTS_PER_POLL`] points of its outline and every
+//!   [`ps_geom::stroke::SEGMENTS_PER_POLL`] segments of its path: [`Cancel::flag`];
+//! - in a path that is filled, every [`crate::edges::EDGES_PER_POLL`] edges: [`Cancel::check`].
 //!
 //! A poll is one relaxed load. The flag publishes no other memory, so nothing has to be ordered against it.
 

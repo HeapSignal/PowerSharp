@@ -144,7 +144,7 @@ fn comb(crew: &dyn Crew, limit: u64) -> Result<Vec<i32>, RasterError> {
     let budget = Budget::new(limit);
     let mut coverage = PathCoverage::new();
     let point = |x: i32, y: i32| -> Point { [x as f32, y as f32] };
-    let mut add = |from, to| coverage.add_edge(Edge { from, to }, &budget);
+    let mut add = |from, to| coverage.add_edge(Edge { from, to }, &budget, Cancel::NEVER);
     let (teeth, height) = COMB;
     for x in 0..teeth {
         add(point(4 * x, 0), point(4 * x + 2, height))?;

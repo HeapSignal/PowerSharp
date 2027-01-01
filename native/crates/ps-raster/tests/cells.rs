@@ -65,7 +65,7 @@ fn clipped(points: &[[f32; 2]], bounds: PixelBox) -> Vec<FixedEdge> {
         .map(|(&from, &to)| Edge { from, to })
         .collect();
     let mut output = Buffer::new();
-    clip(&edges, &bounds, &mut output, &budget()).unwrap();
+    clip(&edges, &bounds, &mut output, &budget(), Cancel::NEVER).unwrap();
     output.to_vec()
 }
 
@@ -300,7 +300,7 @@ fn the_buffers_are_paid_for_kept_and_given_back() {
     for _ in 0..3 {
         coverage.begin();
         for edge in square() {
-            coverage.add_edge(edge, &budget).unwrap();
+            coverage.add_edge(edge, &budget, Cancel::NEVER).unwrap();
         }
         let mut rows = Vec::new();
         coverage
@@ -321,8 +321,7 @@ fn the_buffers_are_paid_for_kept_and_given_back() {
     coverage.begin();
     let result = square()
         .into_iter()
-        .try_for_each(|edge| coverage.add_edge(edge, &tight))
-        .map_err(RasterError::from)
+        .try_for_each(|edge| coverage.add_edge(edge, &tight, Cancel::NEVER))
         .and_then(|()| coverage.spans(&OPTIONS, &tight, Cancel::NEVER, |_, _| Ok(())));
     assert!(matches!(
         result,
@@ -336,7 +335,7 @@ fn a_cancelled_path_ends_before_its_first_row() {
     let budget = budget();
     let mut coverage = PathCoverage::new();
     for edge in square() {
-        coverage.add_edge(edge, &budget).unwrap();
+        coverage.add_edge(edge, &budget, Cancel::NEVER).unwrap();
     }
     let result = coverage.spans(&OPTIONS, &budget, Cancel::new(&flag), |_, _| {
         panic!("no row is drawn")
