@@ -4,6 +4,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Testing;
+using TimeBudget = PowerSharp.Primitives.Limits.TimeBudget;
 
 namespace PowerSharp.Primitives.Tests.Limits;
 
