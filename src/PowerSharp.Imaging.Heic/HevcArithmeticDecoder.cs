@@ -3,7 +3,7 @@
 using System;
 using System.Numerics;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>
 /// The arithmetic decoding engine of clause 9.3 with its context variables. The register holds ivlOffset and up to 48 bits that follow it

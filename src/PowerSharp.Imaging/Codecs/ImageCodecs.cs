@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Imaging.Codecs;
@@ -19,7 +20,8 @@ public readonly record struct ImageCodecInfo(ImageFormat Format, bool CanDecode,
 /// <summary>
 /// The static codec table (spec 14 section 4.10, FR-IMG-190): one entry per image format with <see cref="ImageCodecInfo.CanDecode"/>
 /// and <see cref="ImageCodecInfo.CanEncode"/>. The table is fixed when the library is compiled: there is no reflection and no
-/// registration at load time, so it is safe under NativeAOT and trimming.
+/// registration at load time, so it is safe under NativeAOT and trimming. It lists what the library does by itself; decoders that an
+/// application brings for other formats are in an <see cref="ImageDecoderSet"/>, which options carry.
 /// </summary>
 /// <remarks>
 /// A format that can be sniffed (<see cref="ImageSniffer"/>) but not decoded, such as a metafile or SVG, which render through the
@@ -42,7 +44,7 @@ public static class ImageCodecs
             : throw new ArgumentOutOfRangeException(nameof(format), format, "The format has no entry in the codec table.");
     }
 
-    /// <summary>Tells whether the library decodes a format into a <see cref="RasterImage"/>.</summary>
+    /// <summary>Tells whether the library itself decodes a format into a <see cref="RasterImage"/>; <see cref="ImageDecoderSet.CanDecode"/> counts registered decoders too.</summary>
     /// <param name="format">The format.</param>
     /// <returns><see langword="true"/> when a decoder is in the table; <see langword="false"/> for formats without one, <see cref="ImageFormat.Unknown"/> and undefined values.</returns>
     public static bool CanDecode(ImageFormat format)
@@ -109,7 +111,14 @@ internal sealed class ImageCodecTable
     }
 
     /// <summary>Gets the table of the library.</summary>
-    internal static ImageCodecTable Default { get; } = new([new Png.PngDecoder(), new Jpeg.JpegDecoder(), new Bmp.BmpDecoder(), new Gif.GifDecoder(), new Tiff.TiffDecoder(), new WebP.WebPDecoder(), new Avif.AvifDecoder(), new Heic.HeicDecoder(), new Icon.IconDecoder(ImageFormat.Icon), new Icon.IconDecoder(ImageFormat.Cursor), new JpegXr.JpegXrDecoder()], [new Png.PngEncoder(), new Jpeg.JpegEncoder(), new Bmp.BmpEncoder(), new Gif.GifEncoder(), new Tiff.TiffEncoder(), new WebP.WebPEncoder()]);
+    internal static ImageCodecTable Default { get; } = new([new Png.PngDecoder(), new Jpeg.JpegDecoder(), new Bmp.BmpDecoder(), new Gif.GifDecoder(), new Tiff.TiffDecoder(), new WebP.WebPDecoder(), new Avif.AvifDecoder(), new Icon.IconDecoder(ImageFormat.Icon), new Icon.IconDecoder(ImageFormat.Cursor), new JpegXr.JpegXrDecoder()], [new Png.PngEncoder(), new Jpeg.JpegEncoder(), new Bmp.BmpEncoder(), new Gif.GifEncoder(), new Tiff.TiffEncoder(), new WebP.WebPEncoder()]);
+
+    /// <summary>Creates a table with one decoder more.</summary>
+    /// <exception cref="ArgumentException">The table has a decoder for the format, or the format is not defined.</exception>
+    internal ImageCodecTable With(IImageDecoder decoder)
+    {
+        return new ImageCodecTable([.. _decoders.OfType<IImageDecoder>(), decoder], _encoders.OfType<IImageEncoder>());
+    }
 
     /// <summary>Gets the entries in the order of <see cref="ImageFormat"/>, without <see cref="ImageFormat.Unknown"/>.</summary>
     internal IReadOnlyList<ImageCodecInfo> Entries => _entries;

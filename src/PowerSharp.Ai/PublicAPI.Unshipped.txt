@@ -885,3 +885,5 @@ PowerSharp.Ai.ToolsetOptions.RasterBackend.get -> PowerSharp.Rendering.Raster.Ra
 PowerSharp.Ai.ToolsetOptions.RasterBackend.init -> void
 PowerSharp.Ai.AiFeatureOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
 PowerSharp.Ai.AiFeatureOptions.Layout.init -> void
+PowerSharp.Ai.PresentationSessionOptions.ImageDecoders.get -> PowerSharp.Primitives.Imaging.IImageDecoders?
+PowerSharp.Ai.PresentationSessionOptions.ImageDecoders.init -> void

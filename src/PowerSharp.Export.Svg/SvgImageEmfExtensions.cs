@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Export.Svg.Emf;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -22,11 +23,12 @@ public static class SvgImageEmfExtensions
     /// <param name="output">The stream; it is not closed. It receives nothing when the export fails.</param>
     /// <param name="options">The options; <see langword="null"/> for <see cref="EmfExportOptions.Default"/>. Those of shapes and of scene construction have no effect.</param>
     /// <param name="fonts">The fonts of text, or <see langword="null"/> for those of the system.</param>
+    /// <param name="decoders">The decoders of the pictures in the image, or <see langword="null"/> for those of the library (FR-IMG-386).</param>
     /// <param name="ct">Cancels the export.</param>
     /// <returns>The result.</returns>
     /// <exception cref="ArgumentException">The stream is not writable, or an option is outside its range.</exception>
     /// <exception cref="SvgExportException">The file would be too large (<c>PS2915</c>).</exception>
-    public static EmfExportResult WriteAsEmf(this SvgPicture image, Stream output, EmfExportOptions? options = null, IFontProvider? fonts = null, CancellationToken ct = default)
+    public static EmfExportResult WriteAsEmf(this SvgPicture image, Stream output, EmfExportOptions? options = null, IFontProvider? fonts = null, ImageDecoderSet? decoders = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(image);
         EmfExport.RequireWritable(output);
@@ -41,6 +43,7 @@ public static class SvgImageEmfExtensions
             Fonts = fonts ?? PowerSharpTextDefaults.FontProvider,
             Diagnostics = options.Runtime.Diagnostics,
             Blobs = blobs,
+            Decoders = decoders ?? ImageDecoderSet.Default,
             Rasterizer = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs)),
         };
         VectorImage vector = SvgDocument.Load(image.Data.Span, new SvgLoadOptions(), ct).Interpret(interpret, ct);

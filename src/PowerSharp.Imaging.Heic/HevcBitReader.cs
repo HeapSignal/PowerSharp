@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>
 /// Reads the fields of an RBSP (ITU-T H.265 clauses 7.2 and 9.2), the highest bit first. Behind the end it gives zeros and remembers that

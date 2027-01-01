@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>The coding tree blocks of a picture and the tiles that they belong to (clause 6.5.1).</summary>
 internal sealed class HevcLayout

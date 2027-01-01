@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>Predicts a block from the samples around it (clause 8.4.4.2).</summary>
 /// <remarks>

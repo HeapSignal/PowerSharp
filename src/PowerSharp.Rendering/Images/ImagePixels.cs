@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -23,17 +24,24 @@ internal static class ImagePixels
     internal static RasterImage Read(PresentationImage image, Func<double, PixelSize> vectorSize, CancellationToken cancellationToken)
     {
         ReadOnlyMemory<byte> data = image.ReadAllBytes();
+        ImageDecoderSet decoders = DecodersOf(image);
         switch (ImageSniffer.DetectFormat(data.Span))
         {
             case ImageFormat.Svg:
                 PixelSize size = vectorSize(Aspect(image));
-                return SvgFallbackRenderer.Draw(data, size.Width, size.Height, fonts: null, cancellationToken);
+                return SvgFallbackRenderer.Draw(data, size.Width, size.Height, fonts: null, decoders, cancellationToken);
             case ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict:
-                VectorImage vector = MetafileInterpreter.Interpret(data.Span, new MetafileOptions(), cancellationToken);
+                VectorImage vector = MetafileInterpreter.Interpret(data.Span, new MetafileOptions { Decoders = decoders }, cancellationToken);
                 return new ManagedRasterBackend().Rasterize(vector.Content, vectorSize(Aspect(image)), cancellationToken);
             default:
-                return RasterImage.Decode(data.Span, new DecodeOptions(), cancellationToken);
+                return RasterImage.Decode(data.Span, new DecodeOptions { Decoders = decoders }, cancellationToken);
         }
+    }
+
+    /// <summary>Gets the decoders of the presentation that an image belongs to.</summary>
+    internal static ImageDecoderSet DecodersOf(PresentationImage image)
+    {
+        return ImageDecoderSet.Of(image.Owner.Presentation.ImageDecoders);
     }
 
     /// <summary>Gets the size with a given long side for an aspect ratio.</summary>

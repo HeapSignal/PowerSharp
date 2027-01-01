@@ -21,4 +21,9 @@
     <Compile Include="..\PowerSharp.Ai.Tests\Features\FakeModel.cs" Link="Shared\FakeModel.cs" />
   </ItemGroup>
 
+  <!-- T14.31.01: the decoder of an application that the tests register. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Imaging.Tests\Codecs\TestPictureDecoder.cs" Link="TestPictureDecoder.cs" />
+  </ItemGroup>
+
 </Project>

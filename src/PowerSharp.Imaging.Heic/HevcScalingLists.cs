@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>The scaling factors of clause 7.4.5 for intra blocks: for each size and component a matrix in rows.</summary>
 internal sealed class HevcScalingLists

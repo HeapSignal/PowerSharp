@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+    <!-- The decoder of HEIC, which is not published. It holds the container code of PowerSharp.Imaging a second time, so its types have a name of their own. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Imaging.Heic\PowerSharp.Imaging.Heic.csproj" Aliases="heic" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

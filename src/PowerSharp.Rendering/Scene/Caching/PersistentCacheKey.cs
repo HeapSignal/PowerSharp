@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.RichText;
@@ -135,6 +136,7 @@ internal sealed class PersistentCacheKey(SessionSnapshot snapshot, string? versi
         RenderCacheKey.Write(writer, ContentHasher.HashPresentation(snapshot.Presentation));
         Write(writer, snapshot.Options);
         Write(writer, snapshot.Options.Fonts);
+        RenderCacheKey.Write(writer, ImageDecoderSet.Of(snapshot.Presentation.ImageDecoders));
         foreach (FontFamilyInfo family in snapshot.Fonts.GetFamilies())
         {
             writer.Write(family.Name);

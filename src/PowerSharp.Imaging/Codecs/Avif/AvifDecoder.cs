@@ -22,7 +22,7 @@ internal sealed class AvifDecoder : HeifPictureDecoder
         return type == IsoBmffReader.Code("av1C"u8) || type == IsoBmffReader.Code("a1op"u8) || type == IsoBmffReader.Code("lsel"u8);
     }
 
-    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, DecodeRequest request)
+    protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, HeifHost host)
     {
         // Which operating point and which layer are the picture; 0xFFFF stands for all layers, of which the highest is shown.
         int point = item.TryGetProperty(IsoBmffReader.Code("a1op"u8), out IsoBmffBox pointBox) && pointBox.Length > 0 ? reader.GetContent(pointBox)[0] : 0;
@@ -34,15 +34,15 @@ internal sealed class AvifDecoder : HeifPictureDecoder
             point,
             layer == ushort.MaxValue ? -1 : layer,
             checkSize,
-            request.CancellationToken);
+            host.CancellationToken);
         if (result.Status == Av1Status.Unsupported)
         {
-            request.FailUnsupported(ImageFormat.Avif, result.Message!);
+            host.FailUnsupported(result.Message!);
         }
 
         if (result.Frame is not { } frame)
         {
-            request.Fail(ImageFormat.Avif, result.Message!);
+            host.Fail(result.Message!);
             return null!;
         }
 

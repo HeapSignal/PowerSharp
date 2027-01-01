@@ -9,6 +9,7 @@ using PowerSharp.Agents.Tests.Interactions;
 using PowerSharp.Agents.Tests.Uploads;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Imaging;
 
@@ -70,6 +71,17 @@ public sealed class AttachmentBuilderTests
         using var pixels = RasterImage.Decode(drawing.Data.Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
         Assert.AreEqual((0, 0, 0), CanvasDeck.Pixel(pixels, pixels.Width / 4, pixels.Height / 4));
         Assert.AreEqual((255, 255, 255), CanvasDeck.Pixel(pixels, pixels.Width * 3 / 4, pixels.Height * 3 / 4), "What is transparent is white.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-386")]
+    public async Task PictureOfARegisteredDecoder_GoesToTheModel()
+    {
+        var session = new ImageDecoderSet(new TestPictureDecoder());
+        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(new ChatScript().Respond("Done."), options => options with { Session = options.Session with { ImageDecoders = session } }));
+        DataContent image = (await SendAsync(test, TestPictureDecoder.File(200, 30, 40), "photo.jxl")).OfType<DataContent>().Single();
+        using var pixels = RasterImage.Decode(image.Data.Span, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        Assert.AreEqual((200, 30, 40), CanvasDeck.Pixel(pixels, 8, 8));
     }
 
     [TestMethod]

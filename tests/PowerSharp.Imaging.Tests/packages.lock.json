@@ -160,6 +160,12 @@
           "System.Numerics.Tensors": "[11.0.1, )"
         }
       },
+      "powersharp.imaging.heic": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.packaging": {
         "type": "Project",
         "dependencies": {

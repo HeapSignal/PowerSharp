@@ -10,6 +10,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Pictures;
@@ -244,6 +245,7 @@ internal sealed class VectorImageCache
                 {
                     Fonts = page.Snapshot.Fonts,
                     Blobs = page.Snapshot.Presentation.Blobs,
+                    Decoders = ImageDecoderSet.Of(page.Snapshot.Presentation.ImageDecoders),
                     Diagnostics = page.Options.Diagnostics,
                     PixelSize = pixelSize,
                 };
@@ -256,6 +258,7 @@ internal sealed class VectorImageCache
             {
                 Fonts = page.Snapshot.Fonts,
                 Blobs = blobs,
+                Decoders = ImageDecoderSet.Of(page.Snapshot.Presentation.ImageDecoders),
                 Rasterizer = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs)),
                 Diagnostics = page.Options.Diagnostics,
             };

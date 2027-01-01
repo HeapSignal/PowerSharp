@@ -1,8 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+extern alias heic;
+using heic::PowerSharp.Imaging.Heic;
 using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Codecs.Avif;
-using PowerSharp.Imaging.Codecs.Heic;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 using PowerSharp.Imaging.Tests.Codecs.Avif;
 using PowerSharp.Imaging.Tests.Codecs.Heic;
@@ -112,7 +113,7 @@ public sealed class HeifPictureDecoderTests
         var grid = new HeifTestFile();
         byte[] one = single.WriteGrid(1, width, height, AddReal(single, heic));
         int tile = AddReal(grid, heic);
-        IImageDecoder decoder = heic ? new HeicDecoder() : new AvifDecoder();
+        IImageDecoder decoder = heic ? new CustomDecoderAdapter(new HeicImageDecoder()) : new AvifDecoder();
         using var request = DecodeRequest.Create(null, default);
         using RasterImage expected = decoder.Decode(one, request);
         using RasterImage image = decoder.Decode(grid.WriteGrid(3, (3 * width) - 5, (2 * height) - 5, tile, tile, tile, tile, tile, tile), request);
@@ -181,7 +182,7 @@ public sealed class HeifPictureDecoderTests
             return false;
         }
 
-        protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, DecodeRequest request)
+        protected override HeifPicture DecodeCoded(IsoBmffReader reader, IsoBmffItem item, byte[] data, Action<int, int, long> checkSize, HeifHost host)
         {
             int width = data[1];
             int height = data[2];

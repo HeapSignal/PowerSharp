@@ -17,6 +17,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Imaging.Svg.Filters;
@@ -113,7 +114,7 @@ internal sealed class SvgToShapes
         var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
 
         // Without a resolver the source reads data URIs only: no file and no address is opened (section 6.9.11).
-        var source = new SvgImageSource(new SvgImageOptions(), reporter);
+        var source = new SvgImageSource(new SvgImageOptions { Decoders = ImageDecoderSet.Of(shapes.FindPresentation()?.ImageDecoders) }, reporter);
 
         // Filters are drawn at the resolution of the pictures.
         double resolution = Math.Min(options.RasterScale * Math.Sqrt(bounds.Width.Emu / width * (bounds.Height.Emu / height)) / EmuPerPixel, RasterFallbackPieces.MaxSide / Math.Max(width, height));

@@ -37,7 +37,8 @@ internal sealed record ContentType(UploadType Type, string MediaType, params str
 /// Finds out what an uploaded file is (FR-AGT-164): one of the types that the host takes, or nothing. The name of the file and what the client says about it are not even asked for.
 /// </summary>
 /// <param name="limits">The limits for decks and pictures.</param>
-internal sealed class ContentTypeSniffer(ResourceLimits limits)
+/// <param name="decoders">The decoders of pictures, or <see langword="null"/> for those of the library.</param>
+internal sealed class ContentTypeSniffer(ResourceLimits limits, IImageDecoders? decoders)
 {
     /// <summary>How many of the first bytes tell whether a file can be a deck.</summary>
     internal const int HeadBytes = 8;
@@ -87,7 +88,7 @@ internal sealed class ContentTypeSniffer(ResourceLimits limits)
         bool isSmallEnough = image.PixelWidth <= limits.MaxImageDimension
             && image.PixelHeight <= limits.MaxImageDimension
             && (long)image.PixelWidth * image.PixelHeight <= limits.MaxImagePixels;
-        if (!isSmallEnough || !(image.Format == ImageFormat.Svg || ImageCodecs.CanDecode(image.Format)))
+        if (!isSmallEnough || !(image.Format == ImageFormat.Svg || (decoders ?? ImageDecoderSet.Default).CanDecode(image.Format)))
         {
             return null;
         }

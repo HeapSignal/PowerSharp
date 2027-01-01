@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg.Css;
@@ -117,6 +118,9 @@ internal sealed record SvgImageOptions
 
     /// <summary>Gets the limits: <see cref="ImageLimits.MaxNestedImages"/>, <see cref="ImageLimits.MaxSvgUseExpansions"/> (the most documents that one interpretation loads), the image limits of the decoders and the limit action.</summary>
     internal ImageLimits Limits { get; init; } = ImageLimits.Default;
+
+    /// <summary>Gets the decoders of nested pictures.</summary>
+    internal ImageDecoderSet Decoders { get; init; } = ImageDecoderSet.Default;
 
     /// <summary>Gets the sink that the decoders and loaders of nested pictures report to, or <see langword="null"/>.</summary>
     internal IDiagnosticsSink? Diagnostics { get; init; }
@@ -436,7 +440,7 @@ internal sealed class SvgImageSource : IDisposable
 
     private SvgImageContent? CreateRaster(byte[] data, int depth, CancellationToken ct)
     {
-        var options = new DecodeOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics };
+        var options = new DecodeOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics, Decoders = _options.Decoders };
         try
         {
             var raster = RasterImage.Decode(data, options, ct);

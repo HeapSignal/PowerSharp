@@ -451,7 +451,7 @@ internal sealed class BlipStoreWriter
         {
             try
             {
-                data = _services.ImageTranscoder?.Transcode(data, _scope.Cancellation) ?? default;
+                data = _services.ImageTranscoder?.For(_presentation).Transcode(data, _scope.Cancellation) ?? default;
             }
             catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
             {
@@ -554,7 +554,7 @@ internal sealed class BlipStoreWriter
             }
             else
             {
-                converted = _services.ImageTranscoder?.Transcode(image.ReadAllBytes(), _scope.Cancellation);
+                converted = _services.ImageTranscoder?.For(_presentation).Transcode(image.ReadAllBytes(), _scope.Cancellation);
             }
         }
         catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)

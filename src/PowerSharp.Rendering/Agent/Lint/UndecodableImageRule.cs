@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface.Lint.Pictures;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images;
 
 namespace PowerSharp.Rendering.Lint;
@@ -14,10 +15,10 @@ namespace PowerSharp.Rendering.Lint;
 /// <summary>PSL1406: an image that the materializer cannot decode (spec 14 section 12.4).</summary>
 internal sealed class UndecodableImageRule : ILintRule
 {
-    private static readonly ImageProcessingService s_images = new();
+    private static readonly IImageProcessingService s_images = new ImageProcessingService();
 
-    // The bytes of an image never change, and decoding takes longer than all other rules together.
-    private static readonly ConditionalWeakTable<PresentationImage, StrongBox<bool>> s_known = [];
+    // The bytes of an image never change, and decoding takes longer than all other rules together. An answer holds for the decoders that it was found with.
+    private static readonly ConditionalWeakTable<PresentationImage, Answer> s_known = [];
 
     public LintRuleDescriptor Descriptor { get; } = new("PSL1406", LintRuleTarget.Slide);
 
@@ -32,12 +33,13 @@ internal sealed class UndecodableImageRule : ILintRule
                 continue;
             }
 
-            if (!s_known.TryGetValue(image, out StrongBox<bool>? decodes))
+            if (!s_known.TryGetValue(image, out Answer? answer) || !ReferenceEquals(answer.Decoders, context.Presentation.ImageDecoders))
             {
-                decodes = s_known.GetOrAdd(image, new StrongBox<bool>(Decodes(image, context)));
+                answer = new Answer(context.Presentation.ImageDecoders, Decodes(image, context));
+                s_known.AddOrUpdate(image, answer);
             }
 
-            if (!decodes.Value)
+            if (!answer.Decodes)
             {
                 context.Report(target);
             }
@@ -48,7 +50,7 @@ internal sealed class UndecodableImageRule : ILintRule
     {
         try
         {
-            _ = s_images.ValidateDecodable(image.ReadAllBytes(), context.CancellationToken);
+            _ = s_images.For(context.Presentation).ValidateDecodable(image.ReadAllBytes(), context.CancellationToken);
             return true;
         }
         catch (PowerSharpException)
@@ -56,4 +58,6 @@ internal sealed class UndecodableImageRule : ILintRule
             return false;
         }
     }
+
+    private sealed record Answer(IImageDecoders? Decoders, bool Decodes);
 }

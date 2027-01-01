@@ -205,7 +205,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1401](../../reference/codes.md#ps1401) | warning | Image relationship dangling or image part missing or empty. | _not written yet_ |
 | [PS1402](../../reference/codes.md#ps1402) | warning | Image data truncated or corrupt; partial decode. | _not written yet_ |
 | [PS1403](../../reference/codes.md#ps1403) | warning | PNG chunk CRC mismatch. | _not written yet_ |
-| [PS1404](../../reference/codes.md#ps1404) | warning | Unsupported codec feature, chunk or format; image preserved, placeholder rendered. | _not written yet_ |
+| [PS1404](../../reference/codes.md#ps1404) | warning | Unsupported codec feature, chunk or format; image preserved, placeholder rendered. | For a format without a decoder, such as HEIC, register one with an ImageDecoderSet in LoadOptions.ImageDecoders, or replace the picture with a PNG or JPEG file. |
 | [PS1405](../../reference/codes.md#ps1405) | warning | Linked image could not be resolved. | _not written yet_ |
 | [PS1406](../../reference/codes.md#ps1406) | warning | Image could not be decoded at render time; placeholder drawn. | _not written yet_ |
 | [PS1407](../../reference/codes.md#ps1407) | info | ICC profile invalid or unsupported; treated as sRGB. | _not written yet_ |

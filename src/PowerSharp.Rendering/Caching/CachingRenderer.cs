@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Graphics;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Backends;
@@ -103,7 +104,7 @@ internal static class CachingRenderer
     internal static SlideMemoKey? MemoKey(Slide slide, object request, RenderOptions render, IFontProvider? fonts)
     {
         return SlideSceneMemo.Allows(render) && SharedFonts(slide.HomePresentation, render, fonts) is { } provider
-            ? new SlideMemoKey(slide, request, provider, provider.Version)
+            ? new SlideMemoKey(slide, request, provider, provider.Version, slide.HomePresentation?.ImageDecoders)
             : null;
     }
 
@@ -149,7 +150,7 @@ internal static class CachingRenderer
 
     private static RenderCacheKey ImageKey(RasterDispatch dispatch, UInt128 hash, RenderOptions render)
     {
-        return RenderCacheKey.ForImage(hash, dispatch.Raster, dispatch.BackendOptions.Limits, dispatch.EngineKind, render.ApplyImageOrientation);
+        return RenderCacheKey.ForImage(hash, dispatch.Raster, dispatch.BackendOptions.Limits, dispatch.EngineKind, render.ApplyImageOrientation, dispatch.Session.Decoders);
     }
 
     // The pixels, not an image file: any format can then be saved from the picture, with the bytes of a fresh one.

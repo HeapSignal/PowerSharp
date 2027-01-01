@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>
 /// Decodes the coding tree units of slices whose blocks are all predicted from their own picture (clauses 7.3.8, 8.4 and 8.6): it reads

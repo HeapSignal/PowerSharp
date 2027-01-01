@@ -42,7 +42,7 @@ internal sealed class SvgCase : IDisposable
     // The structural similarity of the gray pictures over white, the mean over windows of 8 by 8 pixels.
     public double Similarity()
     {
-        using RasterImage expected = SvgFallbackRenderer.Draw(Svg.Data, Side, Side, null, default);
+        using RasterImage expected = SvgFallbackRenderer.Draw(Svg.Data, Side, Side, null, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, default);
         SizeF size = new((float)(_deck.Presentation.DeckSize.Width.Emu / (double)Px), (float)(_deck.Presentation.DeckSize.Height.Emu / (double)Px));
         using RenderedImage slide = _deck.Slide.RenderToImage(new RasterOptions { Width = (int)size.Width, Height = (int)size.Height, Backend = RasterBackendKind.Managed });
         return Similarity(expected, slide.Pixels, Side, Side);

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Caching;
@@ -140,7 +141,7 @@ internal static class VisionRenderer
     private static RenderCacheKey KeyOf(UInt128 hash, VisionView view, VisionRenderOptions options, RasterDispatch dispatch)
     {
         RasterOptions raster = dispatch.Raster with { Width = view.Width, Height = view.Height, PreserveAspectRatio = false, Region = view.Region };
-        return RenderCacheKey.ForImage(hash, raster, dispatch.BackendOptions.Limits, dispatch.EngineKind, options.Render.ApplyImageOrientation);
+        return RenderCacheKey.ForImage(hash, raster, dispatch.BackendOptions.Limits, dispatch.EngineKind, options.Render.ApplyImageOrientation, dispatch.Session.Decoders);
     }
 
     /// <summary>Gets the options of the pixels.</summary>

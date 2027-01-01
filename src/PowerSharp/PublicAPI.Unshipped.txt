@@ -29765,3 +29765,7 @@ PowerSharp.Security.SecuritySettings.MarkedAsFinal.get -> bool
 PowerSharp.Security.SecuritySettings.MarkedAsFinal.set -> void
 PowerSharp.Security.SecuritySettings.ReadOnlyRecommended.get -> bool
 PowerSharp.Security.SecuritySettings.ReadOnlyRecommended.set -> void
+PowerSharp.LoadOptions.ImageDecoders.get -> PowerSharp.Primitives.Imaging.IImageDecoders?
+PowerSharp.LoadOptions.ImageDecoders.init -> void
+PowerSharp.Presentation.ImageDecoders.get -> PowerSharp.Primitives.Imaging.IImageDecoders?
+PowerSharp.Presentation.ImageDecoders.set -> void

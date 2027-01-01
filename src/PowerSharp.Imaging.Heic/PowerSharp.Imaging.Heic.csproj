@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A decoder for HEIC that is not published (spec 14 FR-IMG-386, D-212): H.265 is covered by patents, and the MIT license grants no right to them. The project is not in
+    PowerSharpPackableProjects, so it cannot be packed, and no published project may refer to it (NoHevcTests). It plugs in through the public types of PowerSharp.Imaging, which grants
+    it no internals.
+  -->
+  <PropertyGroup>
+    <Description>A HEIC decoder for the tests of PowerSharp and for builds of your own. It is not published.</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The container that HEIC shares with AVIF. The files use nothing internal but each other. -->
+    <Compile Include="..\PowerSharp.Imaging\Codecs\IsoBmff\*.cs" Exclude="..\PowerSharp.Imaging\Codecs\IsoBmff\HeifPictureDecoder.cs" Link="IsoBmff\%(Filename).cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests of the codecs stand together. -->
+    <InternalsVisibleTo Include="PowerSharp.Imaging.Tests" />
+  </ItemGroup>
+
+</Project>

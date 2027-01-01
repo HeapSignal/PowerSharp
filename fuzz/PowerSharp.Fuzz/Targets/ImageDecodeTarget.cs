@@ -3,6 +3,8 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
+using PowerSharp.Imaging.Heic;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 
@@ -15,6 +17,9 @@ namespace PowerSharp.Fuzz.Targets;
 internal sealed class ImageDecodeTarget : IFuzzTarget
 {
     private static readonly Lazy<IReadOnlyList<ReadOnlyMemory<byte>>> s_seeds = new(CreateSeeds);
+
+    // The decoder of HEIC is not in the library, and is fuzzed as an application registers it.
+    private static readonly Lazy<ImageDecoderSet> s_decoders = new(static () => new ImageDecoderSet(new HeicImageDecoder()));
 
     // Small files of another encoder (libwebp): a lossy image and one with a compressed alpha chunk.
     private const string LossyWebP =
@@ -46,7 +51,7 @@ internal sealed class ImageDecodeTarget : IFuzzTarget
         // A few bytes may state hundreds of millions of pixels, which the limits of the run allow and its memory budget does not: the
         // pixel limit is lower here, and refuses.
         var limits = ImageLimits.From(scope.Limits);
-        var options = new DecodeOptions { Limits = limits with { MaxPixels = Math.Min(limits.MaxPixels, 1 << 24), Action = LimitAction.Fail } };
+        var options = new DecodeOptions { Limits = limits with { MaxPixels = Math.Min(limits.MaxPixels, 1 << 24), Action = LimitAction.Fail }, Decoders = s_decoders.Value };
         using var image = RasterImage.Decode(input, options, scope.Cancellation);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int rowBytes = (int)image.PixelFormat.GetRowBytes(image.Width);

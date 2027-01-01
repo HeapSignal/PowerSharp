@@ -3,7 +3,7 @@
 using System;
 using System.Numerics;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>A slice segment header (clause 7.3.6) of a slice that needs no other pictures.</summary>
 internal sealed class HevcSliceHeader

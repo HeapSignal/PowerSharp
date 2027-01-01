@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -37,6 +38,14 @@ public sealed record MetafileOptions
             _limits = value;
         }
     }
+
+    /// <summary>Gets the decoders of the image files in the metafile. The default is <see cref="ImageDecoderSet.Default"/>, the decoders of the library.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    public ImageDecoderSet Decoders
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(Decoders));
+    } = ImageDecoderSet.Default;
 
     /// <summary>Gets the sink of the diagnostics (PS1408, PS1409, PS1416 and PS1418), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }

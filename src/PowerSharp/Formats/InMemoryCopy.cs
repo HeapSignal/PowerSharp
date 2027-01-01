@@ -24,7 +24,7 @@ internal static class InMemoryCopy
         presentation.SaveAsync(stream, format, options, FormatTable.BuiltIn, cancellationToken, isCopyInMemory: true).AsTask().GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
         SecuritySettings? security = presentation.ExistingSecurity;
-        var copy = Presentation.Load(stream.ToArray(), new LoadOptions { Password = security?.Password, Fonts = presentation.LoadedFonts });
+        var copy = Presentation.Load(stream.ToArray(), new LoadOptions { Password = security?.Password, Fonts = presentation.LoadedFonts, ImageDecoders = presentation.ImageDecoders });
         if (security is { WasEncryptedToOpenPgp: true })
         {
             copy.RecordedSecurity.RecordOpenPgp();

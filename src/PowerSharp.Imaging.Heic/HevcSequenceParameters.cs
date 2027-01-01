@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>What the numbers of a picture mean (ITU-T H.273), as the data themselves say it.</summary>
 /// <param name="Primaries">The code of the color primaries; 2 when nothing is said.</param>

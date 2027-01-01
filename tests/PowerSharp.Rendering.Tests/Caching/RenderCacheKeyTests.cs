@@ -143,6 +143,6 @@ public sealed class RenderCacheKeyTests
         RasterOptions raster, ulong hash = 1, bool orientation = false, string? version = null, RasterLimits? limits = null,
         RasterBackendKind backend = RasterBackendKind.Managed)
     {
-        return RenderCacheKey.ForImage(hash, raster, limits ?? RasterLimits.Default, backend, orientation, version);
+        return RenderCacheKey.ForImage(hash, raster, limits ?? RasterLimits.Default, backend, orientation, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, version);
     }
 }

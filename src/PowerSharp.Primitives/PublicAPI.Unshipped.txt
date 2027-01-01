@@ -3114,3 +3114,5 @@ PowerSharp.Primitives.Colors.ColorTransformJsonConverter
 PowerSharp.Primitives.Colors.ColorTransformJsonConverter.ColorTransformJsonConverter() -> void
 override PowerSharp.Primitives.Colors.ColorTransformJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Colors.ColorTransform
 override PowerSharp.Primitives.Colors.ColorTransformJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Colors.ColorTransform value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.Primitives.Imaging.IImageDecoders
+PowerSharp.Primitives.Imaging.IImageDecoders.CanDecode(PowerSharp.Primitives.Imaging.ImageFormat format) -> bool

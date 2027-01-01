@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+extern alias heic;
 using System.Security.Cryptography;
 using System.Threading;
+using heic::PowerSharp.Imaging.Heic;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Tests.Codecs.Avif;
 using PowerSharp.Imaging.Tests.Codecs.Heic;
@@ -68,10 +71,13 @@ public sealed class ParallelDecodeTests
         }
     }
 
+    // One set of decoders for all threads.
+    private static readonly DecodeOptions s_options = new() { PreferredFormat = PixelFormat.Rgba32, Decoders = new ImageDecoderSet(new HeicImageDecoder()) };
+
     // Decodes a file, resizes it, encodes it in every format, and gives a hash of all of that.
     private static string Work(byte[] file)
     {
-        using var image = RasterImage.Decode(file, new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
+        using var image = RasterImage.Decode(file, s_options);
         using RasterImage small = Resampler.Resample(image, Math.Max(1, image.Width / 2), Math.Max(1, image.Height / 2), ResampleFilter.Lanczos3);
         using var output = new MemoryStream();
         for (int y = 0; y < image.Height; y++)

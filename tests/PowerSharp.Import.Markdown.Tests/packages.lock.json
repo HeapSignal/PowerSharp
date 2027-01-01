@@ -254,6 +254,7 @@
           "PowerSharp.Export.Web": "[0.1.0-dev, )",
           "PowerSharp.Export.Xps": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging.Heic": "[0.1.0-dev, )",
           "PowerSharp.Import.Html": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
           "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
@@ -278,6 +279,12 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )",
           "System.Numerics.Tensors": "[11.0.1, )"
+        }
+      },
+      "powersharp.imaging.heic": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )"
         }
       },
       "powersharp.import.html": {

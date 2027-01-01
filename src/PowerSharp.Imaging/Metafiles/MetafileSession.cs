@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -32,6 +33,7 @@ internal sealed class MetafileSession
     internal MetafileSession(MetafileOptions options, DiagnosticsReporter reporter, CancellationToken cancellationToken)
     {
         Limits = options.Limits;
+        Decoders = options.Decoders;
         Fonts = options.Fonts;
         Blobs = options.Blobs;
         Preference = options.Preference;
@@ -40,6 +42,8 @@ internal sealed class MetafileSession
     }
 
     internal ImageLimits Limits { get; }
+
+    internal ImageDecoderSet Decoders { get; }
 
     internal IFontProvider? Fonts { get; }
 

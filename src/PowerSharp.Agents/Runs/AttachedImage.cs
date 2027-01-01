@@ -7,6 +7,7 @@ using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives;
@@ -37,7 +38,8 @@ internal static class AttachedImage
     internal static DataContent? Render(ReadOnlyMemory<byte> data, string mediaType, PresentationSessionOptions session, CancellationToken cancellationToken)
     {
         var limits = ImageLimits.From(session.Limits);
-        using RasterImage? drawn = mediaType == Svg ? Draw(data, limits, cancellationToken) : Decode(data, limits, cancellationToken);
+        ImageDecoderSet decoders = session.ImageDecoders as ImageDecoderSet ?? ImageDecoderSet.Default;
+        using RasterImage? drawn = mediaType == Svg ? Draw(data, limits, decoders, cancellationToken) : Decode(data, limits, decoders, cancellationToken);
         if (drawn is null)
         {
             return null;
@@ -75,11 +77,11 @@ internal static class AttachedImage
         }
     }
 
-    private static RasterImage Decode(ReadOnlyMemory<byte> data, ImageLimits limits, CancellationToken cancellationToken)
+    private static RasterImage Decode(ReadOnlyMemory<byte> data, ImageLimits limits, ImageDecoderSet decoders, CancellationToken cancellationToken)
     {
         // Oriented before it is measured, because a turned photo has its long edge the other way.
         using var image = RasterImage.Decode(
-            data.Span, new DecodeOptions { Limits = limits, ApplyOrientation = true, PreferredFormat = PixelFormat.Rgba32, TargetSize = Target() }, cancellationToken);
+            data.Span, new DecodeOptions { Limits = limits, Decoders = decoders, ApplyOrientation = true, PreferredFormat = PixelFormat.Rgba32, TargetSize = Target() }, cancellationToken);
         PixelSize size = Fit(image.Width, image.Height, canGrow: false);
         return Resampler.Resample(image, size.Width, size.Height);
     }
@@ -91,11 +93,11 @@ internal static class AttachedImage
         return new Size2I(edge, edge);
     }
 
-    private static RasterImage? Draw(ReadOnlyMemory<byte> data, ImageLimits limits, CancellationToken cancellationToken)
+    private static RasterImage? Draw(ReadOnlyMemory<byte> data, ImageLimits limits, ImageDecoderSet decoders, CancellationToken cancellationToken)
     {
         using var blobs = new BlobStore();
         var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
-        VectorImage vector = SvgDocument.Load(data.Span, new SvgLoadOptions { Limits = limits }, cancellationToken).Interpret(new SvgInterpretOptions { Limits = limits, Blobs = blobs, Rasterizer = backend }, cancellationToken);
+        VectorImage vector = SvgDocument.Load(data.Span, new SvgLoadOptions { Limits = limits }, cancellationToken).Interpret(new SvgInterpretOptions { Limits = limits, Decoders = decoders, Blobs = blobs, Rasterizer = backend }, cancellationToken);
         if (!(vector.Size.Width > 0 && vector.Size.Height > 0))
         {
             return null;

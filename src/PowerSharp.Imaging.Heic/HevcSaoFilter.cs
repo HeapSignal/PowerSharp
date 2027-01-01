@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>
 /// The sample adaptive offset (clause 8.7.3). It compares samples as they were before this filter: the row above is kept, and the row

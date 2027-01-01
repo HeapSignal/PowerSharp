@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering;
@@ -42,6 +43,12 @@ public sealed record PresentationSessionOptions : OptionsBase
 
     /// <summary>Gets what reads the files that operations and outlines name, or <see langword="null"/>, the default, which refuses them all.</summary>
     public IResourceResolver? Resources { get; init; }
+
+    /// <summary>
+    /// Gets the decoders of pictures of formats that the library does not decode, such as HEIC, or <see langword="null"/> (the default) for none: an <c>ImageDecoderSet</c> of
+    /// <c>PowerSharp.Imaging</c> (FR-IMG-386). A deck that has decoders of its own keeps them.
+    /// </summary>
+    public IImageDecoders? ImageDecoders { get; init; }
 
     /// <summary>
     /// Gets what reads the files that the import operations and <c>describe_import_source</c> name when <see cref="Resources"/> is <see langword="null"/>. It refuses everything else, so

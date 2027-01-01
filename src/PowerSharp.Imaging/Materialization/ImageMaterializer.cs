@@ -55,6 +55,7 @@ public sealed partial class ImageMaterializer : IImageMaterializer
             PreferredFormat = PixelFormat.Rgba32,
             Limits = options.Limits,
             Diagnostics = options.Diagnostics,
+            Decoders = options.Decoders,
         };
         _budget = options.Budget
             ?? new ResourceBudget(ResourceLimits.Server with { MaxDuration = null }, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);

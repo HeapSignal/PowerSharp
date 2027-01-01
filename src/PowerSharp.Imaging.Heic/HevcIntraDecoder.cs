@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>What became of HEVC data.</summary>
 internal enum HevcStatus

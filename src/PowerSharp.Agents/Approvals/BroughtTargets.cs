@@ -104,7 +104,7 @@ internal sealed class BroughtTargets(PresentationSessionOptions session)
     /// <summary>Loads a presentation of its own from a file that a deck was written to.</summary>
     internal ValueTask<Presentation> LoadAsync(SpoolFile file, CancellationToken cancellationToken)
     {
-        return Presentation.LoadAsync(file.Rewind(), new LoadOptions { Limits = session.Limits, SourceAccess = file.IsInMemory ? SourceAccess.LoadIntoMemory : SourceAccess.CopyToTemp }, cancellationToken);
+        return Presentation.LoadAsync(file.Rewind(), new LoadOptions { Limits = session.Limits, ImageDecoders = session.ImageDecoders, SourceAccess = file.IsInMemory ? SourceAccess.LoadIntoMemory : SourceAccess.CopyToTemp }, cancellationToken);
     }
 
     private bool Apply(Presentation copy, ApplyRequest batch, IReadOnlyDictionary<string, Presentation> sources, CancellationToken cancellationToken)

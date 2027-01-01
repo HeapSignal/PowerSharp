@@ -11,6 +11,7 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
@@ -284,6 +285,7 @@ internal static class ContactSheetRenderer
         RenderCacheKey.Write(writer, dispatch.Raster);
         writer.Write((int)dispatch.EngineKind);
         writer.Write(options.Render.ApplyImageOrientation);
+        RenderCacheKey.Write(writer, dispatch.Session.Decoders);
         writer.Write(grid.Columns);
         writer.Write(grid.Rows);
         writer.Write(grid.CellWidth);

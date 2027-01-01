@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Lint.Pictures;
 using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images;
 
 namespace PowerSharp.Rendering.Lint;
@@ -19,8 +20,8 @@ namespace PowerSharp.Rendering.Lint;
 /// </summary>
 internal sealed class NearDuplicateImageRule : ILintRule
 {
-    // An image never changes, so what was measured holds as long as the image lives; null inside means that it has no look.
-    private static readonly ConditionalWeakTable<PresentationImage, StrongBox<ImageLook?>> s_looks = [];
+    // An image never changes, so what was measured holds as long as the image lives and is read with the same decoders; null inside means that it has no look.
+    private static readonly ConditionalWeakTable<PresentationImage, Measured> s_looks = [];
 
     public LintRuleDescriptor Descriptor { get; } = new(
         "PSL1408",
@@ -63,12 +64,15 @@ internal sealed class NearDuplicateImageRule : ILintRule
 
     private static ImageLook? LookOf(PresentationImage image, CancellationToken cancellationToken)
     {
-        if (!s_looks.TryGetValue(image, out StrongBox<ImageLook?>? look))
+        IImageDecoders? decoders = image.Owner.Presentation.ImageDecoders;
+        if (!s_looks.TryGetValue(image, out Measured? measured) || !ReferenceEquals(measured.Decoders, decoders))
         {
-            look = new StrongBox<ImageLook?>(NearDuplicateFinder.TryGetLook(image, cancellationToken));
-            s_looks.AddOrUpdate(image, look);
+            measured = new Measured(decoders, NearDuplicateFinder.TryGetLook(image, cancellationToken));
+            s_looks.AddOrUpdate(image, measured);
         }
 
-        return look.Value;
+        return measured.Look;
     }
+
+    private sealed record Measured(IImageDecoders? Decoders, ImageLook? Look);
 }

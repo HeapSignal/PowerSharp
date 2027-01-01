@@ -15,7 +15,7 @@ namespace PowerSharp.Agents;
 /// </summary>
 internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog workspaces)
 {
-    private readonly ContentTypeSniffer _sniffer = new(options.Session.Limits);
+    private readonly ContentTypeSniffer _sniffer = new(options.Session.Limits, options.Session.ImageDecoders);
     private readonly Lock _lock = new();
     private readonly Dictionary<string, int> _running = new(StringComparer.Ordinal);
 

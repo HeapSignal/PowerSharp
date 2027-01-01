@@ -478,6 +478,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     {
         presentation.TimeProvider = options.TimeProvider;
         presentation.LoadedFonts = options.Fonts;
+        presentation.ImageDecoders = options.ImageDecoders;
         presentation.TextOptions = options.DefaultTextLanguage is { } language ? options.Text with { DefaultLanguage = language } : options.Text;
         if (options.EnableHistory)
         {

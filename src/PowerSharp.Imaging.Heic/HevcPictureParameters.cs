@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>A picture parameter set (clause 7.3.2.3).</summary>
 internal sealed class HevcPictureParameters

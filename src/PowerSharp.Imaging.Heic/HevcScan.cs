@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>The orders in which the places of a block are coded (clause 6.5.3 to 6.5.5). A place is a byte: the row above, the column below.</summary>
 internal static class HevcScan

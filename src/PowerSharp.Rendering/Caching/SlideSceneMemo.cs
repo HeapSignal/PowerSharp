@@ -15,8 +15,8 @@ namespace PowerSharp.Rendering.Caching;
 /// </summary>
 internal readonly record struct SlideStamp(long Shared, long Own);
 
-/// <summary>What a memo entry belongs to: the slide, how it was asked for and the fonts it was built with.</summary>
-internal readonly record struct SlideMemoKey(Slide Slide, object Request, IFontProvider Fonts, long FontVersion);
+/// <summary>What a memo entry belongs to: the slide, how it was asked for, and the fonts and the decoders of pictures it was built with.</summary>
+internal readonly record struct SlideMemoKey(Slide Slide, object Request, IFontProvider Fonts, long FontVersion, object? Decoders);
 
 /// <summary>
 /// Remembers, for one presentation, what was computed for slides that did not change, so that they are not built again (FR-ENH-340). The

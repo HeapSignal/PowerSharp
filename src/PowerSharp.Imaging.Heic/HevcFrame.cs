@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>What sample adaptive offset does to a coding tree block of one component (clause 7.4.9.3).</summary>
 internal struct HevcSaoParameters

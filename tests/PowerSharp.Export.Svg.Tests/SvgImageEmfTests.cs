@@ -3,8 +3,11 @@
 using System.Text;
 using PowerSharp.Export.Svg.Tests.Emf;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Pictures;
+using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using PowerSharp.Text;
 
 namespace PowerSharp.Export.Svg.Tests;
@@ -89,6 +92,20 @@ public sealed class SvgImageEmfTests
         EmfFileRecord header = new EmfFile(output.ToArray()).Records[0];
         Assert.AreEqual(5292, header.I32(24));
         Assert.AreEqual(3175, header.I32(28));
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-386")]
+    public void WriteAsEmf_UsesTheDecodersOfTheCaller()
+    {
+        var decoder = new TestPictureDecoder();
+        string file = Convert.ToBase64String(TestPictureDecoder.File(200, 30, 40));
+        var image = SvgPicture.FromText("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><image width=\"16\" height=\"16\" href=\"data:image/jxl;base64," + file + "\"/></svg>");
+        using var output = new MemoryStream();
+
+        _ = image.WriteAsEmf(output, decoders: new ImageDecoderSet(decoder));
+
+        Assert.AreEqual(1, decoder.Calls);
     }
 
     [TestMethod]

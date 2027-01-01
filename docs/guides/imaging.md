@@ -13,7 +13,9 @@ The examples need the package `PowerSharp.Rendering` and these namespaces:
 
 ```csharp
 using ImageFormat = PowerSharp.Primitives.Imaging.ImageFormat;
+using PowerSharp;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives.Diagnostics;
@@ -27,7 +29,7 @@ They use what your program has already: `photoPath` (`string`) and `metafilePath
 
 ## Decoding and encoding
 
-`PowerSharp.Imaging` reads PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR, AVIF and HEIC still pictures with managed code. `RasterImage.Decode` finds the format from the first bytes, and `ImageSniffer` does only that. `Encode` takes the options of the output format. A JPEG has no transparency, so `Background` says what transparent pixels are flattened onto.
+`PowerSharp.Imaging` reads PNG, JPEG, GIF, BMP, TIFF, ICO, WebP, JPEG XR and AVIF still pictures with managed code. It has no decoder for HEIC and JPEG XL; [an application can bring one](#a-decoder-of-your-own-for-example-for-heic). `RasterImage.Decode` finds the format from the first bytes, and `ImageSniffer` does only that. `Encode` takes the options of the output format. A JPEG has no transparency, so `Background` says what transparent pixels are flattened onto.
 
 ```csharp
 byte[] data = File.ReadAllBytes(photoPath);
@@ -38,6 +40,39 @@ image.Encode(jpeg, new JpegEncoderOptions(Quality: 85, Background: null));
 ```
 
 `JpegEncoderOptions.Progressive` writes a file that shows a coarse picture first. `WebPEncoderOptions` is lossless by default; with `Lossless = false` it takes a `Quality`. `ApngWriter`, `GifWriter` and `TiffWriter` write the frames or pages of one file, and a TIFF file that would pass 4 GB becomes a BigTIFF file.
+
+## A decoder of your own, for example for HEIC
+
+H.265, which HEIC pictures are coded with, is covered by patents, so the packages contain no decoder for it. A HEIC picture in a presentation is kept as it is, and drawn as a placeholder with `PS1404`. To see its pixels, wrap a decoder that you may use, such as that of your operating system or of another package, in an `ICustomImageDecoder`:
+
+```csharp
+internal sealed class SystemHeicDecoder : ICustomImageDecoder
+{
+    public ImageFormat Format => ImageFormat.Heic;
+
+    public DecodedImage Decode(ReadOnlySpan<byte> data, ImageDecoderContext context)
+    {
+        // Ask your decoder for the size first, so that a picture over the limits is refused before you allocate its pixels.
+        (int width, int height) = (640, 480);
+        context.CheckSize(width, height);
+        byte[] pixels = new byte[width * height * 4];
+
+        // Let your decoder fill the rows here, from top to bottom.
+        return new DecodedImage(width, height, PixelFormat.Rgba32, pixels) { DpiX = 72, DpiY = 72 };
+    }
+}
+```
+
+Put it into an `ImageDecoderSet` once, and load presentations with the set. Drawing, exports, conversions, picture operations and lint rules then use it. `Presentation.ImageDecoders` sets it for a new presentation, `PresentationSessionOptions.ImageDecoders` for the decks and uploads of an agent, and `DecodeOptions.Decoders` for a single picture:
+
+```csharp
+var decoders = new ImageDecoderSet(new SystemHeicDecoder());
+var load = new LoadOptions { ImageDecoders = decoders };
+bool readsHeic = decoders.CanDecode(ImageFormat.Heic);
+using var decoded = RasterImage.Decode(data, new DecodeOptions { Decoders = decoders });
+```
+
+`DecodedImage` also takes the orientation, the ICC profile and the color numbers of the file, and the library does the rest. Any exception of the decoder becomes an `ImageDecodeException` with `PS1402`, and a `NotSupportedException`, for a feature that it does not decode, one with `PS1404`. Several threads may call one decoder at once. A set refuses a second decoder for a format, and one for a format that the library reads.
 
 ## Limits and diagnostics
 

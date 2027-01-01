@@ -2,6 +2,7 @@
 
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Imaging;
 
@@ -20,6 +21,7 @@ internal static class ImageOptionsBridge
         return new ImageMaterializerOptions
         {
             Blobs = snapshot.Presentation.Blobs,
+            Decoders = ImageDecoderSet.Of(snapshot.Presentation.ImageDecoders),
             Diagnostics = snapshot.Options.Diagnostics,
             PlaceholderForUndecodable = false,
             ApplyOrientation = snapshot.Options.ApplyImageOrientation,

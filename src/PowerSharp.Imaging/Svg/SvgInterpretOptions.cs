@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Fonts;
@@ -30,6 +31,14 @@ public sealed record SvgInterpretOptions
             _limits = value;
         }
     }
+
+    /// <summary>Gets the decoders of the pictures in the document. The default is <see cref="ImageDecoderSet.Default"/>, the decoders of the library.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    public ImageDecoderSet Decoders
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(Decoders));
+    } = ImageDecoderSet.Default;
 
     /// <summary>
     /// Gets the store that receives the pictures of <c>image</c> elements and the results of filters, or <see langword="null"/>: such elements are then not drawn, and such filters are left out.

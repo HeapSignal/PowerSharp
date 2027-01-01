@@ -175,8 +175,8 @@ public sealed class RenderCacheSuiteTests
         var raster = new RasterOptions();
 
         Assert.AreNotEqual(
-            RenderCacheKey.ForImage(1, raster, RasterLimits.Default, RasterBackendKind.Managed, false, "1.0.0"),
-            RenderCacheKey.ForImage(1, raster, RasterLimits.Default, RasterBackendKind.Managed, false, "1.0.1"));
+            RenderCacheKey.ForImage(1, raster, RasterLimits.Default, RasterBackendKind.Managed, false, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, "1.0.0"),
+            RenderCacheKey.ForImage(1, raster, RasterLimits.Default, RasterBackendKind.Managed, false, PowerSharp.Imaging.Codecs.ImageDecoderSet.Default, "1.0.1"));
         Assert.IsFalse(string.IsNullOrEmpty(RenderCacheKey.LibraryVersion));
     }
 

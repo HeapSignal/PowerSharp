@@ -2,7 +2,7 @@
 
 using System;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>The constant tables of ITU-T H.265 (01/2026) that decoding intra pictures needs.</summary>
 internal static class HevcTables

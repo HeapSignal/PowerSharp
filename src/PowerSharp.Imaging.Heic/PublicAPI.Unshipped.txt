@@ -1,0 +1,5 @@
+#nullable enable
+PowerSharp.Imaging.Heic.HeicImageDecoder
+PowerSharp.Imaging.Heic.HeicImageDecoder.Decode(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Codecs.ImageDecoderContext! context) -> PowerSharp.Imaging.Codecs.DecodedImage!
+PowerSharp.Imaging.Heic.HeicImageDecoder.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Imaging.Heic.HeicImageDecoder.HeicImageDecoder() -> void

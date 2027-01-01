@@ -128,6 +128,21 @@ internal sealed class DecodeRequest : IDisposable
     }
 
     /// <summary>
+    /// Checks a size as <see cref="CheckSize"/> does, and refuses it too when the image does not fit in <c>MemoryBudgetBytes</c> together with other buffers of the decode.
+    /// </summary>
+    /// <param name="format">The format of the image.</param>
+    /// <param name="width">The width in pixels; at least 1.</param>
+    /// <param name="height">The height in pixels; at least 1.</param>
+    /// <param name="output">The pixel format that the decoder may produce.</param>
+    /// <param name="bufferBytes">The bytes of the other buffers; not negative.</param>
+    /// <exception cref="ResourceLimitExceededException">The size is not allowed, or the bytes are more than the budget.</exception>
+    internal void CheckSizeWithBuffers(ImageFormat format, long width, long height, PixelFormat output, long bufferBytes)
+    {
+        DecodeSize size = CheckSize(format, width, height, output);
+        CheckMemory(format, bufferBytes > long.MaxValue - size.Bytes ? long.MaxValue : bufferBytes + size.Bytes);
+    }
+
+    /// <summary>
     /// Creates the cleared image of a decode, charged to the budget of the request (FR-IMG-195).
     /// </summary>
     /// <param name="size">The size that <see cref="CheckSize"/> returned.</param>
@@ -156,14 +171,15 @@ internal sealed class DecodeRequest : IDisposable
     /// <param name="format">The format of the image.</param>
     /// <param name="reason">What is wrong, in one sentence; text of the file must be sanitized.</param>
     /// <param name="offset">The byte offset where the problem was detected, or <see langword="null"/>.</param>
+    /// <param name="innerException">The exception that caused the failure, or <see langword="null"/>.</param>
     /// <exception cref="ImageDecodeException">Always.</exception>
     [DoesNotReturn]
-    internal void Fail(ImageFormat format, string reason, long? offset = null)
+    internal void Fail(ImageFormat format, string reason, long? offset = null, Exception? innerException = null)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.ImageDataCorrupt;
         Reporter.ReportAndThrow(
             descriptor,
-            new ImageDecodeException(descriptor.Code, format, reason, offset),
+            new ImageDecodeException(descriptor.Code, format, reason, offset, innerException),
             offset is { } at ? new DiagnosticLocation(ByteOffset: at) : null);
     }
 
@@ -171,14 +187,15 @@ internal sealed class DecodeRequest : IDisposable
     /// <param name="format">The format of the image; <see cref="ImageFormat.Unknown"/> when no signature matched.</param>
     /// <param name="reason">What is not supported, in one sentence.</param>
     /// <param name="offset">The byte offset where the feature was found, or <see langword="null"/>.</param>
+    /// <param name="innerException">What caused it, or <see langword="null"/>.</param>
     /// <exception cref="ImageDecodeException">Always.</exception>
     [DoesNotReturn]
-    internal void FailUnsupported(ImageFormat format, string reason, long? offset = null)
+    internal void FailUnsupported(ImageFormat format, string reason, long? offset = null, Exception? innerException = null)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.ImageFeatureUnsupported;
         Reporter.ReportAndThrow(
             descriptor,
-            new ImageDecodeException(descriptor.Code, format, reason, offset),
+            new ImageDecodeException(descriptor.Code, format, reason, offset, innerException),
             offset is { } at ? new DiagnosticLocation(ByteOffset: at) : null);
     }
 

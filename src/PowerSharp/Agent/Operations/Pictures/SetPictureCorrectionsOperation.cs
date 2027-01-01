@@ -71,7 +71,7 @@ internal static class SetPictureCorrectionsOperations
 
         try
         {
-            _ = service.ValidateDecodable(original.ReadAllBytes(), context.Scope.Cancellation);
+            _ = service.For(context.Presentation).ValidateDecodable(original.ReadAllBytes(), context.Scope.Cancellation);
             return true;
         }
         catch (PowerSharpException)

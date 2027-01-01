@@ -98,6 +98,7 @@ internal sealed class WorkspaceSnapshots(AgentHostOptions options, WorkspaceSave
             {
                 TimeProvider = options.TimeProvider,
                 Limits = options.Session.Limits,
+                ImageDecoders = options.Session.ImageDecoders,
                 SourceAccess = blobs.AllowTemporaryFiles ? SourceAccess.CopyToTemp : SourceAccess.LoadIntoMemory,
             };
             try

@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Graphics.Geometry;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Codecs.Jpeg;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -119,6 +120,14 @@ public sealed record DecodeOptions
             _limits = value;
         }
     }
+
+    /// <summary>Gets the decoders, among them those that the application registered. The default is <see cref="ImageDecoderSet.Default"/>, the decoders of the library.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    public ImageDecoderSet Decoders
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(Decoders));
+    } = ImageDecoderSet.Default;
 
     /// <summary>Gets the sink that receives the diagnostics of a decode (PS14xx and the limit diagnostics), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }

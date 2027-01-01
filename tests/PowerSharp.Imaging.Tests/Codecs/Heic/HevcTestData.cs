@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+extern alias heic;
+
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using PowerSharp.Imaging.Codecs.Heic;
-using PowerSharp.Imaging.Codecs.IsoBmff;
+using heic::PowerSharp.Imaging.Heic;
+using heic::PowerSharp.Imaging.Codecs.IsoBmff;
 
 namespace PowerSharp.Imaging.Tests.Codecs.Heic;
 

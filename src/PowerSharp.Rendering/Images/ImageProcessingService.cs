@@ -24,12 +24,18 @@ namespace PowerSharp.Rendering.Images;
 
 /// <summary>The image processing service of this package, over the codecs of <c>PowerSharp.Imaging</c> (spec 14 section 3.3, IR-IMG-007). Decoding stays within the default image limits.</summary>
 /// <param name="fonts">The fonts of the text of SVG images, or <see langword="null"/> for those of the system.</param>
-internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IImageProcessingService, ICroppingDownsampler
+/// <param name="decoders">The decoders of bytes that come without a presentation, or <see langword="null"/> for those of the library. An image is read with those of its presentation.</param>
+internal sealed class ImageProcessingService(IFontProvider? fonts = null, ImageDecoderSet? decoders = null) : IImageProcessingService, ICroppingDownsampler, IDecoderBinding<IImageProcessingService>
 {
+    public IImageProcessingService With(IImageDecoders decoders)
+    {
+        return new ImageProcessingService(fonts, ImageDecoderSet.Of(decoders));
+    }
+
     public ReadOnlyMemory<byte> RenderSvgFallback(PresentationImage svg, int pixelWidth, int pixelHeight, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(svg);
-        return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, cancellationToken);
+        return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, ImagePixels.DecodersOf(svg), cancellationToken);
     }
 
     // A vector image is read; a raster image is decoded to the pixels of its first frame.
@@ -47,11 +53,11 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         }
         else if (ImageSniffer.DetectFormat(data.Span) is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict)
         {
-            _ = Imaging.Metafiles.MetafileInterpreter.Interpret(data.Span, new Imaging.Metafiles.MetafileOptions(), cancellationToken);
+            _ = Imaging.Metafiles.MetafileInterpreter.Interpret(data.Span, new Imaging.Metafiles.MetafileOptions { Decoders = decoders ?? ImageDecoderSet.Default }, cancellationToken);
         }
         else
         {
-            using var image = RasterImage.Decode(data.Span, new DecodeOptions(), cancellationToken);
+            using var image = RasterImage.Decode(data.Span, new DecodeOptions { Decoders = decoders ?? ImageDecoderSet.Default }, cancellationToken);
         }
 
         // Data of no format has thrown above.
@@ -64,7 +70,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(options);
         ReadOnlyMemory<byte> data = image.ReadAllBytes();
-        using RasterImage source = Decode(data, cancellationToken);
+        using RasterImage source = Decode(image, data, cancellationToken);
         using RasterImage region = ImageGeometry.Crop(source, new PixelRect(visible.X, visible.Y, visible.Width, visible.Height));
         return PictureCompressor.Encode(region, data.Span, options, cancellationToken);
     }
@@ -74,7 +80,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(options);
         ReadOnlyMemory<byte> data = image.ReadAllBytes();
-        using RasterImage source = Decode(data, cancellationToken);
+        using RasterImage source = Decode(image, data, cancellationToken);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelWidth, source.Width);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelHeight, source.Height);
         if (pixelWidth == source.Width && pixelHeight == source.Height)
@@ -92,7 +98,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(options);
         ReadOnlyMemory<byte> data = image.ReadAllBytes();
-        using RasterImage source = Decode(data, cancellationToken);
+        using RasterImage source = Decode(image, data, cancellationToken);
         using RasterImage region = ImageGeometry.Crop(source, new PixelRect(visible.X, visible.Y, visible.Width, visible.Height));
         using RasterImage smaller = Resampler.Resample(region, pixelWidth, pixelHeight, ResampleFilter.Lanczos3);
         return PictureCompressor.Encode(smaller, data.Span, options, cancellationToken);
@@ -133,7 +139,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
     public ReadOnlyMemory<byte>? CreateLayerImage(PresentationImage original, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(original);
-        using var image = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions(), cancellationToken);
+        using var image = RasterImage.Decode(original.ReadAllBytes().Span, new DecodeOptions { Decoders = ImagePixels.DecodersOf(original) }, cancellationToken);
         using var output = new MemoryStream();
         JpegXrEncoder.Encode(image, output, cancellationToken);
         return output.ToArray();
@@ -146,7 +152,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         ArgumentNullException.ThrowIfNull(corrections);
         const int Quality = 95;
         ReadOnlyMemory<byte> data = original.ReadAllBytes();
-        var image = RasterImage.Decode(data.Span, new DecodeOptions(), cancellationToken);
+        var image = RasterImage.Decode(data.Span, new DecodeOptions { Decoders = ImagePixels.DecodersOf(original) }, cancellationToken);
         try
         {
             foreach (ImageLayerEffect correction in corrections)
@@ -180,8 +186,8 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
     }
 
     // The stored pixels, without applying the orientation of the file: the pictures of a presentation show them as they are stored.
-    private static RasterImage Decode(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+    private static RasterImage Decode(PresentationImage image, ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
     {
-        return RasterImage.Decode(data.Span, new DecodeOptions { Color = ColorConversion.KeepProfile }, cancellationToken);
+        return RasterImage.Decode(data.Span, new DecodeOptions { Color = ColorConversion.KeepProfile, Decoders = ImagePixels.DecodersOf(image) }, cancellationToken);
     }
 }

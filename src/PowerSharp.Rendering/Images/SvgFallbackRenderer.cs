@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives.Blobs;
@@ -34,15 +35,16 @@ internal static class SvgFallbackRenderer
     /// <param name="pixelWidth">The width, 1 to 4096.</param>
     /// <param name="pixelHeight">The height, 1 to 4096.</param>
     /// <param name="fonts">The fonts of text, or <see langword="null"/> for those of the system.</param>
+    /// <param name="decoders">The decoders of the pictures in it.</param>
     /// <param name="cancellationToken">Cancels the drawing.</param>
     /// <returns>A PNG image.</returns>
-    internal static byte[] Render(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, CancellationToken cancellationToken)
+    internal static byte[] Render(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelWidth, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelWidth, MaxSide);
         ArgumentOutOfRangeException.ThrowIfLessThan(pixelHeight, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelHeight, MaxSide);
-        using RasterImage drawn = Draw(data, pixelWidth, pixelHeight, fonts, cancellationToken);
+        using RasterImage drawn = Draw(data, pixelWidth, pixelHeight, fonts, decoders, cancellationToken);
         using RasterImage straight = PixelConverter.Convert(drawn, PixelFormat.Rgba32);
         using var output = new MemoryStream();
         straight.Encode(output, new PngEncoderOptions(), cancellationToken);
@@ -54,14 +56,15 @@ internal static class SvgFallbackRenderer
     /// <param name="pixelWidth">The width.</param>
     /// <param name="pixelHeight">The height.</param>
     /// <param name="fonts">The fonts of text, or <see langword="null"/> for those of the system.</param>
+    /// <param name="decoders">The decoders of the pictures in it.</param>
     /// <param name="cancellationToken">Cancels the drawing.</param>
     /// <returns>The picture, which the caller disposes.</returns>
-    internal static RasterImage Draw(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, CancellationToken cancellationToken)
+    internal static RasterImage Draw(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, ImageDecoderSet decoders, CancellationToken cancellationToken)
     {
         SvgDocument document = Load(data, cancellationToken);
         using var blobs = new BlobStore();
         var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs) with { KeepsStrokeWidths = true });
-        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Rasterizer = backend }, cancellationToken);
+        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Decoders = decoders, Rasterizer = backend }, cancellationToken);
         return backend.Rasterize(vector.Content, new PixelSize(pixelWidth, pixelHeight), cancellationToken);
     }
 }

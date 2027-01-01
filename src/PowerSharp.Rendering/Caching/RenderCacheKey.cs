@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Caching;
@@ -34,9 +35,10 @@ public readonly record struct RenderCacheKey(UInt128 Value)
     /// <param name="limits">The limits of the backend, which can make the picture smaller.</param>
     /// <param name="backend">The backend that draws.</param>
     /// <param name="applyImageOrientation"><see cref="RenderOptions.ApplyImageOrientation"/>, which changes how pictures are decoded.</param>
+    /// <param name="decoders">The decoders of the pictures.</param>
     /// <param name="version">The version of PowerSharp.</param>
     internal static RenderCacheKey ForImage(
-        UInt128 contentHash, RasterOptions raster, RasterLimits limits, RasterBackendKind backend, bool applyImageOrientation, string? version = null)
+        UInt128 contentHash, RasterOptions raster, RasterLimits limits, RasterBackendKind backend, bool applyImageOrientation, ImageDecoderSet decoders, string? version = null)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -46,6 +48,7 @@ public readonly record struct RenderCacheKey(UInt128 Value)
         Write(writer, limits);
         writer.Write((int)backend);
         writer.Write(applyImageOrientation);
+        Write(writer, decoders);
         return Finish(stream);
     }
 
@@ -53,6 +56,15 @@ public readonly record struct RenderCacheKey(UInt128 Value)
     {
         writer.Write(kind);
         writer.Write(version ?? LibraryVersion);
+    }
+
+    // Decoders of an application change what pictures show; those of the library belong to its version, and write nothing.
+    internal static void Write(BinaryWriter writer, ImageDecoderSet decoders)
+    {
+        if (decoders.Identity.Length > 0)
+        {
+            writer.Write(decoders.Identity);
+        }
     }
 
     internal static void Write(BinaryWriter writer, UInt128 value)

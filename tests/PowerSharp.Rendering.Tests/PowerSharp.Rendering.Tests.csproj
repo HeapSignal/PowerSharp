@@ -51,4 +51,9 @@
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Scene\SceneBenchmarkDecks.cs;..\..\tools\PowerSharp.CorpusGen\CorpusGen.cs;..\..\tools\PowerSharp.CorpusGen\CorpusRandom.cs;..\..\tools\PowerSharp.CorpusGen\SizeClasses.cs;..\..\tools\PowerSharp.CorpusGen\TypicalSlide.cs" Link="Benchmarks\Sources\Scene\%(Filename).cs" />
   </ItemGroup>
 
+  <!-- T14.31.01: the decoder of an application that the tests register. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Imaging.Tests\Codecs\TestPictureDecoder.cs" Link="TestPictureDecoder.cs" />
+  </ItemGroup>
+
 </Project>

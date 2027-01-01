@@ -3413,7 +3413,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Unsupported codec feature, chunk or format; image preserved, placeholder rendered.",
-      "remediation": "",
+      "remediation": "For a format without a decoder, such as HEIC, register one with an ImageDecoderSet in LoadOptions.ImageDecoders, or replace the picture with a PNG or JPEG file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3423,7 +3423,8 @@
         "FR-IMG-264",
         "FR-IMG-311",
         "FR-IMG-313",
-        "FR-IMG-384"
+        "FR-IMG-384",
+        "FR-IMG-386"
       ]
     },
     {

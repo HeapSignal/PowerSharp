@@ -21,7 +21,7 @@ public static class EmbeddedPresentationPreview
     public static PictureFill Create(Presentation host, ReadOnlyMemory<byte> embedded)
     {
         ArgumentNullException.ThrowIfNull(host);
-        using var source = Presentation.Load(embedded);
+        using var source = Presentation.Load(embedded, new LoadOptions { ImageDecoders = host.ImageDecoders });
         if (source.Slides.Count == 0)
         {
             throw new InvalidOperationException("The embedded presentation has no slide to preview.");

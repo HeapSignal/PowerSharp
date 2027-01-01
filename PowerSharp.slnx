@@ -18,6 +18,7 @@
     <Project Path="src/PowerSharp.Extensions.Logging/PowerSharp.Extensions.Logging.csproj" />
     <Project Path="src/PowerSharp.Generators/PowerSharp.Generators.csproj" />
     <Project Path="src/PowerSharp.Graphics/PowerSharp.Graphics.csproj" />
+    <Project Path="src/PowerSharp.Imaging.Heic/PowerSharp.Imaging.Heic.csproj" />
     <Project Path="src/PowerSharp.Imaging/PowerSharp.Imaging.csproj" />
     <Project Path="src/PowerSharp.Import.Html/PowerSharp.Import.Html.csproj" />
     <Project Path="src/PowerSharp.Import.Markdown/PowerSharp.Import.Markdown.csproj" />

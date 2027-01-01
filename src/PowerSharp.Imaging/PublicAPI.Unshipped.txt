@@ -766,3 +766,46 @@ static PowerSharp.Imaging.Effects.PictureCorrections.AdjustBrightnessContrast(Po
 static PowerSharp.Imaging.Effects.PictureCorrections.AdjustSaturation(PowerSharp.Imaging.RasterImage! source, double saturation) -> PowerSharp.Imaging.RasterImage!
 static PowerSharp.Imaging.Effects.PictureCorrections.AdjustTemperature(PowerSharp.Imaging.RasterImage! source, int kelvin) -> PowerSharp.Imaging.RasterImage!
 static PowerSharp.Imaging.Effects.PictureCorrections.SharpenSoften(PowerSharp.Imaging.RasterImage! source, double amount) -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Imaging.Codecs.DecodedImage
+PowerSharp.Imaging.Codecs.DecodedImage.BlackLuminance.get -> double
+PowerSharp.Imaging.Codecs.DecodedImage.BlackLuminance.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.ColorPrimaries.get -> int
+PowerSharp.Imaging.Codecs.DecodedImage.ColorPrimaries.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.CompleteRows.get -> int
+PowerSharp.Imaging.Codecs.DecodedImage.CompleteRows.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.DecodedImage(int width, int height, PowerSharp.Imaging.PixelFormat pixelFormat, System.ReadOnlyMemory<byte> pixels, int stride = 0) -> void
+PowerSharp.Imaging.Codecs.DecodedImage.DpiX.get -> double
+PowerSharp.Imaging.Codecs.DecodedImage.DpiX.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.DpiY.get -> double
+PowerSharp.Imaging.Codecs.DecodedImage.DpiY.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.Height.get -> int
+PowerSharp.Imaging.Codecs.DecodedImage.IccProfile.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.Codecs.DecodedImage.IccProfile.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.Orientation.get -> PowerSharp.Primitives.Imaging.ExifOrientation
+PowerSharp.Imaging.Codecs.DecodedImage.Orientation.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.PeakLuminance.get -> double?
+PowerSharp.Imaging.Codecs.DecodedImage.PeakLuminance.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.PixelFormat.get -> PowerSharp.Imaging.PixelFormat
+PowerSharp.Imaging.Codecs.DecodedImage.Pixels.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.Codecs.DecodedImage.Stride.get -> int
+PowerSharp.Imaging.Codecs.DecodedImage.TransferCharacteristics.get -> int
+PowerSharp.Imaging.Codecs.DecodedImage.TransferCharacteristics.init -> void
+PowerSharp.Imaging.Codecs.DecodedImage.Width.get -> int
+PowerSharp.Imaging.Codecs.ICustomImageDecoder
+PowerSharp.Imaging.Codecs.ICustomImageDecoder.Decode(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Codecs.ImageDecoderContext! context) -> PowerSharp.Imaging.Codecs.DecodedImage!
+PowerSharp.Imaging.Codecs.ICustomImageDecoder.Format.get -> PowerSharp.Primitives.Imaging.ImageFormat
+PowerSharp.Imaging.Codecs.ImageDecoderContext
+PowerSharp.Imaging.Codecs.ImageDecoderContext.CancellationToken.get -> System.Threading.CancellationToken
+PowerSharp.Imaging.Codecs.ImageDecoderContext.CheckSize(long width, long height, long workingBytes = 0) -> void
+PowerSharp.Imaging.Codecs.ImageDecoderSet
+PowerSharp.Imaging.Codecs.ImageDecoderSet.CanDecode(PowerSharp.Primitives.Imaging.ImageFormat format) -> bool
+PowerSharp.Imaging.Codecs.ImageDecoderSet.ImageDecoderSet(params System.Collections.Generic.IReadOnlyList<PowerSharp.Imaging.Codecs.ICustomImageDecoder!>! decoders) -> void
+PowerSharp.Imaging.DecodeOptions.Decoders.get -> PowerSharp.Imaging.Codecs.ImageDecoderSet!
+PowerSharp.Imaging.DecodeOptions.Decoders.init -> void
+static PowerSharp.Imaging.Codecs.ImageDecoderSet.Default.get -> PowerSharp.Imaging.Codecs.ImageDecoderSet!
+PowerSharp.Imaging.ImageMaterializerOptions.Decoders.get -> PowerSharp.Imaging.Codecs.ImageDecoderSet!
+PowerSharp.Imaging.ImageMaterializerOptions.Decoders.init -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.Decoders.get -> PowerSharp.Imaging.Codecs.ImageDecoderSet!
+PowerSharp.Imaging.Metafiles.MetafileOptions.Decoders.init -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Decoders.get -> PowerSharp.Imaging.Codecs.ImageDecoderSet!
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Decoders.init -> void

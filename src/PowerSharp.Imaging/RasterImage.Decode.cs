@@ -28,7 +28,7 @@ public sealed partial class RasterImage
     /// <param name="ct">The token that cancels the decode.</param>
     /// <returns>The image; dispose it to return its buffer.</returns>
     /// <exception cref="ImageDecodeException">
-    /// The bytes match no signature, the format has no decoder in <see cref="ImageCodecs"/>, or no row can be decoded; PS1404 or PS1402
+    /// The bytes match no signature, the format has no decoder in <see cref="DecodeOptions.Decoders"/>, or no row can be decoded; PS1404 or PS1402
     /// was reported first (FR-IMG-193).
     /// </exception>
     /// <exception cref="ResourceLimitExceededException">
@@ -38,7 +38,7 @@ public sealed partial class RasterImage
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static RasterImage Decode(ReadOnlySpan<byte> data, DecodeOptions? options = null, CancellationToken ct = default)
     {
-        return Decode(data, options, ImageCodecTable.Default, ct);
+        return Decode(data, options, options?.Decoders.Table ?? ImageCodecTable.Default, ct);
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public sealed partial class RasterImage
     /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="data"/> cannot be read.</exception>
     /// <exception cref="ImageDecodeException">
-    /// The bytes match no signature, the format has no decoder in <see cref="ImageCodecs"/>, or no row can be decoded; PS1404 or PS1402
+    /// The bytes match no signature, the format has no decoder in <see cref="DecodeOptions.Decoders"/>, or no row can be decoded; PS1404 or PS1402
     /// was reported first (FR-IMG-193).
     /// </exception>
     /// <exception cref="ResourceLimitExceededException">
@@ -64,7 +64,7 @@ public sealed partial class RasterImage
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static RasterImage Decode(Stream data, DecodeOptions? options = null, CancellationToken ct = default)
     {
-        return Decode(data, options, ImageCodecTable.Default, ct);
+        return Decode(data, options, options?.Decoders.Table ?? ImageCodecTable.Default, ct);
     }
 #pragma warning restore RS0026
 
@@ -174,7 +174,9 @@ public sealed partial class RasterImage
                 format,
                 format == ImageFormat.Unknown
                     ? "The bytes match no supported image signature."
-                    : "The format has no decoder.");
+                    : ImageDecoderSet.IsRaster(format)
+                        ? "The library has no decoder for the format. An application can register one with DecodeOptions.Decoders."
+                        : "The format has no decoder.");
         }
 
         return decoder;

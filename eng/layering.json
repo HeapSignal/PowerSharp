@@ -338,6 +338,15 @@
       "frameworkReferences": ["Microsoft.AspNetCore.App"],
       "packageReferences": []
     },
+    "PowerSharp.Imaging.Heic": {
+      "layer": "opt",
+      "kind": "library",
+      "path": "src/PowerSharp.Imaging.Heic/PowerSharp.Imaging.Heic.csproj",
+      "targetFramework": "net10.0",
+      "references": ["PowerSharp.Imaging"],
+      "frameworkReferences": [],
+      "packageReferences": []
+    },
     "PowerSharp.Extensions.Logging": {
       "layer": "opt",
       "kind": "library",

@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Threading;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives.Diagnostics;
@@ -77,6 +78,12 @@ public sealed class ImagingGuideSnippets
         using var jpeg = new MemoryStream();
         image.Encode(jpeg, new JpegEncoderOptions(Quality: 85, Background: null));
 
+        // A decoder of your own, for example for HEIC.
+        var decoders = new ImageDecoderSet(new SystemHeicDecoder());
+        var load = new LoadOptions { ImageDecoders = decoders };
+        bool readsHeic = decoders.CanDecode(ImageFormat.Heic);
+        using var decoded = RasterImage.Decode(data, new DecodeOptions { Decoders = decoders });
+
         // Limits and diagnostics.
         var sink = new CollectingDiagnosticsSink();
         var options = new DecodeOptions { Limits = ImageLimits.Default with { MaxPixels = 1_000, Action = LimitAction.Fail }, Diagnostics = sink };
@@ -109,8 +116,27 @@ public sealed class ImagingGuideSnippets
 
         Assert.AreEqual(ImageFormat.Png, format);
         Assert.IsTrue(tooLarge);
+        Assert.IsTrue(readsHeic);
+        Assert.AreSame(decoders, load.ImageDecoders);
+        Assert.AreEqual(image.Width, decoded.Width);
         Assert.AreEqual((8, 2), (page.Width, page.Height));
         Assert.IsGreaterThan(0f, drawing.Size.Width);
         Assert.AreEqual((120, 90), (rendered.Width, rendered.Height));
+    }
+}
+
+internal sealed class SystemHeicDecoder : ICustomImageDecoder
+{
+    public ImageFormat Format => ImageFormat.Heic;
+
+    public DecodedImage Decode(ReadOnlySpan<byte> data, ImageDecoderContext context)
+    {
+        // Ask your decoder for the size first, so that a picture over the limits is refused before you allocate its pixels.
+        (int width, int height) = (640, 480);
+        context.CheckSize(width, height);
+        byte[] pixels = new byte[width * height * 4];
+
+        // Let your decoder fill the rows here, from top to bottom.
+        return new DecodedImage(width, height, PixelFormat.Rgba32, pixels) { DpiX = 72, DpiY = 72 };
     }
 }

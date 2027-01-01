@@ -172,7 +172,7 @@ internal static class CompressImagesOperations
 
         foreach (PresentationImage source in sources)
         {
-            if (transcoder.Transcode(source.ReadAllBytes(), context.Scope.Cancellation) is { } converted)
+            if (transcoder.For(presentation).Transcode(source.ReadAllBytes(), context.Scope.Cancellation) is { } converted)
             {
                 presentation.Images.ReplaceEverywhere(source, presentation.Images.Add(converted));
                 context.Scope.Diagnostics.Report(DiagnosticDescriptors.ImageTranscoded, deduplicationKey: source.Id.ToString());

@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -249,11 +250,11 @@ internal sealed class XpsImageRegistry(
         rendition.NaturalHeight = pixels.Size.Height;
     }
 
-    private static RasterImage? TryDecode(PresentationImage source, CancellationToken ct)
+    private RasterImage? TryDecode(PresentationImage source, CancellationToken ct)
     {
         try
         {
-            return RasterImage.Decode(source.ReadAllBytes().Span, options: null, ct);
+            return RasterImage.Decode(source.ReadAllBytes().Span, new DecodeOptions { Decoders = presentation.ImageDecoders as ImageDecoderSet ?? ImageDecoderSet.Default }, ct);
         }
         catch (ImageDecodeException)
         {

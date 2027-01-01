@@ -15,7 +15,8 @@ namespace PowerSharp.Pictures;
 /// <see cref="SourceAccess.CopyToTemp"/>.
 /// </para>
 /// <para>
-/// <see cref="TranscodeForCompatibility"/> asks for WebP, AVIF, JPEG XL and HEIC inputs to be stored as PNG or JPEG (spec 14 section 6.2.7). The transcoding needs the image
+/// <see cref="TranscodeForCompatibility"/> asks for WebP, AVIF, JPEG XL and HEIC inputs to be stored as PNG or JPEG (spec 14 section 6.2.7). JPEG XL and HEIC need a decoder in
+/// <see cref="Presentation.ImageDecoders"/> and are stored as they are without one. The transcoding needs the image
 /// processing service of <c>PowerSharp.Rendering</c>; until it is wired to insertion the original bytes are stored unchanged (IR-IMG-007).
 /// </para>
 /// </remarks>

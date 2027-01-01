@@ -3,7 +3,7 @@
 using System;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <content>The transform blocks: quantization parameters, coefficients, residual samples and the samples that come of them.</content>
 internal sealed partial class HevcSliceDecoder

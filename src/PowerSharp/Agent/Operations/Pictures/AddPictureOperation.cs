@@ -109,7 +109,7 @@ internal static class PictureChecks
             ReadOnlyMemory<byte> data = image is null ? bytes : image.ReadAllBytes();
             if (ImageSniffer.DetectFormat(data.Span) is not (ImageFormat.Svg or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict))
             {
-                _ = context.Layout.Images!.ValidateDecodable(data, context.Scope.Cancellation);
+                _ = context.Layout.Images!.For(context.Presentation).ValidateDecodable(data, context.Scope.Cancellation);
             }
         }
         catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)

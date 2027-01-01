@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Imaging.Codecs.IsoBmff;
 
-namespace PowerSharp.Imaging.Codecs.Heic;
+namespace PowerSharp.Imaging.Heic;
 
 /// <summary>
 /// The deblocking filter (clause 8.7.2) for pictures of intra blocks only: every edge that the slice decoder marked has the strength 2.

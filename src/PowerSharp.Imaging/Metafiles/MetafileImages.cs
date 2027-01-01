@@ -180,7 +180,7 @@ internal sealed class MetafileImages
     {
         try
         {
-            var image = RasterImage.Decode(file, new DecodeOptions { Limits = _session.Limits }, _session.CancellationToken);
+            var image = RasterImage.Decode(file, new DecodeOptions { Limits = _session.Limits, Decoders = _session.Decoders }, _session.CancellationToken);
             if (_session.ChargePixels((long)image.Width * image.Height))
             {
                 return image;

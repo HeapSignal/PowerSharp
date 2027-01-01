@@ -329,7 +329,7 @@ public sealed record CompressImagesOperation() : DeckOperation("compressImages")
     /// <summary>Gets whether recompressed BMP and uncompressed TIFF images become PNG; true when left out.</summary>
     public bool? ConvertUncompressed { get; init; }
 
-    /// <summary>Gets whether WebP, AVIF, JPEG XL, JPEG XR and HEIC images become PNG or JPEG; true when left out.</summary>
+    /// <summary>Gets whether WebP, AVIF and JPEG XR images, and JPEG XL and HEIC ones when the application registered a decoder, become PNG or JPEG; true when left out.</summary>
     public bool? TranscodeIncompatible { get; init; }
 
     /// <summary>Gets whether an opaque photograph becomes JPEG and an opaque graphic PNG when that saves a tenth of the bytes; false when left out.</summary>

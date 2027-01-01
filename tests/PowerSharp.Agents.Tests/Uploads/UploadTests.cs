@@ -4,8 +4,10 @@ using System.Text;
 using PowerSharp.Agents.Stores.FileSystem;
 using PowerSharp.Agents.TestKit;
 using PowerSharp.Agents.Tests.Runs;
+using PowerSharp.Ai;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
@@ -50,6 +52,27 @@ public sealed class UploadTests
         }
 
         CollectionAssert.AreEqual(bytes, copy.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-386")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task PictureOfARegisteredDecoder_IsTaken(bool registered)
+    {
+        AgentHostOptions options = TestHost.Options();
+        PresentationSessionOptions session = options.Session with { ImageDecoders = registered ? new ImageDecoderSet(new TestPictureDecoder()) : null };
+        await using var host = new AgentHost(options with { Session = session });
+        string id = await host.CreateAsync(TestHost.Ann, "One");
+        byte[] picture = TestPictureDecoder.File(1, 2, 3);
+        if (!registered)
+        {
+            await Assert.ThrowsAsync<AgentHostException>(() => UploadAsync(host, id, picture, "photo.jxl"));
+            return;
+        }
+
+        UploadRecord upload = await UploadAsync(host, id, picture, "photo.jxl");
+        Assert.AreEqual((UploadType.Image, "image/jxl"), (upload.Type, upload.MediaType));
     }
 
     [TestMethod]

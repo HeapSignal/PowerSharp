@@ -854,6 +854,7 @@ public sealed partial class PresentationSession : IDisposable
     private DeckHandle Keep(
         DeckHandle handle, Reservation place, Presentation presentation, string? name, bool leaveOpen, bool isModified, Action<DeckHandle>? commit = null)
     {
+        presentation.ImageDecoders ??= Options.ImageDecoders;
         OpenDeck? deck = null;
         try
         {

@@ -8,6 +8,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Primitives.Values;
@@ -92,6 +93,12 @@ public sealed record LoadOptions : OptionsBase
     /// each object, so give presentations that use the same fonts the same object.
     /// </summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;
+
+    /// <summary>
+    /// Gets the decoders that the pictures of the loaded presentation are read with (<see cref="Presentation.ImageDecoders"/>, spec 14 FR-IMG-386), or <see langword="null"/> (the default) for those of
+    /// the library. Give an <c>ImageDecoderSet</c> of <c>PowerSharp.Imaging</c> to see pictures of formats that the library does not decode, such as HEIC.
+    /// </summary>
+    public IImageDecoders? ImageDecoders { get; init; }
 
     /// <summary>
     /// Gets the options of the workbooks behind charts: whether a missing workbook is rebuilt from the chart caches, the culture of number formatting,

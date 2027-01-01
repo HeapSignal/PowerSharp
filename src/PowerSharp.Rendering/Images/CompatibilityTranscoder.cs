@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Threading;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
@@ -12,9 +13,15 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Rendering.Images;
 
 /// <summary>Encodes pictures anew when they are inserted, with the decoders and encoders of <c>PowerSharp.Imaging</c> (FR-IMG-383, spec 14 section 6.4.9).</summary>
-internal sealed class CompatibilityTranscoder : IImageTranscoder
+/// <param name="decoders">The decoders, or <see langword="null"/> for those of the library.</param>
+internal sealed class CompatibilityTranscoder(ImageDecoderSet? decoders = null) : IImageTranscoder, IDecoderBinding<IImageTranscoder>
 {
     private const int JpegQuality = 92;
+
+    public IImageTranscoder With(IImageDecoders decoders)
+    {
+        return new CompatibilityTranscoder(ImageDecoderSet.Of(decoders));
+    }
 
     public ReadOnlyMemory<byte>? Transcode(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
     {
@@ -54,11 +61,11 @@ internal sealed class CompatibilityTranscoder : IImageTranscoder
     }
 
     // The decoder leaves the orientation to the caller, which applies it once.
-    private static RasterImage? TryDecode(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+    private RasterImage? TryDecode(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
     {
         try
         {
-            var options = new DecodeOptions { Color = ColorConversion.KeepProfile };
+            var options = new DecodeOptions { Color = ColorConversion.KeepProfile, Decoders = decoders ?? ImageDecoderSet.Default };
             return RasterImage.Decode(data.Span, options, cancellationToken);
         }
         catch (PowerSharpException)

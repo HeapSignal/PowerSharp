@@ -419,7 +419,7 @@ static PowerSharp.Export.Svg.EmfExportOptions.operator !=(PowerSharp.Export.Svg.
 static PowerSharp.Export.Svg.EmfExportOptions.operator ==(PowerSharp.Export.Svg.EmfExportOptions? left, PowerSharp.Export.Svg.EmfExportOptions? right) -> bool
 static PowerSharp.Export.Svg.EmfExportResult.operator !=(PowerSharp.Export.Svg.EmfExportResult? left, PowerSharp.Export.Svg.EmfExportResult? right) -> bool
 static PowerSharp.Export.Svg.EmfExportResult.operator ==(PowerSharp.Export.Svg.EmfExportResult? left, PowerSharp.Export.Svg.EmfExportResult? right) -> bool
-static PowerSharp.Export.Svg.SvgImageEmfExtensions.WriteAsEmf(this PowerSharp.Pictures.SvgPicture! image, System.IO.Stream! output, PowerSharp.Export.Svg.EmfExportOptions? options = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfExportResult!
+static PowerSharp.Export.Svg.SvgImageEmfExtensions.WriteAsEmf(this PowerSharp.Pictures.SvgPicture! image, System.IO.Stream! output, PowerSharp.Export.Svg.EmfExportOptions? options = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, PowerSharp.Imaging.Codecs.ImageDecoderSet? decoders = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfExportResult!
 PowerSharp.Export.Svg.ChartSnapshotVectorExtensions
 static PowerSharp.Export.Svg.ChartSnapshotVectorExtensions.WithVectorFormats(this PowerSharp.Rendering.Charts.ChartSnapshotService! service) -> PowerSharp.Rendering.Charts.ChartSnapshotService!
 PowerSharp.Export.Svg.Lint.SvgLintModule

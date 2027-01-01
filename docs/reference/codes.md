@@ -4512,9 +4512,9 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Unsupported codec feature, chunk or format; image preserved, placeholder rendered.`
 
-Remediation: _not written yet_
+Remediation: For a format without a decoder, such as HEIC, register one with an ImageDecoderSet in LoadOptions.ImageDecoders, or replace the picture with a PNG or JPEG file.
 
-Requirements: FR-IMG-216, FR-IMG-217, FR-IMG-224, FR-IMG-264, FR-IMG-311, FR-IMG-313, FR-IMG-384
+Requirements: FR-IMG-216, FR-IMG-217, FR-IMG-224, FR-IMG-264, FR-IMG-311, FR-IMG-313, FR-IMG-384, FR-IMG-386
 
 <a id="ps1405"></a>
 

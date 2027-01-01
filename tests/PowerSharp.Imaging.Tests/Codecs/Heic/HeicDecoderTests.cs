@@ -1,8 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+extern alias heic;
 using System.Runtime.InteropServices;
+using heic::PowerSharp.Imaging.Heic;
 using PowerSharp.Imaging.Codecs;
-using PowerSharp.Imaging.Codecs.Heic;
 using PowerSharp.Imaging.Codecs.Png;
 using PowerSharp.Imaging.Tests.Codecs.WebP;
 using PowerSharp.Primitives.Diagnostics;
@@ -18,7 +19,9 @@ namespace PowerSharp.Imaging.Tests.Codecs.Heic;
 [Requirement("FR-IMG-382")]
 public sealed class HeicDecoderTests
 {
-    private static readonly DecodeOptions s_unchanged = new() { Color = ColorConversion.None, ApplyOrientation = false };
+    private static readonly ImageDecoderSet s_set = new(new HeicImageDecoder());
+    private static readonly DecodeOptions s_decoders = new() { Decoders = s_set };
+    private static readonly DecodeOptions s_unchanged = new() { Color = ColorConversion.None, ApplyOrientation = false, Decoders = s_set };
 
     public static IEnumerable<object[]> Files =>
     [
@@ -60,9 +63,9 @@ public sealed class HeicDecoderTests
     public void Decode_HdrFile_IsToneMappedAsPng(bool hlg)
     {
         byte[] data = Convert.FromBase64String(hlg ? HeicFixtures.HlgFile : HeicFixtures.PqFile);
-        using var plain = RasterImage.Decode(data, new DecodeOptions { Color = ColorConversion.None });
+        using var plain = RasterImage.Decode(data, new DecodeOptions { Color = ColorConversion.None, Decoders = s_set });
 
-        using var mapped = RasterImage.Decode(data);
+        using var mapped = RasterImage.Decode(data, s_decoders);
 
         // The PQ file states a brightest pixel of 1000 cd/m², which is the peak of HLG also.
         Assert.IsTrue(PngTransfer.TryGetPrimaries(9, out PngChromaticities primaries));
@@ -89,7 +92,7 @@ public sealed class HeicDecoderTests
     [TestMethod]
     public void Decode_TurnedFile_StatesTheOrientation()
     {
-        using var image = RasterImage.Decode(Convert.FromBase64String(HeicFixtures.TurnedFile));
+        using var image = RasterImage.Decode(Convert.FromBase64String(HeicFixtures.TurnedFile), s_decoders);
 
         Assert.AreEqual(48, image.Width);
         Assert.AreEqual(ExifOrientation.Transpose, image.Metadata.Orientation);
@@ -100,9 +103,9 @@ public sealed class HeicDecoderTests
     {
         byte[] data = Convert.FromBase64String(HeicFixtures.AlphaFile);
         using var stream = new MemoryStream(data);
-        using var expected = RasterImage.Decode(data);
+        using var expected = RasterImage.Decode(data, s_decoders);
 
-        using var image = RasterImage.Decode(stream);
+        using var image = RasterImage.Decode(stream, s_decoders);
 
         WebPTestData.AssertClose(WebPTestData.Rgba(expected), WebPTestData.Rgba(image), 0);
     }
@@ -143,7 +146,7 @@ public sealed class HeicDecoderTests
     public void Decode_PictureOverTheLimit_Throws()
     {
         byte[] data = Convert.FromBase64String(HeicFixtures.GridFile);
-        var options = new DecodeOptions { Limits = new ImageLimits(MaxPixels: 100 * 100) { Action = LimitAction.Fail } };
+        var options = new DecodeOptions { Limits = new ImageLimits(MaxPixels: 100 * 100) { Action = LimitAction.Fail }, Decoders = s_set };
 
         Assert.ThrowsExactly<ResourceLimitExceededException>(() => RasterImage.Decode(data, options));
     }
@@ -154,13 +157,15 @@ public sealed class HeicDecoderTests
         using var source = new CancellationTokenSource();
         source.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => RasterImage.Decode(Convert.FromBase64String(HeicFixtures.PlainFile), null, source.Token));
+        Assert.Throws<OperationCanceledException>(() => RasterImage.Decode(Convert.FromBase64String(HeicFixtures.PlainFile), s_decoders, source.Token));
     }
 
     [TestMethod]
-    public void CodecTable_DecodesHeic()
+    [Requirement("FR-IMG-386")]
+    public void CodecTable_DecodesHeicWithThePlugInOnly()
     {
-        Assert.IsTrue(ImageCodecs.CanDecode(ImageFormat.Heic));
+        Assert.IsTrue(s_set.CanDecode(ImageFormat.Heic));
+        Assert.IsFalse(ImageCodecs.CanDecode(ImageFormat.Heic));
         Assert.IsFalse(ImageCodecs.CanEncode(ImageFormat.Heic));
     }
 
@@ -174,8 +179,7 @@ public sealed class HeicDecoderTests
     {
         try
         {
-            using var request = DecodeRequest.Create(null, default);
-            new HeicDecoder().Decode(data, request).Dispose();
+            RasterImage.Decode(data, s_decoders).Dispose();
         }
         catch (PowerSharpException)
         {

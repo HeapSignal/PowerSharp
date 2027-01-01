@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -17,6 +18,14 @@ public sealed record ImageMaterializerOptions
 
     /// <summary>Gets the limits of every decode.</summary>
     public ImageLimits Limits { get; init; } = ImageLimits.Default;
+
+    /// <summary>Gets the decoders of the pictures. The default is <see cref="ImageDecoderSet.Default"/>, the decoders of the library.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    public ImageDecoderSet Decoders
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(Decoders));
+    } = ImageDecoderSet.Default;
 
     /// <summary>
     /// Gets the budget that the returned pixels are charged to, or <see langword="null"/> (the default) for one with the limits of

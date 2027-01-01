@@ -2350,7 +2350,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Unsupported codec feature, chunk or format; image preserved, placeholder rendered.",
-      "remediation": "",
+      "remediation": "For a format without a decoder, such as HEIC, register one with an ImageDecoderSet in LoadOptions.ImageDecoders, or replace the picture with a PNG or JPEG file.",
       "status": "active",
       "helpUrl": "https://github.com/HeapSignal/PowerSharp/blob/main/docs/reference/codes.md#ps1404"
     },

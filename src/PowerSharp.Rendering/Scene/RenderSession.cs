@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering.Scene;
@@ -48,6 +49,7 @@ public sealed class RenderSession : IDisposable
         _fonts = fonts;
         PresentationVersion = snapshot.Version;
         Options = snapshot.Options;
+        Decoders = ImageDecoderSet.Of(snapshot.Presentation.ImageDecoders);
         _builder = builder;
         Caches = caches;
         _state = new State(snapshot, caches);
@@ -59,6 +61,9 @@ public sealed class RenderSession : IDisposable
 
     /// <summary>Gets the caches, for their counters.</summary>
     internal SessionCaches Caches { get; }
+
+    /// <summary>Gets the decoders of the pictures.</summary>
+    internal ImageDecoderSet Decoders { get; }
 
     /// <summary>Gets the version of the presentation that the session shows.</summary>
     public long PresentationVersion { get; }

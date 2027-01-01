@@ -90,6 +90,9 @@ public sealed partial class ImageList : IReadOnlyList<PresentationImage>
     // The temporary copies and open files that blobs of added images read from.
     private readonly List<PackageSource> _sources = [];
 
+    /// <summary>Gets the presentation of the images.</summary>
+    internal Presentation Presentation => _presentation;
+
     /// <summary>Initializes the collection of a presentation; <see cref="Presentation.Images"/> creates it.</summary>
     /// <param name="presentation">The presentation.</param>
     internal ImageList(Presentation presentation)
@@ -700,9 +703,9 @@ public sealed partial class ImageList : IReadOnlyList<PresentationImage>
     }
 
     // Gives the PNG or JPEG form of an image, or null, after which the caller stores the bytes it has.
-    private static ReadOnlyMemory<byte>? Transcode(ReadOnlyMemory<byte> data, AddImageOptions options)
+    private ReadOnlyMemory<byte>? Transcode(ReadOnlyMemory<byte> data, AddImageOptions options)
     {
-        ReadOnlyMemory<byte>? converted = options.Transcoder?.Transcode(data, CancellationToken.None);
+        ReadOnlyMemory<byte>? converted = options.Transcoder?.For(_presentation).Transcode(data, CancellationToken.None);
         if (options.Diagnostics is { } sink)
         {
             DiagnosticsReporter reporter = (DiagnosticsOptions.Default with { Sink = sink }).CreateReporter();
