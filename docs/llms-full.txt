@@ -800,6 +800,16 @@ The SmartArt operation convertSmartArtToText: destructive.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json","title":"convertSmartArtToText","description":"The SmartArt operation convertSmartArtToText: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"convertSmartArtToText","target":"slide:256/shape:2"}],"properties":{"op":{"type":"string","const":"convertSmartArtToText","description":"The operation name."},"target":{"type":"string"},"includeHiddenNodes":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/convertSvgToShapes 1.0
+
+`https://schemas.powersharp.dev/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json`
+
+The Pictures operation convertSvgToShapes: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json","title":"convertSvgToShapes","description":"The Pictures operation convertSvgToShapes: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"convertSvgToShapes","target":"slide:256/shape:2"}],"properties":{"op":{"type":"string","const":"convertSvgToShapes","description":"The operation name."},"target":{"type":"string"},"keepPicture":{"type":["boolean","null"]},"textAsShapes":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/convertTextToSmartArt 1.0
 
 `https://schemas.powersharp.dev/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json`
@@ -3283,6 +3293,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [convertMathToText](https://schemas.powersharp.dev/agent/operations/convertMathToText/1.0/convertMathToText.schema.json): The Math operation convertMathToText: it changes the presentation and is not idempotent.
 - [convertSmartArtToShapes](https://schemas.powersharp.dev/agent/operations/convertSmartArtToShapes/1.0/convertSmartArtToShapes.schema.json): The SmartArt operation convertSmartArtToShapes: destructive.
 - [convertSmartArtToText](https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json): The SmartArt operation convertSmartArtToText: destructive.
+- [convertSvgToShapes](https://schemas.powersharp.dev/agent/operations/convertSvgToShapes/1.0/convertSvgToShapes.schema.json): The Pictures operation convertSvgToShapes: destructive.
 - [convertTextToSmartArt](https://schemas.powersharp.dev/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json): The SmartArt operation convertTextToSmartArt: destructive.
 - [copyFormat](https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json): The Formatting operation copyFormat: idempotent.
 - [cropImage](https://schemas.powersharp.dev/agent/operations/cropImage/1.0/cropImage.schema.json): The Pictures operation cropImage: idempotent.
@@ -7671,6 +7682,16 @@ JpegQuality { get; init; } -> int?
 Scope { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
 TargetPpi { get; init; } -> TargetPpiJson?
 TranscodeIncompatible { get; init; } -> bool?
+override ToString() -> string
+```
+
+#### ConvertSvgToShapesOperation
+
+```text
+ConvertSvgToShapesOperation() -> void
+KeepPicture { get; init; } -> bool?
+Target { get; init; } -> string
+TextAsShapes { get; init; } -> bool?
 override ToString() -> string
 ```
 

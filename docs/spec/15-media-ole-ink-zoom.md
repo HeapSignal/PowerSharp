@@ -420,7 +420,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 |---|---|---|---|---|
 | FR-MED-150 | A `p:graphicFrame` whose compatibility `com:legacyDrawing` refers to a VML shape carrying Office diagram properties MUST be modeled as `LegacyDiagramShape` with its diagram kind (section 13). | P1 | M4 | R |
 | FR-MED-151 | Legacy diagrams MUST be preserved with their VML shapes and legacy diagram text part byte for byte. | P0 | M4 | R |
-| FR-MED-152 | `ConvertToGroup` MUST replace the frame by a group of DrawingML shapes converted from the VML shapes (team-authored VML subset of section 6.9), keeping text. | P1 | M4 | V |
+| FR-MED-152 | `ConvertToGroup` MUST replace the frame by a group of DrawingML shapes converted from the VML shapes (team-authored VML subset of section 6.9), keeping text. The group takes the name, the alternative text, the hyperlinks and the visibility of the frame. | P1 | M4 | V |
 | FR-MED-153 | `ConvertToSmartArt` MUST map organization chart, cycle, radial, pyramid, Venn and target diagrams to the team-chosen SmartArt layouts of [18](18-smartart.md) with node text and hierarchy. | P2 | M4 | V |
 | FR-MED-154 | Rendering MUST draw the converted group computed on demand and cached; when conversion fails nothing is drawn and `PS1507` is reported. | P2 | M4 | V |
 
