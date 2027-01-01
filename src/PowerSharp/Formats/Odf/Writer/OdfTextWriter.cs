@@ -1023,6 +1023,8 @@ internal sealed class OdfTextWriter
 
     private static void WriteField(XmlWriter writer, Atom atom)
     {
+        // The text stands behind every attribute of the element.
+        string? text = null;
         switch (atom.Form)
         {
             case FieldForm.PageNumber:
@@ -1032,7 +1034,7 @@ internal sealed class OdfTextWriter
                     MasterPageWriter.Attribute(writer, OdfNamespace.Text, "select-page", "current");
                 }
 
-                writer.WriteString(atom.Text);
+                text = atom.Text;
                 break;
             case FieldForm.Date:
             case FieldForm.Time:
@@ -1043,7 +1045,7 @@ internal sealed class OdfTextWriter
                 }
 
                 MasterPageWriter.Attribute(writer, OdfNamespace.Text, "fixed", "false");
-                writer.WriteString(atom.Text);
+                text = atom.Text;
                 break;
             case FieldForm.PageDateTime:
                 MasterPageWriter.Start(writer, OdfNamespace.Presentation, "date-time");
@@ -1064,6 +1066,11 @@ internal sealed class OdfTextWriter
         if (atom.DateFormat is { } format)
         {
             MasterPageWriter.Attribute(writer, OdfNamespace.PowerSharp, "format", format.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (text is not null)
+        {
+            writer.WriteString(text);
         }
 
         writer.WriteEndElement();

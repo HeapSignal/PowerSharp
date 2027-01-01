@@ -158,6 +158,8 @@ public sealed class CorpusRobustnessTests
     [DataRow("minimal.pptx", 1366)]
     [DataRow("minimal.pptx", 570)]
     [DataRow("minimal.pptx", 1172)]
+    [DataRow("minimal.pptx", 83, DisplayName = "No slide master is left")]
+    [DataRow("multilingual.ppt", 1421, DisplayName = "A field with a text and a mark")]
     [DataRow("multilingual.odp", 698)]
     [DataRow("minimal.odp", 1180)]
     [Timeout(TestTimeouts.Slow)]
