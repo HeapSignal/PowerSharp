@@ -251,8 +251,7 @@ test('pictures and elements that a broken line held back come when it is back', 
   await app.thumbnail(3).click();
   await expect(app.canvas.getByText('NETWORK')).toBeVisible();
   line.restore();
-  await page.getByRole('button', { name: /^Try again/ }).first().click();
-  await expect(page.getByTestId('connection-lost')).toBeHidden();
+  await app.reconnect();
   await app.mapOf(258);
   await expect(app.canvas.getByText('NETWORK')).toHaveCount(0);
 });

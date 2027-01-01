@@ -1,10 +1,10 @@
-import { test as base, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { startAgentServer, type RunningServer } from '../../support/agentServer.ts';
 import { createWorkspace, makeDeck } from '../../support/deck.ts';
 import { startLine, type Line } from '../../support/proxy.ts';
 import { watch } from './cspGuard.ts';
 
-export { expect } from '@playwright/test';
+export { expect };
 
 /** The app as a person sees it. */
 export class App {
@@ -35,6 +35,15 @@ export class App {
   /** Waits until the elements of a slide can be selected. */
   async mapOf(slide: number): Promise<void> {
     await this.page.locator(`[data-testid="canvas"][data-map^="slide:${slide} "]`).waitFor();
+  }
+
+  /** Asks for the connection again. The app asks by itself too, so the button may go away under the pointer. */
+  async reconnect(): Promise<void> {
+    const lost = this.page.getByTestId('connection-lost');
+    await expect(async () => {
+      if (await lost.isVisible()) await lost.getByRole('button', { name: /^Try again/ }).click({ timeout: 2000 });
+      await expect(lost).toBeHidden({ timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
   }
 
   get composer(): Locator {

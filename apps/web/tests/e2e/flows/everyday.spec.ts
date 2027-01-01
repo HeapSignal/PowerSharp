@@ -71,7 +71,7 @@ test('a deck and its check that did not load come by themselves when the line is
   const panel = page.getByRole('tabpanel', { name: 'Check' });
   await expect(panel).toContainText('NETWORK');
   line.restore();
-  await page.getByTestId('connection-lost').getByRole('button', { name: /^Try again/ }).click();
+  await app.reconnect();
   await expect(panel).not.toContainText('NETWORK');
 });
 
