@@ -852,6 +852,22 @@ public sealed class FallbackRewriterTests
         MatchText(rewritten);
     }
 
+    /// <summary>The tiles of a stroke start at the bounds of its path grown by half of its width, as both rasterizers place them.</summary>
+    [TestMethod]
+    [DataRow(StrokeJoin.Miter)]
+    [DataRow(StrokeJoin.Bevel)]
+    public void Rewrite_TheTilesOfAStrokeStartAtTheBoxOfTheStroke(StrokeJoin join)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        ImageId image = builder.AddImage(ImageResource.CreateRaster(BlobId.Compute("tile"u8), ImageFormat.Png, new Size2I(10, 10), 72f, 72f));
+        builder.StrokePath(builder.AddPath(Rect(20f, 25f, 50f, 30f)), builder.AddStroke(new StrokeStyle(6f, join: join)), builder.AddPaint(new ImagePaint(image, ImageTileMode.Tile)));
+
+        DisplayList rewritten = Rewrite(builder.Build(), Lacking(BackendCapabilities.ImageTiling));
+
+        Assert.AreEqual(Opcode.DrawImage, rewritten.Commands[1].Opcode);
+        Assert.AreEqual(new Matrix3x2(10f, 0f, 0f, 10f, 17f, 22f), rewritten.Commands[1].AsDrawImage(rewritten.Payloads).Transform);
+    }
+
     [TestMethod]
     public void Rewrite_AnImagePaintThatDoesNotTileIsKept()
     {

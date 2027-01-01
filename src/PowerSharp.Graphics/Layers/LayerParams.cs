@@ -33,7 +33,7 @@ public readonly record struct LayerParams
     /// <param name="clipPathId">The path of a clip applied around the group (not inside it), or <see langword="null"/> for none.</param>
     /// <param name="mask">The soft mask that multiplies the group result, or <see langword="null"/> for none.</param>
     /// <param name="effects">The ordered image-space effects, or <see langword="null"/> for none.</param>
-    /// <param name="bounds">A conservative bounds hint of the group content in page space, or <see langword="null"/> when unknown.</param>
+    /// <param name="bounds">A conservative bounds hint of the group content in the space of the <c>PushLayer</c> command, or <see langword="null"/> when unknown.</param>
     /// <param name="composite">The operator that composites the blended group result with its backdrop (FR-DLS-047).</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="opacity"/> is NaN or outside [0, 1]; <paramref name="blend"/> or <paramref name="composite"/> is not defined; <paramref name="clipPathId"/>
@@ -106,7 +106,7 @@ public readonly record struct LayerParams
     /// <summary>Gets the ordered image-space effects, or <see langword="null"/> for none.</summary>
     public EffectStack? Effects { get; }
 
-    /// <summary>Gets the conservative bounds hint of the group content in page space, or <see langword="null"/> when unknown.</summary>
+    /// <summary>Gets the conservative bounds hint of the group content in the space of the <c>PushLayer</c> command, or <see langword="null"/> when unknown.</summary>
     public RectangleF? Bounds { get; }
 
     /// <summary>Gets the operator that composites the blended group result with its backdrop (FR-DLS-047); <see cref="CompositeOperator.SourceOver"/> by default.</summary>

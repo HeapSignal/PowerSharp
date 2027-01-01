@@ -11,6 +11,10 @@
 <stop offset="0" stop-color="#ffffff" stop-opacity="0.7" />
 <stop offset="1" stop-color="#000000" stop-opacity="0.7" />
 </linearGradient>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:ACE7F91B1FA4B19BE22AA718FDD74708CD4CCD709C2A7382C1B5D9E151F9FC5F" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:0E8162912125F2F90DB70736B4049C86AC6D53A1AE2AE1FF4B6884D74FB46665" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:0ED60D6A2362EB1CC9D0EF630A3DB5D8BA6E3891E999F5C1FECD65644182E2D2" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:1123445F4C1137F9951288684A0092DA0F2654080991AD6106C14AC577FCCFDA" />
 </defs>
 <g aria-hidden="true">
 <rect width="392" height="392" fill="#ffffff" />
@@ -38,13 +42,7 @@
 <g transform="matrix(1 0 0 1 260 12)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
 <rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
-<g opacity="0.5">
-<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
-<g style="mix-blend-mode:multiply">
-<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
-</g>
-<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
-</g>
+<use transform="matrix(92.290894 0 0 98.181816 13.927277 7.963636)" href="#im1" />
 </g>
 <g transform="matrix(1 0 0 1 12 136)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
@@ -69,24 +67,12 @@
 <g transform="matrix(1 0 0 1 260 136)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
 <rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
-<g opacity="0.5">
-<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
-<g style="mix-blend-mode:difference">
-<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
-</g>
-<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
-</g>
+<use transform="matrix(92.290894 0 0 98.181808 13.927277 8)" href="#im2" />
 </g>
 <g transform="matrix(1 0 0 1 12 260)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
 <rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
-<g style="mix-blend-mode:overlay">
-<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
-<g style="mix-blend-mode:multiply">
-<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
-</g>
-<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
-</g>
+<use transform="matrix(92.290909 0 0 98.509064 13.854546 7.709106)" href="#im3" />
 </g>
 <g transform="matrix(1 0 0 1 136 260)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
@@ -102,12 +88,6 @@
 <g transform="matrix(1 0 0 1 260 260)">
 <rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
 <rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
-<g opacity="0.5" style="mix-blend-mode:overlay">
-<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
-<g style="mix-blend-mode:multiply">
-<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
-</g>
-<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
-</g>
+<use transform="matrix(92.290894 0 0 98.509064 13.927277 7.709106)" href="#im4" />
 </g>
 </svg>

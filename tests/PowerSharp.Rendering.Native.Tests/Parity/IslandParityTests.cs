@@ -172,6 +172,46 @@ public sealed class IslandParityTests
         Assert.IsTrue(api.Renders.All(static render => render.Status == PsStatus.Ok));
     }
 
+    /// <summary>A blur in an island sees no content that the layer around it cuts away on the page (FR-RAS-261): both renderers end the content at the box of that layer.</summary>
+    [TestMethod]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    public void AnIslandInALayer_EndsAtTheBoxOfTheLayer(bool hasClip, bool hasBackdrop)
+    {
+        RgbaImage cut = Render(hasClip ? 30f : null, hasClip ? null : 30f);
+        RgbaImage whole = Render(null, null);
+
+        CollectionAssert.AreNotEqual(whole.Pixels, cut.Pixels);
+
+        RgbaImage Render(float? clip, float? hint)
+        {
+            var builder = new DisplayListBuilder(new SizeF(60f, 40f));
+            Fill(builder, 0f, 0f, 60f, 40f, new ColorF(1f, 0.9f, 0.7f, 1f));
+            PathId? path = clip is { } edge ? builder.AddPath(new PathBuilder().MoveTo(Vector2.Zero).LineTo(new Vector2(edge, 0f)).LineTo(new Vector2(edge, 40f)).LineTo(new Vector2(0f, 40f)).Close().ToPath()) : null;
+            RectangleF? bounds = hint is { } width ? new RectangleF(0f, 0f, width, 40f) : null;
+            builder.PushLayer(new LayerParams(1f, clipPathId: path, bounds: bounds));
+            Fill(builder, 4f, 4f, 20f, 20f, new ColorF(0f, 1f, 0f, 1f));
+            int layer = builder.CommandCount;
+            builder.PushLayer(new LayerParams(1f, BlendMode.Multiply, isolated: true, effects: EffectStack.Create(new BlurEffect(5f, growBounds: true))));
+            Fill(builder, 10f, 10f, 50f, 30f, new ColorF(0.2f, 0.3f, 0.9f, 1f));
+            builder.PopLayer();
+            builder.PopLayer();
+            var request = IslandRequest.ForCommandRange(
+                builder.Build(), layer, 3, new RectangleF(0f, 0f, 60f, 40f), 144f, hasBackdrop ? IslandBackground.Backdrop : IslandBackground.Transparent);
+            var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
+            using var managed = new RasterParityBackend("managed", null);
+            using var native = new RasterParityBackend("native", null, new RecordingFactory(api));
+            RgbaImage expected = managed.Render(request);
+
+            CollectionAssert.AreEqual(expected.Pixels, native.Render(request).Pixels);
+            Assert.HasCount(1, api.Renders);
+            Assert.AreEqual(PsStatus.Ok, api.Renders[0].Status);
+            return expected;
+        }
+    }
+
     // A layer with an effect whose blur at 300 dpi is wide enough for reduced samples, at a place that is on no even pixel.
     private static void WideBlur(DisplayListBuilder builder, string kind)
     {

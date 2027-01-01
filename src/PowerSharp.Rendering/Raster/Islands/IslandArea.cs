@@ -43,6 +43,12 @@ internal readonly record struct IslandArea(long Left, long Top, int Width, int H
         double reach = 0.0;
         foreach ((int first, int end) in spans)
         {
+            if (end == first + 1 && page.Commands[first].Opcode == Opcode.PushLayer)
+            {
+                // A layer around the island, of which only the box counts.
+                continue;
+            }
+
             foreach (Command command in page.Commands[first..end])
             {
                 reach = Math.Max(reach, Reach(page, command, limits.MaxEffectRadiusPoints));

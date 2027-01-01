@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
@@ -24,9 +25,6 @@ internal enum EmfLayerTreatment
 
     /// <summary>It is a picture.</summary>
     Island,
-
-    /// <summary>It is a picture that includes what lies under it.</summary>
-    Backdrop,
 }
 
 /// <summary>
@@ -49,6 +47,38 @@ internal sealed class EmfLayerWriter
         return SvgPageReplacement.Find(_layers, page, ct);
     }
 
+    /// <summary>Chooses the commands of the page that become pictures because of a blend mode (FR-DLS-076).</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <returns>The islands by the index of the command.</returns>
+    public Dictionary<int, PlacedIsland> PlaceIslands(DisplayList page, CancellationToken ct)
+    {
+        Dictionary<int, SvgLayerExtent>? extents = null;
+        return IslandPlacement.Place(page, Need);
+
+        BackendCapabilities Need(int index)
+        {
+            Command command = page.Commands[index];
+            switch (command.Opcode)
+            {
+                case Opcode.PushLayer:
+                    extents ??= _layers.Scan(page, page.Commands, page.Payloads, ct);
+                    return _layers.NeedOf(command.AsPushLayer(page.Payloads).Parameters, extents[index]);
+                case Opcode.DrawList:
+                    return Exposes(command.AsDrawList(page.Payloads).SubList);
+                case Opcode.DrawImage:
+                    return page.Resources[command.AsDrawImage(page.Payloads).Image] is ImageResource { VectorContent: { } content } ? Exposes(content) : BackendCapabilities.None;
+                default:
+                    return BackendCapabilities.None;
+            }
+        }
+
+        BackendCapabilities Exposes(SubListId content)
+        {
+            return SvgLayerWriter.HasExposedBlend(page, content, ct) ? BackendCapabilities.BlendModes : BackendCapabilities.None;
+        }
+    }
+
     /// <summary>Decides how a layer is written.</summary>
     /// <param name="page">The page.</param>
     /// <param name="layer">The layer.</param>
@@ -56,17 +86,13 @@ internal sealed class EmfLayerWriter
     /// <param name="content">The commands inside the layer.</param>
     /// <param name="payloads">Their payloads.</param>
     /// <param name="opacity">The opacity that the layers around it give to its content.</param>
+    /// <param name="isPlaced">Whether the layer is one of the page, whose blends are pictures already (<see cref="PlaceIslands"/>).</param>
     /// <returns>The treatment.</returns>
-    public EmfLayerTreatment Classify(DisplayList page, in LayerParams layer, SvgLayerExtent extent, ReadOnlySpan<Command> content, CommandPayloads payloads, float opacity)
+    public EmfLayerTreatment Classify(DisplayList page, in LayerParams layer, SvgLayerExtent extent, ReadOnlySpan<Command> content, CommandPayloads payloads, float opacity, bool isPlaced = false)
     {
         if (!extent.Paints && layer.Effects is not { IsEmpty: false })
         {
             return EmfLayerTreatment.Invisible;
-        }
-
-        if (_layers.NeedsBackdrop(layer, extent))
-        {
-            return EmfLayerTreatment.Backdrop;
         }
 
         if (layer.Opacity * opacity * 255f < 0.5f)
@@ -74,7 +100,7 @@ internal sealed class EmfLayerWriter
             return EmfLayerTreatment.Invisible;
         }
 
-        if (layer.Effects is { IsEmpty: false } || layer.Mask is not null || _layers.Classify(layer, extent) == SvgLayerTreatment.Island)
+        if (layer.Effects is { IsEmpty: false } || layer.Mask is not null || _layers.Classify(layer, isPlaced ? _layers.WithIslands(extent) : extent) == SvgLayerTreatment.Island)
         {
             return EmfLayerTreatment.Island;
         }

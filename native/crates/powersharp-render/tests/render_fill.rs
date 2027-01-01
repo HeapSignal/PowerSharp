@@ -348,7 +348,7 @@ fn a_cancelled_page_and_sub_lists_beyond_the_limit_are_not_drawn() {
     );
 }
 
-/// An island is drawn under the transform around its layer and without the layer around that, whose clip would hide it.
+/// An island is drawn under the transform around its layer and without the layer around that. What lies under it ends at the box of the clip of that layer, as on the page.
 #[test]
 fn an_island_is_the_subtree_of_its_layer_on_what_lies_under_it() {
     let mut file = file(false);
@@ -409,9 +409,6 @@ fn an_island_is_the_subtree_of_its_layer_on_what_lies_under_it() {
     }
     let at = island(PS_ISLAND_INCLUDE_BACKDROP);
     assert_eq!([at(1, 1), at(8, 8)], [half, RED]);
-    assert_eq!(
-        [at(3, 2), at(5, 3)],
-        [[64, 0, 128, 192], [127, 0, 128, 255]]
-    );
+    assert_eq!([at(3, 2), at(5, 3)], [[128, 0, 0, 128], RED]);
     assert_eq!([at(2, 2), at(0, 0)], [NONE_DRAWN; 2]);
 }

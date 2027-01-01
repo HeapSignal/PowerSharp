@@ -28,7 +28,7 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// element annotation) apply to the commands inside it that come before the island, as they do on the page. A unit is executed under the
 /// scopes that were open where it lies, never under a scope that opened after it, so a clip that opens between two units applies only
 /// to the later one. Open layers, tags and artifacts are not replayed, as for the island itself: what an enclosing layer does applies to
-/// the page, not to the island (<see cref="IslandScopePrefix"/>).
+/// the page, not to the island; only the box at which the content of a layer ends is kept (<see cref="IslandScopePrefix"/>).
 /// </para>
 /// <para>
 /// The spans are in drawing order and do not overlap; a span of one command is the opening command of a scope that stays open. The page
@@ -108,7 +108,7 @@ internal readonly struct IslandBackdrop
         int unit = 0;
         foreach (int scope in open)
         {
-            if (commands[scope].Opcode is not (Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.BeginElement))
+            if (!IslandScopePrefix.CarriesState(page, commands[scope]))
             {
                 continue;
             }

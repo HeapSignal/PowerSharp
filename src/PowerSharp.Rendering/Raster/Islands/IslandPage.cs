@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Raster.Islands;
@@ -30,7 +31,14 @@ internal static class IslandPage
         {
             foreach ((int first, int next) in IslandBackdrop.Collect(page, request.FirstCommand, end, placement).Spans)
             {
-                commands.AddRange(all[first..next]);
+                if (next == first + 1)
+                {
+                    AddScope(page, all[first], commands);
+                }
+                else
+                {
+                    commands.AddRange(all[first..next]);
+                }
             }
         }
         else
@@ -38,7 +46,7 @@ internal static class IslandPage
             using var prefix = IslandScopePrefix.Collect(page, request.FirstCommand);
             foreach (int index in prefix.Indices)
             {
-                commands.Add(all[index]);
+                AddScope(page, all[index], commands);
             }
 
             commands.AddRange(all[request.FirstCommand..end]);
@@ -70,5 +78,18 @@ internal static class IslandPage
         }
 
         return new DisplayList(page.PageSize, page.Background, page.Info, [.. commands], [], page.Resources, page.Payloads);
+    }
+
+    // A command alone. A layer around the island is not opened, but its content ends at its clip.
+    private static void AddScope(DisplayList page, Command command, List<Command> commands)
+    {
+        if (command.Opcode != Opcode.PushLayer)
+        {
+            commands.Add(command);
+        }
+        else if (command.AsPushLayer(page.Payloads).Parameters.ClipPathId is { } clip)
+        {
+            commands.Add(Command.PushClip(clip, FillRule.NonZero, antialias: true));
+        }
     }
 }

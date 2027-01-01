@@ -16,8 +16,8 @@ namespace PowerSharp.Rendering.Raster.Islands;
 /// <see cref="Collect"/> walks the commands before the first command of the island once, keeping every scope that is open, and keeps
 /// those that carry state that the commands inside see: <c>PushTransform</c>, <c>PushClip</c>, <c>PushClipGlyphs</c> and
 /// <c>BeginElement</c> (which only names the element of the diagnostics). A layer around the island is not part of it: the island is the
-/// subtree of its own layer, and an enclosing layer would change what the subtree looks like on the page only by compositing it (opacity,
-/// blend mode, effects and mask of the enclosing layer apply to the page, not to the island). Tags and artifacts draw nothing.
+/// subtree of its own layer, and an enclosing layer composites the subtree on the page (its opacity, blend mode, effects and mask apply to the page, not to the island).
+/// Only the box at which its content ends is kept (<see cref="CarriesState"/>). Tags and artifacts draw nothing.
 /// </para>
 /// <para>
 /// The indices live in an array rented from <see cref="ArrayPool{T}.Shared"/>, which <see cref="Dispose"/> returns. The page must be
@@ -82,7 +82,7 @@ internal readonly struct IslandScopePrefix : IDisposable
             int kept = 0;
             for (int i = 0; i < depth; i++)
             {
-                if (commands[open[i]].Opcode is Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.BeginElement)
+                if (CarriesState(page, commands[open[i]]))
                 {
                     open[kept++] = open[i];
                 }
@@ -95,6 +95,22 @@ internal readonly struct IslandScopePrefix : IDisposable
             ArrayPool<int>.Shared.Return(open);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Tells whether the opening command of a scope around an island is replayed. A layer is, when it has a clip or a bounds hint: not as a layer, but because its content ends at the box of both
+    /// (<see cref="PowerSharp.Rendering.Raster.Layers.LayerStack.NarrowToLayer"/>), which the blurs inside it see.
+    /// </summary>
+    /// <param name="page">The page of the command.</param>
+    /// <param name="command">The command, which opens a scope.</param>
+    internal static bool CarriesState(DisplayList page, Command command)
+    {
+        return command.Opcode switch
+        {
+            Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.BeginElement => true,
+            Opcode.PushLayer => command.AsPushLayer(page.Payloads).Parameters is { } layer && (layer.ClipPathId is not null || layer.Bounds is not null),
+            _ => false,
+        };
     }
 
     /// <summary>Tells whether an opcode opens a scope.</summary>

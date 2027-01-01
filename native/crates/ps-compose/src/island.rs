@@ -2,7 +2,7 @@
 //! `IslandBackdrop`.
 //!
 //! An island is the subtree of one layer. It is drawn under the transforms and clips that are open around the layer; the layers around it are not
-//! opened, because what they do applies to the page. With a backdrop, what comes before the layer is drawn first, also without the layers around the
+//! opened, because what they do applies to the page; only the box at which their content ends is kept, because a blur in the island sees it. With a backdrop, what comes before the layer is drawn first, also without the layers around the
 //! island. The managed side leaves out what cannot reach the island by the bounds that the list has; this does not change a pixel, so it is
 //! not done here.
 
@@ -23,6 +23,8 @@ pub struct IslandLayer {
 pub enum Step {
     /// It is executed.
     Run,
+    /// It opens a layer around the island, of which only the box counts.
+    Narrow,
     /// It is left out.
     Skip,
     /// It and all that follow are left out.
@@ -123,6 +125,7 @@ impl<'a> Island<'a> {
                     Command::PushTransform(_)
                     | Command::PushClip { .. }
                     | Command::PushClipGlyphs(_) => Step::Run,
+                    Command::PushLayer(_) => Step::Narrow,
                     _ => Step::Skip,
                 }
             }

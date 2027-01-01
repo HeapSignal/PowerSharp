@@ -50,6 +50,7 @@ internal sealed class EmfPageEmitter
     private float _opacity = 1f;
 
     // What of the page a picture replaces.
+    private Dictionary<int, PlacedIsland> _placed = [];
     private SvgPageReplacement? _replacement;
 
     /// <summary>Creates an emitter for one page.</summary>
@@ -109,6 +110,7 @@ internal sealed class EmfPageEmitter
             FillSolid(Rectangle(sheet), FillRule.NonZero, background, ct);
         }
 
+        _placed = _layers.PlaceIslands(page, ct);
         EmitCommands(page.Commands, page.Payloads, 0, ct);
         _canvas.State.Finish();
         _canvas.Plus?.Write(EmfPlusRecordType.EndOfFile);
@@ -219,9 +221,9 @@ internal sealed class EmfPageEmitter
                     break;
                 case Opcode.DrawList:
                     DrawListView list = command.AsDrawList(payloads);
-                    if (depth == 0 && SvgLayerWriter.HasExposedBlend(page, list.SubList, ct))
+                    if (depth == 0 && _placed.TryGetValue(index, out PlacedIsland island))
                     {
-                        DrawBackdrop(index, 1, ct);
+                        DrawIsland(island, index, alone, payloads, ct);
                     }
                     else
                     {
@@ -284,15 +286,18 @@ internal sealed class EmfPageEmitter
     // FR-SVG-128. Returns the index of the last command that was consumed.
     private int PushLayer(in LayerParams layer, SvgLayerExtent extent, ReadOnlySpan<Command> commands, CommandPayloads payloads, int index, int depth, CancellationToken ct)
     {
-        EmfLayerTreatment treatment = _layers.Classify(_page!, layer, extent, commands[(index + 1)..extent.End], payloads, _opacity);
+        EmfLayerTreatment treatment = _layers.Classify(_page!, layer, extent, commands[(index + 1)..extent.End], payloads, _opacity, isPlaced: depth == 0);
+        if (depth == 0 && treatment != EmfLayerTreatment.Invisible && _placed.TryGetValue(index, out PlacedIsland island))
+        {
+            DrawIsland(island, index, commands[index..(extent.End + 1)], payloads, ct);
+            return extent.End;
+        }
+
         switch (treatment)
         {
             case EmfLayerTreatment.Invisible:
                 return extent.End;
-            case EmfLayerTreatment.Backdrop when depth == 0:
-                DrawBackdrop(index, extent.End - index + 1, ct);
-                return extent.End;
-            case EmfLayerTreatment.Backdrop or EmfLayerTreatment.Island:
+            case EmfLayerTreatment.Island:
                 DrawAlone(commands[index..(extent.End + 1)], payloads, ct);
                 return extent.End;
             default:
@@ -327,6 +332,19 @@ internal sealed class EmfPageEmitter
         if (Affine.TryInvert(State.ToPage, out Matrix3x2 inverse) && _islands.Render(DisplayListExtract.Commands(_page!, commands, payloads, State.ToPage), ct) is { } island)
         {
             DrawPicture(island.Picture.WithOpacity(_opacity), island.Placement * inverse, ct);
+        }
+    }
+
+    // FR-DLS-076.
+    private void DrawIsland(PlacedIsland island, int index, ReadOnlySpan<Command> commands, CommandPayloads payloads, CancellationToken ct)
+    {
+        if (island.Backdrop)
+        {
+            DrawBackdrop(index, commands.Length, ct);
+        }
+        else
+        {
+            DrawAlone(commands, payloads, ct);
         }
     }
 
@@ -581,9 +599,9 @@ internal sealed class EmfPageEmitter
 
         if (image.VectorContent is { } content)
         {
-            if (depth == 0 && SvgLayerWriter.HasExposedBlend(_page, content, ct))
+            if (depth == 0 && _placed.TryGetValue(index, out PlacedIsland island))
             {
-                DrawBackdrop(index, 1, ct);
+                DrawIsland(island, index, alone, payloads, ct);
             }
             else if (opacity < 1f || SvgCropPolicy.HidesContent(image, view.SourceRect))
             {

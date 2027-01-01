@@ -34,6 +34,10 @@ q
 120 0 10 160 re
 140 0 10 160 re
 f
+q
+/GS2 gs
+/X2 Do
+Q
 Q
 q
 1 0 0 1 368 16 cm
@@ -47,6 +51,10 @@ q
 120 0 10 160 re
 140 0 10 160 re
 f
+q
+/GS3 gs
+/X3 Do
+Q
 Q
 % form /BBox[0 0 160 160]
 /Sh1 sh
@@ -62,7 +70,45 @@ Q
 /GS2 gs
 0 124 160 20 re
 f
-% form /BBox[0 0 144 144]
+% form /BBox[0 0 160 160]
+q
+0 0 160 160 re
+W
+n
+/Sh1 sh
+Q
+% form /BBox[0 0 160 160]
+q
+0 0 160 160 re
+W
+n
+/GS1 gs
+/Sh1 sh
+Q
+0 0 0 rg
+/GS2 gs
+0 124 160 20 re
+f
+% form /BBox[0 0 160 160]
+q
+0 0 160 160 re
+W
+n
+/Sh1 sh
+Q
+% form /BBox[0 0 160 160]
+q
+0 0 160 160 re
+W
+n
+/GS1 gs
+/Sh1 sh
+Q
+0 0 0 rg
+/GS2 gs
+0 124 160 20 re
+f
+% form /BBox[0 0 160 160]
 q
 0 0 160 160 re
 W

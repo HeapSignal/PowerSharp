@@ -13,6 +13,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Layers;
 using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Execution;
@@ -148,6 +149,12 @@ internal class CommandExecutor
             {
                 context.SetPosition(-1, index);
                 context.ThrowIfCancellationRequested();
+                if (commands[index].Opcode == Opcode.PushLayer)
+                {
+                    LayerStack.NarrowToLayer(context, commands[index].AsPushLayer(page.Payloads).Parameters);
+                    continue;
+                }
+
                 _ = Dispatch(page, commands[index], page.Payloads, context, out _);
             }
 
@@ -174,7 +181,7 @@ internal class CommandExecutor
     /// <param name="context">The context of the render, not executing a page, with the surface the spans draw into.</param>
     /// <param name="spans">
     /// The spans in execution order, each the first command and the index after its last command. A span may open a scope that a later
-    /// span draws in; nothing closes it, so the spans after it run under its state.
+    /// span draws in; nothing closes it, so the spans after it run under its state. A span that is a <c>PushLayer</c> alone opens no layer; the spans after it end at its box.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The context is executing another page.</exception>
@@ -189,6 +196,12 @@ internal class CommandExecutor
         {
             foreach ((int first, int end) in spans)
             {
+                if (end == first + 1 && page.Commands[first].Opcode == Opcode.PushLayer)
+                {
+                    LayerStack.NarrowToLayer(context, page.Commands[first].AsPushLayer(page.Payloads).Parameters);
+                    continue;
+                }
+
                 Execute(page, context, ref frames, -1, first, end);
                 if (frames is not null)
                 {

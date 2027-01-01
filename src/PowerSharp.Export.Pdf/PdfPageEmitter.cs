@@ -19,6 +19,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Tags;
@@ -723,7 +724,7 @@ internal sealed partial class PdfPageEmitter
     {
         if (path.IsEmpty || _scaledOpacity <= 0f
             || !_page!.Resources.Images.TryGet(paint.Image, out object resource) || resource is not ImageResource image
-            || !ImagePaintWriter.TryLayout(paint, image, path.Bounds, out ImagePaintLayout layout))
+            || !ImagePaintWriter.TryLayout(paint, image, ImagePaintEvaluator.GetFillBox(path.Bounds, style), out ImagePaintLayout layout))
         {
             return;
         }

@@ -283,6 +283,27 @@ internal sealed class LayerStack
         return false;
     }
 
+    /// <summary>
+    /// Ends what is drawn next at the pixels where the content of a layer ends on the page: the bounds of its clip and of its hint. An island that lies in the layer is drawn without the layer, but a
+    /// blur in it must not see content that the page does not draw. The shape of the clip is not applied: it cuts the island when that is drawn on the page.
+    /// </summary>
+    /// <param name="context">The context of the render.</param>
+    /// <param name="layer">The layer, which is not opened.</param>
+    internal static void NarrowToLayer(RenderContext context, in LayerParams layer)
+    {
+        RasterState state = context.State;
+        if (layer.ClipPathId is { } id)
+        {
+            state.NarrowClip(
+                context.Page is { } page && !state.IsClipEmpty && page.Resources.Paths.TryGet(id, out Path? path) && path is not null
+                    ? HandlerGuards.ClipDeviceBounds(context, path, Opcode.PushLayer)
+                    : default);
+        }
+
+        LayerRect bounds = LayerSurfaceAllocator.DeviceBounds(context, layer.Bounds, LayerRect.OfPage(state.Target));
+        state.NarrowClip(new RectangleF(bounds.Left, bounds.Top, bounds.Width, bounds.Height));
+    }
+
     private int Append(RenderContext context, in LayerParams layer)
     {
         if (_frames is null)

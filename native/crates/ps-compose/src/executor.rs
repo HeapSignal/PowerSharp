@@ -189,6 +189,14 @@ impl<'a> Executor<'a, '_, '_> {
             {
                 match island.next(&command) {
                     Step::Run => {}
+                    Step::Narrow => {
+                        if let Command::PushLayer(layer) = command
+                            && let Some(layer) = entry(&self.execution.list.layers, layer)
+                        {
+                            self.narrow_to_layer(layer)?;
+                        }
+                        continue;
+                    }
                     Step::Skip => continue,
                     Step::End => return Ok(()),
                 }

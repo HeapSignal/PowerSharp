@@ -28,7 +28,8 @@ namespace PowerSharp.Export.Pdf.Transparency;
 /// moment, and the form has no <c>/Matrix</c>), which is the space of the layer content because the page emitter writes <c>q [clip] /GSn gs
 /// /Xn Do Q</c>. <c>/CS /DeviceRGB</c> is written for luminosity masks only (FR-PDF-094); an alpha mask uses the alpha of the group alone. The box is
 /// the bounds of the sub-list without clips, rounded outward to 1/10,000 point, and <c>[0 0 0 0]</c> when the sub-list paints nothing, so
-/// an alpha mask of nothing hides the layer. The group is isolated and never a knockout group (FR-PDF-099), which is what a mask rendered on its
+/// an alpha mask of nothing hides the layer. Outside the box the mask has the value of its backdrop (section 11.6.5.2), but some viewers hide everything there; so when that value is not 0,
+/// because of <c>/BC</c> or of the transfer table, the box covers the group of the layer too, where the empty group gives the same value in every viewer. The group is isolated and never a knockout group (FR-PDF-099), which is what a mask rendered on its
 /// own backdrop is.
 /// </para>
 /// <para>
@@ -46,7 +47,7 @@ namespace PowerSharp.Export.Pdf.Transparency;
 /// <b>Numbering and sharing.</b> The dictionary is numbered first, because the ExtGState that the layer writer builds next refers to it, then
 /// the group (the dictionary refers to it), the objects that the group content names, and the transfer function. The objects are written
 /// before the call returns, as top-level objects, so no other object may be open. A mask is written once for each distinct sub-list (by the
-/// identity that <see cref="FormXObjectRegistry.KeyOf"/> gives), kind, backdrop and table, so a mask used by several layers is one object; the
+/// identity that <see cref="FormXObjectRegistry.KeyOf"/> gives), kind, backdrop, table and box of the layer that it has to cover, so a mask used by several layers is one object; the
 /// transfer functions are shared the same way.
 /// </para>
 /// <para>An instance is not thread-safe.</para>
@@ -117,6 +118,7 @@ internal sealed class SoftMaskWriter
     /// <param name="page">The page that holds the mask sub-list in its resources.</param>
     /// <param name="mask">The mask of the layer.</param>
     /// <param name="depth">The number of sub-lists and layers around the layer, which limits the nesting of the mask content.</param>
+    /// <param name="layer">The box of the group of the layer, in the space of the mask.</param>
     /// <param name="ct">Checked between the commands of the mask content.</param>
     /// <returns>The reference to the soft-mask dictionary for <c>/SMask</c> of the ExtGState.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="mask"/> is <see langword="null"/>.</exception>
@@ -124,7 +126,7 @@ internal sealed class SoftMaskWriter
     /// <exception cref="InvalidOperationException">Another object is open, or the mask sub-list paints with a mask of its own sub-list, which damages the display list.</exception>
     /// <exception cref="NotSupportedException">The mask content uses a construct whose writer belongs to a later story.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
-    public ExtGStateSoftMask Write(DisplayList page, SoftMask mask, int depth, CancellationToken ct)
+    public ExtGStateSoftMask Write(DisplayList page, SoftMask mask, int depth, SubListBox layer, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(mask);
@@ -139,7 +141,8 @@ internal sealed class SoftMaskWriter
         long? backdrop = mask.Kind == SoftMaskKind.Luminosity ? BackdropGray(mask.BackdropColor) : null;
         ReadOnlySpan<byte> table = mask.TransferTable;
         string? tableKey = IsIdentity(table) ? null : Convert.ToBase64String(table);
-        MaskKey key = new(source, mask.Kind, backdrop.GetValueOrDefault(), tableKey);
+        SubListBox around = ShowsOutside(backdrop.GetValueOrDefault(), tableKey is null ? default : table) ? layer : SubListBox.Empty;
+        MaskKey key = new(source, mask.Kind, backdrop.GetValueOrDefault(), tableKey, around);
         if (_masks.TryGetValue(key, out int existing))
         {
             return ExtGStateSoftMask.Of(existing);
@@ -160,7 +163,7 @@ internal sealed class SoftMaskWriter
         {
             // FR-PDF-022: numbered at first reference. The ExtGState names the dictionary, the dictionary names the group, the group names its content.
             int dictionary = _objects.AllocateObjectNumber();
-            int group = WriteGroup(page, mask, depth, ct);
+            int group = WriteGroup(page, mask, around, depth, ct);
             int transfer = tableKey is null ? 0 : WriteTransferFunction(tableKey, table);
             _objects.WriteObject(dictionary, new MaskEntries(mask.Kind, group, backdrop.GetValueOrDefault(), transfer), static (values, entries) => WriteDictionary(values, entries));
             _masks.Add(key, dictionary);
@@ -181,6 +184,18 @@ internal sealed class SoftMaskWriter
         return (long)Math.Round(gray * Units, MidpointRounding.AwayFromZero);
     }
 
+    // Whether the mask shows something of the layer where its sub-list paints nothing. A viewer interpolates between the samples of a table.
+    private static bool ShowsOutside(long backdrop, ReadOnlySpan<byte> table)
+    {
+        if (table.IsEmpty)
+        {
+            return backdrop != 0;
+        }
+
+        double sample = (double)backdrop / Units * (table.Length - 1);
+        return table[(int)Math.Floor(sample)] != 0 || table[(int)Math.Ceiling(sample)] != 0;
+    }
+
     private static bool IsIdentity(ReadOnlySpan<byte> table)
     {
         if (table.IsEmpty)
@@ -199,7 +214,7 @@ internal sealed class SoftMaskWriter
         return true;
     }
 
-    private int WriteGroup(DisplayList page, SoftMask mask, int depth, CancellationToken ct)
+    private int WriteGroup(DisplayList page, SoftMask mask, SubListBox around, int depth, CancellationToken ct)
     {
         int number = _objects.AllocateObjectNumber();
         using PooledBufferWriter buffer = new(InitialMaskCapacity);
@@ -210,7 +225,7 @@ internal sealed class SoftMaskWriter
         emitter.EmitSubList(source, commands, depth, ct);
         _clampedValues += content.ClampedValueCount;
 
-        SubListBox box = SubListBounds.Compute(page, mask.SubList);
+        SubListBox box = SubListBounds.Compute(page, mask.SubList).Union(around);
         _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, mask.Kind == SoftMaskKind.Luminosity, resources), WriteGroupEntries);
         return number;
     }
@@ -316,7 +331,7 @@ internal sealed class SoftMaskWriter
         values.EndDictionary();
     }
 
-    private readonly record struct MaskKey(object Source, SoftMaskKind Kind, long Backdrop, string? Table);
+    private readonly record struct MaskKey(object Source, SoftMaskKind Kind, long Backdrop, string? Table, SubListBox Around);
 
     private readonly record struct MaskEntries(SoftMaskKind Kind, int Group, long Backdrop, int Transfer);
 }

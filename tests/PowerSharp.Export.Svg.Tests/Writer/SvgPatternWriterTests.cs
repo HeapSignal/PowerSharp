@@ -299,6 +299,18 @@ public sealed class SvgPatternWriterTests
 
     // ------------------------------------------------------------------ tiled image paints (SR-SVG-012)
 
+    [TestMethod]
+    [Requirement("FR-DLS-036")]
+    public void TheTilesOfAStroke_StartAtTheBoxOfTheStroke()
+    {
+        // The bounds of the path grown by half of the width of the stroke, as in the rasterizers.
+        DisplayListBuilder builder = Page();
+        ImageId image = Picture(builder, 10, 20);
+        builder.StrokePath(builder.AddPath(Rect(20f, 25f, 60f, 40f)), builder.AddStroke(new StrokeStyle(6f)), builder.AddPaint(new ImagePaint(image, ImageTileMode.Tile)));
+
+        Assert.Contains("width=\"10\" height=\"20\" patternTransform=\"matrix(1 0 0 1 17 22)\"", Emit(builder, s_marker));
+    }
+
     // An image of 100 x 50 points, scaled by (0.5, 2): tiles of 50 x 100, over a shape whose bounds are (10, 20) to (210, 320).
     private static DisplayListBuilder ImageScene(ImageTileMode mode, ImageAlignment alignment, Matrix3x2? transform = null, RectangleF? crop = null, int pixelsWide = 100, float dpi = 72f)
     {
@@ -460,7 +472,8 @@ public sealed class SvgPatternWriterTests
 
         string svg = Emit(builder, s_marker);
 
-        Assert.Contains("<g clip-path=\"url(#cp1)\"><image data-image=\"0\" transform=\"matrix(100 0 0 50 10 20)\" /></g>", svg);
+        // The picture starts at the box of the stroke, two points outside the path, where both rasterizers draw it.
+        Assert.Contains("<g clip-path=\"url(#cp1)\"><image data-image=\"0\" transform=\"matrix(100 0 0 50 8 18)\" /></g>", svg);
         Assert.DoesNotContain("stroke=", svg);
     }
 

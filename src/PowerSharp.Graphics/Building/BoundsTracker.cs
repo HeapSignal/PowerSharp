@@ -45,7 +45,7 @@ namespace PowerSharp.Graphics.Building;
 /// <b>Clips.</b> The bounds of every painting command are intersected with the bounds of the clips that are open around it. A scope's
 /// opening and closing commands both store the bounds of the whole scope: the union of the bounds of the commands inside. A layer is the
 /// exception: the union of the painting commands inside it is intersected with the bounds hint of the layer
-/// (<see cref="LayerParams.Bounds"/>, which the producer declares conservative), grown by the effect bounds of the layer
+/// (<see cref="LayerParams.Bounds"/>, which the producer declares conservative, under the current transform), grown by the effect bounds of the layer
 /// (<see cref="EffectBounds.Compute(RectangleF, EffectStack)"/>, S03.05), and intersected with the layer clip and the clips open around
 /// the layer. Because a shadow can move content from outside the clip into it, the commands inside a layer with effects are not
 /// intersected with the clips around the layer; the clips apply to the result instead.
@@ -159,7 +159,7 @@ internal sealed class BoundsTracker
     /// <summary>Opens a scope that neither clips nor composites: a transform, tag, artifact or element scope.</summary>
     internal void OpenScope()
     {
-        Open(FrameKind.Plain, _clip, null, Box.Unbounded);
+        Open(FrameKind.Plain, _clip, null, Box.Unbounded, Box.Unbounded);
     }
 
     /// <summary>Opens a clip scope: the commands inside are intersected with the bounds of the clip.</summary>
@@ -167,17 +167,18 @@ internal sealed class BoundsTracker
     internal void OpenClip(Box clip)
     {
         Box saved = _clip;
-        Open(FrameKind.Plain, saved, null, Box.Unbounded);
+        Open(FrameKind.Plain, saved, null, Box.Unbounded, Box.Unbounded);
         _clip = Box.Intersect(saved, clip);
     }
 
     /// <summary>Opens a layer scope.</summary>
     /// <param name="parameters">The parameters of the layer.</param>
     /// <param name="layerClip">The bounds of the layer clip in the space of the builder, or <see cref="Box.Unbounded"/> for none.</param>
-    internal void OpenLayer(LayerParams parameters, Box layerClip)
+    /// <param name="transform">The current transform, in whose space the bounds hint of the layer is, as the backends apply it.</param>
+    internal void OpenLayer(LayerParams parameters, Box layerClip, Matrix3x2 transform)
     {
         Box saved = _clip;
-        Open(FrameKind.Layer, saved, parameters, layerClip);
+        Open(FrameKind.Layer, saved, parameters, layerClip, parameters.Bounds is { } hint ? Box.Of(hint).Transform(transform) : Box.Unbounded);
         if (parameters.Effects is { IsEmpty: false })
         {
             _clip = Box.Unbounded;
@@ -396,9 +397,9 @@ internal sealed class BoundsTracker
         return box;
     }
 
-    private void Open(FrameKind kind, Box savedClip, LayerParams? parameters, Box layerClip)
+    private void Open(FrameKind kind, Box savedClip, LayerParams? parameters, Box layerClip, Box hint)
     {
-        _frames.Add(new Frame(kind, _bounds.Count, savedClip, parameters ?? default, layerClip));
+        _frames.Add(new Frame(kind, _bounds.Count, savedClip, parameters ?? default, layerClip, hint));
         _bounds.Add(default);
     }
 
@@ -410,13 +411,8 @@ internal sealed class BoundsTracker
     // The bounds of a closed layer: its content within the bounds hint, grown by the effects, within the layer clip and the outer clips.
     private static Box LayerResult(Frame frame)
     {
-        Box content = frame.Paint;
+        var content = Box.Intersect(frame.Paint, frame.Hint);
         LayerParams parameters = frame.Parameters;
-        if (parameters.Bounds is { } hint)
-        {
-            content = Box.Intersect(content, Box.Of(hint));
-        }
-
         if (parameters.Effects is { IsEmpty: false } effects && !content.IsEmpty)
         {
             content = content.IsUnbounded ? Box.Unbounded : Box.OfRounded(EffectBounds.Compute(content.ToRectangle(), effects));
@@ -432,12 +428,7 @@ internal sealed class BoundsTracker
     {
         LayerParams parameters = frame.Parameters;
         Box region = !Compositor.KeepsBackdropWhereSourceIsTransparent(parameters.Composite) ? Box.Unbounded : parameters.Isolated ? Box.Empty : frame.Erased;
-        if (parameters.Bounds is { } hint)
-        {
-            region = Box.Intersect(region, Box.Of(hint));
-        }
-
-        return Box.Intersect(Box.Intersect(region, frame.LayerClip), frame.SavedClip);
+        return Box.Intersect(Box.Intersect(Box.Intersect(region, frame.Hint), frame.LayerClip), frame.SavedClip);
     }
 
     private enum FrameKind
@@ -449,13 +440,14 @@ internal sealed class BoundsTracker
     // An open scope: where its opening command is, the clip that was current before it, and what was recorded inside it so far.
     private struct Frame
     {
-        public Frame(FrameKind kind, int openingIndex, Box savedClip, LayerParams parameters, Box layerClip)
+        public Frame(FrameKind kind, int openingIndex, Box savedClip, LayerParams parameters, Box layerClip, Box hint)
         {
             Kind = kind;
             OpeningIndex = openingIndex;
             SavedClip = savedClip;
             Parameters = parameters;
             LayerClip = layerClip;
+            Hint = hint;
             Paint = Box.Empty;
             Erased = Box.Empty;
             Marks = Box.Empty;
@@ -470,6 +462,9 @@ internal sealed class BoundsTracker
         public LayerParams Parameters { get; }
 
         public Box LayerClip { get; }
+
+        // The bounds hint of a layer in the space of the builder.
+        public Box Hint { get; }
 
         public Box Paint { get; set; }
 

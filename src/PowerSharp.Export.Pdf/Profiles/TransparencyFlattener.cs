@@ -14,6 +14,7 @@ using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
@@ -315,7 +316,7 @@ internal sealed class TransparencyFlattener(
                 return !patterns!.Check(pattern, toPage, cover).IsWithin;
             case ImagePaint { TileMode: not ImageTileMode.None } tiled
                 when _page.Resources.Images.TryGet(tiled.Image, out object? resource) && resource is ImageResource image
-                    && ImagePaintWriter.TryLayout(tiled, image, path.Bounds, out ImagePaintLayout layout):
+                    && ImagePaintWriter.TryLayout(tiled, image, ImagePaintEvaluator.GetFillBox(path.Bounds, style), out ImagePaintLayout layout):
                 return !patterns!.Check(layout.Period, Matrix3x2.CreateTranslation(layout.Origin) * tiled.Transform, toPage, cover).IsWithin;
             case LinearGradientPaint or RadialGradientPaint or RectGradientPaint:
                 return NonSolidPaintRouter.NeedsPixels(_page.Resources[paint], cover, style);

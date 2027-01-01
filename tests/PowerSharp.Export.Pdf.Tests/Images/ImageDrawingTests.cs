@@ -3,6 +3,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
@@ -95,6 +96,36 @@ public sealed class ImagePaintWriterTests
         string text = TestDeck.ExportedPdfText(file);
         Assert.Contains("/PatternType 1", text);
         Assert.Contains("/Width 1/Height 1/", text);
+    }
+
+    /// <summary>The tiles of a stroke start at the bounds of its path grown by half of its width, as in the rasterizers.</summary>
+    [TestMethod]
+    [Requirement("FR-DLS-036")]
+    public void TheTilesOfAStroke_StartAtTheBoxOfTheStroke()
+    {
+        using var pictures = new PictureDeck();
+        string[] matrices = [.. Enumerable.Range(0, 2).Select(index =>
+        {
+            bool isStroke = index == 0;
+            var builder = new DisplayListBuilder(new SizeF(200, 200));
+            PaintId paint = builder.AddPaint(new ImagePaint(builder.AddImage(pictures.Png(10, 10, static (x, y) => ((byte)(25 * x), (byte)(25 * y), 0, 255))), ImageTileMode.Tile));
+            Vector2 corner = isStroke ? new Vector2(20, 25) : new Vector2(17, 22);
+            PathId path = builder.AddPath(new PathBuilder().MoveTo(corner).LineTo(corner + new Vector2(60, 0)).LineTo(corner + new Vector2(60, 40)).LineTo(corner + new Vector2(0, 40)).Close().ToPath());
+            if (isStroke)
+            {
+                builder.StrokePath(path, builder.AddStroke(new StrokeStyle(6f)), paint);
+            }
+            else
+            {
+                builder.FillPath(path, paint);
+            }
+
+            string text = TestDeck.ExportedPdfText(ExportedPdf.Export([builder.Build()], pictures.Settings(null)));
+            return Regex.Match(text, @"/PatternType 1.*?/Matrix\[([^\]]*)\]", RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5)).Groups[1].Value;
+        })];
+
+        Assert.AreNotEqual(string.Empty, matrices[0]);
+        Assert.AreEqual(matrices[1], matrices[0]);
     }
 
     private static byte[] Fill(PictureDeck pictures, ImageTileMode mode, int size = 10, float? resolution = null)

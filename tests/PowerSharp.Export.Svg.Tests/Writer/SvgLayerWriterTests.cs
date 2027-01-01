@@ -581,7 +581,7 @@ public sealed class SvgLayerWriterTests
         Dictionary<int, SvgLayerExtent> extents = new SvgLayerWriter(SvgProfile.Svg2).Scan(page, page.Commands, page.Payloads);
 
         Assert.AreEqual(3, extents.Count);
-        Assert.AreEqual(new SvgLayerExtent(4, true, true), extents[0]);
+        Assert.AreEqual(new SvgLayerExtent(4, true, true, HoldsExposedBlend: true), extents[0]);
         Assert.AreEqual(new SvgLayerExtent(3, true, false), extents[1]);
         Assert.AreEqual(new SvgLayerExtent(6, false, false), extents[5]);
     }
@@ -611,7 +611,7 @@ public sealed class SvgLayerWriterTests
 
         Dictionary<int, SvgLayerExtent> extents = new SvgLayerWriter(SvgProfile.Svg2).Scan(page, page.Commands, page.Payloads);
 
-        Assert.AreEqual(new SvgLayerExtent(2, true, true), extents[0]);
+        Assert.AreEqual(new SvgLayerExtent(2, true, true, HoldsExposedBlend: true), extents[0]);
     }
 
     [TestMethod]

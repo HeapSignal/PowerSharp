@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 
@@ -95,6 +96,19 @@ internal sealed class ImagePaintEvaluator : IDisposable
 
     /// <summary>Gets the grid of tiles of the paint in the painted area.</summary>
     internal TileMapping Mapping => _mapping;
+
+    /// <summary>
+    /// Gets the box in which an image paint places its first tile (spec 03 section 4.3): the bounds of the path of a fill, and for a stroke those bounds grown by half of its width on
+    /// every side, whatever its joins, caps and dashes are.
+    /// </summary>
+    /// <param name="path">The bounds of the path of the command, or of the outline of a glyph run.</param>
+    /// <param name="stroke">The style of the stroke, or <see langword="null"/> for a fill. A hairline has the width 0.</param>
+    /// <returns>The box, in the space of the command.</returns>
+    internal static RectangleF GetFillBox(RectangleF path, StrokeStyle? stroke)
+    {
+        float outset = stroke is null ? 0f : stroke.Width / 2f;
+        return path.Inflate(outset, outset);
+    }
 
     /// <summary>Gets the natural size of an image in tiling units (points): its size at its own resolution, after the crop.</summary>
     /// <param name="image">The image resource.</param>

@@ -1132,6 +1132,7 @@ public static class FallbackRewriter
 
                 strokeOutline = outline;
                 coverBox = strokeOutline.Bounds;
+                alignBox = ImagePaintEvaluator.GetFillBox(alignBox, style);
             }
 
             return TryCreateGrid(paint, alignBox, coverBox, out grid);

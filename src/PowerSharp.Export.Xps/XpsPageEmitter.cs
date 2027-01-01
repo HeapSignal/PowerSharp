@@ -15,6 +15,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paints.Evaluation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
@@ -879,7 +880,7 @@ internal sealed class XpsPageEmitter
 
             default:
                 {
-                    IXpsBrush? brush = BrushFor(paint, path);
+                    IXpsBrush? brush = BrushFor(paint, path, style);
                     if (brush is not null)
                     {
                         PrepareContent();
@@ -948,10 +949,10 @@ internal sealed class XpsPageEmitter
     }
 
     // An image paint needs the bounds of what it paints for its grid.
-    private IXpsBrush? BrushFor(Paint paint, Path path)
+    private IXpsBrush? BrushFor(Paint paint, Path path, StrokeStyle? stroke = null)
     {
         return paint is ImagePaint image
-            ? XpsImagePaintWriter.Brush(Rendition!, image, (ImageResource)_display!.Resources[image.Image], path.Bounds, CurrentTransform)
+            ? XpsImagePaintWriter.Brush(Rendition!, image, (ImageResource)_display!.Resources[image.Image], ImagePaintEvaluator.GetFillBox(path.Bounds, stroke), CurrentTransform)
             : BrushOf(paint);
     }
 

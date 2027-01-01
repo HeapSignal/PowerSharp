@@ -234,7 +234,7 @@ public sealed class IslandDeterminismTests
     // The whole page, then every layer that has a bounds hint. The hint of the scene layers is in the space of the layer, so the bounds
     // of the island are the hint under the transforms that are open around the layer, grown by a margin that holds the effects of the
     // scenes (the largest reach is a shadow with a distance of 60 points), and cut to the page. A layer in front of a blend mode has
-    // its backdrop in the island. The stored bounds of the page (IslandBounds) are not used, because they apply the hint in page space.
+    // its backdrop in the island.
     private static List<Spec> Specs(DisplayList page, float dpi)
     {
         var pageBounds = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);

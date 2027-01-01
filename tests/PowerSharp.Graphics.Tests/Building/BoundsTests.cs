@@ -557,6 +557,20 @@ public sealed class BoundsTests
     }
 
     [TestMethod]
+    public void Layer_WithABoundsHintUnderATransform_IsWhereTheHintIsDrawn()
+    {
+        // Both rasterizers apply the hint under the current transform. With the hint in page space the layer had no bounds, and its island was empty.
+        DisplayListBuilder builder = NewBuilder();
+        builder.PushTransform(Matrix3x2.CreateTranslation(100f, 50f));
+        builder.PushLayer(new LayerParams(0.5f, bounds: new RectangleF(0f, 0f, 6f, 5f)));
+        builder.FillPath(builder.AddPath(BuilderFixtures.Square), builder.AddPaint(s_red));
+        builder.PopLayer();
+        builder.PopTransform();
+
+        Assert.AreEqual(new RectangleF(100f, 50f, 6f, 5f), builder.Build().GetCommandBounds(1));
+    }
+
+    [TestMethod]
     public void GlyphClip_UsesTheGlyphRunBounds()
     {
         DisplayListBuilder builder = NewBuilder();

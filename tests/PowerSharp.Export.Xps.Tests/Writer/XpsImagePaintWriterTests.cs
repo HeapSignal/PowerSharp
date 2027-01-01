@@ -5,8 +5,10 @@ using System.Linq;
 using System.Numerics;
 using System.Xml.Linq;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Xps.Tests.Writer;
 
@@ -70,6 +72,20 @@ public sealed class XpsImagePaintWriterTests
         Assert.AreEqual(20d, viewbox[2], 0.01);
         Assert.AreEqual(10d, viewbox[3], 0.01);
         Assert.AreEqual("0,0,16,8", (string?)brush.Attribute("Viewport"));
+    }
+
+    /// <summary>The tiles of a stroke start at the bounds of its path grown by half of its width, as in the rasterizers.</summary>
+    [TestMethod]
+    [Requirement("FR-DLS-036")]
+    public void TheTilesOfAStroke_StartAtTheBoxOfTheStroke()
+    {
+        XElement brush = XpsTestExport.Run((builder, presentation) =>
+        {
+            ImageId image = builder.AddImage(XpsTestExport.Image(presentation, XpsTestExport.Picture(20, 10, jpeg: false, 96d), 20, 10, jpeg: false, 96f));
+            builder.StrokePath(builder.AddPath(XpsTestExport.Box(20f, 25f, 100f, 80f)), builder.AddStroke(new StrokeStyle(6f)), builder.AddPaint(new ImagePaint(image, ImageTileMode.Tile)));
+        }).One("ImageBrush");
+
+        Assert.StartsWith("17,22,", (string?)brush.Attribute("Viewport"));
     }
 
     private static XElement Brush(ImageTileMode mode, ImageAlignment alignment, float scale, Matrix3x2 transform)

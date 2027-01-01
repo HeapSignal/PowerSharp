@@ -332,7 +332,7 @@ public sealed partial class DisplayListBuilder
         _scopes.Push(command.Opcode, _commands.Count, default);
         _commands.Add(command);
         _recordedScopes++;
-        _bounds.OpenLayer(parameters, layerClip);
+        _bounds.OpenLayer(parameters, layerClip, _currentTransform);
         NoteDepth(depth);
     }
 

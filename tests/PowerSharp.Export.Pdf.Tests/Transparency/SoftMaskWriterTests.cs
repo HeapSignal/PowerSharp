@@ -3,6 +3,7 @@
 using System.Numerics;
 using System.Text;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Tests.Writer;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
@@ -190,6 +191,54 @@ public sealed class SoftMaskWriterTests
         Emitted emitted = Emit(MaskedLayer(static id => SoftMask.CreateLuminosity(id, new ColorF(1f, 1f, 1f, 0f))));
 
         Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R>>", emitted.Objects[3]);
+    }
+
+    // The box where the mask shows something outside its content ----------------------------------------------------------------------------
+
+    /// <summary>Some viewers hide what lies outside the box of a mask group, where ISO 32000-2 gives the mask the value of its backdrop; so the box covers the layer then.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-094")]
+    [DataRow("black", "10 10 40 30")]
+    [DataRow("gray", "10 10 50 35")]
+    [DataRow("black, lifted by the table", "10 10 50 35")]
+    [DataRow("gray, hidden by the table", "10 10 40 30")]
+    [DataRow("alpha, lifted by the table", "10 10 50 35")]
+    public void AMaskThatShowsSomethingOutsideItsContent_CoversTheLayer(string kind, string box)
+    {
+        byte[] lifted = new byte[SoftMask.TransferTableLength];
+        Array.Fill(lifted, (byte)100);
+        byte[] hidden = new byte[SoftMask.TransferTableLength];
+        hidden[255] = 255;
+        var gray = new ColorF(0.5f, 0.5f, 0.5f, 1f);
+
+        Emitted emitted = Emit(MaskedLayer(id => kind switch
+        {
+            "black" => SoftMask.CreateLuminosity(id),
+            "gray" => SoftMask.CreateLuminosity(id, gray),
+            "black, lifted by the table" => SoftMask.CreateLuminosity(id, new ColorF(0f, 0f, 0f, 1f), lifted),
+            "gray, hidden by the table" => SoftMask.CreateLuminosity(id, gray, hidden),
+            _ => SoftMask.CreateAlpha(id, lifted),
+        }));
+
+        Assert.Contains("/BBox[" + box + "]", emitted.Objects[4]);
+    }
+
+    /// <summary>A mask that covers its layers is written for each box, and once for equal ones.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-094")]
+    public void AMaskWithABackdrop_IsSharedByLayersOfTheSameBox()
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        var mask = SoftMask.CreateLuminosity(GrayMask(builder), new ColorF(1f, 1f, 1f, 1f));
+        foreach (float width in new[] { 30f, 60f, 30f })
+        {
+            builder.PushLayer(new LayerParams(1f, mask: mask));
+            builder.FillPath(builder.AddPath(Rect(10, 10, width, 20)), builder.AddPaint(new SolidPaint(s_red)));
+            builder.FillPath(builder.AddPath(Rect(20, 15, 10, 20)), builder.AddPaint(new SolidPaint(s_blue)));
+            builder.PopLayer();
+        }
+
+        Assert.AreEqual(2, Emit(builder.Build()).MaskCount);
     }
 
     // The luminance of BT.709 -------------------------------------------------------------------------------------------------------------
@@ -564,7 +613,7 @@ public sealed class SoftMaskWriterTests
             using PdfStreamWriter streams = new(objects);
             SoftMaskWriter writer = new(objects, streams, s_lines, PdfStreamFilter.None);
 
-            _ = Assert.ThrowsExactly<ArgumentException>(() => writer.Write(page, mask, PdfPageEmitter.MaxSubListDepth + 1, default));
+            _ = Assert.ThrowsExactly<ArgumentException>(() => writer.Write(page, mask, PdfPageEmitter.MaxSubListDepth + 1, SubListBox.Empty, default));
             Assert.AreEqual(0, writer.MaskCount);
         });
     }
@@ -582,7 +631,7 @@ public sealed class SoftMaskWriterTests
             int open = objects.AllocateObjectNumber();
             objects.BeginObject(open).WriteNull();
 
-            _ = Assert.ThrowsExactly<InvalidOperationException>(() => writer.Write(page, mask, 1, default));
+            _ = Assert.ThrowsExactly<InvalidOperationException>(() => writer.Write(page, mask, 1, SubListBox.Empty, default));
             objects.EndObject();
         });
     }
@@ -597,8 +646,8 @@ public sealed class SoftMaskWriterTests
             SoftMaskWriter writer = new(objects, streams, s_lines, PdfStreamFilter.None);
             DisplayList page = MaskedLayer(static id => SoftMask.CreateAlpha(id));
 
-            _ = Assert.ThrowsExactly<ArgumentNullException>(() => writer.Write(null!, SoftMask.CreateAlpha(new SubListId(0)), 1, default));
-            _ = Assert.ThrowsExactly<ArgumentNullException>(() => writer.Write(page, null!, 1, default));
+            _ = Assert.ThrowsExactly<ArgumentNullException>(() => writer.Write(null!, SoftMask.CreateAlpha(new SubListId(0)), 1, SubListBox.Empty, default));
+            _ = Assert.ThrowsExactly<ArgumentNullException>(() => writer.Write(page, null!, 1, SubListBox.Empty, default));
             _ = Assert.ThrowsExactly<ArgumentNullException>(() => new SoftMaskWriter(null!, streams, s_lines, PdfStreamFilter.None));
             _ = Assert.ThrowsExactly<ArgumentNullException>(() => new SoftMaskWriter(objects, null!, s_lines, PdfStreamFilter.None));
             _ = Assert.ThrowsExactly<ArgumentNullException>(() => new SoftMaskWriter(objects, streams, null!, PdfStreamFilter.None));
@@ -618,7 +667,7 @@ public sealed class SoftMaskWriterTests
             using PdfStreamWriter streams = new(objects);
             SoftMaskWriter writer = new(objects, streams, s_lines, PdfStreamFilter.None);
 
-            _ = Assert.ThrowsExactly<OperationCanceledException>(() => writer.Write(page, mask, 1, source.Token));
+            _ = Assert.ThrowsExactly<OperationCanceledException>(() => writer.Write(page, mask, 1, SubListBox.Empty, source.Token));
         });
     }
 

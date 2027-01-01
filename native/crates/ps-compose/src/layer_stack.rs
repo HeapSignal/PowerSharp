@@ -175,6 +175,24 @@ impl<'a> Executor<'a, '_, '_> {
         Ok(self.layers.frames.push(budget, frame)?)
     }
 
+    /// Ends what is drawn next at the pixels where the content of a layer ends, without opening the layer: as the managed `LayerStack.NarrowToLayer`. The shape of its clip is not applied.
+    pub(crate) fn narrow_to_layer(&mut self, layer: &Layer) -> Result<(), ExecuteError> {
+        let list = self.execution.list;
+        let transform = *self.state.transform();
+        let mut clip = self.clip.bounds();
+        if let Some(path) = layer.clip_path {
+            let path = entry(&list.paths, path);
+            let path = path.map_or(Segments::new(&[], &[]), |path| list.segments(path));
+            self.clip
+                .push_path(ClipPath::List(path), &transform, FillRule::NonZero, true)?;
+            clip = self.clip.bounds();
+            self.clip.pop();
+        }
+        let surface = self.layers.pixels(self.target);
+        let bounds = device_bounds(&clip, layer.bounds, &transform, &surface);
+        Ok(self.clip.narrow(bounds)?)
+    }
+
     /// Ends the innermost layer.
     pub(crate) fn pop_layer(&mut self) -> Result<(), ExecuteError> {
         let Some(frame) = self.layers.frames.pop() else {

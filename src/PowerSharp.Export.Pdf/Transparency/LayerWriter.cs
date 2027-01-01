@@ -24,9 +24,10 @@ namespace PowerSharp.Export.Pdf.Transparency;
 /// <param name="page">The page that holds the mask sub-list in its resources.</param>
 /// <param name="mask">The mask of the layer.</param>
 /// <param name="depth">The number of sub-lists and layers around the layer, which limits the nesting of the mask content.</param>
+/// <param name="layer">The box of the group of the layer, in the space of the layer content, which is that of the mask.</param>
 /// <param name="ct">Checked between the commands of the mask content.</param>
 /// <returns>The reference to the soft-mask dictionary for <c>/SMask</c> of the ExtGState.</returns>
-internal delegate ExtGStateSoftMask SoftMaskFactory(DisplayList page, SoftMask mask, int depth, CancellationToken ct);
+internal delegate ExtGStateSoftMask SoftMaskFactory(DisplayList page, SoftMask mask, int depth, SubListBox layer, CancellationToken ct);
 
 /// <summary>What the page emitter does with one layer (spec 27 FR-PDF-091, FR-PDF-092).</summary>
 internal enum LayerTreatment
@@ -69,7 +70,7 @@ internal enum LayerTreatment
 /// colors blend in DeviceRGB (RR-PDF-007). The content is the commands of the layer in the space of the invoking content, so no
 /// <c>/Matrix</c> is needed, and starts from the state of the place it is painted except that the opacities are 1 (ISO 32000-2 section
 /// 11.6.6), which the content writer knows. The box is the bounds of the content without clips (<see cref="SubListBounds.ComputeRange"/>),
-/// cut down to <see cref="LayerParams.Bounds"/> when that hint (in page space) can be brought into the space of the group, and the hint alone when
+/// cut down to <see cref="LayerParams.Bounds"/> (a hint in the space of the <c>PushLayer</c> command, as in the rasterizers), and the hint alone when
 /// the content has no known extent. Each layer is its own Form XObject; groups are not shared.
 /// </para>
 /// <para>
@@ -229,7 +230,7 @@ internal sealed class LayerWriter
     /// <param name="content">The commands between <c>PushLayer</c> and <c>PopLayer</c>.</param>
     /// <param name="payloads">The payloads of the commands.</param>
     /// <param name="depth">The number of sub-lists and layers around the layer, which limits the nesting of the content.</param>
-    /// <param name="localToPage">The matrix from the space of the invoking content to page space (the space of <see cref="LayerParams.Bounds"/>), or <see langword="null"/> when it is not known, which ignores the hint.</param>
+    /// <param name="localToPage">The matrix from the space of the invoking content to page space, or <see langword="null"/> when it is not known.</param>
     /// <param name="resources">The resources of the page, Form XObject or pattern that invokes the group.</param>
     /// <param name="ct">Checked between the commands of the content.</param>
     /// <param name="state">Receives the resource name of the ExtGState, such as <c>GS1</c>, or <see langword="null"/> when the group needs none.</param>
@@ -267,7 +268,7 @@ internal sealed class LayerWriter
                 nameof(depth));
         }
 
-        SubListBox box = ResolveBox(SubListBounds.ComputeRange(page, content, payloads), layer.Bounds, localToPage);
+        SubListBox box = ResolveBox(SubListBounds.ComputeRange(page, content, payloads), layer.Bounds);
         if (box.IsEmpty)
         {
             return false;
@@ -278,7 +279,7 @@ internal sealed class LayerWriter
         if (layer.Mask is { } softMask)
         {
             SoftMaskFactory factory = SoftMasks ?? throw new NotSupportedException("A layer with a soft mask cannot be written to PDF yet; it needs the soft masks of T27.05.03 (FR-PDF-094).");
-            mask = factory(page, softMask, depth, ct);
+            mask = factory(page, softMask, depth, box, ct);
         }
 
         long opacity = (long)Math.Round(Math.Clamp((double)layer.Opacity, 0.0, 1.0) * MaxOpacityUnits, MidpointRounding.AwayFromZero);
@@ -293,69 +294,22 @@ internal sealed class LayerWriter
         return true;
     }
 
-    // The space in which a hint of the layer in page space and the content meet: the content bounds, cut down to the hint; the hint
-    // alone when the content has no known extent (glyph runs); the content bounds when the hint cannot be brought into this space.
-    private static SubListBox ResolveBox(SubListBox computed, RectangleF? hint, PdfMatrix? localToPage)
+    // The hint of the layer and the content are in the same space: the content bounds, cut down to the hint; the hint alone when the content has no known extent (glyph runs).
+    private static SubListBox ResolveBox(SubListBox computed, RectangleF? hint)
     {
-        if (hint is not { } rect || localToPage is not { } toPage || !TryTransformByInverse(rect, toPage, out SubListBox hinted))
+        if (hint is not { IsFinite: true } rect || computed.IsEmpty)
         {
             return computed;
         }
 
-        if (computed == SubListBox.Unbounded)
-        {
-            return hinted;
-        }
-
-        if (computed.IsEmpty)
-        {
-            return computed;
-        }
-
-        SubListBox cut = new(
-            Math.Max(computed.MinX, hinted.MinX),
-            Math.Max(computed.MinY, hinted.MinY),
-            Math.Min(computed.MaxX, hinted.MaxX),
-            Math.Min(computed.MaxY, hinted.MaxY));
+        double left = Math.Max(rect.Left, -SubListBounds.Limit);
+        double top = Math.Max(rect.Top, -SubListBounds.Limit);
+        double right = Math.Min((double)rect.X + rect.Width, SubListBounds.Limit);
+        double bottom = Math.Min((double)rect.Y + rect.Height, SubListBounds.Limit);
+        SubListBox cut = computed == SubListBox.Unbounded
+            ? new(left, top, right, bottom)
+            : new(Math.Max(computed.MinX, left), Math.Max(computed.MinY, top), Math.Min(computed.MaxX, right), Math.Min(computed.MaxY, bottom));
         return cut.IsEmpty ? SubListBox.Empty : cut;
-    }
-
-    // The bounds of the four corners of a rectangle in page space brought into the local space, the inverse of the matrix from local to page.
-    private static bool TryTransformByInverse(RectangleF rect, PdfMatrix toPage, out SubListBox box)
-    {
-        box = SubListBox.Empty;
-        double determinant = (toPage.A * toPage.D) - (toPage.B * toPage.C);
-        if (!double.IsFinite(determinant) || Math.Abs(determinant) < 1e-12)
-        {
-            return false;
-        }
-
-        double ia = toPage.D / determinant;
-        double ib = -toPage.B / determinant;
-        double ic = -toPage.C / determinant;
-        double id = toPage.A / determinant;
-        double ie = ((toPage.C * toPage.F) - (toPage.D * toPage.E)) / determinant;
-        double iff = ((toPage.B * toPage.E) - (toPage.A * toPage.F)) / determinant;
-        for (int corner = 0; corner < 4; corner++)
-        {
-            double x = (corner & 1) == 0 ? rect.Left : rect.Right;
-            double y = (corner & 2) == 0 ? rect.Top : rect.Bottom;
-            double tx = (x * ia) + (y * ic) + ie;
-            double ty = (x * ib) + (y * id) + iff;
-            if (!double.IsFinite(tx) || !double.IsFinite(ty))
-            {
-                return false;
-            }
-
-            box = box.Union(new SubListBox(tx, ty, tx, ty));
-        }
-
-        box = new SubListBox(
-            Math.Max(box.MinX, -SubListBounds.Limit),
-            Math.Max(box.MinY, -SubListBounds.Limit),
-            Math.Min(box.MaxX, SubListBounds.Limit),
-            Math.Min(box.MaxY, SubListBounds.Limit));
-        return !box.IsEmpty;
     }
 
     private int WriteForm(

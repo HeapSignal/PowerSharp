@@ -496,13 +496,13 @@ public sealed class LayerWriterTests
     [TestMethod]
     [Requirement("FR-PDF-091")]
     [Requirement("SR-PDF-060")]
-    public void BoundsHint_InPageSpace_CutsTheBoxDownInTheSpaceOfTheGroup()
+    public void BoundsHint_UnderATransform_CutsTheBoxDownInTheSpaceOfTheGroup()
     {
-        // Under a translation of 100 in x, the hint (105, 5, 20, 20) in page space is (5, 5, 20, 20) in the space of the content. The fills
+        // The hint is in the space of the PushLayer command, where both rasterizers apply it, and not in page space. The fills
         // reach x 10 to 50 and y 10 to 35, so the box is x 10 to 25 and y 10 to 25.
         DisplayListBuilder builder = new(s_pageSize);
         builder.PushTransform(Matrix3x2.CreateTranslation(100, 0));
-        builder.PushLayer(new LayerParams(0.5f, bounds: new RectangleF(105, 5, 20, 20)));
+        builder.PushLayer(new LayerParams(0.5f, bounds: new RectangleF(5, 5, 20, 20)));
         FillRed(builder);
         FillBlue(builder);
         builder.PopLayer();
@@ -670,7 +670,7 @@ public sealed class LayerWriterTests
         int seenDepth = -1;
         Emitted emitted = Emit(
             LayerWithMask(),
-            configure: (layers, objects) => layers.SoftMasks = (page, mask, depth, ct) =>
+            configure: (layers, objects) => layers.SoftMasks = (page, mask, depth, layer, ct) =>
             {
                 seen = mask;
                 seenDepth = depth;
