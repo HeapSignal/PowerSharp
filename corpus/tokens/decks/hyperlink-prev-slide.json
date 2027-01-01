@@ -4,7 +4,7 @@
   "script": "Latn",
   "source": "team-authored/hyperlink-prev-slide",
   "license": "MIT",
-  "textSha256": "79a8da1db5979fd189cfaf8af77e1fc049bd5074ea9db90de9ad0009aca578c7",
+  "textSha256": "0179d26bb4d234750979e2d8327cb60f190cf49b41e7d545ccb94ed945352f7f",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
   "counts": {
-    "cl100k_base": [127, 114, 514, 533, 996, 951, 1245, 1186, 1637, 1602, 127, 114, 130, 114, 130, 114, 155, 134, 209, 202],
-    "o200k_base": [131, 115, 533, 535, 1011, 939, 1266, 1174, 1663, 1590, 131, 115, 135, 115, 135, 115, 160, 135, 215, 205],
-    "r50k_base": [139, 130, 575, 846, 1073, 1264, 1345, 1541, 1769, 2027, 139, 130, 142, 129, 142, 129, 169, 150, 231, 234]
+    "cl100k_base": [127, 101, 514, 520, 996, 924, 1303, 1180, 1735, 1625, 127, 101, 130, 101, 130, 101, 155, 118, 249, 219],
+    "o200k_base": [131, 101, 533, 521, 1011, 911, 1328, 1167, 1765, 1612, 131, 101, 135, 101, 135, 101, 160, 118, 255, 221],
+    "r50k_base": [138, 115, 574, 831, 1072, 1231, 1406, 1528, 1872, 2045, 138, 115, 141, 114, 141, 114, 168, 133, 272, 254]
   }
 }

@@ -4,7 +4,7 @@
   "script": "Latn",
   "source": "team-authored/header-footer-no-title",
   "license": "MIT",
-  "textSha256": "c5ee2a9c3af1a0f3ed90690e21f0eb169e42e0a3886038fbb097b8409cefe259",
+  "textSha256": "beb9bcab8b9ce0ea0fcefa055dd34317f45afc12a006cea72efec6f960701e7c",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt"],
   "counts": {
-    "cl100k_base": [137, 134, 280, 297, 584, 563, 672, 651, 885, 884, 138, 136, 510, 558, 1307, 1264, 1531, 1509, 2107, 2129, 138, 136, 510, 558, 1307, 1264, 1531, 1509, 2114, 2136],
-    "o200k_base": [141, 137, 289, 302, 593, 559, 681, 647, 897, 882, 142, 138, 522, 562, 1319, 1245, 1547, 1491, 2132, 2113, 142, 138, 522, 562, 1319, 1245, 1547, 1491, 2139, 2120],
-    "r50k_base": [148, 157, 302, 461, 620, 737, 716, 840, 949, 1115, 149, 158, 551, 927, 1390, 1674, 1646, 1973, 2280, 2715, 149, 158, 551, 927, 1390, 1674, 1646, 1973, 2286, 2721]
+    "cl100k_base": [137, 121, 280, 284, 584, 544, 672, 626, 935, 897, 138, 123, 510, 545, 1307, 1248, 1558, 1487, 2211, 2145, 138, 123, 510, 545, 1307, 1248, 1558, 1487, 2218, 2152],
+    "o200k_base": [141, 123, 289, 288, 593, 539, 681, 621, 947, 894, 142, 124, 522, 548, 1319, 1228, 1574, 1468, 2236, 2128, 142, 124, 522, 548, 1319, 1228, 1574, 1468, 2243, 2135],
+    "r50k_base": [147, 142, 301, 446, 619, 710, 715, 808, 1001, 1127, 148, 143, 550, 912, 1389, 1640, 1672, 1931, 2386, 2714, 148, 143, 550, 912, 1389, 1640, 1672, 1931, 2392, 2720]
   }
 }

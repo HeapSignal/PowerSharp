@@ -26,402 +26,402 @@
     {
       "path": "decks/animations-builds.txt",
       "samples": 70,
-      "sha256": "6b28fca3680d79b09fd6e01f04770308c33350ddc034966bbee954742ff2d569"
+      "sha256": "0a2537ef4a1e6b77474fa8788d4ece509c7a0e6e06f5691349121d8a1a0cce61"
     },
     {
       "path": "decks/animations-chart-builds.txt",
       "samples": 50,
-      "sha256": "d00cbe6315a4306d83f29febdb5dc7ff107b473c3ce91c87a227156a876cb89e"
+      "sha256": "90fb4c5fd17a30e730ad986fb5c1e972c53e366099464bed1f0925bda98343a6"
     },
     {
       "path": "decks/animations-edits.txt",
       "samples": 70,
-      "sha256": "70e146fa125ca400a3efb64a4c401aac3e01c17c60f78408014f51c5dab6db43"
+      "sha256": "61bd20e0b8acb21456ab90e10262bb792d9c4601f35ff617f164245d6314e22a"
     },
     {
       "path": "decks/animations-effects.txt",
       "samples": 70,
-      "sha256": "abb388fe7b6e6bde32f1beee3a490e0406d429247018ae0a4113bd98dff8e1d5"
+      "sha256": "f5400ad0c3a68befadfc2010dccb5ec2a5fec1d68b09215dea2a029433585864"
     },
     {
       "path": "decks/animations-emphasis-options.txt",
       "samples": 70,
-      "sha256": "824b6a8049502224ace5a8cd5877dd6cf7eca7789b5fe6ec7e14302096f8e59c"
+      "sha256": "69fc676a3524fe5437914393b31335b0c24cd1a294b3088024c077edeb87276d"
     },
     {
       "path": "decks/animations-emphasis.txt",
       "samples": 70,
-      "sha256": "fc450ccfd60c49554fa594be1f1cf43c8807840f04c77248c2e23e1e2969f683"
+      "sha256": "d18b59be3ef31a94dc75934589ac74d2e379f73a4d35d9f5f92d6aaabb815e76"
     },
     {
       "path": "decks/animations-entrance.txt",
       "samples": 70,
-      "sha256": "dc20d9bd476a904e0a82ee0aa429a10f383d9482227cdadced84b875b872a0a9"
+      "sha256": "d54c5872881d75209e024646485fbb26bec9f41dbbac3a30fee7c05ba57d51bf"
     },
     {
       "path": "decks/animations-exit.txt",
       "samples": 70,
-      "sha256": "e08fb4a1151fafb0124696751ccc5c441b4e58b9c914f92a27788e40c2aa2736"
+      "sha256": "3fe534c4d5de4a84e2615315f25dc2c123742927357b7995e6a508af5f613ec8"
     },
     {
       "path": "decks/animations-media-verbs.txt",
       "samples": 50,
-      "sha256": "00bc4bf23d00d6d573524a78d57cb7b9f2146eb71eb199cf67358996f575d917"
+      "sha256": "b1ebea6d35ec058e7c4fd1a7b1d26691e3cb19b5b7582f5a5b5d131a172876b7"
     },
     {
       "path": "decks/animations-paragraphs.txt",
       "samples": 60,
-      "sha256": "0034f4f20bd9ba7851f82a9a44ae95f2c2007bdd3201071b273e6d950c2b201f"
+      "sha256": "0ea6ce725b07657541c7fdc5c08bff82ec06353fdb24f39b81ca6004900603bf"
     },
     {
       "path": "decks/animations-paths-all.txt",
       "samples": 70,
-      "sha256": "4d852477c2558529331fc280af532385183c3e63dd686024be7b75d08ce8d85b"
+      "sha256": "fb0f79bcdabce0374f0ed4bf576bf899ad273c1890cb3d1697b8b7028fd1c4a1"
     },
     {
       "path": "decks/animations-paths.txt",
       "samples": 70,
-      "sha256": "fbf4fa521a834f0d6fbfadd61daa2469db96a3d098a9403952b412512830026f"
+      "sha256": "04680971d4bb2e772d89dcff008fb2eb0213c3b29a12843672c5b464380175eb"
     },
     {
       "path": "decks/animations-playback.txt",
       "samples": 70,
-      "sha256": "8da73daf73e75e28f25f1377e6a10446ec92c147bd6ecd08b7c417751854cf3b"
+      "sha256": "32239b244a57b23e747df8a6cc6dcfbe6b5afdec89c0eed51ae12a8c94b44dc9"
     },
     {
       "path": "decks/animations-repeats.txt",
       "samples": 70,
-      "sha256": "e4e874bd462341b1b7af3697f71b138fe64a0a3fe218386f0ec88e8204214426"
+      "sha256": "334d45576e5b965b0c3f4e4a0e9d8ee428c7e59b410e56806d7ea639eb5f6fc2"
     },
     {
       "path": "decks/animations-sequences.txt",
       "samples": 70,
-      "sha256": "c484c655a3daffe3fbf03be391124dd57b093ab5140e18b82c98f81d12e605f5"
+      "sha256": "5e26a601e4e56d9230296e0bda5ba73932d0974c0c3ec9d3abd31c156c3bdabe"
     },
     {
       "path": "decks/animations-shape-edits.txt",
       "samples": 70,
-      "sha256": "189c0f34d6f46fc21ac62d7f69c9c81a1176b32234ef9cc5b07c99f5775a8778"
+      "sha256": "4d52189b7470f61a4decbddec6d5528327d33b2af8c5fc20fcd20cf738a491a3"
     },
     {
       "path": "decks/animations-structures.txt",
       "samples": 40,
-      "sha256": "5d239b58eb5ce0f9ff005f903888b922bd80c6ed9f01af64810e06a5f174d648"
+      "sha256": "fd9f445ee137eaeff08fd5561f50923a3457c7d48b64e865f9739edce1cfb435"
     },
     {
       "path": "decks/comments-legacy.txt",
       "samples": 10,
-      "sha256": "0561993f147ebf17d78164927b9b5681e44e64d6f957fdba0cbc72dc5d5f57c4"
+      "sha256": "044ee772529f59f719e7bd3d36c3c8c4cbf435653b5d034f4280b10b13db2778"
     },
     {
       "path": "decks/comments-threaded-legacy.txt",
       "samples": 10,
-      "sha256": "1baf299fa3f72d412378f264db08af49bcd26a77383cad0847e9e702ce7d0e1a"
+      "sha256": "b46db76f039ea0c231674e0c79082203f7d9019b3d3d00888d9b757273716ecc"
     },
     {
       "path": "decks/frames-presets.txt",
       "samples": 70,
-      "sha256": "8e3c4f785a1d2ef9082c6eadc57a51d0d752644c2cf3217572687e6d9b46c986"
+      "sha256": "132db52897d1ec1ef13c50c3450508bc9b0804f56d439791f8328dfe04f11b2b"
     },
     {
       "path": "decks/frames-transitions-1.txt",
       "samples": 70,
-      "sha256": "18622015fb4ce0ff858b075d2e659ea82569b70b2b5a57b8ff1d00af9d159ade"
+      "sha256": "9b9b92cf281b14443586299a0d253ecc9f674cc0bddb6caf586009f9d7885773"
     },
     {
       "path": "decks/frames-transitions-2.txt",
       "samples": 70,
-      "sha256": "54b6bdb9f120da81a6cfed9c10bf44a811123eb05a825247b6cfb3a703a6e9e8"
+      "sha256": "2f235751a4a817e8c80f95135caa0211cc8fc9bd90a281b54ed29cfe0f092d99"
     },
     {
       "path": "decks/frames-transitions-3.txt",
       "samples": 70,
-      "sha256": "b60e5ad952bbb629b0bd3741fee82b5bc22ef4b713992e658087024a84738dee"
+      "sha256": "a06bdf0ba977786b253147389f7bca7d89f7a0f0cade2b01b9d4c55d1490da55"
     },
     {
       "path": "decks/frames-transitions-4.txt",
       "samples": 70,
-      "sha256": "88254ae4a0f057da7ac3d4f31d4d99677555a8350fda1b7333d50e33f3b612f4"
+      "sha256": "19bd8b9c98d85f0c1380ad037ed06766fd5fa43e566af4fb0f83c1675400d075"
     },
     {
       "path": "decks/header-footer-all.txt",
       "samples": 30,
-      "sha256": "0ab1507f242bbe319131d9b1eb54b3367f9d1737217bd09a86f6a9bbdb2d591a"
+      "sha256": "fd3110c325cefce55ba846e69f667f98ccca425cfab50aad21cfab91418412e2"
     },
     {
       "path": "decks/header-footer-no-title.txt",
       "samples": 30,
-      "sha256": "c5ee2a9c3af1a0f3ed90690e21f0eb169e42e0a3886038fbb097b8409cefe259"
+      "sha256": "beb9bcab8b9ce0ea0fcefa055dd34317f45afc12a006cea72efec6f960701e7c"
     },
     {
       "path": "decks/header-footer-notes.txt",
       "samples": 30,
-      "sha256": "5505fd6ab0d9ec6f823d60136127c11f723a1978378eccb32a377ba7c2a9ca30"
+      "sha256": "5abb0504fb20fc64dff908fc9802d36866a9955eca0ec01a2268fd9303183ad3"
     },
     {
       "path": "decks/header-footer-source.txt",
       "samples": 30,
-      "sha256": "ff4e78c4fd1bd7f7c4433aa1f2e47687759e23806d4e2e45d5bea2b10dcd4f15"
+      "sha256": "3a8294135890653b690f06411f0d4891b7af5d5ac626d9c1d6f16c0b43fb94de"
     },
     {
       "path": "decks/hyperlink-custom-show.txt",
       "samples": 20,
-      "sha256": "d6d6d4ce25fa4d9be8bfd6c3c210dbab9ec92e755f60d3447a050fc1de1fb1e7"
+      "sha256": "66257d882389e9af280701aa22dc068050e2768678c8d0e2e059e6668852187e"
     },
     {
       "path": "decks/hyperlink-end-show.txt",
       "samples": 20,
-      "sha256": "0fc3ea5c9cf98eb4645b42159471436ddd5ca5b3e8a39668d58ec52e0dd8d19c"
+      "sha256": "19d709a043fa953260417e4199fe424a22993d28cfb4ce6f61d922996dd3d859"
     },
     {
       "path": "decks/hyperlink-first-slide.txt",
       "samples": 20,
-      "sha256": "6baaa14e5a1e5b9b7a1f3940713341b27311a53ee177ef1d8381fab1d7f2f77e"
+      "sha256": "068f1a3aa4852d7e1f8e67d201b5267869fe02c29d9ca36172bc8efbdc709bd3"
     },
     {
       "path": "decks/hyperlink-last-slide.txt",
       "samples": 20,
-      "sha256": "4cb839350c51bfdbdffde3f272f9563b344163fe12fe2f1727f71c0e281a17e0"
+      "sha256": "d9ffbc4a8241124faece3b4d111b68743bec715ab52b892203c72d9ad8fef79a"
     },
     {
       "path": "decks/hyperlink-last-viewed.txt",
       "samples": 20,
-      "sha256": "c658ab42e962a9710eb93e5aa81b04ce7897022d0979658120c84cddc797f3b7"
+      "sha256": "a51715578496c3888cca004c28b3f35921eaa75c576bca4c0016202191436368"
     },
     {
       "path": "decks/hyperlink-macro.txt",
       "samples": 20,
-      "sha256": "be779aa9d4830ef4494e9f11bb38315fb5e6b52624d3ad7565c42281c475f177"
+      "sha256": "ecc078d57c08738f1657c07c08a1b715ef113b11e05b4fc939bbe251e919836b"
     },
     {
       "path": "decks/hyperlink-mail.txt",
       "samples": 20,
-      "sha256": "624f67411310dc7145cb7296c90a32f437400121aa8f62c09c332c02f6c9736f"
+      "sha256": "85c927fa67ba4690c138b8a231057bcf4fadefa38a2cb22ee5a2c4c9cdf13feb"
     },
     {
       "path": "decks/hyperlink-next-slide.txt",
       "samples": 20,
-      "sha256": "4ccd904cfe9d88fad972e4433d378452f7748a3556be1dff0446fc10a57a1b08"
+      "sha256": "cdd767f1cbf819c1dd655bff84f83fd5acd8b734e55b00675ed293f711311a6d"
     },
     {
       "path": "decks/hyperlink-open-file.txt",
       "samples": 20,
-      "sha256": "6f49f747de65cea242f7fd0ea9180c6393ac675be820575e878bdb5ef1b7817b"
+      "sha256": "bf12ec1ba3ceab96c31168fab042753f6c116efe875ca027119d20b095e1d578"
     },
     {
       "path": "decks/hyperlink-open-pres.txt",
       "samples": 20,
-      "sha256": "9f2f1be716ab65e19d7d3df5d3383c00690ff8d869357349fce6746b8b205d91"
+      "sha256": "2d064475be5ee16a0d4f029e29e2edea8f2e4a2e95b532ff33c346ab32a2e877"
     },
     {
       "path": "decks/hyperlink-prev-slide.txt",
       "samples": 20,
-      "sha256": "79a8da1db5979fd189cfaf8af77e1fc049bd5074ea9db90de9ad0009aca578c7"
+      "sha256": "0179d26bb4d234750979e2d8327cb60f190cf49b41e7d545ccb94ed945352f7f"
     },
     {
       "path": "decks/hyperlink-program.txt",
       "samples": 20,
-      "sha256": "dc4d4449853c6b94cd803230d181398cc62fa83e1f0fc108651236520918fbc0"
+      "sha256": "319215924452a207b80f26f3ac1a02e54900dcb0912c986d83d0358197d11423"
     },
     {
       "path": "decks/hyperlink-slide.txt",
       "samples": 20,
-      "sha256": "807fd860061cab0ae2161a6c603ae313fbd43a0892ae0c6a80c90f6bf766aced"
+      "sha256": "32c937d13fb75418b78a3aa1685a874b6edc54001fbdf45d5fcf2f71d025e10f"
     },
     {
       "path": "decks/hyperlink-url.txt",
       "samples": 20,
-      "sha256": "274ac2cca1140bcfd8281dea46959b320a8cb71f060a693cac9871f00bba67ed"
+      "sha256": "02cdaa264b6172082f80b308141a68b6c1971ea2196cb98ca2c36790cbd041e2"
     },
     {
       "path": "decks/numbering-labels.txt",
       "samples": 70,
-      "sha256": "e651bf58c88223ce1bf76dd5baefcd9a7e29ea4a860c97c3ebe4a281804105e6"
+      "sha256": "79adfa5248272afc67e298a7c22e0ce8465cbb2f72178135e28239a84c5cf079"
     },
     {
       "path": "decks/numbering-sequences.txt",
       "samples": 70,
-      "sha256": "635795b700116182003d461fd1666d21fc505f3f3316fa24b46cd346e9a9249d"
+      "sha256": "3b61eb1b3ce0329f6870d9cc831ba1d56979d2db724bb0120272a8c6d19829a7"
     },
     {
       "path": "decks/properties.txt",
       "samples": 10,
-      "sha256": "d0793dbfe89b10ff3da027005ada2730c524b378b99c6420d8964f172ff3b944"
+      "sha256": "df8cd4fcb1f427d30ebcfb84b2c2d4b3a7d05680f655ac5a9b16bd3d8217d482"
     },
     {
       "path": "decks/table-builtin-styles.txt",
       "samples": 70,
-      "sha256": "cc94e7c97f2f90cb3a8a8d9f6a1fbf334810dd1060c7ee69129c23203df1bf70"
+      "sha256": "c4922d983e00a83d74d5d6f32b725d88a936196f1fac11c76a885745621bd189"
     },
     {
       "path": "decks/theme-components-libreoffice.txt",
       "samples": 20,
-      "sha256": "3d65c6d0e624d757a1c7e1e4d08dd887676320d9560d0030b9f7dd4ade6e8d8c"
+      "sha256": "139d219f22b625d8a88835bf6e55308590717cea2106d3abfd12ac496bed591a"
     },
     {
       "path": "decks/theme-components.txt",
       "samples": 20,
-      "sha256": "ded97bee92748663ae40f1935cd8677f5b4abc0d4b4514becd9c80faf7eb1b41"
+      "sha256": "7e4edfef3186a919503dafaebfae0fc2f06016d3450c5851594378186f7a3875"
     },
     {
       "path": "decks/transition-master.txt",
       "samples": 20,
-      "sha256": "cd71ea3abaa07dda8e09332782e43d15063971a4855b100af7220c4015f438bf"
+      "sha256": "22cba87036375d934369030c3e19325f089e3b352c8f9bfe692e2ab6c6ed0745"
     },
     {
       "path": "decks/transition-settings.txt",
       "samples": 70,
-      "sha256": "c7346d62e2d398ed053fc088b1ade5c6be04610ab490255a97882e139dc5466a"
+      "sha256": "d835da4999f5278a41281bc912671b013629fc87bfa567936b9ffb2f44880430"
     },
     {
       "path": "decks/transitions-all.txt",
       "samples": 70,
-      "sha256": "e22ed3540f9a0de0fe7805e433c0e5162675b2214d70e5d0af423b65c2a4fe2e"
+      "sha256": "509d55650ff201ce25bb3c7fb2cfee9915af3f2761e47220311de9262ce1bb6d"
     },
     {
       "path": "decks/transitions-more.txt",
       "samples": 70,
-      "sha256": "bd27d710cc1187eae01d939a40b74f146fd71809f183c28385e01b45f2cc4ca8"
+      "sha256": "e1dfb15562ad3be2ac50af799c7de1b6b5622172f26afb8ab736a00a3a1806fb"
     },
     {
       "path": "language-decks/ar.txt",
       "samples": 30,
-      "sha256": "02b1a514d62a838a99792f705e815f1d1de35eac0f229ee8ddcc2cc2af2a64af"
+      "sha256": "b0a7a1423dce2226c267a8f0b8f015844a215d027698b46ae0f9a03a510c0591"
     },
     {
       "path": "language-decks/bg.txt",
       "samples": 20,
-      "sha256": "23cae9a33695f833edf8aef0ac844a9d0d89681dad892c0de47dea7493baa0e0"
+      "sha256": "e6f813b627f828a0f1e073de270cfc42edb15aa609ad048cf2fd358fbc188c4f"
     },
     {
       "path": "language-decks/cs.txt",
       "samples": 30,
-      "sha256": "a295a7e7905b8fdfe75d2f227ae8eb6e053d1636d46886d7c5c210e45cbe7234"
+      "sha256": "351a177797b0a380f08a0e079573a18a26129e6ef3718ad3eb2376f64474ff59"
     },
     {
       "path": "language-decks/de.txt",
       "samples": 30,
-      "sha256": "abb427e4bc6e9955e4b9cf2ed45821cff2cc938b7bfa06971d935bfe858bd08c"
+      "sha256": "2141d4c9fa6a31c0efdd837295c67a5bf114ba6f784b7087001cb34fca77f8e4"
     },
     {
       "path": "language-decks/el.txt",
       "samples": 30,
-      "sha256": "caebcb5a630d6076eebe08216f61b9b1265c6872163afd52d2a7150c68408f3b"
+      "sha256": "49da1fa3fcc240bd8893c0af5fef925de18cb576653868fb10a6049a6d630b12"
     },
     {
       "path": "language-decks/en.txt",
       "samples": 30,
-      "sha256": "38a9ccd8b7323b1f459e626a7e2495c06db79e8381c4600df3d06bc77296d0a4"
+      "sha256": "64a54c69e2fa642079382079665af89c53484e26a76d110d35dfe87a25681f18"
     },
     {
       "path": "language-decks/es.txt",
       "samples": 30,
-      "sha256": "810397b4cbfb7a8feb3ef7e8b8db757d2b9a049d9564ab038b8271bfa993edc1"
+      "sha256": "044db9d01ee07abdfdaa9609370ed317f1e6830c686f89b12e4d12740d8ca040"
     },
     {
       "path": "language-decks/fa.txt",
       "samples": 20,
-      "sha256": "a697c6872470fe49ceb860fde1623f0c87db98ba50cb73fe93c5c10fda21b725"
+      "sha256": "c3ad1a058cfab0ecf516dfa815ad5716b97a2125da41553e2c096538fb8925b9"
     },
     {
       "path": "language-decks/fr.txt",
       "samples": 30,
-      "sha256": "2dfe317da3721b7b53144279a74ebd6dd7f88253ccf0bea96d52ee8aed368f9b"
+      "sha256": "b0da05aa0bd7ffdc2da0f32446fe8da4611a8c45b95d3df0365df15a2d85c652"
     },
     {
       "path": "language-decks/he.txt",
       "samples": 30,
-      "sha256": "05a2e7acbcd0885599365551896132521de103cea2d58e13da8392ed055ce20b"
+      "sha256": "d12dac5a5911d2fd12e9420ccfb638637c026d5cc3ee889282d7eccc751c1560"
     },
     {
       "path": "language-decks/hi.txt",
       "samples": 30,
-      "sha256": "961de8d710e40183576485b373ce255045e0c7198a8b9e3cb98bebe4479299e8"
+      "sha256": "05b5f77f1be7cb898e21fc619109c8732da3b2e1d2c67d87194f62e95dde7372"
     },
     {
       "path": "language-decks/id.txt",
       "samples": 20,
-      "sha256": "57eaf3958be3e5c51fc5370722f4989854bf9acbca679cc9d1468683ed3d4908"
+      "sha256": "c3b846325628e630ed8f01dfa9e24e5e97b4e454c10c9f24195d0bbbd25b2fa4"
     },
     {
       "path": "language-decks/it.txt",
       "samples": 30,
-      "sha256": "31a6344f58d17a74589d826c7c020d5d0fefe2544ec6e9485c215c6cd9abccbd"
+      "sha256": "b433b4f19e64ebbe93ddd86365e3c763cafaef42e4e8d09dd44ddb118ac49167"
     },
     {
       "path": "language-decks/ja.txt",
       "samples": 30,
-      "sha256": "135179ff56e6d5cfac508649463dbc6516df152959c124b32300ca5fb717807c"
+      "sha256": "c271cf8dc38826b4501f3fb618b7f7617a59709a3fc7f5d018aa9910238134e4"
     },
     {
       "path": "language-decks/ko.txt",
       "samples": 30,
-      "sha256": "59f31abf6fbb3ac23c2eff51ca8de5afe969db94f17b4b095ae438137dd379d2"
+      "sha256": "65ffe9fcc57c0c5ffca00f1d2eb086f25c6a21f7911dd0d3456e30a6103e5c70"
     },
     {
       "path": "language-decks/mr.txt",
       "samples": 20,
-      "sha256": "982f5460189bf4ac58f51861bfd1f14450bb9440ba57660ac683a9d0f2f0945a"
+      "sha256": "302b6a4761edf3cc10db256f0ed51d501af7bd2d9708cdeebffd6d29622ed772"
     },
     {
       "path": "language-decks/nl.txt",
       "samples": 30,
-      "sha256": "06d4c059af49ffecbaa343d27daf67396b66e7af5ebece0dbdbd1841e5dc7ab9"
+      "sha256": "17e64569421d51cbb58a260ac03779cd492079816c21163709bad7ddbf645d73"
     },
     {
       "path": "language-decks/pl.txt",
       "samples": 30,
-      "sha256": "4819d5b4de7facc5a2f56e8636fdd2601ada50e99ead1c1b42b996c6d3450700"
+      "sha256": "17b357cd609d7d1e63619cfa757cf5448d89283ffc71c92653eeea25d5c5b1a5"
     },
     {
       "path": "language-decks/pt.txt",
       "samples": 30,
-      "sha256": "2943de079bd6506db510bb282f31ea70078161d623c3cc26312ee7af0af4d70a"
+      "sha256": "bc44e99cdb1fc692746752497d3cba10f931d0d46a4a6a4a952f2a71937b1cba"
     },
     {
       "path": "language-decks/ru.txt",
       "samples": 30,
-      "sha256": "eff4c32ffa26603fce137b00f34b30546f0d0c7f28a3e8e7f9a8703989b7d51c"
+      "sha256": "30f1c1ad093ae4df97532783e2b6a6ee598ee0226142fde04c7dc08d1547f40f"
     },
     {
       "path": "language-decks/sv.txt",
       "samples": 30,
-      "sha256": "42c8659524c5ab3b4ff364846be5a5eb0ec1bd48205d1db0241c360e4979b20e"
+      "sha256": "4a1ddf485527b2bb6765d4ec473db2d3e48759a8b775a73bdda8bd8e6f3742f6"
     },
     {
       "path": "language-decks/th.txt",
       "samples": 30,
-      "sha256": "da44afdcdd9607beb75ebe1f3219292af1cb6ee5b09ba7b8614cf6ed06981984"
+      "sha256": "2f73ac23aec0f82a735f25ed42b1c810a8ad793d25fcb308ee22fa57f50c9e83"
     },
     {
       "path": "language-decks/tr.txt",
       "samples": 30,
-      "sha256": "182e4da2b49b650cd1a5872a6ae09e9f34ca95fbfdb90bb695686e32616e90c9"
+      "sha256": "48c4cbe179c0068657ab66462f7e304f63359d67911fc07720f93b47dff1e639"
     },
     {
       "path": "language-decks/uk.txt",
       "samples": 30,
-      "sha256": "2fa127113fa2038b7de1eda9ee47818cc2a40fc37ab5de1deff9e6ba50cd60b5"
+      "sha256": "765959ae8220a47656a3aca6b34b260fd3d864bd910bd00723ee405bf46c9795"
     },
     {
       "path": "language-decks/ur.txt",
       "samples": 20,
-      "sha256": "c9aaf98cf01424046d762b74eb7ca96f18b7977c86adbee312717e6589c10bf9"
+      "sha256": "eea70101448fea2cd7473e5069fd08735fcfd9477b5f04d654ad235df24e1425"
     },
     {
       "path": "language-decks/vi.txt",
       "samples": 30,
-      "sha256": "b884c38cd4f29416be4f628070d026b4bba8e68e0fe7a407cff5104d5f362956"
+      "sha256": "6ded1f8de2e0b8c9afc4369502c1332e3f0cda0f43c23ff1f7d232e89c36dd16"
     },
     {
       "path": "language-decks/zh-Hans.txt",
       "samples": 30,
-      "sha256": "dfe9979bc5de139bed3051561584c5ad6555570bf13905fa2f55d8bb9fc3a3a2"
+      "sha256": "b6e00e5198f21bbe0a60c81636cf8a653563b1b427dcdf28890deb3eec4f59c5"
     },
     {
       "path": "language-decks/zh-Hant.txt",
       "samples": 20,
-      "sha256": "3b99c48b99349cb6e622b8e35bc1d2238703f09351d8cbab9c2913fd9eb2f8fc"
+      "sha256": "96afb30be9309b28f5cb32b898b30bc5142dc682e2541cff6a4d3478c3baaf29"
     },
     {
       "path": "texts/ar.txt",

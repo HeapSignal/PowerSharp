@@ -68,8 +68,8 @@ internal static class SetAnimationOperations
 
         if (operation.Repeat is { } repeat && RepeatOf(repeat) is null)
         {
-            context.Report(PsaCodes.ValueOutOfRange, "/repeat", "The repeat is a number from 0.001 to 9999 or a word.", null,
-                ["0.001 to 9999", "untilNextClick", "untilEndOfSlide"], repeat.GetRawText());
+            context.Report(PsaCodes.ValueOutOfRange, "/repeat", "The repeat is a number from 0.001 to 9999, a word or a time.", null,
+                ["0.001 to 9999", "untilNextClick", "untilEndOfSlide", "{ forMs: 1 to 4294967295 }"], repeat.GetRawText());
         }
 
         if (operation.AfterAnimation is { } after)
@@ -147,6 +147,8 @@ internal static class SetAnimationOperations
             JsonValueKind.Number when repeat.GetDouble() is >= 0.001 and <= 9999 => EffectRepeat.Count(repeat.GetDouble()),
             JsonValueKind.String when repeat.GetString() == "untilNextClick" => EffectRepeat.UntilNextClick,
             JsonValueKind.String when repeat.GetString() == "untilEndOfSlide" => EffectRepeat.UntilEndOfSlide,
+            JsonValueKind.Object when repeat.GetPropertyCount() == 1 && repeat.TryGetProperty("forMs", out JsonElement time)
+                && time.ValueKind == JsonValueKind.Number && time.TryGetUInt32(out uint milliseconds) && milliseconds > 0 => EffectRepeat.For(TimeSpan.FromMilliseconds((long)milliseconds)),
             _ => null,
         };
     }

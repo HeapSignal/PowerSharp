@@ -81,7 +81,7 @@ public sealed class ChartViewRoundTripTests
         new("font", ChartVariant.ClusteredColumn, Operation("setChartText", "", "\"fontFamily\": \"Georgia\", \"fontSize\": 13.5, \"bold\": true, \"color\": \"accent1 lumMod(75%)\""), "font", Operation("setChartText", "", "\"font\": %")),
     ];
 
-    private const string Gradient = """{ "type": "gradient", "angle": 90, "stops": [ { "position": 0.25, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] }""";
+    private const string Gradient = """{ "type": "gradient", "angle": 90, "scaled": true, "rotateWithShape": false, "stops": [ { "position": 0.25, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] }""";
     private const string AxisTitle = """{ "op": "setChartTitle", "target": "@/axis:value", "text": "V" }""";
     private const string Values = """{ "op": "setDataLabels", "target": "@/series:0", "show": { "value": true } }""";
     private const string OneLabel = """{ "op": "setDataLabels", "target": "@/series:0/point:1", "show": { "value": true } }""";
@@ -205,6 +205,34 @@ public sealed class ChartViewRoundTripTests
         byte[] before = ChartDeck.Save(ChartOps.Load(ChartDeck.Save(deck)));
         Applied(loaded, Fill("/plotArea", read));
         CollectionAssert.AreEqual(before, ChartDeck.Save(loaded));
+    }
+
+    // What the operations of a part take is what setFill takes with its ref.
+    [TestMethod]
+    [DataRow(ChartVariant.ClusteredColumn, "setSeriesFormat", "/series:0", "\"fill\": %", "/series:0")]
+    [DataRow(ChartVariant.ClusteredColumn, "setPointFormat", "/series:0/point:1", "\"fill\": %", "/series:0/point:1")]
+    [DataRow(ChartVariant.ClusteredColumn3D, "setView3D", "", "\"floor\": { \"fill\": % }", "/floor")]
+    [DataRow(ChartVariant.Line, "setChartLines", "", "\"group\": 0, \"upDownBars\": { \"upFill\": % }", "/upBars")]
+    public void APicture_IsTakenByTheOperationOfThePart(ChartVariant type, string operation, string target, string members, string part)
+    {
+        string picture = "{ \"type\": \"picture\", \"mode\": \"tile\", \"image\": \"data:image/png;base64," + Convert.ToBase64String(PowerSharp.Tests.Pictures.PictureDeck.Png(5, 5)) + "\" }";
+        string Of(string fill)
+        {
+            return Operation(operation, target, members.Replace("%", fill, StringComparison.Ordinal));
+        }
+
+        byte[] plain = ChartOps.Package(type);
+        using Presentation expected = ChartOps.Load(plain);
+        Applied(expected, Of("\"accent1\"") + ", " + Fill(part, picture));
+        using Presentation deck = ChartOps.Load(plain);
+        ViewRoundTripTests.AssertSchemaAccepts(Of(picture));
+        Applied(deck, Of("\"accent1\"") + ", " + Of(picture));
+        byte[] package = ChartDeck.Save(deck);
+        CollectionAssert.AreEqual(ChartDeck.Save(expected), package);
+        using Presentation loaded = ChartOps.Load(package);
+        Assert.HasCount(1, loaded.Images);
+
+        _ = ChartOps.Refused(Of(picture.Replace("tile", "cover", StringComparison.Ordinal)), "PSA3805", "/mode", type);
     }
 
     [TestMethod]

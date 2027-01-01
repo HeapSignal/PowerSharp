@@ -25,7 +25,7 @@ public sealed record SetAnimationTimingOperation() : DeckOperation("setAnimation
     /// <summary>Gets the duration in milliseconds.</summary>
     public long? DurationMs { get; init; }
 
-    /// <summary>Gets the repetition: a number, <c>untilNextClick</c>, <c>untilEndOfSlide</c> or <c>none</c>.</summary>
+    /// <summary>Gets the repetition: a number, <c>untilNextClick</c>, <c>untilEndOfSlide</c>, <c>none</c>, or <c>{ forMs }</c> for a time in milliseconds.</summary>
     public JsonElement? Repeat { get; init; }
 
     /// <summary>Gets whether the effect plays back after it played.</summary>
@@ -68,8 +68,8 @@ internal static class SetAnimationTimingOperations
 
         if (operation.Repeat is { } repeat && RepeatOf(repeat) is null)
         {
-            context.Report(PsaCodes.ValueOutOfRange, "/repeat", "The repeat is a number from 0.001 to 9999 or a word.", null,
-                ["0.001 to 9999", "untilNextClick", "untilEndOfSlide", "none"], repeat.GetRawText());
+            context.Report(PsaCodes.ValueOutOfRange, "/repeat", "The repeat is a number from 0.001 to 9999, a word or a time.", null,
+                ["0.001 to 9999", "untilNextClick", "untilEndOfSlide", "none", "{ forMs: 1 to 4294967295 }"], repeat.GetRawText());
         }
 
         double accelerate = operation.Accelerate ?? effect.Timing.Accelerate.Units / (double)Ratio.UnitsPerWhole;

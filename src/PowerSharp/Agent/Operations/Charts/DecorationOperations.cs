@@ -143,8 +143,8 @@ internal static class DecorationOperations
             Read(reader, operation.DropLines, "/dropLines"),
             Read(reader, operation.HighLowLines, "/highLowLines"),
             Read(reader, operation.SeriesLines, "/seriesLines"),
-            operation.UpDownBars?.UpFill is { } up ? FillRequest.Parse(reader, up.Value, "/upDownBars/upFill", FillUse.Line) : null,
-            operation.UpDownBars?.DownFill is { } down ? FillRequest.Parse(reader, down.Value, "/upDownBars/downFill", FillUse.Line) : null);
+            operation.UpDownBars?.UpFill is { } up ? FillRequest.Parse(reader, up.Value, "/upDownBars/upFill", FillUse.Chart) : null,
+            operation.UpDownBars?.DownFill is { } down ? FillRequest.Parse(reader, down.Value, "/upDownBars/downFill", FillUse.Chart) : null);
         if (context.Errors.Count != errors)
         {
             return;
@@ -160,7 +160,7 @@ internal static class DecorationOperations
     public static void Apply(SetChartLinesOperation operation, ApplyContext context)
     {
         Lines parsed = s_lines.TryGetValue(operation, out Lines? found) ? found : throw new InvalidOperationException("The lines were not parsed.");
-        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, parsed, chart, fault));
+        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, parsed with { Up = parsed.Up?.Resolved(context), Down = parsed.Down?.Resolved(context) }, chart, fault));
     }
 
     public static void Validate(SetDataTableOperation operation, ValidationContext context)
@@ -195,7 +195,7 @@ internal static class DecorationOperations
     public static void Apply(SetView3DOperation operation, ApplyContext context)
     {
         ChartFormatRequest?[] formats = s_surfaces.TryGetValue(operation, out ChartFormatRequest?[]? found) ? found : throw new InvalidOperationException("The surfaces were not parsed.");
-        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, formats, chart, fault));
+        _ = Run(context, operation.Target, (chart, _, fault) => Edit(operation, [.. formats.Select(format => format?.Resolved(context))], chart, fault));
     }
 
     private static (ChartSurfaceJson? Given, string Pointer)[] Surfaces(SetView3DOperation operation)

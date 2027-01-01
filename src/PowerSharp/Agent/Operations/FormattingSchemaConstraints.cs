@@ -71,11 +71,11 @@ internal static class FormattingSchemaConstraints
               "color": { "description": "solid: the color." },
               "kind": { "type": "string", "description": "gradient: linear (default), radial, rectangle or path." },
               "angle": { "type": "number", "description": "gradient linear: degrees clockwise; 90 runs from top to bottom." },
-              "scaled": { "type": "boolean" },
+              "scaled": { "type": "boolean", "description": "gradient linear: the angle follows the proportions of the shape." },
               "stops": { "type": "array", "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.", "items": { "type": "object" } },
               "focus": { "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1." },
-              "tileRect": { "type": "object" },
-              "flip": { "type": "string", "description": "none, x, y or xy." },
+              "tileRect": { "type": "object", "description": "gradient: { l, t, r, b } as fractions." },
+              "flip": { "type": "string", "description": "gradient: none, x, y or xy." },
               "preset": { "type": "string", "description": "pattern: a preset such as pct20, cross or dkDnDiag." },
               "foreground": { "description": "pattern: a color." },
               "background": { "description": "pattern: a color." },
@@ -85,7 +85,7 @@ internal static class FormattingSchemaConstraints
               "tile": { "type": "object", "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }." },
               "transparency": { "type": "number", "description": "picture: 0 to 1." },
               "rotateWithShape": { "type": "boolean" },
-              "gradient": { "type": "object", "description": "As in a view: kind, angle and stops." },
+              "gradient": { "type": "object", "description": "As in a view: kind, angle, scaled, stops, focus, tileRect, flip and rotateWithShape." },
               "pattern": { "type": "object", "description": "As in a view: preset, foreground and background." },
               "picture": { "type": "object", "description": "As in a view: image, mode and crop." }
             } }
@@ -113,7 +113,7 @@ internal static class FormattingSchemaConstraints
               "sketch": { "type": "string", "description": "none, curved, freehand or scribble." },
               "visible": { "type": "boolean", "description": "As in a view: false, alone, is none." },
               "type": { "type": "string", "description": "As in a view: none, solid (with color), gradient or pattern." },
-              "gradient": { "type": "object", "description": "As in a view: kind, angle and stops." },
+              "gradient": { "type": "object", "description": "As in a view: kind, angle, scaled, stops, focus, tileRect, flip and rotateWithShape." },
               "pattern": { "type": "object", "description": "As in a view: preset, foreground and background." }
             } }
           ]

@@ -184,7 +184,7 @@
             },
             "gradient": {
               "type": "object",
-              "description": "As in a view: kind, angle and stops."
+              "description": "As in a view: kind, angle, scaled, stops, focus, tileRect, flip and rotateWithShape."
             },
             "pattern": {
               "type": "object",

@@ -4,7 +4,7 @@
   "script": "Latn",
   "source": "team-authored/comments-legacy",
   "license": "MIT",
-  "textSha256": "0561993f147ebf17d78164927b9b5681e44e64d6f957fdba0cbc72dc5d5f57c4",
+  "textSha256": "044ee772529f59f719e7bd3d36c3c8c4cbf435653b5d034f4280b10b13db2778",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt"],
   "counts": {
-    "cl100k_base": [126, 114, 224, 231, 224, 231, 249, 251, 321, 347],
-    "o200k_base": [130, 115, 230, 232, 230, 232, 255, 252, 329, 350],
-    "r50k_base": [138, 129, 243, 280, 243, 280, 270, 301, 350, 421]
+    "cl100k_base": [126, 101, 224, 218, 224, 218, 249, 235, 361, 364],
+    "o200k_base": [130, 101, 230, 218, 230, 218, 255, 235, 369, 365],
+    "r50k_base": [137, 114, 242, 265, 242, 265, 269, 284, 391, 440]
   }
 }

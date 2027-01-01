@@ -48,6 +48,9 @@ internal enum FillUse
 
     // No group and no slide behind it, and no box that an image could cover.
     Text,
+
+    // As text: the size of a part of a chart is not known.
+    Chart,
 }
 
 /// <summary>A picture fill whose source was checked; the fill is made for each target, because <c>cover</c> and <c>contain</c> follow its box.</summary>
@@ -88,7 +91,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         ["path"] = PathShadeKind.Shape,
     });
 
-    private static NameTable<TileMirroring> Flips => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<TileMirroring>(StringComparer.Ordinal)
+    internal static NameTable<TileMirroring> Flips => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<TileMirroring>(StringComparer.Ordinal)
     {
         ["none"] = TileMirroring.None,
         ["x"] = TileMirroring.X,
@@ -117,6 +120,12 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         return Picture is null ? Fill : Picture.Build(context, box);
     }
 
+    /// <summary>Gets the request with its picture in the presentation, for a target without a box.</summary>
+    public FillRequest Resolved(ApplyContext context)
+    {
+        return Picture is null ? this : new FillRequest(Picture.Build(context, null));
+    }
+
     public static FillRequest? Parse(SpecReader reader, JsonElement value, string pointer, FillUse use)
     {
         if (value.ValueKind == JsonValueKind.String)
@@ -125,7 +134,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
             {
                 case "none":
                     return new FillRequest(PowerSharp.Formatting.Fill.None);
-                case "inherit" when use is FillUse.Shape or FillUse.Background or FillUse.Text:
+                case "inherit" when TakesPictures(use):
                     return new FillRequest(null, Inherit: true);
                 case "group" when use == FillUse.Shape:
                     return new FillRequest(PowerSharp.Formatting.Fill.Group);
@@ -152,15 +161,20 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
             "solid" => Solid(reader, value, pointer),
             "gradient" => Gradient(reader, value, pointer),
             "pattern" => Pattern(reader, value, pointer),
-            "picture" when use is FillUse.Shape or FillUse.Background or FillUse.Text => PictureOf(reader, value, pointer, use),
+            "picture" when TakesPictures(use) => PictureOf(reader, value, pointer, use),
             _ => Unknown(reader, type, pointer, use),
         };
         return reader.Context.Errors.Count == errors ? request : null;
     }
 
+    private static bool TakesPictures(FillUse use)
+    {
+        return use is not (FillUse.Line or FillUse.Overlay);
+    }
+
     private static FillRequest? Unknown(SpecReader reader, JsonElement type, string pointer, FillUse use)
     {
-        string[] types = use is FillUse.Shape or FillUse.Background or FillUse.Text ? ["none", "solid", "gradient", "pattern", "picture"] : ["none", "solid", "gradient", "pattern"];
+        string[] types = TakesPictures(use) ? ["none", "solid", "gradient", "pattern", "picture"] : ["none", "solid", "gradient", "pattern"];
         reader.Violation(pointer + "/type", "The fill has no such type here.", types, type.GetRawText(), "Use a type that expected lists.");
         return null;
     }
@@ -284,8 +298,6 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         }
 
         string kind = reader.Text(value, "kind", pointer) ?? "linear";
-        Ratio? unused = null;
-        _ = unused;
         TileMirroring flip = reader.Token(value, "flip", pointer, Flips, PsaCodes.SchemaViolation) ?? TileMirroring.None;
         RelativeRect? tile = Rect(reader, value, "tileRect", pointer, "PSA1002");
         GradientShading shading;
@@ -397,9 +409,10 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
             reader.Violation(pointer + "/mode", "The mode is not known.", ["stretch", "tile", "cover", "contain"], mode, "Use a mode that expected lists.");
         }
 
-        if (use == FillUse.Text && mode is "cover" or "contain")
+        if (use is FillUse.Text or FillUse.Chart && mode is "cover" or "contain")
         {
-            reader.Violation(pointer + "/mode", "Text has no box that an image could cover.", ["stretch", "tile"], mode, "Set mode to stretch or tile, and use crop for a part of the image.");
+            reader.Violation(
+                pointer + "/mode", use == FillUse.Text ? "Text has no box that an image could cover." : "The size of a part of a chart is not known, so an image cannot cover it or be contained in it.", ["stretch", "tile"], mode, "Set mode to stretch or tile, and use crop for a part of the image.");
         }
 
         RelativeRect? crop = Rect(reader, value, "crop", pointer, "PSA1007");

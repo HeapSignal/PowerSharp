@@ -1018,7 +1018,8 @@
               "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
             },
             "scaled": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "gradient linear: the angle follows the proportions of the shape."
             },
             "stops": {
               "type": "array",
@@ -1031,11 +1032,12 @@
               "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
             },
             "tileRect": {
-              "type": "object"
+              "type": "object",
+              "description": "gradient: { l, t, r, b } as fractions."
             },
             "flip": {
               "type": "string",
-              "description": "none, x, y or xy."
+              "description": "gradient: none, x, y or xy."
             },
             "preset": {
               "type": "string",
@@ -1072,7 +1074,7 @@
             },
             "gradient": {
               "type": "object",
-              "description": "As in a view: kind, angle and stops."
+              "description": "As in a view: kind, angle, scaled, stops, focus, tileRect, flip and rotateWithShape."
             },
             "pattern": {
               "type": "object",
@@ -1155,7 +1157,7 @@
             },
             "gradient": {
               "type": "object",
-              "description": "As in a view: kind, angle and stops."
+              "description": "As in a view: kind, angle, scaled, stops, focus, tileRect, flip and rotateWithShape."
             },
             "pattern": {
               "type": "object",

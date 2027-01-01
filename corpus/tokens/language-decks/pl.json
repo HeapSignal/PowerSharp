@@ -4,7 +4,7 @@
   "script": "Latn",
   "source": "team",
   "license": "MIT",
-  "textSha256": "4819d5b4de7facc5a2f56e8636fdd2601ada50e99ead1c1b42b996c6d3450700",
+  "textSha256": "17b357cd609d7d1e63619cfa757cf5448d89283ffc71c92653eeea25d5c5b1a5",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt"],
   "counts": {
-    "cl100k_base": [127, 115, 369, 375, 604, 578, 811, 776, 1081, 1066, 127, 115, 351, 357, 586, 560, 793, 758, 1062, 1047, 127, 115, 316, 320, 551, 523, 758, 721, 1031, 1014],
-    "o200k_base": [131, 116, 363, 362, 596, 557, 807, 755, 1081, 1045, 131, 116, 349, 348, 582, 543, 793, 741, 1067, 1031, 131, 116, 317, 314, 550, 509, 761, 707, 1038, 1000],
-    "r50k_base": [140, 131, 441, 573, 692, 784, 916, 1015, 1213, 1364, 140, 131, 403, 535, 654, 746, 878, 977, 1176, 1327, 140, 131, 374, 506, 625, 717, 849, 948, 1151, 1302]
+    "cl100k_base": [127, 102, 369, 362, 604, 561, 869, 778, 1147, 1069, 127, 102, 351, 344, 586, 543, 851, 760, 1128, 1050, 127, 102, 316, 307, 551, 506, 816, 723, 1097, 1017],
+    "o200k_base": [131, 102, 363, 348, 596, 539, 869, 756, 1151, 1046, 131, 102, 349, 334, 582, 525, 855, 742, 1137, 1032, 131, 102, 317, 300, 550, 491, 823, 708, 1108, 1001],
+    "r50k_base": [139, 116, 440, 558, 691, 755, 977, 1006, 1284, 1359, 139, 116, 402, 520, 653, 717, 939, 968, 1247, 1322, 139, 116, 373, 491, 624, 688, 910, 939, 1222, 1297]
   }
 }

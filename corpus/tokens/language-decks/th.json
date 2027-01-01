@@ -4,7 +4,7 @@
   "script": "Thai",
   "source": "team",
   "license": "MIT",
-  "textSha256": "da44afdcdd9607beb75ebe1f3219292af1cb6ee5b09ba7b8614cf6ed06981984",
+  "textSha256": "2f73ac23aec0f82a735f25ed42b1c810a8ad793d25fcb308ee22fa57f50c9e83",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt"],
   "counts": {
-    "cl100k_base": [128, 116, 551, 557, 786, 760, 1001, 978, 1276, 1273, 128, 116, 539, 545, 774, 748, 989, 966, 1260, 1257, 128, 116, 441, 447, 676, 650, 891, 868, 1161, 1158],
-    "o200k_base": [132, 117, 385, 384, 618, 579, 837, 797, 1117, 1093, 132, 117, 385, 384, 618, 579, 837, 797, 1113, 1089, 132, 117, 345, 344, 578, 539, 797, 757, 1072, 1048],
-    "r50k_base": [140, 131, 878, 1011, 1129, 1222, 1362, 1479, 1664, 1833, 140, 131, 864, 997, 1115, 1208, 1348, 1465, 1647, 1816, 140, 131, 656, 789, 907, 1000, 1140, 1257, 1438, 1607]
+    "cl100k_base": [128, 103, 551, 544, 786, 743, 1059, 980, 1342, 1276, 128, 103, 539, 532, 774, 731, 1047, 968, 1326, 1260, 128, 103, 441, 434, 676, 633, 949, 870, 1227, 1161],
+    "o200k_base": [132, 103, 385, 370, 618, 561, 899, 798, 1187, 1094, 132, 103, 385, 370, 618, 561, 899, 798, 1183, 1090, 132, 103, 345, 330, 578, 521, 859, 758, 1142, 1049],
+    "r50k_base": [139, 116, 877, 996, 1128, 1193, 1423, 1470, 1735, 1828, 139, 116, 863, 982, 1114, 1179, 1409, 1456, 1718, 1811, 139, 116, 655, 774, 906, 971, 1201, 1248, 1509, 1602]
   }
 }

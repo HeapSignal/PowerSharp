@@ -27,7 +27,7 @@ internal static class AnimationSchemaEnums
         string kinds = Enum(System.Enum.GetValues<TransitionKind>().Where(static kind => kind != TransitionKind.Unknown).Select(static kind => AnimationOperationSupport.CamelCase(kind)));
         string intents = Enum(System.Enum.GetValues<AnimationIntent>().Select(static intent => AnimationOperationSupport.CamelCase(intent)));
         const string Slides = """{ "type": [ "string", "array" ], "minItems": 1, "description": "A list of slide refs, or all." }""";
-        const string Repeat = """{ "type": [ "number", "string", "null" ], "minimum": 0.001, "maximum": 9999, "description": "A number of times, untilNextClick or untilEndOfSlide." }""";
+        const string Repeat = """{ "type": [ "number", "string", "object", "null" ], "minimum": 0.001, "maximum": 9999, "description": "A number of times, untilNextClick, untilEndOfSlide, or { forMs: 1 to 4294967295 }, which repeats for that many milliseconds." }""";
         const string Delay = """{ "minimum": 0, "maximum": 86400000 }""";
         const string Duration = """{ "minimum": 10, "maximum": 3600000 }""";
 

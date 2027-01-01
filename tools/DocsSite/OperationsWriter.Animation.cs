@@ -385,6 +385,7 @@ internal static partial class OperationsWriter
                     EffectRepeatKind.UntilEndOfSlide => "untilEndOfSlide",
                     EffectRepeatKind.UntilNextClick => "untilNextClick",
                     EffectRepeatKind.Count => Math.Round(repeat.Times, 3),
+                    EffectRepeatKind.Time => new JsonObject { ["forMs"] = Milliseconds(repeat.Time) },
                     _ => "none",
                 };
             }

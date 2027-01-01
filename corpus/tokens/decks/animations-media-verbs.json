@@ -4,7 +4,7 @@
   "script": "Latn",
   "source": "team-authored/animations-media-verbs",
   "license": "MIT",
-  "textSha256": "00bc4bf23d00d6d573524a78d57cb7b9f2146eb71eb199cf67358996f575d917",
+  "textSha256": "b1ebea6d35ec058e7c4fd1a7b1d26691e3cb19b5b7582f5a5b5d131a172876b7",
   "tokenizers": [
     {
       "name": "cl100k_base",
@@ -21,8 +21,8 @@
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt", "slide:259/outline/json", "slide:259/outline/prompt", "slide:259/content/json", "slide:259/content/prompt", "slide:259/layout/json", "slide:259/layout/prompt", "slide:259/style/json", "slide:259/style/prompt", "slide:259/full/json", "slide:259/full/prompt", "slide:260/outline/json", "slide:260/outline/prompt", "slide:260/content/json", "slide:260/content/prompt", "slide:260/layout/json", "slide:260/layout/prompt", "slide:260/style/json", "slide:260/style/prompt", "slide:260/full/json", "slide:260/full/prompt"],
   "counts": {
-    "cl100k_base": [131, 117, 213, 203, 281, 262, 337, 311, 914, 864, 131, 117, 213, 203, 281, 262, 337, 311, 908, 859, 131, 117, 213, 203, 281, 262, 337, 311, 909, 860, 131, 117, 177, 178, 249, 241, 285, 271, 737, 737, 131, 117, 177, 178, 249, 241, 285, 271, 745, 744],
-    "o200k_base": [135, 118, 222, 204, 287, 259, 343, 308, 936, 867, 135, 118, 222, 204, 287, 259, 343, 308, 930, 862, 135, 118, 222, 204, 287, 259, 343, 308, 932, 864, 135, 118, 184, 180, 254, 239, 290, 269, 757, 745, 135, 118, 184, 180, 254, 239, 290, 269, 765, 752],
-    "r50k_base": [143, 133, 230, 246, 306, 308, 366, 359, 996, 1028, 143, 133, 230, 246, 306, 308, 366, 359, 994, 1027, 143, 133, 230, 246, 306, 308, 366, 359, 991, 1023, 143, 133, 194, 221, 270, 284, 308, 315, 806, 880, 143, 133, 194, 221, 270, 284, 308, 315, 813, 886]
+    "cl100k_base": [131, 104, 213, 190, 281, 249, 337, 295, 957, 892, 131, 104, 213, 190, 281, 249, 337, 295, 951, 887, 131, 104, 213, 190, 281, 249, 337, 295, 952, 888, 131, 104, 177, 165, 249, 224, 285, 251, 782, 762, 131, 104, 177, 165, 249, 224, 285, 251, 790, 769],
+    "o200k_base": [135, 104, 222, 190, 287, 245, 343, 291, 979, 894, 135, 104, 222, 190, 287, 245, 343, 291, 973, 889, 135, 104, 222, 190, 287, 245, 343, 291, 975, 891, 135, 104, 184, 166, 254, 221, 290, 248, 802, 769, 135, 104, 184, 166, 254, 221, 290, 248, 810, 776],
+    "r50k_base": [142, 118, 229, 231, 305, 291, 365, 340, 1040, 1060, 142, 118, 229, 231, 305, 291, 365, 340, 1038, 1059, 142, 118, 229, 231, 305, 291, 365, 340, 1035, 1055, 142, 118, 193, 206, 269, 266, 307, 295, 851, 912, 142, 118, 193, 206, 269, 266, 307, 295, 858, 918]
   }
 }

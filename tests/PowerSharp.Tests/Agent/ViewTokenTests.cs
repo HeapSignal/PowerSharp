@@ -64,6 +64,8 @@ public sealed partial class ViewTokenTests
         ["connector.routing"] = new(["straight", "elbow", "curved"], """{ "op": "addShape", "parent": "@S1", "kind": "connector", "routing": "%", "bounds": """ + Box + " }"),
         ["fill.type"] = new(["none", "solid", "gradient", "pattern", "picture", "group"], """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "%" } }"""),
         ["fill.kind"] = new(["linear", "radial", "rectangle", "path"], """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "%", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "accent2" } ] } }"""),
+        ["fill.focus"] = new(["topLeft", "topRight", "bottomLeft", "bottomRight"], """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "radial", "focus": "%", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "accent2" } ] } }"""),
+        ["fill.flip"] = new(["x", "y", "xy"], """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "flip": "%", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "accent2" } ] } }"""),
         ["fill.preset"] = new([.. Known<PresetPattern>().Select(static pattern => PresetPatternTokens.GetToken(pattern))], """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "pattern", "preset": "%" } }"""),
         ["line.dash"] = new(Table<PresetLineDash>(static value => LineRequest.Dashes.FindName(value)), """{ "op": "setLine", "targets": [ "@A" ], "line": { "dash": "%" } }"""),
         ["line.cap"] = new(Table<LineCap>(static value => LineRequest.Caps.FindName(value)), """{ "op": "setLine", "targets": [ "@A" ], "line": { "cap": "%" } }"""),

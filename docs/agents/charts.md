@@ -659,7 +659,7 @@ The Charts operation setSeriesFormat: it changes the presentation and is not ide
 | Parameter | Type | Required | Values |
 |---|---|---|---|
 | `target` | string | yes |  |
-| `fill` | any | no |  |
+| `fill` | any | no | as in `setFill`; a picture takes the mode `stretch` or `tile` |
 | `line` | any | no |  |
 | `effects` | any | no | as in `setEffects`; effects that are not named stay |
 | `marker` | object or null | no |  |
@@ -694,7 +694,7 @@ The Charts operation setPointFormat: it changes the presentation and is not idem
 | Parameter | Type | Required | Values |
 |---|---|---|---|
 | `target` | string | yes |  |
-| `fill` | any | no |  |
+| `fill` | any | no | as in `setFill`; a picture takes the mode `stretch` or `tile` |
 | `line` | any | no |  |
 | `effects` | any | no | as in `setEffects`; effects that are not named stay |
 | `marker` | object or null | no |  |

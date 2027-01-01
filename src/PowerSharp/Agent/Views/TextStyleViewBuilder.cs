@@ -435,26 +435,10 @@ internal static class TextStyleViewBuilder
                 }
             }
 
-            List<DeckViewValue> effects = EffectsOf(run.Effects);
-            if (effects.Count > 0)
+            if (run.Effects is { } own && FormattingDescriber.EffectSummaries(own, theme) is { Count: > 0 } effects)
             {
                 members.Add(new("effects", DeckViewValue.FromArray(effects)));
             }
-        }
-
-        private static List<DeckViewValue> EffectsOf(EffectProperties? effects)
-        {
-            if (effects is not EffectList list)
-            {
-                return effects is null ? [] : [DeckViewValue.FromToken("effectGraph")];
-            }
-
-            (string Name, object? Effect)[] all =
-            [
-                ("blur", list.Blur), ("fillOverlay", list.FillOverlay), ("glow", list.Glow), ("innerShadow", list.InnerShadow),
-                ("outerShadow", list.OuterShadow), ("presetShadow", list.PresetShadow), ("reflection", list.Reflection), ("softEdge", list.SoftEdge),
-            ];
-            return [.. all.Where(static effect => effect.Effect is not null).Select(static effect => DeckViewValue.FromToken(effect.Name))];
         }
     }
 }

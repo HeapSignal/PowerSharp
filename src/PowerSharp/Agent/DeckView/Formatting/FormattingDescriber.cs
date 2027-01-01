@@ -10,6 +10,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -84,6 +85,10 @@ internal static class FormattingDescriber
                     if (gradient.Shading is LinearShading linear)
                     {
                         summary.Add(new("angle", ValueRendering.AngleOf(linear.Angle)));
+                        if (linear.Scaled == true)
+                        {
+                            summary.Add(new("scaled", DeckViewValue.FromBoolean(true)));
+                        }
                     }
 
                     summary.Add(new("stops", DeckViewValue.FromArray([.. gradient.Stops.Select(stop => Object(
@@ -91,6 +96,7 @@ internal static class FormattingDescriber
                     new("position", ValueRendering.FractionOf(stop.Position)),
                     new("color", ColorSummary.Of(stop.Color, theme)),
                 ]))])));
+                    AddPlacement(summary, gradient);
                     members.Add(new("gradient", Object(summary)));
                     break;
                 }
@@ -123,6 +129,54 @@ internal static class FormattingDescriber
         }
 
         return members;
+    }
+
+    // Where a gradient begins and how it repeats, as FillSpec reads it. What FillSpec takes when a member is left out is left out here too.
+    private static void AddPlacement(List<KeyValuePair<string, DeckViewValue>> summary, GradientFill gradient)
+    {
+        RelativeRect tile = gradient.TileRect ?? RelativeRect.None;
+        if (gradient.Shading is PathShading path)
+        {
+            RelativeRect focus = path.FocusRect ?? RelativeRect.None;
+            if (CornerOf(focus, tile) is { } corner)
+            {
+                // The name of a corner stands for its tile rectangle too.
+                summary.Add(new("focus", Token(corner)));
+                tile = RelativeRect.None;
+            }
+            else if (focus != GradientFocus.Center.Focus)
+            {
+                summary.Add(new("focus", ValueRendering.RelativeRectOf(focus)));
+            }
+        }
+
+        if (tile != RelativeRect.None)
+        {
+            summary.Add(new("tileRect", ValueRendering.RelativeRectOf(tile)));
+        }
+
+        if (gradient.Flip != TileMirroring.None)
+        {
+            summary.Add(new("flip", Token(TokenOf(FillRequest.Flips, gradient.Flip))));
+        }
+
+        if (gradient.RotateWithShape == false)
+        {
+            summary.Add(new("rotateWithShape", DeckViewValue.FromBoolean(false)));
+        }
+    }
+
+    private static string? CornerOf(RelativeRect focus, RelativeRect tile)
+    {
+        foreach (RectCorner corner in (ReadOnlySpan<RectCorner>)[RectCorner.TopLeft, RectCorner.TopRight, RectCorner.BottomLeft, RectCorner.BottomRight])
+        {
+            if (GradientFocus.FromCorner(corner) == (focus, tile))
+            {
+                return CamelCase(corner.ToString());
+            }
+        }
+
+        return null;
     }
 
     private static List<KeyValuePair<string, DeckViewValue>> PictureSummary(PictureFill picture, Presentation? presentation)

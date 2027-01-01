@@ -157,17 +157,18 @@ internal sealed record ChartFormatRequest(FillRequest? Fill, LineRequest? Line, 
         int errors = context.Errors.Count;
         var reader = new SpecReader(context);
         var request = new ChartFormatRequest(
-            Read(reader, fill, pointer + "/fill"),
+            fill is null ? null : FillRequest.Parse(reader, fill.Value, pointer + "/fill", FillUse.Chart),
             line is null ? null : LineRequest.Parse(reader, line.Value, pointer + "/line"),
             effects is null ? null : EffectsRequest.Parse(reader, effects.Value, "/effects"),
-            Read(reader, marker?.Fill, "/marker/fill"),
+            marker?.Fill is { } markerFill ? FillRequest.Parse(reader, markerFill.Value, "/marker/fill", FillUse.Line) : null,
             marker?.Line is { } outline ? LineRequest.Parse(reader, outline.Value, "/marker/line") : null);
         return context.Errors.Count == errors ? request : null;
     }
 
-    private static FillRequest? Read(SpecReader reader, FillSpecJson? fill, string pointer)
+    /// <summary>Gets the request with its picture in the presentation. Only for applying: a validation must not add an image.</summary>
+    public ChartFormatRequest Resolved(ApplyContext context)
     {
-        return fill is null ? null : FillRequest.Parse(reader, fill.Value, pointer, FillUse.Line);
+        return this with { Fill = Fill?.Resolved(context) };
     }
 
     public bool ApplyTo(ChartElementFormat format, ChartFault fault)
@@ -243,7 +244,7 @@ internal static class FormatOperations
     public static void Apply(SetSeriesFormatOperation operation, ApplyContext context)
     {
         ChartFormatRequest request = Parsed(operation);
-        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, request, chart, at, fault));
+        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, request.Resolved(context), chart, at, fault));
     }
 
     public static void Validate(SetPointFormatOperation operation, ValidationContext context)
@@ -273,7 +274,7 @@ internal static class FormatOperations
     public static void Apply(SetPointFormatOperation operation, ApplyContext context)
     {
         ChartFormatRequest request = Parsed(operation);
-        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, request, chart, at, fault));
+        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, request.Resolved(context), chart, at, fault));
     }
 
     private static ChartFormatRequest Parsed(DeckOperation operation)

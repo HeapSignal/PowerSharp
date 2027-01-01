@@ -35,7 +35,7 @@ public sealed record SetAnimationOperation() : DeckOperation("setAnimation")
     /// <summary>Gets the duration in milliseconds.</summary>
     public long? DurationMs { get; init; }
 
-    /// <summary>Gets the repetition: a number, <c>untilNextClick</c> or <c>untilEndOfSlide</c>.</summary>
+    /// <summary>Gets the repetition: a number, <c>untilNextClick</c>, <c>untilEndOfSlide</c>, or <c>{ forMs }</c> for a time in milliseconds.</summary>
     public JsonElement? Repeat { get; init; }
 
     /// <summary>Gets whether the effect plays back after it played.</summary>

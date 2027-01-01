@@ -9,6 +9,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations;
@@ -40,6 +41,11 @@ public sealed partial class ViewRoundTripTests
         new("fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": "accent3 alpha(40%)" }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
         new("color", """{ "op": "setFill", "targets": [ "@A" ], "fill": "#123456" }""", "@A", "fill/color", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
         new("gradient", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "radial", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
+        new("scaled gradient", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "angle": 30, "scaled": true, "flip": "xy", "rotateWithShape": false, "tileRect": { "l": 0.25, "t": 0, "r": -0.5, "b": 0.125 }, "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
+        new("gradient from a corner", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "radial", "focus": "bottomLeft", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
+        new("gradient from a place", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "rectangle", "focus": { "l": 0.2, "t": 0.3, "r": 0.8, "b": 0.7 }, "tileRect": { "l": 0, "t": 0, "r": -1, "b": -1 }, "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
+        new("gradient from the whole box", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "path", "focus": { "l": 0, "t": 0, "r": 0, "b": 0 }, "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
+        new("gradient from the center that repeats", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "gradient", "kind": "radial", "tileRect": { "l": 0.5, "t": 0.5, "r": 0, "b": 0 }, "flip": "x", "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "#FFFFFF" } ] } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
         new("pattern", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "pattern", "preset": "pct20", "foreground": "accent1", "background": "#FFFFFF" } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
         new("picture", """{ "op": "setFill", "targets": [ "@A" ], "fill": { "type": "picture", "image": "cat.png", "mode": "tile" } }""", "@A", "fill", """{ "op": "setFill", "targets": [ "@A" ], "fill": % }"""),
         new("effects", """{ "op": "setEffects", "targets": [ "@A" ], "effects": { "outerShadow": { "blur": 50001, "distance": "3.3pt", "direction": 30, "color": "tx1 alpha(40%)" }, "glow": { "radius": "0.7cm", "color": "accent4" }, "softEdge": { "radius": "2pt" }, "reflection": { "blur": "1pt", "distance": "2pt" }, "blur": { "radius": "1mm" } } }""", "@A", "effects", """{ "op": "setEffects", "targets": [ "@A" ], "effects": % }"""),
@@ -49,6 +55,7 @@ public sealed partial class ViewRoundTripTests
         new("border", """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "borders": { "left": { "width": 12601, "color": "accent2" } } } }""", "@Table", "tableStyle/directCells/0/borders/left", """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "borders": { "left": % } } }"""),
         new("fill of a cell", """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "fill": { "type": "gradient", "stops": [ { "position": 0.25, "color": "accent1" }, { "position": 1, "color": "accent2" } ] } } }""", "@Table", "tableStyle/directCells/0/fill", """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "fill": % } }"""),
         new("outline of letters", """{ "op": "formatText", "target": "@Text/text", "format": { "outline": { "width": 12601, "color": "accent2" } } }""", "@Text/text/para:0", "runFormats/0/outline", """{ "op": "formatText", "target": "@Text/text", "format": { "outline": % } }"""),
+        new("effects of letters", """{ "op": "formatText", "target": "@Text/text", "format": { "effects": { "outerShadow": { "blur": 50001, "distance": "3.3pt", "direction": 30, "color": "tx1 alpha(40%)" }, "glow": { "radius": "4pt", "color": "accent4" }, "reflection": { "blur": "1pt", "distance": "2pt" } } } }""", "@Text/text/para:0", "runFormats/0/effects", """{ "op": "formatText", "target": "@Text/text", "format": { "effects": % } }"""),
         new("insets", """{ "op": "setTextBodyFormat", "target": "@Text", "insets": { "left": 12601, "top": "1cm", "right": 0, "bottom": "0.1in" } }""", "@Text", "text/bodyFormat/insets", """{ "op": "setTextBodyFormat", "target": "@Text", "insets": % }"""),
         new("brush", """{ "op": "setInkBrush", "target": "@Ink", "brush": { "width": 12601, "height": "2mm", "transparency": 40, "color": "#102030" } }""", "@Ink", "inkBrushes/last", """{ "op": "setInkBrush", "target": "@Ink", "brush": % }"""),
         new("camera", Model + """, { "op": "setModel3DView", "target": "$m", "view": { "cameraPosition": { "x": 1, "y": -20001, "z": 914400 }, "lookAt": { "x": 5, "y": 6, "z": 7 }, "scale": 1.5 } }""", "model", "modelView/cameraPosition", """{ "op": "setModel3DView", "target": "model", "view": { "cameraPosition": % } }""", Model),
@@ -56,6 +63,8 @@ public sealed partial class ViewRoundTripTests
         new("slides of a show", """{ "op": "addCustomShow", "name": "Two", "slides": [ "@S2", "@S1" ] }""", "deck", "customShows/0/slides", """{ "op": "addCustomShow", "name": "Another", "slides": % }""", ChangesTheDeck: true),
         new("show", "", "deck", "customShows/0/showId", """{ "op": "updateCustomShow", "showId": %, "name": "Renamed" }""", ChangesTheDeck: true),
         new("trigger", "{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"trigger\": { \"onShapeClick\": \"@B\" } }", "@S1", "animation/interactive/0/trigger", "{ \"op\": \"setAnimation\", \"target\": \"@Text\", " + Fade + ", \"trigger\": % }", ChangesTheDeck: true),
+        new("repeat for a time", "{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"repeat\": { \"forMs\": 2500 } }", "@S1", "animation/mainSequence/last/repeat", "{ \"op\": \"setAnimation\", \"target\": \"@B\", " + Fade + ", \"repeat\": % }", ChangesTheDeck: true),
+        new("repeat of an effect", "{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + " }, { \"op\": \"setAnimationTiming\", \"effect\": \"@S1/timing/main/effect:0\", \"repeat\": { \"forMs\": 4294967295 } }", "@S1", "animation/mainSequence/0/repeat", """{ "op": "setAnimationTiming", "effect": "@S1/timing/main/effect:0", "repeat": % }""", "{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + " }"),
         new("sound", "{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"sound\": { \"dataUri\": \"data:audio/wav;base64,@wave\", \"name\": \"Chime\", \"builtIn\": true } }", "@S1", "animation/mainSequence/0/sound", "{ \"op\": \"setAnimation\", \"target\": \"@B\", " + Fade + ", \"sound\": % }", ChangesTheDeck: true),
         new("sound of a transition", """{ "op": "setTransition", "slides": [ "@S1" ], "kind": "fade", "sound": { "dataUri": "data:audio/wav;base64,@wave", "name": "Chime", "loop": true } }""", "@S1", "transition/sound", """{ "op": "setTransition", "slides": [ "@S1" ], "kind": "fade", "sound": % }"""),
     ];
@@ -109,6 +118,27 @@ public sealed partial class ViewRoundTripTests
         Applied(other, one.Before);
         Applied(other, Back(other, one, read));
         Assert.AreEqual(read, Read(other, one), "The value does not give another element what it was read from.");
+    }
+
+    [TestMethod]
+    public void AGradientAsItUsuallyIs_HasNoMoreMembers()
+    {
+        foreach (bool? rotate in (bool?[])[null, true])
+        {
+            var stops = new GradientStop[] { new(Ratio.Zero, ColorSpec.FromHex("#FF0000")), new(Ratio.One, ColorSpec.FromHex("#0000FF")) };
+            using Presentation deck = DryRunSaveTests.Load();
+            var shape = (VectorShape)deck.Slides[0].Shapes.Shapes.First(static one => one is VectorShape);
+            shape.Format.Fill = new GradientFill(stops, new PathShading(PathShadeKind.Circle, GradientFocus.Center.Focus), RelativeRect.None, TileMirroring.None, rotate);
+            Assert.AreEqual("kind, stops", Members());
+            shape.Format.Fill = new GradientFill(stops, new LinearShading(Angle.Zero, false), null, TileMirroring.None, rotate);
+            Assert.AreEqual("kind, angle, stops", Members());
+
+            string Members()
+            {
+                using var document = JsonDocument.Parse(deck.Describe(new DescribeOptions(DetailLevel.Style)).ToJson());
+                return string.Join(", ", Find(document.RootElement, ElementRef.Of(shape).ToString())!.Value.GetProperty("fill").GetProperty("gradient").EnumerateObject().Select(static member => member.Name));
+            }
+        }
     }
 
     [TestMethod]
@@ -183,6 +213,9 @@ public sealed partial class ViewRoundTripTests
     [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"trigger\": { \"shape\": \"@B\", \"bookmark\": \"Start\" } }", "/trigger/bookmark")]
     [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"trigger\": { \"shape\": \"@S1/shape:99999\" } }", "/trigger/shape")]
     [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"trigger\": { \"shape\": \"@B\", \"name\": \"Start\" } }", "/trigger")]
+    [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"repeat\": { \"forMs\": 0 } }", "/repeat")]
+    [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"repeat\": { \"forMs\": 1.5 } }", "/repeat")]
+    [DataRow("{ \"op\": \"setAnimation\", \"target\": \"@A\", " + Fade + ", \"repeat\": { \"forMs\": 5, \"times\": 2 } }", "/repeat")]
     public void AFormatThatNoViewShows_IsRefused(string operation, string place)
     {
         Refused(operation, place);

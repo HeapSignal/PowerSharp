@@ -65,7 +65,7 @@ Removes the effects of a slide: `all` (the default), those of the `main` sequenc
 
 ## setAnimationTiming
 
-Changes when an effect starts and how long it runs. What is left out stays. `repeat` is a number, `untilNextClick` or `untilEndOfSlide`.
+Changes when an effect starts and how long it runs. What is left out stays. `repeat` is a number, `untilNextClick`, `untilEndOfSlide`, or `{ "forMs": 2500 }` to repeat for that many milliseconds.
 
 ```json
 { "op": "setAnimationTiming", "effect": "@effect", "trigger": "withPrevious", "delayMs": 250, "durationMs": 500 }

@@ -48,11 +48,12 @@
       "type": [
         "number",
         "string",
+        "object",
         "null"
       ],
       "minimum": 0.001,
       "maximum": 9999,
-      "description": "A number of times, untilNextClick or untilEndOfSlide."
+      "description": "A number of times, untilNextClick, untilEndOfSlide, or { forMs: 1 to 4294967295 }, which repeats for that many milliseconds."
     },
     "autoReverse": {
       "type": [

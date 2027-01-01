@@ -155,7 +155,7 @@ public sealed class RunPaintOperationTests
         Presentation deck = Applied(Format("@B/text/para:1", """ "fill": "none", "outline": { "width": "1pt", "color": "#FF0000" }, "effects": { "glow": { "radius": "5pt", "color": "#FF0000" } } """));
 
         string view = deck.Describe(new DescribeOptions(DetailLevel.Full)).ToJson();
-        StringAssert.Contains(view, "\"effects\":[\"glow\"]");
+        StringAssert.Contains(view, "\"effects\":[{\"type\":\"glow\",\"color\":{\"hex\":\"#FF0000\"},\"radius\":\"5pt\"}]");
         StringAssert.Contains(view, "\"outline\":{");
     }
 
