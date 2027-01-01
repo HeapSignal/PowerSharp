@@ -161,6 +161,7 @@ public sealed class LimitTests
         // An address that takes no body does not read one.
         using HttpResponseMessage none = await server.SendAsync(HttpMethod.Get, path, TestServer.Json("{}"));
         Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, none.StatusCode);
+        Assert.Contains("This address takes no body.", await none.Content.ReadAsStringAsync());
     }
 
     [TestMethod]

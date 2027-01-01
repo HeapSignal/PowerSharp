@@ -180,6 +180,24 @@ public sealed class TemporaryFileRegistry
     /// <exception cref="UnauthorizedAccessException">The directory does not allow the file to be created.</exception>
     public FileStream Create(string namePrefix = DefaultNamePrefix, string? directory = null, FileOptions options = FileOptions.None)
     {
+        return CreateFile(namePrefix, directory, options, ownerOnly: true);
+    }
+
+    /// <summary>
+    /// Creates a temporary file like <see cref="Create"/> that becomes the output of a save: it has the permissions of any new file in its
+    /// directory, because they stay when it replaces the target (spec 05 section 6.8).
+    /// </summary>
+    /// <param name="namePrefix">The name of the file that is saved.</param>
+    /// <param name="directory">The directory of the file that is saved.</param>
+    /// <param name="options">Further options of the stream.</param>
+    /// <returns>The open stream.</returns>
+    internal FileStream CreateOutput(string namePrefix, string directory, FileOptions options = FileOptions.None)
+    {
+        return CreateFile(namePrefix, directory, options, ownerOnly: false);
+    }
+
+    private FileStream CreateFile(string namePrefix, string? directory, FileOptions options, bool ownerOnly)
+    {
         ValidateNamePrefix(namePrefix);
         if (directory is not null)
         {
@@ -207,7 +225,10 @@ public sealed class TemporaryFileRegistry
                 Share = FileShare.Read,
                 Options = options,
             };
-            TemporaryDirectoryDefaults.RestrictToOwner(streamOptions);
+            if (ownerOnly)
+            {
+                TemporaryDirectoryDefaults.RestrictToOwner(streamOptions);
+            }
 
             FileStream stream;
             try

@@ -14,7 +14,7 @@ What it can do today:
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Import.Pdf
+dotnet add package PowerSharp.Import.Pdf --prerelease
 ```
 
 To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.

@@ -7,7 +7,7 @@ Bindings to the optional Rust rendering core. When no native build exists for a 
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Rendering.Native
+dotnet add package PowerSharp.Rendering.Native --prerelease
 ```
 
 ## Usage

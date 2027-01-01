@@ -28,6 +28,7 @@ internal sealed class ReleaseNotesCommand : Command
         List<string> tags = [];
         Dictionary<string, string> options = new(StringComparer.Ordinal);
         bool signed = false;
+        bool first = false;
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
@@ -40,6 +41,10 @@ internal sealed class ReleaseNotesCommand : Command
             if (arg == "--signed")
             {
                 signed = true;
+            }
+            else if (arg == "--first")
+            {
+                first = true;
             }
             else if (arg is "--repository" or "--pull-requests" or "--api-diff" or "--output" && i + 1 < args.Count)
             {
@@ -72,7 +77,7 @@ internal sealed class ReleaseNotesCommand : Command
             string diff = options.TryGetValue("--api-diff", out string? diffFile)
                 ? File.ReadAllText(diffFile)
                 : _git(repository, ["diff", "-U0", tags[0], tags[1], "--", .. ReleaseNotes.ApiPaths]);
-            string notes = ReleaseNotes.Render(requests, ReleaseNotes.BreakingChanges(diff), signed, EpicNames(repository));
+            string notes = ReleaseNotes.Render(requests, ReleaseNotes.BreakingChanges(diff), signed, EpicNames(repository), first);
             if (options.TryGetValue("--output", out string? target))
             {
                 File.WriteAllText(target, notes);
@@ -120,6 +125,6 @@ internal sealed class ReleaseNotesCommand : Command
 
     private static void WriteUsage(TextWriter writer)
     {
-        writer.WriteLine("usage: powersharp-eng release-notes <from-tag> <to-tag> [--repository <folder>] [--pull-requests <json>] [--api-diff <file>] [--signed] [--output <file>]");
+        writer.WriteLine("usage: powersharp-eng release-notes <from-tag> <to-tag> [--repository <folder>] [--pull-requests <json>] [--api-diff <file>] [--signed] [--first] [--output <file>]");
     }
 }

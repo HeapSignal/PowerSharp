@@ -3,7 +3,7 @@
 The .NET tool `powersharp` (package `PowerSharp.Cli`) converts, inspects, renders, checks, edits and compares presentations. It does what [the conversion library](conversion.md) does, from a shell. It reads and writes files only; it opens no network connection and starts no program.
 
 ```shell
-dotnet tool install --global PowerSharp.Cli
+dotnet tool install --global PowerSharp.Cli --prerelease
 powersharp --help
 powersharp convert --help
 ```
@@ -65,6 +65,8 @@ The examples below use the files `deck.pptx`, `before.pptx`, `after.pptx`, `a.pp
 Convert presentations to other formats.
 
 Usage: `powersharp convert <inputs> [-o path] [--to format] [options]`
+
+The inputs are presentations. To make a deck from Markdown, HTML or a workbook, use [the library](markdown-to-deck.md) or `apply` with an import operation.
 
 | Option | Meaning |
 |---|---|

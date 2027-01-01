@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using PowerSharp.AgentServer.Cli;
+using PowerSharp.AgentServer.Tests.Auth;
 using PowerSharp.Testing;
 
 namespace PowerSharp.AgentServer.Tests.Cli;
@@ -49,6 +50,32 @@ public sealed class PrincipalDataCommandTests
         await using TestServer server = await TestServer.StartAsync(dataRoot: root.GetPath("data"));
         Assert.AreEqual(0, (await server.CallAsync(HttpMethod.Get, "/api/v1/workspaces")).GetProperty("workspaces").GetArrayLength());
         Assert.AreEqual(1, (await server.CallAsync(HttpMethod.Get, "/api/v1/workspaces", token: TestServer.Bob)).GetProperty("workspaces").GetArrayLength());
+    }
+
+    [TestMethod]
+    public async Task Claim_WithTheSettingsOfTheServer_FindsSomebodyWhoSignsIn()
+    {
+        using var root = new TestTempDirectory();
+        using (var issuer = new TestIssuer())
+        {
+            await using TestServer server = await issuer.StartAsync(options => options with { DataRoot = root.GetPath("data") });
+            _ = await server.CreateWorkspaceAsync(token: issuer.Token(server.Clock.GetUtcNow()));
+        }
+
+        string config = root.GetPath("server.json");
+        await File.WriteAllTextAsync(config, """
+            {
+              "PublicAddress": "https://slides.example.com",
+              "Tls": { "TerminatedByProxy": true },
+              "Authentication": { "Mode": "bearer", "Issuer": "https://login.example.com", "Audience": "https://slides.example.com", "KeysAddress": "https://login.example.com/keys", "ClientId": "web-app" },
+              "Model": { "Address": "https://model.example.com/v1", "Name": "model" }
+            }
+            """);
+        Assert.Contains("give the settings of the server too", Run(root, "--principal-data", "ann").Output);
+        Assert.DoesNotContain("give the settings", Run(root, "--config", config, "--principal-data", "bob").Output);
+        Assert.Contains("Nothing was deleted.", Run(root, "--config", config, "--principal-data", "ann").Output);
+        Assert.Contains(" deleted.", Run(root, "--config", config, "--principal-data", "ann", "--delete-all-of-it").Output);
+        Assert.Contains("Nothing is stored", Run(root, "--config", config, "--principal-data", "ann").Output);
     }
 
     [TestMethod]

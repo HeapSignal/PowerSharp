@@ -11,7 +11,7 @@ PowerSharp reports a problem that it repaired, or could not repair, as a `Diagno
 The core packages depend on no logging framework (IR-DIA-004). The optional package `PowerSharp.Extensions.Logging` adds `LoggerDiagnosticsSink`, a sink that writes every diagnostic to an `ILogger`. The package depends only on `PowerSharp.Primitives` and `Microsoft.Extensions.Logging.Abstractions` (ADR-0011), and `PowerSharp.All` does not include it.
 
 ```shell
-dotnet add package PowerSharp.Extensions.Logging
+dotnet add package PowerSharp.Extensions.Logging --prerelease
 ```
 
 ## 2. Register the sink in a generic host

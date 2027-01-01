@@ -5,8 +5,8 @@ Roslyn incremental source generator for typed templates. Build-time only: the pa
 ## Install
 
 ```shell
-dotnet add package PowerSharp
-dotnet add package PowerSharp.Generators
+dotnet add package PowerSharp --prerelease
+dotnet add package PowerSharp.Generators --prerelease
 ```
 
 The package is a development dependency: it is used while you build and is not added to the dependencies of your own package.

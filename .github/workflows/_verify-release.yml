@@ -75,7 +75,8 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           request='{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"verify","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}'
-          printf '%s\n' "$request" | timeout 60 mcp/powersharp-mcp --transport stdio | head -n 1 > discover.json
+          # The server stops when its input ends, and drops what it has not answered yet: keep the input open for a moment.
+          { printf '%s\n' "$request"; sleep 10; } | timeout 60 mcp/powersharp-mcp --transport stdio | head -n 1 > discover.json
           cat discover.json
           jq -e '.result' discover.json
       - name: Verify the provenance of a package and of the binary

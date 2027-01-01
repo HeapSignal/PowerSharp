@@ -7,7 +7,7 @@ Model Context Protocol server library: host PowerSharp's tools in your own ASP.N
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Mcp
+dotnet add package PowerSharp.Mcp --prerelease
 ```
 
 ## Standard input and output

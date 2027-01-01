@@ -70,6 +70,19 @@ public sealed class ReleaseNotesTests
     }
 
     [TestMethod]
+    public void Command_First_HasNoBreakingChanges()
+    {
+        using StringWriter output = new();
+        using StringWriter error = new();
+        ReleaseNotesCommand command = new((_, arguments) => arguments[0] == "log" ? "T02.08.08: Notes\n" : Diff);
+
+        Assert.AreEqual(0, command.Run(["root", "HEAD", "--first", "--repository", "missing-folder"], output, error));
+        Assert.StartsWith("The first release.", output.ToString());
+        Assert.Contains("There is no release before this one.", output.ToString());
+        Assert.DoesNotContain("PowerSharp.Gone()", output.ToString());
+    }
+
+    [TestMethod]
     public void Command_ReadsAPullRequestFile()
     {
         string folder = Directory.CreateTempSubdirectory("powersharp-notes").FullName;

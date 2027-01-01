@@ -7,7 +7,7 @@ The AG-UI 1.0 door of the PowerSharp agent host: any AG-UI client can work on a 
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Agents.AgUi
+dotnet add package PowerSharp.Agents.AgUi --prerelease
 ```
 
 ## Usage

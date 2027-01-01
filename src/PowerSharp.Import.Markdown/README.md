@@ -7,7 +7,7 @@ CommonMark and GitHub Flavored Markdown parser and Markdown-to-deck conversion.
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Import.Markdown
+dotnet add package PowerSharp.Import.Markdown --prerelease
 ```
 
 ## Usage

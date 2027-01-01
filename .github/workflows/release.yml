@@ -255,9 +255,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built-packages
+          # The tool of the specification is for this repository only: eng/package-layouts.json has it as unpublished, and it has no SBOM.
           path: |
             artifacts/packages/*.nupkg
             artifacts/packages/*.snupkg
+            !artifacts/packages/PowerSharp.SpecTool.*
           if-no-files-found: error
           retention-days: 14
 

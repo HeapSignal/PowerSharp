@@ -5,7 +5,7 @@ The `powersharp` .NET tool: convert, inspect, render, validate, describe, apply 
 ## Install
 
 ```shell
-dotnet tool install --global PowerSharp.Cli
+dotnet tool install --global PowerSharp.Cli --prerelease
 ```
 
 ## Sample

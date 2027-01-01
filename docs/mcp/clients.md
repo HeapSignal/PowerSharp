@@ -14,10 +14,10 @@
 ## Install
 
 ```shell
-dotnet tool install --global PowerSharp.Mcp.Tool
+dotnet tool install --global PowerSharp.Mcp.Tool --prerelease
 ```
 
-The package is not published yet. Until then, build the program from the source (`dotnet build src/PowerSharp.Mcp.Tool -c Release`), and use `dotnet` as the command with the path of `PowerSharp.Mcp.Tool.dll` as the first argument.
+PowerSharp is a pre-release: without `--prerelease`, NuGet finds no version. To run a version that is not on nuget.org, build the program from the source (`dotnet build src/PowerSharp.Mcp.Tool -c Release`), and use `dotnet` as the command with the path of `PowerSharp.Mcp.Tool.dll` as the first argument.
 
 A client that was started from the desktop often does not know the search path of your shell. If it does not find `powersharp-mcp`, write the whole path of the program.
 

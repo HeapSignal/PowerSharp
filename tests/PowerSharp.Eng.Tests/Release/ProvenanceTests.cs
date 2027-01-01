@@ -86,9 +86,11 @@ public sealed class ProvenanceTests
         Assert.AreEqual(1, command.Run([folder.Path, "--signing", "unsigned", "--repository", "owner/repo", .. lists], TextWriter.Null, TextWriter.Null));
 
         folder.Write("tool-1.0.0-linux-x64.tar.gz", "x");
+        folder.Write("powersharp-native-symbols-linux-x64-abc.zip", "x");
         using StringWriter output = new();
         Assert.AreEqual(1, command.Run([folder.Path, "--signing", "unsigned", .. lists], output, TextWriter.Null));
         StringAssert.Contains(output.ToString(), "tool-1.0.0-linux-x64.tar.gz has no SBOM tool-1.0.0-linux-x64.spdx.json", StringComparison.Ordinal);
         StringAssert.Contains(output.ToString(), "tool-1.0.0-linux-x64.tar.gz is not listed", StringComparison.Ordinal);
+        Assert.DoesNotContain("powersharp-native-symbols-linux-x64-abc.zip has no SBOM", output.ToString());
     }
 }

@@ -10,6 +10,7 @@ public sealed class ReleaseVersionTests
 {
     [TestMethod]
     [DataRow("v1.2.3", "1.2.3", "stable", false)]
+    [DataRow("v0.1.0-alpha.1", "0.1.0-alpha.1", "alpha", true)]
     [DataRow("v0.0.1-preview.1", "0.0.1-preview.1", "preview", true)]
     [DataRow("v1.2.3-rc.10", "1.2.3-rc.10", "rc", true)]
     public void Parse_ReleaseTag(string tag, string version, string channel, bool prerelease)
@@ -51,6 +52,20 @@ public sealed class ReleaseVersionTests
 
         Assert.AreEqual(accepted ? 0 : 1, exit);
         Assert.AreEqual(accepted, output.ToString().Contains("version=1.2.3", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void Command_WithoutTheTag_ChecksTheCommitThatIsCheckedOut()
+    {
+        using StringWriter output = new();
+        using StringWriter error = new();
+        ReleaseVersionCommand command = new((_, arguments) => arguments.Contains("HEAD") ? "refs/heads/main\n" : "");
+
+        int exit = command.Run(["v0.1.0-alpha.1"], output, error);
+
+        Assert.AreEqual(0, exit);
+        Assert.Contains("version=0.1.0-alpha.1", output.ToString());
+        Assert.Contains("no tag 'v0.1.0-alpha.1' yet", error.ToString());
     }
 
     [TestMethod]

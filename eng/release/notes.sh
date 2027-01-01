@@ -16,8 +16,12 @@ fi
 tag="$1"
 file="$2"
 # The release before: the newest tag of an ancestor, or the first commit when there is none.
-before="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude "$tag" HEAD 2> /dev/null || git rev-list --max-parents=0 HEAD | tail -n 1)"
-arguments=(release-notes "$before" HEAD --output "$file")
+first=()
+if ! before="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude "$tag" HEAD 2> /dev/null)"; then
+  before="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+  first=(--first)
+fi
+arguments=(release-notes "$before" HEAD --output "$file" ${first[@]+"${first[@]}"})
 if [ "$3$4$5" = "signedsignedsigned" ]; then arguments+=(--signed); fi
 dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll "${arguments[@]}"
 {

@@ -8,6 +8,14 @@ PowerSharp is an MIT-licensed .NET 10 library for creating, reading, editing, co
 
 To convert files, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`. Each folder of [src](src) has a readme that says what its package does, and [docs/guides](docs/guides) explains the features.
 
+```shell
+dotnet new console -o FirstDeck
+cd FirstDeck
+dotnet add package PowerSharp.Conversion --prerelease
+```
+
+Put this into `Program.cs` and start it with `dotnet run`:
+
 ```csharp
 using PowerSharp;
 using PowerSharp.Export.Pdf;
@@ -23,7 +31,7 @@ deck.Save("first.pptx");
 deck.SaveAsPdf("first.pdf");
 ```
 
-Start with [Get started](docs/guides/getting-started.md). [Everyday tasks](docs/guides/everyday-tasks.md) has short code for charts and tables from data, templates, logos, merging, pictures, notes, themes and passwords.
+Start with [Get started](docs/guides/getting-started.md). [Everyday tasks](docs/guides/everyday-tasks.md) has short code for charts and tables from data, templates, logos, merging, pictures, notes, themes and passwords. The [command line](docs/guides/cli.md) and the [MCP server](docs/mcp/clients.md) are .NET tools, and the [agent server](docs/guides/agent-server-deployment.md) is an archive of each release.
 
 ## Documentation
 
@@ -40,7 +48,7 @@ PowerSharp is an independent project. It is not affiliated with, endorsed by or 
 
 ## Build
 
-The build needs the .NET 11 SDK, which targets `net10.0` (decision [D-112](docs/decisions.md)). Run:
+The build needs the .NET 11 SDK, which targets `net10.0` (decision [D-112](docs/decisions.md)), and the ASP.NET Core runtime 10, because generators of the build and the tests run on .NET 10. Run:
 
 ```bash
 dotnet build PowerSharp.slnx -c Release

@@ -7,7 +7,7 @@ The A2A 1.0 door of the PowerSharp agent host: other agents can give it work on 
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Agents.A2A
+dotnet add package PowerSharp.Agents.A2A --prerelease
 ```
 
 ## Usage

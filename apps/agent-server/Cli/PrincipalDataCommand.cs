@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Agents;
+using PowerSharp.AgentServer.Auth;
 
 namespace PowerSharp.AgentServer.Cli;
 
@@ -27,12 +28,26 @@ internal static class PrincipalDataCommand
         try
         {
             (string id, bool isConfirmed, string[] settings) = Parse(args);
-            string dataRoot = ServerOptionsReader.Read(ServerConfiguration.Read(settings)).DataRoot;
+            ServerOptions options = ServerOptionsReader.Read(ServerConfiguration.Read(settings), withModel: false);
+            string dataRoot = options.DataRoot;
+
+            // Somebody who signs in is stored under the issuer, a line break and the claim. Nobody can type that, so the claim is enough when the settings name the issuer.
+            bool isClaim = !id.Contains('\n', StringComparison.Ordinal);
+            if (isClaim && options.Bearer is { } bearer)
+            {
+                id = bearer.Issuer + "\n" + id;
+            }
+
             using var storage = PrincipalStorage.Open(dataRoot, new Principal(id));
             IReadOnlyList<PrincipalStorageFile> files = storage.ListFiles();
             if (files.Count == 0)
             {
                 output.WriteLine("Nothing is stored for this principal in " + dataRoot);
+                if (isClaim && options.Bearer is null && id != LoopbackTokenAuthentication.PrincipalId)
+                {
+                    output.WriteLine("This looked for a server without bearer tokens. For somebody who signs in, give the settings of the server too, such as --config <file>.");
+                }
+
                 return 0;
             }
 

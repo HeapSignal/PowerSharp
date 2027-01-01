@@ -13,7 +13,7 @@ Stay with the managed rasterizer when the download has to be small, when your pl
 ## Install and use it
 
 ```bash
-dotnet add package PowerSharp.Rendering.Native
+dotnet add package PowerSharp.Rendering.Native --prerelease
 ```
 
 <!-- snippet-context

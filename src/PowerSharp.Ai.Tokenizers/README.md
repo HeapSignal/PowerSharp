@@ -14,7 +14,7 @@ The package has no vocabulary and loads none from the network. You bring the fil
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Ai.Tokenizers
+dotnet add package PowerSharp.Ai.Tokenizers --prerelease
 ```
 
 ## Sample

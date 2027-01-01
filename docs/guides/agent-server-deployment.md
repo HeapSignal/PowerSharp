@@ -1,8 +1,16 @@
 # Deploy the agent server
 
-The agent server is one process with the web app, the REST API and the doors for [AG-UI, A2A and MCP](agent-protocols.md). This page is about running it for more than one person. To try it, unpack the archive of a release and start `PowerSharp.AgentServer`: it listens on `http://127.0.0.1:5180`, for you alone, and writes the address with its token.
+The agent server is one process with the web app, the REST API and the doors for [AG-UI, A2A and MCP](agent-protocols.md). This page is about running it for more than one person. To try it, unpack the archive of a release and start the program: it listens on `http://127.0.0.1:5180`, for you alone, and writes the address with its token. Without `DataRoot` the decks go into the folder of your account for the data of applications.
 
-The way through this page has not been walked on a clean machine yet.
+```shell
+mkdir agent-server
+tar -xzf powersharp-agent-server-<version>-osx-arm64.tar.gz -C agent-server
+agent-server/PowerSharp.AgentServer
+```
+
+The archive `portable` has no program of its own: start `dotnet agent-server/PowerSharp.AgentServer.dll`.
+
+This page was walked through on 31 December 2026 on macOS, with the archive `portable` of a rehearsal of the release and with small stand-ins for the provider, the model and the proxy: settings, tokens, streams through TLS, a deck, a backup and the data of one person. A real provider, nginx and a clean machine are still to be tried.
 
 ## What you need
 
@@ -47,6 +55,7 @@ Give the key of the model as the variable `POWERSHARP_AGENT_SERVER_Model__Key`, 
 1. Register an API with the provider. Its identifier is the `Audience`.
 2. Register the web app as a public client with PKCE and the redirect address `https://decks.example.com/`. Its identifier is the `ClientId`.
 3. Set `Issuer` to the exact value of the `iss` claim, and `KeysAddress` to the `jwks_uri` of the provider's `/.well-known/openid-configuration`.
+4. Start the server with the settings: `PowerSharp.AgentServer --config /etc/powersharp/server.json`. `/readyz` answers `ready`, and `/api/v1/config` answers 401 without a token.
 
 The web app signs people in through the provider with these values. It gets them from the server, and which part of its settings the server gives before the sign-in is not decided yet: until then the web app of a server in the mode `bearer` says that it does not know where to sign in. Programs that bring a token of the provider work.
 
@@ -85,7 +94,7 @@ Without a proxy the server speaks TLS itself: `Urls` with `https://*:443`, `Tls:
 
 - Everything is below `DataRoot`. One process at a time can use it; a second one does not start. Use a local disk with encryption, and give no other account access: the decks in it are not encrypted by the server.
 - For a backup stop the server and copy the directory, or take a snapshot of the file system. Restore the whole directory, never parts.
-- `--principal-data <ID>` lists what is stored for one person while the server is stopped, and `--delete-all-of-it` with it deletes that.
+- `--principal-data <ID>` lists what is stored for one person while the server is stopped, and `--delete-all-of-it` with it deletes that. The ID is the value of the claim. Give the settings of the server too, which name the provider: `PowerSharp.AgentServer --config /etc/powersharp/server.json --principal-data alice`.
 
 ## Limits
 

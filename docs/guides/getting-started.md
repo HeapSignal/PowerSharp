@@ -9,16 +9,20 @@ Make a slide, save it as PowerPoint and PDF, and open a deck that you already ha
 ```shell
 dotnet new console -o FirstDeck
 cd FirstDeck
-dotnet add package PowerSharp.Conversion
+dotnet add package PowerSharp.Conversion --prerelease
 ```
 
-PowerSharp is a pre-release. Until the packages are published, the last line finds nothing: build the packages in a clone of the repository first.
+PowerSharp is a pre-release: without `--prerelease`, NuGet finds no version.
+
+### Packages from a clone
+
+To use a version that is not on nuget.org, build the packages in a clone of the repository. That needs the .NET 11 SDK and the ASP.NET Core runtime 10.
 
 ```shell
 dotnet pack PowerSharp.slnx -c Release -p:AllowManagedOnlyNativePackage=true -o artifacts/packages
 ```
 
-Then, in the folder `FirstDeck`, name the folder of the packages as a source, and add the package with `--prerelease`:
+Then, in the folder `FirstDeck`, name the folder of the packages as a source before you add the package:
 
 ```shell
 dotnet new nugetconfig

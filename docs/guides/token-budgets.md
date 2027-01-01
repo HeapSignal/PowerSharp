@@ -45,7 +45,7 @@ A single short text can be much farther off. Use the exact count when a limit is
 The package `PowerSharp.Ai.Tokenizers` counts with the vocabulary of a model, through `Microsoft.ML.Tokenizers`. Only this package needs that dependency.
 
 ```shell
-dotnet add package PowerSharp.Ai.Tokenizers
+dotnet add package PowerSharp.Ai.Tokenizers --prerelease
 ```
 
 The vocabulary is a file that you bring. PowerSharp never loads one from the network. Download it once and ship it with your application:

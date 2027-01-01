@@ -78,7 +78,7 @@ A version on nuget.org cannot be replaced or deleted.
 
 ## Tags and versions
 
-A release tag is `vMAJOR.MINOR.PATCH`, `vMAJOR.MINOR.PATCH-preview.N` or `vMAJOR.MINOR.PATCH-rc.N` on a commit of `main` or of a
+A release tag is `vMAJOR.MINOR.PATCH`, `vMAJOR.MINOR.PATCH-alpha.N`, `vMAJOR.MINOR.PATCH-preview.N` or `vMAJOR.MINOR.PATCH-rc.N` on a commit of `main` or of a
 `release/*` branch. `powersharp-eng release-version <tag>` checks both and prints version, prerelease flag and channel
 (`.github/workflows/_release-version.yml`). After a stable release the same workflow opens a pull request that sets
 `eng/ReleaseBaseline.props`; the repository must allow GitHub Actions to create pull requests.
@@ -87,7 +87,7 @@ A release tag is `vMAJOR.MINOR.PATCH`, `vMAJOR.MINOR.PATCH-preview.N` or `vMAJOR
 
 `powersharp-eng release-notes <from-tag> <to-tag>` groups the merged pull requests by the epic of the task ID in their titles, lists the
 breaking changes of the API baselines and package-validation suppressions, and states that the artifacts are unsigned unless `--signed` is
-given. It needs a checkout with the history between the tags.
+given. `--first` is for a release that none came before. It needs a checkout with the history between the tags.
 
 `eng/release/notes.sh` adds the state of the signatures and the notes of the performance gate. GitHub takes at most 125,000 characters as the text of a
 release: longer notes keep only the number of changes of each epic there, and the whole becomes the file `release-notes.md` of the release.

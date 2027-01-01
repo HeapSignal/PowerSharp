@@ -60,7 +60,7 @@ internal sealed class ReleaseVersionCommand : Command
 
         if (ReleaseVersion.Parse(tag) is not { } version)
         {
-            error.WriteLine($"powersharp-eng release-version: '{tag}' is not a release tag; use v1.2.3, v1.2.3-preview.4 or v1.2.3-rc.1");
+            error.WriteLine($"powersharp-eng release-version: '{tag}' is not a release tag; use v1.2.3, v1.2.3-alpha.1, v1.2.3-preview.4 or v1.2.3-rc.1");
             return ExitFindings;
         }
 
@@ -78,7 +78,14 @@ internal sealed class ReleaseVersionCommand : Command
             }
             else
             {
-                string references = _git(repository, ["for-each-ref", "--contains", "refs/tags/" + tag, "--format=%(refname)", "refs/heads", "refs/remotes/origin"]);
+                // A dry run comes before the tag: it builds the checked out commit. A run that publishes starts from the tag (eng/release/plan.sh).
+                bool exists = _git(repository, ["for-each-ref", "--format=%(refname)", "refs/tags/" + tag]).Trim().Length > 0;
+                if (!exists)
+                {
+                    error.WriteLine($"powersharp-eng release-version: there is no tag '{tag}' yet; the branch is checked for the commit that is checked out");
+                }
+
+                string references = _git(repository, ["for-each-ref", "--contains", exists ? "refs/tags/" + tag : "HEAD", "--format=%(refname)", "refs/heads", "refs/remotes/origin"]);
                 if (!ReleaseVersion.IsOnReleaseBranch(references.Split('\n')))
                 {
                     error.WriteLine($"powersharp-eng release-version: the commit of '{tag}' is not on main or a release/* branch");

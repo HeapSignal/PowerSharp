@@ -59,6 +59,23 @@ public sealed class AtomicFileWriterTests
     }
 
     [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    [UnsupportedOSPlatform("windows")]
+    public async Task Write_NewTarget_HasThePermissionsOfAnyNewFile()
+    {
+        using TestTempDirectory temp = new();
+        string plain = temp.WriteAllBytes("plain.bin", s_single);
+        string target = temp.GetPath("deck.pdf");
+        string other = temp.GetPath("other.pdf");
+
+        AtomicFileWriter.Write(target, static stream => stream.Write(s_replacement));
+        await AtomicFileWriter.WriteAsync(other, static (stream, token) => stream.WriteAsync(s_replacement, token), CancellationToken.None);
+
+        Assert.AreEqual(File.GetUnixFileMode(plain), File.GetUnixFileMode(target));
+        Assert.AreEqual(File.GetUnixFileMode(plain), File.GetUnixFileMode(other));
+    }
+
+    [TestMethod]
     public void Write_ExistingTarget_ReplacesItWithTheNewBytes()
     {
         using var temp = new TestTempDirectory();

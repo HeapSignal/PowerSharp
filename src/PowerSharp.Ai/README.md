@@ -7,7 +7,7 @@ AI function tool set and model-powered features (deck generation, alt text, spea
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Ai
+dotnet add package PowerSharp.Ai --prerelease
 ```
 
 ## Sample

@@ -16,6 +16,9 @@ internal sealed class ReleaseValidateCommand : ReleaseCommand
 {
     private static readonly string[] s_released = [".nupkg", ".zip", ".tar.gz"];
     private static readonly string[] s_sboms = [".spdx.json", ".cdx.json"];
+
+    // Debug information of libraries that the package PowerSharp.Rendering.Native describes, like a .snupkg (release.yml packs these archives).
+    private const string NativeSymbols = "powersharp-native-symbols-";
     private readonly ToolRunner _run;
 
     public ReleaseValidateCommand(ToolRunner? run = null)
@@ -34,12 +37,12 @@ internal sealed class ReleaseValidateCommand : ReleaseCommand
 
     protected override IReadOnlyCollection<string> Options => ["--signing", "--repository", "--commit", "--bundle", "--scorecard", "--report", "--allowlist", "--npm-allowlist"];
 
-    /// <summary>The packages and archives of the folder without both SBOMs.</summary>
+    /// <summary>The packages and archives of the folder without both SBOMs. Archives of symbols need none.</summary>
     public static IReadOnlyList<string> WithoutSbom(IEnumerable<string> names)
     {
         HashSet<string> all = new(names, StringComparer.Ordinal);
         List<string> findings = [];
-        foreach (string name in all.Order(StringComparer.Ordinal))
+        foreach (string name in all.Where(static name => !name.StartsWith(NativeSymbols, StringComparison.Ordinal)).Order(StringComparer.Ordinal))
         {
             string? stem = s_released.Where(extension => name.EndsWith(extension, StringComparison.Ordinal)).Select(extension => name[..^extension.Length]).FirstOrDefault();
             if (stem is not null)

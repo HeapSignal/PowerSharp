@@ -184,7 +184,7 @@ public static class AtomicFileWriter
         (string target, string directory, string name) = SplitTarget(path);
         checkpoint();
         files ??= new TemporaryFileRegistry(directory);
-        FileStream stream = files.Create(name, directory);
+        FileStream stream = files.CreateOutput(name, directory);
         string temporary = stream.Name;
         bool replaced = false;
         try
@@ -217,7 +217,7 @@ public static class AtomicFileWriter
     {
         checkpoint();
         files ??= new TemporaryFileRegistry(directory);
-        FileStream stream = files.Create(name, directory, FileOptions.Asynchronous);
+        FileStream stream = files.CreateOutput(name, directory, FileOptions.Asynchronous);
         string temporary = stream.Name;
         bool replaced = false;
         try

@@ -14,7 +14,7 @@ What it can do today:
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Provenance
+dotnet add package PowerSharp.Provenance --prerelease
 ```
 
 To only mark AI-made content in a deck, `PowerSharp` is enough.

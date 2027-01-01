@@ -32,13 +32,15 @@ internal sealed class ServerOptionsReader
     }
 
     /// <summary>Reads and checks the settings.</summary>
+    /// <param name="configuration">The settings.</param>
+    /// <param name="withModel">False for a command that uses no model: whoever runs it need not have the key.</param>
     /// <exception cref="ServerConfigurationException">A setting is unknown, is missing or has a value that it must not have.</exception>
-    internal static ServerOptions Read(IConfiguration configuration)
+    internal static ServerOptions Read(IConfiguration configuration, bool withModel = true)
     {
-        return new ServerOptionsReader(configuration).Read();
+        return new ServerOptionsReader(configuration).Read(withModel);
     }
 
-    private ServerOptions Read()
+    private ServerOptions Read(bool withModel)
     {
         ListenAddress[] addresses = [.. (Text("Urls") ?? DefaultAddress).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(ParseAddress)];
         BearerOptions? bearer = ReadBearer();
@@ -59,7 +61,7 @@ internal sealed class ServerOptionsReader
             CertificateFile = certificate is null ? null : Path.GetFullPath(certificate),
             CertificatePassword = password is null ? null : new ServerSecret(password),
             TlsTerminatedByProxy = Flag("Tls:TerminatedByProxy"),
-            Model = ReadModel(),
+            Model = ReadModel(withModel),
             Limits = ReadLimits(),
             HostLimits = ReadHostLimits(),
             LogContent = Flag("LogContent"),
@@ -152,13 +154,13 @@ internal sealed class ServerOptionsReader
         };
     }
 
-    private ModelOptions? ReadModel()
+    private ModelOptions? ReadModel(bool isUsed)
     {
         string? address = Text("Model:Address");
         string? name = Text("Model:Name");
         string? key = Text("Model:Key");
         string? display = Text("Model:DisplayName");
-        if (address is null && name is null && key is null && display is null)
+        if (!isUsed || (address is null && name is null && key is null && display is null))
         {
             return null;
         }

@@ -14,7 +14,7 @@ What it can do today:
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Graphics
+dotnet add package PowerSharp.Graphics --prerelease
 ```
 
 Install this package directly when you write a backend or an exporter.

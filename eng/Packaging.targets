@@ -90,6 +90,8 @@
     SPDX 2.2 is the newest version whose output of this tool satisfies the published JSON schema (see eng/schemas/README.md).
     powersharp-eng sbom-convert derives the CycloneDX 1.6 document from it. The tool reads only the restore output of the project
     (project.assets.json) and asks no service for license data. Repository tools (kind tool) are never published and get no SBOM.
+    A package that suppresses its dependencies (an analyzer) brings and asks for no package: what it compiles against is part of the compiler that loads it. The tool gets
+    an empty folder then, and the SBOM names the package and its files only.
 
     The tool runs in its own process and not through the MSBuild task of the package: that task (version 4.1.13) sometimes never
     returns after it wrote the manifest, which hangs "dotnet pack". The command line build of the tool is in the folder
@@ -110,6 +112,8 @@
     <PropertyGroup>
       <_PowerSharpSbomPackage>$([System.IO.Path]::Combine($([System.IO.Path]::GetFullPath('$(PackageOutputPath)')), '$(PackageId).$(PackageVersion.Split('+')[0]).nupkg'))</_PowerSharpSbomPackage>
       <_PowerSharpSbomFolder>$(_PowerSharpSbomPackage).sbom</_PowerSharpSbomFolder>
+      <_PowerSharpSbomComponents>$(MSBuildProjectExtensionsPath.TrimEnd('/\'))</_PowerSharpSbomComponents>
+      <_PowerSharpSbomComponents Condition="'$(SuppressDependenciesWhenPacking)' == 'true'">$(_PowerSharpSbomPackage).components</_PowerSharpSbomComponents>
       <!-- GenerateSbomTaskAssemblyFilePath is set by the targets of the package: tasks/<framework>/Microsoft.Sbom.Targets.dll. -->
       <_PowerSharpSbomTool>$([System.IO.Path]::GetFullPath('$(GenerateSbomTaskAssemblyFilePath)/../../net472/sbom-tool/Microsoft.Sbom.Tool.dll'))</_PowerSharpSbomTool>
       <_PowerSharpDotnet>$(DOTNET_HOST_PATH)</_PowerSharpDotnet>
@@ -131,14 +135,15 @@
       <Output TaskParameter="ConsoleOutput" PropertyName="_PowerSharpSbomTimestamp" />
     </Exec>
 
-    <RemoveDir Directories="$(_PowerSharpSbomFolder)" />
+    <RemoveDir Directories="$(_PowerSharpSbomFolder);$(_PowerSharpSbomPackage).components" />
+    <MakeDir Condition="'$(SuppressDependenciesWhenPacking)' == 'true'" Directories="$(_PowerSharpSbomComponents)" />
     <Unzip SourceFiles="$(_PowerSharpSbomPackage)" DestinationFolder="$(_PowerSharpSbomFolder)" />
-    <Exec Command="&quot;$(_PowerSharpDotnet)&quot; &quot;$(_PowerSharpSbomTool)&quot; generate -b &quot;$(_PowerSharpSbomFolder)&quot; -bc &quot;$(MSBuildProjectExtensionsPath.TrimEnd('/\'))&quot; -pn &quot;$(PackageId)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/$(PackageId)&quot; -mi SPDX:2.2 -D true -V Warning"
+    <Exec Command="&quot;$(_PowerSharpDotnet)&quot; &quot;$(_PowerSharpSbomTool)&quot; generate -b &quot;$(_PowerSharpSbomFolder)&quot; -bc &quot;$(_PowerSharpSbomComponents)&quot; -pn &quot;$(PackageId)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/$(PackageId)&quot; -mi SPDX:2.2 -D true -V Warning"
           EnvironmentVariables="DOTNET_ROLL_FORWARD=Major"
           StandardOutputImportance="low"
           Timeout="600000" />
     <PowerSharpEmbedSbom PackagePath="$(_PowerSharpSbomPackage)" ManifestFolder="$(_PowerSharpSbomFolder)" Timestamp="$(_PowerSharpSbomTimestamp)" />
-    <RemoveDir Directories="$(_PowerSharpSbomFolder)" />
+    <RemoveDir Directories="$(_PowerSharpSbomFolder);$(_PowerSharpSbomPackage).components" />
     <Message Importance="high" Text="SBOM: SPDX 2.2 manifest embedded in $(_PowerSharpSbomPackage) (FR-PLT-044)." />
   </Target>
 </Project>

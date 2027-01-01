@@ -8,7 +8,7 @@ Meta-package: one reference for the PowerSharp libraries (core, rendering, expor
 ## Install
 
 ```shell
-dotnet add package PowerSharp.All
+dotnet add package PowerSharp.All --prerelease
 ```
 
 It does not include `PowerSharp.Mcp`, `PowerSharp.Agents.AgUi` and `PowerSharp.Agents.A2A`, which need the ASP.NET Core shared framework. To only convert files, `PowerSharp.Conversion` is enough.

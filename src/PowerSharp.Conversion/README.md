@@ -5,7 +5,7 @@ One-call conversion between every supported format, merging and compressing pres
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Conversion
+dotnet add package PowerSharp.Conversion --prerelease
 ```
 
 ## Sample

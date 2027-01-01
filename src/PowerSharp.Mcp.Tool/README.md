@@ -7,7 +7,7 @@ The `powersharp-mcp` .NET tool: an MCP server that lets any MCP client create, r
 ## Install
 
 ```shell
-dotnet tool install --global PowerSharp.Mcp.Tool
+dotnet tool install --global PowerSharp.Mcp.Tool --prerelease
 ```
 
 ## Use

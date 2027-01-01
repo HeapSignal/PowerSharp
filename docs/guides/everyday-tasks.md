@@ -39,7 +39,7 @@ They use what your program has already: `folder` (`string`), `deck` and `other` 
 
 ## Fill the title and the content of a slide
 
-A new slide has the placeholders of its layout. The title of a title slide has a type of its own, `CenteredTitle`, and the content of the layout "Title and Content" is an `Object`. A line break in the text starts a new paragraph, here a new bullet.
+A new slide has the placeholders of its layout. The title of a title slide has a type of its own, `CenteredTitle`, and the content of the layout "Title and Content" is an `Object`. A line break in the text starts a new paragraph, here a new bullet. In a `Program.cs` without a class, leave the word `private` out.
 
 ```csharp
 private static Slide AddSlide(Presentation deck, string layout, string title, string content)

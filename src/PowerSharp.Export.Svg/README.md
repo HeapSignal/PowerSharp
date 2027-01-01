@@ -7,7 +7,7 @@ SVG export of slides and presentations (chapter 29 of the PowerSharp specificati
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Export.Svg
+dotnet add package PowerSharp.Export.Svg --prerelease
 ```
 
 ## Sample

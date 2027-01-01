@@ -80,7 +80,8 @@ internal static partial class ReleaseNotes
 
     /// <summary>The notes in Markdown. A pull request goes under the epic of the first task, story or epic ID of its title.</summary>
     /// <param name="epicNames">The names of the epics by ID, for the headings.</param>
-    public static string Render(IReadOnlyList<PullRequest> pullRequests, IReadOnlyList<string> breaking, bool signed, IReadOnlyDictionary<string, string> epicNames)
+    /// <param name="first">Whether no release came before. Then nobody has used the API that changed while it was written, and the notes say so.</param>
+    public static string Render(IReadOnlyList<PullRequest> pullRequests, IReadOnlyList<string> breaking, bool signed, IReadOnlyDictionary<string, string> epicNames, bool first = false)
     {
         SortedDictionary<string, List<string>> epics = new(StringComparer.Ordinal);
         List<string> other = [];
@@ -105,11 +106,16 @@ internal static partial class ReleaseNotes
         }
 
         StringBuilder notes = new();
+        if (first)
+        {
+            notes.Append("The first release. The packages are for trying out: the API can change with every version before 1.0. Add a package with `--prerelease`.\n\n");
+        }
+
         notes.Append(signed
             ? "Packages and binaries of this release are signed.\n"
             : "Packages and binaries of this release are **unsigned** (no code-signing certificate, decision D-005). Verify them with their build provenance attestations.\n");
         notes.Append("\n## Breaking changes\n\n");
-        notes.Append(breaking.Count == 0 ? "None reported by the API baselines and package validation.\n" : string.Concat(breaking.Select(change => "- " + change + "\n")));
+        notes.Append(first ? "There is no release before this one.\n" : breaking.Count == 0 ? "None reported by the API baselines and package validation.\n" : string.Concat(breaking.Select(change => "- " + change + "\n")));
         foreach ((string epic, List<string> entries) in epics)
         {
             notes.Append("\n## ").Append(epic);

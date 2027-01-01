@@ -7,7 +7,7 @@ Reads HTML into the text of a shape or into slides: headings, formatted text, li
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Import.Html
+dotnet add package PowerSharp.Import.Html --prerelease
 ```
 
 ## HTML into a text

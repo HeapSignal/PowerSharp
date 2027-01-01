@@ -11,7 +11,7 @@ What it can do today:
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Extensions.Logging
+dotnet add package PowerSharp.Extensions.Logging --prerelease
 ```
 
 Install it next to the PowerSharp packages that you already use. `logger` in the sample is an `ILogger` of your application.

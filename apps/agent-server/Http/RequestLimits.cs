@@ -49,7 +49,7 @@ internal sealed class RequestLimits(RequestDelegate next, ServerOptions options,
 
         if (!TrySetBodyLimit(context, rules.Body))
         {
-            await ProblemDocuments.WriteAsync(context, StatusCodes.Status413PayloadTooLarge, "The request is larger than the server allows.");
+            await ProblemDocuments.WriteAsync(context, StatusCodes.Status413PayloadTooLarge, rules.Body == RequestBody.None ? "This address takes no body." : "The request is larger than the server allows.");
             return;
         }
 

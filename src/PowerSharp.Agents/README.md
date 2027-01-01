@@ -7,7 +7,7 @@ The agent host: workspaces, threads, runs, interactions and the deck agent loop.
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Agents
+dotnet add package PowerSharp.Agents --prerelease
 ```
 
 ## Sample

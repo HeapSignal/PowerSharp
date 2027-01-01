@@ -6,14 +6,14 @@ namespace PowerSharp.Eng.Release;
 
 /// <summary>A release tag (FR-PLT-029, FR-PLT-076, T02.08.02).</summary>
 /// <param name="Version">The package version, the tag without its <c>v</c>.</param>
-/// <param name="Channel"><c>stable</c>, <c>preview</c> or <c>rc</c>; only <c>stable</c> is not a NuGet prerelease.</param>
+/// <param name="Channel"><c>stable</c>, <c>alpha</c>, <c>preview</c> or <c>rc</c>; only <c>stable</c> is not a NuGet prerelease.</param>
 internal sealed partial record ReleaseVersion(string Version, string Channel)
 {
     public bool Prerelease => Channel != "stable";
 
     /// <summary>
     /// The version of <paramref name="tag"/>, or <see langword="null"/> when it is not a release tag: <c>vMAJOR.MINOR.PATCH</c>, optionally
-    /// followed by <c>-preview.N</c> or <c>-rc.N</c>. Leading zeros and build metadata are not allowed, as in eng/Versioning.targets.
+    /// followed by <c>-alpha.N</c>, <c>-preview.N</c> or <c>-rc.N</c>. Leading zeros and build metadata are not allowed, as in eng/Versioning.targets.
     /// </summary>
     public static ReleaseVersion? Parse(string tag)
     {
@@ -41,7 +41,7 @@ internal sealed partial record ReleaseVersion(string Version, string Channel)
             : throw new InvalidOperationException("expected exactly one PowerSharpReleaseBaselineVersion property");
     }
 
-    [GeneratedRegex(@"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(?<channel>preview|rc)\.(0|[1-9][0-9]*))?\z")]
+    [GeneratedRegex(@"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(?<channel>alpha|preview|rc)\.(0|[1-9][0-9]*))?\z")]
     private static partial Regex Tag();
 
     [GeneratedRegex(@"^refs/(heads|remotes/origin)/(main|release/.+)$")]

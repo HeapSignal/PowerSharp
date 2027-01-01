@@ -14,7 +14,7 @@ What it can do today:
 ## Install
 
 ```shell
-dotnet add package PowerSharp.Packaging
+dotnet add package PowerSharp.Packaging --prerelease
 ```
 
 To open and edit presentations, install `PowerSharp`. To only convert a file, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.

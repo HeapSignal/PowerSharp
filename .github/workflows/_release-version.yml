@@ -1,6 +1,6 @@
 # Release version and baseline (T02.08.02, FR-PLT-029, FR-PLT-041, FR-PLT-076), called by the release workflow.
 #
-# The `version` job validates the tag with `powersharp-eng release-version` (SemVer 2: v1.2.3, v1.2.3-preview.4, v1.2.3-rc.1; the commit must be
+# The `version` job validates the tag with `powersharp-eng release-version` (SemVer 2: v1.2.3, v1.2.3-alpha.1, v1.2.3-preview.4, v1.2.3-rc.1; the commit must be
 # on main or a release/* branch) and hands version, prerelease flag and channel to the caller. After a stable release the caller calls again
 # with `update-baseline: true`, which opens a pull request that sets eng/ReleaseBaseline.props to the released version.
 name: release-version
