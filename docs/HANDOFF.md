@@ -18,7 +18,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 - `GC.GetTotalMemory` counts surviving small objects twice on this runtime. Use `RetainedMemory` of the test utilities for memory budgets. These still use the old call and read too high on a Mac: `ModelMemoryBenchmarks`, `TimelineBenchmarks`, `ChartEffectiveBenchmarks`, `FlatOdfReaderTests`, `EncryptedPackageReaderTests`, `LargeMediaMemoryTests`.
 - `Exp_OneMillionRandomArguments_...` failed in 4 of about 25 runs with an overflow in the test's own `BigInteger` reference, for fixed inputs. A program with the same steps did not show it in 466 runs. Cause unknown.
 - `Parse_PathologicalInput_GrowsLinearlyWithTheSize` measures growth of 20 to 25 for some inputs, limit 20, also alone. Being examined.
-- Calibri and other fonts of Windows are missing, so tests that need them are inconclusive.
+- Calibri, Cambria Math and other fonts of Office are not installed in the system, but PowerPoint for macOS has them in its program. The tests that compare with PowerPoint read them there (`InstalledFonts` in `PowerSharp.TestUtilities`); the library does not. Calibri 6.20 and Cambria Math 6.90 of the Mac give the same scores as the PC. Without Office these tests are inconclusive.
 
 ## Standing decisions of the owner
 
