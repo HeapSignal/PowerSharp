@@ -221,7 +221,17 @@ internal sealed class NativeRasterBackend : IRasterEngine
     // SAFETY: the buffer is pinned until the call has returned and covers the stride times the height that the description states.
     private unsafe RasterIsland? RenderNative(IslandRequest request, DisplayList page, int layer, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
     {
-        (long stride, long length) = SurfacePool.ComputeLayout(grid.Width, grid.Height, Surface.BytesPerPixel);
+        // Effects under the island reach into it from outside, so the core draws the area that the managed renderer stands for, and the island is cut out of it.
+        IslandArea area = request.Background == IslandBackground.Backdrop
+            ? IslandArea.OfBackdrop(request.Page, IslandBackdrop.Collect(request.Page, request.FirstCommand, request.FirstCommand + request.CommandCount, grid.Placement).Spans, grid, _options.Limits)
+            : IslandArea.OfIsland(grid);
+        bool isWhole = area.Width == grid.Width && area.Height == grid.Height;
+        if (!isWhole && (long)area.Width * area.Height > _options.Limits.MaxRasterIslandPixels)
+        {
+            return null;
+        }
+
+        (long stride, long length) = SurfacePool.ComputeLayout(area.Width, area.Height, Surface.BytesPerPixel);
         if (length > Array.MaxLength)
         {
             budget.Diagnostics.ThrowLimitExceeded(LimitIds.MemoryBudgetBytes, Math.Min(budget.Limits.MemoryBudgetBytes, Array.MaxLength), length);
@@ -244,12 +254,12 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 PsSurfaceDesc target = new()
                 {
                     Pixels = (byte*)pin.Pointer,
-                    Width = (uint)grid.Width,
-                    Height = (uint)grid.Height,
+                    Width = (uint)area.Width,
+                    Height = (uint)area.Height,
                     Stride = (nuint)stride,
                     Format = PinnedSurfacePool.FormatRgba8Premultiplied,
                 };
-                PsIslandParams parameters = NativeRenderCall.IslandParameters(grid.DeviceTransform, layer, request.Background == IslandBackground.Backdrop);
+                PsIslandParams parameters = NativeRenderCall.IslandParameters(area.Transform(grid), layer, request.Background == IslandBackground.Backdrop);
                 (isDrawn, _) = Run(
                     page,
                     budget,
@@ -263,6 +273,21 @@ internal sealed class NativeRasterBackend : IRasterEngine
             if (!isDrawn)
             {
                 return null;
+            }
+
+            if (!isWhole)
+            {
+                (long ownStride, long ownLength) = SurfacePool.ComputeLayout(grid.Width, grid.Height, Surface.BytesPerPixel);
+                RentedBuffer<byte> own = budget.Buffers.Rent<byte>((int)ownLength);
+                for (int y = 0; y < grid.Height; y++)
+                {
+                    long from = ((area.Island.Top + y) * stride) + ((long)area.Island.Left * Surface.BytesPerPixel);
+                    buffer.Span.Slice((int)from, grid.Width * Surface.BytesPerPixel).CopyTo(own.Span[(int)(y * ownStride)..]);
+                }
+
+                buffer.Dispose();
+                buffer = own;
+                stride = ownStride;
             }
 
             image = new MaterializedImage(buffer, new Size2I(grid.Width, grid.Height), (int)stride);

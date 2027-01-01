@@ -57,9 +57,9 @@ public sealed class IslandParityTests
         int islands = 0;
         foreach ((int first, int count) in Units(page).Prepend((0, page.CommandCount)))
         {
-            RectangleF bounds = count == page.CommandCount
-                ? new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height)
-                : page.GetCommandBounds(first);
+            // An island ends at the page (FR-DLS-076); an operator without a source reaches as far as there is something.
+            var whole = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
+            RectangleF bounds = count == page.CommandCount ? whole : RectangleF.Intersect(page.GetCommandBounds(first), whole) ?? default;
             if (bounds.Width <= 0f || bounds.Height <= 0f)
             {
                 continue;
